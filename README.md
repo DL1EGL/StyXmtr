@@ -1,8 +1,9 @@
+
 # StyXmtr
 
 StyXmtr turns an ADALM-Pluto or Pluto Plus into a transceiver for the QO-100 geostationary satellite and for 2 m, 70 cm, 23 cm and 13 cm. It is written by Claude Code in co-operation with Robert Breuer, DL1EGL and runs on Windows, on the Mac (Apple silicon) and on the Raspberry Pi.
 
-<img width="1421" height="1165" alt="image" src="https://github.com/user-attachments/assets/23914d16-1016-4d7c-a205-7f1dd3af1188" />
+<img width="1349" height="984" alt="StyXmtr 0 7 1 b 23" src="https://github.com/user-attachments/assets/4b17e7a3-2870-444d-b53f-6b4ccb31e901" />
 
 This repository holds the releases only. On the [Releases](https://github.com/DL1EGL/StyXmtr/releases) page you find the installer for Windows, the app for the Mac, the archive for the Raspberry Pi, the plugin for the Logitech MX Creative Console and the user manual in six languages.
 
