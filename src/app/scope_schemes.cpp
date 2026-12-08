@@ -175,6 +175,9 @@ QStringList ScopeSchemes::names() const {
 }
 
 ScopePalette ScopeSchemes::palette(const QString& choice) const {
+    if (choice == QStringLiteral("preview") && previewing_) {
+        return preview_;
+    }
     if (choice.startsWith(QStringLiteral("user:"))) {
         ensureLoaded();
         if (const Entry* entry = find(choice.mid(5))) {
@@ -198,6 +201,48 @@ QVariantMap ScopeSchemes::scheme(const QString& name) const {
             {QStringLiteral("author"), entry->author},
             {QStringLiteral("map"), map},
             {QStringLiteral("curve"), userPalette(entry->map, entry->curve).curve.name(QColor::HexRgb)}};
+}
+
+QVariantMap ScopeSchemes::schemeOf(const QString& choice) const {
+    if (choice.startsWith(QStringLiteral("user:"))) {
+        QVariantMap own = scheme(choice.mid(5));
+        if (!own.isEmpty()) {
+            own.insert(QStringLiteral("builtin"), false);
+            return own;
+        }
+    }
+    const bool heat = choice == QStringLiteral("heat");
+    const ScopePalette builtin = builtinPalette(heat ? QStringLiteral("heat") : QStringLiteral("default"));
+    QStringList map;
+    for (const QRgb rgb : builtin.map) {
+        map << hex(rgb);
+    }
+    return {{QStringLiteral("name"), heat ? QStringLiteral("Heat") : QStringLiteral("Default")},
+            {QStringLiteral("author"), QString()},
+            {QStringLiteral("map"), map},
+            {QStringLiteral("curve"), builtin.curve.name(QColor::HexRgb)},
+            {QStringLiteral("builtin"), true}};
+}
+
+void ScopeSchemes::setPreview(const QStringList& map, const QString& curve) {
+    std::vector<QRgb> colors;
+    for (const QString& text : map) {
+        if (const auto color = colorOf(QJsonValue(text))) {
+            colors.push_back(*color);
+        }
+    }
+    const auto trace = colorOf(QJsonValue(curve));
+    preview_ = userPalette(condensed(colors), trace ? QColor::fromRgb(*trace) : QColor());
+    previewing_ = true;
+    Q_EMIT previewChanged();
+}
+
+void ScopeSchemes::clearPreview() {
+    if (!previewing_) {
+        return;
+    }
+    previewing_ = false;
+    Q_EMIT previewChanged();
 }
 
 QString ScopeSchemes::nameError(const QString& name, const QString& except) const {
@@ -253,6 +298,12 @@ QString ScopeSchemes::write(const Entry& entry) const {
 
 QString ScopeSchemes::save(const QVariantMap& scheme) {
     ensureLoaded();
+    const Entry* old = find(scheme.value(QStringLiteral("name")).toString().trimmed());
+    return update(old ? old->name : QString(), scheme);
+}
+
+QString ScopeSchemes::update(const QString& original, const QVariantMap& scheme) {
+    ensureLoaded();
     Entry entry;
     entry.name = scheme.value(QStringLiteral("name")).toString().trimmed();
     entry.author = scheme.value(QStringLiteral("author")).toString().trimmed();
@@ -274,15 +325,23 @@ QString ScopeSchemes::save(const QVariantMap& scheme) {
         }
         entry.curve = QColor::fromRgb(*color);
     }
-    const Entry* old = find(entry.name);
+    const Entry* old = original.isEmpty() ? nullptr : find(original);
+    if (!original.isEmpty() && !old) {
+        return tr("Ein Farbschema „%1“ gibt es nicht.").arg(original);
+    }
     if (const QString error = nameError(entry.name, old ? old->name : QString()); !error.isEmpty()) {
         return error;
     }
-    entry.file = old ? old->file : freeFile(entry.name, {});
+    entry.file = !old ? freeFile(entry.name, {})
+                 : entry.name == old->name ? old->file
+                                           : freeFile(entry.name, old->file);
     if (const QString error = write(entry); !error.isEmpty()) {
         return error;
     }
     if (old) {
+        if (entry.file != old->file) {
+            QFile::remove(old->file);
+        }
         *const_cast<Entry*>(old) = std::move(entry);
     } else {
         entries_.push_back(std::move(entry));

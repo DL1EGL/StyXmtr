@@ -2526,6 +2526,178 @@ void TstApp::mainWindowSettingsTrxControl() {
     QTRY_VERIFY(!settings->property("visible").toBool());
 }
 
+// Settings > Farbschemata: copy, preview, discard, save, rename, errors, delete, and the
+// question on closing (K21).
+void TstApp::mainWindowColorSchemeEditor() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto& shots = mainWindow_->shots;
+    QObject* settings = mainWindow_->settings;
+    auto* settingsWindow = qobject_cast<QQuickWindow*>(settings);
+    QVERIFY(settingsWindow != nullptr);
+    auto* store = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")
+                      ->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    auto* waterfall = mainWindow_->waterfall;
+    auto* schemes = app::ScopeSchemes::instance();
+    const QString before = store->property("scopeColors").toString();
+    store->setProperty("scopeColors", QStringLiteral("default"));
+    QObject* popup = settings->findChild<QObject*>(QStringLiteral("settingsCloseQuestion"));
+    QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
+    QVERIFY(popup && tabs);
+    QQuickItem* editor = nullptr;
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    const auto call = [&](const char* method) { QVERIFY(QMetaObject::invokeMethod(editor, method)); };
+    const auto click = [&](const char* name) {
+        QQuickItem* button = item(name);
+        QVERIFY2(button != nullptr, name);
+        QVERIFY2(button->isEnabled(), name);
+        QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+    };
+    const auto press = [&](const char* name) { // buttons of the question: with the mouse
+        QQuickItem* button = item(name);
+        QVERIFY(button != nullptr);
+        QTest::mouseClick(settingsWindow, Qt::LeftButton, {},
+                          button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
+    };
+    const auto setName = [&](const QString& name) {
+        QVERIFY(QMetaObject::invokeMethod(editor, "setName", Q_ARG(QVariant, name)));
+    };
+    const auto openPage = [&] {
+        QMetaObject::invokeMethod(settings, "open");
+        QTRY_VERIFY(settingsWindow->isVisible());
+        tabs->setProperty("currentIndex", 11);
+        editor = item("colorSchemeEditor");
+        QVERIFY(editor != nullptr);
+        QTRY_VERIFY(editor->isVisible());
+    };
+    const auto colorsOf = [&] { return editor->property("colors").toStringList(); };
+
+    // The page has its button in the bar and starts with the scheme of Bandscope > Colors.
+    openPage();
+    QVERIFY(item("colorSchemesTab") != nullptr);
+    QCOMPARE(item("settingsTitle")->property("text").toString(), item("colorSchemesTab")->property("text").toString());
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("default"));
+    QVERIFY(editor->property("builtin").toBool());
+    QVERIFY(!item("schemeName")->isEnabled());
+    QVERIFY(!item("schemeSave")->isEnabled());
+    QVERIFY(!item("schemeDelete")->isEnabled());
+    QCOMPARE(colorsOf().size(), 5);
+    QCOMPARE(colorsOf().first(), QStringLiteral("#060a1a"));
+    QVERIFY(item("schemeColor4") != nullptr);
+
+    // "Neu": an unsaved copy, shown at once in all displays.
+    click("schemeNew");
+    QVERIFY(editor->property("dirty").toBool());
+    const QString copyName = editor->property("name").toString();
+    QVERIFY(copyName.startsWith(QStringLiteral("Default ")));
+    QVERIFY(schemes->previewing());
+    QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("preview"), 2000);
+    QVERIFY(!item("schemeChoice")->isEnabled());
+    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("#102030"))));
+    QCOMPARE(schemes->palette(QStringLiteral("preview")).map.front(), qRgb(16, 32, 48));
+    call("insertColor"); // behind colour 1: halfway to colour 2
+    QCOMPARE(colorsOf().size(), 6);
+    QCOMPARE(colorsOf().at(1), QStringLiteral("#0f2754"));
+    QCOMPARE(editor->property("selectedIndex").toInt(), 1);
+    call("removeColor");
+    QCOMPARE(colorsOf().size(), 5);
+    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, -1), Q_ARG(QVariant, QStringLiteral("#ff00ff"))));
+    QCOMPARE(schemes->palette(QStringLiteral("preview")).curve, QColor(255, 0, 255));
+    if (!shots.isEmpty()) {
+        QTest::qWait(300);
+        settingsWindow->grabWindow().save(shots + QStringLiteral("/settings_colorschemes.png"));
+    }
+
+    // Closing asks; Discard ends the preview and saves nothing.
+    QVERIFY(!settingsWindow->close());
+    QTRY_VERIFY(popup->property("visible").toBool());
+    const QString question = item("settingsCloseText")->property("text").toString();
+    QVERIFY2(question.contains(copyName), qPrintable(question));
+    press("settingsCloseDiscard");
+    QTRY_VERIFY(!settingsWindow->isVisible());
+    QVERIFY(!schemes->previewing());
+    QVERIFY(schemes->names().isEmpty());
+    QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("default"), 2000);
+
+    // Apply saves the copy, and it becomes the scheme of Bandscope > Colors.
+    openPage();
+    click("schemeNew");
+    setName(QStringLiteral("Test F3"));
+    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 4), Q_ARG(QVariant, QStringLiteral("#ffffff"))));
+    QVERIFY(!settingsWindow->close());
+    QTRY_VERIFY(popup->property("visible").toBool());
+    press("settingsCloseApply");
+    QTRY_VERIFY(!settingsWindow->isVisible());
+    QCOMPARE(schemes->names(), QStringList{QStringLiteral("Test F3")});
+    QCOMPARE(store->property("scopeColors").toString(), QStringLiteral("user:Test F3"));
+    QVERIFY(!schemes->previewing());
+    QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Test F3"), 2000);
+    QCOMPARE(schemes->scheme(QStringLiteral("Test F3")).value(QStringLiteral("map")).toStringList().last(),
+             QStringLiteral("#ffffff"));
+
+    // Opened again the page shows it; a new name with "Speichern" renames it.
+    openPage();
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("user:Test F3"));
+    QVERIFY(!editor->property("builtin").toBool());
+    QVERIFY(item("schemeName")->isEnabled());
+    QVERIFY(item("schemeDelete")->isEnabled());
+    setName(QStringLiteral("Test F3b"));
+    QVERIFY(editor->property("dirty").toBool());
+    click("schemeSave");
+    QCOMPARE(schemes->names(), QStringList{QStringLiteral("Test F3b")});
+    QCOMPARE(store->property("scopeColors").toString(), QStringLiteral("user:Test F3b"));
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("user:Test F3b"));
+    QVERIFY(!editor->property("dirty").toBool());
+    QVERIFY(!editor->property("messageIsError").toBool());
+    QVERIFY(!editor->property("message").toString().isEmpty());
+
+    // A taken name is refused, the page shows why; Verwerfen goes back.
+    click("schemeNew");
+    setName(QStringLiteral("Heat"));
+    click("schemeSave");
+    QVERIFY(editor->property("messageIsError").toBool());
+    QVERIFY(item("schemeMessage")->isVisible());
+    QVERIFY(editor->property("dirty").toBool());
+    click("schemeDiscard");
+    QVERIFY(!editor->property("dirty").toBool());
+    QVERIFY(!schemes->previewing());
+    QCOMPARE(schemes->names(), QStringList{QStringLiteral("Test F3b")});
+
+    // Apply in the question with a scheme that cannot be saved: the window stays open on the page.
+    click("schemeNew");
+    setName(QString());
+    tabs->setProperty("currentIndex", 0);
+    QVERIFY(!settingsWindow->close());
+    QTRY_VERIFY(popup->property("visible").toBool());
+    press("settingsCloseApply");
+    QTRY_VERIFY(!popup->property("visible").toBool());
+    QVERIFY(settingsWindow->isVisible());
+    QCOMPARE(tabs->property("currentIndex").toInt(), 11);
+    QVERIFY(editor->property("messageIsError").toBool());
+    click("schemeDiscard");
+    QVERIFY(settingsWindow->close());
+    QTRY_VERIFY(!settingsWindow->isVisible());
+
+    // Deleting asks on the page; the displays go back to Default.
+    openPage();
+    click("schemeDelete");
+    QVERIFY(item("schemeDeleteQuestion")->isVisible());
+    click("schemeDeleteNo");
+    QVERIFY(!item("schemeDeleteQuestion")->isVisible());
+    QCOMPARE(schemes->names().size(), 1);
+    click("schemeDelete");
+    click("schemeDeleteYes");
+    QVERIFY(schemes->names().isEmpty());
+    QCOMPARE(store->property("scopeColors").toString(), QStringLiteral("default"));
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("default"));
+    QVERIFY(settingsWindow->close());
+    QTRY_VERIFY(!settingsWindow->isVisible());
+    store->setProperty("scopeColors", before);
+}
+
 // The footer opens Settings > TRX control with the connection at the top.
 void TstApp::mainWindowFooterOpensTrxControl() {
     if (!mainWindow_) {

@@ -392,6 +392,7 @@ private Q_SLOTS:
     void mainWindowScaleInSAndWaveform();
     void mainWindowDesignsAndSettings();
     void mainWindowSettingsTrxControl();
+    void mainWindowColorSchemeEditor();
     void mainWindowFooterOpensTrxControl();
     void mainWindowFollowsLanguage();
     void mainWindowWithoutWarnings();

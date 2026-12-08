@@ -52,12 +52,14 @@ WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     setAntialiasing(true);
     setOpaquePainting(true);
     setFillColor(QColor(4, 6, 18));
-    // An own scheme was saved or deleted: take its new colours.
-    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, [this] {
-        if (colors_.startsWith(QStringLiteral("user:"))) {
+    // An own scheme was saved or deleted, or the preview changed: take the new colours.
+    const auto follow = [this] {
+        if (ScopeSchemes::followsSchemes(colors_)) {
             recolor();
         }
-    });
+    };
+    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, follow);
+    connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
     buildPalette();
     clock_.start();
 }

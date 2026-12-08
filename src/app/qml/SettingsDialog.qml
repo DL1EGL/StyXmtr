@@ -1,5 +1,5 @@
 // The program settings: display, audio, TRX control, PTT control, interfaces,
-// MIDI, console, registration, "About" and error report. The configuration
+// MIDI, console, CW key, colour schemes, registration, "About" and error report. The configuration
 // file belongs to whoever created it and stays untouched: LNB and calibration
 // from TRX control are kept in the StyXmtr settings and take effect when
 // connecting.
@@ -206,11 +206,17 @@ ApplicationWindow {
         controlChanges.reverting = false
         controlChanges.changes = []
     }
-    onVisibleChanged: if (visible) trackControls()
+    onVisibleChanged: {
+        if (visible)
+            trackControls()
+        // The page "Farbschemata" starts with the scheme of Bandscope > Colors and
+        // leaves no preview behind.
+        schemeEditor.load(Theme.store.scopeColors)
+    }
 
     onClosing: close => {
         const changed = changedControls()
-        if (hasPendingEdit || changed.length > 0) {
+        if (hasPendingEdit || changed.length > 0 || schemeEditor.dirty) {
             close.accepted = false
             closeQuestion.changed = changed
             closeQuestion.open()
@@ -247,6 +253,8 @@ ApplicationWindow {
             const names = changed.map(c => c.check ? c.item.text : c.item.displayText).filter(n => n !== "")
             if (names.length > 0)
                 parts.push(qsTr("Geändert: %1.").arg(names.map(n => "„" + n + "“").join(", ")))
+            if (schemeEditor.dirty)
+                parts.push(qsTr("Das Farbschema „%1“ ist noch nicht gespeichert.").arg(schemeEditor.name))
             parts.push(qsTr("Übernehmen behält die Änderungen, Verwerfen stellt den Stand von vorher wieder her."))
             return parts.join(" ")
         }
@@ -258,6 +266,15 @@ ApplicationWindow {
             dialog.close()
         }
         function finish(apply) {
+            // An unsaved colour scheme: if saving fails, the window stays open on
+            // the page, which shows the error.
+            if (apply && schemeEditor.dirty && !schemeEditor.save()) {
+                close()
+                tabs.currentIndex = tabs.schemesIndex
+                return
+            }
+            if (!apply && schemeEditor.dirty)
+                schemeEditor.discard()
             const field = pendingEdit.field
             if (field && apply) { // in the same order as for Enter
                 field.accepted()
@@ -419,7 +436,8 @@ ApplicationWindow {
                 { key: "", text: qsTr("Registrierung") },
                 { key: "", text: qsTr("Über") },
                 { key: "", text: qsTr("Fehlerbericht") },
-                { key: "cwTab", text: qsTr("CW-Taste") }
+                { key: "cwTab", text: qsTr("CW-Taste") },
+                { key: "colorSchemesTab", text: qsTr("Farbschemata") }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.
@@ -427,6 +445,7 @@ ApplicationWindow {
             readonly property int registrationIndex: 7
             readonly property int aboutIndex: 8
             readonly property int reportIndex: 9
+            readonly property int schemesIndex: 11
             readonly property var sorted: {
                 Translations.language
                 return pages.map((page, i) => ({ key: page.key, text: page.text, page: i }))
@@ -2864,6 +2883,18 @@ ApplicationWindow {
                         }
                     }
                     Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Colour schemes ----------------------------------------------------
+            // Own colour schemes for the band scope displays. Page 11, so that the
+            // numbers of the other pages stay the same.
+            SettingsPage {
+                id: colorSchemesPage
+                objectName: "colorSchemesPage"
+                ColorSchemeEditor {
+                    id: schemeEditor
+                    width: colorSchemesPage.availableWidth
                 }
             }
         }

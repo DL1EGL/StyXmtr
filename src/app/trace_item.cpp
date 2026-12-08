@@ -31,12 +31,14 @@ TraceItem::TraceItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     setOpaquePainting(true);
     setFillColor(QColor(10, 12, 20));
     connect(this, &TraceItem::styleChanged, this, [this] { update(); });
-    // An own scheme was saved or deleted: take its new colours.
-    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, [this] {
-        if (colors_.startsWith(QStringLiteral("user:"))) {
+    // An own scheme was saved or deleted, or the preview changed: take the new colours.
+    const auto follow = [this] {
+        if (ScopeSchemes::followsSchemes(colors_)) {
             recolor();
         }
-    });
+    };
+    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, follow);
+    connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
     buildPalette();
 }
 

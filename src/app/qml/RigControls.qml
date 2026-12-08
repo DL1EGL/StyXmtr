@@ -769,7 +769,7 @@ RowLayout {
                         Label { id: beaconTitle; text: qsTr("Mittlere Bake"); color: Theme.dim }
                         Trace {
                             objectName: "beaconTrace"
-                            smoothing: Theme.smoothing; colors: Theme.store.scopeColors
+                            smoothing: Theme.smoothing; colors: Theme.scopeColors
                             Layout.fillWidth: true
                             implicitHeight: 150
                             points: parent.bv.points || ""

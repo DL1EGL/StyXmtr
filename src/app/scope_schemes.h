@@ -10,13 +10,16 @@
 // can be imported.
 //
 // The choice in Bandscope > Colors is "default", "heat" or "user:<name>";
-// palette() turns it into colours and falls back to "default".
+// palette() turns it into colours and falls back to "default". While the page
+// "Farbschemata" of the settings edits a scheme, the displays show the choice
+// "preview": the edited colours, not stored.
 #pragma once
 
 #include <QColor>
 #include <QObject>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
@@ -36,6 +39,10 @@ class ScopeSchemes : public QObject {
 
     // The own schemes, sorted by name (case does not matter).
     Q_PROPERTY(QStringList names READ names NOTIFY changed)
+    // The folder of the files, shown on the page "Farbschemata".
+    Q_PROPERTY(QString folder READ folder NOTIFY changed)
+    // True while the page "Farbschemata" shows an edited scheme.
+    Q_PROPERTY(bool previewing READ previewing NOTIFY previewChanged)
 
 public:
     static ScopeSchemes* instance();
@@ -48,6 +55,12 @@ public:
     QStringList names() const;
     // The choice of Bandscope > Colors for an own scheme.
     static QString choiceOf(const QString& name) { return QStringLiteral("user:") + name; }
+    // Choices whose colours can change without a new choice: own schemes and
+    // the preview. Displays showing one of them repaint on changed() and
+    // previewChanged().
+    static bool followsSchemes(const QString& choice) {
+        return choice.startsWith(QStringLiteral("user:")) || choice == QStringLiteral("preview");
+    }
 
     ScopePalette palette(const QString& choice) const;
     Q_INVOKABLE QColor plotCurve(const QString& choice) const { return palette(choice).plotCurve; }
@@ -55,20 +68,38 @@ public:
 
     // {name, author, map: ["#rrggbb", ...], curve: "#rrggbb"}; empty if unknown.
     Q_INVOKABLE QVariantMap scheme(const QString& name) const;
+    // As scheme(), for a choice of Bandscope > Colors, the built-in ones
+    // included; plus builtin: true/false. Unknown choices give Default.
+    Q_INVOKABLE QVariantMap schemeOf(const QString& choice) const;
     // The return value is an error text; empty means done.
     // Saves under scheme.name; an own scheme of the same name is overwritten.
     Q_INVOKABLE QString save(const QVariantMap& scheme);
+    // Saves the scheme that was called original until now (empty: a new one,
+    // whose name must be free); a new name renames its file.
+    Q_INVOKABLE QString update(const QString& original, const QVariantMap& scheme);
     Q_INVOKABLE QString rename(const QString& from, const QString& to);
     Q_INVOKABLE QString remove(const QString& name);
     // {name, error}: name of the new scheme; on a clash with an existing name
     // " (2)", " (3)" ... is appended.
     Q_INVOKABLE QVariantMap importFile(const QString& path);
     Q_INVOKABLE QString exportFile(const QString& name, const QString& path) const;
+    // The same with the URL of a file dialog.
+    Q_INVOKABLE QVariantMap importUrl(const QUrl& url) { return importFile(url.toLocalFile()); }
+    Q_INVOKABLE QString exportUrl(const QString& name, const QUrl& url) const {
+        return exportFile(name, url.toLocalFile());
+    }
     // Read the folder again.
     Q_INVOKABLE void reload();
 
+    // The edited colours for all displays (choice "preview"); invalid colours
+    // are left out, fewer than two give Default. clearPreview() ends it.
+    Q_INVOKABLE void setPreview(const QStringList& map, const QString& curve);
+    Q_INVOKABLE void clearPreview();
+    bool previewing() const { return previewing_; }
+
 Q_SIGNALS:
     void changed();
+    void previewChanged();
 
 private:
     struct Entry {
@@ -91,6 +122,8 @@ private:
     QString folder_;
     mutable bool loaded_ = false;
     mutable std::vector<Entry> entries_;
+    bool previewing_ = false;
+    ScopePalette preview_;
 };
 
 } // namespace styxmtr::app

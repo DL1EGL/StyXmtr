@@ -53,7 +53,8 @@ class TraceItem : public QQuickPaintedItem {
     // changes (centre of the IF after tuning), it starts over.
     Q_PROPERTY(double smoothing MEMBER smoothing_ NOTIFY styleChanged)
     Q_PROPERTY(double smoothKey MEMBER smoothKey_ NOTIFY styleChanged)
-    // Colour scheme (Bandscope > Colors): "default", "heat" or "user:<name>" (scope_schemes.h).
+    // Colour scheme (Bandscope > Colors): "default", "heat", "user:<name>" or
+    // "preview" (scope_schemes.h).
     Q_PROPERTY(QString colors READ colors WRITE setColors NOTIFY styleChanged)
     // Shown section as fractions of the delivered width (span slider of the
     // Detail view); the marker remains a fraction of the whole width.

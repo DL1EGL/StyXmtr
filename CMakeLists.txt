@@ -399,6 +399,9 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/Theme.qml
         src/app/qml/SettingsDialog.qml
         src/app/qml/HintRow.qml
+        src/app/qml/ColorSchemeEditor.qml
+        src/app/qml/ColorSwatch.qml
+        src/app/qml/GradientBar.qml
     SOURCES
         src/app/spsc_ring.h
         src/app/audio_out.h src/app/audio_out.cpp
@@ -467,6 +470,9 @@ set_source_files_properties(src/app/qml/DetailView.qml PROPERTIES QT_RESOURCE_AL
 set_source_files_properties(src/app/qml/RigControls.qml PROPERTIES QT_RESOURCE_ALIAS RigControls.qml)
 set_source_files_properties(src/app/qml/SettingsDialog.qml PROPERTIES QT_RESOURCE_ALIAS SettingsDialog.qml)
 set_source_files_properties(src/app/qml/HintRow.qml PROPERTIES QT_RESOURCE_ALIAS HintRow.qml)
+set_source_files_properties(src/app/qml/ColorSchemeEditor.qml PROPERTIES QT_RESOURCE_ALIAS ColorSchemeEditor.qml)
+set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_ALIAS ColorSwatch.qml)
+set_source_files_properties(src/app/qml/GradientBar.qml PROPERTIES QT_RESOURCE_ALIAS GradientBar.qml)
 target_link_libraries(styxmtr_ui PUBLIC styxmtr_service styxmtr_miniaudio styxmtr_rtmidi styxmtr_hidapi
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebSockets Qt6::WebEngineQuick)
 # The generated type registration includes the headers without folder.

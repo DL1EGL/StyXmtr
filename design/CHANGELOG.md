@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Seite „Farbschemata“ in den Einstellungen (F3)
+
+- **Was**: Neue Seite 11 „Farbschemata“, alphabetisch in der Tastenleiste. Oben die Auswahl des Schemas mit „Neu“ (Kopie), „Löschen“ (fragt auf der Seite nach), „Importieren…“ und „Exportieren…“. Darunter „Bearbeiten“: Name, Autor, Verlaufsvorschau, Farbfelder mit „Farbe einfügen“ und „Farbe entfernen“ (2 bis 16 Farben), ein Farbfeld für die Kurve, „Speichern“ und „Verwerfen“. Ein Klick auf ein Farbfeld öffnet den Farbdialog des Systems. Default und Heat sind gesperrt. Solange etwas nicht gespeichert ist, zeigen alle Anzeigen den bearbeiteten Stand (Auswahl `preview`, `Theme.scopeColors`), und das Schließen des Fensters fragt nach (K21). Zwei neue Bausteine, nur im Programm: K22 Farbfeld (24 × 24, Radius 2, Rahmen 1 px `border`, gewählt 2 px `highlight`) und K23 Verlaufsvorschau (24 hoch, Radius 2, Rahmen 1 px `border`). Beschrieben in 3.4, 3.9, 4.6, K22, K23 und 11.15. Kein neues Token. Abweichung vom Konzept: Die Schemata stehen in einer Auswahlbox statt in einer Liste links, wie überall in den Einstellungen. „Speichern unter…“ und „Umbenennen“ stecken in „Neu“ und im Namensfeld.
+- **Warum**: Wunsch des Nutzers, der Farbeditor kommt als eigene Taste in die Einstellungen (F3 aus KONZEPT_StyXmtr_Farbschemata.md).
+
 ## 08.12.2026: Eigene Farbschemata in „Colors“ (F2), Text auf der Seite Registrierung
 
 - **Was**: Die Auswahl „Colors“ im Bereich Bandscope zeigt nach Default und Heat die eigenen Farbschemata, alphabetisch und unter dem Namen, den der Anwender vergeben hat. Fehlt das gewählte Schema, zeigt die Box Default, und Default gilt. Beschrieben in 3.4. Auf der Seite „Registrierung“ der Einstellungen steht oben ein Absatz (Label `text`, umbrechend), warum man sich registriert: kostenlos, unverbindlich, nur um zu erfahren, wer StyXmtr nutzt. In fünf Sprachen übersetzt. Kein neues Token, keine neue Komponente.

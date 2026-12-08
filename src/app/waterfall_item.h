@@ -35,7 +35,8 @@ class WaterfallItem : public QQuickPaintedItem {
     Q_PROPERTY(int rows READ rows NOTIFY rowsChanged)
     // Smoothing of the curve (Settings / Display): 1 = off, smaller = calmer.
     Q_PROPERTY(double smoothing MEMBER smoothing_ NOTIFY markersChanged)
-    // Colour scheme (Bandscope > Colors): "default", "heat" or "user:<name>" (scope_schemes.h).
+    // Colour scheme (Bandscope > Colors): "default", "heat", "user:<name>" or
+    // "preview" (scope_schemes.h).
     Q_PROPERTY(QString colors READ colors WRITE setColors NOTIFY colorsChanged)
     // Label of the level axis: "s", "dbm", "dbuv" or empty (none).
     Q_PROPERTY(QString unit MEMBER unit_ NOTIFY markersChanged)

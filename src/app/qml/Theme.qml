@@ -17,6 +17,10 @@ QtObject {
                                  : choice === "dunkel" ? true
                                  : Qt.styleHints.colorScheme !== Qt.ColorScheme.Light
 
+    // The scheme the displays show: the stored choice, or while the page
+    // "Farbschemata" edits a scheme its preview (scope_schemes.h).
+    readonly property string scopeColors: ScopeSchemes.previewing ? "preview" : store.scopeColors
+
     readonly property Settings store: Settings {
         category: "ui"
         property string choice: "dunkel"

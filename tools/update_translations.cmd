@@ -6,7 +6,7 @@ setlocal
 cd /d "%~dp0.."
 set "QTBIN=C:\Qt\6.8.3\msvc2022_64\bin"
 for %%L in (en es fr it pt) do (
-    "%QTBIN%\lupdate.exe" -silent -no-obsolete -source-language de -target-language %%L src\app\qml src\app\midi.h src\app\midi.cpp src\app\console.h src\app\console.cpp -ts src\app\i18n\styxmtr_%%L.ts || exit /b 1
+    "%QTBIN%\lupdate.exe" -silent -no-obsolete -I src -source-language de -target-language %%L src\app\qml src\app\midi.h src\app\midi.cpp src\app\console.h src\app\console.cpp src\app\scope_schemes.h src\app\scope_schemes.cpp -ts src\app\i18n\styxmtr_%%L.ts || exit /b 1
 )
 python tools\translations.py src\app\i18n || exit /b 1
 for %%L in (en es fr it pt) do (

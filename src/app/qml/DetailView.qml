@@ -104,7 +104,7 @@ RowLayout {
                 bottomDb: (half.floorDb !== undefined && half.floorDb !== null ? half.floorDb : -120) - half.ref
                           - half.range * 16 / 144
                 rangeDb: half.range * 160 / 144
-                smoothing: Theme.smoothing; colors: Theme.store.scopeColors
+                smoothing: Theme.smoothing; colors: Theme.scopeColors
                 adaptRate: 0.06 // colour tracking of the waterfall as in the PlutoTRX DetailView
                 // After tuning the IF moves: then start over (as in PlutoTRX).
                 smoothKey: half.isIf ? (root.view.if_center_hz || 0) : 0

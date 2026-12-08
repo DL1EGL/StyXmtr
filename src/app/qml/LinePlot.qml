@@ -41,12 +41,13 @@ Canvas {
         function onDarkChanged() { plot.requestPaint() }
     }
     Connections {
-        target: Theme.store
+        target: Theme
         function onScopeColorsChanged() { plot.requestPaint() }
     }
     Connections {
         target: ScopeSchemes
         function onChanged() { plot.requestPaint() }
+        function onPreviewChanged() { plot.requestPaint() }
     }
 
     onPaint: {
@@ -139,7 +140,7 @@ Canvas {
             ctx.setLineDash([])
         }
         // Trace and fill of the colour scheme (scope_colors.cpp, scope_schemes.cpp).
-        const scheme = Theme.store.scopeColors
+        const scheme = Theme.scopeColors
         if (scopeStyle && shown.length > 1) {
             ctx.fillStyle = ScopeSchemes.plotArea(scheme)
             ctx.beginPath()
