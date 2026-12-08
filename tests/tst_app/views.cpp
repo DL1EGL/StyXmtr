@@ -58,10 +58,12 @@ void TstApp::scopeColorsRecolor() {
         return canvas.pixel(100, 190);
     };
     const QRgb before = pixel();
-    QCOMPARE(before, app::scopePaletteAt(128.0 / 255.0, app::ScopeColors::Default));
+    const app::ScopePalette heatPalette = app::builtinPalette(QStringLiteral("heat"));
+    const app::ScopePalette defaultPalette = app::builtinPalette(QStringLiteral("default"));
+    QCOMPARE(before, app::paletteAt(defaultPalette, 128.0 / 255.0));
     trace.setProperty("colors", QStringLiteral("heat"));
     const QRgb heat = pixel();
-    QCOMPARE(heat, app::scopePaletteAt(128.0 / 255.0, app::ScopeColors::Heat));
+    QCOMPARE(heat, app::paletteAt(heatPalette, 128.0 / 255.0));
     QVERIFY(qRed(heat) > 200 && qGreen(heat) < 20);
     trace.setProperty("colors", QStringLiteral("default"));
     QCOMPARE(pixel(), before);
@@ -70,9 +72,222 @@ void TstApp::scopeColorsRecolor() {
     QSignalSpy changed(&waterfall, &app::WaterfallItem::colorsChanged);
     waterfall.setProperty("colors", QStringLiteral("heat"));
     QCOMPARE(changed.count(), 1);
-    QCOMPARE(app::scopePaletteAt(0.0, app::ScopeColors::Heat), qRgb(0, 0, 0));
-    QCOMPARE(app::scopePaletteAt(1.0, app::ScopeColors::Heat), qRgb(255, 255, 255));
-    QCOMPARE(app::scopeColorsOf(QStringLiteral("unbekannt")), app::ScopeColors::Default);
+    QCOMPARE(app::paletteAt(heatPalette, 0.0), qRgb(0, 0, 0));
+    QCOMPARE(app::paletteAt(heatPalette, 1.0), qRgb(255, 255, 255));
+    // The colours at the old support points stay exactly the same.
+    QCOMPARE(app::paletteAt(heatPalette, 0.7), qRgb(254, 124, 0));
+    QCOMPARE(app::paletteAt(defaultPalette, 0.75), qRgb(232, 200, 60));
+    QCOMPARE(app::paletteAt(defaultPalette, 0.125), qRgb(10, 28, 73));
+    // Both built-in schemes give exactly the colour tables of design/tokens.json.
+    {
+        QFile file(QStringLiteral(STYXMTR_TEST_DIR "/../design/tokens.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QJsonObject color =
+            QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("color")).toObject();
+        for (const auto& [table, palette] : {std::pair{QStringLiteral("waterfallLut161"), defaultPalette},
+                                             std::pair{QStringLiteral("waterfallLutHeat161"), heatPalette}}) {
+            const QJsonArray lut = color.value(table).toArray();
+            QCOMPARE(lut.size(), 161);
+            for (int level = 0; level <= 160; ++level) {
+                QCOMPARE(QColor::fromRgb(app::paletteAt(palette, double(level) / 160.0)).name(),
+                         lut.at(level).toString().toLower());
+            }
+        }
+    }
+    QCOMPARE(app::builtinPalette(QStringLiteral("unbekannt")).map, defaultPalette.map);
+    QCOMPARE(app::ScopeSchemes::instance()->palette(QStringLiteral("user:fehlt")).map, defaultPalette.map);
+}
+
+// Own colour schemes: files in the folder, saved, renamed, deleted,
+// imported (SDR++ JSON, WSJT-X .pal) and exported; the displays follow.
+void TstApp::ownColorSchemes() {
+    auto* schemes = app::ScopeSchemes::instance();
+    QVERIFY(schemes->folder().startsWith(configDir_.path()));
+    const QDir folder(schemes->folder());
+    QVERIFY(schemes->names().isEmpty());
+    QCOMPARE(app::mapAt({qRgb(0, 0, 0), qRgb(255, 255, 255)}, 0.5), qRgb(128, 128, 128));
+
+    QSignalSpy changed(schemes, &app::ScopeSchemes::changed);
+    const auto scheme = [](const QString& name, const QStringList& map, const QString& curve = {}) {
+        return QVariantMap{{QStringLiteral("name"), name},
+                           {QStringLiteral("author"), QStringLiteral("DL1EGL")},
+                           {QStringLiteral("map"), map},
+                           {QStringLiteral("curve"), curve}};
+    };
+    const QStringList night = {QStringLiteral("#000000"), QStringLiteral("#ff0000"), QStringLiteral("#ffffff")};
+    QCOMPARE(schemes->save(scheme(QStringLiteral("Nacht"), night, QStringLiteral("#00ff00"))), QString());
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(schemes->names(), QStringList{QStringLiteral("Nacht")});
+    QVERIFY(QFileInfo::exists(folder.filePath(QStringLiteral("Nacht.json"))));
+    {
+        QFile file(folder.filePath(QStringLiteral("Nacht.json")));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QJsonObject object = QJsonDocument::fromJson(file.readAll()).object();
+        QCOMPARE(object.value(QStringLiteral("name")).toString(), QStringLiteral("Nacht"));
+        QCOMPARE(object.value(QStringLiteral("author")).toString(), QStringLiteral("DL1EGL"));
+        QCOMPARE(object.value(QStringLiteral("map")).toArray().size(), 3);
+        QCOMPARE(object.value(QStringLiteral("curve")).toString(), QStringLiteral("#00ff00"));
+    }
+    app::ScopePalette own = schemes->palette(QStringLiteral("user:Nacht"));
+    QCOMPARE(app::paletteAt(own, 0.5), qRgb(255, 0, 0));
+    QCOMPARE(own.curve, QColor(0, 255, 0));
+    QCOMPARE(schemes->plotCurve(QStringLiteral("user:Nacht")), QColor(0, 255, 0));
+    QCOMPARE(schemes->plotArea(QStringLiteral("user:Nacht")), QColor(0, 255, 0, 69));
+    QCOMPARE(schemes->scheme(QStringLiteral("nacht")).value(QStringLiteral("map")).toStringList(), night);
+
+    // Without a curve colour: the colour at 0.75 of the map, here grey 191.
+    QCOMPARE(schemes->save(scheme(QStringLiteral("Grau"), {QStringLiteral("#000000"), QStringLiteral("#ffffff")})),
+             QString());
+    QCOMPARE(schemes->palette(QStringLiteral("user:Grau")).curve, QColor(191, 191, 191));
+    QCOMPARE(schemes->names(), (QStringList{QStringLiteral("Grau"), QStringLiteral("Nacht")}));
+
+    // Refused: built-in names, no name, one colour, seventeen colours, no colour, duplicate.
+    QVERIFY(!schemes->save(scheme(QStringLiteral("heat"), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("  "), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("Eins"), {QStringLiteral("#000000")})).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("Viele"), QStringList(17, QStringLiteral("#000000")))).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("Rot"), {QStringLiteral("rot"), QStringLiteral("#000000")})).isEmpty());
+    QVERIFY(!schemes->rename(QStringLiteral("Grau"), QStringLiteral("NACHT")).isEmpty());
+    QCOMPARE(schemes->names().size(), 2);
+
+    // The detail view takes the own scheme and follows when it is saved anew.
+    app::TraceItem trace;
+    trace.setProperty("split", 0.5);
+    trace.setSize(QSizeF(200, 200));
+    for (int i = 0; i < 120; ++i) {
+        trace.setFrame(double(i));
+        trace.setPoints(QByteArray(200, char(-128))); // level 128 of 255
+        QCoreApplication::processEvents();
+    }
+    auto pixel = [&trace] {
+        QImage canvas(200, 200, QImage::Format_RGB32);
+        QPainter painter(&canvas);
+        trace.paint(&painter);
+        return canvas.pixel(100, 190);
+    };
+    trace.setProperty("colors", QStringLiteral("user:Nacht"));
+    QCOMPARE(pixel(), app::paletteAt(own, 128.0 / 255.0));
+    const QStringList blue = {QStringLiteral("#000000"), QStringLiteral("#0000ff"), QStringLiteral("#ffffff")};
+    QCOMPARE(schemes->save(scheme(QStringLiteral("Nacht"), blue)), QString());
+    QCOMPARE(pixel(), app::paletteAt(schemes->palette(QStringLiteral("user:Nacht")), 128.0 / 255.0));
+    QVERIFY(qBlue(pixel()) > 200 && qRed(pixel()) < 20);
+
+    // Renamed: new file, old one gone; the old choice falls back to Default.
+    QCOMPARE(schemes->rename(QStringLiteral("Nacht"), QStringLiteral("Mitternacht")), QString());
+    QVERIFY(!QFileInfo::exists(folder.filePath(QStringLiteral("Nacht.json"))));
+    QVERIFY(QFileInfo::exists(folder.filePath(QStringLiteral("Mitternacht.json"))));
+    QCOMPARE(pixel(), app::paletteAt(app::builtinPalette(QStringLiteral("default")), 128.0 / 255.0));
+    QCOMPARE(schemes->names(), (QStringList{QStringLiteral("Grau"), QStringLiteral("Mitternacht")}));
+
+    // The waterfall follows a saved scheme as well.
+    app::WaterfallItem waterfall;
+    waterfall.setProperty("colors", QStringLiteral("user:Grau"));
+    QSignalSpy recolored(&waterfall, &app::WaterfallItem::colorsChanged);
+    QCOMPARE(schemes->save(scheme(QStringLiteral("Grau"), blue)), QString());
+    QCOMPARE(recolored.count(), 1);
+
+    // Names that do not suit a file name still get a file.
+    QCOMPARE(schemes->save(scheme(QStringLiteral("A/B: C?"), night)), QString());
+    QVERIFY(QFileInfo::exists(folder.filePath(QStringLiteral("A_B_ C_.json"))));
+    QCOMPARE(schemes->save(scheme(QStringLiteral("CON"), night)), QString());
+    QVERIFY(QFileInfo::exists(folder.filePath(QStringLiteral("_CON.json"))));
+
+    // Read again: a broken file and a duplicate name are left out.
+    const auto writeFile = [&](const QString& name, const QByteArray& data) {
+        QFile file(folder.filePath(name));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(data);
+    };
+    writeFile(QStringLiteral("kaputt.json"), "kein json");
+    writeFile(QStringLiteral("zweimal.json"), R"({"name": "grau", "map": ["#000000", "#ffffff"]})");
+    schemes->reload();
+    QCOMPARE(schemes->names(), (QStringList{QStringLiteral("A/B: C?"), QStringLiteral("CON"), QStringLiteral("Grau"),
+                                            QStringLiteral("Mitternacht")}));
+
+    // Import SDR++: 20 colours become 16, first and last stay; the same name twice gets (2).
+    QTemporaryDir outside;
+    QStringList twenty;
+    for (int i = 0; i < 20; ++i) {
+        twenty << QColor(i * 13, 0, 255 - i * 13).name();
+    }
+    const QString sdrpp = outside.filePath(QStringLiteral("classic.json"));
+    {
+        QFile file(sdrpp);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(QJsonObject{{QStringLiteral("name"), QStringLiteral("Classic")},
+                                             {QStringLiteral("author"), QStringLiteral("someone")},
+                                             {QStringLiteral("map"), QJsonArray::fromStringList(twenty)}})
+                       .toJson());
+    }
+    QVariantMap imported = schemes->importFile(sdrpp);
+    QCOMPARE(imported.value(QStringLiteral("error")).toString(), QString());
+    QCOMPARE(imported.value(QStringLiteral("name")).toString(), QStringLiteral("Classic"));
+    QStringList map = schemes->scheme(QStringLiteral("Classic")).value(QStringLiteral("map")).toStringList();
+    QCOMPARE(map.size(), 16);
+    QCOMPARE(map.first(), twenty.first());
+    QCOMPARE(map.last(), twenty.last());
+    QCOMPARE(schemes->importFile(sdrpp).value(QStringLiteral("name")).toString(), QStringLiteral("Classic (2)"));
+
+    // Import WSJT-X/JS8Call: name from the file, one colour gets black in front.
+    const auto writePal = [&](const QString& name, const QByteArray& data) {
+        QFile file(outside.filePath(name));
+        if (file.open(QIODevice::WriteOnly)) {
+            file.write(data);
+        }
+        return outside.filePath(name);
+    };
+    imported = schemes->importFile(writePal(QStringLiteral("Wsjt.pal"), "0;0;0\r\n255;0;0\r\n\r\n255;255;255\r\n"));
+    QCOMPARE(imported.value(QStringLiteral("name")).toString(), QStringLiteral("Wsjt"));
+    QCOMPARE(schemes->scheme(QStringLiteral("Wsjt")).value(QStringLiteral("map")).toStringList(), night);
+    imported = schemes->importFile(writePal(QStringLiteral("Einzeln.pal"), "0;255;0\n"));
+    QCOMPARE(schemes->scheme(QStringLiteral("Einzeln")).value(QStringLiteral("map")).toStringList(),
+             (QStringList{QStringLiteral("#000000"), QStringLiteral("#00ff00")}));
+    imported = schemes->importFile(writePal(QStringLiteral("Falsch.pal"), "0;0;0\n300;0;0\n"));
+    QVERIFY(imported.value(QStringLiteral("error")).toString().contains(QStringLiteral("2")));
+    QVERIFY(!schemes->names().contains(QStringLiteral("Falsch")));
+
+    // Export: the curve as shown, so a receiver sees the same; import it back under a new name.
+    const QString exported = outside.filePath(QStringLiteral("weiter/Mitternacht.json"));
+    QCOMPARE(schemes->exportFile(QStringLiteral("Mitternacht"), exported), QString());
+    {
+        QFile file(exported);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QJsonObject object = QJsonDocument::fromJson(file.readAll()).object();
+        QCOMPARE(object.value(QStringLiteral("curve")).toString(),
+                 schemes->palette(QStringLiteral("user:Mitternacht")).curve.name());
+    }
+    QCOMPARE(schemes->importFile(exported).value(QStringLiteral("name")).toString(),
+             QStringLiteral("Mitternacht (2)"));
+
+    // QML sees the same (LinePlot: trace and fill of the time plots).
+    QQmlEngine engine;
+    QQmlComponent component(&engine);
+    component.setData("import QtQuick\nimport StyxMTR\nQtObject {"
+                      " property color curve: ScopeSchemes.plotCurve('user:Mitternacht');"
+                      " property color heat: ScopeSchemes.plotCurve('heat');"
+                      " property int count: ScopeSchemes.names.length }",
+                      QUrl());
+    std::unique_ptr<QObject> object(component.create());
+    QVERIFY2(object, qPrintable(component.errorString()));
+    QCOMPARE(object->property("curve").value<QColor>(), schemes->plotCurve(QStringLiteral("user:Mitternacht")));
+    QCOMPARE(object->property("heat").value<QColor>(), QColor(254, 124, 0));
+    QCOMPARE(object->property("count").toInt(), schemes->names().size());
+
+    // Deleted: file gone, choice falls back to Default.
+    QCOMPARE(schemes->remove(QStringLiteral("Mitternacht")), QString());
+    QVERIFY(!QFileInfo::exists(folder.filePath(QStringLiteral("Mitternacht.json"))));
+    QVERIFY(!schemes->remove(QStringLiteral("Mitternacht")).isEmpty());
+    QCOMPARE(schemes->palette(QStringLiteral("user:Mitternacht")).map,
+             app::builtinPalette(QStringLiteral("default")).map);
+
+    // Leave the folder empty for the following tests.
+    for (const QString& name : schemes->names()) {
+        QCOMPARE(schemes->remove(name), QString());
+    }
+    QFile::remove(folder.filePath(QStringLiteral("kaputt.json")));
+    QFile::remove(folder.filePath(QStringLiteral("zweimal.json")));
+    schemes->reload();
+    QVERIFY(schemes->names().isEmpty());
 }
 
 // Spectrogram: the newest column stands on the left, time runs to the right.
@@ -90,7 +305,7 @@ void TstApp::spectrogramRunsRight() {
         QPainter painter(&canvas);
         trace.paint(&painter);
     }
-    const QRgb loud = app::scopePaletteAt(1.0, app::ScopeColors::Default);
+    const QRgb loud = app::paletteAt(app::builtinPalette(QStringLiteral("default")), 1.0);
     QCOMPARE(canvas.pixel(0, 50), loud);
     QVERIFY(canvas.pixel(99, 50) != loud);
 }

@@ -1,25 +1,48 @@
 #pragma once
 
 // Colour schemes of the band scope displays: band scope, Detail, AF, beacon
-// waterfall; S-Plot and MM beacon (LinePlot.qml) follow the same name. "default"
-// is the PlutoTRX palette, "heat" the colour bar of a classic spectrogram
-// (black - violet - red - orange - yellow - white).
+// waterfall; S-Plot and MM beacon (LinePlot.qml) follow the same choice.
+// Built in are "default" (the PlutoTRX palette) and "heat" (the colour bar of
+// a classic spectrogram: black - violet - red - orange - yellow - white). Own
+// schemes come from files (scope_schemes.h).
 
 #include <QColor>
 #include <QRgb>
 #include <QString>
 
+#include <cstddef>
+#include <vector>
+
 namespace styxmtr::app {
 
-enum class ScopeColors { Default, Heat };
+// Most colours a scheme keeps; longer lists (import) are sampled down.
+inline constexpr std::size_t kMaxSchemeColors = 16;
 
-// Unknown names count as "default".
-ScopeColors scopeColorsOf(const QString& name);
+// A colour scheme: the colormap as colours at equal spacing from 0 to 1 (at
+// least two), the trace of the spectrum (grid and fill are derived from it),
+// and trace and fill of the time plots in scope style.
+struct ScopePalette {
+    std::vector<QRgb> map;
+    QColor curve;
+    QColor plotCurve;
+    QColor plotArea;
+};
 
-// Colour at position t (0..1) of the colormap, linear in RGB between the support points.
-QRgb scopePaletteAt(double t, ScopeColors colors);
+// "default" or "heat"; any other name counts as "default".
+ScopePalette builtinPalette(const QString& id);
 
-// Curve of the spectrum; fill and grid are derived from it.
-QColor scopeCurveColor(ScopeColors colors);
+// An own scheme: the time plots take the trace colour, the fill with alpha 0x45
+// as in Heat. An invalid curve colour becomes the colour at 0.75 of the map.
+ScopePalette userPalette(std::vector<QRgb> map, QColor curve);
+
+// Colour at t (0..1), linear in RGB between neighbouring colours, rounded per channel.
+QRgb mapAt(const std::vector<QRgb>& map, double t);
+inline QRgb paletteAt(const ScopePalette& palette, double t) {
+    return mapAt(palette.map, t);
+}
+
+// At most kMaxSchemeColors colours: a longer list is sampled evenly along its
+// own gradient, so first and last colour stay.
+std::vector<QRgb> condensed(const std::vector<QRgb>& map);
 
 } // namespace styxmtr::app

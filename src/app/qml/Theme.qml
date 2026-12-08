@@ -27,7 +27,7 @@ QtObject {
         // Spectrum smoothing as in PlutoTRX: off, low, mid (default), high.
         property string smoothing: "mid"
         // Colour scheme of all band scope displays (Bandscope > Colors):
-        // "default" (PlutoTRX) or "heat" (scope_colors.cpp).
+        // "default" (PlutoTRX), "heat" or "user:<name>" (scope_schemes.h).
         property string scopeColors: "default"
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.

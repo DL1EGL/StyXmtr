@@ -44,6 +44,10 @@ Canvas {
         target: Theme.store
         function onScopeColorsChanged() { plot.requestPaint() }
     }
+    Connections {
+        target: ScopeSchemes
+        function onChanged() { plot.requestPaint() }
+    }
 
     onPaint: {
         const ctx = getContext("2d")
@@ -134,9 +138,10 @@ Canvas {
             ctx.stroke()
             ctx.setLineDash([])
         }
-        const heat = Theme.store.scopeColors === "heat"
+        // Trace and fill of the colour scheme (scope_colors.cpp, scope_schemes.cpp).
+        const scheme = Theme.store.scopeColors
         if (scopeStyle && shown.length > 1) {
-            ctx.fillStyle = heat ? "#45fe7c00" : "rgba(40, 140, 220, 0.27)"
+            ctx.fillStyle = ScopeSchemes.plotArea(scheme)
             ctx.beginPath()
             ctx.moveTo(xOf(shown[0].t), bottom)
             shown.forEach(s => ctx.lineTo(xOf(s.t), yOf(s.v)))
@@ -144,7 +149,7 @@ Canvas {
             ctx.closePath()
             ctx.fill()
         }
-        ctx.strokeStyle = scopeStyle ? (heat ? "#fe7c00" : "rgb(120, 210, 255)") : lineColor
+        ctx.strokeStyle = scopeStyle ? ScopeSchemes.plotCurve(scheme) : lineColor
         ctx.lineWidth = scopeStyle ? 1 : 1.5
         ctx.beginPath()
         shown.forEach((s, i) => {

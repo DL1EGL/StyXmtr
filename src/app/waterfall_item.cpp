@@ -1,5 +1,6 @@
 #include "app/waterfall_item.h"
 #include "app/scope_colors.h"
+#include "app/scope_schemes.h"
 #include "app/spectrum_smoothing.h"
 
 #include <QLocale>
@@ -51,16 +52,22 @@ WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     setAntialiasing(true);
     setOpaquePainting(true);
     setFillColor(QColor(4, 6, 18));
+    // An own scheme was saved or deleted: take its new colours.
+    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, [this] {
+        if (colors_.startsWith(QStringLiteral("user:"))) {
+            recolor();
+        }
+    });
     buildPalette();
     clock_.start();
 }
 
 void WaterfallItem::buildPalette() {
-    const ScopeColors scheme = scopeColorsOf(colors_);
+    const ScopePalette scheme = ScopeSchemes::instance()->palette(colors_);
     for (int level = 0; level <= kMaxLevel; ++level) {
-        palette_[std::size_t(level)] = scopePaletteAt(double(level) / kMaxLevel, scheme);
+        palette_[std::size_t(level)] = paletteAt(scheme, double(level) / kMaxLevel);
     }
-    curveColor_ = scopeCurveColor(scheme);
+    curveColor_ = scheme.curve;
 }
 
 void WaterfallItem::setColors(const QString& colors) {
@@ -68,6 +75,10 @@ void WaterfallItem::setColors(const QString& colors) {
         return;
     }
     colors_ = colors;
+    recolor();
+}
+
+void WaterfallItem::recolor() {
     buildPalette();
     history_ = QImage(); // on the next paint, from the levels in the new colours
     Q_EMIT colorsChanged();

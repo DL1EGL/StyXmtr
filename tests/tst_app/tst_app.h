@@ -81,6 +81,7 @@
 #include "app/hsmodem_feed.h"
 #include "app/mm_page.h"
 #include "app/scope_colors.h"
+#include "app/scope_schemes.h"
 #include "app/trace_item.h"
 #include "app/waterfall_item.h"
 #include "core/bands.h"
@@ -422,6 +423,7 @@ private Q_SLOTS:
     void micMonitorPlaysWithoutTransmitting();
     void traceRowsFollowHeight();
     void scopeColorsRecolor();
+    void ownColorSchemes();
     void spectrogramRunsRight();
     void waveformRunsRight();
     void lastConnectionIsRestored();

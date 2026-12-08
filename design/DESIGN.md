@@ -173,8 +173,8 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 |---|---|---|---|
 | scopeBackground | `#060a1a` | waterfall_item.cpp:288 | background of spectrum and waterfall |
 | scopeFill | `#040612` | waterfall_item.cpp:53 | fill color of the item |
-| scopeCurve | `#78d2eb` | scope_colors.cpp:58 | spectrum trace (color scheme Default) |
-| scopeCurveHeat | `#fe7c00` | scope_colors.cpp:58 | spectrum trace in the color scheme Heat; grid and fill derived from it as for scopeCurve |
+| scopeCurve | `#78d2eb` | scope_colors.cpp:37 | spectrum trace (color scheme Default) |
+| scopeCurveHeat | `#fe7c00` | scope_colors.cpp:34 | spectrum trace in the color scheme Heat; grid and fill derived from it as for scopeCurve |
 | scopeGrid | `#1a78d2eb` | trace color, alpha 0.10 | horizontal grid |
 | scopeFillTop / scopeFillBottom | `#b378d2eb` / `#3878d2eb` | alpha 0.70 / 0.22 | gradient under the trace |
 | scopeHold | `#99ffffff` | waterfall_item.cpp:723 | max hold line in the spectrum, 1 px without fill |
@@ -191,13 +191,15 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 | waveCurve / waveTriggered | `#78d2ff` / `#78e6a0` | trace_item.cpp:439 | oscilloscope trace |
 | plotScopeArea / plotScopeFrame | `#0a0e1a` / `#283246` | LinePlot.qml:60, 63 | time plot in scope style |
 | plotAnchorLine / plotTickLine / plotTickText | `#96ffc857` / `#29ffffff` / `#aab4c8` | LinePlot.qml:114, 119 | scale of the time plot |
-| plotArea / plotCurve / plotValueText | `#45288cdc` / `#78d2ff` / `#c8d2e1` | LinePlot.qml:139, 147, 159 | fill, trace, values |
-| plotAreaHeat / plotCurveHeat | `#45fe7c00` / `#fe7c00` | LinePlot.qml:139, 147 | fill and trace in the color scheme Heat (S-Plot, MM beacon, Baken-Sync.) |
+| plotArea / plotCurve / plotValueText | `#45288cdc` / `#78d2ff` / `#c8d2e1` | scope_colors.cpp:37; LinePlot.qml:159 | fill, trace, values |
+| plotAreaHeat / plotCurveHeat | `#45fe7c00` / `#fe7c00` | scope_colors.cpp:34 | fill and trace in the color scheme Heat (S-Plot, MM beacon, Baken-Sync.) |
 | edgeTagBg / edgeTagText | `#ffffff` / `#10131a` | RigControls.qml:44, 56 | edge tag in the beacon waterfall |
 
 **Color schemes** (requested by the author, 5 Dec 2026): the combo box "Colors" in the Bandscope section under Window, stored as `ui/scopeColors` (Theme.qml). It applies to all band scope displays: the large waterfall with spectrum, Detail, AF including the spectrogram, the beacon waterfall, and to the time plots in scope style (S-Plot, MM beacon, Baken-Sync.). A scheme covers the colormap, the spectrum trace (with grid and fill derived from it) and trace and fill of the time plots; background, scales and markers stay the same. When you switch, the lines already in the waterfall change color as well (scope_colors.cpp; waterfall_item.cpp, `setColors`; trace_item.cpp, `setColors`).
 
-**Waterfall colormap Default** (`color.waterfallStops`, `color.waterfallLut161`): five stops, linear in RGB, rounded per channel (scope_colors.cpp:18-20).
+**Own color schemes** (requested by the author, 8 Dec 2026; concept KONZEPT_StyXmtr_Farbschemata.md, stage F1 built): besides Default and Heat the user can keep any number of own schemes, one JSON file each in `~/StyXmtr/ColorSchemes/` (no registry), format as the colormaps of SDR++: `name`, `author`, `map` (2 to 16 colors `#RRGGBB` at equal spacing from 0 to 1), plus `curve`, the spectrum trace, freely chosen; missing, it is the color at 0.75 of the map. The time plots take the trace as their trace and, with alpha `0x45` as in Heat, as their fill. The choice is stored as `user:<name>` in `ui/scopeColors`; a missing or broken scheme falls back to Default. SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (`.pal`, `R;G;B` per line) can be imported; longer lists are sampled down to 16 colors. The colors in these files are user data, not design colors, so they need no token. Default and Heat mix their colors exactly as the tables `color.waterfallLut161` and `color.waterfallLutHeat161` (tst_app compares them). (scope_schemes.cpp, `ScopeSchemes`; LinePlot.qml asks `ScopeSchemes.plotCurve` and `plotArea`.) Still missing: the own schemes in "Colors" (F2) and the editor as a page of its own in the settings (F3).
+
+**Waterfall colormap Default** (`color.waterfallStops`, `color.waterfallLut161`): five stops, linear in RGB, rounded per channel (scope_colors.cpp:13-15).
 
 | t | RGB | Hex |
 |---|---|---|
@@ -207,7 +209,7 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 | 0.75 | 232, 200, 60 | `#e8c83c` |
 | 1.00 | 255, 255, 235 | `#ffffeb` |
 
-**Waterfall colormap Heat** (`color.waterfallStopsHeat`, `color.waterfallLutHeat161`): eleven stops 0.1 apart, linear in RGB, measured on the color bar of the author's reference picture (spectrogram black, violet, magenta, red, orange, yellow, white; at most 19 off per channel; scope_colors.cpp:24-28).
+**Waterfall colormap Heat** (`color.waterfallStopsHeat`, `color.waterfallLutHeat161`): eleven stops 0.1 apart, linear in RGB, measured on the color bar of the author's reference picture (spectrogram black, violet, magenta, red, orange, yellow, white; at most 19 off per channel; scope_colors.cpp:19-24).
 
 | t | RGB | Hex |
 |---|---|---|

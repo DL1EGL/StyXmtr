@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Eigene Farbschemata, Stufe F1 (Datenschicht)
+
+- **Was**: Ein Farbschema ist jetzt ein Datensatz statt einer festen Auswahl: Farbliste in gleichem Abstand und Kurvenfarbe (`ScopePalette`, scope_colors.cpp). Default und Heat bleiben eingebaut und mischen genau wie die Tabellen `color.waterfallLut161` und `color.waterfallLutHeat161`. Eigene Schemata liegen als JSON-Dateien im Format der SDR++-Farbkarten in `~/StyXmtr/ColorSchemes/` (`ScopeSchemes`), mit frei wählbarer Kurvenfarbe; Import von SDR++-JSON und WSJT-X/JS8Call-`.pal`, Export als JSON. Die Zeitplots (LinePlot.qml) nehmen Kurve und Füllung aus dem Schema statt fest nach „heat“ zu fragen; ihre Farben stehen jetzt in scope_colors.cpp, die Quellverweise in 3.4 und gen_tokens.py sind nachgezogen. Beschrieben in 3.4 („Own color schemes“). Kein neues Token, keine neue Komponente; die Farben in den Dateien sind Daten des Anwenders.
+- **Warum**: Wunsch des Nutzers, beliebig viele eigene Farbschemata unter einem Namen zu speichern. Kurvenfarbe frei wählbar nach seiner Entscheidung. Auswahl in „Colors“ (F2) und Editor als eigene Seite der Einstellungen (F3) folgen.
+
 ## 08.12.2026: Zoomstufen in der Liste „Modus“, Speichertasten nehmen den Ausschnitt mit
 
 - **Was**: Die Auswahl „Modus“ im Bereich Bandscope bietet nach „CENT (centre)“ und „FIX (fixed edges)“ auch „FIX x2“ bis „FIX x16“ an, nur die Stufen aus `scope_zooms`. Sie setzt Modus und Zoom; „FIX (fixed edges)“ heißt 1x. Die Zoom-Auswahl bleibt und zeigt dieselbe Stufe. Die Box bleibt 136 breit. Außerdem springen die Speichertasten wie die VFO-Tasten: Liegt die abgerufene Frequenz außerhalb des Ausschnitts, folgt er ihr (`set_frequency` mit `jump`, auch über MIDI und rigctld). Beschrieben in 5.10. Kein neues Token, keine neue Komponente.

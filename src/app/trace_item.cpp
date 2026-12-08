@@ -1,5 +1,6 @@
 #include "app/trace_item.h"
 #include "app/scope_colors.h"
+#include "app/scope_schemes.h"
 #include "app/spectrum_smoothing.h"
 
 #include <QLocale>
@@ -30,17 +31,23 @@ TraceItem::TraceItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     setOpaquePainting(true);
     setFillColor(QColor(10, 12, 20));
     connect(this, &TraceItem::styleChanged, this, [this] { update(); });
+    // An own scheme was saved or deleted: take its new colours.
+    connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, [this] {
+        if (colors_.startsWith(QStringLiteral("user:"))) {
+            recolor();
+        }
+    });
     buildPalette();
 }
 
 // 256 colours per scheme; the ring remembers the level per pixel, so that
 // another scheme also recolours the old rows.
 void TraceItem::buildPalette() {
-    const ScopeColors scheme = scopeColorsOf(colors_);
+    const ScopePalette scheme = ScopeSchemes::instance()->palette(colors_);
     for (int i = 0; i < 256; ++i) {
-        palette_[std::size_t(i)] = scopePaletteAt(double(i) / 255.0, scheme);
+        palette_[std::size_t(i)] = paletteAt(scheme, double(i) / 255.0);
     }
-    curveColor_ = scopeCurveColor(scheme);
+    curveColor_ = scheme.curve;
 }
 
 void TraceItem::setColors(const QString& colors) {
@@ -48,6 +55,10 @@ void TraceItem::setColors(const QString& colors) {
         return;
     }
     colors_ = colors;
+    recolor();
+}
+
+void TraceItem::recolor() {
     buildPalette();
     if (!history_.isNull() && stages_.size() == std::size_t(history_.width()) * kHistoryRows) {
         for (int y = 0; y < kHistoryRows; ++y) {

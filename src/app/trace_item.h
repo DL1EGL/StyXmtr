@@ -53,7 +53,7 @@ class TraceItem : public QQuickPaintedItem {
     // changes (centre of the IF after tuning), it starts over.
     Q_PROPERTY(double smoothing MEMBER smoothing_ NOTIFY styleChanged)
     Q_PROPERTY(double smoothKey MEMBER smoothKey_ NOTIFY styleChanged)
-    // Colour scheme (Bandscope > Colors): "default" or "heat" (scope_colors.h).
+    // Colour scheme (Bandscope > Colors): "default", "heat" or "user:<name>" (scope_schemes.h).
     Q_PROPERTY(QString colors READ colors WRITE setColors NOTIFY styleChanged)
     // Shown section as fractions of the delivered width (span slider of the
     // Detail view); the marker remains a fraction of the whole width.
@@ -98,6 +98,8 @@ private:
 
     QByteArray points_;
     void buildPalette();
+    // New palette, also for the rows already drawn.
+    void recolor();
     QImage history_; // ring: row next_ is the next one to be written
     std::vector<unsigned char> stages_; // level 0..255 per pixel of the ring
     std::array<QRgb, 256> palette_{};

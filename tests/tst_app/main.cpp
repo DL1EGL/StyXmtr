@@ -33,6 +33,8 @@ void TstApp::initTestCase() {
     // own, never in the user's.
     QVERIFY(configDir_.isValid());
     qputenv("PLUTOTRX_CONFIG", QDir(configDir_.path()).filePath(QStringLiteral("config.json")).toLocal8Bit());
+    // Own colour schemes likewise: never the user's folder.
+    app::ScopeSchemes::instance()->setFolder(QDir(configDir_.path()).filePath(QStringLiteral("ColorSchemes")));
 }
 
 int main(int argc, char* argv[]) {

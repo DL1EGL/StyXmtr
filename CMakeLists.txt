@@ -438,6 +438,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/waterfall_item.h src/app/waterfall_item.cpp
         src/app/trace_item.h src/app/trace_item.cpp
         src/app/scope_colors.h src/app/scope_colors.cpp
+        src/app/scope_schemes.h src/app/scope_schemes.cpp
         src/app/ui_fonts.h
 )
 set_source_files_properties(src/app/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)

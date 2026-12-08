@@ -110,8 +110,8 @@ FUSION = json.loads((ROOT / "tools" / "fusion_derived.json").read_text(encoding=
 SCOPE = [
     ("scopeBackground", "#060a1a", "Grund Spektrum/Wasserfall (QColor 6,10,26)", "waterfall_item.cpp:288,439; trace_item.cpp:181"),
     ("scopeFill", "#040612", "setFillColor (unter dem Grund, 4,6,18)", "waterfall_item.cpp:53"),
-    ("scopeCurve", "#78d2eb", "Spektrumkurve und Basis von Fuellung/Gitter (120,210,235)", "scope_colors.cpp:58"),
-    ("scopeCurveHeat", "#fe7c00", "Spektrumkurve im Farbschema Heat (254,124,0), Fuellung/Gitter davon abgeleitet", "scope_colors.cpp:58"),
+    ("scopeCurve", "#78d2eb", "Spektrumkurve und Basis von Fuellung/Gitter (120,210,235)", "scope_colors.cpp:37"),
+    ("scopeCurveHeat", "#fe7c00", "Spektrumkurve im Farbschema Heat (254,124,0), Fuellung/Gitter davon abgeleitet", "scope_colors.cpp:34"),
     ("scopeGrid", "#1a78d2eb", "Pegelgitter alle 6 dB = scopeCurve mit Alpha 0.10", "waterfall_item.cpp:447-449"),
     ("scopeFillTop", "#b378d2eb", "Fuellung oben (am Rauschboden) = scopeCurve Alpha 0.70", "waterfall_item.cpp:490-491"),
     ("scopeFillBottom", "#3878d2eb", "Fuellung unten = scopeCurve Alpha 0.22", "waterfall_item.cpp:492-493"),
@@ -138,19 +138,19 @@ SCOPE = [
     ("plotAnchorLine", "#96ffc857", "LinePlot S9-Linie rgba(255,200,87,0.59)", "LinePlot.qml:114"),
     ("plotTickLine", "#29ffffff", "LinePlot Tick-Linie rgba(255,255,255,0.16)", "LinePlot.qml:114"),
     ("plotTickText", "#aab4c8", "LinePlot Tick-Text rgb(170,180,200)", "LinePlot.qml:119"),
-    ("plotArea", "#45288cdc", "LinePlot Flaeche rgba(40,140,220,0.27)", "LinePlot.qml:139"),
-    ("plotCurve", "#78d2ff", "LinePlot Kurve scopeStyle rgb(120,210,255)", "LinePlot.qml:147"),
-    ("plotAreaHeat", "#45fe7c00", "LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)", "LinePlot.qml:139"),
-    ("plotCurveHeat", "#fe7c00", "LinePlot Kurve im Farbschema Heat", "LinePlot.qml:147"),
+    ("plotArea", "#45288cdc", "LinePlot Flaeche rgba(40,140,220,0.27)", "scope_colors.cpp:37"),
+    ("plotCurve", "#78d2ff", "LinePlot Kurve scopeStyle rgb(120,210,255)", "scope_colors.cpp:37"),
+    ("plotAreaHeat", "#45fe7c00", "LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)", "scope_colors.cpp:34"),
+    ("plotCurveHeat", "#fe7c00", "LinePlot Kurve im Farbschema Heat", "scope_colors.cpp:34"),
     ("plotValueText", "#c8d2e1", "LinePlot Werte innen rgb(200,210,225)", "LinePlot.qml:159"),
     ("edgeTagBg", "#ffffff", "EdgeTag im Bakenwasserfall", "RigControls.qml:44"),
     ("edgeTagText", "#10131a", "EdgeTag-Text", "RigControls.qml:56"),
 ]
 
-# Waterfall palette Default, 5 stops, linear in RGB, 161 levels (scope_colors.cpp:18-20)
+# Waterfall palette Default, 5 stops, linear in RGB, 161 levels (scope_colors.cpp:13-15)
 WATERFALL_STOPS = [(0.00, "#060a1a"), (0.25, "#0e2e78"), (0.50, "#1a8caa"), (0.75, "#e8c83c"), (1.00, "#ffffeb")]
 # Colour scheme Heat (Band scope > Colors): measured from the colour bar of a reference
-# image, 11 stops at a spacing of 0.1 (scope_colors.cpp:24-28)
+# image, 11 stops at a spacing of 0.1 (scope_colors.cpp:19-24)
 WATERFALL_STOPS_HEAT = [(0.0, "#000000"), (0.1, "#000042"), (0.2, "#2e006e"), (0.3, "#6e0080"), (0.4, "#a6006e"),
                         (0.5, "#d20040"), (0.6, "#f00000"), (0.7, "#fe7c00"), (0.8, "#ffd817"), (0.9, "#fffe86"),
                         (1.0, "#ffffff")]
