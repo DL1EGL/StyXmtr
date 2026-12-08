@@ -562,7 +562,7 @@ private:
         lastMemory_ = index;
         const QJsonObject slot = slots[index].toObject();
         const rigctld::Outcome tuned = rigCall(
-            [&] { radio_.setFrequency(slot.value(QStringLiteral("hz")).toDouble()); });
+            [&] { radio_.setFrequency(slot.value(QStringLiteral("hz")).toDouble(), true); });
         if (tuned != rigctld::Outcome::Ok) {
             return tuned;
         }

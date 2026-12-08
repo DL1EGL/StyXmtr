@@ -67,7 +67,7 @@ RowLayout {
     // Recall: first frequency and mode, then filter and NR. Older keys without
     // this data leave filter and NR as they are.
     function recall(slot) {
-        radio.setFrequency(slot.hz)
+        radio.setFrequency(slot.hz, true) // jump: a zoomed bandscope follows
         if (slot.mode && slot.mode !== radio.mode)
             radio.setMode(slot.mode)
         if (dataModes.indexOf(slot.mode || radio.mode) >= 0)

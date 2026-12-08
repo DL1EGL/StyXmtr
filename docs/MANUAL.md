@@ -363,7 +363,9 @@ allows: up to ±250 kHz at 0.768 MS/s, ±500 kHz at 1.344 MS/s, ±750 kHz at
 widest span that still fits and returns to your choice at the higher rate.
 
 In FIX mode you can also **zoom in**, with the *Zoom* list in the Bandscope
-section (5.3). The bandscope then shows only part of the fixed span, a quarter
+section (5.3), or straight from the *Mode* list: *FIX x2* to *FIX x16* switch to
+FIX with that zoom level, plain *FIX (fixed edges)* means 1x. Both lists always
+show the same level. The bandscope then shows only part of the fixed span, a quarter
 at *4x*. A horizontal bar appears at the bottom of the bandscope, just above
 the band plan. Its handle shows which part you are looking at. Drag it, click
 next to it or turn the mouse wheel over the bar, and the view moves along. A
@@ -381,7 +383,8 @@ on it as usual.
 The VFO buttons *VFO A*, *VFO B*, *A = B*, *B = A* and *A ⇄ B* are different:
 they jump to another frequency. If it lies outside the view, the view jumps
 along and puts the VFO in the middle, as far as the edges allow. If it lies
-inside the view, the view stays where it is.
+inside the view, the view stays where it is. The memory keys *M1*, *M2* and so
+on do the same, also when you recall them through MIDI or rigctld.
 
 Zooming also makes the resolution finer. StyXmtr computes the spectrum for the
 view afresh, so at *16x* the frequency points sit sixteen times closer. That

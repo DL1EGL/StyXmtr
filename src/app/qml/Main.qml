@@ -1098,14 +1098,29 @@ ApplicationWindow {
                             Layout.row: frequencyRow.narrow ? 1 : 0
                             Layout.column: 0
                             spacing: 8
+                            // Mode and zoom in one list: FIX x2 to FIX x16 set FIX with
+                            // that zoom, FIX alone sets zoom 1x. Only the steps the service
+                            // offers (scope_zooms); the Zoom list in Bandscope shows the same.
                             CtlChoice {
+                                objectName: "scopeModeChoice"
                                 label: qsTr("Modus")
                                 labelWidth: -1
                                 boxWidth: 136
-                                options: [["center", "CENT (centre)"], ["fixed", "FIX (fixed edges)"]]
-                                value: window.scopeValue("scope_mode", "fixed")
+                                readonly property string zoom: window.scopeValue("scope_zoom", "1x")
+                                options: [["center", "CENT (centre)"], ["fixed", "FIX (fixed edges)"]].concat(
+                                    window.scopeValue("scope_zooms", ["1x"]).filter(z => z !== "1x")
+                                        .map(z => ["fixed:" + z, "FIX x" + z.replace("x", "")]))
+                                value: !frequencyRow.fixed ? "center" : (zoom === "1x" ? "fixed" : "fixed:" + zoom)
                                 available: frequencyRow.has("scope_mode")
-                                onChosen: v => window.radio.setScope("scope_mode", v)
+                                onChosen: v => {
+                                    if (v === "center") {
+                                        window.radio.setScope("scope_mode", "center")
+                                        return
+                                    }
+                                    window.radio.setScope("scope_mode", "fixed")
+                                    if (frequencyRow.has("scope_zoom"))
+                                        window.radio.setScope("scope_zoom", v === "fixed" ? "1x" : v.slice(6))
+                                }
                             }
                             CtlChoice {
                                 objectName: "spanBox"

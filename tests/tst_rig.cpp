@@ -1921,6 +1921,24 @@ private Q_SLOTS:
         call(*f.rig, "set_vfo", {Value::string("vfo_a")});
         QVERIFY(std::abs(call(*f.rig, "scope_settings").get("scope_zoom_pos").asDouble() - shifted) < 1e-9);
 
+        // A memory recall (set_frequency with jump) is a jump too; without jump
+        // the section stays, as for tuning.
+        const double memoryHz = kDial + 30'000.0;
+        const double memoryPos = (memoryHz - low) / (high - low);
+        call(*f.rig, "set_scope", {Value::string("scope_zoom_pos"), Value::number(0.0)});
+        const double leftPos = call(*f.rig, "scope_settings").get("scope_zoom_pos").asDouble();
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(memoryHz))});
+        QVERIFY(std::abs(call(*f.rig, "scope_settings").get("scope_zoom_pos").asDouble() - leftPos) < 1e-9);
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(vfoHz)), Value::boolean(true)});
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(memoryHz)), Value::boolean(true)});
+        QVERIFY(std::abs(call(*f.rig, "scope_settings").get("scope_zoom_pos").asDouble() - memoryPos) < 1e-9);
+        waitSweeps(4);
+        QVERIFY(std::abs((f.sweep().get("low_hz").asDouble() + f.sweep().get("high_hz").asDouble()) / 2.0 -
+                         memoryHz) < 1.0);
+        // Inside the section: it stays.
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(memoryHz + 1'000.0)), Value::boolean(true)});
+        QVERIFY(std::abs(call(*f.rig, "scope_settings").get("scope_zoom_pos").asDouble() - memoryPos) < 1e-9);
+
         // Dragging the bar: coarse for the time being, the chosen resolution stays
         // and the image keeps coming.
         call(*f.rig, "set_scope", {Value::string("scope_resolution"), Value::string("fine")});

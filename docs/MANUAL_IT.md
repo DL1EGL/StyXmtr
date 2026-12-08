@@ -380,7 +380,9 @@ la frequenza, StyXmtr prende la porzione più larga che ci sta ancora e torna
 alla sua scelta con la frequenza più alta.
 
 In modo FIX può anche **ingrandire** con l'elenco *Zoom* della sezione
-Bandscope (5.3). Il Bandscope mostra allora solo una parte della porzione
+Bandscope (5.3) oppure direttamente nell'elenco *Modo*: da *FIX x2* a *FIX x16*
+attivano FIX con quel livello di zoom, *FIX (fixed edges)* da solo vale 1x. I
+due elenchi mostrano sempre lo stesso livello. Il Bandscope mostra allora solo una parte della porzione
 fissa, a *4x* un quarto. In basso nel Bandscope, subito sopra il piano di
 banda, compare una barra orizzontale. Il suo cursore indica quale parte sta
 guardando. Lo trascini, clicchi accanto o giri la rotella del mouse sopra la
@@ -400,7 +402,8 @@ frequenza della vista, ci clicchi sopra come al solito.
 Con i tasti del VFO *VFO A*, *VFO B*, *A = B*, *B = A* e *A ⇄ B* è diverso:
 saltano su un'altra frequenza. Se questa cade fuori dalla vista, la vista salta
 insieme e mette il VFO al centro, per quanto lo permettono i bordi. Se cade
-dentro la vista, la vista resta dov'è.
+dentro la vista, la vista resta dov'è. I tasti memoria *M1*, *M2* e così via
+fanno lo stesso, anche quando li richiama via MIDI o rigctld.
 
 Con lo zoom anche la risoluzione diventa più fine. StyXmtr ricalcola lo spettro
 per la vista, e a *16x* i punti di frequenza sono sedici volte più fitti. Così

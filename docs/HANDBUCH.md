@@ -378,7 +378,9 @@ die Rate, nimmt StyXmtr die breiteste Spanne, die noch passt, und kehrt mit der
 höheren Rate zu Ihrer Wahl zurück.
 
 Im Modus FIX können Sie außerdem **hineinzoomen**, mit der Auswahl *Zoom* im
-Bereich Bandscope (5.3). Das Bandscope zeigt dann nur einen Teil des festen
+Bereich Bandscope (5.3) oder gleich in der Liste *Modus*: *FIX x2* bis *FIX x16*
+schalten FIX mit dieser Zoomstufe ein, *FIX (fixed edges)* allein steht für 1x.
+Beide Listen zeigen immer dieselbe Stufe. Das Bandscope zeigt dann nur einen Teil des festen
 Ausschnitts, bei *4x* also ein Viertel. Unten im Bandscope, direkt über dem
 Bandplan, erscheint eine waagerechte Leiste. Ihr Griff zeigt, welchen Teil Sie
 gerade sehen. Ziehen Sie ihn, klicken Sie neben ihn oder drehen Sie das Mausrad
@@ -397,7 +399,9 @@ Ausschnitt stimmen Sie wie gewohnt mit einem Klick ins Bild ab.
 Anders bei den VFO-Tasten *VFO A*, *VFO B*, *A = B*, *B = A* und *A ⇄ B*: Sie
 springen auf eine andere Frequenz. Liegt die außerhalb des Ausschnitts, springt
 der Ausschnitt mit und stellt den VFO in die Mitte, so weit die Kanten es
-zulassen. Liegt sie im Ausschnitt, bleibt er, wo er ist.
+zulassen. Liegt sie im Ausschnitt, bleibt er, wo er ist. Genauso verhalten sich
+die Speichertasten *M1*, *M2* und so weiter, auch wenn Sie sie über MIDI oder
+rigctld abrufen.
 
 Mit dem Zoom wird auch die Auflösung feiner. StyXmtr rechnet das Spektrum für
 den Ausschnitt neu, bei *16x* liegen die Frequenzpunkte sechzehnmal enger. So

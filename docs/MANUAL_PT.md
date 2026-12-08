@@ -369,7 +369,9 @@ amostragem** permite: até ±250 kHz a 0,768 MS/s, ±500 kHz a 1,344 MS/s,
 trecho mais largo que ainda cabe e volta à sua escolha com a taxa mais alta.
 
 No modo FIX também pode **ampliar** com a lista *Zoom* da secção Bandscope
-(5.3). O Bandscope mostra então só uma parte do trecho fixo, com *4x* um
+(5.3) ou diretamente na lista *Modo*: *FIX x2* a *FIX x16* ligam o FIX com
+esse nível de zoom, *FIX (fixed edges)* sozinho corresponde a 1x. As duas listas
+mostram sempre o mesmo nível. O Bandscope mostra então só uma parte do trecho fixo, com *4x* um
 quarto. Em baixo no Bandscope, logo acima do plano de banda, aparece uma barra
 horizontal. O seu cursor indica que parte está a ver. Arraste-o, clique ao lado
 ou rode a roda do rato sobre a barra, e a vista desloca-se. Um duplo clique na
@@ -387,7 +389,8 @@ clique nela como de costume.
 Com os botões do VFO *VFO A*, *VFO B*, *A = B*, *B = A* e *A ⇄ B* é diferente:
 saltam para outra frequência. Se esta ficar fora da vista, a vista salta junto
 e põe o VFO ao centro, tanto quanto os bordos permitem. Se ficar dentro da
-vista, a vista fica onde está.
+vista, a vista fica onde está. As teclas de memória *M1*, *M2* e assim por
+diante fazem o mesmo, também quando as chama por MIDI ou rigctld.
 
 Com o zoom a resolução também fica mais fina. O StyXmtr calcula de novo o
 espetro para a vista, e com *16x* os pontos de frequência ficam dezasseis vezes

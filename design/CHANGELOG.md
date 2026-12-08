@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Zoomstufen in der Liste „Modus“, Speichertasten nehmen den Ausschnitt mit
+
+- **Was**: Die Auswahl „Modus“ im Bereich Bandscope bietet nach „CENT (centre)“ und „FIX (fixed edges)“ auch „FIX x2“ bis „FIX x16“ an, nur die Stufen aus `scope_zooms`. Sie setzt Modus und Zoom; „FIX (fixed edges)“ heißt 1x. Die Zoom-Auswahl bleibt und zeigt dieselbe Stufe. Die Box bleibt 136 breit. Außerdem springen die Speichertasten wie die VFO-Tasten: Liegt die abgerufene Frequenz außerhalb des Ausschnitts, folgt er ihr (`set_frequency` mit `jump`, auch über MIDI und rigctld). Beschrieben in 5.10. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Der Zoom soll sich in einem Griff mit dem Modus wählen lassen. Ein Speicherabruf ist ein Sprung wie eine VFO-Taste, und die Frequenz lag sonst unsichtbar neben dem Ausschnitt.
+
 ## 08.12.2026: Tune-Tasten mit fester Breite
 
 - **Was**: Die sieben Signaltasten im Bereich Tune sind gleich breit und fest: so breit wie die längste Beschriftung plus 16, mindestens 96. Sie wachsen nicht mehr mit dem Fenster; der Platz rechts bleibt frei wie im Bereich Bandscope. Die Spalten haben `Layout.fillWidth: false`, die Tasten `Layout.preferredWidth`. Beschrieben in 3.8 (Maße). Kein neues Token, keine neue Komponente.

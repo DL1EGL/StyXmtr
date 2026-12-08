@@ -1032,6 +1032,18 @@ void TstApp::mainWindowZoom() {
         QTRY_VERIFY_WITH_TIMEOUT(std::abs(bar->property("position").toDouble() + 0.0625 - atVfo) < 0.002, 3000);
         QTest::qWait(500); // no delayed position of the bar of its own
         QVERIFY(std::abs(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() - atVfo) < 0.002);
+        // Memory recall (jump): the section follows the VFO and is remembered,
+        // plain tuning leaves it where it is.
+        bar->setProperty("position", 0.0);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            std::abs(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() - 0.0625) < 1e-9, 3000);
+        const double recallHz = radio.frequencyHz();
+        radio.setFrequency(recallHz + 1000.0);
+        QVERIFY(std::abs(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() - 0.0625) < 1e-9);
+        radio.setFrequency(recallHz, true);
+        QVERIFY(std::abs(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() - atVfo) < 0.002);
+        QVERIFY(std::abs(QSettings().value(QStringLiteral("scope/scope_zoom_pos")).toDouble() - atVfo) < 0.002);
+        QTRY_VERIFY_WITH_TIMEOUT(vfoCentered(), 5000);
         // Own background with frame, visible even in front of a black waterfall.
         auto* barGround = bar->findChild<QQuickItem*>(QStringLiteral("zoomBarBackground"));
         QVERIFY(barGround != nullptr);
@@ -1048,6 +1060,40 @@ void TstApp::mainWindowZoom() {
         radio.setScope(QStringLiteral("scope_zoom"), QStringLiteral("1x"));
         QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 3000);
         QTRY_COMPARE_WITH_TIMEOUT(sceneY(sidebar) - sceneY(waterfall), aligned, 3000);
+        // The Mode list carries the zoom steps too: FIX x2 to FIX x16, as far as the
+        // service offers them; choosing one sets FIX and the zoom at once.
+        {
+            auto* mode = window->findChild<QQuickItem*>(QStringLiteral("scopeModeChoice"));
+            QVERIFY(mode != nullptr);
+            QStringList texts;
+            for (const QVariant& option : mode->property("options").toList()) {
+                texts << option.toList().value(1).toString();
+            }
+            QStringList expected{QStringLiteral("CENT (centre)"), QStringLiteral("FIX (fixed edges)")};
+            for (const QVariant& z : radio.scope().value(QStringLiteral("scope_zooms")).toList()) {
+                if (z.toString() != QLatin1String("1x")) {
+                    expected << QStringLiteral("FIX x") + z.toString().chopped(1);
+                }
+            }
+            QCOMPARE(texts, expected);
+            QVERIFY(texts.contains(QStringLiteral("FIX x4")));
+            QCOMPARE(mode->property("value").toString(), QStringLiteral("fixed"));
+            const auto choose = [&](const char* value) {
+                QMetaObject::invokeMethod(mode, "chosen", Q_ARG(QVariant, QVariant(QString::fromLatin1(value))));
+            };
+            choose("fixed:4x");
+            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x"), 3000);
+            QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("fixed:4x"), 3000);
+            QCOMPARE(zoomChoice->property("value").toString(), QStringLiteral("4x")); // same in Bandscope
+            choose("center");
+            QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("center"), 3000);
+            QCOMPARE(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x")); // kept
+            choose("fixed");
+            QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("fixed"), 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("1x"), 3000);
+            QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 3000);
+        }
     }
 }
 

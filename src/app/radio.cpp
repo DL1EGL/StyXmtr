@@ -1225,15 +1225,31 @@ void traceMark(const char* name) {
 
 } // namespace
 
-void Radio::setFrequency(double hz) {
+void Radio::setFrequency(double hz, bool jump) {
     if (!std::isfinite(hz)) {
         return;
     }
     TuneTrace trace;
     tuneTrace = &trace;
-    if (attempt([&] { client_->call("set_frequency", {Value::integer(std::llround(hz))}); })) {
+    if (attempt([&] {
+            std::vector<Value> args{Value::integer(std::llround(hz))};
+            if (jump) {
+                args.push_back(Value::boolean(true));
+            }
+            client_->call("set_frequency", args);
+        })) {
         trace.mark("set_frequency");
-        refreshTuning();
+        if (jump) {
+            // The section may have moved (PlutoRig::followZoomAfterVfoJump):
+            // read it back and remember it, as in setVfo.
+            refresh();
+            if (scope_.contains(QStringLiteral("scope_zoom_pos"))) {
+                QSettings().setValue(QStringLiteral("scope/scope_zoom_pos"),
+                                     scope_.value(QStringLiteral("scope_zoom_pos")));
+            }
+        } else {
+            refreshTuning();
+        }
     }
     tuneTrace = nullptr;
     // Slow steps go to the log, at most one per second.

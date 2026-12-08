@@ -408,7 +408,9 @@ public Q_SLOTS:
     void connectTo(const QString& address, const QString& token);
     // Compute here: at the Pluto under `uri` (remembered) or, if empty, on the simulated transponder.
     void connectLocal(const QString& uri);
-    void setFrequency(double hz);
+    // jump: a memory recall; a zoomed bandscope then follows the VFO like after
+    // a VFO button. Tuning (wheel, arrows, click) leaves the section where it is.
+    void setFrequency(double hz, bool jump = false);
     // Tune by whole steps, rounded to the grid of the step.
     void tuneSteps(int steps);
     void setMode(const QString& mode);

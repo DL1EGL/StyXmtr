@@ -1868,6 +1868,11 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "set_frequency") {
         setFrequency(finiteNumber(args.at(0, "hz"), "Frequenz"));
+        // jump: a memory recall, the zoom section follows like after a VFO button.
+        if (truthy(args.orDefault(1, "jump", Value::boolean(false)))) {
+            std::lock_guard lock(mutex_);
+            followZoomAfterVfoJump();
+        }
         return {};
     }
     if (name == "set_rig_mode") {
