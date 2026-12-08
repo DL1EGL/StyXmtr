@@ -445,10 +445,10 @@ l'autre fait moins baver les signaux forts sur leurs voisins. Hann convient
 presque toujours.
 
 **Colors** choisit le jeu de couleurs de tous les affichages à la fois :
-Bandscope, Détail, BF, balise MM et S-Plot. *Default* va du bleu nuit au
-turquoise et au jaune, presque jusqu'au blanc. *Heat* vous rappellera peut-être
+Bandscope, Détail, BF, balise MM et S-Plot. *StyXmtr Default* va du bleu nuit au
+turquoise et au jaune, presque jusqu'au blanc. *StyXmtr Heat* vous rappellera peut-être
 les spectrogrammes audio : du noir au violet, au rouge et à l'orange, jusqu'au
-blanc, et les courbes deviennent orange. Le changement recolore aussi ce qui
+blanc, et les courbes deviennent orange. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
 est déjà dans la cascade.
 
 **Peak** marque les 3, 5 ou 7 signaux les plus forts. Dans **Peak label**,

@@ -9,7 +9,7 @@
 // SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (.pal, "R;G;B" per line)
 // can be imported.
 //
-// The choice in Bandscope > Colors is "default", "heat" or "user:<name>";
+// The choice in Bandscope > Colors is "default", "heat", "spectravue" or "user:<name>";
 // palette() turns it into colours and falls back to "default". While the page
 // "Farbschemata" of the settings edits a scheme, the displays show the choice
 // "preview": the edited colours, not stored.
@@ -20,6 +20,7 @@
 #include <QString>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
@@ -41,6 +42,8 @@ class ScopeSchemes : public QObject {
     Q_PROPERTY(QStringList names READ names NOTIFY changed)
     // The folder of the files, shown on the page "Farbschemata".
     Q_PROPERTY(QString folder READ folder NOTIFY changed)
+    // The built-in schemes for the lists: [{value: id, text: name}, ...].
+    Q_PROPERTY(QVariantList builtins READ builtins CONSTANT)
     // True while the page "Farbschemata" shows an edited scheme.
     Q_PROPERTY(bool previewing READ previewing NOTIFY previewChanged)
 
@@ -53,6 +56,7 @@ public:
     QString folder() const;
 
     QStringList names() const;
+    QVariantList builtins() const;
     // The choice of Bandscope > Colors for an own scheme.
     static QString choiceOf(const QString& name) { return QStringLiteral("user:") + name; }
     // Choices whose colours can change without a new choice: own schemes and

@@ -946,7 +946,12 @@ void TstApp::mainWindowSideBarValues() {
                 }
                 return out;
             };
-            QCOMPARE(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat")}));
+            QCOMPARE(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat"),
+                                            QStringLiteral("spectravue")}));
+            QCOMPARE(colors->property("options").toList().value(0).toList().value(1).toString(),
+                     QStringLiteral("StyXmtr Default"));
+            QCOMPARE(colors->property("options").toList().value(1).toList().value(1).toString(),
+                     QStringLiteral("StyXmtr Heat"));
             const QVariantMap night{{QStringLiteral("name"), QStringLiteral("Nacht")},
                                     {QStringLiteral("map"), QStringList{QStringLiteral("#000000"),
                                                                         QStringLiteral("#0000ff"),
@@ -956,18 +961,19 @@ void TstApp::mainWindowSideBarValues() {
             amber.insert(QStringLiteral("name"), QStringLiteral("Bernstein"));
             QCOMPARE(schemes->save(amber), QString());
             QTRY_COMPARE_WITH_TIMEOUT(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat"),
+                                                             QStringLiteral("spectravue"),
                                                              QStringLiteral("user:Bernstein"),
                                                              QStringLiteral("user:Nacht")}),
                                       2000);
-            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 3)));
+            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 4)));
             QTRY_COMPARE_WITH_TIMEOUT(store->property("scopeColors").toString(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Nacht"), 2000);
             QCOMPARE(schemes->remove(QStringLiteral("Nacht")), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Default"), 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors StyXmtr Default"), 2000);
             QCOMPARE(colors->property("value").toString(), QStringLiteral("default"));
             QCOMPARE(schemes->remove(QStringLiteral("Bernstein")), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(values().size(), 2, 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(values().size(), 3, 2000);
             store->setProperty("scopeColors", before);
         }
         // Window not wider than Resolution and Speed: long names shortened.
@@ -2620,7 +2626,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     click("schemeNew");
     QVERIFY(editor->property("dirty").toBool());
     const QString copyName = editor->property("name").toString();
-    QVERIFY(copyName.startsWith(QStringLiteral("Default ")));
+    QVERIFY(copyName.startsWith(QStringLiteral("StyXmtr Default ")));
     QVERIFY(schemes->previewing());
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("preview"), 2000);
     QVERIFY(!item("schemeChoice")->isEnabled());
@@ -2684,7 +2690,7 @@ void TstApp::mainWindowColorSchemeEditor() {
 
     // A taken name is refused, the page shows why; Verwerfen goes back.
     click("schemeNew");
-    setName(QStringLiteral("Heat"));
+    setName(QStringLiteral("StyXmtr Heat"));
     click("schemeSave");
     QVERIFY(editor->property("messageIsError").toBool());
     QVERIFY(item("schemeMessage")->isVisible());

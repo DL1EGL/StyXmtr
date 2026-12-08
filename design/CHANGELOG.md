@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Farbschema Spectravue eingebaut, Default und Heat umbenannt
+
+- **Was**: Ein drittes eingebautes Farbschema „Spectravue“ (Schwarz, Blau, Türkis, Grün, Gelb, Orange, Rot, Pink; neun Farben im Abstand 0,125, Kurve `#ff8800`). Neue Tokens `color.waterfallStopsSpectravue`, `color.waterfallLutSpectravue161`, `scopeCurveSpectravue`, `plotCurveSpectravue` und `plotAreaSpectravue` (gen_tokens.py). Die eingebauten Schemata heißen in den Listen jetzt „StyXmtr Default“ und „StyXmtr Heat“. Die gespeicherten Werte `default` und `heat` bleiben, eine vorhandene Wahl gilt also weiter. Eigene Schemata dürfen die drei Namen nicht tragen. Beschrieben in 3.4. Keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Spectravue stammt aus dem SatNOGS-Thread „Waterfall gradients“, wo SatNOGS es für seine Wasserfälle übernommen hat.
+
 ## 08.12.2026: Mittlere Bake so hoch wie Versatz, Beschriftung darunter
 
 - **Was**: Im Bereich Baken-Sync. ist der Wasserfall „Mittlere Bake“ jetzt 132 hoch. Darunter, ohne Abstand, steht eine 18 hohe Leiste wie die Zeitachse von „Versatz“: links der untere Rand in kHz, in der Mitte der Hinweis zum Klick auf die Bake, rechts der obere Rand, 11 px `dim` auf `window`. Zusammen sind das 150 wie das Diagramm daneben, beide Anzeigen enden auf derselben Höhe. Die weißen Schildchen im Wasserfall sind weg und mit ihnen die Tokens `edgeTagBg` und `edgeTagText` (gen_tokens.py). Beschrieben in 5.7, Zeile in 3.4 entfernt. Keine neue Komponente.

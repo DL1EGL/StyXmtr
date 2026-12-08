@@ -22,13 +22,33 @@ const std::vector<QRgb> kHeatMap = {
     qRgb(255, 216, 23), qRgb(255, 254, 134), qRgb(255, 255, 255),
 };
 
+// Spectravue: the SpectraVue palette as posted in the SatNOGS thread
+// "Waterfall gradients" (2017), nine colours 0.125 apart.
+const std::vector<QRgb> kSpectravueMap = {
+    qRgb(0, 0, 0),     qRgb(0, 0, 231),   qRgb(0, 148, 255), qRgb(0, 255, 184), qRgb(46, 255, 0),
+    qRgb(255, 255, 0), qRgb(255, 136, 0), qRgb(255, 0, 0),   qRgb(255, 0, 124),
+};
+
 int mix(int a, int b, double f) {
     return int(std::lround(a + f * (b - a)));
 }
 
 } // namespace
 
+const std::vector<BuiltinScheme>& builtinSchemes() {
+    static const std::vector<BuiltinScheme> schemes = {
+        {QStringLiteral("default"), QStringLiteral("StyXmtr Default")},
+        {QStringLiteral("heat"), QStringLiteral("StyXmtr Heat")},
+        {QStringLiteral("spectravue"), QStringLiteral("Spectravue")},
+    };
+    return schemes;
+}
+
 ScopePalette builtinPalette(const QString& id) {
+    if (id == QStringLiteral("spectravue")) {
+        // Trace: the orange at 0.75.
+        return {kSpectravueMap, QColor(255, 136, 0), QColor(255, 136, 0), QColor(255, 136, 0, 69)};
+    }
     if (id == QStringLiteral("heat")) {
         // Trace: the orange at 0.7.
         return {kHeatMap, QColor(254, 124, 0), QColor(254, 124, 0), QColor(254, 124, 0, 69)};

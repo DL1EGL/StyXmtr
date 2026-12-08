@@ -104,6 +104,7 @@ QtObject {
     readonly property color scopeFill: "#040612"
     readonly property color scopeCurve: "#78d2eb"
     readonly property color scopeCurveHeat: "#fe7c00"
+    readonly property color scopeCurveSpectravue: "#ff8800"
     readonly property color scopeGrid: "#1a78d2eb"
     readonly property color scopeFillTop: "#b378d2eb"
     readonly property color scopeFillBottom: "#3878d2eb"
@@ -134,6 +135,8 @@ QtObject {
     readonly property color plotCurve: "#78d2ff"
     readonly property color plotAreaHeat: "#45fe7c00"
     readonly property color plotCurveHeat: "#fe7c00"
+    readonly property color plotAreaSpectravue: "#45ff8800"
+    readonly property color plotCurveSpectravue: "#ff8800"
     readonly property color plotValueText: "#c8d2e1"
     // Wasserfall-Colormap: Stuetzstellen bei 0, 25, 50, 75, 100 % (linear in RGB)
     readonly property color waterfall0: "#060a1a"

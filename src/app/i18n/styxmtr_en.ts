@@ -160,158 +160,158 @@
 <context>
     <name>ColorSchemeEditor</name>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="71" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="72" />
         <source>%1 Kopie</source>
         <translation>%1 copy</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="132" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="133" />
         <source>Gespeichert.</source>
         <translation>Saved.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="152" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="153" />
         <source>„%1“ gelöscht.</source>
         <translation>“%1” deleted.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="163" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="164" />
         <source>„%1“ importiert.</source>
         <translation>“%1” imported.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="168" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="169" />
         <source>„%1“ exportiert.</source>
         <translation>“%1” exported.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="175" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="176" />
         <source>Schema</source>
         <translation>Scheme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="178" />
-        <source>Default und Heat sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
-        <translation>Default and Heat are built in and cannot be changed. “New” makes a copy of the scheme shown that you can edit. Each of your own colour schemes is a file in the folder %1. “Import…” reads colour maps from SDR++ (JSON) and palettes from WSJT-X and JS8Call (.pal).</translation>
+        <location filename="../qml/ColorSchemeEditor.qml" line="179" />
+        <source>StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
+        <translation>StyXmtr Default, StyXmtr Heat and Spectravue are built in and cannot be changed. “New” makes a copy of the scheme shown that you can edit. Each of your own colour schemes is a file in the folder %1. “Import…” reads colour maps from SDR++ (JSON) and palettes from WSJT-X and JS8Call (.pal).</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="180" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="181" />
         <source>Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.</source>
         <translation>Save or discard first, then choose another colour scheme.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="183" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
         <source>Farbschema</source>
         <translation>Colour scheme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="204" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="205" />
         <source>Neu</source>
         <translation>New</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="210" />
-        <location filename="../qml/ColorSchemeEditor.qml" line="240" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="211" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="241" />
         <source>Löschen</source>
         <translation>Delete</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="216" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="217" />
         <source>Importieren…</source>
         <translation>Import…</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="222" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="223" />
         <source>Exportieren…</source>
         <translation>Export…</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="236" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="237" />
         <source>„%1“ löschen?</source>
         <translation>Delete “%1”?</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="245" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="246" />
         <source>Abbrechen</source>
         <translation>Cancel</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="253" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="254" />
         <source>Bearbeiten</source>
         <translation>Edit</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="259" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
         <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. Die Kurve ist die Linie des Spektrums, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
         <translation>The colours for weak signals are on the left, those for strong ones on the right. A click on a swatch selects it and opens the colour picker. “Insert colour” puts the colour halfway to the next one behind the selected swatch; a scheme has 2 to 16 colours. The trace is the line of the spectrum, the time plots use it too. Until you save, all displays show the edited state.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="262" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="275" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="276" />
         <source>Autor</source>
         <translation>Author</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="313" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="314" />
         <source>Farbe einfügen</source>
         <translation>Insert colour</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="319" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="320" />
         <source>Farbe entfernen</source>
         <translation>Remove colour</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="326" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="327" />
         <source>Kurve</source>
         <translation>Trace</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="338" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="339" />
         <source>Speichern</source>
         <translation>Save</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="345" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="346" />
         <source>Verwerfen</source>
         <translation>Discard</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="364" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
         <source>Farbe der Kurve</source>
         <translation>Colour of the trace</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="364" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
         <source>Farbe %1</source>
         <translation>Colour %1</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="374" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="375" />
         <source>Farbschema importieren</source>
         <translation>Import colour scheme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="375" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
         <source>Farbschemata (*.json *.pal)</source>
         <translation>Colour schemes (*.json *.pal)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="375" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
         <source>Alle Dateien (*)</source>
         <translation>All files (*)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="380" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="381" />
         <source>Farbschema exportieren</source>
         <translation>Export colour scheme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="383" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="384" />
         <source>Farbschemata (*.json)</source>
         <translation>Colour schemes (*.json)</translation>
     </message>
@@ -1129,339 +1129,339 @@ Microphone: %2</translation>
 <context>
     <name>RigControls</name>
     <message>
-        <location filename="../qml/RigControls.qml" line="100" />
-        <location filename="../qml/RigControls.qml" line="899" />
+        <location filename="../qml/RigControls.qml" line="79" />
+        <location filename="../qml/RigControls.qml" line="889" />
         <source>gerastet</source>
         <translation>locked</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="101" />
-        <location filename="../qml/RigControls.qml" line="898" />
+        <location filename="../qml/RigControls.qml" line="80" />
+        <location filename="../qml/RigControls.qml" line="888" />
         <source>verloren, gehalten</source>
         <translation>lost, holding</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="102" />
-        <location filename="../qml/RigControls.qml" line="549" />
+        <location filename="../qml/RigControls.qml" line="81" />
+        <location filename="../qml/RigControls.qml" line="528" />
         <source>sucht</source>
         <translation>searching</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="136" />
+        <location filename="../qml/RigControls.qml" line="115" />
         <source>Baken-Sync.</source>
         <translation>Beacon sync</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="137" />
+        <location filename="../qml/RigControls.qml" line="116" />
         <source>Band</source>
         <translation>Band</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="138" />
+        <location filename="../qml/RigControls.qml" line="117" />
         <source>Empfang</source>
         <translation>Receive</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="140" />
+        <location filename="../qml/RigControls.qml" line="119" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="143" />
+        <location filename="../qml/RigControls.qml" line="122" />
         <source>MM-Bake</source>
         <translation>MM beacon</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="144" />
+        <location filename="../qml/RigControls.qml" line="123" />
         <source>Mode</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="145" />
+        <location filename="../qml/RigControls.qml" line="124" />
         <source>Senden</source>
         <translation>Transmit</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="146" />
+        <location filename="../qml/RigControls.qml" line="125" />
         <source>Ton</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="201" />
+        <location filename="../qml/RigControls.qml" line="180" />
         <source>Lautstärke</source>
         <translation>Volume</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="222" />
+        <location filename="../qml/RigControls.qml" line="201" />
         <source>AF Mute</source>
         <translation>AF Mute</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
+        <location filename="../qml/RigControls.qml" line="55" />
         <source>AGC</source>
         <translation>AGC</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
-        <location filename="../qml/RigControls.qml" line="259" />
+        <location filename="../qml/RigControls.qml" line="55" />
+        <location filename="../qml/RigControls.qml" line="238" />
         <source>HF-Verstärkung</source>
         <translation>RF gain</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
+        <location filename="../qml/RigControls.qml" line="55" />
         <source>Filter</source>
         <translation>Filter</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
-        <location filename="../qml/RigControls.qml" line="282" />
+        <location filename="../qml/RigControls.qml" line="55" />
+        <location filename="../qml/RigControls.qml" line="261" />
         <source>Filterbreite</source>
         <translation>Filter width</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
+        <location filename="../qml/RigControls.qml" line="55" />
         <source>NR</source>
         <translation>NR</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="76" />
-        <location filename="../qml/RigControls.qml" line="308" />
+        <location filename="../qml/RigControls.qml" line="55" />
+        <location filename="../qml/RigControls.qml" line="287" />
         <source>NR-Level</source>
         <translation>NR level</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
+        <location filename="../qml/RigControls.qml" line="56" />
         <source>Auto-Notch</source>
         <translation>Auto notch</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
-        <location filename="../qml/RigControls.qml" line="453" />
+        <location filename="../qml/RigControls.qml" line="56" />
+        <location filename="../qml/RigControls.qml" line="432" />
         <source>Höchstleistung</source>
         <translation>Maximum power</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="454" />
+        <location filename="../qml/RigControls.qml" line="433" />
         <source>100 % = %1 dBm</source>
         <translation>100 % = %1 dBm</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
-        <location filename="../qml/RigControls.qml" line="337" />
+        <location filename="../qml/RigControls.qml" line="56" />
+        <location filename="../qml/RigControls.qml" line="316" />
         <source>Leistung</source>
         <translation>Power</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
-        <location filename="../qml/RigControls.qml" line="351" />
+        <location filename="../qml/RigControls.qml" line="56" />
+        <location filename="../qml/RigControls.qml" line="330" />
         <source>Kompressor</source>
         <translation>Compressor</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
-        <location filename="../qml/RigControls.qml" line="361" />
+        <location filename="../qml/RigControls.qml" line="56" />
+        <location filename="../qml/RigControls.qml" line="340" />
         <source>Kompression</source>
         <translation>Compression</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="77" />
-        <location filename="../qml/RigControls.qml" line="209" />
+        <location filename="../qml/RigControls.qml" line="56" />
+        <location filename="../qml/RigControls.qml" line="188" />
         <source>Squelch</source>
         <translation>Squelch</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="78" />
-        <location filename="../qml/RigControls.qml" line="375" />
+        <location filename="../qml/RigControls.qml" line="57" />
+        <location filename="../qml/RigControls.qml" line="354" />
         <source>Clipping</source>
         <translation>Clipping</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="78" />
-        <location filename="../qml/RigControls.qml" line="384" />
+        <location filename="../qml/RigControls.qml" line="57" />
+        <location filename="../qml/RigControls.qml" line="363" />
         <source>Clip auf Hüllkurve</source>
         <translation>Envelope clipping</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="78" />
+        <location filename="../qml/RigControls.qml" line="57" />
         <source>TBW</source>
         <translation>TBW</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="78" />
-        <location filename="../qml/RigControls.qml" line="405" />
+        <location filename="../qml/RigControls.qml" line="57" />
+        <location filename="../qml/RigControls.qml" line="384" />
         <source>Präsenz</source>
         <translation>Presence</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="78" />
+        <location filename="../qml/RigControls.qml" line="57" />
         <source>Hochpass</source>
         <translation>High-pass</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="147" />
-        <location filename="../qml/RigControls.qml" line="572" />
+        <location filename="../qml/RigControls.qml" line="126" />
+        <location filename="../qml/RigControls.qml" line="551" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="455" />
+        <location filename="../qml/RigControls.qml" line="434" />
         <source>neu ab dem nächsten Verbinden</source>
         <translation>new from the next connection</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="469" />
+        <location filename="../qml/RigControls.qml" line="448" />
         <source>Mikrofon „%1“ nicht gefunden. Senden ist gesperrt, bis es wieder da ist oder im Bereich Audio ein anderes gewählt ist.</source>
         <translation>Microphone “%1” not found. Transmitting is blocked until it is back or another one is chosen in the Audio section.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="471" />
+        <location filename="../qml/RigControls.qml" line="450" />
         <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
         <translation>Transmit disabled - start StyXmtr without --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="557" />
+        <location filename="../qml/RigControls.qml" line="536" />
         <source>RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung; V2 ist noch ein Versuch.</source>
         <translation>RADE is digital voice (FreeDV). Both sides need the same version; V2 is still experimental.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="598" />
+        <location filename="../qml/RigControls.qml" line="577" />
         <source>Wasserfall</source>
         <translation>Waterfall</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="627" />
+        <location filename="../qml/RigControls.qml" line="606" />
         <source>Spektrum</source>
         <translation>Spectrum</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="653" />
+        <location filename="../qml/RigControls.qml" line="632" />
         <source>Mischt jedes Bild gleitend mit den vorigen: Der Rauschboden wird ruhig, ein auftauchendes Signal steht trotzdem sofort da. Nur die Kurve, nicht der Wasserfall. Gilt für alle Spektrumanzeigen.</source>
         <translation>Blends each frame with the previous ones: the noise floor calms down, yet a signal that appears shows up at once. Only the curve, not the waterfall. Applies to all spectrum displays.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="684" />
+        <location filename="../qml/RigControls.qml" line="663" />
         <source>Unter 144 MHz gibt es keinen festgelegten Bezug für S9.</source>
         <translation>Below 144 MHz there is no defined S9 reference.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="685" />
+        <location filename="../qml/RigControls.qml" line="664" />
         <source>Erst mit eingerasteter Bake: Sie liefert den Bezug für S9.</source>
         <translation>Only with the beacon locked: it provides the S9 reference.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="703" />
+        <location filename="../qml/RigControls.qml" line="682" />
         <source>Hält im Spektrum je Frequenz den höchsten Pegel so lange fest. Noch einmal wählen löscht die Linie.</source>
         <translation>Holds the highest level of each frequency in the spectrum for this long. Choosing again clears the line.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="711" />
+        <location filename="../qml/RigControls.qml" line="690" />
         <source>Max Hold geglättet</source>
         <translation>Max hold smoothed</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="717" />
+        <location filename="../qml/RigControls.qml" line="696" />
         <source>Max Hold übernimmt die Glättung des Spektrums. Ohne Haken hält Max Hold die ungeglätteten Spitzen.</source>
         <translation>Max hold uses the smoothing of the spectrum. Without the tick, max hold keeps the unsmoothed peaks.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="746" />
+        <location filename="../qml/RigControls.qml" line="725" />
         <source>Außerhalb der Bänder: nur Empfang.</source>
         <translation>Outside the bands: receive only.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="767" />
+        <location filename="../qml/RigControls.qml" line="747" />
         <source>Mittlere Bake</source>
         <translation>Middle beacon</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="814" />
+        <location filename="../qml/RigControls.qml" line="802" />
         <source>Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.</source>
         <translation>Clicking the beacon pins it when the search is off.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="828" />
+        <location filename="../qml/RigControls.qml" line="818" />
         <source>Manuell</source>
         <translation>Pinned</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="828" />
+        <location filename="../qml/RigControls.qml" line="818" />
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="850" />
-        <location filename="../qml/RigControls.qml" line="915" />
+        <location filename="../qml/RigControls.qml" line="840" />
+        <location filename="../qml/RigControls.qml" line="905" />
         <source>Versatz</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="865" />
+        <location filename="../qml/RigControls.qml" line="855" />
         <source>Zeitraum</source>
         <translation>Period</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="885" />
+        <location filename="../qml/RigControls.qml" line="875" />
         <source>Zustand</source>
         <translation>State</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="898" />
-        <location filename="../qml/RigControls.qml" line="899" />
-        <location filename="../qml/RigControls.qml" line="911" />
+        <location filename="../qml/RigControls.qml" line="888" />
+        <location filename="../qml/RigControls.qml" line="889" />
+        <location filename="../qml/RigControls.qml" line="901" />
         <source>festgelegt</source>
         <translation>pinned</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="901" />
-        <location filename="../qml/RigControls.qml" line="922" />
+        <location filename="../qml/RigControls.qml" line="891" />
+        <location filename="../qml/RigControls.qml" line="912" />
         <source>Korrektur aus</source>
         <translation>correction off</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="924" />
+        <location filename="../qml/RigControls.qml" line="914" />
         <source>Drift</source>
         <translation>Drift</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="890" />
-        <location filename="../qml/RigControls.qml" line="930" />
+        <location filename="../qml/RigControls.qml" line="880" />
+        <location filename="../qml/RigControls.qml" line="920" />
         <source>Trägerabstand</source>
         <translation>Carrier margin</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="932" />
+        <location filename="../qml/RigControls.qml" line="922" />
         <source>Güte</source>
         <translation>Quality</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="889" />
-        <location filename="../qml/RigControls.qml" line="938" />
+        <location filename="../qml/RigControls.qml" line="879" />
+        <location filename="../qml/RigControls.qml" line="928" />
         <source>Feinnachführung</source>
         <translation>Fine tracking</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="527" />
+        <location filename="../qml/RigControls.qml" line="506" />
         <source>10489,640 MHz (Calling Frequency)</source>
         <translation>10489.640 MHz (Calling Frequency)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="618" />
+        <location filename="../qml/RigControls.qml" line="597" />
         <source>Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum. Gilt auch für Detail und NF.</source>
         <translation>Auto sets the colours by itself: the noise stays in the lower part of the colour map, signals become bright. Ref/Range uses ref. level and range like the spectrum. Also applies to Detail and AF.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="902" />
-        <location filename="../qml/RigControls.qml" line="942" />
+        <location filename="../qml/RigControls.qml" line="892" />
+        <location filename="../qml/RigControls.qml" line="932" />
         <source>eingerastet</source>
         <translation>locked</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="942" />
+        <location filename="../qml/RigControls.qml" line="932" />
         <source>wartet</source>
         <translation>waiting</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="944" />
+        <location filename="../qml/RigControls.qml" line="934" />
         <source>Messungen</source>
         <translation>Measurements</translation>
     </message>
@@ -3823,77 +3823,77 @@ Microphone: %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="250" />
+        <location filename="../scope_schemes.cpp" line="267" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>The colour scheme needs a name.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="253" />
+        <location filename="../scope_schemes.cpp" line="270" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>The name is longer than %1 characters.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="256" />
-        <source>Default und Heat sind eingebaut; bitte einen anderen Namen wählen.</source>
-        <translation>Default and Heat are built in; please choose another name.</translation>
+        <location filename="../scope_schemes.cpp" line="273" />
+        <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
+        <translation>A built-in colour scheme already has this name; please choose another one.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="259" />
+        <location filename="../scope_schemes.cpp" line="276" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>A colour scheme “%1” already exists.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="279" />
+        <location filename="../scope_schemes.cpp" line="296" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>The folder %1 cannot be created.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="294" />
+        <location filename="../scope_schemes.cpp" line="311" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>%1 cannot be written.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="313" />
-        <location filename="../scope_schemes.cpp" line="324" />
-        <location filename="../scope_schemes.cpp" line="436" />
+        <location filename="../scope_schemes.cpp" line="330" />
+        <location filename="../scope_schemes.cpp" line="341" />
+        <location filename="../scope_schemes.cpp" line="453" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>“%1” is not a colour in the format #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="318" />
+        <location filename="../scope_schemes.cpp" line="335" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>A colour scheme has 2 to %1 colours.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="330" />
-        <location filename="../scope_schemes.cpp" line="358" />
-        <location filename="../scope_schemes.cpp" line="383" />
-        <location filename="../scope_schemes.cpp" line="468" />
+        <location filename="../scope_schemes.cpp" line="347" />
+        <location filename="../scope_schemes.cpp" line="375" />
+        <location filename="../scope_schemes.cpp" line="400" />
+        <location filename="../scope_schemes.cpp" line="485" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>There is no colour scheme “%1”.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="386" />
+        <location filename="../scope_schemes.cpp" line="403" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>%1 cannot be deleted.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="398" />
+        <location filename="../scope_schemes.cpp" line="415" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>%1 cannot be read.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="420" />
+        <location filename="../scope_schemes.cpp" line="437" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>Line %1 is not a colour in the format R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="429" />
+        <location filename="../scope_schemes.cpp" line="446" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 is not valid JSON.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="445" />
+        <location filename="../scope_schemes.cpp" line="462" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 contains no colours.</translation>
     </message>

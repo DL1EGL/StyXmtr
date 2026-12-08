@@ -2,9 +2,11 @@
 
 // Colour schemes of the band scope displays: band scope, Detail, AF, beacon
 // waterfall; S-Plot and MM beacon (LinePlot.qml) follow the same choice.
-// Built in are "default" (the PlutoTRX palette) and "heat" (the colour bar of
-// a classic spectrogram: black - violet - red - orange - yellow - white). Own
-// schemes come from files (scope_schemes.h).
+// Built in are "default" (StyXmtr Default, the PlutoTRX palette), "heat"
+// (StyXmtr Heat, the colour bar of a classic spectrogram: black - violet - red -
+// orange - yellow - white) and "spectravue" (the SpectraVue palette: black -
+// blue - cyan - green - yellow - red - pink). Own schemes come from files
+// (scope_schemes.h).
 
 #include <QColor>
 #include <QRgb>
@@ -28,8 +30,16 @@ struct ScopePalette {
     QColor plotArea;
 };
 
-// "default" or "heat"; any other name counts as "default".
+// "default", "heat" or "spectravue"; any other name counts as "default".
 ScopePalette builtinPalette(const QString& id);
+
+// The built-in schemes in the order of the lists: the id stored as the choice
+// and the name shown (fixed English, like all choices of the main window).
+struct BuiltinScheme {
+    QString id;
+    QString name;
+};
+const std::vector<BuiltinScheme>& builtinSchemes();
 
 // An own scheme: the time plots take the trace colour, the fill with alpha 0x45
 // as in Heat. An invalid curve colour becomes the colour at 0.75 of the map.

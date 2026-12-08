@@ -93,6 +93,7 @@
   --sx-scope-fill: #040612;
   --sx-scope-curve: #78d2eb;
   --sx-scope-curve-heat: #fe7c00;
+  --sx-scope-curve-spectravue: #ff8800;
   --sx-scope-grid: rgba(120, 210, 235, 0.102);
   --sx-scope-fill-top: rgba(120, 210, 235, 0.702);
   --sx-scope-fill-bottom: rgba(120, 210, 235, 0.220);
@@ -123,6 +124,8 @@
   --sx-plot-curve: #78d2ff;
   --sx-plot-area-heat: rgba(254, 124, 0, 0.271);
   --sx-plot-curve-heat: #fe7c00;
+  --sx-plot-area-spectravue: rgba(255, 136, 0, 0.271);
+  --sx-plot-curve-spectravue: #ff8800;
   --sx-plot-value-text: #c8d2e1;
   --sx-waterfall-0: #060a1a;
   --sx-waterfall-25: #0e2e78;
@@ -131,6 +134,7 @@
   --sx-waterfall-100: #ffffeb;
   --sx-waterfall-gradient: linear-gradient(to right, #060a1a 0%, #0e2e78 25%, #1a8caa 50%, #e8c83c 75%, #ffffeb 100%);
   --sx-waterfall-heat-gradient: linear-gradient(to right, #000000 0%, #000042 10%, #2e006e 20%, #6e0080 30%, #a6006e 40%, #d20040 50%, #f00000 60%, #fe7c00 70%, #ffd817 80%, #fffe86 90%, #ffffff 100%);
+  --sx-waterfall-spectravue-gradient: linear-gradient(to right, #000000 0%, #0000e7 12.5%, #0094ff 25%, #00ffb8 37.5%, #2eff00 50%, #ffff00 62.5%, #ff8800 75%, #ff0000 87.5%, #ff007c 100%);
   /* Qt nimmt die Systemschrift; unter Windows gemessen Segoe UI. Mac/Linux: Systemschrift, nicht gemessen (⚠ unsicher). */
   --sx-font-ui: "Segoe UI", system-ui, sans-serif;
   /* ui_fonts.h: Consolas, sonst die feste Schrift des Systems (QFontDatabase::FixedFont). */

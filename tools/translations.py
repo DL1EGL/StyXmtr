@@ -2011,12 +2011,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         '«%1» esportato.',
         '«%1» exportado.',
     ),
-    'Default und Heat sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).': (
-        'Default and Heat are built in and cannot be changed. “New” makes a copy of the scheme shown that you can edit. Each of your own colour schemes is a file in the folder %1. “Import…” reads colour maps from SDR++ (JSON) and palettes from WSJT-X and JS8Call (.pal).',
-        'Default y Heat vienen incluidos y no se pueden cambiar. «Nuevo» crea una copia del esquema mostrado que puedes editar. Cada esquema propio es un archivo en la carpeta %1. «Importar…» lee mapas de color de SDR++ (JSON) y paletas de WSJT-X y JS8Call (.pal).',
-        'Default et Heat sont intégrées et ne peuvent pas être modifiées. « Nouveau » crée une copie de la palette affichée que tu peux modifier. Chaque palette personnelle est un fichier dans le dossier %1. « Importer… » lit les cartes de couleurs de SDR++ (JSON) et les palettes de WSJT-X et JS8Call (.pal).',
-        'Default e Heat sono integrati e non si possono modificare. «Nuovo» crea una copia dello schema mostrato che puoi modificare. Ogni schema personale è un file nella cartella %1. «Importa…» legge le mappe di colori di SDR++ (JSON) e le palette di WSJT-X e JS8Call (.pal).',
-        'Default e Heat vêm incluídos e não podem ser alterados. «Novo» cria uma cópia do esquema mostrado que podes editar. Cada esquema próprio é um ficheiro na pasta %1. «Importar…» lê mapas de cores do SDR++ (JSON) e paletas do WSJT-X e do JS8Call (.pal).',
+    'StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).': (
+        'StyXmtr Default, StyXmtr Heat and Spectravue are built in and cannot be changed. “New” makes a copy of the scheme shown that you can edit. Each of your own colour schemes is a file in the folder %1. “Import…” reads colour maps from SDR++ (JSON) and palettes from WSJT-X and JS8Call (.pal).',
+        'StyXmtr Default, StyXmtr Heat y Spectravue vienen incluidos y no se pueden cambiar. «Nuevo» crea una copia del esquema mostrado que puedes editar. Cada esquema propio es un archivo en la carpeta %1. «Importar…» lee mapas de color de SDR++ (JSON) y paletas de WSJT-X y JS8Call (.pal).',
+        'StyXmtr Default, StyXmtr Heat et Spectravue sont intégrées et ne peuvent pas être modifiées. « Nouveau » crée une copie de la palette affichée que tu peux modifier. Chaque palette personnelle est un fichier dans le dossier %1. « Importer… » lit les cartes de couleurs de SDR++ (JSON) et les palettes de WSJT-X et JS8Call (.pal).',
+        'StyXmtr Default, StyXmtr Heat e Spectravue sono integrati e non si possono modificare. «Nuovo» crea una copia dello schema mostrato che puoi modificare. Ogni schema personale è un file nella cartella %1. «Importa…» legge le mappe di colori di SDR++ (JSON) e le palette di WSJT-X e JS8Call (.pal).',
+        'StyXmtr Default, StyXmtr Heat e Spectravue vêm incluídos e não podem ser alterados. «Novo» cria uma cópia do esquema mostrado que podes editar. Cada esquema próprio é um ficheiro na pasta %1. «Importar…» lê mapas de cores do SDR++ (JSON) e paletas do WSJT-X e do JS8Call (.pal).',
     ),
     'Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.': (
         'Save or discard first, then choose another colour scheme.',
@@ -2172,12 +2172,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Il nome supera %1 caratteri.',
         'O nome tem mais de %1 caracteres.',
     ),
-    'Default und Heat sind eingebaut; bitte einen anderen Namen wählen.': (
-        'Default and Heat are built in; please choose another name.',
-        'Default y Heat vienen incluidos; elige otro nombre.',
-        'Default et Heat sont intégrées ; choisis un autre nom.',
-        'Default e Heat sono integrati; scegli un altro nome.',
-        'Default e Heat vêm incluídos; escolhe outro nome.',
+    'So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.': (
+        'A built-in colour scheme already has this name; please choose another one.',
+        'Ya hay un esquema incluido con este nombre; elige otro.',
+        'Une palette intégrée porte déjà ce nom ; choisis-en un autre.',
+        'Uno schema integrato ha già questo nome; scegline un altro.',
+        'Já há um esquema incluído com este nome; escolhe outro.',
     ),
     'Ein Farbschema „%1“ gibt es schon.': (
         'A colour scheme “%1” already exists.',

@@ -13,7 +13,7 @@ ColumnLayout {
     objectName: "colorSchemeEditor"
     spacing: 8
 
-    // The scheme shown in the choice box: "default", "heat" or "user:<name>".
+    // The scheme shown in the choice box: "default", "heat", "spectravue" or "user:<name>".
     property string choice: "default"
     readonly property bool builtin: !isNew && !choice.startsWith("user:")
     // A copy made with "Neu" that is not saved yet.
@@ -34,14 +34,14 @@ ColumnLayout {
     property bool messageIsError: false
     property bool confirmDelete: false
 
-    readonly property var choices: [{ value: "default", text: "Default" }, { value: "heat", text: "Heat" }]
+    readonly property var choices: ScopeSchemes.builtins
                                    .concat(ScopeSchemes.names.map(n => ({ value: "user:" + n, text: n })))
 
     // Shows the scheme of a choice as saved; ends the preview.
     function load(wanted) {
         const scheme = ScopeSchemes.schemeOf(wanted)
         isNew = false
-        choice = scheme.builtin ? (wanted === "heat" ? "heat" : "default") : "user:" + scheme.name
+        choice = scheme.builtin ? scheme.id : "user:" + scheme.name
         name = scheme.name
         author = scheme.author
         colors = scheme.map
@@ -58,7 +58,8 @@ ColumnLayout {
             ScopeSchemes.clearPreview()
     }
     function freeName(base) {
-        const taken = n => ["default", "heat"].concat(ScopeSchemes.names.map(t => t.toLowerCase()))
+        const taken = n => ScopeSchemes.builtins.map(b => b.text.toLowerCase())
+                               .concat(ScopeSchemes.names.map(t => t.toLowerCase()))
                                .indexOf(n.toLowerCase()) >= 0
         let candidate = base
         for (let i = 2; taken(candidate); ++i)
@@ -175,7 +176,7 @@ ColumnLayout {
     Label { text: qsTr("Schema"); color: Theme.text; font.bold: true }
     HintRow {
         objectName: "schemeChoiceRow"
-        hint: qsTr("Default und Heat sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).")
+        hint: qsTr("StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).")
               .arg(ScopeSchemes.folder)
         warning: editor.dirty ? qsTr("Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.") : ""
         RowLayout {

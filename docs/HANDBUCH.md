@@ -435,10 +435,10 @@ andere lässt starke Signale weniger in die Nachbarschaft ausstrahlen. Hann
 passt fast immer.
 
 **Colors** wählt das Farbschema für alle Anzeigen auf einmal: Bandscope,
-Detail, NF, MM-Bake und S-Plot. *Default* geht von Nachtblau über Türkis und
-Gelb zu fast Weiß. *Heat* kennen Sie vielleicht aus Audio-Spektrogrammen: Es
+Detail, NF, MM-Bake und S-Plot. *StyXmtr Default* geht von Nachtblau über Türkis und
+Gelb zu fast Weiß. *StyXmtr Heat* kennen Sie vielleicht aus Audio-Spektrogrammen: Es
 geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
-orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
+orange. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
 **Peak** markiert die 3, 5 oder 7 stärksten Signale. Unter **Peak label**
 wählen Sie, was an den Markierungen steht: ein Symbol, der Pegel oder die

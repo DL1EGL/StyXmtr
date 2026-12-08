@@ -112,6 +112,7 @@ SCOPE = [
     ("scopeFill", "#040612", "setFillColor (unter dem Grund, 4,6,18)", "waterfall_item.cpp:53"),
     ("scopeCurve", "#78d2eb", "Spektrumkurve und Basis von Fuellung/Gitter (120,210,235)", "scope_colors.cpp:37"),
     ("scopeCurveHeat", "#fe7c00", "Spektrumkurve im Farbschema Heat (254,124,0), Fuellung/Gitter davon abgeleitet", "scope_colors.cpp:34"),
+    ("scopeCurveSpectravue", "#ff8800", "Spektrumkurve im Farbschema Spectravue (Farbe bei 0.75), Fuellung/Gitter davon abgeleitet", "scope_colors.cpp"),
     ("scopeGrid", "#1a78d2eb", "Pegelgitter alle 6 dB = scopeCurve mit Alpha 0.10", "waterfall_item.cpp:447-449"),
     ("scopeFillTop", "#b378d2eb", "Fuellung oben (am Rauschboden) = scopeCurve Alpha 0.70", "waterfall_item.cpp:490-491"),
     ("scopeFillBottom", "#3878d2eb", "Fuellung unten = scopeCurve Alpha 0.22", "waterfall_item.cpp:492-493"),
@@ -142,6 +143,8 @@ SCOPE = [
     ("plotCurve", "#78d2ff", "LinePlot Kurve scopeStyle rgb(120,210,255)", "scope_colors.cpp:37"),
     ("plotAreaHeat", "#45fe7c00", "LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)", "scope_colors.cpp:34"),
     ("plotCurveHeat", "#fe7c00", "LinePlot Kurve im Farbschema Heat", "scope_colors.cpp:34"),
+    ("plotAreaSpectravue", "#45ff8800", "LinePlot Flaeche im Farbschema Spectravue (scopeCurveSpectravue, Alpha 0.27)", "scope_colors.cpp"),
+    ("plotCurveSpectravue", "#ff8800", "LinePlot Kurve im Farbschema Spectravue", "scope_colors.cpp"),
     ("plotValueText", "#c8d2e1", "LinePlot Werte innen rgb(200,210,225)", "LinePlot.qml:159"),
 ]
 
@@ -152,6 +155,11 @@ WATERFALL_STOPS = [(0.00, "#060a1a"), (0.25, "#0e2e78"), (0.50, "#1a8caa"), (0.7
 WATERFALL_STOPS_HEAT = [(0.0, "#000000"), (0.1, "#000042"), (0.2, "#2e006e"), (0.3, "#6e0080"), (0.4, "#a6006e"),
                         (0.5, "#d20040"), (0.6, "#f00000"), (0.7, "#fe7c00"), (0.8, "#ffd817"), (0.9, "#fffe86"),
                         (1.0, "#ffffff")]
+# Colour scheme Spectravue (Band scope > Colors): the SpectraVue palette as posted in the
+# SatNOGS thread "Waterfall gradients" (community.libre.space, 2017), 9 stops 0.125 apart
+WATERFALL_STOPS_SPECTRAVUE = [(0.0, "#000000"), (0.125, "#0000e7"), (0.25, "#0094ff"), (0.375, "#00ffb8"),
+                              (0.5, "#2eff00"), (0.625, "#ffff00"), (0.75, "#ff8800"), (0.875, "#ff0000"),
+                              (1.0, "#ff007c")]
 
 BANDPLAN = [  # Main.qml:892-898
     ("cw", "#2c3b63", "#dfe6fb"), ("digital", "#27493a", "#e3f2e7"), ("phone", "#4a2f39", "#fbe7ea"),
@@ -368,6 +376,8 @@ def build() -> dict:
             "waterfallLut161": waterfall_lut(),
             "waterfallStopsHeat": [{"at": a, "value": v} for a, v in WATERFALL_STOPS_HEAT],
             "waterfallLutHeat161": waterfall_lut(WATERFALL_STOPS_HEAT),
+            "waterfallStopsSpectravue": [{"at": a, "value": v} for a, v in WATERFALL_STOPS_SPECTRAVUE],
+            "waterfallLutSpectravue161": waterfall_lut(WATERFALL_STOPS_SPECTRAVUE),
             "bandplan": {k: {"dark": d, "light": l} for k, d, l in BANDPLAN},
             "consoleKey": {k: {"value": v, "use": u} for k, v, u in CONSOLE_KEYS},
             "settingsConsole": {k: {"value": v} for k, v in SETTINGS_CONSOLE},
@@ -417,6 +427,8 @@ def write_css(t: dict) -> str:
         f"{s['value']} {int(s['at'] * 100)}%" for s in t["color"]["waterfallStops"]) + ");")
     lines.append("  --sx-waterfall-heat-gradient: linear-gradient(to right, " + ", ".join(
         f"{s['value']} {round(s['at'] * 100)}%" for s in t["color"]["waterfallStopsHeat"]) + ");")
+    lines.append("  --sx-waterfall-spectravue-gradient: linear-gradient(to right, " + ", ".join(
+        f"{s['value']} {round(s['at'] * 1000) / 10:g}%" for s in t["color"]["waterfallStopsSpectravue"]) + ");")
     lines.append("  /* Qt nimmt die Systemschrift; unter Windows gemessen Segoe UI. Mac/Linux: Systemschrift, nicht gemessen (⚠ unsicher). */")
     lines.append(f"  --sx-font-ui: \"Segoe UI\", system-ui, sans-serif;")
     lines.append("  /* ui_fonts.h: Consolas, sonst die feste Schrift des Systems (QFontDatabase::FixedFont). */")
@@ -477,6 +489,8 @@ def write_h(t: dict) -> str:
         f"{{{s['at']:.2f}, {argb(s['value'])}}}" for s in t["color"]["waterfallStops"]) + "};")
     L.append("inline constexpr Stop waterfallStopsHeat[] = {" + ", ".join(
         f"{{{s['at']:.2f}, {argb(s['value'])}}}" for s in t["color"]["waterfallStopsHeat"]) + "};")
+    L.append("inline constexpr Stop waterfallStopsSpectravue[] = {" + ", ".join(
+        f"{{{s['at']:.3f}, {argb(s['value'])}}}" for s in t["color"]["waterfallStopsSpectravue"]) + "};")
     L.append("inline constexpr int waterfallLevels = 160; // 161 Farbstufen 0..160")
     L.append("} // namespace Scope")
     L.append("")
@@ -595,7 +609,7 @@ def main() -> None:
     (ROOT / "theme" / "StyleGuide").mkdir(exist_ok=True)
     (ROOT / "theme" / "StyleGuide" / "Theme.qml").write_text(write_qml(t), encoding="utf-8")
     n_colors = (len(t["color"]["theme"]) * 2 + len(t["color"]["fusion"]) * 2 + len(t["color"]["scope"])
-                + len(t["color"]["waterfallStops"]) + len(t["color"]["waterfallStopsHeat"]) + len(t["color"]["bandplan"]) * 2 + len(t["color"]["consoleKey"])
+                + len(t["color"]["waterfallStops"]) + len(t["color"]["waterfallStopsHeat"]) + len(t["color"]["waterfallStopsSpectravue"]) + len(t["color"]["bandplan"]) * 2 + len(t["color"]["consoleKey"])
                 + len(t["color"]["settingsConsole"]) + len(t["color"]["logo"])
                 + len(t["color"]["bulletin"]) + len(t["color"]["other"]))
     print(f"Farbwerte {n_colors}, Groessen {len(t['size'])}, Schriften {len(t['font'])}, "

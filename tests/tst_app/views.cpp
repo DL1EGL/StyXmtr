@@ -102,6 +102,10 @@ void TstApp::scopeColorsRecolor() {
     const QRgb before = pixel();
     const app::ScopePalette heatPalette = app::builtinPalette(QStringLiteral("heat"));
     const app::ScopePalette defaultPalette = app::builtinPalette(QStringLiteral("default"));
+    const app::ScopePalette spectravuePalette = app::builtinPalette(QStringLiteral("spectravue"));
+    QCOMPARE(spectravuePalette.map.size(), std::size_t(9));
+    QCOMPARE(spectravuePalette.curve, QColor(255, 136, 0));
+    QCOMPARE(app::paletteAt(spectravuePalette, 0.75), qRgb(255, 136, 0));
     QCOMPARE(before, app::paletteAt(defaultPalette, 128.0 / 255.0));
     trace.setProperty("colors", QStringLiteral("heat"));
     const QRgb heat = pixel();
@@ -120,14 +124,15 @@ void TstApp::scopeColorsRecolor() {
     QCOMPARE(app::paletteAt(heatPalette, 0.7), qRgb(254, 124, 0));
     QCOMPARE(app::paletteAt(defaultPalette, 0.75), qRgb(232, 200, 60));
     QCOMPARE(app::paletteAt(defaultPalette, 0.125), qRgb(10, 28, 73));
-    // Both built-in schemes give exactly the colour tables of design/tokens.json.
+    // The built-in schemes give exactly the colour tables of design/tokens.json.
     {
         QFile file(QStringLiteral(STYXMTR_TEST_DIR "/../design/tokens.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QJsonObject color =
             QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("color")).toObject();
         for (const auto& [table, palette] : {std::pair{QStringLiteral("waterfallLut161"), defaultPalette},
-                                             std::pair{QStringLiteral("waterfallLutHeat161"), heatPalette}}) {
+                                             std::pair{QStringLiteral("waterfallLutHeat161"), heatPalette},
+                                             std::pair{QStringLiteral("waterfallLutSpectravue161"), spectravuePalette}}) {
             const QJsonArray lut = color.value(table).toArray();
             QCOMPARE(lut.size(), 161);
             for (int level = 0; level <= 160; ++level) {
@@ -184,7 +189,8 @@ void TstApp::ownColorSchemes() {
     QCOMPARE(schemes->names(), (QStringList{QStringLiteral("Grau"), QStringLiteral("Nacht")}));
 
     // Refused: built-in names, no name, one colour, seventeen colours, no colour, duplicate.
-    QVERIFY(!schemes->save(scheme(QStringLiteral("heat"), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("styxmtr heat"), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("Spectravue"), night)).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("  "), night)).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("Eins"), {QStringLiteral("#000000")})).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("Viele"), QStringList(17, QStringLiteral("#000000")))).isEmpty());

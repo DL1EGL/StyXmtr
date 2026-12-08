@@ -194,11 +194,11 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 | plotArea / plotCurve / plotValueText | `#45288cdc` / `#78d2ff` / `#c8d2e1` | scope_colors.cpp:37; LinePlot.qml:159 | fill, trace, values |
 | plotAreaHeat / plotCurveHeat | `#45fe7c00` / `#fe7c00` | scope_colors.cpp:34 | fill and trace in the color scheme Heat (S-Plot, MM beacon, Baken-Sync.) |
 
-**Color schemes** (requested by the author, 5 Dec 2026): the combo box "Colors" in the Bandscope section under Window, stored as `ui/scopeColors` (Theme.qml). It applies to all band scope displays: the large waterfall with spectrum, Detail, AF including the spectrogram, the beacon waterfall, and to the time plots in scope style (S-Plot, MM beacon, Baken-Sync.). A scheme covers the colormap, the spectrum trace (with grid and fill derived from it) and trace and fill of the time plots; background, scales and markers stay the same. When you switch, the lines already in the waterfall change color as well (scope_colors.cpp; waterfall_item.cpp, `setColors`; trace_item.cpp, `setColors`).
+**Color schemes** (requested by the author, 5 Dec 2026): the combo box "Colors" in the Bandscope section under Window, stored as `ui/scopeColors` (Theme.qml). It applies to all band scope displays: the large waterfall with spectrum, Detail, AF including the spectrogram, the beacon waterfall, and to the time plots in scope style (S-Plot, MM beacon, Baken-Sync.). A scheme covers the colormap, the spectrum trace (with grid and fill derived from it) and trace and fill of the time plots; background, scales and markers stay the same. When you switch, the lines already in the waterfall change color as well (scope_colors.cpp; waterfall_item.cpp, `setColors`; trace_item.cpp, `setColors`). Built in are three schemes, shown as „StyXmtr Default“ (id `default`), „StyXmtr Heat“ (`heat`) and „Spectravue“ (`spectravue`), in this order (`builtinSchemes()`, scope_colors.cpp; to QML as `ScopeSchemes.builtins`). The ids stay as they were, only the names shown changed (requested by the author, 8 Dec 2026, previously „Default“ and „Heat“); own schemes may not take these three names.
 
-**Own color schemes** (requested by the author, 8 Dec 2026; concept KONZEPT_StyXmtr_Farbschemata.md, stages F1 and F2 built): besides Default and Heat the user can keep any number of own schemes, one JSON file each in `~/StyXmtr/ColorSchemes/` (no registry), format as the colormaps of SDR++: `name`, `author`, `map` (2 to 16 colors `#RRGGBB` at equal spacing from 0 to 1), plus `curve`, the spectrum trace, freely chosen; missing, it is the color at 0.75 of the map. The time plots take the trace as their trace and, with alpha `0x45` as in Heat, as their fill. The choice is stored as `user:<name>` in `ui/scopeColors`; a missing or broken scheme falls back to Default. SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (`.pal`, `R;G;B` per line) can be imported; longer lists are sampled down to 16 colors. The colors in these files are user data, not design colors, so they need no token. Default and Heat mix their colors exactly as the tables `color.waterfallLut161` and `color.waterfallLutHeat161` (tst_app compares them). (scope_schemes.cpp, `ScopeSchemes`; LinePlot.qml asks `ScopeSchemes.plotCurve` and `plotArea`.) In "Colors" the own schemes follow Default and Heat, sorted by name, shown with the name the user gave them (not translated); if the chosen scheme is gone, the box shows Default, which then applies (F2, RigControls.qml, `scopeColorsChoice`). Own schemes are made and changed on the page „Farbschemata“ (color schemes) of the settings (F3, 4.6, components K22 and K23). While the page edits a scheme, every display shows the edited state (choice `preview`, not stored); after saving, the scheme is the chosen one.
+**Own color schemes** (requested by the author, 8 Dec 2026; concept KONZEPT_StyXmtr_Farbschemata.md, stages F1 and F2 built): besides the built-in schemes the user can keep any number of own schemes, one JSON file each in `~/StyXmtr/ColorSchemes/` (no registry), format as the colormaps of SDR++: `name`, `author`, `map` (2 to 16 colors `#RRGGBB` at equal spacing from 0 to 1), plus `curve`, the spectrum trace, freely chosen; missing, it is the color at 0.75 of the map. The time plots take the trace as their trace and, with alpha `0x45` as in Heat, as their fill. The choice is stored as `user:<name>` in `ui/scopeColors`; a missing or broken scheme falls back to Default. SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (`.pal`, `R;G;B` per line) can be imported; longer lists are sampled down to 16 colors. The colors in these files are user data, not design colors, so they need no token. Default and Heat mix their colors exactly as the tables `color.waterfallLut161` and `color.waterfallLutHeat161` (tst_app compares them). (scope_schemes.cpp, `ScopeSchemes`; LinePlot.qml asks `ScopeSchemes.plotCurve` and `plotArea`.) In "Colors" the own schemes follow Default and Heat, sorted by name, shown with the name the user gave them (not translated); if the chosen scheme is gone, the box shows Default, which then applies (F2, RigControls.qml, `scopeColorsChoice`). Own schemes are made and changed on the page „Farbschemata“ (color schemes) of the settings (F3, 4.6, components K22 and K23). While the page edits a scheme, every display shows the edited state (choice `preview`, not stored); after saving, the scheme is the chosen one.
 
-**Waterfall colormap Default** (`color.waterfallStops`, `color.waterfallLut161`): five stops, linear in RGB, rounded per channel (scope_colors.cpp:13-15).
+**Waterfall colormap StyXmtr Default** (`color.waterfallStops`, `color.waterfallLut161`): five stops, linear in RGB, rounded per channel (scope_colors.cpp:13-15).
 
 | t | RGB | Hex |
 |---|---|---|
@@ -208,7 +208,7 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 | 0.75 | 232, 200, 60 | `#e8c83c` |
 | 1.00 | 255, 255, 235 | `#ffffeb` |
 
-**Waterfall colormap Heat** (`color.waterfallStopsHeat`, `color.waterfallLutHeat161`): eleven stops 0.1 apart, linear in RGB, measured on the color bar of the author's reference picture (spectrogram black, violet, magenta, red, orange, yellow, white; at most 19 off per channel; scope_colors.cpp:19-24).
+**Waterfall colormap StyXmtr Heat** (`color.waterfallStopsHeat`, `color.waterfallLutHeat161`): eleven stops 0.1 apart, linear in RGB, measured on the color bar of the author's reference picture (spectrogram black, violet, magenta, red, orange, yellow, white; at most 19 off per channel; scope_colors.cpp:19-24).
 
 | t | RGB | Hex |
 |---|---|---|
@@ -223,6 +223,20 @@ These colors do **not** depend on the theme. Spectrum, waterfall and plots look 
 | 0.8 | 255, 216, 23 | `#ffd817` |
 | 0.9 | 255, 254, 134 | `#fffe86` |
 | 1.0 | 255, 255, 255 | `#ffffff` |
+
+**Waterfall colormap Spectravue** (`color.waterfallStopsSpectravue`, `color.waterfallLutSpectravue161`; requested by the author, 8 Dec 2026): nine stops 0.125 apart, linear in RGB, the SpectraVue palette as posted in the SatNOGS thread „Waterfall gradients“ (community.libre.space, 2017), where SatNOGS adopted it for its waterfalls. Trace `scopeCurveSpectravue` `#ff8800` (the color at 0.75), time plots `plotCurveSpectravue` and `plotAreaSpectravue` (alpha `0x45`) as in Heat (scope_colors.cpp, `kSpectravueMap`).
+
+| t | RGB | Hex |
+|---|---|---|
+| 0.000 | 0, 0, 0 | `#000000` |
+| 0.125 | 0, 0, 231 | `#0000e7` |
+| 0.250 | 0, 148, 255 | `#0094ff` |
+| 0.375 | 0, 255, 184 | `#00ffb8` |
+| 0.500 | 46, 255, 0 | `#2eff00` |
+| 0.625 | 255, 255, 0 | `#ffff00` |
+| 0.750 | 255, 136, 0 | `#ff8800` |
+| 0.875 | 255, 0, 0 | `#ff0000` |
+| 1.000 | 255, 0, 124 | `#ff007c` |
 
 The waterfall uses 161 steps (0 to 160, `kMaxLevel`, waterfall_item.cpp:19): step `i` has the color at `t = i / 160`. All 161 rounded values are in `color.waterfallLut161`.
 

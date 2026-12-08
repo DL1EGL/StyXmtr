@@ -46,9 +46,14 @@ std::vector<QRgb> completed(std::vector<QRgb> map) {
     return condensed(map);
 }
 
+// The names of the built-in schemes cannot be taken by own ones.
 bool reserved(const QString& name) {
-    return name.compare(QStringLiteral("Default"), Qt::CaseInsensitive) == 0 ||
-           name.compare(QStringLiteral("Heat"), Qt::CaseInsensitive) == 0;
+    for (const BuiltinScheme& builtin : builtinSchemes()) {
+        if (name.compare(builtin.name, Qt::CaseInsensitive) == 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // A file name the file systems of all three systems accept.
@@ -165,6 +170,14 @@ const ScopeSchemes::Entry* ScopeSchemes::find(const QString& name) const {
     return it == entries_.end() ? nullptr : &*it;
 }
 
+QVariantList ScopeSchemes::builtins() const {
+    QVariantList out;
+    for (const BuiltinScheme& builtin : builtinSchemes()) {
+        out << QVariantMap{{QStringLiteral("value"), builtin.id}, {QStringLiteral("text"), builtin.name}};
+    }
+    return out;
+}
+
 QStringList ScopeSchemes::names() const {
     ensureLoaded();
     QStringList out;
@@ -211,13 +224,17 @@ QVariantMap ScopeSchemes::schemeOf(const QString& choice) const {
             return own;
         }
     }
-    const bool heat = choice == QStringLiteral("heat");
-    const ScopePalette builtin = builtinPalette(heat ? QStringLiteral("heat") : QStringLiteral("default"));
+    const std::vector<BuiltinScheme>& schemes = builtinSchemes();
+    const auto known = std::find_if(schemes.begin(), schemes.end(),
+                                    [&choice](const BuiltinScheme& b) { return b.id == choice; });
+    const BuiltinScheme& shown = known != schemes.end() ? *known : schemes.front();
+    const ScopePalette builtin = builtinPalette(shown.id);
     QStringList map;
     for (const QRgb rgb : builtin.map) {
         map << hex(rgb);
     }
-    return {{QStringLiteral("name"), heat ? QStringLiteral("Heat") : QStringLiteral("Default")},
+    return {{QStringLiteral("name"), shown.name},
+            {QStringLiteral("id"), shown.id},
             {QStringLiteral("author"), QString()},
             {QStringLiteral("map"), map},
             {QStringLiteral("curve"), builtin.curve.name(QColor::HexRgb)},
@@ -253,7 +270,7 @@ QString ScopeSchemes::nameError(const QString& name, const QString& except) cons
         return tr("Der Name ist länger als %1 Zeichen.").arg(kMaxNameLength);
     }
     if (reserved(name)) {
-        return tr("Default und Heat sind eingebaut; bitte einen anderen Namen wählen.");
+        return tr("So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.");
     }
     if (find(name) && name.compare(except, Qt::CaseInsensitive) != 0) {
         return tr("Ein Farbschema „%1“ gibt es schon.").arg(name);

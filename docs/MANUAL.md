@@ -415,10 +415,10 @@ lenses. One shows signals more sharply, another lets strong signals spill
 less into their neighbourhood. Hann fits almost always.
 
 **Colors** picks the colour scheme for every display at once: Bandscope,
-Detail, AF, MM beacon and S-Plot. *Default* runs from night blue through
-turquoise and yellow to almost white. *Heat* may look familiar from audio
+Detail, AF, MM beacon and S-Plot. *StyXmtr Default* runs from night blue through
+turquoise and yellow to almost white. *StyXmtr Heat* may look familiar from audio
 spectrograms: it runs from black through violet, red and orange to white, and
-the curves turn orange. Switching also recolours what is already in the
+the curves turn orange. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
 **Peak** marks the 3, 5 or 7 strongest signals. Under **Peak label** you

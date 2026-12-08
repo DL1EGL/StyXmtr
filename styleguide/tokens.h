@@ -199,6 +199,7 @@ inline constexpr std::uint32_t scopeBackground = 0xFF060A1A; // Grund Spektrum/W
 inline constexpr std::uint32_t scopeFill = 0xFF040612; // setFillColor (unter dem Grund, 4,6,18)
 inline constexpr std::uint32_t scopeCurve = 0xFF78D2EB; // Spektrumkurve und Basis von Fuellung/Gitter (120,210,235)
 inline constexpr std::uint32_t scopeCurveHeat = 0xFFFE7C00; // Spektrumkurve im Farbschema Heat (254,124,0), Fuellung/Gitter davon abgeleitet
+inline constexpr std::uint32_t scopeCurveSpectravue = 0xFFFF8800; // Spektrumkurve im Farbschema Spectravue (Farbe bei 0.75), Fuellung/Gitter davon abgeleitet
 inline constexpr std::uint32_t scopeGrid = 0x1A78D2EB; // Pegelgitter alle 6 dB = scopeCurve mit Alpha 0.10
 inline constexpr std::uint32_t scopeFillTop = 0xB378D2EB; // Fuellung oben (am Rauschboden) = scopeCurve Alpha 0.70
 inline constexpr std::uint32_t scopeFillBottom = 0x3878D2EB; // Fuellung unten = scopeCurve Alpha 0.22
@@ -229,10 +230,13 @@ inline constexpr std::uint32_t plotArea = 0x45288CDC; // LinePlot Flaeche rgba(4
 inline constexpr std::uint32_t plotCurve = 0xFF78D2FF; // LinePlot Kurve scopeStyle rgb(120,210,255)
 inline constexpr std::uint32_t plotAreaHeat = 0x45FE7C00; // LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)
 inline constexpr std::uint32_t plotCurveHeat = 0xFFFE7C00; // LinePlot Kurve im Farbschema Heat
+inline constexpr std::uint32_t plotAreaSpectravue = 0x45FF8800; // LinePlot Flaeche im Farbschema Spectravue (scopeCurveSpectravue, Alpha 0.27)
+inline constexpr std::uint32_t plotCurveSpectravue = 0xFFFF8800; // LinePlot Kurve im Farbschema Spectravue
 inline constexpr std::uint32_t plotValueText = 0xFFC8D2E1; // LinePlot Werte innen rgb(200,210,225)
 struct Stop { double at; std::uint32_t rgb; };
 inline constexpr Stop waterfallStops[] = {{0.00, 0xFF060A1A}, {0.25, 0xFF0E2E78}, {0.50, 0xFF1A8CAA}, {0.75, 0xFFE8C83C}, {1.00, 0xFFFFFFEB}};
 inline constexpr Stop waterfallStopsHeat[] = {{0.00, 0xFF000000}, {0.10, 0xFF000042}, {0.20, 0xFF2E006E}, {0.30, 0xFF6E0080}, {0.40, 0xFFA6006E}, {0.50, 0xFFD20040}, {0.60, 0xFFF00000}, {0.70, 0xFFFE7C00}, {0.80, 0xFFFFD817}, {0.90, 0xFFFFFE86}, {1.00, 0xFFFFFFFF}};
+inline constexpr Stop waterfallStopsSpectravue[] = {{0.000, 0xFF000000}, {0.125, 0xFF0000E7}, {0.250, 0xFF0094FF}, {0.375, 0xFF00FFB8}, {0.500, 0xFF2EFF00}, {0.625, 0xFFFFFF00}, {0.750, 0xFFFF8800}, {0.875, 0xFFFF0000}, {1.000, 0xFFFF007C}};
 inline constexpr int waterfallLevels = 160; // 161 Farbstufen 0..160
 } // namespace Scope
 
