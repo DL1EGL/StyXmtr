@@ -1,8 +1,7 @@
 # Build and test, each in Release and Debug, on Windows, Linux and macOS.
-# Runs only when started by hand (Actions > build > Run workflow): the regular
-# check runs offline with tools/check_all.ps1 (see tools/README.md). Runner
-# minutes are limited, and in a private repository Windows counts double and
-# macOS tenfold.
+# Runs on every push and pull request, and by hand (Actions > build > Run
+# workflow). Offline, tools/check_all.ps1 does the same on your own machines
+# (see tools/README.md).
 # Qt comes via aqtinstall (install-qt-action), same version as in CMakePresets.json.
 # The optional libraries (RADE, ONNX Runtime, LAME, libiio) are missing here on
 # purpose: the build must work without them, and the tests skip them.
@@ -10,6 +9,8 @@
 name: build
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
 permissions:
