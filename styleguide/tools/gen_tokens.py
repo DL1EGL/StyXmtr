@@ -143,8 +143,6 @@ SCOPE = [
     ("plotAreaHeat", "#45fe7c00", "LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)", "scope_colors.cpp:34"),
     ("plotCurveHeat", "#fe7c00", "LinePlot Kurve im Farbschema Heat", "scope_colors.cpp:34"),
     ("plotValueText", "#c8d2e1", "LinePlot Werte innen rgb(200,210,225)", "LinePlot.qml:159"),
-    ("edgeTagBg", "#ffffff", "EdgeTag im Bakenwasserfall", "RigControls.qml:44"),
-    ("edgeTagText", "#10131a", "EdgeTag-Text", "RigControls.qml:56"),
 ]
 
 # Waterfall palette Default, 5 stops, linear in RGB, 161 levels (scope_colors.cpp:13-15)

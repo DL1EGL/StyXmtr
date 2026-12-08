@@ -135,8 +135,6 @@ QtObject {
     readonly property color plotAreaHeat: "#45fe7c00"
     readonly property color plotCurveHeat: "#fe7c00"
     readonly property color plotValueText: "#c8d2e1"
-    readonly property color edgeTagBg: "#ffffff"
-    readonly property color edgeTagText: "#10131a"
     // Wasserfall-Colormap: Stuetzstellen bei 0, 25, 50, 75, 100 % (linear in RGB)
     readonly property color waterfall0: "#060a1a"
     readonly property color waterfall25: "#0e2e78"

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Mittlere Bake so hoch wie Versatz, Beschriftung darunter
+
+- **Was**: Im Bereich Baken-Sync. ist der Wasserfall „Mittlere Bake“ jetzt 132 hoch. Darunter, ohne Abstand, steht eine 18 hohe Leiste wie die Zeitachse von „Versatz“: links der untere Rand in kHz, in der Mitte der Hinweis zum Klick auf die Bake, rechts der obere Rand, 11 px `dim` auf `window`. Zusammen sind das 150 wie das Diagramm daneben, beide Anzeigen enden auf derselben Höhe. Die weißen Schildchen im Wasserfall sind weg und mit ihnen die Tokens `edgeTagBg` und `edgeTagText` (gen_tokens.py). Beschrieben in 5.7, Zeile in 3.4 entfernt. Keine neue Komponente.
+- **Warum**: Wunsch des Nutzers, die beiden Anzeigen sollen gleich aussehen.
+
 ## 08.12.2026: „Levels“ gilt auch für Detail und NF
 
 - **Was**: Die Wasserfälle der Detailansicht (ZF um den VFO, NF samt Spektrogramm) führen ihre Farben wie der große Wasserfall nach: Boden 2 dB unter dem Rauschen, Decke mindestens 25 dB darüber, statt 12 von 160 Stufen. „Levels Ref/Range“ schaltet die Nachführung dort ab, dann gelten Ref.-Pegel und Umfang der Detailansicht. Der Tooltip von „Levels“ sagt das. Beschrieben in 5.3 und 5.7. Kein neues Token, keine neue Komponente.

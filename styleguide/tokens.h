@@ -230,8 +230,6 @@ inline constexpr std::uint32_t plotCurve = 0xFF78D2FF; // LinePlot Kurve scopeSt
 inline constexpr std::uint32_t plotAreaHeat = 0x45FE7C00; // LinePlot Flaeche im Farbschema Heat (scopeCurveHeat, Alpha 0.27)
 inline constexpr std::uint32_t plotCurveHeat = 0xFFFE7C00; // LinePlot Kurve im Farbschema Heat
 inline constexpr std::uint32_t plotValueText = 0xFFC8D2E1; // LinePlot Werte innen rgb(200,210,225)
-inline constexpr std::uint32_t edgeTagBg = 0xFFFFFFFF; // EdgeTag im Bakenwasserfall
-inline constexpr std::uint32_t edgeTagText = 0xFF10131A; // EdgeTag-Text
 struct Stop { double at; std::uint32_t rgb; };
 inline constexpr Stop waterfallStops[] = {{0.00, 0xFF060A1A}, {0.25, 0xFF0E2E78}, {0.50, 0xFF1A8CAA}, {0.75, 0xFFE8C83C}, {1.00, 0xFFFFFFEB}};
 inline constexpr Stop waterfallStopsHeat[] = {{0.00, 0xFF000000}, {0.10, 0xFF000042}, {0.20, 0xFF2E006E}, {0.30, 0xFF6E0080}, {0.40, 0xFFA6006E}, {0.50, 0xFFD20040}, {0.60, 0xFFF00000}, {0.70, 0xFFFE7C00}, {0.80, 0xFFFFD817}, {0.90, 0xFFFFFE86}, {1.00, 0xFFFFFFFF}};

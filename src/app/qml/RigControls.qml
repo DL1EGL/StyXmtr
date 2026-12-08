@@ -36,27 +36,6 @@ RowLayout {
     signal decodeRequested()
     spacing: 16
 
-    // Labels in the beacon waterfall: text on a white background.
-    component EdgeTag: Rectangle {
-        property alias text: tagText.text
-        property alias elide: tagText.elide
-        color: "white"
-        radius: 2
-        implicitWidth: tagText.implicitWidth + 8
-        implicitHeight: tagText.implicitHeight + 2
-        visible: tagText.text !== ""
-        Text {
-            id: tagText
-            anchors.fill: parent
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
-            verticalAlignment: Text.AlignVCenter
-            horizontalAlignment: Text.AlignHCenter
-            color: "#10131a"
-            font.pixelSize: 11
-        }
-    }
-
     readonly property var tx: radio.transmit
     readonly property var s: tx ? tx.settings : ({})
     readonly property bool txUsable: tx && tx.available
@@ -757,6 +736,7 @@ RowLayout {
 
                     // Beacon waterfall: a click fixes the beacon, Auto releases it.
                     ColumnLayout {
+                        id: beaconCol
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         Layout.alignment: Qt.AlignTop
@@ -765,62 +745,72 @@ RowLayout {
                         readonly property real low: bv.low_hz || 0
                         readonly property real high: bv.high_hz || 0
                         Label { id: beaconTitle; text: qsTr("Mittlere Bake"); color: Theme.dim }
+                        // Waterfall and label band together, without spacing: 150 high
+                        // like the offset plot next to it.
+                        ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
                         Trace {
                             objectName: "beaconTrace"
                             smoothing: Theme.smoothing; colors: Theme.scopeColors
                             Layout.fillWidth: true
-                            implicitHeight: 150
-                            points: parent.bv.points || ""
+                            // The offset plot keeps 18 of its 150 for the time axis.
+                            implicitHeight: 150 - edgeBand.height
+                            points: beaconCol.bv.points || ""
                             maxLevel: 160
-                            marker: parent.high > parent.low ? (parent.bv.beacon_hz - parent.low) / (parent.high - parent.low) : -1
+                            marker: beaconCol.high > beaconCol.low ? (beaconCol.bv.beacon_hz - beaconCol.low) / (beaconCol.high - beaconCol.low) : -1
                             markerDashed: true
                             // Centre frequency in red like the VFO line in the main waterfall.
                             centerColor: "#ff503c"
                             split: 0.5 // spectrum and waterfall half each
                             MouseArea {
                                 anchors.fill: parent
-                                enabled: parent.parent.high > parent.parent.low
+                                enabled: beaconCol.high > beaconCol.low
                                 onClicked: function (mouse) {
-                                    const col = parent.parent
+                                    const col = beaconCol
                                     root.radio.pinBeacon(col.low + mouse.x / width * (col.high - col.low), col.bv.offset_hz || 0)
                                 }
                             }
-                            // At the bottom of the waterfall as with the offset plot:
-                            // the lower edge on the left, the upper on the right, the hint
-                            // in the middle, each on a white background so the text stays readable.
-                            Item {
-                                id: beaconEdges
-                                objectName: "beaconEdges"
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.bottom: parent.bottom
-                                anchors.margins: 3
-                                height: edgeLow.height
-                                readonly property var col: parent.parent
-                                readonly property bool known: col.high > col.low
-                                EdgeTag {
-                                    id: edgeLow
-                                    anchors.left: parent.left
-                                    width: implicitWidth
-                                    height: implicitHeight
-                                    text: beaconEdges.known ? root.kHzText(beaconEdges.col.low - beaconEdges.col.bv.beacon_hz) + " kHz" : ""
-                                }
-                                EdgeTag {
-                                    objectName: "beaconHint"
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    width: Math.max(0, Math.min(implicitWidth, parent.width - 2 * Math.max(edgeLow.width, edgeHigh.width) - 12))
-                                    height: implicitHeight
-                                    elide: Text.ElideRight
-                                    text: qsTr("Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.")
-                                }
-                                EdgeTag {
-                                    id: edgeHigh
-                                    anchors.right: parent.right
-                                    width: implicitWidth
-                                    height: implicitHeight
-                                    text: beaconEdges.known ? root.kHzText(beaconEdges.col.high - beaconEdges.col.bv.beacon_hz) + " kHz" : ""
-                                }
+                        }
+                        // Below the waterfall like the time axis of the offset plot: the
+                        // lower edge on the left, the upper on the right, the hint in the
+                        // middle, 11 px dim on the window background.
+                        Item {
+                            id: edgeBand
+                            objectName: "beaconEdges"
+                            Layout.fillWidth: true
+                            implicitHeight: 18
+                            readonly property var col: beaconCol
+                            readonly property bool known: col.high > col.low
+                            Label {
+                                id: edgeLow
+                                x: 0.5
+                                y: parent.height - 4 - baselineOffset
+                                color: Theme.dim
+                                font.pixelSize: 11
+                                text: edgeBand.known ? root.kHzText(edgeBand.col.low - edgeBand.col.bv.beacon_hz) + " kHz" : ""
                             }
+                            Label {
+                                objectName: "beaconHint"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: parent.height - 4 - baselineOffset
+                                width: Math.max(0, Math.min(implicitWidth, parent.width - 2 * Math.max(edgeLow.width, edgeHigh.width) - 12))
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                color: Theme.dim
+                                font.pixelSize: 11
+                                text: qsTr("Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.")
+                            }
+                            Label {
+                                id: edgeHigh
+                                anchors.right: parent.right
+                                anchors.rightMargin: 0.5
+                                y: parent.height - 4 - baselineOffset
+                                color: Theme.dim
+                                font.pixelSize: 11
+                                text: edgeBand.known ? root.kHzText(edgeBand.col.high - edgeBand.col.bv.beacon_hz) + " kHz" : ""
+                            }
+                        }
                         }
                         RowLayout {
                             Label {

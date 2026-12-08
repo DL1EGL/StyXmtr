@@ -329,13 +329,23 @@ void TstApp::mainWindowBeaconSyncTab() {
             QCOMPARE(trace->property("split").toDouble(), 0.5);
             const QRectF t = trace->mapRectToScene(QRectF(0, 0, trace->width(), trace->height()));
             const QRectF e = edges->mapRectToScene(QRectF(0, 0, edges->width(), edges->height()));
-            QVERIFY(t.contains(e));
-            QVERIFY(e.bottom() >= t.bottom() - 4.0);
+            // The labels sit in a band directly below the waterfall, like the time axis
+            // of the offset plot, and both displays end at the same height.
+            QCOMPARE(e.top(), t.bottom());
+            QCOMPARE(e.left(), t.left());
+            QCOMPARE(e.width(), t.width());
+            QCOMPARE(edges->height(), 18.0);
+            QQuickItem* offset = findItem(window->contentItem(), QStringLiteral("offsetPlot"));
+            QVERIFY(offset);
+            const QRectF o = offset->mapRectToScene(QRectF(0, 0, offset->width(), offset->height()));
+            QCOMPARE(t.top(), o.top());
+            QCOMPARE(e.bottom(), o.bottom());
             const QRectF h = hint->mapRectToScene(QRectF(0, 0, hint->width(), hint->height()));
-            QVERIFY(t.contains(h));
+            QVERIFY(!t.intersects(h));
+            QVERIFY(e.contains(h.center()));
             QVERIFY(stateValue->width() >= stateValue->implicitWidth());
             if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
-                QQuickItem* row = trace->parentItem()->parentItem();
+                QQuickItem* row = trace->parentItem()->parentItem()->parentItem();
                 const QSharedPointer<QQuickItemGrabResult> grab = row->grabToImage();
                 QVERIFY(grab);
                 QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
