@@ -1,6 +1,6 @@
 # StyXmtr – Manual
 
-*Version 0.8.0b15 (beta), 8 December 2026*
+*Version 0.8.0b16 (beta), 8 December 2026*
 
 ---
 
@@ -402,11 +402,13 @@ It works like brightness and contrast on a monitor.
 
 ![The Bandscope section.](images/en/rig_scope.png)
 
-Each list puts its name in front of the value, for example *Resolution coarse*. The lists come in three groups. **Bandscope** holds what applies to spectrum and waterfall alike (*Window*, *Colors* and *Zoom*). **Waterfall** holds *Speed*. **Spectrum** has three columns: *Resolution* and *Smoothing*, next to them *Peak*, *Peak label* and *Unit*, and on the right *Max hold* with its tick box below.
+Each list puts its name in front of the value, for example *Resolution coarse*. The lists come in three groups. **Bandscope** holds what applies to spectrum and waterfall alike (*Window*, *Colors* and *Zoom*). **Waterfall** holds *Speed* and *Levels*. **Spectrum** has three columns: *Resolution* and *Smoothing*, next to them *Peak*, *Peak label* and *Unit*, and on the right *Max hold* with its tick box below.
 
 **Resolution** goes from *coarse* to *very fine*. Finer separates signals
 that are close together but takes more computing time. **Speed** sets how
 fast the waterfall runs (*fast*, *medium*, *slow*).
+
+**Levels** decides how the waterfall spreads its colours. With *Auto* it finds them by itself: the noise stays in the dark lower part of the colour map and keeps its fine gradations, signals become bright. With *Ref/Range* it uses ref. level and range like the spectrum, as SDR# does. These two sliders then set the waterfall as well.
 
 **Window** chooses the window function for the spectrum calculation: Hann,
 Blackman-Harris, Youssef-Touil or Kaiser-Bessel. Think of them as different

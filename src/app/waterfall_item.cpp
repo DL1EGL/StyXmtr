@@ -20,7 +20,8 @@ namespace {
 constexpr int kMaxLevel = 160;
 
 constexpr double kAdaptRate = 0.12;    // colour tracking per frame (PlutoTRX ADAPT)
-constexpr double kAdaptMinSpan = 12.0; // minimum distance floor - ceiling in levels
+constexpr double kAdaptMinSpanDb = 25.0; // minimum distance floor - ceiling in dB
+constexpr double kAdaptBelowDb = 2.0;    // floor this far below the quiet level
 constexpr double kSUnitStepDb = 6.0;   // grid: one S unit
 
 // Quantile of a byte sequence (0..1), without changing the sequence.
@@ -201,15 +202,24 @@ void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double high
         }
         ++rowSweeps_;
         rowCredit_ += std::clamp(rowsPerSweep_, 0.1, 4.0);
-        // Colour tracking like PlutoTRX (ScopePanel adapt): floor and ceiling follow
-        // the 10 % and 99 % quantile sluggishly (12 % per frame), at least 12 levels
-        // apart - empty noise stays dark, signals become bright. Ref. level and range
-        // thus only affect the spectrum, as there.
-        {
-            const double quiet = quantile(points, 0.10);
+        if (radio_) {
+            rangeDb_ = radio_->sweepRangeDb();
+        }
+        if (autoLevels_) {
+            // Colour tracking: floor and ceiling follow the 10 % and 99 % quantile
+            // sluggishly (12 % per frame). The floor lies 2 dB below the quiet
+            // level, the ceiling at least 25 dB above the floor: the noise keeps
+            // its gradations in the lower part of the colour map instead of
+            // spreading over all of it, signals become bright.
+            const double perDb = double(kMaxLevel) / std::max(rangeDb_, 1.0);
+            const double quiet = quantile(points, 0.10) - kAdaptBelowDb * perDb;
             const double loud = quantile(points, 0.99);
             wfFloor_ += (quiet - wfFloor_) * kAdaptRate;
-            wfCeiling_ += (std::max(loud, quiet + kAdaptMinSpan) - wfCeiling_) * kAdaptRate;
+            wfCeiling_ += (std::max(loud, wfFloor_ + kAdaptMinSpanDb * perDb) - wfCeiling_) * kAdaptRate;
+        } else {
+            // Fixed: the colour map spans exactly ref. level and range, as the spectrum.
+            wfFloor_ = 0.0;
+            wfCeiling_ = double(kMaxLevel);
         }
         if (rowCredit_ >= 1.0 - 1e-9) {
             QByteArray row(width, '\0');

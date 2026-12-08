@@ -64,6 +64,9 @@ class WaterfallItem : public QQuickPaintedItem {
     // While the zoomed view is being moved: the waterfall is empty and takes no
     // rows, the spectrum keeps running. Set back, it starts anew.
     Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY pausedChanged)
+    // Colour map of the waterfall: true follows the noise and the signals by
+    // itself, false spans exactly ref. level and range like the spectrum.
+    Q_PROPERTY(bool autoLevels MEMBER autoLevels_ NOTIFY markersChanged)
 
 public:
     explicit WaterfallItem(QQuickItem* parent = nullptr);
@@ -170,6 +173,7 @@ private:
     double shiftRest_ = 0.0; // fraction of a column not yet shifted
     double rowsPerSweep_ = 1.0;
     bool paused_ = false;
+    bool autoLevels_ = true;
     double rowCredit_ = 0.0;           // accumulated rows
     double wfFloor_ = 0.0;             // colour tracking: floor and ceiling in levels
     double wfCeiling_ = 160.0;

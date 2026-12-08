@@ -1,6 +1,8 @@
 // tst_app: Waterfall mapping, the radio on the synthetic transponder, the beacon.
 #include "tst_app.h"
 
+#include <QSet>
+
 void TstApp::waterfallMapsColumnsToFrequency() {
     app::WaterfallItem item;
     item.setSize(QSizeF(1000, 400));
@@ -54,6 +56,40 @@ void TstApp::waterfallFollowsTuning() {
     // Tuned lower: back to the right.
     item.addSweep(flat, 0.0, 2'000.0);
     QCOMPARE(item.historyLevel(4, 1000), strong);
+}
+
+// Colour map of the waterfall. Auto: noise a few dB wide stays in the lower part of
+// the map with its gradations instead of filling all of it. Fixed: the level of the
+// spectrum is the colour level.
+void TstApp::waterfallLevels() {
+    app::WaterfallItem item;
+    item.setSize(QSizeF(1000, 400));
+    // Noise around level 60 (range 60 dB: 2.67 levels per dB), spread +-4 levels.
+    QByteArray noise(2000, char(0));
+    for (int i = 0; i < noise.size(); ++i) {
+        noise[i] = char(60 + (i * 37) % 9 - 4);
+    }
+    for (int n = 0; n < 60; ++n) {
+        item.addSweep(noise, 1'000.0, 3'000.0);
+    }
+    int low = 255;
+    int high = 0;
+    QSet<int> steps;
+    for (int c = 0; c < noise.size(); ++c) {
+        const int level = item.historyLevel(0, c);
+        low = std::min(low, level);
+        high = std::max(high, level);
+        steps.insert(level);
+    }
+    QVERIFY2(high <= 60, qPrintable(QString::number(high))); // lower part of the map
+    QVERIFY(high > low);
+    QCOMPARE(steps.size(), 9); // every input level keeps its own colour
+
+    item.setProperty("autoLevels", false);
+    item.addSweep(noise, 1'000.0, 3'000.0);
+    for (int c = 0; c < 20; ++c) {
+        QCOMPARE(item.historyLevel(0, c), int(static_cast<unsigned char>(noise[c])));
+    }
 }
 
 // Max Hold: per column the highest raw level, after the hold time the current one;

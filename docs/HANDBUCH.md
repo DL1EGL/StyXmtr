@@ -1,6 +1,6 @@
 # StyXmtr – Handbuch
 
-*Stand: Version 0.8.0b15 (Beta), 8. Dezember 2026*
+*Stand: Version 0.8.0b16 (Beta), 8. Dezember 2026*
 
 ---
 
@@ -420,11 +420,13 @@ funktioniert wie Helligkeit und Kontrast an einem Bildschirm.
 
 ![Der Bereich Bandscope.](images/de/rig_scope.png)
 
-Jede Auswahl nennt ihren Namen vor dem Wert, etwa *Resolution coarse*. Die Auswahlen stehen in drei Gruppen. Unter **Bandscope** steht, was für Spektrum und Wasserfall zugleich gilt (*Window*, *Colors* und *Zoom*). Unter **Wasserfall** steht *Speed*. Unter **Spektrum** stehen drei Spalten: *Resolution* und *Smoothing*, daneben *Peak*, *Peak label* und *Unit*, rechts *Max hold* mit dem Haken darunter.
+Jede Auswahl nennt ihren Namen vor dem Wert, etwa *Resolution coarse*. Die Auswahlen stehen in drei Gruppen. Unter **Bandscope** steht, was für Spektrum und Wasserfall zugleich gilt (*Window*, *Colors* und *Zoom*). Unter **Wasserfall** stehen *Speed* und *Levels*. Unter **Spektrum** stehen drei Spalten: *Resolution* und *Smoothing*, daneben *Peak*, *Peak label* und *Unit*, rechts *Max hold* mit dem Haken darunter.
 
 **Resolution** (Auflösung) reicht von *coarse* bis *very fine*. Feiner trennt Signale, die eng
 beieinanderliegen, braucht aber mehr Rechenzeit. **Speed** stellt ein, wie
 schnell der Wasserfall läuft (*fast*, *medium*, *slow*).
+
+**Levels** legt fest, wie der Wasserfall seine Farben verteilt. Mit *Auto* sucht er sie selbst: Das Rauschen bleibt im dunklen unteren Teil der Farbskala und behält seine feinen Abstufungen, Signale werden hell. Mit *Ref/Range* nimmt er Ref.-Pegel und Umfang wie das Spektrum, so wie SDR# es macht. Dann stellst du mit diesen beiden Reglern auch den Wasserfall ein.
 
 **Window** wählt die Fensterfunktion für die Spektrumberechnung: Hann,
 Blackman-Harris, Youssef-Touil oder Kaiser-Bessel. Man kann sie sich wie

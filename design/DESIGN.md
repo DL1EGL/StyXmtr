@@ -565,7 +565,7 @@ ToolButton of the status bar: 12 px, 22 high, without a surface as long as the m
 
 ### K7 Choice row (CtlChoice / SgChoice)
 
-A row with spacing 6: label `dim` (128 wide, or the text width with `labelWidth: -1`, shortened with "…"), ComboBox at least 150, otherwise as wide as the longest value. With `prefix` the label is left out, and the name stands in front of every value in the box and in the list ("AGC Off", "Resolution coarse"). Receive (AGC, Filter, NR), Transmit (TBW, High-pass) and Bandscope are built this way, requested by the author on 4 Dec 2026. In Bandscope they stand in three columns with a heading like „Instrumente“ (bold, `dim`, spacing 6 like the rows): **Bandscope** (Window, applies to spectrum and waterfall; below it Colors with Default and Heat, applies to all band scope displays, always selectable because it only affects the screen; below it Zoom 1x to 16x, see 5.10), **Wasserfall** (waterfall: Speed), **Spektrum** (spectrum) in three columns side by side, spacing 28 as between the groups, the heading above all three (Resolution, Smoothing | Peak, Peak label, Unit | Max hold with the check box „Max Hold geglättet“), requested by the author on 5 Dec 2026 (RigControls.qml:559-719). `options = [[value, text], …]`; without a match the box shows the value or "–". With `uniform` the row is 24 high (`controlRow`), 6 apart from each other. Long values are shortened so that the box does not get wider than 150: "Window Black.-Harris".
+A row with spacing 6: label `dim` (128 wide, or the text width with `labelWidth: -1`, shortened with "…"), ComboBox at least 150, otherwise as wide as the longest value. With `prefix` the label is left out, and the name stands in front of every value in the box and in the list ("AGC Off", "Resolution coarse"). Receive (AGC, Filter, NR), Transmit (TBW, High-pass) and Bandscope are built this way, requested by the author on 4 Dec 2026. In Bandscope they stand in three columns with a heading like „Instrumente“ (bold, `dim`, spacing 6 like the rows): **Bandscope** (Window, applies to spectrum and waterfall; below it Colors with Default and Heat, applies to all band scope displays, always selectable because it only affects the screen; below it Zoom 1x to 16x, see 5.10), **Wasserfall** (waterfall: Speed, below it Levels, see 5.3), **Spektrum** (spectrum) in three columns side by side, spacing 28 as between the groups, the heading above all three (Resolution, Smoothing | Peak, Peak label, Unit | Max hold with the check box „Max Hold geglättet“), requested by the author on 5 Dec 2026 (RigControls.qml:559-719). `options = [[value, text], …]`; without a match the box shows the value or "–". With `uniform` the row is 24 high (`controlRow`), 6 apart from each other. Long values are shortened so that the box does not get wider than 150: "Window Black.-Harris".
 
 ```qml
 CtlChoice { label: qsTr("Einheit"); options: [["s", "S"], ["dbm", "dBm"]]
@@ -740,15 +740,19 @@ Smoothing (spectrum_smoothing.h, combo box "Smoothing" in the Bandscope section,
 ### 5.3 Waterfall
 
 ```
-Color tracking per pass:
-    quiet = 10 % quantile of the levels,  loud = 99 % quantile
+Levels Auto, color tracking per pass (perDb = 160 / rangeDb):
+    quiet = 10 % quantile of the levels − 2 · perDb,  loud = 99 % quantile
     floor += (quiet − floor) · 0.12
-    ceiling += (max(loud, quiet + 12) − ceiling) · 0.12
+    ceiling += (max(loud, floor + 25 · perDb) − ceiling) · 0.12
+Levels Ref/Range:
+    floor = 0, ceiling = 160 (the colors span ref. level and range like the spectrum)
 Row:    step(i) = round(clamp((level(i) − floor) / max(ceiling − floor, 1), 0, 1) · 160)
         newest row at the top, ring of 2160 rows
 Image:  per pixel the rounded mean of the steps below it, color = waterfallLut161[step]
         one row per device pixel of the height, no smoothing when scaling
 ```
+
+**Levels** (combo box "Levels" in the Bandscope section, Waterfall column, below Speed; Auto or Ref/Range, default Auto, stored as `ui/waterfallLevels`, only the large waterfall; requested by the author on 8 Dec 2026): Auto keeps the floor 2 dB below the noise and the ceiling at least 25 dB above the floor, so the noise lies in the lower part of the color map with its gradations and signals become bright. Until 8 Dec 2026 the minimum distance was 12 of 160 steps (3 dB at 40 dB range): noise alone then spread over the whole map in coarse jumps. Ref/Range maps the steps of the spectrum straight to the colors, as SDR# does; ref. level and range then also set the waterfall. Rows already drawn keep their colors (waterfall_item.cpp, `autoLevels`; RigControls.qml, `waterfallLevelsChoice`).
 
 Rows per pass (setting speed): 2 fast, 1 medium, 0.5 slow; with several passes per row they are averaged (waterfall_item.cpp:164-195).
 

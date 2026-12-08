@@ -1,6 +1,6 @@
 # StyXmtr – Manual
 
-*Versión 0.8.0b15 (beta), 8 de diciembre de 2026*
+*Versión 0.8.0b16 (beta), 8 de diciembre de 2026*
 
 ---
 
@@ -418,11 +418,13 @@ de colores. Funciona como el brillo y el contraste de un monitor.
 
 ![La sección Bandscope.](images/es/rig_scope.png)
 
-Cada lista pone su nombre delante del valor, por ejemplo *Resolution coarse*. Las listas están en tres grupos. En **Bandscope** está lo que vale para el espectro y la cascada a la vez (*Window*, *Colors* y *Zoom*). En **Cascada** está *Speed*. **Espectro** tiene tres columnas: *Resolution* y *Smoothing*, al lado *Peak*, *Peak label* y *Unit*, y a la derecha *Max hold* con su casilla debajo.
+Cada lista pone su nombre delante del valor, por ejemplo *Resolution coarse*. Las listas están en tres grupos. En **Bandscope** está lo que vale para el espectro y la cascada a la vez (*Window*, *Colors* y *Zoom*). En **Cascada** están *Speed* y *Levels*. **Espectro** tiene tres columnas: *Resolution* y *Smoothing*, al lado *Peak*, *Peak label* y *Unit*, y a la derecha *Max hold* con su casilla debajo.
 
 **Resolution** (resolución) va de *coarse* a *very fine*. Más fina separa señales muy
 próximas, pero necesita más tiempo de cálculo. **Speed** ajusta lo rápido que
 corre la cascada (*fast*, *medium*, *slow*).
+
+**Levels** decide cómo reparte la cascada sus colores. Con *Auto* los busca ella sola: el ruido queda en la parte baja y oscura de la escala de colores y conserva sus gradaciones finas, las señales se vuelven claras. Con *Ref/Range* usa el nivel de referencia y el rango como el espectro, igual que SDR#. Entonces esos dos controles ajustan también la cascada.
 
 **Window** elige la función de ventana para el cálculo del espectro: Hann,
 Blackman-Harris, Youssef-Touil o Kaiser-Bessel. Piense en ellas como en

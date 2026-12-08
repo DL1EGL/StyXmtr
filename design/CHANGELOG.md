@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Wasserfall mit feineren Abstufungen, Auswahl „Levels“
+
+- **Was**: Die Farbnachführung des großen Wasserfalls legt den Boden 2 dB unter das Rauschen und hält die Decke mindestens 25 dB darüber. Bisher reichten 12 von 160 Stufen, bei 40 dB Umfang also 3 dB: Reines Rauschen lief dann in groben Sprüngen über die ganze Farbskala. Neu ist die Auswahl „Levels“ in der Spalte Wasserfall unter Speed, mit „Auto“ (Nachführung, Vorgabe) und „Ref/Range“ (Farben genau über Ref.-Pegel und Umfang wie im Spektrum, wie bei SDR#). Gespeichert als `ui/waterfallLevels`. Beschrieben in 5.3 und in der Beschreibung der Bandscope-Spalten. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Mit einer SDR#-Palette sah das Rauschen wie Salz und Pfeffer aus, Abstufungen fehlten.
+
 ## 08.12.2026: Wasserfall leer beim Verschieben im Zoom
 
 - **Was**: Verschiebt der Anwender den Ausschnitt über die Zoom-Leiste (Ziehen, Klick neben den Griff, Mausrad über der Leiste), wird der Wasserfall leer und nimmt keine Zeilen an. 300 ms nach der letzten Bewegung, und erst nach dem Loslassen, schreibt er neu. Das Spektrum läuft weiter. Sprünge des Ausschnitts (VFO-Tasten, Speichertasten, Doppelklick) schieben den Verlauf weiter mit. Beschrieben in 5.10. Kein neues Token, keine neue Komponente.

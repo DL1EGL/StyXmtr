@@ -1,6 +1,6 @@
 # StyXmtr – Manuel
 
-*Version 0.8.0b15 (bêta), 8 décembre 2026*
+*Version 0.8.0b16 (bêta), 8 décembre 2026*
 
 ---
 
@@ -431,11 +431,13 @@ d'un écran.
 
 ![La section Bandscope.](images/fr/rig_scope.png)
 
-Chaque liste met son nom devant la valeur, par exemple *Resolution coarse*. Les listes forment trois groupes. **Bandscope** réunit ce qui vaut à la fois pour le spectre et la cascade (*Window*, *Colors* et *Zoom*). **Cascade** contient *Speed*. **Spectre** compte trois colonnes : *Resolution* et *Smoothing*, à côté *Peak*, *Peak label* et *Unit*, et à droite *Max hold* avec sa case en dessous.
+Chaque liste met son nom devant la valeur, par exemple *Resolution coarse*. Les listes forment trois groupes. **Bandscope** réunit ce qui vaut à la fois pour le spectre et la cascade (*Window*, *Colors* et *Zoom*). **Cascade** contient *Speed* et *Levels*. **Spectre** compte trois colonnes : *Resolution* et *Smoothing*, à côté *Peak*, *Peak label* et *Unit*, et à droite *Max hold* avec sa case en dessous.
 
 **Resolution** (résolution) va de *coarse* à *very fine*. Plus fine sépare mieux des
 signaux proches, mais demande plus de calcul. **Speed** règle la vitesse de
 défilement de la cascade (*fast*, *medium*, *slow*).
+
+**Levels** détermine comment la cascade répartit ses couleurs. Avec *Auto*, elle les trouve seule : le bruit reste dans le bas sombre de l'échelle de couleurs et garde ses nuances fines, les signaux deviennent clairs. Avec *Ref/Range*, elle prend le niveau de référence et la plage comme le spectre, à la manière de SDR#. Ces deux réglages commandent alors aussi la cascade.
 
 **Window** choisit la fonction de fenêtrage pour le calcul du spectre :
 Hann, Blackman-Harris, Youssef-Touil ou Kaiser-Bessel. Imaginez-les comme

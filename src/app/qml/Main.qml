@@ -778,6 +778,7 @@ ApplicationWindow {
                             objectName: "waterfall"
                             Layout.fillWidth: true
                             smoothing: Theme.smoothing; colors: Theme.scopeColors
+                            autoLevels: Theme.store.waterfallLevels !== "fixed"
                             // Speed only for the waterfall: rows per frame (the rig stays at "medium").
                             rowsPerSweep: ({ fast: 2, mid: 1, slow: 0.5 })[window.scopeValue("scope_speed", "mid")] || 1
                             Layout.preferredHeight: Theme.store.scopeHeight

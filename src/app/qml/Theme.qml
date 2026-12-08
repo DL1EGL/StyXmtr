@@ -33,6 +33,9 @@ QtObject {
         // Colour scheme of all band scope displays (Bandscope > Colors):
         // "default" (PlutoTRX), "heat" or "user:<name>" (scope_schemes.h).
         property string scopeColors: "default"
+        // Colour map of the large waterfall (Bandscope > Levels): "auto" follows
+        // noise and signals, "fixed" spans ref. level and range like the spectrum.
+        property string waterfallLevels: "auto"
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes: ""
