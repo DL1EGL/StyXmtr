@@ -1,0 +1,2077 @@
+// The main window like LogRunner's TRX window with a Pluto: collapsible sections
+// Waterfall (with frequency row; controls in the sidebar), Voice-Keyer and Gerät bedienen
+// (operate device: tabs and instruments), the status bar at the bottom.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtCore
+import StyxMTR
+
+ApplicationWindow {
+    id: window
+    required property Radio radio
+
+    width: 1280
+    height: 800
+    minimumWidth: 900
+    minimumHeight: 560
+    visible: true
+
+    // Size and position for the next start (all settings are remembered). If the
+    // remembered position is no longer on a screen (different monitor), the
+    // window stays where the system puts it.
+    Settings {
+        id: windowStore
+        category: "ui/window"
+        property int width: 0
+        property int height: 0
+        property int x: -100000
+        property int y: -100000
+        property bool maximized: false
+    }
+    function restoreGeometry() {
+        if (windowStore.width >= minimumWidth && windowStore.height >= minimumHeight) {
+            width = windowStore.width
+            height = windowStore.height
+        }
+        const free = Qt.rect(Screen.virtualX, Screen.virtualY, Screen.desktopAvailableWidth, Screen.desktopAvailableHeight)
+        if (windowStore.x >= free.x - 50 && windowStore.y >= free.y && windowStore.x < free.x + free.width - 100
+                && windowStore.y < free.y + free.height - 100) {
+            x = windowStore.x
+            y = windowStore.y
+        }
+        if (Theme.store.fullScreen)
+            visibility = Window.FullScreen
+        else if (windowStore.maximized)
+            visibility = Window.Maximized
+        geometryReady = true
+    }
+    // Full screen on and off (Settings > Display > Layout): back as before.
+    Connections {
+        target: Theme.store
+        function onFullScreenChanged() {
+            window.visibility = Theme.store.fullScreen ? Window.FullScreen
+                              : windowStore.maximized ? Window.Maximized : Window.Windowed
+        }
+    }
+    property bool geometryReady: false
+    function rememberGeometry() {
+        if (!geometryReady || visibility === Window.FullScreen)
+            return
+        windowStore.maximized = visibility === Window.Maximized
+        if (visibility === Window.Windowed) {
+            windowStore.width = width
+            windowStore.height = height
+            windowStore.x = x
+            windowStore.y = y
+        }
+    }
+    onWidthChanged: rememberGeometry()
+    onHeightChanged: rememberGeometry()
+    onXChanged: rememberGeometry()
+    onYChanged: rememberGeometry()
+    onVisibilityChanged: rememberGeometry()
+    // With version number: this shows at a glance which beta is running.
+    // Only name and version; device and address are in the footer and under
+    // Settings > About.
+    title: "StyXmtr" + (Qt.application.version ? " " + Qt.application.version : "")
+
+    readonly property color accent: Theme.accent
+    readonly property color dim: Theme.dim
+
+    palette.window: Theme.window
+    palette.windowText: Theme.text
+    palette.base: Theme.field
+    palette.alternateBase: Theme.pane
+    palette.text: Theme.text
+    palette.button: Theme.button
+    palette.buttonText: Theme.text
+    palette.highlight: Theme.highlight
+    palette.highlightedText: Theme.highlightText
+    palette.mid: Theme.border
+    palette.dark: Theme.shadow
+    palette.light: Theme.light
+    palette.placeholderText: Theme.placeholder
+
+    // Is there an S9 reference for unit and S-meter? The beacon on QO-100, on a
+    // direct band from 144 MHz the IARU definition.
+    readonly property bool levelReference: !!radio.beacon.locked
+                                           || (!!(radio.band || {}).direct && radio.frequencyHz >= 144e6)
+    function rxValue(key, fallback) {
+        const value = radio.rx[key]
+        return value === undefined ? fallback : value
+    }
+    function scopeValue(key, fallback) {
+        const value = radio.scope[key]
+        return value === undefined ? fallback : value
+    }
+    function khz(hz) {
+        return Theme.num((hz / 1000), 3)
+    }
+    // S-meter at the beacon: beacon = S9, above that S9+dB. Without a locked beacon a dash.
+    function sMeterText(m) {
+        if (m.s === undefined) {
+            return "S –"
+        }
+        return m.plus_db > 0 ? "S9+" + m.plus_db : "S" + Math.round(m.s)
+    }
+    // State of the beacon correction in one line.
+    function beaconText(b) {
+        if (b.lock === undefined) {
+            return ""
+        }
+        const hz = Math.abs(b.offset_hz) < 0.05 ? 0 : b.offset_hz // no "-0,0"
+        const offset = (hz >= 0 ? "+" : "") + Theme.num(hz, 1) + " Hz"
+        const state = b.locked ? qsTr("eingerastet") : (b.lock === "verloren" ? qsTr("verloren, gehalten") : qsTr("sucht"))
+        return qsTr("Bake %1  %2").arg(state).arg(offset) + (b.pll_locked ? "  ·  PLL" : "")
+               + (b.pinned ? "  ·  " + qsTr("festgelegt") : "")
+               + (b.correction === false ? "  ·  " + qsTr("Korrektur aus") : "")
+    }
+
+    // The text of the middle beacon: per block the most recently read frame.
+    SettingsDialog {
+        id: settingsDialog
+        radio: window.radio
+    }
+
+    // -- Start window: registration and beta ---------------------------------
+    // Only appears when there is something to say: trial period, reminder before
+    // expiry, or locked. When locked it cannot be dismissed.
+    Popup {
+        id: startWindow
+        objectName: "startWindow"
+        readonly property var reg: window.radio.registration || ({})
+        readonly property bool blocked: reg.usable === false
+        readonly property bool wanted: blocked || reg.mode === "trial" || !!reg.remind
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 520
+        modal: true
+        closePolicy: blocked ? Popup.NoAutoClose : Popup.CloseOnEscape
+        visible: wanted && !dismissed
+        property bool dismissed: false
+        background: Rectangle { color: Theme.popup; border.color: Theme.border; radius: 6 }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+            Label {
+                text: "StyXmtr " + (startWindow.reg.version || "")
+                font.pixelSize: 20
+                color: window.accent
+            }
+            Label {
+                objectName: "startText"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                color: Theme.text
+                text: {
+                    const r = startWindow.reg
+                    switch (r.mode) {
+                    case "beta": return qsTr("Diese Beta läuft am %1 ab, in %2 Tagen. Danach startet sie nicht mehr; die neue Version gibt es auf der Website.")
+                                        .arg(r.expires).arg(r.days_left)
+                    case "beta_expired": return qsTr("Diese Beta ist am %1 abgelaufen. Bitte die neue Version holen.").arg(r.expires)
+                    case "trial": return qsTr("StyXmtr ist kostenlos. Nach %1 Tagen (am %2) braucht es eine Registrierung mit Rufzeichen und E-Mail-Adresse.")
+                                         .arg(r.days_left).arg(r.expires)
+                    case "expired": return r.problem === "callsign"
+                                    ? qsTr("Der Schlüssel gehört zum Rufzeichen %1, eingestellt ist ein anderes.").arg(r.callsign)
+                                    : qsTr("Die 30 Tage ohne Registrierung sind vorbei. Die Registrierung ist kostenlos.")
+                    default: return ""
+                    }
+                }
+            }
+            RowLayout {
+                visible: startWindow.reg.mode !== "beta" && startWindow.reg.mode !== "beta_expired"
+                Layout.fillWidth: true
+                TextField {
+                    id: keyField
+                    objectName: "keyField"
+                    Layout.fillWidth: true
+                    placeholderText: qsTr("Schlüssel PT1-…")
+                }
+                Button {
+                    text: qsTr("Übernehmen")
+                    enabled: keyField.text.length > 10
+                    onClicked: {
+                        const error = window.radio.installKey(keyField.text)
+                        keyError.text = error
+                        if (error === "") {
+                            keyField.text = ""
+                            startWindow.dismissed = true
+                            window.radio.open()
+                        }
+                    }
+                }
+            }
+            Label {
+                id: keyError
+                visible: text !== ""
+                color: Theme.warn
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Button {
+                    visible: startWindow.reg.mode === "trial" || startWindow.reg.mode === "expired"
+                    text: qsTr("Registrieren")
+                    onClicked: Qt.openUrlExternally(startWindow.reg.register_url)
+                }
+                Button {
+                    visible: startWindow.reg.mode === "beta_expired" || startWindow.reg.mode === "beta"
+                    text: qsTr("Neue Version holen")
+                    onClicked: Qt.openUrlExternally(startWindow.reg.download_url)
+                }
+                Item { Layout.fillWidth: true }
+                Button {
+                    text: startWindow.blocked ? qsTr("Beenden") : qsTr("Weiter")
+                    onClicked: startWindow.blocked ? Qt.quit() : (startWindow.dismissed = true)
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: beaconTextPopup
+        objectName: "beaconTextPopup"
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 40, 620)
+        height: Math.min(parent.height - 40, 520)
+        modal: true
+        background: Rectangle { color: Theme.popup; border.color: Theme.border; radius: 4 }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 8
+            Label {
+                color: window.dim
+                font.pixelSize: 12
+                readonly property var t: window.radio.beaconText
+                text: t.frames_uncoded === undefined ? qsTr("Kein Bakentext - die Bake ist nicht eingerastet.")
+                      : qsTr("Gelesen: %1 unkodiert, %2 mit FEC, %3 gefallen").arg(t.frames_uncoded).arg(t.frames_fec).arg(t.failed)
+                        + "  ·  " + (t.timing ? qsTr("Takt steht") : qsTr("Takt wird gesucht"))
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                Column {
+                    spacing: 10
+                    Repeater {
+                        model: Object.keys(window.radio.beaconText.blocks || {})
+                        delegate: Column {
+                            required property string modelData
+                            readonly property var m: window.radio.beaconText.blocks[modelData]
+                            spacing: 2
+                            Label {
+                                color: Theme.good
+                                font.pixelSize: 12
+                                text: qsTr("Block %1").arg(modelData) + "  ·  " + (m.kind === "fec" ? "FEC" : qsTr("unkodiert"))
+                                      + (m.corrected > 0 ? ", " + qsTr("%1 Byte korrigiert").arg(m.corrected) : "")
+                                      + "  ·  " + new Date(m.received_at * 1000).toLocaleTimeString(Theme.locale, "HH:mm:ss")
+                            }
+                            Label {
+                                color: Theme.text
+                                font.family: Fonts.mono
+                                font.pixelSize: 12
+                                text: m.lines.join("\n")
+                            }
+                        }
+                    }
+                }
+            }
+            Button {
+                Layout.alignment: Qt.AlignRight
+                text: qsTr("Schließen")
+                onClicked: beaconTextPopup.close()
+            }
+        }
+    }
+
+    // Which areas are open and which tab is active, remembered as in LogRunner.
+    Settings {
+        id: uiState
+        category: "ui/sections"
+        property bool waterfall: true
+        property bool voiceKeyer: true
+        property bool rigControls: false
+        property string tab: "audio"
+        property bool detail: false
+        property bool tune: false
+        property bool audioPanel: false
+        property bool memories: true
+        property bool sMeter: true
+        property string unit: "s"
+        // Share of the spectrum above the waterfall, like LogRunner's scope.split.
+        property real split: 0.2
+        // Step for the mouse wheel on the waterfall: the digit of the frequency display turned last.
+        property int step: 10
+        property int peakLabel: 4
+        // Max hold in the spectrum: hold time in ms, 0 off, -1 permanent.
+        property int maxHold: 0
+        // Max hold from the smoothed curve, off by default.
+        property bool maxHoldSmoothed: false
+        // Layout 2: the one display in the upper area ("" = none) and the
+        // control areas that only exist there individually.
+        property string area1: ""
+        // Height of every display in area 1 that has been open already (JSON, key ->
+        // pixels): all get the largest, so that the area does not jump when switching.
+        // The last value per display, so the height may also shrink again.
+        property string area1Heights: "{}"
+        property bool rxPanel: false
+        property bool txPanel: false
+        property bool freedvPanel: false
+        property bool scopePanel: false
+        property bool recordingPanel: false
+        // Layout 1: beacon sync and MM beacon as areas of their own (in layout 2 they
+        // belong to area 1, uiState.area1).
+        property bool beaconPanel: false
+        property bool mmPanel: false
+    }
+    Settings {
+        id: memoryStore
+        category: "ui/memories"
+        property string slots: "[]"
+        property int count: 10
+    }
+    readonly property var memorySlots: {
+        try {
+            return JSON.parse(memoryStore.slots || "[]")
+        } catch (e) {
+            return []
+        }
+    }
+
+    // Tabs without a button of their own (their content is in the sidebar): if
+    // Gerät bedienen were there, it could no longer be closed.
+    Component.onCompleted: {
+        // The Filter tab has been merged into Receive.
+        if (uiState.tab === "filter")
+            uiState.tab = "rx"
+        if (["audio", "band", "mode", "vfo"].indexOf(uiState.tab) >= 0)
+            uiState.rigControls = false
+        // In layout 1 every tab of Gerät bedienen toggles as an area of its own.
+        // If the former shared area was open, it is now its tab.
+        const ownArea = { beacon: "beaconPanel", rx: "rxPanel", freedv: "freedvPanel",
+                          mmbeacon: "mmPanel", tx: "txPanel", scope: "scopePanel" }
+        if (uiState.rigControls && ownArea[uiState.tab])
+            uiState[ownArea[uiState.tab]] = true
+        uiState.rigControls = false
+        radio.stepHz = uiState.step
+        restoreGeometry()
+    }
+
+    // Only what is visible is polled: detail view and beacon image.
+    readonly property bool detailShown: (layout2 ? uiState.area1 === "detail" : uiState.detail) && radio.connected
+    readonly property bool beaconShown: (layout2 ? uiState.area1 === "beacon" && tabAvailable("beacon")
+                                                 : (uiState.beaconPanel && tabAvailable("beacon"))
+                                                   || (uiState.rigControls && rigControls.shown === "beacon")) && radio.connected
+
+    // -- Layout 2 --------------------------------------------------------------------
+    // Exactly one display on top, as high as its content; below it the control areas,
+    // any number, in an area that fills the rest and scrolls by itself.
+    // A stored layout 3 (Zoom, removed) counts as 2.
+    readonly property bool layout2: Theme.store.layout >= 2
+    // Arrow keys for the frequency: free as long as nothing with focus needs them itself.
+    // Blocked only for text fields (cursorPosition), lists (currentIndex), sliders
+    // and spin boxes (stepSize) and the divider above the waterfall (fraction).
+    readonly property bool arrowsTune: {
+        const item = activeFocusItem
+        if (!item)
+            return true
+        return item.cursorPosition === undefined && item.currentIndex === undefined
+               && item.stepSize === undefined && item.fraction === undefined
+    }
+    // Move the step to the next power of ten above (factor 10) or below
+    // (0.1), between 1 Hz and 1 GHz - like a click on the neighbouring digit.
+    function moveStep(factor) {
+        const now = Math.max(1, radio.stepHz)
+        const power = factor > 1 ? Math.floor(Math.log10(now) + 1e-9) + 1 : Math.ceil(Math.log10(now) - 1e-9) - 1
+        const next = Math.min(1000000000, Math.max(1, Math.pow(10, power)))
+        uiState.step = next
+        radio.stepHz = next
+    }
+    function tuneSteps(count) {
+        if (radio.connected && radio.frequencyHz > 0)
+            radio.setFrequency(radio.frequencyHz + count * Math.max(1, radio.stepHz))
+    }
+    readonly property var area1HeightMap: {
+        try {
+            return JSON.parse(uiState.area1Heights || "{}")
+        } catch (e) {
+            return ({})
+        }
+    }
+    readonly property real area1Height: Math.max(0, ...Object.values(area1HeightMap).map(Number))
+    function noteArea1Height(key, h) {
+        const rounded = Math.ceil(h)
+        if (!(rounded > 0) || area1HeightMap[key] === rounded)
+            return
+        const next = Object.assign({}, area1HeightMap)
+        next[key] = rounded
+        uiState.area1Heights = JSON.stringify(next)
+    }
+    // Icons to the left of the labels of the area buttons.
+    readonly property var sectionIcons: ({
+        beacon: "beacon_sync", beaconPanel: "beacon_sync", detail: "detail",
+        mmbeacon: "mm_beacon", mmPanel: "mm_beacon", sMeter: "s_plot",
+        audioPanel: "audio", rxPanel: "receive", freedvPanel: "freedv",
+        memories: "memory", txPanel: "transmit", tune: "tune",
+        voiceKeyer: "voice_keyer", scopePanel: "waterfall",
+        recordingPanel: "recording"
+    })
+    function sectionIcon(key) {
+        const name = sectionIcons[key]
+        return name ? "qrc:/icons/" + name + ".png" : ""
+    }
+    function tabAvailable(key) { return rigControls.tabs.some(t => t.key === key) }
+    // The buttons have the same (English) names in all languages, hence also the
+    // same order; the title of the area stays translated (label).
+    function sortedByLabel(list) {
+        return list.slice().sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
+    }
+    readonly property var area1Items: sortedByLabel([
+        { key: "beacon", label: qsTr("Baken-Sync."), button: "Beacon sync", tab: "beacon" },
+        { key: "detail", label: qsTr("Detail"), button: "Detail", comp: detailComp },
+        { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", tab: "mmbeacon" },
+        { key: "sMeter", label: qsTr("S-Plot"), button: "S-Plot", comp: sMeterComp }
+    ].filter(i => !i.tab || tabAvailable(i.tab)))
+    // Layout 1: the tabs of Gerät bedienen as areas of their own, each independent
+    // (previously they replaced each other).
+    readonly property var layout1TabItems: sortedByLabel([
+        { key: "beaconPanel", label: qsTr("Baken-Sync."), button: "Beacon sync", tab: "beacon" },
+        { key: "rxPanel", label: qsTr("Empfang"), button: "Receive", tab: "rx" },
+        { key: "freedvPanel", label: qsTr("FreeDV"), button: "FreeDV", tab: "freedv" },
+        { key: "mmPanel", label: qsTr("MM-Bake"), button: "MM beacon", tab: "mmbeacon" },
+        { key: "txPanel", label: qsTr("Senden"), button: "Transmit", tab: "tx" },
+        { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
+    ].filter(i => tabAvailable(i.tab)))
+    readonly property var area2Items: sortedByLabel([
+        { key: "audioPanel", label: qsTr("Audio"), button: "Audio", comp: audioComp },
+        { key: "rxPanel", label: qsTr("Empfang"), button: "Receive", tab: "rx" },
+        { key: "freedvPanel", label: qsTr("FreeDV"), button: "FreeDV", tab: "freedv" },
+        { key: "memories", label: qsTr("Memory"), button: "Memory", comp: memoryComp },
+        { key: "txPanel", label: qsTr("Senden"), button: "Transmit", tab: "tx" },
+        { key: "tune", label: qsTr("Tune"), button: "Tune", comp: tuneComp },
+        { key: "voiceKeyer", label: qsTr("Voice-Keyer"), button: "Voice-Keyer", comp: voiceKeyerComp },
+        { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
+        // Stays here rather than in area 1.
+        { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
+    ].filter(i => !i.tab || tabAvailable(i.tab)))
+    Component { id: detailComp; DetailView { radio: window.radio } }
+    Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
+    Component { id: audioComp; AudioPanel { tx: window.radio.transmit } }
+    Component { id: memoryComp; MemoryKeys { radio: window.radio; store: memoryStore } }
+    Component { id: tuneComp; TunePanel { tx: window.radio.transmit } }
+    Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
+    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
+    // A tab of Gerät bedienen as an area of its own.
+    Component {
+        id: rigTabComp
+        RigControls {
+            objectName: "rigTab"
+            radio: window.radio
+            showTabs: false
+            lastQo100Hz: window.lastQo100Hz
+            peakLabel: uiState.peakLabel
+            onPeakLabelChosen: v => uiState.peakLabel = v
+            maxHold: uiState.maxHold
+            onMaxHoldChosen: v => { uiState.maxHold = v; waterfall.clearHold() }
+            maxHoldSmoothed: uiState.maxHoldSmoothed
+            onMaxHoldSmoothedChosen: on => uiState.maxHoldSmoothed = on
+            unit: uiState.unit
+            onUnitChosen: u => uiState.unit = u
+            onDecodeRequested: beaconTextPopup.open()
+        }
+    }
+    // An area in layout 2: only the content, loaded while it is open. Instead of
+    // a heading the button bar of the area is on top.
+    // Title of the Audio area with the active AF set.
+    readonly property string audioTitle: qsTr("Audio (AF-Set %1)").arg(window.radio.afSet)
+
+    component AreaSection: Section {
+        id: areaSection
+        required property var item
+        required property bool shownNow
+        // Area 1: all displays the same height.
+        property bool equalHeight: false
+        Layout.fillWidth: true
+        // Audio says in its title which AF set it applies to.
+        title: item.key === "audioPanel" ? window.audioTitle : item.label
+        showHeader: false
+        // Area 2 keeps the headings of the sub-areas,
+        // area 1 shows only one display below its button bar anyway.
+        showTitle: !equalHeight
+        // Below the button bar of area 2 the line already runs at full width;
+        // its own line would be shorter by the scroll bar.
+        titleLine: equalHeight || window.firstArea2Key !== item.key
+        open: shownNow
+        Loader {
+            id: areaLoader
+            Layout.fillWidth: true
+            Layout.topMargin: areaSection.showTitle ? 0 : 6
+            // With a fixed height the Loader stretches the content; charts grow with it.
+            Layout.preferredHeight: areaSection.equalHeight && item
+                                    ? Math.max(window.area1Height, item.implicitHeight) : -1
+            active: areaSection.shownNow
+            sourceComponent: areaSection.item.comp || rigTabComp
+            // A tab on its own: as high as its content, without a minimum height.
+            onLoaded: if (areaSection.item.tab) {
+                item.current = areaSection.item.tab
+                item.minPageHeight = 0
+            }
+            readonly property real naturalHeight: item ? item.implicitHeight : 0
+            onNaturalHeightChanged: if (areaSection.equalHeight) window.noteArea1Height(areaSection.item.key, naturalHeight)
+        }
+    }
+    // The button bar above an area in layout 2: divider, then the buttons side
+    // by side; in a narrow window the row wraps.
+    component AreaButtons: ColumnLayout {
+        id: areaButtons
+        required property var items
+        required property string prefix
+        // Area 1: at most one on; area 2: each independent.
+        required property bool exclusive
+        // A line below the buttons too (area 2).
+        property bool bottomLine: false
+        Layout.fillWidth: true
+        spacing: 0
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.border
+        }
+        Flow {
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            Layout.bottomMargin: 2
+            spacing: 6
+            Repeater {
+                model: areaButtons.items
+                delegate: Button {
+                    required property var modelData
+                    objectName: areaButtons.prefix + modelData.key
+                    width: 120
+                    text: modelData.button
+                    font.pixelSize: 12
+                    icon.source: window.sectionIcon(modelData.key)
+                    icon.width: 16
+                    icon.height: 16
+                    icon.color: palette.buttonText
+                    checkable: true
+                    checked: areaButtons.exclusive ? uiState.area1 === modelData.key : !!uiState[modelData.key]
+                    highlighted: checked
+                    onClicked: {
+                        if (areaButtons.exclusive)
+                            uiState.area1 = uiState.area1 === modelData.key ? "" : modelData.key
+                        else
+                            uiState[modelData.key] = !uiState[modelData.key]
+                    }
+                }
+            }
+        }
+        Rectangle {
+            visible: areaButtons.bottomLine
+            Layout.fillWidth: true
+            Layout.topMargin: 6
+            implicitHeight: 1
+            color: Theme.border
+        }
+    }
+    // The four displays for MIDI and console: in layout 2 the one display in
+    // area 1, in layout 1 one area each.
+    // Plus the control areas Audio to Waterfall individually and one button per
+    // group to cycle through them: each press shows the next one and hides the
+    // previous one, after the last one the group is closed.
+    readonly property var layout1Panels: ({ beacon: "beaconPanel", detail: "detail", mmbeacon: "mmPanel", sMeter: "sMeter" })
+    readonly property var displayKeys: area1Items.map(i => i.key)
+    readonly property var sectionKeys: area2Items.map(i => i.key)
+    // The topmost open area in area 2: it does not get a line of its own.
+    readonly property string firstArea2Key: {
+        const first = area2Items.find(i => !!uiState[i.key])
+        return first ? first.key : ""
+    }
+    function panelShown(key) {
+        if (layout1Panels[key] !== undefined)
+            return layout2 ? uiState.area1 === key : !!uiState[layout1Panels[key]]
+        return !!uiState[key]
+    }
+    function setPanelShown(key, on) {
+        if (layout1Panels[key] !== undefined && layout2) {
+            if (on)
+                uiState.area1 = key
+            else if (uiState.area1 === key)
+                uiState.area1 = ""
+        } else {
+            uiState[layout1Panels[key] !== undefined ? layout1Panels[key] : key] = on
+        }
+    }
+    function cyclePanels(keys) {
+        let last = -1
+        keys.forEach((k, i) => { if (panelShown(k)) last = i })
+        keys.forEach(k => setPanelShown(k, false))
+        if (last + 1 < keys.length)
+            setPanelShown(keys[last + 1], true)
+    }
+    function togglePanel(key) {
+        if (key === "next1")
+            cyclePanels(displayKeys)
+        else if (key === "next2")
+            cyclePanels(sectionKeys)
+        else if (displayKeys.indexOf(key) >= 0 || sectionKeys.indexOf(key) >= 0)
+            setPanelShown(key, !panelShown(key))
+    }
+    function shownOf(keys) {
+        const open = keys.filter(k => panelShown(k))
+        return open.length ? open[open.length - 1] : ""
+    }
+    readonly property var panelsShown: {
+        const out = {}
+        for (const k of displayKeys.concat(sectionKeys))
+            out[k] = panelShown(k)
+        out.current1 = shownOf(displayKeys)
+        out.current2 = shownOf(sectionKeys)
+        out.next1 = out.current1 !== ""
+        out.next2 = out.current2 !== ""
+        return out
+    }
+    onPanelsShownChanged: radio.setPanelsShown(panelsShown)
+    onDetailShownChanged: radio.setViewsWanted(detailShown, beaconShown)
+    onBeaconShownChanged: radio.setViewsWanted(detailShown, beaconShown)
+
+    // The last frequency on QO-100, for switching back with the band selection.
+    property real lastQo100Hz: 10489750000
+    Connections {
+        target: window.radio
+        function onStateChanged() {
+            if ((window.radio.band || {}).band === "qo100" && window.radio.frequencyHz > 10e9)
+                window.lastQo100Hz = window.radio.frequencyHz
+        }
+        // Memory key assigned via rigctld or MIDI (long press on the keypad):
+        // fetch the list again and show enough keys for the new one to be included.
+        // A button on MIDI or the console expands or collapses a display.
+        function onPanelToggleRequested(key) { window.togglePanel(key) }
+        function onMemoriesStored() {
+            const json = window.radio.memorySlotsJson()
+            memoryStore.slots = json
+            try {
+                memoryStore.count = Math.min(50, Math.max(memoryStore.count, JSON.parse(json).length))
+            } catch (e) {
+            }
+        }
+    }
+
+    // Spacing between the groups of the sidebar: half as large as the earlier
+    // value (button height plus twice the column spacing).
+    readonly property real halfGap: Math.max(0, (rxTxButton.implicitHeight + 2 * rightColumn.spacing) / 2
+                                             - 2 * rightColumn.spacing)
+    readonly property var autoVfoState: radio.autoVfo || ({})
+    readonly property var autoRitState: radio.autoRit || ({})
+    readonly property bool vfoUsable: radio.connected && (radio.vfo || {}).vfo !== undefined
+    readonly property bool qo100: (radio.band || {}).band === "qo100"
+    readonly property bool ssb: radio.mode === "USB" || radio.mode === "LSB"
+
+    function autoVfoText() {
+        const av = autoVfoState
+        switch (av.state) {
+        case "listening": return qsTr("Höre zu … %1 s").arg(Theme.num((av.seconds || 0), 1))
+        case "done": return qsTr("VFO um %1 Hz geschoben").arg((av.shift_hz >= 0 ? "+" : "") + av.shift_hz)
+        case "ambiguous": return qsTr("nicht eindeutig")
+        case "no_speech": return qsTr("keine Sprache")
+        case "aborted": return qsTr("abgebrochen")
+        case "cancelled": return qsTr("abgebrochen")
+        case "refused": return qsTr("abgelehnt")
+        default: return ""
+        }
+    }
+    function mhz(hz) {
+        return Theme.num((hz / 1e6), 3) + " MHz"
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // Everything above the status bar scrolls like LogRunner's TRX window; the
+        // waterfall display has a fixed height (Settings ▸ Display).
+        ScrollView {
+            id: lower
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: availableWidth
+            clip: true
+            // Twice as wide as the style's default.
+            ScrollBar.vertical: ScrollBar {
+                id: verticalBar
+                objectName: "verticalBar"
+                parent: lower
+                x: lower.width - width
+                y: lower.topPadding
+                height: lower.availableHeight
+                active: lower.ScrollBar.horizontal.active
+                // Visible as soon as the page does not fit into the window, not only
+                // under the mouse.
+                policy: size < 1.0 ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+                Component.onCompleted: implicitWidth = 2 * implicitWidth
+            }
+
+            RowLayout {
+                id: page
+                // Margin left and right twice as wide as before (8 -> 16 px). On the right
+                // the width of the scroll bar is always kept free: it lies above the
+                // page and otherwise covered displays and buttons.
+                // Always, not only when it is visible - this way nothing jumps when it appears.
+                x: 8
+                width: lower.availableWidth - 8 - verticalBar.width
+                spacing: 12
+            ColumnLayout {
+                id: lowerColumn
+                Layout.fillWidth: true
+                // Do not stretch to the height of the sidebar: the areas sit tightly
+                // stacked and top-aligned.
+                Layout.fillHeight: false
+                Layout.preferredHeight: window.layout2 ? lower.availableHeight : -1
+                Layout.alignment: Qt.AlignTop
+                spacing: 0
+
+                // -- Waterfall -----------------------------------------------------------
+                Section {
+                    id: waterfallSection
+                    objectName: "waterfallSection"
+                    Layout.fillWidth: true
+                    title: qsTr("Wasserfall")
+                    separator: false
+                    // Without a collapse toggle: the waterfall is always there.
+                    showHeader: false
+                    open: true
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+                        SpotStrip {
+                            id: spotStrip
+                            Layout.fillWidth: true
+                            rows: Theme.store.spotRows
+                            lowHz: waterfall.lowHz
+                            highHz: waterfall.highHz
+                            spots: (window.radio.multimedia || {}).spots || []
+                            memories: window.memorySlots
+                            // FreeDV calling frequency, while the check box under RADE V2 is set.
+                            // A click tunes there and selects RADE.
+                            marks: window.radio.radeCalling && window.tabAvailable("freedv")
+                                   ? [{ key: "freedv", text: "FreeDV", hz: window.radio.radeCallingHz,
+                                        tip: "FreeDV  " + Theme.num((window.radio.radeCallingHz / 1e6), 3) + " MHz" }]
+                                   : []
+                            onTune: hz => window.radio.setFrequency(hz)
+                            onMarkChosen: (key, hz) => {
+                                const mode = window.radio.mode
+                                if (key === "freedv" && mode !== "RADE" && mode !== "RADE2")
+                                    window.radio.setMode(Theme.hiddenModes.indexOf("RADE") >= 0
+                                                         && Theme.hiddenModes.indexOf("RADE2") < 0 ? "RADE2" : "RADE")
+                                window.radio.setFrequency(hz)
+                            }
+                        }
+                        Waterfall {
+                            id: waterfall
+                            objectName: "waterfall"
+                            Layout.fillWidth: true
+                            smoothing: Theme.smoothing; colors: Theme.store.scopeColors
+                            // Speed only for the waterfall: rows per frame (the rig stays at "medium").
+                            rowsPerSweep: ({ fast: 2, mid: 1, slow: 0.5 })[window.scopeValue("scope_speed", "mid")] || 1
+                            Layout.preferredHeight: Theme.store.scopeHeight
+                            radio: window.radio
+                            vfoHz: window.radio.frequencyHz
+                            mode: window.radio.mode
+                            spectrumFraction: uiState.split
+                            // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
+                            readonly property var vfoState: window.radio.vfo || ({})
+                            vfoName: vfoState.vfo ? String(vfoState.vfo).toUpperCase() : ""
+                            splitHz: vfoState.split ? (vfoState.vfo === "a" ? (vfoState.freq_b_hz || 0) : (vfoState.freq_a_hz || 0)) : 0
+                            splitName: vfoState.vfo === "a" ? "B" : "A"
+                            // Absolute units only with an S9 reference: locked beacon, or a
+                            // direct band from 144 MHz (S9 = -93 dBm per IARU Region 1).
+                            unit: window.levelReference ? uiState.unit : ""
+                            peakLabel: uiState.peakLabel
+                            holdMs: uiState.maxHold
+                            holdSmoothed: uiState.maxHoldSmoothed
+                            // Ref. level and range determine the scale of the levels.
+                            holdScale: window.scopeValue("scope_ref", 0) + "/" + window.scopeValue("scope_range", 60)
+
+                            MouseArea {
+                                id: pointer
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.CrossCursor
+                                onClicked: function (mouse) {
+                                    const hz = waterfall.hzAt(mouse.x)
+                                    if (hz > 0)
+                                        window.radio.setFrequency(hz)
+                                }
+                                // Mouse wheel and Magic Mouse in whole notches (StepWheel).
+                                StepWheel {
+                                    onSteps: count => window.radio.tuneSteps(count)
+                                }
+                            }
+                            // Divider between spectrum and waterfall as in LogRunner: 10 to 70 %.
+                            SplitHandle {
+                                objectName: "scopeSplit"
+                                fraction: uiState.split
+                                minimum: 0.1
+                                maximum: 0.7
+                                standard: 0.2
+                                onMoved: f => uiState.split = f
+                            }
+                            // Band plan strip at the bottom edge: QO-100 and the direct bands
+                            // 2 m to 13 cm (Choices.bandPlans).
+                            Item {
+                                id: bandplanStripItem
+                                objectName: "bandplanStrip"
+                                readonly property var plan: Choices.planFor((window.radio.band || {}).band)
+                                visible: plan.length > 0 && waterfall.highHz > waterfall.lowHz
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: parent.bottom
+                                height: 14
+                                Repeater {
+                                    model: bandplanStripItem.plan
+                                    delegate: Rectangle {
+                                        objectName: "bandplanPiece"
+                                        required property var modelData
+                                        readonly property real span: waterfall.highHz - waterfall.lowHz
+                                        readonly property real x0: Math.max(0, (modelData[0] - waterfall.lowHz) / span * waterfall.width)
+                                        readonly property real x1: Math.min(waterfall.width, (modelData[1] - waterfall.lowHz) / span * waterfall.width)
+                                        visible: x1 > x0
+                                        x: x0
+                                        width: x1 - x0
+                                        height: 14
+                                        border.color: Theme.border
+                                        border.width: 0.5
+                                        color: ({ cw: Theme.dark ? "#2c3b63" : "#dfe6fb",
+                                                  digital: Theme.dark ? "#27493a" : "#e3f2e7",
+                                                  phone: Theme.dark ? "#4a2f39" : "#fbe7ea",
+                                                  beacon: Theme.dark ? "#4d4430" : "#e8dcc0",
+                                                  fm: Theme.dark ? "#3d3157" : "#ece4f8",
+                                                  sat: Theme.dark ? "#22474b" : "#dcf0f1",
+                                                  other: Theme.dark ? "#383b40" : "#e6e7ea" })[modelData[2]]
+                                        Text {
+                                            anchors.centerIn: parent
+                                            visible: parent.width > implicitWidth + 4
+                                            text: parent.modelData[3]
+                                            color: Theme.textSoft
+                                            font.pixelSize: 9
+                                        }
+                                    }
+                                }
+                            }
+                            // Single frequencies of the plan (Broadcast, Emergency) as in LogRunner:
+                            // a line in the text colour over the height of the band plan, with a 7 px
+                            // wide hit area for the tooltip.
+                            Repeater {
+                                model: bandplanStripItem.visible ? Choices.marksFor((window.radio.band || {}).band) : []
+                                delegate: Item {
+                                    objectName: "bandplanMark"
+                                    required property var modelData
+                                    readonly property real at: (modelData[0] - waterfall.lowHz) / (waterfall.highHz - waterfall.lowHz) * waterfall.width
+                                    visible: at >= 0 && at < waterfall.width
+                                    x: Math.round(at) - 3
+                                    y: bandplanStripItem.y
+                                    width: 7
+                                    height: bandplanStripItem.height
+                                    Rectangle {
+                                        x: 3
+                                        width: 1
+                                        height: parent.height
+                                        color: Theme.text
+                                    }
+                                    HoverHandler { id: markHover }
+                                    ToolTip.visible: markHover.hovered
+                                    ToolTip.text: qsTr("%1 MHz · %2 (QO-100)")
+                                        .arg(Theme.num((modelData[0] / 1e6), 3))
+                                        .arg(Choices.markNote(modelData[1]))
+                                }
+                            }
+                            // Memory markers: dashed from the label in the spot strip down to
+                            // the top edge of the band map, at half the brightness of the marker
+                            // colour. Also used for the FreeDV mark (good) and the DX spots
+                            // (scaleText, because text is almost black in the light theme and
+                            // would disappear on the waterfall).
+                            Item {
+                                id: memoryLines
+                                objectName: "memoryLines"
+                                anchors.fill: parent
+                                readonly property real bottomY: (bandplanStripItem.visible ? height - bandplanStripItem.height : height)
+                                                               - (zoomBar.visible ? zoomBar.height : 0)
+                                function halfOf(c) { return Qt.rgba(c.r * 0.5, c.g * 0.5, c.b * 0.5, 1.0) }
+                                readonly property color lineColor: halfOf(Theme.accent)
+                                readonly property color markLineColor: halfOf(Theme.good)
+                                readonly property color spotLineColor: halfOf(scaleText)
+                                readonly property color scaleText: "#aab9d2" // token scaleText (display colour, without a Theme entry)
+                                Repeater {
+                                    model: spotStrip.entries
+                                    delegate: Item {
+                                        objectName: modelData.memory ? "memoryLine" : modelData.mark ? "markLine" : "spotLine"
+                                        readonly property color lineColor: modelData.memory ? memoryLines.lineColor
+                                            : modelData.mark ? memoryLines.markLineColor : memoryLines.spotLineColor
+                                        required property var modelData
+                                        // Bottom edge of the label, seen from the waterfall (negative = above).
+                                        readonly property real labelBottom: (spotStrip.rows - modelData.row) * spotStrip.rowHeight - spotStrip.height
+                                        x: Math.round(modelData.at)
+                                        y: labelBottom
+                                        width: 1
+                                        height: Math.max(0, memoryLines.bottomY - labelBottom)
+                                        Repeater {
+                                            model: Math.ceil(parent.height / 6)
+                                            delegate: Rectangle {
+                                                required property int index
+                                                y: index * 6
+                                                width: 1
+                                                height: Math.min(3, parent.height - y)
+                                                color: parent.lineColor
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            // Zoom bar in the band scope: only in FIX with zoom above 1x. The
+                            // handle is the visible section within the edge pair. The mouse wheel
+                            // over the waterfall stays with the VFO; tuning is done by click.
+                            // It sits at the bottom of the image, directly above the band plan
+                            // strip, so it takes no space above the spectrum.
+                            ScrollBar {
+                                id: zoomBar
+                                objectName: "zoomBar"
+                                readonly property int zoom: parseInt(window.scopeValue("scope_zoom", "1x")) || 1
+                                readonly property real wanted: window.scopeValue("scope_zoom_pos", 0.5)
+                                property bool syncing: false
+                                // While dragging, the service computes coarse (scope_moving), so the image
+                                // follows faster; on release the chosen resolution applies again.
+                                property bool moving: false
+                                visible: zoom > 1 && window.scopeValue("scope_mode", "fixed") === "fixed"
+                                         && window.radio.connected
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.bottom: bandplanStripItem.visible ? bandplanStripItem.top : parent.bottom
+                                orientation: Qt.Horizontal
+                                policy: ScrollBar.AlwaysOn
+                                size: 1 / zoom
+                                // One notch or a click next to the handle: a quarter of the visible section.
+                                stepSize: size / 4
+                                // Own background with a frame: in dark mode the bar disappeared
+                                // against the still black waterfall. Background and handle are
+                                // then the same as for the vertical bar of the page.
+                                background: Rectangle {
+                                    objectName: "zoomBarBackground"
+                                    color: Theme.window
+                                    border.color: Theme.border
+                                    border.width: 1
+                                }
+                                // 20 high, as wide as the vertical bar (R15).
+                                Component.onCompleted: { implicitHeight = 2 * implicitHeight; sync() }
+                                function sync() {
+                                    if (pressed)
+                                        return
+                                    syncing = true
+                                    position = Math.max(0, Math.min(1 - size, wanted - size / 2))
+                                    syncing = false
+                                }
+                                onWantedChanged: sync()
+                                onSizeChanged: sync()
+                                onPressedChanged: {
+                                    if (pressed)
+                                        return
+                                    sendPosition.start()
+                                    if (moving) {
+                                        moving = false
+                                        window.radio.setScope("scope_moving", false)
+                                    }
+                                }
+                                // At most every 80 ms to the service, with the latest position each time.
+                                onPositionChanged: {
+                                    if (syncing)
+                                        return
+                                    if (pressed && !moving) {
+                                        moving = true
+                                        window.radio.setScope("scope_moving", true)
+                                    }
+                                    if (!sendPosition.running)
+                                        sendPosition.start()
+                                }
+                                Timer {
+                                    id: sendPosition
+                                    interval: 80
+                                    onTriggered: window.radio.setScope("scope_zoom_pos", zoomBar.position + zoomBar.size / 2)
+                                }
+                                StepWheel {
+                                    onSteps: count => zoomBar.position = Math.max(0, Math.min(1 - zoomBar.size,
+                                                                                    zoomBar.position - count * zoomBar.stepSize))
+                                }
+                                // Double-click: centre the visible section on the VFO. The service
+                                // computes this, it knows the edge pair and the VFO; the bar follows its
+                                // position. Only after release, and without a pending position of its
+                                // own: the bar still sets its own position on release.
+                                function aimAtVfo() {
+                                    sendPosition.stop()
+                                    window.radio.setScope("scope_zoom_vfo", true)
+                                }
+                                TapHandler {
+                                    onDoubleTapped: Qt.callLater(zoomBar.aimAtVfo)
+                                }
+                            }
+                            Text {
+                                visible: waterfall.rows === 0
+                                anchors.centerIn: parent
+                                color: window.dim
+                                font.pixelSize: 16
+                                text: window.radio.busy ? qsTr("Rig wird geöffnet …")
+                                    : window.radio.connected ? qsTr("Warte auf das erste Spektrum des Transceivers …")
+                                    : qsTr("Keine Verbindung zum Transceiver.")
+                            }
+                        }
+
+                        }
+                    }
+
+                    // Directly below the waterfall: band start on the left,
+                    // downlink and uplink in the middle, band end on the right.
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            id: lowEdge
+                            Layout.preferredWidth: 140
+                            color: window.dim
+                            text: waterfall.rows > 0 ? window.mhz(waterfall.lowHz) : ""
+                        }
+                        Label {
+                            objectName: "txLine"
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            color: window.dim
+                            font.pixelSize: 12
+                            // On a direct band the transmit frequency is the displayed one.
+                            readonly property bool direct: !!(window.radio.band || {}).direct
+                            text: window.radio.txFrequencyHz > 0
+                                  ? "Downlink " + window.khz(window.radio.txFrequencyHz) + " kHz"
+                                    + (direct ? "" : ", Uplink " + window.khz(window.radio.txFrequencyHz - 8089500000) + " kHz")
+                                    + (window.radio.transmit.allowed ? "" : "  ·  " + qsTr("Senden gesperrt"))
+                                  : " "
+                        }
+                        Label {
+                            Layout.preferredWidth: 140
+                            horizontalAlignment: Text.AlignRight
+                            color: window.dim
+                            text: waterfall.rows > 0 ? window.mhz(waterfall.highHz) : ""
+                        }
+                    }
+                    // Large frequency display as central as possible; mode and edges on the
+                    // left, ref. level and range on the right (moved here from the Waterfall tab).
+                    // If the row does not fit next to the sidebar (1280 px, on the Mac with the
+                    // wider SF font), the frequency stands alone on top and the controls go
+                    // below it on the left and right. Otherwise the row pushed the sidebar
+                    // out of the window on the right.
+                    GridLayout {
+                        id: frequencyRow
+                        objectName: "frequencyRow"
+                        Layout.fillWidth: true
+                        columnSpacing: 8
+                        rowSpacing: 4
+                        // Space of the left column only from fixed sizes (page minus
+                        // sidebar minus 2 x 8 px margin of the Section): a calculation using
+                        // its own width oscillated while the layout was rebuilt.
+                        readonly property real room: page.width - page.spacing - rightColumn.Layout.preferredWidth
+                                                     - rightColumn.Layout.rightMargin - 16
+                        readonly property bool narrow: scopeLeft.implicitWidth + frequencyDisplay.implicitWidth
+                                                       + scopeRight.implicitWidth + 4 * columnSpacing > room
+                        columns: narrow ? 3 : 5
+                        readonly property var sc: window.radio.scope || ({})
+                        readonly property bool fixed: window.scopeValue("scope_mode", "fixed") === "fixed"
+                        // Width of the label of Span or Kanten (edges): the longer of the two.
+                        readonly property int swapLabelWidth: Math.ceil(Math.max(swapMeasure.advanceWidth(qsTr("Span")),
+                                                                                 swapMeasure.advanceWidth(qsTr("Kanten")))) + 2
+                        FontMetrics { id: swapMeasure }
+                        function has(key) { return window.radio.connected && sc[key] !== undefined }
+
+                        RowLayout {
+                            id: scopeLeft
+                            objectName: "scopeLeft"
+                            Layout.row: frequencyRow.narrow ? 1 : 0
+                            Layout.column: 0
+                            spacing: 8
+                            CtlChoice {
+                                label: qsTr("Modus")
+                                labelWidth: -1
+                                boxWidth: 136
+                                options: [["center", "CENT (centre)"], ["fixed", "FIX (fixed edges)"]]
+                                value: window.scopeValue("scope_mode", "fixed")
+                                available: frequencyRow.has("scope_mode")
+                                onChosen: v => window.radio.setScope("scope_mode", v)
+                            }
+                            CtlChoice {
+                                objectName: "spanBox"
+                                visible: !frequencyRow.fixed
+                                label: qsTr("Span")
+                                // Same width as "Kanten": otherwise FIX/CENT changed the
+                                // width of the row and thus of the waterfall.
+                                labelWidth: frequencyRow.swapLabelWidth
+                                boxWidth: 100
+                                // Only what fits into the sampled window; the rig reports it
+                                // depending on the sample rate.
+                                options: {
+                                    const all = [["s2_5", "±2.5 kHz"], ["s5", "±5 kHz"], ["s10", "±10 kHz"], ["s25", "±25 kHz"], ["s50", "±50 kHz"],
+                                                 ["s100", "±100 kHz"], ["s250", "±250 kHz"], ["s500", "±500 kHz"],
+                                                 ["s750", "±750 kHz"], ["s1000", "±1 MHz"]]
+                                    const fitting = window.scopeValue("scope_spans", null)
+                                    return fitting ? all.filter(o => fitting.indexOf(o[0]) >= 0) : all.slice(0, 8)
+                                }
+                                value: window.scopeValue("scope_span", "s100")
+                                available: frequencyRow.has("scope_span")
+                                onChosen: v => window.radio.setScope("scope_span", v)
+                            }
+                            CtlChoice {
+                                objectName: "edgeBox"
+                                visible: frequencyRow.fixed
+                                label: qsTr("Kanten")
+                                labelWidth: frequencyRow.swapLabelWidth
+                                boxWidth: 100
+                                options: [1, 2, 3, 4, 5, 6, 7].map(n => ["edge" + n, "Edge " + n])
+                                value: window.scopeValue("scope_edge", "edge1")
+                                available: frequencyRow.has("scope_edge")
+                                onChosen: v => window.radio.setScope("scope_edge", v)
+                            }
+                        }
+                        Item {
+                            Layout.row: frequencyRow.narrow ? 1 : 0
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                        }
+                        // No On Air next to the frequency (saves space) - the PTT
+                        // button turns red, the status bar shows On Air.
+                        FrequencyDisplay {
+                            id: frequencyDisplay
+                            objectName: "frequency"
+                            Layout.row: 0
+                            Layout.column: frequencyRow.narrow ? 0 : 2
+                            Layout.columnSpan: frequencyRow.narrow ? 3 : 1
+                            Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
+                            hz: window.radio.frequencyHz
+                            color: Theme.frequency
+                            stepHz: window.radio.stepHz
+                            onDigitTuned: function (newHz) { window.radio.setFrequency(newHz) }
+                            onDigitStep: function (hz) {
+                                uiState.step = Math.min(hz, 1000000000)
+                                window.radio.stepHz = uiState.step
+                            }
+                        }
+                        // Arrow keys on the large frequency display: left/right moves the
+                        // underline (step times or divided by 10), up/down tunes by one step.
+                        // Only when no field, slider, list or divider needs the keys -
+                        // a button with focus does not interfere.
+                        Shortcut {
+                            sequences: ["Left"]
+                            enabled: window.arrowsTune
+                            onActivated: window.moveStep(10)
+                        }
+                        Shortcut {
+                            sequences: ["Right"]
+                            enabled: window.arrowsTune
+                            onActivated: window.moveStep(0.1)
+                        }
+                        Shortcut {
+                            sequences: ["Up"]
+                            enabled: window.arrowsTune
+                            onActivated: window.tuneSteps(1)
+                        }
+                        Shortcut {
+                            sequences: ["Down"]
+                            enabled: window.arrowsTune
+                            onActivated: window.tuneSteps(-1)
+                        }
+                        Item {
+                            visible: !frequencyRow.narrow
+                            Layout.row: 0
+                            Layout.column: 3
+                            Layout.fillWidth: true
+                        }
+                        RowLayout {
+                            id: scopeRight
+                            objectName: "scopeRight"
+                            Layout.row: frequencyRow.narrow ? 1 : 0
+                            Layout.column: frequencyRow.narrow ? 2 : 4
+                            spacing: 8
+                            CtlSlider {
+                                label: qsTr("Ref.-Pegel")
+                                // As wide as the word: on the Mac (SF) 58 px did not fit.
+                                labelWidth: -1
+                                sliderWidth: 70
+                                valueWidth: 52
+                                from: -20; to: 20; stepSize: 0.5; decimals: 1; signed: true; unit: " dB"
+                                value: window.scopeValue("scope_ref", 0)
+                                available: frequencyRow.has("scope_ref")
+                                onMoved: v => window.radio.setScope("scope_ref", v)
+                            }
+                            CtlSlider {
+                                label: qsTr("Umfang")
+                                labelWidth: -1
+                                sliderWidth: 70
+                                valueWidth: 40
+                                from: 20; to: 90; stepSize: 5; unit: " dB"
+                                value: window.scopeValue("scope_range", 60)
+                                available: frequencyRow.has("scope_range")
+                                onMoved: v => window.radio.setScope("scope_range", v)
+                            }
+                        }
+                    }
+
+                }
+
+                // -- Detail -------------------------------------------------
+                Section {
+                    Layout.fillWidth: true
+                    objectName: "detailSection"
+                    visible: !window.layout2 && open
+                    title: qsTr("Detail")
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.detail
+                    onToggled: o => uiState.detail = o
+                    DetailView {
+                        Layout.fillWidth: true
+                        radio: window.radio
+                    }
+                }
+
+                // -- Tune ---------------------------------------------------
+                Section {
+                    objectName: "tuneSection"
+                    Layout.fillWidth: true
+                    title: qsTr("Tune")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.tune
+                    onToggled: o => uiState.tune = o
+                    TunePanel {
+                        Layout.fillWidth: true
+                        tx: window.radio.transmit
+                    }
+                }
+
+                // -- Audio --------------------------------------------------
+                Section {
+                    objectName: "audioSection"
+                    visible: !window.layout2 && open
+                    Layout.fillWidth: true
+                    title: window.audioTitle
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.audioPanel
+                    onToggled: o => uiState.audioPanel = o
+                    AudioPanel {
+                        Layout.fillWidth: true
+                        tx: window.radio.transmit
+                    }
+                }
+
+                // -- Memory keys -------------------------------------------
+                Section {
+                    Layout.fillWidth: true
+                    title: qsTr("Memory")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.memories
+                    onToggled: o => uiState.memories = o
+                    MemoryKeys {
+                        Layout.fillWidth: true
+                        radio: window.radio
+                        store: memoryStore
+                    }
+                }
+
+                // -- Voice-Keyer --------------------------------------------
+                Section {
+                    Layout.fillWidth: true
+                    title: qsTr("Voice-Keyer")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.voiceKeyer
+                    onToggled: o => uiState.voiceKeyer = o
+                    VoiceKeyer {
+                        Layout.fillWidth: true
+                        tx: window.radio.transmit
+                    }
+                }
+
+                // -- Recording (layout 1) ------------------------------------
+                Section {
+                    objectName: "recordingSection"
+                    Layout.fillWidth: true
+                    title: qsTr("Recording")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.recordingPanel
+                    onToggled: o => uiState.recordingPanel = o
+                    RecordingPanel {
+                        Layout.fillWidth: true
+                        recorder: window.radio.recorder
+                        iqRecorder: window.radio.iqRecorder
+                        tx: window.radio.transmit
+                    }
+                }
+
+                // -- S-Plot -------------------------------------------
+                Section {
+                    Layout.fillWidth: true
+                    title: qsTr("S-Plot")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.sMeter
+                    onToggled: o => uiState.sMeter = o
+                    SMeterPlot {
+                        Layout.fillWidth: true
+                        radio: window.radio
+                    }
+                }
+
+                // -- Layout 1: the tabs as areas of their own ------------------
+                Repeater {
+                    model: window.layout1TabItems
+                    delegate: AreaSection {
+                        required property var modelData
+                        objectName: "tab1_" + modelData.key
+                        item: modelData
+                        shownNow: !window.layout2 && !!uiState[modelData.key]
+                    }
+                }
+
+                // -- Gerät bedienen (operate device) --------------------------
+                // No button opens it any more (every tab has an area of its own);
+                // it provides the list of tabs and serves the tests and manual
+                // screenshots as a view of all tabs.
+                Section {
+                    objectName: "rigControlsSection"
+                    visible: !window.layout2 && open
+                    Layout.fillWidth: true
+                    title: (rigControls.tabs.find(t => t.key === rigControls.shown) || { label: qsTr("Gerät bedienen") }).label
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.rigControls
+                    onToggled: o => uiState.rigControls = o
+                    RigControls {
+                        id: rigControls
+                        Layout.fillWidth: true
+                        radio: window.radio
+                        current: uiState.tab
+                        showTabs: false
+                        lastQo100Hz: window.lastQo100Hz
+                        onTabChosen: key => uiState.tab = key
+                        peakLabel: uiState.peakLabel
+                        onPeakLabelChosen: v => uiState.peakLabel = v
+                        maxHold: uiState.maxHold
+                        onMaxHoldChosen: v => { uiState.maxHold = v; waterfall.clearHold() }
+                        maxHoldSmoothed: uiState.maxHoldSmoothed
+                        onMaxHoldSmoothedChosen: on => uiState.maxHoldSmoothed = on
+                        unit: uiState.unit
+                        onUnitChosen: u => uiState.unit = u
+                        onDecodeRequested: beaconTextPopup.open()
+                    }
+                }
+
+                // -- Layout 2, area 1: exactly one display, no scrolling ---------------
+                ColumnLayout {
+                    objectName: "area1"
+                    visible: window.layout2
+                    Layout.fillWidth: true
+                    spacing: 0
+                    AreaButtons {
+                        objectName: "area1Buttons"
+                        items: window.area1Items
+                        prefix: "area1Button_"
+                        exclusive: true
+                    }
+                    Repeater {
+                        model: window.area1Items
+                        delegate: AreaSection {
+                            required property var modelData
+                            objectName: "area1_" + modelData.key
+                            item: modelData
+                            equalHeight: true
+                            shownNow: window.layout2 && uiState.area1 === modelData.key
+                        }
+                    }
+                }
+
+                // -- Layout 2, area 2: the controls, scrolls by itself ----------------
+                // The button bar is fixed above it and does not scroll.
+                AreaButtons {
+                    objectName: "area2Buttons"
+                    visible: window.layout2
+                    Layout.topMargin: 6
+                    items: window.area2Items
+                    prefix: "area2Button_"
+                    exclusive: false
+                    bottomLine: true
+                }
+                ScrollView {
+                    id: area2
+                    objectName: "area2"
+                    visible: window.layout2
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    // 150 instead of 160: with the line below the buttons fixed, area 2 stuck
+                    // out by 3 px on the Mac (taller font) at a window height of 1000 px.
+                    Layout.minimumHeight: 150
+                    contentWidth: availableWidth
+                    clip: true
+                    rightPadding: ScrollBar.vertical.visible ? ScrollBar.vertical.width + 6 : 0
+                    // The same wide bar as the main window.
+                    ScrollBar.vertical: ScrollBar {
+                        objectName: "area2Bar"
+                        parent: area2
+                        x: area2.width - width
+                        y: area2.topPadding
+                        height: area2.availableHeight
+                        active: area2.ScrollBar.horizontal.active
+                        // Like the main window: always visible on overflow.
+                        policy: size < 1.0 ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+                        Component.onCompleted: implicitWidth = 2 * implicitWidth
+                    }
+                    ColumnLayout {
+                        width: area2.availableWidth
+                        spacing: 0
+                        Repeater {
+                            model: window.area2Items
+                            delegate: AreaSection {
+                                required property var modelData
+                                objectName: "area2_" + modelData.key
+                                item: modelData
+                                shownNow: window.layout2 && !!uiState[modelData.key]
+                            }
+                        }
+                    }
+                }
+            }
+                // Sidebar to the right of the whole page: instruments, band and
+                // mode, VFO, RX/TX and the buttons for the areas. Top-aligned
+                // with the spectrum, i.e. below the header row and the spot strip.
+                ColumnLayout {
+                    id: rightColumn
+                    objectName: "sidebar"
+                    Layout.alignment: Qt.AlignTop
+                    Layout.rightMargin: 16
+                    // Aligned with the top edge of the spectrum.
+                    Layout.topMargin: waterfallSection.open ? waterfallSection.headerHeight + spotStrip.height : 8
+                    // Fixed: a column inherits "fills the width" from its children
+                    // and otherwise took the space away from the waterfall.
+                    Layout.fillWidth: false
+                    Layout.preferredWidth: 250
+                    Layout.maximumWidth: 250
+                    spacing: 10
+                    Instruments {
+                        Layout.fillWidth: true
+                        radio: window.radio
+                    }
+                    // Half a button height of spacing.
+                    Item { implicitHeight: window.halfGap }
+                    // Band and mode, below them one button height of spacing to the VFO block.
+                    // Side by side in two equally wide columns like VFO A / A = B, the
+                    // label above.
+                    GridLayout {
+                        objectName: "bandModeRow"
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 6
+                        rowSpacing: 6 // all rows equally spaced, like Filter to Auto notch
+                        // Antenna selection above band and mode: ANT RX above Band,
+                        // ANT TX above Mode. Only with RX2 or TX2 (firmware 2r2t),
+                        // applies per band. The selection always follows the value like
+                        // CtlChoice (Binding instead of a plain binding, which the first choice broke).
+                        ComboBox {
+                            id: rxAntennaChoice
+                            objectName: "rxAntennaChoice"
+                            popup.onClosed: focus = false // arrow keys tune again
+                            Layout.row: 0
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property var keys: [1, 2]
+                            visible: window.radio.rx.antenna !== undefined
+                            model: ["ANT RX1", "ANT RX2"]
+                            enabled: window.radio.connected && visible
+                            onActivated: function (index) { window.radio.setRx("antenna", keys[index]) }
+                            Binding on currentIndex {
+                                value: rxAntennaChoice.keys.indexOf(Number(window.rxValue("antenna", 1)))
+                                restoreMode: Binding.RestoreNone
+                            }
+                        }
+                        ComboBox {
+                            id: txAntennaChoice
+                            objectName: "txAntennaChoice"
+                            popup.onClosed: focus = false
+                            Layout.row: 0
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property var keys: [1, 2]
+                            readonly property var tx: window.radio.transmit
+                            readonly property var s: tx ? tx.settings : ({})
+                            visible: s.antenna !== undefined
+                            model: ["ANT TX1", "ANT TX2"]
+                            enabled: !!tx && tx.available && visible
+                            onActivated: function (index) { tx.setTx("antenna", keys[index]) }
+                            Binding on currentIndex {
+                                value: txAntennaChoice.keys.indexOf(Number(txAntennaChoice.s.antenna === undefined ? 1 : txAntennaChoice.s.antenna))
+                                restoreMode: Binding.RestoreNone
+                            }
+                        }
+                        ComboBox {
+                            id: bandChoice
+                            objectName: "bandChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            Layout.row: 1
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property var list: Choices.bands(window.radio.band || {}, window.lastQo100Hz)
+                            readonly property var options: list.map(b => [b.key, b.label])
+                                .concat((window.radio.band || {}).band === "general" ? [["general", "receive only"]] : [])
+                            model: options.map(o => "Band " + o[1])
+                            currentIndex: options.findIndex(o => o[0] === (window.radio.band || {}).band)
+                            enabled: window.vfoUsable
+                            onActivated: function (index) {
+                                const found = list.find(b => b.key === options[index][0])
+                                if (found)
+                                    window.radio.setFrequency(found.start_hz)
+                            }
+                        }
+                        ComboBox {
+                            objectName: "modeChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            Layout.row: 1
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            // What is deselected under Settings / Display is missing; the
+                            // current mode always stays visible.
+                            readonly property var modes: ["LSB", "USB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
+                                .filter(m => window.radio.modes.indexOf(m) >= 0)
+                                .filter(m => Theme.hiddenModes.indexOf(m) < 0 || m === window.radio.mode).sort()
+                            model: modes.map(m => "Mode " + m)
+                            currentIndex: modes.indexOf(window.radio.mode)
+                            enabled: window.radio.connected
+                            onActivated: function (index) { window.radio.setMode(modes[index]) }
+                        }
+                        // Below them Filter and NR, in addition to the Receive tab;
+                        // both places show the same value.
+                        ComboBox {
+                            objectName: "filterChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            Layout.row: 2
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property var keys: ["fil0", "fil1", "fil2", "fil3"]
+                            model: ["Filter FIL 0", "Filter FIL 1", "Filter FIL 2", "Filter FIL 3"]
+                            currentIndex: keys.indexOf(window.rxValue("filter", ""))
+                            enabled: window.radio.connected && window.radio.rx.filter !== undefined
+                            onActivated: function (index) { window.radio.setRx("filter", keys[index]) }
+                        }
+                        ComboBox {
+                            objectName: "nrChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            Layout.row: 2
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property var keys: ["off", "omlsa"]
+                            model: ["NR Off", "NR OM-LSA"]
+                            currentIndex: keys.indexOf(window.rxValue("nr_mode", ""))
+                            enabled: window.radio.connected && window.radio.rx.nr_mode !== undefined
+                            onActivated: function (index) { window.radio.setRx("nr_mode", keys[index]) }
+                        }
+                        // Below Filter the Auto-Notch as a button, AGC next to it. Not a
+                        // toggle button: the colour shows the state.
+                        Button {
+                            id: autoNotchButton
+                            objectName: "autoNotchButton"
+                            readonly property bool on: !!window.rxValue("auto_notch", false)
+                            Layout.row: 3
+                            Layout.column: 0
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            // Spacing comes from rowSpacing
+                            text: "Auto notch"
+                            enabled: window.radio.connected && window.radio.rx.auto_notch !== undefined
+                            palette.button: on ? Theme.buttonOn : Theme.button
+                            palette.buttonText: on ? "white" : Theme.text
+                            onClicked: window.radio.setRx("auto_notch", !on)
+                        }
+                        ComboBox {
+                            objectName: "agcChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            Layout.row: 3
+                            Layout.column: 1
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            // Spacing comes from rowSpacing
+                            readonly property var keys: ["off", "slow", "fast"]
+                            model: ["Off", "Slow", "Fast"]
+                            displayText: "AGC " + currentText
+                            currentIndex: keys.indexOf(window.rxValue("agc", ""))
+                            enabled: window.radio.connected && window.radio.rx.agc !== undefined
+                            onActivated: function (index) { window.radio.setRx("agc", keys[index]) }
+                        }
+                    }
+                    // Squelch below Auto-Notch and AGC: the selection
+                    // SQL-Aus/SQL-Pegel/SQL-Pegel&Voice (off/level/level & voice) as wide
+                    // as VFO A (Voice only works together with the level), the threshold to
+                    // its right without a label. The colour shows whether it is
+                    // on. The threshold applies in both kinds (dsp/channel.cpp: level AND
+                    // speech); with Voice, 0 % means: only the speech detection decides.
+                    // No "Squelch" label: the values say "SQL-".
+                    GridLayout {
+                        objectName: "squelchRow"
+                        Layout.fillWidth: true; Layout.topMargin: -4 // the column has 10, here 6 like Band/Filter/Auto notch
+                        columns: 2
+                        columnSpacing: 6
+                        ComboBox {
+                            id: squelchChoice
+                            objectName: "squelchChoice"
+                            // Release the focus after choosing, so that the arrow keys tune again
+                            // (same as CtlChoice).
+                            popup.onClosed: focus = false
+                            // As wide as the VFO A button: half a row
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            readonly property bool on: !!window.rxValue("squelch_on", false)
+                            readonly property var modes: ["level", "voice"]
+                            model: ["SQL-Off", "SQL-Level", "SQL-Level&Voice"]
+                            // Like the Fusion style's row, only with "&" as a character: MenuItem
+                            // otherwise reads it as a shortcut and shows "SQL-Pegel_Voice".
+                            delegate: MenuItem {
+                                required property var modelData
+                                required property int index
+                                width: ListView.view.width
+                                text: String(modelData).replace(/&/g, "&&")
+                                font.weight: squelchChoice.currentIndex === index ? Font.DemiBold : Font.Normal
+                                highlighted: squelchChoice.highlightedIndex === index
+                                hoverEnabled: squelchChoice.hoverEnabled
+                            }
+                            currentIndex: !on ? 0 : Math.max(0, modes.indexOf(window.rxValue("squelch_mode", "level"))) + 1
+                            enabled: window.radio.connected && window.radio.rx.squelch_on !== undefined
+                            palette.button: on ? Theme.buttonOn : Theme.button
+                            palette.buttonText: on ? "white" : Theme.text
+                            onActivated: function (index) {
+                                if (index === 0) {
+                                    window.radio.setRx("squelch_on", false)
+                                    return
+                                }
+                                if (window.radio.rx.squelch_mode !== undefined)
+                                    window.radio.setRx("squelch_mode", modes[index - 1])
+                                window.radio.setRx("squelch_on", true)
+                            }
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.")
+                        }
+                        CtlSlider {
+                            objectName: "squelchThreshold"
+                            // To the right of the selection, without a label
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            label: ""
+                            sliderWidth: 60; valueWidth: 40
+                            stretch: true; valueAlign: Text.AlignRight
+                            from: 0; to: 100; unit: "%"
+                            value: window.rxValue("squelch", 0)
+                            available: window.radio.connected && window.radio.rx.squelch !== undefined
+                            onMoved: v => window.radio.setRx("squelch", Math.round(v))
+                        }
+                    }
+                    Item { implicitHeight: window.halfGap }
+                    VfoBlock {
+                        id: vfoBlock
+                        Layout.fillWidth: true
+                        radio: window.radio
+                        autoVfoText: window.autoVfoText()
+                    }
+                    Item { implicitHeight: window.halfGap }
+                    // Switch AF set, above AF and MIC: the devices of the sets are
+                    // under Settings > Audio. The selected set is highlighted like
+                    // VFO A; not checkable, so that a second click on the active set
+                    // does not deselect anything.
+                    GridLayout {
+                        objectName: "afSetRow"
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 6
+                        Repeater {
+                            model: [1, 2]
+                            delegate: Button {
+                                required property int modelData
+                                objectName: "afSet" + modelData + "Button"
+                                text: "AF-Set " + modelData
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1 // both the same width
+                                checked: window.radio.afSet === modelData
+                                highlighted: checked
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 600
+                                ToolTip.text: qsTr("Lautsprecher: %1\nMikrofon: %2")
+                                    .arg(window.radio["outputDevice" + modelData] || qsTr("Vorgabe des Systems"))
+                                    .arg(window.radio["inputDevice" + modelData] || qsTr("Vorgabe des Systems"))
+                                onClicked: window.radio.afSet = modelData
+                            }
+                        }
+                    }
+                    // The items of the Audio tab, stacked above RX/TX.
+                    // The volume directly above AF Mute and Mic-Mute.
+                    CtlSlider {
+                        objectName: "afGain"
+                        Layout.fillWidth: true
+                        // "AF" in all languages; the slider starts like the one of RIT and XIT:
+                        // button 56 px + 6 px spacing.
+                        label: "AF"
+                        // Value as wide as for RIT and XIT: the sliders end flush.
+                        labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
+                        // Value right-aligned as for RIT and XIT.
+                        stretch: true; valueAlign: Text.AlignRight
+                        from: 0; to: 200; unit: "%"
+                        value: window.rxValue("af_gain", 100)
+                        available: window.radio.connected && window.radio.rx.af_gain !== undefined
+                        onMoved: v => window.radio.setRx("af_gain", Math.round(v))
+                    }
+                    // The microphone gain from the Audio area a second time, directly
+                    // reachable like AF. It belongs to the selected AF set and switches
+                    // with it; "MIC" in all languages.
+                    CtlSlider {
+                        objectName: "micGain"
+                        Layout.fillWidth: true
+                        label: "MIC"
+                        labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
+                        stretch: true; valueAlign: Text.AlignRight
+                        from: -20; to: 30; stepSize: 1; unit: " dB"
+                        value: window.radio.transmit.micGainDb
+                        onMoved: v => window.radio.transmit.micGainDb = Math.round(v)
+                    }
+                    // Mute as buttons side by side, half as wide as VFO A and
+                    // A = B; pressed = muted.
+                    GridLayout {
+                    objectName: "muteRow"
+                    Layout.fillWidth: true
+                    columns: 2
+                    columnSpacing: 6; rowSpacing: 6 // like the buttons above
+                    Button {
+                        id: afMuteButton
+                        objectName: "afMuteButton"
+                        // In the data modes (USB-D, LSB-D, CW-D, CW-R-D) the program always
+                        // gets the receive audio, AF Mute has no effect there - the button is
+                        // then disabled and shows nothing (otherwise it latched).
+                        readonly property bool dataMode: !!window.radio.dataAudio
+                        readonly property bool muted: !dataMode && !!window.rxValue("af_mute", false)
+                        Layout.fillWidth: true
+                        text: "AF Mute"
+                        // Not a toggle button: the colour shows the actual state.
+                        enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
+                        ToolTip.visible: hovered && dataMode
+                        ToolTip.delay: 300
+                        ToolTip.text: qsTr("In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht")
+                        palette.button: muted ? Theme.buttonOn : Theme.button
+                        palette.buttonText: muted ? "white" : Theme.text
+                        onClicked: window.radio.setRx("af_mute", !muted)
+                    }
+                    // Mic-Mute: microphone or TX audio muted.
+                    Button {
+                        id: micMuteButton
+                        objectName: "micMuteButton"
+                        readonly property var tx: window.radio.transmit
+                        readonly property bool muted: !!tx && tx.micMuted
+                        Layout.fillWidth: true
+                        text: "Mic Mute"
+                        // Not a toggle button: the colour shows the actual state.
+                        palette.button: muted ? Theme.buttonOn : Theme.button
+                        palette.buttonText: muted ? "white" : Theme.text
+                        onClicked: tx.micMuted = !muted
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht")
+                    }
+                    // Below them VOX and Roger-Peep on/off;
+                    // threshold, delay and anti-VOX are in the Audio area.
+                    Button {
+                        id: voxButton
+                        objectName: "voxButton"
+                        readonly property var tx: window.radio.transmit
+                        readonly property bool on: !!tx && tx.vox
+                        Layout.fillWidth: true
+                        text: "VOX"
+                        // Not a toggle button: the colour shows the actual state.
+                        enabled: !!tx && tx.available
+                        palette.button: on ? Theme.buttonOn : Theme.button
+                        palette.buttonText: on ? "white" : Theme.text
+                        onClicked: tx.vox = !on
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio")
+                    }
+                    Button {
+                        id: rogerButton
+                        objectName: "rogerButton"
+                        readonly property var tx: window.radio.transmit
+                        readonly property var peep: tx ? tx.settings.roger_peep : undefined
+                        readonly property bool on: peep !== undefined && peep !== "off"
+                        // The most recently chosen kind (under Transmit), otherwise Quindar.
+                        property string lastPeep: "quindar"
+                        // Check the value itself, not on: on is still the old state here,
+                        // and lastPeep would remember "off" when switching off.
+                        onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
+                        Layout.fillWidth: true
+                        text: "Roger beep"
+                        // Not a toggle button: the colour shows the actual state.
+                        // Disabled with VOX: then there is no Roger-Peep.
+                        enabled: !!tx && tx.available && peep !== undefined && !tx.vox
+                        palette.button: on ? Theme.buttonOn : Theme.button
+                        palette.buttonText: on ? "white" : Theme.text
+                        onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: tx && tx.vox ? qsTr("Mit VOX gibt es keinen Roger-Peep")
+                                                   : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
+                    }
+                    }
+                    Item { implicitHeight: window.halfGap }
+                    // Switching between receive and transmit. Disabled with --no-tx.
+                    Button {
+                        id: rxTxButton
+                        objectName: "rxTxButton"
+                        readonly property var tx: window.radio.transmit
+                        Layout.fillWidth: true
+                        // PTT: red background while transmitting.
+                        text: "PTT"
+                        font.bold: true
+                        checkable: true
+                        checked: tx.ptt
+                        enabled: tx.available
+                        palette.button: tx.ptt ? Theme.tx : Theme.button
+                        palette.buttonText: tx.ptt ? "white" : Theme.text
+                        onClicked: tx.setPtt(!tx.ptt)
+                        // Above the style's background (z -1), below the text: otherwise
+                        // Fusion draws a pressed button in its own colour.
+                        Rectangle {
+                            objectName: "pttLit"
+                            anchors.fill: parent
+                            z: -0.5
+                            radius: 2
+                            visible: rxTxButton.tx.ptt
+                            color: Theme.tx
+                        }
+                        ToolTip.visible: hovered
+                        ToolTip.text: tx.available ? qsTr("Umschalten zwischen Empfang und Senden (Taste ^)")
+                                                   : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
+                    }
+                    // In layout 2 the buttons are above the areas, nothing here.
+                    Item { visible: !window.layout2; implicitHeight: window.halfGap }
+                    // Areas and tabs as buttons: one click expands, a second one
+                    // collapses. A tab opens Gerät bedienen.
+                    GridLayout {
+                        objectName: "sectionButtons"
+                        visible: !window.layout2
+                        Layout.fillWidth: true
+                        columns: 2
+                        columnSpacing: 6
+                        rowSpacing: 6 // like the buttons above
+                        Repeater {
+                            model: [
+                                { key: "detail", button: "Detail" },
+                                { key: "tune", button: "Tune" },
+                                { key: "audioPanel", button: "Audio" },
+                                { key: "memories", button: "Memory" },
+                                { key: "voiceKeyer", button: "Voice-Keyer" },
+                                { key: "recordingPanel", button: "Recording" },
+                                { key: "sMeter", button: "S-Plot" }
+                            ].concat(window.layout1TabItems.map(i => ({ key: i.key, button: i.button })))
+                                // Alphabetical, from left to right and then downwards;
+                                // the buttons are English in all languages.
+                                .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
+                            delegate: Button {
+                                required property var modelData
+                                readonly property bool isTab: modelData.key.startsWith("tab:")
+                                readonly property string tabKey: isTab ? modelData.key.substring(4) : ""
+                                objectName: "sectionButton"
+                                Layout.fillWidth: true
+                                Layout.preferredWidth: 1
+                                text: modelData.button
+                                font.pixelSize: 12
+                                icon.source: window.sectionIcon(modelData.key)
+                                icon.width: 16
+                                icon.height: 16
+                                icon.color: palette.buttonText
+                                checkable: true
+                                checked: isTab ? (uiState.rigControls && rigControls.shown === tabKey)
+                                               : !!uiState[modelData.key]
+                                highlighted: checked
+                                onClicked: {
+                                    if (isTab) {
+                                        if (uiState.rigControls && rigControls.shown === tabKey) {
+                                            uiState.rigControls = false
+                                        } else {
+                                            uiState.tab = tabKey
+                                            uiState.rigControls = true
+                                        }
+                                    } else {
+                                        uiState[modelData.key] = !uiState[modelData.key]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // -- Status bar ---------------------------------------------------------
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 26
+            color: Theme.shadow
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
+                spacing: 18
+                Rectangle {
+                    implicitWidth: 10; implicitHeight: 10; radius: 5
+                    color: window.radio.connected ? Theme.good : window.radio.busy ? Theme.warn : Theme.border
+                }
+                ToolButton {
+                    objectName: "connectionButton"
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    text: (window.radio.remoteAddress !== "" ? qsTr("Netz") + " " : "")
+                          + window.radio.uri
+                          + "  ·  " + (window.radio.connected ? qsTr("offen") : window.radio.busy ? qsTr("öffnet") : qsTr("zu"))
+                          + (window.radio.serviceVersion !== "" ? "  ·  " + qsTr("Dienst %1").arg(window.radio.serviceVersion) : "")
+                    // The connection is set in Settings > TRX control.
+                    onClicked: { window.radio.refreshDevices(); settingsDialog.openTrx() }
+                }
+                Label {
+                    objectName: "statusFrequency"
+                    visible: window.radio.connected
+                    color: Theme.text
+                    font.pixelSize: 12
+                    text: Theme.num((window.radio.frequencyHz / 1000), 3) + " kHz  " + window.radio.mode
+                }
+                Label {
+                    objectName: "onAir"
+                    visible: window.radio.transmit.ptt
+                    text: qsTr("On Air")
+                    color: "white"
+                    font.bold: true
+                    font.pixelSize: 12
+                    padding: 2
+                    background: Rectangle { color: Theme.bad; radius: 3 }
+                    SequentialAnimation on opacity {
+                        running: window.radio.transmit.ptt
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.45; duration: 600 }
+                        NumberAnimation { to: 1.0; duration: 600 }
+                    }
+                }
+                Label {
+                    objectName: "streamText"
+                    color: window.dim
+                    font.pixelSize: 12
+                    readonly property var s: window.radio.status
+                    text: s.rate_hz === undefined ? ""
+                          : Theme.num((s.rate_hz / 1e6), 3) + " MS/s  ·  " + qsTr("verloren: DSP %1, Ton %2").arg(s.dsp_dropped).arg(s.audio_lost)
+                            + (s.audio_underruns !== undefined ? ", " + qsTr("Aussetzer %1").arg(s.audio_underruns) : "")
+                }
+                // If the sample rate does not arrive completely, the audio drops out
+                // and the beacon does not lock - this says why.
+                Label {
+                    objectName: "linkWarning"
+                    readonly property var link: window.radio.link
+                    visible: !!link.slow
+                    color: Theme.warnStrong
+                    font.pixelSize: 12
+                    function msps(hz) { return Theme.num(hz / 1e6, 3) }
+                    text: visible ? qsTr("Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen")
+                                        .arg(msps(link.measured_hz)).arg(msps(link.wanted_hz)) : ""
+                    HoverHandler { id: linkHover }
+                    ToolTip.visible: linkHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: qsTr("Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+                }
+                // The same for the transmit stream: if too few transmit samples reach
+                // the Pluto, the transmit signal breaks up and becomes wide.
+                Label {
+                    objectName: "txLinkWarning"
+                    readonly property var link: window.radio.link
+                    visible: !!link.tx_slow
+                    color: Theme.warnStrong
+                    font.pixelSize: 12
+                    function msps(hz) { return Theme.num(hz / 1e6, 3) }
+                    text: visible ? qsTr("Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen")
+                                        .arg(msps(link.tx_measured_hz)).arg(msps(link.tx_wanted_hz)) : ""
+                    HoverHandler { id: txLinkHover }
+                    ToolTip.visible: txLinkHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: qsTr("Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+                }
+                Label {
+                    objectName: "beaconText"
+                    color: window.radio.beacon.locked ? Theme.good : window.dim
+                    font.pixelSize: 12
+                    text: window.beaconText(window.radio.beacon)
+                }
+                Item { Layout.fillWidth: true }
+                Label {
+                    objectName: "errorText"
+                    color: Theme.warnStrong
+                    font.pixelSize: 12
+                    text: window.radio.errorText
+                    elide: Text.ElideRight
+                    Layout.maximumWidth: 520
+                }
+                // New version on GitHub: a click leads to "About", where it can be
+                // downloaded.
+                ToolButton {
+                    objectName: "updateHint"
+                    readonly property var u: window.radio.updates.state
+                    visible: !!u.available
+                    font.pixelSize: 12
+                    font.bold: true
+                    implicitHeight: 22
+                    palette.buttonText: Theme.good
+                    text: visible ? qsTr("Neue Version %1").arg(u.latest) : ""
+                    HoverHandler { id: updateHover }
+                    ToolTip.visible: updateHover.hovered
+                    ToolTip.delay: 300
+                    ToolTip.text: qsTr("Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.")
+                    onClicked: { window.radio.refreshDevices(); settingsDialog.openAbout() }
+                }
+                ToolButton {
+                    objectName: "settingsButton"
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    text: "Settings"
+                    onClicked: { window.radio.refreshDevices(); settingsDialog.open() }
+                }
+            }
+        }
+    }
+}

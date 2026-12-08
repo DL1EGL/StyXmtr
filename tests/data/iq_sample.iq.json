@@ -1,0 +1,15 @@
+{
+  "sample_rate_hz": 1344000.0,
+  "lo_hz": 739475000.0,
+  "lnb_lo_hz": 9750000000.0,
+  "full_scale": 2048.0,
+  "dtype": "int16",
+  "layout": "iq_interleaved",
+  "rx_gain_db": 40.0,
+  "rx_gain_mode": "manual",
+  "started_at": "2026-11-13T22:00:00.000+00:00",
+  "samples": 131072,
+  "stats": {},
+  "device": {},
+  "note": "Sollwerte 6c"
+}

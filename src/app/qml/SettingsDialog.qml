@@ -1,0 +1,2901 @@
+// The program settings: display, audio, TRX control, PTT control, interfaces,
+// MIDI, console, registration, "About" and error report. The configuration
+// file belongs to whoever created it and stays untouched: LNB and calibration
+// from TRX control are kept in the StyXmtr settings and take effect when
+// connecting.
+import QtCore
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Dialogs
+import QtQuick.Layouts
+import StyxMTR
+
+// A separate window like a small main window: window title, a button bar like
+// the area buttons on top, below it a line and a heading like an area, the same
+// margins as in the main window, but without a status bar. On the left 8 to the
+// button bar and 16 to the content, on the right the scroll bar (20) always kept
+// free and 16 to the content, as with the sidebar.
+ApplicationWindow {
+    id: dialog
+    objectName: "settingsDialog"
+    required property var radio
+    title: "StyXmtr · " + qsTr("Einstellungen")
+    flags: Qt.Dialog
+    modality: Qt.ApplicationModal
+    width: 760
+    height: 600
+    minimumWidth: 560
+    minimumHeight: 400
+    visible: false
+    color: Theme.window
+
+    palette.window: Theme.window
+    palette.windowText: Theme.text
+    palette.base: Theme.field
+    palette.alternateBase: Theme.pane
+    palette.text: Theme.text
+    palette.button: Theme.button
+    palette.buttonText: Theme.text
+    palette.highlight: Theme.highlight
+    palette.highlightedText: Theme.highlightText
+    palette.mid: Theme.border
+    palette.dark: Theme.shadow
+    palette.light: Theme.light
+    palette.placeholderText: Theme.placeholder
+
+    readonly property var reg: radio.registration || ({})
+    readonly property var share: radio.share || ({})
+    readonly property var cat: radio.rigctld || ({})
+
+    // Size and position for the next opening, as with the main window (6.7).
+    Settings {
+        id: windowStore
+        category: "ui/settingsWindow"
+        property int width: 0
+        property int height: 0
+        property int x: -100000
+        property int y: -100000
+    }
+    property bool geometryReady: false
+    function placeWindow() {
+        if (windowStore.width >= minimumWidth && windowStore.height >= minimumHeight) {
+            width = windowStore.width
+            height = windowStore.height
+        }
+        const free = Qt.rect(Screen.virtualX, Screen.virtualY, Screen.desktopAvailableWidth, Screen.desktopAvailableHeight)
+        if (windowStore.x >= free.x - 50 && windowStore.y >= free.y && windowStore.x < free.x + free.width - 100
+                && windowStore.y < free.y + free.height - 100) {
+            x = windowStore.x
+            y = windowStore.y
+        } else if (transientParent) { // the first time above the main window
+            x = transientParent.x + (transientParent.width - width) / 2
+            y = transientParent.y + (transientParent.height - height) / 2
+        }
+        geometryReady = true
+    }
+    function rememberGeometry() {
+        if (!geometryReady || !visible || visibility !== Window.Windowed)
+            return
+        windowStore.width = width
+        windowStore.height = height
+        windowStore.x = x
+        windowStore.y = y
+    }
+    onWidthChanged: rememberGeometry()
+    onHeightChanged: rememberGeometry()
+    onXChanged: rememberGeometry()
+    onYChanged: rememberGeometry()
+
+    function open() {
+        if (!geometryReady)
+            placeWindow()
+        show()
+        requestActivate()
+    }
+
+    Shortcut {
+        sequence: "Esc"
+        enabled: !closeQuestion.visible
+        onActivated: dialog.close()
+    }
+
+    // Pending input on close: a field only applies its value with Enter or on a
+    // focus change (editingFinished, for the editable choice box accepted).
+    // Closing via the window title or Esc triggers neither: the input was lost
+    // and yet still stood in the field the next time the window was opened.
+    // Applies to every field that has the focus; excluded are fields applied by
+    // a button of their own (appliedByButton: Connect, Save, Key).
+    QtObject {
+        id: pendingEdit
+        property Item field: null
+        property string startText: ""
+        property bool edited: false
+    }
+    readonly property bool hasPendingEdit: pendingEdit.field !== null && pendingEdit.edited
+                                           && pendingEdit.field.text !== pendingEdit.startText
+                                           && pendingEdit.field.acceptableInput !== false
+    onActiveFocusItemChanged: {
+        const item = activeFocusItem
+        const editable = !!item && typeof item.textEdited === "function" && typeof item.editingFinished === "function"
+                         && !item.readOnly && item.appliedByButton !== true
+        pendingEdit.field = editable ? item : null
+        pendingEdit.startText = editable ? item.text : ""
+        pendingEdit.edited = false
+    }
+    Connections {
+        target: pendingEdit.field
+        function onTextEdited() { pendingEdit.edited = true }
+        function onEditingFinished() {
+            pendingEdit.edited = false
+            pendingEdit.startText = pendingEdit.field.text
+            closeQuestion.done() // Enter in the field during the prompt means Apply
+        }
+    }
+
+    // Check boxes and choices take effect immediately. On close the window still
+    // asks if one of them was changed since opening; Discard restores the state
+    // from when it was opened. Applies to every check box and every choice in the
+    // window; excluded are choices that only a button next to them applies
+    // (appliedByButton: templates, function).
+    QtObject {
+        id: controlChanges
+        property var watched: []            // check boxes and choices already connected
+        property var startIndex: new Map()  // choice -> index at opening
+        property var changes: []            // { item, check, before }
+        property bool reverting: false
+    }
+    function isCheck(item) {
+        return item.tristate !== undefined && item.checkState !== undefined
+               && typeof item.toggled === "function" && item.autoExclusive === false
+    }
+    function isChoice(item) {
+        return typeof item.activated === "function" && item.textRole !== undefined
+               && item.currentIndex !== undefined && item.popup !== undefined
+    }
+    function noteChange(item, check) {
+        if (controlChanges.reverting || controlChanges.changes.some(c => c.item === item))
+            return
+        const before = check ? !item.checked : controlChanges.startIndex.get(item)
+        if (before !== undefined)
+            controlChanges.changes.push({ item: item, check: check, before: before })
+    }
+    function trackControls() {
+        controlChanges.startIndex = new Map()
+        controlChanges.changes = []
+        const walk = parentItem => {
+            for (const item of parentItem.children) {
+                const check = isCheck(item)
+                if (item.appliedByButton !== true && (check || isChoice(item))) {
+                    if (!check)
+                        controlChanges.startIndex.set(item, item.currentIndex)
+                    if (controlChanges.watched.indexOf(item) < 0) {
+                        controlChanges.watched.push(item)
+                        if (check)
+                            item.toggled.connect(() => dialog.noteChange(item, true))
+                        else
+                            item.activated.connect(() => dialog.noteChange(item, false))
+                    }
+                }
+                walk(item)
+            }
+        }
+        walk(dialog.contentItem)
+    }
+    function changedControls() {
+        return controlChanges.changes.filter(c => c.check ? c.item.checked !== c.before
+                                                          : c.item.currentIndex !== c.before)
+    }
+    // Reset like a click: the value is held briefly (Binding), the signal
+    // applies it, after that the control's own binding applies again.
+    Component {
+        id: holdComponent
+        Binding { restoreMode: Binding.RestoreBinding }
+    }
+    function revertControls() {
+        controlChanges.reverting = true
+        for (const c of changedControls().reverse()) {
+            const hold = holdComponent.createObject(dialog, {
+                target: c.item, property: c.check ? "checked" : "currentIndex", value: c.before })
+            if (c.check)
+                c.item.toggled()
+            else
+                c.item.activated(c.before)
+            hold.when = false
+            hold.destroy()
+        }
+        controlChanges.reverting = false
+        controlChanges.changes = []
+    }
+    onVisibleChanged: if (visible) trackControls()
+
+    onClosing: close => {
+        const changed = changedControls()
+        if (hasPendingEdit || changed.length > 0) {
+            close.accepted = false
+            closeQuestion.changed = changed
+            closeQuestion.open()
+        } else {
+            controlChanges.changes = []
+        }
+    }
+
+    // The confirmation prompt, built like the start window. It does not take the
+    // focus from the field, its buttons do not either: the focus change would
+    // already apply the input. Apply acts like Enter in the field and keeps changed
+    // check boxes and choices. Discard restores the text and the check boxes and
+    // choices from before. Cancel and Esc leave the window open.
+    Popup {
+        id: closeQuestion
+        objectName: "settingsCloseQuestion"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 520
+        modal: true
+        focus: false
+        closePolicy: Popup.NoAutoClose
+        // Like a small window inside the window (requested by the author, 8 Dec 2026):
+        // title bar and a 2 px frame in the accent color, so that it cannot be missed.
+        // Not a window of its own: that would take the focus from the field and so
+        // already apply the input.
+        padding: 0
+        background: Rectangle { color: Theme.popup; border.color: Theme.highlight; border.width: 2; radius: 6 }
+        property var changed: []
+        readonly property string question: {
+            const parts = []
+            if (dialog.hasPendingEdit)
+                parts.push(qsTr("Die Eingabe „%1“ ist noch nicht übernommen.").arg(pendingEdit.field.text))
+            const names = changed.map(c => c.check ? c.item.text : c.item.displayText).filter(n => n !== "")
+            if (names.length > 0)
+                parts.push(qsTr("Geändert: %1.").arg(names.map(n => "„" + n + "“").join(", ")))
+            parts.push(qsTr("Übernehmen behält die Änderungen, Verwerfen stellt den Stand von vorher wieder her."))
+            return parts.join(" ")
+        }
+        function done() {
+            if (!visible)
+                return
+            controlChanges.changes = []
+            close()
+            dialog.close()
+        }
+        function finish(apply) {
+            const field = pendingEdit.field
+            if (field && apply) { // in the same order as for Enter
+                field.accepted()
+                field.editingFinished()
+            } else if (field) {
+                field.text = pendingEdit.startText
+            }
+            if (!apply)
+                dialog.revertControls()
+            pendingEdit.edited = false
+            done()
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+            Rectangle {
+                objectName: "settingsCloseTitleBar"
+                Layout.fillWidth: true
+                Layout.margins: 2 // inside the frame
+                Layout.bottomMargin: 0
+                implicitHeight: 28
+                color: Theme.shadow
+                topLeftRadius: 4
+                topRightRadius: 4
+                Label {
+                    objectName: "settingsCloseTitle"
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.text
+                    font.bold: true
+                    text: qsTr("Einstellungen schließen?")
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: 12
+                spacing: 10
+                // Esc means Cancel. In here, because the modal popup blocks shortcuts
+                // outside it.
+                Shortcut {
+                    sequence: "Esc"
+                    enabled: closeQuestion.visible
+                    onActivated: closeQuestion.close()
+                }
+                Label {
+                    objectName: "settingsCloseText"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.text
+                    text: closeQuestion.question
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        objectName: "settingsCloseApply"
+                        text: qsTr("Übernehmen")
+                        highlighted: true
+                        focusPolicy: Qt.NoFocus
+                        onClicked: closeQuestion.finish(true)
+                    }
+                    Button {
+                        objectName: "settingsCloseDiscard"
+                        text: qsTr("Verwerfen")
+                        focusPolicy: Qt.NoFocus
+                        onClicked: closeQuestion.finish(false)
+                    }
+                    Button {
+                        objectName: "settingsCloseCancel"
+                        text: qsTr("Abbrechen")
+                        focusPolicy: Qt.NoFocus
+                        onClicked: closeQuestion.close()
+                    }
+                }
+            }
+        }
+    }
+
+    // Every page scrolls, with the same bar as the main window: twice as wide
+    // as the style's default, at the window edge, its space always kept free,
+    // visible as soon as the page does not fit.
+    // Fixed level of the data path in dB, field as under "Pegel ohne Bake"
+    // (level without beacon). Replaces AF and the AF set's fader.
+    component DataLevelRow: RowLayout {
+        id: levelRow
+        property var radio
+        property string prop
+        property string fieldName
+        spacing: 8
+        Label { text: qsTr("Pegel"); color: Theme.dim }
+        TextField {
+            objectName: levelRow.fieldName
+            implicitWidth: 120
+            horizontalAlignment: Text.AlignRight
+            text: Theme.num(levelRow.radio[levelRow.prop], 1)
+            validator: RegularExpressionValidator { regularExpression: /^[-+]?\d{1,2}([.,]\d)?$/ }
+            onEditingFinished: {
+                const raw = text.trim().replace(",", ".")
+                if (raw !== "")
+                    levelRow.radio[levelRow.prop] = Number(raw)
+                text = Qt.binding(() => Theme.num(levelRow.radio[levelRow.prop], 1))
+            }
+        }
+        Label { text: "dB"; color: Theme.dim }
+    }
+
+    component SettingsPage: ScrollView {
+        id: settingsPage
+        clip: true
+        contentWidth: availableWidth
+        leftPadding: 16
+        rightPadding: 16 + pageBar.width
+        bottomPadding: 8
+        ScrollBar.vertical: ScrollBar {
+            id: pageBar
+            parent: settingsPage
+            x: settingsPage.width - width
+            y: settingsPage.topPadding
+            height: settingsPage.availableHeight
+            active: settingsPage.ScrollBar.horizontal.active
+            policy: size < 1.0 ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+            Component.onCompleted: implicitWidth = 2 * implicitWidth
+        }
+    }
+
+    // From the footer: straight to TRX control with the connection on top.
+    function openTrx() {
+        tabs.currentIndex = 2
+        open()
+    }
+
+    // From the "Neue Version" (new version) hint in the footer.
+    function openAbout() {
+        tabs.currentIndex = tabs.aboutIndex
+        open()
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        spacing: 0
+
+        // The pages as a button bar like the area buttons in the main window
+        // (buttons 120 wide, spacing 6), selection like AF set (component K2).
+        Flow {
+            id: tabs
+            objectName: "settingsTabs"
+            property int currentIndex: 0
+            readonly property var pages: [
+                { key: "", text: qsTr("Darstellung") },
+                { key: "", text: qsTr("Audio") },
+                { key: "trxTab", text: qsTr("TRX-Steuerung") },
+                { key: "pttTab", text: qsTr("PTT-Steuerung") },
+                { key: "", text: qsTr("Schnittstellen") },
+                { key: "midiTab", text: qsTr("MIDI") },
+                { key: "consoleTab", text: qsTr("Konsole") },
+                { key: "", text: qsTr("Registrierung") },
+                { key: "", text: qsTr("Über") },
+                { key: "", text: qsTr("Fehlerbericht") },
+                { key: "cwTab", text: qsTr("CW-Taste") }
+            ]
+            // Alphabetical in the selected language; "Registrierung" and "Über" at the
+            // bottom right, "Fehlerbericht" to their left.
+            // currentIndex = number in pages and in the StackLayout.
+            readonly property int registrationIndex: 7
+            readonly property int aboutIndex: 8
+            readonly property int reportIndex: 9
+            readonly property var sorted: {
+                Translations.language
+                return pages.map((page, i) => ({ key: page.key, text: page.text, page: i }))
+                            .filter(entry => entry.page !== aboutIndex && entry.page !== registrationIndex
+                                             && entry.page !== reportIndex)
+                            .sort((a, b) => a.text.localeCompare(b.text, Theme.locale.name))
+            }
+            Layout.fillWidth: true
+            Layout.leftMargin: 8
+            Layout.rightMargin: 20
+            Layout.topMargin: 8
+            Layout.bottomMargin: 2
+            spacing: 6
+            Repeater {
+                model: tabs.sorted
+                delegate: Button {
+                    required property var modelData
+                    objectName: modelData.key
+                    width: 120
+                    text: modelData.text
+                    font.pixelSize: 12
+                    checked: tabs.currentIndex === modelData.page
+                    highlighted: checked
+                    onClicked: tabs.currentIndex = modelData.page
+                }
+            }
+        }
+
+        // Line and heading like an area in the main window (component K13, title only).
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.leftMargin: 8
+            Layout.rightMargin: 20
+            Layout.topMargin: 6
+            implicitHeight: 1
+            color: Theme.border
+        }
+        Label {
+            id: pageTitle
+            objectName: "settingsTitle"
+            Layout.leftMargin: 16
+            Layout.topMargin: 4
+            Layout.bottomMargin: pageTitle.implicitHeight
+            text: tabs.pages[tabs.currentIndex].text
+            font.bold: true
+            font.pixelSize: 13
+            color: Theme.text
+        }
+
+        StackLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            currentIndex: tabs.currentIndex
+
+            // -- Display --------------------------------------------------------
+            SettingsPage {
+                id: appearancePage
+                objectName: "appearancePage"
+                ColumnLayout {
+                    width: appearancePage.availableWidth
+                    spacing: 8
+                    HintRow {
+                        hint: qsTr("Der Wasserfall bleibt in beiden Designs dunkel: Auf hellem Grund verschwinden schwache Signale.")
+                        Label { text: qsTr("Farbdesign"); color: Theme.dim }
+                        RowLayout {
+                            spacing: 6
+                            Repeater {
+                                model: [["dunkel", qsTr("Dunkel")], ["hell", qsTr("Hell")], ["system", qsTr("Wie das System")]]
+                                delegate: RadioButton {
+                                    required property var modelData
+                                    objectName: "theme_" + modelData[0]
+                                    text: modelData[1]
+                                    checked: Theme.choice === modelData[0]
+                                    onToggled: if (checked) Theme.choice = modelData[0]
+                                }
+                            }
+                        }
+                    }
+                    Label { text: qsTr("Sprache"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "languageBox"
+                        implicitWidth: 220
+                        // The languages in their own spelling - someone who cannot read the
+                        // UI still finds their own language this way.
+                        model: [
+                            { value: "system", text: qsTr("Wie das System") },
+                            { value: "de", text: "Deutsch" }, { value: "en", text: "English" },
+                            { value: "es", text: "Español" }, { value: "fr", text: "Français" },
+                            { value: "it", text: "Italiano" }, { value: "pt", text: "Português" }
+                        ]
+                        textRole: "text"
+                        valueRole: "value"
+                        currentIndex: Math.max(0, Translations.languages.indexOf(Translations.language))
+                        onActivated: Translations.language = currentValue
+                    }
+                    Label { text: qsTr("Zeilen für DX-Spots über dem Wasserfall"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "spotRowsBox"
+                        implicitWidth: 120
+                        model: [1, 2, 3, 4, 5]
+                        currentIndex: Math.max(0, model.indexOf(Theme.store.spotRows))
+                        onActivated: Theme.store.spotRows = currentValue
+                    }
+                    Label { text: qsTr("Höhe der Wasserfallanzeige"); color: Theme.dim }
+                    RowLayout {
+                        spacing: 8
+                        Slider {
+                            id: scopeHeightSlider
+                            objectName: "scopeHeightSlider"
+                            implicitWidth: 260
+                            from: 200; to: 900; stepSize: 10
+                            snapMode: Slider.SnapAlways
+                            onMoved: Theme.store.scopeHeight = Math.round(value)
+                            // Mouse wheel as with the controls under Gerät bedienen:
+                            // one notch one step, with Shift ten.
+                            StepWheel {
+                                onSteps: function (count, modifiers) {
+                                    const s = scopeHeightSlider
+                                    const steps = (modifiers & Qt.ShiftModifier) ? 10 : 1
+                                    Theme.store.scopeHeight = Math.max(s.from, Math.min(s.to,
+                                        Math.round(s.value + count * steps * s.stepSize)))
+                                }
+                            }
+                        }
+                        Binding {
+                            target: scopeHeightSlider
+                            property: "value"
+                            value: Theme.store.scopeHeight
+                            when: !scopeHeightSlider.pressed
+                            restoreMode: Binding.RestoreNone
+                        }
+                        Label { text: Theme.store.scopeHeight + " px"; color: Theme.text }
+                    }
+                    // Arrangement of the areas. Further layouts are added as further
+                // entries.
+                HintRow {
+                    hint: qsTr("In Layout 2 zeigt der obere Bereich unter dem Wasserfall genau eine Anzeige: Baken-Sync., Detail, MM-Bake oder S-Plot. Er ist so hoch wie sein Inhalt. Darunter stehen Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune und Voice-Keyer, beliebig viele zugleich. Dieser Bereich füllt den Rest des Fensters und rollt für sich.")
+                    Label { text: qsTr("Layout"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "layoutBox"
+                        Layout.preferredWidth: 360
+                        model: [qsTr("Layout 1: alle Bereiche untereinander"), qsTr("Layout 2: Anzeige oben, Bedienung darunter")]
+                        currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
+                        onActivated: index => Theme.store.layout = index + 1
+                    }
+                    CheckBox {
+                        objectName: "fullScreenBox"
+                        text: qsTr("Vollbild")
+                        checked: Theme.store.fullScreen
+                        onToggled: Theme.store.fullScreen = checked
+                    }
+                }
+                // Which modes the Mode menu offers.
+                    HintRow {
+                        hint: qsTr("Abgewählte Betriebsarten fehlen nur im Menü Mode über dem VFO. Im Reiter Mode unter Gerät bedienen, über MIDI und über rigctld bleiben sie erreichbar.")
+                        Label { text: qsTr("Betriebsarten im Menü Mode"); color: Theme.dim }
+                        Flow {
+                            objectName: "modeShownFlow"
+                            Layout.preferredWidth: 380
+                            spacing: 4
+                            Repeater {
+                                model: ["LSB", "USB", "LSB-D", "USB-D", "CW", "CW-R", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
+                                    .filter(m => dialog.radio.modes.indexOf(m) >= 0)
+                                delegate: CheckBox {
+                                    required property string modelData
+                                    objectName: "modeShown_" + modelData
+                                    text: modelData === "FM" ? "N-FM" : modelData
+                                    checked: Theme.hiddenModes.indexOf(modelData) < 0
+                                    onToggled: Theme.setModeShown(modelData, checked)
+                                }
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Audio ---------------------------------------------------------
+            SettingsPage {
+                id: soundPage
+                objectName: "soundPage"
+                ColumnLayout {
+                    width: soundPage.availableWidth
+                    spacing: 8
+                    // Two speaker/microphone sets. The buttons AF-Set 1 and AF-Set 2
+                    // below AF switch between them.
+                    Repeater {
+                        model: [1, 2]
+                        delegate: ColumnLayout {
+                            id: afSetBox
+                            required property int modelData
+                            readonly property string outKey: "outputDevice" + modelData
+                            readonly property string inKey: "inputDevice" + modelData
+                            objectName: "afSetBox" + modelData
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Label {
+                                text: qsTr("AF-Set %1 (Lautsprecher/Mikrofon)").arg(afSetBox.modelData)
+                                color: Theme.text; font.bold: true
+                                topPadding: afSetBox.modelData === 1 ? 0 : 6
+                            }
+                            Label { text: qsTr("Lautsprecher"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "afSetOutput" + afSetBox.modelData
+                                Layout.preferredWidth: 360 // device names fit, the field does not fill the page
+                                model: [qsTr("Vorgabe des Systems")].concat(dialog.radio.outputDevices)
+                                currentIndex: Math.max(0, model.indexOf(dialog.radio[afSetBox.outKey]))
+                                onActivated: dialog.radio[afSetBox.outKey] = currentIndex === 0 ? "" : currentText
+                            }
+                            Label { text: qsTr("Mikrofon"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "afSetInput" + afSetBox.modelData
+                                Layout.preferredWidth: 360
+                                model: [qsTr("Vorgabe des Systems")].concat(dialog.radio.inputDevices)
+                                currentIndex: Math.max(0, model.indexOf(dialog.radio[afSetBox.inKey]))
+                                onActivated: dialog.radio[afSetBox.inKey] = currentIndex === 0 ? "" : currentText
+                            }
+                        }
+                    }
+                    // Data operation: separate sound cards for USB-D and LSB-D,
+                    // without EQ, gain, mute and compressor.
+                    Label { text: qsTr("Daten (USB-D, LSB-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
+                    HintRow {
+                        hint: qsTr("In USB-D und LSB-D gilt dieser Weg statt Mikrofon und Lautsprecher. Der Ton geht unverändert durch: ohne +20 dB, Equalizer, Verstärkung, Mic-Mute, AF, AF Mute, VOX, Kompressor und Hochpass. Die Regler der AF-Sets wirken hier nicht. Es gilt nur der feste Pegel für Ausgang und Eingang, von −30 bis +12 dB, ab Werk 0 dB. Für WSJT-X, FreeDV oder fldigi ein virtuelles Kabel wählen (etwa VB-Cable) und dort dasselbe Kabel einstellen.")
+                        Label { text: qsTr("Ausgang zum Datenprogramm"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "dataOutputBox"
+                            Layout.preferredWidth: 360 // device names fit, the field does not fill the page
+                            model: [qsTr("wie Lautsprecher")].concat(dialog.radio.outputDevices)
+                            currentIndex: Math.max(0, model.indexOf(dialog.radio.dataOutputDevice))
+                            onActivated: dialog.radio.dataOutputDevice = currentIndex === 0 ? "" : currentText
+                        }
+                        DataLevelRow { radio: dialog.radio; prop: "dataOutputDb"; fieldName: "dataOutputDb" }
+                        Label { text: qsTr("Eingang vom Datenprogramm"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "dataInputBox"
+                            Layout.preferredWidth: 360 // device names fit, the field does not fill the page
+                            model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
+                            currentIndex: Math.max(0, model.indexOf(dialog.radio.dataInputDevice))
+                            onActivated: dialog.radio.dataInputDevice = currentIndex === 0 ? "" : currentText
+                        }
+                        DataLevelRow { radio: dialog.radio; prop: "dataInputDb"; fieldName: "dataInputDb" }
+                    }
+                    // CW-D and CW-R-D with separate sound cards.
+                    Label { text: qsTr("CW-Daten (CW-D, CW-R-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
+                    HintRow {
+                        hint: qsTr("In CW-D und CW-R-D gilt dieser Weg statt Mikrofon und Lautsprecher, für CW aus einem Programm wie MorseKeyer oder für einen CW-Dekoder. Der Ton geht unverändert durch wie in USB-D, mit eigenem festem Pegel für Ausgang und Eingang, ab Werk 0 dB. Empfangen wird wie in CW und CW-R. Gesendet wird der Ton des Programms, um die CW-Tonhöhe versetzt: Erzeugt das Programm den Ton in derselben Tonhöhe, liegt der Träger auf der angezeigten Frequenz. Die PTT schaltet wie in USB-D.")
+                        Label { text: qsTr("Ausgang zum CW-Programm"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "cwDataOutputBox"
+                            Layout.preferredWidth: 360
+                            model: [qsTr("wie Lautsprecher")].concat(dialog.radio.outputDevices)
+                            currentIndex: Math.max(0, model.indexOf(dialog.radio.cwDataOutputDevice))
+                            onActivated: dialog.radio.cwDataOutputDevice = currentIndex === 0 ? "" : currentText
+                        }
+                        DataLevelRow { radio: dialog.radio; prop: "cwDataOutputDb"; fieldName: "cwDataOutputDb" }
+                        Label { text: qsTr("Eingang vom CW-Programm"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "cwDataInputBox"
+                            Layout.preferredWidth: 360
+                            model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
+                            currentIndex: Math.max(0, model.indexOf(dialog.radio.cwDataInputDevice))
+                            onActivated: dialog.radio.cwDataInputDevice = currentIndex === 0 ? "" : currentText
+                        }
+                        DataLevelRow { radio: dialog.radio; prop: "cwDataInputDb"; fieldName: "cwDataInputDb" }
+                    }
+                    // Recording: where to and in which format.
+                    Label { text: qsTr("Aufnahmen (Recording)"); color: Theme.text; font.bold: true; topPadding: 6 }
+                    HintRow {
+                        hint: qsTr("Record nimmt den Empfang auf, wie er ankommt. Der Dateiname nennt Datum und Uhrzeit in UTC und die Frequenz in kHz. StyXmtr hebt den Pegel nicht an, und die Lautstärke wirkt nur am Lautsprecher. MP3 wird mit 64 kbit/s mono gespeichert. Play sendet WAV und MP3 auf dem Weg des Voice-Keyers.")
+                        Label { text: qsTr("Ordner"); color: Theme.dim }
+                        RowLayout {
+                            spacing: 6
+                            TextField {
+                                objectName: "recordingFolderField"
+                                Layout.preferredWidth: 290
+                                text: dialog.radio.recorder.folder
+                                onEditingFinished: if (text !== dialog.radio.recorder.folder) dialog.radio.recorder.folder = text
+                            }
+                            Button {
+                                text: qsTr("Wählen …")
+                                onClicked: recordingFolderDialog.open()
+                            }
+                        }
+                        Label { text: qsTr("Format"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "recordingFormatBox"
+                            Layout.preferredWidth: 160
+                            textRole: "text"
+                            valueRole: "value"
+                            model: [{ value: "wav", text: "WAV" },
+                                    { value: "mp3", text: dialog.radio.recorder.mp3Available ? "MP3" : qsTr("MP3 (LAME fehlt)") }]
+                            currentIndex: dialog.radio.recorder.format === "mp3" ? 1 : 0
+                            onActivated: dialog.radio.recorder.format = currentValue
+                        }
+                    }
+                    HintRow {
+                        hint: qsTr("IQ Record legt das ganze abgetastete Spektrum als WAV mit zwei Kanälen (I und Q) im selben Ordner ab, über 4 GB als RF64. Bei 1,344 MS/s sind das mit 16 Bit rund 19 GB je Stunde, mit 32 Bit doppelt so viel. 16 Bit verliert nichts, der Pluto liefert 12 Bit. Teile heißen _001, _002 und so weiter, IQ Play hängt sie von selbst an. IQ Play braucht den Pluto und dieselbe Abtastrate; gesendet wird dabei nicht.")
+                        Label { text: qsTr("I/Q (IQ Record)"); color: Theme.dim }
+                        RowLayout {
+                            spacing: 6
+                            ComboBox {
+                                objectName: "iqBitsBox"
+                                Layout.preferredWidth: 185
+                                textRole: "text"
+                                valueRole: "value"
+                                model: [{ value: 16, text: qsTr("16 Bit (empfohlen)") },
+                                        { value: 32, text: qsTr("32 Bit Gleitkomma") }]
+                                currentIndex: dialog.radio.iqRecorder.bits === 32 ? 1 : 0
+                                onActivated: dialog.radio.iqRecorder.bits = currentValue
+                            }
+                            ComboBox {
+                                objectName: "iqSplitBox"
+                                Layout.preferredWidth: 185
+                                textRole: "text"
+                                valueRole: "value"
+                                model: [{ value: 0, text: qsTr("Eine Datei") },
+                                        { value: 1024, text: qsTr("Teile zu 1 GB") },
+                                        { value: 2048, text: qsTr("Teile zu 2 GB") }]
+                                currentIndex: dialog.radio.iqRecorder.splitMb === 2048 ? 2 : dialog.radio.iqRecorder.splitMb === 1024 ? 1 : 0
+                                onActivated: dialog.radio.iqRecorder.splitMb = currentValue
+                            }
+                        }
+                    }
+                    FolderDialog {
+                        id: recordingFolderDialog
+                        title: qsTr("Ordner für Aufnahmen")
+                        currentFolder: dialog.radio.recorder.folderUrl
+                        onAccepted: dialog.radio.recorder.setFolderUrl(selectedFolder)
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- TRX control (as in PlutoTRX) ----------------------------------
+            // Bands and converters, then receive calibration. Both belong to the
+            // station's hardware, not to a session, and take effect when connecting.
+            SettingsPage {
+                id: trxPage
+                objectName: "trxPage"
+                readonly property var cal: dialog.radio.calibration || ({})
+                readonly property var report: cal.report || ({})
+                readonly property bool hasReport: report.gain_db !== undefined
+                // The connection shows its current state when the page is opened.
+                onVisibleChanged: if (visible) connectionPanel.load()
+
+                ColumnLayout {
+                    width: trxPage.availableWidth
+                    spacing: 8
+
+                    // Connection.
+                    ConnectionPanel {
+                        id: connectionPanel
+                        Layout.fillWidth: true
+                        radio: dialog.radio
+                    }
+
+                    Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "band"
+                        hint: qsTr("Ein leeres Feld heißt: kein Konverter. Ausnahme ist der LNB bei QO-100, also sein Oszillator, wie er daraufsteht, meist 9750, bei manchen 10000 oder 10600. Leer gilt der Wert aus der Konfiguration (%1 MHz). Die Bakensuche gleicht nur ±600 kHz aus; ein anderer LO-Typ muss hier stehen. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                              .arg(String(Math.round(dialog.radio.configLnbMhz)))
+                        GridLayout {
+                            objectName: "bandTable"
+                            columns: 3
+                            columnSpacing: 14
+                            rowSpacing: 4
+                            Label { text: qsTr("Band"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: qsTr("TX-Konverter (MHz)"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: qsTr("RX-Konverter (MHz)"); color: Theme.dim; font.pixelSize: 12 }
+                            Repeater {
+                                model: ["2m", "70cm", "23cm", "13cm"]
+                                delegate: Label {
+                                    required property string modelData
+                                    required property int index
+                                    Layout.row: index + 1
+                                    Layout.column: 0
+                                    text: modelData
+                                    color: Theme.text
+                                }
+                            }
+                            Repeater {
+                                model: 8
+                                delegate: TextField {
+                                    required property int index
+                                    Layout.row: Math.floor(index / 2) + 1
+                                    Layout.column: index % 2 + 1
+                                    implicitWidth: 120
+                                    enabled: false
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: qsTr("Hier empfängt und sendet der Pluto direkt, ohne Konverter. Transverter kommen mit einer späteren Ausbaustufe.")
+                                }
+                            }
+                            Label { Layout.row: 5; Layout.column: 0; text: qsTr("13cm/3cm (QO-100)"); color: Theme.text }
+                            TextField {
+                                Layout.row: 5
+                                Layout.column: 1
+                                implicitWidth: 120
+                                enabled: false
+                                ToolTip.visible: hovered
+                                ToolTip.text: qsTr("Der Pluto sendet direkt auf 2400 MHz. Ein Sende-Konverter ist nicht nötig.")
+                            }
+                            TextField {
+                                id: lnbField
+                                objectName: "lnbField"
+                                Layout.row: 5
+                                Layout.column: 2
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                placeholderText: String(Math.round(dialog.radio.configLnbMhz))
+                                text: dialog.radio.lnbMhz !== undefined && dialog.radio.lnbMhz !== null
+                                      ? String(Number(dialog.radio.lnbMhz)).replace(".", Theme.locale.decimalPoint) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{4,5}([.,]\d{1,3})?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    dialog.radio.lnbMhz = raw === "" ? "" : Number(raw)
+                                }
+                            }
+                        }
+                    }
+
+                    // Offset compensation (as in SDR Console): fixed correction for
+                    // receive and transmit, each with a check box.
+                    Label { text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Für Stationen, bei denen Empfang oder Senden um einen festen Betrag daneben liegt. Der RX-Offset verschiebt alles Empfangene um diesen Wert: Erscheint die Bake 500 Hz zu tief, trägst du +500 ein. Gesendet wird um den TX-Offset versetzt: Kommt dein Signal 300 Hz zu hoch an, trägst du −300 ein. Erlaubt sind −100000 bis +100000 Hz. Der TX-Offset gilt sofort. Für den RX-Offset verbindet StyXmtr kurz neu, wenn der Pluto verbunden ist.")
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 8
+                            rowSpacing: 4
+                            Repeater {
+                                model: [
+                                    { key: "rx", text: qsTr("RX-Offset") },
+                                    { key: "tx", text: qsTr("TX-Offset") }
+                                ]
+                                delegate: RowLayout {
+                                    id: offsetRow
+                                    required property var modelData
+                                    readonly property string onKey: modelData.key + "OffsetOn"
+                                    readonly property string hzKey: modelData.key + "OffsetHz"
+                                    Layout.columnSpan: 3
+                                    spacing: 8
+                                    CheckBox {
+                                        objectName: offsetRow.modelData.key + "OffsetOn"
+                                        text: offsetRow.modelData.text
+                                        Layout.preferredWidth: 110
+                                        checked: !!dialog.radio[offsetRow.onKey]
+                                        onToggled: dialog.radio[offsetRow.onKey] = checked
+                                    }
+                                    TextField {
+                                        objectName: offsetRow.modelData.key + "OffsetHz"
+                                        implicitWidth: 120
+                                        horizontalAlignment: Text.AlignRight
+                                        placeholderText: "0"
+                                        readonly property int stored: dialog.radio[offsetRow.hzKey] || 0
+                                        text: stored === 0 ? "" : (stored > 0 ? "+" : "") + String(stored)
+                                        validator: RegularExpressionValidator { regularExpression: /^$|^[+\-−]?\d{1,6}$/ }
+                                        onEditingFinished: {
+                                            const raw = text.trim().replace("−", "-").replace("+", "")
+                                            dialog.radio[offsetRow.hzKey] = raw === "" || raw === "-" ? 0 : Number(raw)
+                                            text = Qt.binding(() => stored === 0 ? "" : (stored > 0 ? "+" : "") + String(stored))
+                                        }
+                                    }
+                                    Label { text: "Hz"; color: Theme.dim }
+                                }
+                            }
+                        }
+                    }
+
+                    // 2R2T mode: only with it is there an antenna selection in the
+                    // sidebar. Off by default, then RX1 and TX1.
+                    Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "mode2r2tRow"
+                        hint: qsTr("Für einen Pluto mit zwei Empfangs- und zwei Sendekanälen. Dazu muss seine Firmware auf 2r2t stehen (fw_setenv mode 2r2t, dann Neustart). Mit Haken stehen ANT RX1/RX2 und ANT TX1/TX2 in der Seitenleiste über Band und Mode, gemerkt je Band. Ohne Haken empfängt der Pluto immer auf RX1 und sendet auf TX1, egal was vorher gewählt war. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        CheckBox {
+                            objectName: "mode2r2t"
+                            text: qsTr("2R2T-Modus")
+                            checked: dialog.radio.mode2r2t
+                            onToggled: dialog.radio.mode2r2t = checked
+                        }
+                    }
+
+                    // Beacon correction: for stations whose Pluto and LNB are locked
+                    // to a GPS reference. On by default.
+                    Label { text: qsTr("Bakenkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "beaconCorrectionRow"
+                        hint: qsTr("Ab Werk an: StyXmtr misst die Bake und gleicht die Drift des LNB im Empfang und im Wasserfall aus. Hängen Pluto und LNB an einer GPS-Referenz, braucht es das nicht. Ohne Haken kann eine Fehlrastung der Bake, etwa bei Störungen oder schwacher Bake, die Empfangsfrequenz nicht mehr verschieben. Gemessen wird weiter: Baken-Sync. zeigt den Versatz mit dem Zusatz „Korrektur aus“, das S-Meter behält die Bake als S9-Bezug, die MM-Bake läuft. Gilt sofort.")
+                        CheckBox {
+                            objectName: "beaconCorrection"
+                            text: qsTr("Bakenkorrektur")
+                            checked: dialog.radio.beaconCorrection
+                            onToggled: dialog.radio.beaconCorrection = checked
+                        }
+                    }
+
+                    // Maximum power (moved here from the Transmit area): the limit of
+                    // the TX guard, set when connecting.
+                    Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("So viel sendet der Pluto bei 100 % von Leistung und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        RowLayout {
+                            id: powerMaxRow
+                            spacing: 8
+                            readonly property var applied: dialog.radio.transmit && dialog.radio.transmit.meter
+                                                           ? dialog.radio.transmit.meter.power_max_dbm : undefined
+                            readonly property var wanted: dialog.radio.powerMaxDbm
+                            readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
+                                                            && Math.abs(wanted - applied) > 0.05
+                            function dbmText(v) { return Theme.num(v, 1) }
+                            TextField {
+                                objectName: "powerMaxField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                placeholderText: powerMaxRow.applied !== undefined ? powerMaxRow.dbmText(powerMaxRow.applied) : "–"
+                                text: powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null ? powerMaxRow.dbmText(powerMaxRow.wanted) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^-?\d{1,2}([.,]\d)?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    dialog.radio.powerMaxDbm = raw === "" ? Number.NaN : Number(raw) // NaN = empty
+                                    text = Qt.binding(() => powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null
+                                                            ? powerMaxRow.dbmText(powerMaxRow.wanted) : "")
+                                }
+                            }
+                            Label { text: "dBm"; color: Theme.dim }
+                            Label {
+                                objectName: "powerMaxState"
+                                color: powerMaxRow.pending ? Theme.warn : Theme.dim
+                                font.pixelSize: 12
+                                text: powerMaxRow.applied === undefined ? ""
+                                      : powerMaxRow.pending ? qsTr("neu ab dem nächsten Verbinden")
+                                      : qsTr("gilt jetzt: %1 dBm").arg(powerMaxRow.dbmText(powerMaxRow.applied))
+                            }
+                        }
+                    }
+
+                    // Transmit buffer (against a distorted transmit signal over WLAN,
+                    // tx_underflows in the error report).
+                    Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Vorrat im Sendestrom zum Pluto, von 60 bis 500 ms. Klingt das Sendesignal verzerrt oder abgehackt, weil das Netz zum Pluto stockt, etwa über WLAN, den Wert erhöhen, zum Beispiel auf 300 ms. Mehr Vorrat heißt etwas mehr Verzögerung beim Senden. Leer gilt der Wert aus der Konfiguration (%1 ms). Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                            .arg(String(Math.round(dialog.radio.configTxBufferMs)))
+                        RowLayout {
+                            id: txBufferRow
+                            spacing: 8
+                            readonly property var wanted: dialog.radio.txBufferMs
+                            TextField {
+                                objectName: "txBufferField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                placeholderText: String(Math.round(dialog.radio.configTxBufferMs))
+                                text: txBufferRow.wanted !== undefined && txBufferRow.wanted !== null ? String(Math.round(txBufferRow.wanted)) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{1,3}$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim()
+                                    dialog.radio.txBufferMs = raw === "" ? Number.NaN : Number(raw) // NaN = empty
+                                    text = Qt.binding(() => txBufferRow.wanted !== undefined && txBufferRow.wanted !== null
+                                                            ? String(Math.round(txBufferRow.wanted)) : "")
+                                }
+                            }
+                            Label { text: "ms"; color: Theme.dim }
+                        }
+                    }
+
+                    // Sample rate: four levels, plus "as in the configuration".
+                    // Takes effect on the next connect.
+                    Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("So schnell tastet der Pluto ab, für Empfang und Senden. Der Wasserfall zeigt rund 80 % davon. Sparsam entlastet einen schwachen Rechner oder eine langsame Verbindung, zeigt auf QO-100 aber nicht mehr den ganzen Transponder. Breit und sehr breit zeigen mehr von 2 m, 70 cm und den höheren Bändern, kosten aber deutlich mehr Rechenleistung, auf dem Raspberry Pi oft zu viel. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        ComboBox {
+                            id: sampleRateBox
+                            objectName: "sampleRateChoice"
+                            implicitWidth: 300
+                            readonly property var rates: dialog.radio.sampleRateChoices
+                            function msps(hz) { return Theme.num(hz / 1e6, 3) }
+                            function nameOf(hz) {
+                                const kind = ({ 768000: qsTr("sparsam"), 1344000: qsTr("Standard"),
+                                                2304000: qsTr("breit"), 3072000: qsTr("sehr breit") })[hz] || ""
+                                return qsTr("%1 MS/s, %2").arg(msps(hz)).arg(kind)
+                            }
+                            model: [qsTr("Wie in der Konfiguration (%1 MS/s)").arg(msps(dialog.radio.configSampleRateHz))]
+                                   .concat(rates.map(hz => nameOf(hz)))
+                            currentIndex: {
+                                const wanted = dialog.radio.sampleRateHz
+                                return wanted === undefined || wanted === null ? 0 : rates.indexOf(Number(wanted)) + 1
+                            }
+                            onActivated: index => dialog.radio.sampleRateHz = index === 0 ? Number.NaN : rates[index - 1]
+                        }
+                    }
+
+                    // FM deviation for transmit and receive, here rather than in the
+                    // Receive area: +-2.5 kHz in the 12.5 kHz raster according to the
+                    // DARC band plan, +-5 kHz for 16K0F3E.
+                    Label { text: qsTr("FM-Hub"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Hub der Gegenstation in N-FM, für Senden und Empfang: ±2,5 kHz im 12,5-kHz-Raster nach Bandplan, ±5 kHz für 16K0F3E. Gilt sofort.")
+                        ComboBox {
+                            objectName: "fmDeviationChoice"
+                            implicitWidth: 120
+                            readonly property var keys: [2500, 5000]
+                            model: ["±2,5 kHz", "±5 kHz"]
+                            currentIndex: dialog.radio.rx ? keys.indexOf(Number(dialog.radio.rx.fm_deviation)) : -1
+                            enabled: dialog.radio.connected && !!dialog.radio.rx && dialog.radio.rx.fm_deviation !== undefined
+                            onActivated: index => dialog.radio.setRx("fm_deviation", keys[index])
+                        }
+                    }
+
+                    // Level reference without a beacon: S9 = -93 dBm per IARU Region 1
+                    // from 144 MHz, the Pluto level via an unverified nominal value; the
+                    // correction compensates for the individual device.
+                    Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Auf 2 m, 70 cm, 23 cm und 13 cm gibt es keine Bake. Dort gilt S9 = −93 dBm nach IARU Region 1. Den Pegel am Eingang schätzt StyXmtr aus der HF-Verstärkung und einem Nennwert des Pluto, der nicht nachgemessen ist. Zeigt StyXmtr bei einem bekannten Signal zu wenig, den Wert erhöhen, sonst senken. Gilt sofort, von −30 bis +30 dB.")
+                        RowLayout {
+                            id: levelOffsetRow
+                            spacing: 8
+                            readonly property var current: dialog.radio.rx ? dialog.radio.rx.level_offset_db : undefined
+                            TextField {
+                                objectName: "levelOffsetField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                enabled: dialog.radio.connected && levelOffsetRow.current !== undefined
+                                text: levelOffsetRow.current !== undefined
+                                      ? Theme.num(levelOffsetRow.current, 1) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^[-+]?\d{1,2}([.,]\d)?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    if (raw !== "")
+                                        dialog.radio.setRx("level_offset_db", Number(raw))
+                                    text = Qt.binding(() => levelOffsetRow.current !== undefined
+                                                            ? Theme.num(levelOffsetRow.current, 1) : "")
+                                }
+                            }
+                            Label { text: "dB"; color: Theme.dim }
+                        }
+                    }
+
+                    Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: trxPage.cal.remote
+                            ? qsTr("Kalibrieren geht nur mit dem Pluto an diesem PC. Beim Dienst im Netz kalibriert der Rechner am Pluto.")
+                            : qsTr("Misst Verstärkung und Rauschboden gegen den belegten Transponder: Die Schüssel muss stehen und die Baken müssen zu sehen sein. Die Messung stellt Abtastrate und Verstärkung selbst. Eine stehende Verbindung trennt sie deshalb für diese halbe Minute und baut sie danach wieder auf. An beiden Zahlen hängen S/N-Anzeige, Rauschsperre und die Verstärkungsgrenze der Tonregelung. Gesendet wird dabei nie.")
+                        hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
+                        RowLayout {
+                            spacing: 8
+                            Button {
+                                objectName: "calibrateButton"
+                                text: qsTr("Empfang kalibrieren")
+                                enabled: !trxPage.cal.running && !trxPage.cal.remote && !dialog.radio.busy
+                                onClicked: dialog.radio.startCalibration()
+                            }
+                            Button {
+                                objectName: "calibrateApplyButton"
+                                visible: trxPage.hasReport && !trxPage.cal.running
+                                enabled: !trxPage.cal.applied
+                                highlighted: true
+                                text: qsTr("Messung übernehmen")
+                                onClicked: dialog.radio.applyCalibration()
+                            }
+                            Label {
+                                visible: !!trxPage.cal.running
+                                color: Theme.dim
+                                font.pixelSize: 12
+                                text: qsTr("läuft, etwa eine halbe Minute")
+                            }
+                        }
+                        Label {
+                            objectName: "calibrationError"
+                            visible: !!trxPage.cal.error
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.warn
+                            font.pixelSize: 12
+                            text: trxPage.cal.error || ""
+                        }
+                        Label {
+                            visible: !!trxPage.cal.running && !!trxPage.cal.progress
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: trxPage.cal.progress || ""
+                        }
+                        GridLayout {
+                            objectName: "calibrationReport"
+                            visible: trxPage.hasReport
+                            columns: 2
+                            columnSpacing: 12
+                            rowSpacing: 2
+                            Label { text: qsTr("Verstärkung"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.gain_db || 0, 1) + " dB"; color: Theme.text; font.pixelSize: 12 }
+                            Label { text: qsTr("Rauschboden"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.noise_dbfs_per_hz || 0, 2) + " dBFS/Hz"; color: Theme.text; font.pixelSize: 12 }
+                            Label { text: qsTr("Streuung"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.scatter_db || 0, 2) + " dB"; color: Theme.text; font.pixelSize: 12 }
+                        }
+                        Repeater {
+                            model: trxPage.report.notes || []
+                            delegate: Label {
+                                required property string modelData
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                color: Theme.warn
+                                font.pixelSize: 12
+                                text: modelData
+                            }
+                        }
+                        Label {
+                            visible: !!trxPage.cal.applied
+                            color: Theme.good
+                            font.pixelSize: 12
+                            text: qsTr("Übernommen. Gilt ab jetzt bei jedem Verbinden.")
+                        }
+                        Label {
+                            objectName: "calibrationSaved"
+                            visible: !!trxPage.cal.saved && !trxPage.cal.applied
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            readonly property var s: trxPage.cal.saved || ({})
+                            text: qsTr("Zuletzt übernommen: %1 dB, %2 dBFS/Hz (%3)")
+                                  .arg(Theme.num(s.gain_db || 0, 1))
+                                  .arg(Theme.num(s.noise_dbfs_per_hz || 0, 2))
+                                  .arg(s.when ? new Date(s.when).toLocaleString(Theme.locale, Locale.ShortFormat) : "–")
+                        }
+                    }
+
+                    // FreeDV across the whole NB transponder: at the very bottom, off by
+                    // default.
+                    Label { text: qsTr("FreeDV"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "radeWholeNbRow"
+                        hint: qsTr("Betrifft RADE und RADE V2. Ohne Haken bleibt FreeDV im DIGI-Bereich des Bandplans, 10489,580 bis 10489,650 MHz: Verlässt der VFO ihn, schaltet StyXmtr auf USB. Mit Haken gilt der ganze NB-Transponder von 10489,500 bis 10490,000 MHz, erst außerhalb wird es USB. Der Wechsel auf RADE oder RADE V2 springt dann auch nicht mehr auf die Anruffrequenz 10489,640 MHz, die Frequenz bleibt. Ab Werk ist die Option aus.")
+                        CheckBox {
+                            objectName: "radeWholeNb"
+                            text: qsTr("FreeDV auf dem ganzen NB-Transponder")
+                            checked: dialog.radio.radeWholeNb
+                            onToggled: dialog.radio.radeWholeNb = checked
+                        }
+                    }
+                }
+            }
+
+            // -- PTT control -----------------------------------------------------
+            // A USB relay with a CH340 keys the power amplifier. Without a relay the
+            // PlutoDVB2 firmware keys based on the power, as before.
+            SettingsPage {
+                id: pttPage
+                objectName: "pttPage"
+                property var ports: []
+                property string checkResult: ""
+                property bool checkDone: false
+                readonly property string port: dialog.radio.pttRelayPort
+                function refresh() {
+                    ports = dialog.radio.pttRelayPorts()
+                    dialog.radio.footSwitch.refreshPorts()
+                }
+                onVisibleChanged: if (visible) refresh()
+
+                ColumnLayout {
+                    width: pttPage.availableWidth
+                    spacing: 8
+                    Label { text: qsTr("USB-Relais (CH340)"); color: Theme.text; font.bold: true }
+                    HintRow {
+                        hint: qsTr("Das Relais zieht beim Senden 30 ms an, bevor Leistung kommt, und fällt erst ab, wenn der Pluto wieder stumm ist. So schaltet der Kontakt nie unter HF. Beim Prüfen zieht es eine halbe Sekunde an, ohne dass gesendet wird. Das geht mit und ohne Verbindung zum Pluto, nur nicht während einer Sendung. Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu. Im Netz (RemoteRig) gilt die Einstellung nicht, dort tastet der Rechner am Pluto.")
+                        warning: qsTr("Stürzt StyXmtr während einer Sendung ab, bleibt das Relais angezogen, bis es vom USB getrennt wird. Der Pluto selbst ist dann stumm.")
+                        CheckBox {
+                            objectName: "pttRelayEnabled"
+                            text: qsTr("PTT über USB-Relais")
+                            checked: pttPage.port !== ""
+                            onToggled: {
+                                pttPage.checkDone = false
+                                dialog.radio.pttRelayPort = checked ? "auto" : ""
+                            }
+                        }
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 10
+                            enabled: pttPage.port !== ""
+                            Label { text: qsTr("Schnittstelle"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "pttRelayPort"
+                                Layout.preferredWidth: 200
+                                editable: true
+                                model: [qsTr("Automatisch")].concat(pttPage.ports)
+                                currentIndex: pttPage.port === "auto" || pttPage.port === "" ? 0
+                                              : pttPage.ports.indexOf(pttPage.port) + 1
+                                // Not in the list (unplugged or entered by hand): show as text.
+                                Component.onCompleted: if (currentIndex < 0) editText = pttPage.port
+                                onActivated: index => dialog.radio.pttRelayPort = index === 0 ? "auto" : pttPage.ports[index - 1]
+                                onAccepted: {
+                                    const text = editText.trim()
+                                    dialog.radio.pttRelayPort = text === "" || text === qsTr("Automatisch") ? "auto" : text
+                                }
+                            }
+                            Button {
+                                text: qsTr("Suchen")
+                                onClicked: pttPage.refresh()
+                            }
+                            Label { text: qsTr("Kanal"); color: Theme.dim }
+                            SpinBox {
+                                objectName: "pttRelayChannel"
+                                from: 1
+                                to: 8
+                                value: dialog.radio.pttRelayChannel
+                                onValueModified: dialog.radio.pttRelayChannel = value
+                            }
+                            Item { width: 1; height: 1 }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: pttPage.port !== "" && pttPage.ports.length === 0 ? Theme.warn : Theme.dim
+                            font.pixelSize: 12
+                            text: pttPage.ports.length === 0 ? qsTr("Kein CH340 gefunden. Steckt das Relais?")
+                                  : qsTr("Gefunden: %1").arg(pttPage.ports.join(", "))
+                        }
+                        RowLayout {
+                            spacing: 10
+                            enabled: pttPage.port !== ""
+                            Button {
+                                objectName: "pttRelayCheck"
+                                text: qsTr("Relais prüfen")
+                                onClicked: {
+                                    pttPage.checkResult = dialog.radio.pttRelayCheck()
+                                    pttPage.checkDone = true
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                visible: pttPage.checkDone
+                                color: pttPage.checkResult === "" ? Theme.text : Theme.warn
+                                text: pttPage.checkResult === "" ? qsTr("Klick gehört? Dann schaltet das Relais.") : pttPage.checkResult
+                            }
+                        }
+                    }
+
+                    // -- Foot switch ---------------------------------------------
+                    // CTS, DSR or DCD of an FTDI adapter as PTT input.
+                    Label {
+                        text: qsTr("Fußschalter (serieller Eingang)")
+                        color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        id: footRow
+                        readonly property var foot: dialog.radio.footSwitch
+                        hint: qsTr("Ein Fußschalter an einem USB-Seriell-Adapter mit FTDI-Chip tastet wie die PTT-Taste. RTS und DTR sind Ausgänge, StyXmtr setzt beide auf „an“. Der Schalter verbindet RTS mit CTS (DB9: Pin 7 und 8) oder DTR mit DSR (Pin 4 und 6). Beim TTL-Kabel legt er CTS auf Masse. „Halten“ sendet, solange der Fuß unten ist, höchstens 120 s am Stück. „Rastend“ wechselt mit jedem Tritt zwischen Senden und Empfang. Steht der Fuß beim Start schon auf dem Pedal, sendet StyXmtr erst nach einmal Loslassen. Der Fußschalter gilt auch im Netz (RemoteRig).")
+                        CheckBox {
+                            objectName: "footSwitchEnabled"
+                            text: qsTr("PTT über Fußschalter")
+                            checked: footRow.foot.port !== ""
+                            onToggled: footRow.foot.port = checked ? "auto" : ""
+                        }
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 10
+                            enabled: footRow.foot.port !== ""
+                            Label { text: qsTr("Schnittstelle"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "footSwitchPort"
+                                Layout.preferredWidth: 200
+                                editable: true
+                                model: [qsTr("Automatisch")].concat(footRow.foot.ports)
+                                currentIndex: footRow.foot.port === "auto" || footRow.foot.port === "" ? 0
+                                              : footRow.foot.ports.indexOf(footRow.foot.port) + 1
+                                Component.onCompleted: if (currentIndex < 0) editText = footRow.foot.port
+                                onActivated: index => footRow.foot.port = index === 0 ? "auto" : footRow.foot.ports[index - 1]
+                                onAccepted: {
+                                    const text = editText.trim()
+                                    footRow.foot.port = text === "" || text === qsTr("Automatisch") ? "auto" : text
+                                }
+                            }
+                            Button {
+                                text: qsTr("Suchen")
+                                onClicked: footRow.foot.refreshPorts()
+                            }
+                            Label { text: qsTr("Leitung"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "footSwitchLine"
+                                Layout.preferredWidth: 200
+                                model: [{ value: "cts", text: "CTS" }, { value: "dsr", text: "DSR" },
+                                        { value: "dcd", text: "DCD" }]
+                                textRole: "text"
+                                valueRole: "value"
+                                currentIndex: Math.max(0, indexOfValue(footRow.foot.line))
+                                onActivated: footRow.foot.line = currentValue
+                            }
+                            Item { width: 1; height: 1 }
+                            Label { text: qsTr("Verhalten"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "footSwitchMode"
+                                Layout.preferredWidth: 200
+                                model: [{ value: "hold", text: qsTr("Halten") }, { value: "toggle", text: qsTr("Rastend") }]
+                                textRole: "text"
+                                valueRole: "value"
+                                currentIndex: Math.max(0, indexOfValue(footRow.foot.mode))
+                                onActivated: footRow.foot.mode = currentValue
+                            }
+                            Item { width: 1; height: 1 }
+                        }
+                        CheckBox {
+                            objectName: "footSwitchInverted"
+                            enabled: footRow.foot.port !== ""
+                            text: qsTr("Umkehren (Schalter mit Öffner)")
+                            checked: footRow.foot.inverted
+                            onToggled: footRow.foot.inverted = checked
+                        }
+                        // Live, so that the wiring can be checked without a Pluto.
+                        Label {
+                            objectName: "footSwitchState"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: footRow.foot.port !== ""
+                            font.pixelSize: 12
+                            color: !footRow.foot.present ? Theme.warn
+                                   : footRow.foot.pressed ? Theme.good : Theme.dim
+                            text: !footRow.foot.present
+                                  ? (footRow.foot.problem !== "" ? footRow.foot.problem : qsTr("Suche den Adapter …"))
+                                  : qsTr("%1: Schalter %2").arg(footRow.foot.openedPort)
+                                        .arg(footRow.foot.pressed ? qsTr("gedrückt") : qsTr("offen"))
+                                    + (footRow.foot.waitingForRelease ? "  ·  " + qsTr("erst loslassen") : "")
+                                    + (footRow.foot.timedOut ? "  ·  " + qsTr("nach 120 s zurückgenommen") : "")
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: footRow.foot.port !== ""
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: footRow.foot.ftdiPorts.length === 0 ? qsTr("Kein FTDI-Adapter gefunden.")
+                                  : qsTr("FTDI: %1").arg(footRow.foot.ftdiPorts.join(", "))
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Interfaces ----------------------------------------------------
+            SettingsPage {
+                id: interfacesPage
+                objectName: "interfacesPage"
+                ColumnLayout {
+                    width: interfacesPage.availableWidth
+                    spacing: 8
+                    HintRow {
+                        hintColor: dialog.cat.error ? Theme.warn : Theme.dim
+                        hint: dialog.cat.error ? dialog.cat.error
+                            : qsTr("In WSJT-X: Rig „Hamlib NET rigctl“, Adresse 127.0.0.1:%1, PTT über CAT, Mode „Data/Pkt“, Split „None“.").arg(dialog.cat.port || 4532)
+                        CheckBox {
+                            text: qsTr("rigctld-Ausgang auf Port %1").arg(dialog.cat.port || 4532)
+                            checked: !!dialog.cat.running
+                            onToggled: dialog.radio.setRigctld(checked, dialog.cat.port || 4532)
+                        }
+                    }
+                    HintRow {
+                        hintColor: dialog.share.error ? Theme.warn : Theme.dim
+                        hint: dialog.share.error ? dialog.share.error
+                            : qsTr("In LogRunner: TRX-Steuerung Pluto, „PlutoTRX rechnet“ im Netz, Adresse und Schlüssel von hier. Wer zuletzt tastet, besitzt die PTT.")
+                        CheckBox {
+                            text: qsTr("Rig für LogRunner freigeben")
+                            checked: !!dialog.share.enabled
+                            onToggled: dialog.radio.setShare(checked)
+                        }
+                        GridLayout {
+                            columns: 2
+                            columnSpacing: 10
+                            visible: !!dialog.share.running
+                            Label { text: qsTr("Adresse"); color: Theme.dim }
+                            TextField {
+                                readOnly: true
+                                selectByMouse: true
+                                Layout.preferredWidth: 375 // like the address fields under TRX control
+                                text: (dialog.share.host || "127.0.0.1") + ":" + (dialog.share.port || 52100)
+                            }
+                            Label { text: qsTr("Schlüssel"); color: Theme.dim }
+                            TextField {
+                                objectName: "shareToken"
+                                readOnly: true
+                                selectByMouse: true
+                                Layout.preferredWidth: 375 // like the address fields under TRX control
+                                text: dialog.share.token || ""
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- MIDI ----------------------------------------------------------
+            // Choose the input, choose the function, "Lernen" (learn), press or turn
+            // on the controller. Assignments are listed below, the counting is switchable.
+            SettingsPage {
+                id: midiPage
+                objectName: "midiPage"
+                readonly property var midi: dialog.radio.midi
+                onVisibleChanged: if (visible) midi.refreshInputs()
+                function modeText(mode) {
+                    switch (mode) {
+                    case "button": return qsTr("Taste")
+                    case "absolute": return qsTr("Regler (absolut)")
+                    case "twos": return qsTr("Drehgeber 1/127")
+                    case "offset64": return qsTr("Drehgeber 65/63")
+                    case "signbit": return qsTr("Drehgeber 1/65")
+                    default: return mode
+                    }
+                }
+
+                ColumnLayout {
+                    width: midiPage.availableWidth
+                    spacing: 8
+                    GridLayout {
+                        columns: 2
+                        columnSpacing: 10
+                        Label { text: qsTr("Eingang"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "midiInput"
+                            Layout.preferredWidth: 375 // like the address fields under TRX control
+                            // A remembered input that is not plugged in right now stays visible.
+                            model: {
+                                const m = midiPage.midi
+                                const list = [qsTr("Aus")].concat(m.inputs)
+                                if (m.input !== "" && m.inputs.indexOf(m.input) < 0) {
+                                    list.push(m.input)
+                                }
+                                return list
+                            }
+                            currentIndex: midiPage.midi.input === "" ? 0 : Math.max(0, model.indexOf(midiPage.midi.input))
+                            onActivated: midiPage.midi.input = currentIndex === 0 ? "" : currentText
+                        }
+                        Label { text: qsTr("Ausgang"); color: Theme.dim }
+                        ComboBox {
+                            // For LEDs and light rings on the controller; control works without it too.
+                            objectName: "midiOutput"
+                            Layout.preferredWidth: 375
+                            model: {
+                                const m = midiPage.midi
+                                const list = [qsTr("Aus")].concat(m.outputs)
+                                if (m.output !== "" && m.outputs.indexOf(m.output) < 0) {
+                                    list.push(m.output)
+                                }
+                                return list
+                            }
+                            currentIndex: midiPage.midi.output === "" ? 0 : Math.max(0, model.indexOf(midiPage.midi.output))
+                            onActivated: midiPage.midi.output = currentIndex === 0 ? "" : currentText
+                        }
+                        Label { text: qsTr("Zuletzt"); color: Theme.dim }
+                        Label {
+                            objectName: "midiLast"
+                            text: midiPage.midi.lastMessage || "–"
+                            color: Theme.text
+                        }
+                    }
+                    Label {
+                        visible: midiPage.midi.problem !== ""
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.warn
+                        font.pixelSize: 12
+                        text: midiPage.midi.problem
+                    }
+                    Label {
+                        visible: midiPage.midi.outputProblem !== ""
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.warn
+                        font.pixelSize: 12
+                        text: midiPage.midi.outputProblem
+                    }
+
+                    // Templates: a ready-made assignment with one click; your own are in
+                    // ~/StyXmtr/midi. A template replaces the whole assignment.
+                    Label { text: qsTr("Vorlage"); color: Theme.dim; Layout.topMargin: 6 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        ComboBox {
+                            id: templateBox
+                            objectName: "midiTemplate"
+                            readonly property bool appliedByButton: true // applied by the button next to it
+                            Layout.fillWidth: true
+                            model: [qsTr("Keine")].concat(midiPage.midi.templates)
+                            currentIndex: Math.max(0, model.indexOf(midiPage.midi.templateName))
+                        }
+                        Button {
+                            objectName: "midiApplyTemplate"
+                            Layout.preferredWidth: 110
+                            text: qsTr("Übernehmen")
+                            enabled: templateBox.currentIndex > 0
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Ersetzt die ganze Belegung durch die Vorlage.")
+                            onClicked: midiPage.midi.applyTemplate(templateBox.currentText)
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        TextField {
+                            id: templateNameField
+                            objectName: "midiTemplateName"
+                            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Name der eigenen Vorlage")
+                        }
+                        Button {
+                            objectName: "midiSaveTemplate"
+                            Layout.preferredWidth: 110
+                            text: qsTr("Speichern")
+                            enabled: templateNameField.text.trim() !== "" && midiPage.midi.bindings.length > 0
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Legt die jetzige Belegung als Vorlage in %1 ab.").arg(midiPage.midi.templateFolder)
+                            onClicked: {
+                                templateNote.text = midiPage.midi.saveTemplate(templateNameField.text)
+                                if (templateNote.text === "") {
+                                    templateNameField.text = ""
+                                }
+                            }
+                        }
+                    }
+                    Label {
+                        id: templateNote
+                        objectName: "midiTemplateNote"
+                        visible: text !== ""
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.warn
+                        font.pixelSize: 12
+                    }
+
+                    HintRow {
+                        hint: midiPage.midi.learning !== ""
+                            ? qsTr("Jetzt am Controller die Taste drücken oder den Regler nach rechts drehen …")
+                            : qsTr("Funktion wählen, „Lernen“ drücken, dann am Controller die Taste drücken oder den Regler nach rechts drehen. Während des Lernens stellt StyXmtr nichts ein.")
+                        hintColor: midiPage.midi.learning !== "" ? Theme.accent : Theme.dim
+                        Label { text: qsTr("Neue Belegung"); color: Theme.dim; Layout.topMargin: 6 }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 6
+                            ComboBox {
+                                id: functionBox
+                                objectName: "midiFunction"
+                                readonly property bool appliedByButton: true // applied by the button next to it
+                                Layout.fillWidth: true
+                                textRole: "text"
+                                valueRole: "id"
+                                model: midiPage.midi.functions.map(f => ({ id: f.id, text: f.group + ": " + f.label }))
+                            }
+                            Button {
+                                objectName: "midiLearn"
+                                Layout.preferredWidth: 110 // the label changes, the width does not
+                                text: midiPage.midi.learning !== "" ? qsTr("Abbrechen") : qsTr("Lernen")
+                                onClicked: {
+                                    if (midiPage.midi.learning !== "") {
+                                        midiPage.midi.cancelLearn()
+                                    } else {
+                                        midiPage.midi.learn(functionBox.currentValue)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Label { text: qsTr("Belegungen"); color: Theme.dim; Layout.topMargin: 6 }
+                    Label {
+                        visible: midiPage.midi.bindings.length === 0
+                        text: qsTr("Noch nichts belegt.")
+                        color: Theme.dim
+                        font.pixelSize: 12
+                    }
+                    Repeater {
+                        model: midiPage.midi.bindings
+                        delegate: RowLayout {
+                            id: row
+                            required property var modelData
+                            required property int index
+                            Layout.fillWidth: true
+                            spacing: 6
+                            Label {
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                color: Theme.text
+                                text: row.modelData.label
+                            }
+                            Label {
+                                Layout.preferredWidth: 120
+                                color: Theme.dim
+                                text: row.modelData.element
+                            }
+                            ComboBox {
+                                Layout.preferredWidth: 170
+                                textRole: "text"
+                                valueRole: "value"
+                                model: row.modelData.modes.map(m => ({ value: m, text: midiPage.modeText(m) }))
+                                currentIndex: row.modelData.modes.indexOf(row.modelData.mode)
+                                onActivated: i => midiPage.midi.setMode(row.index, valueAt(i))
+                            }
+                            Button {
+                                text: qsTr("Entfernen")
+                                onClicked: midiPage.midi.remove(row.index)
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Console -------------------------------------------------------
+            // MX Creative Console without Logitech software: the nine image keys of
+            // the page with the same images as on the keypad, the dialpad next to it.
+            // Click an element, choose a function, "Zuweisen" (assign) - or "Lernen"
+            // (learn) and press or turn on the device.
+            SettingsPage {
+                id: consolePage
+                objectName: "consolePage"
+                readonly property var con: dialog.radio.console
+                onVisibleChanged: if (con) con.setViewing(visible)
+                property int selected: 1 // the selected element (console::kKey1 ...)
+                // Name, function and kind of the selected element.
+                readonly property var picked: {
+                    const keys = con.keys
+                    for (let i = 0; i < keys.length; ++i) {
+                        if (keys[i].element === selected) {
+                            return { name: qsTr("Bildtaste %1, Seite %2").arg(i + 1).arg(con.page),
+                                     fn: keys[i].function, encoder: false }
+                        }
+                    }
+                    const dial = con.dial
+                    for (let j = 0; j < dial.length; ++j) {
+                        if (dial[j].element === selected) {
+                            return { name: qsTr("Dialpad: %1").arg(dial[j].name), fn: dial[j].function,
+                                     encoder: dial[j].encoder }
+                        }
+                    }
+                    return { name: "", fn: "", encoder: false }
+                }
+                // What was last pressed or turned on the device (lights up briefly).
+                property int flashed: 0
+                Timer {
+                    id: flashTimer
+                    interval: 700
+                    onTriggered: consolePage.flashed = 0
+                }
+                Connections {
+                    target: consolePage.con
+                    function onTouched(element) {
+                        consolePage.flashed = element
+                        flashTimer.restart()
+                        // Do not change the selection while learning; the page keys cannot be assigned.
+                        if (consolePage.con.learning === "" && element !== 10 && element !== 11) {
+                            consolePage.selected = element
+                        }
+                    }
+                }
+                // The function that "Zuweisen" or "Lernen" takes.
+                property string chosen: ""
+                // Set later: otherwise "enabled" of the assign button creates a binding loop.
+                onPickedChanged: Qt.callLater(() => chosen = picked.fn)
+                // What fits the selected element: rotary functions for encoders, key functions for keys.
+                readonly property var offered: con.functions.filter(f => picked.encoder ? f.relative : f.button)
+                // In the submenu without the group name: "Betriebsart USB" becomes "USB".
+                function shortLabel(f) {
+                    return f.label.startsWith(f.group + " ") ? f.label.substring(f.group.length + 1) : f.label
+                }
+                function chosenText() {
+                    const f = offered.find(x => x.id === chosen)
+                    return f ? f.group + " › " + shortLabel(f) : qsTr("– frei –")
+                }
+
+                ColumnLayout {
+                    width: consolePage.availableWidth
+                    spacing: 8
+                    CheckBox {
+                        objectName: "consoleEnabled"
+                        text: qsTr("MX Creative Console direkt ansprechen, ohne Logi Options+")
+                        checked: consolePage.con.enabled
+                        onToggled: consolePage.con.enabled = checked
+                    }
+                    GridLayout {
+                        columns: 2
+                        columnSpacing: 10
+                        Label { text: qsTr("Keypad"); color: Theme.dim }
+                        Label {
+                            objectName: "consoleKeypad"
+                            color: consolePage.con.keypad ? Theme.text : Theme.dim
+                            text: consolePage.con.keypad ? qsTr("● verbunden") : qsTr("○ nicht gefunden")
+                        }
+                        Label { text: qsTr("Dialpad"); color: Theme.dim }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: consolePage.con.dialpad ? Theme.text : Theme.dim
+                            text: consolePage.con.dialpad ? qsTr("● verbunden")
+                                  : qsTr("○ nicht gefunden: einmal über die Bluetooth-Einstellungen des Systems koppeln")
+                        }
+                        Label { text: qsTr("Zuletzt"); color: Theme.dim }
+                        Label {
+                            objectName: "consoleLast"
+                            text: consolePage.con.lastEvent || "–"
+                            color: Theme.text
+                        }
+                    }
+                    // Options+ and StyXmtr never on the device at the same time.
+                    RowLayout {
+                        visible: consolePage.con.enabled && consolePage.con.optionsPlus
+                        Layout.fillWidth: true
+                        spacing: 10
+                        Label {
+                            objectName: "consoleOptionsPlus"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.warn
+                            font.pixelSize: 12
+                            text: qsTr("Logi Options+ läuft im Hintergrund weiter, auch wenn sein Fenster zu ist. Solange es läuft, lässt StyXmtr die Konsole in Ruhe. Entweder Options+ anhalten, dann übernimmt StyXmtr, oder den Haken oben abnehmen und weiter mit Options+ arbeiten. Nach einem Neustart des Rechners läuft Options+ wieder.")
+                        }
+                        Button {
+                            objectName: "consoleStopOptionsPlus"
+                            text: qsTr("Options+ anhalten")
+                            onClicked: consolePage.con.stopOptionsPlus()
+                        }
+                    }
+                    Label {
+                        visible: consolePage.con.problem !== ""
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.warn
+                        font.pixelSize: 12
+                        text: consolePage.con.problem
+                    }
+
+                    // Templates: factory defaults and your own from ~/StyXmtr/console.
+                    Label { text: qsTr("Vorlage"); color: Theme.dim; Layout.topMargin: 6 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        ComboBox {
+                            id: consoleTemplateBox
+                            objectName: "consoleTemplate"
+                            readonly property bool appliedByButton: true // applied by the button next to it
+                            Layout.fillWidth: true
+                            model: consolePage.con.templates
+                            currentIndex: Math.max(0, model.indexOf(consolePage.con.templateName))
+                        }
+                        Button {
+                            objectName: "consoleApplyTemplate"
+                            Layout.preferredWidth: 110
+                            text: qsTr("Übernehmen")
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Ersetzt die ganze Belegung durch die Vorlage.")
+                            onClicked: consolePage.con.applyTemplate(consoleTemplateBox.currentText)
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        TextField {
+                            id: consoleTemplateName
+                            objectName: "consoleTemplateName"
+                            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Name der eigenen Vorlage")
+                            // Prefilled with the applied own template: change it, then
+                            // "Speichern" (save) is enough. The factory assignment cannot
+                            // be overwritten, there the field stays empty.
+                            function prefill() {
+                                const name = consolePage.con.templateName
+                                text = name === consolePage.con.templates[0] ? "" : name
+                            }
+                            Component.onCompleted: prefill()
+                            Connections {
+                                target: consolePage.con
+                                function onTemplateNameChanged() { consoleTemplateName.prefill() }
+                            }
+                        }
+                        Button {
+                            objectName: "consoleSaveTemplate"
+                            Layout.preferredWidth: 110
+                            text: qsTr("Speichern")
+                            enabled: consoleTemplateName.text.trim() !== ""
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Legt die jetzige Belegung als Vorlage in %1 ab.").arg(consolePage.con.templateFolder)
+                            onClicked: {
+                                consoleTemplateNote.text = consolePage.con.saveTemplate(consoleTemplateName.text)
+                            }
+                        }
+                    }
+                    Label {
+                        id: consoleTemplateNote
+                        visible: text !== ""
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.warn
+                        font.pixelSize: 12
+                    }
+
+                    RowLayout {
+                        Layout.topMargin: 6
+                        spacing: 6
+                        Label { text: qsTr("Seite"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "consolePageBox"
+                            Layout.preferredWidth: 80
+                            model: Array.from({ length: consolePage.con.pagesOffered }, (_, i) => i + 1)
+                            currentIndex: consolePage.con.page - 1
+                            onActivated: i => consolePage.con.setPage(i + 1)
+                        }
+                        Label {
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: qsTr("Die letzte Seite ist leer: Was dort belegt wird, ergibt eine neue Seite.")
+                        }
+                    }
+                    // The two devices seen from above, as they lie on the desk. What is
+                    // pressed or turned on the device lights up here and is selected
+                    // right away for assignment.
+                    // Both the same height, together scaled down to 73 % (three times 10 % smaller).
+                    Item {
+                        implicitWidth: devices.width * devices.scale
+                        implicitHeight: devices.height * devices.scale
+                    Row {
+                        id: devices
+                        spacing: 18
+                        scale: 0.73
+                        transformOrigin: Item.TopLeft
+                        // The keypad: 3 x 3 image keys, below them on the left the page keys.
+                        Rectangle {
+                            objectName: "consoleKeypadPicture"
+                            width: 300
+                            height: 340
+                            radius: 16
+                            color: "#202024"
+                            border.color: "#3a3a42"
+                            border.width: 2
+                            Grid {
+                                x: 16
+                                y: 16
+                                columns: 3
+                                spacing: 6
+                                Repeater {
+                                    model: consolePage.con.keys
+                                    delegate: Rectangle {
+                                        id: keyCell
+                                        required property var modelData
+                                        objectName: "consoleKey" + modelData.element
+                                        width: 85
+                                        height: 85
+                                        radius: 6
+                                        color: "black"
+                                        border.width: 3
+                                        border.color: consolePage.flashed === modelData.element ? Theme.frequency
+                                                      : consolePage.selected === modelData.element ? Theme.accent : "#101012"
+                                        Image {
+                                            anchors.fill: parent
+                                            anchors.margins: 4
+                                            source: keyCell.modelData.image
+                                            cache: false
+                                            smooth: true
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            onClicked: consolePage.selected = keyCell.modelData.element
+                                        }
+                                    }
+                                }
+                            }
+                            // Page keys: they belong to the console, and page here as well.
+                            Row {
+                                x: 16
+                                y: 296
+                                spacing: 8
+                                Repeater {
+                                    model: [{ element: 10, text: "◀", step: -1 }, { element: 11, text: "▶", step: 1 }]
+                                    delegate: AbstractButton {
+                                        id: pageKey
+                                        required property var modelData
+                                        objectName: "consolePageKey" + modelData.element
+                                        width: 40
+                                        height: 30
+                                        ToolTip.visible: hovered
+                                        ToolTip.text: qsTr("Blättert die Seite")
+                                        background: Rectangle {
+                                            radius: 8
+                                            color: consolePage.flashed === pageKey.modelData.element ? Theme.frequency : "#2c2c33"
+                                            border.color: "#4a4a55"
+                                        }
+                                        contentItem: Label {
+                                            text: pageKey.modelData.text
+                                            color: "#d0d0d8"
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+                                        onClicked: consolePage.con.setPage(consolePage.con.page + modelData.step)
+                                    }
+                                }
+                            }
+                            Label {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 18
+                                y: 302
+                                color: "#9a9aa6"
+                                font.pixelSize: 12
+                                text: qsTr("Seite %1 von %2").arg(consolePage.con.page).arg(consolePage.con.pageCount)
+                            }
+                        }
+
+                        // The dialpad: large knob in the middle, roller, four keys.
+                        // Applies on all pages.
+                        Rectangle {
+                            id: dialPicture
+                            objectName: "consoleDialpadPicture"
+                            width: 340
+                            height: 340
+                            radius: 34
+                            color: "#202024"
+                            border.color: "#3a3a42"
+                            border.width: 2
+                            // Position per element (console::kKnob, kRoller, kDialKey1 ... 4) as
+                            // on the device: keys 1 and 2 at the top left close together,
+                            // the flat wheel at the top right, the large knob at the bottom
+                            // centre, keys 3 and 4 in the bottom corners.
+                            // lw: width of the label, right: right-aligned.
+                            readonly property var spots: ({
+                                20: { x: 72, y: 110, w: 192, h: 192, round: true, lw: 0, right: false },
+                                21: { x: 212, y: 30, w: 92, h: 48, round: false, lw: 110, right: true },
+                                31: { x: 26, y: 30, w: 44, h: 44, round: true, lw: 54, right: false },
+                                32: { x: 82, y: 30, w: 44, h: 44, round: true, lw: 54, right: false },
+                                33: { x: 26, y: 271, w: 40, h: 40, round: true, lw: 56, right: false },
+                                34: { x: 274, y: 271, w: 40, h: 40, round: true, lw: 56, right: true }
+                            })
+                            Repeater {
+                                model: consolePage.con.dial
+                                delegate: AbstractButton {
+                                    id: dialElement
+                                    required property var modelData
+                                    readonly property var spot: dialPicture.spots[modelData.element]
+                                    readonly property bool knob: modelData.element === 20
+                                    readonly property bool roller: modelData.element === 21
+                                    objectName: "consoleDial" + modelData.element
+                                    x: spot.x
+                                    y: spot.y
+                                    width: spot.w
+                                    height: spot.h
+                                    ToolTip.visible: hovered
+                                    ToolTip.text: modelData.name + ": " + (modelData.label || qsTr("frei"))
+                                    background: Rectangle {
+                                        radius: dialElement.spot.round ? width / 2 : 8
+                                        color: dialElement.knob ? "#2a2a30" : "#33333b"
+                                        border.width: 3
+                                        border.color: consolePage.flashed === dialElement.modelData.element ? Theme.frequency
+                                                      : consolePage.selected === dialElement.modelData.element ? Theme.accent
+                                                      : "#4a4a55"
+                                        // The wheel: a roller across the full width, ribbed horizontally.
+                                        Rectangle {
+                                            id: rollerDrum
+                                            visible: dialElement.roller
+                                            readonly property int ribs: Math.max(0, Math.floor((height - 6) / 5))
+                                            x: 6
+                                            y: 6
+                                            width: parent.width - 12
+                                            height: parent.height - 12
+                                            radius: 5
+                                            color: "#26262c"
+                                            Repeater {
+                                                model: dialElement.roller ? rollerDrum.ribs : 0
+                                                delegate: Rectangle {
+                                                    required property int index
+                                                    x: 4
+                                                    y: (rollerDrum.height - rollerDrum.ribs * 5 + 3) / 2 + index * 5
+                                                    width: rollerDrum.width - 8
+                                                    height: 2
+                                                    color: "#4a4a55"
+                                                }
+                                            }
+                                        }
+                                        // The dimple in the large knob.
+                                        Rectangle {
+                                            visible: dialElement.knob
+                                            anchors.centerIn: parent
+                                            width: parent.width - 34
+                                            height: width
+                                            radius: width / 2
+                                            color: "#232328"
+                                            border.color: "#3a3a42"
+                                        }
+                                    }
+                                    contentItem: Label {
+                                        visible: dialElement.knob
+                                        text: dialElement.modelData.label || qsTr("frei")
+                                        color: "#d0d0d8"
+                                        font.pixelSize: 12
+                                        wrapMode: Text.WordWrap
+                                        horizontalAlignment: Text.AlignHCenter
+                                        verticalAlignment: Text.AlignVCenter
+                                        leftPadding: 30
+                                        rightPadding: 30
+                                    }
+                                    onClicked: consolePage.selected = modelData.element
+                                    // Next to the keys and the roller it says what they do.
+                                    Label {
+                                        visible: !dialElement.knob
+                                        x: dialElement.spot.right ? dialElement.width - width : 0
+                                        y: dialElement.y < 150 ? dialElement.height + 3 : -height - 3
+                                        width: dialElement.spot.lw
+                                        horizontalAlignment: dialElement.spot.right ? Text.AlignRight : Text.AlignLeft
+                                        text: dialElement.modelData.label || qsTr("frei")
+                                        color: "#9a9aa6"
+                                        font.pixelSize: 10
+                                        wrapMode: Text.WordWrap
+                                        maximumLineCount: 3
+                                        elide: Text.ElideRight
+                                    }
+                                }
+                            }
+                            Label {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: parent.height - height - 10
+                                color: "#9a9aa6"
+                                font.pixelSize: 11
+                                text: qsTr("auf allen Seiten")
+                            }
+                        }
+                    }
+                    }
+
+                    // What goes on the selected element.
+                    Label {
+                        objectName: "consolePicked"
+                        Layout.topMargin: 6
+                        color: Theme.dim
+                        text: consolePage.picked.name
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        // One menu per group, containing the functions:
+                        // "Betriebsart" (mode) and to its right USB, LSB, CW ...
+                        Button {
+                            id: consoleFunction
+                            objectName: "consoleFunction"
+                            Layout.fillWidth: true
+                            readonly property string currentValue: consolePage.chosen
+                            contentItem: Label {
+                                text: consolePage.chosenText() + "  ▾"
+                                elide: Text.ElideRight
+                                color: Theme.text
+                            }
+                            onClicked: {
+                                consoleMenu.build()
+                                consoleMenu.popup(consoleFunction, 0, consoleFunction.height)
+                            }
+                        }
+                        Component { id: consoleSubMenu; Menu {} }
+                        Component {
+                            id: consoleMenuItem
+                            MenuItem {
+                                property string fn: ""
+                                checkable: true
+                                checked: fn === consolePage.chosen
+                                onTriggered: consolePage.chosen = fn
+                            }
+                        }
+                        Menu {
+                            id: consoleMenu
+                            objectName: "consoleMenu"
+                            property var made: []
+                            function add(menu, f, text) {
+                                const item = consoleMenuItem.createObject(consolePage, { fn: f, text: text })
+                                menu.addItem(item)
+                                made.push(item)
+                            }
+                            function sub(menu, title) {
+                                const m = consoleSubMenu.createObject(menu, { title: title })
+                                menu.addMenu(m)
+                                made.push(m)
+                                return m
+                            }
+                            // Fresh every time: the list depends on the selected element and on the language.
+                            function build() {
+                                while (count > 0) {
+                                    takeItem(0)
+                                }
+                                for (const o of made) {
+                                    o.destroy()
+                                }
+                                made = []
+                                add(consoleMenu, "", qsTr("– frei –"))
+                                const groups = []
+                                for (const f of consolePage.offered) {
+                                    if (!groups.includes(f.group)) {
+                                        groups.push(f.group)
+                                    }
+                                }
+                                for (const g of groups) {
+                                    const m = sub(consoleMenu, g)
+                                    let steps = null
+                                    for (const f of consolePage.offered.filter(x => x.group === g)) {
+                                        if (f.id.startsWith("step:")) {
+                                            // The fixed steps 1 Hz to 100 MHz in a menu of their own.
+                                            if (!steps) {
+                                                steps = sub(m, qsTr("Schritt"))
+                                            }
+                                            add(steps, f.id, f.label.substring(f.label.indexOf(" ") + 1))
+                                        } else {
+                                            add(m, f.id, consolePage.shortLabel(f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        Button {
+                            objectName: "consoleAssign"
+                            Layout.preferredWidth: 110
+                            text: qsTr("Zuweisen")
+                            enabled: consoleFunction.currentValue !== consolePage.picked.fn
+                            onClicked: consolePage.con.assign(consolePage.selected, consoleFunction.currentValue)
+                        }
+                        Button {
+                            objectName: "consoleLearn"
+                            Layout.preferredWidth: 110 // the label changes, the width does not
+                            text: consolePage.con.learning !== "" ? qsTr("Abbrechen") : qsTr("Lernen")
+                            enabled: consolePage.con.learning !== "" || consoleFunction.currentValue !== ""
+                            onClicked: {
+                                if (consolePage.con.learning !== "") {
+                                    consolePage.con.cancelLearn()
+                                } else {
+                                    consolePage.con.learn(consoleFunction.currentValue)
+                                }
+                            }
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: consolePage.con.learning !== "" ? Theme.accent : Theme.dim
+                        font.pixelSize: 12
+                        text: consolePage.con.learning !== ""
+                              ? qsTr("Jetzt an der Konsole die Taste drücken oder den Knopf drehen …")
+                              : qsTr("Element im Bild anklicken oder am Gerät drücken oder drehen, dann Funktion wählen und „Zuweisen“. Oder „Lernen“ und danach an der Konsole drücken oder drehen.")
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Registration --------------------------------------------------
+            SettingsPage {
+                id: registrationPage
+                objectName: "registrationPage"
+                ColumnLayout {
+                    width: registrationPage.availableWidth
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.text
+                        text: {
+                            const r = dialog.reg
+                            switch (r.mode) {
+                            case "registered": return qsTr("Registriert für %1%2.").arg(r.callsign).arg(r.holder ? " (" + r.holder + ")" : "")
+                            case "beta": return qsTr("Beta, frei bis %1.").arg(r.expires || "–")
+                            case "trial": return qsTr("Ohne Registrierung noch %1 Tage, bis %2.").arg(r.days_left).arg(r.expires)
+                            case "beta_expired": return qsTr("Diese Beta ist abgelaufen.")
+                            default: return qsTr("Nicht registriert.")
+                            }
+                        }
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        TextField {
+                            id: keyField
+                            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+                            Layout.fillWidth: true
+                            placeholderText: qsTr("Schlüssel PT1-…")
+                        }
+                        Button {
+                            text: qsTr("Übernehmen")
+                            enabled: keyField.text.length > 10
+                            onClicked: {
+                                keyError.text = dialog.radio.installKey(keyField.text)
+                                if (keyError.text === "") {
+                                    keyField.text = ""
+                                }
+                            }
+                        }
+                    }
+                    Label {
+                        id: keyError
+                        visible: text !== ""
+                        color: Theme.warn
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                    }
+                    Button {
+                        text: qsTr("Registrieren (Website)")
+                        onClicked: Qt.openUrlExternally(dialog.reg.register_url)
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- About (like LogRunner's info box) -----------------------------
+            // Logo, version and one sentence; where the data is stored; what is
+            // bundled; and a system report to copy for bug reports. Only what the
+            // program really knows (Radio::aboutFacts).
+            SettingsPage {
+                id: aboutPage
+                objectName: "aboutPage"
+                property var facts: ({})
+                function refresh() { facts = dialog.radio.aboutFacts() }
+                onVisibleChanged: if (visible) refresh()
+                Component.onCompleted: refresh()
+                function or(v) { return v === undefined || v === null || v === "" ? "–" : v }
+
+                ColumnLayout {
+                    width: aboutPage.availableWidth
+                    spacing: 14
+
+                    // The logo already carries the name; next to it is what it cannot say.
+                    RowLayout {
+                        spacing: 16
+                        Image {
+                            objectName: "aboutLogo"
+                            source: Theme.dark ? "qrc:/images/logo_dark.png" : "qrc:/images/logo_light.png"
+                            // 20 % smaller than the original size
+                            Layout.preferredWidth: 128
+                            Layout.preferredHeight: 112
+                            Layout.alignment: Qt.AlignTop
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            mipmap: true
+                        }
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.alignment: Qt.AlignTop
+                            spacing: 4
+                            Label { objectName: "aboutVersion"; text: aboutPage.or(aboutPage.facts.version); color: Theme.dim }
+                            Label {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                color: Theme.text
+                                text: qsTr("Empfangen und Senden mit dem ADALM-Pluto über QO-100 und auf 2 m bis 13 cm.")
+                            }
+
+                            // New version on GitHub, to the right of the logo: check, download,
+                            // and on Windows install right away (app/update_check.h).
+                            ColumnLayout {
+                                id: updateBox
+                                objectName: "aboutUpdate"
+                                spacing: 6
+                                Layout.fillWidth: true
+                                readonly property var updates: dialog.radio.updates
+                                readonly property var u: updates.state
+                                function megabytes(bytes) {
+                                    return Theme.num(bytes / 1048576, 1)
+                                }
+                                function errorText() {
+                                    const detail = u.error_detail || ""
+                                    switch (u.error) {
+                                    case "offline": return qsTr("GitHub ist nicht erreichbar. Besteht eine Verbindung ins Internet?")
+                                    case "http": return qsTr("GitHub hat nicht geantwortet: %1").arg(detail)
+                                    case "parse": return qsTr("Die Antwort von GitHub ließ sich nicht lesen.")
+                                    case "no_asset": return qsTr("Zu Version %1 gibt es auf GitHub keine Datei für dieses System.").arg(u.latest)
+                                    case "write": return qsTr("Die Datei ließ sich nicht speichern: %1").arg(detail)
+                                    case "checksum": return qsTr("Die Datei kam nicht vollständig oder fehlerhaft an. Bitte noch einmal herunterladen.")
+                                    case "start": return qsTr("Der Installer ließ sich nicht starten: %1").arg(detail)
+                                    }
+                                    return ""
+                                }
+                                function statusText() {
+                                    if (u.checking)
+                                        return qsTr("StyXmtr sieht auf GitHub nach …")
+                                    if (u.available)
+                                        return qsTr("Version %1 ist erschienen. Installiert ist %2.").arg(u.latest).arg(u.current)
+                                    if (u.checked)
+                                        return qsTr("Sie haben die neueste Version.")
+                                    return qsTr("Noch nicht nachgesehen.")
+                                }
+                                function installHint() {
+                                    if (u.can_install)
+                                        return qsTr("„Installieren“ startet den Installer und beendet StyXmtr. Ihre Einstellungen bleiben erhalten.")
+                                    if (Qt.platform.os === "osx")
+                                        return qsTr("Zum Installieren das ZIP entpacken und StyXmtr.app in den Ordner Programme ziehen. Die alte Fassung wird dabei ersetzt.")
+                                    return qsTr("Zum Installieren das Archiv entpacken und darin install.sh starten (bash StyXmtr/install.sh).")
+                                }
+
+                                Label { text: qsTr("Neue Version"); color: Theme.text; font.bold: true; topPadding: 8 }
+                                Label {
+                                    objectName: "updateStatus"
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    color: updateBox.u.available ? Theme.good : Theme.dim
+                                    font.bold: !!updateBox.u.available
+                                    text: updateBox.statusText()
+                                }
+                                Label {
+                                    objectName: "updateError"
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    visible: text !== ""
+                                    color: Theme.warnStrong
+                                    font.pixelSize: 12
+                                    text: updateBox.errorText()
+                                }
+                                RowLayout {
+                                    spacing: 8
+                                    Button {
+                                        objectName: "updateCheck"
+                                        text: qsTr("Jetzt nachsehen")
+                                        enabled: !updateBox.u.checking && !updateBox.u.downloading
+                                        onClicked: updateBox.updates.check()
+                                    }
+                                    Button {
+                                        objectName: "updateDownload"
+                                        visible: !!updateBox.u.available && updateBox.u.asset_name !== ""
+                                                 && !updateBox.u.downloading && updateBox.u.saved_path === ""
+                                        text: updateBox.u.asset_size > 0
+                                              ? qsTr("Herunterladen (%1 MB)").arg(updateBox.megabytes(updateBox.u.asset_size))
+                                              : qsTr("Herunterladen")
+                                        onClicked: updateBox.updates.download()
+                                    }
+                                    Button {
+                                        objectName: "updateInstall"
+                                        visible: !!updateBox.u.can_install
+                                        text: qsTr("Installieren")
+                                        onClicked: updateBox.updates.install()
+                                    }
+                                    Button {
+                                        objectName: "updateFolder"
+                                        visible: updateBox.u.saved_path !== ""
+                                        text: qsTr("Im Ordner zeigen")
+                                        onClicked: updateBox.updates.showFolder()
+                                    }
+                                    Button {
+                                        objectName: "updatePage"
+                                        visible: !!updateBox.u.available
+                                        text: qsTr("Auf GitHub ansehen")
+                                        onClicked: Qt.openUrlExternally(updateBox.u.page_url)
+                                    }
+                                }
+                                RowLayout {
+                                    visible: !!updateBox.u.downloading
+                                    spacing: 8
+                                    Layout.fillWidth: true
+                                    ProgressBar {
+                                        objectName: "updateProgress"
+                                        Layout.fillWidth: true
+                                        from: 0
+                                        to: Math.max(1, updateBox.u.asset_size)
+                                        value: updateBox.u.received
+                                        indeterminate: !(updateBox.u.asset_size > 0)
+                                    }
+                                    Label {
+                                        color: Theme.dim
+                                        font.pixelSize: 12
+                                        text: qsTr("%1 von %2 MB").arg(updateBox.megabytes(updateBox.u.received))
+                                                                 .arg(updateBox.megabytes(updateBox.u.asset_size))
+                                    }
+                                    Button {
+                                        text: qsTr("Abbrechen")
+                                        onClicked: updateBox.updates.cancelDownload()
+                                    }
+                                }
+                                Label {
+                                    objectName: "updateSaved"
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    visible: updateBox.u.saved_path !== ""
+                                    color: Theme.dim
+                                    font.pixelSize: 12
+                                    text: visible ? qsTr("Gespeichert unter %1").arg(updateBox.u.saved_path) + "\n" + updateBox.installHint() : ""
+                                }
+                                CheckBox {
+                                    objectName: "updateAutoCheck"
+                                    text: qsTr("Beim Start nach einer neuen Version sehen")
+                                    checked: updateBox.updates.autoCheck
+                                    onToggled: updateBox.updates.autoCheck = checked
+                                }
+                            }
+                        }
+                    }
+
+                    // Where the data is stored: the most important information for anyone who wants to back up or move.
+                    ColumnLayout {
+                        spacing: 4
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Wo die Daten liegen"); color: Theme.text; font.bold: true }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: qsTr("Die Konfiguration teilt StyXmtr mit LogRunner und liest sie nur. Eigene Einstellungen von StyXmtr stehen getrennt davon.")
+                        }
+                        ColumnLayout {
+                            objectName: "aboutPaths"
+                            spacing: 3
+                            Layout.fillWidth: true
+                            Repeater {
+                                model: [
+                                    [qsTr("Datenordner"), "data_dir"], [qsTr("Konfiguration"), "config_path"],
+                                    [qsTr("Multimedia-Bake"), "mmbeacon_dir"], [qsTr("Voice-Keyer"), "voicekeyer_dir"],
+                                    [qsTr("Einstellungen von StyXmtr"), "settings"]
+                                ]
+                                delegate: Item {
+                                    required property var modelData
+                                    Layout.fillWidth: true
+                                    implicitHeight: pathRow.implicitHeight
+                                    RowLayout {
+                                        id: pathRow
+                                        anchors.left: parent.left
+                                        anchors.right: parent.right
+                                        spacing: 14
+                                        Label { text: modelData[0]; color: Theme.dim; Layout.preferredWidth: 170 }
+                                        TextEdit {
+                                            Layout.fillWidth: true
+                                            readOnly: true
+                                            selectByMouse: true
+                                            wrapMode: TextEdit.WrapAnywhere
+                                            color: Theme.text
+                                            font.family: Fonts.mono
+                                            font.pixelSize: 11
+                                            text: aboutPage.or(aboutPage.facts[modelData[1]])
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // The program's own license and where its source is (GPL section 5 d).
+                    ColumnLayout {
+                        spacing: 4
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Lizenz"); color: Theme.text; font.bold: true }
+                        Label {
+                            objectName: "aboutLicense"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: qsTr("StyXmtr ist freie Software unter der GNU General Public License, Version 3 oder später, Copyright © 2026 DL1EGL. Es kommt ohne jede Gewährleistung. Den Quelltext gibt es unter %1.").arg("github.com/DL1EGL/StyXmtr")
+                        }
+                    }
+
+                    // What is bundled and who owns it.
+                    ColumnLayout {
+                        spacing: 4
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Mitgeliefert"); color: Theme.text; font.bold: true }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: qsTr("Qt 6 und Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi und die RADE-Bibliothek von FreeDV. Die Lizenztexte liegen im Programmordner unter „licenses“.")
+                        }
+                    }
+
+                    // Bug reports have a tab of their own.
+                    ColumnLayout {
+                        spacing: 4
+                        Layout.fillWidth: true
+                        Label { text: qsTr("Fehlermeldungen"); color: Theme.text; font.bold: true }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: qsTr("Läuft etwas nicht? Unter „Fehlerbericht“ stellt StyXmtr alles zusammen, was für die Fehlersuche gebraucht wird.")
+                        }
+                        Button {
+                            objectName: "aboutToReport"
+                            text: qsTr("Zum Fehlerbericht")
+                            onClicked: tabs.currentIndex = 9
+                        }
+                    }
+                }
+            }
+
+            // -- Error report --------------------------------------------------
+            // The whole report from app/diagnostics.h to copy into an e-mail. It is
+            // created the first time the tab is opened, in a thread of its own
+            // (libiio searches USB and queries the remembered address).
+            // No scroll area, but the same margins as the other pages.
+            Item {
+            ColumnLayout {
+                id: reportPage
+                x: 16
+                width: parent.width - 16 - 16 - 20
+                height: parent.height - 8
+                objectName: "reportPage"
+                spacing: 8
+                property string text: ""
+                property bool collecting: false
+                property string savedText: ""
+                property bool savedOk: true
+                function collect() {
+                    collecting = true
+                    savedText = ""
+                    dialog.radio.collectDiagnostics()
+                }
+                onVisibleChanged: if (visible && text === "" && !collecting) collect()
+                Connections {
+                    target: dialog.radio
+                    function onDiagnosticsReady(report) {
+                        reportPage.text = report
+                        reportPage.collecting = false
+                    }
+                }
+
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.text
+                    text: qsTr("Läuft StyXmtr nicht wie erwartet? Dieser Bericht enthält, was für die Fehlersuche gebraucht wird: System, Verbindung, Ton, Einstellungen und das Ende des Protokolls. Schlüssel und Kennwörter stehen nicht darin. Kopieren, in die E-Mail einfügen und in ein paar Sätzen dazuschreiben, was passiert ist.")
+                }
+                ScrollView {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    background: Rectangle { color: Theme.field; border.color: Theme.border; radius: 3 }
+                    TextArea {
+                        id: reportArea
+                        objectName: "reportText"
+                        readOnly: true
+                        selectByMouse: true
+                        wrapMode: TextEdit.NoWrap
+                        color: Theme.text
+                        font.family: Fonts.mono
+                        font.pixelSize: 11
+                        background: null
+                        text: reportPage.collecting ? qsTr("Wird zusammengestellt …") : reportPage.text
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+                    Button {
+                        id: reportCopy
+                        objectName: "reportCopy"
+                        property bool copied: false
+                        enabled: !reportPage.collecting && reportPage.text !== ""
+                        text: copied ? qsTr("Kopiert") : qsTr("In die Zwischenablage kopieren")
+                        onClicked: {
+                            reportArea.selectAll()
+                            reportArea.copy()
+                            reportArea.deselect()
+                            copied = true
+                            reportCopiedTimer.restart()
+                        }
+                        Timer { id: reportCopiedTimer; interval: 2000; onTriggered: reportCopy.copied = false }
+                    }
+                    Button {
+                        objectName: "reportSave"
+                        enabled: !reportPage.collecting && reportPage.text !== ""
+                        text: qsTr("Als Datei speichern")
+                        onClicked: {
+                            const error = dialog.radio.saveDiagnostics(reportPage.text)
+                            reportPage.savedOk = error === ""
+                            reportPage.savedText = error === "" ? qsTr("Gespeichert: %1").arg(dialog.radio.diagnosticsPath())
+                                                                : qsTr("Nicht gespeichert: %1").arg(error)
+                        }
+                    }
+                    Button {
+                        objectName: "reportRefresh"
+                        enabled: !reportPage.collecting
+                        text: qsTr("Neu erstellen")
+                        onClicked: reportPage.collect()
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+                Label {
+                    objectName: "reportSaved"
+                    visible: reportPage.savedText !== ""
+                    Layout.fillWidth: true
+                    wrapMode: Text.WrapAnywhere
+                    color: reportPage.savedOk ? Theme.dim : Theme.warn
+                    font.pixelSize: 12
+                    text: reportPage.savedText
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.dim
+                    font.pixelSize: 12
+                    text: qsTr("Startet StyXmtr gar nicht, hilft „StyXmtr Fehlerbericht“ im Startmenü (Windows) oder „styxmtr --diagnose“. Das legt denselben Bericht ohne Oberfläche als Datei an und öffnet ihn im Texteditor.")
+                }
+            }
+            }
+
+            // -- CW key ----------------------------------------------------------
+            // The ESP32 CW keyer and its settings. Page 10, so that the numbers of
+            // the other pages stay the same; the display order is alphabetical.
+            SettingsPage {
+                id: cwPage
+                objectName: "cwPage"
+                readonly property var keyer: dialog.radio.cwKeyer
+                readonly property var paddle: dialog.radio.cwPaddle
+                // One source at a time: "" off, "esp32", "ftdi".
+                readonly property string source: keyer.port !== "" ? "esp32" : paddle.port !== "" ? "ftdi" : ""
+                function choose(wanted) {
+                    keyer.port = wanted === "esp32" ? (keyer.port !== "" ? keyer.port : "auto") : ""
+                    paddle.port = wanted === "ftdi" ? (paddle.port !== "" ? paddle.port : "auto") : ""
+                }
+                onVisibleChanged: if (visible) {
+                    keyer.refreshPorts()
+                    paddle.refreshPorts()
+                }
+
+                ColumnLayout {
+                    width: cwPage.availableWidth
+                    spacing: 8
+                    Label { text: qsTr("Quelle"); color: Theme.text; font.bold: true }
+                    HintRow {
+                        hint: cwPage.source === "ftdi"
+                              ? qsTr("Eine Handtaste oder Paddles an einem USB-Seriell-Adapter mit FTDI-Chip. Handtaste: RTS auf CTS (DB9 Pin 7 und 8). Paddles: gemeinsam an RTS (Pin 7), Punkt an CTS (Pin 8), Strich an DSR (Pin 6). Beim TTL-Kabel kommt der gemeinsame Kontakt an GND. Betrieb, WPM, Gewicht und Vertauschen gelten wie beim ESP32, Iambic rechnet StyXmtr selbst. Einen Mithörton gibt es hier nicht, dafür braucht es einen Übungsoszillator an der Taste. Der Fußschalter braucht einen eigenen Adapter. Unter Windows stellst du im Geräte-Manager beim Adapter die Latenz auf 1 ms, sonst zittern die Flanken um bis zu 16 ms. Sonst gilt alles wie beim ESP32-Keyer.")
+                              : qsTr("Ein ESP32-S3 an der Morsetaste tastet den Pluto in CW und CW-R. Paddles, Iambic, Handtaste, Bug und Mithörton laufen im ESP32, StyXmtr erzeugt keinen Mithörton. Das erste Zeichen schaltet auf Senden, 0,8 s nach dem letzten geht es zurück auf Empfang. Von der Taste bis zur Antenne vergehen etwa 130 ms, jedes Zeichen behält seine Länge. Auf QO-100 und in den anderen Betriebsarten tastet der Keyer nicht. Er gilt auch im Netz (RemoteRig).")
+                        warning: cwPage.source === "ftdi"
+                                 ? qsTr("Ist die Taste länger als 10 s gedrückt, lässt StyXmtr sie los.")
+                                 : qsTr("Ist die Taste länger als 10 s gedrückt, lässt StyXmtr sie los. Schweigt der Keyer 0,5 s lang, ebenso.")
+                        RowLayout {
+                            spacing: 6
+                            Repeater {
+                                model: [["", qsTr("Aus")], ["esp32", qsTr("ESP32-Keyer")], ["ftdi", qsTr("FTDI-Adapter")]]
+                                delegate: RadioButton {
+                                    required property var modelData
+                                    objectName: "cwSource_" + (modelData[0] === "" ? "off" : modelData[0])
+                                    text: modelData[1]
+                                    checked: cwPage.source === modelData[0]
+                                    onClicked: cwPage.choose(modelData[0])
+                                }
+                            }
+                        }
+                        // -- ESP32-Keyer -------------------------------------------------
+                        GridLayout {
+                            visible: cwPage.source === "esp32"
+                            columns: 3
+                            columnSpacing: 10
+                            Label { text: qsTr("Schnittstelle"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "cwKeyerPort"
+                                Layout.preferredWidth: 200
+                                editable: true
+                                model: [qsTr("Automatisch")].concat(cwPage.keyer.ports)
+                                currentIndex: cwPage.keyer.port === "auto" || cwPage.keyer.port === "" ? 0
+                                              : cwPage.keyer.ports.indexOf(cwPage.keyer.port) + 1
+                                Component.onCompleted: if (currentIndex < 0) editText = cwPage.keyer.port
+                                onActivated: index => cwPage.keyer.port = index === 0 ? "auto" : cwPage.keyer.ports[index - 1]
+                                onAccepted: {
+                                    const text = editText.trim()
+                                    cwPage.keyer.port = text === "" || text === qsTr("Automatisch") ? "auto" : text
+                                }
+                            }
+                            Button {
+                                text: qsTr("Suchen")
+                                onClicked: cwPage.keyer.refreshPorts()
+                            }
+                        }
+                        // Live, so that keyer and key can be checked without a Pluto.
+                        Label {
+                            objectName: "cwKeyerState"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: cwPage.source === "esp32"
+                            font.pixelSize: 12
+                            color: !cwPage.keyer.alive ? Theme.warn
+                                   : cwPage.keyer.down ? Theme.good : Theme.dim
+                            text: !cwPage.keyer.alive
+                                  ? (cwPage.keyer.problem !== "" ? cwPage.keyer.problem : qsTr("Suche den Keyer …"))
+                                  : qsTr("%1: Firmware %2, Taste %3").arg(cwPage.keyer.openedPort)
+                                        .arg(cwPage.keyer.firmware !== "" ? cwPage.keyer.firmware : "–")
+                                        .arg(cwPage.keyer.down ? qsTr("gedrückt") : qsTr("offen"))
+                                    + (cwPage.keyer.configApplied ? "" : "  ·  " + qsTr("Einstellung wird übertragen …"))
+                                    + (cwPage.keyer.problem !== "" ? "  ·  " + cwPage.keyer.problem : "")
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: cwPage.source === "esp32"
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: cwPage.keyer.ports.length === 0 ? qsTr("Kein Keyer (USB 303A:1001) gefunden.")
+                                  : qsTr("Gefunden: %1").arg(cwPage.keyer.ports.join(", "))
+                        }
+                        // -- FTDI adapter ------------------------------------------------
+                        GridLayout {
+                            visible: cwPage.source === "ftdi"
+                            columns: 3
+                            columnSpacing: 10
+                            Label { text: qsTr("Schnittstelle"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "cwPaddlePort"
+                                Layout.preferredWidth: 200
+                                editable: true
+                                model: [qsTr("Automatisch")].concat(cwPage.paddle.ports)
+                                currentIndex: cwPage.paddle.port === "auto" || cwPage.paddle.port === "" ? 0
+                                              : cwPage.paddle.ports.indexOf(cwPage.paddle.port) + 1
+                                Component.onCompleted: if (currentIndex < 0) editText = cwPage.paddle.port
+                                onActivated: index => cwPage.paddle.port = index === 0 ? "auto" : cwPage.paddle.ports[index - 1]
+                                onAccepted: {
+                                    const text = editText.trim()
+                                    cwPage.paddle.port = text === "" || text === qsTr("Automatisch") ? "auto" : text
+                                }
+                            }
+                            Button {
+                                text: qsTr("Suchen")
+                                onClicked: cwPage.paddle.refreshPorts()
+                            }
+                        }
+                        Label {
+                            objectName: "cwPaddleState"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: cwPage.source === "ftdi"
+                            font.pixelSize: 12
+                            color: cwPage.paddle.openedPort === "" ? Theme.warn
+                                   : cwPage.paddle.down ? Theme.good : Theme.dim
+                            text: cwPage.paddle.openedPort === ""
+                                  ? (cwPage.paddle.problem !== "" ? cwPage.paddle.problem : qsTr("Suche den Adapter …"))
+                                  : qsTr("%1: Punkt (CTS) %2, Strich (DSR) %3, Taste %4").arg(cwPage.paddle.openedPort)
+                                        .arg(cwPage.paddle.dit ? qsTr("gedrückt") : qsTr("offen"))
+                                        .arg(cwPage.paddle.dah ? qsTr("gedrückt") : qsTr("offen"))
+                                        .arg(cwPage.paddle.down ? qsTr("gedrückt") : qsTr("offen"))
+                                    + (cwPage.paddle.problem !== "" ? "  ·  " + cwPage.paddle.problem : "")
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: cwPage.source === "ftdi"
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: cwPage.paddle.ports.length === 0 ? qsTr("Kein FTDI-Adapter gefunden.")
+                                  : qsTr("FTDI: %1").arg(cwPage.paddle.ports.join(", "))
+                        }
+                    }
+
+                    Label {
+                        text: qsTr("Geben")
+                        color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        hint: qsTr("Die Einstellung steht in StyXmtr und im ESP32. Nach dem Verbinden bekommt der Keyer die von StyXmtr. Gewicht 50 heißt Punkt zu Pause 1:1. Das Tempo steht auch im Bereich Senden.")
+                        RowLayout {
+                            spacing: 6
+                            Label { text: qsTr("Betrieb"); color: Theme.dim; Layout.preferredWidth: 128 }
+                            ComboBox {
+                                objectName: "cwKeyerMode"
+                                Layout.preferredWidth: 200
+                                model: [{ value: "iambic_b", text: "Iambic B" }, { value: "iambic_a", text: "Iambic A" },
+                                        { value: "straight", text: qsTr("Handtaste") }, { value: "bug", text: qsTr("Bug") }]
+                                textRole: "text"
+                                valueRole: "value"
+                                currentIndex: Math.max(0, indexOfValue(cwPage.keyer.mode))
+                                onActivated: cwPage.keyer.mode = currentValue
+                            }
+                        }
+                        CtlSlider {
+                            objectName: "cwKeyerWpm"
+                            label: "WPM"
+                            from: 5; to: 60
+                            value: cwPage.keyer.wpm
+                            onMoved: v => cwPage.keyer.wpm = Math.round(v)
+                        }
+                        CtlSlider {
+                            objectName: "cwKeyerWeight"
+                            label: qsTr("Gewicht")
+                            from: 25; to: 75
+                            value: cwPage.keyer.weight
+                            onMoved: v => cwPage.keyer.weight = Math.round(v)
+                        }
+                        CheckBox {
+                            objectName: "cwKeyerReverse"
+                            text: qsTr("Paddles vertauschen")
+                            checked: cwPage.keyer.reverse
+                            onToggled: cwPage.keyer.reverse = checked
+                        }
+                    }
+
+                    // Only the ESP32 has a sidetone; the FTDI has none.
+                    Label {
+                        visible: cwPage.source !== "ftdi"
+                        text: qsTr("Mithörton")
+                        color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        visible: cwPage.source !== "ftdi"
+                        hint: qsTr("Der Ton kommt aus dem Lautsprecher am ESP32, ohne Verzögerung. Er klingt auch, wenn der Pluto nicht sendet, etwa zum Üben.")
+                        CheckBox {
+                            objectName: "cwKeyerSidetone"
+                            text: qsTr("Mithörton im ESP32")
+                            checked: cwPage.keyer.sidetone
+                            onToggled: cwPage.keyer.sidetone = checked
+                        }
+                        CtlSlider {
+                            objectName: "cwKeyerTone"
+                            enabled: cwPage.keyer.sidetone
+                            label: qsTr("Tonhöhe")
+                            from: 300; to: 1200; stepSize: 10; unit: " Hz"
+                            value: cwPage.keyer.toneHz
+                            onMoved: v => cwPage.keyer.toneHz = Math.round(v)
+                        }
+                        CtlSlider {
+                            objectName: "cwKeyerVolume"
+                            enabled: cwPage.keyer.sidetone
+                            label: qsTr("Lautstärke")
+                            from: 0; to: 100; unit: "%"
+                            value: cwPage.keyer.volume
+                            onMoved: v => cwPage.keyer.volume = Math.round(v)
+                        }
+                    }
+
+                    // Key on the computer running the UI, Pluto at the service on the network.
+                    Label {
+                        text: qsTr("Im Netz")
+                        color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        hint: qsTr("Gilt nur, wenn StyXmtr den Pluto über das Netz steuert (RemoteRig). Die Flanken tragen ihre Zeit, der Dienst tastet sie um den Netzpuffer später. Bleibt er größer als das Zittern der Leitung, kommen die Zeichen unverzerrt an. Über das Internet reichen meist 150 ms, im eigenen Netz 50 ms.")
+                        CtlSlider {
+                            objectName: "cwNetBuffer"
+                            label: qsTr("Netzpuffer")
+                            from: 0; to: 500; stepSize: 10; unit: " ms"
+                            value: cwPage.keyer.netBufferMs
+                            onMoved: v => cwPage.keyer.netBufferMs = Math.round(v)
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+        }
+
+        // "Fehlerbericht", "Registrierung" and "Über" at the bottom right, margins and spacing like the button bar on top.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: 8
+            Layout.rightMargin: 20
+            Layout.topMargin: 6
+            Layout.bottomMargin: 8
+            spacing: 6
+            Item { Layout.fillWidth: true }
+            Button {
+                objectName: "reportTab"
+                implicitWidth: 120
+                text: tabs.pages[tabs.reportIndex].text
+                font.pixelSize: 12
+                checked: tabs.currentIndex === tabs.reportIndex
+                highlighted: checked
+                onClicked: tabs.currentIndex = tabs.reportIndex
+            }
+            Button {
+                objectName: "registrationTab"
+                implicitWidth: 120
+                text: tabs.pages[tabs.registrationIndex].text
+                font.pixelSize: 12
+                checked: tabs.currentIndex === tabs.registrationIndex
+                highlighted: checked
+                onClicked: tabs.currentIndex = tabs.registrationIndex
+            }
+            Button {
+                objectName: "aboutTab"
+                implicitWidth: 120
+                text: tabs.pages[tabs.aboutIndex].text
+                font.pixelSize: 12
+                checked: tabs.currentIndex === tabs.aboutIndex
+                highlighted: checked
+                onClicked: tabs.currentIndex = tabs.aboutIndex
+            }
+        }
+    }
+}

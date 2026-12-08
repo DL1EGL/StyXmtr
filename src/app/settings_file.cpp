@@ -1,0 +1,69 @@
+#include "app/settings_file.h"
+
+#include <algorithm>
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QSettings>
+
+#include <string>
+
+#include "base/log.h"
+
+namespace styxmtr::app {
+
+namespace {
+
+// Qt creates the file under <path>/<organisation>/<application>.ini: with the
+// home folder as path and both names "StyXmtr", this becomes ~/StyXmtr/StyXmtr.ini.
+const QString kName = QStringLiteral("StyXmtr");
+
+} // namespace
+
+// The folder in which StyXmtr/StyXmtr.ini lives: the user folder, or
+// STYXMTR_HOME (for tests and test runs: on Windows QDir::homePath() asks the
+// system, not USERPROFILE).
+QString settingsBase() {
+    const QByteArray env = qgetenv("STYXMTR_HOME");
+    return env.isEmpty() ? QDir::homePath() : QString::fromLocal8Bit(env);
+}
+
+QString settingsFolder() {
+    return QDir(settingsBase()).filePath(kName);
+}
+
+bool isNewInstall(const QSettings& file) {
+    const QStringList keys = file.allKeys();
+    return std::all_of(keys.begin(), keys.end(),
+                       [](const QString& key) { return key == QLatin1String("ui/language"); });
+}
+
+void applyNewInstallDefaults(QSettings& to) {
+    const QString key = QStringLiteral("tx/buffer_ms");
+    if (!to.contains(key)) {
+        to.setValue(key, 300.0);
+    }
+    // Sample rate 0.768 MS/s: on a Pluto with a USB network adapter even
+    // 2.304 MS/s did not arrive completely, and a user's LibreSDR did not quite
+    // manage 1.344 MS/s. The small rate works everywhere; whoever wants more
+    // chooses it in the settings.
+    const QString rate = QStringLiteral("rig/sample_rate_hz");
+    if (!to.contains(rate)) {
+        to.setValue(rate, 768'000.0);
+    }
+    to.sync();
+}
+
+void useSettingsFile() {
+    QCoreApplication::setOrganizationName(kName);
+    QCoreApplication::setApplicationName(kName);
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsBase());
+    QSettings file;
+    if (isNewInstall(file)) {
+        applyNewInstallDefaults(file);
+        log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms und Abtastrate 0,768 MS/s vorgegeben");
+    }
+}
+
+} // namespace styxmtr::app

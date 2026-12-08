@@ -1,0 +1,401 @@
+// What belongs to the station and not to a session (following PlutoTRX under
+// TRX control):
+//
+// - the connection chosen last, so that the next start continues there,
+// - bands and converters: the LNB oscillator for QO-100,
+// - calibrate receive: gain and noise floor against the transponder.
+//
+// Everything lives in QSettings, not in the configuration file: that belongs to
+// plutotrx/LogRunner and is only read here. On opening, the values are laid on
+// top of the configuration (applyStation).
+#include "app/radio.h"
+
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QSysInfo>
+#include <QMetaObject>
+#include <QSettings>
+
+#include <cmath>
+
+#include "core/config.h"
+#include "device/calibrate.h"
+#include "device/iio_backend.h"
+#include "device/safety.h"
+#include "device/startup.h"
+#include "device/synth_backend.h"
+#include "dsp/rade.h"
+#include "service/server.h"
+#include "base/log.h"
+
+namespace styxmtr::app {
+
+using wire::Value;
+
+namespace {
+
+const std::string kLog = "plutotrx.app";
+const QString kLastConnection = QStringLiteral("connection/last");
+const QString kLnbMhz = QStringLiteral("station/lnb_mhz");
+const QString kCalGain = QStringLiteral("calibration/gain_db");
+const QString kCalNoise = QStringLiteral("calibration/noise_dbfs_per_hz");
+const QString kCalRate = QStringLiteral("calibration/rate_hz");
+const QString kCalWhen = QStringLiteral("calibration/when");
+
+// Common LNB oscillators lie between 9 and 11 GHz; anything else is a typo.
+constexpr double kLnbLowMhz = 9000.0;
+constexpr double kLnbHighMhz = 11000.0;
+
+std::string uriOf(const Value& config) {
+    const Value& uri = config.get("uri");
+    return uri.kind() == Value::Kind::String ? uri.asString() : std::string();
+}
+
+} // namespace
+
+QString Radio::memorySlotsJson() const {
+    return QSettings().value(QStringLiteral("ui/memories/slots"), QStringLiteral("[]")).toString();
+}
+
+// -- About (like LogRunner's getAbout) ------------------------------------------
+
+QVariantMap Radio::aboutFacts() const {
+    QVariantMap out;
+    out.insert(QStringLiteral("version"), QStringLiteral(STYXMTR_VERSION));
+    out.insert(QStringLiteral("platform"), QSysInfo::prettyProductName() + QStringLiteral(" (") +
+                                               QSysInfo::currentCpuArchitecture() + QLatin1Char(')'));
+    out.insert(QStringLiteral("qt"), QString::fromLatin1(qVersion()));
+    out.insert(QStringLiteral("config_path"), QDir::toNativeSeparators(QString::fromStdString(core::configPath())));
+    const QString data = QString::fromStdString(core::configDir());
+    out.insert(QStringLiteral("data_dir"), QDir::toNativeSeparators(data));
+    out.insert(QStringLiteral("mmbeacon_dir"),
+               QDir::toNativeSeparators(QString::fromStdString(service::multimediaDir())));
+    out.insert(QStringLiteral("voicekeyer_dir"),
+               QDir::toNativeSeparators(QDir(data).filePath(QStringLiteral("voicekeyer/StyxMTR"))));
+    out.insert(QStringLiteral("settings"), QDir::toNativeSeparators(QSettings().fileName()));
+    out.insert(QStringLiteral("uri"), uri());
+    out.insert(QStringLiteral("describe"), describe_);
+    out.insert(QStringLiteral("service_version"), serviceVersion_);
+    out.insert(QStringLiteral("rade"), dsp::rade::available());
+    return out;
+}
+
+// -- Last connected ------------------------------------------------------------
+
+void Radio::rememberConnection(const QString& kind) {
+    QSettings().setValue(kLastConnection, kind);
+}
+
+void Radio::restoreLastConnection() {
+    const QString last = QSettings().value(kLastConnection).toString();
+    if (last == QLatin1String("remote")) {
+        const QString address = savedAddress();
+        if (!address.isEmpty()) {
+            setRemote(address, savedToken());
+            log::info(kLog, "Wie beim letzten Mal: Dienst im Netz " + address.toStdString());
+        }
+    } else if (last == QLatin1String("local")) {
+        const QString uri = savedLocalUri();
+        if (!uri.isEmpty()) {
+            setRemote({}, {});
+            config_.set("uri", Value::string(uri.toStdString()));
+            Q_EMIT targetChanged();
+            log::info(kLog, "Wie beim letzten Mal: Pluto an diesem PC (" + uri.toStdString() + ")");
+        }
+    }
+    // "synth" or nothing remembered: the simulated transponder, as from the factory.
+}
+
+// -- Bands and converters ------------------------------------------------------
+
+QVariant Radio::lnbMhz() const {
+    bool ok = false;
+    const double mhz = QSettings().value(kLnbMhz).toDouble(&ok);
+    return ok && std::isfinite(mhz) && mhz > 0.0 ? QVariant(mhz) : QVariant();
+}
+
+void Radio::setLnbMhz(const QVariant& mhz) {
+    const QVariant before = lnbMhz();
+    bool ok = false;
+    const double value = mhz.toDouble(&ok);
+    if (!mhz.isValid() || !ok || !std::isfinite(value) || mhz.toString().trimmed().isEmpty()) {
+        QSettings().remove(kLnbMhz);
+    } else if (value < kLnbLowMhz || value > kLnbHighMhz) {
+        setError(QStringLiteral("LNB-Oszillator %1 MHz liegt nicht zwischen %2 und %3 MHz.")
+                     .arg(value)
+                     .arg(kLnbLowMhz)
+                     .arg(kLnbHighMhz));
+        Q_EMIT stationChanged(); // the field shows the remembered value again
+        return;
+    } else {
+        QSettings().setValue(kLnbMhz, value);
+    }
+    Q_EMIT stationChanged();
+    if (lnbMhz() != before) {
+        reconnectForSettings();
+    }
+}
+
+double Radio::configLnbMhz() const {
+    try {
+        return core::Config::fromDict(config_).number("lnb_lo_hz") / 1e6;
+    } catch (const std::exception&) {
+        return 9750.0;
+    }
+}
+
+// -- Offset compensation --------------------------------------------------------
+// As in SDR Console: a fixed correction for receive and transmit. The RX offset
+// shifts everything received up by that amount (the rig treats it like a higher
+// receive oscillator); transmission is shifted by the TX offset.
+
+bool Radio::rxOffsetOn() const {
+    return QSettings().value(QStringLiteral("station/rx_offset_on"), false).toBool();
+}
+
+int Radio::rxOffsetHz() const {
+    return QSettings().value(QStringLiteral("station/rx_offset_hz"), 0).toInt();
+}
+
+bool Radio::txOffsetOn() const {
+    return QSettings().value(QStringLiteral("station/tx_offset_on"), false).toBool();
+}
+
+int Radio::txOffsetHz() const {
+    return QSettings().value(QStringLiteral("station/tx_offset_hz"), 0).toInt();
+}
+
+void Radio::setOffset(bool rx, bool on, int hz) {
+    if (std::abs(hz) > kOffsetLimitHz) {
+        setError(QStringLiteral("%1-Offset %2 Hz liegt nicht zwischen -%3 und +%3 Hz.")
+                     .arg(rx ? QStringLiteral("RX") : QStringLiteral("TX"))
+                     .arg(hz)
+                     .arg(kOffsetLimitHz));
+        Q_EMIT stationChanged(); // the field shows the remembered value again
+        return;
+    }
+    const int before = rx ? (rxOffsetOn() ? rxOffsetHz() : 0) : (txOffsetOn() ? txOffsetHz() : 0);
+    const QString prefix = rx ? QStringLiteral("station/rx_offset_") : QStringLiteral("station/tx_offset_");
+    QSettings settings;
+    settings.setValue(prefix + QStringLiteral("on"), on);
+    settings.setValue(prefix + QStringLiteral("hz"), hz);
+    Q_EMIT stationChanged();
+    if ((on ? hz : 0) != before) {
+        log::info(kLog, std::string(rx ? "RX" : "TX") + "-Offset " + (on ? std::to_string(hz) + " Hz" : "aus"));
+        // The TX offset applies immediately on the transmit NCO;
+        // the RX offset shifts the receive LO and needs a reconnect.
+        const bool live = !rx && connected_ && client_ && client_->has("set_tx_offset") &&
+                          attempt([&] { client_->call("set_tx_offset", {Value::number(on ? hz : 0)}); });
+        if (!live) {
+            reconnectForSettings();
+        }
+    }
+}
+
+// -- Beacon correction ----------------------------------------------------------
+// A station whose Pluto and LNB hang off a GPS reference does not need the
+// correction: when it is off, a wrong lock on the beacon (interference, weak
+// beacon) can no longer shift the receive frequency. Applies without reconnecting.
+
+bool Radio::beaconCorrection() const {
+    return QSettings().value(QStringLiteral("station/beacon_correction"), true).toBool();
+}
+
+void Radio::setBeaconCorrection(bool on) {
+    if (on == beaconCorrection()) {
+        return;
+    }
+    QSettings().setValue(QStringLiteral("station/beacon_correction"), on);
+    Q_EMIT stationChanged();
+    log::info(kLog, on ? "Bakenkorrektur an" : "Bakenkorrektur aus");
+    const bool live = connected_ && client_ && client_->has("set_beacon_correction") &&
+                      attempt([&] { client_->call("set_beacon_correction", {Value::boolean(on)}); });
+    if (!live) {
+        reconnectForSettings();
+    }
+}
+
+// -- 2R2T mode -----------------------------------------------------------------
+// Only when it is on are there ANT RX1/RX2 and ANT TX1/TX2 (side bar). Off means
+// RX1 and TX1, regardless of what is remembered per band. The rig chooses the
+// channels on opening, so StyXmtr reconnects.
+
+bool Radio::mode2r2t() const {
+    return QSettings().value(QStringLiteral("station/mode_2r2t"), false).toBool();
+}
+
+void Radio::setMode2r2t(bool on) {
+    if (on == mode2r2t()) {
+        return;
+    }
+    QSettings().setValue(QStringLiteral("station/mode_2r2t"), on);
+    Q_EMIT stationChanged();
+    log::info(kLog, on ? "2R2T-Modus an" : "2R2T-Modus aus");
+    reconnectForSettings();
+}
+
+void Radio::applyStation(Value& config) const {
+    if (const QVariant lnb = lnbMhz(); lnb.isValid()) {
+        config.set("lnb_lo_hz", Value::number(lnb.toDouble() * 1e6));
+    }
+    config.set("rx_offset_hz", Value::number(rxOffsetOn() ? rxOffsetHz() : 0));
+    config.set("tx_offset_hz", Value::number(txOffsetOn() ? txOffsetHz() : 0));
+    config.set("beacon_correction", Value::boolean(beaconCorrection()));
+    config.set("mode_2r2t", Value::boolean(mode2r2t()));
+    // Antenna per band ("qo100:1,2m:2"), remembered when switching during receive.
+    config.set("rx_antenna",
+               Value::string(QSettings().value(QStringLiteral("station/rx_antenna")).toString().toStdString()));
+    config.set("tx_antenna",
+               Value::string(QSettings().value(QStringLiteral("station/tx_antenna")).toString().toStdString()));
+    const QSettings settings;
+    bool gainOk = false;
+    bool noiseOk = false;
+    const double gain = settings.value(kCalGain).toDouble(&gainOk);
+    const double noise = settings.value(kCalNoise).toDouble(&noiseOk);
+    if (gainOk && noiseOk) {
+        config.set("rx_gain_db", Value::number(gain));
+        config.set("rx_gain_mode", Value::string("manual"));
+        config.set("noise_floor_dbfs_per_hz", Value::number(noise));
+        config.set("noise_floor_gain_db", Value::number(gain));
+        if (const double rate = settings.value(kCalRate).toDouble(); rate > 0.0) {
+            config.set("noise_floor_rate_hz", Value::number(rate));
+        }
+    }
+}
+
+// -- Calibrate receive ---------------------------------------------------------
+
+QVariantMap Radio::calibration() const {
+    QVariantMap out;
+    out.insert(QStringLiteral("running"), calibrating_);
+    out.insert(QStringLiteral("progress"), calibrationProgress_);
+    out.insert(QStringLiteral("report"), calibrationReport_);
+    out.insert(QStringLiteral("error"), calibrationError_);
+    out.insert(QStringLiteral("applied"), calibrationApplied_);
+    out.insert(QStringLiteral("remote"), !remoteAddress_.isEmpty());
+    const QSettings settings;
+    if (settings.contains(kCalGain)) {
+        QVariantMap saved;
+        saved.insert(QStringLiteral("gain_db"), settings.value(kCalGain).toDouble());
+        saved.insert(QStringLiteral("noise_dbfs_per_hz"), settings.value(kCalNoise).toDouble());
+        saved.insert(QStringLiteral("rate_hz"), settings.value(kCalRate).toDouble());
+        saved.insert(QStringLiteral("when"), settings.value(kCalWhen).toString());
+        out.insert(QStringLiteral("saved"), saved);
+    }
+    return out;
+}
+
+void Radio::setCalibrationTiming(double seconds, int runs, const std::vector<double>& gainsDb) {
+    calibrationSeconds_ = seconds;
+    calibrationRuns_ = runs;
+    calibrationGains_ = gainsDb;
+}
+
+void Radio::startCalibration() {
+    if (calibrating_ || busy_) {
+        return;
+    }
+    if (!remoteAddress_.isEmpty()) {
+        calibrationError_ = QStringLiteral(
+            "Kalibrieren geht nur mit dem Pluto an diesem PC. Beim Dienst im Netz kalibriert der Rechner am Pluto.");
+        Q_EMIT calibrationChanged();
+        return;
+    }
+    if (calibrator_.joinable()) {
+        calibrator_.join();
+    }
+    const bool reopen = connected_;
+    // The measurement sets sample rate and gain itself: the device belongs to it
+    // alone, so an open connection is closed for it.
+    close();
+    Value values = config_;
+    applyStation(values);
+    if (uriOf(values).empty()) {
+        values.set("uri", Value::string("synth:"));
+    }
+    calibrating_ = true;
+    calibrationProgress_.clear();
+    calibrationReport_.clear();
+    calibrationError_.clear();
+    calibrationApplied_ = false;
+    Q_EMIT calibrationChanged();
+
+    device::CalibrationOptions options;
+    options.seconds = calibrationSeconds_;
+    options.runs = calibrationRuns_;
+    if (!calibrationGains_.empty()) {
+        options.gainsDb = calibrationGains_;
+    }
+    options.progress = [this](const std::string& text) {
+        QMetaObject::invokeMethod(
+            this,
+            [this, line = QString::fromStdString(text)] {
+                calibrationProgress_ = line;
+                Q_EMIT calibrationChanged();
+            },
+            Qt::QueuedConnection);
+    };
+    calibrator_ = std::thread([this, values, options, reopen] {
+        QVariantMap report;
+        QString error;
+        try {
+            const core::Config config = core::Config::fromDict(values);
+            std::unique_ptr<device::Backend> backend;
+            if (config.uri().rfind("synth:", 0) == 0) {
+                backend = std::make_unique<device::SynthBackend>();
+            } else {
+                backend = device::IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
+                // First silent, then the target state - like styxmtr-calibrate.
+                device::assertQuiet(*backend, config);
+            }
+            device::bringUp(*backend, config);
+            const device::Calibration result = device::calibrate(*backend, config, options);
+            backend->close();
+            report = toVariant(result.asValue()).toMap();
+        } catch (const std::exception& failure) {
+            error = QString::fromStdString(failure.what());
+        }
+        QMetaObject::invokeMethod(
+            this, [this, report, error, reopen] { calibrationDone(report, error, reopen); }, Qt::QueuedConnection);
+    });
+}
+
+void Radio::calibrationDone(const QVariantMap& report, const QString& error, bool reopen) {
+    if (calibrator_.joinable()) {
+        calibrator_.join();
+    }
+    calibrating_ = false;
+    calibrationReport_ = report;
+    calibrationError_ = error;
+    if (!error.isEmpty()) {
+        log::warning(kLog, "Kalibrierung: " + error.toStdString());
+    } else {
+        log::info(kLog, "Kalibrierung: " + report.value(QStringLiteral("gain_db")).toString().toStdString() + " dB, " +
+                            report.value(QStringLiteral("noise_dbfs_per_hz")).toString().toStdString() + " dBFS/Hz");
+    }
+    Q_EMIT calibrationChanged();
+    if (reopen) {
+        open();
+    }
+}
+
+void Radio::applyCalibration() {
+    if (calibrating_ || calibrationReport_.isEmpty()) {
+        return;
+    }
+    QSettings settings;
+    settings.setValue(kCalGain, calibrationReport_.value(QStringLiteral("gain_db")).toDouble());
+    settings.setValue(kCalNoise, calibrationReport_.value(QStringLiteral("noise_dbfs_per_hz")).toDouble());
+    settings.setValue(kCalRate, calibrationReport_.value(QStringLiteral("rate_hz")).toDouble());
+    settings.setValue(kCalWhen, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    calibrationApplied_ = true;
+    Q_EMIT calibrationChanged();
+    // Applies on opening: an open connection is reopened with it right away.
+    if (connected_ && remoteAddress_.isEmpty()) {
+        close();
+        open();
+    }
+}
+
+} // namespace styxmtr::app

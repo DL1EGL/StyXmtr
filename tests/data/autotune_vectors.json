@@ -1,0 +1,621 @@
+{
+ "rate_hz": 8000.0,
+ "cases": [
+  {
+   "name": "usb_plus",
+   "sideband": "USB",
+   "window_s": null,
+   "offset_set_hz": 137.0,
+   "chunk": 4000,
+   "steps": [
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 0.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.5
+    },
+    {
+     "offset_hz": 137.87580312126482,
+     "accepted": true,
+     "margin": 0.4150840479631036,
+     "voiced": 48,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 3.0
+    },
+    {
+     "offset_hz": 137.86581064612523,
+     "accepted": true,
+     "margin": 0.3905822026081483,
+     "voiced": 56,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 3.5
+    },
+    {
+     "offset_hz": 137.86115834239808,
+     "accepted": true,
+     "margin": 0.34437682366842526,
+     "voiced": 64,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 4.0
+    },
+    {
+     "offset_hz": 137.89830497813216,
+     "accepted": true,
+     "margin": 0.41287017040835366,
+     "voiced": 71,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 4.5
+    },
+    {
+     "offset_hz": 137.872785386863,
+     "accepted": true,
+     "margin": 0.5010975799613535,
+     "voiced": 80,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 5.0
+    },
+    {
+     "offset_hz": 137.92993937200674,
+     "accepted": true,
+     "margin": 0.4845234170753367,
+     "voiced": 88,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 5.5
+    },
+    {
+     "offset_hz": 137.9947750534019,
+     "accepted": true,
+     "margin": 0.4387042255419715,
+     "voiced": 97,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 6.0
+    },
+    {
+     "offset_hz": 137.95396142727776,
+     "accepted": true,
+     "margin": 0.4526045255506865,
+     "voiced": 104,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 6.5
+    },
+    {
+     "offset_hz": 137.94169475582459,
+     "accepted": true,
+     "margin": 0.44791199561905504,
+     "voiced": 111,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 7.0
+    },
+    {
+     "offset_hz": 137.94194886313534,
+     "accepted": true,
+     "margin": 0.49958646123884376,
+     "voiced": 118,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 7.5
+    },
+    {
+     "offset_hz": 137.922604295258,
+     "accepted": true,
+     "margin": 0.5062957825010864,
+     "voiced": 125,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 8.0
+    },
+    {
+     "offset_hz": 137.92396239650952,
+     "accepted": true,
+     "margin": 0.49009091230713864,
+     "voiced": 132,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 8.5
+    },
+    {
+     "offset_hz": 137.89188955404268,
+     "accepted": true,
+     "margin": 0.5017382138741706,
+     "voiced": 140,
+     "coarse_hz": 238.8527175797646,
+     "seconds": 9.0
+    }
+   ],
+   "coarse": 238.8527175797646
+  },
+  {
+   "name": "usb_minus",
+   "sideband": "USB",
+   "window_s": null,
+   "offset_set_hz": -212.0,
+   "chunk": 4000,
+   "steps": [
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 0.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.5
+    },
+    {
+     "offset_hz": -211.9965936172477,
+     "accepted": true,
+     "margin": 0.5342201452320855,
+     "voiced": 44,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 3.0
+    },
+    {
+     "offset_hz": -211.9630903568272,
+     "accepted": true,
+     "margin": 0.5017111562885113,
+     "voiced": 52,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 3.5
+    },
+    {
+     "offset_hz": -212.0444457557257,
+     "accepted": true,
+     "margin": 0.43548254357844296,
+     "voiced": 60,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 4.0
+    },
+    {
+     "offset_hz": -212.0756881007391,
+     "accepted": true,
+     "margin": 0.48516547260565107,
+     "voiced": 67,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 4.5
+    },
+    {
+     "offset_hz": -212.1542823135207,
+     "accepted": true,
+     "margin": 0.5557924255324094,
+     "voiced": 75,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 5.0
+    },
+    {
+     "offset_hz": -212.10844052783352,
+     "accepted": true,
+     "margin": 0.541997197173263,
+     "voiced": 82,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 5.5
+    },
+    {
+     "offset_hz": -212.0183037747363,
+     "accepted": true,
+     "margin": 0.49494860763908893,
+     "voiced": 89,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 6.0
+    },
+    {
+     "offset_hz": -211.9526778487715,
+     "accepted": true,
+     "margin": 0.5109791128167864,
+     "voiced": 96,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 6.5
+    },
+    {
+     "offset_hz": -211.95568635051873,
+     "accepted": true,
+     "margin": 0.5367379432337533,
+     "voiced": 103,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 7.0
+    },
+    {
+     "offset_hz": -211.90237024411226,
+     "accepted": true,
+     "margin": 0.5776929601982846,
+     "voiced": 110,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 7.5
+    },
+    {
+     "offset_hz": -211.91792403157078,
+     "accepted": true,
+     "margin": 0.6050289320184272,
+     "voiced": 117,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 8.0
+    },
+    {
+     "offset_hz": -211.86799912500862,
+     "accepted": true,
+     "margin": 0.5984035114181905,
+     "voiced": 124,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 8.5
+    },
+    {
+     "offset_hz": -211.8444015061853,
+     "accepted": true,
+     "margin": 0.6095617913048289,
+     "voiced": 130,
+     "coarse_hz": -90.41848005579362,
+     "seconds": 9.0
+    }
+   ],
+   "coarse": -90.41848005579362
+  },
+  {
+   "name": "lsb",
+   "sideband": "LSB",
+   "window_s": null,
+   "offset_set_hz": 88.0,
+   "chunk": 4000,
+   "steps": [
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 0.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.5
+    },
+    {
+     "offset_hz": -88.82937113888681,
+     "accepted": true,
+     "margin": 0.4700051977454816,
+     "voiced": 47,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 3.0
+    },
+    {
+     "offset_hz": -88.79918409257067,
+     "accepted": true,
+     "margin": 0.4464147722075238,
+     "voiced": 55,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 3.5
+    },
+    {
+     "offset_hz": -88.73723350961181,
+     "accepted": true,
+     "margin": 0.3905496324012285,
+     "voiced": 63,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 4.0
+    },
+    {
+     "offset_hz": -88.71222571519783,
+     "accepted": true,
+     "margin": 0.4486828561540515,
+     "voiced": 70,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 4.5
+    },
+    {
+     "offset_hz": -88.64104626316725,
+     "accepted": true,
+     "margin": 0.5390309083320649,
+     "voiced": 79,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 5.0
+    },
+    {
+     "offset_hz": -88.58963320536446,
+     "accepted": true,
+     "margin": 0.526603981708114,
+     "voiced": 87,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 5.5
+    },
+    {
+     "offset_hz": -88.63481709006993,
+     "accepted": true,
+     "margin": 0.4811213262099403,
+     "voiced": 95,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 6.0
+    },
+    {
+     "offset_hz": -88.58327570960135,
+     "accepted": true,
+     "margin": 0.4873612556926277,
+     "voiced": 102,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 6.5
+    },
+    {
+     "offset_hz": -88.63050605092809,
+     "accepted": true,
+     "margin": 0.4969116250545018,
+     "voiced": 109,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 7.0
+    },
+    {
+     "offset_hz": -88.65598025089304,
+     "accepted": true,
+     "margin": 0.5433318871031656,
+     "voiced": 116,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 7.5
+    },
+    {
+     "offset_hz": -88.62854505186635,
+     "accepted": true,
+     "margin": 0.5614579062119912,
+     "voiced": 123,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 8.0
+    },
+    {
+     "offset_hz": -88.64521112821757,
+     "accepted": true,
+     "margin": 0.549513909500921,
+     "voiced": 130,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 8.5
+    },
+    {
+     "offset_hz": -88.66377694862328,
+     "accepted": true,
+     "margin": 0.5585081832959841,
+     "voiced": 138,
+     "coarse_hz": -146.2159736574934,
+     "seconds": 9.0
+    }
+   ],
+   "coarse": 146.2159736574934
+  },
+  {
+   "name": "rit_window",
+   "sideband": "USB",
+   "window_s": 5.0,
+   "offset_set_hz": -61.0,
+   "chunk": 4000,
+   "steps": [
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 0.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 1.5
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.0
+    },
+    {
+     "offset_hz": null,
+     "accepted": false,
+     "margin": 0.0,
+     "voiced": 0,
+     "coarse_hz": null,
+     "seconds": 2.5
+    },
+    {
+     "offset_hz": -59.98872602953283,
+     "accepted": true,
+     "margin": 0.3794306105751756,
+     "voiced": 48,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 3.0
+    },
+    {
+     "offset_hz": -59.99514968281035,
+     "accepted": true,
+     "margin": 0.3585596121736952,
+     "voiced": 56,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 3.5
+    },
+    {
+     "offset_hz": -60.01657433467824,
+     "accepted": true,
+     "margin": 0.31650795187302194,
+     "voiced": 64,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 4.0
+    },
+    {
+     "offset_hz": -59.98834537450898,
+     "accepted": true,
+     "margin": 0.3886509068812825,
+     "voiced": 71,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 4.5
+    },
+    {
+     "offset_hz": -59.97609978802001,
+     "accepted": true,
+     "margin": 0.47084148741611437,
+     "voiced": 80,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 5.0
+    },
+    {
+     "offset_hz": -59.89448165198749,
+     "accepted": true,
+     "margin": 0.4769130904837474,
+     "voiced": 81,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 5.5
+    },
+    {
+     "offset_hz": -59.8579912618129,
+     "accepted": true,
+     "margin": 0.4471560628484901,
+     "voiced": 80,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 6.0
+    },
+    {
+     "offset_hz": -59.90293372127995,
+     "accepted": true,
+     "margin": 0.5135777494960625,
+     "voiced": 78,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 6.5
+    },
+    {
+     "offset_hz": -59.9789169290037,
+     "accepted": true,
+     "margin": 0.4843824040443547,
+     "voiced": 77,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 7.0
+    },
+    {
+     "offset_hz": -59.98331643537145,
+     "accepted": true,
+     "margin": 0.4905870076774077,
+     "voiced": 76,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 7.5
+    },
+    {
+     "offset_hz": -59.924379654407275,
+     "accepted": true,
+     "margin": 0.5134626716984715,
+     "voiced": 75,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 8.0
+    },
+    {
+     "offset_hz": -59.945393744776,
+     "accepted": true,
+     "margin": 0.46604878917889075,
+     "voiced": 75,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 8.5
+    },
+    {
+     "offset_hz": -59.9903666327893,
+     "accepted": true,
+     "margin": 0.5153545431455988,
+     "voiced": 75,
+     "coarse_hz": 11.843413224788435,
+     "seconds": 9.0
+    }
+   ],
+   "coarse": 11.843413224788435
+  }
+ ]
+}

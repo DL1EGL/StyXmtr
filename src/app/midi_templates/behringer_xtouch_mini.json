@@ -1,0 +1,44 @@
+{
+  "name": "Behringer X-Touch Mini (ungeprüft)",
+  "match": "X-TOUCH MINI",
+  "comment": "Standard-Modus, Ebene A, Kanal 11 ab Werk. Drehgeber CC 1-8 (absolut ab Werk; im X-Touch Editor auf relativ umstellbar, dann Zaehlweise in StyXmtr anpassen), Drehgeber druecken Note 0-7, obere Tastenreihe Note 8-15, untere 16-23, Fader CC 9. LEDs: Note mit 1 = an. Aus dem Handbuch abgeleitet, am Geraet nicht geprueft.",
+  "encoder": "absolute",
+  "on": 1,
+  "map": [
+    { "function": "vfo_dyn", "cc": 1, "channel": 11 },
+    { "function": "vfo", "cc": 2, "channel": 11 },
+    { "function": "level:NR", "cc": 3, "channel": 11 },
+    { "function": "level:SQL", "cc": 4, "channel": 11 },
+    { "function": "level:RF", "cc": 5, "channel": 11 },
+    { "function": "level:FILTER_WIDTH", "cc": 6, "channel": 11 },
+    { "function": "level:RFPOWER", "cc": 7, "channel": 11 },
+    { "function": "level:MICGAIN", "cc": 8, "channel": 11 },
+    { "function": "level:AF", "cc": 9, "channel": 11 },
+
+    { "function": "op:TOGGLE", "note": 0, "channel": 11 },
+    { "function": "stepsize:up", "note": 1, "channel": 11 },
+    { "function": "switch:NR", "note": 2, "channel": 11 },
+    { "function": "switch:AUTO_RIT", "note": 3, "channel": 11 },
+    { "function": "switch:MUTE", "note": 4, "channel": 11 },
+    { "function": "level:FILTER", "note": 5, "channel": 11 },
+    { "function": "switch:COMP", "note": 7, "channel": 11 },
+
+    { "function": "mode:USB", "note": 8, "channel": 11 },
+    { "function": "mode:LSB", "note": 9, "channel": 11 },
+    { "function": "mode:CW", "note": 10, "channel": 11 },
+    { "function": "mode:FM", "note": 11, "channel": 11 },
+    { "function": "switch:ANF", "note": 12, "channel": 11 },
+    { "function": "switch:SPLIT", "note": 13, "channel": 11 },
+    { "function": "switch:RIT", "note": 14, "channel": 11 },
+    { "function": "op:BAND_UP", "note": 15, "channel": 11 },
+
+    { "function": "memory:1", "note": 16, "channel": 11 },
+    { "function": "memory:2", "note": 17, "channel": 11 },
+    { "function": "memory:3", "note": 18, "channel": 11 },
+    { "function": "memory:4", "note": 19, "channel": 11 },
+    { "function": "voice:1", "note": 20, "channel": 11 },
+    { "function": "voice:2", "note": 21, "channel": 11 },
+    { "function": "switch:VOX", "note": 22, "channel": 11 },
+    { "function": "ptt_hold", "note": 23, "channel": 11 }
+  ]
+}

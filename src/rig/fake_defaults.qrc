@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>fake_defaults.json</file>
+    </qresource>
+</RCC>

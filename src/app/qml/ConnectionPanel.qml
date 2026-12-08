@@ -1,0 +1,125 @@
+// Where the processing happens: at the simulated transponder, at the Pluto on this PC
+// or at a PlutoTRX service on the network, e.g. on the Pi. Lives in Settings >
+// TRX control. StyXmtr remembers the choice for the next start.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import StyxMTR
+
+ColumnLayout {
+    id: panel
+    objectName: "connectionPanel"
+    required property var radio
+    spacing: 6
+
+    // The fields as they currently are - when the page is shown.
+    function load() {
+        remoteChoice.checked = radio.remoteAddress !== ""
+        deviceChoice.checked = radio.remoteAddress === "" && radio.localDevice
+        localChoice.checked = radio.remoteAddress === "" && !radio.localDevice
+        address.text = radio.remoteAddress !== "" ? radio.remoteAddress : radio.savedAddress
+        token.text = radio.savedToken
+        deviceUri.text = radio.localDevice ? radio.uri : radio.savedLocalUri
+    }
+    Component.onCompleted: load()
+
+    Label { text: qsTr("Verbindung"); color: Theme.text; font.bold: true }
+    ButtonGroup { id: choice }
+    RadioButton {
+        id: localChoice
+        objectName: "localChoice"
+        ButtonGroup.group: choice
+        text: qsTr("Nachgebauter Transponder")
+    }
+    Label {
+        Layout.leftMargin: 28
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        color: Theme.dim
+        font.pixelSize: 12
+        text: qsTr("Ohne Gerät: Baken und ein Ton zum Ausprobieren.")
+    }
+    RadioButton {
+        id: deviceChoice
+        objectName: "deviceChoice"
+        ButtonGroup.group: choice
+        text: qsTr("Pluto an diesem PC")
+    }
+    RowLayout {
+        Layout.leftMargin: 28
+        Layout.fillWidth: true
+        enabled: deviceChoice.checked
+        Label { text: qsTr("Adresse"); color: Theme.dim; Layout.preferredWidth: 80 }
+        TextField {
+            id: deviceUri
+            objectName: "deviceUri"
+            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            placeholderText: "ip:192.168.2.1"
+        }
+    }
+    RadioButton {
+        id: remoteChoice
+        objectName: "remoteChoice"
+        ButtonGroup.group: choice
+        text: qsTr("PlutoTRX-Dienst im Netz")
+    }
+    GridLayout {
+        Layout.leftMargin: 28
+        Layout.fillWidth: true
+        columns: 2
+        enabled: remoteChoice.checked
+        Label { text: qsTr("Adresse"); color: Theme.dim; Layout.preferredWidth: 80 }
+        TextField {
+            id: address
+            objectName: "address"
+            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            placeholderText: qsTr("plutopi.local oder 192.168.1.50:52100")
+        }
+        Label { text: qsTr("Schlüssel"); color: Theme.dim }
+        TextField {
+            id: token
+            objectName: "token"
+            readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
+            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            echoMode: TextInput.Password
+            placeholderText: qsTr("aus pluto-service/schluessel.txt auf dem Pi")
+        }
+    }
+    Label {
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        color: Theme.accent
+        font.pixelSize: 12
+        visible: remoteChoice.checked
+        text: qsTr("Der Dienst öffnet dabei den Pluto, an dem er hängt.")
+    }
+    // Connect on the left, address and state to its right.
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+        Button {
+            objectName: "connectButton"
+            text: qsTr("Verbinden")
+            highlighted: true
+            enabled: !panel.radio.busy && (localChoice.checked || (deviceChoice.checked && deviceUri.text.trim() !== "")
+                                          || (remoteChoice.checked && address.text.trim() !== ""))
+            onClicked: {
+                if (remoteChoice.checked) {
+                    panel.radio.connectTo(address.text, token.text)
+                } else {
+                    panel.radio.connectLocal(deviceChoice.checked ? deviceUri.text : "")
+                }
+            }
+        }
+        Label {
+            objectName: "connectionState"
+            Layout.fillWidth: true
+            elide: Text.ElideRight
+            color: panel.radio.connected ? Theme.good : Theme.dim
+            font.pixelSize: 12
+            text: panel.radio.uri + "  ·  " + (panel.radio.connected ? qsTr("offen") : panel.radio.busy ? qsTr("öffnet") : qsTr("zu"))
+        }
+    }
+}

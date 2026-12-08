@@ -1,0 +1,1002 @@
+#include "app/transmit.h"
+
+#include <QFile>
+#include <QSettings>
+
+#include <QMetaObject>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <filesystem>
+
+#include "core/config.h"
+#include "base/log.h"
+
+namespace styxmtr::app {
+
+using wire::Value;
+
+// From radio.cpp.
+QVariant toVariant(const wire::Value& value);
+wire::Value fromVariant(const QVariant& value);
+wire::Value fromStored(const QVariant& value);
+
+namespace {
+
+const std::string kLog = "plutotrx.tx";
+const QString kMicBoost = QStringLiteral("mic/boost");
+const QString kEqOn = QStringLiteral("mic/eq_on");
+const QString kEqLowCut = QStringLiteral("mic/eq_low_cut");
+const QString kEqGains = QStringLiteral("mic/eq_gains");
+const QString kEqPresets = QStringLiteral("mic_eq_presets");
+const QString kEqPreset = QStringLiteral("mic/eq_preset");
+const QString kMicGain = QStringLiteral("mic/gain_db");
+const QString kMicNr = QStringLiteral("mic/nr");
+const QString kVoxOn = QStringLiteral("vox/on");
+const QString kVoxThreshold = QStringLiteral("vox/threshold_dbfs");
+const QString kVoxDelay = QStringLiteral("vox/delay_s");
+const QString kAntiVox = QStringLiteral("vox/anti");
+// Transmit settings of the rig (set_tx), saved under tx/<key>.
+const QString kTxGroup = QStringLiteral("tx_settings");
+
+// What the Audio section sets and applies per AF set: saved here ...
+const QString kAudioLocalKeys[] = {kMicBoost, kMicNr, kEqOn,         kEqLowCut, kEqGains, kEqPreset,
+                                   kMicGain,  kVoxOn, kVoxThreshold, kVoxDelay, kAntiVox};
+// ... and in the rig (group tx_settings).
+const char* const kAudioTxKeys[] = {"tx_rx_mute", "tx_rx_mute_depth", "roger_peep", "roger_level"};
+
+QString audioSetGroup(int set) {
+    return QStringLiteral("af_set%1/").arg(set);
+}
+constexpr double kVoxDelayMaxS = 2.0; // like LogRunner's VOX_DELAY_MAX_S
+
+// Anti-VOX in percent mapped to the VOX isolation: the microphone must overpower
+// the speaker by -20 + 0.3 * percent dB (LogRunner), the VOX calculates with
+// 3 dB reserve - so isolation = 23 - 0.3 * percent.
+double isolationFor(int antiPercent) {
+    return 23.0 - 0.3 * double(antiPercent);
+}
+
+// Anti-VOX over the delay speaker -> microphone (output, air, input): the
+// comparison curve holds its peak this long, then falls this fast.
+constexpr double kAntiVoxHoldS = 0.5;
+constexpr double kAntiVoxReleaseDbPerS = 20.0;
+
+// Only settings, no states: the tuning aid never runs by itself after startup.
+// The model for Mic NR, read once from the resource.
+const std::vector<char>& micNrModel() {
+    static const std::vector<char> model = [] {
+        QFile file(QStringLiteral(":/models/gtcrn_simple.onnx"));
+        if (!file.open(QIODevice::ReadOnly)) {
+            return std::vector<char>();
+        }
+        const QByteArray bytes = file.readAll();
+        return std::vector<char>(bytes.begin(), bytes.end());
+    }();
+    return model;
+}
+
+// The antenna applies per band and comes via the configuration (tx_antenna).
+bool rememberTx(const QString& key) {
+    return key != QLatin1String("tx_tune") && key != QLatin1String("antenna") && key != QLatin1String("antennas");
+}
+
+// The fixed preset: all bands 0 dB, low cut off. Replaces the "Flat" button;
+// it cannot be overwritten or deleted.
+const QString kFlatPreset = QStringLiteral("Flat");
+
+bool sameCurve(const dsp::MicEqCurve& a, const dsp::MicEqCurve& b) {
+    return a.lowCut == b.lowCut && a.gains == b.gains;
+}
+
+bool isFlatPreset(const QString& name) {
+    return name.trimmed().compare(kFlatPreset, Qt::CaseInsensitive) == 0;
+}
+
+// Not every character works as a key ("/" separates groups): replace, trim.
+QString presetKey(const QString& name) {
+    QString key = name.trimmed();
+    key.replace(QLatin1Char('/'), QLatin1Char('-'));
+    key.replace(QLatin1Char('\\'), QLatin1Char('-'));
+    return key;
+}
+
+std::filesystem::path keyerFolder() {
+    return std::filesystem::path(QString::fromStdString(core::configDir()).toStdWString()) / "voicekeyer" /
+           "StyxMTR"; // folder name stays: the recordings live there
+}
+
+} // namespace
+
+Transmit::Transmit(bool allowed, bool nullAudio, bool noAudio, QObject* parent)
+    : QObject(parent), allowed_(allowed), nullAudio_(nullAudio), noAudio_(noAudio),
+      keyer_(std::make_unique<VoiceKeyer>(keyerFolder())),
+      // Speech up to 6 kHz, the transition above up to 8 kHz; 60 dB is enough for the ear.
+      monitorUp_(std::make_unique<dsp::Interpolator>(double(AudioIn::kRateHz), 3, 6'000.0, 60.0)) {
+    // Saved as in LogRunner's console: boost and curve persist across restarts.
+    QSettings settings;
+    micBoost_ = settings.value(kMicBoost, false).toBool();
+    eqOn_ = settings.value(kEqOn, false).toBool();
+    eqCurve_.lowCut = settings.value(kEqLowCut, dsp::kMicEqLowCutMin).toInt();
+    const QVariantList gains = settings.value(kEqGains).toList();
+    if (gains.size() == qsizetype(eqCurve_.gains.size())) {
+        for (std::size_t i = 0; i < eqCurve_.gains.size(); ++i) {
+            eqCurve_.gains[i] = gains[qsizetype(i)].toDouble();
+        }
+    }
+    eqCurve_ = eqCurve_.normalised();
+    auto eq = std::make_unique<dsp::MicEqualizer>(eqCurve_, double(AudioIn::kRateHz));
+    if (eqOn_ && eq->active()) {
+        eq_ = std::move(eq);
+    }
+    // The preset active last - only if it still exists and the curve still matches.
+    const QString preset = settings.value(kEqPreset).toString();
+    if (const auto curve = presetCurve(preset); !preset.isEmpty() && curve && sameCurve(*curve, eqCurve_)) {
+        eqPreset_ = isFlatPreset(preset) ? kFlatPreset : presetKey(preset);
+        presetCurve_ = eqCurve_;
+    }
+    // Gain and VOX likewise (everything for the next start).
+    micGainDb_ = std::clamp(settings.value(kMicGain, 0.0).toDouble(), -20.0, 30.0);
+    voxThreshold_ = std::clamp(settings.value(kVoxThreshold, -35.0).toDouble(), -80.0, 0.0);
+    voxDelay_ = std::clamp(settings.value(kVoxDelay, dsp::kVoxDefaultHangS).toDouble(), 0.0, kVoxDelayMaxS);
+    antiVoxLevel_ = std::clamp(settings.value(kAntiVox, 10).toInt(), 0, 100);
+    if (settings.value(kVoxOn, false).toBool()) {
+        setVox(true);
+    }
+    if (settings.value(kMicNr, false).toBool()) {
+        applyMicNr(true);
+    }
+}
+
+// Hand the saved transmit settings back to the rig after connecting.
+// Whatever it rejects is only logged: locked transmitting (--no-tx) should not delete anything.
+void Transmit::restoreTx() {
+    std::lock_guard lock(clientMutex_);
+    if (client_ == nullptr || !available_) {
+        return;
+    }
+    QSettings settings;
+    settings.beginGroup(kTxGroup);
+    // On the first start (nothing saved yet) the defaults for transmitting.
+    // After that, whatever the user sets applies.
+    if (settings.childKeys().isEmpty()) {
+        const std::pair<const char*, QVariant> firstRun[] = {
+            {"compressor", true},
+            {"comp_level", 6},
+            {"tx_clip", 6},
+            {"tx_clip_envelope", true},
+            {"tbw", QStringLiteral("wide")},
+            {"tx_presence", 6.0},
+            {"tx_highpass", QStringLiteral("150")},
+        };
+        for (const auto& [key, value] : firstRun) {
+            settings.setValue(QLatin1String(key), value);
+        }
+    }
+    const QStringList keys = settings.childKeys();
+    for (const QString& key : keys) {
+        if (!rememberTx(key)) {
+            continue;
+        }
+        try {
+            client_->call("set_tx", {Value::string(key.toStdString()), fromStored(settings.value(key))});
+        } catch (const std::exception& error) {
+            log::info(kLog, "Gemerkte Sendeeinstellung " + key.toStdString() + " abgelehnt: " + error.what());
+        }
+    }
+}
+
+Transmit::~Transmit() {
+    detach();
+}
+
+void Transmit::attach(RigClient* client, AudioOut* speaker) {
+    {
+        std::lock_guard lock(clientMutex_);
+        client_ = client;
+    }
+    speaker_ = speaker;
+    available_ = allowed_ && client != nullptr && client->has("set_tx");
+    Q_EMIT availableChanged();
+    restoreTx();
+    refreshSettings();
+    if (!noAudio_ && !mic_) {
+        startMic();
+    }
+}
+
+void Transmit::startMic() {
+    mic_ = std::make_unique<AudioIn>([this](const std::vector<std::int16_t>& chunk) { onChunk(chunk); }, nullAudio_,
+                                     micWanted_);
+    micMissing_.clear();
+    try {
+        mic_->start();
+    } catch (const std::exception& error) {
+        log::warning(kLog, error.what());
+        setNote(QString::fromStdString(error.what()));
+        if (mic_->missing()) {
+            micMissing_ = QString::fromStdString(micWanted_);
+        }
+        mic_.reset();
+    }
+    Q_EMIT micChanged();
+}
+
+void Transmit::setMicDeviceName(const std::string& name) {
+    micWanted_ = name;
+    if (mic_) {
+        mic_->stop();
+        mic_.reset();
+        startMic();
+    }
+}
+
+void Transmit::setAntiVoxLevel(int percent) {
+    antiVoxLevel_ = std::clamp(percent, 0, 100);
+    {
+        std::lock_guard lock(voxMutex_);
+        if (voxDsp_) {
+            voxDsp_->setIsolation(isolationFor(antiVoxLevel_));
+        }
+    }
+    QSettings().setValue(kAntiVox, antiVoxLevel_.load());
+    Q_EMIT voxChanged();
+}
+
+void Transmit::setVoxDelayS(double seconds) {
+    voxDelay_ = std::clamp(std::round(seconds * 10.0) / 10.0, 0.0, kVoxDelayMaxS);
+    {
+        std::lock_guard lock(voxMutex_);
+        if (voxDsp_) {
+            voxDsp_->setHang(voxDelay_);
+        }
+    }
+    QSettings().setValue(kVoxDelay, voxDelay_);
+    Q_EMIT voxChanged();
+}
+
+void Transmit::detach() {
+    keyer_->stop();
+    if (Recorder* recorder = recorder_.load()) {
+        recorder->cancelPlayback();
+    }
+    if (mic_) {
+        mic_->stop(); // first: the microphone thread passes on to the rig
+        mic_.reset();
+    }
+    {
+        std::lock_guard lock(clientMutex_);
+        client_ = nullptr;
+    }
+    speaker_ = nullptr;
+    pttWanted_ = false;
+    voxKeyed_ = false;
+    if (ptt_) {
+        ptt_ = false;
+        Q_EMIT pttChanged();
+    }
+    if (available_) {
+        available_ = false;
+        Q_EMIT availableChanged();
+    }
+}
+
+QString Transmit::micDevice() const {
+    return mic_ ? QString::fromStdString(mic_->deviceName()) : QString();
+}
+
+void Transmit::setMicMuted(bool on) {
+    micMuted_ = on;
+    Q_EMIT micChanged();
+}
+
+void Transmit::setMicBoost(bool on) {
+    micBoost_ = on;
+    QSettings().setValue(kMicBoost, on);
+    Q_EMIT micChanged();
+}
+
+void Transmit::setMicMonitor(bool on) {
+    micMonitor_ = on;
+    Q_EMIT micChanged();
+}
+
+void Transmit::setMicNr(bool on) {
+    applyMicNr(on);
+    QSettings().setValue(kMicNr, micNr_); // what really applies: without ONNX Runtime it stays off
+}
+
+// In the main thread: loading the runtime and model takes a while the first
+// time, which should not happen in the microphone thread. It is always switched
+// on fresh, without the earlier history.
+void Transmit::applyMicNr(bool on) {
+    std::unique_ptr<dsp::mic_nr::MicDenoiser> next;
+    QString note;
+    if (on) {
+        try {
+            const std::vector<char>& model = micNrModel();
+            if (model.empty()) {
+                throw dsp::mic_nr::Unavailable("Das Modell fuer Mic NR fehlt im Programm");
+            }
+            next = std::make_unique<dsp::mic_nr::MicDenoiser>(model);
+        } catch (const std::exception& error) {
+            note = QString::fromStdString(error.what());
+            log::warning(kLog, std::string("Mic NR geht nicht: ") + error.what());
+        }
+    }
+    {
+        std::lock_guard lock(nrMutex_);
+        nr_.swap(next);
+    }
+    micNr_ = on && note.isEmpty();
+    micNrNote_ = note;
+    Q_EMIT micChanged();
+}
+
+void Transmit::setEqOn(bool on) {
+    eqOn_ = on;
+    rebuildEq();
+}
+
+void Transmit::setEqLowCut(int hz) {
+    eqCurve_.lowCut = hz;
+    rebuildEq();
+}
+
+void Transmit::setEqGain(int band, double db) {
+    if (band < 0 || band >= int(eqCurve_.gains.size())) {
+        return;
+    }
+    eqCurve_.gains[std::size_t(band)] = db;
+    rebuildEq();
+}
+
+QStringList Transmit::eqPresets() const {
+    QSettings settings;
+    settings.beginGroup(kEqPresets);
+    QStringList names = settings.childGroups();
+    names.removeIf([](const QString& n) { return isFlatPreset(n); }); // from older versions
+    names.sort(Qt::CaseInsensitive);
+    names.prepend(kFlatPreset); // built in, always first
+    return names;
+}
+
+bool Transmit::saveEqPreset(const QString& name) {
+    const QString key = presetKey(name);
+    if (key.isEmpty() || isFlatPreset(key)) {
+        return false; // "Flat" is fixed and cannot be overwritten
+    }
+    QSettings settings;
+    settings.beginGroup(kEqPresets + QLatin1Char('/') + key);
+    settings.setValue(QStringLiteral("low_cut"), eqCurve_.lowCut);
+    settings.setValue(QStringLiteral("gains"), eqGains());
+    settings.endGroup();
+    Q_EMIT eqPresetsChanged();
+    setEqPreset(key); // the curve is now this preset
+    return true;
+}
+
+std::optional<dsp::MicEqCurve> Transmit::presetCurve(const QString& name) const {
+    const QString key = presetKey(name);
+    if (key.isEmpty()) {
+        return std::nullopt;
+    }
+    if (isFlatPreset(key)) {
+        return dsp::MicEqCurve{}.normalised();
+    }
+    QSettings settings;
+    settings.beginGroup(kEqPresets + QLatin1Char('/') + key);
+    const QVariantList gains = settings.value(QStringLiteral("gains")).toList();
+    dsp::MicEqCurve curve;
+    if (gains.size() != qsizetype(curve.gains.size())) {
+        return std::nullopt;
+    }
+    curve.lowCut = settings.value(QStringLiteral("low_cut"), dsp::kMicEqLowCutMin).toInt();
+    for (std::size_t i = 0; i < curve.gains.size(); ++i) {
+        curve.gains[i] = gains[qsizetype(i)].toDouble();
+    }
+    return curve.normalised();
+}
+
+void Transmit::setEqPreset(const QString& name) {
+    eqPreset_ = name;
+    presetCurve_ = eqCurve_;
+    QSettings().setValue(kEqPreset, name);
+    Q_EMIT eqChanged();
+}
+
+bool Transmit::loadEqPreset(const QString& name) {
+    const QString key = presetKey(name);
+    if (isFlatPreset(key)) {
+        eqFlat();
+        return true;
+    }
+    QSettings settings;
+    settings.beginGroup(kEqPresets + QLatin1Char('/') + key);
+    const QVariantList gains = settings.value(QStringLiteral("gains")).toList();
+    if (key.isEmpty() || gains.size() != qsizetype(eqCurve_.gains.size())) {
+        return false; // unknown or from a version with different bands
+    }
+    eqCurve_.lowCut = settings.value(QStringLiteral("low_cut"), dsp::kMicEqLowCutMin).toInt();
+    for (std::size_t i = 0; i < eqCurve_.gains.size(); ++i) {
+        eqCurve_.gains[i] = gains[qsizetype(i)].toDouble();
+    }
+    settings.endGroup();
+    rebuildEq();
+    setEqPreset(key);
+    return true;
+}
+
+void Transmit::deleteEqPreset(const QString& name) {
+    const QString key = presetKey(name);
+    if (key.isEmpty() || isFlatPreset(key)) {
+        return;
+    }
+    QSettings settings;
+    settings.beginGroup(kEqPresets);
+    settings.remove(key);
+    settings.endGroup();
+    Q_EMIT eqPresetsChanged();
+    if (eqPreset_ == key) {
+        setEqPreset({}); // the curve stays, only the preset no longer exists
+    }
+}
+
+void Transmit::eqFlat() {
+    eqCurve_ = dsp::MicEqCurve{};
+    rebuildEq();
+    setEqPreset(kFlatPreset);
+}
+
+QVariantList Transmit::eqGains() const {
+    QVariantList out;
+    for (double g : eqCurve_.gains) {
+        out << g;
+    }
+    return out;
+}
+
+QVariantList Transmit::eqBands() const {
+    QVariantList out;
+    for (int hz : dsp::kMicEqBands) {
+        out << hz;
+    }
+    return out;
+}
+
+void Transmit::rebuildEq() {
+    eqCurve_ = eqCurve_.normalised();
+    auto next = std::make_unique<dsp::MicEqualizer>(eqCurve_, double(AudioIn::kRateHz));
+    {
+        std::lock_guard lock(eqMutex_);
+        eq_ = eqOn_ && next->active() ? std::move(next) : nullptr;
+    }
+    QSettings settings;
+    settings.setValue(kEqOn, eqOn_);
+    settings.setValue(kEqLowCut, eqCurve_.lowCut);
+    settings.setValue(kEqGains, eqGains());
+    // Changed by hand: then no preset applies any more (EQ on/off leaves it in place).
+    if (!eqPreset_.isEmpty() && !sameCurve(eqCurve_, presetCurve_)) {
+        eqPreset_.clear();
+        settings.setValue(kEqPreset, QString());
+    }
+    Q_EMIT eqChanged();
+}
+
+void Transmit::setMicGainDb(double db) {
+    micGainDb_ = std::clamp(db, -20.0, 30.0);
+    QSettings().setValue(kMicGain, micGainDb_.load());
+    Q_EMIT micChanged();
+}
+
+void Transmit::setVox(bool on) {
+    {
+        std::lock_guard lock(voxMutex_);
+        if (!on) {
+            voxDsp_.reset();
+        } else if (!voxDsp_) {
+            voxDsp_ = std::make_unique<dsp::Vox>(double(AudioIn::kRateHz), voxThreshold_, voxDelay_, 0.3,
+                                                 isolationFor(antiVoxLevel_));
+            // The other station arrives later at the microphone than at the speaker tap:
+            // hold the peak for 0.5 s, then back at 20 dB/s (otherwise the VOX keyed
+            // on the other station when using a headset).
+            voxDsp_->setMonitorHold(kAntiVoxHoldS, kAntiVoxReleaseDbPerS);
+        }
+    }
+    voxOn_ = on;
+    QSettings().setValue(kVoxOn, on);
+    if (!on && voxKeyed_) {
+        voxKeyed_ = false;
+        applyPtt(false, false);
+    }
+    Q_EMIT voxChanged();
+}
+
+void Transmit::setVoxThresholdDbfs(double db) {
+    voxThreshold_ = std::clamp(db, -80.0, 0.0);
+    {
+        std::lock_guard lock(voxMutex_);
+        if (voxDsp_) {
+            voxDsp_->setThreshold(voxThreshold_); // during operation, without dropping the PTT
+        }
+    }
+    QSettings().setValue(kVoxThreshold, voxThreshold_);
+    Q_EMIT voxChanged();
+}
+
+QVariantMap Transmit::keyer() const {
+    const VoiceKeyer::State s = keyer_->state();
+    QVariantList slots;
+    for (const VoiceKeyer::SlotInfo& info : s.slots) {
+        QVariantMap m;
+        m.insert(QStringLiteral("slot"), info.slot);
+        m.insert(QStringLiteral("filled"), info.filled);
+        m.insert(QStringLiteral("seconds"), info.seconds);
+        slots.append(m);
+    }
+    QVariantMap out;
+    out.insert(QStringLiteral("slots"), slots);
+    out.insert(QStringLiteral("recording"), s.recording);
+    out.insert(QStringLiteral("playing"), s.playing);
+    out.insert(QStringLiteral("phase"), QString::fromStdString(s.phase));
+    out.insert(QStringLiteral("pause_left_s"), s.pauseLeftS);
+    out.insert(QStringLiteral("repeat"), s.repeat);
+    out.insert(QStringLiteral("pause_s"), s.pauseS);
+    out.insert(QStringLiteral("note"), QString::fromStdString(s.note));
+    return out;
+}
+
+void Transmit::setNote(const QString& text) {
+    if (note_ != text) {
+        note_ = text;
+        Q_EMIT noteChanged();
+    }
+}
+
+// Keying - always from the event loop. `fromUser`: own keying aborts the
+// voice keyer, as in LogRunner.
+void Transmit::applyPtt(bool on, bool fromUser) {
+    if (fromUser && keyer_->active()) {
+        keyer_->stop();
+        Q_EMIT keyerChanged();
+    }
+    if (Recorder* recorder = recorder_.load(); fromUser && recorder != nullptr && recorder->playing()) {
+        recorder->cancelPlayback();
+    }
+    std::lock_guard lock(clientMutex_);
+    if (client_ == nullptr) {
+        return;
+    }
+    try {
+        // On release with roger: the rig appends the roger beep if it is
+        // configured (otherwise it was always dropped).
+        // No roger beep with VOX: every pause in speech would otherwise beep.
+        const bool roger = !voxOn_;
+        client_->call("set_ptt", on ? std::vector<Value>{Value::boolean(true)}
+                                    : std::vector<Value>{Value::boolean(false), Value::boolean(roger)});
+        pttWanted_ = on;
+        if (ptt_ != on) {
+            ptt_ = on;
+            Q_EMIT pttChanged();
+        }
+        setNote({});
+    } catch (const std::exception& error) {
+        pttWanted_ = false;
+        if (ptt_) {
+            ptt_ = false;
+            Q_EMIT pttChanged();
+        }
+        setNote(QString::fromStdString(error.what()));
+    }
+}
+
+void Transmit::setPtt(bool on) {
+    if (!available_ && on) {
+        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        return;
+    }
+    // No keying without an open microphone: nothing would go out, and the person
+    // speaking would not notice.
+    if (on && !noAudio_ && !mic_) {
+        setNote(micMissing_.isEmpty()
+                    ? QStringLiteral("Kein Mikrofon offen - Senden gesperrt")
+                    : QStringLiteral("Mikrofon '%1' nicht gefunden - Senden gesperrt").arg(micMissing_));
+        return;
+    }
+    applyPtt(on, true);
+}
+
+std::string Transmit::cwKey(bool down, std::int64_t ageUs) {
+    if (!available_ && down) {
+        return "Senden ist gesperrt - StyXmtr mit --allow-tx starten.";
+    }
+    std::lock_guard lock(clientMutex_);
+    if (client_ == nullptr) {
+        return "Das Rig ist nicht offen.";
+    }
+    try {
+        // On the network: transmit time for the remote end's clock and the network buffer.
+        Value kw = Value::map();
+        kw.set("sent_us", Value::integer(std::chrono::duration_cast<std::chrono::microseconds>(
+                                             std::chrono::steady_clock::now().time_since_epoch())
+                                             .count()));
+        kw.set("buffer_us", Value::integer(std::int64_t(cwNetBufferMs_.load()) * 1000));
+        client_->post("cw_key", {Value::boolean(down), Value::number(double(std::max<std::int64_t>(0, ageUs)))}, kw);
+    } catch (const std::exception& error) {
+        return error.what();
+    }
+    return {};
+}
+
+void Transmit::toggleTune() {
+    const bool running = settings_.value(QStringLiteral("tx_tune")).toBool();
+    setTx(QStringLiteral("tx_tune"), !running);
+}
+
+void Transmit::toggleTuneSignal(const QString& signal) {
+    const bool running = settings_.value(QStringLiteral("tx_tune")).toBool();
+    const bool same = settings_.value(QStringLiteral("tx_tune_signal")).toString() == signal;
+    if (running && same) {
+        setTx(QStringLiteral("tx_tune"), false);
+        return;
+    }
+    if (!same) {
+        setTx(QStringLiteral("tx_tune_signal"), signal);
+    }
+    if (!running) {
+        setTx(QStringLiteral("tx_tune"), true);
+    }
+}
+
+void Transmit::setTx(const QString& key, const QVariant& value) {
+    if (!available_) {
+        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        return;
+    }
+    {
+        std::lock_guard lock(clientMutex_);
+        if (client_ == nullptr) {
+            return;
+        }
+        try {
+            client_->call("set_tx", {Value::string(key.toStdString()), fromVariant(value)});
+            if (rememberTx(key)) {
+                QSettings().setValue(kTxGroup + QLatin1Char('/') + key, value);
+            }
+            setNote({});
+        } catch (const std::exception& error) {
+            setNote(QString::fromStdString(error.what()));
+        }
+    }
+    refreshSettings();
+    if (key == QLatin1String("antenna") && settings_.contains(QStringLiteral("antennas"))) {
+        QSettings().setValue(QStringLiteral("station/tx_antenna"),
+                             settings_.value(QStringLiteral("antennas")).toString());
+    }
+}
+
+void Transmit::switchAudioSet(int from, int to) {
+    if (from == to) {
+        return;
+    }
+    QSettings settings;
+    const QString fromGroup = audioSetGroup(from);
+    const QString toGroup = audioSetGroup(to);
+    QStringList keys;
+    for (const QString& key : kAudioLocalKeys) {
+        keys << key;
+    }
+    for (const char* key : kAudioTxKeys) {
+        keys << kTxGroup + QLatin1Char('/') + QLatin1String(key);
+    }
+    for (const QString& key : keys) { // store with the old set
+        if (settings.contains(key)) {
+            settings.setValue(fromGroup + key, settings.value(key));
+        } else {
+            settings.remove(fromGroup + key);
+        }
+    }
+    settings.setValue(fromGroup + QStringLiteral("stored"), true);
+    if (!settings.value(toGroup + QStringLiteral("stored")).toBool()) {
+        log::info(kLog, "AF-Set " + std::to_string(to) + " zum ersten Mal: beginnt mit den Werten von Set " +
+                            std::to_string(from));
+        return;
+    }
+    for (const QString& key : keys) { // fetch those of the new one
+        if (settings.contains(toGroup + key)) {
+            settings.setValue(key, settings.value(toGroup + key));
+        } else {
+            settings.remove(key);
+        }
+    }
+    settings.sync();
+    // Microphone, equalizer and VOX as at startup.
+    setMicBoost(settings.value(kMicBoost, false).toBool());
+    if (settings.value(kMicNr, false).toBool() != micNr_) {
+        applyMicNr(!micNr_);
+    }
+    setMicGainDb(settings.value(kMicGain, 0.0).toDouble());
+    const QString preset = settings.value(kEqPreset).toString();
+    eqOn_ = settings.value(kEqOn, false).toBool();
+    dsp::MicEqCurve curve;
+    curve.lowCut = settings.value(kEqLowCut, dsp::kMicEqLowCutMin).toInt();
+    const QVariantList gains = settings.value(kEqGains).toList();
+    if (gains.size() == qsizetype(curve.gains.size())) {
+        for (std::size_t i = 0; i < curve.gains.size(); ++i) {
+            curve.gains[i] = gains[qsizetype(i)].toDouble();
+        }
+    }
+    eqCurve_ = curve.normalised();
+    eqPreset_.clear();
+    presetCurve_ = eqCurve_;
+    if (const auto stored = presetCurve(preset); !preset.isEmpty() && stored && sameCurve(*stored, eqCurve_)) {
+        eqPreset_ = isFlatPreset(preset) ? kFlatPreset : presetKey(preset);
+    }
+    rebuildEq();
+    QSettings().setValue(kEqPreset, eqPreset_);
+    setVoxThresholdDbfs(settings.value(kVoxThreshold, -35.0).toDouble());
+    setVoxDelayS(settings.value(kVoxDelay, dsp::kVoxDefaultHangS).toDouble());
+    setAntiVoxLevel(settings.value(kAntiVox, 10).toInt());
+    setVox(settings.value(kVoxOn, false).toBool());
+    // RX mute and roger beep to the rig; without a connection they apply on connecting (restoreTx).
+    {
+        std::lock_guard lock(clientMutex_);
+        if (client_ != nullptr && available_) {
+            for (const char* key : kAudioTxKeys) {
+                const QString stored = kTxGroup + QLatin1Char('/') + QLatin1String(key);
+                if (!settings.contains(stored)) {
+                    continue;
+                }
+                try {
+                    client_->call("set_tx", {Value::string(key), fromStored(settings.value(stored))});
+                } catch (const std::exception& error) {
+                    log::info(kLog, std::string("AF-Set: ") + key + " abgelehnt: " + error.what());
+                }
+            }
+        }
+    }
+    refreshSettings();
+    log::info(kLog, "AF-Set " + std::to_string(to) + " geladen");
+}
+
+void Transmit::refreshSettings() {
+    std::lock_guard lock(clientMutex_);
+    if (client_ == nullptr || !client_->has("tx_settings")) {
+        return;
+    }
+    try {
+        settings_ = toVariant(client_->call("tx_settings")).toMap();
+        Q_EMIT settingsChanged();
+    } catch (const std::exception&) {
+    }
+}
+
+void Transmit::poll(int count) {
+    micLevel_ = micLevelRaw_.load();
+    if (available_) {
+        std::lock_guard lock(clientMutex_);
+        if (client_ != nullptr) {
+            try {
+                meter_ = toVariant(client_->call("tx_meter")).toMap();
+                const bool keyed = client_->call("read_state").get("tx").asBool();
+                rigKeyed_ = keyed;
+                if (ptt_ && !keyed && !pttWanted_) {
+                    ptt_ = false;
+                    Q_EMIT pttChanged();
+                }
+            } catch (const std::exception&) {
+            }
+        }
+        if (count % 5 == 0) {
+            // The tuning aid counts down and drops by itself after 90 s.
+            try {
+                if (client_ != nullptr) {
+                    settings_ = toVariant(client_->call("tx_settings")).toMap();
+                    Q_EMIT settingsChanged();
+                }
+            } catch (const std::exception&) {
+            }
+        }
+    }
+    Q_EMIT meterChanged();
+    Q_EMIT keyerChanged();
+}
+
+void Transmit::keyerRecord(int slot) {
+    const std::string why = keyer_->record(slot);
+    setNote(QString::fromStdString(why));
+    Q_EMIT keyerChanged();
+}
+
+void Transmit::keyerPlay(int slot) {
+    if (!available_) {
+        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        return;
+    }
+    if (Recorder* recorder = recorder_.load(); recorder != nullptr && recorder->playing()) {
+        setNote(QStringLiteral("Erst die Wiedergabe von Recording beenden"));
+        return;
+    }
+    const bool wasActive = keyer_->active();
+    const std::string why = keyer_->play(slot);
+    if (wasActive && !keyer_->active()) {
+        applyPtt(false, false); // aborted
+    }
+    setNote(QString::fromStdString(why));
+    Q_EMIT keyerChanged();
+}
+
+void Transmit::keyerOptions(bool repeat, double pauseS) {
+    keyer_->setOptions(repeat, pauseS);
+    Q_EMIT keyerChanged();
+}
+
+// USB-D/LSB-D in the microphone thread: only the level for the display and the
+// fixed level of the data path, otherwise the input goes out as the data program
+// delivers it. Keying is via PTT, ^ or rigctld, not via the VOX.
+void Transmit::onDataChunk(const std::vector<std::int16_t>& raw) {
+    if (voxKeyed_.exchange(false)) {
+        QMetaObject::invokeMethod(this, [this] { applyPtt(false, false); }, Qt::QueuedConnection);
+    }
+    const double gain = dataGain_.load();
+    std::vector<std::int16_t> chunk(raw);
+    if (gain != 1.0) {
+        for (std::int16_t& sample : chunk) {
+            sample = std::int16_t(std::clamp(std::lround(double(sample) * gain), -32768L, 32767L));
+        }
+    }
+    double sum = 0.0;
+    for (const std::int16_t sample : chunk) {
+        const double v = double(sample) / 32768.0;
+        sum += v * v;
+    }
+    const double rms = std::sqrt(sum / double(std::max<std::size_t>(1, chunk.size())));
+    micLevelRaw_ = 20.0 * std::log10(std::max(rms, 1e-6));
+    if (AudioOut* speaker = speaker_.load()) {
+        std::vector<std::int16_t> played(chunk.size(), 0); // let the tap run along (anti-VOX)
+        speaker->takeMonitor(played.data(), played.size());
+    }
+    if (!pttWanted_) {
+        return;
+    }
+    std::string pcm(chunk.size() * 2, '\0');
+    for (std::size_t i = 0; i < chunk.size(); ++i) {
+        const auto v = static_cast<std::uint16_t>(chunk[i]);
+        pcm[2 * i] = char(v & 0xFF);
+        pcm[2 * i + 1] = char((v >> 8) & 0xFF);
+    }
+    std::lock_guard lock(clientMutex_);
+    if (client_ != nullptr && allowed_) {
+        try {
+            client_->writeTx(pcm, AudioIn::kRateHz);
+        } catch (const std::exception&) {
+        }
+    }
+}
+
+// In the microphone thread: level, voice keyer, VOX, passing on.
+void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
+    if (dataMode_) {
+        onDataChunk(chunk);
+        return;
+    }
+    VoiceKeyer::Ptt keyerPtt = VoiceKeyer::Ptt::Keep;
+    std::optional<std::vector<std::int16_t>> replaced = keyer_->step(chunk, keyerPtt);
+    // Recording transmits a file along the same path, never at the same time
+    // as the voice keyer.
+    bool fromFile = false;
+    if (Recorder* recorder = recorder_.load(); !replaced && keyerPtt == VoiceKeyer::Ptt::Keep && recorder != nullptr) {
+        replaced = recorder->step(chunk.size(), keyerPtt);
+        fromFile = replaced.has_value();
+    }
+    const std::vector<std::int16_t>& source = replaced ? *replaced : chunk;
+    // Like LogRunner's console: +20 dB, equalizer, then the gain. The voice
+    // keyer records the raw microphone and runs through the same chain on
+    // playback - so the announcement sounds like the live voice, even if the
+    // equalizer is set differently later.
+    // A file is already at full level (raised to -1 dBFS): without the +20 dB
+    // and the microphone gain, otherwise it would be overdriven.
+    const double boost = micBoost_ && !fromFile ? 10.0 : 1.0;
+    const double gain = fromFile ? 1.0 : std::pow(10.0, micGainDb_.load() / 20.0);
+    dsp::FVec audio(source.size());
+    for (std::size_t i = 0; i < source.size(); ++i) {
+        audio[i] = float(std::clamp(double(source[i]) / 32768.0 * boost, -1.0, 1.0));
+    }
+    // Mic NR before the equalizer and before level and VOX: whatever the neural network
+    // recognises as noise then no longer keys the VOX. A file from Recording is
+    // already finished and stays as it is.
+    if (!fromFile) {
+        std::lock_guard lock(nrMutex_);
+        if (nr_) {
+            try {
+                nr_->process(audio);
+            } catch (const std::exception&) {
+                std::fill(audio.begin(), audio.end(), 0.0f); // error in the neural network: better silence than noise
+            }
+        }
+    }
+    {
+        std::lock_guard lock(eqMutex_);
+        if (eq_) {
+            eq_->process(audio);
+        }
+    }
+    // Mic Mute: silence instead of audio, before level and VOX - then nothing keys either.
+    const double mute = micMuted_ ? 0.0 : 1.0;
+    double sum = 0.0;
+    for (float& sample : audio) {
+        const double v = std::clamp(double(sample) * gain * mute, -1.0, 1.0);
+        sample = float(v);
+        sum += v * v;
+    }
+    const double rms = std::sqrt(sum / double(std::max<std::size_t>(1, source.size())));
+    micLevelRaw_ = 20.0 * std::log10(std::max(rms, 1e-6));
+    // Monitor: what would go out, before the VOX (which only delays), at 48 kHz to
+    // the speaker - also without PTT, that is what it is for.
+    if (micMonitor_) {
+        if (AudioOut* speaker = speaker_.load()) {
+            dsp::CVec block(audio.size());
+            for (std::size_t i = 0; i < audio.size(); ++i) {
+                block[i] = dsp::cf(audio[i], 0.0f);
+            }
+            const dsp::CVec up = (*monitorUp_)(block);
+            std::vector<std::int16_t> pcm(up.size());
+            for (std::size_t i = 0; i < up.size(); ++i) {
+                pcm[i] = static_cast<std::int16_t>(
+                    std::clamp(std::lround(double(up[i].real()) * 32767.0), -32768L, 32767L));
+            }
+            speaker->pushMicMonitor(pcm.data(), pcm.size());
+        }
+    }
+    if (keyerPtt != VoiceKeyer::Ptt::Keep) {
+        const bool on = keyerPtt == VoiceKeyer::Ptt::On;
+        QMetaObject::invokeMethod(this, [this, on] { applyPtt(on, false); }, Qt::QueuedConnection);
+    }
+    // What the speaker played in the same cycle - for the anti-VOX. It is always
+    // fetched, so that the tap does not run ahead.
+    dsp::FVec monitor;
+    if (AudioOut* speaker = speaker_.load()) {
+        std::vector<std::int16_t> played(audio.size(), 0);
+        speaker->takeMonitor(played.data(), played.size());
+        monitor.resize(played.size());
+        for (std::size_t i = 0; i < played.size(); ++i) {
+            monitor[i] = float(played[i]) / 32768.0f;
+        }
+    }
+    // The VOX does not hear the voice keyer, only the microphone.
+    if (voxOn_ && !replaced) {
+        std::lock_guard lock(voxMutex_);
+        if (voxDsp_) {
+            const bool withMonitor = antiVoxLevel_ > 0 && monitor.size() == audio.size();
+            auto [delayed, keyed] = voxDsp_->process(audio, withMonitor ? &monitor : nullptr);
+            audio = std::move(delayed);
+            if (keyed != voxKeyed_) {
+                voxKeyed_ = keyed;
+                QMetaObject::invokeMethod(this, [this, keyed] { applyPtt(keyed, keyed); }, Qt::QueuedConnection);
+            }
+        }
+    }
+    // Recording also captures what goes out: only while transmitting.
+    if (Recorder* recorder = recorder_.load(); recorder != nullptr && (pttWanted_ || replaced)) {
+        recorder->feedMic(audio);
+    }
+    if (!pttWanted_ && !voxOn_ && !replaced) {
+        return; // only the level; nothing is transmitted
+    }
+    std::string pcm(audio.size() * 2, '\0');
+    for (std::size_t i = 0; i < audio.size(); ++i) {
+        const auto v = static_cast<std::int16_t>(std::lround(double(audio[i]) * 32767.0));
+        pcm[2 * i] = char(v & 0xFF);
+        pcm[2 * i + 1] = char((v >> 8) & 0xFF);
+    }
+    std::lock_guard lock(clientMutex_);
+    if (client_ != nullptr && allowed_) {
+        try {
+            client_->writeTx(pcm, AudioIn::kRateHz);
+        } catch (const std::exception&) {
+        }
+    }
+}
+
+} // namespace styxmtr::app

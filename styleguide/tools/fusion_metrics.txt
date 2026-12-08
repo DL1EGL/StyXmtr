@@ -1,0 +1,29 @@
+Button: 80x24 pad 4/4/4/4 spacing 6 bg 80x24 font Segoe UI 12px/9pt
+Button+icon: 80x24 pad 4/4/4/4 spacing 6 bg 80x24 font Segoe UI 12px/9pt
+ToolButton12: 83x28 pad 6/6/6/6 spacing 6 bg 20x20 font Segoe UI 12px/9pt
+ComboBox: 120x24 pad 0/0/20/0 spacing 0 bg 120x24 font Segoe UI 12px/9pt
+TextField: 120x24 pad 4/4/4/4 bg 120x24 font Segoe UI 12px/9pt
+SpinBox: 120x24 pad 4/4/20/4 spacing 0 bg 120x24 font Segoe UI 12px/9pt
+CheckBox: 38x28 pad 6/6/6/6 spacing 6 font Segoe UI 12px/9pt
+CheckIndicator 14x14
+RadioButton: 38x28 pad 6/6/6/6 spacing 6 font Segoe UI 12px/9pt
+RadioIndicator 14x14
+TabButton: 68x21 pad 4/2/4/2 spacing 6 bg 0x21 font Segoe UI 12px/9pt
+Slider: 160x13 pad 0/0/0/0 spacing 0 bg 160x5 font Segoe UI 12px/9pt
+SliderHandle 13x13
+SliderGroove 160x5
+SliderV: 13x160 pad 0/0/0/0 spacing 0 bg 5x160 font Segoe UI 12px/9pt
+ScrollBar: 10x10 pad 2/2/2/2 spacing 0 font Segoe UI 12px/9pt
+ScrollBar handle 6x6
+ProgressBar: 120x24 pad 0/0/0/0 spacing 0 bg 120x24 font Segoe UI 12px/9pt
+Switch: 58x28 pad 6/6/6/6 spacing 6 font Segoe UI 12px/9pt
+ToolTip: 54x28 pad 6/6/6/6 spacing 0 bg 0x0 font Segoe UI 12px/9pt
+Popup: 12x12 pad 6/6/6/6 spacing 0 bg 0x0 font Segoe UI 12px/9pt
+Menu: 200x30 pad 1/1/1/1 spacing 0 bg 200x20 font Segoe UI 12px/9pt
+MenuItem: 200x28 pad 6/6/6/6 spacing 6 bg 200x20 font Segoe UI 12px/9pt
+Dialog: 12x12 pad 6/6/6/6 spacing 0 bg 0x0 font Segoe UI 12px/9pt
+Label: 6x16 pad 0/0/0/0 font Segoe UI 12px/9pt
+Frame: 18x18 pad 9/9/9/9 spacing 0 bg 0x0 font Segoe UI 12px/9pt
+GroupBox: 24x40 pad 9/31/9/9 spacing 6 bg 0x0 font Segoe UI 12px/9pt
+ToolTip delay 0 timeout -1
+Qt.styleHints mousePressAndHoldInterval 800

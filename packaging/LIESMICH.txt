@@ -1,0 +1,70 @@
+StyXmtr – Beta
+=================
+
+Danke fürs Ausprobieren! StyXmtr empfängt und sendet mit dem ADALM-Pluto
+über QO-100 und direkt auf 2 m, 70 cm, 23 cm und 13 cm.
+
+Was Sie vorher brauchen
+-----------------------
+
+* Windows: für einen Pluto im Netzwerk nichts. libiio liegt StyXmtr bei.
+  Hängt der Pluto am USB und erkennt Windows ihn nicht, braucht es den
+  USB-Treiber von Analog Devices (PlutoSDR-M2k-USB-Drivers).
+* Raspberry Pi: das Paket libiio0 (install.sh installiert es mit).
+* macOS (ab 13.3, Apple-Chip): nichts. libiio steckt schon in StyXmtr.app.
+
+Auf dem Mac
+-----------
+
+* Ziehen Sie StyXmtr.app in den Ordner Programme.
+* StyXmtr ist nicht bei Apple beglaubigt. Beim ersten Start darum mit der
+  rechten Maustaste auf StyXmtr.app klicken, „Öffnen“ wählen und noch einmal
+  bestätigen. Danach startet es normal.
+* macOS fragt nach dem Mikrofon und nach dem lokalen Netz. Beides braucht
+  StyXmtr: das Mikrofon zum Senden, das lokale Netz für den Pluto und den
+  Pi im Koffer. Haben Sie aus Versehen abgelehnt, schalten Sie es unter
+  Systemeinstellungen > Datenschutz & Sicherheit wieder ein. Hilft das beim
+  lokalen Netz nicht, den Schalter dort einmal aus- und wieder einschalten
+  und StyXmtr neu starten.
+
+Beim ersten Start
+-----------------
+
+* Beim Start läuft StyXmtr an einem nachgebauten Transponder. So können
+  Sie alles ausprobieren, ohne dass ein Gerät geöffnet wird.
+* Den Pluto wählen Sie unter Einstellungen > TRX-Steuerung, ein Klick auf das
+  Feld unten links in der Statuszeile führt dorthin: „Pluto an diesem PC“ mit
+  seiner Adresse (meist ip:192.168.2.1), oder „PlutoTRX-Dienst im Netz“ mit
+  Adresse und Schlüssel des Pi im Koffer.
+* Gibt es schon eine Konfiguration von LogRunner (~/LogRunner/plutotrx/
+  AdalmPluto.json), liest StyXmtr ihre Werte. Es schreibt nie hinein.
+* Ihre Einstellungen speichert StyXmtr in ~/StyXmtr/StyXmtr.ini, unter
+  Windows C:\Users\<Name>\StyXmtr\StyXmtr.ini.
+* Senden ist freigegeben; mit --no-tx gestartet, bleibt StyXmtr reiner
+  Empfänger. Die Höchstleistung stellen Sie unter Einstellungen >
+  TRX-Steuerung ein.
+
+Diese Beta
+----------
+
+Eine Beta läuft 90 Tage ab ihrem Bau. 14 Tage vorher erinnert sie daran,
+danach startet sie nur noch mit dem Hinweis auf die neue Version.
+
+Das Handbuch liegt im Ordner docs (HANDBUCH.md, englisch MANUAL.md).
+
+Lizenz und Quelltext
+--------------------
+
+StyXmtr ist freie Software, Copyright © 2026 DL1EGL. Sie dürfen es unter
+den Bedingungen der GNU General Public License weitergeben und verändern,
+Version 3 oder (nach Ihrer Wahl) jede spätere Version. Den Wortlaut finden
+Sie in licenses/GPL-3.0.txt.
+
+StyXmtr kommt ohne jede Gewährleistung, so weit das Gesetz es zulässt.
+Einzelheiten stehen in den Abschnitten 15 und 16 der Lizenz.
+
+Den vollständigen Quelltext gibt es unter
+https://github.com/DL1EGL/StyXmtr
+
+Was von Dritten stammt und unter welcher Lizenz, steht in
+THIRD-PARTY-NOTICES.txt.

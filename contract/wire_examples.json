@@ -1,0 +1,911 @@
+{
+  "format": 1,
+  "examples": [
+    {
+      "name": "hello",
+      "direction": "zum Dienst",
+      "text": "Anmeldung mit dem Schluessel, immer die erste Nachricht",
+      "header": {
+        "op": "hello",
+        "id": 0,
+        "token": "0123abcd",
+        "blobs": []
+      },
+      "hex": "00000033000000007b226f70223a2268656c6c6f222c226964223a302c22746f6b656e223a223031323361626364222c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "hello",
+        "id": 0,
+        "token": "0123abcd"
+      }
+    },
+    {
+      "name": "hello_ok_local",
+      "direction": "vom Dienst",
+      "text": "Antwort im eigenen Prozess (stdin-Schluessel)",
+      "header": {
+        "id": 0,
+        "ok": {
+          "pid": 4242
+        },
+        "blobs": []
+      },
+      "hex": "00000025000000007b226964223a302c226f6b223a7b22706964223a343234327d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 0,
+        "ok": {
+          "pid": 4242
+        }
+      }
+    },
+    {
+      "name": "hello_ok_net",
+      "direction": "vom Dienst",
+      "text": "Antwort im Netz (--net)",
+      "header": {
+        "id": 0,
+        "ok": {
+          "pid": 4242,
+          "version": "0.9.6b69",
+          "net": true
+        },
+        "blobs": []
+      },
+      "hex": "00000045000000007b226964223a302c226f6b223a7b22706964223a343234322c2276657273696f6e223a22302e392e36623639222c226e6574223a747275657d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 0,
+        "ok": {
+          "pid": 4242,
+          "version": "0.9.6b69",
+          "net": true
+        }
+      }
+    },
+    {
+      "name": "hello_refused",
+      "direction": "vom Dienst",
+      "text": "falscher Schluessel im Netz, danach legt der Dienst auf",
+      "header": {
+        "id": 0,
+        "err": {
+          "type": "RuntimeError",
+          "original": "RuntimeError",
+          "message": "Schluessel passt nicht"
+        },
+        "blobs": []
+      },
+      "hex": "0000006e000000007b226964223a302c22657272223a7b2274797065223a2252756e74696d654572726f72222c226f726967696e616c223a2252756e74696d654572726f72222c226d657373616765223a225363686c75657373656c207061737374206e69636874227d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 0,
+        "err": {
+          "type": "RuntimeError",
+          "original": "RuntimeError",
+          "message": "Schluessel passt nicht"
+        }
+      }
+    },
+    {
+      "name": "create",
+      "direction": "zum Dienst",
+      "text": "Rig anlegen; config ist Config.to_dict() von plutotrx",
+      "header": {
+        "op": "create",
+        "allow_tx": true,
+        "sweeps": true,
+        "id": 1,
+        "config": {
+          "uri": "ip:192.168.2.1",
+          "rx_sample_rate_hz": 768000.0
+        },
+        "blobs": []
+      },
+      "hex": "0000007e000000007b226f70223a22637265617465222c22616c6c6f775f7478223a747275652c22737765657073223a747275652c226964223a312c22636f6e666967223a7b22757269223a2269703a3139322e3136382e322e31222c2272785f73616d706c655f726174655f687a223a3736383030302e307d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "create",
+        "allow_tx": true,
+        "sweeps": true,
+        "id": 1,
+        "config": {
+          "uri": "ip:192.168.2.1",
+          "rx_sample_rate_hz": 768000.0
+        }
+      }
+    },
+    {
+      "name": "create_ok",
+      "direction": "vom Dienst",
+      "text": "Antwort: die freigegebenen Namen (wie op names)",
+      "header": {
+        "id": 1,
+        "ok": {
+          "methods": [
+            "open",
+            "read_state",
+            "set_frequency"
+          ],
+          "attrs": [
+            "describe"
+          ]
+        },
+        "blobs": []
+      },
+      "hex": "0000005f000000007b226964223a312c226f6b223a7b226d6574686f6473223a5b226f70656e222c22726561645f7374617465222c227365745f6672657175656e6379225d2c226174747273223a5b226465736372696265225d7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 1,
+        "ok": {
+          "methods": [
+            "open",
+            "read_state",
+            "set_frequency"
+          ],
+          "attrs": [
+            "describe"
+          ]
+        }
+      }
+    },
+    {
+      "name": "call_no_args",
+      "direction": "zum Dienst",
+      "text": "Methode ohne Argument",
+      "header": {
+        "op": "call",
+        "name": "open",
+        "id": 2,
+        "args": [],
+        "kw": {},
+        "blobs": []
+      },
+      "hex": "0000003f000000007b226f70223a2263616c6c222c226e616d65223a226f70656e222c226964223a322c2261726773223a5b5d2c226b77223a7b7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "call",
+        "name": "open",
+        "id": 2,
+        "args": [],
+        "kw": {}
+      }
+    },
+    {
+      "name": "call_ok_none",
+      "direction": "vom Dienst",
+      "text": "Antwort ohne Wert",
+      "header": {
+        "id": 2,
+        "ok": null,
+        "blobs": []
+      },
+      "hex": "0000001d000000007b226964223a322c226f6b223a6e756c6c2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 2,
+        "ok": null
+      }
+    },
+    {
+      "name": "call_set_frequency",
+      "direction": "zum Dienst",
+      "text": "Methode mit Argument",
+      "header": {
+        "op": "call",
+        "name": "set_frequency",
+        "id": 3,
+        "args": [
+          10489620000
+        ],
+        "kw": {},
+        "blobs": []
+      },
+      "hex": "00000053000000007b226f70223a2263616c6c222c226e616d65223a227365745f6672657175656e6379222c226964223a332c2261726773223a5b31303438393632303030305d2c226b77223a7b7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "call",
+        "name": "set_frequency",
+        "id": 3,
+        "args": [
+          10489620000
+        ],
+        "kw": {}
+      }
+    },
+    {
+      "name": "call_kwargs",
+      "direction": "zum Dienst",
+      "text": "Methode mit Schluesselwort",
+      "header": {
+        "op": "call",
+        "name": "set_ptt",
+        "id": 4,
+        "args": [
+          true
+        ],
+        "kw": {
+          "roger": false
+        },
+        "blobs": []
+      },
+      "hex": "00000053000000007b226f70223a2263616c6c222c226e616d65223a227365745f707474222c226964223a342c2261726773223a5b747275655d2c226b77223a7b22726f676572223a66616c73657d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "call",
+        "name": "set_ptt",
+        "id": 4,
+        "args": [
+          true
+        ],
+        "kw": {
+          "roger": false
+        }
+      }
+    },
+    {
+      "name": "reply_record",
+      "direction": "vom Dienst",
+      "text": "Antwort mit Datensatz (RigState) als $o",
+      "header": {
+        "id": 5,
+        "ok": {
+          "$o": {
+            "freq_hz": 10489620000,
+            "rig_mode": "USB",
+            "tx": false,
+            "rig_filter": "FIL2"
+          }
+        },
+        "blobs": []
+      },
+      "hex": "00000067000000007b226964223a352c226f6b223a7b22246f223a7b22667265715f687a223a31303438393632303030302c227269675f6d6f6465223a22555342222c227478223a66616c73652c227269675f66696c746572223a2246494c32227d7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 5,
+        "ok": {
+          "record": {
+            "freq_hz": 10489620000,
+            "rig_mode": "USB",
+            "tx": false,
+            "rig_filter": "FIL2"
+          }
+        }
+      }
+    },
+    {
+      "name": "reply_tuple",
+      "direction": "vom Dienst",
+      "text": "Tupel als $t (tuning_range_hz)",
+      "header": {
+        "id": 6,
+        "ok": {
+          "$t": [
+            10489500000.0,
+            10490000000.0
+          ]
+        },
+        "blobs": []
+      },
+      "hex": "0000003d000000007b226964223a362c226f6b223a7b222474223a5b31303438393530303030302e302c31303439303030303030302e305d7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 6,
+        "ok": {
+          "tuple": [
+            10489500000.0,
+            10490000000.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "reply_ndarray",
+      "direction": "vom Dienst",
+      "text": "numpy-Feld als $nd mit Typ und Form (band_snapshot)",
+      "header": {
+        "id": 7,
+        "ok": {
+          "$t": [
+            {
+              "$nd": 0,
+              "dt": "<f4",
+              "sh": [
+                3
+              ]
+            },
+            12.5
+          ]
+        },
+        "blobs": [
+          12
+        ]
+      },
+      "hex": "000000460000000c7b226964223a372c226f6b223a7b222474223a5b7b22246e64223a302c226474223a223c6634222c227368223a5b335d7d2c31322e355d7d2c22626c6f6273223a5b31325d7d0000a1c200009ec2000071c2",
+      "decoded": {
+        "id": 7,
+        "ok": {
+          "tuple": [
+            {
+              "ndarray": [
+                -80.5,
+                -79.0,
+                -60.25
+              ],
+              "dtype": "<f4",
+              "shape": [
+                3
+              ]
+            },
+            12.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "reply_dict_int_keys",
+      "direction": "vom Dienst",
+      "text": "Woerterbuch mit Zahlen als Schluessel: $d",
+      "header": {
+        "id": 8,
+        "ok": {
+          "$d": [
+            [
+              1,
+              "eins"
+            ],
+            [
+              2,
+              "zwei"
+            ]
+          ]
+        },
+        "blobs": []
+      },
+      "hex": "00000037000000007b226964223a382c226f6b223a7b222464223a5b5b312c2265696e73225d2c5b322c227a776569225d5d7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 8,
+        "ok": {
+          "pairs": [
+            [
+              1,
+              "eins"
+            ],
+            [
+              2,
+              "zwei"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "reply_dict_dollar_key",
+      "direction": "vom Dienst",
+      "text": "Text-Schluessel mit $ am Anfang: ebenfalls $d",
+      "header": {
+        "id": 9,
+        "ok": {
+          "$d": [
+            [
+              "$x",
+              1
+            ]
+          ]
+        },
+        "blobs": []
+      },
+      "hex": "0000002a000000007b226964223a392c226f6b223a7b222464223a5b5b222478222c315d5d7d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 9,
+        "ok": {
+          "$x": 1
+        }
+      }
+    },
+    {
+      "name": "reply_bytes",
+      "direction": "vom Dienst",
+      "text": "Bytes als $b (Ton von read_rx)",
+      "header": {
+        "id": 10,
+        "ok": {
+          "$b": 0
+        },
+        "blobs": [
+          4
+        ]
+      },
+      "hex": "00000023000000047b226964223a31302c226f6b223a7b222462223a307d2c22626c6f6273223a5b345d7d0100ff7f",
+      "decoded": {
+        "id": 10,
+        "ok": {
+          "bytes": "0100ff7f"
+        }
+      }
+    },
+    {
+      "name": "reply_numpy_scalar",
+      "direction": "vom Dienst",
+      "text": "numpy-Zahl geht als gewoehnliche Zahl",
+      "header": {
+        "id": 11,
+        "ok": 0.5,
+        "blobs": []
+      },
+      "hex": "0000001d000000007b226964223a31312c226f6b223a302e352c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 11,
+        "ok": 0.5
+      }
+    },
+    {
+      "name": "error_refused",
+      "direction": "vom Dienst",
+      "text": "Fehlerantwort: Typ, urspruenglicher Typ, Text",
+      "header": {
+        "id": 12,
+        "err": {
+          "type": "RigRefused",
+          "original": "RigRefused",
+          "message": "unbekannte VFO-Stellung: 'x'"
+        },
+        "blobs": []
+      },
+      "hex": "00000071000000007b226964223a31322c22657272223a7b2274797065223a2252696752656675736564222c226f726967696e616c223a2252696752656675736564222c226d657373616765223a22756e62656b616e6e74652056464f2d5374656c6c756e673a20277827227d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 12,
+        "err": {
+          "type": "RigRefused",
+          "original": "RigRefused",
+          "message": "unbekannte VFO-Stellung: 'x'"
+        }
+      }
+    },
+    {
+      "name": "error_other",
+      "direction": "vom Dienst",
+      "text": "Typ ausserhalb von PASSED_EXCEPTIONS: kommt drueben als RigError mit 'original: message' an",
+      "header": {
+        "id": 13,
+        "err": {
+          "type": "ZeroDivisionError",
+          "original": "ZeroDivisionError",
+          "message": "division by zero"
+        },
+        "blobs": []
+      },
+      "hex": "00000073000000007b226964223a31332c22657272223a7b2274797065223a225a65726f4469766973696f6e4572726f72222c226f726967696e616c223a225a65726f4469766973696f6e4572726f72222c226d657373616765223a226469766973696f6e206279207a65726f227d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 13,
+        "err": {
+          "type": "ZeroDivisionError",
+          "original": "ZeroDivisionError",
+          "message": "division by zero"
+        }
+      }
+    },
+    {
+      "name": "get",
+      "direction": "zum Dienst",
+      "text": "Attribut lesen",
+      "header": {
+        "op": "get",
+        "name": "describe",
+        "id": 14,
+        "blobs": []
+      },
+      "hex": "00000031000000007b226f70223a22676574222c226e616d65223a226465736372696265222c226964223a31342c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "get",
+        "name": "describe",
+        "id": 14
+      }
+    },
+    {
+      "name": "names",
+      "direction": "zum Dienst",
+      "text": "Namensliste neu holen",
+      "header": {
+        "op": "names",
+        "id": 15,
+        "blobs": []
+      },
+      "hex": "00000021000000007b226f70223a226e616d6573222c226964223a31352c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "names",
+        "id": 15
+      }
+    },
+    {
+      "name": "audio_open",
+      "direction": "zum Dienst",
+      "text": "Ton oeffnen mit Rate",
+      "header": {
+        "op": "audio_open",
+        "rate": 16000,
+        "id": 16,
+        "blobs": []
+      },
+      "hex": "00000033000000007b226f70223a22617564696f5f6f70656e222c2272617465223a31363030302c226964223a31362c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "audio_open",
+        "rate": 16000,
+        "id": 16
+      }
+    },
+    {
+      "name": "audio_open_ok",
+      "direction": "vom Dienst",
+      "text": "Antwort: Griff und Senderate",
+      "header": {
+        "id": 16,
+        "ok": {
+          "handle": 1,
+          "tx_rate": 16000
+        },
+        "blobs": []
+      },
+      "hex": "00000036000000007b226964223a31362c226f6b223a7b2268616e646c65223a312c2274785f72617465223a31363030307d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 16,
+        "ok": {
+          "handle": 1,
+          "tx_rate": 16000
+        }
+      }
+    },
+    {
+      "name": "audio_read_rx",
+      "direction": "zum Dienst",
+      "text": "Ton lesen, wartet bis timeout",
+      "header": {
+        "op": "audio",
+        "h": 1,
+        "name": "read_rx",
+        "id": 17,
+        "args": [
+          0.1
+        ],
+        "blobs": []
+      },
+      "hex": "00000045000000007b226f70223a22617564696f222c2268223a312c226e616d65223a22726561645f7278222c226964223a31372c2261726773223a5b302e315d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "audio",
+        "h": 1,
+        "name": "read_rx",
+        "id": 17,
+        "args": [
+          0.1
+        ]
+      }
+    },
+    {
+      "name": "audio_write_tx",
+      "direction": "zum Dienst",
+      "text": "Sendeton mit Quittung (lokal)",
+      "header": {
+        "op": "audio",
+        "h": 1,
+        "name": "write_tx",
+        "id": 18,
+        "args": [
+          {
+            "$b": 0
+          },
+          16000
+        ],
+        "blobs": [
+          4
+        ]
+      },
+      "hex": "00000052000000047b226f70223a22617564696f222c2268223a312c226e616d65223a2277726974655f7478222c226964223a31382c2261726773223a5b7b222462223a307d2c31363030305d2c22626c6f6273223a5b345d7d00010203",
+      "decoded": {
+        "op": "audio",
+        "h": 1,
+        "name": "write_tx",
+        "id": 18,
+        "args": [
+          {
+            "bytes": "00010203"
+          },
+          16000
+        ]
+      }
+    },
+    {
+      "name": "audio_write_tx_nr",
+      "direction": "zum Dienst",
+      "text": "Sendeton ohne Quittung (im Netz): nr statt id",
+      "header": {
+        "op": "audio",
+        "h": 1,
+        "name": "write_tx",
+        "nr": true,
+        "args": [
+          {
+            "$b": 0
+          },
+          16000
+        ],
+        "blobs": [
+          4
+        ]
+      },
+      "hex": "00000054000000047b226f70223a22617564696f222c2268223a312c226e616d65223a2277726974655f7478222c226e72223a747275652c2261726773223a5b7b222462223a307d2c31363030305d2c22626c6f6273223a5b345d7d00010203",
+      "decoded": {
+        "op": "audio",
+        "h": 1,
+        "name": "write_tx",
+        "nr": true,
+        "args": [
+          {
+            "bytes": "00010203"
+          },
+          16000
+        ]
+      }
+    },
+    {
+      "name": "audio_close",
+      "direction": "zum Dienst",
+      "text": "Ton schliessen",
+      "header": {
+        "op": "audio",
+        "h": 1,
+        "name": "close",
+        "id": 19,
+        "blobs": []
+      },
+      "hex": "00000036000000007b226f70223a22617564696f222c2268223a312c226e616d65223a22636c6f7365222c226964223a31392c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "audio",
+        "h": 1,
+        "name": "close",
+        "id": 19
+      }
+    },
+    {
+      "name": "ping",
+      "direction": "zum Dienst",
+      "text": "Herzschlag (im Netz alle 0,5 s)",
+      "header": {
+        "op": "ping",
+        "id": 0,
+        "blobs": []
+      },
+      "hex": "0000001f000000007b226f70223a2270696e67222c226964223a302c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "ping",
+        "id": 0
+      }
+    },
+    {
+      "name": "ack",
+      "direction": "zum Dienst",
+      "text": "Sweep verarbeitet (im Netz), ohne id, ohne Antwort",
+      "header": {
+        "op": "ack",
+        "blobs": []
+      },
+      "hex": "00000017000000007b226f70223a2261636b222c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "ack"
+      }
+    },
+    {
+      "name": "sweep",
+      "direction": "vom Dienst",
+      "text": "Ereignis Wasserfall; Eigenschaften (low_hz ...) sind mit drin",
+      "header": {
+        "ev": "sweep",
+        "data": {
+          "$o": {
+            "center_hz": 10489750000.0,
+            "span_hz": 250000.0,
+            "points": {
+              "$b": 0
+            },
+            "scope_mode": "fixed",
+            "range_db": 60.0,
+            "out_of_range": false,
+            "beacons": {
+              "$t": [
+                {
+                  "$t": [
+                    "mitte",
+                    4
+                  ]
+                }
+              ]
+            },
+            "peaks": {
+              "$t": [
+                2,
+                3
+              ]
+            },
+            "s9_below_ref_db": 37.5,
+            "low_hz": 10489500000.0,
+            "high_hz": 10490000000.0,
+            "edges": {
+              "$t": [
+                10489500000.0,
+                10490000000.0
+              ]
+            },
+            "width_hz": 500000.0,
+            "hz_per_point": 62500.0
+          }
+        },
+        "blobs": [
+          8
+        ]
+      },
+      "hex": "0000017c000000087b226576223a227377656570222c2264617461223a7b22246f223a7b2263656e7465725f687a223a31303438393735303030302e302c227370616e5f687a223a3235303030302e302c22706f696e7473223a7b222462223a307d2c2273636f70655f6d6f6465223a226669786564222c2272616e67655f6462223a36302e302c226f75745f6f665f72616e6765223a66616c73652c22626561636f6e73223a7b222474223a5b7b222474223a5b226d69747465222c345d7d5d7d2c227065616b73223a7b222474223a5b322c335d7d2c2273395f62656c6f775f7265665f6462223a33372e352c226c6f775f687a223a31303438393530303030302e302c22686967685f687a223a31303439303030303030302e302c226564676573223a7b222474223a5b31303438393530303030302e302c31303439303030303030302e305d7d2c2277696474685f687a223a3530303030302e302c22687a5f7065725f706f696e74223a36323530302e307d7d2c22626c6f6273223a5b385d7d000cff8040010203",
+      "decoded": {
+        "ev": "sweep",
+        "data": {
+          "record": {
+            "center_hz": 10489750000.0,
+            "span_hz": 250000.0,
+            "points": {
+              "bytes": "000cff8040010203"
+            },
+            "scope_mode": "fixed",
+            "range_db": 60.0,
+            "out_of_range": false,
+            "beacons": {
+              "tuple": [
+                {
+                  "tuple": [
+                    "mitte",
+                    4
+                  ]
+                }
+              ]
+            },
+            "peaks": {
+              "tuple": [
+                2,
+                3
+              ]
+            },
+            "s9_below_ref_db": 37.5,
+            "low_hz": 10489500000.0,
+            "high_hz": 10490000000.0,
+            "edges": {
+              "tuple": [
+                10489500000.0,
+                10490000000.0
+              ]
+            },
+            "width_hz": 500000.0,
+            "hz_per_point": 62500.0
+          }
+        }
+      }
+    },
+    {
+      "name": "log",
+      "direction": "vom Dienst",
+      "text": "Ereignis Protokollzeile",
+      "header": {
+        "ev": "log",
+        "name": "plutotrx",
+        "level": 30,
+        "msg": "TX-Unterlauf",
+        "blobs": []
+      },
+      "hex": "00000049000000007b226576223a226c6f67222c226e616d65223a22706c75746f747278222c226c6576656c223a33302c226d7367223a2254582d556e7465726c617566222c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "ev": "log",
+        "name": "plutotrx",
+        "level": 30,
+        "msg": "TX-Unterlauf"
+      }
+    },
+    {
+      "name": "files",
+      "direction": "zum Dienst",
+      "text": "Dateien der MM-Bake auflisten",
+      "header": {
+        "op": "files",
+        "id": 20,
+        "blobs": []
+      },
+      "hex": "00000021000000007b226f70223a2266696c6573222c226964223a32302c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "files",
+        "id": 20
+      }
+    },
+    {
+      "name": "files_ok",
+      "direction": "vom Dienst",
+      "text": "Antwort: Name, Groesse, Zeit",
+      "header": {
+        "id": 20,
+        "ok": [
+          {
+            "name": "bild.jpg",
+            "size": 1234,
+            "mtime": 1762900000.5
+          }
+        ],
+        "blobs": []
+      },
+      "hex": "00000050000000007b226964223a32302c226f6b223a5b7b226e616d65223a2262696c642e6a7067222c2273697a65223a313233342c226d74696d65223a313736323930303030302e357d5d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 20,
+        "ok": [
+          {
+            "name": "bild.jpg",
+            "size": 1234,
+            "mtime": 1762900000.5
+          }
+        ]
+      }
+    },
+    {
+      "name": "file",
+      "direction": "zum Dienst",
+      "text": "Ein Stueck einer Datei (hoechstens 32 kB)",
+      "header": {
+        "op": "file",
+        "name": "bild.jpg",
+        "offset": 0,
+        "size": 32768,
+        "id": 21,
+        "blobs": []
+      },
+      "hex": "0000004a000000007b226f70223a2266696c65222c226e616d65223a2262696c642e6a7067222c226f6666736574223a302c2273697a65223a33323736382c226964223a32312c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "file",
+        "name": "bild.jpg",
+        "offset": 0,
+        "size": 32768,
+        "id": 21
+      }
+    },
+    {
+      "name": "threads",
+      "direction": "zum Dienst",
+      "text": "Rechenzeit je Faden",
+      "header": {
+        "op": "threads",
+        "id": 22,
+        "blobs": []
+      },
+      "hex": "00000023000000007b226f70223a2274687265616473222c226964223a32322c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "threads",
+        "id": 22
+      }
+    },
+    {
+      "name": "threads_ok",
+      "direction": "vom Dienst",
+      "text": "Antwort: Fadenname -> CPU-Sekunden",
+      "header": {
+        "id": 22,
+        "ok": {
+          "plutotrx-dsp": 12.5,
+          "plutotrx-rx": 1.25
+        },
+        "blobs": []
+      },
+      "hex": "00000042000000007b226964223a32322c226f6b223a7b22706c75746f7472782d647370223a31322e352c22706c75746f7472782d7278223a312e32357d2c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "id": 22,
+        "ok": {
+          "plutotrx-dsp": 12.5,
+          "plutotrx-rx": 1.25
+        }
+      }
+    },
+    {
+      "name": "shutdown",
+      "direction": "zum Dienst",
+      "text": "Rig schliessen und Sitzung beenden",
+      "header": {
+        "op": "shutdown",
+        "id": 23,
+        "blobs": []
+      },
+      "hex": "00000024000000007b226f70223a2273687574646f776e222c226964223a32332c22626c6f6273223a5b5d7d",
+      "decoded": {
+        "op": "shutdown",
+        "id": 23
+      }
+    }
+  ]
+}

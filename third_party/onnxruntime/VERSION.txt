@@ -1,0 +1,7 @@
+ONNX Runtime 1.32.0 (Microsoft), nur die Kopfdateien der C-API
+Quelle: NuGet-Paket Microsoft.ML.OnnxRuntime 1.32.0, build/native/include
+https://api.nuget.org/v3-flatcontainer/microsoft.ml.onnxruntime/1.32.0/microsoft.ml.onnxruntime.1.32.0.nupkg
+Lizenz: MIT, siehe LICENSE
+Geladen am 05.12.2026 mit Freigabe des Nutzers (das GitHub-Repo microsoft/onnxruntime antwortete 404).
+Die Bibliothek selbst (onnxruntime.dll / libonnxruntime.so / .dylib) liegt nicht im Repo, sondern
+in ../deps/onnxruntime-1.32.0/<plattform>; StyXmtr laedt sie zur Laufzeit (dsp/mic_denoiser.cpp).

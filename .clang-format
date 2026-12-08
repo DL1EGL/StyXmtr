@@ -1,0 +1,24 @@
+# The style of the existing code: 4 spaces, braces on the same line, access
+# specifiers at class level, 120 columns. Applies to src, tests and tools;
+# third_party and firmware keep their own. Run with tools/format.py.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 120
+AccessModifierOffset: -4
+PointerAlignment: Left
+NamespaceIndentation: None
+FixNamespaceComments: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLambdasOnASingleLine: All
+BreakTemplateDeclarations: Yes
+AlignOperands: Align
+PenaltyBreakAssignment: 100
+# Aligned end-of-line comments stay as they are written.
+AlignTrailingComments:
+  Kind: Leave
+# The order of includes matters in places (windows.h before setupapi.h).
+SortIncludes: Never
+SortUsingDeclarations: Never
+# String literals stay whole: lupdate and grep find them as written.
+BreakStringLiterals: false

@@ -1,0 +1,30 @@
+/* StyXmtr-Basisstil fuer Qt Widgets (hell).
+   Erzeugt von tools/gen_tokens.py, nicht von Hand aendern.
+
+   WICHTIG: StyXmtr selbst nutzt KEIN Stylesheet, sondern den Stil Fusion mit einer
+   Palette (siehe theme/StyleHelper.h). Dieses QSS gilt nur fuer die eigenen Elemente
+   unten, die Fusion nicht kennt. Knoepfe, Felder, Slider NIE ueber QSS faerben:
+   QSS schaltet Fusion fuer das Widget ab und das Aussehen weicht ab. Eingeschaltete
+   Tasten und PTT ueber die Palette faerben (StyleHelper::setButtonOn / setPtt). */
+
+QLabel[sxRole="dim"] { color: #63636f; }
+QLabel[sxRole="soft"] { color: #3c3c46; }
+QLabel[sxRole="good"] { color: #2f9653; }
+QLabel[sxRole="warn"] { color: #a56a10; }
+QLabel[sxRole="warnStrong"] { color: #d1373c; }
+QLabel[sxRole="hint"] { color: #63636f; font-size: 12px; }
+
+/* Section: Linie 1 px, Titel 13 px fett, links 8 px eingerueckt */
+QFrame[sxRole="sectionLine"] { background: #dcdce3; border: none; min-height: 1px; max-height: 1px; }
+QLabel[sxRole="sectionTitle"] { color: #1c1c22; font-size: 13px; font-weight: bold; margin-left: 8px; }
+
+/* Statuszeile 26 px, Grund shadow, Texte 12 px */
+QWidget[sxRole="statusBar"] { background: #d4d4dc; min-height: 26px; max-height: 26px; }
+QWidget[sxRole="statusBar"] QLabel { font-size: 12px; }
+QLabel[sxRole="onAir"] { color: #ffffff; background: #d1373c; font-size: 12px; font-weight: bold; padding: 2px; border-radius: 3px; }
+
+/* Grosse Frequenzanzeige */
+QLabel[sxRole="frequency"] { color: #9a6a00; font-family: Consolas, monospace; font-size: 40px; font-weight: bold; }
+
+/* Popups wie das Startfenster */
+QDialog[sxRole="popup"] { background: #ffffff; border: 1px solid #dcdce3; border-radius: 6px; }

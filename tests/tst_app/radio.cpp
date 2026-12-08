@@ -1,0 +1,451 @@
+// tst_app: Waterfall mapping, the radio on the synthetic transponder, the beacon.
+#include "tst_app.h"
+
+void TstApp::waterfallMapsColumnsToFrequency() {
+    app::WaterfallItem item;
+    item.setSize(QSizeF(1000, 400));
+    QCOMPARE(item.hzAt(500), 0.0);
+    QCOMPARE(item.levelAt(500), -1);
+
+    QByteArray points(2000, char(10));
+    points[1000] = static_cast<char>(static_cast<unsigned char>(150));
+    QSignalSpy edges(&item, &app::WaterfallItem::edgesChanged);
+    item.addSweep(points, 1'000.0, 3'000.0);
+    QCOMPARE(edges.count(), 1);
+    QCOMPARE(item.rows(), 1);
+    QCOMPARE(item.hzAt(0), 1'000.0);
+    QCOMPARE(item.hzAt(250), 1'500.0);
+    QCOMPARE(item.hzAt(1000), 3'000.0);
+    QCOMPARE(item.xOf(2'000.0), 500.0);
+    QCOMPARE(item.levelAt(500), 150); // column 1000 of 2000 lies under x 500
+    QCOMPARE(item.levelAt(499), 10);
+    // Same edges, new row: no new signal.
+    item.addSweep(points, 1'000.0, 3'000.0);
+    QCOMPARE(edges.count(), 1);
+    QCOMPARE(item.rows(), 2);
+    // Outside the range it is clamped to the edge.
+    QCOMPARE(item.hzAt(-50), 1'000.0);
+    QCOMPARE(item.hzAt(5000), 3'000.0);
+}
+
+// CENT: when tuning, the trace moves along, also in small steps that only add up to a
+// column together.
+void TstApp::waterfallFollowsTuning() {
+    app::WaterfallItem item;
+    item.setSize(QSizeF(1000, 400));
+    QByteArray peak(2000, char(10));
+    peak[1000] = static_cast<char>(static_cast<unsigned char>(150));
+    const QByteArray flat(2000, char(10));
+    // 1 Hz per column.
+    item.addSweep(peak, 0.0, 2'000.0);
+    const int strong = item.historyLevel(0, 1000);
+    QVERIFY(strong > item.historyLevel(0, 999));
+    // Tuned 100 Hz higher: the trace now stands 100 columns further left.
+    item.addSweep(flat, 100.0, 2'100.0);
+    QCOMPARE(item.historyLevel(1, 900), strong);
+    QVERIFY(item.historyLevel(1, 1000) < strong);
+    // The freed right edge is dark.
+    QCOMPARE(item.historyLevel(1, 1999), 0);
+    // Twice 0.4 columns: only the second time (0.8 -> 1) do the rows move.
+    item.addSweep(flat, 100.4, 2'100.4);
+    QCOMPARE(item.historyLevel(2, 900), strong);
+    item.addSweep(flat, 100.8, 2'100.8);
+    QCOMPARE(item.historyLevel(3, 899), strong);
+    // Tuned lower: back to the right.
+    item.addSweep(flat, 0.0, 2'000.0);
+    QCOMPARE(item.historyLevel(4, 1000), strong);
+}
+
+// Max Hold: per column the highest raw level, after the hold time the current one;
+// cleared on selecting it again, on a new span and on a new scale.
+void TstApp::waterfallHoldsPeaks() {
+    app::WaterfallItem item;
+    item.setSize(QSizeF(1000, 400));
+    QByteArray flat(2000, char(10));
+    QByteArray peak = flat;
+    peak[1000] = static_cast<char>(static_cast<unsigned char>(150));
+    // Off: no line.
+    item.addSweep(peak, 1'000.0, 3'000.0);
+    QCOMPARE(item.holdLevelAt(500), -1);
+    // Infinite: the peak stays, even when the signal is gone.
+    QSignalSpy changed(&item, &app::WaterfallItem::holdChanged);
+    item.setHoldMs(-1);
+    QCOMPARE(changed.count(), 1);
+    item.addSweep(peak, 1'000.0, 3'000.0);
+    item.addSweep(flat, 1'000.0, 3'000.0);
+    QCOMPARE(item.levelAt(500), 10);
+    QCOMPARE(item.holdLevelAt(500), 150);
+    QCOMPARE(item.holdLevelAt(499), 10);
+    // Selecting it again clears.
+    item.clearHold();
+    QCOMPARE(item.holdLevelAt(500), -1);
+    item.addSweep(flat, 1'000.0, 3'000.0);
+    QCOMPARE(item.holdLevelAt(500), 10);
+    // A new span clears.
+    item.addSweep(peak, 1'000.0, 3'000.0);
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 10);
+    // A new scale (ref. level or range) clears.
+    item.setHoldScale(QStringLiteral("0/60"));
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    item.setHoldScale(QStringLiteral("-10/60"));
+    QCOMPARE(item.holdLevelAt(500), -1);
+    // Hold time: after it the column jumps to the current level.
+    item.setHoldMs(50);
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 150);
+    QTest::qWait(80);
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 10);
+    // Off again: line gone.
+    item.setHoldMs(0);
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), -1);
+    // Smoothed: Max Hold takes the curve, not the raw image.
+    // Mean 0.3: upwards the new image counts 0.6, so 10 + 0.6 * 140 = 94.
+    QVERIFY(item.setProperty("smoothing", 0.3));
+    item.setHoldMs(-1);
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 150);
+    for (int i = 0; i < 40; ++i) { // the curve comes back to 10
+        item.addSweep(flat, 1'000.0, 4'000.0);
+    }
+    changed.clear();
+    item.setHoldSmoothed(true);
+    QCOMPARE(changed.count(), 1);
+    QCOMPARE(item.holdLevelAt(500), -1); // switching clears the line
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 94);
+    item.addSweep(flat, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 94);
+    item.setHoldSmoothed(false);
+    item.addSweep(peak, 1'000.0, 4'000.0);
+    QCOMPARE(item.holdLevelAt(500), 150);
+}
+
+void TstApp::radioOpensAndFollowsCommands() {
+    app::Radio radio(synthConfig(), {true, false});
+    QSignalSpy sweeps(&radio, &app::Radio::sweep);
+    radio.open();
+    QVERIFY(radio.busy());
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    QVERIFY2(radio.errorText().isEmpty(), qPrintable(radio.errorText()));
+    QVERIFY(!radio.busy());
+    QVERIFY(radio.frequencyHz() > 10.4e9);
+    QVERIFY(radio.tuningLowHz() < radio.frequencyHz() && radio.frequencyHz() < radio.tuningHighHz());
+    QCOMPARE(radio.mode(), QStringLiteral("USB"));
+    QVERIFY(!radio.rx().isEmpty());
+    QVERIFY(!radio.scope().isEmpty());
+    QTRY_VERIFY_WITH_TIMEOUT(sweeps.count() >= 5, 5000);
+
+    // Frequency, also outside the range.
+    const double dial = qo100::beaconMiddle().downlinkHz + 10'000.0;
+    radio.setFrequency(dial);
+    QCOMPARE(radio.frequencyHz(), dial);
+    // As in Python: in the scale of the display, not the uplink.
+    QCOMPARE(radio.txFrequencyHz(), dial);
+    radio.setFrequency(radio.tuningHighHz() + 50'000.0);
+    QVERIFY(!radio.errorText().isEmpty());
+    QCOMPARE(radio.frequencyHz(), dial);
+
+    // Tuning to the grid: from x.xx7 in 1 kHz steps.
+    radio.setFrequency(dial + 7.0);
+    radio.setStepHz(1000);
+    radio.tuneSteps(1);
+    QCOMPARE(radio.frequencyHz(), dial + 1000.0);
+    radio.setFrequency(dial + 7.0);
+    radio.tuneSteps(-1);
+    QCOMPARE(radio.frequencyHz(), dial);
+    radio.tuneSteps(-2);
+    QCOMPARE(radio.frequencyHz(), dial - 2000.0);
+    QVERIFY(radio.errorText().isEmpty());
+
+    // Mode and settings come back as the rig reports them.
+    radio.setMode(QStringLiteral("LSB"));
+    QCOMPARE(radio.mode(), QStringLiteral("LSB"));
+    radio.setRx(QStringLiteral("filter"), QStringLiteral("fil3"));
+    QCOMPARE(radio.rx().value(QStringLiteral("filter")).toString(), QStringLiteral("fil3"));
+    radio.setRx(QStringLiteral("af_gain"), 150.0); // QML delivers double
+    QCOMPARE(radio.rx().value(QStringLiteral("af_gain")).toInt(), 150);
+    radio.setScope(QStringLiteral("scope_span"), QStringLiteral("s25"));
+    QCOMPARE(radio.scope().value(QStringLiteral("scope_span")).toString(), QStringLiteral("s25"));
+    radio.setRx(QStringLiteral("filter"), QStringLiteral("fil9"));
+    QVERIFY(!radio.errorText().isEmpty());
+
+    // Audio arrives at the (null) sound card, level and status are running.
+    QVERIFY(radio.audio() != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.audio()->stats().played > 48'000 / 2, 5000);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.levelDbfs() > -299.0, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.status().contains(QStringLiteral("dsp_dropped")), 3000);
+    QCOMPARE(radio.status().value(QStringLiteral("dsp_dropped")).toLongLong(), 0LL);
+
+    // AF Mute: silent on the speaker, Recording still records the receive audio
+    // (it used to record silence).
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        app::Recorder* recorder = radio.recorder();
+        recorder->setFolder(dir.path());
+        recorder->setFormat(QStringLiteral("wav"));
+        radio.setRx(QStringLiteral("af_mute"), true);
+        QVERIFY(radio.audio()->afMuted());
+        recorder->toggleRecord();
+        QVERIFY(recorder->recordingNow());
+        QTest::qWait(1200);
+        recorder->toggleRecord();
+        QTRY_VERIFY_WITH_TIMEOUT(
+            recorder->state().value(QStringLiteral("note")).toString().startsWith(QStringLiteral("Gespeichert")), 5000);
+        const QString wav = recorder->state().value(QStringLiteral("file_path")).toString();
+        app::audiofile::Reader reader;
+        QCOMPARE(QString::fromStdString(reader.open(std::filesystem::path(wav.toStdU16String()), 48'000)), QString());
+        std::vector<std::int16_t> values(48'000);
+        const std::size_t got = reader.read(values.data(), values.size());
+        int peak = 0;
+        for (std::size_t i = 0; i < got; ++i) {
+            peak = std::max(peak, std::abs(int(values[i])));
+        }
+        // Not silent; no longer boosted.
+        QVERIFY2(got > 24'000 && peak > 300, qPrintable(QStringLiteral("%1 Werte, Spitze %2").arg(got).arg(peak)));
+        radio.setRx(QStringLiteral("af_mute"), false);
+        QVERIFY(!radio.audio()->afMuted());
+    }
+
+    // Volume behind the tap: the audio output applies AF gain, Recording at 10 % does not
+    // record 40 dB quieter than at 100 %. The synth signal varies over time by a few dB
+    // (measured: twice 100 % gave -8 dB), hence the wide limit; tst_rig checks it exactly.
+    {
+        const auto recordRms = [&radio](double afGain) {
+            QTemporaryDir dir;
+            app::Recorder* recorder = radio.recorder();
+            recorder->setFolder(dir.path());
+            recorder->setFormat(QStringLiteral("wav"));
+            radio.setRx(QStringLiteral("af_gain"), afGain);
+            recorder->toggleRecord();
+            QTest::qWait(1200);
+            recorder->toggleRecord();
+            if (!QTest::qWaitFor(
+                    [recorder] {
+                        return recorder->state()
+                            .value(QStringLiteral("note"))
+                            .toString()
+                            .startsWith(QStringLiteral("Gespeichert"));
+                    },
+                    5000)) {
+                return -1;
+            }
+            const QString wav = recorder->state().value(QStringLiteral("file_path")).toString();
+            app::audiofile::Reader reader;
+            if (!reader.open(std::filesystem::path(wav.toStdU16String()), 48'000).empty()) {
+                return -1;
+            }
+            std::vector<std::int16_t> values(48'000);
+            const std::size_t got = reader.read(values.data(), values.size());
+            double sum = 0.0; // RMS value: more stable than the peak of the synth signal
+            for (std::size_t i = got / 4; i < got; ++i) { // without the beginning
+                sum += double(values[i]) * double(values[i]);
+            }
+            return got > 4 ? int(std::sqrt(sum / double(got - got / 4))) : -1;
+        };
+        const int full = recordRms(100.0);
+        QCOMPARE(radio.audio()->volume(), 1.0);
+        const int low = recordRms(10.0);
+        QCOMPARE(radio.audio()->volume(), dsp::volumeFactor(10.0)); // 0.01 on the speaker
+        QVERIFY2(full > 30 && low > 30, qPrintable(QStringLiteral("%1 / %2").arg(full).arg(low)));
+        const double ratioDb = 20.0 * std::log10(double(low) / double(full));
+        QVERIFY2(std::abs(ratioDb) < 15.0,
+                 qPrintable(QStringLiteral("%1 dB (%2 / %3)").arg(ratioDb).arg(low).arg(full)));
+        radio.setRx(QStringLiteral("af_gain"), 150.0);
+    }
+
+    radio.close();
+    QVERIFY(!radio.connected());
+    radio.setFrequency(dial);
+    QVERIFY(!radio.errorText().isEmpty());
+}
+
+void TstApp::beaconStandsWhereItsFrequencySays() {
+    // Middle beacon (Manchester, 400 Bd) in the centre of a 10 kHz display.
+    // Cross-check: tuned 3 kHz off, it no longer stands in the centre.
+    app::Radio radio(synthConfig(), {false, true});
+    app::WaterfallItem item;
+    item.setSize(QSizeF(2000, 300));
+    item.setRadio(&radio);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("center"));
+    radio.setScope(QStringLiteral("scope_span"), QStringLiteral("s5"));
+    const double beacon = qo100::beaconMiddle().downlinkHz;
+
+    auto settle = [&](double vfo) {
+        radio.setFrequency(vfo);
+        // First a row with the new edges, then a few full averaging rounds.
+        QTRY_VERIFY_WITH_TIMEOUT(std::abs((item.lowHz() + item.highHz()) / 2.0 - vfo) < 1.0, 5000);
+        const int rows = item.rows();
+        QTRY_VERIFY_WITH_TIMEOUT(item.rows() >= rows + 4, 5000);
+    };
+
+    settle(beacon);
+    const double onBeacon = meanLevel(item, beacon - 200.0, beacon + 200.0);
+    const double beside = meanLevel(item, beacon + 3'000.0, beacon + 4'000.0);
+    QVERIFY2(onBeacon > beside + 20.0, qPrintable(QStringLiteral("Bake %1, daneben %2").arg(onBeacon).arg(beside)));
+
+    settle(beacon + 3'000.0);
+    const double centre = meanLevel(item, beacon + 2'800.0, beacon + 3'200.0);
+    const double nowAtBeacon = meanLevel(item, beacon - 200.0, beacon + 200.0);
+    QVERIFY2(nowAtBeacon > centre + 20.0, qPrintable(QStringLiteral("Bake %1, Mitte %2").arg(nowAtBeacon).arg(centre)));
+    radio.close();
+}
+
+// Roger peep: the button next to VOX shows the real state, and the selection under
+// Transmit follows the value, also after it was operated by hand. On again means
+// Quindar again. Transmit values need the TX enable; nothing is ever keyed.
+void TstApp::rogerPeepKeyKeepsQuindar() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    QSettings().remove(QStringLiteral("ui/window"));
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    app::Transmit* tx = radio.transmit();
+    QTRY_VERIFY_WITH_TIMEOUT(tx->available(), 5000);
+
+    auto* roger = window->findChild<QQuickItem*>(QStringLiteral("rogerButton"));
+    QVERIFY(roger != nullptr);
+    QVERIFY(!roger->property("checkable").toBool());
+    // Under Audio: a button like VOX and EQ, in lockstep with the button in the side bar.
+    QQuickItem* peepButton = findItem(window->contentItem(), QStringLiteral("rogerPeepButton"));
+    QVERIFY(peepButton != nullptr);
+
+    tx->setTx(QStringLiteral("roger_peep"), QStringLiteral("quindar"));
+    QTRY_VERIFY_WITH_TIMEOUT(roger->property("on").toBool(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(peepButton->property("checked").toBool(), 2000);
+    // The side bar button switches off ...
+    QVERIFY(QMetaObject::invokeMethod(roger, "clicked"));
+    QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("off"),
+                              2000);
+    QTRY_VERIFY_WITH_TIMEOUT(!roger->property("on").toBool(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(!peepButton->property("checked").toBool(), 2000);
+    // ... and the button under Audio on again: Quindar.
+    QVERIFY(QMetaObject::invokeMethod(peepButton, "clicked"));
+    QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("quindar"),
+                              2000);
+    QTRY_VERIFY_WITH_TIMEOUT(roger->property("on").toBool(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(peepButton->property("checked").toBool(), 2000);
+    // RX mute likewise under Audio.
+    QQuickItem* rxMute = findItem(window->contentItem(), QStringLiteral("rxMuteButton"));
+    QVERIFY(rxMute != nullptr);
+    const bool muteBefore = tx->settings().value(QStringLiteral("tx_rx_mute")).toBool();
+    rxMute->setProperty("checked", !muteBefore);
+    QVERIFY(QMetaObject::invokeMethod(rxMute, "clicked"));
+    QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("tx_rx_mute")).toBool(), !muteBefore, 2000);
+    tx->setTx(QStringLiteral("tx_rx_mute"), muteBefore);
+    QVERIFY(!tx->ptt());
+
+    // AF Mute in the data modes (the button used to latch but had no effect): locked there
+    // and without indication; free again in USB, the state is kept.
+    {
+        auto* afMute = window->findChild<QQuickItem*>(QStringLiteral("afMuteButton"));
+        QVERIFY(afMute != nullptr);
+        const QString modeBefore = radio.mode();
+        radio.setMode(QStringLiteral("USB"));
+        radio.setRx(QStringLiteral("af_mute"), true);
+        QTRY_VERIFY_WITH_TIMEOUT(afMute->property("muted").toBool() && afMute->isEnabled(), 2000);
+        for (const char* mode : {"USB-D", "CW-D"}) {
+            radio.setMode(QString::fromLatin1(mode));
+            QTRY_VERIFY_WITH_TIMEOUT(!afMute->isEnabled(), 3000);
+            QVERIFY2(!afMute->property("muted").toBool(), mode);
+            QVERIFY(!radio.audio() || !radio.audio()->afMuted()); // the audio goes to the program
+        }
+        radio.setMode(QStringLiteral("USB"));
+        QTRY_VERIFY_WITH_TIMEOUT(afMute->isEnabled() && afMute->property("muted").toBool(), 3000);
+        radio.setRx(QStringLiteral("af_mute"), false);
+        radio.setMode(modeBefore);
+    }
+
+    // Each slider centred under its button: mute depth under RX mute, peep level under
+    // roger peep.
+    {
+        const auto centreX = [window](QQuickItem* item) {
+            return item->mapToItem(window->contentItem(), QPointF(item->width() / 2.0, 0.0)).x();
+        };
+        // Search in the same Audio area as the buttons (there is one per layout).
+        QQuickItem* grid = rxMute->parentItem()->parentItem();
+        QVERIFY(grid == peepButton->parentItem()->parentItem());
+        QQuickItem* depth = findItem(grid, QStringLiteral("rxMuteDepth"));
+        QQuickItem* level = findItem(grid, QStringLiteral("rogerLevel"));
+        QVERIFY(depth != nullptr && level != nullptr);
+        QTest::qWait(300);
+        QVERIFY2(std::abs(centreX(depth) - centreX(rxMute)) < 1.5,
+                 qPrintable(QStringLiteral("%1 / %2, Knopf %3 breit, Streifen %4 breit, sichtbar %5")
+                                .arg(centreX(depth))
+                                .arg(centreX(rxMute))
+                                .arg(rxMute->width())
+                                .arg(depth->parentItem()->width())
+                                .arg(rxMute->isVisible())));
+        QVERIFY2(std::abs(centreX(level) - centreX(peepButton)) < 1.5,
+                 qPrintable(QStringLiteral("%1 / %2").arg(centreX(level)).arg(centreX(peepButton))));
+        // The headings separate, each left-aligned above its button.
+        const auto leftX = [window](QQuickItem* item) {
+            return item->mapToItem(window->contentItem(), QPointF(0.0, 0.0)).x();
+        };
+        QQuickItem* muteHeading = findItem(grid, QStringLiteral("rxMuteHeading"));
+        QQuickItem* peepHeading = findItem(grid, QStringLiteral("rogerPeepHeading"));
+        QVERIFY(muteHeading != nullptr && peepHeading != nullptr);
+        QCOMPARE(peepHeading->property("text").toString(), QStringLiteral("Roger-Peep"));
+        QVERIFY(std::abs(leftX(muteHeading) - leftX(rxMute)) < 1.5);
+        QVERIFY2(std::abs(leftX(peepHeading) - leftX(peepButton)) < 1.5,
+                 qPrintable(QStringLiteral("%1 / %2").arg(leftX(peepHeading)).arg(leftX(peepButton))));
+        // In no language does the heading run past its button into "Roger-Peep"
+        // ("RX mute on transmit" was too long). If the system font is wider (Pi), it wraps;
+        // it is never drawn wider than the button.
+        auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+        QVERIFY(translations != nullptr);
+        // Even if a check aborts: back to German afterwards, otherwise the following tests
+        // fail too.
+        const auto backToGerman = qScopeGuard([translations] {
+            translations->setProperty("language", QStringLiteral("de"));
+            QCoreApplication::processEvents();
+        });
+        for (const char* language : {"de", "en", "es", "fr", "it", "pt"}) {
+            translations->setProperty("language", QString::fromLatin1(language));
+            QCoreApplication::processEvents();
+            for (QQuickItem* heading : {muteHeading, peepHeading}) {
+                QQuickItem* button = heading == muteHeading ? rxMute : peepButton;
+                const qreal drawn = heading->property("contentWidth").toReal();
+                QVERIFY2(heading->width() <= button->width() + 0.5 && drawn <= button->width() + 0.5,
+                         qPrintable(QStringLiteral("%1: \"%2\" %3 px (Zeile %4 px), Knopf %5 px")
+                                        .arg(QLatin1String(language))
+                                        .arg(heading->property("text").toString())
+                                        .arg(drawn)
+                                        .arg(heading->implicitWidth())
+                                        .arg(button->width())));
+            }
+        }
+    }
+
+    // The preset list shows the preset that applies, also after a selection in the list;
+    // changed by hand it shows "– Preset –" again.
+    {
+        auto* box = findItem(window->contentItem(), QStringLiteral("eqPresetBox"));
+        QVERIFY(box != nullptr);
+        tx->eqFlat();
+        QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Flat"), 2000);
+        QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
+        tx->setEqGain(2, 6.0);
+        QTRY_COMPARE_WITH_TIMEOUT(box->property("currentIndex").toInt(), -1, 2000);
+        QVERIFY(box->property("displayText").toString() != QStringLiteral("Flat"));
+        tx->eqFlat();
+        QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Flat"), 2000);
+    }
+
+    tx->setTx(QStringLiteral("roger_peep"), QStringLiteral("off"));
+    radio.close();
+    QSettings().remove(QStringLiteral("tx/roger_peep"));
+}

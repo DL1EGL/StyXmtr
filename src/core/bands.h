@@ -1,0 +1,55 @@
+// The Pluto's direct bands (2 m to 13 cm) and reception outside of QO-100.
+// Port of plutotrx/bands.py (the Python predecessor in the AdalmPluto project).
+//
+// On QO-100, reception runs through the LNB and the LO sits fixed next to the
+// transponder. On a direct band, the displayed frequency is the one at the
+// antenna; the LO follows when the frequency leaves its window, and the band
+// edges apply instead of the transponder band plan.
+#pragma once
+
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace styxmtr::bands {
+
+inline constexpr double kLoOffsetFraction = 0.2;
+inline constexpr double kReachFraction = 0.4;
+inline constexpr double kEdgeMarginHz = 15'000.0;
+inline constexpr long long kRxLowHz = 70'000'000;
+inline constexpr long long kRxHighHz = 6'000'000'000;
+inline constexpr long long kQo100RxLowHz = 10'000'000'000;
+inline constexpr long long kQo100RxHighHz = 10'500'000'000;
+
+struct DirectBand {
+    std::string key;
+    long long lowHz = 0;
+    long long highHz = 0;
+    long long startHz = 0;
+    bool contains(double hz) const { return double(lowHz) <= hz && hz <= double(highHz); }
+    std::string label() const;
+    bool operator==(const DirectBand& other) const { return key == other.key; }
+};
+
+const std::vector<DirectBand>& directBands();
+const DirectBand& generalCoverage();
+
+// The band on which the Pluto transmits directly, or nothing.
+std::optional<DirectBand> directBand(double hz);
+// The band for receiving: a direct one, otherwise general coverage 70 MHz to 6 GHz.
+std::optional<DirectBand> receiveBand(double hz);
+std::string receiveRangeText();
+// Throws std::out_of_range for an unknown key.
+const DirectBand& bandByKey(const std::string& key);
+bool isQo100(double hz);
+std::string knownBandsText();
+// Two LO positions: below the frequency (preferred) and mirrored above it.
+std::pair<double, double> loChoices(double hz, const DirectBand& band, double rateHz);
+double planLo(double hz, const DirectBand& band, double rateHz);
+bool loFits(double hz, double loHz, double rateHz, double guardHz);
+std::pair<double, double> occupiedHz(const std::string& mode);
+// Reason why transmitting is not allowed here; empty = allowed.
+std::optional<std::string> txVeto(double hz, const std::string& mode = "USB");
+
+} // namespace styxmtr::bands

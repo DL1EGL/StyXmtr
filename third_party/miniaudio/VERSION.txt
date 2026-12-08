@@ -1,0 +1,4 @@
+miniaudio v0.11.22 (2025-02-24)
+https://raw.githubusercontent.com/mackron/miniaudio/0.11.22/miniaudio.h
+Lizenz: Public Domain oder MIT-0, siehe Ende von miniaudio.h
+Geladen am 13.11.2026 mit Freigabe des Nutzers.

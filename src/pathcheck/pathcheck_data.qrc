@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/pathcheck">
+        <file alias="sprache_de.wav">data/sprache_de.wav</file>
+    </qresource>
+</RCC>

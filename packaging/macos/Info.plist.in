@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- StyXmtr fuer macOS (15.11.2026). Die Texte erklaeren, wofuer macOS fragt:
+     Mikrofon zum Senden, lokales Netz fuer Pluto, PlutoTRX-Dienst und rigctld. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>de</string>
+    <key>CFBundleDisplayName</key>
+    <string>StyXmtr</string>
+    <key>CFBundleExecutable</key>
+    <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
+    <key>CFBundleIconFile</key>
+    <string>styxmtr.icns</string>
+    <key>CFBundleIdentifier</key>
+    <string>de.dl1egl.styxmtr</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>StyXmtr</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
+    <key>CFBundleVersion</key>
+    <string>${MACOSX_BUNDLE_BUNDLE_VERSION}</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>13.3</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSRequiresAquaSystemAppearance</key>
+    <false/>
+    <key>NSHumanReadableCopyright</key>
+    <string>StyXmtr - SDR für ADALM-Pluto und QO-100, DL1EGL</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>StyXmtr schickt Ihre Stimme beim Senden über den Pluto, und Datenprogramme wie WSJT-X kommen über eine Soundkarte herein.</string>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>StyXmtr erreicht den Pluto über das lokale Netz und verbindet sich mit einem PlutoTRX-Dienst, etwa auf einem Raspberry Pi.</string>
+    <key>NSBonjourServices</key>
+    <array>
+        <string>_plutotrx._tcp</string>
+    </array>
+</dict>
+</plist>

@@ -1,0 +1,655 @@
+// tst_app: Layout 2, the S-meter and the manual screenshots.
+#include "tst_app.h"
+
+// Layout 2 (requested by a user): exactly one display at the top, below it the control
+// areas, any number of them, in an area that scrolls by itself.
+void TstApp::layoutTwo() {
+    QSettings().remove(QStringLiteral("ui"));
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->resize(1600, 1000); // a window of the usual screen height
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme != nullptr);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setFrequency(qo100::beaconMiddle().downlinkHz + 50'000.0);
+
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    const auto click = [&](const char* name) {
+        QQuickItem* button = item(name);
+        QVERIFY2(button != nullptr, name);
+        QMetaObject::invokeMethod(button, "clicked");
+    };
+    const auto shown = [&](const char* name) {
+        QQuickItem* section = item(name);
+        return section != nullptr && section->isVisible();
+    };
+
+    QVERIFY(item("sectionButtons")->isVisible());
+    QVERIFY(!item("area2")->isVisible());
+    // Memory buttons: a long press stores frequency and mode like Set, without tuning
+    // afterwards; Set stays.
+    {
+        QQuickItem* keys = item("memoryKeys");
+        QVERIFY(keys != nullptr);
+        QList<QQuickItem*> mem;
+        std::function<void(QQuickItem*)> collect = [&](QQuickItem* from) {
+            for (QQuickItem* c : from->childItems()) {
+                if (c->objectName() == QLatin1String("memoryKey")) {
+                    mem << c;
+                }
+                collect(c);
+            }
+        };
+        collect(keys);
+        QVERIFY(mem.size() >= 10);
+        std::sort(mem.begin(), mem.end(), [](QQuickItem* a, QQuickItem* b) {
+            return a->property("text").toString().mid(1).section(QLatin1Char(' '), 0, 0).toInt() <
+                   b->property("text").toString().mid(1).section(QLatin1Char(' '), 0, 0).toInt();
+        });
+        const auto slotHz = [&](int index) {
+            const QJsonArray slots =
+                QJsonDocument::fromJson(
+                    keys->property("store").value<QObject*>()->property("slots").toString().toUtf8())
+                    .array();
+            return index < slots.size() && slots[index].isObject()
+                       ? std::llround(slots[index].toObject().value(QStringLiteral("hz")).toDouble())
+                       : 0LL;
+        };
+        const qlonglong first = std::llround(radio.frequencyHz());
+        // Filter and NR are stored too.
+        radio.setRx(QStringLiteral("filter"), QStringLiteral("fil3"));
+        radio.setRx(QStringLiteral("filter_width"), 1700);
+        radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("omlsa"));
+        radio.setRx(QStringLiteral("nr_level"), 70);
+        QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_level")).toInt(), 70);
+        QVERIFY(mem[1]->property("enabled").toBool()); // operable even when empty
+        QMetaObject::invokeMethod(mem[1], "pressed");
+        QMetaObject::invokeMethod(mem[1], "pressAndHold");
+        QMetaObject::invokeMethod(mem[1], "clicked"); // release
+        QCOMPARE(slotHz(1), first);
+        QCOMPARE(std::llround(radio.frequencyHz()), first);
+        radio.setFrequency(double(first + 20'000));
+        QTRY_COMPARE(std::llround(radio.frequencyHz()), first + 20'000);
+        radio.setRx(QStringLiteral("filter"), QStringLiteral("fil1"));
+        radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
+        radio.setRx(QStringLiteral("nr_level"), 20);
+        QTRY_COMPARE(radio.rx().value(QStringLiteral("filter")).toString(), QStringLiteral("fil1"));
+        QMetaObject::invokeMethod(mem[1], "pressed");
+        QMetaObject::invokeMethod(mem[1], "clicked"); // a short click tunes
+        QTRY_COMPARE(std::llround(radio.frequencyHz()), first);
+        QTRY_COMPARE(radio.rx().value(QStringLiteral("filter")).toString(), QStringLiteral("fil3"));
+        QTRY_COMPARE(radio.rx().value(QStringLiteral("filter_width")).toInt(), 1700);
+        QCOMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("omlsa"));
+        QCOMPARE(radio.rx().value(QStringLiteral("nr_level")).toInt(), 70);
+        // Set still exists: Set, then a button.
+        radio.setFrequency(double(first + 40'000));
+        QTRY_COMPARE(std::llround(radio.frequencyHz()), first + 40'000);
+        keys->setProperty("armed", true);
+        QMetaObject::invokeMethod(mem[2], "pressed");
+        QMetaObject::invokeMethod(mem[2], "clicked");
+        QCOMPARE(slotHz(2), first + 40'000);
+        QVERIFY(!keys->property("armed").toBool());
+        QVERIFY(item("memorySet") != nullptr);
+        // A short click on an empty button does nothing.
+        QMetaObject::invokeMethod(mem[4], "pressed");
+        QMetaObject::invokeMethod(mem[4], "clicked");
+        QCOMPARE(slotHz(4), 0LL);
+        QCOMPARE(std::llround(radio.frequencyHz()), first + 40'000);
+        // With the mouse: press, hold, release.
+        const QPoint at = mem[3]->mapToScene(QPointF(mem[3]->width() / 2, mem[3]->height() / 2)).toPoint();
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, at);
+        QTest::qWait(1200);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, at);
+        QTRY_COMPARE(slotHz(3), first + 40'000);
+        QCOMPARE(std::llround(radio.frequencyHz()), first + 40'000);
+        // Clr: short, then a button - only that one is empty; long - all.
+        const auto centerOf = [](QQuickItem* it) {
+            return it->mapToScene(QPointF(it->width() / 2, it->height() / 2)).toPoint();
+        };
+        QQuickItem* clear = item("memoryClear");
+        QVERIFY(clear != nullptr);
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, centerOf(clear));
+        QTRY_VERIFY(keys->property("clearArmed").toBool());
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, centerOf(mem[2]));
+        QTRY_COMPARE(slotHz(2), 0LL);
+        QCOMPARE(slotHz(1), first);
+        QCOMPARE(slotHz(3), first + 40'000);
+        QVERIFY(!keys->property("clearArmed").toBool());
+        QCOMPARE(std::llround(radio.frequencyHz()), first + 40'000); // not tuned
+        QTest::mousePress(window, Qt::LeftButton, Qt::NoModifier, centerOf(clear));
+        QTest::qWait(1200);
+        QTest::mouseRelease(window, Qt::LeftButton, Qt::NoModifier, centerOf(clear));
+        QTRY_COMPARE(slotHz(1), 0LL);
+        QCOMPARE(slotHz(3), 0LL);
+        QVERIFY(!keys->property("clearArmed").toBool());
+        radio.setFrequency(double(first));
+    }
+    // Layout 1: the tabs of the device controls switch individually instead of replacing
+    // each other.
+    {
+        const auto layout1Button = [&](const QString& text) -> QQuickItem* {
+            for (QQuickItem* child : item("sectionButtons")->childItems()) {
+                if (child->objectName() == QLatin1String("sectionButton") &&
+                    child->property("text").toString() == text) {
+                    return child;
+                }
+            }
+            return nullptr;
+        };
+        QTRY_VERIFY(layout1Button(QStringLiteral("Beacon sync")) != nullptr);
+        for (const char* text : {"Beacon sync", "Receive", "Transmit"}) {
+            QQuickItem* button = layout1Button(QString::fromUtf8(text));
+            QVERIFY2(button != nullptr, text);
+            QMetaObject::invokeMethod(button, "clicked");
+        }
+        for (const char* name : {"tab1_beaconPanel", "tab1_rxPanel", "tab1_txPanel"}) {
+            QTRY_VERIFY2(shown(name), name);
+        }
+        QVERIFY(!item("rigControlsSection")->isVisible());
+        if (!qEnvironmentVariable("STYXMTR_SHOT_DIR").isEmpty()) {
+            QTest::qWait(500);
+            window->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT_DIR") + QStringLiteral("/layout1_tabs.png"));
+        }
+        QQuickItem* txTitle = findItem(item("tab1_txPanel"), QStringLiteral("sectionTitle"));
+        QVERIFY(txTitle != nullptr && txTitle->isVisible());
+        QMetaObject::invokeMethod(layout1Button(QStringLiteral("Receive")), "clicked");
+        QTRY_VERIFY(!shown("tab1_rxPanel"));
+        QVERIFY(shown("tab1_beaconPanel") && shown("tab1_txPanel"));
+        QVERIFY(layout1Button(QStringLiteral("Beacon sync"))->property("checked").toBool());
+        QVERIFY(!layout1Button(QStringLiteral("Receive"))->property("checked").toBool());
+        for (const char* text : {"Beacon sync", "Transmit"}) {
+            QMetaObject::invokeMethod(layout1Button(QString::fromUtf8(text)), "clicked");
+        }
+        QTRY_VERIFY(!shown("tab1_beaconPanel") && !shown("tab1_txPanel"));
+        // Recording also in layout 1, with both rows.
+        QQuickItem* recording = layout1Button(QStringLiteral("Recording"));
+        QVERIFY(recording != nullptr);
+        QMetaObject::invokeMethod(recording, "clicked");
+        QTRY_VERIFY(shown("recordingSection"));
+        for (const char* name : {"recordButton", "iqRecordButton"}) {
+            QQuickItem* button = findItem(item("recordingSection"), QString::fromLatin1(name));
+            QVERIFY2(button != nullptr && button->isVisible(), name);
+        }
+        QMetaObject::invokeMethod(recording, "clicked");
+        QTRY_VERIFY(!shown("recordingSection"));
+    }
+    // MM beacon: MER plot 25 % wider, the hint stays inside the plot area.
+    // A panel of its own at the top of the window: freshly created, so still without MER.
+    {
+        QQmlComponent component(&engine);
+        component.setData("import QtQuick; import StyxMTR; MmBeaconPanel { z: 100; width: 1200 }", QUrl());
+        std::unique_ptr<QObject> created(
+            component.createWithInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}}));
+        auto* mm = qobject_cast<QQuickItem*>(created.get());
+        QVERIFY2(mm != nullptr, qPrintable(component.errorString()));
+        mm->setParentItem(window->contentItem());
+        QQuickItem* plot = findItem(mm, QStringLiteral("mmMerPlot"));
+        QQuickItem* hint = findItem(mm, QStringLiteral("mmMerHint"));
+        QVERIFY(plot && hint);
+        QTRY_COMPARE(plot->width(), 319.0);
+        QVERIFY(hint->isVisible());
+        QVERIFY(hint->x() >= 46);
+        QVERIFY(hint->x() + hint->width() <= plot->width() - 6);
+        QVERIFY(hint->property("contentWidth").toDouble() <= hint->width() + 0.5);
+        QVERIFY(hint->y() >= 6 && hint->y() + hint->height() <= plot->height() - 18);
+        const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
+        if (!shots.isEmpty()) {
+            QTest::qWait(300);
+            const QSharedPointer<QQuickItemGrabResult> grab = mm->grabToImage();
+            QVERIFY(grab);
+            QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+            QVERIFY(ready.wait(3000));
+            grab->image().save(shots + QStringLiteral("/mmbeacon.png"));
+        }
+    }
+    store->setProperty("layout", 2);
+    QTRY_VERIFY(item("area2")->isVisible());
+    QVERIFY(!item("sectionButtons")->isVisible());
+    QVERIFY(!item("rigControlsSection")->isVisible());
+    QTRY_VERIFY(item("area1Button_beacon") != nullptr); // on QO-100 with beacon
+    // The buttons stand above the areas, no longer in the side bar under PTT.
+    QQuickItem* sidebar = item("sidebar");
+    QVERIFY(findItem(sidebar, QStringLiteral("area1Button_detail")) == nullptr);
+    QVERIFY(findItem(sidebar, QStringLiteral("area2Button_rxPanel")) == nullptr);
+    QVERIFY(item("area1Buttons")->isVisible() && item("area2Buttons")->isVisible());
+    // The button bar of area 2 does not scroll: it lies above the scroll area.
+    QTRY_VERIFY(item("area2Buttons")->mapToScene(QPointF(0, 0)).y() < item("area2")->mapToScene(QPointF(0, 0)).y());
+
+    // Area 1: the buttons replace each other, at most one display is ever on.
+    click("area1Button_detail");
+    QTRY_VERIFY(shown("area1_detail"));
+    click("area1Button_sMeter");
+    QTRY_VERIFY(shown("area1_sMeter"));
+    QVERIFY(!shown("area1_detail"));
+    click("area1Button_beacon");
+    QTRY_VERIFY(shown("area1_beacon"));
+    QVERIFY(!shown("area1_sMeter"));
+    QVERIFY(item("area1Button_beacon")->property("checked").toBool());
+    QVERIFY(!item("area1Button_sMeter")->property("checked").toBool());
+    // All displays in area 1 equally tall: once through all of them, then each measures the
+    // same height, also the lower S-meter plot and beacon sync. The S-meter plot grows
+    // along with it.
+    QVector<double> heights;
+    double plotBefore = -1;
+    for (int round = 0; round < 2; ++round) {
+        heights.clear();
+        for (const char* key : {"beacon", "detail", "sMeter"}) {
+            QQuickItem* b = item(QByteArray("area1Button_").append(key).constData());
+            QVERIFY2(b != nullptr, key);
+            if (!b->property("checked").toBool()) {
+                QMetaObject::invokeMethod(b, "clicked");
+            }
+            QTRY_VERIFY(shown(QByteArray("area1_").append(key).constData()));
+            QTest::qWait(300);
+            heights.append(item(QByteArray("area1_").append(key).constData())->height());
+            if (round == 0 && std::string(key) == "sMeter") {
+                plotBefore = item("smeterPlot")->height();
+            }
+        }
+    }
+    QVERIFY2(heights[0] == heights[1] && heights[1] == heights[2],
+             qPrintable(QStringLiteral("%1 %2 %3").arg(heights[0]).arg(heights[1]).arg(heights[2])));
+    QQuickItem* stretched = findItem(item("area1_sMeter"), QStringLiteral("smeterPlot"));
+    QVERIFY(stretched != nullptr);
+    QVERIFY2(stretched->height() > 146,
+             qPrintable(QString::number(stretched->height()))); // stretched to the height of Detail
+    Q_UNUSED(plotBefore);
+    if (!qEnvironmentVariable("STYXMTR_SHOT_DIR").isEmpty()) {
+        window->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT_DIR") + QStringLiteral("/layout2_smeter.png"));
+    }
+    click("area1Button_beacon");
+    QTRY_VERIFY(shown("area1_beacon"));
+    click("area1Button_beacon");
+    QTRY_VERIFY(!shown("area1_beacon"));
+    // The waterfall belongs to the controls (area 2), not to the displays.
+    QVERIFY(item("area1Button_scope") == nullptr);
+    QVERIFY(item("area2Button_scopePanel") != nullptr);
+    click("area1Button_detail");
+    QTRY_VERIFY(shown("area1_detail"));
+
+    // Area 2: each button on its own; with many open the area scrolls.
+    for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "scopePanel"}) {
+        click(QByteArray("area2Button_").append(key).constData());
+    }
+    for (const char* key :
+         {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "scopePanel", "memories", "voiceKeyer"}) {
+        QTRY_VERIFY2(shown(QByteArray("area2_").append(key).constData()), key);
+    }
+    // Area 2 has headings per sub-area, area 1 does not.
+    QQuickItem* rxTitle = findItem(item("area2_rxPanel"), QStringLiteral("sectionTitle"));
+    QVERIFY(rxTitle != nullptr && rxTitle->isVisible());
+    QCOMPARE(rxTitle->property("text").toString(), QStringLiteral("Empfang"));
+    QQuickItem* detailTitle = findItem(item("area1_detail"), QStringLiteral("sectionTitle"));
+    QVERIFY(detailTitle == nullptr || !detailTitle->isVisible());
+    QQuickItem* bar = item("area2Bar");
+    QVERIFY(bar != nullptr);
+    QTRY_VERIFY(bar->property("size").toDouble() < 0.95);
+    QVERIFY(item("area2")->property("rightPadding").toDouble() >= bar->width());
+    // Visible on overflow, without the mouse over it.
+    QCOMPARE(bar->property("policy").toInt(), 2); // ScrollBar.AlwaysOn
+    QTRY_VERIFY(bar->opacity() > 0.99);
+    // Area 2 fills the rest of the window: flush with the bottom of the window.
+    QQuickItem* area = item("area2");
+    const QPointF bottom = area->mapToScene(QPointF(0, area->height()));
+    qInfo() << "area2 y" << area->mapToScene(QPointF(0, 0)).y() << "h" << area->height() << "bottom" << bottom.y()
+            << "window" << window->height();
+    // Every sub-area as tall as its content: Receive, Transmit and Waterfall used to be 213
+    // px tall each, their content ended at 100, 150 and 133 px.
+    // Measured is the bottom edge of the lowest visible control.
+    QTest::qWait(800);
+    for (const char* key :
+         {"audioPanel", "rxPanel", "memories", "txPanel", "tune", "voiceKeyer", "recordingPanel", "scopePanel"}) {
+        QQuickItem* sec = item(QByteArray("area2_").append(key).constData());
+        double lowest = 0;
+        std::function<void(QQuickItem*)> walk = [&](QQuickItem* it) {
+            for (QQuickItem* c : it->childItems()) {
+                if (!c->isVisible() || c->height() <= 0 || c->width() <= 0) {
+                    continue;
+                }
+                const QString cls = QString::fromLatin1(c->metaObject()->className());
+                const bool leaf = c->childItems().isEmpty() || cls.contains(QStringLiteral("Label")) ||
+                                  cls.contains(QStringLiteral("Button")) || cls.contains(QStringLiteral("Slider")) ||
+                                  cls.contains(QStringLiteral("ComboBox")) ||
+                                  cls.contains(QStringLiteral("Canvas"))
+                                  // A setter row counts in full: the check box sits centred
+                                  // in its row (Squelch at the bottom of Receive).
+                                  || cls.startsWith(QStringLiteral("CtlCheck"));
+                if (leaf) {
+                    lowest = std::max(lowest, c->mapToItem(sec, QPointF(0, c->height())).y());
+                } else {
+                    walk(c);
+                }
+            }
+        };
+        walk(sec);
+        QVERIFY2(
+            sec->height() - lowest <= 12,
+            qPrintable(QStringLiteral("%1: Bereich %2 px, Inhalt bis %3 px").arg(key).arg(sec->height()).arg(lowest)));
+    }
+    QVERIFY2(bottom.y() <= window->height() && bottom.y() > window->height() - 60,
+             qPrintable(QString::number(bottom.y())));
+    // Recording has two rows: audio and I/Q.
+    for (const char* name : {"recordButton", "iqRecordButton", "iqPlayButton", "iqFileButton"}) {
+        auto* button = item("area2_recordingPanel")->findChild<QQuickItem*>(QLatin1String(name));
+        QVERIFY2(button != nullptr && button->isVisible(), name);
+    }
+    QTest::qWait(400);
+    const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        window->grabWindow().save(shots + QStringLiteral("/layout2.png"));
+        const QSharedPointer<QQuickItemGrabResult> grab = item("area2_recordingPanel")->grabToImage();
+        QVERIFY(grab);
+        QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+        QVERIFY(ready.wait(3000));
+        grab->image().save(shots + QStringLiteral("/recording.png"));
+        const QSharedPointer<QQuickItemGrabResult> tuneGrab = item("area2_tune")->grabToImage();
+        QVERIFY(tuneGrab);
+        QSignalSpy tuneReady(tuneGrab.data(), &QQuickItemGrabResult::ready);
+        QVERIFY(tuneReady.wait(3000));
+        tuneGrab->image().save(shots + QStringLiteral("/tune.png"));
+    }
+    // Tune: the signal buttons keep one fixed width in the full-width area 2, like the
+    // combo boxes of the Bandscope section; they do not grow with the window.
+    {
+        QQuickItem* tune = item("area2_tune");
+        const auto widthOf = [&](const char* name) {
+            QQuickItem* it = findItem(tune, QString::fromLatin1(name));
+            return it ? it->width() : -1.0;
+        };
+        const qreal width = widthOf("tuneSineButton");
+        qInfo() << "tune buttons" << width << "area" << tune->width();
+        QVERIFY2(width >= 96 && width < 160, qPrintable(QString::number(width)));
+        for (const char* name : {"tuneSine50Button", "tuneSine25Button", "tuneTwoToneButton", "tunePulseButton",
+                                 "tuneNoiseButton", "tuneSpeechButton"}) {
+            QCOMPARE(widthOf(name), width);
+        }
+        // In a wide window (2000 px) they used to stretch to a third of the row each.
+        const QSize keep = window->size();
+        window->resize(1900, keep.height());
+        QTRY_COMPARE(window->width(), 1900);
+        QTRY_VERIFY(tune->width() > 1500);
+        QTest::qWait(300);
+        qInfo() << "tune buttons wide" << widthOf("tuneSineButton") << "area" << tune->width();
+        QCOMPARE(widthOf("tuneSineButton"), width);
+        QCOMPARE(widthOf("tuneSpeechButton"), width);
+        window->resize(keep);
+        QTRY_COMPARE(window->size(), keep);
+    }
+    // The detail view adapts to the width like the main waterfall: at a window width of
+    // 1260 px the halves lay on top of each other and the right one reached under the side
+    // bar.
+    {
+        const QSize keep = window->size();
+        window->resize(1260, 1000);
+        QQuickItem* dv = findItem(item("area1_detail"), QStringLiteral("detailView"));
+        QVERIFY(dv != nullptr);
+        // Only check once the window has the new width and is laid out again.
+        QTRY_COMPARE(window->width(), 1260);
+        QTRY_VERIFY(dv->width() < 1000);
+        QTest::qWait(300);
+        const auto rect = [&](const char* name) {
+            QQuickItem* it = findItem(dv, QString::fromLatin1(name));
+            return it ? it->mapRectToScene(QRectF(0, 0, it->width(), it->height())) : QRectF();
+        };
+        // Too narrow for the full labels: one row, labels shortened, values not shortened.
+        QQuickItem* audioControls = findItem(dv, QStringLiteral("detailAudioControls"));
+        QVERIFY(audioControls != nullptr);
+        QVERIFY(audioControls->height() < 40);
+        QQuickItem* spanSlider = findItem(dv, QStringLiteral("detailAudioSpan"));
+        QVERIFY(spanSlider != nullptr);
+        const QList<QQuickItem*> parts = spanSlider->childItems();
+        QQuickItem* valueLabel = nullptr;
+        for (QQuickItem* g : parts) {
+            if (QString::fromLatin1(g->metaObject()->className()).startsWith(QStringLiteral("Label"))) {
+                valueLabel = g; // the last one is the value
+            }
+        }
+        QVERIFY(valueLabel != nullptr);
+        QVERIFY2(valueLabel->width() >= valueLabel->implicitWidth() - 0.5,
+                 qPrintable(valueLabel->property("text").toString()));
+        QTRY_VERIFY(rect("detailAudioControls").right() <= item("sidebar")->mapToScene(QPointF(0, 0)).x());
+        QVERIFY(rect("detailIfControls").right() < rect("detailAudioControls").left());
+        QVERIFY(rect("detailIfTrace").right() < rect("detailAudioTrace").left());
+        QVERIFY(rect("detailAudioTrace").right() <= item("sidebar")->mapToScene(QPointF(0, 0)).x());
+        // The filter stands in the IF half from beginning to end.
+        QQuickItem* ifTrace = findItem(dv, QStringLiteral("detailIfTrace"));
+        QVERIFY(ifTrace != nullptr);
+        QTRY_VERIFY(ifTrace->property("passFrom").toDouble() >= 0.0);
+        QVERIFY(ifTrace->property("passTo").toDouble() > ifTrace->property("passFrom").toDouble());
+        if (!shots.isEmpty()) {
+            const QSharedPointer<QQuickItemGrabResult> grab = dv->grabToImage();
+            QVERIFY(grab);
+            QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+            QVERIFY(ready.wait(3000));
+            grab->image().save(shots + QStringLiteral("/detail.png"));
+        }
+        QTest::qWait(300);
+        if (!shots.isEmpty()) {
+            window->grabWindow().save(shots + QStringLiteral("/w1260.png"));
+        }
+        window->resize(keep);
+    }
+    click("area2Button_txPanel");
+    QTRY_VERIFY(!shown("area2_txPanel"));
+    QVERIFY(shown("area2_rxPanel"));
+
+    // A remembered layout 3 (Zoom, which existed only briefly) counts as layout 2.
+    store->setProperty("layout", 3);
+    QTRY_VERIFY(item("area2")->isVisible());
+    store->setProperty("layout", 2);
+
+    // Back to layout 1: the usual buttons and areas.
+    store->setProperty("layout", 1);
+    QTRY_VERIFY(item("sectionButtons")->isVisible());
+    QVERIFY(!item("area2")->isVisible());
+    radio.close();
+    QSettings().remove(QStringLiteral("ui"));
+}
+
+// The S-meter did not stay steady: with only noise in the channel it delivered no value
+// every few hundred milliseconds although the beacon was locked. Now it shows S1 then
+// and disappears only without a reference.
+void TstApp::sMeterStaysWhileLocked() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setFrequency(qo100::beaconMiddle().downlinkHz + 50'000.0); // only noise in the channel
+    QTRY_VERIFY_WITH_TIMEOUT(radio.beacon().value(QStringLiteral("locked")).toBool(), 20000);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.sMeter().contains(QStringLiteral("s")), 5000);
+    int samples = 0, gaps = 0;
+    QElapsedTimer clock;
+    clock.start();
+    while (clock.elapsed() < 8000) {
+        QTest::qWait(100);
+        if (!radio.beacon().value(QStringLiteral("locked")).toBool()) {
+            continue; // without a beacon it may be missing
+        }
+        ++samples;
+        if (!radio.sMeter().contains(QStringLiteral("s"))) {
+            ++gaps;
+        }
+    }
+    QVERIFY(samples > 50);
+    QVERIFY2(gaps == 0, qPrintable(QStringLiteral("%1 von %2 Abfragen ohne S-Meter").arg(gaps).arg(samples)));
+    QVERIFY(radio.sMeter().value(QStringLiteral("s")).toDouble() >= 1.0);
+    radio.close();
+}
+
+// Screenshots for the manual in the light design.
+// Only with STYXMTR_MANUAL_SHOTS=<folder>, language from STYXMTR_SHOT_LANG (de, en,
+// es, fr, it, pt). Real fonts only with QT_QPA_PLATFORM=windows instead of offscreen.
+void TstApp::manualShots() {
+    const QString dir = qEnvironmentVariable("STYXMTR_MANUAL_SHOTS");
+    if (dir.isEmpty()) {
+        QSKIP("nur mit STYXMTR_MANUAL_SHOTS");
+    }
+    QDir().mkpath(dir);
+    const QString language = qEnvironmentVariable("STYXMTR_SHOT_LANG", QStringLiteral("de"));
+    // Transmit enabled (only against the simulator), so that the sliders are not grey.
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    QSettings().remove(QStringLiteral("ui"));
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    // 1000 px tall: the side bar is longer since Squelch and AF were added, at 800 px PTT
+    // and the area buttons were missing.
+    window->resize(1280, 1000);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+    QVERIFY(theme && translations);
+    theme->setProperty("choice", QStringLiteral("hell"));
+    translations->setProperty("language", language);
+
+    const auto shoot = [&](const QString& name, QQuickWindow* from = nullptr) {
+        QTest::qWait(600);
+        QVERIFY((from ? from : window)->grabWindow().save(dir + QLatin1Char('/') + name + QStringLiteral(".png")));
+    };
+    // A section of the window image (with background, unlike grabToImage).
+    // bottom > 0: only up to this height in the element (e.g. to below PTT).
+    const auto shootItem = [&](QQuickItem* item, const QString& name, qreal bottom = 0) {
+        QVERIFY(item != nullptr && item->isVisible());
+        QTest::qWait(700);
+        QQuickWindow* from = item->window(); // also the settings window
+        const QImage image = from->grabWindow();
+        const double ratio = from->effectiveDevicePixelRatio();
+        const qreal height = bottom > 0 ? bottom : item->height();
+        const QRectF scene = item->mapRectToScene(QRectF(-6, -6, item->width() + 12, height + 12));
+        const QRect cut = QRect(int(scene.x() * ratio), int(scene.y() * ratio), int(scene.width() * ratio),
+                                int(scene.height() * ratio))
+                              .intersected(QRect(0, 0, image.width(),
+                                                 image.height() - int(30 * ratio))); // without the status line
+        QVERIFY(!cut.isEmpty());
+        QVERIFY(image.copy(cut).save(dir + QLatin1Char('/') + name + QStringLiteral(".png")));
+    };
+
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    // QO-100: beacon locked, scale in S, five peaks marked.
+    radio.setFrequency(qo100::beaconMiddle().downlinkHz + 50'000.0);
+    radio.setScope(QStringLiteral("scope_peaks"), QStringLiteral("5"));
+    QTRY_VERIFY_WITH_TIMEOUT(radio.beacon().value(QStringLiteral("locked")).toBool(), 20000);
+    QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(radio.sweepS9BelowDb()), 5000);
+    QTest::qWait(12000); // fill the waterfall
+    shoot(QStringLiteral("main_qo100"));
+    // The side bar down to below PTT, without the area buttons below it (separate image in
+    // 4.4).
+    {
+        auto* sidebar = window->findChild<QQuickItem*>(QStringLiteral("sidebar"));
+        auto* pttLit = window->findChild<QQuickItem*>(QStringLiteral("pttLit"));
+        QVERIFY(sidebar && pttLit);
+        const qreal pttBottom = pttLit->mapToItem(sidebar, QPointF(0, pttLit->height())).y();
+        shootItem(sidebar, QStringLiteral("sidebar"), pttBottom);
+    }
+
+    // Zoom: 8x in FIX, span around the signal at 10.489,748 MHz, the VFO lies off to the
+    // right so that the edge arrow is visible. StyXmtr compensates the ref. level itself
+    // (the noise floor stays put). Only the band scope.
+    {
+        auto* bar = window->findChild<QQuickItem*>(QStringLiteral("zoomBar"));
+        auto* scopeArea = window->findChild<QQuickItem*>(QStringLiteral("waterfallSection"));
+        QVERIFY(bar && scopeArea);
+        const QString mode = radio.scope().value(QStringLiteral("scope_mode")).toString();
+        radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
+        radio.setScope(QStringLiteral("scope_zoom"), QStringLiteral("8x"));
+        QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), 5000);
+        bar->setProperty("position", 0.44);
+        QTRY_VERIFY_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() > 0.4, 3000);
+        QTest::qWait(12000);
+        shootItem(scopeArea, QStringLiteral("main_zoom"));
+        radio.setScope(QStringLiteral("scope_zoom"), QStringLiteral("1x"));
+        radio.setScope(QStringLiteral("scope_mode"), mode);
+        QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 5000);
+    }
+    // Settings, TRX control.
+    auto* settings = window->findChild<QObject*>(QStringLiteral("settingsDialog"));
+    QVERIFY(settings != nullptr);
+    QMetaObject::invokeMethod(settings, "open");
+    QTRY_VERIFY(settings->property("visible").toBool());
+    QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
+    QVERIFY(tabs != nullptr);
+    tabs->setProperty("currentIndex", 2);
+    shoot(QStringLiteral("settings_trx"), qobject_cast<QQuickWindow*>(settings));
+    tabs->setProperty("currentIndex", 3);
+    // With the foot switch on, so that the live display is visible.
+    radio.footSwitch()->injectLine(0);
+    radio.footSwitch()->setPort(QStringLiteral("COM5"));
+    QTRY_VERIFY(radio.footSwitch()->present());
+    shoot(QStringLiteral("settings_ptt"), qobject_cast<QQuickWindow*>(settings));
+    radio.footSwitch()->setPort(QString());
+    // MIDI: a template applied, a message under "Zuletzt".
+    QVERIFY(radio.midi()->applyTemplate(QStringLiteral("Korg nanoKONTROL2 (ungeprüft)")));
+    radio.midi()->inject(0xB0, 0, 64);
+    tabs->setProperty("currentIndex", 5);
+    shoot(QStringLiteral("settings_midi"), qobject_cast<QQuickWindow*>(settings));
+    QSettings().remove(QStringLiteral("midi"));
+    // Console: Keypad and Dialpad in the image, NR selected. Taller, so that both devices
+    // are visible without scrolling.
+    tabs->setProperty("currentIndex", 6);
+    QQuickItem* consolePage = findItem(window->contentItem(), QStringLiteral("consolePage"));
+    QVERIFY(consolePage != nullptr);
+    consolePage->setProperty("selected", 4);
+    // Scrolled all the way down: devices, function selection and hint.
+    auto* flick = consolePage->property("contentItem").value<QObject*>();
+    QVERIFY(flick != nullptr);
+    QTest::qWait(300);
+    flick->setProperty(
+        "contentY", std::max(0.0, flick->property("contentHeight").toDouble() - flick->property("height").toDouble()));
+    shoot(QStringLiteral("settings_console"), qobject_cast<QQuickWindow*>(settings));
+    flick->setProperty("contentY", 0.0);
+    // About: logo, version and next to it the check for new versions.
+    // Only logo and version check: below them would be the paths of this test run.
+    tabs->setProperty("currentIndex", 8);
+    {
+        auto* logo = window->findChild<QQuickItem*>(QStringLiteral("aboutLogo"));
+        QVERIFY(logo != nullptr);
+        shootItem(logo->parentItem(), QStringLiteral("settings_about"));
+    }
+    tabs->setProperty("currentIndex", 0);
+    shoot(QStringLiteral("settings_display"), qobject_cast<QQuickWindow*>(settings));
+    QMetaObject::invokeMethod(settings, "close");
+    QTRY_VERIFY(!settings->property("visible").toBool());
+
+    // 2 m: without beacon, S9 = -93 dBm.
+    radio.setFrequency(145'500'000.0);
+    radio.setMode(QStringLiteral("USB"));
+    QTRY_VERIFY_WITH_TIMEOUT(radio.band().value(QStringLiteral("direct")).toBool(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(radio.sweepS9BelowDb()), 5000);
+    QTest::qWait(12000);
+    shoot(QStringLiteral("main_2m"));
+    // Device controls: the tabs Transmit, Receive and Waterfall. The other areas closed, so
+    // that it stands at the top without scrolling.
+    auto* rigControls = window->findChild<QQuickItem*>(QStringLiteral("rigControls"));
+    auto* section = window->findChild<QQuickItem*>(QStringLiteral("rigControlsSection"));
+    QVERIFY(rigControls && section);
+    int closed = 0;
+    for (QQuickItem* item : window->findChildren<QQuickItem*>()) {
+        if (item != section &&
+            QString::fromLatin1(item->metaObject()->className()).startsWith(QStringLiteral("Section"))) {
+            item->setProperty("open", false);
+            ++closed;
+        }
+    }
+    section->setProperty("open", true);
+    // Wider, so that all columns of the tabs are visible (at 1280 px Transmit cuts off the
+    // right column, Receive the FM deviation).
+    window->resize(1700, 900);
+    QTest::qWait(800);
+    qInfo() << "Bereiche zu:" << closed << "Geraet bedienen bei"
+            << section->mapRectToScene(QRectF(0, 0, section->width(), section->height()));
+    for (const char* tab : {"tx", "rx", "scope"}) {
+        QMetaObject::invokeMethod(rigControls, "tabChosen", Q_ARG(QString, QString::fromLatin1(tab)));
+        shootItem(section, QStringLiteral("rig_%1").arg(QLatin1String(tab)));
+    }
+    radio.close();
+}

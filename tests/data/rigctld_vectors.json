@@ -1,0 +1,544 @@
+{
+ "steps": [
+  {
+   "line": "\\chk_vfo",
+   "answer": "0\n",
+   "keyed": false,
+   "freq_hz": 10489800000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "\\dump_state",
+   "answer": "1\n2\n0\n30000.000000 470000000.000000 0xdff -1 -1 0x3 0x0\n0 0 0 0 0 0 0\n1800000.000000 54000000.000000 0xdff 1000 100000 0x3 0x0\n0 0 0 0 0 0 0\n0xdff 1\n0 0\n0xc0c 3000\n0x82 500\n0x110 2400\n0x1 6000\n0x20 15000\n0x40 230000\n0 0\n0\n0\n0\n0\n\n\n0x0\n0x0\n0x0\n0x0\n0x0\n0x0\nvfo_ops=0x0\nptt_type=0x1\ntargetable_vfo=0x0\nhas_set_vfo=1\nhas_get_vfo=1\nhas_set_freq=1\nhas_get_freq=1\nhas_set_conf=0\nhas_get_conf=0\nhas_power2mW=0\nhas_mW2power=0\ntimeout=0\nrig_model=2\nrigctld_version=LogRunner\ndone\n",
+   "keyed": false,
+   "freq_hz": 10489800000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "f",
+   "answer": "10489800000\n",
+   "keyed": false,
+   "freq_hz": 10489800000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "\\get_freq",
+   "answer": "10489800000\n",
+   "keyed": false,
+   "freq_hz": 10489800000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F 10489750000",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 10489750000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "f",
+   "answer": "10489750000\n",
+   "keyed": false,
+   "freq_hz": 10489750000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F 14074000.000000",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "f",
+   "answer": "14074000\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F abc",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F -5",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "F 1",
+   "answer": "RPRT -9\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "m",
+   "answer": "USB\n3000\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "M PKTUSB 3000",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTUSB",
+   "tx": false
+  },
+  {
+   "line": "m",
+   "answer": "PKTUSB\n3000\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTUSB",
+   "tx": false
+  },
+  {
+   "line": "M USB -1",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "m",
+   "answer": "USB\n3000\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "M CWR 500",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "CWR",
+   "tx": false
+  },
+  {
+   "line": "m",
+   "answer": "CWR\n500\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "CWR",
+   "tx": false
+  },
+  {
+   "line": "M SSTV 0",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "CWR",
+   "tx": false
+  },
+  {
+   "line": "M",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "CWR",
+   "tx": false
+  },
+  {
+   "line": "M pktlsb 0",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "m",
+   "answer": "PKTLSB\n3000\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "M PKTFM 0",
+   "answer": "RPRT -9\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "t",
+   "answer": "0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "T 1",
+   "answer": "RPRT 0\n",
+   "keyed": true,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": true
+  },
+  {
+   "line": "t",
+   "answer": "1\n",
+   "keyed": true,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": true
+  },
+  {
+   "line": "T 0",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "t",
+   "answer": "0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "T 3",
+   "answer": "RPRT 0\n",
+   "keyed": true,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": true
+  },
+  {
+   "line": "T 0",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "T x",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "T",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "v",
+   "answer": "VFOA\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "V VFOA",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "V VFOB",
+   "answer": "RPRT -11\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "V currVFO",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "V",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "s",
+   "answer": "0\nNone\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "S 0 VFOA",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "S 1 VFOB",
+   "answer": "RPRT -11\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "S x",
+   "answer": "RPRT -1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\get_powerstat",
+   "answer": "1\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\get_lock_mode",
+   "answer": "0\nRPRT 0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\get_vfo_info VFOA",
+   "answer": "14074000\nPKTLSB\n3000\n0\n0\n",
+   "keyed": false,
+   "freq_hz": 14074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\set_freq 7074000",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\get_freq",
+   "answer": "7074000\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "PKTLSB",
+   "tx": false
+  },
+  {
+   "line": "\\set_mode USB 2400",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "\\get_mode",
+   "answer": "USB\n3000\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "\\set_ptt 1",
+   "answer": "RPRT 0\n",
+   "keyed": true,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": true
+  },
+  {
+   "line": "\\get_ptt",
+   "answer": "1\n",
+   "keyed": true,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": true
+  },
+  {
+   "line": "\\set_ptt 0",
+   "answer": "RPRT 0\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "",
+   "answer": "",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "   ",
+   "answer": "",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "x",
+   "answer": "RPRT -11\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "\\nonsense",
+   "answer": "RPRT -11\n",
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  },
+  {
+   "line": "Q",
+   "answer": null,
+   "keyed": false,
+   "freq_hz": 7074000,
+   "mode": "USB",
+   "tx": false
+  }
+ ],
+ "disconnected": [
+  {
+   "line": "f",
+   "answer": "RPRT -6\n"
+  },
+  {
+   "line": "m",
+   "answer": "RPRT -6\n"
+  },
+  {
+   "line": "t",
+   "answer": "RPRT -6\n"
+  },
+  {
+   "line": "\\get_powerstat",
+   "answer": "0\n"
+  },
+  {
+   "line": "\\get_vfo_info VFOA",
+   "answer": "RPRT -6\n"
+  }
+ ],
+ "rig_to_hamlib": {
+  "CW-R": "CWR",
+  "RTTY-R": "RTTYR",
+  "PSK": "PKTUSB",
+  "PSK-R": "PKTLSB",
+  "USB-D": "PKTUSB",
+  "LSB-D": "PKTLSB",
+  "FM-D": "PKTFM",
+  "RADE": "PKTUSB",
+  "RADE2": "PKTUSB"
+ },
+ "hamlib_to_rig": {
+  "USB": [
+   "USB",
+   false
+  ],
+  "LSB": [
+   "LSB",
+   false
+  ],
+  "CW": [
+   "CW",
+   false
+  ],
+  "CWR": [
+   "CW-R",
+   false
+  ],
+  "RTTY": [
+   "RTTY",
+   false
+  ],
+  "RTTYR": [
+   "RTTY-R",
+   false
+  ],
+  "AM": [
+   "AM",
+   false
+  ],
+  "FM": [
+   "FM",
+   false
+  ],
+  "WFM": [
+   "WFM",
+   false
+  ],
+  "PKTUSB": [
+   "USB",
+   true
+  ],
+  "PKTLSB": [
+   "LSB",
+   true
+  ],
+  "PKTFM": [
+   "FM",
+   true
+  ]
+ },
+ "dump_state": "1\n2\n0\n30000.000000 470000000.000000 0xdff -1 -1 0x3 0x0\n0 0 0 0 0 0 0\n1800000.000000 54000000.000000 0xdff 1000 100000 0x3 0x0\n0 0 0 0 0 0 0\n0xdff 1\n0 0\n0xc0c 3000\n0x82 500\n0x110 2400\n0x1 6000\n0x20 15000\n0x40 230000\n0 0\n0\n0\n0\n0\n\n\n0x0\n0x0\n0x0\n0x0\n0x0\n0x0\nvfo_ops=0x0\nptt_type=0x1\ntargetable_vfo=0x0\nhas_set_vfo=1\nhas_get_vfo=1\nhas_set_freq=1\nhas_get_freq=1\nhas_set_conf=0\nhas_get_conf=0\nhas_power2mW=0\nhas_mW2power=0\ntimeout=0\nrig_model=2\nrigctld_version=LogRunner\ndone"
+}

@@ -1,0 +1,1063 @@
+# StyXmtr Design
+
+As of 3 December 2026, checked against StyXmtr commit d39f6fc (beta 0.7.1b8), Qt 6.8.3, Windows 11, scaling 100 %.
+
+This document is the authoritative description of the look, structure and behavior of the StyXmtr user interface. It is written so that another project can rebuild the interface without the source code, or align an existing app with it. [APPLY.md](APPLY.md) explains how.
+
+Ground rules for this document:
+
+- Every number comes from the code or from a measurement of the running program. Sources are given as `file:line` and refer to `src/app/` (QML under `src/app/qml/`). Fusion values were computed by Qt itself (see 2.3).
+- Whatever cannot be pinned down clearly in the code or in a measurement carries the mark **⚠ unclear**.
+- If a code comment and the picture disagree, the picture wins. The disagreement is then listed in section 11.
+- All values are in machine-readable form in [tokens.json](tokens.json). That file is generated, not edited by hand: its source is `styleguide/tools/gen_tokens.py` (see 10.3).
+
+User interface strings are written in German in the code (`qsTr()`) and translated with Qt Linguist. Where this document quotes them, it quotes the German source text, so that you can find it in the code.
+
+## Contents
+
+1. [Purpose and character](#1-purpose-and-character)
+2. [Technical context](#2-technical-context)
+3. [Design tokens](#3-design-tokens)
+4. [Layout system](#4-layout-system)
+5. [Component catalog](#5-component-catalog)
+6. [Interaction and behavior](#6-interaction-and-behavior)
+7. [Content and language](#7-content-and-language)
+8. [Assets](#8-assets)
+9. [Consistency rules](#9-consistency-rules)
+10. [Implementation patterns](#10-implementation-patterns)
+11. [Known inconsistencies](#11-known-inconsistencies)
+12. [Design maintenance](#12-design-maintenance)
+
+Pictures: [screenshots/](screenshots/) (the app itself, as of d39f6fc) and `styleguide/screenshots/gallery/` (every building block with its states, StyleGallery).
+
+---
+
+## 1. Purpose and character
+
+StyXmtr is a radio on the screen for radio amateurs who work mainly QO-100 and the direct bands from 70 MHz up through an ADALM-Pluto. Whoever operates it watches the spectrum, the waterfall and the frequency. The controls therefore step back: gray Fusion surfaces, dense rows, small type. Only what is doing something right now gets color.
+
+The principles that run through the whole code:
+
+- **The display shines, the controls step back.** Spectrum and waterfall have a fixed night blue (`#060a1a`), the same in both themes. Everything else is gray.
+- **Color means state.** Blue = on or selected. Red = transmitting or too much. Green = connected, locked. Yellow-orange = in between, attention. This applies everywhere.
+- **The device has the last word.** Toggle buttons show what the device reports, not the last click. That is why they are not `checkable` (Main.qml:1519-1744).
+- **Calm rather than lively.** Exactly one animation: "On Air" blinks while transmitting.
+- **Dense but readable.** Base font 12 px, spacing mostly 4 and 6, number columns of fixed width so that nothing jumps while measuring.
+
+Impression: technical, calm, tool-like. No branding in the controls; the logo only appears on the „Über“ (About) tab.
+
+---
+
+## 2. Technical context
+
+| Topic | State |
+|---|---|
+| Language, framework | C++17 with Qt 6.8.3; user interface in **Qt Quick / QML** with **Qt Quick Controls** |
+| Style | **Fusion**, set firmly with `QQuickStyle::setStyle("Fusion")` (main.cpp:162) |
+| Theme mechanism | QML singleton `Theme` (qml/Theme.qml) with 29 color roles per theme; from them the window sets the Qt `palette` (Main.qml:83-95). Fusion computes all surfaces, gradients and frames from this palette itself. **No style sheet, no custom control styles.** |
+| Custom drawing | `QQuickPaintedItem` in C++: `WaterfallItem` (waterfall_item.cpp, spectrum + waterfall), `TraceItem`/`WaveItem` (trace_item.cpp, detail view, oscilloscope). In QML: `Canvas` for the time plot (LinePlot.qml). |
+| Platforms | Windows 11 (main platform, all measurements), macOS (Apple silicon), Raspberry Pi 5 (Linux, X11/Wayland). The code makes no difference in appearance between the platforms. |
+| Dependencies for the look | only Qt (QtQuick, QtQuick.Controls, QtCore `Settings`, QtQuick.Dialogs for choosing files/folders). No icon library, no embedded fonts. |
+| Themes | dark (the default), light, "system" (follows `Qt.styleHints.colorScheme`, Theme.qml:13-22) |
+| Window | start 1280 × 800, minimum 900 × 560 (Main.qml:14-17) |
+| DPI, scaling | Qt 6 default: high DPI always on, factor not rounded. StyXmtr sets no factor of its own. macOS: `NSHighResolutionCapable` (packaging, Info.plist.in:29). All sizes here are logical pixels at 100 %. The waterfall draws one line per **device pixel** (twice as many lines at 200 %). Icons come in 1×, 2×, 3×. |
+| Touch | No touch variant (see 6.8). |
+
+---
+
+## 3. Design tokens
+
+Colors are written `#RRGGBB`, with opacity `#AARRGGBB` as in Qt. `styleguide/tokens.css` has the same values as `rgba()`. Token paths in parentheses refer to [tokens.json](tokens.json).
+
+### 3.1 Color roles (`color.theme`)
+
+Theme.qml:68-95. Default dark. Two values are literals in the code and are included as roles as well (`textOnColor`, `frequencyZero`).
+
+| Role | Dark | Light | Use |
+|---|---|---|---|
+| window | `#1a1a20` | `#ffffff` | window background, palette.window |
+| pane | `#24242c` | `#f4f4f7` | palette.alternateBase |
+| paneAlt | `#1f1f26` | `#f9f9fb` | unused (reserve) |
+| field | `#24242c` | `#ffffff` | input fields, palette.base, box of CtlCheck. Dark has a tone of its own (= pane) so that fields stand out from the window; plots have the background `window` |
+| shadow | `#121217` | `#d4d4dc` | status bar, palette.dark |
+| button | `#2c2c36` | `#ececf1` | button color, palette.button |
+| buttonOn | `#5b8cff` | `#2f6fed` | toggle button switched on |
+| border | `#34343f` | `#dcdce3` | separators 1 px, popup frame, palette.mid |
+| light | `#3c3c48` | `#ffffff` | palette.light |
+| text | `#e8e8f0` | `#1c1c22` | values, headings, palette.text/windowText/buttonText |
+| textSoft | `#bfbfcb` | `#3c3c46` | band plan text, inactive signal buttons |
+| dim | `#9696a5` | `#63636f` | all labels, hints, axes |
+| placeholder | `#6e6e7c` | `#9a9aa6` | placeholders in fields |
+| accent | `#5b8cff` | `#2f6fed` | memories in the spot strip, separators, learn mode |
+| meter | `#5b8cff` | `#2f6fed` | bar meters |
+| frequency | `#ffc857` | `#9a6a00` | large frequency display |
+| good | `#3ba55d` | `#2f9653` | connected, locked, VU green, FreeDV mark |
+| warn | `#c98a1e` | `#a56a10` | intermediate state, warning text, VU yellow |
+| warnStrong | `#e5484d` | `#d1373c` | errors and rate warning in the status bar |
+| bad | `#e5484d` | `#d1373c` | S-meter above S9, VU red, background of "On Air" |
+| power | `#c98a1e` | `#a56a10` | unused (reserve) |
+| tx | `#e5484d` | `#d1373c` | PTT while transmitting |
+| txIdle | `#3a2428` | `#f8e1e2` | unused (reserve) |
+| txPane | `#221a1e` | `#fcf2f2` | unused (reserve) |
+| popup | `#24242c` | `#ffffff` | dialogs and popups |
+| highlight | `#5b8cff` | `#2f6fed` | palette.highlight (Fusion selection, selected buttons) |
+| highlightText | `#ffffff` | `#ffffff` | palette.highlightedText |
+| textOnColor | `#ffffff` | `#ffffff` | text on buttonOn, tx and bad (`"white"`, Main.qml:1520, 1766, 1878) |
+| frequencyZero | `#555555` | `#555555` | frequency digits at 0 Hz (`"#555"`, FrequencyDisplay.qml:35) |
+
+The colors go back to LogRunner (comment Theme.qml:64-67): surface, surface-alt, text, text-muted, border, accent, success, warn, danger. Whatever LogRunner does not know is mixed from these.
+
+### 3.2 Palette of the window (`color.palette`)
+
+Main.qml:83-95. All three groups (active, inactive, disabled) get the same values.
+
+| Palette role | Theme role | | Palette role | Theme role |
+|---|---|---|---|---|
+| window | window | | buttonText | text |
+| windowText | text | | highlight | highlight |
+| base | field | | highlightedText | highlightText |
+| alternateBase | pane | | mid | border |
+| text | text | | dark | shadow |
+| button | button | | light | light |
+| placeholderText | placeholder | | | |
+
+Consequence: disabled elements look almost like enabled ones; only the frame changes to `outline_disabled` (3.3). That is intended and visible in the original.
+
+### 3.3 State colors derived from Fusion (`color.fusion`)
+
+Fusion computes the visible colors from the palette (formulas in `qquickfusionstyle.cpp`, Qt 6.8.3). `styleguide/tools/fusion_derive.qml` had Qt itself compute the values with exactly this palette (`styleguide/tools/fusion_derived.json`). Whoever rebuilds without Fusion takes these hex values.
+
+Formulas:
+
+- `buttonColor(highlighted, down, hovered)`: base `palette.button`; when `highlighted`, 90 % base + 10 % `highlightedOutline.lighter(130)`. Then `lighter(100 + max(1, (180 − gray) / 6))`, saturation × 0.75. Not hovered: `darker(104)`. Pressed: `darker(110)`.
+- `outline = window.darker(140)`; `highlightedOutline = highlight.darker(125)`, saturation × 0.8.
+- Gradient of a button: top `buttonColor.lighter(124)`, bottom `buttonColor.lighter(102)`.
+- Inner light edge 1 px inside: `#1effffff`. Shadow at the top of fields: `#12000000`.
+
+| Token | Dark | Light | Where |
+|---|---|---|---|
+| outline | `#131317` | `#b6b6b6` | frame of button, field, slider |
+| highlightedOutline | `#6388dd` | `#5489ec` | frame with focus or highlighted |
+| outline_disabled | `#15151a` | `#d1d1d1` | frame when disabled |
+| grad_normal_top / _bottom | `#44444f` / `#383841` | `#ffffff` / `#ececee` | button normal |
+| grad_hover_top / _bottom | `#474752` / `#3a3a43` | `#ffffff` / `#f5f5f8` | button, hovered |
+| btn_down | `#32323a` | `#d2d2d4` | pressed or checked, without gradient |
+| btn_highlighted_top / _bottom | `#4d5164` / `#404352` | `#ffffff` / `#e2e5ee` | highlighted, not selected |
+| btn_checked_highlighted_fill | `#393b49` | `#c9cdd4` | selected + highlighted (VFO A, AF-Set 1); confirmed by a pixel sample |
+| innerContrastLine | `#1effffff` | `#1effffff` | light edge 1 px inside |
+| topShadow | `#12000000` | `#12000000` | shadow at the top of fields |
+| groove_top / _bottom | `#2c2c33` / `#35353e` | `#bdbdbf` / `#e4e4e7` | groove of the slider |
+| groove_fill_top / _bottom | `#5b8cff` / `#8eb0ff` | `#2f6fed` / `#508bff` | filled part of the groove |
+| groove_fill_border | `#5a7bc9` | `#4c7dd7` | border of the filled part |
+| handle_top / _bottom | `#44444f` / `#383841` | `#ffffff` / `#ececee` | handle |
+| handle_hover_top | `#474752` | `#ffffff` | handle, hovered |
+| handle_pressed_top / _bottom | `#40404a` / `#35353d` | `#ffffff` / `#dfdfe1` | handle being dragged |
+| handle_focus_top / _bottom | `#4d5164` / `#404352` | `#ffffff` / `#e2e5ee` | handle with focus |
+| check_fill / check_pressed / check_border | `#2a2a33` / `#38383f` / `#141419` | `#ffffff` / `#dcdcdd` / `#c8c8c8` | Fusion CheckBox |
+| checkmark | `#c1c1c8` | `#17171c` | check mark (alpha 210/255) |
+| radio_fill / radio_border | `#2d2d38` / `#111115` | `#ffffff` / `#aaaaaa` | RadioButton |
+| tab_checked_top / _bottom | `#3b3b45` / `#393942` | `#fafafd` / `#f0f0f3` | active tab |
+| tab_top / _bottom | `#35353d` / `#313139` | `#dedee1` / `#cfcfd1` | inactive tab |
+| tab_border | `#141419` | `#c8c8c8` | tab frame |
+| focus_inner | `#286388dd` | `#285489ec` | inner focus ring in fields |
+| menu_bg / menu_border | `#1a1a20` / `#131317` | `#ffffff` / `#b6b6b6` | menu, ComboBox list |
+| menuitem_hover | `#5b8cff` | `#2f6fed` | highlighted menu row |
+| scroll_handle / _pressed | `#34343f` / `#121217` | `#dcdce3` / `#d4d4dc` | ScrollBar handle |
+| toolTipBase / toolTipText | `#3c3c3c` / `#d4d4d4` | `#3c3c3c` / `#d4d4d4` | **⚠ unclear**, Windows system palette (11.1) |
+
+### 3.4 Display colors (`color.scope`)
+
+These colors do **not** depend on the theme. Spectrum, waterfall and plots look the same in light and dark ("on a light background weak signals disappear", Theme.qml:3-4).
+
+| Token | Value | Source | Use |
+|---|---|---|---|
+| scopeBackground | `#060a1a` | waterfall_item.cpp:288 | background of spectrum and waterfall |
+| scopeFill | `#040612` | waterfall_item.cpp:53 | fill color of the item |
+| scopeCurve | `#78d2eb` | scope_colors.cpp:58 | spectrum trace (color scheme Default) |
+| scopeCurveHeat | `#fe7c00` | scope_colors.cpp:58 | spectrum trace in the color scheme Heat; grid and fill derived from it as for scopeCurve |
+| scopeGrid | `#1a78d2eb` | trace color, alpha 0.10 | horizontal grid |
+| scopeFillTop / scopeFillBottom | `#b378d2eb` / `#3878d2eb` | alpha 0.70 / 0.22 | gradient under the trace |
+| scopeHold | `#99ffffff` | waterfall_item.cpp:723 | max hold line in the spectrum, 1 px without fill |
+| scaleLine / scaleText | `#3c4b64` / `#aab9d2` | waterfall_item.cpp:636, 640; Main.qml:950 | frequency scale; scaleText halved also for the lines of the DX spots |
+| levelLine / levelText | `#28ffffff` / `#aab4c8` | waterfall_item.cpp:394, 396 | level scale |
+| anchorLine / anchor | `#96ffc857` / `#ffc857` | waterfall_item.cpp:394, 396, 422 | S9 line, S9 text, peak mark, marker in the beacon waterfall |
+| peakText | `#ffdc8c` | waterfall_item.cpp:431 | text at the peak |
+| passband | `#1affffff` | trace_item.cpp:279 | filter range (FIL 0 to FIL 3) in the detail view, 90 % transparent |
+| vfoMarker | `#ff503c` | waterfall_item.cpp:564; DetailView.qml:109; RigControls.qml:774 | VFO line, VFO tag, 0 line of the detail view, center of the beacon waterfall |
+| markerLabelBg | `#b4040612` | waterfall_item.cpp:606 | background of the VFO tag |
+| traceBackground | `#0a0c14` | trace_item.cpp:32, 380 | detail view, oscilloscope |
+| traceGrid / traceDivider | `#14ffffff` / `#dce1eb` | trace_item.cpp:215, 266 | detail spectrum |
+| waveGrid / waveZero | `#16ffffff` / `#3cffffff` | trace_item.cpp:392, 402 | oscilloscope |
+| waveCurve / waveTriggered | `#78d2ff` / `#78e6a0` | trace_item.cpp:439 | oscilloscope trace |
+| plotScopeArea / plotScopeFrame | `#0a0e1a` / `#283246` | LinePlot.qml:60, 63 | time plot in scope style |
+| plotAnchorLine / plotTickLine / plotTickText | `#96ffc857` / `#29ffffff` / `#aab4c8` | LinePlot.qml:114, 119 | scale of the time plot |
+| plotArea / plotCurve / plotValueText | `#45288cdc` / `#78d2ff` / `#c8d2e1` | LinePlot.qml:139, 147, 159 | fill, trace, values |
+| plotAreaHeat / plotCurveHeat | `#45fe7c00` / `#fe7c00` | LinePlot.qml:139, 147 | fill and trace in the color scheme Heat (S-Plot, MM beacon, Baken-Sync.) |
+| edgeTagBg / edgeTagText | `#ffffff` / `#10131a` | RigControls.qml:44, 56 | edge tag in the beacon waterfall |
+
+**Color schemes** (requested by the author, 5 Dec 2026): the combo box "Colors" in the Bandscope section under Window, stored as `ui/scopeColors` (Theme.qml). It applies to all band scope displays: the large waterfall with spectrum, Detail, AF including the spectrogram, the beacon waterfall, and to the time plots in scope style (S-Plot, MM beacon, Baken-Sync.). A scheme covers the colormap, the spectrum trace (with grid and fill derived from it) and trace and fill of the time plots; background, scales and markers stay the same. When you switch, the lines already in the waterfall change color as well (scope_colors.cpp; waterfall_item.cpp, `setColors`; trace_item.cpp, `setColors`).
+
+**Waterfall colormap Default** (`color.waterfallStops`, `color.waterfallLut161`): five stops, linear in RGB, rounded per channel (scope_colors.cpp:18-20).
+
+| t | RGB | Hex |
+|---|---|---|
+| 0.00 | 6, 10, 26 | `#060a1a` |
+| 0.25 | 14, 46, 120 | `#0e2e78` |
+| 0.50 | 26, 140, 170 | `#1a8caa` |
+| 0.75 | 232, 200, 60 | `#e8c83c` |
+| 1.00 | 255, 255, 235 | `#ffffeb` |
+
+**Waterfall colormap Heat** (`color.waterfallStopsHeat`, `color.waterfallLutHeat161`): eleven stops 0.1 apart, linear in RGB, measured on the color bar of the author's reference picture (spectrogram black, violet, magenta, red, orange, yellow, white; at most 19 off per channel; scope_colors.cpp:24-28).
+
+| t | RGB | Hex |
+|---|---|---|
+| 0.0 | 0, 0, 0 | `#000000` |
+| 0.1 | 0, 0, 66 | `#000042` |
+| 0.2 | 46, 0, 110 | `#2e006e` |
+| 0.3 | 110, 0, 128 | `#6e0080` |
+| 0.4 | 166, 0, 110 | `#a6006e` |
+| 0.5 | 210, 0, 64 | `#d20040` |
+| 0.6 | 240, 0, 0 | `#f00000` |
+| 0.7 | 254, 124, 0 | `#fe7c00` |
+| 0.8 | 255, 216, 23 | `#ffd817` |
+| 0.9 | 255, 254, 134 | `#fffe86` |
+| 1.0 | 255, 255, 255 | `#ffffff` |
+
+The waterfall uses 161 steps (0 to 160, `kMaxLevel`, waterfall_item.cpp:19): step `i` has the color at `t = i / 160`. All 161 rounded values are in `color.waterfallLut161`.
+
+**Band plan strip** (`color.bandplan`, Main.qml:892-898):
+
+| Kind | Dark | Light |
+|---|---|---|
+| cw | `#2c3b63` | `#dfe6fb` |
+| digital | `#27493a` | `#e3f2e7` |
+| phone | `#4a2f39` | `#fbe7ea` |
+| beacon | `#4d4430` | `#e8dcc0` |
+| fm | `#3d3157` | `#ece4f8` |
+| sat | `#22474b` | `#dcf0f1` |
+| other | `#383b40` | `#e6e7ea` |
+
+Marker lines in the waterfall, each with halved RGB channels, fully opaque (Main.qml:946-950): memories `accent`, FreeDV mark `good`, DX spots `scaleText` (not `text`, which is almost black in the light theme and would vanish on the waterfall, which is always dark).
+
+### 3.5 Other colors
+
+- **MX Creative Console, key images** (`color.consoleKey`, console.cpp:835-923): empty `#000000`, not connected `#303030`, assigned off `#14214d`, on `#e08a2c`, transmitting `#c02020`, text `#ffffff` bold, page number `#c8c8c8`.
+- **Console picture in the settings dialog** (`color.settingsConsole`, SettingsDialog.qml:1588-1774): housing `#202024`, housing edge `#3a3a42`, image key `#000000` with edge `#101012`, page key `#2c2c33`, element edge `#4a4a55`, label `#d0d0d8`, muted `#9a9aa6`, large knob `#2a2a30`, knob `#33333b`, roller `#26262c`, well `#232328`.
+- **Multimedia beacon, HTML page** (`color.bulletin`, mm_page.cpp:21-30, always light): background `#ffffff`, text `#1b1b1b`, h3 `#1a639b`, separator `#cccccc`; font `15px/1.55 'Segoe UI', system-ui, sans-serif`, plain text `13px/1.4 Consolas, monospace`.
+- **Other**: `transparent` (`#00000000`) for the frame of the MM file list (MmBeaconPanel.qml:208).
+- **Logo** (`color.logo`): see 8.2.
+
+### 3.6 Typography (`font`)
+
+StyXmtr sets **no font family and no base size**. Qt takes the system font.
+
+| Token | Value | Source |
+|---|---|---|
+| familyUi | Windows: **Segoe UI 9 pt = 12 px**, line height 16 px (ascent 13) | measured with Qt 6.8.3 |
+| familyUi macOS, Linux/Pi | system font | **⚠ unclear**, not measured |
+| familyMono | **Consolas**, otherwise `QFontDatabase::systemFont(FixedFont)` | ui_fonts.h:24-28 |
+| familyCanvas | `sans-serif` | LinePlot.qml:67, 108 |
+
+Sizes in px, from largest to smallest:
+
+| px | Weight, family, color | Use | Source |
+|---|---|---|---|
+| 40 | bold, mono, `frequency` | frequency digits | FrequencyDisplay.qml:10, 36-38 |
+| 32 | normal, mono, opacity 0.6 | thousands separator (0.8 × 40) | FrequencyDisplay.qml:40-50 |
+| 20 | normal, `accent` | title of the start window | Main.qml:160 |
+| 16 | normal, `dim` | hint in the empty waterfall | Main.qml:981 |
+| 13 | bold | section title, collapsible header, page title in the settings window | Section.qml:55-56, 67-68; SettingsDialog.qml:233-234 |
+| 13 | normal | check mark "✓" in CtlCheck | CtlCheck.qml:55 |
+| 12 | normal | base size: labels, values, buttons, status bar, section buttons, hints | Fusion; Main.qml:1858ff, 544, 1749; HintRow.qml:40 |
+| 12 | bold | PTT, „Instrumente“, subheadings in the settings dialog | Main.qml:1761; Instruments.qml:18; SettingsDialog.qml:388-389, 613 |
+| 12 | bold, white | "On Air", „Neue Version“ | Main.qml:1879, 1952 |
+| 11 | normal | spot strip, frequency scale, axes | SpotStrip.qml:35; waterfall_item.cpp:631 |
+| 11 | bold, `accent` | memory tags in the spot strip | SpotStrip.qml:36, 102-104 |
+| 11 | bold, `good` | fixed tag "FreeDV" in the spot strip | SpotStrip.qml:102-104 |
+| 11 | mono | paths, error report | SettingsDialog.qml:2175, 2268 |
+| 10 | normal | level scale, peak text, values of the EQ sliders | waterfall_item.cpp:373, 407; AudioPanel.qml:60 |
+| 10 | bold | VFO tag | waterfall_item.cpp:595-596 |
+| 9 | normal, `textSoft` | band plan strip | Main.qml:904 |
+
+No `pointSize`, no `letterSpacing`, no embedded fonts (no .ttf/.otf in the repository, no `addApplicationFont`). Line height everywhere the Qt default of the font.
+
+### 3.7 Spacing (`space`)
+
+The series in px: **0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40**. The most frequent values and their roles:
+
+| px | Role |
+|---|---|
+| 2 | inner spacing of "On Air", margin at the EQ line |
+| 4 | content of a section, instruments |
+| 6 | **rows of buttons and combo boxes below each other** (sidebar: Band to SQL, VFO block, mute buttons, section buttons; sections: slider rows, memories, voice keyer, recording, S-Plot; since 4 Dec 2026), label to control (slider, combo box, check box, meter), columns of the sidebar (also the AF-Set row), title line at the top, section at the bottom |
+| 8 | page left (x), section content left/right, title left, dialog rows |
+| 10 | sidebar between groups, status bar margin left/right, start window |
+| 12 | main column to sidebar |
+| 16 | sidebar right |
+| 18 | status bar between entries |
+| 24 | control to hint (HintRow) |
+
+Where the code gives nothing, the Qt default of the layouts applies: 5 px. For rows of buttons and combo boxes the spacing has been set explicitly to 6 everywhere since 4 Dec 2026.
+
+`halfGap` (Main.qml:665): `max(0, (PTT height + 2 × 10) / 2 − 2 × 10)` = **2** at a button height of 24 px. With the two gaps of 10 each, that makes 22 px of air between the groups of the sidebar.
+
+### 3.8 Sizes (`size`)
+
+Fusion sizes, measured with `styleguide/tools/fusion_metrics.qml` on Windows 11:
+
+| Element | Size |
+|---|---|
+| Button | 80 × 24 (minimum width 80), padding 4, icon spacing 6 |
+| ToolButton | 20 × 20 background; with 12 px text 83 × 28, padding 6; set to a height of 22 in the status bar |
+| ComboBox | 120 × 24, arrow field 20 |
+| TextField, SpinBox | 120 × 24 (SpinBox arrow field 20) |
+| CheckBox, RadioButton | box 14 × 14, row 28 high |
+| TabButton | 21 high, padding 4/2 |
+| Slider | 13 high, groove 5, handle 13 × 13 |
+| ScrollBar | Fusion 10 (handle 6); StyXmtr doubles it to **20** (Main.qml:714; SettingsDialog.qml:144) |
+| Menu row | 28 |
+| ToolTip, Popup | padding 6 |
+| Label | line height 16 |
+
+StyXmtr sizes (a selection; complete with sources in `size`):
+
+| Token | px | Source |
+|---|---|---|
+| Window start / minimum | 1280 × 800 / 900 × 560 | Main.qml:14-17 |
+| Sidebar | 250, right 16 | Main.qml:1420-1428 |
+| Status bar | 26 high | Main.qml:1843 |
+| controlRow | 24 (uniform control row, as high as button and combo box) | Theme.qml:53 |
+| Label / slider / value | 128 / 112 / 64 | CtlSlider.qml:21-23 |
+| compact slider in the sidebar (AF, MIC) | 56 / 100 / width of "+2500 Hz" | Main.qml:1646, 1661 |
+| Combo box | 150 | CtlChoice.qml:17 |
+| Meter | name 44, bar 10 high, 12 or 15 boxes, gap 1 | Meter.qml |
+| RIT/XIT button | 56 | VfoBlock.qml:197 |
+| Tune signal button | all seven equally wide, fixed: the longest label + 16, at least 96; they do not grow with the window | TunePanel.qml |
+| Frequency field unit | 76 | VfoBlock.qml:118 |
+| Section button | 120 (button bar), icon 16 | Main.qml:553-558 |
+| Spot row / band plan | 15 / 14 | SpotStrip.qml:20; Main.qml:877 |
+| Spectrum + waterfall | 420 (adjustable 200 to 900) | Theme.qml:26; SettingsDialog.qml:299 |
+| Splitter | 8 grip area, 2 line | SplitHandle.qml:20-35 |
+| Settings window | 760 × 600, at least 560 × 400 (4.6) | SettingsDialog.qml:25-28 |
+| Start window | 520 wide | Main.qml:148 |
+| Confirmation in the settings window | 520 wide like the start window | SettingsDialog.qml:233 |
+| Device choice (audio) | 360 | SettingsDialog.qml:395 |
+| Logo on „Über“ | 128 × 112 | SettingsDialog.qml:1977-1982 |
+
+ComboBox: rendered **24 px** (measured, pixel comparison); `controlRow` has also been 24 since 4 Dec 2026.
+
+### 3.9 Radii, lines, opacity (`radius`, `border`, `opacity`)
+
+| Radius | Use |
+|---|---|
+| 0 | console key image |
+| 1 | meter boxes |
+| 2 | all Fusion surfaces (button, field, groove, handle), red PTT underlay |
+| 3 | "On Air", box of CtlCheck, error report field |
+| 4 | beacon text popup, MM file list |
+| 5 | status dot 10 × 10 |
+| 6 | dialogs, start window, confirmation in the settings window |
+
+Lines: separators 1 px `border`; focus frame 1 px `highlightedOutline`; frame of the confirmation in the settings window 2 px `highlight` (K21); band plan edge 0.5 px; vertical EQ line 1 px `border`; console key edge 3 px. No shadows except Fusion's `topShadow` in fields.
+
+| Opacity | Use |
+|---|---|
+| 0.25 | meter box off |
+| 0.45 | "On Air", lowest point while blinking |
+| 0.5 | meter row without a value |
+| 0.55 | EQ sliders with EQ off |
+| 0.6 | thousands separator |
+| 0.75 | ScrollBar handle (Fusion) |
+| 0.8 | splitter line on hover or focus |
+
+### 3.10 Icons (`icon`)
+
+13 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
+
+- Grid 24 × 24, `fill="none"`, `stroke="#000"`, `stroke-width="2"`, round caps and joins. Line icons in the style of Feather/Lucide, but drawn for this project.
+- Exceptions: `recording.svg` with a filled inner circle, `waterfall.svg` with three lines at `stroke-opacity` 0.9 / 0.6 / 0.35.
+- Rendered as PNG 16, 32 (@2x), 48 (@3x), black with alpha only (that way the Pi needs no Qt SVG, CMakeLists.txt:248-249; tool tools/render_icons.qml).
+- Shown at **16 × 16**, tinted through `icon.color: palette.buttonText`.
+
+Files: audio, beacon_sync, detail, freedv, memory, mm_beacon, receive, recording, s_plot, transmit, tune, voice_keyer, waterfall.
+
+### 3.11 Motion and timing (`motion`, `tooltipDelayMs`)
+
+- **The only animation**: "On Air" blinks as long as the rig transmits. Opacity 1.0 → 0.45 in 600 ms, back in 600 ms, endless, linear (Main.qml:1883-1888).
+- ScrollBar: Fusion fades it out in 200 ms after a pause of 450 ms, **but only without overflow**. If the content does not fit into the window, the bar always shows (`policy: AlwaysOn`, Main.qml:713, 1395).
+- Timers without animation: peak hold 20 s (PeakHold.qml:14), console element lights up for 700 ms (SettingsDialog.qml:1398-1402), „Kopiert“ (copied) 2 s (SettingsDialog.qml:2291).
+- Tooltip delay: 300 ms (warnings, AF Mute, Main.qml:1687), 600 ms (meters, buttons, fields, AF-Set), 800 ms (splitter, RIT/XIT), otherwise the Qt default 0.
+- Long press: 800 ms (`mousePressAndHoldInterval`, measured).
+
+---
+
+## 4. Layout system
+
+### 4.1 Main window (layout 1, the default)
+
+Picture: [screenshots/main_dark.png](screenshots/main_dark.png), with all sections open [screenshots/all_dark.png](screenshots/all_dark.png).
+
+```
+x=0  8   16                                     974  982 994                   1244 1260 1280
+┌────────────────────────────────────────────────────────────────────────────────────────────┐
+│    │ Spot strip 36 (2 rows × 15 + 6)             │       │ Sidebar 250, y 36        │ 16 │▲ │
+│    ├─────────────────────────────────────────────┤       │ Instruments (spacing 4)   │    │█ │
+│    │ Spectrum  (share 0.2, splitter 8 px)        │  12   │   S S/N PO ALC RF FPGA    │    │█ │
+│    │ Waterfall            height 420             │       │   MIC AF Pegel Bake       │    │█ │
+│    │ Band plan strip 14 at the bottom            │       │ halfGap                   │    │  │
+│    ├─────────────────────────────────────────────┤       │ Band: | Mode: (6 / 6)     │    │  │
+│    │ Band start │ Downlink/Uplink 12 px │ Band end│       │ Filter: | NR:             │    │  │
+│    │        10.489.800.000  (40 px)              │       │ Auto notch | AGC          │    │  │
+│    │ Mode  edges …                 Ref. span     │       │ [SQL choice][slider] (6)  │    │  │
+│    ├── 1 px border ──────────────────────────────┤       │ halfGap                   │    │  │
+│    │ Title 13 px bold                            │       │ Frequency field [MHz]     │    │  │
+│    │ Section content (Memory, voice keyer, …)    │       │ VFO A | A = B …  (6 / 4)  │    │  │
+│    │ …                                           │       │ RIT / XIT / Auto-VFO      │    │  │
+│    │                                             │       │ halfGap                   │    │  │
+│    │                                             │       │ AF-Set 1 | AF-Set 2       │    │  │
+│    │                                             │       │ AF · MIC · Mutes          │    │  │
+│    │                                             │       │ halfGap · PTT · halfGap   │    │  │
+│    │                                             │       │ Section buttons 2 c.(6/4) │    │▼ │
+├────────────────────────────────────────────────────────────────────────────────────────────┤
+│10 ● synth: · open 18 frequency 18 [On Air] 18 current 18 beacon …… error 18 [Settings]  10│ 26
+└────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+At a width of 1280 px: the page starts at x 8 (Main.qml:723), the section content at 16 (8 page + 8 section). The sidebar stands at x = 1280 − 20 (ScrollBar) − 16 − 250 = **994** and at the top at y = 36, flush with the top edge of the spectrum. Measured and confirmed in a pixel comparison.
+
+Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar. In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
+
+### 4.2 Layout 2
+
+Selectable under Settings > Darstellung (`ui/layout = 2`). At the top **area 1** with a button bar (at most one display: Baken-Sync., Detail, MM beacon, S-Plot), below it **area 2** with its own button bar and its own scroll area (at least 150 high, Main.qml:1382). Button bars: 1 px line at the top, buttons 120 wide, spacing 6. The section buttons of the sidebar are left out. Picture: [screenshots/layout2_dark.png](screenshots/layout2_dark.png).
+
+### 4.3 Sections, docking, windows
+
+- No docking, no detachable windows. Sections lie below each other in the main column and are opened and closed with the section buttons. When collapsed, their content stays and is only invisible.
+- The only second window is the settings window (since 5 Dec 2026, 4.6). The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
+
+### 4.4 Sizing behavior
+
+- Fixed: sidebar 250, status bar 26, height of spectrum + waterfall (setting 200 to 900), control rows 24, button height 24.
+- Stretching: main column in width; sliders with `stretch` (down to a minimum width of 36 px); section buttons of the sidebar (two equal columns).
+- Everything above the status bar scrolls together. One ScrollBar, 20 wide, its space always reserved; visible as soon as the content does not fit.
+- The frequency row has five columns (controls on the left, frequency in the middle, controls on the right). If it gets too narrow, the frequency stands alone in a row above (Main.qml:1037-1041). At 1280 px that is already the case.
+- With `shrinkLabel` a label is shortened ("…"), never the value. Compact controls from a label width of 104 px (RigControls.qml:76-82).
+- Spectrum and waterfall: the width follows the window; when the width changes, the waterfall recomputes its image once from the stored levels.
+- Full screen (a setting): the same content, without a frame. Minimum size 900 × 560.
+
+### 4.5 Responsive rules
+
+Apart from the wrapping of the frequency row (4.4) and the shortening of labels there are no width breakpoints. The window cannot be dragged smaller than 900 × 560.
+
+### 4.6 Settings window
+
+A window of its own, built like a small main window (requested by the author, 5 Dec 2026): window title „StyXmtr · Einstellungen“ from the system, background `window`, the same palette as the main window, no status bar. Modal to the main window (`Qt.Dialog`, `ApplicationModal`), Esc closes it. Start 760 × 600, at least 560 × 400; size and position are remembered (`ui/settingsWindow`), the first time it opens centered over the main window (SettingsDialog.qml:12-96).
+
+```
+x=0  8   16                                           W-36  W-20  W
+┌──────────────────────────────────────────────────────────────────┐
+│ 8 top                                                            │
+│    [Audio][CW-Taste][Darstellung][Konsole][MIDI]…  (120, 6)      │
+│    [PTT-Steuerung][Schnittstellen][TRX-Steuerung]                │
+│    ── 1 px border, 6 below ──────────────────────────────  │     │
+│        Title 13 px bold (4 above, one title height below)  │     │
+│        Content of the page (hint rows K14) …          16   │ ▲ 20│
+│        …                                                   │ █   │
+│                                                            │ ▼   │
+│    6 gap  [Fehlerbericht] 6 [Registrierung] 6 [Über]  120  20    │
+│ 8 bottom                                                         │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+- A **button bar** like the section buttons (K5 without icon) selects the pages: buttons 120 wide, 12 px, spacing 6, wrapping (`Flow`), left 8 like the page in the main window, top 8. Selected like K2 (`checked`, `highlighted: checked`, not `checkable`; SettingsDialog.qml:161-215).
+- Below it a **line and heading** like a section with a title (K13): 1 px line `border` 6 below the bar, the name of the page 13 px bold `text`, 16 from the edge (SettingsDialog.qml:217-236).
+- **Margins as in the main window**: content left 16 (page 8 + section 8), right 16 before the scroll bar like the sidebar; the bar (20) lies at the window edge, its space always reserved; with overflow it shows permanently (R15). Bottom 8 (SettingsDialog.qml:101-146). The error report does not scroll and has the same margins.
+- Order of the buttons: alphabetical by the label in the selected language (`localeCompare`); in German Audio, CW-Taste, Darstellung, Konsole, MIDI, PTT-Steuerung, Schnittstellen, TRX-Steuerung. „CW-Taste“ (CW key, 6 Dec 2026) is page 10, so that the numbers of the others stay; it is built like PTT-Steuerung: bold subheadings, the controls on the left, the explanation on the right (HintRow), sliders as K8, a live row in `warn`, `good` or `dim`. At the top, Fusion RadioButtons in one row (spacing 6, like the color theme) choose the source „Aus“ (off), „ESP32-Keyer“ or „FTDI-Adapter“ (K3); below that only what belongs to the chosen source is shown, and the explanation on the right changes with it. At the very bottom is the part „Im Netz“ (on the network) with the slider „Netzpuffer“ (network buffer, 0 to 500 ms, step 10, K7), for all sources. The page for sound and devices is called „Audio“ (formerly „Ton“, requested by the author, 5 Dec 2026). **„Fehlerbericht“** (error report), **„Registrierung“** (registration) and **„Über“** (about) are not in the bar but at the bottom right of the window in this order, error report left of registration (requested by the author, 5 Dec 2026): buttons 120 wide, 12 px, spacing 6, right 20 like the bar, 6 above and 8 below it, selected like the others (requested by the author, 5 Dec 2026). The numbers of the pages (`currentIndex`) stay the old ones; only the display is sorted. No "close" button: the window closes through its title bar or Esc.
+
+- **Confirmation for an open input** (7 Dec 2026): if the field with the focus holds a typed, valid input that neither Enter nor a change of focus has applied, the window does not close but shows the confirmation (K21). Without an open input it closes as before, without asking. This is recognized for every field in general through the focus (`textEdited` since the focus, text different from when the focus arrived, `acceptableInput`); excluded are fields that a button of their own applies (`appliedByButton`: addresses and keys of the connection, template names, registration key). SettingsDialog.qml:96-134.
+- **Confirmation for changed check boxes and combo boxes** (requested by the author, 7 Dec 2026): check boxes (CheckBox) and combo boxes (ComboBox) still take effect at once. If one of them has changed since the window was opened and is not back at its old value, the window also asks when closing (K21). This is recognized in general: when it opens, the window remembers the state of every choice and connects to `toggled` or `activated` of every check box and combo box; excluded are combo boxes that only a button next to them applies (`appliedByButton`: templates of MIDI and console, MIDI function). Radio buttons (RadioButton) do not count. SettingsDialog.qml:136-221.
+
+---
+
+## 5. Component catalog
+
+Every component exists as a QML building block in the module `styleguide/theme/StyleGuide` (prefix `Sg…`) and in the StyleGallery (identifiers K1 to K20, pictures `styleguide/screenshots/gallery/components_{dark,light}_{1,2}.png`). In the program itself the building blocks have other names (column "in the code"). The state tables name the tokens from 3.3.
+
+### K1 Button (Fusion `Button`)
+
+In the code: `Button`. Surface 80 × 24 (grows with the text), padding 4, radius 2, base font, text `buttonText`.
+
+| State | Surface | Frame |
+|---|---|---|
+| normal | gradient `grad_normal_top` → `grad_normal_bottom` | `outline` |
+| hovered | gradient `grad_hover_top` → `grad_hover_bottom` | `outline` |
+| pressed | solid `btn_down` | `outline` |
+| keyboard focus | as normal | `highlightedOutline` |
+| selected (checked + highlighted) | solid `btn_checked_highlighted_fill` | `highlightedOutline` |
+| highlighted, not selected | gradient `btn_highlighted_top` → `_bottom` | `highlightedOutline` |
+| disabled | as normal | `outline_disabled`, text unchanged |
+
+In every state an inner light edge: a rectangle inset by 1 px, radius 2, stroke `#1effffff`.
+
+```qml
+Button { text: qsTr("Set") }
+Button { text: "VFO A"; checkable: true; highlighted: checked }   // choice button
+```
+
+### K2 Choice button with a fixed choice (AF-Set, VFO)
+
+In the code: `Button` with `checked: <state>; highlighted: checked`, **not** `checkable`, so that a second click on the selected button does not deselect anything (Main.qml:1609-1635). Two buttons of equal width in a `GridLayout` with 2 columns, spacing 6. Looks like K1 "selected". Tooltip after 600 ms with the assigned devices.
+
+```qml
+GridLayout { columns: 2; columnSpacing: 6
+  Repeater { model: [1, 2]
+    delegate: Button { required property int modelData
+      text: qsTr("AF-Set %1").arg(modelData)
+      Layout.fillWidth: true; Layout.preferredWidth: 1
+      checked: radio.afSet === modelData; highlighted: checked
+      onClicked: radio.afSet = modelData } } }
+```
+
+### K3 Toggle button (device state)
+
+In the code: `Button` with its `palette` set (Main.qml:1519-1744). For states the device reports: AF Mute, Mic Mute, VOX, Roger beep, Auto notch. Not `checkable`; the color follows the reported value.
+
+| State | palette.button | palette.buttonText |
+|---|---|---|
+| off | `button` | `text` |
+| on | `buttonOn` | `textOnColor` |
+
+Fusion computes a gradient from `buttonOn` again (lightened, desaturated). Without Fusion: the formula from 3.3 with `button = buttonOn`, or flat `buttonOn` with white text.
+
+```qml
+Button { text: "VOX"; palette.button: on ? Theme.buttonOn : Theme.button
+         palette.buttonText: on ? "white" : Theme.text; onClicked: radio.setVox(!on) }
+```
+
+### K4 PTT
+
+Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779).
+
+| State | Appearance |
+|---|---|
+| ready | as K1 normal |
+| transmitting | `palette.button = tx`, text white, **plus a solid surface `tx`, radius 2, behind the Fusion gradient** (z = −0.5, Main.qml:1770-1777). Result: solid `#e5484d` / `#d1373c` |
+| disabled | as K1 disabled |
+
+### K5 Section button and ToolButton
+
+Section button: icon 16 × 16 on the left, text 12 px, `checkable`, open = `highlighted` (K1 "selected"). In the button bar 120 wide; in the sidebar two columns of equal width (6 horizontally, 4 vertically), alphabetical by the label (Main.qml:1805). The buttons have the same English names in all languages ("Beacon sync", "Receive", "Transmit", "Bandscope" …), so the order is the same everywhere too; the title of the opened section stays translated (field `label` next to `button`, Main.qml:430-458).
+
+ToolButton of the status bar: 12 px, 22 high, without a surface as long as the mouse is not over it. „Neue Version“ (new version) bold in `good`.
+
+### K6 Combo box, input, number (Fusion)
+
+- **ComboBox**: 24 high, arrow field 20 on the right, surface as K1. List: background `menu_bg`, border `menu_border`, row 28, highlighted `menuitem_hover` with text `highlightText`. In the squelch combo box the selected row is DemiBold (Main.qml:1566); it has no label, the values are called "SQL-Off", "SQL-Level", "SQL-Level&Voice". In the sidebar, Band, Mode, Filter and NR have no heading; the name stands in front of every value: "Band 13cm/3cm", "Mode USB", "Filter FIL 2", "NR Off". Above them, only with the check box „2R2T-Modus“ (Settings > TRX-Steuerung, below the offset compensation, off by default) and the 2r2t firmware, "ANT RX1/ANT RX2" stands above Band and "ANT TX1/ANT TX2" above Mode, in the same row of two columns (Main.qml:1465-1502); without RX2 and TX2 the row is left out.
+- **TextField**: 24 high, padding 4, background `field`, border `outline`, 1 px `topShadow` at the top; with focus border `highlightedOutline` and inner ring `focus_inner`; placeholder `placeholder`. Number fields right-aligned (for example the offset compensation, 120 wide, SettingsDialog.qml:642-644).
+- **SpinBox**: 24 high, arrows on the right 20 wide.
+- Disabled: only the frame changes (3.2). Invalid input: the `validator` does not accept it in the first place; there is no red error display in the field.
+
+### K7 Choice row (CtlChoice / SgChoice)
+
+A row with spacing 6: label `dim` (128 wide, or the text width with `labelWidth: -1`, shortened with "…"), ComboBox at least 150, otherwise as wide as the longest value. With `prefix` the label is left out, and the name stands in front of every value in the box and in the list ("AGC Off", "Resolution coarse"). Receive (AGC, Filter, NR), Transmit (TBW, High-pass) and Bandscope are built this way, requested by the author on 4 Dec 2026. In Bandscope they stand in three columns with a heading like „Instrumente“ (bold, `dim`, spacing 6 like the rows): **Bandscope** (Window, applies to spectrum and waterfall; below it Colors with Default and Heat, applies to all band scope displays, always selectable because it only affects the screen; below it Zoom 1x to 16x, see 5.10), **Wasserfall** (waterfall: Speed), **Spektrum** (spectrum) in three columns side by side, spacing 28 as between the groups, the heading above all three (Resolution, Smoothing | Peak, Peak label, Unit | Max hold with the check box „Max Hold geglättet“), requested by the author on 5 Dec 2026 (RigControls.qml:559-719). `options = [[value, text], …]`; without a match the box shows the value or "–". With `uniform` the row is 24 high (`controlRow`), 6 apart from each other. Long values are shortened so that the box does not get wider than 150: "Window Black.-Harris".
+
+```qml
+CtlChoice { label: qsTr("Einheit"); options: [["s", "S"], ["dbm", "dBm"]]
+            value: store.unit; onChosen: v => store.unit = v }
+```
+
+### K8 Slider (CtlSlider / SgSlider)
+
+A row with spacing 6: label `dim` 128, slider 112, value `text` 64 (left- or right-aligned, unit appended). With `stretch` the slider takes the free space and shrinks down to 36. Mouse wheel: one step per notch, with Shift ten. Compact version in the sidebar: 56 / 100 / value width of "+2500 Hz".
+
+Fusion slider: 13 high; groove 5 high, radius 2, gradient `groove_top` → `groove_bottom`; filled part on the left up to the handle `groove_fill_top` → `groove_fill_bottom`, border `groove_fill_border`. Handle 13 × 13, radius 2, gradient `handle_top` → `handle_bottom`, border `outline`; hovered `handle_hover_top`; dragged `handle_pressed_*`; focus `handle_focus_*` with border `highlightedOutline`. Not available (`available: false`): value "–", slider disabled.
+
+```qml
+CtlSlider { label: "MIC"; from: -20; to: 30; stepSize: 1; unit: " dB"
+            stretch: true; valueAlign: Text.AlignRight
+            value: radio.transmit.micGainDb; onMoved: v => radio.transmit.micGainDb = Math.round(v) }
+```
+
+### K9 Offset RIT/XIT
+
+Button 56 wide (`checkable`, highlighted when on; a long press sets 0 Hz), slider −2500 to +2500 in steps of 10 Hz, value right-aligned in the width of "+2500 Hz" + 2. The fill starts **at the zero point** (middle) and runs to the handle, to the left as to the right (VfoBlock.qml:224-230).
+
+### K10 Check box (CtlCheck / SgCheck) and Fusion box
+
+CtlCheck: label on the left `dim` 128, then a box of its own **18 × 18, radius 3**, background `field`, border 1 px `dim` (disabled `border`), check mark "✓" 13 px `text` (disabled `dim`). A box of its own because the Fusion box was hard to see in the dark theme (CtlCheck.qml:41). No hover state.
+
+Fusion CheckBox, RadioButton, Switch (settings, FreeDV mark): box 14, colors `check_*`, `radio_*`, text to the right of the box.
+
+### K11 Instruments (Meter / SgMeter)
+
+A row with spacing 6: name `dim` 44 wide, bar (stretching, preferred 80, height 10), number right-aligned `text` (width of "−120.0"), unit `text` (width of "dBFS", 2 px closer to the number).
+
+Drawing rule for a bar with `n` boxes and width `W`:
+
+```
+x(i) = round(i · (W + 1) / n)
+w(i) = round((i + 1) · (W + 1) / n) − x(i) − 1      // 1 px gap, whole pixels
+radius 1, color colorAt(i) or meter
+lit = i < floor(share · n + 1e-9)  or  i == peak − 1
+opacity: lit 1, otherwise 0.25;  whole row 0.5 if there is no value (text "–")
+```
+
+Peak hold: the highest box that was last lit stays bright for 20 s (PeakHold.qml).
+
+Scales (Instruments.qml): S-meter 15 boxes, from index 9 `bad`; S/N 0 to 40 dB; PO from minimum to maximum power (default −40 to 0 dBm); ALC 0 to 10 dB; RF and FPGA 0 to 100 °C; level −120 to 0 dBFS (12 boxes). VU (MIC, AF): 15 boxes of 3 dB from −27 to +18 dB (0 dB = −18 dBFS); upper edge ≤ 0 `good`, ≤ +12 `warn`, above that `bad` (9 green, 4 yellow, 2 red).
+
+Beacon row: name 44, status dot 10 × 10 round (`good` locked, `warn` searching, `border` unknown), text.
+
+```qml
+Meter { label: "S"; segments: 15; fraction: s / 15; valueText: "S9+10"
+        colorAt: i => i >= 9 ? Theme.bad : Theme.meter }
+```
+
+### K12 Frequency display (FrequencyDisplay / SgFrequencyDisplay)
+
+Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter spacing. After every third digit from the right a dot: the same color, opacity 0.6, 32 px, on the baseline. The active tuning digit is underlined: width of the digit, height `max(2, round(px / 16))` = 3, pulled up under the digit by `round(px · 0.12)` = 5. A click on the upper half of a digit = +1 step of that digit, the lower half = −1; the mouse wheel over a digit turns that digit.
+
+### K13 Section (Section / SgSection)
+
+- **With header**: 1 px line `border`, below it a ToolButton "▾  Title" or "▸  Title" (two spaces) 13 px bold.
+- **Title only** (layout 1, all sections in the main window): 1 px line `border`, 6 px below it the title 13 px bold `text`, 8 left, 4 above, one title height of space below.
+- Content: 8 left and right, 6 below, spacing 4.
+- The title can carry a state: "Audio (AF-Set 1)" (Main.qml:489, 499).
+
+```qml
+Section { title: qsTr("Memory"); showHeader: false; showTitle: true
+          MemoryKeys { … } }
+```
+
+### K14 Status bar, On Air, hint row, ToolTip
+
+**Status bar**: 26 high, background `shadow`, margin 10 left and right, spacing 18, everything 12 px. Order: status dot 10 × 10, connection (ToolButton „synth:  ·  offen“), frequency "10.489.800,000 kHz  USB" `text`, "On Air", stream „0,768 MS/s  ·  verloren: …“ `dim`, rate warnings `warnStrong`, beacon `good` or `dim`, filler, error `warnStrong` (at most 520 wide), „Neue Version“, "Settings". Separator "  ·  " (two spaces, middle dot, two spaces).
+
+**On Air**: white, bold, 12 px, padding 2, background `bad`, radius 3, blinks (3.11).
+
+**Hint row** (HintRow, settings): controls on the left (at least 380, spacing 8), 24 gap, hint on the right 12 px `dim` wrapping (at least 240), below it a warning 12 px `warn`.
+
+**Subheadings in the settings dialog**: 12 px bold `text`, 6 or 8 space above (SettingsDialog.qml:388-390, 613).
+
+**ToolTip**: Fusion default, padding 6, no colors of its own (3.3, 11.1). Multi-line with `\n`.
+
+### K15 Spot strip (SpotStrip / SgSpotStrip)
+
+Above the spectrum, `rows × 15 + 6` high (default 2 rows = 36). Three kinds of entries:
+
+| Kind | Text | Click |
+|---|---|---|
+| Spot | callsign 11 px `text` | tunes |
+| Memory | "M1" … 11 px bold `accent` | tunes |
+| Fixed tag | for example "FreeDV" 11 px bold `good`, tooltip with the frequency | its own action (FreeDV: frequency + RADE) |
+
+Hand cursor on all entries. Distribution see 5.6.
+
+### K16 Band plan strip
+
+At the bottom edge of the waterfall, 14 high. One rectangle per segment in the color of its kind (3.4), edge 0.5 px `border`, text 9 px `textSoft` centered, only if the width is larger than the text + 4. Single marks (Broadcast, Emergency): a 1 px line `text` over the full height, a catch area 7 px wide for the tooltip.
+
+### K17 Splitter (SplitHandle / SgSplitHandle)
+
+An 8 px grip area on the dividing line, in it a 2 px line `accent`, visible with opacity 0.8 only on hover, while dragging or with focus. Cursor: vertical double arrow. Tab focus, arrow keys ±0.02, double click = default. Waterfall: 0.1 to 0.7, default 0.2.
+
+### K18 EQ strip and low cut line (AudioPanel)
+
+Vertical sliders per band, 30 wide, 134 high, value 10 px above (AudioPanel.qml:36, 60, 67). Between Low Cut (high-pass) and the EQ bands a vertical line 1 px `border` over the full height, with 2 px margin on each side (AudioPanel.qml:316-323). EQ off: band sliders at opacity 0.55.
+
+Below the VU meter and the gain, in the microphone column, left-aligned with "+20 dB", the button "Mic NR" (AudioPanel.qml, row 4): a `Button` with `checkable` and `highlighted` like "+20 dB", "EQ" and "VOX" in the same section, text fixed in English. If Mic NR does not work (ONNX Runtime missing), the button jumps back to off, and the tooltip names the reason.
+
+To the right of the preset combo box, in the same row as "EQ" (spacing 6), the button "Monitor" (AudioPanel.qml, row 2): built like "EQ" (`checkable`, `highlighted`), text fixed in English. The row "EQ – Preset – Monitor" and the row "Name – Save – Delete" below the sliders are as wide as the sliders: "Monitor" and "Delete" end on the right with the 3.15k band, the preset combo box and the name field fill the space in between (requested by the author, 5 Dec 2026). It puts the microphone after Mic NR, EQ and gain on the audio output, without transmitting. After the start it is off (not remembered, because of feedback through the loudspeaker).
+
+### K19 Spectrum and waterfall, detail view, time plot
+
+Custom drawing, see 5.1 to 5.7. As a building block: `SgScope` (C++, `styleguide/theme/StyleGuide/sg_scope.cpp`), `SgLinePlot`.
+
+### K20 Logo and icons
+
+See 3.10 and 8.
+
+---
+
+### K21 Confirmation (popup in the settings window)
+
+In the code: `Popup` `settingsCloseQuestion` (SettingsDialog.qml:228-312). Only in the program, not yet in the toolkit (11.14). Built like a small window inside the window (requested by the author, 8 Dec 2026, so that it cannot be missed): 520 wide, centered in the overlay of the settings window, modal, background `popup`, frame **2 px `highlight`**, radius 6. At the top a title bar 28 high inside the frame, background `shadow`, upper corners radius 4, title „Einstellungen schließen?“ (close settings?) 12 px bold `text`, 10 from the left. Below it the content with a margin of 12, rows 10 apart. Not a window of its own: it would take the focus from the field and so already apply the input (see below). At the top of the content the question in `text`: the open input in „…“, the changed check boxes and combo boxes with their label or their new value in „…“, separated by commas, then one sentence on what the buttons do; below that, right-aligned, three K1 buttons 6 apart: „Übernehmen“ (apply, `highlighted`), „Verwerfen“ (discard), „Abbrechen“ (cancel).
+
+- The confirmation does not take the focus away from the field (`focus: false`), and neither do its buttons (`focusPolicy: Qt.NoFocus`): a change of focus would already apply the input. It is operated with the mouse; Esc means cancel, Enter in the field means apply.
+- „Übernehmen“ acts like Enter in the field (`accepted`, then `editingFinished`), keeps changed check boxes and combo boxes and closes the window. „Verwerfen“ restores the text from before the input and the state of the check boxes and combo boxes from the opening, and closes. The restoring works like a click: a `Binding` (RestoreBinding) holds the old value, `toggled` or `activated` applies it, after that the element's own binding applies again. „Abbrechen“ only closes the confirmation; the focus stays in the field.
+
+### 5.1 Custom widget spectrum + waterfall: structure
+
+One item (`WaterfallItem`, QQuickPaintedItem), spectrum at the top, waterfall below (waterfall_item.cpp:283-296). Drawing order:
+
+1. The whole area `scopeBackground`.
+2. Spectrum in the upper area, height `round(height · share)` (share default 0.2, splitter K17).
+3. Waterfall in the lower area.
+4. Passband and VFO lines over the full height.
+5. Frequency scale, level scale, peak marks in the spectrum area.
+
+Input: per pass (sweep) one row of levels as steps 0 to 160 per column, plus the lower and upper frequency of the span. The x axis is linear in Hz: `x = left + (hz − lowHz) / (highHz − lowHz) · width`; `hzAt(x)` is the inverse (a click tunes).
+
+### 5.2 Spectrum
+
+```
+Grid:   stepDb = 6 (one S unit); while height · stepDb / rangeDb < 6 px: stepDb ×= 2
+        for db = stepDb, 2·stepDb, … < rangeDb:
+            y = round(top + height · db / rangeDb) + 0.5
+            line over the full width, 1 px, scopeGrid
+
+Trace:  for every pixel px of the width:
+            columns from = floor(px · n / width) to to = max(from+1, floor((px+1) · n / width))
+            level = maximum of the (smoothed) values in it   // narrow carriers stay visible
+            x = left + px + 0.5
+            y = bottom − height · min(level, 160) / 160
+
+Fill:   floorY = median of all y − 6, clamped into the area
+        per pixel one vertical 1 px line from y to the bottom
+        line color: linear gradient from floorY (scopeFillTop) to the bottom (scopeFillBottom)
+        without antialiasing
+Line:   polyline through all (x, y), 1 px, scopeCurve, without antialiasing
+```
+
+Smoothing (spectrum_smoothing.h, combo box "Smoothing" in the Bandscope section, Spectrum column, below Resolution; until 5 Dec 2026 under Settings > Darstellung): `alpha` = 1 Off, 0.5 low, 0.3 medium (default), 0.15 high. Per point `trace += (new > trace ? min(1, 2·alpha) : alpha) · (new − trace)`. Rises run twice as fast as falls. Only for the trace, not for the waterfall.
+
+**Max Hold** (Bandscope section, combo box "Max Hold": Off, 3 s, 10 s, 30 s, permanent; default Off, remembered in uiState): per column of the raw data (not of the smoothed trace) the highest level stays. With 3, 10 or 30 s a column jumps to the current level when the time is up, without slow decay; with permanent it stays until it is cleared. It is cleared when the span, the ref. level or the range changes and when it is chosen again in the combo box. Drawn like the line of the trace (maximum per pixel, polyline 1 px), but in `scopeHold` and without fill, above the trace (waterfall_item.cpp:672-727). Below it the check box „Max Hold geglättet“ (Max Hold smoothed; CtlCheck, K10; default off, remembered in uiState, disabled with Max Hold Off, requested by the author on 5 Dec 2026): with the check box, Max Hold takes the smoothed trace instead of the raw data (`holdSmoothed`); switching clears the line.
+
+### 5.3 Waterfall
+
+```
+Color tracking per pass:
+    quiet = 10 % quantile of the levels,  loud = 99 % quantile
+    floor += (quiet − floor) · 0.12
+    ceiling += (max(loud, quiet + 12) − ceiling) · 0.12
+Row:    step(i) = round(clamp((level(i) − floor) / max(ceiling − floor, 1), 0, 1) · 160)
+        newest row at the top, ring of 2160 rows
+Image:  per pixel the rounded mean of the steps below it, color = waterfallLut161[step]
+        one row per device pixel of the height, no smoothing when scaling
+```
+
+Rows per pass (setting speed): 2 fast, 1 medium, 0.5 slow; with several passes per row they are averaged (waterfall_item.cpp:164-195).
+
+Tuning in CENT (same span, new view): the history moves along with the frequency jump, in whole columns; fractions are accumulated. Columns that become free are step 0, that is the darkest color. A jump across the whole width clears the history. A new span or width starts the history anew (waterfall_item.cpp:152-156, 207-240).
+
+Empty state: as long as there is no row, a hint 16 px `dim` stands in the middle: „Rig wird geöffnet …“, „Warte auf das erste Spektrum des Transceivers …“ or „Keine Verbindung zum Transceiver.“ (opening the rig, waiting for the first spectrum, no connection; Main.qml:977-984). Picture: [screenshots/offline_dark.png](screenshots/offline_dark.png).
+
+### 5.4 Scales and marks
+
+**Frequency scale**: step = a "nice" number 1, 2, 5 × 10ⁿ for about width/110 divisions. Per step one vertical line `scaleLine` 1 px over the spectrum height, text 11 px `scaleText` at x + 3, top + 12. Shown are the kHz without the MHz (`fmod(hz, 1e6) / 1000`); decimals 0 from a step of 1000 Hz, 1 from 100 Hz, otherwise 2.
+
+**Level scale** (unit S, dBm or dBµV): S9 = −93 dBm (IARU R1 above 30 MHz), 6 dB per S unit, dBµV = dBm + 107. Lines S1 to S9 and +10 to +60 (or every 10 dB), from left + 30 to the right, 1 px: S9 `anchorLine`, otherwise `levelLine`. Text 10 px at left + 2 in a 28 × 14 field: S9 `anchor`, otherwise `levelText`. S9 first; others only with 11 px distance to those already labeled and not in the top 16 px (frequency scale). Absolute units only with an S9 reference (locked beacon or a direct band from 144 MHz, Main.qml:834-837).
+
+**Peaks**: a triangle pointing down, corners (x, y − 2), (x − 4, y − 9), (x + 4, y − 9), color `anchor`. Text 10 px `peakText` centered above it (box 12 high, 23 px above the level, not beyond the top edge); content selectable: frequency in MHz with 3 decimals (default), S unit, dBm or dBµV. If a text overlaps one already drawn, it is left out; the mark stays.
+
+**Filter**: the main waterfall shows only the VFO line, no passband (requested by the author, 4 Dec 2026). The detail view shows the filter (5.7).
+
+**VFO line**: 1 px `vfoMarker` over the full height. Tag with the VFO letter: 10 px bold, box text width + 4 × 12, 14 px below the top edge, 1 px to the right of the line (in the rightmost tenth to the left of the line), background `markerLabelBg`, text `vfoMarker`. In split: the transmit VFO dashed in the same color, tag "B TX".
+
+**VFO outside the view** (zoom, 5.10, or FIX with a pair of edges that does not contain the VFO): no line, instead at the left or right edge a tag as above (10 px bold, 14 px below the top edge, 1 px from the edge, background `markerLabelBg`) with a filled triangle in `vfoMarker` pointing outward (6 wide, 8 high, 2 from the edge of the tag), next to it the VFO letter. The tag is 10 px wider for this. A click on it does nothing of its own (waterfall_item.cpp, `paintMarkerLabel` with `arrow`).
+
+**Marker lines** (QML above the waterfall): for every label in the spot strip, that is memories, FreeDV mark and DX spots, a line from the bottom edge of the label down to the top edge of the band plan strip. 1 px, dashed with 3 px dashes on a 6 px grid, colors see 3.4 (memories `accent`, FreeDV `good`, spots `scaleText`, each with halved RGB channels).
+
+### 5.5 Time plot (LinePlot, S-Plot)
+
+```
+Background: window
+Plot area: labels outside: left 46, right width − 6, top 6; labels inside: 0.5 / width − 0.5 / 0.5; bottom height − 18
+Scope style: area plotScopeArea, frame plotScopeFrame 1 px; otherwise frame border
+Time axis: 11 px sans-serif dim, UTC HH:MM left, middle − 14, right − 32, y = height − 4
+Value range: 8 % air; with a scale rounded to snapDb, at least minSpan
+Scale: 10 px; line from left + 30; anchor plotAnchorLine, otherwise plotTickLine; text at left + 2, y + 3.5
+Warning line: warn, dash 4 / 4
+Area under the trace (scope style): plotArea
+Trace: scope style plotCurve 1 px, otherwise meter 1.5 px
+```
+
+S-Plot: 146 high (128 area + 18 axis), scope style, snapDb 6, minSpan 24. In the unit Beacon S/N snapDb 3, minSpan 12, scale lines every 5 dB without an anchor (plotTickLine). Updated every second (SMeterPlot.qml:118).
+
+### 5.6 Spot strip: distribution
+
+```
+sort the entries (spots in range, memories, fixed tags) by frequency, x = share · width
+for every entry with text width w:
+    left = x − w/2
+    row = first row whose last text end + 6 ≤ left
+    none free and rows left over → new row
+    none free and all taken → row with the smallest end, text right next to it (end + 6 + w/2)
+row 0 is at the bottom; text 11 px, clamped into the width at the edges
+```
+
+### 5.7 Detail view and oscilloscope
+
+A small spectrum above a waterfall (`TraceItem`, trace_item.cpp), 150 high, background `scopeBackground`, fill color `traceBackground`, the same colormap. Grid: three horizontal lines at ¼, ½, ¾ in `traceGrid`. Divider spectrum/waterfall `traceDivider` 1 px. Markers 1 px: in the detail view the 0 line in `vfoMarker` (DetailView.qml:109), in the beacon waterfall dashed in `anchor` (the beacon), below it the center frequency solid in `vfoMarker` like the VFO line in the main waterfall, in all three layouts (`centerColor`, trace_item.cpp:292-298; RigControls.qml:774). In the IF part, the filter (FIL 0 to FIL 3, in every mode except WFM) from start to end: area `passband` (90 % transparent) over the full height, both edges 1 px dashed (Qt::DashLine) in the marker color, that is `vfoMarker`; the VFO line in the middle solid. The rig reports start and end as `filter_low`/`filter_high` in Hz around the VFO, for example USB FIL 2 +200/+2600, LSB −2600/−200, CW ±125, AM ±3000 (trace_item.cpp:271-291; DetailView.qml:105-115). Color tracking 0.06 per frame, minimum range 12 of 160.
+
+Spectrogram (AF, combo box "Spectrogram", requested by the author, 5 Dec 2026): the same ring as the waterfall, drawn turned by a quarter. Frequency vertical (0 Hz at the bottom, the span at the top), time horizontal, the newest column on the left, moving to the right (requested by the author, 5 Dec 2026, previously right to left); one column per query (100 ms) and per device pixel of the width, at most 1200. Background `scopeBackground`, the same colormap and color tracking. Scale on the left inside as in the time plot (5.5): line from left + 30 in `plotTickLine`, value "1k", "0,5k" 10 px `plotTickText` at left + 2; step 100 Hz to 10 kHz, values at least 24 apart. The axis below shows seconds ("0" on the left, "−5 s" … to the right, at least 44 apart). The AF combo box is 104 wide for this (trace_item.cpp, `paintSpectrogram`; DetailView.qml).
+
+Oscilloscope (`WaveItem`): background `traceBackground`, grid of 10 × 8 divisions `waveGrid`, zero line `waveZero`, per column a line from minimum to maximum, `waveCurve` or, when triggered, `waveTriggered`. Mirrored like the spectrogram: the newest on the left, time runs to the right; the axis below "0" on the left, then "−2 ms" … every second division (requested by the author, 5 Dec 2026; trace_item.cpp, `WaveItem::paint`; DetailView.qml).
+
+### 5.8 Console key image (MX Creative Console)
+
+118 × 118 RGB, background by state (3.5), no rounding, no frame. Text white bold, margin 6. Without a title: label from the top to the middle + 4, value below; the largest font that fits (label up to 30 or 24 px, value up to 26, at least 10). With a title (memory keys): title and value small (14 to 9 px, 18 high each), middle large up to 44. Page number 12 px normal `#c8c8c8` at the bottom right. Output JPEG, quality 90 → 75 → 60 → 45, until at most 4075 bytes.
+
+### 5.9 Update rates
+
+| Display | Rate | Source |
+|---|---|---|
+| Measured values (instruments, status bar) | 200 ms | radio.cpp:846 (`meterTimer_`) |
+| Detail view, oscilloscope | 100 ms | radio.cpp:854 (`viewTimer_`) |
+| S-Plot | 1 s | SMeterPlot.qml:118 |
+| Spectrum (trace) | every pass = 8 × 8192 = 65,536 IQ samples; at 1.344 MS/s (default) about 20.5 frames/s (≈ 49 ms), at 0.768 MS/s about 11.7/s | src/rig/pluto_rig.cpp:56, 73, 1407-1418; radio.cpp:2068 (rig always "mid") |
+| Waterfall (rows) | passes × `rowsPerSweep` (fast 2, medium 1, slow 0.5): at 1.344 MS/s about 41 / 20.5 / 10.25 rows/s | Main.qml:823; waterfall_item.cpp:164-195 |
+| Queue | at most 16 passes, the oldest is dropped (counter „verloren“, lost) | radio.cpp:42 |
+
+### 5.10 Zoom in the large band scope
+
+Requested by the author on 7 Dec 2026, after the model of SDR Console. The first zoom (layout 3, 5 Dec) only divided the span and has been removed; this one does not depend on the VFO.
+
+- **Combo box** "Zoom" in the Bandscope section, group Bandscope, below Colors (K7 with the prefix "Zoom "): 1x, 2x, 4x, 8x, 16x. Only steps are offered at which the view stays at least 5 kHz wide (service: `scope_zooms`). Applies only in FIX; in CENT the combo box is disabled, keeps showing the remembered value and explains in the tooltip that there the span sets the view (RigControls.qml, `scopeZoomChoice`).
+- **Bar**: a horizontal Fusion ScrollBar in the image of the band scope, at the bottom directly above the band plan strip (without a band plan, at the bottom edge), as wide as the band scope, **20 high** (R15 turned sideways), with its own background `window` and a 1 px frame `border`, so that it can be seen in front of a waterfall that is still black (requested by the author, 7 Dec 2026, dark mode). It lies over the waterfall and takes no space of its own; the dashed lines of the spots end at its top edge (requested by the author, 7 Dec 2026, previously above the spot strip). Visible only in FIX with a zoom above 1x. A double click on the bar centers the view on the VFO, as far as the pair of edges allows. Handle width = 1 / zoom; the position of the handle is the position of the view within the pair of edges (`scope_zoom_pos`, center 0 to 1). Dragging, a click next to the handle and the mouse wheel over the bar (one notch = a quarter of the view) move it; the position goes to the service at most every 80 ms (Main.qml, `zoomBar`). While the handle is dragged, the service computes with the resolution "coarse" (`scope_moving`, not remembered, the combo box keeps the chosen value), so that the image follows faster; on release the chosen resolution applies again (requested by the author, 8 Dec 2026). A click next to the handle and the mouse wheel do not switch.
+- **Mouse wheel over the band scope** stays with the VFO. The VFO may run out of the view; the view does not follow it; tuning is done by clicking into the image. At the edge an arrow tag shows the side of the VFO (5.4).
+- **VFO buttons** (VFO A, VFO B, A = B, B = A, A ⇄ B) are a jump, not tuning: if the new frequency lies outside the view, the view centers on it, as far as the pair of edges allows; inside, the view stays (requested by the author, 8 Dec 2026; `PlutoRig::followZoomAfterVfoJump`).
+- **Resolution**: from 2x the service computes the image with a zoom FFT; the bins get finer with the zoom (1/16 at 16x). The waterfall starts anew at a new step and moves along when shifting (5.3).
+- **Brightness**: with the zoom FFT the noise per bin lies 10·log10(division) dB lower. The service lowers the reference level of the image by the same amount (`Spectrum::zoomLiftDb`); the ref. level slider stays where it is. That way the noise floor stays at the same height with and without zoom; the S scale moves along, a tone keeps its S value and thus stands higher above the noise by this amount.
+
+---
+
+## 6. Interaction and behavior
+
+### 6.1 Keyboard
+
+| Key | Effect | Condition | Source |
+|---|---|---|---|
+| ← / → | tuning digit of the frequency display one place to the left (step × 10) or right (÷ 10), between 1 Hz and 1 GHz | no field, combo box, slider or splitter has the focus; a button with focus does not interfere | Main.qml:1126-1145, 377-383 |
+| ↑ / ↓ | tune one step up or down | as above | Main.qml:1136-1145 |
+| Enter in the frequency field | apply the frequency, clear the field, give up the focus | value valid | VfoBlock.qml:103-110 |
+| Esc in the frequency field | clear the field, give up the focus | | VfoBlock.qml:111-114 |
+| ↑ / ↓ on the splitter | division ±0.02 | splitter has the focus | SplitHandle.qml:25-26 |
+| Esc | close the start window (if not locked), close popups | | Main.qml:150 |
+| Esc in the settings window | close the window; with an open input or changed check boxes and combo boxes first the confirmation (K21), in the confirmation cancel | | SettingsDialog.qml:96-100, 275-279 |
+| The key left of the 1 (DE `^`, US `` ` ``, AZERTY `²`) | toggle PTT: transmit, the next press receive. Recognized by its position, not by its character; the dead-key accent does not end up in the next field | everywhere in the app | ptt_key.h:1-9; main.cpp:263-271 |
+
+There are no other shortcuts. The tooltip of the PTT names the key („Taste ^“, Main.qml:1779). External control runs through rigctld, MIDI and the MX Creative Console, not through the keyboard.
+
+### 6.2 Focus
+
+Order = order in the QML tree (Qt default, Tab and Shift+Tab). The splitter is reachable with Tab on purpose (`activeFocusOnTab`). Fusion shows the focus through `highlightedOutline` and `focus_inner`. After a frequency input the field gives up the focus, so that the arrow keys tune again. Likewise every combo box in the main window gives up the focus as soon as its list closes: CtlChoice, ANT RX, ANT TX, Band, Mode, Filter, NR, AGC and squelch in the sidebar, the EQ preset and the unit at the frequency field (`popup.onClosed`). After a choice the arrow keys tune again instead of changing the value of the combo box. The open list is still operated with the arrow keys, Enter and Esc. Fields in the settings window apply with Enter or on a change of focus; closing the window does neither, which is why it asks when an input is open (4.6, K21).
+
+### 6.3 Mouse
+
+- **Waterfall/spectrum**: cross cursor; a click tunes to the frequency under the pointer; the mouse wheel tunes in steps.
+- **Mouse wheel in general** (StepWheel.qml): mouse and touchpad, in whole notches of 120 units; partial steps are accumulated, momentum after letting go (Magic Mouse, trackpad) does not count. On sliders: one step per notch, with Shift ten.
+- **Frequency digits**: upper half +1, lower half −1, the mouse wheel turns the digit.
+- **Long press** (800 ms): RIT/XIT to 0, Clr, memory keys.
+- **Double click** on the splitter: default.
+- **Spot strip**: hand cursor, a click tunes or carries out the action of the tag.
+- Only Fusion itself draws hover feedback (3.3). No hover effects of our own.
+
+### 6.4 Drag and drop
+
+None. Only sliders, splitters and the scroll bar are dragged.
+
+### 6.5 Tooltips
+
+Almost every control has a tooltip with a whole sentence that says what happens. Delays in 3.11. Fields with content show no tooltip (`hovered && text === ""`, VfoBlock.qml:100).
+
+### 6.6 Feedback, errors, empty and loading states
+
+- **Errors** appear in the status bar in `warnStrong`, at most 520 wide, shortened; plus the status dot (`good` connected, `warn` in between, `bad`/`border` disconnected). No error popups during operation.
+- **Warnings** in the settings dialog as the second line of the hint row in `warn`.
+- **Loading**: no spinner. Text in the waterfall „Rig wird geöffnet …“ (5.3), measured values show "–" and the meter row opacity 0.5.
+- **Empty**: measured values "–", memory keys „M1 · leer“, waterfall hint.
+- **Disabled**: only the frame changes (3.2); in the start window with an expired registration the window cannot be closed.
+- **Confirmation**: „Kopiert“ (copied) for 2 s in the error report. Otherwise the display itself confirms (a button changes its color as soon as the device reports it).
+
+### 6.7 Persistence
+
+Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~/StyXmtr/StyXmtr.ini`):
+
+| Group | Content | Source |
+|---|---|---|
+| `ui` | theme, spot rows, height of spectrum/waterfall, smoothing, hidden modes, layout 1/2, full screen, language | Theme.qml:21-44; translations.cpp:63 |
+| `ui/window` | width, height, x, y, maximized. If the position is no longer on a screen, the system decides | Main.qml:23-48 |
+| `ui/sections` | open sections, division spectrum/waterfall | Main.qml:293 |
+| `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
+
+### 6.8 Touch
+
+No touch variant: no layout of its own, no finger sizes. The mouse wheel handling takes mouse and touchpad, not the touch screen. Whoever builds a touch version has to design anew; this document gives no values for it.
+
+---
+
+## 7. Content and language
+
+### 7.1 Tone
+
+- German is the source language in the code (`qsTr("…")`), translated into English, Spanish, French, Italian and Portuguese (`src/app/i18n/styxmtr_*.ts`). Chosen under Settings > Darstellung; "system" follows the operating system (translations.cpp:13-14, 75-77). Switching takes effect at once, without a restart (`retranslate`).
+- In German the informal **du**, short sentences, active voice: „Erscheint die Bake 500 Hz zu tief, trägst du +500 ein.“ ("If the beacon appears 500 Hz too low, you enter +500.")
+- Hints say what happens, not what it is called internally. Numbers and limits are in the text („Erlaubt sind −100000 bis +100000 Hz“, "−100000 to +100000 Hz are allowed").
+- Radio terms are not explained (the audience is radio amateurs): RIT, XIT, VOX, AGC, squelch, split, S9.
+
+### 7.2 Labels
+
+- Buttons: a noun or a technical abbreviation, not a verb in the infinitive ("Auto notch", "Roger beep", "AF Mute", "Set", "Clr").
+- **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Tune, MM beacon, Detail, status bar ("Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
+- Technical abbreviations and device terms are the same in all languages: "MIC", "AF", "PTT", "VFO A", "S/N", "PO", "ALC".
+- A state in the title in parentheses: "Audio (AF-Set 1)".
+- Hyphenated compounds: "AF-Set", "Voice-Keyer", "S-Plot", "Baken-Sync.".
+- Ellipsis with the character "…" (U+2026), with a space before it: „Rig wird geöffnet …“.
+- A missing value: "–" (en dash U+2013), for example "S –", "– dBm".
+- A list in one row: "  ·  " (two spaces, middle dot U+00B7, two spaces). Empty memories: „M1 · leer“.
+- Minus sign in hints and values: "−" (U+2212); input fields accept "-" and "−".
+
+### 7.3 Numbers and units
+
+**Rule: numbers follow the language chosen in StyXmtr**, not the system setting, and do so the same way everywhere: German "10.489.800,000 kHz", "0,0 dB"; English "10,489,800.000 kHz", "0.0 dB". Decimal and thousands separators come from the locale of the language.
+
+- QML formats every displayed number with `Theme.num(value, decimals)` (Theme.qml:59-62). Dates, times, sorting and the decimal sign in fields use `Theme.locale`. When the language changes, all displays recompute at once.
+- C++ sets `QLocale::setDefault` when the language changes (translations.cpp:40); drawn texts (frequency scale, peaks, file sizes) use `QLocale()`.
+- Exceptions, on purpose: the large frequency display (K12) always shows dots between the groups of three, like a radio; file names, network protocols (HSModem spots) and the error report keep the point; internal keys.
+- Input fields accept point and comma; the placeholder shows the format of the language.
+- Unit with a space after the number ("0 dB", "0,768 MS/s"). Exception: percent directly at the number ("100%", CtlSlider.qml:15).
+- Decimals: status bar kHz with 3, band edges and peaks MHz with 3, sample rate MS/s with 3, levels and dB values with 1.
+- Time in the time plot: UTC, HH:MM.
+
+---
+
+## 8. Assets
+
+### 8.1 Icons
+
+See 3.10. Source `src/app/icons/*.svg`, drawn within the project, no third-party license. Format SVG (source) and PNG 1×/2×/3× (built in). Copy in `styleguide/assets/icons/`.
+
+### 8.2 Logo and program icon
+
+| File (`styleguide/assets/logo/`) | Pixels | Use |
+|---|---|---|
+| logo_dark.png | 640 × 560, without alpha, dark blue background | „Über“ in the dark theme |
+| logo_light.png | 640 × 560, background `#ffffff` | „Über“ in the light theme |
+| icon_256.png | 256 × 256 | window icon (main.cpp:138) |
+| styxmtr.ico | 16 to 256 | Windows program and installer |
+| styxmtr.icns | 16 to 512@2x | macOS |
+
+No vector source. Colors as pixel samples (`color.logo`): background `#14214d` (corner) / `#1a2a5f` (surface), planet `#e08a2c`, planet light `#f3b36b`, shadow `#885327`, cap `#d5bea6`, orbit rings `#929cbf` / `#97a2b6`, moon `#bfc7d7` / `#99a4b7`, "Sty" `#dbe2ff` / `#5f6d86`, "Xmtr" `#f3b36b` / `#e08a2c` (dark / light). Logo orange and logo blue are at the same time the console colors "on" and "off". In the program 128 × 112, `PreserveAspectFit`, `smooth`, `mipmap`. The logo belongs to the project and must **not** be taken over into other apps (see APPLY.md).
+
+### 8.3 Fonts
+
+Segoe UI and Consolas belong to Microsoft, come with every Windows and must not be passed on. They are therefore not in the repository. On macOS and Linux StyXmtr takes the system font and, as mono, the fixed system font.
+
+### 8.4 Pictures
+
+Manual pictures: `docs/images/` (made with `tst_app manualShots`). Reference photos of the app: [screenshots/](screenshots/) (made with `styleguide/tools/refshots.sh`).
+
+| File | Content |
+|---|---|
+| main_dark.png, main_light.png | main window 1280 × 800, simulator connected |
+| main_dark_tx.png, main_light_tx.png | 1280 × 1000, PTT on (On Air, red PTT) |
+| all_dark.png, all_light.png | 1280 × 1400, all sections open |
+| layout2_dark.png, layout2_light.png | layout 2 |
+| offline_dark.png, offline_light.png | without a connection (empty state, error in the status bar) |
+
+The StyleGallery shows the states of single building blocks (normal, hovered, pressed, selected, disabled): `styleguide/screenshots/gallery/components_*.png`.
+
+---
+
+## 9. Consistency rules
+
+Every rule can be checked against the code. The `R` numbers serve as references in reviews.
+
+| # | Rule | Check |
+|---|---|---|
+| R1 | Every color in QML comes from `Theme` or is a token in `tokens.json`. New literals only with a new token. | `python -I design/check_tokens.py` |
+| R2 | The values in `qml/Theme.qml` equal `color.theme` in `tokens.json`. | `check_tokens.py` |
+| R3 | No style sheet and no `background:` of our own on buttons, fields, sliders. States only through `palette`, `checked`, `highlighted`. | review; exception: the PTT underlay (K4) |
+| R4 | "On" (device state) = `buttonOn` + white text, not `checkable`. "Selected" = `highlighted: checked`. Do not mix them. | review |
+| R5 | Labels in `dim`, values in `text`. | review, gallery |
+| R6 | Red (`tx`, `bad`, `warnStrong`) only for transmitting, overload, errors. Green only for "connected, locked, good". | review |
+| R7 | Spectrum, waterfall, detail view and time plots in scope style use the fixed display colors (3.4), the same in both themes. | `check_tokens.py` |
+| R8 | Spacing only from the series in 3.7, sizes from 3.8; control rows 24 high, 6 apart. Rows of buttons and combo boxes are 6 apart everywhere, in the sidebar as in the sections. | review |
+| R9 | Number columns have a fixed width from the text width of the longest value (`TextMetrics`). | review |
+| R10 | Font sizes only from 3.6; set no font family except `Fonts.mono`. | review |
+| R11 | No animations, transitions or hover effects. The only motion: "On Air". | `grep -n "Behavior\|Transition\|NumberAnimation" src/app/qml` returns only Main.qml (On Air) |
+| R12 | Fill spectrum and waterfall without antialiasing (31 ms per frame on the Pi, waterfall_item.cpp:471-475). | review |
+| R13 | Every visible text in `qsTr()`; technical abbreviations stay untranslated. Exception: buttons and combo box values in the main window, fixed in English without `qsTr` (7.2). | `tools/translations.py` |
+| R14 | Every setting is remembered (6.7). | review |
+| R15 | Scrollable areas: ScrollBar 20 wide, always visible on overflow. | review |
+| R16 | Displayed numbers only through `Theme.num` (QML) or `QLocale()` (C++), never `toFixed` or a fixed locale. | `check_tokens.py` (step 6) |
+
+---
+
+## 10. Implementation patterns
+
+### 10.1 In the program
+
+| Layer | File | Role |
+|---|---|---|
+| Style | main.cpp:162 | `QQuickStyle::setStyle("Fusion")` before loading |
+| Color roles, numbers | qml/Theme.qml | singleton, `dark`, 29 roles, settings `ui`, `num()` and `locale` (7.3) |
+| Palette | Main.qml:83-95 | `palette` of the `ApplicationWindow` from `Theme` |
+| Fonts | ui_fonts.h | `Fonts.mono` (Consolas or the fixed system font) |
+| Building blocks | qml/Ctl*.qml, Meter.qml, Section.qml, FrequencyDisplay.qml, SplitHandle.qml, SpotStrip.qml, HintRow.qml, LinePlot.qml, StepWheel.qml, PeakHold.qml | recurring elements (chapter 5) |
+| Custom drawing | waterfall_item.cpp/.h, trace_item.cpp/.h | QQuickPaintedItem with QPainter |
+| Icons | icons/*.svg → PNG at build time | CMakeLists.txt:248-249, tools/render_icons.qml |
+| Texts | i18n/*.ts, translations.cpp | languages, switching at run time |
+
+### 10.2 For taking over (style guide toolkit)
+
+`styleguide/` contains everything needed to use the look without the app code:
+
+| Path | Content |
+|---|---|
+| `styleguide/theme/StyleGuide/` | QML module `StyleGuide`: theme singleton, 20 building blocks `Sg…`, `SgScope` (C++), `SgFonts`, CMake |
+| `styleguide/theme/StyleHelper.h` | Fusion + palette for Qt Widgets |
+| `styleguide/theme/styxmtr-{dark,light}.qss` | small QSS for our own roles in Qt Widgets |
+| `styleguide/tokens.css`, `tokens.h`, `tokens.qss` | tokens for the web, C++, QSS |
+| `styleguide/assets/` | icons, logo |
+| `styleguide/preview/` | StyleGallery (CMake project), built with `build_windows.cmd` |
+
+### 10.3 One source for all token files
+
+`styleguide/tools/gen_tokens.py` is the **only** source of all tokens. It writes `design/tokens.json`, `styleguide/tokens.css`, `tokens.h`, `tokens.qss`, `theme/styxmtr-*.qss` and `theme/StyleGuide/Theme.qml`. It reads the Fusion state colors from `styleguide/tools/fusion_derived.json` (measured by Qt with `fusion_derive.qml`).
+
+```
+python -I styleguide/tools/gen_tokens.py     # all token files anew
+python -I design/check_tokens.py             # code against tokens.json
+```
+
+### 10.4 What a rebuild needs
+
+- Qt Quick: the folder `styleguide/theme/StyleGuide`, set Fusion, `SgWindow` as the window. Details in APPLY.md.
+- Qt Widgets: `StyleHelper.h` + `tokens.h` + QSS.
+- Without Qt: `tokens.css` or `tokens.json`, plus chapters 3, 5 and the drawing rules 5.1 to 5.7.
+
+---
+
+## 11. Known inconsistencies
+
+| # | Place | State |
+|---|---|---|
+| 11.1 | **ToolTip colors** `#3c3c3c` / `#d4d4d4` come from the Windows system palette, not from StyXmtr, and are the same in both themes. On macOS, Linux or with another Windows theme they can differ. | ⚠ unclear |
+| 11.2 | **Comment against picture**: Theme.qml:53 called the ComboBox 30 px high, rendered 24. Since 4 Dec 2026 `controlRow` is 24 and the comment is right. | done |
+| 11.3 | **Decimal separators** were mixed until 3 Dec 2026 (`toFixed`, fixed `de_DE`, system language). Since then uniform according to the chosen language (7.3, R16). Remaining: "100%" without a space (intended, CtlSlider.qml:15). | fixed 3 Dec 2026 |
+| 11.4 | **Scroll bars in the settings dialog** faded out until 5 Dec 2026 (Fusion default). Since the settings window (4.6) they stay on overflow as in the main window (Main.qml:713, 1395; SettingsDialog.qml:143). | fixed 5 Dec 2026 |
+| 11.5 | **Comment against code**: Main.qml:719 "8 → 16 px", code `x: 8`; the 16 come about with the section margin of 8. | noted |
+| 11.6 | **Frame rate of spectrum and waterfall** depends on the sample rate, not on a timer (5.9). The setting „Geschwindigkeit“ (speed) only changes the waterfall rows, not the frame rate of the trace. Not measured again over the network (bridge). | partly ⚠ unclear |
+| 11.7 | **Fusion sizes and base font** only measured on Windows 11 at 100 %. On macOS and Linux/Pi heights that depend on the text change. | ⚠ unclear outside Windows |
+| 11.8 | **PTT underlay** (K4) is the only background of our own under a Fusion button. In Qt Widgets (StyleHelper) it is missing; the button looks lighter there while transmitting. | on purpose, deviation in the toolkit |
+| 11.9 | **Unused roles** paneAlt, power, txIdle, txPane are in the theme but used nowhere. | reserve |
+| 11.10 | **SgScope** in the toolkit makes one waterfall row per pass; the speed steps are missing there. | simplification in the toolkit |
+| 11.11 | **Pixel comparison** of toolkit against original only for the sidebar and the status bar (as of 2 Dec); the AF-Set row and the MIC slider (since the evening of 2 Dec) are missing in the StyleGallery. | gap in the toolkit |
+| 11.12 | **Logo colors** are pixel samples from PNG (no vector source). | measured |
+| 11.13 | **Detail marker**: DetailView and the beacon waterfall set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
+| 11.14 | **Confirmation in the settings window** (K21, 7 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
+
+---
+
+## 12. Design maintenance
+
+The binding rules are in [CONTRIBUTING.md](../CONTRIBUTING.md) in the project root, section "Design rules". In short:
+
+- Before every change to the user interface, layout, texts, colors or behavior, read this document and `tokens.json`.
+- Enter new values in `styleguide/tools/gen_tokens.py` first, run `gen_tokens.py`, then use them in the code.
+- Record every design change in the same step here, in `tokens.json`, if needed in `screenshots/`, and in [CHANGELOG.md](CHANGELOG.md).
+- At the end `python -I design/check_tokens.py` and one sentence on the consistency check.
+- Update `APPLY.md` after design changes as well.

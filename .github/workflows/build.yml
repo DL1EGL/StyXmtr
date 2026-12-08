@@ -1,0 +1,95 @@
+# Build and test, each in Release and Debug, on Windows, Linux and macOS.
+# Runs only when started by hand (Actions > build > Run workflow): the regular
+# check runs offline with tools/check_all.ps1 (see tools/README.md). Runner
+# minutes are limited, and in a private repository Windows counts double and
+# macOS tenfold.
+# Qt comes via aqtinstall (install-qt-action), same version as in CMakePresets.json.
+# The optional libraries (RADE, ONNX Runtime, LAME, libiio) are missing here on
+# purpose: the build must work without them, and the tests skip them.
+
+name: build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }} ${{ matrix.config }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-24.04, macos-15]
+        config: [Release, Debug]
+    env:
+      QT_VERSION: 6.8.3
+      # The tests write their settings here and open no windows.
+      STYXMTR_HOME: ${{ github.workspace }}/test-home
+      STYXMTR_NO_OPEN: "1"
+      QT_QPA_PLATFORM: offscreen
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libudev-dev \
+            libgl1-mesa-dev libegl1 libxkbcommon-dev libfontconfig1 libnss3 libxkbfile1
+
+      - name: Ninja (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          modules: qtwebsockets qtwebengine qtwebchannel qtpositioning
+          cache: true
+
+      - name: MSVC environment
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure
+        shell: bash
+        run: >
+          cmake -S . -B build/ci -G Ninja
+          -DCMAKE_BUILD_TYPE=${{ matrix.config }}
+          ${{ runner.os == 'macOS' && '-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=13.3' || '' }}
+
+      - name: Build
+        run: cmake --build build/ci --parallel
+
+      # tst_rig and tst_app run the DSP chain in real time (up to
+      # 3.072 MS/s) and check CW edges to the millisecond. On the shared
+      # runners they fail reproducibly, each runner in its own checks:
+      # they measure the machine, not the code. So only the remaining
+      # tests decide the job; a failing test may run up to three times.
+      - name: Tests
+        shell: bash
+        run: >
+          ctest --test-dir build/ci --output-on-failure --repeat until-pass:3
+          --exclude-regex "^(tst_app|tst_rig)$"
+
+      # Release only (without optimization the chain cannot keep up at all).
+      # Runs for information: failures show in the log, the job stays green.
+      # QTest writes its log to a file because ctest shows nothing from a
+      # failing test on the Windows runner.
+      - name: Real-time tests (for information only)
+        if: matrix.config == 'Release'
+        continue-on-error: true
+        shell: bash
+        run: |
+          cd build/ci
+          status=0
+          for t in tst_rig tst_app; do
+            ./$t -o $t.txt,txt || status=1
+            echo "===== $t"; grep -E "FAIL!|Actual|Expected|Loc:|Totals" $t.txt || true
+          done
+          exit $status

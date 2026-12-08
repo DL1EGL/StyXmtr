@@ -1,0 +1,139 @@
+// TX safety: silent idle state, PTT sequence, TX guard.
+// Port of plutotrx/device/safety.py and gpo.py (the Python predecessor in the
+// AdalmPluto project).
+//
+// **This is the only place where the Pluto's power is raised.** Two locks,
+// independent of each other: the power (the PlutoDVB2 firmware keys the power
+// amplifier from -40 dBm upwards) and zeros in the TX buffer, as long as there
+// is no explicit transmission.
+#pragma once
+
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <functional>
+#include <map>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <thread>
+
+#include "core/config.h"
+#include "device/backend.h"
+#include "device/ptt_switch.h"
+
+namespace styxmtr::device {
+
+inline constexpr double kHardwaregainMinDb = -89.75;
+inline constexpr double kHardwaregainMaxDb = 0.0;
+inline constexpr double kDbmOffsetDb = 0.0;
+inline const std::string kExtRefclkAttr = "adi,xo-disable-use-ext-refclk-enable";
+
+class SafetyError : public std::runtime_error {
+public:
+    using std::runtime_error::runtime_error;
+};
+
+double dbmToHardwaregain(double dbm, double offsetDb = kDbmOffsetDb);
+double hardwaregainToDbm(double db, double offsetDb = kDbmOffsetDb);
+// Idle value: full attenuation up to the threshold; if the configured idle
+// value is accidentally above it, the threshold wins.
+double idleHardwaregain(const core::Config& config);
+
+struct ClockEvidence {
+    std::map<std::string, std::string> attrs;
+    double expectedHz = 40e6;
+    std::optional<bool> external;
+    std::string note;
+    bool proven() const { return external.value_or(false); }
+};
+ClockEvidence readClockEvidence(Backend& backend);
+
+// A GPO of the AD9361 as PTT (ptt_output = "gpo"), verified at the register.
+class GpoPtt : public PttSwitch {
+public:
+    GpoPtt(Backend& backend, int pin, bool activeHigh);
+    void set(bool keyed) override;
+    std::optional<bool> keyedAtDevice() override;
+    std::string describe() const override;
+
+private:
+    Backend& backend_;
+    int pin_;
+    bool activeHigh_;
+    bool unreadable_ = false;
+};
+
+class TxGuard {
+public:
+    // `powerDbm`: where the power for keying comes from (front panel
+    // control); if not given, tx_power_dbm. It is capped here.
+    TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm = {});
+    ~TxGuard(); // silent and TX guard off
+
+    void mute();
+    bool isMuted();
+    // Throws SafetyError with the reason.
+    void allowTransmit(double downlinkHz);
+    // Returns the wait time (lead time) in s.
+    double keyOn();
+    void keyOff();
+    void refreshPower();
+    // Only the PTT switch (such as the USB relay) on for `seconds` and off
+    // again; power and oscillator stay idle. Throws SafetyError if currently
+    // transmitting or if no switch is configured.
+    void testSwitch(double seconds);
+    // Switches to the other transmitter (0 = TX1, 1 = TX2). Only while not keyed,
+    // otherwise SafetyError. Afterwards the new one is at the idle value, the old
+    // one fully closed.
+    void switchPort(int port);
+    bool keyed() const { return keyed_.load(); }
+    void heartbeat();
+
+private:
+    void switchLo(bool off);
+    void releaseSwitch();
+    // Switch the TX oscillator off only once the power amplifier is certainly no
+    // longer keyed (otherwise there is a beep at the end of every transmission): the
+    // PlutoDVB2 firmware does not release it at the same instant the power drops,
+    // and the oscillator briefly sweeps through the band when switched off.
+    void scheduleLoOff();
+    void cancelLoOff();
+    double wantedPower() const;
+    void startWatchdog();
+    void stopWatchdog();
+    void watch();
+
+    Backend& backend_;
+    const core::Config config_;
+    std::function<double()> powerDbm_;
+    std::unique_ptr<PttSwitch> gpo_;
+    std::recursive_mutex mutex_;
+    std::atomic<bool> keyed_{false};
+    std::optional<double> allowedDownlinkHz_;
+    std::chrono::steady_clock::time_point keyT0_{};
+    std::atomic<std::int64_t> lastHeartbeatNs_{0};
+    bool loBroken_ = false;
+    bool loDown_ = false;
+
+    std::mutex loMutex_;
+    std::condition_variable loWake_;
+    std::uint64_t loGeneration_ = 0;
+    std::thread loOff_;
+
+    std::mutex watchMutex_;
+    std::condition_variable watchWake_;
+    bool watchStop_ = false;
+    std::thread watchdog_;
+};
+
+// The dedicated PTT pin according to the configuration; nullptr if the
+// firmware keys by the power level (ptt_output = "power").
+std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& config);
+
+// Records the TX state as found, before it is changed.
+std::map<std::string, std::string> snapshotTxState(Backend& backend);
+// Makes sure the Pluto is silent, before anything else.
+void assertQuiet(Backend& backend, const core::Config& config);
+
+} // namespace styxmtr::device

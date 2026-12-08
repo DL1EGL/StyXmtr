@@ -1,0 +1,1643 @@
+# StyXmtr – Manual
+
+*Versão 0.8.0b14 (beta), 8 de dezembro de 2026*
+
+---
+
+## 1. O que é
+
+O **StyXmtr** transforma um ADALM-Pluto ou um Pluto Plus num transceptor.
+Recebe e emite através do satélite QO-100 e diretamente em 2 m, 70 cm, 23 cm
+e 13 cm. Na medida em que o seu Pluto cubra a gama de frequências, também é
+possível receber de 70 MHz a 6 GHz.
+
+O programa corre em Windows, em Mac com chip Apple e no Raspberry Pi. O Pluto
+pode estar ligado ao mesmo computador ou a um Pi junto à parabólica, a que o
+StyXmtr acede pela rede. O LogRunner, o livro de registo do mesmo autor, pode
+juntar-se ao StyXmtr e partilhar o equipamento.
+
+### O que o StyXmtr sabe fazer
+
+* **Receção** em USB, LSB, CW, CW-R, AM, N-FM, nos modos de dados USB-D, LSB-D, CW-D e
+  CW-R-D, e ainda RADE V1 e V2 (voz digital do FreeDV, ainda experimental) e
+  radiodifusão FM (WFM, só escuta).
+* **Cascata grande** com plano de banda, spots DX e marcas de memória, e
+  ainda uma vista de detalhe em torno do VFO e do áudio.
+* **Correção pelo farol no QO-100**: o LNB deriva com a temperatura. O
+  StyXmtr mede o farol continuamente e retira o desvio, só na receção. O
+  StyXmtr não sincroniza o sinal de emissão.
+* **Emissão** com compressor, cortador, largura de banda de emissão, roger
+  beep, VOX com anti-VOX, equalizador de microfone, ajuda de sintonia e um
+  voice-keyer com oito memórias.
+* **Simplex nas bandas diretas**: enquanto emite nessas bandas, o recetor
+  fica em silêncio e a cascata para.
+* **VFO A e B**, split, RIT e XIT, teclas de memória, Auto-VFO e Auto-RIT.
+* **Instrumentos** para sinal, relação sinal/ruído, potência de saída e
+  temperaturas, e ainda um histórico do S-meter até uma hora.
+* **Farol multimédia** da AMSAT-DL: spots DX, boletins e ficheiros.
+* **Saída para WSJT-X e FreeDV** no protocolo do `rigctld` do Hamlib, com via
+  de áudio própria para os modos de dados.
+* **Partilha com o LogRunner**: os dois programas trabalham ao mesmo tempo no
+  mesmo Pluto.
+* **Superfícies de controlo**: Logitech MX Creative Console e qualquer
+  controlador MIDI, com aprendizagem e modelos prontos. A consola também
+  funciona sem o Logi Options+, no Raspberry Pi tal como no Windows e no
+  macOS.
+* Interface em seis idiomas, tema claro e escuro.
+
+
+## 2. Instalação
+
+### 2.1 Windows
+
+Execute `StyXmtr-<versão>-win64-setup.exe`. Sem outras escolhas, instala
+apenas para a sua conta e não precisa de direitos de administrador. Se
+partilhar o computador com outras contas, escolha «para todos os
+utilizadores» na primeira caixa de diálogo.
+
+O StyXmtr traz consigo a biblioteca do Pluto, a libiio. Para um Pluto na rede
+não precisa de mais nada. Se o Pluto estiver ligado por USB e o Windows não o
+reconhecer, instale o controlador USB da Analog Devices
+(PlutoSDR-M2k-USB-Drivers).
+
+O instalador pergunta logo no início pelo seu idioma. Na primeira
+instalação, o StyXmtr adota também esse idioma para a sua interface. Pode
+mudá-lo a qualquer momento em *Definições > Aparência*.
+
+Uma atualização instala-se da mesma forma, e o instalador substitui a versão
+anterior. O idioma escolhido no StyXmtr mantém-se, desde que escolha no
+instalador o mesmo idioma da última vez. Se escolher outro, o StyXmtr passa
+a usá-lo. Ao desinstalar, as suas definições e gravações mantêm-se, porque
+não estão na pasta do programa.
+
+### 2.2 Mac
+
+Precisa do macOS 13.3 ou posterior num Mac com chip Apple (M1 ou mais
+recente). A libiio vem dentro da aplicação, não é preciso instalar mais nada.
+
+1. Descompacte `StyXmtr-<versão>-macos-arm64.zip` e arraste `StyXmtr.app`
+   para a pasta *Aplicações*.
+2. A Apple não autenticou o StyXmtr. Da primeira vez, clique na aplicação com
+   o botão direito, escolha *Abrir* e confirme. Depois disso arranca
+   normalmente.
+3. O macOS pede acesso ao microfone e à rede local. O StyXmtr precisa de
+   ambos: do microfone para emitir, da rede local para chegar ao Pluto e ao Pi
+   junto à parabólica. Se recusou por engano, volte a ativar em *Definições do
+   Sistema > Privacidade e segurança*. Se a rede local continuar a não
+   funcionar, desative aí o StyXmtr, volte a ativá-lo e reinicie-o.
+
+Para emitir, ligue o Mac à rede por cabo, se puder. Por Wi-Fi, o fluxo de
+dados para o Pluto tem facilmente falhas, e ouvem-se no sinal emitido.
+
+### 2.3 Raspberry Pi
+
+Precisa do Raspberry Pi OS de 64 bits. Descompacte o arquivo e execute o
+script de instalação:
+
+```
+tar xzf StyXmtr-<versão>-linux-arm64.tar.gz
+bash StyXmtr/install.sh
+```
+
+O script obtém os pacotes necessários (Qt 6 e libiio0), coloca o programa em
+`~/Programme/StyxMTR` e acrescenta-o ao menu de arranque em *Hamradio*. Uma
+versão já existente é posta de lado pelo script, não apagada. Para a Logitech
+MX Creative Console cria uma regra udev, para que o StyXmtr possa ler o keypad
+e o dialpad sem direitos de administrador. Para isso pede uma vez a
+palavra-passe de sudo (secção 9.5).
+
+Se o Pi funcionar sem ecrã junto ao Pluto na parabólica, basta o serviço:
+
+```
+bash StyXmtr/install.sh --service-only
+```
+
+Assim, `styxmtr-service` arranca sempre que o Pi é ligado e espera pelo
+StyXmtr ou pelo LogRunner no PC, na porta 52100. O script mostra no fim a
+chave para a ligação. Também a encontra em
+`~/LogRunner/pluto-service/schluessel.txt`.
+
+Se no Pi já correr o serviço do LogRunner, o script não instala um segundo ao
+lado, porque ambos usam a mesma porta. Pergunta se deve desligar o serviço do
+LogRunner. Aliás, o StyXmtr no PC liga-se igualmente bem ao serviço do
+LogRunner.
+
+### 2.4 Versão nova
+
+Ao arrancar, o StyXmtr consulta o GitHub para ver se há uma versão mais
+recente. Se houver, a barra de estado mostra-a a verde em baixo à direita, por
+exemplo *Nova versão 0.7.1b1*. Um clique abre *Definições > Sobre*.
+
+![Definições, página Sobre. Ao lado do logótipo, o StyXmtr procura uma versão nova.](images/pt/settings_about.png)
+
+Aí, **Transferir** guarda o ficheiro certo para o seu computador na pasta de
+transferências. Uma barra mostra o progresso, e **Cancelar** interrompe-o. O
+GitHub indica uma soma de verificação para cada ficheiro, e o StyXmtr usa-a
+para verificar a transferência. Se o ficheiro chegar danificado, o StyXmtr
+descarta-o e basta transferi-lo outra vez.
+
+No Windows, **Instalar** inicia o instalador e o StyXmtr fecha-se. O instalador
+substitui a versão antiga como na secção 2.1, e as suas definições mantêm-se.
+No Mac e no Pi, **Mostrar na pasta** mostra-lhe o ficheiro. Depois instala-o
+como nas secções 2.2 e 2.3.
+
+**Verificar agora** consulta o GitHub de imediato. **Ver no GitHub** abre a
+página da versão nova, onde está o que mudou. Se não quiser que o StyXmtr vá à
+Internet ao arrancar, tire a marca de *Procurar uma nova versão ao iniciar*.
+Sem Internet o StyXmtr fica calado. Só *Sobre* indica então que o GitHub não
+estava acessível.
+
+
+## 3. O primeiro arranque
+
+No primeiro arranque, o StyXmtr funciona com um **transponder simulado**. Vê
+os faróis do QO-100 e um tom, e nada disso vem de um equipamento real. Assim
+pode experimentar tudo com calma.
+
+### 3.1 Ligar o Pluto
+
+A ligação escolhe-se em *Definições > Controlo do TRX*. Um clique no campo da
+ligação, na extremidade esquerda da barra de estado, leva-o diretamente lá.
+
+* **Transponder simulado**: sem equipamento, para experimentar.
+* **Pluto neste PC**: com o seu endereço. Por USB, o Pluto apresenta-se como
+  dispositivo de rede, normalmente em `ip:192.168.2.1`. Um Pluto Plus com cabo
+  de rede tem o endereço que o seu router lhe atribuir. Pode omitir o «ip:» à frente, o StyXmtr acrescenta-o sozinho.
+* **Serviço PlutoTRX na rede**: o Pi junto à parabólica, com o seu endereço
+  (`plutopi.local` ou, por exemplo, `192.168.1.50:52100`) e a chave de
+  `pluto-service/schluessel.txt` no Pi.
+
+*Ligar* abre o equipamento. O StyXmtr lembra-se da última ligação e
+restabelece-a no arranque seguinte.
+
+### 3.2 A configuração
+
+Se o LogRunner já tiver uma configuração do Pluto
+(`~/LogRunner/plutotrx/AdalmPluto.json`), o StyXmtr lê os seus valores: LNB,
+taxa de amostragem, ganho, potência de emissão e assim por diante. O StyXmtr
+nunca escreve neste ficheiro. Um ficheiro próprio indica-se com
+`--config <ficheiro.json>`.
+
+O StyXmtr guarda as suas definições num ficheiro da sua pasta de utilizador:
+`~/StyXmtr/StyXmtr.ini`, no Windows `C:\Users\<nome>\StyXmtr\StyXmtr.ini`. Aí
+ficam a frequência, o modo, os presets do equalizador, a última ligação e
+tudo o resto que definir no StyXmtr. Pode fazer uma cópia de segurança,
+copiá-lo para outro computador ou apagá-lo para recomeçar do zero, com o
+StyXmtr fechado. O StyXmtr não usa o registo. *Definições > Sobre* mostra onde está tudo.
+
+### 3.3 Permitir a emissão
+
+A emissão vem permitida de fábrica. Se a quiser bloquear, por exemplo para
+uma demonstração, arranque o StyXmtr com `--no-tx`:
+
+```
+styxmtr --no-tx
+```
+
+A potência máxima com que o StyXmtr emite define-se com *Potência máxima* em
+*Definições > Controlo do TRX* (capítulo 10). Se o Pluto estiver ligado, o
+StyXmtr volta a ligar-se brevemente após uma alteração, nunca a meio de uma
+emissão. No QO-100 a regra é: o seu sinal deve chegar mais fraco do que o farol.
+Comece baixo e vá subindo.
+
+
+## 4. A janela principal num relance
+
+À esquerda está a cascata grande, com a indicação de frequência por baixo.
+Mais abaixo abrem-se as secções de que precisa no momento, como *Detalhe* ou
+*Áudio*. À direita está a barra lateral com instrumentos, banda e modo, VFO,
+volume e o PTT. Em baixo de tudo está a barra de estado.
+
+![A janela principal no QO-100 com o tema claro. O farol está sincronizado e a escala está em S.](images/pt/main_qo100.png)
+
+### 4.1 A barra lateral
+
+![A barra lateral com instrumentos, banda, VFO, volume e PTT.](images/pt/sidebar.png)
+
+No topo estão os **Instrumentos** (ponto 4.2). Por baixo há quatro
+listas para banda, modo, filtro e NR. Não têm título: cada valor diz a que
+pertence, *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. Se o seu
+Pluto tiver duas entradas e duas saídas (firmware `2r2t`), por cima de Band
+fica *ANT RX1/RX2* e por cima de Mode *ANT TX1/TX2* (pontos 5.5 e 7.2). Ambos só aparecem com o **modo 2R2T** ligado em *Definições > Controlo do TRX*. Por
+baixo estão **Auto notch** e **AGC** e depois o **Squelch** (ponto 5.7). Segue-se um campo para a
+frequência com a unidade ao lado (Hz, kHz ou MHz): escreva a frequência e
+prima Enter. Pode separar os milhares com pontos, como na indicação grande,
+por exemplo `10.489.750` em kHz. Uma unidade escrita no fim (`145,5 MHz`,
+`145500k`) prevalece sobre a lista. Não precisa de pontos nem vírgulas: se a unidade escolhida não der
+uma frequência que o StyXmtr receba, o campo usa a que der. `144` passa a
+144 MHz, `144300` a 144,300 MHz, `10489750` a 10489,750 MHz. Depois vêm os botões do VFO com RIT, XIT, Auto-VFO e Auto-RIT
+(capítulo 6) e, a seguir, as teclas **AF-Set 1** e **AF-Set 2** (os conjuntos AF), por baixo o **Volume**, com a legenda *AF*, e **MIC**, e no fundo AF Mute e Mic Mute.
+
+Um conjunto AF é um par de altifalante e microfone, por exemplo os
+auscultadores, ou o microfone de secretária com os altifalantes do PC. Que
+dispositivos pertencem a cada conjunto escolhe em *Definições > Áudio* (capítulo
+10). Um clique na tecla muda de imediato, e a tecla do conjunto ativo fica
+realçada. Ao passar o rato por cima, mostra os seus dispositivos. Com o conjunto
+mudam também o volume e tudo o que está na secção Áudio (ponto 7.3). **MIC** é o
+ganho do microfone da secção Áudio, aqui outra vez à mão.
+
+Os modos que a lista **Modo** oferece escolhem-se em
+*Definições > Aparência* (capítulo 10).
+
+Quatro botões mudam as coisas depressa. **AF Mute** desliga o áudio de
+receção; em USB-D, LSB-D, CW-D e CW-R-D está bloqueado, porque aí o programa
+recebe sempre a receção. **Mic Mute** silencia o microfone: o StyXmtr emite então silêncio e o
+VOX não comuta. **VOX** e **Roger beep** ligam e desligam estas duas
+funções. Com VOX não há roger beep.
+
+O botão grande **PTT** alterna entre receção e emissão e fica vermelho
+enquanto emite. Por baixo estão os botões das secções, por ordem alfabética.
+Um clique abre uma secção, um segundo clique fecha-a.
+Na disposição 2 ficam antes como barra por cima das secções (ponto 4.5).
+
+Todos os botões e os valores das listas da janela principal são iguais em
+todas as línguas, em inglês. Um colega com o StyXmtr em francês vê os mesmos
+botões. Títulos, legendas, dicas e a janela *Definições* seguem a língua
+escolhida. A tabela do ponto 4.4 diz que botão abre cada secção.
+
+Se a janela ficar estreita, a frequência grande passa para cima dos controlos
+da cascata. Assim tudo cabe num ecrã com 1280 píxeis de largura.
+
+### 4.2 Instrumentos
+
+**S** mostra a intensidade do sinal. No QO-100 o StyXmtr calibra-a pelo
+farol: o farol conta como S9. Em 2 m, 70 cm, 23 cm e 13 cm vale S9 = −93 dBm
+segundo a IARU Região 1. Aí o StyXmtr estima o nível a partir do ganho de RF,
+veja o capítulo 10. **S/N** é a relação sinal/ruído no filtro.
+Durante a emissão, **PO** mostra a potência de pico na saída do Pluto em dBm e **ALC** a regulação que protege
+o emissor da sobremodulação. **RF** e **FPGA** são temperaturas no interior do
+Pluto em °C. Se aquecer no verão junto à parabólica, vê-o primeiro aqui.
+
+**MIC** mostra o nível do microfone ou do áudio de emissão, **AF** o áudio de
+receção na placa de som. Em ambos, 0 dB = −18 dBFS. dBFS significa
+«decibéis abaixo da escala completa»: 0 dBFS é o valor mais alto que o sistema
+consegue representar, e tudo o que está abaixo é negativo. **Nível** mostra o
+nível de receção no filtro de canal, antes de a regulação atuar. **Farol**
+indica com um ponto colorido se a correção pelo farol está a funcionar.
+
+### 4.3 A barra de estado
+
+Na extremidade esquerda está a ligação com um ponto: verde significa aberta,
+amarelo «a abrir», cinzento fechada. Um clique nela abre *Controlo do TRX*.
+Seguem-se a frequência e o modo. Enquanto emite, pisca aí um **On Air**
+vermelho.
+
+Depois vem o fluxo de dados: a taxa de amostragem, os blocos perdidos e as
+falhas de áudio. Se estes números subirem, algo está a encravar entre o Pluto
+e o computador. Seguem-se o estado do farol e as mensagens de erro. Na
+extremidade direita, o botão *Settings* abre as definições.
+
+### 4.4 As secções
+
+| Secção | Botão | Conteúdo | Ponto |
+|---|---|---|---|
+| Áudio | Audio | microfone, equalizador, VOX, silenciar RX, roger beep | 7.3 |
+| Bandscope | Bandscope | resolução, velocidade, função de janela, cores, zoom, picos | 5.3 |
+| Detalhe | Detail | espetro e cascata em torno do VFO e do áudio | 5.4 |
+| Farol MM | MM beacon | farol multimédia | 8.3 |
+| FreeDV | FreeDV | RADE V1 e V2 | 7.6 |
+| Memory | Memory | teclas de memória | 6.4 |
+| Receção | Receive | CAG, ganho de RF, filtro, NR, notch, desvio FM | 5.5 |
+| Recording | Recording | gravar a receção, transmitir gravações, gravar e reproduzir I/Q | 7.7 |
+| S-Plot | S-Plot | evolução da intensidade do sinal | 5.6 |
+| Sinc. farol | Beacon sync | farol central, desvio, estado | 8.1 |
+| Transmissão | Transmit | potência, compressor, largura de banda | 7.2 |
+| Tune | Tune | ajuda de sintonia | 7.1 |
+| Voice-Keyer | Voice-Keyer | oito memórias de voz | 7.5 |
+
+Sinc. farol e Farol MM só aparecem enquanto o StyXmtr trabalha no QO-100, e
+FreeDV só com a biblioteca RADE. O StyXmtr lembra-se de que secções estavam
+abertas.
+
+### 4.5 Duas disposições
+
+Em *Definições > Aparência* escolhe como as secções por baixo da cascata são
+dispostas.
+
+**Disposição 1** é a predefinida. Todas as secções ficam umas por baixo das
+outras e toda a janela se desloca. Cada botão por baixo do PTT liga e desliga
+a sua secção sozinho, quantas quiser ao mesmo tempo.
+
+**Disposição 2** divide a zona por baixo da cascata em duas partes:
+
+* **Em cima as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do
+  S-meter. Só se vê uma de cada vez. Um clique noutro botão muda a
+  visualização, um segundo clique no mesmo fecha-a. As quatro têm a mesma
+  altura, por isso nada salta ao mudar.
+* **Por baixo os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
+  Transmissão, Tune e Voice-Keyer, quantos quiser ao mesmo tempo. Esta parte
+  preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
+  parada. Cada secção tem só a altura de que o seu conteúdo precisa.
+
+Na disposição 2 os botões não ficam por baixo do PTT, mas como barra logo por
+cima da sua parte. Assim a cascata e a visualização ficam paradas enquanto
+percorre os comandos.
+
+
+## 5. Receber
+
+### 5.1 A cascata grande
+
+A curva de cima mostra o espetro, e por baixo corre a cascata.
+
+Um clique sintoniza essa frequência, e a linha vermelha mostra a frequência
+de receção. A roda do rato move o VFO um passo. Também funciona com Magic
+Mouse e trackpad: um entalhe, um passo.
+
+Por cima da cascata, uma faixa mostra os spots DX do farol multimédia e as
+suas teclas de memória ocupadas, cada um por cima da sua frequência. De cada
+etiqueta desce uma linha tracejada vertical até à cascata, também da marca
+*FreeDV* (secção 7.6). Quantas
+linhas tem esta faixa define-se em *Definições > Aparência*.
+
+Por baixo da cascata, uma faixa colorida mostra o **plano de banda**: no
+QO-100 o do transponder de banda estreita, em 2 m, 70 cm, 23 cm e 13 cm o
+plano de banda do DARC para a Região 1 da IARU. Mostra onde ficam CW, SSB,
+digitais, faróis, FM, repetidores e satélites.
+
+A cascata mantém-se escura também no tema claro. Sobre fundo claro, os sinais
+fracos desaparecem.
+
+### 5.2 Trecho e cores
+
+Por baixo da cascata define o que ela mostra. No **modo FIX** mostra um
+trecho fixo, que escolhe com *Edge 1* a *Edge 7*. Numa banda direta, FIX
+mostra toda a janela que o Pluto está a amostrar. No **modo CENT** o trecho
+acompanha o VFO. A sua largura escolhe-se em *Span*, de ±2,5 kHz a ±1 MHz. Só se oferece o que a **taxa de
+amostragem** permite: até ±250 kHz a 0,768 MS/s, ±500 kHz a 1,344 MS/s,
+±750 kHz a 2,304 MS/s e ±1 MHz a 3,072 MS/s. Se baixar a taxa, o StyXmtr usa o
+trecho mais largo que ainda cabe e volta à sua escolha com a taxa mais alta.
+
+No modo FIX também pode **ampliar** com a lista *Zoom* da secção Bandscope
+(5.3). O Bandscope mostra então só uma parte do trecho fixo, com *4x* um
+quarto. Em baixo no Bandscope, logo acima do plano de banda, aparece uma barra
+horizontal. O seu cursor indica que parte está a ver. Arraste-o, clique ao lado
+ou rode a roda do rato sobre a barra, e a vista desloca-se. Um duplo clique na
+barra traz a vista de volta ao VFO. Enquanto arrasta o cursor, o StyXmtr
+calcula a imagem de forma grosseira (*coarse*) para que acompanhe mais depressa.
+Ao soltar, volta a valer a sua resolução. Num novo nível de zoom a cascata recomeça do início.
+
+![Zoom 8x em QO-100. A barra em baixo no Bandscope mostra onde está a vista. O VFO fica fora, à direita, e a seta no bordo aponta para ele.](images/pt/main_zoom.png)
+
+A roda do rato sobre o Bandscope continua a sintonizar o VFO. O VFO pode sair
+da vista, e a vista não o acompanha. Uma seta no bordo esquerdo ou direito
+indica então de que lado está o VFO. Para sintonizar uma frequência da vista,
+clique nela como de costume.
+
+Com os botões do VFO *VFO A*, *VFO B*, *A = B*, *B = A* e *A ⇄ B* é diferente:
+saltam para outra frequência. Se esta ficar fora da vista, a vista salta junto
+e põe o VFO ao centro, tanto quanto os bordos permitem. Se ficar dentro da
+vista, a vista fica onde está.
+
+Com o zoom a resolução também fica mais fina. O StyXmtr calcula de novo o
+espetro para a vista, e com *16x* os pontos de frequência ficam dezasseis vezes
+mais juntos. Assim separa sinais que sem zoom se fundem num só traço. Como cada
+ponto abrange menos largura de banda, também apanha menos ruído, cerca de 12 dB
+a menos com *16x*. O StyXmtr compensa isso: o ruído fica à mesma altura quando
+amplia, e a escala S desloca-se com ele. Um sinal continua a marcar o seu valor
+S e destaca-se mais claramente do ruído. O *Nível ref.* mantém o seu ajuste.
+
+**Nível ref.** e **Amplitude** controlam as cores. O nível de referência
+define a partir de onde a imagem clareia, a amplitude quantos dB abrange a
+escala de cores. Funciona como o brilho e o contraste de um monitor.
+
+### 5.3 Secção Bandscope
+
+![A secção Bandscope.](images/pt/rig_scope.png)
+
+Cada lista põe o seu nome antes do valor, por exemplo *Resolution coarse*. As listas estão em três grupos. Em **Bandscope** está o que vale para o espetro e a cascata ao mesmo tempo (*Window*, *Colors* e *Zoom*). Em **Cascata** está *Speed*. **Espetro** tem três colunas: *Resolution* e *Smoothing*, ao lado *Peak*, *Peak label* e *Unit*, e à direita *Max hold* com a sua caixa por baixo.
+
+**Resolution** (resolução) vai de *coarse* a *very fine*. Mais fina separa melhor sinais
+próximos, mas exige mais cálculo. **Speed** define a velocidade da cascata
+(*fast*, *medium*, *slow*).
+
+**Window** escolhe a função de janela para o cálculo do espetro: Hann,
+Blackman-Harris, Youssef-Touil ou Kaiser-Bessel. Pense nelas como lentes
+diferentes. Uma mostra os sinais com mais nitidez, outra faz com que os sinais
+fortes se espalhem menos sobre os vizinhos. Hann serve quase sempre.
+
+**Colors** escolhe o esquema de cores para todos os ecrãs de uma vez:
+Bandscope, Detalhe, BF, baliza MM e S-Plot. *Default* vai do azul-noite ao
+turquesa e ao amarelo, quase até ao branco. *Heat* talvez lhe seja familiar dos
+espetrogramas de áudio: vai do preto ao violeta, vermelho e laranja, até ao
+branco, e as curvas ficam laranja. Ao mudar, também é recolorido o que já está
+na cascata.
+
+**Zoom** amplia o Bandscope na horizontal: *1x* (sem zoom), *2x*, *4x*, *8x* e
+*16x*. Só se oferecem os níveis que deixam uma vista de pelo menos 5 kHz. O
+zoom só vale no modo FIX. Em CENT a lista fica bloqueada, porque aí é o *Span*
+que define a largura. Mesmo assim o StyXmtr guarda a sua escolha e volta a
+ampliar assim que regressa a FIX. A barra e a seta no bordo são explicadas em
+5.2.
+
+**Peak** marca os 3, 5 ou 7 sinais mais fortes. Em **Peak label**
+escolhe o que as marcas mostram: um símbolo, o nível ou a frequência.
+**Unit** põe a escala em S, dBm ou dBµV. No QO-100 isso só funciona com o
+farol sincronizado, porque é ele que dá a referência para S9. Em 2 m, 70 cm,
+23 cm e 13 cm vale S9 = −93 dBm, e aí a unidade pode ser sempre escolhida.
+
+**Max hold** (retenção de picos) funciona como no IC-7300: para cada frequência, o
+espetro guarda o nível mais alto como uma linha branca fina por cima da curva.
+Assim vê também um sinal que só aparece por um instante. Pode escolher
+*Off*, *3 s*, *10 s*, *30 s* ou *Permanent*. Quando o tempo de
+retenção acaba, a linha salta nesse ponto para o nível atual; com
+*Permanent* fica. Se escolher o valor de novo, a linha recomeça. O mesmo
+acontece quando muda o trecho, *Nível ref.* ou *Amplitude*.
+
+Por baixo está a caixa **Retenção suavizada**. Sem a marca, o Max hold guarda
+os picos das imagens não suavizadas. Assim fica também um sinal breve que a
+suavização tiraria da curva, por isso a linha fica muitas vezes bem acima da
+curva. Com a marca, o Max hold usa a suavização de *Smoothing* e a
+linha fica perto da curva. De fábrica a caixa está desmarcada; sem Max hold
+fica bloqueada.
+
+**Smoothing** suaviza a curva do espetro em quatro níveis: *Off*, *low*,
+*medium* e *high*. Mistura cada imagem com as anteriores: o ruído de fundo
+acalma, e mesmo assim um sinal novo aparece de imediato. Atua só na curva, não
+na cascata, mas em todos os espetros, também no da vista Detalhe. A altura da
+cascata ajusta-se em *Definições > Aparência*.
+
+### 5.4 Secção Detalhe
+
+A vista de detalhe tem duas metades, uma espécie de lupa. À esquerda vê a
+vizinhança do VFO, alguns kHz para cada lado. À direita vê o próprio áudio de
+receção, ou seja, o que sai do altifalante. Cada metade mostra espetro e
+cascata, e a da direita pode mostrar também a forma de onda. Por baixo
+escolhe o que ver (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*), além do
+span, da amplitude e do nível de referência. Um clique na metade esquerda
+sintoniza o VFO nesse ponto.
+
+Como na cascata grande, uma linha vermelha à esquerda marca a frequência de
+receção. Duas linhas vermelhas tracejadas marcam o início e o fim do filtro
+escolhido (FIL 0 a FIL 3), e a zona entre elas aparece ligeiramente clareada.
+A cascata grande mostra só a linha do VFO.
+
+Se puser o span pequeno, a imagem fica mais fina. O StyXmtr calcula então só
+a parte que vê e amostra-a com mais densidade, até quatro vezes mais fina do
+que o normal (cerca de 3 Hz em vez de 11,7 Hz por ponto). Assim separa dois
+tons a poucos hertz de distância. Em troca a imagem reage um pouco mais
+devagar; no nível mais fino uma linha cobre cerca de 0,3 s. Um tom fica também
+mais alto acima do ruído, porque o ruído se reparte por mais pontos.
+
+Em WFM a metade esquerda mostra toda a emissora de radiodifusão, até
+±100 kHz à volta do VFO. A direita vai até 20 kHz, assim vê também o tom
+piloto nos 19 kHz. O StyXmtr guarda valores de span próprios para WFM, os
+outros modos mantêm os seus.
+
+A metade direita oferece ainda *Spectrogram*. Mostra então o áudio de receção
+como espetrograma: a frequência na vertical, 0 Hz em baixo e o span em cima.
+O tempo corre na horizontal; a coluna mais recente fica à esquerda e desloca-se
+para a direita. À esquerda lê a frequência, em baixo os segundos. Um
+assobio contínuo aparece como uma linha horizontal.
+
+Também *Waveform* corre da esquerda para a direita: o mais recente fica à
+esquerda e o eixo de baixo conta para trás a partir de 0 em milissegundos.
+
+### 5.5 Secção Receção
+
+![A secção Receção.](images/pt/rig_rx.png)
+
+A **CAG** é o controlo automático de ganho do Pluto. Escolhe *AGC Off*,
+*AGC Slow* ou *AGC Fast*. Também **Filtro** e **NR** levam o nome no valor. Desligada, vale o **Ganho de RF** fixo de 0 a 70 dB.
+
+**Filtro** escolhe uma de quatro larguras de filtro por modo (FIL 0 a
+FIL 3). Com **Largura filtro** ajusta o filtro escolhido: em SSB e CW de 100
+a 3500 Hz, em AM e FM de 2 a 20 kHz.
+
+**NR** liga a redução de ruído. O método chama-se OM-LSA. Aprende como soa o
+ruído constante e retira-o, um pouco como o seu ouvido deixa de notar o
+zumbido de uma ventoinha ao fim de algum tempo. **NR nível** define a força
+com que atua. Em RADE e nos modos de dados fica desligada, porque aí
+falsearia o sinal.
+
+**ANT RX** fica na barra lateral por cima de Band e só aparece se o seu
+Pluto oferecer duas entradas de receção. Para
+isso o firmware tem de estar no modo `2r2t` (`fw_setenv mode 2r2t` e
+reiniciar); um Pluto Plus vem muitas vezes assim de fábrica. Escolhe
+*ANT RX1* ou *ANT RX2*. O StyXmtr guarda a escolha para cada banda. Com o LNB
+em RX1 e a antena de 2 m em RX2, a receção muda sozinha quando troca de banda.
+Pela rede passa sempre uma só entrada, por isso a quantidade de dados não
+muda. Cada troca perde cerca de 20 ms de receção. O transmissor escolhe-se
+à parte, com ANT TX ao lado (ponto 7.2). ANT RX só aparece com o modo 2R2T ligado (*Definições > Controlo do TRX*, capítulo 10).
+
+**Auto notch** (na barra lateral) procura assobios, como uma portadora a meio de uma
+conversa, e corta-os por si.
+
+**Desvio FM** aplica-se à receção e à emissão em N-FM. Escolha *±2,5 kHz*
+para a canalização de 12,5 kHz prevista no plano de banda do DARC, ou
+*±5 kHz* para equipamentos com canalização de 25 kHz. Se uma estação soar
+distorcida ou muito baixa, muitas vezes o desvio não coincide.
+
+### 5.6 Secção S-Plot
+
+O gráfico mostra a intensidade do sinal dos últimos 1, 5, 15 ou 60 minutos,
+um valor por segundo. Assim vê, por exemplo, se uma estação está a enfraquecer
+lentamente. A unidade escolhe-se como na cascata (S, dBm, dBµV), e há ainda
+*Beacon S/N*. À direita ficam o valor atual e o máximo, a média e o mínimo do
+período. Para S, dBm e dBµV o gráfico precisa do farol sincronizado como
+referência.
+
+**Beacon S/N** ajuda a apontar a parabólica. A intensidade do sinal não serve
+para isso, porque o farol é a referência de S9: com o VFO sobre ele, o gráfico
+mostra sempre cerca de S9. Com *Beacon S/N* vê antes, em dB, quanto o farol se
+destaca do ruído ao lado. Aí entra o ruído do LNB e do transponder, e não
+precisa de calibração. O farol também não tem de estar sincronizado. Basta que
+o StyXmtr o tenha encontrado; até lá aparece um traço. O título indica o farol
+medido. De fábrica é o central.
+
+Rode a parabólica em pequenos passos e espere cerca de um segundo depois de
+cada um, que é o ritmo a que chega um valor novo. Só conta se a curva sobe ou
+desce. O número em si é mais alto do que a S/R dos instrumentos
+(secção 4.2), porque o
+StyXmtr mede uma fatia muito estreita à volta do farol. Os valores de faróis
+diferentes não se podem comparar. Se mudar entre *Beacon S/N* e as outras
+unidades, o histórico recomeça.
+
+### 5.7 Volume e squelch
+
+**Volume** (na barra lateral *AF*) vai de 0 a 200 %. O **Squelch** mantém o altifalante calado
+enquanto só chega ruído. À esquerda está a lista e à sua direita o
+**limiar**:
+
+* **SQL-Off**: o squelch está desligado e ouve tudo.
+* **SQL-Level**: abre assim que o sinal passa o limiar.
+* **SQL-Level&Voice**: só abre quando o sinal passa o limiar e alguém fala. Uma portadora ou
+  o ruído ficam mudos.
+
+Enquanto o squelch está ligado, a lista aparece realçada a cor. O limiar vai de
+0 a 100 % e define quão nítido o sinal tem de ser. Atua com SQL-Level e com SQL-Level&Voice.
+Com SQL-Level&Voice, 0 % significa que só a deteção de voz decide.
+
+
+## 6. VFO, bandas e memórias
+
+### 6.1 A indicação de frequência
+
+A indicação grande mostra a frequência de receção. Com a roda do rato sobre um
+algarismo sintoniza exatamente essa posição. Um clique num algarismo faz da
+sua posição o passo de sintonia para a roda do rato na cascata, e ele fica
+sublinhado. Por baixo vê em que frequência emite e, no QO-100, também o
+uplink.
+
+Um clique na metade superior de um algarismo sobe a frequência nessa
+posição, um clique na metade inferior desce-a. A posição passa também a ser
+o passo de sintonia.
+
+As setas também sintonizam. **Esquerda** e **direita** deslocam o sublinhado
+uma posição, **cima** e **baixo** mudam a frequência exatamente nesse passo.
+Funciona enquanto nenhum campo, controlo deslizante ou lista precisar das
+teclas. Depois de Enter no campo da frequência ou de um clique num algarismo,
+voltam a ser da indicação.
+
+### 6.2 VFO A e B, RIT e XIT
+
+**VFO A** e **VFO B** alternam entre duas frequências. **A = B** copia A para
+B, **B = A** o contrário, **A ⇄ B** troca os dois. Os VFO podem estar em
+bandas diferentes. **Split** escuta num VFO e emite no outro.
+
+**RIT** desloca só a receção, até ±2500 Hz em passos de 10 Hz. Com ele
+recupera uma estação sem sair da sua frequência de emissão. No QO-100 é o
+caso normal, porque o LNB da outra estação se desloca com a temperatura.
+**XIT** desloca da mesma forma só a emissão. Um clique liga ou desliga RIT ou
+XIT, um toque longo põe o desvio em 0 Hz.
+
+### 6.3 Auto-VFO e Auto-RIT
+
+Ambos existem em USB e LSB no QO-100.
+
+**Auto-VFO** leva uma vez o VFO para a portadora da outra estação. Sintonize
+aproximadamente um sinal de voz e prima o botão. O StyXmtr avalia de imediato
+os últimos cinco segundos de receção e, se for preciso, escuta até mais 15
+segundos. Quando o resultado é claro, o VFO salta e o emissor acompanha. Sem
+resultado claro, o VFO fica onde está. A indicação diz então *ambíguo* ou
+*sem voz*.
+
+**Auto-RIT** liga o RIT e vai corrigindo o desvio enquanto a outra estação
+fala. O emissor fica no VFO. Se levar o VFO para outra estação, o Auto-RIT
+recomeça aí.
+
+### 6.4 Secção Memory
+
+As teclas de memória **M1**, **M2** e assim por diante guardam frequência, modo, filtro e NR. Uma tecla ocupada mostra a sua frequência, e a cascata mostra uma marca
+com uma linha nesse ponto. Um clique numa tecla ocupada sintoniza lá e repõe filtro e NR como estavam ao guardar.
+
+Para guardar, prima **Set** e depois a tecla, ou mantenha a tecla premida
+cerca de um segundo. Se já estiver ocupada, o
+StyXmtr substitui-a. Um toque curto em **Clr** seguido de uma tecla apaga só essa tecla. Se
+mantiver **Clr** premido cerca de um segundo, o StyXmtr apaga todas as
+memórias. Com **+** e
+**−** define quantas teclas existem, de 10 a 50.
+
+### 6.5 Bandas
+
+![Em 2 m não há farol. A escala usa S9 = −93 dBm segundo a IARU Região 1.](images/pt/main_2m.png)
+
+A lista **Banda** salta para **QO-100** ou para 2 m, 70 cm, 23 cm e 13 cm. No
+QO-100, o StyXmtr volta à última frequência usada aí.
+
+Nas bandas diretas, a frequência mostrada é a frequência na antena, sem LNB e
+sem transponder. A correção pelo farol fica parada aí. O Pluto tem uma mancha
+espúria no meio da sua janela de receção, a chamada componente contínua, como
+um grão de pó no centro da objetiva de uma câmara. Por isso o StyXmtr coloca a
+janela de modo a que essa mancha não caia na sua frequência, e desloca-a assim
+que sai pela margem.
+
+Fora das bandas de amador, o StyXmtr só recebe. Aparece então *só receção*.
+
+Os conversores e o LNB introduzem-se em *Definições > Controlo do TRX*
+(capítulo 10).
+
+
+## 7. Emitir
+
+O botão PTT na barra lateral passa para emissão e volta atrás. A tecla **^**
+à esquerda do 1 (num teclado alemão) faz o mesmo: um toque passa para
+emissão, o seguinte volta à receção. Não escreve nenhum carácter. Funciona em
+Windows e no Mac.
+
+USB, LSB e RADE emitem-se em todo o lado onde a emissão for permitida. O
+StyXmtr emite **CW** só nas bandas diretas, como portadora manipulada. O PTT
+mantém-se 0,8 segundos depois de largar, para que nenhum relé bata entre dois
+caracteres. No QO-100, em CW só existe a ajuda de sintonia. Também **AM** e
+**N-FM** só funcionam nas bandas diretas, porque o transponder de banda
+estreita permite no máximo 2,7 kHz de largura de banda. **WFM** é só de
+receção.
+
+Mesmo assim, CW no QO-100 funciona com um programa de CW, nos modos **CW-D**
+e **CW-R-D** (ponto 9.6). O StyXmtr emite então o tom do programa como em
+USB-D.
+
+**Simplex nas bandas diretas:** em 2 m, 70 cm, 23 cm e 13 cm, o recetor só
+ouviria o seu próprio sinal durante a emissão. Por isso o StyXmtr silencia-o
+por completo enquanto emite e para a cascata. Depois de largar, a receção fica muda ainda cerca de meio segundo, até o Pluto ter emitido tudo. Depois o áudio e a cascata continuam.
+
+No QO-100 mantém-se o duplex: ouve-se a si próprio através do satélite. Quão
+baixo deve ficar esse retorno define-se com *Silenciar RX em TX*.
+
+### 7.1 Secção Tune
+
+À esquerda, **Potência TX-Tune** define a potência, e ao lado vê logo
+quantos dBm isso dá. À direita, os sinais estão em três colunas. Na primeira,
+uns por baixo dos outros, **Sine** (seno, 1000 Hz), **Sine 50%** e
+**Sine 25%**, o mesmo tom com metade e um quarto da amplitude. A segunda coluna
+tem **Two-tone** (dois tons, 700 e 1900 Hz) e **Pulsed tone** (tom pulsado,
+1000 Hz, 100 ms ligado, 400 ms desligado), a terceira **Noise** (ruído, 0 a
+3000 Hz) e **Speech noise** (ruído de voz).
+
+O ruído é branco: até 3000 Hz todas as frequências têm a mesma força. O ruído
+de voz tem o espectro médio de uma voz. Abaixo de 100 Hz e acima de 500 Hz cai
+6 dB por oitava, por isso a 2500 Hz fica uns 12 dB abaixo dos 400 Hz. Os dois
+têm o mesmo valor eficaz, com picos uns 12 dB acima. Carregam o amplificador
+mais ou menos como uma voz comprimida, em média uns 9 dB menos do que o seno
+com a mesma potência TX-Tune. Para medir a linearidade, o sinal de dois tons
+continua a ser o indicado.
+
+Um toque transmite de imediato. O segundo toque na mesma tecla volta à
+receção. Se tocar noutra tecla enquanto transmite, muda só o sinal, por isso
+sai sempre um só. A tecla tocada acende-se e ao lado corre o tempo restante:
+ao fim de 90 segundos o StyXmtr volta sozinho à receção.
+
+**Potência** e **Potência TX-Tune** usam a mesma escala: 100 % é a potência
+máxima, 0 % são −37 dBm, logo acima do limiar a partir do qual o Pluto emite.
+Pelo meio, as percentagens distribuem-se de forma uniforme em dB. Se a
+potência máxima estiver em −12 dBm, por exemplo, 100 % dá exatamente −12 dBm
+e 50 % dá −24,5 dBm.
+
+### 7.2 Secção Transmissão
+
+![A secção Transmissão com as suas três colunas.](images/pt/rig_tx.png)
+
+A secção tem três colunas. Na primeira, **Potência** define a saída, na mesma
+escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
+O que significa 100 % define-o a potência máxima em *Definições > Controlo do
+TRX* (capítulo 10). Por baixo das colunas vê quantos dBm correspondem a 100 %
+nesse momento. Se alterar a potência máxima durante uma emissão, aparece aí
+«novo a partir da próxima ligação». O StyXmtr volta a ligar-se assim que a
+emissão termina.
+
+Por baixo da potência seguem os controlos que ajudam a sua voz a impor-se. O **Compressor** levanta as
+sílabas baixas e segura as fortes. **Compressão** define a sua intensidade,
+de 1 a 10. Na segunda coluna, **Corte** corta ainda os picos mais altos, de 0 a 10 dB. Com
+**Corte na envoltória**, o StyXmtr não corta as amostras uma a uma, mas o
+contorno do sinal, e depois volta a filtrar para a sua banda lateral. Assim o
+seu sinal fica mais forte sem que a distorção vá parar ao lado da sua banda
+lateral.
+
+A terceira coluna dá forma ao som. **TBW** escolhe a largura de banda de
+emissão: *WIDE* de 100 a 2900 Hz, *MID* de 300 a 2700 Hz, *NAR* de 500 a
+2500 Hz. **Presença** realça ou atenua os agudos, de −6 a +10 dB.
+**High-pass** (passa-alto) corta os graves abaixo de um valor entre 100 e 300 Hz, como
+zumbidos ou passos, ou está desligado.
+
+Se configurou um manipulador em *Definições > Manipulador CW*, aparece à direita
+uma quarta coluna: **CW WPM** define a velocidade do manipulador, de 5 a 60
+palavras por minuto.
+
+**ANT TX** fica na barra lateral por cima de Mode assim que o seu Pluto tem
+dois transmissores (firmware `2r2t`) e a transmissão está autorizada. Escolhe *ANT TX1* ou
+*ANT TX2*, e o StyXmtr guarda a escolha para cada banda, à parte da antena de
+receção. Só muda enquanto não está a transmitir. Se a mudança de banda pedir o
+outro transmissor, o StyXmtr muda pouco antes da próxima transmissão. O
+transmissor que não está em uso fica fechado por completo (−89,75 dB). A
+indicação de potência está calibrada para TX1; vale a pena medir uma vez se o
+TX2 dá o mesmo. Também isto requer o modo 2R2T.
+
+### 7.3 Secção Áudio
+
+Esta secção é uma pequena mesa de mistura para o seu microfone.
+
+À esquerda está o **Microfone** com o indicador de nível. **+20 dB** ajuda
+microfones pouco sensíveis, e o **Ganho** ao lado vai de −20 a +30 dB.
+
+Ao lado está o **Equalizador**, com um corte de graves e onze bandas de
+±12 dB cada, entre o microfone e o emissor. Guarda as suas definições como
+**preset** com um nome, volta a chamá-las ou apaga-as. O preset *Flat* põe
+todas as bandas a 0 dB e não pode ser substituído. A lista mostra o preset que vale
+nesse momento, também depois de reiniciar. Se depois mexer num controlo,
+volta a aparecer «– Preset –».
+
+O controlo **Low**, à esquerda do equalizador, é o corte de graves, um filtro
+suave contra passos e ressonâncias de 50 a 300 Hz (50 significa desligado).
+Parece-se com **High-pass** da secção Transmissão, mas fica noutro lugar. O Low atua
+no início do caminho do microfone, antes do ganho e do VOX. Assim, passos,
+pancadas na mesa ou zumbido já não ativam o VOX, e o Monitor e o Recording
+também ouvem o corte. O Low pertence ao conjunto AF, por isso cada microfone tem
+o seu valor. O high-pass fica mais adiante, na cadeia de emissão antes do
+compressor, e corta de forma abrupta. Para o que emite, normalmente basta
+sozinho: com high-pass a 150 Hz e TBW *MID* a partir de 300 Hz, um Low abaixo
+de 300 Hz pouco muda no sinal emitido. As bandas de 100 a 280 Hz não cortam
+nada; apenas sobem ou baixam a sua zona.
+
+À direita da lista de presets está **Monitor**. Com ele ouve o seu microfone
+na saída de áudio tal como sairia: depois do Mic NR, do equalizador e do ganho.
+Assim ajusta o equalizador sem entrar no ar. Use auscultadores, senão o
+altifalante realimenta o microfone. O volume AF também vale para o monitor.
+Depois de cada arranque está desligado.
+
+À direita do equalizador está o **VOX**. Passa sozinho para emissão quando fala, por isso não
+precisa de nenhuma tecla. **Limiar** define a partir de que nível isso
+acontece (−70 a 0 dBFS). **Atraso** mantém o PTT até 2 segundos depois do
+último som, para que não caia em pausas curtas. **Anti-VOX** evita que a
+outra estação, a sair do altifalante, dispare o VOX. Para isso, o StyXmtr
+compara o que entra no microfone com o que sai do altifalante. Quanto mais
+alto puser o anti-VOX (0 a 100 %), mais claramente a sua voz tem de se
+sobrepor ao áudio de receção. 0 desliga-o.
+
+Mais à direita ficam os botões **RX Mute** e **Roger beep**. Ambos vêm do próprio StyXmtr, não do Pluto. **RX Mute** baixa a receção no QO-100 durante a emissão, e **Prof. mute** define quanto: 100 % significa silêncio. Nas bandas diretas, a receção fica de qualquer modo totalmente em silêncio ao emitir. **Roger beep** acrescenta um breve tom Quindar ao largar o PTT, em USB e LSB, e **Nível beep** ajusta o seu volume, de −60 a 0 dB (por omissão −10 dB). Cada controlo fica por baixo do seu botão. Com VOX não há roger beep.
+
+Tudo o que está nesta secção pertence ao conjunto AF ativo (ponto 4.1): +20 dB,
+ganho, equalizador com corte de graves e preset, VOX com limiar, atraso e
+anti-VOX, RX-Mute com a sua profundidade e Roger-Peep com o seu nível. O título
+indica que conjunto vale, por exemplo *Áudio (conjunto AF 1)*. Ao mudar, o
+StyXmtr guarda os valores com o conjunto antigo e vai buscar os do novo. Um
+conjunto que nunca usou começa com os valores que valem nesse momento.
+
+Altifalante e microfone dos dois conjuntos escolhem-se em *Definições > Áudio*.
+
+### 7.4 Definições memorizadas
+
+O StyXmtr lembra-se de quase tudo para o arranque seguinte: frequência, modo,
+receção, emissão, microfone, VOX, equalizador, secções abertas e a posição da
+janela. Só o AF Mute, o Mic Mute e a ajuda de sintonia voltam a estar
+desligados depois do arranque. O RADE também não fica memorizado: se fechar o StyXmtr em RADE ou RADE V2, da próxima vez arranca em USB.
+
+### 7.5 Secção Voice-Keyer
+
+O voice-keyer tem oito memórias, de M1 a M8. Com **●** grava, até 30
+segundos, e um segundo clique termina a gravação. Um clique na memória
+emite-a de imediato. Com **Repetir** volta a tocar sem parar, com uma
+**Pausa** de 1 a 120 segundos pelo meio. Um clique durante a emissão
+interrompe-a.
+
+O voice-keyer grava o sinal de áudio tal como o PC o fornece. O StyXmtr não o
+processa pelo caminho: nem os +20 dB, nem o ganho, nem o equalizador atuam
+sobre a gravação. Só ao emitir é que ela toma o lugar do microfone e passa
+pelas mesmas definições que a sua voz. Por isso, se mais tarde mudar o
+equalizador, também as gravações guardadas soam de forma diferente, sem que
+tenha de as gravar de novo.
+
+### 7.6 Secção FreeDV: RADE
+
+RADE é a voz digital do FreeDV. Uma rede neuronal empacota a sua voz num sinal
+de dados e desempacota-a de novo no recetor. Escolha **RADE** ou **RADE V2** e
+fale como em SSB. Os dois lados precisam da mesma versão.
+
+**Nota:** no StyXmtr, RADE V1 e V2 são ainda experimentais. Conte com que nem
+todos os contactos resultem e com que o comportamento e a utilização mudem em
+próximas versões.
+
+Na receção, a secção mostra se o RADE está sincronizado, juntamente com o
+desvio de frequência e a relação sinal/ruído. O RADE precisa de bastante mais
+potência do que um tom para chegar com segurança.
+
+No QO-100, o RADE e o RADE V2 levam-no à frequência de chamada 10489,640
+MHz, no VFO A e sem split. Se em RADE sair do segmento DIGI do plano de banda
+(10489,580 a 10489,650 MHz), o modo volta a USB. Em *Definições → Controlo do
+TRX* pode permitir o FreeDV em todo o transponder NB. Por cima da cascata, a faixa de
+spots mostra a marca **FreeDV**. Um clique nela sintoniza 10489,640 MHz e liga o
+RADE. A caixa *10489,640 MHz (frequência de chamada)* por baixo das duas teclas
+mostra ou esconde a marca. Se tiver desmarcado o RADE e o RADE V2 em *Definições
+> Aparência*, desaparecem a secção FreeDV, o seu botão e a marca.
+
+
+### 7.7 Secção Recording
+
+Recording existe nas duas disposições. A secção tem duas linhas: em cima o
+áudio, em baixo I/Q.
+
+**● Record** grava a receção tal como chega. A gravação
+começa logo, um segundo clique termina-a. Enquanto decorre, o botão mostra há
+quanto tempo. O ficheiro tem o nome da data e hora em UTC e da frequência em
+kHz, por exemplo `20261125_143012UTC_10489750kHz.wav`. O StyXmtr guarda a
+gravação sem lhe subir o nível, e o volume só atua no altifalante: a 10 % a
+gravação fica tão forte como a 100 %.
+
+Enquanto transmite, o Record grava também o seu microfone, tal como sai:
+depois do Mic NR, do equalizador, do ganho e do Mic Mute. O voice keyer e o
+Play também ficam no ficheiro. Receção e microfone ficam misturados numa só
+pista. Pelo QO-100 vai ouvir-se por isso duas vezes, diretamente e cerca de um
+quarto de segundo depois vindo do satélite. Nos modos de dados o Record grava
+só a receção, e a gravação I/Q nunca contém o microfone.
+
+**▶ Play** transmite logo a última gravação. Com **File …** escolhe em vez
+disso outro ficheiro WAV ou MP3, que o Play transmite depois. Durante a
+reprodução o botão mostra quanto falta. Um segundo clique, o PTT ou o VOX
+interrompem-na.
+
+A reprodução segue o mesmo caminho do Voice-Keyer. O PTT liga-se e o ficheiro
+toma o lugar do microfone. Passa pelo equalizador, Mic Mute e as definições de
+Transmissão. Só +20 dB e o ganho do microfone não se aplicam, porque o
+ficheiro já está no nível máximo. Em USB-D, LSB-D, CW-D e CW-R-D o Recording
+não transmite, nem enquanto o Voice-Keyer transmite.
+
+Pasta e formato definem-se em *Definições > Áudio* (ponto 10). Sem outra
+escolha, as gravações ficam na pasta `StyXmtr/Aufnahmen` da sua pasta de
+utilizador. O StyXmtr guarda o MP3 a 64 kbit/s mono.
+
+**A linha I/Q.** Por baixo, o StyXmtr pode gravar todo o espectro que o Pluto
+amostra, não só o áudio. Mais tarde reproduz-o como se fosse em direto. É
+também assim que funciona o Data (IQ) Recording no SDR Console.
+
+**● IQ Record** inicia a gravação, um segundo clique termina-a. Ao lado vê o
+tamanho e o número de partes. O ficheiro vai para a mesma pasta das gravações
+de áudio e tem o nome da data, da hora em UTC e do centro do espectro, por
+exemplo `20261125_143012UTC_10489750kHz_IQ.wav`. Tem dois canais, I e Q, e
+acima de 4 GB passa a RF64. A 1,344 MS/s, com 16 bits ocupa cerca de 19 GB por
+hora. Com divisão, os ficheiros chamam-se `_001`, `_002` e assim por diante. Se
+o disco não acompanhar, a linha indica blocos perdidos.
+
+**▶ IQ Play** reproduz a última gravação I/Q, **IQ File …** escolhe outra. O
+ficheiro toma então o lugar do Pluto. Cascata, desmodulação, filtros e S-meter
+funcionam como em direto, e pode sintonizar livremente dentro da gravação. O
+IQ Play junta sozinho as gravações divididas. O botão mostra o tempo restante.
+No fim, ou após um segundo clique, o StyXmtr volta ao Pluto, na frequência de
+antes.
+
+Há alguns limites. O IQ Play precisa do Pluto ligado, porque é ele que dá o
+ritmo, e a gravação tem de ter a mesma taxa de amostragem. Durante a
+reprodução o StyXmtr não transmite nem grava nada de novo. Se o rig correr
+noutro computador da rede, como o Pi na mala, não há linha I/Q. O StyXmtr
+também reproduz outros ficheiros WAV com I e Q se a frequência central estiver
+no nome, por exemplo `10489.550MHz` ou `10489550kHz`.
+
+## 8. QO-100: farol e farol multimédia
+
+### 8.1 Secção Sinc. farol
+
+O LNB da sua parabólica desloca-se com a temperatura, por vezes vários kHz.
+Sem remédio, todas as estações derivariam lentamente pela cascata. Por isso o
+StyXmtr procura, depois de abrir, os faróis do transponder e segue o farol
+central. Mede quanto ele se afasta da posição prevista e retira esse desvio
+na receção, como um GPS que confere continuamente a sua posição por um farol
+marítimo.
+
+À esquerda vê o **Farol central** em espetro e cascata. Se a procura se
+enganar, clique no farol. Fica então *fixado*, e **Auto** liberta-o de novo.
+**Decodificar** abre o texto do farol (ponto 8.2). Ao centro, **Desvio**
+mostra o desvio medido nos últimos 5, 15 ou 60 minutos.
+
+À direita está o **Estado**: *a procurar*, *travado* ou *perdido, mantido*.
+Por baixo seguem-se o desvio, a deriva em Hz por minuto, a margem da
+portadora, a qualidade e o número de medições. Se em *Seguimento fino* surgir
+«sincronizado», um circuito de regulação mantém ainda a frequência com mais
+precisão, como um cruise control que compensa sozinho pequenas subidas.
+
+A procura só abrange ±600 kHz. Se o seu LNB tiver um oscilador diferente de
+9750 MHz, introduza-o em *Definições > Controlo do TRX*.
+
+### 8.2 Texto do farol
+
+O farol central emite linhas de texto em PSK. A janela mostra-as bloco a
+bloco com a hora, lidas sem codificação ou com correção de erros. Sem farol
+sincronizado não há texto.
+
+### 8.3 Secção Farol MM
+
+O farol multimédia da AMSAT-DL emite logo abaixo do farol CW superior. Leva o
+DX-cluster, os espetros dos dois transponders e boletins da AMSAT. O StyXmtr
+lê-o sempre em paralelo enquanto o Pluto estiver no QO-100, esteja o VFO onde
+estiver.
+
+A secção mostra a receção (*a receber*, *demasiado fraco*, *a procurar*), a
+qualidade de receção ao longo do tempo e os ficheiros que vão chegando. A
+qualidade chama-se MER. Imagine um alvo: quanto mais juntos estiverem os
+pontos recebidos em torno do centro, mais alto é o valor. Abaixo de cerca de
+11 dB só passa uma parte dos quadros. Um ficheiro só está completo quando
+chegaram todas as suas partes. As que faltam chegam na passagem seguinte.
+
+**DX spots** abre uma janela com os spots do farol, o mais recente em cima.
+Os spots aparecem também por cima da cascata. **History** mostra todos os
+ficheiros guardados, também os de sessões anteriores, e *Show* abre um só.
+O StyXmtr guarda os ficheiros completos na pasta `mmbeacon` da pasta de
+dados.
+
+
+## 9. Trabalhar com outros programas
+
+### 9.1 WSJT-X e FreeDV
+
+Para que o WSJT-X ou o FreeDV possam comandar o StyXmtr, o StyXmtr fala o
+protocolo do `rigctld` do Hamlib. É uma espécie de língua comum que quase todos
+os programas de rádio entendem. Ligue a saída em *Definições > Interfaces*,
+ou arranque com `--rigctld`. No WSJT-X defina então:
+
+* Rig: *Hamlib NET rigctl*, endereço `127.0.0.1:4532`
+* PTT: *CAT*
+* Mode: *Data/Pkt*
+* Split: *None*
+
+O áudio passa por um cabo virtual (por exemplo, VB-Cable). É uma placa de som
+que só existe dentro do computador: o que um programa toca nela, o outro
+ouve. *Definições > Áudio* tem para isso uma via de dados própria: *Saída para
+o programa de dados* e *Entrada do programa de dados*. Assim que escolher
+USB-D ou LSB-D, o StyXmtr usa estes cabos em vez do altifalante e do
+microfone, e volta a mudar quando muda de modo outra vez. Escolha os mesmos
+cabos no WSJT-X.
+
+O áudio passa sem alterações: sem +20 dB, equalizador, ganho, Mic Mute,
+AF, AF Mute, VOX, compressor e passa-alto. Os outros reguladores do
+Conjunto AF 1 e do Conjunto AF 2 também não atuam aqui. Em vez disso vale um
+nível fixo: por baixo da saída e por baixo da entrada há um campo **Nível** em
+dB, de −30 a +12 dB, 0 dB de fábrica. O nível para o WSJT-X ajusta-se, por
+isso, aí e não com o volume.
+
+Ao mudar para USB-D ou LSB-D, o StyXmtr desliga RIT, XIT e o squelch (SQL).
+Depois pode voltar a ligar RIT e XIT, se precisar.
+
+Se a via de dados ficar em «igual ao altifalante» e «igual ao
+microfone», também os dados passam pelo altifalante e pelo microfone.
+
+O WSJT-X comuta pela mesma via que o PTT. Com `--no-tx` também não consegue
+emitir.
+
+### 9.2 LogRunner no mesmo Pluto
+
+Em *Definições > Interfaces* ligue **Partilhar o equipamento com o
+LogRunner**. O StyXmtr abre então a sua porta 52100. No controlo do TRX do
+LogRunner escolha o Pluto, «O PlutoTRX corre» na rede, o endereço
+`127.0.0.1:52100` e a chave que o StyXmtr mostra ao lado.
+
+Ambos veem então a mesma cascata e ouvem a mesma receção. O PTT pertence a
+quem comutou por último. Quem larga ou termina a ligação não tira nada ao
+outro. Se o LogRunner sair, o StyXmtr continua a funcionar.
+
+
+### 9.3 Superfícies de controlo e programas próprios
+
+A mesma saída rigctld chega a quase tudo o que o StyXmtr oferece como
+deslizador, escolha ou botão. Destina-se a superfícies de controlo como a
+Logitech MX Creative Console ou um Loupedeck, e também aos seus próprios
+scripts.
+
+Onde o Hamlib conhece um nome, o StyXmtr usa esse nome com as unidades do
+Hamlib. `L AF 0.5` põe o volume a meio do deslizador, ou seja, 100 %.
+`U ANF 1` liga o auto-notch. Outros programas que falam Hamlib também
+beneficiam. O que o Hamlib não conhece tem um nome próprio e usa as unidades
+da janela: `L FILTER_WIDTH 1800` define a largura do filtro em 1800 Hz,
+`L SCOPE_SPAN s25` o intervalo em ±25 kHz e `L SCOPE_ZOOM 4x` o zoom no modo
+FIX ao quádruplo.
+
+Os comandos principais:
+
+* `L`/`l` para níveis e escolhas, `U`/`u` para interruptores. `l ?` e `U ?`
+  listam os nomes.
+* `J`/`j` e `Z`/`z` para o desvio RIT e XIT, `N`/`n` para o passo de
+  sintonia.
+* `V VFOA` ou `V VFOB`, `S 1` para split, `G` para A = B, A ⇄ B, mudança de
+  banda e um passo acima ou abaixo.
+* `E 3` seguido de `G TO_VFO` chama a tecla de memória 3, `G MEM_STORE`
+  guarda lá frequência e modo. `\get_memories` indica que teclas estão
+  ocupadas.
+* `\send_voice_mem 2` reproduz M2 do voice keyer, `\stop_voice_mem` para-o,
+  `\rec_voice_mem 2` grava.
+* `\set_ptt_lease 1000` liga um homem-morto para esta ligação: quem emitiu
+  tem de dar sinal com `\ptt_alive`, senão o StyXmtr solta ao fim de um
+  segundo. Assim uma tecla PTT da superfície de controlo não fica presa.
+* `\dump_controls` devolve a lista completa com os intervalos de valores.
+  Uma superfície de controlo pode construir as suas teclas a partir dela.
+
+Todos os nomes, unidades e intervalos estão em `docs/RIGCTLD.md`.
+
+A emissão continua sujeita ao mesmo bloqueio que o PTT. Com `--no-tx` o
+StyXmtr recusa também a potência, o TX tune e a reprodução do voice keyer. Ao
+contrário do PTT, o TX tune e o voice keyer continuam quando a ligação
+termina. Assim um script pode iniciar uma memória e desligar-se logo a
+seguir. O TX tune para ao fim de 90 segundos no máximo, o voice keyer no fim
+da gravação. Com *Repetir* continua até o parar.
+
+
+### 9.4 Controladores MIDI
+
+Um controlador MIDI com codificadores, teclas e faders comanda o StyXmtr tão
+bem como o rato, e não precisa de ser caro. O StyXmtr aceita qualquer
+controlador. Mostra-lhe uma vez que controlo deve fazer o quê, e ele
+lembra-se. Para dois aparelhos comuns há uma atribuição já pronta.
+
+Em *Definições > MIDI* escolhe primeiro a **Entrada**. Se o aparelho estiver
+ligado, o StyXmtr abre-o logo. Se o ligar mais tarde, o StyXmtr dá por isso
+em meio segundo, no máximo. Ao lado, **Último** mostra a última mensagem do
+aparelho, por exemplo «CC 1, canal 1, valor 65». Assim vê logo se o
+controlador envia alguma coisa, e o quê.
+
+![Definições, página MIDI.](images/pt/settings_midi.png)
+
+**Aprender.** Em *Nova atribuição* escolha uma função, prima *Aprender* e
+depois mexa o controlo ou prima a tecla. Rode um codificador algumas posições
+para a direita. É assim que o StyXmtr descobre como ele conta. Enquanto
+aprende, nada chega ao Pluto, nem de uma tecla de PTT. Se o controlo já
+estava atribuído, passa para a nova função.
+
+Em baixo estão todas as atribuições com o seu **tipo**: *Tecla*, *Controle
+(absoluto)* ou codificador. Os fabricantes contam uma posição do codificador
+de três maneiras. A lista dá-lhes o nome pelos valores de uma posição para a
+direita e para a esquerda: *Codificador 1/127*, *Codificador 65/63* e
+*Codificador 1/65*. O primeiro e o terceiro parecem iguais ao rodar para a
+direita. Se um codificador andar mal ao rodar para a esquerda, mude aqui o
+tipo. *Remover* apaga uma atribuição. Tudo vale logo e mantém-se depois de
+reiniciar.
+
+**O que fazem as funções.** A maioria corresponde a um deslizador, uma
+escolha ou um botão da janela. Um codificador muda um nível passo a passo,
+um fader em toda a gama, e uma tecla sobre uma escolha avança uma opção.
+Algumas comportam-se como no dialpad da consola Logitech:
+
+* **VFO-DYN** sintoniza 1 Hz por posição quando roda devagar, e 10 Hz,
+  100 Hz ou 1 kHz quando roda mais depressa. Se voltar para trás ou parar um
+  instante, volta logo a 1 Hz. O sublinhado no mostrador da frequência fica
+  em 1 Hz.
+* **VFO (passo próprio)** sintoniza um passo por posição. O passo escolhe-se
+  com *VFO STEP UP* e *VFO STEP DOWN* ou com as teclas *Passo 1 Hz* a
+  *Passo 100 MHz*.
+* Um **controlo absoluto no VFO** também serve, para aparelhos sem
+  codificadores. Cada mudança conta então como uma posição. Nos extremos,
+  porém, bate no fim.
+* Mantidas, **repetem**: *Passo acima* e *Passo abaixo* a cada 0,1 s, o
+  volume em passos de 5 % a cada 0,15 s, *Memória acima* e *abaixo* e
+  *VFO STEP* a cada 0,4 s, *Banda acima* e *abaixo* a cada 0,5 s.
+* **Conjunto AF 1** e **Conjunto AF 2** mudam altifalante e microfone (ponto
+  4.1). A tecla do conjunto ativo acende-se se o aparelho tiver LED.
+* **Memória 1 a 10**: um toque curto chama a memória. Se mantiver meio
+  segundo, o StyXmtr guarda lá frequência e modo.
+* **Voice keyer M1 a M8**: um toque curto reproduz a memória. Se mantiver
+  meio segundo, começa a gravação. O toque seguinte na mesma tecla termina-a.
+* **PTT (manter)** só transmite enquanto a tecla estiver em baixo, no máximo
+  120 segundos seguidos. Se alguém puxar o cabo, o StyXmtr larga o PTT de
+  imediato. Com `--no-tx` o StyXmtr também não transmite por MIDI.
+* **PTT (fixo)** passa a transmitir no primeiro toque e volta à receção no
+  segundo, como o botão PTT do StyXmtr. Se o StyXmtr já estiver a transmitir,
+  por exemplo a partir desse botão, um toque volta à receção. Aqui não há o
+  limite de 120 segundos; após 180 segundos seguidos, o vigilante de
+  transmissão do StyXmtr termina a emissão. Se alguém puxar o cabo, o StyXmtr
+  volta de imediato à receção.
+
+**LED e anéis de LED.** Escolha outra vez o aparelho em **Saída**, e o
+controlador mostra o que vale. As teclas acendem para os interruptores
+ligados, o modo atual, VFO A ou B, a memória em uso, o passo escolhido e o
+farol automático. Voice keyer, tune e PTT acendem enquanto se transmite ou
+grava. Os anéis de LED e os faders motorizados seguem o nível, mesmo quando
+o muda com o rato. Um controlo que está a rodar fica em paz durante um terço
+de segundo. De origem, o StyXmtr acende um LED com o valor 127. Se um
+aparelho precisar de outro valor, o seu modelo indica-o. O StyXmtr não
+controla cores.
+
+**Modelos.** Em **Modelo** escolha uma atribuição pronta e prima
+*Aplicar*. Ela substitui toda a atribuição anterior. Depois muda-a como de
+costume. Se ainda não houver nada atribuído, o StyXmtr escolhe sozinho o
+modelo certo quando liga o aparelho, pelo nome.
+
+Vêm incluídos dois modelos. Derivámo-los das definições de fábrica dos
+fabricantes e ainda não os experimentámos num aparelho real. Por isso o nome
+termina em «(ungeprüft)», «não verificado» em alemão.
+
+* **Behringer X-Touch Mini**: em modo padrão no canal 11. Os codificadores
+  enviam valores absolutos de origem. Para sintonizar, ponha-os em relativo
+  no X-Touch Editor e depois mude o tipo no StyXmtr.
+* **Korg nanoKONTROL2**: em modo CC no canal 1. Os LED só seguem o StyXmtr
+  quando o modo de LED está em *External* no Korg Kontrol Editor.
+
+A sua própria atribuição guarda-se como modelo: escreva um nome e prima
+*Guardar*. Fica como ficheiro JSON na pasta `midi` ao lado de `StyXmtr.ini`,
+ou seja, em `~/StyXmtr/midi`. Daí pode passá-la a outros. Se um modelo seu
+tiver o nome de um incluído, vale o seu. O formato do ficheiro está em
+`docs/RIGCTLD.md`.
+
+Sem controlador pode experimentar com um cabo MIDI virtual, como o loopMIDI
+no Windows ou o bus IAC no Mac, e um teclado no ecrã como o VMPK.
+
+
+### 9.5 Logitech MX Creative Console
+
+O keypad e o dialpad da Logitech MX Creative Console comandam o StyXmtr de
+duas maneiras. É o utilizador que escolhe:
+
+* **Diretamente no StyXmtr**, sem software da Logitech. Funciona no Raspberry
+  Pi, no Windows e no macOS. As atribuições fazem-se na página *Consola*
+  das definições (secção 9.5.1).
+* **Através do Logi Options+ e do plugin do StyXmtr**, no Windows e no macOS
+  (secção 9.5.2). É o caminho para o Loupedeck CT e Live.
+
+As duas coisas ao mesmo tempo não funcionam. Cada rotação do botão chegaria
+duas vezes, uma pelo plugin e outra pelo StyXmtr.
+
+#### 9.5.1 Diretamente no StyXmtr
+
+O keypad liga-se pelo seu cabo USB. Emparelhe o dialpad uma vez nas
+definições Bluetooth do sistema; depois o StyXmtr encontra-o sozinho. No Pi, o
+script de instalação prepara os direitos necessários (secção 2.3).
+
+Em *Definições > Consola* marque **Usar a MX Creative Console diretamente, sem
+Logi Options+**. No Pi vem marcada de fábrica, no Windows e no macOS não. Por
+baixo vê se o keypad e o dialpad estão ligados e o que premiu ou rodou por
+último.
+
+![Definições, página Consola.](images/pt/settings_console.png)
+
+A imagem mostra os dois aparelhos vistos de cima, tal como estão à sua
+frente. As nove teclas de imagem têm as mesmas imagens que o keypad. Para
+atribuir:
+
+1. Clique na imagem numa tecla, no botão grande, no rolo ou numa das quatro
+   teclas do dialpad. Ou prima-a ou rode-a no aparelho: acende-se por um
+   momento a amarelo na imagem e fica escolhida. Por baixo lê qual é o
+   elemento e o que faz neste momento.
+2. Escolha a função. O menu está ordenado por grupos como *VFO*, *Receção*,
+   *Transmissão* ou *Modo*. Cada grupo abre para a direita. Para o botão e o rolo
+   só oferece funções de rotação, para as teclas só funções de tecla.
+3. Prima **Atribuir**. Ou prima **Aprender** e depois, no aparelho, a tecla ou
+   o botão que deve receber a função. Se o elemento não servir para a função,
+   o StyXmtr di-lo e continua à espera.
+
+«– livre –» esvazia de novo um elemento.
+
+**Páginas**: as teclas de imagem têm até oito páginas. As duas teclas
+pequenas em baixo à esquerda do keypad mudam de página, tal como as setas na
+imagem e a lista **Página**. A última página da lista está sempre vazia: o que
+atribuir lá torna-se uma página nova. O dialpad é igual em todas as páginas.
+
+**Modelos**: de fábrica está pronto o *StyXmtr de fábrica*. O botão grande
+sintoniza com VFO-DYN, o rolo com o seu próprio passo. As teclas de imagem têm
+memórias, NR, A/B, bandas e volume; a página 2 tem Modo, Filtro, AGC e os
+passos fixos. Guarde a sua própria atribuição com um nome; vai para a pasta
+`StyXmtr/console`, ao lado do `StyXmtr.ini`. **Aplicar** substitui toda a
+atribuição pelo modelo escolhido.
+
+As teclas comportam-se como com o plugin (secção 9.5.2):
+
+* **Memória**: um toque curto recupera, manter meio segundo guarda lá
+  frequência e modo.
+* **Voice keyer M1 a M8**: um toque curto reproduz, manter grava.
+* **RIT e XIT**: um toque curto comuta, manter põe o desvio a 0.
+* **PTT (manter)** emite enquanto a tecla está em baixo. **PTT (fixo)** emite
+  ao primeiro toque e recebe ao segundo.
+* Os interruptores acendem-se a laranja enquanto estão ligados; emissão e
+  Tune a vermelho.
+
+**VFO-DYN** no botão grande sintoniza em passos de 1 Hz a 1 kHz conforme a
+velocidade de rotação, como no plugin: devagar 1, 2, 5 ou 10 Hz, mais depressa
+25, 50 e 250 Hz, a rodar com força 500 Hz e 1 kHz. Ao largar, o passo desce
+degrau a degrau até 1 Hz. Ao rodar para trás vale logo 1 Hz.
+
+**Logi Options+ no mesmo computador**: enquanto o Options+ estiver ativo, o
+StyXmtr deixa a consola em paz e mostra um aviso na página. O Options+
+continua a funcionar em segundo plano, mesmo com a janela fechada. Tem então
+duas opções:
+
+* **Parar o Options+**: o botão do aviso termina os serviços do Options+, e o
+  StyXmtr assume logo. Com isso também se desliga o plugin do StyXmtr no
+  Options+. Depois de reiniciar o computador, o Options+ volta a funcionar e o
+  StyXmtr devolve-lhe a consola.
+* **Ficar com o Options+**: desmarque a caixa e trabalhe com o plugin como na
+  secção 9.5.2.
+
+#### 9.5.2 Através do Logi Options+ e do plugin
+
+Com um plugin comanda o StyXmtr a partir do keypad e do dialpad da Logitech MX
+Creative Console, e também de um Loupedeck CT ou Live. Funciona no Windows e
+no macOS. No Raspberry Pi não, porque a Logitech não oferece lá o seu
+software. Para isso deixe desmarcada a caixa em *Definições > Consola*.
+
+Precisa de três coisas:
+
+1. **Logi Options+** da Logitech. É com ele que configura a consola, e traz o
+   Logi Plugin Service, que carrega os plugins.
+2. **O plugin** `StyXmtr_<versão>.lplug4` do release do StyXmtr. Um duplo
+   clique no ficheiro passa-o ao Logi Options+, que o instala depois de
+   perguntar. Um plugin mais recente instala-se da mesma forma, por cima do
+   anterior.
+3. **A saída rigctld** do StyXmtr, em *Definições > Interfaces*. É por ela que
+   o plugin fala com o StyXmtr, no mesmo computador, em `127.0.0.1:4532`.
+
+No Logi Options+ escolha a consola e depois o plugin StyXmtr. As ações estão
+em inglês e agrupadas, por exemplo *VFO*, *Receive*, *Transmit*, *Audio*,
+*Scope*, *Memory* e *Voice keyer*. Arraste-as para teclas e botões
+rotativos. Se o StyXmtr não estiver a correr ou a saída estiver desligada, as
+teclas ficam cinzentas e os botões rotativos mostram «offline».
+
+**Num botão rotativo** vão *VFO*, *VFO-DYN*, os níveis como *Volume*,
+*Squelch* ou *Power* e as escolhas como *Mode*, *Band* ou *Filter*. *VFO* e
+*VFO-DYN* comportam-se como descrito na secção 9.4: *VFO* com passo próprio,
+premir o botão muda o passo, *VFO-DYN* de 1 Hz a 1 kHz conforme a velocidade
+de rotação. Num nível, premir o botão liga ou desliga o interruptor
+correspondente, por exemplo *Volume* o silêncio de áudio e *NR level* a
+redução de ruído.
+
+**Numa tecla** vão:
+
+* os interruptores, por exemplo *NR (switch)* ou *Split (switch)*. Acendem a
+  laranja enquanto estão ligados, *TX tune* a vermelho.
+* as escolhas com *(next)*, por exemplo *Mode (next)*. Cada toque passa ao
+  valor seguinte, e a tecla mostra-o.
+* botões como *VFO A*, *A = B*, *Band up*, *USB*, *VFO STEP UP* ou *Beacon
+  auto*. O modo atual, o VFO e o passo escolhido acendem.
+* **Memory 1 a 10**: uma tecla ocupada mostra «M1» e por baixo a frequência,
+  como por cima da cascata. Um toque curto chama, manter meio segundo guarda
+  lá frequência e modo.
+* **Voice keyer M1 a M8**: um toque curto reproduz, manter meio segundo
+  começa a gravação, o toque seguinte termina-a. Vermelho enquanto se
+  transmite ou grava.
+* *AF-Set 1* e *AF-Set 2* no grupo *Audio* mudam altifalante e microfone e
+  acendem-se a laranja enquanto o seu conjunto vale. Precisam do plugin 0.49.
+* *AF UP* e *AF DOWN* para o volume em passos de 5 %, *TX Tune sine*,
+  *two-tone* e *pulse* para o tune com um sinal fixo (outro toque para).
+* **PTT (hold, key)**: só transmite enquanto a tecla estiver em baixo. Se a
+  libertação se perder, o StyXmtr larga o PTT sozinho após um segundo sem
+  sinal de vida, também se a ligação cair, e no máximo após 120 segundos.
+* **PTT (latch, key)**: o primeiro toque transmite, o segundo recebe. Se o
+  StyXmtr já estiver a transmitir, um toque volta à receção. Em vez dos 120
+  segundos vale o vigilante de transmissão do StyXmtr (180 segundos). Se o
+  plugin ou o Options+ falharem, o StyXmtr volta à receção após um segundo sem
+  sinal de vida. É preciso o plugin 0.32 ou mais recente.
+
+As teclas mantidas repetem como no controlador MIDI: passo acima e abaixo,
+volume, memória acima e abaixo, tamanho do passo e banda.
+
+### 9.6 Programas de CW e descodificadores de CW
+
+Se manipula o CW a partir de um programa próprio, como o MorseKeyer, ou quer
+que um descodificador leia em paralelo, use os modos **CW-D** e **CW-R-D**.
+Estão na lista **Modo** ao lado de CW e CW-R.
+
+A receção funciona como em CW e CW-R: CW-D escuta na banda lateral superior,
+CW-R-D na inferior. O áudio chega ao programa sem processamento, como em USB-D,
+ou seja, sem redução de ruído, equalizador nem AF Mute. Também aqui um nível
+fixo substitui o volume, com campos **Nível** próprios por baixo da saída e da
+entrada na parte *Dados CW*, 0 dB de fábrica. Os reguladores dos conjuntos AF
+não atuam. Ao mudar para CW-D ou CW-R-D, o StyXmtr desliga RIT, XIT e SQL.
+Depois pode voltar a ligar RIT e XIT.
+
+O StyXmtr emite o tom fornecido pelo programa e desloca a frequência de
+emissão pelo tom de CW. Se o programa gerar o tom com o mesmo tom do StyXmtr,
+a portadora fica exatamente na frequência mostrada. Isto usa a via normal de
+emissão, por isso o CW funciona também no QO-100. O PTT comanda-se como em
+USB-D, com o botão PTT ou por rigctld (ponto 9.3). Nestes modos o VOX não
+manipula.
+
+As placas de som escolhem-se em *Definições > Áudio*, na parte *Dados CW*:
+*Saída para o programa de CW* e *Entrada do programa de CW*. Estão separadas
+da via de dados para USB-D e LSB-D, assim o WSJT-X e o programa de CW têm cada
+um o seu próprio cabo virtual. Se os campos ficarem em «igual ao altifalante»
+e «igual ao microfone», o CW-D usa o altifalante e o microfone.
+
+Por rigctld, o StyXmtr indica CW-D como `CW` e CW-R-D como `CWR`. Se um
+programa mudar para `CW` por rigctld, o StyXmtr passa para o CW normal.
+
+
+## 10. Definições
+
+*Definições*, na extremidade direita da barra de estado, abre uma janela
+própria. Com os botões de cima escolhe a página. Estão por ordem alfabética no
+idioma escolhido. *Relatório de erros*, *Registo* e *Sobre* ficam à parte, em
+baixo à direita da janela. Esc
+fecha a janela. O StyXmtr lembra o tamanho e a posição.
+
+Se escreveu algo num campo e ainda não o confirmou com Enter, o StyXmtr
+pergunta ao fechar. *Aplicar* guarda o valor como Enter, *Descartar* mantém o
+anterior, *Cancelar* deixa a janela aberta.
+As caixas de seleção e as listas pendentes aplicam-se de imediato. Se alterou
+alguma desde que abriu a janela, o StyXmtr também pergunta ao fechar:
+*Aplicar* mantém a alteração, *Descartar* repõe o estado da abertura.
+
+Em **Aparência** escolhe o tema (escuro, claro ou como o sistema) e o idioma,
+que muda de imediato. Todos os números o seguem também, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Juntam-se as linhas para spots DX por cima da cascata, a
+sua altura.
+Escolhe também que modos oferece a lista **Modo** na barra lateral. Os
+modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
+disponíveis. O modo atual fica sempre na lista.
+É também aí que escolhe a disposição (ponto 4.5).
+
+![Definições, página Aparência.](images/pt/settings_display.png)
+
+Em **Áudio** escolhe um altifalante e um microfone para **Conjunto AF 1** e
+**Conjunto AF 2** (ponto 4.1). Por baixo está a via de dados para USB-D e LSB-D com um nível fixo para saída e entrada
+(ponto 9.1). Se estiver em «igual ao altifalante» ou «igual ao microfone», segue
+o conjunto AF ativo.
+À parte, escolhe aí as placas de som e os níveis para CW-D e CW-R-D (ponto 9.6).
+
+Por baixo, em **Gravações (Recording)**, define a pasta das gravações e se
+são guardadas como WAV ou MP3 (ponto 7.7). Para I/Q escolhe aí 16 ou 32 bits e
+se o StyXmtr divide a gravação em partes de 1 ou 2 GB.
+
+Em **Controlo do TRX** está no topo a **Ligação** ao Pluto
+(ponto 3.1).
+
+![Definições, página Controlo do TRX, com a ligação no topo.](images/pt/settings_trx.png)
+
+Por baixo seguem-se **Bandas e conversores**, com um conversor de emissão e um
+de receção em MHz por banda. Um campo vazio significa: sem conversor. Para o
+QO-100 é aqui que vai o oscilador do LNB, tal como está escrito no LNB,
+normalmente 9750, em alguns 10000 ou 10600. Se estiver vazio, vale o valor da
+configuração. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente
+após uma alteração, nunca a meio de uma emissão.
+
+A **Compensação de offset** ajuda as estações cuja receção ou emissão está
+desviada de um valor fixo, como no SDR Console. O **Offset RX** e o **Offset
+TX** introduzem-se em Hz, cada um com a sua caixa, de −100000 a +100000 Hz. O
+offset RX desloca tudo o que é recebido: se a baliza aparecer 500 Hz abaixo,
+introduza +500. Desmodulador, espetro, cascata e baliza deslocam-se juntos, e no
+QO-100 continua a ver-se todo o transponder. O StyXmtr emite deslocado do offset
+TX: se o seu sinal chegar 300 Hz acima, introduza −300. O offset TX aplica-se
+de imediato. Para o offset RX, o StyXmtr volta a ligar-se brevemente se o Pluto
+estiver ligado.
+
+O **modo 2R2T** destina-se a um Pluto com dois canais de receção e dois de
+emissão; de fábrica está desligado. O firmware do Pluto tem de estar em `2r2t`
+(`fw_setenv mode 2r2t` e reiniciar). Com visto, *ANT RX1/RX2* e *ANT TX1/TX2*
+aparecem na barra lateral acima de Band e Mode, e o StyXmtr guarda a escolha
+para cada banda (pontos 5.5 e 7.2). Sem visto não há escolha: o Pluto recebe
+sempre em RX1 e emite em TX1, mesmo que antes estivesse escolhido RX2 ou TX2.
+A escolha guardada por banda mantém-se e volta a valer assim que marcar a
+caixa. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se por um instante.
+
+Por baixo está a **Correção pela baliza**, ligada de fábrica. O StyXmtr mede a
+baliza e compensa com ela a deriva do LNB na receção e na cascata. Se o Pluto e
+o LNB estiverem sincronizados com uma referência GPS, não precisa dela. Sem a
+marca, um bloqueio errado na baliza, por exemplo por interferências ou baliza
+fraca, já não consegue deslocar a frequência de receção. A medição continua: o
+Beacon sync mostra o desvio com a nota «correção desligada», o S-meter mantém a
+baliza como referência S9 e a baliza MM continua a funcionar. A marca aplica-se
+de imediato.
+
+Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % da potência e da
+potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da
+configuração. É o limite que a via de emissão adota ao ligar e depois mantém. Se
+o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente após uma
+alteração, nunca a meio de uma emissão. Ao lado do campo vê que valor está em
+vigor nesse momento. Uma instalação nova introduz 0 dBm. Desde a 0.7.1b10, o StyXmtr emite mais forte do que antes com a mesma potência máxima, cerca de 12 dB a 0,768 MS/s e cerca de 6 dB a 1,344 MS/s e acima. Se houver um amplificador depois do Pluto, verifique a potência antes da primeira emissão.
+
+Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
+para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por
+Wi-Fi, o Pluto fica sem amostras enquanto transmite. Cada falha destas abre um
+pequeno buraco no sinal, e o correspondente ouve-o distorcido ou entrecortado.
+No relatório de erros sobe então `tx_underflows`. Nesse caso aumente o valor,
+por exemplo para 300 ms. Mais reserva significa um pouco mais de atraso ao
+transmitir. Se estiver vazio, vale o valor da configuração. Se o Pluto estiver
+ligado, o StyXmtr volta a ligar-se brevemente após uma alteração, nunca a meio
+de uma emissão. Uma instalação nova introduz 300 ms.
+
+A **Taxa de amostragem** define a velocidade a que o Pluto amostra, para receber
+e emitir. A cascata mostra cerca de 80 % dela. Pode escolher 0,768 MS/s
+(económica), 1,344 MS/s (padrão), 2,304 MS/s (larga) e 3,072 MS/s (muito larga).
+Económica alivia um computador fraco ou uma ligação lenta ao Pluto. No QO-100 a
+cascata deixa então de mostrar o transponder inteiro, e o LO fica numa falha
+entre os faróis em vez de por baixo. Larga e muito larga mostram mais de 2 m, 70
+cm e das bandas superiores. Custam bastante mais poder de cálculo, muitas vezes
+demasiado no Raspberry Pi. Se estiver vazio, vale o valor da configuração. Uma
+instalação nova introduz 0,768 MS/s, porque esta taxa chega completa mesmo por
+uma ligação lenta. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se
+brevemente após uma alteração, nunca a meio de uma emissão. Se a ligação ao
+Pluto não aguentar a taxa escolhida, a barra inferior mostra quanto chega de
+facto. O áudio falha então e o farol não sincroniza. Nesse caso escolha uma taxa
+mais baixa. Nos nossos testes, um Pluto com adaptador de rede USB só aguentou
+até 1,344 MS/s, porque além da receção corre sempre também o fluxo de emissão.
+
+O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
+demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
+Pluto só recebe …*. O sinal emitido falha então e alarga, mesmo que a receção
+esteja limpa. Também aqui ajuda uma taxa mais baixa.
+
+Por baixo está **Nível sem farol**. Em 2 m, 70 cm, 23 cm e 13 cm não há farol
+que sirva de referência. Aí vale S9 = −93 dBm segundo a Recomendação R.1 da
+IARU Região 1. O StyXmtr estima o nível de entrada a partir do ganho de RF e
+de um valor nominal do Pluto. Esse valor nominal não foi medido, e cada Pluto
+desvia-se um pouco. Se tiver um sinal de nível conhecido, ajuste aqui a
+indicação em dB: se o StyXmtr mostrar pouco demais, aumente o valor; caso
+contrário, diminua-o. A correção aplica-se de imediato, de −30 a +30 dB.
+
+Por baixo está **Calibrar a receção**. O StyXmtr mede durante cerca de meio
+minuto o ganho e o ruído de fundo face ao transponder ocupado. A parabólica
+tem de estar montada e os faróis têm de estar visíveis. O StyXmtr corta para
+isso brevemente uma ligação existente e restabelece-a depois. Nunca emite
+durante esse tempo. Com *Aplicar a medição*, o resultado vale a partir desse
+momento. Dele dependem a indicação S/N, o squelch e o limite do controlo de
+áudio. A calibração só funciona com o Pluto neste PC.
+
+Mesmo em baixo está **FreeDV**. De fábrica, o RADE e o RADE V2 ficam no
+segmento DIGI do plano de banda, de 10489,580 a 10489,650 MHz. Se o VFO sair
+dele, o StyXmtr muda para USB. Marque *FreeDV em todo o transponder NB* e vale
+todo o transponder de banda estreita, de 10489,500 a 10490,000 MHz. Só fora
+dele passa a USB. Além disso, a mudança para RADE ou RADE V2 deixa de saltar
+para a frequência de chamada 10489,640 MHz; a frequência mantém-se.
+
+**Controlo de PTT** destina-se a um relé USB com chip CH340, por exemplo o
+LCUS-1. O seu contacto comuta um amplificador ou um sequenciador. Marque *PTT
+por relé USB*. Em *Porta* basta normalmente *Automática*: o StyXmtr usa então o
+único CH340 ligado. Se houver vários, por exemplo um manipulador CW com o mesmo
+chip, escolha o certo na lista ou escreva-o (Windows `COM7`, Linux
+`/dev/ttyUSB0`). O *Canal* só conta em placas com vários relés. *Testar relé*
+fecha o relé meio segundo sem transmitir. Para isso o Pluto tem de estar
+desligado.
+
+![Definições, página Controlo de PTT.](images/pt/settings_ptt.png)
+
+Ao transmitir, o relé fecha primeiro e a potência chega 30 ms depois. Ao
+largar, o Pluto fica primeiro em silêncio e depois o relé abre. Assim o
+contacto nunca comuta com RF. O firmware PlutoDVB2 continua a comutar a sua
+própria saída PTT pela potência. Em rede (RemoteRig) esta definição não se
+aplica. Se o StyXmtr falhar a meio de uma transmissão, o relé fica fechado até
+o desligar do USB. O próprio Pluto fica então em silêncio. Em Linux o
+utilizador tem de pertencer ao grupo `dialout`; no Raspberry Pi já é assim de
+origem.
+
+Por baixo vem o **pedal**. Liga-se a um adaptador USB-série com chip FTDI e
+comuta para emissão como o botão PTT, também em rede (RemoteRig). O PC só
+consegue ler as entradas CTS, DSR e DCD. RTS e DTR são saídas e o StyXmtr
+mantém ambas em «ativo». Assim o pedal traz a sua própria tensão: liga RTS a
+CTS (DB9: pinos 7 e 8) ou DTR a DSR (pinos 4 e 6). Com um cabo FTDI de nível
+TTL, o pedal leva simplesmente CTS à massa. Marque *PTT por pedal* e escolha a
+entrada em *Linha*. *Automática* usa o único adaptador FTDI ligado; caso
+contrário, escolha ou escreva a porta (Windows `COM5`, Linux `/dev/ttyUSB1`,
+macOS `/dev/cu.usbserial-…`).
+
+*Manter* emite enquanto o pé estiver no pedal, no máximo 120 s seguidos.
+*Fixo* alterna entre emissão e receção a cada pressão. Para um interruptor
+normalmente fechado, marque *Inverter*. A linha por baixo mostra em direto se
+o pedal está aberto ou premido, para verificar a cablagem sem Pluto. Se o pé
+já estiver no pedal no arranque ou ao ligar o adaptador, o StyXmtr só emite
+depois de o soltar uma vez. Se desligar o adaptador, o StyXmtr volta de
+imediato à receção.
+
+Em **Interfaces** liga a saída rigctld e a partilha com o LogRunner, com
+endereço e chave para copiar. **MIDI** configura um controlador MIDI
+(secção 9.4), **Consola** a Logitech MX Creative Console sem o Logi Options+
+(secção 9.5.1). **Registo** mostra o estado e o campo para a
+chave.
+
+**Sobre** mostra a versão, as pastas de dados e os componentes incluídos.
+Aqui também procura uma versão nova e a transfere (secção 2.4).
+
+**Relatório de erros** reúne tudo o que o autor precisa para encontrar uma
+avaria (capítulo 15).
+
+
+## 11. Registo
+
+O StyXmtr é gratuito. Uma **beta** funciona 90 dias a partir da sua
+compilação e não precisa de registo. 14 dias antes do fim lembra-o, e depois
+só arranca com o aviso da nova versão.
+
+Uma **versão completa** funciona 30 dias sem registo. Depois precisa de uma
+chave. Regista-se com o seu indicativo e endereço de e-mail no sítio web e
+recebe uma chave que começa por `PT1-`. Introduza-a na janela de arranque ou
+em *Definições > Registo*. A chave não expira, e o StyXmtr verifica-a sem
+internet. Uma chave do LogRunner (`LR1-`) não serve aqui, o StyXmtr precisa
+da sua.
+
+
+## 12. Ferramentas
+
+### 12.1 Calibrar na linha de comandos
+
+`styxmtr-calibrate` faz a mesma medição que *Calibrar a receção*, por exemplo
+para o Pi junto à parabólica. Nunca emite.
+
+```
+styxmtr-calibrate --config <ficheiro.json>
+```
+
+Sem `--apply` apenas mostra. Com `--apply` escreve o ganho e o ruído de fundo
+no ficheiro indicado. Feche antes o StyXmtr, para que o Pluto fique livre.
+
+### 12.2 O serviço
+
+`styxmtr-service --net` é o serviço de rede para o Pi junto à parabólica,
+como no ponto 2.3. Fala o mesmo protocolo de linha que o serviço do
+LogRunner.
+
+
+## 13. Linha de comandos
+
+| Opção | Efeito |
+|---|---|
+| `--config <ficheiro>` | configuração própria em vez da do LogRunner |
+| `--uri <uri>` | calcular diretamente neste equipamento |
+| `--remote <host[:porta]>` e `--token <t>` | ligar a um serviço na rede |
+| `--no-tx` | bloquear a emissão |
+| `--rigctld`, `--rigctld-port <n>` | ligar a saída rigctld |
+| `--share`, `--share-port <n>`, `--share-lan` | partilhar com o LogRunner; com `--share-lan` também na rede e não só no mesmo PC |
+| `--muted`, `--no-audio` | arrancar sem som, ou sem áudio nenhum |
+| `--version` | mostrar a versão |
+| `--diagnose` | escrever o relatório de erros num ficheiro e abri-lo, sem interface (capítulo 15) |
+
+
+## 14. Quando algo não funciona
+
+**«libiio nicht gefunden» (libiio não encontrada)**: no Windows e no Mac, a
+libiio faz parte do StyXmtr. Se faltar, a instalação está incompleta:
+reinstale o StyXmtr. No Pi falta o pacote `libiio0`.
+
+**O Pluto não abre**: verifique o endereço em *Definições > Controlo do
+TRX*. Se o LogRunner ou um serviço já tiver o Pluto, ele está ocupado.
+
+**No Mac, o StyXmtr não encontra o Pluto**: permita a rede local em
+*Definições do Sistema > Privacidade e segurança* (ponto 2.2).
+
+**«Emissão bloqueada»**: arrancou o StyXmtr com `--no-tx`.
+
+**Não é possível emitir CW, AM ou FM no QO-100**: é intencional, veja o
+capítulo 7.
+Com um programa de CW pode emitir em CW-D ou CW-R-D também no QO-100
+(ponto 9.6).
+
+**Não é possível escolher a unidade S, dBm ou dBµV**: no QO-100 o farol ainda não
+está sincronizado. Numa banda direta a frequência está abaixo de 144 MHz, onde
+não existe uma referência definida para S9.
+
+**«Port … ist auf diesem PC belegt»** ou **«Port … nicht frei»** (porta
+ocupada) na saída rigctld ou na partilha: outro programa já usa a porta, por
+exemplo um LogRunner em execução.
+
+**Sem som**: verifique em *Definições > Áudio* que altifalante está
+escolhido e se o AF Mute está ligado.
+
+**A consola continua «não encontrado»**: no Pi talvez falte a regra udev.
+Volte a executar o script de instalação. O dialpad tem de estar emparelhado
+nas definições Bluetooth do sistema e no canal deste computador (tecla
+Easy-Switch). No Windows e no macOS, caso contrário, um aviso diz que o Logi
+Options+ está ativo (secção 9.5.1).
+
+**O dialpad não abre no Mac**: por Bluetooth o dialpad apresenta-se também
+como rato. O macOS só entrega esses dispositivos com a autorização
+*Monitorização de entrada*. O StyXmtr pede-a na primeira tentativa. Ative o
+StyXmtr em *Definições do Sistema > Privacidade e segurança > Monitorização
+de entrada* e reinicie o StyXmtr. Depois de cada atualização o macOS volta a
+perguntar. O keypad com cabo USB não precisa da autorização.
+
+**O keypad mostra imagens do Logi Options+**: então o Options+ continua ativo
+e pinta por cima das imagens do StyXmtr. Pare-o com o botão da página
+*Consola*.
+
+**Falhas no áudio ou buracos no sinal emitido**: a barra de estado conta os
+blocos perdidos e as falhas. Se os números subirem, ligue o computador e o
+Pluto à rede por cabo em vez de Wi-Fi.
+
+
+## 15. Enviar um relatório de erros
+
+Se nada no capítulo 14 ajudar, escreva um e-mail ao autor. Para que ele
+encontre a avaria depressa, o StyXmtr prepara tudo o que é preciso como texto.
+
+Abra *Definições > Relatório de erros*. O StyXmtr junta o relatório em poucos
+segundos: sistema e gráficos, ligação e Pluto, som, MIDI, interfaces, a
+configuração, as suas definições e as últimas 300 linhas do registo. *Copiar
+para a área de transferência* copia-o, e o utilizador cola-o no e-mail.
+Acrescente em poucas frases o que fez e o que aconteceu a seguir. Se preferir
+anexar um ficheiro, *Guardar como ficheiro* grava o relatório como
+`StyXmtr-Diagnose.txt` na pasta `StyXmtr` da sua pasta pessoal.
+
+Chaves, tokens e palavras-passe não aparecem no relatório. O seu indicativo e
+o endereço do Pluto aparecem, porque sem eles uma avaria de ligação é difícil
+de seguir. Vê o texto completo antes de o enviar.
+
+**Se o StyXmtr nem sequer arrancar**, não chega às definições. Para isso há
+um segundo caminho:
+
+- Windows: *StyXmtr Relatório de erros* no menu Iniciar
+- Raspberry Pi: *StyXmtr Fehlerbericht* no menu, em Hamradio
+- Mac: no Terminal, `/Applications/StyXmtr.app/Contents/MacOS/StyXmtr --diagnose`
+
+Assim o mesmo relatório vai, sem interface, para o ficheiro
+`StyXmtr-Diagnose.txt`, que abre no editor de texto. O StyXmtr também vê o
+que está ligado por USB e consulta o último endereço do Pluto usado.
+
+O StyXmtr grava ainda o seu registo no ficheiro `StyXmtr.log`, na mesma pasta.
+Passando de 1 MB, é posto de lado como `StyXmtr.log.1`.

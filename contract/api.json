@@ -1,0 +1,960 @@
+{
+  "format": 1,
+  "source": "plutotrx.rig.PlutoRig",
+  "methods": {
+    "auto_rit_set": {
+      "params": [
+        {
+          "name": "on",
+          "kind": "positional_or_keyword",
+          "type": "bool"
+        }
+      ],
+      "returns": "None",
+      "doc": "Auto-RIT ein- oder ausschalten."
+    },
+    "auto_rit_status": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Der Stand fuer die Anzeige (eine Kopie)."
+    },
+    "auto_vfo_cancel": {
+      "params": [],
+      "returns": "None",
+      "doc": "Zuhoeren abbrechen; der VFO bleibt, wo er ist."
+    },
+    "auto_vfo_start": {
+      "params": [],
+      "returns": "None",
+      "doc": "Zuhoeren beginnen; ein laufendes Zuhoeren faengt von vorn an."
+    },
+    "auto_vfo_status": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Der Stand fuer die Anzeige (eine Kopie)."
+    },
+    "band_info": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Was eine Einbindung über die Bänder wissen muss - **für die Anzeige**."
+    },
+    "band_snapshot": {
+      "params": [
+        {
+          "name": "downlink_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        },
+        {
+          "name": "width_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        },
+        {
+          "name": "around_hz",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 40000.0
+        }
+      ],
+      "returns": "tuple[np.ndarray, float] | None",
+      "doc": "Die Stützstellen eines Fensters und der Median seiner Umgebung - roh."
+    },
+    "beacon_pin_offset": {
+      "params": [],
+      "returns": "float | None",
+      "doc": "Was eine Einbindung sich fürs nächste Mal merken sollte - oder None."
+    },
+    "beacon_status": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Was die Bakenkorrektur gerade weiss - **für die Anzeige**."
+    },
+    "beacon_text": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Der Text der mittleren Bake (08.11.2026, :mod:`plutotrx.dsp.beacontext`)."
+    },
+    "close": {
+      "params": [],
+      "returns": "None",
+      "doc": "Alles zurückgeben. Wirft nie - läuft in einem ``finally``."
+    },
+    "device_health": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Temperaturen und Referenztakt des Gerätes - **für die Anzeige**."
+    },
+    "level_vs_beacon_db": {
+      "params": [
+        {
+          "name": "downlink_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        },
+        {
+          "name": "width_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "float | None",
+      "doc": "Leistung über dem Rauschen in einem Fenster, **relativ zur Bake**, dB."
+    },
+    "multimedia_beacon": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Die Multimedia-Bake (08.11.2026, :mod:`plutotrx.dsp.mmbeacon`)."
+    },
+    "open": {
+      "params": [],
+      "returns": "None",
+      "doc": "Gerät nehmen, Kette aufbauen, Lesefaden starten."
+    },
+    "pin_beacon": {
+      "params": [
+        {
+          "name": "downlink_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        },
+        {
+          "name": "frame_offset_hz",
+          "kind": "positional_or_keyword",
+          "type": "float | None",
+          "default": null
+        }
+      ],
+      "returns": "float",
+      "doc": "Die Bake liegt dort, wo der Bediener hingeklickt hat."
+    },
+    "pin_beacon_offset": {
+      "params": [
+        {
+          "name": "offset_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "doc": "Einen gemerkten Versatz als Festlegung übernehmen - auch vor :meth:`open`."
+    },
+    "rade_status": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Für die Anzeige: ob RADE läuft, eingerastet ist, Ablage und SNR."
+    },
+    "read_audio": {
+      "params": [
+        {
+          "name": "timeout",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 0.1
+        }
+      ],
+      "returns": "bytes",
+      "doc": "PCM, 16 Bit, mono, little endian, 48 kHz. Leer, wenn nichts da ist."
+    },
+    "read_beacon_view": {
+      "params": [],
+      "returns": "dict[str, object] | None",
+      "doc": "Das jüngste Bild um die Referenzbake - oder None, solange keines da ist."
+    },
+    "read_detail_view": {
+      "params": [
+        {
+          "name": "wave_div_ms",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 300
+        }
+      ],
+      "returns": "dict[str, object] | None",
+      "doc": "ZF-Lupe und NF-Spektrum fuer den Aufklapper *Detail* (30.10.2026)."
+    },
+    "read_state": {
+      "params": [],
+      "returns": "RigState",
+      "doc": "Eine Ablesung. Wirft, wenn der Lesefaden gestorben ist."
+    },
+    "read_sweep": {
+      "params": [],
+      "returns": "Sweep | None",
+      "doc": "Der zuletzt fertig gewordene Durchlauf für den Wasserfall."
+    },
+    "rx_settings": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Filterplatz und Bandbreite, wie sie gerade gelten."
+    },
+    "s_meter": {
+      "params": [],
+      "returns": "dict[str, object] | None",
+      "doc": "Der Pegel des eingestellten Kanals - **gemessen an der Bake**."
+    },
+    "scope_settings": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Die Stellungen der Anzeige, wie sie gerade gelten."
+    },
+    "set_frequency": {
+      "params": [
+        {
+          "name": "hz",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        }
+      ],
+      "returns": "None",
+      "doc": "Abstimmen - auf QO-100 die **Downlink**-Frequenz, auf einem"
+    },
+    "set_ptt": {
+      "params": [
+        {
+          "name": "on",
+          "kind": "positional_or_keyword",
+          "type": "bool"
+        },
+        {
+          "name": "roger",
+          "kind": "positional_or_keyword",
+          "type": "bool",
+          "default": false
+        }
+      ],
+      "returns": "None",
+      "doc": "Senden."
+    },
+    "set_rig_mode": {
+      "params": [
+        {
+          "name": "rig_mode",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        }
+      ],
+      "returns": "None",
+      "doc": "Betriebsart setzen: USB, LSB, CW, CW-R, USB-D, LSB-D, AM, FM (NFM), RADE,"
+    },
+    "set_rx": {
+      "params": [
+        {
+          "name": "key",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "type": "object"
+        }
+      ],
+      "returns": "None",
+      "doc": "Eine Empfangsstellung ändern: Filterplatz oder Bandbreite."
+    },
+    "set_scope": {
+      "params": [
+        {
+          "name": "key",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "type": "object"
+        }
+      ],
+      "returns": "None",
+      "doc": "Eine Stellung der Anzeige ändern."
+    },
+    "set_tx": {
+      "params": [
+        {
+          "name": "key",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "type": "object"
+        }
+      ],
+      "returns": "None",
+      "doc": "Eine Sendestellung ändern."
+    },
+    "set_tx_scope_interval": {
+      "params": [
+        {
+          "name": "seconds",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "doc": "Beim Senden nur alle ``seconds`` einen Wasserfall-Durchlauf rechnen."
+    },
+    "set_vfo": {
+      "params": [
+        {
+          "name": "key",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "value",
+          "kind": "positional_or_keyword",
+          "type": "object"
+        }
+      ],
+      "returns": "None",
+      "doc": "Eine VFO-Stellung ändern."
+    },
+    "snr_db": {
+      "params": [],
+      "returns": "float | None",
+      "doc": "Der Rauschabstand am Filterausgang in dB - oder None."
+    },
+    "start_iq_recording": {
+      "params": [
+        {
+          "name": "path",
+          "kind": "positional_or_keyword",
+          "type": "str | Path"
+        },
+        {
+          "name": "note",
+          "kind": "positional_or_keyword",
+          "type": "str",
+          "default": ""
+        }
+      ],
+      "returns": "Path",
+      "doc": "Den rohen Empfangsstrom ab jetzt aufnehmen (``.iq`` + ``.iq.json``)."
+    },
+    "stop_iq_recording": {
+      "params": [],
+      "returns": "None",
+      "doc": "Die I/Q-Aufnahme beenden und ihre Dateien schließen."
+    },
+    "stream_status": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Was der Datenstrom des Geraetes gerade tut - **fuer die Fehlersuche**."
+    },
+    "submit_tx_audio": {
+      "params": [
+        {
+          "name": "pcm",
+          "kind": "positional_or_keyword",
+          "type": "bytes"
+        },
+        {
+          "name": "rate_hz",
+          "kind": "positional_or_keyword",
+          "type": "int",
+          "default": 16000
+        }
+      ],
+      "returns": "int",
+      "doc": "Sendeton von aussen annehmen - Mikrofon, Werkzeug, Tongeber."
+    },
+    "tuning_range_hz": {
+      "params": [],
+      "returns": "tuple[float, float]",
+      "doc": "Welcher Bereich mit dem jetzigen LO erreichbar ist - auf QO-100 der"
+    },
+    "tx_bandwidth_now": {
+      "params": [],
+      "returns": "str",
+      "doc": "Die gewählte TBW-Stufe - für den Sendezweig."
+    },
+    "tx_frequency_hz": {
+      "params": [],
+      "returns": "int",
+      "doc": "Auf welcher Frequenz gesendet würde - **für den Sendezweig**."
+    },
+    "tx_meter": {
+      "params": [],
+      "returns": "dict[str, float]",
+      "doc": "Was am Sendezweig zu **messen** ist - für die Zeigerinstrumente."
+    },
+    "tx_passband_now": {
+      "params": [],
+      "returns": "tuple[float, float]",
+      "doc": "Die Kanten der gewählten TBW-Stufe in Hz - für den Sendezweig."
+    },
+    "tx_power_dbm_now": {
+      "params": [],
+      "returns": "float",
+      "doc": "Die Sendeleistung in dBm, mit der **jetzt** getastet wuerde."
+    },
+    "tx_settings": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Die Stellungen des Sendezweigs, wie sie gerade gelten."
+    },
+    "unpin_beacon": {
+      "params": [],
+      "returns": "None",
+      "doc": "Zurück zur selbständigen Suche."
+    },
+    "vfo_settings": {
+      "params": [],
+      "returns": "dict[str, object]",
+      "doc": "Die VFO-Stellungen, wie sie gerade gelten."
+    }
+  },
+  "attrs": {
+    "HEALTH_TTL_S": {
+      "kind": "field",
+      "type": "float"
+    },
+    "allow_tx": {
+      "kind": "field",
+      "type": "bool"
+    },
+    "band_key": {
+      "kind": "property",
+      "type": "str",
+      "writable": false,
+      "doc": "Das Band, auf dem gerade empfangen wird: ``2m`` ... ``13cm``, ``qo100``"
+    },
+    "beacon_downlink_hz": {
+      "kind": "property",
+      "type": "float | None",
+      "writable": false,
+      "doc": "Wo die Bake steht, nach der sich die Synchronisation richtet."
+    },
+    "beacon_locked": {
+      "kind": "property",
+      "type": "bool",
+      "writable": false,
+      "doc": "Ob die Bakenverfolgung eingerastet ist."
+    },
+    "beacon_offset_hz": {
+      "kind": "property",
+      "type": "float",
+      "writable": false,
+      "doc": "Die aktuelle Bakenkorrektur in Hz; 0 ohne Verfolgung."
+    },
+    "beacon_view": {
+      "kind": "field",
+      "type": "NoneType"
+    },
+    "cfg": {
+      "kind": "field",
+      "type": "Config"
+    },
+    "chain": {
+      "kind": "field",
+      "type": "NoneType"
+    },
+    "describe": {
+      "kind": "field",
+      "type": "str"
+    },
+    "direct": {
+      "kind": "property",
+      "type": "bool",
+      "writable": false,
+      "doc": "Ob gerade direkt empfangen wird (kein LNB, keine Bake) - auf einem"
+    },
+    "guard": {
+      "kind": "field",
+      "type": "NoneType"
+    },
+    "level_dbfs": {
+      "kind": "property",
+      "type": "float",
+      "writable": false,
+      "doc": "Der Empfangspegel im Kanal in dBFS; sehr tief ohne Kette."
+    },
+    "spectrum": {
+      "kind": "field",
+      "type": "NoneType"
+    },
+    "tracker": {
+      "kind": "field",
+      "type": "NoneType"
+    },
+    "tx_audio_pending": {
+      "kind": "property",
+      "type": "int",
+      "writable": false,
+      "doc": "Wie viel Sendeton wartet - fuer die Anzeige und das Protokoll."
+    },
+    "txchain": {
+      "kind": "field",
+      "type": "NoneType"
+    }
+  },
+  "audio": {
+    "read_rx": {
+      "params": [
+        {
+          "name": "timeout",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 0.1
+        }
+      ],
+      "returns": "bytes",
+      "doc": "PCM, 16 Bit, mono, little endian, mit :attr:`rate_hz`."
+    },
+    "write_tx": {
+      "params": [
+        {
+          "name": "pcm",
+          "kind": "positional_or_keyword",
+          "type": "bytes"
+        },
+        {
+          "name": "rate",
+          "kind": "positional_or_keyword",
+          "type": "int",
+          "default": 16000
+        }
+      ],
+      "returns": "int",
+      "doc": "Sendeton annehmen und in den Sendepuffer des Rigs legen."
+    },
+    "close": {
+      "params": [],
+      "returns": "None",
+      "doc": "Den Filterzustand vergessen. **Das Gerät bleibt offen.**"
+    }
+  },
+  "records": {
+    "RigState": {
+      "module": "plutotrx.rig_parts.common",
+      "fields": [
+        {
+          "name": "freq_hz",
+          "type": "int | None",
+          "default": null
+        },
+        {
+          "name": "rig_mode",
+          "type": "str | None",
+          "default": null
+        },
+        {
+          "name": "tx",
+          "type": "bool | None",
+          "default": null
+        },
+        {
+          "name": "rig_filter",
+          "type": "str | None",
+          "default": null
+        }
+      ],
+      "doc": "Eine Ablesung. Felder heissen wie in ``logrunner.cat.base.RigState``."
+    },
+    "Sweep": {
+      "module": "plutotrx.dsp.spectrum",
+      "fields": [
+        {
+          "name": "center_hz",
+          "type": "float"
+        },
+        {
+          "name": "span_hz",
+          "type": "float"
+        },
+        {
+          "name": "points",
+          "type": "bytes"
+        },
+        {
+          "name": "scope_mode",
+          "type": "str",
+          "default": "fixed"
+        },
+        {
+          "name": "range_db",
+          "type": "float",
+          "default": 60.0
+        },
+        {
+          "name": "out_of_range",
+          "type": "bool",
+          "default": false
+        },
+        {
+          "name": "beacons",
+          "type": "tuple[tuple[str, int], ...]"
+        },
+        {
+          "name": "peaks",
+          "type": "tuple[int, ...]"
+        },
+        {
+          "name": "s9_below_ref_db",
+          "type": "float | None",
+          "default": null
+        },
+        {
+          "name": "low_hz",
+          "type": "float",
+          "property": true
+        },
+        {
+          "name": "high_hz",
+          "type": "float",
+          "property": true
+        },
+        {
+          "name": "edges",
+          "type": "tuple[float, float]",
+          "property": true
+        },
+        {
+          "name": "width_hz",
+          "type": "float",
+          "property": true
+        },
+        {
+          "name": "hz_per_point",
+          "type": "float",
+          "property": true
+        }
+      ],
+      "doc": "Ein Durchlauf über das Spektrum, in der Form der Scope-Anzeige."
+    }
+  },
+  "settings": {
+    "set_rx": {
+      "filter": "_set_rx_filter",
+      "filter_width": "_set_rx_filter_width",
+      "rf_gain": "_set_rx_rf_gain",
+      "agc": "_set_rx_agc",
+      "nr_mode": "_set_rx_nr_mode",
+      "nr_level": "_set_rx_nr_level",
+      "auto_notch": "_set_rx_auto_notch",
+      "af_gain": "_set_rx_output_level",
+      "squelch": "_set_rx_output_level",
+      "af_mute": "_set_rx_af_mute"
+    },
+    "set_tx": {
+      "rf_power": "_set_tx_percent",
+      "tx_rx_mute_depth": "_set_tx_percent",
+      "tx_tune_power": "_set_tx_percent",
+      "tx_rx_mute": "_set_tx_rx_mute",
+      "compressor": "_set_tx_compressor",
+      "tx_presence": "_set_tx_presence",
+      "tx_highpass": "_set_tx_highpass",
+      "tx_clip": "_set_tx_clip",
+      "tx_clip_envelope": "_set_tx_clip_envelope",
+      "comp_level": "_set_tx_comp_level",
+      "tbw": "_set_tx_bandwidth",
+      "tx_tune_signal": "_set_tx_tune_signal",
+      "tx_tune": "_set_tx_tune",
+      "roger_peep": "_set_tx_roger_peep",
+      "roger_level": "_set_tx_roger_level"
+    },
+    "set_scope": {
+      "choices": {
+        "scope_mode": {
+          "label": "Anzeigemodus",
+          "values": [
+            "center",
+            "fixed"
+          ]
+        },
+        "scope_span": {
+          "label": "Spanne",
+          "values": [
+            "s5",
+            "s10",
+            "s25",
+            "s50",
+            "s100",
+            "s250"
+          ]
+        },
+        "scope_speed": {
+          "label": "Geschwindigkeit",
+          "values": [
+            "fast",
+            "mid",
+            "slow"
+          ]
+        },
+        "scope_resolution": {
+          "label": "Auflösung",
+          "values": [
+            "coarse",
+            "mid",
+            "fine"
+          ]
+        },
+        "scope_window": {
+          "label": "Fensterfunktion",
+          "values": [
+            "hann",
+            "blackman_harris",
+            "youssef_touil",
+            "kaiser_bessel"
+          ]
+        },
+        "scope_peaks": {
+          "label": "Peak",
+          "values": [
+            "off",
+            "3",
+            "5",
+            "7"
+          ]
+        }
+      },
+      "numbers": {
+        "scope_ref": {
+          "label": "Bezugspegel",
+          "min": -20.0,
+          "max": 20.0
+        },
+        "scope_range": {
+          "label": "Umfang",
+          "min": 20.0,
+          "max": 90.0
+        }
+      }
+    },
+    "set_vfo": {
+      "vfo_a": "Taste",
+      "vfo_b": "Taste",
+      "vfo_equalize": "Taste",
+      "vfo_swap": "Taste",
+      "vfo_lock": "bool",
+      "rit": "bool",
+      "split": "bool",
+      "xit": "bool",
+      "rit_offset": "Hz",
+      "xit_offset": "Hz"
+    }
+  },
+  "shapes": {
+    "auto_rit_status": {
+      "active": "bool"
+    },
+    "auto_vfo_status": {
+      "state": "str"
+    },
+    "band_info": {
+      "band": "str",
+      "bands": {
+        "$list": [
+          {
+            "high_hz": "int",
+            "key": "str",
+            "low_hz": "int",
+            "start_hz": "int"
+          }
+        ]
+      },
+      "direct": "bool"
+    },
+    "beacon_pin_offset": "null",
+    "beacon_status": {
+      "applied_offset_hz": "float",
+      "beacon": "str",
+      "beacon_key": "str",
+      "checked": "bool",
+      "confidence": "float",
+      "drift_hz_s": "float",
+      "lock": "str",
+      "locked": "bool",
+      "measurements": "int",
+      "offset_hz": "float",
+      "pinned": "bool",
+      "pll": "bool",
+      "pll_locked": "bool",
+      "pll_offset_hz": "float",
+      "pll_quality": "float",
+      "pll_restarts": "int",
+      "raw_offset_hz": "float",
+      "rejected": "int",
+      "snr_db": "float",
+      "verified": "bool"
+    },
+    "beacon_text": {
+      "blocks": {},
+      "failed": "int",
+      "frames_fec": "int",
+      "frames_uncoded": "int",
+      "latest": "null",
+      "timing": "bool"
+    },
+    "device_health": {
+      "external_reference": "bool",
+      "fpga_temp_c": "float",
+      "rf_temp_c": "float"
+    },
+    "multimedia_beacon": {
+      "active": "bool",
+      "blocks": "int",
+      "candidates": "int",
+      "compute_s": "float",
+      "dropped_blocks": "int",
+      "files": {
+        "$list": []
+      },
+      "frames": "int",
+      "frames_by_type": {},
+      "freq_hz": "null",
+      "in_band": "bool",
+      "last_frame_age_s": "null",
+      "mer_db": "null",
+      "nb": "null",
+      "qo100": "bool",
+      "skimmer": {
+        "$list": []
+      },
+      "spots": {
+        "$list": []
+      },
+      "synced": "bool",
+      "wb": "null"
+    },
+    "rade_status": {
+      "active": "bool"
+    },
+    "read_beacon_view": {
+      "beacon_hz": "float",
+      "high_hz": "float",
+      "lock": "str",
+      "low_hz": "float",
+      "offset_hz": "float",
+      "pinned": "bool",
+      "points": "bytes"
+    },
+    "read_detail_view": {
+      "audio_floor_db": "float",
+      "audio_points": "bytes",
+      "audio_span_hz": "float",
+      "audio_wave": "bytes",
+      "db_base": "float",
+      "db_step": "float",
+      "floor_level": "int",
+      "if_center_hz": "float",
+      "if_floor_db": "float",
+      "if_points": "bytes",
+      "if_span_hz": "float",
+      "max_level": "int",
+      "s9_db": "float",
+      "seq": "int",
+      "wave_block": "int",
+      "wave_div_ms": "int",
+      "wave_triggered": "bool"
+    },
+    "read_state": {
+      "$record": "RigState"
+    },
+    "read_sweep": {
+      "$record": "Sweep"
+    },
+    "rx_settings": {
+      "af_gain": "int",
+      "af_mute": "bool",
+      "agc": "str",
+      "auto_notch": "bool",
+      "filter": "str",
+      "filter_high": "int",
+      "filter_low": "int",
+      "filter_width": "int",
+      "nr_level": "int",
+      "nr_mode": "str",
+      "rf_gain": "int",
+      "squelch": "int"
+    },
+    "s_meter": {
+      "beacon": "str",
+      "db_vs_beacon": "float",
+      "plus_db": "int",
+      "s": "float"
+    },
+    "scope_settings": {
+      "scope_edge": "str",
+      "scope_hold": "bool",
+      "scope_mode": "str",
+      "scope_peaks": "str",
+      "scope_range": "float",
+      "scope_ref": "float",
+      "scope_resolution": "str",
+      "scope_span": "str",
+      "scope_speed": "str",
+      "scope_window": "str"
+    },
+    "snr_db": "float",
+    "stream_status": {
+      "audio_lost": "int",
+      "beacon_dropped": "int",
+      "buffers": "int",
+      "dsp_backlog": "int",
+      "dsp_dropped": "int",
+      "errors": {
+        "$list": []
+      },
+      "external_reference": "bool",
+      "late_buffers": "int",
+      "overflows": "int",
+      "rate_hz": "float",
+      "rate_measured_hz": "float",
+      "rate_wanted_hz": "float",
+      "tx_buffers": "int",
+      "tx_chain_underruns": "int",
+      "tx_feed_underruns": "int",
+      "tx_gaps_device": "int",
+      "tx_gaps_feed": "int",
+      "tx_late_buffers": "int",
+      "tx_underflows": "int"
+    },
+    "tuning_range_hz": {
+      "$tuple": [
+        "float"
+      ]
+    },
+    "tx_bandwidth_now": "str",
+    "tx_frequency_hz": "int",
+    "tx_meter": {},
+    "tx_passband_now": {
+      "$tuple": [
+        "float"
+      ]
+    },
+    "tx_power_dbm_now": "float",
+    "tx_settings": {
+      "comp_level": "float",
+      "compressor": "bool",
+      "rf_power": "float",
+      "roger_level": "float",
+      "roger_peep": "str",
+      "tbw": "str",
+      "tx_clip": "float",
+      "tx_clip_envelope": "bool",
+      "tx_highpass": "str",
+      "tx_presence": "float",
+      "tx_rx_mute": "bool",
+      "tx_rx_mute_depth": "float",
+      "tx_tune": "bool",
+      "tx_tune_left_s": "float",
+      "tx_tune_power": "float",
+      "tx_tune_signal": "str"
+    },
+    "vfo_settings": {
+      "freq_a_hz": "int",
+      "freq_b_hz": "int",
+      "rit": "bool",
+      "rit_offset": "float",
+      "split": "bool",
+      "vfo": "str",
+      "vfo_lock": "bool",
+      "xit": "bool",
+      "xit_offset": "float"
+    }
+  }
+}

@@ -1,0 +1,181 @@
+#include "device/calibrate.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "core/numtext.h"
+#include "dsp/npy.h"
+#include "iq/measure.h"
+#include "base/log.h"
+
+namespace styxmtr::device {
+
+using wire::Value;
+
+namespace {
+
+double roundTo(double x, int digits) {
+    const double scale = std::pow(10.0, digits);
+    return std::nearbyint(x * scale) / scale;
+}
+
+std::pair<iq::LevelReport, iq::NoiseFloor> measureOnce(Backend& backend, const core::Config& config, double rateHz,
+                                                       double gainDb, double seconds) {
+    StreamPlan plan;
+    plan.sampleRateHz = rateHz;
+    plan.loHz = config.effectiveRxLoHz();
+    plan.bandwidthHz = std::min(rateHz * 0.9, 20e6);
+    plan.bufferSamples = 65'536;
+    plan.gainMode = "manual";
+    plan.gainDb = gainDb;
+    iq::IqMeta meta;
+    meta.sampleRateHz = rateHz;
+    meta.loHz = plan.loHz;
+    meta.lnbLoHz = config.number("lnb_lo_hz");
+    meta.rxGainDb = gainDb;
+    meta.rxGainMode = "manual";
+    const auto wanted = static_cast<std::size_t>(seconds * rateHz);
+    backend.startRx(plan);
+    dsp::CVec data;
+    try {
+        backend.readRx(); // the first buffer is the start-up
+        while (data.size() < wanted) {
+            const Samples block = backend.readRx();
+            data.insert(data.end(), block.begin(), block.end());
+        }
+    } catch (...) {
+        backend.stopRx();
+        throw;
+    }
+    backend.stopRx();
+    return {iq::measureLevels(data), iq::measureNoiseFloor(data, meta, gainDb)};
+}
+
+} // namespace
+
+Value Calibration::asValue() const {
+    Value out = Value::map();
+    out.set("gain_db", Value::number(roundTo(gainDb, 1)));
+    out.set("noise_dbfs_per_hz", Value::number(roundTo(noiseDbfsPerHz, 2)));
+    out.set("rate_hz", Value::integer(static_cast<std::int64_t>(std::nearbyint(rateHz))));
+    out.set("headroom_db", Value::number(roundTo(headroomDb, 1)));
+    out.set("scatter_db", Value::number(roundTo(scatterDb, 2)));
+    out.set("usable", Value::boolean(usable));
+    std::vector<Value> noteList;
+    for (const std::string& note : notes) {
+        noteList.push_back(Value::string(note));
+    }
+    out.set("notes", Value::list(std::move(noteList)));
+    std::vector<Value> stepList;
+    for (const GainStep& s : steps) {
+        Value step = Value::map();
+        step.set("gain_db", Value::number(roundTo(s.gainDb, 1)));
+        step.set("peak_dbfs", Value::number(roundTo(s.peakDbfs, 2)));
+        step.set("headroom_db", Value::number(roundTo(s.headroomDb, 1)));
+        step.set("rms_dbfs", Value::number(roundTo(s.rmsDbfs, 2)));
+        step.set("clipped_percent", Value::number(roundTo(s.clippedFraction * 100.0, 3)));
+        step.set("noise_dbfs_per_hz", Value::number(roundTo(s.noiseDbfsPerHz, 2)));
+        stepList.push_back(std::move(step));
+    }
+    out.set("steps", Value::list(std::move(stepList)));
+    std::vector<Value> runList;
+    for (const double v : runs) {
+        runList.push_back(Value::number(roundTo(v, 2)));
+    }
+    out.set("runs", Value::list(std::move(runList)));
+    return out;
+}
+
+Calibration calibrate(Backend& backend, const core::Config& config, const CalibrationOptions& options) {
+    const double rate = config.number("rx_sample_rate_hz");
+    const auto say = [&](const std::string& text) {
+        if (options.progress) {
+            options.progress(text);
+        }
+    };
+    Calibration result;
+    result.rateHz = rate;
+    double gain = 0.0;
+    double headroom = 0.0;
+    if (!options.gainDb) {
+        for (const double g : options.gainsDb) {
+            say("Verstärkung " + numtext::fixed(g, 0) + " dB");
+            try {
+                const auto [level, floor] = measureOnce(backend, config, rate, g, options.seconds);
+                GainStep step;
+                step.gainDb = g;
+                step.peakDbfs = level.peakDbfs;
+                step.headroomDb = level.headroomDb();
+                step.rmsDbfs = level.rmsDbfs;
+                step.clippedFraction = level.clippedFraction;
+                step.noiseDbfsPerHz = floor.dbfsPerHz;
+                result.steps.push_back(step);
+            } catch (const DeviceError& error) {
+                log::warning(log::kRig, "Kalibrierung: " + numtext::fixed(g, 0) + " dB nicht messbar: " + error.what());
+            }
+        }
+        const GainStep* chosen = nullptr;
+        for (const GainStep& s : result.steps) {
+            if (s.clipping()) {
+                continue;
+            }
+            if (chosen == nullptr ||
+                std::abs(s.headroomDb - kPeakHeadroomDb) < std::abs(chosen->headroomDb - kPeakHeadroomDb)) {
+                chosen = &s;
+            }
+        }
+        if (chosen == nullptr) {
+            throw CalibrationFailed("Keine Verstärkung ohne Begrenzung: Der Eingang ist überfahren. "
+                                    "Steht ein Dämpfungsglied zu wenig in der Kette?");
+        }
+        headroom = chosen->headroomDb;
+        gain = chosen->gainDb;
+        if (std::abs(headroom - kPeakHeadroomDb) > 3.0) {
+            result.notes.push_back("Die Staffelung trifft es nicht genauer: " + numtext::fixed(headroom, 1) +
+                                   " dB Luft statt der angestrebten " + numtext::fixed(kPeakHeadroomDb, 0) + " dB.");
+        }
+    } else {
+        gain = *options.gainDb;
+    }
+
+    say("Rauschboden bei " + numtext::fixed(gain, 0) + " dB");
+    const int runs = std::max(1, options.runs);
+    for (int run = 1; run <= runs; ++run) {
+        try {
+            const auto [level, floor] = measureOnce(backend, config, rate, gain, options.seconds);
+            result.runs.push_back(floor.dbfsPerHz);
+            headroom = level.headroomDb();
+            say("Lauf " + std::to_string(run) + " von " + std::to_string(options.runs) + ": " +
+                numtext::fixed(floor.dbfsPerHz, 2) + " dBFS/Hz");
+        } catch (const DeviceError& error) {
+            throw CalibrationFailed("Lauf " + std::to_string(run) + " abgebrochen: " + error.what());
+        }
+    }
+    result.gainDb = gain;
+    result.headroomDb = headroom;
+    result.noiseDbfsPerHz = dsp::npy::mean(result.runs);
+    if (result.runs.size() > 1) {
+        const auto [low, high] = std::minmax_element(result.runs.begin(), result.runs.end());
+        result.scatterDb = *high - *low;
+    }
+    result.usable = result.scatterDb <= kScatterLimitDb;
+    if (!result.usable) {
+        result.notes.push_back("Die Läufe streuen um " + numtext::fixed(result.scatterDb, 2) + " dB (mehr als " +
+                               numtext::fixed(kScatterLimitDb, 1) +
+                               "), weil die Belegung des Transponders schwankt gerade. Das ist eine Momentaufnahme, "
+                               "keine Kalibrierung.");
+    }
+    return result;
+}
+
+Value applyCalibration(const Value& values, const Calibration& result) {
+    Value out = values;
+    out.set("rx_gain_db", Value::number(roundTo(result.gainDb, 1)));
+    out.set("rx_gain_mode", Value::string("manual"));
+    out.set("noise_floor_dbfs_per_hz", Value::number(roundTo(result.noiseDbfsPerHz, 2)));
+    out.set("noise_floor_gain_db", Value::number(roundTo(result.gainDb, 1)));
+    out.set("noise_floor_rate_hz", Value::number(result.rateHz));
+    return out;
+}
+
+} // namespace styxmtr::device

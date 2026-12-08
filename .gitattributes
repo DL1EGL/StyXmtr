@@ -1,0 +1,20 @@
+# Text is stored with LF in the repo and checked out per system. Git detects binary
+# files by itself; the rules below only pin down what should not be guessed.
+* text=auto
+
+# Shell scripts run on the Pi and the Mac: always LF, also from
+# git archive on Windows (otherwise bash fails on "pipefail").
+*.sh text eol=lf
+
+# cmd.exe needs CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.wav binary
+*.bin binary
+*.onnx binary
+*.qm binary

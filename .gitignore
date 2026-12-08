@@ -1,0 +1,22 @@
+build/
+*.user
+.vs/
+__pycache__/
+dist/
+
+# Local presets with paths to Qt and libraries (see README)
+CMakeUserPresets.json
+build-*/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python and logs
+.venv/
+*.log
+
+# Hosts for tools/check_all.ps1 (personal addresses)
+tools/check_hosts.local

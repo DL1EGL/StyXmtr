@@ -1,0 +1,132 @@
+// The "Instruments" column as in LogRunner's "Gerät bedienen" (operate device);
+// in StyXmtr to the right of the main waterfall.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import StyxMTR
+
+ColumnLayout {
+    id: root
+    objectName: "instruments"
+    required property var radio
+    readonly property var tx: radio.transmit
+    readonly property var bc: radio.beacon || ({})
+    readonly property var health: (radio.status || ({})).health || ({})
+    readonly property var m: tx ? tx.meter : ({})
+    spacing: 4
+    // On Air sits next to the large frequency display (Main.qml): here it made the column jump.
+    Label { text: qsTr("Instrumente"); color: Theme.dim; font.bold: true }
+    // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
+    // up to S9+60, 15 in total; the six above S9 red as on the front panel.
+    Meter {
+        objectName: "sMeter"
+        label: "S"
+        readonly property var sm: root.radio.sMeter || ({})
+        segments: 15
+        colorAt: index => index >= 9 ? Theme.bad : Theme.meter
+        fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
+        valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
+    }
+    Meter {
+        label: "S/N"
+        fraction: isNaN(root.radio.snrDb) ? -1 : Math.max(0, Math.min(1, root.radio.snrDb / 40))
+        valueText: isNaN(root.radio.snrDb) ? "–" : Theme.num(root.radio.snrDb, 1)
+        unit: "dB"
+    }
+    // PO in dBm instead of percent: peak power at the Pluto output = set power
+    // (it applies at full drive) + 20*log10(peak after the limiter). The bar
+    // covers the same range as the power control (power_min_dbm to
+    // power_max_dbm).
+    Meter {
+        objectName: "poMeter"
+        label: "PO"
+        // Not readonly: tst_app feeds measured values in here (as with Tune-PWR).
+        property var m: parent.m
+        readonly property bool known: m.peak !== undefined && m.power_dbm !== undefined && m.peak > 0
+        readonly property real dbm: known ? m.power_dbm + 20 * Math.log10(m.peak) : NaN
+        readonly property real low: m.power_min_dbm !== undefined ? m.power_min_dbm : -40
+        readonly property real high: m.power_max_dbm !== undefined ? m.power_max_dbm : 0
+        fraction: m.peak === undefined ? -1
+                  : (!known || high <= low ? 0 : Math.max(0, Math.min(1, (dbm - low) / (high - low))))
+        valueText: known ? Theme.num(dbm, 1) : "–"
+        unit: "dBm"
+        tip: qsTr("Spitzenleistung am Pluto-Ausgang")
+    }
+    Meter {
+        label: "ALC"
+        readonly property var m: parent.m
+        fraction: m.alc_db === undefined ? -1 : Math.max(0, Math.min(1, m.alc_db / 10))
+        valueText: m.alc_db === undefined ? "–" : Theme.num(m.alc_db, 1)
+        unit: "dB"
+    }
+    Meter {
+        label: "RF"
+        fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))
+        valueText: root.health.rf_temp_c === undefined ? "–" : Theme.num(root.health.rf_temp_c, 1)
+        unit: "°C"
+    }
+    Meter {
+        label: "FPGA"
+        fraction: root.health.fpga_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.fpga_temp_c / 100))
+        valueText: root.health.fpga_temp_c === undefined ? "–" : Theme.num(root.health.fpga_temp_c, 1)
+        unit: "°C"
+    }
+    // VU meters: MIC for microphone or TX audio, AF for the receive audio.
+    // 0 dB corresponds to -18 dBFS (reference level per EBU R68); 15
+    // segments of 3 dB from -27 to +18 dB: green up to 0 dB, then yellow, the
+    // top two (above +12 dB, i.e. above -6 dBFS) red.
+    readonly property real vuRefDbfs: -18
+    function vuOf(dbfs) { return dbfs - vuRefDbfs }
+    function vuFraction(dbfs) { return dbfs <= -100 ? -1 : Math.max(0, Math.min(1, (vuOf(dbfs) + 27) / 45)) }
+    function vuText(dbfs) {
+        if (dbfs <= -100)
+            return "–"
+        const v = Math.round(vuOf(dbfs))
+        return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v)
+    }
+    function vuColor(index) {
+        const edge = -27 + (index + 1) * 3
+        return edge <= 0 ? Theme.good : edge <= 12 ? Theme.warn : Theme.bad
+    }
+    Meter {
+        objectName: "micMeter"
+        label: "MIC"
+        readonly property real dbfs: root.tx ? root.tx.micLevelDbfs : -120
+        fraction: root.vuFraction(dbfs)
+        valueText: root.vuText(dbfs)
+        colorAt: root.vuColor
+        segments: 15
+        unit: "dB"
+        tip: qsTr("Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS")
+    }
+    Meter {
+        objectName: "afMeter"
+        label: "AF"
+        readonly property real dbfs: root.radio.afLevelDbfs
+        fraction: root.vuFraction(dbfs)
+        valueText: root.vuText(dbfs)
+        colorAt: root.vuColor
+        segments: 15
+        unit: "dB"
+        tip: qsTr("Empfangston an der Soundkarte; 0 dB = −18 dBFS")
+    }
+    // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
+    // from -120 to 0 dBFS.
+    Meter {
+        objectName: "meterText"
+        label: qsTr("Pegel")
+        fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
+        valueText: root.radio.levelDbfs > -299 ? Theme.num(root.radio.levelDbfs, 1) : "–"
+        unit: "dBFS"
+        tip: qsTr("Empfangspegel im Kanalfilter, vor der AGC")
+    }
+    RowLayout {
+        spacing: 6
+        Label { text: qsTr("Bake"); color: Theme.dim; Layout.preferredWidth: 44 }
+        Rectangle {
+            implicitWidth: 10; implicitHeight: 10; radius: 5
+            color: root.bc.locked ? Theme.good : root.bc.lock === undefined ? Theme.border : Theme.warn
+        }
+        Label { color: Theme.text; text: root.bc.lock === undefined ? "–" : Choices.beaconState(root.bc.lock) }
+    }
+}

@@ -1,0 +1,319 @@
+# Änderungsprotokoll des Designs
+
+Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
+
+## 08.12.2026: Tune-Tasten mit fester Breite
+
+- **Was**: Die sieben Signaltasten im Bereich Tune sind gleich breit und fest: so breit wie die längste Beschriftung plus 16, mindestens 96. Sie wachsen nicht mehr mit dem Fenster; der Platz rechts bleibt frei wie im Bereich Bandscope. Die Spalten haben `Layout.fillWidth: false`, die Tasten `Layout.preferredWidth`. Beschrieben in 3.8 (Maße). Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers nach der 0.8.0b13. Weil jede Taste `Layout.fillWidth` hatte, füllten die drei Spalten die ganze Breite; bei 2000 px war jede Taste rund 570 px breit.
+
+## 08.12.2026: Rückfrage im Einstellungsfenster wie ein Fenster im Fenster
+
+- **Was**: Die Rückfrage beim Schließen der Einstellungen (K21) hat eine Titelleiste (28 hoch, `shadow`, Titel „Einstellungen schließen?“ fett) und einen 2 px Rahmen in `highlight` statt 1 px `border`; der Inhalt hat 12 Rand. Bleibt ein Popup im Fenster. Beschrieben in K21 und 3.9. Kein neues Token, keine neue Komponente; neu ist nur die Linienbreite 2 px für diesen Rahmen.
+- **Warum**: Wunsch des Nutzers, der Dialog war zu unauffällig. Ein eigenes Fenster wurde verworfen (Nutzerentscheidung): Es nähme dem Eingabefeld den Fokus und übernähme damit die Eingabe schon. Eine Abdunklung des Hintergrunds hätte ein neues Token gebraucht.
+
+## 08.12.2026: „CW WPM“ als vierte Spalte im Bereich Senden
+
+- **Was**: Der Schieber für das Tempo der CW-Taste steht nicht mehr unter „Clip auf Hüllkurve“ in Spalte 2, sondern allein in einer vierten Spalte rechts, und heißt „CW WPM“ statt „WPM“. Sichtbar wie bisher nur mit eingerichteter Taste. Fest englisch wie alle Beschriftungen im Hauptfenster (7.2). Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers.
+
+## 08.12.2026: Zoom: grob beim Ziehen, Ausschnitt folgt den VFO-Tasten
+
+- **Was**: Solange der Griff der Zoom-Leiste gezogen wird, rechnet der Dienst mit der Auflösung „coarse“; beim Loslassen gilt wieder die gewählte (`scope_moving`, nicht gemerkt). Nach einer VFO-Taste (VFO A, VFO B, A = B, B = A, A ⇄ B) springt der Ausschnitt zum VFO, wenn dieser außerhalb liegt. Abstimmen mit dem Mausrad bleibt wie am 07.12. entschieden: Der VFO darf aus dem Ausschnitt laufen. Beschrieben in 5.10. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers nach der 0.8.0b12. Beim Schieben mit feiner Auflösung folgte das Bild zu träge; nach dem Umschalten auf einen VFO außerhalb des Ausschnitts war er nicht zu sehen.
+
+## 08.12.2026: Abschnitt „Lizenz“ auf „Über“
+
+- **Was**: Die Seite „Über“ hat über „Mitgeliefert“ einen Abschnitt „Lizenz“: GPL 3 oder später, Copyright, keine Gewährleistung, Quelltext unter github.com/DL1EGL/StyXmtr. Gebaut wie die Nachbarabschnitte (Titel fett in `text`, Satz in `dim`, 12 px). Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers zur Veröffentlichung als Open Source. Die GPL verlangt für Programme mit Bedienoberfläche einen sichtbaren Hinweis auf Lizenz, Gewährleistung und Quelltext (Abschnitt 5 d).
+
+## 07.12.2026: Zoom-Leiste mit eigenem Grund und Rahmen
+
+- **Was**: Die waagerechte Zoom-Leiste im Bandscope hat einen eigenen Grund (`window`) und einen 1 px Rahmen (`border`). Der Griff bleibt der Fusion-Griff wie bei der senkrechten Leiste. Beschrieben in 5.10. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Im Dark-Modus war die Leiste vor dem Wasserfall kaum zu sehen, solange der nach einem Wechsel noch schwarz war.
+
+## 07.12.2026: Rückfrage auch bei geänderten Haken und Auswahlen
+
+- **Was**: Die Rückfrage beim Schließen der Einstellungen (K21) kommt jetzt auch, wenn seit dem Öffnen ein Haken oder eine Auswahl geändert wurde. Beide gelten weiter sofort. Die Frage nennt, was geändert ist; „Übernehmen“ behält es, „Verwerfen“ stellt den Stand vom Öffnen wieder her. Beschrieben in 4.6, K21 und 6.1. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Geänderte Checkboxen und Auswahlen sollen beim Schließen genauso abgefragt werden wie Eingabefelder.
+
+## 07.12.2026: Einheit „Beacon S/N“ im S-Plot
+
+- **Was**: Die Auswahl Einheit im S-Plot hat einen vierten Wert „Beacon S/N“ (englisch wie alle Auswahlwerte im Hauptfenster). Dann zeigt der Plot das S/N der Bakenerkennung in dB statt des Pegels, die Überschrift heißt „Baken-S/N (Mittlere Bake), letzte 5 min“. Skala alle 5 dB ohne Anker, snapDb 3 und minSpan 12 statt 6 und 24. Beim Wechsel zwischen Pegel und S/N beginnt der Verlauf neu. Beschrieben in 5.5. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers, zum Ausrichten der Schüssel. Auf der Bake zeigt der Pegel immer etwa S9, weil sie der S9-Bezug ist. Das S/N der Bakenerkennung enthält das Rauschen von LNB und Transponder und braucht keine eingerastete Bake.
+
+## 07.12.2026: Haken „2R2T-Modus“ unter TRX-Steuerung
+
+- **Was**: Unter Einstellungen > TRX-Steuerung steht unter der Offset-Kompensation der Abschnitt „2R2T-Modus“ mit Haken und Erklärtext, gebaut wie die Bakenkorrektur (fette Überschrift, HintRow, CheckBox). Nur mit Haken zeigt die Seitenleiste ANT RX1/RX2 und ANT TX1/TX2 über Band und Mode. Ab Werk aus. Beschrieben in der ComboBox-Zeile. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Wer keinen Pluto mit zwei Kanälen nutzt, soll die Antennenwahl nicht sehen. Ohne Haken gelten RX1 und TX1, auch wenn vorher RX2 oder TX2 gewählt war.
+
+## 07.12.2026: Rückfrage beim Schließen der Einstellungen
+
+- **Was**: Hat ein Feld im Einstellungsfenster eine getippte Eingabe, die weder Enter noch ein Fokuswechsel übernommen hat, fragt das Fenster beim Schließen (Fenstertitel oder Esc) nach: „Übernehmen“, „Verwerfen“, „Abbrechen“. Neue Komponente K21 (Rückfrage), gebaut wie das Startfenster aus vorhandenen Tokens: 520 breit, Grund `popup`, Rand `border`, Radius 6, Zeilen 10, Tasten K1 6 auseinander. Beschrieben in 4.6, K21, 6.1, 6.2, 3.8 und 3.9; Lücke im Baukasten als 11.14. Kein neues Token.
+- **Warum**: Fehlerbericht des Nutzers: Ein Wert im RX-Offset ging verloren, wenn das Fenster ohne Enter geschlossen wurde. Die Felder übernehmen nur mit Enter oder beim Fokuswechsel, und das Schließen löst beides nicht aus.
+
+## 07.12.2026: Detailansicht tastet bei kleinem Span feiner ab
+
+- **Was**: Detail VFO und Detail NF melden ihren Span an den Dienst. Liegen sonst weniger als 400 Punkte im Bild, teilt der Dienst die Rate vor der FFT durch 2 oder 4 und liefert nur den gezeigten Ausschnitt, bis rund 3 Hz statt 11,7 Hz je Punkt. Aussehen und Bedienung bleiben, kein neues Token.
+- **Warum**: Wunsch des Nutzers. Bei kleinem Span wurde die Anzeige grob, weil nur die Oberfläche vergrößerte. Höchstens Teiler 4, sonst reagierte das Bild zu träge.
+
+## 07.12.2026: Zoom-Leiste im Bandscope über dem Bandplan, Doppelklick auf den VFO
+
+- **Was**: Die Zoom-Leiste steht nicht mehr über dem Spot-Streifen, sondern im Bild des Bandscopes unten, direkt über dem Bandplan-Streifen. Sie nimmt keinen Platz mehr, Bandscope und Seitenleiste rücken bei Zoom nicht mehr. Die Linien der Spots enden an ihrer Oberkante. Ein Doppelklick auf die Leiste holt den Ausschnitt zum VFO. Beschrieben in 5.10. Kein neues Token.
+- **Warum**: Wunsch des Nutzers. Die Leiste soll im Bandscope liegen, und nach dem Wegdrehen soll der VFO mit einem Griff wieder ins Bild kommen.
+
+## 07.12.2026: Antennenwahl in der Seitenleiste über Band und Mode
+
+- **Was**: „ANT RX1/ANT RX2“ steht jetzt in der Seitenleiste über Band, „ANT TX1/ANT TX2“ über Mode, in einer eigenen Reihe des Rasters aus zwei Spalten (Abstand 6 wie darunter). Die vierten Spalten in den Bereichen Empfang und Senden entfallen. Beide Auswahlen sind ComboBoxen wie Band und Mode, mit dem Namen vor dem Wert; ohne RX2 und TX2 (Firmware 2r2t) fällt die Reihe weg. Beschrieben bei der ComboBox (Komponenten). Kein neues Token.
+- **Warum**: Wunsch des Nutzers: Die Antennen sollen neben Band und Mode greifbar sein, ohne erst den Bereich Empfang oder Senden zu öffnen.
+
+## 07.12.2026: Auch die Auswahlen der Seitenleiste geben den Fokus ab
+
+- **Was**: Band, Mode, Filter, NR, AGC und Squelch in der Seitenleiste, das EQ-Preset im Audio-Pult und die Einheit am Frequenzfeld geben den Tastaturfokus ab, sobald sich ihre Liste schließt, wie CtlChoice. Beschrieben in 6.2. Kein neues Token.
+- **Warum**: Wunsch des Nutzers nach dem Fehlerbericht zu ANT: Dieselbe Falle hätte nach einer Wahl mit ↓ die Betriebsart, den Filter oder das Band umgestellt, statt abzustimmen.
+
+## 07.12.2026: Auswahlen geben den Fokus nach der Wahl ab
+
+- **Was**: Schließt sich die Liste einer Auswahl (CtlChoice), gibt die Auswahl den Tastaturfokus ab. Die offene Liste lässt sich weiter mit Pfeiltasten, Enter und Esc bedienen. Beschrieben in 6.2. Kein neues Token.
+- **Warum**: Fehlerbericht des Nutzers: ANT RX1 sprang auf RX2. Nach einer Wahl mit der Maus behielt die Auswahl den Fokus, und die nächste Pfeiltaste stellte die Antenne um, statt abzustimmen.
+
+## 07.12.2026: Antennenwahl ANT im Bereich Senden
+
+- **Was**: Im Bereich Senden steht rechts neben TBW/Präsenz/High-pass eine vierte Spalte mit der Auswahl „ANT TX1 / ANT TX2“ (CtlChoice wie TBW, Präfix „ANT “). Sie erscheint nur, wenn der Pluto TX2 hat (Firmware 2r2t) und Senden freigegeben ist. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Wunsch des Nutzers: auch beim Senden zwischen Antenne 1 und 2 umschalten, je Band gemerkt. Umgeschaltet wird nur ohne PTT; der andere Sender bleibt ganz zu.
+
+## 07.12.2026: Zoom gleicht den Rauschboden aus
+
+- **Was**: Mit Zoom ab 2x senkt der Dienst den Bezugspegel des Bandscope-Bildes um 10·log10(Teilung) dB (bei 16x 12 dB). Der Rauschboden bleibt beim Zoomen auf seiner Höhe, die S-Skala rückt mit. Der Schieber Ref.-Pegel zeigt weiter den eingestellten Wert. Beschrieben in 5.10. Kein neues Token.
+- **Warum**: Wunsch des Nutzers: Ohne Ausgleich wurde das gezoomte Bild fast schwarz, weil die schmaleren Bins weniger Rauschen fassen, und der Ref.-Pegel musste nach jedem Zoom von Hand nachgestellt werden.
+
+## 07.12.2026: Zoom im großen Bandscope mit Leiste und VFO-Pfeil
+
+- **Was**: Im Bereich Bandscope, Gruppe Bandscope, steht unter Colors die Auswahl „Zoom“ (1x bis 16x, nur in FIX, in CENT gesperrt mit Tooltip). Ab 2x steht ganz oben im Bandscope eine waagerechte ScrollBar, 20 hoch, über die der Ausschnitt durch das Kantenpaar geschoben wird; die Seitenleiste rückt mit. Liegt der VFO außerhalb des Ausschnitts, zeigt am Rand eine Marke mit Dreieck nach außen und VFO-Buchstabe die Seite. Beschrieben in 5.10 und 5.4, K7 ergänzt. Nur vorhandene Bausteine (CtlChoice, ScrollBar, Marke der VFO-Linie), kein neues Token.
+- **Warum**: Wunsch des Nutzers nach dem Vorbild SDR Console: Zoom über eine Auswahl, Mausrad bleibt beim VFO, der VFO darf aus dem Ausschnitt laufen, Abstimmen per Klick, Leiste über dem Bandscope, Pfeil am Rand. Anders als der Zoom vom 05.12. hängt dieser nicht am VFO und rechnet mit feinerer Auflösung.
+
+## 07.12.2026: Antennenwahl ANT im Bereich Empfang
+
+- **Was**: Im Bereich Empfang steht rechts neben NR eine vierte Spalte mit der Auswahl „ANT RX1 / ANT RX2“ (CtlChoice wie AGC, Filter und NR, Präfix „ANT “). Sie erscheint nur, wenn der Pluto RX2 hat (Firmware 2r2t). Die Spalte ist so breit wie die anderen. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Wunsch des Nutzers: zwischen Antenne 1 und 2 umschalten, je Band gemerkt. Am Pluto Plus gemessen: Umschalten im laufenden Empfang kostet im Median 19 ms.
+
+## 06.12.2026: Netzpuffer der CW-Taste
+
+- **Was**: Auf der Seite „CW-Taste“ steht unter „Mithörton“ der Zwischentitel „Im Netz“ mit einem Schieber „Netzpuffer“ (0 bis 500 ms, ab Werk 150 ms) und der Erklärung rechts. Er gilt für ESP32 und FTDI gleichermaßen. Nur vorhandene Bausteine (CtlSlider, HintRow), kein neues Token.
+- **Warum**: Stufe K7 des CW-Tasteingangs: Im Netz (RemoteRig) tastet der Dienst die Flanken um den Netzpuffer später, damit das Zittern der Leitung die Zeichen nicht verzerrt.
+
+## 06.12.2026: CW-Taste mit Quellenwahl (ESP32 oder FTDI)
+
+- **Was**: Auf der Seite „CW-Taste“ ersetzt eine Reihe Fusion-RadioButtons („Aus“, „ESP32-Keyer“, „FTDI-Adapter“) unter dem Zwischentitel „Quelle“ den Haken „CW-Taste über ESP32-Keyer“. Je nach Wahl stehen darunter Schnittstelle, Live-Zeile und Fundliste des ESP32 oder des FTDI-Adapters; die Erklärung rechts nennt beim FTDI die Verdrahtung, und der Abschnitt „Mithörton“ fehlt dann, weil es am FTDI keinen gibt. Der WPM-Schieber im Bereich Senden erscheint bei beiden Quellen. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Stufe K3 des CW-Tasteingangs: Taste oder Paddles am FTDI-Adapter, nur eine Quelle zur Zeit.
+
+## 06.12.2026: Einstellungsseite „CW-Taste“ und WPM im Bereich Senden
+
+- **Was**: Neue Seite „CW-Taste“ in den Einstellungen, gebaut wie PTT-Steuerung: Zwischentitel „ESP32-CW-Keyer“ (Haken, Schnittstelle, Suchen, Live-Zeile), „Geben“ (Betrieb, WPM, Gewicht, Paddles vertauschen) und „Mithörton“ (Haken, Tonhöhe, Lautstärke), rechts je die Erklärung. Im Bereich Senden steht unter „Clip auf Hüllkurve“ ein Schieber „WPM“ in derselben kompakten Form wie die anderen, nur wenn der Keyer eingeschaltet ist. Nur vorhandene Bausteine (CheckBox, ComboBox, CtlSlider, HintRow), kein neues Token.
+- **Warum**: Stufe K5 des CW-Tasteingangs: Der ESP32-Keyer aus K4 braucht eine Bedienung, das Tempo soll beim Funken griffbereit sein.
+
+## 05.12.2026: Tune in drei Spalten, Sine 50% und Sine 25%
+
+- **Was**: Im Bereich Tune stehen die Signaltasten jetzt in drei Spalten untereinander statt in einer Reihe: Sine, Sine 50%, Sine 25% | Two-tone, Pulsed tone | Noise, Speech noise. Neu sind Sine 50% und Sine 25% (1000 Hz mit halber und viertel Amplitude). Senkrechter Abstand 4, waagrecht weiter 8, gleiche Tasten wie bisher, kein neues Token.
+- **Warum**: Wunsch des Nutzers: leisere Sinus-Töne zum Abstimmen, nach Art geordnet.
+
+## 05.12.2026: Bakenkorrektur abschaltbar
+
+- **Was**: Unter Einstellungen → TRX-Steuerung zwischen Offset-Kompensation und Höchstleistung der Zwischentitel „Bakenkorrektur“ mit einer Fusion-CheckBox „Bakenkorrektur“ und der Erklärung daneben (HintRow), ab Werk an. Ist sie aus, hängt Baken-Sync. an den Versatz und die Bakenzeile der Statusleiste den Zusatz „· Korrektur aus“ an; die Zustandsspalte in Baken-Sync. ist dafür fest breiter bemessen, damit nichts springt. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Wunsch des Nutzers: Bei Stationen mit GPS-gerastetem Pluto und LNB soll eine Fehlrastung der Bake die Empfangsfrequenz nicht verschieben können.
+
+## 05.12.2026: TX abgleichen wieder entfernt
+
+- **Was**: Der Abschnitt „TX abgleichen“ in Einstellungen → TRX-Steuerung (Knopf, Pegelgrenze, Ergebnis, „Offset übernehmen“) ist wieder heraus, ebenso die rigctld-Befehle TX_CAL, TX_CAL_APPLY und TX_CAL_RUNNING. Die Seite sieht wieder aus wie vor dem 05.12.2026. Kein Token betroffen.
+- **Warum**: Wunsch des Nutzers nach mehreren Läufen am Gerät: Bei seiner Station steht das Echo schon bei der kleinsten Leistung etwa auf Bakenhöhe, und die Bake ragt nur rund 15 dB aus dem Rauschen. Damit passt kein Echo zwischen Nachweisgrenze und Pegelgrenze.
+
+## 05.12.2026: Seite „Audio“ und feste Pegel der Datenarten
+
+- **Was**: Die Einstellungsseite „Ton“ heißt jetzt „Audio“ und steht damit vorn in der Leiste. Unter den Auswahlen für USB-D/LSB-D und CW-D/CW-R-D (Ausgang und Eingang) je eine Zeile „Pegel“ mit Eingabefeld in dB (120 breit wie das Pegelfeld des Eingangs), ab Werk 0 dB, −30 bis +12 dB. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Wunsch des Nutzers: In den Datenarten gelten feste Pegel statt AF und AF-Sets.
+
+## 05.12.2026: FreeDV auf dem ganzen NB-Transponder
+
+- **Was**: Unter Einstellungen → TRX-Steuerung ganz unten der Zwischentitel „FreeDV“ mit einer Fusion-CheckBox „FreeDV auf dem ganzen NB-Transponder“ und der Erklärung rechts daneben (HintRow), ab Werk aus. Nur vorhandene Bausteine, kein neues Token.
+- **Warum**: Wunsch des Nutzers: RADE und RADE V2 auf Wunsch auf dem ganzen Schmalbandtransponder statt nur im DIGI-Bereich.
+- **Nachtrag**: Der Erklärtext nennt jetzt auch, dass mit Haken der Wechsel auf RADE nicht mehr auf 10489,640 MHz springt. Kein neues Token.
+
+## 05.12.2026: Wellenform von links nach rechts
+
+- **Was**: Die Wellenform (Waveform) in der Detailansicht ist gespiegelt wie das Spektrogramm: das Neueste links, die Zeit läuft nach rechts. Die Achse beginnt links mit „0“ und zählt in Millisekunden zurück („−2 ms“ …). Kein neues Token.
+- **Warum**: Wunsch des Nutzers, gleiche Laufrichtung wie das Spektrogramm.
+
+## 05.12.2026: Spektrogramm von links nach rechts
+
+- **Was**: Im Spektrogramm der NF steht die neueste Spalte links, die Zeit läuft nach rechts (vorher rechts nach links). Die Sekundenachse darunter beginnt mit „0“ links. Kein neues Token.
+- **Warum**: Wunsch des Nutzers.
+
+## 05.12.2026: Fehlerbericht unten neben Registrierung
+
+- **Was**: Die Taste „Fehlerbericht“ steht in den Einstellungen nicht mehr in der Knopfleiste oben, sondern rechts unten links neben „Registrierung“ (Fehlerbericht, Registrierung, Über; je 120 breit, Abstand 6). Kein neues Token.
+- **Warum**: Wunsch des Nutzers; der Fehlerbericht gehört wie Registrierung und Über nicht zu den Einstellungen im engeren Sinn.
+
+## 05.12.2026: Farbschema für alle Bandscope-Anzeigen
+
+- **Was**: Im Bereich Bandscope steht unter Window die Auswahl „Colors“ (CtlChoice mit `prefix`, Default und Heat), gespeichert als `ui/scopeColors`. Default ist die bisherige Palette von PlutoTRX. Heat ist neu: elf Stützstellen von Schwarz über Violett, Magenta, Rot und Orange bis Weiß, gemessen an der Spektrogramm-Vorlage des Nutzers. Das Schema gilt für Bandscope, Detail, NF, Bakenwasserfall, S-Plot und MM-Bake; im Schema Heat sind Spektrumkurve und Verläufe orange. Die Paletten stehen jetzt an einer Stelle (scope_colors.cpp) statt doppelt in waterfall_item.cpp und trace_item.cpp. Neue Tokens: `color.waterfallStopsHeat`, `color.waterfallLutHeat161`, `scopeCurveHeat`, `plotAreaHeat`, `plotCurveHeat`. Fundstellen nachgezogen.
+- **Warum**: Wunsch des Nutzers, ein zweites Farbschema nach seiner Vorlage.
+
+## 05.12.2026: Bandscope / Spektrum in drei Spalten
+
+- **Was**: Die Gruppe Spektrum steht in drei Spalten nebeneinander: Resolution und Smoothing; Peak, Peak label und Unit; Max hold mit dem Haken „Max Hold geglättet“. Die Überschrift steht über allen dreien, zwischen den Spalten 28 wie zwischen den Gruppen. Kein neues Token. K7 (CtlChoice) und Fundstellen nachgezogen.
+- **Warum**: Wunsch des Nutzers; sieben Zeilen untereinander machten den Bereich hoch.
+
+## 05.12.2026: Glättung von Darstellung nach Bandscope
+
+- **Was**: Die Glättung des Spektrums steht nicht mehr unter Einstellungen > Darstellung, sondern als Auswahl „Smoothing“ (Off, low, medium, high; CtlChoice mit `prefix`, Text fest englisch wie die anderen Auswahlen) im Bereich Bandscope, Spalte Spektrum, unter Resolution. Gespeichert wird weiter `ui/smoothing`. Kein neues Token. Fundstellen in SettingsDialog.qml (−12 Zeilen) und RigControls.qml (+14 Zeilen) in DESIGN.md und `gen_tokens.py` nachgezogen.
+- **Warum**: Wunsch des Nutzers. Die Glättung gehört zum Spektrum, und dort stehen jetzt alle Einstellungen der Kurve beisammen.
+
+## 05.12.2026: Haken „Max Hold geglättet“
+
+- **Was**: Im Bereich Wasserfall steht unter der Auswahl „Max hold“ der Haken „Max Hold geglättet“ (CtlCheck, kein neues Token). Mit Haken übernimmt Max Hold die Glättung des Spektrums, ohne Haken (Vorgabe) wie bisher die Rohdaten. Beschrieben in 5.2 bei Max Hold; Fundstellen in Main.qml und RigControls.qml in DESIGN.md und `gen_tokens.py` um die neuen Zeilen nachgezogen.
+- **Warum**: Wunsch des Nutzers. Aus den Rohdaten liegt die Linie weit über der geglätteten Kurve; wer sie lieber nah an der Kurve sieht, kann das jetzt wählen.
+
+## 05.12.2026: Bandscope in drei Gruppen mit Überschrift
+
+- **Was**: Die Auswahlen im Bereich Bandscope stehen in drei Spalten mit Überschrift wie „Instrumente“ (fett, `dim`): Bandscope (Window), Wasserfall (Speed), Spektrum (Resolution, Peak, Peak label, Max hold, Max Hold geglättet, Unit). Kein neues Token. Fundstelle RigControls.qml:701 wurde 706 (DESIGN.md, `gen_tokens.py`).
+- **Warum**: Wunsch des Nutzers: sichtbar machen, was für Spektrum, Wasserfall oder beide gilt.
+
+## 05.12.2026: Bereich Wasserfall heißt Bandscope
+
+- **Was**: Die Bereichstaste „Waterfall“ heißt in allen Sprachen „Bandscope“, ebenso der Titel des Bereichs, der Name in MIDI und MX-Konsole und der Bereich im Hinweis zum Layout unter Einstellungen > Darstellung. Die Anzeige selbst bleibt Spektrum und Wasserfall. Kein neues Token.
+- **Warum**: Wunsch des Nutzers.
+
+## 05.12.2026: Registrierung neben „Über“ rechts unten
+
+- **Was**: Die Taste „Registrierung“ im Einstellungsfenster steht nicht mehr in der Knopfleiste, sondern rechts unten links neben „Über“, Abstand 6 wie in der Leiste (4.6). Kein neues Token.
+- **Warum**: Wunsch des Nutzers.
+
+## 05.12.2026: Layout 3 mit Zoom entfernt, Span ±2.5 kHz
+
+- **Was**: Layout 3 und die Auswahl „Zoom“ sind wieder heraus; ein gemerktes Layout 3 gilt als Layout 2, über dem großen Wasserfall steht in allen Layouts wieder Modus (CENT/FIX). Die Auswahl „Span“ beginnt jetzt bei „±2.5 kHz“ (`s2_5`, auch über rigctld). Der Verlauf wandert in CENT weiter mit. Kein neues Token. 4.2 gekürzt; Fundstellen in Main.qml in DESIGN.md und `gen_tokens.py` um die entfallenen Zeilen nachgezogen.
+- **Warum**: Wunsch des Nutzers nach dem Vergleich am Gerät: Der Zoom teilte nur die Span und zeigte dasselbe Bild wie CENT mit kleinerer Span. Eine Bedienung statt zwei; die schmale Span bleibt für CW und die Bake.
+
+## 05.12.2026: Zoom 8x in Layout 3
+
+- **Was**: Die Auswahl „Zoom“ über dem großen Wasserfall (Layout 3) bietet zusätzlich „8x“; der Dienst teilt die Span durch 8 (`scope_zoom` = `x8`). Kein neues Token, die Box bleibt 136 breit. Beschrieben in 4.2.
+- **Warum**: Wunsch des Nutzers.
+
+## 05.12.2026: Einstellungen sortiert, EQ-Reihen bündig, NF-Spektrogramm
+
+- **Was**: (1) Die Knöpfe im Einstellungsfenster stehen alphabetisch in der eingestellten Sprache; „Über“ steht allein rechts unten im Fenster (4.6). (2) Im Bereich Audio schließen „Monitor“ und „Delete“ rechts mit dem Band 3,15k ab; Preset-Auswahl und Namensfeld werden dafür länger (K18). (3) Die NF der Detailansicht kann ein Spektrogramm zeigen: Frequenz senkrecht, Zeit waagerecht von rechts nach links, Auswahl „Spectrogram“ (5.7). Keine neuen Tokens; die Skala nutzt `plotTickLine` und `plotTickText` wie der Verlauf.
+- **Warum**: Wünsche des Nutzers.
+
+## 05.12.2026: Eingabefelder im Dunkelmodus mit eigenem Grund
+
+- **Was**: Die Rolle `field` ist dunkel jetzt `#24242c` (wie `pane`, LogRunner surface-alt) statt `#1a1a20`. Damit heben sich TextField, SpinBox, editierbare ComboBox und der Kasten von CtlCheck vom Fenstergrund ab; der Fusion-Rahmen `outline` (`#131317`) steht jetzt als dunkle Kante zwischen zwei Flächen. Hell bleibt alles, wie es ist. Der Verlauf (LinePlot, SgLinePlot) zeichnet seinen Grund nun mit `window`, damit er unverändert aussieht. Beschrieben in 3.1 und 5.5.
+- **Warum**: Meldung des Nutzers; im dunklen Design waren Feld und Fenster gleich (`#1a1a20`), der Rahmen fast schwarz, und man sah nicht, wo man etwas eingeben kann (z. B. TX-Konverter unter TRX-Steuerung).
+
+## 05.12.2026: Taste Monitor im Bereich Audio
+
+- **Was**: Rechts neben der Preset-Auswahl des Equalizers steht die Taste „Monitor“, gebaut wie „EQ“ (checkable, `highlighted`, Abstand 6). Ist sie an, läuft das Mikrofon nach Mic NR, EQ und Verstärkung zum Audioausgang, gemischt hinter dem Abgriff für die Anti-VOX und mit der AF-Lautstärke. Kein neues Token, keine neue Komponente. Beschrieben unter K18; Fundstellen für EQ-Strich und EQ-aus-Deckkraft nachgezogen.
+- **Warum**: Wunsch des Nutzers; das Mikrofon mit dem Equalizer abstimmen, ohne auf Sendung zu gehen.
+
+## 05.12.2026: Einstellungen als eigenes Fenster wie ein kleines Hauptfenster
+
+- **Was**: Die Einstellungen sind kein Popup im Hauptfenster mehr, sondern ein eigenes Fenster mit Fenstertitel „StyXmtr · Einstellungen“, Grund `window` und derselben Palette wie das Hauptfenster, ohne Statuszeile. Modal, Esc schließt, Größe und Lage werden gemerkt (Start 760 × 600, mindestens 560 × 400). Statt der Reiterleiste wählt eine Knopfleiste wie die Bereichstasten die Seite (120 breit, Abstand 6, Wahl wie K2), darunter Linie und Seitentitel wie ein Bereich (K13). Die Ränder sind die des Hauptfensters: Knopfleiste und Linie ab 8, Inhalt ab 16, rechts 16 vor der Bildlaufleiste, die am Fensterrand steht und bei Überlauf fest sichtbar ist (11.4 damit behoben). Der Knopf „Schließen“ entfällt. Keine neuen Werte außer den Fenstermaßen `settingsWindow*`; `dialogMaxWidth`, `dialogMaxHeight` und `dialogMargin` bleiben als Popup-Muster für Apps ohne zweites Fenster (LogRunner). Beschrieben in 4.3, 4.6, 3.8 und APPLY.md 2.1; Fundstellen in SettingsDialog.qml nachgezogen, dabei auch die schon vorher verrutschten (Konsolenbild, Logo, Fehlerbericht, Zeitgeber).
+- **Warum**: Wunsch des Nutzers; die Einstellungen sollen aussehen wie ein kleines Hauptfenster mit Fenstertitel und denselben Abständen zum Fensterrand, nur ohne Statuszeile. Bisher stand in 4.3 „Zweites Fenster gibt es nicht“; das gilt jetzt nur noch für alles außer den Einstellungen.
+
+## 05.12.2026: Taste Mic NR im Bereich Audio
+
+- **Was**: Unter VU-Meter und Verstärkung steht die Taste „Mic NR“, gebaut wie „+20 dB“ (checkable, `highlighted`), linksbündig darunter in der Spalte Mikrofon. Kein neues Token, keine neue Komponente. Beschrieben unter K18.
+- **Warum**: Wunsch des Nutzers; der neue Rauschfilter fürs Mikrofon (GTCRN über ONNX Runtime) soll dort ein- und ausgeschaltet werden, damit Tastaturklappern die VOX nicht mehr auslöst.
+
+## 05.12.2026: Mittenfrequenz im Bakenwasserfall rot
+
+- **Was**: Der Bakenwasserfall (Baken-Sync.) zeigt seine Mittenfrequenz als durchgezogene 1-px-Linie in `vfoMarker`, wie die VFO-Linie im großen Wasserfall, in allen drei Layouts. Die gelbe gestrichelte Marke der Bake bleibt und liegt darüber. Neue Eigenschaft `centerColor` am TraceItem, kein neues Token; das Literal ist wie in der Detailansicht unter 11.13 vermerkt. Beschrieben in 5.7.
+- **Warum**: Wunsch des Nutzers; so sieht man, wie weit die Bake von der Mitte liegt.
+
+## 05.12.2026: Layout 3 mit Zoom, Wasserfall wandert beim Abstimmen mit
+
+- **Was**: Neues Layout 3 (Einstellungen > Darstellung): wie Layout 2, im großen Wasserfall steht statt Modus (CENT/FIX) die Auswahl „Zoom“ mit 1x, 2x und 4x (K7, kein neues Token). CENT gilt dort fest; der Zoom teilt die Span und wird im Dienst neu gerechnet (`scope_zoom`). Außerdem wandert der Verlauf in CENT beim Abstimmen in allen Layouts mit, frei werdende Ränder sind dunkel. Beschrieben in 4.2 und 5.3; Fundstellen in `gen_tokens.py` und DESIGN.md nach den neuen Zeilen nachgezogen.
+- **Warum**: Wunsch des Nutzers; nach Rückfrage teilt der Zoom die Span (echte Auflösung statt gestreckter Punkte) und der Verlauf wandert mit, damit Spuren unter ihrer Frequenz bleiben.
+
+## 04.12.2026: Überschriften RX-Mute und Roger-Peep brechen um, statt überzulaufen
+
+- **Was**: Die beiden Überschriften über RX-Mute und Roger-Peep im Bereich Audio sind höchstens so breit wie ihr Knopf (80) und brechen bei Bedarf in eine zweite Zeile um (`wrapMode: Text.WordWrap`, AudioPanel.qml). Unter Windows mit Segoe UI bleibt alles einzeilig. tst_app prüft jetzt die gezeichnete Breite (`contentWidth`) in allen sechs Sprachen.
+- **Warum**: Am Pi ist die Systemschrift breiter: „RX mute on TX“ brauchte dort 101 px und lief wieder in „Roger beep“ hinein (Testlauf des Pi-Baus 0.7.1b16).
+
+## 04.12.2026: Filter nur noch in der Detailansicht, beide Kanten gestrichelt
+
+- **Was**: Der große Wasserfall zeigt nur noch die rote VFO-Linie (keine Filterfläche, keine Filterkante). In der Detailansicht (ZF-Hälfte) bleibt die rote durchgezogene VFO-Linie; Anfang und Ende des gewählten Filters (FIL 0 bis FIL 3) sind je eine rot gestrichelte Linie in `markerColor`, dazwischen die Fläche `passband` = #1affffff (Weiß, 90 % transparent, vorher deckender). Die Kanten kommen aus den neuen rx_settings-Schlüsseln `filter_low`/`filter_high` (Hz relativ zum VFO, aus dem Kanalfilter; LSB gespiegelt, CW mittig). Beschrieben in 5.3 und 5.7.
+- **Warum**: Wunsch des Nutzers; im großen Wasserfall soll nur die VFO-Frequenz stehen, in der Detailansicht der genaue Filterbereich mit Anfangs- und Endfrequenz.
+
+## 04.12.2026: Auswahlen ohne Doppelpunkt nach dem Namen
+
+- **Was**: In den Auswahlen mit vorangestelltem Namen steht kein Doppelpunkt mehr: „Band 13cm/3cm“, „Mode USB“, „Filter FIL 2“, „NR Off“ in der Seitenleiste, ebenso AGC, Filter, NR, TBW, High-pass, Resolution, Speed, Window, Peak, Unit, Peak label und Max hold (`prefix` in CtlChoice). Beschrieben in K6 und K7.
+- **Warum**: Wunsch des Nutzers.
+
+## 04.12.2026: Überschrift RX-Mute kürzer
+
+- **Was**: Die Übersetzungen der Überschrift „RX-Mute“ im Bereich Audio heißen jetzt „RX mute on TX“ (vorher „RX mute on transmit“), „Silenciar RX en TX“, „Coupure RX en TX“, „Muto RX in TX“ und „Silenciar RX em TX“. Die Überschrift ist so breit wie ihr Knopf (80); tst_app prüft das jetzt in allen sechs Sprachen.
+- **Warum**: Wunsch des Nutzers; die lange Fassung lief in „Roger-Peep“ hinein, in Spanisch, Französisch, Italienisch und Portugiesisch ebenso.
+
+## 04.12.2026: Fußschalter im Reiter PTT-Steuerung
+
+- **Was**: Unter dem USB-Relais ein zweiter Block „Fußschalter (serieller Eingang)“: Zwischentitel wie „USB-Relais (CH340)“, darunter eine HintRow mit CheckBox, GridLayout (Schnittstelle, Leitung, Verhalten als Fusion-ComboBox 200 breit, „Suchen“ als Button), CheckBox „Umkehren“ und zwei Zeilen 12 px. Die Live-Zeile zeigt „COM5: Schalter offen“ in `dim`, „gedrückt“ in `good`, ohne Adapter den Grund in `warn`; Zusätze mit „  ·  “ (7.2). Keine neuen Tokens, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers; PTT per Fußschalter an CTS, DSR oder DCD eines FTDI-Adapters.
+
+## 04.12.2026: Filterkante gestrichelt rot
+
+- **Was**: Bei USB/LSB begrenzt eine gestrichelte 1-px-Linie in `vfoMarker` den hellen Durchlass auf der Seite gegenüber der VFO-Linie, im Hauptwasserfall und in der Detailansicht (ZF). Kein neues Token: Farbe und Strichart wie beim Sende-VFO im Split, nur ohne Marke. Beschrieben in 5.4 und 5.7.
+- **Warum**: Wunsch des Nutzers; auf schwachem Wasserfall war das Ende des Filters schwer zu sehen.
+
+## 04.12.2026: Knopf- und Auswahlreihen überall 6 px auseinander, Window gekürzt
+
+- **Was**: `controlRow` 24 statt 32, die Reglerzeilen in Empfang, Senden, Wasserfall, Ton, FreeDV und Band stehen 6 auseinander (vorher 32 hoch plus 5, also 13 Luft). Ebenso 6 statt 4 oder 5: VFO-Block, Mute-Tasten, Bereichstasten der Seitenleiste, Speicher, Voice-Keyer, Recording, S-Plot. In der Auswahl Window heißt Blackman-Harris jetzt „Black.-Harris“, damit die Box 150 breit bleibt wie Resolution und Speed.
+- **Warum**: Wunsch des Nutzers; nach Rückfrage 6 px überall, rechts wie links.
+
+## 04.12.2026: Gleiche Abstände bei Band, Filter und Auto notch
+
+- **Was**: In der Seitenleiste stehen die Reihen Band/Mode, Filter/NR, Auto notch/AGC und die Squelch-Reihe jetzt alle 6 px auseinander (`rowSpacing` 6 statt 2 plus 4 px Rand über Auto notch; die Squelch-Reihe rückt mit `Layout.topMargin: -4` an, weil die Spalte der Seitenleiste 10 Abstand hat).
+- **Warum**: Wunsch des Nutzers; ohne die Überschriften war der Abstand zwischen Band und Filter nur noch 2 px.
+
+## 04.12.2026: Tasten und Auswahlen englisch, Namen in den Werten
+
+- **Was**: Tasten und Auswahlwerte im Hauptfenster sind in allen Sprachen gleich und englisch, ohne `qsTr` (Seitenleiste, Bereichstasten, Reiter, Bereiche, Statuszeile „Settings“); der Einstellungsdialog bleibt übersetzt. In der Seitenleiste entfallen die Überschriften Band, Mode, Filter und NR, der Name steht vor dem Wert („Band: 13cm/3cm“). Ebenso in Empfang (AGC, Filter, NR), Senden (TBW, High-pass) und Wasserfall (Resolution, Speed, Window, Peak, Unit, Peak label, Max hold): neue Eigenschaft `prefix` in CtlChoice statt der Beschriftung links. Squelch heißt jetzt „SQL-Off“, „SQL-Level“, „SQL-Level&Voice“. Die Bereichstasten sortieren nach dem englischen Namen; die Titel der Bereiche bleiben übersetzt. Regel in 7.2, Ausnahme in R13.
+- **Warum**: Wunsch des Nutzers; die Bedienung sieht in jeder Sprache gleich aus, die Werte sagen selbst, wozu sie gehören. Bewusst gegen die bisherige Regel R13 (alles übersetzt), nach Rückfrage: englisch, nur Hauptfenster.
+
+## 04.12.2026: Linien auch für FreeDV-Marke und DX-Spots
+
+- **Was**: Die gestrichelte senkrechte Linie, die bisher nur die Speicher hatten, gibt es jetzt für jede Beschriftung im Spot-Streifen: FreeDV-Marke in `good`, DX-Spots in `scaleText`, jeweils mit halbierten RGB-Kanälen. `scaleText` statt `text`, weil `text` im hellen Design fast schwarz ist und auf dem immer dunklen Wasserfall nicht zu sehen wäre.
+- **Warum**: Wunsch des Nutzers; die Marken sollen sich gleich verhalten.
+
+## 04.12.2026: Max Hold im Spektrum
+
+- **Was**: Auswahl „Max Hold“ im Bereich Wasserfall (Aus, 3 s, 10 s, 30 s, Dauer). Über der Spektrumkurve liegt eine dünne weiße Linie mit den höchsten Pegeln je Frequenz; neues Token `scopeHold` (`#99ffffff`), Beschreibung in 5.2.
+- **Warum**: Wunsch des Nutzers, nach dem Vorbild des IC-7300MKII; schwache, kurze Signale bleiben so sichtbar.
+
+## 04.12.2026: Squelch ohne Beschriftung
+
+- **Was**: Die Zeile „Squelch“ über der Auswahl in der Seitenleiste entfällt. Die Auswahl heißt jetzt „SQL-Aus“, „SQL-Pegel“, „SQL-Pegel&Voice“ (in den Übersetzungen entsprechend, etwa „SQL-Level&Voice“); Tooltip, Handbuch 5.7 und Fotos nachgezogen.
+- **Warum**: Wunsch des Nutzers; spart eine Zeile, die Werte sagen selbst, worum es geht.
+
+## 03.12.2026: Zahlen einheitlich nach der gewählten Sprache
+
+- **Was**: Alle angezeigten Zahlen laufen über `Theme.num` (QML) bzw. `QLocale()` (C++). Die Sprache in den Einstellungen bestimmt Dezimal- und Tausendertrenner (deutsch „10.489.800,000 kHz“, englisch „10,489,800.000 kHz“). Vorher galt mal Punkt (`toFixed`), mal fest Deutsch, mal die Systemsprache. Auch Uhrzeit, Sortierung der Bereichstasten, Platzhalter im Frequenzfeld und LNB-Feld folgen der gewählten Sprache. Neue Regel R16, Prüfschritt 6 in `check_tokens.py`, Token `numberFormat`.
+- **Warum**: Wunsch des Nutzers nach der Inventur (DESIGN.md 11.3).
+
+## 03.12.2026: Design-Dokumentation in `design/`
+
+- **Was**: `design/` angelegt mit DESIGN.md, tokens.json, APPLY.md, check_tokens.py und frischen Referenzfotos (screenshots/, Stand d39f6fc). Inhalt aus `styleguide/STYLEGUIDE.md` übernommen, auf den heutigen Code abgeglichen (alle Fundstellen umgerechnet) und um Interaktion, Sprache, Konsistenzregeln, Inkonsistenzen und Pflege ergänzt. `tokens.json` ersetzt `styleguide/design-tokens.json`; `gen_tokens.py` schreibt jetzt dorthin. Pflege-Regeln in der CLAUDE.md der Projektwurzel.
+- **Warum**: eine verbindliche Quelle für das Design, die auch andere Projekte nutzen können.
+
+## 03.12.2026: Strich zwischen Low Cut und EQ, FreeDV-Marke (0.7.1b6)
+
+- **Was**: senkrechter Strich 1 px `border` zwischen Low Cut und den EQ-Bändern (AudioPanel); feste Marke „FreeDV“ im Spot-Streifen, 11 px fett `good`; Haken für die Marke im Bereich FreeDV.
+- **Warum**: Low Cut ist ein Hochpass, kein Band (wie in LogRunner); Anruffrequenz sichtbar. Commits 7dc783a, d717046.
+
+## 02.12.2026: AF-Sets, MIC-Regler, Detailansicht, Rollleisten (0.7.1b2 bis b4)
+
+- **Was**: Reihe „AF-Set 1 | AF-Set 2“ über AF in der Seitenleiste (Auswahltaste K2, nicht abwählbar); MIC-Regler unter AF (kompakt 56/100); Titel „Audio (AF-Set n)“; Detailansicht mit roter 0-Linie (`vfoMarker`) und Filterfläche (`passband`); Rollleiste im Hauptfenster bei Überlauf immer sichtbar; Zwischentitel im Einstellungsdialog 12 px fett.
+- **Warum**: Wünsche des Nutzers. Commits d97e40f, fd6cacc, 6a287f0, 646c133, 74c7ced, 9893c82.
+
+## 02.12.2026: Styleguide
+
+- **Was**: `styleguide/` mit STYLEGUIDE.md, Tokens (CSS, C++, QSS, QML), Baukasten `StyleGuide`, StyleGallery, Prüfwerkzeugen.
+- **Warum**: StyXmtr-Aussehen auf LogRunner übertragen. Commit 6922143.

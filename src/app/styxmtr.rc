@@ -1,0 +1,2 @@
+// Program icon of the .exe (StyXmtr logo).
+IDI_ICON1 ICON "../../packaging/windows/styxmtr.ico"

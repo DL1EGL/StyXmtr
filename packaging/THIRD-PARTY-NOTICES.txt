@@ -1,0 +1,218 @@
+StyXmtr – Hinweise zu Bestandteilen Dritter
+==============================================
+
+Stand: 8. Dezember 2026.
+
+StyXmtr selbst steht unter der GNU General Public License, Version 3 oder
+(nach Ihrer Wahl) jede spätere Version (licenses/GPL-3.0.txt),
+Copyright © 2026 DL1EGL. Quelltext: https://github.com/DL1EGL/StyXmtr
+
+Das ausgelieferte Programm enthält Software Dritter. Diese Datei nennt sie.
+Für jeden Bestandteil gelten die hier genannten Bedingungen.
+
+
+================================================================================
+1.  Qt 6 – GNU LGPL 3
+================================================================================
+
+    Qt 6.8 (Qt Core, Gui, Network, Qml, Quick, Quick Controls 2, WebSockets,
+    WebEngine, WebChannel, Positioning und die zugehörigen QML-Module und
+    Plattform-Plugins)
+    Copyright © The Qt Company Ltd. und andere Mitwirkende
+    https://www.qt.io/
+
+    StyXmtr benutzt Qt unter der GNU Lesser General Public License,
+    Version 3 (licenses/LGPL-3.0.txt, sie verweist auf licenses/GPL-3.0.txt).
+    Qt ist dynamisch gebunden: Unter Windows liegen die Qt-Bibliotheken als
+    eigene Dateien (Qt6*.dll und die Ordner qml, platforms, styles …) im
+    Programmordner, auf dem Raspberry Pi kommen sie aus den Paketen des
+    Systems. Wer sie gegen eine andere, kompatible Fassung austauschen will,
+    darf das; StyXmtr hindert niemanden daran.
+
+    Den Quelltext von Qt gibt es unter https://download.qt.io/ und
+    https://code.qt.io/. Auf Anfrage stellen wir den Quelltext der
+    mitgelieferten Qt-Fassung zur Verfügung.
+
+    Qt WebEngine (QtWebEngineProcess, Qt6WebEngine*.dll und die Ordner
+    resources und translations\qtwebengine_locales) zeigt in StyXmtr die
+    Dateien der Multimedia-Bake an. Es enthält Chromium, Copyright © The
+    Chromium Authors, unter der BSD 3-Clause License, und weitere
+    Bestandteile Dritter unter freizügigen Lizenzen. Die vollständige Liste
+    mit den Lizenzen steht in der Dokumentation von Qt WebEngine:
+    https://doc.qt.io/qt-6/qtwebengine-licensing.html
+
+
+================================================================================
+2.  libiio, LAME und Begleiter – GNU LGPL 2.1 / 3, MIT
+================================================================================
+
+    libiio 0.26 (Analog Devices), die Bibliothek für die Datenströme des
+    ADALM-Pluto. Unter Windows liegt sie als libiio.dll im Programmordner,
+    am Mac als iio.framework in StyXmtr.app; auf dem Raspberry Pi kommt sie
+    aus dem Paket libiio0. StyXmtr lädt sie erst beim Öffnen des Geräts und
+    bindet sie dynamisch: Wer sie gegen eine andere, kompatible Fassung
+    austauschen will, darf das.
+    Lizenz: GNU LGPL 2.1 – licenses/LGPL-2.1.txt
+    https://github.com/analogdevicesinc/libiio
+
+    Unter Windows dazu, wie libiio sie mitbringt:
+
+    libusb 1.0 (libusb-1.0.dll)
+    Lizenz: GNU LGPL 2.1 – licenses/LGPL-2.1.txt – https://libusb.info/
+
+    libserialport (libserialport-0.dll), sigrok-Projekt
+    Lizenz: GNU LGPL 3 – licenses/LGPL-3.0.txt
+    https://sigrok.org/wiki/Libserialport
+
+    libxml2 (libxml2.dll)
+    Copyright © 1998–2012 Daniel Veillard
+    Lizenz: MIT – Wortlaut in licenses/libxml2-Copyright.txt
+    https://gitlab.gnome.org/GNOME/libxml2
+
+    LAME 3.100 (libmp3lame), der MP3-Encoder für Recording. Unter Windows
+    liegt er als libmp3lame.dll im Programmordner, am Mac als
+    libmp3lame.0.dylib in StyXmtr.app; auf dem Raspberry Pi kommt er aus dem
+    Paket libmp3lame0. StyXmtr lädt ihn erst beim Speichern als MP3 und
+    bindet ihn dynamisch: Wer ihn gegen eine andere, kompatible Fassung
+    austauschen will, darf das.
+    Lizenz: GNU LGPL 2 oder später – licenses/LGPL-2.1.txt
+    https://lame.sourceforge.io/
+
+    Den Quelltext dieser Bibliotheken gibt es unter den genannten Adressen;
+    auf Anfrage stellen wir den Quelltext der mitgelieferten Fassungen zur
+    Verfügung.
+
+
+================================================================================
+3.  Freizügige Lizenzen
+================================================================================
+
+    RADE – Radio Autoencoder von FreeDV (rade_speech.dll/.so)
+    rade_c, Copyright © 2024–2026 David Rowe und Peter B Marks
+    Lizenz: BSD 2-Clause – https://github.com/freedv/rade_c
+    Darin enthalten: Opus mit dem Vocoder FARGAN und der Merkmals-
+    berechnung von LPCNet, Copyright © 2001–2023 Xiph.Org, Skype Limited,
+    Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory
+    Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon
+    Lizenz: BSD 3-Clause – https://opus-codec.org/license/
+
+    pocketfft (C++, nur Header), Commit 4d865cba
+    Copyright © 2010–2018 Max-Planck-Society
+    Lizenz: BSD 3-Clause – Wortlaut in licenses/pocketfft-LICENSE.md
+
+    miniaudio 0.11.22
+    Copyright © 2025 David Reid
+    Lizenz: wahlweise Public Domain (Unlicense) oder MIT No Attribution (MIT-0)
+    https://miniaud.io/
+
+    RtMidi 6.0.0
+    Copyright © 2003–2023 Gary P. Scavone
+    Lizenz: MIT (mit der Bitte, Änderungen zurückzugeben) – Wortlaut in
+    licenses/RtMidi-LICENSE.txt, https://github.com/thestk/rtmidi
+    Geändert (21.11.2026): getCoreMidiClientSingleton war als throw()
+    erklärt und warf doch; ohne CoreMIDI-Zugang brach das Programm am Mac ab.
+    Die beiden throw()-Angaben sind entfernt, der Fehler kommt als
+    RtMidiError an.
+
+    hidapi 0.16.0
+    Copyright © 2010 Alan Ott, Signal 11 Software, und die libusb/hidapi-Autoren
+    Lizenz: BSD (eine der drei angebotenen Lizenzen) – Wortlaut in
+    licenses/hidapi-LICENSE-bsd.txt, https://github.com/libusb/hidapi
+    Unverändert. Für die Logitech MX Creative Console ohne Logi Options+.
+
+    ONNX Runtime 1.32.0 (onnxruntime.dll / libonnxruntime.so / .dylib)
+    Copyright © Microsoft Corporation
+    Lizenz: MIT – Wortlaut in licenses/onnxruntime-LICENSE.txt,
+    https://onnxruntime.ai/. Die Bestandteile Dritter in ONNX Runtime nennt
+    licenses/onnxruntime-ThirdPartyNotices.txt. Unverändert, aus dem
+    NuGet-Paket Microsoft.ML.OnnxRuntime. StyXmtr lädt die Bibliothek erst,
+    wenn Mic NR eingeschaltet wird.
+
+    GTCRN (Modell gtcrn_simple.onnx, im Programm eingebettet)
+    Copyright © 2024 Rong Xiaobin
+    Lizenz: MIT – Wortlaut in licenses/GTCRN-LICENSE.txt,
+    https://github.com/Xiaobin-Rong/gtcrn. Unverändert. Das Modell
+    unterdrückt in Mic NR Störgeräusche am Mikrofon.
+
+    mdns.h (mjansson/mdns)
+    Lizenz: Public Domain (Unlicense) – Wortlaut in licenses/mdns-LICENSE.txt
+
+    Microsoft Visual C++ Runtime (nur Windows, sofern mitgeliefert)
+    Copyright © Microsoft Corporation. Weitergabe im Rahmen der
+    Redistributable-Bedingungen von Microsoft Visual Studio.
+
+
+================================================================================
+4.  Volltexte der freizügigen Lizenzen
+================================================================================
+
+--- BSD 3-Clause License ------------------------------------------------------
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+--- BSD 2-Clause License ------------------------------------------------------
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+--- MIT-0 (MIT No Attribution) ------------------------------------------------
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================

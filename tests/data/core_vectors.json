@@ -1,0 +1,4381 @@
+{
+ "bands": {
+  "cases": [
+   {
+    "hz": 69999999.0,
+    "direct": null,
+    "receive": null,
+    "qo100": false,
+    "veto": {
+     "USB": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "69.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 70000000.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "70.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 100000000.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "100.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 143999000.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "143.999000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 144000000.0,
+    "direct": "2m",
+    "receive": "2m",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": "das LSB-Signal auf 144.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "CW": "das CW-Signal auf 144.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "AM": "das AM-Signal auf 144.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "FM": "das FM-Signal auf 144.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "RADE": null,
+     "XYZ": "das XYZ-Signal auf 144.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)"
+    }
+   },
+   {
+    "hz": 144001000.0,
+    "direct": "2m",
+    "receive": "2m",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": "das LSB-Signal auf 144.001000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "CW": null,
+     "AM": "das AM-Signal auf 144.001000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "FM": "das FM-Signal auf 144.001000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "RADE": null,
+     "XYZ": "das XYZ-Signal auf 144.001000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)"
+    }
+   },
+   {
+    "hz": 144300000.0,
+    "direct": "2m",
+    "receive": "2m",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": null,
+     "CW": null,
+     "AM": null,
+     "FM": null,
+     "RADE": null,
+     "XYZ": null
+    }
+   },
+   {
+    "hz": 145999000.0,
+    "direct": "2m",
+    "receive": "2m",
+    "qo100": false,
+    "veto": {
+     "USB": "das USB-Signal auf 145.999000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "LSB": null,
+     "CW": null,
+     "AM": "das AM-Signal auf 145.999000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "FM": "das FM-Signal auf 145.999000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "RADE": "das RADE-Signal auf 145.999000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "XYZ": "das XYZ-Signal auf 145.999000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)"
+    }
+   },
+   {
+    "hz": 146000000.0,
+    "direct": "2m",
+    "receive": "2m",
+    "qo100": false,
+    "veto": {
+     "USB": "das USB-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "LSB": null,
+     "CW": "das CW-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "AM": "das AM-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "FM": "das FM-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "RADE": "das RADE-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)",
+     "XYZ": "das XYZ-Signal auf 146.000000 MHz reicht über die Bandgrenze von 2m (144 bis 146 MHz)"
+    }
+   },
+   {
+    "hz": 146000500.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "146.000500 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 325100000.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "325.100000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 432200000.0,
+    "direct": "70cm",
+    "receive": "70cm",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": null,
+     "CW": null,
+     "AM": null,
+     "FM": null,
+     "RADE": null,
+     "XYZ": null
+    }
+   },
+   {
+    "hz": 439997500.0,
+    "direct": "70cm",
+    "receive": "70cm",
+    "qo100": false,
+    "veto": {
+     "USB": "das USB-Signal auf 439.997500 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "LSB": null,
+     "CW": null,
+     "AM": "das AM-Signal auf 439.997500 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "FM": "das FM-Signal auf 439.997500 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "RADE": "das RADE-Signal auf 439.997500 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "XYZ": "das XYZ-Signal auf 439.997500 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)"
+    }
+   },
+   {
+    "hz": 440000000.0,
+    "direct": "70cm",
+    "receive": "70cm",
+    "qo100": false,
+    "veto": {
+     "USB": "das USB-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "LSB": null,
+     "CW": "das CW-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "AM": "das AM-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "FM": "das FM-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "RADE": "das RADE-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)",
+     "XYZ": "das XYZ-Signal auf 440.000000 MHz reicht über die Bandgrenze von 70cm (430 bis 440 MHz)"
+    }
+   },
+   {
+    "hz": 1240002000.0,
+    "direct": "23cm",
+    "receive": "23cm",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": "das LSB-Signal auf 1240.002000 MHz reicht über die Bandgrenze von 23cm (1240 bis 1300 MHz)",
+     "CW": null,
+     "AM": "das AM-Signal auf 1240.002000 MHz reicht über die Bandgrenze von 23cm (1240 bis 1300 MHz)",
+     "FM": "das FM-Signal auf 1240.002000 MHz reicht über die Bandgrenze von 23cm (1240 bis 1300 MHz)",
+     "RADE": null,
+     "XYZ": "das XYZ-Signal auf 1240.002000 MHz reicht über die Bandgrenze von 23cm (1240 bis 1300 MHz)"
+    }
+   },
+   {
+    "hz": 1296200000.0,
+    "direct": "23cm",
+    "receive": "23cm",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": null,
+     "CW": null,
+     "AM": null,
+     "FM": null,
+     "RADE": null,
+     "XYZ": null
+    }
+   },
+   {
+    "hz": 2320200000.0,
+    "direct": "13cm",
+    "receive": "13cm",
+    "qo100": false,
+    "veto": {
+     "USB": null,
+     "LSB": null,
+     "CW": null,
+     "AM": null,
+     "FM": null,
+     "RADE": null,
+     "XYZ": null
+    }
+   },
+   {
+    "hz": 2449999000.0,
+    "direct": "13cm",
+    "receive": "13cm",
+    "qo100": false,
+    "veto": {
+     "USB": "das USB-Signal auf 2449.999000 MHz reicht über die Bandgrenze von 13cm (2300 bis 2450 MHz)",
+     "LSB": null,
+     "CW": null,
+     "AM": "das AM-Signal auf 2449.999000 MHz reicht über die Bandgrenze von 13cm (2300 bis 2450 MHz)",
+     "FM": "das FM-Signal auf 2449.999000 MHz reicht über die Bandgrenze von 13cm (2300 bis 2450 MHz)",
+     "RADE": "das RADE-Signal auf 2449.999000 MHz reicht über die Bandgrenze von 13cm (2300 bis 2450 MHz)",
+     "XYZ": "das XYZ-Signal auf 2449.999000 MHz reicht über die Bandgrenze von 13cm (2300 bis 2450 MHz)"
+    }
+   },
+   {
+    "hz": 6000000000.0,
+    "direct": null,
+    "receive": "general",
+    "qo100": false,
+    "veto": {
+     "USB": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "6000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 6000000001.0,
+    "direct": null,
+    "receive": null,
+    "qo100": false,
+    "veto": {
+     "USB": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "6000.000001 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 9999999999.0,
+    "direct": null,
+    "receive": null,
+    "qo100": false,
+    "veto": {
+     "USB": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "9999.999999 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 10000000000.0,
+    "direct": null,
+    "receive": null,
+    "qo100": true,
+    "veto": {
+     "USB": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "10000.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 10489750000.0,
+    "direct": null,
+    "receive": null,
+    "qo100": true,
+    "veto": {
+     "USB": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "10489.750000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   },
+   {
+    "hz": 10500000000.0,
+    "direct": null,
+    "receive": null,
+    "qo100": true,
+    "veto": {
+     "USB": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "LSB": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "CW": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "AM": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "FM": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "RADE": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))",
+     "XYZ": "10500.000000 MHz liegt auf keinem Band, auf dem PlutoTRX direkt sendet (2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz))"
+    }
+   }
+  ],
+  "lo": [
+   {
+    "band": "2m",
+    "hz": 144000000.0,
+    "rate_hz": 768000.0,
+    "plan": 144154000.0,
+    "choices": [
+     144154000.0,
+     143846000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 144269000.0,
+    "choices": [
+     144269000.0,
+     143731000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 144417000.0,
+    "choices": [
+     144417000.0,
+     143583000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144100000.0,
+    "rate_hz": 768000.0,
+    "plan": 144254000.0,
+    "choices": [
+     144254000.0,
+     143946000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144100000.0,
+    "rate_hz": 1344000.0,
+    "plan": 144369000.0,
+    "choices": [
+     144369000.0,
+     143831000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144100000.0,
+    "rate_hz": 2083333.0,
+    "plan": 144517000.0,
+    "choices": [
+     144517000.0,
+     143683000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144300000.0,
+    "rate_hz": 768000.0,
+    "plan": 144146000.0,
+    "choices": [
+     144146000.0,
+     144454000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144300000.0,
+    "rate_hz": 1344000.0,
+    "plan": 144031000.0,
+    "choices": [
+     144031000.0,
+     144569000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 144300000.0,
+    "rate_hz": 2083333.0,
+    "plan": 144717000.0,
+    "choices": [
+     144717000.0,
+     143883000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 145999000.0,
+    "rate_hz": 768000.0,
+    "plan": 145845000.0,
+    "choices": [
+     145845000.0,
+     146153000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 145999000.0,
+    "rate_hz": 1344000.0,
+    "plan": 145730000.0,
+    "choices": [
+     145730000.0,
+     146268000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 145999000.0,
+    "rate_hz": 2083333.0,
+    "plan": 145582000.0,
+    "choices": [
+     145582000.0,
+     146416000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 146000000.0,
+    "rate_hz": 768000.0,
+    "plan": 145846000.0,
+    "choices": [
+     145846000.0,
+     146154000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 146000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 145731000.0,
+    "choices": [
+     145731000.0,
+     146269000.0
+    ]
+   },
+   {
+    "band": "2m",
+    "hz": 146000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 145583000.0,
+    "choices": [
+     145583000.0,
+     146417000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430000000.0,
+    "rate_hz": 768000.0,
+    "plan": 430154000.0,
+    "choices": [
+     430154000.0,
+     429846000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 430269000.0,
+    "choices": [
+     430269000.0,
+     429731000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 430417000.0,
+    "choices": [
+     430417000.0,
+     429583000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430100000.0,
+    "rate_hz": 768000.0,
+    "plan": 430254000.0,
+    "choices": [
+     430254000.0,
+     429946000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430100000.0,
+    "rate_hz": 1344000.0,
+    "plan": 430369000.0,
+    "choices": [
+     430369000.0,
+     429831000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 430100000.0,
+    "rate_hz": 2083333.0,
+    "plan": 430517000.0,
+    "choices": [
+     430517000.0,
+     429683000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 432200000.0,
+    "rate_hz": 768000.0,
+    "plan": 432046000.0,
+    "choices": [
+     432046000.0,
+     432354000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 432200000.0,
+    "rate_hz": 1344000.0,
+    "plan": 431931000.0,
+    "choices": [
+     431931000.0,
+     432469000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 432200000.0,
+    "rate_hz": 2083333.0,
+    "plan": 431783000.0,
+    "choices": [
+     431783000.0,
+     432617000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 439999000.0,
+    "rate_hz": 768000.0,
+    "plan": 439845000.0,
+    "choices": [
+     439845000.0,
+     440153000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 439999000.0,
+    "rate_hz": 1344000.0,
+    "plan": 439730000.0,
+    "choices": [
+     439730000.0,
+     440268000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 439999000.0,
+    "rate_hz": 2083333.0,
+    "plan": 439582000.0,
+    "choices": [
+     439582000.0,
+     440416000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 440000000.0,
+    "rate_hz": 768000.0,
+    "plan": 439846000.0,
+    "choices": [
+     439846000.0,
+     440154000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 440000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 439731000.0,
+    "choices": [
+     439731000.0,
+     440269000.0
+    ]
+   },
+   {
+    "band": "70cm",
+    "hz": 440000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 439583000.0,
+    "choices": [
+     439583000.0,
+     440417000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240000000.0,
+    "rate_hz": 768000.0,
+    "plan": 1240154000.0,
+    "choices": [
+     1240154000.0,
+     1239846000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 1240269000.0,
+    "choices": [
+     1240269000.0,
+     1239731000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 1240417000.0,
+    "choices": [
+     1240417000.0,
+     1239583000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240100000.0,
+    "rate_hz": 768000.0,
+    "plan": 1240254000.0,
+    "choices": [
+     1240254000.0,
+     1239946000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240100000.0,
+    "rate_hz": 1344000.0,
+    "plan": 1240369000.0,
+    "choices": [
+     1240369000.0,
+     1239831000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1240100000.0,
+    "rate_hz": 2083333.0,
+    "plan": 1240517000.0,
+    "choices": [
+     1240517000.0,
+     1239683000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1296200000.0,
+    "rate_hz": 768000.0,
+    "plan": 1296046000.0,
+    "choices": [
+     1296046000.0,
+     1296354000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1296200000.0,
+    "rate_hz": 1344000.0,
+    "plan": 1295931000.0,
+    "choices": [
+     1295931000.0,
+     1296469000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1296200000.0,
+    "rate_hz": 2083333.0,
+    "plan": 1295783000.0,
+    "choices": [
+     1295783000.0,
+     1296617000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1299999000.0,
+    "rate_hz": 768000.0,
+    "plan": 1299845000.0,
+    "choices": [
+     1299845000.0,
+     1300153000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1299999000.0,
+    "rate_hz": 1344000.0,
+    "plan": 1299730000.0,
+    "choices": [
+     1299730000.0,
+     1300268000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1299999000.0,
+    "rate_hz": 2083333.0,
+    "plan": 1299582000.0,
+    "choices": [
+     1299582000.0,
+     1300416000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1300000000.0,
+    "rate_hz": 768000.0,
+    "plan": 1299846000.0,
+    "choices": [
+     1299846000.0,
+     1300154000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1300000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 1299731000.0,
+    "choices": [
+     1299731000.0,
+     1300269000.0
+    ]
+   },
+   {
+    "band": "23cm",
+    "hz": 1300000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 1299583000.0,
+    "choices": [
+     1299583000.0,
+     1300417000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300000000.0,
+    "rate_hz": 768000.0,
+    "plan": 2300154000.0,
+    "choices": [
+     2300154000.0,
+     2299846000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 2300269000.0,
+    "choices": [
+     2300269000.0,
+     2299731000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 2300417000.0,
+    "choices": [
+     2300417000.0,
+     2299583000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300100000.0,
+    "rate_hz": 768000.0,
+    "plan": 2300254000.0,
+    "choices": [
+     2300254000.0,
+     2299946000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300100000.0,
+    "rate_hz": 1344000.0,
+    "plan": 2300369000.0,
+    "choices": [
+     2300369000.0,
+     2299831000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2300100000.0,
+    "rate_hz": 2083333.0,
+    "plan": 2300517000.0,
+    "choices": [
+     2300517000.0,
+     2299683000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2320200000.0,
+    "rate_hz": 768000.0,
+    "plan": 2320046000.0,
+    "choices": [
+     2320046000.0,
+     2320354000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2320200000.0,
+    "rate_hz": 1344000.0,
+    "plan": 2319931000.0,
+    "choices": [
+     2319931000.0,
+     2320469000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2320200000.0,
+    "rate_hz": 2083333.0,
+    "plan": 2319783000.0,
+    "choices": [
+     2319783000.0,
+     2320617000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2449999000.0,
+    "rate_hz": 768000.0,
+    "plan": 2449845000.0,
+    "choices": [
+     2449845000.0,
+     2450153000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2449999000.0,
+    "rate_hz": 1344000.0,
+    "plan": 2449730000.0,
+    "choices": [
+     2449730000.0,
+     2450268000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2449999000.0,
+    "rate_hz": 2083333.0,
+    "plan": 2449582000.0,
+    "choices": [
+     2449582000.0,
+     2450416000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2450000000.0,
+    "rate_hz": 768000.0,
+    "plan": 2449846000.0,
+    "choices": [
+     2449846000.0,
+     2450154000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2450000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 2449731000.0,
+    "choices": [
+     2449731000.0,
+     2450269000.0
+    ]
+   },
+   {
+    "band": "13cm",
+    "hz": 2450000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 2449583000.0,
+    "choices": [
+     2449583000.0,
+     2450417000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 768000.0,
+    "plan": 70154000.0,
+    "choices": [
+     70154000.0,
+     69846000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 70269000.0,
+    "choices": [
+     70269000.0,
+     69731000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 70417000.0,
+    "choices": [
+     70417000.0,
+     69583000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70100000.0,
+    "rate_hz": 768000.0,
+    "plan": 70254000.0,
+    "choices": [
+     70254000.0,
+     69946000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70100000.0,
+    "rate_hz": 1344000.0,
+    "plan": 70369000.0,
+    "choices": [
+     70369000.0,
+     69831000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70100000.0,
+    "rate_hz": 2083333.0,
+    "plan": 70517000.0,
+    "choices": [
+     70517000.0,
+     69683000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 768000.0,
+    "plan": 70154000.0,
+    "choices": [
+     70154000.0,
+     69846000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 70269000.0,
+    "choices": [
+     70269000.0,
+     69731000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 70000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 70417000.0,
+    "choices": [
+     70417000.0,
+     69583000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 5999999000.0,
+    "rate_hz": 768000.0,
+    "plan": 5999845000.0,
+    "choices": [
+     5999845000.0,
+     6000153000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 5999999000.0,
+    "rate_hz": 1344000.0,
+    "plan": 5999730000.0,
+    "choices": [
+     5999730000.0,
+     6000268000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 5999999000.0,
+    "rate_hz": 2083333.0,
+    "plan": 5999582000.0,
+    "choices": [
+     5999582000.0,
+     6000416000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 6000000000.0,
+    "rate_hz": 768000.0,
+    "plan": 5999846000.0,
+    "choices": [
+     5999846000.0,
+     6000154000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 6000000000.0,
+    "rate_hz": 1344000.0,
+    "plan": 5999731000.0,
+    "choices": [
+     5999731000.0,
+     6000269000.0
+    ]
+   },
+   {
+    "band": "general",
+    "hz": 6000000000.0,
+    "rate_hz": 2083333.0,
+    "plan": 5999583000.0,
+    "choices": [
+     5999583000.0,
+     6000417000.0
+    ]
+   }
+  ],
+  "fits": [
+   {
+    "hz": 144300000.0,
+    "lo": 144031000.0,
+    "rate_hz": 1344000.0,
+    "guard_hz": 20000.0,
+    "fits": true
+   },
+   {
+    "hz": 144300000.0,
+    "lo": 144290000.0,
+    "rate_hz": 1344000.0,
+    "guard_hz": 20000.0,
+    "fits": false
+   },
+   {
+    "hz": 144300000.0,
+    "lo": 143793000.0,
+    "rate_hz": 1344000.0,
+    "guard_hz": 20000.0,
+    "fits": true
+   },
+   {
+    "hz": 144300000.0,
+    "lo": 143808600.0,
+    "rate_hz": 1344000.0,
+    "guard_hz": 20000.0,
+    "fits": true
+   },
+   {
+    "hz": 144300000.0,
+    "lo": 144280000.0,
+    "rate_hz": 1344000.0,
+    "guard_hz": 20000.0,
+    "fits": true
+   },
+   {
+    "hz": 432200000.0,
+    "lo": 432046400.0,
+    "rate_hz": 768000.0,
+    "guard_hz": 20000.0,
+    "fits": true
+   }
+  ],
+  "labels": [
+   "2m (144 bis 146 MHz)",
+   "70cm (430 bis 440 MHz)",
+   "23cm (1240 bis 1300 MHz)",
+   "13cm (2300 bis 2450 MHz)",
+   "general (70 bis 6000 MHz)"
+  ],
+  "known": "2m (144 bis 146 MHz), 70cm (430 bis 440 MHz), 23cm (1240 bis 1300 MHz), 13cm (2300 bis 2450 MHz)",
+  "receive_range": "direkt von 70 MHz bis 6 GHz (ein AD9363 ab Werk von 325 MHz bis 3,8 GHz)",
+  "occupied": {
+   "USB": [
+    0.0,
+    3000.0
+   ],
+   "LSB": [
+    -3000.0,
+    0.0
+   ],
+   "CW": [
+    -250.0,
+    250.0
+   ],
+   "AM": [
+    -4000.0,
+    4000.0
+   ],
+   "FM": [
+    -8000.0,
+    8000.0
+   ],
+   "RADE": [
+    0.0,
+    3000.0
+   ],
+   "XYZ": [
+    -3000.0,
+    3000.0
+   ]
+  }
+ },
+ "constants": {
+  "PTT_OFF_DBM": -40.0,
+  "TX_IDLE_HARDWAREGAIN_DB": -40.0,
+  "TX_BUFFER_MS_MIN": 60.0,
+  "TX_BUFFER_MS_MAX": 500.0,
+  "TX_FEED_RESERVE_MS_MIN": 0.0,
+  "TX_FEED_RESERVE_MS_MAX": 500.0,
+  "TX_BLOCK_SAMPLES_CHOICES": [
+   8192,
+   16384,
+   32768,
+   65536
+  ],
+  "PTT_OUTPUTS": [
+   "power",
+   "gpo",
+   "mio"
+  ],
+  "KNOWN_URI_SCHEMES": [
+   "ip:",
+   "usb:",
+   "local:",
+   "serial:",
+   "fake:",
+   "replay:"
+  ],
+  "BEACON_PLL_MIN_HZ": 5.0,
+  "BEACON_PLL_MAX_HZ": 300.0,
+  "RELAY_FLOOR_HARDWAREGAIN_DB": -40.0
+ },
+ "beacons": [
+  {
+   "key": "lower",
+   "name": "Untere Bake",
+   "downlink_hz": 10489500000,
+   "bandwidth_hz": 0.0,
+   "allocated_low_hz": 10489500000,
+   "allocated_high_hz": 10489505000
+  },
+  {
+   "key": "middle",
+   "name": "Mittlere Bake (Telemetrie)",
+   "downlink_hz": 10489750000,
+   "bandwidth_hz": 800.0,
+   "allocated_low_hz": 10489745000,
+   "allocated_high_hz": 10489755000
+  },
+  {
+   "key": "multimedia",
+   "name": "Multimedia-Bake",
+   "downlink_hz": 10489993500,
+   "bandwidth_hz": 2700.0,
+   "allocated_low_hz": 10489992150,
+   "allocated_high_hz": 10489994850
+  },
+  {
+   "key": "upper",
+   "name": "Obere Bake",
+   "downlink_hz": 10490000000,
+   "bandwidth_hz": 0.0,
+   "allocated_low_hz": 10489990000,
+   "allocated_high_hz": 10490000000
+  }
+ ],
+ "rx_lo_plans": [
+  {
+   "rate_hz": 600000.0,
+   "side": "auto",
+   "plan": {
+    "error": "Abtastrate 0.600 MS/s reicht nicht: der belegte Bereich (500 kHz) braucht mindestens 0.625 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 600000.0,
+   "side": "below",
+   "plan": {
+    "error": "Abtastrate 0.600 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 600000.0,
+   "side": "above",
+   "plan": {
+    "error": "Abtastrate 0.600 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 600000.0,
+   "side": "inside",
+   "plan": {
+    "error": "Abtastrate 0.600 MS/s reicht nicht: der belegte Bereich (500 kHz) braucht mindestens 0.625 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 739786300.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "below",
+   "plan": {
+    "error": "Abtastrate 0.768 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "above",
+   "plan": {
+    "error": "Abtastrate 0.768 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 739786300.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 739824700.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "below",
+   "plan": {
+    "error": "Abtastrate 0.960 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "above",
+   "plan": {
+    "error": "Abtastrate 0.960 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 739824700.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 740023800.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "below",
+   "plan": {
+    "error": "Abtastrate 1.344 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "above",
+   "plan": {
+    "error": "Abtastrate 1.344 MS/s reicht nicht: der belegte Bereich (500 kHz) und ein LO 50 kHz daneben braucht mindestens 1.375 MS/s (nutzbar 80% der Rate)"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 740023800.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 1500000.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1500000.0,
+   "side": "below",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1500000.0,
+   "side": "above",
+   "plan": {
+    "lo_hz": 740050000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 1500000.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 740055000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "below",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "above",
+   "plan": {
+    "lo_hz": 740050000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 740171666.6,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  },
+  {
+   "rate_hz": 3072000.0,
+   "side": "auto",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 3072000.0,
+   "side": "below",
+   "plan": {
+    "lo_hz": 739450000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 3072000.0,
+   "side": "above",
+   "plan": {
+    "lo_hz": 740050000.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 3072000.0,
+   "side": "inside",
+   "plan": {
+    "lo_hz": 740369400.0,
+    "span_low_hz": 739500000.0,
+    "span_high_hz": 740000000.0,
+    "side": "inside"
+   }
+  }
+ ],
+ "tx_lo_plans": [
+  {
+   "rate_hz": 768000.0,
+   "side": "auto",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400287200.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "below",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400287200.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "above",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400207800.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "auto",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400287200.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "below",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400287200.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "above",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "error": "Uplink 2400.050000 MHz liegt nicht in dem Bereich, den ein LO above erreicht (2400.207800 bis 2400.490000 MHz)"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "auto",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400207800.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "below",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400287200.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "above",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400207800.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "auto",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400207800.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "below",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "error": "Uplink 2400.450000 MHz liegt nicht in dem Bereich, den ein LO below erreicht (2400.005000 bis 2400.287200 MHz)"
+   }
+  },
+  {
+   "rate_hz": 768000.0,
+   "side": "above",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400207800.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "auto",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400364000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "below",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400364000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "above",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400131000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "auto",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400364000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "below",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400364000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "above",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "error": "Uplink 2400.050000 MHz liegt nicht in dem Bereich, den ein LO above erreicht (2400.131000 bis 2400.490000 MHz)"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "auto",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400131000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "below",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400364000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "above",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400131000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "auto",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400131000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "below",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "error": "Uplink 2400.450000 MHz liegt nicht in dem Bereich, den ein LO below erreicht (2400.005000 bis 2400.364000 MHz)"
+   }
+  },
+  {
+   "rate_hz": 960000.0,
+   "side": "above",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400131000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "auto",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "below",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "above",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "auto",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "below",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "above",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "auto",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "below",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "above",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "auto",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "below",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 1344000.0,
+   "side": "above",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "auto",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "below",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "above",
+   "uplink_hz": null,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "auto",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "below",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "above",
+   "uplink_hz": 2400050000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "auto",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "below",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "above",
+   "uplink_hz": 2400250000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "auto",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "below",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2399980000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "below"
+   }
+  },
+  {
+   "rate_hz": 2083333.0,
+   "side": "above",
+   "uplink_hz": 2400450000.0,
+   "plan": {
+    "lo_hz": 2400515000.0,
+    "span_low_hz": 2400005000.0,
+    "span_high_hz": 2400490000.0,
+    "side": "above"
+   }
+  }
+ ],
+ "fir": [
+  {
+   "rate_hz": 520834.0,
+   "tx_gain_db": -6,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 520834 Hz\n# Durchlass 208334 Hz, Sperrbereich ab 312500 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN -6 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 520834.0,
+   "tx_gain_db": 0,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 520834 Hz\n# Durchlass 208334 Hz, Sperrbereich ab 312500 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN 0 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 600000.0,
+   "tx_gain_db": -6,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 600000 Hz\n# Durchlass 240000 Hz, Sperrbereich ab 360000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN -6 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 600000.0,
+   "tx_gain_db": 0,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 600000 Hz\n# Durchlass 240000 Hz, Sperrbereich ab 360000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN 0 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 768000.0,
+   "tx_gain_db": -6,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 768000 Hz\n# Durchlass 307200 Hz, Sperrbereich ab 460800 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN -6 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 768000.0,
+   "tx_gain_db": 0,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 768000 Hz\n# Durchlass 307200 Hz, Sperrbereich ab 460800 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN 0 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 960000.0,
+   "tx_gain_db": -6,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 960000 Hz\n# Durchlass 384000 Hz, Sperrbereich ab 576000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN -6 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 960000.0,
+   "tx_gain_db": 0,
+   "factor": 4,
+   "coefficients": [
+    0,
+    -1,
+    -2,
+    -1,
+    1,
+    4,
+    6,
+    3,
+    -4,
+    -11,
+    -13,
+    -7,
+    8,
+    23,
+    26,
+    13,
+    -15,
+    -41,
+    -48,
+    -23,
+    26,
+    70,
+    80,
+    37,
+    -42,
+    -113,
+    -126,
+    -58,
+    65,
+    173,
+    192,
+    88,
+    -97,
+    -258,
+    -283,
+    -129,
+    141,
+    373,
+    408,
+    185,
+    -202,
+    -533,
+    -582,
+    -263,
+    287,
+    758,
+    829,
+    376,
+    -413,
+    -1095,
+    -1207,
+    -553,
+    615,
+    1659,
+    1868,
+    879,
+    -1011,
+    -2853,
+    -3409,
+    -1742,
+    2256,
+    7666,
+    12824,
+    15964,
+    15964,
+    12824,
+    7666,
+    2256,
+    -1742,
+    -3409,
+    -2853,
+    -1011,
+    879,
+    1868,
+    1659,
+    615,
+    -553,
+    -1207,
+    -1095,
+    -413,
+    376,
+    829,
+    758,
+    287,
+    -263,
+    -582,
+    -533,
+    -202,
+    185,
+    408,
+    373,
+    141,
+    -129,
+    -283,
+    -258,
+    -97,
+    88,
+    192,
+    173,
+    65,
+    -58,
+    -126,
+    -113,
+    -42,
+    37,
+    80,
+    70,
+    26,
+    -23,
+    -48,
+    -41,
+    -15,
+    13,
+    26,
+    23,
+    8,
+    -7,
+    -13,
+    -11,
+    -4,
+    3,
+    6,
+    4,
+    1,
+    -1,
+    -2,
+    -1,
+    0
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 4, 960000 Hz\n# Durchlass 384000 Hz, Sperrbereich ab 576000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 4\nTX 3 GAIN 0 INT 4\n0,0\n-1,-1\n-2,-2\n-1,-1\n1,1\n4,4\n6,6\n3,3\n-4,-4\n-11,-11\n-13,-13\n-7,-7\n8,8\n23,23\n26,26\n13,13\n-15,-15\n-41,-41\n-48,-48\n-23,-23\n26,26\n70,70\n80,80\n37,37\n-42,-42\n-113,-113\n-126,-126\n-58,-58\n65,65\n173,173\n192,192\n88,88\n-97,-97\n-258,-258\n-283,-283\n-129,-129\n141,141\n373,373\n408,408\n185,185\n-202,-202\n-533,-533\n-582,-582\n-263,-263\n287,287\n758,758\n829,829\n376,376\n-413,-413\n-1095,-1095\n-1207,-1207\n-553,-553\n615,615\n1659,1659\n1868,1868\n879,879\n-1011,-1011\n-2853,-2853\n-3409,-3409\n-1742,-1742\n2256,2256\n7666,7666\n12824,12824\n15964,15964\n15964,15964\n12824,12824\n7666,7666\n2256,2256\n-1742,-1742\n-3409,-3409\n-2853,-2853\n-1011,-1011\n879,879\n1868,1868\n1659,1659\n615,615\n-553,-553\n-1207,-1207\n-1095,-1095\n-413,-413\n376,376\n829,829\n758,758\n287,287\n-263,-263\n-582,-582\n-533,-533\n-202,-202\n185,185\n408,408\n373,373\n141,141\n-129,-129\n-283,-283\n-258,-258\n-97,-97\n88,88\n192,192\n173,173\n65,65\n-58,-58\n-126,-126\n-113,-113\n-42,-42\n37,37\n80,80\n70,70\n26,26\n-23,-23\n-48,-48\n-41,-41\n-15,-15\n13,13\n26,26\n23,23\n8,8\n-7,-7\n-13,-13\n-11,-11\n-4,-4\n3,3\n6,6\n4,4\n1,1\n-1,-1\n-2,-2\n-1,-1\n0,0\n"
+  },
+  {
+   "rate_hz": 1344000.0,
+   "tx_gain_db": -6,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 1344000 Hz\n# Durchlass 537600 Hz, Sperrbereich ab 806400 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN -6 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  },
+  {
+   "rate_hz": 1344000.0,
+   "tx_gain_db": 0,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 1344000 Hz\n# Durchlass 537600 Hz, Sperrbereich ab 806400 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN 0 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  },
+  {
+   "rate_hz": 1500000.0,
+   "tx_gain_db": -6,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 1500000 Hz\n# Durchlass 600000 Hz, Sperrbereich ab 900000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN -6 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  },
+  {
+   "rate_hz": 1500000.0,
+   "tx_gain_db": 0,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 1500000 Hz\n# Durchlass 600000 Hz, Sperrbereich ab 900000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN 0 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  },
+  {
+   "rate_hz": 2000000.0,
+   "tx_gain_db": -6,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 2000000 Hz\n# Durchlass 800000 Hz, Sperrbereich ab 1200000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN -6 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  },
+  {
+   "rate_hz": 2000000.0,
+   "tx_gain_db": 0,
+   "factor": 2,
+   "coefficients": [
+    -1,
+    -1,
+    1,
+    2,
+    -3,
+    -3,
+    4,
+    6,
+    -7,
+    -8,
+    10,
+    12,
+    -15,
+    -17,
+    20,
+    24,
+    -27,
+    -32,
+    36,
+    42,
+    -47,
+    -54,
+    61,
+    69,
+    -77,
+    -86,
+    97,
+    108,
+    -120,
+    -133,
+    147,
+    162,
+    -179,
+    -197,
+    217,
+    238,
+    -261,
+    -286,
+    313,
+    342,
+    -373,
+    -408,
+    445,
+    486,
+    -531,
+    -580,
+    635,
+    695,
+    -762,
+    -838,
+    924,
+    1022,
+    -1136,
+    -1270,
+    1430,
+    1625,
+    -1868,
+    -2184,
+    2609,
+    3218,
+    -4168,
+    -5867,
+    9813,
+    29494,
+    29494,
+    9813,
+    -5867,
+    -4168,
+    3218,
+    2609,
+    -2184,
+    -1868,
+    1625,
+    1430,
+    -1270,
+    -1136,
+    1022,
+    924,
+    -838,
+    -762,
+    695,
+    635,
+    -580,
+    -531,
+    486,
+    445,
+    -408,
+    -373,
+    342,
+    313,
+    -286,
+    -261,
+    238,
+    217,
+    -197,
+    -179,
+    162,
+    147,
+    -133,
+    -120,
+    108,
+    97,
+    -86,
+    -77,
+    69,
+    61,
+    -54,
+    -47,
+    42,
+    36,
+    -32,
+    -27,
+    24,
+    20,
+    -17,
+    -15,
+    12,
+    10,
+    -8,
+    -7,
+    6,
+    4,
+    -3,
+    -3,
+    2,
+    1,
+    -1,
+    -1
+   ],
+   "text": "# plutotrx: 128 Koeffizienten, Faktor 2, 2000000 Hz\n# Durchlass 800000 Hz, Sperrbereich ab 1200000 Hz\n# tx,rx\nRX 3 GAIN -6 DEC 2\nTX 3 GAIN 0 INT 2\n-1,-1\n-1,-1\n1,1\n2,2\n-3,-3\n-3,-3\n4,4\n6,6\n-7,-7\n-8,-8\n10,10\n12,12\n-15,-15\n-17,-17\n20,20\n24,24\n-27,-27\n-32,-32\n36,36\n42,42\n-47,-47\n-54,-54\n61,61\n69,69\n-77,-77\n-86,-86\n97,97\n108,108\n-120,-120\n-133,-133\n147,147\n162,162\n-179,-179\n-197,-197\n217,217\n238,238\n-261,-261\n-286,-286\n313,313\n342,342\n-373,-373\n-408,-408\n445,445\n486,486\n-531,-531\n-580,-580\n635,635\n695,695\n-762,-762\n-838,-838\n924,924\n1022,1022\n-1136,-1136\n-1270,-1270\n1430,1430\n1625,1625\n-1868,-1868\n-2184,-2184\n2609,2609\n3218,3218\n-4168,-4168\n-5867,-5867\n9813,9813\n29494,29494\n29494,29494\n9813,9813\n-5867,-5867\n-4168,-4168\n3218,3218\n2609,2609\n-2184,-2184\n-1868,-1868\n1625,1625\n1430,1430\n-1270,-1270\n-1136,-1136\n1022,1022\n924,924\n-838,-838\n-762,-762\n695,695\n635,635\n-580,-580\n-531,-531\n486,486\n445,445\n-408,-408\n-373,-373\n342,342\n313,313\n-286,-286\n-261,-261\n238,238\n217,217\n-197,-197\n-179,-179\n162,162\n147,147\n-133,-133\n-120,-120\n108,108\n97,97\n-86,-86\n-77,-77\n69,69\n61,61\n-54,-54\n-47,-47\n42,42\n36,36\n-32,-32\n-27,-27\n24,24\n20,20\n-17,-17\n-15,-15\n12,12\n10,10\n-8,-8\n-7,-7\n6,6\n4,4\n-3,-3\n-3,-3\n2,2\n1,1\n-1,-1\n-1,-1\n"
+  }
+ ],
+ "uplink_veto": [
+  {
+   "downlink_hz": 10489400000.0,
+   "veto": "10489.400 MHz liegt ausserhalb des NB-Uplinks (10489.505-10489.990 MHz Downlink)"
+  },
+  {
+   "downlink_hz": 10489505000.0,
+   "veto": null
+  },
+  {
+   "downlink_hz": 10489500000.0,
+   "veto": "10489.500 MHz liegt ausserhalb des NB-Uplinks (10489.505-10489.990 MHz Downlink)"
+  },
+  {
+   "downlink_hz": 10489550000.0,
+   "veto": null
+  },
+  {
+   "downlink_hz": 10489750000.0,
+   "veto": "10489.750 MHz liegt auf der Mittlere Bake (Telemetrie)"
+  },
+  {
+   "downlink_hz": 10489752000.0,
+   "veto": null
+  },
+  {
+   "downlink_hz": 10489800000.0,
+   "veto": null
+  },
+  {
+   "downlink_hz": 10489990000.0,
+   "veto": null
+  },
+  {
+   "downlink_hz": 10489995000.0,
+   "veto": "10489.995 MHz liegt ausserhalb des NB-Uplinks (10489.505-10489.990 MHz Downlink)"
+  },
+  {
+   "downlink_hz": 10489999000.0,
+   "veto": "10489.999 MHz liegt ausserhalb des NB-Uplinks (10489.505-10489.990 MHz Downlink)"
+  }
+ ],
+ "config": [
+  {
+   "overrides": {},
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "uri": ""
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "uri": "tcp:1.2.3.4"
+   },
+   "problems": [],
+   "connection": [
+    "uri 'tcp:1.2.3.4' hat kein bekanntes Schema"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "uri": "ip:192.168.2.1"
+   },
+   "problems": [],
+   "connection": [],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": "192.168.2.1"
+  },
+  {
+   "overrides": {
+    "ptt_off_dbm": -20.0
+   },
+   "problems": [
+    "ptt_off_dbm -20.0 dBm ist kein sicherer Ruhewert (Firmware-Schwelle liegt bei -40 dBm)"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "tx_power_dbm_limit": -50.0
+   },
+   "problems": [
+    "tx_power_dbm_limit liegt unter der PTT-Schwelle, so kommt die PTT nie"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [
+    "tx_power_dbm -20.0 dBm liegt über der Grenze -50.0 dBm, gesendet wird mit der Grenze"
+   ],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -50.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "tx_buffer_ms": 5000.0
+   },
+   "problems": [
+    "tx_buffer_ms 5000 liegt nicht zwischen 60 und 500 ms"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "tx_idle_hardwaregain_db": -30.0
+   },
+   "problems": [
+    "tx_idle_hardwaregain_db -30.0 dB liegt über der PTT-Schwelle -40.0. Der Ruhezustand wäre nicht stumm"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "watchdog_s": 0.0
+   },
+   "problems": [
+    "watchdog_s muss grösser als 0 sein"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "rx_sample_rate_hz": 0.0
+   },
+   "problems": [
+    "rx_sample_rate_hz muss grösser als 0 sein"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "ptt_output": "kabel"
+   },
+   "problems": [
+    "ptt_output 'kabel' gibt es nicht. Erlaubt: power, gpo, mio, usbrelay"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "ptt_gpo_pin": 7
+   },
+   "problems": [
+    "ptt_gpo_pin 7 gibt es nicht, nur GPO0 bis GPO3"
+   ],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "ptt_output": "mio",
+    "uri": "usb:"
+   },
+   "problems": [
+    "ptt_output 'mio' braucht eine Netzadresse (uri = ip:...) für SSH"
+   ],
+   "connection": [],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "ptt_output": "mio",
+    "uri": "ip:192.168.2.1"
+   },
+   "problems": [],
+   "connection": [],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": "192.168.2.1"
+  },
+  {
+   "overrides": {
+    "tx_power_dbm": 5.0
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [
+    "tx_power_dbm 5.0 dBm liegt über der Grenze -10.0 dBm, gesendet wird mit der Grenze"
+   ],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -10.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "tx_idle_hardwaregain_db": -89.75
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [
+    "tx_idle_hardwaregain_db -89.75 dB liegt unter -40.0 dB. Mit der PlutoDVB2-Firmware schaltet der PTT-Kontakt dann nicht mit: Der Sender bleibt stumm und die Endstufe wird nie getastet"
+   ],
+   "idle_hardwaregain": -89.75,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "callsign": "dl1egl"
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "callsign": "DL1EGL/P"
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')",
+    "callsign: Rufzeichen 'DL1EGL/P' enthält '/' - in einem MQTT-Thema ist das Struktur, keine Angabe. Ein Zusatz wie '/P' kann nicht in die Baumwurzel"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "reference_beacon": "upper"
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')",
+    "reference_beacon 'upper': synchronisiert wird nur auf Mittlere Bake (Telemetrie) ('middle')"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "reference_beacon": "gibtsnicht"
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')",
+    "\"unbekannte Bake: 'gibtsnicht' (bekannt: ['lower', 'middle', 'multimedia', 'upper'])\""
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  },
+  {
+   "overrides": {
+    "beacon_pll_bandwidth_hz": 1.0
+   },
+   "problems": [],
+   "connection": [
+    "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')",
+    "beacon_pll_bandwidth_hz 1 ist weder 0 (aus) noch zwischen 5 und 300 Hz"
+   ],
+   "warnings_tx_power": [],
+   "idle_hardwaregain": -40.0,
+   "clamped_tx_power_dbm": -20.0,
+   "mqtt_host": ""
+  }
+ ],
+ "callsigns": [
+  {
+   "text": "DL1EGL",
+   "normalised": "DL1EGL",
+   "problems": []
+  },
+  {
+   "text": " dl1egl ",
+   "normalised": "DL1EGL",
+   "problems": []
+  },
+  {
+   "text": "",
+   "normalised": "",
+   "problems": [
+    "Rufzeichen ist leer"
+   ]
+  },
+  {
+   "text": "DL1EGL/P",
+   "normalised": "DL1EGL/P",
+   "problems": [
+    "Rufzeichen 'DL1EGL/P' enthält '/' - in einem MQTT-Thema ist das Struktur, keine Angabe. Ein Zusatz wie '/P' kann nicht in die Baumwurzel"
+   ]
+  },
+  {
+   "text": "DL#1",
+   "normalised": "DL#1",
+   "problems": [
+    "Rufzeichen 'DL#1' enthält '#' - in einem MQTT-Thema ist das Struktur, keine Angabe. Ein Zusatz wie '/P' kann nicht in die Baumwurzel"
+   ]
+  },
+  {
+   "text": "DA0ABCDEFGHIJKLMNOP",
+   "normalised": "DA0ABCDEFGHIJKLMNOP",
+   "problems": [
+    "Rufzeichen 'DA0ABCDEFGHIJKLMNOP' ist länger als 16 Zeichen"
+   ]
+  },
+  {
+   "text": "DL-1EGL",
+   "normalised": "DL-1EGL",
+   "problems": [
+    "Rufzeichen 'DL-1EGL' enthält '-' - erlaubt sind Buchstaben und Ziffern"
+   ]
+  },
+  {
+   "text": "DLÄ1",
+   "normalised": "DLÄ1",
+   "problems": [
+    "Rufzeichen 'DLÄ1' ist nicht ASCII"
+   ]
+  },
+  {
+   "text": "F5OEO+",
+   "normalised": "F5OEO+",
+   "problems": [
+    "Rufzeichen 'F5OEO+' enthält '+' - in einem MQTT-Thema ist das Struktur, keine Angabe. Ein Zusatz wie '/P' kann nicht in die Baumwurzel"
+   ]
+  }
+ ],
+ "remote_script": "B=; for c in /sys/class/gpio/gpiochip*; do\n  [ \"$(cat $c/label)\" = zynq_gpio ] && B=$(cat $c/base); done\n[ -n \"$B\" ] || { echo \"error zynq_gpio fehlt\"; exit 1; }\nN=$((B+7)); G=/sys/class/gpio/gpio$N\n[ -d $G ] || echo $N > /sys/class/gpio/export || { echo \"error export $N\"; exit 1; }\nif [ 1 = 1 ]; then echo high > $G/direction; else echo low > $G/direction; fi\necho \"ready $N $(cat $G/value)\"\nCR=$(printf '\\r')\nwhile read -t 2 c; do\n  c=${c%$CR}\n  case \"$c\" in\n    0|1) echo $c > $G/value; echo \"v $(cat $G/value)\" ;;\n    q) break ;;\n  esac\ndone\necho 1 > $G/value\necho \"bye $(cat $G/value)\"\n",
+ "ssh_args": [
+  "-T",
+  "-i",
+  "~\\.ssh\\pluto_ecdsa",
+  "-o",
+  "BatchMode=yes",
+  "-o",
+  "StrictHostKeyChecking=accept-new",
+  "-o",
+  "UserKnownHostsFile=\\tmp\\kh",
+  "-o",
+  "ConnectTimeout=5",
+  "-o",
+  "ServerAliveInterval=1",
+  "-o",
+  "ServerAliveCountMax=3",
+  "-o",
+  "LogLevel=ERROR",
+  "root@192.168.2.1",
+  "SKRIPT"
+ ],
+ "kaiser_beta": [
+  {
+   "db": 20.0,
+   "beta": 0.0
+  },
+  {
+   "db": 40.0,
+   "beta": 3.3953210522614574
+  },
+  {
+   "db": 60.0,
+   "beta": 5.65326
+  },
+  {
+   "db": 80.0,
+   "beta": 7.85726
+  }
+ ]
+}
