@@ -407,7 +407,7 @@ Each list puts its name in front of the value, for example *Resolution coarse*. 
 that are close together but takes more computing time. **Speed** sets how
 fast the waterfall runs (*fast*, *medium*, *slow*).
 
-**Levels** decides how the waterfall spreads its colours. With *Auto* it finds them by itself: the noise stays in the dark lower part of the colour map and keeps its fine gradations, signals become bright. With *Ref/Range* it uses ref. level and range like the spectrum, as SDR# does. These two sliders then set the waterfall as well.
+**Levels** decides how the waterfall spreads its colours. With *Auto* it finds them by itself: the noise stays in the dark lower part of the colour map and keeps its fine gradations, signals become bright. With *Ref/Range* it uses ref. level and range like the spectrum, as SDR# does. These two sliders then set the waterfall as well. *Levels* applies in the same way to the waterfalls in *Detail*, around the VFO and of the audio. With *Ref/Range* they follow the ref. level and range sliders of the Detail view itself.
 
 **Window** chooses the window function for the spectrum calculation: Hann,
 Blackman-Harris, Youssef-Touil or Kaiser-Bessel. Think of them as different

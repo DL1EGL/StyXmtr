@@ -605,7 +605,8 @@ RowLayout {
                             onChosen: v => root.radio.setScope("scope_speed", v)
                         }
                         // Colour map: by itself (noise in the lower part, signals bright)
-                        // or exactly ref. level and range. Applies to the screen only.
+                        // or exactly ref. level and range. Applies to the screen only:
+                        // the large waterfall, Detail and AF.
                         CtlChoice {
                             uniform: true
                             objectName: "waterfallLevelsChoice"; prefix: "Levels "
@@ -614,7 +615,7 @@ RowLayout {
                             onChosen: v => Theme.store.waterfallLevels = v
                             ToolTip.visible: levelsHover.hovered
                             ToolTip.delay: 600
-                            ToolTip.text: qsTr("Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum.")
+                            ToolTip.text: qsTr("Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum. Gilt auch für Detail und NF.")
                             HoverHandler { id: levelsHover }
                         }
                     }

@@ -426,7 +426,7 @@ Jede Auswahl nennt ihren Namen vor dem Wert, etwa *Resolution coarse*. Die Auswa
 beieinanderliegen, braucht aber mehr Rechenzeit. **Speed** stellt ein, wie
 schnell der Wasserfall läuft (*fast*, *medium*, *slow*).
 
-**Levels** legt fest, wie der Wasserfall seine Farben verteilt. Mit *Auto* sucht er sie selbst: Das Rauschen bleibt im dunklen unteren Teil der Farbskala und behält seine feinen Abstufungen, Signale werden hell. Mit *Ref/Range* nimmt er Ref.-Pegel und Umfang wie das Spektrum, so wie SDR# es macht. Dann stellst du mit diesen beiden Reglern auch den Wasserfall ein.
+**Levels** legt fest, wie der Wasserfall seine Farben verteilt. Mit *Auto* sucht er sie selbst: Das Rauschen bleibt im dunklen unteren Teil der Farbskala und behält seine feinen Abstufungen, Signale werden hell. Mit *Ref/Range* nimmt er Ref.-Pegel und Umfang wie das Spektrum, so wie SDR# es macht. Dann stellst du mit diesen beiden Reglern auch den Wasserfall ein. *Levels* gilt genauso für die Wasserfälle in *Detail*, um den VFO und für den Ton. Mit *Ref/Range* richten sie sich dort nach den eigenen Reglern Ref.-Pegel und Umfang der Detailansicht.
 
 **Window** wählt die Fensterfunktion für die Spektrumberechnung: Hann,
 Blackman-Harris, Youssef-Touil oder Kaiser-Bessel. Man kann sie sich wie

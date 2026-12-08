@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: „Levels“ gilt auch für Detail und NF
+
+- **Was**: Die Wasserfälle der Detailansicht (ZF um den VFO, NF samt Spektrogramm) führen ihre Farben wie der große Wasserfall nach: Boden 2 dB unter dem Rauschen, Decke mindestens 25 dB darüber, statt 12 von 160 Stufen. „Levels Ref/Range“ schaltet die Nachführung dort ab, dann gelten Ref.-Pegel und Umfang der Detailansicht. Der Tooltip von „Levels“ sagt das. Beschrieben in 5.3 und 5.7. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Detail und NF hatten dieselben groben Sprünge im Rauschen.
+
 ## 08.12.2026: Auswahl „Zoom“ im Bereich Bandscope entfernt
 
 - **Was**: Die Auswahl „Zoom“ unter Colors in der Gruppe Bandscope ist weg. Die Zoomstufe wird nur noch in der Liste „Modus“ gewählt (FIX x2 bis FIX x16). Beschrieben in 5.10 und in der Beschreibung der Bandscope-Spalten. Kein neues Token, keine neue Komponente.

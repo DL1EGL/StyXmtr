@@ -63,6 +63,10 @@ class TraceItem : public QQuickPaintedItem {
     // Colour tracking of the waterfall per frame (PlutoTRX: Detail 0.06); 0 = off
     // (beacon waterfall: the levels apply directly).
     Q_PROPERTY(double adaptRate MEMBER adaptRate_ NOTIFY styleChanged)
+    // With colour tracking: true follows noise and signals (floor 2 dB below the
+    // noise, ceiling at least 25 dB above), false spans bottomDb to bottomDb +
+    // rangeDb like the curve.
+    Q_PROPERTY(bool autoLevels READ autoLevels WRITE setAutoLevels NOTIFY styleChanged)
     // Number of the frame (Detail view: if_seq/audio_seq); -1 = none, then a
     // frame counts as new when the values change. With a number, an identical
     // frame counts too: silence in RADE delivers many identical frames, and
@@ -78,6 +82,10 @@ public:
     void setFrame(double frame);
     QString colors() const { return colors_; }
     void setColors(const QString& colors);
+    bool autoLevels() const { return autoLevels_; }
+    // Colour level 0..255 of a stored row (age 0 = newest) and column; -1 outside.
+    int historyStage(int age, int column) const;
+    void setAutoLevels(bool on);
     int rows() const { return rows_; }
     // How many rows the last frame showed: one per device pixel of the height.
     int shownRows() const { return shownRows_; }
@@ -137,6 +145,7 @@ private:
     double adaptFloor_ = 0.0;   // fractions 0..1
     double adaptCeiling_ = 1.0;
     bool adaptFresh_ = true;
+    bool autoLevels_ = true;
 };
 
 // The AF as a waveform like an oscilloscope: per column minimum and maximum

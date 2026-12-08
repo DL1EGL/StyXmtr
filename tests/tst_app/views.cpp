@@ -1,6 +1,8 @@
 // tst_app: Trace, spectrogram and waveform views, bulletins and web pages.
 #include "tst_app.h"
 
+#include <QSet>
+
 // Detail and beacon sync like the large waterfall: one row per pixel of height -
 // taller means more rows, not stretched.
 void TstApp::traceRowsFollowHeight() {
@@ -38,6 +40,46 @@ void TstApp::traceRowsFollowHeight() {
     quiet.setPoints(QByteArray(400, char(0))); // the same image requested once more
     QCoreApplication::processEvents();
     QCOMPARE(quiet.rows(), 5);
+}
+
+// Detail and AF follow Bandscope > Levels as well. Auto: noise a few dB wide stays in
+// the lower part of the map with all its gradations. Fixed: bottomDb to bottomDb +
+// rangeDb, like the curve.
+void TstApp::traceLevels() {
+    app::TraceItem trace;
+    trace.setSize(QSizeF(400, 200));
+    trace.setProperty("dbBase", -130.0);
+    trace.setProperty("dbStep", 0.5);
+    trace.setProperty("bottomDb", -130.0);
+    trace.setProperty("rangeDb", 60.0);
+    trace.setProperty("adaptRate", 0.06);
+    // Noise around -110 dB (level 40), spread +-2 dB.
+    QByteArray noise(400, char(0));
+    for (int i = 0; i < noise.size(); ++i) {
+        noise[i] = char(40 + (i * 37) % 9 - 4);
+    }
+    for (int n = 0; n < 80; ++n) {
+        trace.setFrame(double(n));
+        trace.setPoints(noise);
+        QCoreApplication::processEvents();
+    }
+    QSet<int> stages;
+    int high = 0;
+    for (int c = 0; c < noise.size(); ++c) {
+        const int stage = trace.historyStage(0, c);
+        QVERIFY(stage >= 0);
+        stages.insert(stage);
+        high = std::max(high, stage);
+    }
+    QVERIFY2(high <= 96, qPrintable(QString::number(high))); // lower part of 0..255
+    QCOMPARE(stages.size(), 9);
+
+    trace.setProperty("autoLevels", false);
+    trace.setFrame(1000.0);
+    trace.setPoints(noise);
+    QCoreApplication::processEvents();
+    // -110 dB on -130..-70: a third of the scale.
+    QCOMPARE(trace.historyStage(0, 4), int(std::lround((40 * 0.5) / 60.0 * 255.0)));
 }
 
 // Colour scheme Bandscope > Colors: Heat also recolours the rows already in the

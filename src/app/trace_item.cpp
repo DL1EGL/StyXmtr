@@ -60,6 +60,25 @@ void TraceItem::setColors(const QString& colors) {
     recolor();
 }
 
+void TraceItem::setAutoLevels(bool on) {
+    if (on == autoLevels_) {
+        return;
+    }
+    autoLevels_ = on;
+    adaptFresh_ = true; // back to Auto: settle at once on the next frame
+    Q_EMIT styleChanged();
+}
+
+int TraceItem::historyStage(int age, int column) const {
+    const int width = history_.width();
+    if (age < 0 || age >= rows_ || column < 0 || column >= width ||
+        stages_.size() != std::size_t(width) * kHistoryRows) {
+        return -1;
+    }
+    const int row = (next_ + age) % kHistoryRows;
+    return stages_[std::size_t(row) * std::size_t(width) + std::size_t(column)];
+}
+
 void TraceItem::recolor() {
     buildPalette();
     if (!history_.isNull() && stages_.size() == std::size_t(history_.width()) * kHistoryRows) {
@@ -145,21 +164,26 @@ void TraceItem::commitRow() {
     for (int i = 0; i < width; ++i) {
         stages[std::size_t(i)] = fractionOf(static_cast<unsigned char>(points_[i]));
     }
-    if (adaptRate_ > 0.0) {
-        // Colour tracking like PlutoTRX DetailView: 10 % and 99 % quantile,
-        // minimum span 12 of 160 levels; the first frame directly.
+    if (adaptRate_ > 0.0 && autoLevels_) {
+        // Colour tracking: floor and ceiling follow the 10 % and 99 % quantile,
+        // the first frame directly. On a dB scale the floor lies 2 dB below the
+        // quiet level and the ceiling at least 25 dB above the floor, so the noise
+        // keeps its gradations in the lower part of the colour map. Without a dB
+        // scale the minimum span is 12 of 160 levels, as in PlutoTRX.
         std::vector<double> sorted = stages;
         const auto at = [&sorted](double q) {
             const auto k = std::size_t(q * double(sorted.size() - 1));
             std::nth_element(sorted.begin(), sorted.begin() + std::ptrdiff_t(k), sorted.end());
             return sorted[k];
         };
-        const double quiet = at(0.10);
-        const double loud = std::max(at(0.99), quiet + 12.0 / 160.0);
+        const double perDb = dbStep_ > 0.0 ? 1.0 / std::max(rangeDb_, 1.0) : 0.0;
+        const double minSpan = dbStep_ > 0.0 ? 25.0 * perDb : 12.0 / 160.0;
+        const double quiet = at(0.10) - 2.0 * perDb;
+        const double loud = at(0.99);
         const double rate = adaptFresh_ ? 1.0 : adaptRate_;
         adaptFresh_ = false;
         adaptFloor_ += (quiet - adaptFloor_) * rate;
-        adaptCeiling_ += (loud - adaptCeiling_) * rate;
+        adaptCeiling_ += (std::max(loud, adaptFloor_ + minSpan) - adaptCeiling_) * rate;
         const double span = std::max(adaptCeiling_ - adaptFloor_, 1e-6);
         for (double& s : stages) {
             s = std::clamp((s - adaptFloor_) / span, 0.0, 1.0);

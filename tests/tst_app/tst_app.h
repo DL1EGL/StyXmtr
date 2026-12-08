@@ -358,6 +358,7 @@ private Q_SLOTS:
     void waterfallFollowsTuning();
     void waterfallHoldsPeaks();
     void waterfallLevels();
+    void traceLevels();
     void radioOpensAndFollowsCommands();
     void beaconStandsWhereItsFrequencySays();
     void mainWindowLoads();

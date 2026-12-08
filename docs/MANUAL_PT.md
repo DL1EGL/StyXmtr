@@ -413,7 +413,7 @@ Cada lista põe o seu nome antes do valor, por exemplo *Resolution coarse*. As l
 próximos, mas exige mais cálculo. **Speed** define a velocidade da cascata
 (*fast*, *medium*, *slow*).
 
-**Levels** decide como a cascata distribui as cores. Com *Auto* encontra-as sozinha: o ruído fica na parte de baixo e escura da escala de cores e mantém as suas gradações finas, os sinais ficam claros. Com *Ref/Range* usa o nível de referência e a amplitude como o espetro, tal como o SDR#. Esses dois controlos passam então a ajustar também a cascata.
+**Levels** decide como a cascata distribui as cores. Com *Auto* encontra-as sozinha: o ruído fica na parte de baixo e escura da escala de cores e mantém as suas gradações finas, os sinais ficam claros. Com *Ref/Range* usa o nível de referência e a amplitude como o espetro, tal como o SDR#. Esses dois controlos passam então a ajustar também a cascata. *Levels* vale da mesma forma para as cascatas de *Detail*, em torno do VFO e do áudio. Com *Ref/Range* seguem aí os próprios controlos de nível de referência e amplitude da vista Detail.
 
 **Window** escolhe a função de janela para o cálculo do espetro: Hann,
 Blackman-Harris, Youssef-Touil ou Kaiser-Bessel. Pense nelas como lentes
