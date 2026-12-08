@@ -1511,6 +1511,9 @@ window or under *Settings > Registration*. The key never expires, and StyXmtr
 checks it without the internet. A key for LogRunner (`LR1-`) does not fit
 here, StyXmtr needs its own.
 
+Registration costs nothing and puts you under no obligation. We only use it to
+find out who uses StyXmtr. The *Registration* page says so at the top, too.
+
 
 ## 12. Tools
 

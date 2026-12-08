@@ -1525,6 +1525,9 @@ em *Definições > Registo*. A chave não expira, e o StyXmtr verifica-a sem
 internet. Uma chave do LogRunner (`LR1-`) não serve aqui, o StyXmtr precisa
 da sua.
 
+O registo não custa nada e não o obriga a nada. Só o usamos para saber quem
+utiliza o StyXmtr. É o que diz também o topo da página *Registo*.
+
 
 ## 12. Ferramentas
 

@@ -581,11 +581,14 @@ RowLayout {
                         }
                         // Colour scheme for band scope, detail, AF, MM beacon and S-Plot.
                         // Applies to the screen, not to the rig: always selectable.
+                        // Default and Heat, then the own schemes by name (scope_schemes.h).
+                        // A choice whose scheme is gone shows Default, which then applies.
                         CtlChoice {
                             uniform: true
                             objectName: "scopeColorsChoice"; prefix: "Colors "
-                            options: [["default", "Default"], ["heat", "Heat"]]
-                            value: Theme.store.scopeColors
+                            options: [["default", "Default"], ["heat", "Heat"]].concat(
+                                ScopeSchemes.names.map(n => ["user:" + n, n]))
+                            value: indexOfValue(Theme.store.scopeColors) >= 0 ? Theme.store.scopeColors : "default"
                             onChosen: v => Theme.store.scopeColors = v
                         }
                         // Zoom in the large band scope: only in FIX, offering only the

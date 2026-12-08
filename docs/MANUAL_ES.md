@@ -1554,6 +1554,10 @@ de inicio o en *Ajustes > Registro*. La clave no caduca, y StyXmtr la
 comprueba sin internet. Una clave de LogRunner (`LR1-`) no sirve aquí, StyXmtr
 necesita la suya.
 
+El registro no cuesta nada y no le obliga a nada. Solo lo usamos para saber
+quién utiliza StyXmtr. Así lo dice también la parte superior de la página
+*Registro*.
+
 
 ## 12. Herramientas
 

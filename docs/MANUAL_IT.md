@@ -1556,6 +1556,10 @@ finestra iniziale o in *Impostazioni > Registrazione*. La chiave non scade, e
 StyXmtr la verifica senza internet. Una chiave per LogRunner (`LR1-`) qui non
 va bene, StyXmtr ha bisogno della propria.
 
+La registrazione non costa nulla e non La impegna a nulla. La usiamo solo per
+sapere chi usa StyXmtr. Lo dice anche la parte alta della pagina
+*Registrazione*.
+
 
 ## 12. Strumenti
 

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Eigene Farbschemata in „Colors“ (F2), Text auf der Seite Registrierung
+
+- **Was**: Die Auswahl „Colors“ im Bereich Bandscope zeigt nach Default und Heat die eigenen Farbschemata, alphabetisch und unter dem Namen, den der Anwender vergeben hat. Fehlt das gewählte Schema, zeigt die Box Default, und Default gilt. Beschrieben in 3.4. Auf der Seite „Registrierung“ der Einstellungen steht oben ein Absatz (Label `text`, umbrechend), warum man sich registriert: kostenlos, unverbindlich, nur um zu erfahren, wer StyXmtr nutzt. In fünf Sprachen übersetzt. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: F2 aus KONZEPT_StyXmtr_Farbschemata.md; den Text zur Registrierung hat er vorgegeben.
+
 ## 08.12.2026: Eigene Farbschemata, Stufe F1 (Datenschicht)
 
 - **Was**: Ein Farbschema ist jetzt ein Datensatz statt einer festen Auswahl: Farbliste in gleichem Abstand und Kurvenfarbe (`ScopePalette`, scope_colors.cpp). Default und Heat bleiben eingebaut und mischen genau wie die Tabellen `color.waterfallLut161` und `color.waterfallLutHeat161`. Eigene Schemata liegen als JSON-Dateien im Format der SDR++-Farbkarten in `~/StyXmtr/ColorSchemes/` (`ScopeSchemes`), mit frei wählbarer Kurvenfarbe; Import von SDR++-JSON und WSJT-X/JS8Call-`.pal`, Export als JSON. Die Zeitplots (LinePlot.qml) nehmen Kurve und Füllung aus dem Schema statt fest nach „heat“ zu fragen; ihre Farben stehen jetzt in scope_colors.cpp, die Quellverweise in 3.4 und gen_tokens.py sind nachgezogen. Beschrieben in 3.4 („Own color schemes“). Kein neues Token, keine neue Komponente; die Farben in den Dateien sind Daten des Anwenders.

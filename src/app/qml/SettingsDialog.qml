@@ -2177,6 +2177,14 @@ ApplicationWindow {
                 ColumnLayout {
                     width: registrationPage.availableWidth
                     spacing: 8
+                    // Why to register, above the state.
+                    Label {
+                        objectName: "registrationWhy"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.text
+                        text: qsTr("Um StyXmtr dauerhaft nutzen zu können, musst Du Dich einmalig registrieren. Die Registrierung ist komplett kostenlos und verpflichtet Dich zu nichts. Wir nutzen sie nur, um zu erfahren, wer StyXmtr verwendet. Vielen Dank, dass Du uns dabei unterstützt!")
+                    }
                     Label {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap

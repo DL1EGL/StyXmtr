@@ -1558,6 +1558,10 @@ Startfenster oder unter *Einstellungen > Registrierung* ein. Der Schlüssel gilt
 ohne Ablauf, und StyXmtr prüft ihn ohne Internet. Ein Schlüssel für LogRunner
 (`LR1-`) passt hier nicht, StyXmtr braucht seinen eigenen.
 
+Die Registrierung kostet nichts und verpflichtet Sie zu nichts. Wir nutzen sie
+nur, um zu erfahren, wer StyXmtr verwendet. Das steht auch oben auf der Seite
+*Registrierung*.
+
 
 ## 12. Werkzeuge
 

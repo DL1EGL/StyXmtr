@@ -1615,6 +1615,10 @@ Enregistrement*. La clé n'expire jamais, et StyXmtr la vérifie sans
 internet. Une clé pour LogRunner (`LR1-`) ne convient pas ici, StyXmtr a
 besoin de la sienne.
 
+L'enregistrement ne coûte rien et ne vous engage à rien. Nous l'utilisons
+uniquement pour savoir qui utilise StyXmtr. Le haut de la page
+*Enregistrement* le rappelle aussi.
+
 
 ## 12. Outils
 

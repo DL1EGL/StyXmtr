@@ -199,6 +199,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         "No device: beacons and a tone to try things out.", "Sin dispositivo: balizas y un tono para probar.",
         "Sans appareil : balises et une tonalité pour essayer.", "Senza dispositivo: beacon e un tono per provare.",
         "Sem dispositivo: faróis e um tom para experimentar."),
+    "Um StyXmtr dauerhaft nutzen zu können, musst Du Dich einmalig registrieren. Die Registrierung ist komplett kostenlos und verpflichtet Dich zu nichts. Wir nutzen sie nur, um zu erfahren, wer StyXmtr verwendet. Vielen Dank, dass Du uns dabei unterstützt!": (
+        "To keep using StyXmtr for good, you need to register once. Registration is completely free and puts you under no obligation. We only use it to find out who uses StyXmtr. Thank you for supporting us!",
+        "Para usar StyXmtr de forma permanente, tienes que registrarte una vez. El registro es totalmente gratuito y no te obliga a nada. Solo lo usamos para saber quién utiliza StyXmtr. ¡Muchas gracias por apoyarnos!",
+        "Pour utiliser StyXmtr durablement, tu dois t'enregistrer une seule fois. L'enregistrement est entièrement gratuit et ne t'engage à rien. Nous l'utilisons uniquement pour savoir qui utilise StyXmtr. Merci beaucoup de nous soutenir !",
+        "Per usare StyXmtr in modo permanente devi registrarti una sola volta. La registrazione è del tutto gratuita e non ti impegna a nulla. La usiamo solo per sapere chi usa StyXmtr. Grazie mille per il tuo sostegno!",
+        "Para usares o StyXmtr de forma permanente, tens de te registar uma única vez. O registo é totalmente gratuito e não te obriga a nada. Só o usamos para saber quem utiliza o StyXmtr. Muito obrigado pelo teu apoio!"),
     "Ohne Registrierung noch %1 Tage, bis %2.": (
         "%1 days left without registration, until %2.", "Quedan %1 días sin registro, hasta el %2.",
         "Encore %1 jours sans enregistrement, jusqu'au %2.", "Ancora %1 giorni senza registrazione, fino al %2.",

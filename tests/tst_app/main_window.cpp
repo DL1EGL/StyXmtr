@@ -920,6 +920,47 @@ void TstApp::mainWindowSideBarValues() {
                          qPrintable(box->property("displayText").toString()));
             QCOMPARE(choice->property("label").toString(), QString());
         }
+        // Colors: after Default and Heat the own schemes by name; the choice reaches
+        // the waterfall. If the scheme is deleted, the box shows Default.
+        {
+            auto* colors = window->findChild<QQuickItem*>(QStringLiteral("scopeColorsChoice"));
+            auto* box = colors->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
+            auto* store = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")
+                              ->property("store").value<QObject*>();
+            auto* waterfall = mainWindow_->waterfall;
+            const QString before = store->property("scopeColors").toString();
+            auto* schemes = app::ScopeSchemes::instance();
+            const auto values = [&] {
+                QStringList out;
+                for (const QVariant& option : colors->property("options").toList()) {
+                    out << option.toList().value(0).toString();
+                }
+                return out;
+            };
+            QCOMPARE(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat")}));
+            const QVariantMap night{{QStringLiteral("name"), QStringLiteral("Nacht")},
+                                    {QStringLiteral("map"), QStringList{QStringLiteral("#000000"),
+                                                                        QStringLiteral("#0000ff"),
+                                                                        QStringLiteral("#ffffff")}}};
+            QCOMPARE(schemes->save(night), QString());
+            QVariantMap amber = night;
+            amber.insert(QStringLiteral("name"), QStringLiteral("Bernstein"));
+            QCOMPARE(schemes->save(amber), QString());
+            QTRY_COMPARE_WITH_TIMEOUT(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat"),
+                                                             QStringLiteral("user:Bernstein"),
+                                                             QStringLiteral("user:Nacht")}),
+                                      2000);
+            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 3)));
+            QTRY_COMPARE_WITH_TIMEOUT(store->property("scopeColors").toString(), QStringLiteral("user:Nacht"), 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Nacht"), 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Nacht"), 2000);
+            QCOMPARE(schemes->remove(QStringLiteral("Nacht")), QString());
+            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Default"), 2000);
+            QCOMPARE(colors->property("value").toString(), QStringLiteral("default"));
+            QCOMPARE(schemes->remove(QStringLiteral("Bernstein")), QString());
+            QTRY_COMPARE_WITH_TIMEOUT(values().size(), 2, 2000);
+            store->setProperty("scopeColors", before);
+        }
         // Window not wider than Resolution and Speed: long names shortened.
         auto boxOf = [&](const char* name) {
             auto* c = window->findChild<QQuickItem*>(QString::fromLatin1(name));
@@ -2431,6 +2472,10 @@ void TstApp::mainWindowSettingsTrxControl() {
         QQuickItem* license = findItem(window->contentItem(), QStringLiteral("aboutLicense"));
         QVERIFY(license != nullptr);
         QVERIFY(license->property("text").toString().contains(QStringLiteral("github.com/DL1EGL/StyXmtr")));
+        // Registration: why, above the state.
+        QQuickItem* why = findItem(window->contentItem(), QStringLiteral("registrationWhy"));
+        QVERIFY(why != nullptr);
+        QVERIFY(why->property("text").toString().contains(QStringLiteral("komplett kostenlos")));
         if (!shots.isEmpty()) {
             QTest::qWait(300);
             qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_about.png"));
