@@ -61,6 +61,9 @@ class WaterfallItem : public QQuickPaintedItem {
     // Max Hold from the smoothed curve instead of the raw frames: the line then
     // lies close to the curve. Off by default.
     Q_PROPERTY(bool holdSmoothed READ holdSmoothed WRITE setHoldSmoothed NOTIFY holdChanged)
+    // While the zoomed view is being moved: the waterfall is empty and takes no
+    // rows, the spectrum keeps running. Set back, it starts anew.
+    Q_PROPERTY(bool paused READ paused WRITE setPaused NOTIFY pausedChanged)
 
 public:
     explicit WaterfallItem(QQuickItem* parent = nullptr);
@@ -76,6 +79,8 @@ public:
     double lowHz() const { return lowHz_; }
     double highHz() const { return highHz_; }
     int rows() const { return rows_; }
+    bool paused() const { return paused_; }
+    void setPaused(bool paused);
     // How many rows the last frame showed: one per device pixel of the height.
     int shownRows() const { return shownRows_; }
     int holdMs() const { return holdMs_; }
@@ -114,6 +119,7 @@ Q_SIGNALS:
     void rowsChanged();
     void holdChanged();
     void colorsChanged();
+    void pausedChanged();
 
 private:
     void paintSpectrum(QPainter* painter, const QRectF& area);
@@ -163,6 +169,7 @@ private:
     void shiftHistory(double columns);
     double shiftRest_ = 0.0; // fraction of a column not yet shifted
     double rowsPerSweep_ = 1.0;
+    bool paused_ = false;
     double rowCredit_ = 0.0;           // accumulated rows
     double wfFloor_ = 0.0;             // colour tracking: floor and ceiling in levels
     double wfCeiling_ = 160.0;

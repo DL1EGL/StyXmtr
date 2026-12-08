@@ -1043,11 +1043,30 @@ void TstApp::mainWindowZoom() {
         QCOMPARE(sceneY(bar) + bar->height(),
                  plan->isVisible() ? sceneY(plan) : sceneY(waterfall) + waterfall->height());
         const double atVfo = radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble();
-        // The bar pushes the span to the left edge.
+        // The bar pushes the span to the left edge. Meanwhile the waterfall is empty and takes
+        // no rows; after a quiet moment it starts anew, the spectrum keeps running.
+        QTRY_VERIFY_WITH_TIMEOUT(waterfall->rows() > 0, 5000);
         bar->setProperty("position", 0.0);
+        QVERIFY(waterfall->paused());
+        for (int column = 0; column < 50; ++column) {
+            QVERIFY(waterfall->historyLevel(0, column) <= 0);
+            QVERIFY(waterfall->historyLevel(5, column) <= 0);
+        }
         QTRY_VERIFY_WITH_TIMEOUT(
             std::abs(radio.scope().value(QStringLiteral("scope_zoom_pos")).toDouble() - 0.0625) < 1e-9, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(std::abs(bar->property("wanted").toDouble() - 0.0625) < 1e-9, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(!waterfall->paused(), 3000);
+        {
+            const int rows = waterfall->rows();
+            QTRY_VERIFY_WITH_TIMEOUT(waterfall->rows() > rows, 3000);
+            // Paused, no rows come in.
+            waterfall->setPaused(true);
+            const int held = waterfall->rows();
+            QTest::qWait(400);
+            QCOMPARE(waterfall->rows(), held);
+            waterfall->setPaused(false);
+            QTRY_VERIFY_WITH_TIMEOUT(waterfall->rows() > held, 3000);
+        }
         // Double click on the handle: back to the VFO.
         const QPointF handle = bar->mapToScene(QPointF(bar->width() * 0.0625, bar->height() / 2));
         QTest::mouseDClick(window, Qt::LeftButton, Qt::NoModifier, handle.toPoint());

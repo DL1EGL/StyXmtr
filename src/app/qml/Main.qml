@@ -948,6 +948,25 @@ ApplicationWindow {
                                 // While dragging, the service computes coarse (scope_moving), so the image
                                 // follows faster; on release the chosen resolution applies again.
                                 property bool moving: false
+                                // While the user moves the view, the waterfall is empty and takes no
+                                // rows; 300 ms after the last move (and after release) it starts anew.
+                                // The spectrum keeps running.
+                                function holdWaterfall() {
+                                    waterfall.paused = true
+                                    if (pressed)
+                                        waterfallQuiet.stop()
+                                    else
+                                        waterfallQuiet.restart()
+                                }
+                                Timer {
+                                    id: waterfallQuiet
+                                    interval: 300
+                                    onTriggered: waterfall.paused = false
+                                }
+                                onVisibleChanged: if (!visible) {
+                                    waterfallQuiet.stop()
+                                    waterfall.paused = false
+                                }
                                 visible: zoom > 1 && window.scopeValue("scope_mode", "fixed") === "fixed"
                                          && window.radio.connected
                                 anchors.left: parent.left
@@ -981,6 +1000,8 @@ ApplicationWindow {
                                 onPressedChanged: {
                                     if (pressed)
                                         return
+                                    if (waterfall.paused)
+                                        waterfallQuiet.restart()
                                     sendPosition.start()
                                     if (moving) {
                                         moving = false
@@ -991,6 +1012,7 @@ ApplicationWindow {
                                 onPositionChanged: {
                                     if (syncing)
                                         return
+                                    holdWaterfall()
                                     if (pressed && !moving) {
                                         moving = true
                                         window.radio.setScope("scope_moving", true)

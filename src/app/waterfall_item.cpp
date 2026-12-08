@@ -144,6 +144,24 @@ void WaterfallItem::clear() {
     update();
 }
 
+void WaterfallItem::setPaused(bool paused) {
+    if (paused == paused_) {
+        return;
+    }
+    paused_ = paused;
+    if (paused_ && levelsWidth_ > 0) {
+        // Empty: all rows at level 0, the darkest colour, as after a new span.
+        std::fill(levels_.begin(), levels_.end(), char(0));
+        history_ = QImage();
+        rowSum_.clear();
+        rowSweeps_ = 0;
+        rowCredit_ = 0.0;
+        shiftRest_ = 0.0;
+        update();
+    }
+    Q_EMIT pausedChanged();
+}
+
 void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double highHz) {
     if (points.isEmpty() || !(highHz > lowHz)) {
         return;
@@ -175,36 +193,39 @@ void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double high
         Q_EMIT edgesChanged();
     }
     // Waterfall: average the frames since the last row, rows according to speed.
-    rowSum_.resize(std::size_t(width), 0);
-    for (int i = 0; i < width; ++i) {
-        rowSum_[std::size_t(i)] += static_cast<unsigned char>(points[i]);
-    }
-    ++rowSweeps_;
-    rowCredit_ += std::clamp(rowsPerSweep_, 0.1, 4.0);
-    // Colour tracking like PlutoTRX (ScopePanel adapt): floor and ceiling follow
-    // the 10 % and 99 % quantile sluggishly (12 % per frame), at least 12 levels
-    // apart - empty noise stays dark, signals become bright. Ref. level and range
-    // thus only affect the spectrum, as there.
-    {
-        const double quiet = quantile(points, 0.10);
-        const double loud = quantile(points, 0.99);
-        wfFloor_ += (quiet - wfFloor_) * kAdaptRate;
-        wfCeiling_ += (std::max(loud, quiet + kAdaptMinSpan) - wfCeiling_) * kAdaptRate;
-    }
-    if (rowCredit_ >= 1.0 - 1e-9) {
-        QByteArray row(width, '\0');
-        const double span = std::max(wfCeiling_ - wfFloor_, 1.0);
+    // Paused (view being moved): no rows and no colour tracking; the spectrum goes on.
+    if (!paused_) {
+        rowSum_.resize(std::size_t(width), 0);
         for (int i = 0; i < width; ++i) {
-            const double level = double(rowSum_[std::size_t(i)]) / double(rowSweeps_);
-            const double t = std::clamp((level - wfFloor_) / span, 0.0, 1.0);
-            row[i] = char(std::lround(t * kMaxLevel)); // already the colour level
+            rowSum_[std::size_t(i)] += static_cast<unsigned char>(points[i]);
         }
-        while (rowCredit_ >= 1.0 - 1e-9) {
-            pushRow(row);
-            rowCredit_ -= 1.0;
+        ++rowSweeps_;
+        rowCredit_ += std::clamp(rowsPerSweep_, 0.1, 4.0);
+        // Colour tracking like PlutoTRX (ScopePanel adapt): floor and ceiling follow
+        // the 10 % and 99 % quantile sluggishly (12 % per frame), at least 12 levels
+        // apart - empty noise stays dark, signals become bright. Ref. level and range
+        // thus only affect the spectrum, as there.
+        {
+            const double quiet = quantile(points, 0.10);
+            const double loud = quantile(points, 0.99);
+            wfFloor_ += (quiet - wfFloor_) * kAdaptRate;
+            wfCeiling_ += (std::max(loud, quiet + kAdaptMinSpan) - wfCeiling_) * kAdaptRate;
         }
-        std::fill(rowSum_.begin(), rowSum_.end(), 0);
-        rowSweeps_ = 0;
+        if (rowCredit_ >= 1.0 - 1e-9) {
+            QByteArray row(width, '\0');
+            const double span = std::max(wfCeiling_ - wfFloor_, 1.0);
+            for (int i = 0; i < width; ++i) {
+                const double level = double(rowSum_[std::size_t(i)]) / double(rowSweeps_);
+                const double t = std::clamp((level - wfFloor_) / span, 0.0, 1.0);
+                row[i] = char(std::lround(t * kMaxLevel)); // already the colour level
+            }
+            while (rowCredit_ >= 1.0 - 1e-9) {
+                pushRow(row);
+                rowCredit_ -= 1.0;
+            }
+            std::fill(rowSum_.begin(), rowSum_.end(), 0);
+            rowSweeps_ = 0;
+        }
     }
     last_ = points;
     smoothSpectrum(curve_, points, smoothing_);
