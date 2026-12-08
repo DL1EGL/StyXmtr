@@ -377,10 +377,10 @@ wählen Sie unter *Span*, von ±2,5 kHz bis ±1 MHz. Angeboten wird nur, was die
 die Rate, nimmt StyXmtr die breiteste Spanne, die noch passt, und kehrt mit der
 höheren Rate zu Ihrer Wahl zurück.
 
-Im Modus FIX können Sie außerdem **hineinzoomen**, mit der Auswahl *Zoom* im
-Bereich Bandscope (5.3) oder gleich in der Liste *Modus*: *FIX x2* bis *FIX x16*
-schalten FIX mit dieser Zoomstufe ein, *FIX (fixed edges)* allein steht für 1x.
-Beide Listen zeigen immer dieselbe Stufe. Das Bandscope zeigt dann nur einen Teil des festen
+Im Modus FIX können Sie außerdem **hineinzoomen**, in der Liste *Modus*:
+*FIX x2* bis *FIX x16* schalten FIX mit dieser Zoomstufe ein, *FIX (fixed edges)*
+allein steht für 1x. Angeboten wird nur, was einen Ausschnitt von mindestens
+5 kHz übrig lässt. Das Bandscope zeigt dann nur einen Teil des festen
 Ausschnitts, bei *4x* also ein Viertel. Unten im Bandscope, direkt über dem
 Bandplan, erscheint eine waagerechte Leiste. Ihr Griff zeigt, welchen Teil Sie
 gerade sehen. Ziehen Sie ihn, klicken Sie neben ihn oder drehen Sie das Mausrad
@@ -420,7 +420,7 @@ funktioniert wie Helligkeit und Kontrast an einem Bildschirm.
 
 ![Der Bereich Bandscope.](images/de/rig_scope.png)
 
-Jede Auswahl nennt ihren Namen vor dem Wert, etwa *Resolution coarse*. Die Auswahlen stehen in drei Gruppen. Unter **Bandscope** steht, was für Spektrum und Wasserfall zugleich gilt (*Window*, *Colors* und *Zoom*). Unter **Wasserfall** stehen *Speed* und *Levels*. Unter **Spektrum** stehen drei Spalten: *Resolution* und *Smoothing*, daneben *Peak*, *Peak label* und *Unit*, rechts *Max hold* mit dem Haken darunter.
+Jede Auswahl nennt ihren Namen vor dem Wert, etwa *Resolution coarse*. Die Auswahlen stehen in drei Gruppen. Unter **Bandscope** steht, was für Spektrum und Wasserfall zugleich gilt (*Window* und *Colors*). Unter **Wasserfall** stehen *Speed* und *Levels*. Unter **Spektrum** stehen drei Spalten: *Resolution* und *Smoothing*, daneben *Peak*, *Peak label* und *Unit*, rechts *Max hold* mit dem Haken darunter.
 
 **Resolution** (Auflösung) reicht von *coarse* bis *very fine*. Feiner trennt Signale, die eng
 beieinanderliegen, braucht aber mehr Rechenzeit. **Speed** stellt ein, wie
@@ -439,13 +439,6 @@ Detail, NF, MM-Bake und S-Plot. *Default* geht von Nachtblau über Türkis und
 Gelb zu fast Weiß. *Heat* kennen Sie vielleicht aus Audio-Spektrogrammen: Es
 geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
 orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
-
-**Zoom** vergrößert das Bandscope in der Breite: *1x* (kein Zoom), *2x*, *4x*,
-*8x* und *16x*. Angeboten wird nur, was einen Ausschnitt von mindestens 5 kHz
-übrig lässt. Der Zoom gilt nur im Modus FIX. In CENT ist die Auswahl gesperrt,
-denn dort stellt *Span* die Breite ein. StyXmtr merkt sich Ihre Wahl trotzdem
-und zoomt wieder, sobald Sie zu FIX zurückkehren. Wie Leiste und Randpfeil
-funktionieren, steht in 5.2.
 
 **Peak** markiert die 3, 5 oder 7 stärksten Signale. Unter **Peak label**
 wählen Sie, was an den Markierungen steht: ein Symbol, der Pegel oder die

@@ -362,10 +362,9 @@ allows: up to ±250 kHz at 0.768 MS/s, ±500 kHz at 1.344 MS/s, ±750 kHz at
 2.304 MS/s and ±1 MHz at 3.072 MS/s. If you lower the rate, StyXmtr takes the
 widest span that still fits and returns to your choice at the higher rate.
 
-In FIX mode you can also **zoom in**, with the *Zoom* list in the Bandscope
-section (5.3), or straight from the *Mode* list: *FIX x2* to *FIX x16* switch to
-FIX with that zoom level, plain *FIX (fixed edges)* means 1x. Both lists always
-show the same level. The bandscope then shows only part of the fixed span, a quarter
+In FIX mode you can also **zoom in**, from the *Mode* list: *FIX x2* to
+*FIX x16* switch to FIX with that zoom level, plain *FIX (fixed edges)* means 1x.
+You only get levels that leave a view of at least 5 kHz. The bandscope then shows only part of the fixed span, a quarter
 at *4x*. A horizontal bar appears at the bottom of the bandscope, just above
 the band plan. Its handle shows which part you are looking at. Drag it, click
 next to it or turn the mouse wheel over the bar, and the view moves along. A
@@ -402,7 +401,7 @@ It works like brightness and contrast on a monitor.
 
 ![The Bandscope section.](images/en/rig_scope.png)
 
-Each list puts its name in front of the value, for example *Resolution coarse*. The lists come in three groups. **Bandscope** holds what applies to spectrum and waterfall alike (*Window*, *Colors* and *Zoom*). **Waterfall** holds *Speed* and *Levels*. **Spectrum** has three columns: *Resolution* and *Smoothing*, next to them *Peak*, *Peak label* and *Unit*, and on the right *Max hold* with its tick box below.
+Each list puts its name in front of the value, for example *Resolution coarse*. The lists come in three groups. **Bandscope** holds what applies to spectrum and waterfall alike (*Window* and *Colors*). **Waterfall** holds *Speed* and *Levels*. **Spectrum** has three columns: *Resolution* and *Smoothing*, next to them *Peak*, *Peak label* and *Unit*, and on the right *Max hold* with its tick box below.
 
 **Resolution** goes from *coarse* to *very fine*. Finer separates signals
 that are close together but takes more computing time. **Speed** sets how
@@ -421,12 +420,6 @@ turquoise and yellow to almost white. *Heat* may look familiar from audio
 spectrograms: it runs from black through violet, red and orange to white, and
 the curves turn orange. Switching also recolours what is already in the
 waterfall.
-
-**Zoom** widens the bandscope horizontally: *1x* (no zoom), *2x*, *4x*, *8x*
-and *16x*. You only get levels that leave a view of at least 5 kHz. Zoom works
-in FIX mode only. In CENT the list is locked, because there *Span* sets the
-width. StyXmtr still remembers your choice and zooms again as soon as you go
-back to FIX. Section 5.2 explains the bar and the edge arrow.
 
 **Peak** marks the 3, 5 or 7 strongest signals. Under **Peak label** you
 choose what the markers show: a symbol, the level or the frequency. **Unit**

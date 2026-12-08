@@ -1130,13 +1130,13 @@ Microphone : %2</translation>
     <name>RigControls</name>
     <message>
         <location filename="../qml/RigControls.qml" line="100" />
-        <location filename="../qml/RigControls.qml" line="914" />
+        <location filename="../qml/RigControls.qml" line="898" />
         <source>gerastet</source>
         <translation>verrouillée</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="101" />
-        <location filename="../qml/RigControls.qml" line="913" />
+        <location filename="../qml/RigControls.qml" line="897" />
         <source>verloren, gehalten</source>
         <translation>perdue, maintenue</translation>
     </message>
@@ -1324,128 +1324,123 @@ Microphone : %2</translation>
         <translation>RADE est de la voix numérique (FreeDV). Les deux côtés ont besoin de la même version ; V2 est encore expérimentale.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="607" />
-        <source>Zoom gilt nur in FIX. In CENT stellt die Span den Ausschnitt ein.</source>
-        <translation>Le zoom ne fonctionne qu'en FIX. En CENT, le span règle la plage.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="614" />
+        <location filename="../qml/RigControls.qml" line="598" />
         <source>Wasserfall</source>
         <translation>Cascade</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="633" />
+        <location filename="../qml/RigControls.qml" line="617" />
         <source>Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum.</source>
         <translation>Auto règle les couleurs tout seul : le bruit reste dans le bas de l'échelle de couleurs, les signaux deviennent clairs. Ref/Range prend le niveau réf. et la plage comme le spectre.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="642" />
+        <location filename="../qml/RigControls.qml" line="626" />
         <source>Spektrum</source>
         <translation>Spectre</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="668" />
+        <location filename="../qml/RigControls.qml" line="652" />
         <source>Mischt jedes Bild gleitend mit den vorigen: Der Rauschboden wird ruhig, ein auftauchendes Signal steht trotzdem sofort da. Nur die Kurve, nicht der Wasserfall. Gilt für alle Spektrumanzeigen.</source>
         <translation>Mélange chaque image progressivement avec les précédentes : le plancher de bruit se calme, mais un signal qui apparaît s'affiche aussitôt. Seulement la courbe, pas la chute d'eau. Vaut pour tous les affichages de spectre.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="699" />
+        <location filename="../qml/RigControls.qml" line="683" />
         <source>Unter 144 MHz gibt es keinen festgelegten Bezug für S9.</source>
         <translation>En dessous de 144 MHz, il n'existe pas de référence S9 définie.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="700" />
+        <location filename="../qml/RigControls.qml" line="684" />
         <source>Erst mit eingerasteter Bake: Sie liefert den Bezug für S9.</source>
         <translation>Seulement avec la balise verrouillée : elle fournit la référence S9.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="718" />
+        <location filename="../qml/RigControls.qml" line="702" />
         <source>Hält im Spektrum je Frequenz den höchsten Pegel so lange fest. Noch einmal wählen löscht die Linie.</source>
         <translation>Garde dans le spectre le niveau le plus haut de chaque fréquence pendant cette durée. Le choisir à nouveau efface la ligne.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="726" />
+        <location filename="../qml/RigControls.qml" line="710" />
         <source>Max Hold geglättet</source>
         <translation>Maintien lissé</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="732" />
+        <location filename="../qml/RigControls.qml" line="716" />
         <source>Max Hold übernimmt die Glättung des Spektrums. Ohne Haken hält Max Hold die ungeglätteten Spitzen.</source>
         <translation>Le maintien des crêtes reprend le lissage du spectre. Sans la coche, il garde les crêtes non lissées.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="761" />
+        <location filename="../qml/RigControls.qml" line="745" />
         <source>Außerhalb der Bänder: nur Empfang.</source>
         <translation>Hors des bandes : réception seule.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="782" />
+        <location filename="../qml/RigControls.qml" line="766" />
         <source>Mittlere Bake</source>
         <translation>Balise centrale</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="829" />
+        <location filename="../qml/RigControls.qml" line="813" />
         <source>Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.</source>
         <translation>Un clic sur la balise la fixe quand la recherche se trompe.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="843" />
+        <location filename="../qml/RigControls.qml" line="827" />
         <source>Manuell</source>
         <translation>Fixée</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="843" />
+        <location filename="../qml/RigControls.qml" line="827" />
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="865" />
-        <location filename="../qml/RigControls.qml" line="930" />
+        <location filename="../qml/RigControls.qml" line="849" />
+        <location filename="../qml/RigControls.qml" line="914" />
         <source>Versatz</source>
         <translation>Écart</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="880" />
+        <location filename="../qml/RigControls.qml" line="864" />
         <source>Zeitraum</source>
         <translation>Période</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="900" />
+        <location filename="../qml/RigControls.qml" line="884" />
         <source>Zustand</source>
         <translation>État</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="913" />
-        <location filename="../qml/RigControls.qml" line="914" />
-        <location filename="../qml/RigControls.qml" line="926" />
+        <location filename="../qml/RigControls.qml" line="897" />
+        <location filename="../qml/RigControls.qml" line="898" />
+        <location filename="../qml/RigControls.qml" line="910" />
         <source>festgelegt</source>
         <translation>fixée</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="916" />
-        <location filename="../qml/RigControls.qml" line="937" />
+        <location filename="../qml/RigControls.qml" line="900" />
+        <location filename="../qml/RigControls.qml" line="921" />
         <source>Korrektur aus</source>
         <translation>correction désactivée</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="939" />
+        <location filename="../qml/RigControls.qml" line="923" />
         <source>Drift</source>
         <translation>Dérive</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="905" />
-        <location filename="../qml/RigControls.qml" line="945" />
+        <location filename="../qml/RigControls.qml" line="889" />
+        <location filename="../qml/RigControls.qml" line="929" />
         <source>Trägerabstand</source>
         <translation>Marge de porteuse</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="947" />
+        <location filename="../qml/RigControls.qml" line="931" />
         <source>Güte</source>
         <translation>Qualité</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="904" />
-        <location filename="../qml/RigControls.qml" line="953" />
+        <location filename="../qml/RigControls.qml" line="888" />
+        <location filename="../qml/RigControls.qml" line="937" />
         <source>Feinnachführung</source>
         <translation>Suivi fin</translation>
     </message>
@@ -1455,18 +1450,18 @@ Microphone : %2</translation>
         <translation>10489,640 MHz (fréquence d'appel)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="917" />
-        <location filename="../qml/RigControls.qml" line="957" />
+        <location filename="../qml/RigControls.qml" line="901" />
+        <location filename="../qml/RigControls.qml" line="941" />
         <source>eingerastet</source>
         <translation>accrochée</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="957" />
+        <location filename="../qml/RigControls.qml" line="941" />
         <source>wartet</source>
         <translation>en attente</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="959" />
+        <location filename="../qml/RigControls.qml" line="943" />
         <source>Messungen</source>
         <translation>Mesures</translation>
     </message>

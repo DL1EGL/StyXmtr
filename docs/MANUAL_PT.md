@@ -368,10 +368,9 @@ amostragem** permite: até ±250 kHz a 0,768 MS/s, ±500 kHz a 1,344 MS/s,
 ±750 kHz a 2,304 MS/s e ±1 MHz a 3,072 MS/s. Se baixar a taxa, o StyXmtr usa o
 trecho mais largo que ainda cabe e volta à sua escolha com a taxa mais alta.
 
-No modo FIX também pode **ampliar** com a lista *Zoom* da secção Bandscope
-(5.3) ou diretamente na lista *Modo*: *FIX x2* a *FIX x16* ligam o FIX com
-esse nível de zoom, *FIX (fixed edges)* sozinho corresponde a 1x. As duas listas
-mostram sempre o mesmo nível. O Bandscope mostra então só uma parte do trecho fixo, com *4x* um
+No modo FIX também pode **ampliar** na lista *Modo*: *FIX x2* a *FIX x16*
+ligam o FIX com esse nível de zoom, *FIX (fixed edges)* sozinho corresponde a
+1x. Só se oferecem os níveis que deixam uma vista de pelo menos 5 kHz. O Bandscope mostra então só uma parte do trecho fixo, com *4x* um
 quarto. Em baixo no Bandscope, logo acima do plano de banda, aparece uma barra
 horizontal. O seu cursor indica que parte está a ver. Arraste-o, clique ao lado
 ou rode a roda do rato sobre a barra, e a vista desloca-se. Um duplo clique na
@@ -408,7 +407,7 @@ escala de cores. Funciona como o brilho e o contraste de um monitor.
 
 ![A secção Bandscope.](images/pt/rig_scope.png)
 
-Cada lista põe o seu nome antes do valor, por exemplo *Resolution coarse*. As listas estão em três grupos. Em **Bandscope** está o que vale para o espetro e a cascata ao mesmo tempo (*Window*, *Colors* e *Zoom*). Em **Cascata** estão *Speed* e *Levels*. **Espetro** tem três colunas: *Resolution* e *Smoothing*, ao lado *Peak*, *Peak label* e *Unit*, e à direita *Max hold* com a sua caixa por baixo.
+Cada lista põe o seu nome antes do valor, por exemplo *Resolution coarse*. As listas estão em três grupos. Em **Bandscope** está o que vale para o espetro e a cascata ao mesmo tempo (*Window* e *Colors*). Em **Cascata** estão *Speed* e *Levels*. **Espetro** tem três colunas: *Resolution* e *Smoothing*, ao lado *Peak*, *Peak label* e *Unit*, e à direita *Max hold* com a sua caixa por baixo.
 
 **Resolution** (resolução) vai de *coarse* a *very fine*. Mais fina separa melhor sinais
 próximos, mas exige mais cálculo. **Speed** define a velocidade da cascata
@@ -427,13 +426,6 @@ turquesa e ao amarelo, quase até ao branco. *Heat* talvez lhe seja familiar dos
 espetrogramas de áudio: vai do preto ao violeta, vermelho e laranja, até ao
 branco, e as curvas ficam laranja. Ao mudar, também é recolorido o que já está
 na cascata.
-
-**Zoom** amplia o Bandscope na horizontal: *1x* (sem zoom), *2x*, *4x*, *8x* e
-*16x*. Só se oferecem os níveis que deixam uma vista de pelo menos 5 kHz. O
-zoom só vale no modo FIX. Em CENT a lista fica bloqueada, porque aí é o *Span*
-que define a largura. Mesmo assim o StyXmtr guarda a sua escolha e volta a
-ampliar assim que regressa a FIX. A barra e a seta no bordo são explicadas em
-5.2.
 
 **Peak** marca os 3, 5 ou 7 sinais mais fortes. Em **Peak label**
 escolhe o que as marcas mostram: um símbolo, o nível ou a frequência.

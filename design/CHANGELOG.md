@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 08.12.2026: Auswahl „Zoom“ im Bereich Bandscope entfernt
+
+- **Was**: Die Auswahl „Zoom“ unter Colors in der Gruppe Bandscope ist weg. Die Zoomstufe wird nur noch in der Liste „Modus“ gewählt (FIX x2 bis FIX x16). Beschrieben in 5.10 und in der Beschreibung der Bandscope-Spalten. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Seit die Liste „Modus“ die Zoomstufen anbietet, war die zweite Auswahl doppelt.
+
 ## 08.12.2026: Wasserfall mit feineren Abstufungen, Auswahl „Levels“
 
 - **Was**: Die Farbnachführung des großen Wasserfalls legt den Boden 2 dB unter das Rauschen und hält die Decke mindestens 25 dB darüber. Bisher reichten 12 von 160 Stufen, bei 40 dB Umfang also 3 dB: Reines Rauschen lief dann in groben Sprüngen über die ganze Farbskala. Neu ist die Auswahl „Levels“ in der Spalte Wasserfall unter Speed, mit „Auto“ (Nachführung, Vorgabe) und „Ref/Range“ (Farben genau über Ref.-Pegel und Umfang wie im Spektrum, wie bei SDR#). Gespeichert als `ui/waterfallLevels`. Beschrieben in 5.3 und in der Beschreibung der Bandscope-Spalten. Kein neues Token, keine neue Komponente.

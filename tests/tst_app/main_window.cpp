@@ -909,8 +909,7 @@ void TstApp::mainWindowSideBarValues() {
                                                              {"tbwChoice", "TBW "},
                                                              {"highpassChoice", "High-pass "},
                                                              {"maxHoldChoice", "Max hold "},
-                                                             {"scopeColorsChoice", "Colors "},
-                                                             {"scopeZoomChoice", "Zoom "}};
+                                                             {"scopeColorsChoice", "Colors "}};
         for (const auto& [name, prefix] : choices) {
             auto* choice = window->findChild<QQuickItem*>(QString::fromLatin1(name));
             QVERIFY2(choice != nullptr, name);
@@ -1020,11 +1019,12 @@ void TstApp::mainWindowZoom() {
     QQuickWindow* window = mainWindow_->window;
     app::WaterfallItem* waterfall = mainWindow_->waterfall;
     {
-        auto* zoomChoice = window->findChild<QQuickItem*>(QStringLiteral("scopeZoomChoice"));
         auto* bar = window->findChild<QQuickItem*>(QStringLiteral("zoomBar"));
         auto* sidebar = window->findChild<QQuickItem*>(QStringLiteral("sidebar"));
-        QVERIFY(zoomChoice && bar && sidebar);
-        QTRY_VERIFY_WITH_TIMEOUT(zoomChoice->property("available").toBool(), 3000);
+        QVERIFY(bar && sidebar);
+        // The Zoom choice is gone: the Mode list sets the zoom.
+        QVERIFY(window->findChild<QQuickItem*>(QStringLiteral("scopeZoomChoice")) == nullptr);
+        QTRY_VERIFY_WITH_TIMEOUT(radio.scope().contains(QStringLiteral("scope_zooms")), 3000);
         QVERIFY(!bar->isVisible());
         const auto sceneY = [](QQuickItem* item) { return item->mapToScene(QPointF(0, 0)).y(); };
         const double aligned = sceneY(sidebar) - sceneY(waterfall);
@@ -1112,9 +1112,9 @@ void TstApp::mainWindowZoom() {
             QTest::qWait(1500); // a few rows of waterfall in the new span
             window->grabWindow().save(dir + QStringLiteral("/zoom_8x.png"));
         }
-        // In CENT: selection locked, bar gone, the value stays.
+        // In CENT: bar gone, the value stays.
         radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("center"));
-        QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible() && !zoomChoice->property("available").toBool(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 3000);
         QCOMPARE(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("8x"));
         radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
         radio.setScope(QStringLiteral("scope_zoom"), QStringLiteral("1x"));
@@ -1145,7 +1145,6 @@ void TstApp::mainWindowZoom() {
             QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x"), 3000);
             QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), 3000);
             QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("fixed:4x"), 3000);
-            QCOMPARE(zoomChoice->property("value").toString(), QStringLiteral("4x")); // same in Bandscope
             choose("center");
             QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("center"), 3000);
             QCOMPARE(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x")); // kept

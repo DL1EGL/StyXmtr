@@ -1350,7 +1350,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "On Air": ("On Air", "On Air", "On Air", "On Air", "On Air"),
     "Peak": ("Peak", "Picos", "Pics", "Picchi", "Picos"),
     "Zoom": ("Zoom", "Zoom", "Zoom", "Zoom", "Zoom"),
-    "Zoom gilt nur in FIX. In CENT stellt die Span den Ausschnitt ein.": ("Zoom works in FIX only. In CENT the span sets the section.", "El zoom solo funciona en FIX. En CENT el span fija el tramo.", "Le zoom ne fonctionne qu'en FIX. En CENT, le span règle la plage.", "Lo zoom funziona solo in FIX. In CENT lo span imposta la porzione.", "O zoom só funciona em FIX. Em CENT o span define o trecho."),
     "Zoom-Lage": ("Zoom position", "Posición del zoom", "Position du zoom", "Posizione dello zoom", "Posição do zoom"),
     "Präsenz": ("Presence", "Presencia", "Présence", "Presenza", "Presença"),
     "Pulston": ("Pulsed tone", "Tono pulsado", "Tonalité pulsée", "Tono pulsato", "Tom pulsado"),

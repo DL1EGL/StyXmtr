@@ -591,22 +591,6 @@ RowLayout {
                             value: indexOfValue(Theme.store.scopeColors) >= 0 ? Theme.store.scopeColors : "default"
                             onChosen: v => Theme.store.scopeColors = v
                         }
-                        // Zoom in the large band scope: only in FIX, offering only the
-                        // levels at which the visible section stays 5 kHz wide.
-                        CtlChoice {
-                            id: zoomChoice
-                            uniform: true
-                            objectName: "scopeZoomChoice"; prefix: "Zoom "
-                            readonly property bool fixed: root.scopeValue("scope_mode", "fixed") === "fixed"
-                            options: root.scopeValue("scope_zooms", ["1x"]).map(z => [z, z])
-                            value: root.scopeValue("scope_zoom", "1x")
-                            available: root.usable && root.hasScope("scope_zoom") && fixed
-                            onChosen: v => root.radio.setScope("scope_zoom", v)
-                            ToolTip.visible: zoomHover.hovered && root.hasScope("scope_zoom") && !fixed
-                            ToolTip.delay: 600
-                            ToolTip.text: qsTr("Zoom gilt nur in FIX. In CENT stellt die Span den Ausschnitt ein.")
-                            HoverHandler { id: zoomHover }
-                        }
                     }
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right
