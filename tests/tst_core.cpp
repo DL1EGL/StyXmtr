@@ -667,10 +667,17 @@ private Q_SLOTS:
         device::SwitchGate gate;
         std::atomic<bool> stop{false};
         std::atomic<int> blocks{0};
+        std::atomic<double> longestBlock{0.0}; // ms, as long as a block really took
         std::thread stream([&] {
             while (!stop) {
                 const auto block = gate.enterBlock();
+                const auto begin = std::chrono::steady_clock::now();
                 std::this_thread::sleep_for(std::chrono::milliseconds(40)); // one refill
+                const double took =
+                    std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - begin).count();
+                if (took > longestBlock) {
+                    longestBlock = took;
+                }
                 ++blocks;
             }
         });
@@ -687,8 +694,13 @@ private Q_SLOTS:
         }
         stop = true;
         stream.join();
-        qInfo() << "Kanalwechsel wartete hoechstens" << worst << "ms bei 40-ms-Bloecken," << blocks.load() << "Bloecke";
-        QVERIFY2(worst < 150.0, qPrintable(QString::number(worst)));
+        qInfo() << "Kanalwechsel wartete hoechstens" << worst << "ms bei 40-ms-Bloecken (laengster" << longestBlock.load()
+                << "ms)," << blocks.load() << "Bloecke";
+        // At most about one block. On a loaded machine (shared CI runner) a 40 ms
+        // sleep takes longer, so the limit grows with the longest block measured;
+        // waiting behind several blocks (up to 1.7 s before) still fails.
+        const double limit = std::max(150.0, 2.0 * longestBlock.load() + 50.0);
+        QVERIFY2(worst < limit, qPrintable(QStringLiteral("%1 ms, Grenze %2 ms").arg(worst).arg(limit)));
         QVERIFY(blocks.load() > 12); // the stream kept running
     }
 
