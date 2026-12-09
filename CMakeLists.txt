@@ -281,6 +281,11 @@ add_executable(styxmtr-tx-port tools/tx_port.cpp)
 target_link_libraries(styxmtr-tx-port PRIVATE styxmtr_service)
 target_compile_options(styxmtr-tx-port PRIVATE ${STYXMTR_WARNINGS})
 
+# Second connector with factory firmware 1r1t: register against driver re-init (measurement).
+add_executable(styxmtr-port-1r1t tools/port_1r1t.cpp)
+target_link_libraries(styxmtr-port-1r1t PRIVATE styxmtr_service)
+target_compile_options(styxmtr-port-1r1t PRIVATE ${STYXMTR_WARNINGS})
+
 # -- Application -----------------------------------------------------------------
 # miniaudio for audio: a separate C unit without our warnings.
 # LAME for MP3 (recording): loaded at run time. On Windows from

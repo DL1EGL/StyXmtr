@@ -17,6 +17,7 @@ There are two kinds of tools here. Everyone who builds or measures StyXmtr needs
 | `rx_audio_live.cpp` | Measure the application's receive path without the user interface. Never transmits. |
 | `qtoc_reference.py` | QTOC encoder and decoder in Python with numpy, written from chapter 16 of the manual alone: `encode` writes a frame as WAV, `decode` reads frames from the audio of an SSB receiver, `selftest` checks the test values. Never transmits by itself. |
 | `rx_port.cpp`, `tx_port.cpp` | Switch between RX1/RX2 and TX1/TX2 (firmware in 2r2t mode). `tx_port` turns the TX LO off and does not transmit. |
+| `port_1r1t.cpp` | Second connector with factory firmware (1r1t): way a switches by register 0x003/0x002, way b by the driver's `adi,1rx-1tx-mode-use-rx-num`/`-tx-num` plus `initialize`. Reports enable and gain registers of both channels; RX also level and switch time. The TX part opens no stream; way b needs `init-ok`. |
 
 ## Checking without GitHub
 
