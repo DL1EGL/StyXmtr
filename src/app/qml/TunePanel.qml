@@ -47,6 +47,10 @@ RowLayout {
     readonly property bool txUsable: !!tx && tx.available
     readonly property bool tuning: !!txValue("tx_tune", false)
     readonly property string signal: txValue("tx_tune_signal", "sine1000")
+    // Like QTOC, a test signal listens 2 s on its channel first; if it is busy,
+    // the reason stays under the signal buttons until the next press.
+    readonly property bool listening: !!txValue("tx_tune_listening", false)
+    readonly property string note: txValue("tx_tune_note", "") || ""
     spacing: 8
 
     function txValue(key, fallback) {
@@ -198,22 +202,25 @@ RowLayout {
                     }
                 }
             }
-            // Like QTOC, a test signal listens 2 s on its channel first; if it
-            // is busy, the reason stays here until the next press.
-            readonly property bool listening: !!root.txValue("tx_tune_listening", false)
-            readonly property string note: root.txValue("tx_tune_note", "") || ""
             Label {
                 objectName: "tuneLeftLabel"
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: 8
-                Layout.maximumWidth: 360
-                wrapMode: Text.WordWrap
-                visible: root.tuning || parent.note !== ""
-                color: parent.listening || !root.tuning ? Theme.warn : Theme.bad
-                text: parent.listening ? qsTr("hört, ob die Frequenz frei ist …")
-                      : root.tuning ? qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
-                      : qsTr("Nicht gesendet: %1").arg(parent.note)
+                visible: root.tuning && !root.listening
+                color: Theme.bad
+                text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
             }
+        }
+        // Under the signal columns and no wider than they are.
+        Label {
+            objectName: "tuneListenLabel"
+            Layout.preferredWidth: root.columns.length * root.buttonWidth + (root.columns.length - 1) * 8
+            Layout.maximumWidth: Layout.preferredWidth
+            wrapMode: Text.WordWrap
+            visible: root.listening || (!root.tuning && root.note !== "")
+            color: Theme.warn
+            text: root.listening ? qsTr("hört, ob die Frequenz frei ist …")
+                                 : qsTr("Nicht gesendet: %1").arg(root.note)
         }
     }
     // The calibration with its state; the heading spans both, so it does not

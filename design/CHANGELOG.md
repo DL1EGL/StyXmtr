@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Hör-Meldung der Testsignale unter den Tasten
+
+- **Was**: „hört, ob die Frequenz frei ist …“ und „Nicht gesendet: …“ stehen jetzt unter den drei Testsignal-Spalten, links bündig mit Sine und höchstens so breit wie die Spalten. Rechts daneben bleibt nur die Restzeit.
+- **Warum**: Wunsch des Nutzers: die Meldungen in derselben Spalte wie die Testsignale, nicht rechts daneben. Kein neues Token.
+
 ## 09.12.2026: Fläche unter dem Spektrum gehört zum Farbschema
 
 - **Was**: Die Auswahl Verlauf/Gleichmäßig/Nur Linie heißt jetzt „Fläche“ und steht in „Bearbeiten“ unter dem Farbfeld „Spektrum“. Sie wird mit dem Schema gespeichert (`"fill"` in der Datei). Der Abschnitt „Für alle Farbschemata“ und `ui/scope/curve_fill` entfallen.

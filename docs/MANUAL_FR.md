@@ -749,7 +749,7 @@ Comme pour QTOC, un signal de test ne part que sur une fréquence libre. Après
 l'appui, StyXmtr écoute 2 secondes le canal que le signal occuperait : la
 largeur du mode à la fréquence d'émission, avec 250 Hz de marge de chaque côté.
 Si un morceau de 500 Hz y dépasse le bruit de 2 dB ou plus, StyXmtr n'émet pas
-et indique la raison à côté des touches. Sinon le signal part. Si StyXmtr émet
+et indique la raison sous les touches. Sinon le signal part. Si StyXmtr émet
 déjà, par exemple PTT enfoncé, il n'écoute pas. Un second appui sur la même
 touche repasse en réception, aussi pendant l'écoute. Si vous appuyez sur une autre touche pendant l'émission, seul le
 signal change, il n'en part donc jamais qu'un. La touche appuyée s'allume, et

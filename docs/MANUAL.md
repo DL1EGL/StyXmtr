@@ -708,7 +708,7 @@ As with QTOC, a test signal only goes out on a free frequency. After the press,
 StyXmtr listens for 2 seconds on the channel the signal would occupy: the width
 of the mode at the transmit frequency, with 250 Hz of air on either side. If any
 500 Hz piece there stands 2 dB or more above the noise, StyXmtr does not
-transmit and gives the reason next to the keys. Otherwise the signal goes out.
+transmit and gives the reason below the keys. Otherwise the signal goes out.
 If StyXmtr is already transmitting, say with the PTT pressed, there is no
 listening. A second press on the same key goes back to receive, also while
 listening. Press another key while transmitting, and only the signal changes, so

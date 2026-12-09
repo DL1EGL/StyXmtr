@@ -714,7 +714,7 @@ Como no QTOC, um sinal de teste só sai numa frequência livre. Depois do toque,
 StyXmtr escuta 2 segundos o canal que o sinal ocuparia: a largura do modo na
 frequência de emissão, com 250 Hz de folga de cada lado. Se algum troço de
 500 Hz ficar 2 dB ou mais acima do ruído, o StyXmtr não transmite e indica o
-motivo ao lado das teclas. Caso contrário, o sinal sai. Se o StyXmtr já estiver
+motivo por baixo das teclas. Caso contrário, o sinal sai. Se o StyXmtr já estiver
 a transmitir, por exemplo com o PTT premido, não escuta. O segundo toque na
 mesma tecla volta à receção, também durante a escuta. Se tocar noutra tecla enquanto transmite, muda só o sinal, por isso
 sai sempre um só. A tecla tocada acende-se e ao lado corre o tempo restante:

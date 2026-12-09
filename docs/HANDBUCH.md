@@ -728,7 +728,7 @@ Wie bei QTOC sendet ein Testsignal nur auf einer freien Frequenz. Nach dem
 Druck hört StyXmtr 2 Sekunden in den Kanal, den das Signal belegen würde: die
 Breite der Betriebsart an der Sendefrequenz, mit 250 Hz Luft auf jeder Seite.
 Steht dort irgendwo ein Stück von 500 Hz mindestens 2 dB über dem Rauschen,
-sendet StyXmtr nicht und nennt den Grund neben den Tasten. Sonst geht das Signal
+sendet StyXmtr nicht und nennt den Grund unter den Tasten. Sonst geht das Signal
 hinaus. Sendet StyXmtr schon, etwa mit gedrückter PTT, entfällt das Hören. Der
 zweite Druck auf dieselbe Taste schaltet auf Empfang, auch während des Hörens. Drücken Sie während des Sendens eine andere Taste, wechselt nur das
 Signal, es sendet also immer nur eines. Die gedrückte Taste leuchtet, und

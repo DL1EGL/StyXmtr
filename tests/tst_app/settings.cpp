@@ -232,11 +232,44 @@ void TstApp::tuneButtonsTakeTurns() {
     QQuickItem* speech = findItem(window->contentItem(), QStringLiteral("tuneSpeechButton"));
     QVERIFY(noise != nullptr && speech != nullptr);
 
+    // The Tune area open, so the listening line is laid out.
+    if (!noise->isVisible()) {
+        QQuickItem* area = findItem(window->contentItem(), QStringLiteral("area2Button_tune"));
+        QVERIFY(area != nullptr);
+        QVERIFY(QMetaObject::invokeMethod(area, "clicked"));
+        QTRY_VERIFY_WITH_TIMEOUT(noise->isVisible(), 2000);
+    }
     QVERIFY(QMetaObject::invokeMethod(noise, "clicked"));
     QTRY_VERIFY_WITH_TIMEOUT(value("tx_tune").toBool(), 3000);
     QCOMPARE(value("tx_tune_signal").toString(), QStringLiteral("noise"));
     QTRY_VERIFY_WITH_TIMEOUT(noise->property("highlighted").toBool(), 2000);
     // First it listens 2 s on the channel, then it transmits.
+    // The listening line stands under the signal columns, left with Sine and no
+    // wider than the three columns; the remaining time is hidden meanwhile.
+    {
+        QQuickItem* listen = findItem(window->contentItem(), QStringLiteral("tuneListenLabel"));
+        QQuickItem* sine = findItem(window->contentItem(), QStringLiteral("tuneSineButton"));
+        QQuickItem* left = findItem(window->contentItem(), QStringLiteral("tuneLeftLabel"));
+        QVERIFY(listen && sine && left);
+        QTRY_VERIFY_WITH_TIMEOUT(listen->isVisible(), 1500);
+        QVERIFY(!left->isVisible());
+        const auto where = [&] {
+            const QPointF at = listen->mapToItem(nullptr, QPointF());
+            const QPointF sineAt = sine->mapToItem(nullptr, QPointF());
+            const QPointF speechAt = speech->mapToItem(nullptr, QPointF());
+            return QStringLiteral("listen %1,%2 w %3, sine x %4, speech %5,%6 h %7 w %8")
+                .arg(at.x()).arg(at.y()).arg(listen->width()).arg(sineAt.x())
+                .arg(speechAt.x()).arg(speechAt.y()).arg(speech->height()).arg(speech->width());
+        };
+        const auto placed = [&] {
+            const QPointF at = listen->mapToItem(nullptr, QPointF());
+            const QPointF sineAt = sine->mapToItem(nullptr, QPointF());
+            const QPointF speechAt = speech->mapToItem(nullptr, QPointF());
+            return std::abs(at.x() - sineAt.x()) < 1.5 && at.y() >= speechAt.y() + speech->height() - 0.5 &&
+                   at.x() + listen->width() <= speechAt.x() + speech->width() + 1.5;
+        };
+        QTRY_VERIFY2_WITH_TIMEOUT(placed(), qPrintable(where()), 1500);
+    }
     QTRY_VERIFY_WITH_TIMEOUT(value("tx_tune_left_s").toDouble() > 80.0, 6000);
     QVERIFY(!value("tx_tune_listening").toBool());
     QVERIFY(value("tx_tune_left_s").toDouble() <= 90.0);

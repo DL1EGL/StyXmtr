@@ -730,7 +730,7 @@ Como en QTOC, una señal de prueba solo sale en una frecuencia libre. Tras la
 pulsación, StyXmtr escucha 2 segundos el canal que ocuparía la señal: el ancho
 del modo en la frecuencia de transmisión, con 250 Hz de margen a cada lado. Si
 algún trozo de 500 Hz queda 2 dB o más sobre el ruido, StyXmtr no transmite e
-indica el motivo junto a las teclas. Si no, la señal sale. Si StyXmtr ya está
+indica el motivo debajo de las teclas. Si no, la señal sale. Si StyXmtr ya está
 transmitiendo, por ejemplo con el PTT pulsado, no escucha. La segunda pulsación
 en la misma tecla vuelve a recepción, también mientras escucha. Si pulsa otra tecla mientras transmite, solo cambia la
 señal, así que nunca sale más de una. La tecla pulsada se ilumina y al lado
