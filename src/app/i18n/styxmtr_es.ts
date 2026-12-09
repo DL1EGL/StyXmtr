@@ -3081,42 +3081,52 @@ Micrófono: %2</translation>
         <translation>Señales de prueba</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="195" />
-        <source>Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
-        <translation>Transmite al instante, la segunda pulsación vuelve a recepción (90 s como máximo)</translation>
+        <location filename="../qml/TunePanel.qml" line="215" />
+        <source>Nicht gesendet: %1</source>
+        <translation>No transmitido: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="224" />
+        <location filename="../qml/TunePanel.qml" line="232" />
         <source>QO-100 TX-Offset-Kalibration</source>
         <translation>Calibración del offset TX de QO-100</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="244" />
+        <location filename="../qml/TunePanel.qml" line="252" />
         <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
         <translation>Cancela la calibración TX, el transmisor queda libre al instante</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="245" />
+        <location filename="../qml/TunePanel.qml" line="253" />
         <source>Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.</source>
         <translation>Mide con el propio eco cuánto se desvía el transmisor en QO-100 y propone un offset TX. Transmite algo más de 4 s por el satélite. Más en el manual.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="268" />
+        <location filename="../qml/TunePanel.qml" line="276" />
         <source>Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.</source>
         <translation>Lee las señales de medida QTOC de otras estaciones en la frecuencia ajustada y muestra su indicativo 5 s sobre el bandscope.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="284" />
+        <location filename="../qml/TunePanel.qml" line="292" />
         <source>QTOC sendet dein Rufzeichen mit. Wie lautet es?</source>
         <translation>QTOC transmite su indicativo. ¿Cuál es?</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="255" />
+        <location filename="../qml/TunePanel.qml" line="263" />
         <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
         <translation>Aplica el offset TX propuesto e inicia enseguida la pasada de control</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="207" />
+        <location filename="../qml/TunePanel.qml" line="195" />
+        <source>Hört 2 s, ob die Frequenz frei ist, und sendet dann. Der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
+        <translation>Escucha 2 s si la frecuencia está libre y luego transmite. La segunda pulsación vuelve a recepción (90 s como máximo)</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="213" />
+        <source>hört, ob die Frequenz frei ist …</source>
+        <translation>escuchando si la frecuencia está libre …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="214" />
         <source>noch %1 s</source>
         <translation>quedan %1 s</translation>
     </message>

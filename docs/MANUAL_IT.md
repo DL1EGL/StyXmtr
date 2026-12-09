@@ -725,8 +725,13 @@ Caricano l'amplificatore più o meno come una voce compressa, in media circa
 9 dB meno del seno a parità di potenza TX-Tune. Per misurare la linearità il
 segnale a due toni resta quello giusto.
 
-Una pressione trasmette subito. La seconda pressione sullo stesso tasto torna
-in ricezione. Se durante la trasmissione preme un altro tasto, cambia solo il
+Come per QTOC, un segnale di prova esce solo su una frequenza libera. Dopo la
+pressione, StyXmtr ascolta per 2 secondi il canale che il segnale occuperebbe:
+la larghezza del modo sulla frequenza di trasmissione, con 250 Hz di margine per
+lato. Se un tratto di 500 Hz supera il rumore di 2 dB o più, StyXmtr non
+trasmette e indica il motivo accanto ai tasti. Altrimenti il segnale esce. Se
+StyXmtr sta già trasmettendo, per esempio con il PTT premuto, non ascolta. La
+seconda pressione sullo stesso tasto torna in ricezione, anche durante l'ascolto. Se durante la trasmissione preme un altro tasto, cambia solo il
 segnale, quindi ne esce sempre uno solo. Il tasto premuto si illumina e
 accanto scorre il tempo restante: dopo 90 secondi StyXmtr torna da solo in
 ricezione.

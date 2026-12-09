@@ -700,8 +700,14 @@ amplifier much like compressed speech, on average about 9 dB less than the sine
 at the same tune power. For measuring linearity, two-tone is still the signal
 to use.
 
-One press transmits at once. A second press on the same key goes back to
-receive. Press another key while transmitting, and only the signal changes, so
+As with QTOC, a test signal only goes out on a free frequency. After the press,
+StyXmtr listens for 2 seconds on the channel the signal would occupy: the width
+of the mode at the transmit frequency, with 250 Hz of air on either side. If any
+500 Hz piece there stands 2 dB or more above the noise, StyXmtr does not
+transmit and gives the reason next to the keys. Otherwise the signal goes out.
+If StyXmtr is already transmitting, say with the PTT pressed, there is no
+listening. A second press on the same key goes back to receive, also while
+listening. Press another key while transmitting, and only the signal changes, so
 only one ever goes out. The pressed key lights up, and the time left runs next
 to the keys: after 90 seconds StyXmtr goes back to receive by itself.
 

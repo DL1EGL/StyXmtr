@@ -300,6 +300,7 @@ PlutoRig::~PlutoRig() {
     } catch (const std::exception& error) {
         log::error(log::kRig, std::string("Schliessen beim Abbau: ") + error.what());
     }
+    tuneListenJoin(); // also when close() had nothing to do
 }
 
 Names PlutoRig::names() const {
@@ -496,6 +497,7 @@ void PlutoRig::close() {
         stopping_ = true;
     }
     txCalibrateJoin(); // before anything else: the calibration releases the transmitter
+    tuneListenJoin();
     qtocDecodeJoin();
     stopAutotune();
     stopIqRecording();

@@ -740,8 +740,13 @@ sous 400 Hz. Les deux ont la même valeur efficace, avec des crêtes environ
 compressée, en moyenne environ 9 dB de moins que le sinus à puissance TX-Tune
 égale. Pour mesurer la linéarité, le signal deux tons reste le bon choix.
 
-Un appui émet tout de suite. Un second appui sur la même touche repasse en
-réception. Si vous appuyez sur une autre touche pendant l'émission, seul le
+Comme pour QTOC, un signal de test ne part que sur une fréquence libre. Après
+l'appui, StyXmtr écoute 2 secondes le canal que le signal occuperait : la
+largeur du mode à la fréquence d'émission, avec 250 Hz de marge de chaque côté.
+Si un morceau de 500 Hz y dépasse le bruit de 2 dB ou plus, StyXmtr n'émet pas
+et indique la raison à côté des touches. Sinon le signal part. Si StyXmtr émet
+déjà, par exemple PTT enfoncé, il n'écoute pas. Un second appui sur la même
+touche repasse en réception, aussi pendant l'écoute. Si vous appuyez sur une autre touche pendant l'émission, seul le
 signal change, il n'en part donc jamais qu'un. La touche appuyée s'allume, et
 le temps restant défile à côté : après 90 secondes, StyXmtr repasse de
 lui-même en réception.

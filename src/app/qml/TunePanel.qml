@@ -192,19 +192,27 @@ RowLayout {
                             enabled: root.txUsable && root.hasTx("tx_tune")
                             ToolTip.visible: hovered
                             ToolTip.delay: 600
-                            ToolTip.text: qsTr("Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)")
+                            ToolTip.text: qsTr("Hört 2 s, ob die Frequenz frei ist, und sendet dann. Der zweite Druck schaltet auf Empfang (höchstens 90 s)")
                             onClicked: root.tx.toggleTuneSignal(modelData.key)
                         }
                     }
                 }
             }
+            // Like QTOC, a test signal listens 2 s on its channel first; if it
+            // is busy, the reason stays here until the next press.
+            readonly property bool listening: !!root.txValue("tx_tune_listening", false)
+            readonly property string note: root.txValue("tx_tune_note", "") || ""
             Label {
                 objectName: "tuneLeftLabel"
                 Layout.alignment: Qt.AlignVCenter
                 Layout.leftMargin: 8
-                visible: root.tuning
-                color: Theme.bad
-                text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
+                Layout.maximumWidth: 360
+                wrapMode: Text.WordWrap
+                visible: root.tuning || parent.note !== ""
+                color: parent.listening || !root.tuning ? Theme.warn : Theme.bad
+                text: parent.listening ? qsTr("hört, ob die Frequenz frei ist …")
+                      : root.tuning ? qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
+                      : qsTr("Nicht gesendet: %1").arg(parent.note)
             }
         }
     }

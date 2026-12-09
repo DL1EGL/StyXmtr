@@ -12,6 +12,8 @@
 #include "core/numtext.h"
 #include "core/qo100.h"
 #include "rig/pluto_rig_util.h"
+#include "core/bands.h"
+#include "txcal/safety.h"
 #include "base/log.h"
 #include "base/threads.h"
 
@@ -1126,7 +1128,10 @@ Value PlutoRig::txSettings() {
     // but it is not the tune aid: reported as off, so no signal button and no
     // countdown show the last chosen signal as on air.
     const bool measuring = txCalRunning_.load();
-    out.set("tx_tune", Value::boolean(tx_.tune && !measuring));
+    // While a test signal listens it already counts as on: the second press aborts.
+    out.set("tx_tune", Value::boolean((tx_.tune && !measuring) || tuneListening_));
+    out.set("tx_tune_listening", Value::boolean(tuneListening_.load()));
+    out.set("tx_tune_note", Value::string(tuneNote_));
     out.set("tx_tune_power", Value::number(tx_.tunePower));
     out.set("tx_tune_signal", Value::string(tx_.tuneSignal));
     out.set("tbw", Value::string(tx_.tbw));
@@ -1283,7 +1288,10 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
     if (key == "tx_tune") {
         txCalRefuseWhileRunning("Tune");
         if (truthy(value)) {
-            tuneOn();
+            tuneListenStart();
+        } else if (tuneListening_) {
+            tuneListenAbort_ = true;
+            tuneListening_ = false; // off at once; the thread ends within 250 ms
         } else {
             tuneOff();
         }
@@ -1429,6 +1437,90 @@ void PlutoRig::tuneOff() {
         tx_.tune = false;
     }
     setPtt(false);
+}
+
+// Like QTOC: before a test signal goes out, StyXmtr listens 2 s on the channel
+// it would occupy (the mode's width around the transmit frequency, 250 Hz of
+// air either side) and keys only if no 500 Hz piece stands 2 dB above the
+// noise. Already transmitting or already tuning: no listening, the channel is ours.
+void PlutoRig::tuneListenStart() {
+    if (tuneListening_) {
+        return;
+    }
+    bool direct = false;
+    {
+        std::lock_guard lock(mutex_);
+        tuneNote_.clear();
+        direct = tx_.tune || pttWanted_ || txOn_;
+    }
+    if (direct) {
+        tuneOn();
+        return;
+    }
+    const double hz = double(txFrequencyHz());
+    std::string mode;
+    {
+        std::lock_guard lock(mutex_);
+        mode = mode_;
+    }
+    const auto [below, above] = bands::occupiedHz(mode);
+    const double centre = hz + (below + above) / 2.0;
+    const double width = (above - below) + 500.0;
+    if (tuneListenThread_.joinable()) {
+        tuneListenThread_.join(); // the previous one has ended
+    }
+    tuneListenAbort_ = false;
+    tuneListening_ = true;
+    tuneListenThread_ = std::thread([this, centre, width] { tuneListenRun(centre, width); });
+}
+
+void PlutoRig::tuneListenRun(double centreHz, double widthHz) {
+    threads::nameCurrentThread("plutotrx-tunehoert");
+    const txcal::Settings settings;
+    std::vector<txcal::Snapshot> heard;
+    const auto start = std::chrono::steady_clock::now();
+    const auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
+    while (elapsed() < settings.listenS) {
+        if (tuneListenAbort_ || stopping_) {
+            return; // whoever aborted already reports it as off
+        }
+        if (auto raw = bandSnapshotRaw(centreHz, widthHz, widthHz + 20'000.0)) {
+            heard.push_back(txcal::Snapshot{std::move(raw->first), raw->second});
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    }
+    double bin = 1.0;
+    {
+        std::lock_guard lock(mutex_);
+        std::lock_guard chain(chainMutex_);
+        bin = spectrum_ ? spectrum_->binHz() : 1.0;
+    }
+    const std::optional<double> excess = txcal::subbandExcessDb(heard, bin);
+    std::optional<std::string> refusal = txcal::listenVerdict({excess}, settings.listenThresholdDb);
+    if (!refusal && !tuneListenAbort_ && !stopping_) {
+        try {
+            tuneOn();
+            if (tuneListenAbort_) {
+                tuneOff(); // the second press came just while keying
+            }
+        } catch (const std::exception& error) {
+            refusal = error.what();
+        }
+    }
+    if (refusal) {
+        log::info(log::kRig, "Testsignal nicht gesendet: " + *refusal);
+        std::lock_guard lock(mutex_);
+        tuneNote_ = *refusal;
+    }
+    tuneListening_ = false;
+}
+
+void PlutoRig::tuneListenJoin() {
+    tuneListenAbort_ = true;
+    tuneListening_ = false;
+    if (tuneListenThread_.joinable() && tuneListenThread_.get_id() != std::this_thread::get_id()) {
+        tuneListenThread_.join();
+    }
 }
 
 double PlutoRig::tuneLeftS() {

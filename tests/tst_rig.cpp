@@ -938,12 +938,37 @@ private Q_SLOTS:
         }
         QVERIFY(!f.rig->transmitting());
 
-        // Tuning aid: 1 kHz above the display, in USB.
+        // Tuning aid, like QTOC only on a free channel. On the dial the fixture's
+        // tone stands 1 kHz above, inside the USB channel: StyXmtr listens and does not key.
         call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(true)});
-        for (int i = 0; i < 40 && !f.rig->transmitting(); ++i) {
+        QVERIFY(call(*f.rig, "tx_settings").get("tx_tune_listening").asBool());
+        QVERIFY(call(*f.rig, "tx_settings").get("tx_tune").asBool()); // the second press aborts
+        Value listened;
+        for (int i = 0; i < 200 && (listened = call(*f.rig, "tx_settings")).get("tx_tune_listening").asBool(); ++i) {
+            QVERIFY(!f.rig->transmitting());
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        }
+        QVERIFY(!f.rig->transmitting());
+        QVERIFY(!listened.get("tx_tune").asBool());
+        QVERIFY2(listened.get("tx_tune_note").asString().find("belegt") != std::string::npos,
+                 listened.get("tx_tune_note").asString().c_str());
+        // A second press while listening aborts without keying.
+        call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(true)});
+        QVERIFY(call(*f.rig, "tx_settings").get("tx_tune_note").asString().empty());
+        call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(false)});
+        std::this_thread::sleep_for(std::chrono::milliseconds(2'600));
+        QVERIFY(!f.rig->transmitting());
+        QVERIFY(!call(*f.rig, "tx_settings").get("tx_tune").asBool());
+
+        // 20 kHz higher the channel is free: after listening, the tone goes out 1 kHz above the display.
+        const double dial = kDial + 20'000.0;
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+        call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(true)});
+        for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
             std::this_thread::sleep_for(std::chrono::milliseconds(25));
         }
         QVERIFY(f.rig->transmitting());
+        QVERIFY(call(*f.rig, "tx_settings").get("tx_tune_note").asString().empty());
         std::this_thread::sleep_for(std::chrono::milliseconds(600));
         const Value meter = call(*f.rig, "tx_meter");
         QVERIFY2(meter.get("peak").asDouble() > 0.1, qPrintable(QString::number(meter.get("peak").asDouble())));
@@ -957,7 +982,7 @@ private Q_SLOTS:
         // Where the tone sits in baseband: uplink + 1 kHz minus TX LO.
         const double rate = 1'344'000.0;
         const double lo = core::Config().effectiveTxLoHz();
-        const double expected = qo100::downlinkToUplink(kDial) + 1'000.0 - lo;
+        const double expected = qo100::downlinkToUplink(dial) + 1'000.0 - lo;
         const auto power = [&](double hz) {
             std::complex<double> acc(0.0, 0.0);
             for (std::size_t n = 0; n < block.size(); ++n) {
@@ -1026,7 +1051,7 @@ private Q_SLOTS:
             total += std::norm(std::complex<double>(v));
         }
         total /= double(block.size());
-        const double speech = power(qo100::downlinkToUplink(kDial) + 1'500.0 - lo) / total;
+        const double speech = power(qo100::downlinkToUplink(dial) + 1'500.0 - lo) / total;
         QVERIFY2(speech > 0.8, qPrintable(QString::number(speech)));
         const Value status = call(*f.rig, "stream_status");
         qInfo("Senden: Abstimmton %.3f, Sprechton %.3f im Ziel, Spitze %.2f, Laeufe Kette %lld", share, speech,
@@ -2397,7 +2422,7 @@ private Q_SLOTS:
             } else {
                 call(*f.rig, "set_ptt", {Value::boolean(true)});
             }
-            for (int i = 0; i < 80 && !f.rig->transmitting(); ++i) {
+            for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(25));
             }
             QVERIFY(f.rig->transmitting());

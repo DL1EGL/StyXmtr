@@ -261,6 +261,11 @@ private:
     void tuneOff();
     double tuneLeftS();
     void tuneCheck();
+    // A test signal (tx_tune) first listens on its channel like QTOC and only
+    // keys if it is free; the listening runs in its own thread.
+    void tuneListenStart();
+    void tuneListenRun(double centreHz, double widthHz);
+    void tuneListenJoin();
 
     // RADE (pluto_rig_rade.cpp, rig_parts/rade.py)
     void radeCheck(const std::string& mode);
@@ -620,6 +625,10 @@ private:
     bool radeEnding_ = false;          // under radeMutex_
 
     std::atomic<bool> stopping_{false};
+    std::thread tuneListenThread_;
+    std::atomic<bool> tuneListening_{false};
+    std::atomic<bool> tuneListenAbort_{false};
+    std::string tuneNote_; // under mutex_: why the last test signal was not sent
     // TX offset calibration: thread, state (under txCalMutex_), capture
     std::thread txCalThread_;
     std::mutex txCalMutex_;

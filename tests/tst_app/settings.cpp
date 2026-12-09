@@ -200,7 +200,9 @@ void TstApp::tuneButtonsTakeTurns() {
     QTRY_VERIFY_WITH_TIMEOUT(value("tx_tune").toBool(), 3000);
     QCOMPARE(value("tx_tune_signal").toString(), QStringLiteral("noise"));
     QTRY_VERIFY_WITH_TIMEOUT(noise->property("highlighted").toBool(), 2000);
-    QTRY_VERIFY_WITH_TIMEOUT(value("tx_tune_left_s").toDouble() > 80.0, 3000);
+    // First it listens 2 s on the channel, then it transmits.
+    QTRY_VERIFY_WITH_TIMEOUT(value("tx_tune_left_s").toDouble() > 80.0, 6000);
+    QVERIFY(!value("tx_tune_listening").toBool());
     QVERIFY(value("tx_tune_left_s").toDouble() <= 90.0);
     // Another button: it keeps transmitting, only the signal changes.
     QVERIFY(QMetaObject::invokeMethod(speech, "clicked"));

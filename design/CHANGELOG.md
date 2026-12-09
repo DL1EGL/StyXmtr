@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Testsignale hören vor dem Senden
+
+- **Was**: Neben den Testsignal-Tasten steht während der 2 s Hören „hört, ob die Frequenz frei ist …“ in `warn`, bei belegtem Kanal „Nicht gesendet: …“ mit dem Grund in `warn`. Die Restzeit bleibt in `bad`.
+- **Warum**: Wunsch des Nutzers: Testsignale prüfen wie QTOC, ob die Frequenz frei ist. Kein neues Token.
+
 ## 09.12.2026: Farbschemata: „Spektrum“ statt „Kurve“, Flächenwahl ans Ende
 
 - **Was**: Das Farbfeld „Kurve“ heißt jetzt „Spektrum“. Die Auswahl „Fläche unter der Kurve“ steht ganz unten unter der Überschrift „Für alle Farbschemata“.
