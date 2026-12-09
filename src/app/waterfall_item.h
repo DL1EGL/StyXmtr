@@ -47,6 +47,10 @@ class WaterfallItem : public QQuickPaintedItem {
     Q_PROPERTY(QString vfoName MEMBER vfoName_ NOTIFY markersChanged)
     Q_PROPERTY(double splitHz MEMBER splitHz_ NOTIFY markersChanged)
     Q_PROPERTY(QString splitName MEMBER splitName_ NOTIFY markersChanged)
+    // The receive filter in Hz around the VFO (filter_low/filter_high of the rig),
+    // drawn like in the Detail view; equal values = no filter shown.
+    Q_PROPERTY(double passLowHz MEMBER passLowHz_ NOTIFY markersChanged)
+    Q_PROPERTY(double passHighHz MEMBER passHighHz_ NOTIFY markersChanged)
     // Waterfall speed (only the waterfall, not the spectrum): rows per frame -
     // 2 fast, 1 medium, 0.5 slow (the average of two frames). The spectrum shows
     // every frame.
@@ -148,6 +152,8 @@ private:
     QString vfoName_;
     double splitHz_ = 0.0;
     QString splitName_;
+    double passLowHz_ = 0.0;
+    double passHighHz_ = 0.0;
     int peakLabel_ = 4;
     QList<int> peaks_;
     double s9BelowDb_ = std::numeric_limits<double>::quiet_NaN();

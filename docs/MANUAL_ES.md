@@ -388,6 +388,10 @@ VFO. Mientras arrastra el cursor, StyXmtr calcula la imagen en grueso
 Con un nuevo nivel de
 zoom la cascada empieza de nuevo.
 
+Con zoom, el Bandscope muestra también el filtro de recepción, igual que la vista
+de detalle: un área clara con dos bordes rojos discontinuos. En 1x solo se ve la
+línea del VFO, porque el filtro tendría apenas unos píxeles de ancho.
+
 ![Zoom 8x en QO-100. La barra abajo en el Bandscope muestra dónde está la vista. El VFO queda a la derecha, fuera, y la flecha del borde lo señala.](images/es/main_zoom.png)
 
 La rueda del ratón sobre el Bandscope sigue moviendo el VFO. El VFO puede salir

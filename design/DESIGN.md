@@ -781,7 +781,7 @@ Empty state: as long as there is no row, a hint 16 px `dim` stands in the middle
 
 **Peaks**: a triangle pointing down, corners (x, y − 2), (x − 4, y − 9), (x + 4, y − 9), color `anchor`. Text 10 px `peakText` centered above it (box 12 high, 23 px above the level, not beyond the top edge); content selectable: frequency in MHz with 3 decimals (default), S unit, dBm or dBµV. If a text overlaps one already drawn, it is left out; the mark stays.
 
-**Filter**: the main waterfall shows only the VFO line, no passband (requested by the author, 4 Dec 2026). The detail view shows the filter (5.7).
+**Filter**: at 1x the main waterfall shows only the VFO line, no passband (requested by the author, 4 Dec 2026); the detail view shows the filter (5.7). In zoom (FIX x2 to x16, except WFM) the filter is drawn as in the detail view: area `passband` over spectrum and waterfall, both edges 1 px dashed in `vfoMarker`, beneath the VFO line (`passLowHz`/`passHighHz` from `filter_low`/`filter_high`, waterfall_item.cpp paintMarkers; Main.qml), requested by the author on 9 Dec 2026.
 
 **VFO line**: 1 px `vfoMarker` over the full height. Tag with the VFO letter: 10 px bold, box text width + 4 × 12, 14 px below the top edge, 1 px to the right of the line (in the rightmost tenth to the left of the line), background `markerLabelBg`, text `vfoMarker`. In split: the transmit VFO dashed in the same color, tag "B TX".
 

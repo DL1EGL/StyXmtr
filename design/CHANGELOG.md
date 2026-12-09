@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Filter im Bandscope bei Zoom
+
+- **Was**: Im Zoom (FIX x2 bis x16, nicht WFM) zeigt das große Bandscope den Empfangsfilter wie die Detailansicht: Fläche `passband` über Spektrum und Wasserfall, beide Kanten rot gestrichelt in `vfoMarker`. Bei 1x bleibt es bei der VFO-Linie allein.
+- **Warum**: Wunsch des Nutzers: Mit dem Zoom ist der Filter breit genug, um im Bandscope etwas zu zeigen. Die Entscheidung vom 04.12. (nur VFO-Linie) gilt weiter für 1x, wo der Filter wenige Pixel breit wäre. Kein neues Token.
+
 ## 09.12.2026: Statuszeile neben QTOC am Knopf ausgerichtet
 
 - **Was**: Die Statuszeile neben QTOC und Apply offset steht mittig auf Höhe des QTOC-Knopfs statt auf der Mitte der ganzen Spalte. Längere Texte brechen ungefähr in der Satzmitte um, bevorzugt nach einem Satzzeichen. Texte unter 50 Zeichen bleiben einzeilig.

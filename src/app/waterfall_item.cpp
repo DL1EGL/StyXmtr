@@ -61,6 +61,8 @@ WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     };
     connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, follow);
     connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
+    // Markers and filter also when paused, when no new frame repaints.
+    connect(this, &WaterfallItem::markersChanged, this, [this] { update(); });
     buildPalette();
     clock_.start();
 }
@@ -608,8 +610,28 @@ void WaterfallItem::paintMarkers(QPainter* painter, const QRectF& area) {
         return;
     }
     const double x = xOf(vfoHz_);
-    // Only the VFO line; the filter is shown by the Detail view.
     const QColor vfoColor(255, 80, 60);
+    // The filter as in the Detail view (TraceItem): area 90 % transparent white
+    // over spectrum and waterfall, both edges dashed in the VFO colour. Only set
+    // in zoom, where it is wider than a few pixels.
+    if (passHighHz_ > passLowHz_) {
+        const double a = xOf(vfoHz_ + passLowHz_);
+        const double b = xOf(vfoHz_ + passHighHz_);
+        const double left = std::clamp(a, area.left(), area.right());
+        const double right = std::clamp(b, area.left(), area.right());
+        if (right > left) {
+            painter->fillRect(QRectF(QPointF(left, area.top()), QPointF(right, area.bottom())),
+                              QColor(255, 255, 255, 26));
+        }
+        QPen edgePen(vfoColor, 1.0);
+        edgePen.setStyle(Qt::DashLine);
+        painter->setPen(edgePen);
+        for (const double edge : {a, b}) {
+            if (edge >= area.left() && edge <= area.right()) {
+                painter->drawLine(QPointF(edge, area.top()), QPointF(edge, area.bottom()));
+            }
+        }
+    }
     if (x >= area.left() && x <= area.right()) {
         painter->setPen(QPen(vfoColor, 1.0));
         painter->drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()));

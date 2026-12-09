@@ -1041,6 +1041,8 @@ void TstApp::mainWindowZoom() {
         QVERIFY(window->findChild<QQuickItem*>(QStringLiteral("scopeZoomChoice")) == nullptr);
         QTRY_VERIFY_WITH_TIMEOUT(radio.scope().contains(QStringLiteral("scope_zooms")), 3000);
         QVERIFY(!bar->isVisible());
+        // At 1x only the VFO line, no filter (the Detail view shows it).
+        QCOMPARE(waterfall->property("passLowHz").toDouble(), waterfall->property("passHighHz").toDouble());
         const auto sceneY = [](QQuickItem* item) { return item->mapToScene(QPointF(0, 0)).y(); };
         const double aligned = sceneY(sidebar) - sceneY(waterfall);
         const double fullHz = waterfall->highHz() - waterfall->lowHz();
@@ -1050,6 +1052,19 @@ void TstApp::mainWindowZoom() {
         QCOMPARE(bar->property("size").toDouble(), 0.125);
         QTRY_COMPARE_WITH_TIMEOUT(sceneY(sidebar) - sceneY(waterfall), aligned, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(std::abs((waterfall->highHz() - waterfall->lowHz()) - fullHz / 8.0) < 1.0, 5000);
+        // In zoom the band scope shows the receive filter like the Detail view.
+        {
+            const QVariantMap rx = radio.rx();
+            if (rx.contains(QStringLiteral("filter_low")) && radio.mode() != QStringLiteral("WFM")) {
+                QTRY_COMPARE(waterfall->property("passLowHz").toDouble(), rx.value(QStringLiteral("filter_low")).toDouble());
+                QCOMPARE(waterfall->property("passHighHz").toDouble(), rx.value(QStringLiteral("filter_high")).toDouble());
+                QVERIFY(waterfall->property("passHighHz").toDouble() > waterfall->property("passLowHz").toDouble());
+                if (const QString shot = qEnvironmentVariable("ZOOM_SHOT"); !shot.isEmpty()) {
+                    QTest::qWait(300);
+                    window->grabWindow().save(shot);
+                }
+            }
+        }
         // At the bottom of the band scope, directly above the band plan strip.
         auto* plan = window->findChild<QQuickItem*>(QStringLiteral("bandplanStrip"));
         QVERIFY(plan != nullptr);

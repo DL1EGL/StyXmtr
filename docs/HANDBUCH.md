@@ -389,6 +389,10 @@ holt den Ausschnitt zum VFO zurück. Solange Sie den Griff ziehen, rechnet StyXm
 das Bild grob (*coarse*), damit es schneller folgt. Lassen Sie los, gilt wieder
 Ihre Auflösung. Bei einer neuen Zoomstufe beginnt der Wasserfall von vorn.
 
+Im Zoom zeigt das Bandscope auch den Empfangsfilter, so wie die Detailansicht:
+eine helle Fläche mit zwei rot gestrichelten Kanten. Bei 1x steht dort nur die
+VFO-Linie, denn der Filter wäre nur wenige Pixel breit.
+
 ![Zoom 8x auf QO-100. Die Leiste unten im Bandscope zeigt, wo der Ausschnitt liegt. Der VFO steht rechts außerhalb, darauf zeigt der Pfeil am Rand.](images/de/main_zoom.png)
 
 Das Mausrad über dem Bandscope stimmt weiter den VFO ab. Der VFO darf dabei aus
