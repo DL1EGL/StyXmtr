@@ -372,9 +372,9 @@ double-click on the bar brings the view back to the VFO. While you drag the
 handle, StyXmtr computes the image coarsely (*coarse*) so that it follows
 faster. When you let go, your resolution applies again. At a new zoom level the waterfall starts afresh.
 
-When zoomed, the bandscope also shows the receive filter, just like the detail
-view: a light area with two dashed red edges. At 1x you only see the VFO line,
-because the filter would be just a few pixels wide.
+In CENT and when zoomed, the bandscope also shows the receive filter, just like
+the detail view: a light area with two dashed red edges. At FIX 1x you only see
+the VFO line, because the filter would be just a few pixels wide.
 
 ![Zoom 8x on QO-100. The bar at the bottom of the bandscope shows where the view lies. The VFO is off to the right, which the arrow at the edge points to.](images/en/main_zoom.png)
 

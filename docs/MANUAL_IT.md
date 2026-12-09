@@ -391,9 +391,9 @@ VFO. Finché trascina il cursore, StyXmtr calcola l'immagine in modo grossolano
 risoluzione. A un nuovo livello di
 zoom la cascata ricomincia da capo.
 
-Con lo zoom il Bandscope mostra anche il filtro di ricezione, come la vista di
-dettaglio: un'area chiara con due bordi rossi tratteggiati. A 1x resta solo la
-linea del VFO, perché il filtro sarebbe largo pochi pixel.
+In CENT e con lo zoom il Bandscope mostra anche il filtro di ricezione, come la
+vista di dettaglio: un'area chiara con due bordi rossi tratteggiati. In FIX 1x
+resta solo la linea del VFO, perché il filtro sarebbe largo pochi pixel.
 
 ![Zoom 8x su QO-100. La barra in basso nel Bandscope mostra dove si trova la vista. Il VFO è fuori a destra, e la freccia al bordo lo indica.](images/it/main_zoom.png)
 

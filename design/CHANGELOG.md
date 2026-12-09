@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Filter im Bandscope auch in CENT
+
+- **Was**: Das große Bandscope zeigt den Empfangsfilter (Fläche `passband`, Kanten gestrichelt in `vfoMarker`) jetzt auch in CENT, bei jeder Spanne. Nur bei FIX 1x bleibt es bei der VFO-Linie allein.
+- **Warum**: Wunsch des Nutzers. Kein neues Token.
+
 ## 09.12.2026: Fläche unter der Spektrumkurve wählbar
 
 - **Was**: Die Seite Farbschemata hat unter „Spektrum“ die Auswahl „Fläche unter der Kurve“: Verlauf (ab Werk, wie bisher `scopeFillTop`/`scopeFillBottom`), Gleichmäßig (Kurvenfarbe mit Alpha 0.45, zwischen den beiden Enden des Verlaufs) und Nur Linie. Gilt für großes Bandscope und Detailansicht.

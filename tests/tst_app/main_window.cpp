@@ -1012,8 +1012,20 @@ void TstApp::mainWindowCentAndFix() {
         QVERIFY(leftBlock != nullptr);
         const double leftFixed = leftBlock->implicitWidth();
         const double waterfallFixed = waterfall->width();
+        const double fixedLow = waterfall->lowHz();
+        const double fixedHigh = waterfall->highHz();
         radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("center"));
         QTRY_VERIFY_WITH_TIMEOUT(span->isVisible() && !edge->isVisible(), 3000);
+        // In CENT the band scope shows the receive filter like the Detail view.
+        if (const QVariantMap rx = radio.rx();
+            rx.contains(QStringLiteral("filter_low")) && radio.mode() != QStringLiteral("WFM")) {
+            QTRY_COMPARE(waterfall->property("passLowHz").toDouble(), rx.value(QStringLiteral("filter_low")).toDouble());
+            QCOMPARE(waterfall->property("passHighHz").toDouble(), rx.value(QStringLiteral("filter_high")).toDouble());
+            if (const QString shot = qEnvironmentVariable("CENT_SHOT"); !shot.isEmpty()) {
+                QTest::qWait(300);
+                window->grabWindow().save(shot);
+            }
+        }
         // ±2.5 to ±500 kHz: at 1.344 MS/s ±750 kHz no longer fits into the window.
         QCOMPARE(span->property("options").toList().size(), 8);
         QCOMPARE(span->property("options").toList().back().toList().first().toString(), QStringLiteral("s500"));
@@ -1021,6 +1033,11 @@ void TstApp::mainWindowCentAndFix() {
         QCOMPARE(waterfall->width(), waterfallFixed);
         radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
         QTRY_VERIFY_WITH_TIMEOUT(!span->isVisible() && edge->isVisible(), 3000);
+        // Back at FIX 1x: only the VFO line.
+        QTRY_COMPARE(waterfall->property("passLowHz").toDouble(), waterfall->property("passHighHz").toDouble());
+        // The next tests start from the fixed edges again.
+        QTRY_COMPARE_WITH_TIMEOUT(waterfall->lowHz(), fixedLow, 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(waterfall->highHz(), fixedHigh, 5000);
     }
 }
 

@@ -803,10 +803,11 @@ ApplicationWindow {
                             vfoName: vfoState.vfo ? String(vfoState.vfo).toUpperCase() : ""
                             splitHz: vfoState.split ? (vfoState.vfo === "a" ? (vfoState.freq_b_hz || 0) : (vfoState.freq_a_hz || 0)) : 0
                             splitName: vfoState.vfo === "a" ? "B" : "A"
-                            // The filter only in zoom (FIX x2 and up): at 1x it is a few
-                            // pixels wide, there the Detail view shows it. Not in WFM.
+                            // The filter in CENT and in zoom (FIX x2 and up). At FIX 1x it is a
+                            // few pixels wide, there the Detail view shows it. Not in WFM.
                             readonly property var rx: window.radio.rx || ({})
-                            readonly property bool showFilter: zoomBar.visible && window.radio.mode !== "WFM"
+                            readonly property bool centred: window.scopeValue("scope_mode", "fixed") === "center"
+                            readonly property bool showFilter: (zoomBar.visible || centred) && window.radio.mode !== "WFM"
                                                                && rx.filter_low !== undefined && rx.filter_high > rx.filter_low
                             passLowHz: showFilter ? rx.filter_low : 0
                             passHighHz: showFilter ? rx.filter_high : 0

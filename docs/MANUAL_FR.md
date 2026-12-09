@@ -399,9 +399,10 @@ calcule l'image en grossier (*coarse*) pour qu'elle suive plus vite. Quand vous
 relâchez, votre résolution s'applique de nouveau. À un nouveau niveau de
 zoom, la cascade repart de zéro.
 
-En zoom, le Bandscope affiche aussi le filtre de réception, comme la vue de
-détail : une zone claire avec deux bords rouges en tirets. En 1x, seule la ligne
-du VFO apparaît, car le filtre ne ferait que quelques pixels de large.
+En CENT et en zoom, le Bandscope affiche aussi le filtre de réception, comme la
+vue de détail : une zone claire avec deux bords rouges en tirets. En FIX 1x,
+seule la ligne du VFO apparaît, car le filtre ne ferait que quelques pixels de
+large.
 
 ![Zoom 8x sur QO-100. La barre en bas du Bandscope montre où se trouve la vue. Le VFO est hors champ à droite, la flèche au bord le signale.](images/fr/main_zoom.png)
 
