@@ -783,7 +783,9 @@ l'offset TX proposé. StyXmtr n'applique rien de lui-même. Seul **Apply offset*
 inscrit la proposition comme offset TX (Paramètres, Contrôle TRX), et elle
 s'applique aussitôt. Juste après, StyXmtr lance de lui-même un passage de
 contrôle avec le nouvel offset. Si l'écart reste à 5 Hz ou moins, la ligne passe
-au vert et l'émetteur est étalonné.
+au vert et l'émetteur est étalonné. Comme RIT et XIT étaient réglés contre
+l'ancienne erreur d'émission, StyXmtr remet les deux décalages à 0 et laisse RIT
+et XIT coupés après la passe de contrôle.
 
 Si StyXmtr ne trouve pas d'écho, la ligne donne la raison et il n'y a pas de
 proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal est
@@ -795,6 +797,23 @@ StyXmtr a lu l'écho sans faute entre −12 dBm et 0 dBm en sortie. Si un passag
 se termine sans résultat, StyXmtr garde l'enregistrement de réception dans le
 dossier StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un
 défaut.
+
+Sous **Apply offset** se trouve **QTOC-Decode**. Case cochée, StyXmtr lit aussi
+les signaux de mesure QTOC d'autres stations sur la fréquence réglée. Il cherche
+là où se trouverait un signal émis depuis cette fréquence, 1500 Hz au-dessus (en
+dessous en LSB), sur ±3 kHz. Quand StyXmtr reconnaît une trame, l'indicatif
+s'affiche en vert au-dessus du bandscope, juste au-dessus du centre du signal,
+comme la marque FreeDV et les marques de mémoire. Au bout de 5 secondes il
+disparaît. Un clic dessus règle la fréquence depuis laquelle la station a émis.
+Votre propre écho y apparaît aussi quand vous appuyez vous-même sur **QTOC**.
+
+Pour une autre station, StyXmtr ne sait pas à l'avance ce que contient la trame.
+Seule compte donc ici une trame dont la somme de contrôle est juste, et le
+signal doit être un peu plus fort que votre propre écho. StyXmtr examine les
+8 dernières secondes toutes les 3 secondes, l'indicatif apparaît donc quelques
+secondes après la fin de la trame. La case est mémorisée et n'agit que sur
+QO-100. Le chapitre 16 décrit exactement comment le signal est construit, pour
+que d'autres programmes puissent aussi émettre et lire QTOC.
 
 ### 7.2 Section Émission
 
@@ -1805,3 +1824,145 @@ utilisée.
 
 StyXmtr écrit aussi son journal dans le fichier `StyXmtr.log`, dans le même
 dossier. Au-delà de 1 Mo, il est mis de côté sous le nom `StyXmtr.log.1`.
+
+## 16. Annexe : le procédé QTOC
+
+QTOC est documenté ouvertement. Avec les indications de ce chapitre, vous pouvez
+construire votre propre émetteur et récepteur QTOC qui fonctionne avec StyXmtr.
+Les valeurs proviennent du code source (`src/dsp/pskcal.cpp`). Un test recalcule
+les valeurs de contrôle de la fin à chaque compilation.
+
+### 16.1 Vue d'ensemble
+
+| Grandeur | Valeur |
+|---|---|
+| Modulation | BPSK, étalement par séquence directe, un passage du code par symbole |
+| Débit de chips | 1000 chips/s (durée de chip Tc = 1 ms) |
+| Code d'étalement | séquence m, 31 chips |
+| Durée de symbole (période) | 31 ms, environ 32,26 symboles/s |
+| Forme d'impulsion | racine de cosinus surélevé, roll-off 0,5, ±4 chips |
+| Sous-porteuse | 1500 Hz dans le signal audio |
+| Bande occupée | 1500 Hz, de 750 à 2250 Hz au-dessus de la fréquence d'émission (USB) |
+| Trame | 141 périodes = 4371 chips, avec montée et descente du filtre 4379 chips = 4,379 s |
+
+StyXmtr émet le signal audio en USB-D, donc sans égaliseur, compresseur ni ALC,
+sur la fréquence réglée dans la partie SSB de QO-100. En LSB-D il se trouve en
+miroir en dessous. Un récepteur n'a rien à savoir du niveau ni de la phase de la
+porteuse ; le procédé est conçu pour cela.
+
+### 16.2 Le code d'étalement
+
+Le code est la séquence m du polynôme x⁵ + x³ + 1, produite par un registre à
+décalage de 5 bits qui démarre avec des uns partout. Chaque pas sort le bit de
+poids faible. Un 1 devient le chip −1, un 0 le chip +1 :
+
+```
+state = 0b11111                       # 5 bits
+for i in 0..30:
+    bit     = state & 1
+    chip[i] = -1 if bit else +1
+    fb      = (state ^ (state >> 3)) & 1
+    state   = (state >> 1) | (fb << 4)
+```
+
+Cela donne (+ pour +1, − pour −1) `-----++--+-++-++++-+-+---+--+++`.
+L'autocorrélation cyclique vaut 31 pour un décalage nul et −1 partout ailleurs.
+Chaque période de la trame commence par le chip 0.
+
+### 16.3 La trame
+
+Chaque période k porte un signe s[k], +1 ou −1. Les 31 chips de la période sont
+multipliés par ce signe. La trame a trois parties :
+
+| Périodes | Partie | Signe |
+|---|---|---|
+| 0 à 47 | préambule | tous +1 |
+| 48 à 60 | synchro | s[k] = s[k−1] · d, avec d tiré du Barker 13 inversé : − − − − − + + − − + − + − |
+| 61 à 140 | charge utile, 80 bits | s[k] = s[k−1] · (bit 1 donne −1, bit 0 donne +1) |
+
+La synchro et la charge utile sont donc codées de façon différentielle : un
+1 inverse le signe, un 0 le garde. Une phase de porteuse inconnue ne gêne donc
+pas. Le préambule se termine par +1, les périodes de synchro 48 à 60 portent
+donc `-+-+---+--++-`. Le premier bit de la charge utile se rapporte à la
+dernière période de synchro (−1).
+
+### 16.4 La charge utile
+
+Les 80 bits partent bit de poids fort en premier :
+
+| Bits | Contenu |
+|---|---|
+| 0 à 59 | indicatif, 10 caractères de 6 bits |
+| 60 à 63 | numéro de passe 0 à 15 |
+| 64 à 79 | CRC-16/CCITT-FALSE sur les bits 0 à 63 |
+
+L'alphabet : 0 est l'espace et complète les indicatifs courts, 1 à 26 sont A à
+Z, 27 à 36 les chiffres 0 à 9, 37 est « / » et 38 est « - ». Les valeurs 39 à
+63 n'apparaissent pas ; le récepteur rejette alors la trame. Avant l'émission,
+l'indicatif passe en majuscules, tous les autres caractères disparaissent et il
+s'arrête à 10 caractères. À la lecture, les espaces de fin sont supprimés.
+
+Le numéro de passe distingue les passes successives d'une même station. StyXmtr
+l'incrémente à chaque passe ; après 15 vient 0.
+
+Pour la somme de contrôle, les bits 0 à 63 sont regroupés en 8 octets, bit de
+poids fort en premier. CRC-16/CCITT-FALSE signifie : polynôme 0x1021, valeur
+initiale 0xFFFF, pas d'inversion des bits, pas de XOR final. Les 16 bits suivent
+eux aussi poids fort en premier.
+
+### 16.5 La forme d'onde
+
+Chaque chip est mis en forme par une impulsion en racine de cosinus surélevé
+(roll-off 0,5), tronquée à ±4 chips et ramenée à une crête de 1. Le chip 0 de la
+première période se trouve 4 chips après le premier échantillon. Le signal en
+bande de base x(t) est multiplié par un cosinus de 1500 Hz dont la phase vaut
+0 au premier échantillon :
+
+```
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(t) otherwise  = (sin(pi t (1-b)) + 4 b t cos(pi t (1+b))) / (pi t (1 - (4 b t)^2))
+p(t)            = h(t) / h(0)  for |t| <= 4,  else 0        (t in chips, b = 0.5)
+
+x(t)  = sum over i = 0..4370 of  s[i div 31] * chip[i mod 31] * p(t/Tc - 4 - i)
+a(t)  = x(t) * cos(2 pi * 1500 Hz * t)                     (Tc = 1 ms, t = 0 at sample 0)
+```
+
+Pour finir, StyXmtr ramène le résultat à une crête de 1. La fréquence
+d'échantillonnage est libre. Tune-PWR fixe le niveau d'émission.
+
+### 16.6 Recevoir
+
+Le fonctionnement d'un récepteur est libre. Voici comment fait StyXmtr, et c'est
+facile à reproduire :
+
+1. Ramener la réception (sur QO-100 après la correction par la balise) de la
+   fréquence d'émission plus 1500 Hz à 0 Hz et décimer à environ 4 kHz. Une
+   période compte alors 124 échantillons.
+2. Recherche grossière : corréler cycliquement des blocs de 31 ms avec le code
+   (par FFT), pour des hypothèses de fréquence espacées de 16 Hz. Les modules
+   additionnés sur 48 blocs donnent la phase du code et la fréquence.
+3. Désétaler période par période à cette phase du code. On obtient une valeur
+   complexe z[k] par période.
+4. Décider de façon différentielle : Re(z[k] · conj(z[k−1])) < 0 signifie bit 1.
+   Le préambule et le mot de synchro fixent le début de la trame.
+5. Fréquence fine : le préambule désétalé est une porteuse pure. Sa rotation
+   d'une période à l'autre donne la fréquence à une fraction de hertz près.
+6. Lire les 80 bits de charge utile et vérifier la somme de contrôle.
+
+QTOC cherche son propre écho sur ±5 kHz, QTOC-Decode les trames d'autres
+stations sur ±3 kHz. Comme le signal est étalé, il apparaît dans la cascade
+environ 17 dB plus bas qu'une porteuse de même puissance. La corrélation sur
+toute la trame récupère cette énergie.
+
+### 16.7 Valeurs de contrôle
+
+Ces valeurs permettent de vérifier votre propre encodeur :
+
+```
+code (31 chips)                -----++--+-++-++++-+-+---+--+++
+sync, period signs 48..60      -+-+---+--++-
+CRC-16/CCITT-FALSE("123456789") 0x29B1
+payload "DL1EGL", run 3        10C7051CC00000032C6C
+  as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+```

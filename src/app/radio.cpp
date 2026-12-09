@@ -221,6 +221,8 @@ Radio::Radio(Value config, Options options, QObject* parent)
     connect(&reconnectTimer_, &QTimer::timeout, this, &Radio::reconnectNow);
     txCalibrationTimer_.setInterval(250);
     connect(&txCalibrationTimer_, &QTimer::timeout, this, &Radio::pollTxCalibration);
+    qtocTimer_.setInterval(1000);
+    connect(&qtocTimer_, &QTimer::timeout, this, &Radio::pollQtoc);
     viewTimer_.setInterval(100);
     connect(&viewTimer_, &QTimer::timeout, this, &Radio::pollViews);
     refreshRegistration();
@@ -1193,6 +1195,11 @@ void Radio::close() {
         txLinkCheck_.reset();
         Q_EMIT linkChanged();
     }
+    qtocTimer_.stop();
+    if (!qtocHeard_.isEmpty()) {
+        qtocHeard_.clear();
+        Q_EMIT qtocChanged();
+    }
     if (connected_) {
         connected_ = false;
         Q_EMIT connectedChanged();
@@ -1435,6 +1442,7 @@ void Radio::restoreRig() {
             client_->call("pin_beacon", {Value::number(pin[0].toDouble()), Value::number(pin[1].toDouble())});
         });
     }
+    applyQtocDecode();
 }
 
 void Radio::setScope(const QString& key, const QVariant& value) {

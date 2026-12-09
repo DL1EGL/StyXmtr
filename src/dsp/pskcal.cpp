@@ -771,6 +771,15 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
         payload = parsePayload(differentialBits);
     }
     r.payloadByCrc = payload.has_value();
+    if (o.decode) {
+        if (!payload) {
+            return refuse(r, "Rahmen gefunden, aber nicht lesbar (CRC falsch)");
+        }
+        r.callsign = payload->callsign;
+        r.run = payload->run;
+        r.found = true;
+        return r;
+    }
     if (!payload) {
         // Too weak to read without errors: compared with what was sent instead.
         if (r.payloadMatches < kMinPayloadMatches) {

@@ -91,7 +91,7 @@ Theme.qml:68-95. Default dark. Two values are literals in the code and are inclu
 | accent | `#5b8cff` | `#2f6fed` | memories in the spot strip, separators, learn mode |
 | meter | `#5b8cff` | `#2f6fed` | bar meters |
 | frequency | `#ffc857` | `#9a6a00` | large frequency display |
-| good | `#3ba55d` | `#2f9653` | connected, locked, VU green, FreeDV mark |
+| good | `#3ba55d` | `#2f9653` | connected, locked, VU green, FreeDV mark, QTOC-Decode callsigns |
 | warn | `#c98a1e` | `#a56a10` | intermediate state, warning text, VU yellow |
 | warnStrong | `#e5484d` | `#d1373c` | errors and rate warning in the status bar |
 | bad | `#e5484d` | `#d1373c` | S-meter above S9, VU red, background of "On Air" |
@@ -252,7 +252,7 @@ The waterfall uses 161 steps (0 to 160, `kMaxLevel`, waterfall_item.cpp:19): ste
 | sat | `#22474b` | `#dcf0f1` |
 | other | `#383b40` | `#e6e7ea` |
 
-Marker lines in the waterfall, each with halved RGB channels, fully opaque (Main.qml:946-950): memories `accent`, FreeDV mark `good`, DX spots `scaleText` (not `text`, which is almost black in the light theme and would vanish on the waterfall, which is always dark).
+Marker lines in the waterfall, each with halved RGB channels, fully opaque (Main.qml:946-950): memories `accent`, FreeDV mark and QTOC-Decode callsigns `good`, DX spots `scaleText` (not `text`, which is almost black in the light theme and would vanish on the waterfall, which is always dark).
 
 ### 3.5 Other colors
 
@@ -347,7 +347,7 @@ StyXmtr sizes (a selection; complete with sources in `size`):
 | Combo box | 150 | CtlChoice.qml:17 |
 | Meter | name 44, bar 10 high, 12 or 15 boxes, gap 1 | Meter.qml |
 | RIT/XIT button | 56 | VfoBlock.qml:197 |
-| Tune signal button | all seven equally wide (Sine, Two-tone, Pulsed tone, Noise, Speech noise, and in a fourth column QTOC and Apply offset), fixed: the longest label + 16, at least 96; they do not grow with the window. Next to them the state of the TX offset calibration, `dim` while it runs, `warn` without a result or with a check deviation above 5 Hz, `good` after a good check. Above the three groups a heading each, bold `dim` like in the Audio area, 6 above: „Tuning-Leistung“ (tuning power) over Tune-PWR, „Testsignale“ (test signals) over Sine, „QO-100 TX-Offset-Kalibration“ over QTOC; that heading spans QTOC and the state line, so it does not widen the column. The remaining tune time stands right of the signal columns | TunePanel.qml |
+| Tune signal button | all seven equally wide (Sine, Two-tone, Pulsed tone, Noise, Speech noise, and in a fourth column QTOC and Apply offset), fixed: the longest label + 16, at least 96; they do not grow with the window. Next to them the state of the TX offset calibration, `dim` while it runs, `warn` without a result or with a check deviation above 5 Hz, `good` after a good check. Above the three groups a heading each, bold `dim` like in the Audio area, 6 above: „Tuning-Leistung“ (tuning power) over Tune-PWR, „Testsignale“ (test signals) over Sine, „QO-100 TX-Offset-Kalibration“ over QTOC; that heading spans QTOC and the state line, so it does not widen the column. Under Apply offset the Fusion CheckBox „QTOC-Decode“ (text fixed English, box left-aligned with the buttons); callsigns it reads appear for 5 s as marks in the spot strip, `good` like the FreeDV mark, over the centre of the signal. The remaining tune time stands right of the signal columns | TunePanel.qml |
 | Frequency field unit | 76 | VfoBlock.qml:118 |
 | Section button | 120 (button bar), icon 16 | Main.qml:553-558 |
 | Spot row / band plan | 15 / 14 | SpotStrip.qml:20; Main.qml:877 |
@@ -605,7 +605,7 @@ Button 56 wide (`checkable`, highlighted when on; a long press sets 0 Hz), slide
 
 CtlCheck: label on the left `dim` 128, then a box of its own **18 × 18, radius 3**, background `field`, border 1 px `dim` (disabled `border`), check mark "✓" 13 px `text` (disabled `dim`). A box of its own because the Fusion box was hard to see in the dark theme (CtlCheck.qml:41). No hover state.
 
-Fusion CheckBox, RadioButton, Switch (settings, FreeDV mark): box 14, colors `check_*`, `radio_*`, text to the right of the box.
+Fusion CheckBox, RadioButton, Switch (settings, FreeDV mark, QTOC-Decode): box 14, colors `check_*`, `radio_*`, text to the right of the box.
 
 ### K11 Instruments (Meter / SgMeter)
 

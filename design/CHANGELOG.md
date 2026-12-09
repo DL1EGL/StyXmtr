@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: QTOC-Decode
+
+- **Was**: Unter Apply offset eine Fusion-CheckBox „QTOC-Decode“ (Text englisch wie die Tasten). Gelesene Rufzeichen stehen 5 s lang als Marke in der Spot-Leiste über dem Bandscope, in `good` wie die FreeDV-Marke, mit gestrichelter Linie wie dort. Ein Klick stellt die Sendefrequenz der Station ein.
+- **Warum**: Wunsch des Nutzers: QTOC-Signale anderer Stationen sehen wie DX-Spots und M-Marken. Vorhandene Komponenten (SpotStrip-Marken, CheckBox), kein neues Token.
+
 ## 09.12.2026: Bake zeigt „Korrektur deaktiviert“
 
 - **Was**: Ist die Bakenkorrektur aus, steht in der Statuszeile, unter Instrumente und unter Baken-Sync. „Korrektur deaktiviert“ statt „eingerastet“, der Punkt ist `dim` statt `good`. Der Zusatz „Korrektur aus“ in der Statuszeile entfällt, beim Versatz unter Baken-Sync. bleibt er.

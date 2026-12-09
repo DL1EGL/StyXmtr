@@ -435,6 +435,14 @@ private:
     void txCalCapture(const device::Samples& block, double shiftHz);
     void txCalRefuseWhileRunning(const char* what);
 
+    // QTOC-Decode (pluto_rig_qtoc.cpp): reads other stations' measuring frames
+    // on the receive frequency in its own thread.
+    wire::Value qtocDecodeSet(bool on);
+    wire::Value qtocDecodeStatus();
+    void qtocDecodeJoin();
+    void qtocCapture(const device::Samples& block, double shiftHz);
+    void qtocLoop();
+
     const core::Config config_;
     const bool allowTx_;
     SweepSink onSweep_;
@@ -620,6 +628,23 @@ private:
     std::unique_ptr<dsp::Nco> txCalNco_;       // under txCalMutex_
     std::unique_ptr<dsp::Decimator> txCalDecim_;
     dsp::CVec txCalIq_;
+    // QTOC-Decode: thread, ring and what was read (all under qtocMutex_)
+    struct QtocHeard {
+        std::string callsign;
+        double hz = 0.0;
+        double cn0DbHz = 0.0;
+        int run = 0;
+        double atS = 0.0;
+    };
+    std::thread qtocThread_;
+    std::mutex qtocMutex_;
+    std::atomic<bool> qtocDecode_{false};
+    double qtocCentreHz_ = 0.0;
+    double qtocInRateHz_ = 0.0;
+    std::unique_ptr<dsp::Nco> qtocNco_;
+    std::unique_ptr<dsp::Decimator> qtocDecim_;
+    dsp::CVec qtocIq_;
+    std::vector<QtocHeard> qtocHeard_;
     std::thread rxThread_;
     std::thread dspThread_;
     std::thread txThread_;

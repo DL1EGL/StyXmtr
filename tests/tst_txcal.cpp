@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 #include "dsp/types.h"
+#include "dsp/beacontext.h"
 #include "dsp/pskcal.h"
 #include "txcal/safety.h"
 #include "txcal/session.h"
@@ -239,6 +240,44 @@ private Q_SLOTS:
         broken[7] ^= 1U;
         QVERIFY(!pk::parsePayload(broken));
         QCOMPARE(pk::normalizeCallsign("vp2v/dl1egl-xyz!"), std::string("VP2V/DL1EG"));
+    }
+
+    // The values the manuals give for other developers (appendix "QTOC").
+    void specVectors() {
+        std::string chips;
+        for (int c : pk::code()) {
+            chips += c > 0 ? '+' : '-';
+        }
+        QCOMPARE(chips, std::string("-----++--+-++-++++-+-+---+--+++"));
+        const std::string nine = "123456789";
+        QCOMPARE(int(dsp::beacontext::crc16CcittFalse(std::vector<std::uint8_t>(nine.begin(), nine.end()))), 0x29B1);
+        std::string hex;
+        const auto bits = pk::payloadBits("DL1EGL", 3);
+        for (std::size_t i = 0; i < bits.size(); i += 4) {
+            hex += "0123456789ABCDEF"[(bits[i] << 3) | (bits[i + 1] << 2) | (bits[i + 2] << 1) | bits[i + 3]];
+        }
+        QCOMPARE(hex, std::string("10C7051CC00000032C6C"));
+        std::string sync;
+        const auto signs = pk::periodSigns("DL1EGL", 3);
+        for (int i = pk::kPreamblePeriods; i < pk::kPreamblePeriods + pk::kSyncPeriods; ++i) {
+            sync += signs[std::size_t(i)] > 0 ? '+' : '-';
+        }
+        QCOMPARE(sync, std::string("-+-+---+--++-"));
+    }
+
+    // QTOC-Decode: reads any callsign, without knowing what was sent.
+    void decodeReadsAnyCallsign() {
+        Scene scene;
+        scene.echoes.push_back({1.3, -812.0, 30.0});
+        dsp::PskEchoOptions o = options(scene);
+        o.callsign.clear();
+        o.run = 0;
+        o.decode = true;
+        const auto r = dsp::findPskEcho(render(scene), kRate, o);
+        QVERIFY2(r.found, r.reason.c_str());
+        QCOMPARE(r.callsign, std::string(kCall));
+        QCOMPARE(r.run, 3);
+        QVERIFY2(std::abs(r.offsetHz + 812.0) < 0.5, qPrintable(QString::number(r.offsetHz)));
     }
 
     void frameLengthAndSigns() {

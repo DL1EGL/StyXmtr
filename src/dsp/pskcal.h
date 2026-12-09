@@ -90,6 +90,10 @@ struct PskEchoOptions {
     double searchHz = 5'000.0; // searched this far on either side
     std::string callsign;     // what was sent
     int run = 0;
+    // Reading someone else's frame (QTOC-Decode): any callsign and run, read
+    // by CRC only (nothing to compare with), no check of the delay or the
+    // drift.
+    bool decode = false;
     // Where the frame started in the capture (s from the first sample) and how
     // late its echo may arrive after that.
     double txStartS = 0.0;

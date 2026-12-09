@@ -746,7 +746,9 @@ proposto. O StyXmtr não aplica nada sozinho. Só **Apply offset** introduz a
 proposta como offset TX (Definições, Controlo do TRX), e aplica-se de imediato.
 Logo a seguir, o StyXmtr inicia sozinho uma passagem de controlo com o novo
 offset. Se o desvio ficar em 5 Hz ou menos, a linha fica verde e o emissor está
-calibrado.
+calibrado. Como o RIT e o XIT foram ajustados contra o erro de emissão antigo, o
+StyXmtr põe ambos os desvios a 0 e deixa o RIT e o XIT desligados depois da
+passagem de controlo.
 
 Se o StyXmtr não encontrar eco, a linha dá o motivo e não há proposta. O mais
 comum é a potência TX-Tune ser demasiado baixa, o canal estar ocupado ou o
@@ -757,6 +759,24 @@ estação com Pluto e parábola, o StyXmtr leu o eco sem falhas entre −12 dBm 
 0 dBm de saída. Se uma passagem acabar sem resultado, o StyXmtr guarda a
 gravação de receção na pasta StyXmtr/qtoc; ficam as dez últimas. Ajudam a
 perceber uma falha.
+
+Por baixo de **Apply offset** está **QTOC-Decode**. Com a caixa marcada, o
+StyXmtr lê também os sinais de medida QTOC de outras estações na frequência
+ajustada. Procura onde ficaria um sinal emitido a partir dessa frequência,
+1500 Hz acima (abaixo em LSB), numa largura de ±3 kHz. Quando o StyXmtr
+reconhece uma trama, o indicativo aparece a verde por cima do bandscope, mesmo
+sobre o centro do sinal, tal como a marca FreeDV e as marcas de memória. Ao fim
+de 5 segundos desaparece. Um clique sobre ele sintoniza a frequência a partir da
+qual a estação emitiu. O seu próprio eco também aparece ali quando carrega em
+**QTOC**.
+
+Com outra estação, o StyXmtr não sabe de antemão o que vem na trama. Por isso
+aqui só conta uma trama com soma de verificação correta, e o sinal tem de ser um
+pouco mais forte do que o seu próprio eco. O StyXmtr analisa os últimos
+8 segundos a cada 3 segundos, por isso o indicativo aparece alguns segundos
+depois do fim da trama. A caixa fica memorizada e só atua em QO-100. O capítulo
+16 descreve com exatidão como o sinal é construído, para que outros programas
+também possam emitir e ler QTOC.
 
 ### 7.2 Secção Transmissão
 
@@ -1705,3 +1725,144 @@ que está ligado por USB e consulta o último endereço do Pluto usado.
 
 O StyXmtr grava ainda o seu registo no ficheiro `StyXmtr.log`, na mesma pasta.
 Passando de 1 MB, é posto de lado como `StyXmtr.log.1`.
+
+## 16. Anexo: o procedimento QTOC
+
+O QTOC está documentado abertamente. Com os dados deste capítulo pode construir
+o seu próprio emissor e recetor QTOC que funcione com o StyXmtr. Os valores vêm
+do código-fonte (`src/dsp/pskcal.cpp`). Um teste volta a calcular os valores de
+verificação do fim em cada compilação.
+
+### 16.1 Visão geral
+
+| Grandeza | Valor |
+|---|---|
+| Modulação | BPSK, espalhamento por sequência direta, uma passagem do código por símbolo |
+| Taxa de chips | 1000 chips/s (duração do chip Tc = 1 ms) |
+| Código de espalhamento | sequência m, 31 chips |
+| Duração do símbolo (período) | 31 ms, cerca de 32,26 símbolos/s |
+| Forma do impulso | raiz de cosseno elevado, roll-off 0,5, ±4 chips |
+| Subportadora | 1500 Hz no sinal de áudio |
+| Largura de banda ocupada | 1500 Hz, de 750 a 2250 Hz acima da frequência de emissão (USB) |
+| Trama | 141 períodos = 4371 chips, com subida e descida do filtro 4379 chips = 4,379 s |
+
+O StyXmtr emite o sinal de áudio em USB-D, ou seja sem equalizador, compressor
+nem ALC, na frequência ajustada dentro da parte SSB do QO-100. Em LSB-D fica
+espelhado por baixo. Um recetor não precisa de saber nada sobre o nível nem
+sobre a fase da portadora; o procedimento foi pensado para isso.
+
+### 16.2 O código de espalhamento
+
+O código é a sequência m do polinómio x⁵ + x³ + 1, gerada por um registo de
+deslocamento de 5 bits que começa com tudo a uns. Cada passo entrega o bit mais
+baixo. Um 1 passa a chip −1, um 0 a chip +1:
+
+```
+state = 0b11111                       # 5 bits
+for i in 0..30:
+    bit     = state & 1
+    chip[i] = -1 if bit else +1
+    fb      = (state ^ (state >> 3)) & 1
+    state   = (state >> 1) | (fb << 4)
+```
+
+Resulta (+ para +1, − para −1) `-----++--+-++-++++-+-+---+--+++`. A
+autocorrelação cíclica vale 31 com deslocamento 0 e −1 em todos os outros. Cada
+período da trama começa pelo chip 0.
+
+### 16.3 A trama
+
+Cada período k leva um sinal s[k], +1 ou −1. Os 31 chips do período são
+multiplicados por ele. A trama tem três partes:
+
+| Períodos | Parte | Sinal |
+|---|---|---|
+| 0 a 47 | preâmbulo | todos +1 |
+| 48 a 60 | sincronismo | s[k] = s[k−1] · d, com d do Barker 13 negado: − − − − − + + − − + − + − |
+| 61 a 140 | carga útil, 80 bits | s[k] = s[k−1] · (bit 1 dá −1, bit 0 dá +1) |
+
+O sincronismo e a carga útil são portanto codificados de forma diferencial: um
+1 inverte o sinal, um 0 mantém-no. Assim uma fase de portadora desconhecida não
+incomoda. O preâmbulo termina em +1, por isso os períodos de sincronismo 48 a
+60 levam `-+-+---+--++-`. O primeiro bit da carga útil refere-se ao último
+período de sincronismo (−1).
+
+### 16.4 A carga útil
+
+Os 80 bits saem com o bit mais significativo primeiro:
+
+| Bits | Conteúdo |
+|---|---|
+| 0 a 59 | indicativo, 10 caracteres de 6 bits |
+| 60 a 63 | número da passagem 0 a 15 |
+| 64 a 79 | CRC-16/CCITT-FALSE sobre os bits 0 a 63 |
+
+O alfabeto: 0 é o espaço e preenche indicativos curtos, 1 a 26 são A a Z, 27 a
+36 os algarismos 0 a 9, 37 é «/» e 38 é «-». Os valores 39 a 63 não ocorrem;
+nesse caso o recetor descarta a trama. Antes de emitir, o indicativo passa a
+maiúsculas, todos os outros caracteres caem e corta-se aos 10 caracteres. Na
+leitura retiram-se os espaços do fim.
+
+O número da passagem distingue passagens sucessivas da mesma estação. O StyXmtr
+incrementa-o em cada passagem; depois de 15 vem 0.
+
+Para a soma de verificação, os bits 0 a 63 são agrupados em 8 bytes, com o bit
+mais significativo primeiro. CRC-16/CCITT-FALSE significa: polinómio 0x1021,
+valor inicial 0xFFFF, sem reflexão de bits, sem XOR final. Os 16 bits seguem
+também com o mais significativo primeiro.
+
+### 16.5 A forma de onda
+
+Cada chip é formatado com um impulso de raiz de cosseno elevado (roll-off 0,5),
+cortado a ±4 chips e levado a um pico de 1. O chip 0 do primeiro período fica
+4 chips depois da primeira amostra. O sinal em banda base x(t) é multiplicado
+por um cosseno de 1500 Hz cuja fase é 0 na primeira amostra:
+
+```
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(t) otherwise  = (sin(pi t (1-b)) + 4 b t cos(pi t (1+b))) / (pi t (1 - (4 b t)^2))
+p(t)            = h(t) / h(0)  for |t| <= 4,  else 0        (t in chips, b = 0.5)
+
+x(t)  = sum over i = 0..4370 of  s[i div 31] * chip[i mod 31] * p(t/Tc - 4 - i)
+a(t)  = x(t) * cos(2 pi * 1500 Hz * t)                     (Tc = 1 ms, t = 0 at sample 0)
+```
+
+No fim, o StyXmtr leva o resultado a um pico de 1. A taxa de amostragem é livre.
+O Tune-PWR define o nível de emissão.
+
+### 16.6 Receber
+
+O modo de funcionamento de um recetor é livre. É assim que o StyXmtr faz, e é
+fácil de reproduzir:
+
+1. Misturar a receção (no QO-100 depois da correção pela baliza) da
+   frequência de emissão mais 1500 Hz para 0 Hz e dizimar para cerca de 4 kHz.
+   Um período tem então 124 amostras.
+2. Procura grosseira: correlacionar ciclicamente blocos de 31 ms com o código
+   (por FFT), para hipóteses de frequência espaçadas de 16 Hz. As magnitudes
+   somadas sobre 48 blocos dão a fase do código e a frequência.
+3. Desespalhar período a período nessa fase do código. Obtém-se um valor
+   complexo z[k] por período.
+4. Decidir de forma diferencial: Re(z[k] · conj(z[k−1])) < 0 significa bit 1.
+   O preâmbulo e a palavra de sincronismo fixam o início da trama.
+5. Frequência fina: o preâmbulo desespalhado é uma portadora pura. A sua
+   rotação de período para período dá a frequência com frações de hertz.
+6. Ler os 80 bits da carga útil e verificar a soma de verificação.
+
+O QTOC procura o próprio eco numa largura de ±5 kHz, o QTOC-Decode tramas
+alheias em ±3 kHz. Como o sinal está espalhado, na cascata fica cerca de 17 dB
+abaixo de uma portadora com a mesma potência. A correlação sobre a trama inteira
+recupera essa energia.
+
+### 16.7 Valores de verificação
+
+Com estes valores pode verificar o seu próprio codificador:
+
+```
+code (31 chips)                -----++--+-++-++++-+-+---+--+++
+sync, period signs 48..60      -+-+---+--++-
+CRC-16/CCITT-FALSE("123456789") 0x29B1
+payload "DL1EGL", run 3        10C7051CC00000032C6C
+  as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+```

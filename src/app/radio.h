@@ -116,6 +116,11 @@ class Radio : public QObject {
     // TX offset calibration: the job's state in the rig (tx_calibrate_status),
     // plus applied (the suggested offset was taken over).
     Q_PROPERTY(QVariantMap txCalibration READ txCalibration NOTIFY txCalibrationChanged)
+    // QTOC-Decode: reads other stations' QTOC frames on the receive frequency
+    // (remembered, tune/qtoc_decode). qtocHeard: what was read in the last
+    // 5 s, [{callsign, hz, cn0_db_hz}], for the marks above the band scope.
+    Q_PROPERTY(bool qtocDecode READ qtocDecode NOTIFY qtocChanged)
+    Q_PROPERTY(QVariantList qtocHeard READ qtocHeard NOTIFY qtocChanged)
     // The callsign typed in the settings (station/callsign), and the one the
     // measuring frame carries: typed, else configuration, else registration.
     Q_PROPERTY(QString stationCallsign READ stationCallsign NOTIFY callsignChanged)
@@ -305,6 +310,8 @@ public:
     void setMode2r2t(bool on);
     QVariantMap calibration() const;
     QVariantMap txCalibration() const { return txCalibration_; }
+    bool qtocDecode() const;
+    QVariantList qtocHeard() const { return qtocHeard_; }
     // For the "About" page, like LogRunner's getAbout(): version, platform, qt,
     // config_path, data_dir, mmbeacon_dir, voicekeyer_dir, settings, uri,
     // describe, service_version, rade. Only what the program really knows.
@@ -468,6 +475,7 @@ public Q_SLOTS:
     QString setStationCallsign(const QString& text);
     void abortTxCalibration();
     void applyTxCalibration();
+    void setQtocDecode(bool on);
     void refreshRegistration();
     void refresh();
     // After a tuning step: only frequency, TX frequency, range, VFO and
@@ -495,6 +503,7 @@ Q_SIGNALS:
     void radeWholeNbChanged();
     void calibrationChanged();
     void txCalibrationChanged();
+    void qtocChanged();
     void callsignChanged();
     void rxChanged();
     void scopeChanged();
@@ -607,6 +616,10 @@ private:
     void startTxCalibrationRun(bool control);
     void pollTxCalibration();
     void restoreAfterTxCalibration();
+    QTimer qtocTimer_; // polls QTOC-Decode once a second while it is on
+    QVariantList qtocHeard_;
+    void applyQtocDecode();
+    void pollQtoc();
     void reconnectForSettings();
     void applyFirstRunDefaults();
     void reconnectNow();

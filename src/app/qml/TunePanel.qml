@@ -229,6 +229,18 @@ RowLayout {
                     ToolTip.text: qsTr("Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf")
                     onClicked: root.radio.applyTxCalibration()
                 }
+                // Main window: the text stays English, like the buttons.
+                CheckBox {
+                    objectName: "qtocDecodeBox"
+                    text: "QTOC-Decode"
+                    leftPadding: 0
+                    checked: !!root.radio && root.radio.qtocDecode
+                    enabled: !!root.radio
+                    onToggled: root.radio.setQtocDecode(checked)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.")
+                }
             }
             // The question for the callsign, inside the area like the delete
             // question of the color schemes: a line in warn, field and buttons.

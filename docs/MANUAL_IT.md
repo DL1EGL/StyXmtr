@@ -766,7 +766,9 @@ C/N0 e l'offset TX proposto. StyXmtr non applica nulla da solo. Solo
 **Apply offset** inserisce la proposta come offset TX (Impostazioni, Controllo
 TRX), e vale subito. Subito dopo StyXmtr avvia da solo una passata di controllo
 con il nuovo offset. Se lo scostamento resta entro 5 Hz, la riga diventa verde e
-il trasmettitore è calibrato.
+il trasmettitore è calibrato. Poiché RIT e XIT erano impostati sul vecchio
+errore di trasmissione, StyXmtr porta entrambi gli scostamenti a 0 e lascia RIT
+e XIT spenti dopo il giro di controllo.
 
 Se StyXmtr non trova l'eco, la riga ne dà il motivo e non c'è proposta. Di
 solito la potenza TX-Tune è troppo bassa, il canale è occupato oppure lo
@@ -777,6 +779,23 @@ abbastanza potenza. In una stazione con Pluto e parabola, StyXmtr ha letto l'eco
 con sicurezza tra −12 dBm e 0 dBm di uscita. Se un passaggio finisce senza
 risultato, StyXmtr conserva la registrazione di ricezione nella cartella
 StyXmtr/qtoc; restano le ultime dieci. Servono a ricostruire un guasto.
+
+Sotto **Apply offset** c'è **QTOC-Decode**. Con la casella spuntata, StyXmtr
+legge anche i segnali di misura QTOC di altre stazioni sulla frequenza
+impostata. Cerca dove si troverebbe un segnale trasmesso da quella frequenza,
+1500 Hz sopra (sotto in LSB), per ±3 kHz. Quando StyXmtr riconosce un frame, il
+nominativo compare in verde sopra il bandscope, proprio sopra il centro del
+segnale, come il marcatore FreeDV e i marcatori di memoria. Dopo 5 secondi
+scompare. Un clic sopra sintonizza la frequenza da cui la stazione ha trasmesso.
+Anche la propria eco compare lì quando si preme **QTOC**.
+
+Con un'altra stazione StyXmtr non sa in anticipo che cosa contiene il frame. Per
+questo qui conta solo un frame con somma di controllo corretta, e il segnale
+deve essere un po' più forte della propria eco. StyXmtr esamina gli ultimi
+8 secondi ogni 3 secondi, quindi il nominativo compare qualche secondo dopo la
+fine del frame. La casella viene ricordata e agisce solo su QO-100. Il capitolo
+16 descrive con precisione come è fatto il segnale, così anche altri programmi
+possono trasmettere e leggere QTOC.
 
 ### 7.2 Sezione Trasmissione
 
@@ -1737,3 +1756,143 @@ usato.
 
 StyXmtr scrive inoltre il suo registro nel file `StyXmtr.log`, nella stessa
 cartella. Oltre 1 MB viene messo da parte come `StyXmtr.log.1`.
+
+## 16. Appendice: il procedimento QTOC
+
+QTOC è documentato apertamente. Con le indicazioni di questo capitolo potete
+costruire un vostro trasmettitore e ricevitore QTOC che funziona insieme a
+StyXmtr. I valori provengono dal codice sorgente (`src/dsp/pskcal.cpp`). Un test
+ricalcola i valori di prova in fondo a ogni compilazione.
+
+### 16.1 Panoramica
+
+| Grandezza | Valore |
+|---|---|
+| Modulazione | BPSK, spettro espanso a sequenza diretta, un passaggio del codice per simbolo |
+| Velocità di chip | 1000 chip/s (durata del chip Tc = 1 ms) |
+| Codice di espansione | sequenza m, 31 chip |
+| Durata del simbolo (periodo) | 31 ms, circa 32,26 simboli/s |
+| Forma dell'impulso | radice di coseno rialzato, roll-off 0,5, ±4 chip |
+| Sottoportante | 1500 Hz nel segnale audio |
+| Banda occupata | 1500 Hz, da 750 a 2250 Hz sopra la frequenza di trasmissione (USB) |
+| Frame | 141 periodi = 4371 chip, con salita e discesa del filtro 4379 chip = 4,379 s |
+
+StyXmtr trasmette il segnale audio in USB-D, cioè senza equalizzatore,
+compressore e ALC, sulla frequenza impostata nella parte SSB di QO-100. In LSB-D
+si trova specchiato sotto. Un ricevitore non deve sapere nulla del livello né
+della fase della portante; il procedimento è pensato per questo.
+
+### 16.2 Il codice di espansione
+
+Il codice è la sequenza m del polinomio x⁵ + x³ + 1, prodotta da un registro a
+scorrimento a 5 bit che parte con tutti uni. Ogni passo emette il bit meno
+significativo. Un 1 diventa il chip −1, uno 0 il chip +1:
+
+```
+state = 0b11111                       # 5 bits
+for i in 0..30:
+    bit     = state & 1
+    chip[i] = -1 if bit else +1
+    fb      = (state ^ (state >> 3)) & 1
+    state   = (state >> 1) | (fb << 4)
+```
+
+Ne risulta (+ per +1, − per −1) `-----++--+-++-++++-+-+---+--+++`.
+L'autocorrelazione ciclica vale 31 con spostamento 0 e −1 in tutti gli altri
+casi. Ogni periodo del frame inizia con il chip 0.
+
+### 16.3 Il frame
+
+Ogni periodo k porta un segno s[k], +1 o −1. Tutti i 31 chip del periodo vengono
+moltiplicati per esso. Il frame ha tre parti:
+
+| Periodi | Parte | Segno |
+|---|---|---|
+| da 0 a 47 | preambolo | tutti +1 |
+| da 48 a 60 | sincronismo | s[k] = s[k−1] · d, con d dal Barker 13 negato: − − − − − + + − − + − + − |
+| da 61 a 140 | carico utile, 80 bit | s[k] = s[k−1] · (bit 1 dà −1, bit 0 dà +1) |
+
+Sincronismo e carico utile sono quindi codificati in modo differenziale: un
+1 inverte il segno, uno 0 lo mantiene. Così una fase della portante sconosciuta
+non disturba. Il preambolo termina con +1, perciò i periodi di sincronismo da
+48 a 60 portano `-+-+---+--++-`. Il primo bit del carico utile si riferisce
+all'ultimo periodo di sincronismo (−1).
+
+### 16.4 Il carico utile
+
+Gli 80 bit escono con il bit più significativo per primo:
+
+| Bit | Contenuto |
+|---|---|
+| da 0 a 59 | nominativo, 10 caratteri da 6 bit |
+| da 60 a 63 | numero del giro da 0 a 15 |
+| da 64 a 79 | CRC-16/CCITT-FALSE sui bit da 0 a 63 |
+
+L'alfabeto: 0 è lo spazio e completa i nominativi corti, da 1 a 26 sono A–Z, da
+27 a 36 le cifre da 0 a 9, 37 è «/» e 38 è «-». I valori da 39 a 63 non
+compaiono; in quel caso il ricevitore scarta il frame. Prima della trasmissione
+il nominativo viene messo in maiuscolo, tutti gli altri caratteri vengono
+eliminati e ci si ferma a 10 caratteri. In lettura si tolgono gli spazi finali.
+
+Il numero del giro distingue giri successivi della stessa stazione. StyXmtr lo
+incrementa a ogni giro; dopo 15 viene 0.
+
+Per la somma di controllo i bit da 0 a 63 vengono raggruppati in 8 byte, bit più
+significativo per primo. CRC-16/CCITT-FALSE significa: polinomio 0x1021, valore
+iniziale 0xFFFF, nessuna riflessione dei bit, nessun XOR finale. Anche i 16 bit
+seguono con il più significativo per primo.
+
+### 16.5 La forma d'onda
+
+Ogni chip è sagomato con un impulso a radice di coseno rialzato (roll-off 0,5),
+troncato a ±4 chip e portato a un picco di 1. Il chip 0 del primo periodo si
+trova 4 chip dopo il primo campione. Il segnale in banda base x(t) viene
+moltiplicato per un coseno a 1500 Hz la cui fase vale 0 al primo campione:
+
+```
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(t) otherwise  = (sin(pi t (1-b)) + 4 b t cos(pi t (1+b))) / (pi t (1 - (4 b t)^2))
+p(t)            = h(t) / h(0)  for |t| <= 4,  else 0        (t in chips, b = 0.5)
+
+x(t)  = sum over i = 0..4370 of  s[i div 31] * chip[i mod 31] * p(t/Tc - 4 - i)
+a(t)  = x(t) * cos(2 pi * 1500 Hz * t)                     (Tc = 1 ms, t = 0 at sample 0)
+```
+
+Alla fine StyXmtr porta il risultato a un picco di 1. La frequenza di
+campionamento è libera. Tune-PWR stabilisce il livello di trasmissione.
+
+### 16.6 Ricevere
+
+Come funzioni un ricevitore è libero. Ecco come fa StyXmtr, ed è facile da
+riprodurre:
+
+1. Portare la ricezione (su QO-100 dopo la correzione con il beacon) dalla
+   frequenza di trasmissione più 1500 Hz a 0 Hz e decimare a circa 4 kHz. Un
+   periodo ha allora 124 campioni.
+2. Ricerca grossolana: correlare ciclicamente blocchi di 31 ms con il codice
+   (tramite FFT), per ipotesi di frequenza distanti 16 Hz. I moduli sommati su
+   48 blocchi danno fase del codice e frequenza.
+3. Despreading periodo per periodo a quella fase del codice. Si ottiene un
+   valore complesso z[k] per periodo.
+4. Decidere in modo differenziale: Re(z[k] · conj(z[k−1])) < 0 significa bit 1.
+   Preambolo e parola di sincronismo fissano l'inizio del frame.
+5. Frequenza fine: il preambolo dopo il despreading è una portante pura. La sua
+   rotazione da un periodo all'altro dà la frequenza con frazioni di hertz.
+6. Leggere gli 80 bit del carico utile e controllare la somma di controllo.
+
+QTOC cerca la propria eco su ±5 kHz, QTOC-Decode i frame altrui su ±3 kHz.
+Poiché il segnale è espanso, nel waterfall sta circa 17 dB sotto una portante di
+pari potenza. La correlazione su tutto il frame recupera questa energia.
+
+### 16.7 Valori di prova
+
+Con questi valori potete verificare il vostro encoder:
+
+```
+code (31 chips)                -----++--+-++-++++-+-+---+--+++
+sync, period signs 48..60      -+-+---+--++-
+CRC-16/CCITT-FALSE("123456789") 0x29B1
+payload "DL1EGL", run 3        10C7051CC00000032C6C
+  as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+```

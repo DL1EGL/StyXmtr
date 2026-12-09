@@ -740,7 +740,9 @@ C/N0 and the suggested TX offset. StyXmtr applies nothing by itself. Only
 **Apply offset** enters the suggestion as the TX offset (Settings, TRX control),
 and it applies at once. Right after that StyXmtr starts a check run with the new
 offset by itself. If the deviation stays at 5 Hz or less, the line turns green
-and the transmitter is calibrated.
+and the transmitter is calibrated. RIT and XIT were set against the old transmit
+error, so StyXmtr sets both offsets to 0 and leaves RIT and XIT off after the
+control run.
 
 If StyXmtr finds no echo, the line gives the reason and there is no suggestion.
 Usually the tune power is too low, the channel is busy or the deviation is more
@@ -750,6 +752,22 @@ than 5 kHz. A weak echo need not arrive without errors: StyXmtr compares the
 a Pluto and a dish, StyXmtr read the echo reliably between −12 dBm and 0 dBm
 output. If a run ends without a result, StyXmtr keeps the received capture in
 the folder StyXmtr/qtoc; the last ten stay. They help to trace a fault.
+
+Below **Apply offset** sits **QTOC-Decode**. With the tick set, StyXmtr also
+reads the QTOC measuring signals of other stations on the set frequency. It
+looks where a signal sent from that frequency would lie, 1500 Hz above (below in
+LSB), ±3 kHz wide. When StyXmtr recognises a frame, the callsign appears in
+green above the band scope, right over the centre of the signal, just like the
+FreeDV mark and the memory marks. After 5 seconds it disappears again. A click
+on it tunes to the frequency the station transmitted from. Your own echo shows
+up there as well when you press **QTOC** yourself.
+
+With another station, StyXmtr does not know in advance what the frame contains.
+So only a frame with a correct checksum counts here, and the signal has to be a
+little stronger than your own echo. StyXmtr looks at the last 8 seconds every
+3 seconds, so the callsign appears a few seconds after the frame ends. The tick
+is remembered and only works on QO-100. Chapter 16 describes exactly how the
+signal is built, so other programs can send and read QTOC too.
 
 ### 7.2 Transmit section
 
@@ -1691,3 +1709,142 @@ connected to USB and queries the Pluto address you used last.
 
 StyXmtr also writes its log to the file `StyXmtr.log` in the same folder. Once
 it grows past 1 MB, it moves aside as `StyXmtr.log.1`.
+
+## 16. Appendix: The QTOC method
+
+QTOC is openly documented. With the details in this chapter you can build your
+own QTOC transmitter and receiver that works together with StyXmtr. The values
+come from the source code (`src/dsp/pskcal.cpp`). A test recomputes the check
+values at the end with every build.
+
+### 16.1 Overview
+
+| Quantity | Value |
+|---|---|
+| Modulation | BPSK, direct-sequence spread, one code pass per symbol |
+| Chip rate | 1000 chips/s (chip duration Tc = 1 ms) |
+| Spreading code | m-sequence, 31 chips |
+| Symbol duration (period) | 31 ms, about 32.26 symbols/s |
+| Pulse shape | root raised cosine, roll-off 0.5, ±4 chips long |
+| Subcarrier | 1500 Hz in the audio signal |
+| Occupied bandwidth | 1500 Hz, from 750 to 2250 Hz above the transmit frequency (USB) |
+| Frame | 141 periods = 4371 chips, with filter ramp-up and ramp-down 4379 chips = 4.379 s |
+
+StyXmtr sends the audio signal in USB-D, that is without equaliser, compressor
+and ALC, on the set frequency in the SSB part of QO-100. In LSB-D it lies
+mirrored below. A receiver needs to know nothing about level or carrier phase;
+the method is designed for that.
+
+### 16.2 The spreading code
+
+The code is the m-sequence of the polynomial x⁵ + x³ + 1, produced by a 5-bit
+shift register that starts with all ones. Every step outputs the lowest bit. A
+1 becomes chip −1, a 0 becomes chip +1:
+
+```
+state = 0b11111                       # 5 bits
+for i in 0..30:
+    bit     = state & 1
+    chip[i] = -1 if bit else +1
+    fb      = (state ^ (state >> 3)) & 1
+    state   = (state >> 1) | (fb << 4)
+```
+
+This gives (+ for +1, − for −1) `-----++--+-++-++++-+-+---+--+++`. The cyclic
+autocorrelation is 31 at shift 0 and −1 everywhere else. Every period of the
+frame starts with chip 0.
+
+### 16.3 The frame
+
+Every period k carries a sign s[k], +1 or −1. All 31 chips of the period are
+multiplied by it. The frame has three parts:
+
+| Periods | Part | Sign |
+|---|---|---|
+| 0 to 47 | preamble | all +1 |
+| 48 to 60 | sync | s[k] = s[k−1] · d, with d from the negated Barker 13: − − − − − + + − − + − + − |
+| 61 to 140 | payload, 80 bits | s[k] = s[k−1] · (bit 1 gives −1, bit 0 gives +1) |
+
+Sync and payload are therefore differentially encoded: a 1 flips the sign, a
+0 keeps it. An unknown carrier phase does no harm that way. The preamble ends
+with +1, so the sync periods 48 to 60 carry `-+-+---+--++-`. The first payload
+bit refers to the last sync period (−1).
+
+### 16.4 The payload
+
+The 80 bits go out most significant bit first:
+
+| Bits | Content |
+|---|---|
+| 0 to 59 | callsign, 10 characters of 6 bits each |
+| 60 to 63 | run number 0 to 15 |
+| 64 to 79 | CRC-16/CCITT-FALSE over bits 0 to 63 |
+
+The alphabet: 0 is the space and pads short callsigns, 1 to 26 are A to Z, 27 to
+36 the digits 0 to 9, 37 is "/" and 38 is "-". The values 39 to 63 do not occur;
+a receiver then discards the frame. Before sending, the callsign is upper-cased,
+all other characters are dropped, and it stops after 10 characters. When
+reading, trailing spaces are removed.
+
+The run number tells consecutive runs of the same station apart. StyXmtr counts
+it up with every run; after 15 comes 0.
+
+For the checksum, bits 0 to 63 are packed into 8 bytes, most significant bit
+first. CRC-16/CCITT-FALSE means: polynomial 0x1021, initial value 0xFFFF, no bit
+reflection, no final XOR. The 16 bits also follow most significant first.
+
+### 16.5 The waveform
+
+Every chip is shaped with a root raised cosine pulse (roll-off 0.5), truncated
+to ±4 chips and scaled to a peak of 1. Chip 0 of the first period lies 4 chips
+after the first sample. The baseband signal x(t) is multiplied by a 1500 Hz
+cosine whose phase is 0 at the first sample:
+
+```
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(t) otherwise  = (sin(pi t (1-b)) + 4 b t cos(pi t (1+b))) / (pi t (1 - (4 b t)^2))
+p(t)            = h(t) / h(0)  for |t| <= 4,  else 0        (t in chips, b = 0.5)
+
+x(t)  = sum over i = 0..4370 of  s[i div 31] * chip[i mod 31] * p(t/Tc - 4 - i)
+a(t)  = x(t) * cos(2 pi * 1500 Hz * t)                     (Tc = 1 ms, t = 0 at sample 0)
+```
+
+Finally StyXmtr scales the result to a peak of 1. The sample rate is free.
+Tune-PWR sets the transmit level.
+
+### 16.6 Receiving
+
+How a receiver works is up to you. This is how StyXmtr does it, and it is easy
+to rebuild:
+
+1. Mix the reception (on QO-100 after beacon correction) from transmit
+   frequency plus 1500 Hz down to 0 Hz and decimate to about 4 kHz. A period
+   then has 124 samples.
+2. Coarse search: correlate blocks of 31 ms cyclically with the code (via the
+   FFT), for frequency hypotheses 16 Hz apart. The magnitudes summed over
+   48 blocks give code phase and frequency.
+3. Despread period by period at that code phase. This gives one complex value
+   z[k] per period.
+4. Decide differentially: Re(z[k] · conj(z[k−1])) < 0 means bit 1. Preamble
+   and sync word fix the start of the frame.
+5. Fine frequency: the despread preamble is a plain carrier. Its rotation from
+   period to period gives the frequency to a fraction of a hertz.
+6. Read the 80 payload bits and check the checksum.
+
+QTOC searches its own echo ±5 kHz wide, QTOC-Decode other frames ±3 kHz wide.
+Because the signal is spread, it lies about 17 dB lower in the waterfall than a
+carrier of the same power. Correlating over the whole frame brings that energy
+back.
+
+### 16.7 Check values
+
+Use these values to test your own encoder:
+
+```
+code (31 chips)                -----++--+-++-++++-+-+---+--+++
+sync, period signs 48..60      -+-+---+--++-
+CRC-16/CCITT-FALSE("123456789") 0x29B1
+payload "DL1EGL", run 3        10C7051CC00000032C6C
+  as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+```

@@ -762,7 +762,9 @@ den vorgeschlagenen TX-Offset. Von selbst übernimmt StyXmtr nichts. Erst
 **Apply offset** trägt den Vorschlag als TX-Offset ein (Einstellungen,
 TRX-Steuerung), und er gilt sofort. Gleich danach startet StyXmtr von selbst
 einen Kontrolllauf mit dem neuen Offset. Bleibt dabei eine Ablage von höchstens
-5 Hz, wird die Zeile grün, und der Sender ist abgeglichen.
+5 Hz, wird die Zeile grün, und der Sender ist abgeglichen. Weil RIT und XIT
+gegen den alten Sendefehler eingestellt waren, setzt StyXmtr dabei beide Ablagen
+auf 0 und lässt RIT und XIT nach dem Kontrolllauf aus.
 
 Findet StyXmtr kein Echo, steht der Grund in der Zeile, und es gibt keinen
 Vorschlag. Meist ist Tune-PWR zu klein, der Kanal belegt oder die Ablage größer
@@ -773,6 +775,23 @@ An einer Station mit Pluto und Spiegel las StyXmtr das Echo zwischen −12 dBm u
 0 dBm Ausgangsleistung sicher. Bleibt ein Lauf ohne Ergebnis, legt StyXmtr die
 Empfangsaufnahme im Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen
 Dateien lässt sich ein Fehler nachvollziehen.
+
+Unter **Apply offset** liegt **QTOC-Decode**. Mit Haken liest StyXmtr die
+QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz mit. Gesucht
+wird dort, wo ein Signal von dieser Frequenz aus läge, also 1500 Hz darüber (bei
+LSB darunter), und zwar ±3 kHz weit. Erkennt StyXmtr einen Rahmen, steht das
+Rufzeichen grün über dem Bandscope, genau über der Mitte des Signals, so wie die
+FreeDV-Marke und die Speichermarken. Nach 5 Sekunden verschwindet es wieder. Ein
+Klick darauf stellt die Frequenz ein, von der die Station gesendet hat. Ihr
+eigenes Echo erscheint dort auch, wenn Sie selbst **QTOC** drücken.
+
+Bei einer fremden Station weiß StyXmtr nicht vorher, was im Rahmen steht.
+Deshalb zählt hier nur ein Rahmen mit stimmender Prüfsumme, und das Signal muss
+etwas kräftiger sein als beim eigenen Echo. StyXmtr schaut alle 3 Sekunden über
+die letzten 8 Sekunden. Das Rufzeichen erscheint also ein paar Sekunden nach dem
+Ende des Rahmens. Der Haken bleibt gespeichert und wirkt nur auf QO-100. Wie das
+Signal genau aufgebaut ist, steht in Kapitel 16, damit auch andere Programme
+QTOC senden und lesen können.
 
 ### 7.2 Bereich Senden
 
@@ -1745,3 +1764,145 @@ ab.
 
 Sein Protokoll schreibt StyXmtr auch in die Datei `StyXmtr.log` im selben
 Ordner. Wird sie größer als 1 MB, rückt sie als `StyXmtr.log.1` beiseite.
+
+## 16. Anhang: Das QTOC-Verfahren
+
+QTOC ist offen beschrieben. Mit den Angaben in diesem Kapitel können Sie einen
+eigenen Sender und Empfänger für QTOC bauen, der mit StyXmtr zusammenarbeitet.
+Die Werte stammen aus dem Quelltext (`src/dsp/pskcal.cpp`). Die Prüfwerte am
+Ende rechnet bei jedem Bau ein Test nach.
+
+### 16.1 Überblick
+
+| Größe | Wert |
+|---|---|
+| Modulation | BPSK, direkt gespreizt, ein Codedurchlauf je Symbol |
+| Chiprate | 1000 Chips/s (Chipdauer Tc = 1 ms) |
+| Spreizcode | m-Folge, 31 Chips |
+| Symboldauer (Periode) | 31 ms, also rund 32,26 Symbole/s |
+| Impulsform | Root-Raised-Cosine, Roll-off 0,5, ±4 Chips lang |
+| Hilfsträger | 1500 Hz im NF-Signal |
+| Belegte Bandbreite | 1500 Hz, von 750 bis 2250 Hz über der Sendefrequenz (USB) |
+| Rahmen | 141 Perioden = 4371 Chips, mit Ein- und Ausschwingen 4379 Chips = 4,379 s |
+
+StyXmtr sendet das NF-Signal in USB-D, also ohne Equalizer, Kompressor und ALC,
+auf der eingestellten Frequenz im SSB-Teil von QO-100. In LSB-D liegt es
+spiegelbildlich darunter. Ein Empfänger muss nichts über Pegel oder Trägerphase
+wissen, das Verfahren ist darauf ausgelegt.
+
+### 16.2 Der Spreizcode
+
+Der Code ist die m-Folge zum Polynom x⁵ + x³ + 1, erzeugt mit einem
+5-Bit-Schieberegister, das mit lauter Einsen startet. Jeder Takt gibt das
+unterste Bit aus. Eine 1 wird zum Chip −1, eine 0 zum Chip +1:
+
+```
+state = 0b11111                       # 5 bits
+for i in 0..30:
+    bit     = state & 1
+    chip[i] = -1 if bit else +1
+    fb      = (state ^ (state >> 3)) & 1
+    state   = (state >> 1) | (fb << 4)
+```
+
+Das ergibt (+ für +1, − für −1) `-----++--+-++-++++-+-+---+--+++`. Die zyklische
+Autokorrelation ist 31 bei Verschiebung 0 und sonst überall −1. Jede Periode des
+Rahmens beginnt mit Chip 0.
+
+### 16.3 Der Rahmen
+
+Jede Periode k trägt ein Vorzeichen s[k], +1 oder −1. Alle 31 Chips der Periode
+werden damit multipliziert. Der Rahmen hat drei Teile:
+
+| Perioden | Teil | Vorzeichen |
+|---|---|---|
+| 0 bis 47 | Präambel | alle +1 |
+| 48 bis 60 | Sync | s[k] = s[k−1] · d, mit d aus dem negierten Barker-13: − − − − − + + − − + − + − |
+| 61 bis 140 | Nutzlast, 80 Bits | s[k] = s[k−1] · (Bit 1 ergibt −1, Bit 0 ergibt +1) |
+
+Sync und Nutzlast sind also differentiell codiert: Eine 1 kehrt das Vorzeichen
+um, eine 0 lässt es stehen. Damit stört eine unbekannte Trägerphase nicht. Die
+Präambel endet mit +1, die Sync-Perioden 48 bis 60 tragen deshalb
+`-+-+---+--++-`. Das erste Nutzlastbit bezieht sich auf die letzte Sync-Periode
+(−1).
+
+### 16.4 Die Nutzlast
+
+Die 80 Bits werden mit dem höchstwertigen Bit zuerst gesendet:
+
+| Bits | Inhalt |
+|---|---|
+| 0 bis 59 | Rufzeichen, 10 Zeichen zu je 6 Bit |
+| 60 bis 63 | Laufnummer 0 bis 15 |
+| 64 bis 79 | CRC-16/CCITT-FALSE über die Bits 0 bis 63 |
+
+Das Alphabet: 0 ist das Leerzeichen und füllt kurze Rufzeichen auf, 1 bis
+26 sind A bis Z, 27 bis 36 die Ziffern 0 bis 9, 37 ist „/“ und 38 ist „-“. Die
+Werte 39 bis 63 kommen nicht vor, ein Empfänger verwirft den Rahmen dann. Vor
+dem Senden wird das Rufzeichen großgeschrieben, alle anderen Zeichen fallen weg,
+nach 10 Zeichen ist Schluss. Beim Lesen fallen die Leerzeichen am Ende weg.
+
+Die Laufnummer unterscheidet aufeinanderfolgende Läufe derselben Station.
+StyXmtr zählt sie mit jedem Lauf weiter, nach 15 kommt 0.
+
+Für die Prüfsumme werden die Bits 0 bis 63 zu 8 Bytes gepackt, höchstwertiges
+Bit zuerst. CRC-16/CCITT-FALSE heißt: Polynom 0x1021, Startwert 0xFFFF, keine
+Bitspiegelung, kein abschließendes XOR. Die 16 Bits folgen ebenfalls mit dem
+höchstwertigen zuerst.
+
+### 16.5 Die Signalform
+
+Jeder Chip wird mit einem Root-Raised-Cosine-Impuls (Roll-off 0,5) geformt, der
+auf ±4 Chips gekürzt und auf den Spitzenwert 1 gebracht ist. Chip 0 der ersten
+Periode liegt 4 Chips nach dem ersten Abtastwert. Das Basisbandsignal x(t) wird
+mit einem Cosinus von 1500 Hz multipliziert, dessen Phase beim ersten Abtastwert
+0 ist:
+
+```
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(t) otherwise  = (sin(pi t (1-b)) + 4 b t cos(pi t (1+b))) / (pi t (1 - (4 b t)^2))
+p(t)            = h(t) / h(0)  for |t| <= 4,  else 0        (t in chips, b = 0.5)
+
+x(t)  = sum over i = 0..4370 of  s[i div 31] * chip[i mod 31] * p(t/Tc - 4 - i)
+a(t)  = x(t) * cos(2 pi * 1500 Hz * t)                     (Tc = 1 ms, t = 0 at sample 0)
+```
+
+StyXmtr bringt das Ergebnis zum Schluss auf den Spitzenwert 1. Die Abtastrate
+ist frei wählbar. Den Sendepegel bestimmt Tune-PWR.
+
+### 16.6 Empfangen
+
+Wie ein Empfänger arbeitet, ist frei. So macht es StyXmtr, und so lässt es sich
+gut nachbauen:
+
+1. Den Empfang (bei QO-100 nach der Bakenkorrektur) um Sendefrequenz plus
+   1500 Hz nach 0 Hz mischen und auf etwa 4 kHz dezimieren. Eine Periode hat
+   dann 124 Abtastwerte.
+2. Grobsuche: Blöcke von 31 ms zyklisch mit dem Code korrelieren (über die
+   FFT), für Frequenzhypothesen im Abstand von 16 Hz. Die Beträge über
+   48 Blöcke aufsummiert ergeben Codephase und Frequenz.
+3. An dieser Codephase Periode für Periode entspreizen. Das gibt einen
+   komplexen Wert z[k] je Periode.
+4. Differentiell entscheiden: Re(z[k] · konj(z[k−1])) < 0 heißt Bit 1.
+   Präambel und Sync-Wort legen den Anfang des Rahmens fest.
+5. Feinfrequenz: Die entspreizte Präambel ist ein reiner Träger. Seine Drehung
+   von Periode zu Periode ergibt die Frequenz auf Bruchteile eines Hertz.
+6. Die 80 Nutzlastbits lesen und die Prüfsumme prüfen.
+
+QTOC sucht das eigene Echo ±5 kHz weit, QTOC-Decode fremde Rahmen ±3 kHz weit.
+Weil das Signal gespreizt ist, liegt es im Wasserfall rund 17 dB tiefer als ein
+Träger gleicher Leistung. Die Korrelation über den ganzen Rahmen holt diese
+Energie wieder heraus.
+
+### 16.7 Prüfwerte
+
+Mit diesen Werten können Sie einen eigenen Encoder prüfen:
+
+```
+code (31 chips)                -----++--+-++-++++-+-+---+--+++
+sync, period signs 48..60      -+-+---+--++-
+CRC-16/CCITT-FALSE("123456789") 0x29B1
+payload "DL1EGL", run 3        10C7051CC00000032C6C
+  as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+```

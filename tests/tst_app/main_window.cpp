@@ -1796,6 +1796,19 @@ void TstApp::mainWindowTuneButtons() {
         QVERIFY(!findItem(window->contentItem(), QStringLiteral("tuneSine25Button")));
         QCOMPARE(at("txCalibrateApplyButton").x(), at("txCalibrateButton").x());
         QVERIFY(at("txCalibrateButton").y() < at("txCalibrateApplyButton").y());
+        // QTOC-Decode sits under Apply offset, switches the rig and is remembered.
+        QCOMPARE(at("qtocDecodeBox").x(), at("txCalibrateApplyButton").x());
+        QVERIFY(at("txCalibrateApplyButton").y() < at("qtocDecodeBox").y());
+        QQuickItem* decodeBox = findItem(window->contentItem(), QStringLiteral("qtocDecodeBox"));
+        QVERIFY(!decodeBox->property("checked").toBool());
+        decodeBox->setProperty("checked", true);
+        QVERIFY(QMetaObject::invokeMethod(decodeBox, "toggled"));
+        QVERIFY(mainWindow_->radio->qtocDecode());
+        QVERIFY(QSettings().value(QStringLiteral("tune/qtoc_decode")).toBool());
+        decodeBox->setProperty("checked", false);
+        QVERIFY(QMetaObject::invokeMethod(decodeBox, "toggled"));
+        QVERIFY(!mainWindow_->radio->qtocDecode());
+        QVERIFY(mainWindow_->radio->qtocHeard().isEmpty());
         QTRY_VERIFY2(
             at("txCalibrateButton").x() > at("tuneNoiseButton").x(),
             qPrintable(QStringLiteral("%1 %2").arg(at("txCalibrateButton").x()).arg(at("tuneNoiseButton").x())));

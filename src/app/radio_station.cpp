@@ -443,10 +443,83 @@ void Radio::applyTxCalibration() {
         return;
     }
     setOffset(false, true, int(std::lround(suggested.toDouble())));
+    // RIT and XIT were set against the old transmit error and no longer fit:
+    // both offsets to 0, and after the control run both stay off.
+    for (const QString& key : {QStringLiteral("rit_offset"), QStringLiteral("xit_offset")}) {
+        if (vfo_.value(key).toDouble() != 0.0) {
+            setVfo(key, 0);
+        }
+    }
     // The control run: the same measurement with the new offset, straight away.
     startTxCalibrationRun(true);
+    if (!txCalibrationRestore_.isEmpty()) {
+        txCalibrationRestore_[QStringLiteral("rit")] = false;
+        txCalibrationRestore_[QStringLiteral("xit")] = false;
+    }
     txCalibration_[QStringLiteral("applied_offset_hz")] = int(std::lround(suggested.toDouble()));
     Q_EMIT txCalibrationChanged();
+}
+
+// -- QTOC-Decode ---------------------------------------------------------------
+
+namespace {
+const QString kQtocDecodeKey = QStringLiteral("tune/qtoc_decode");
+constexpr double kQtocShowS = 5.0; // a read callsign stays this long above the scope
+} // namespace
+
+bool Radio::qtocDecode() const {
+    return QSettings().value(kQtocDecodeKey, false).toBool();
+}
+
+void Radio::setQtocDecode(bool on) {
+    if (on == qtocDecode()) {
+        return;
+    }
+    QSettings().setValue(kQtocDecodeKey, on);
+    applyQtocDecode();
+    Q_EMIT qtocChanged();
+}
+
+// The setting to the rig, and the poll with it.
+void Radio::applyQtocDecode() {
+    const bool on = qtocDecode();
+    if (client_ && connected_ && client_->has("qtoc_decode_set")) {
+        attempt([&] { client_->call("qtoc_decode_set", {Value::boolean(on)}); });
+    }
+    if (on && connected_) {
+        qtocTimer_.start();
+    } else {
+        qtocTimer_.stop();
+        if (!qtocHeard_.isEmpty()) {
+            qtocHeard_.clear();
+            Q_EMIT qtocChanged();
+        }
+    }
+}
+
+void Radio::pollQtoc() {
+    if (!client_ || !connected_ || !client_->has("qtoc_decode_status")) {
+        qtocTimer_.stop();
+        return;
+    }
+    QVariantList shown;
+    try {
+        const QVariantMap status = toVariant(client_->call("qtoc_decode_status")).toMap();
+        for (const QVariant& one : status.value(QStringLiteral("heard")).toList()) {
+            const QVariantMap h = one.toMap();
+            if (h.value(QStringLiteral("age_s")).toDouble() <= kQtocShowS) {
+                shown.append(QVariantMap{{QStringLiteral("callsign"), h.value(QStringLiteral("callsign"))},
+                                         {QStringLiteral("hz"), h.value(QStringLiteral("hz"))},
+                                         {QStringLiteral("cn0_db_hz"), h.value(QStringLiteral("cn0_db_hz"))}});
+            }
+        }
+    } catch (const std::exception&) {
+        return;
+    }
+    if (shown != qtocHeard_) {
+        qtocHeard_ = shown;
+        Q_EMIT qtocChanged();
+    }
 }
 
 // -- Calibrate receive ---------------------------------------------------------

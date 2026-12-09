@@ -23,6 +23,7 @@
 #include <random>
 #include <thread>
 
+#include "dsp/pskcal.h"
 #include "core/config.h"
 #include "core/qo100.h"
 #include "device/iio_backend.h"
@@ -757,6 +758,8 @@ private Q_SLOTS:
         QVERIFY(refusedWithout);
         QVERIFY(!f.rig->transmitting());
 
+        // QTOC-Decode on: it reads the frame of this run from the echo as well.
+        QVERIFY(call(*f.rig, "qtoc_decode_set", {Value::boolean(true)}).get("on").asBool());
         // Two-tone chosen last: the run must not show it as on air.
         call(*f.rig, "set_tx", {Value::string("tx_tune_signal"), Value::string("twotone")});
         Value options = Value::map();
@@ -793,6 +796,22 @@ private Q_SLOTS:
                  qPrintable(QString::number(status.get("offset_hz").asDouble())));
         QVERIFY(std::abs(status.get("suggested_offset_hz").asDouble() + kError) < 3.0);
         QCOMPARE(status.get("callsign_heard").asString(), std::string("DL1EGL"));
+        {
+            Value heard;
+            while (elapsed() < 75.0) {
+                heard = call(*f.rig, "qtoc_decode_status").get("heard");
+                if (heard.size() > 0) {
+                    break;
+                }
+                QTest::qWait(200);
+            }
+            QVERIFY2(heard.size() == 1, "QTOC-Decode hat nichts gelesen");
+            QCOMPARE(heard.items().at(0).get("callsign").asString(), std::string("DL1EGL"));
+            const double centre = dial + dsp::pskcal::kSubcarrierHz + kError;
+            QVERIFY2(std::abs(heard.items().at(0).get("hz").asDouble() - centre) < 5.0,
+                     qPrintable(QString::number(heard.items().at(0).get("hz").asDouble() - centre)));
+            QVERIFY(!call(*f.rig, "qtoc_decode_set", {Value::boolean(false)}).get("on").asBool());
+        }
         // The transponder's 0.27 s plus what lies in the TX buffers.
         const double delay = status.get("delay_s").asDouble();
         QVERIFY2(delay > 0.25 && delay < 1.3, qPrintable(QString::number(delay)));

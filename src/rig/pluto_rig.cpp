@@ -56,6 +56,8 @@ const std::vector<std::string> kMethods = {
     "tx_calibrate_start",
     "tx_calibrate_status",
     "tx_calibrate_abort",
+    "qtoc_decode_set",
+    "qtoc_decode_status",
     "set_beacon_correction",
     "set_tx_scope_interval",
     "snr_db",
@@ -494,6 +496,7 @@ void PlutoRig::close() {
         stopping_ = true;
     }
     txCalibrateJoin(); // before anything else: the calibration releases the transmitter
+    qtocDecodeJoin();
     stopAutotune();
     stopIqRecording();
     iqRecordStop();
@@ -657,6 +660,7 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     std::int64_t index = 0;
     bool simplexTx = false;
     std::optional<double> calShiftHz; // TX offset calibration: mix the signal centre to 0 Hz
+    std::optional<double> qtocShiftHz; // QTOC-Decode: dial plus subcarrier to 0 Hz
     // Computation happens only under chainMutex_: whoever asks under mutex_ thus
     // does not wait for the whole block (see chainMutex_).
     std::unique_lock chainLock(chainMutex_, std::defer_lock);
@@ -691,6 +695,12 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
             std::lock_guard cal(txCalMutex_);
             calShiftHz = -spectrum_->basebandOf(txCalCentreHz_);
         }
+        if (qtocDecode_) {
+            std::lock_guard q(qtocMutex_);
+            if (qtocCentreHz_ != 0.0) {
+                qtocShiftHz = -spectrum_->basebandOf(qtocCentreHz_);
+            }
+        }
     }
     if (!simplexTx) {
         audio = (*chain_)(block, index);
@@ -701,6 +711,9 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     chainLock.unlock();
     if (calShiftHz) {
         txCalCapture(block, *calShiftHz);
+    }
+    if (qtocShiftHz) {
+        qtocCapture(block, *qtocShiftHz);
     }
     {
         std::lock_guard lock(mutex_);
@@ -1866,6 +1879,12 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "tx_calibrate_status") {
         return txCalibrateStatus();
+    }
+    if (name == "qtoc_decode_set") {
+        return qtocDecodeSet(args.at(0, "on").asBool());
+    }
+    if (name == "qtoc_decode_status") {
+        return qtocDecodeStatus();
     }
     if (name == "tx_calibrate_abort") {
         txCalibrateAbort();
