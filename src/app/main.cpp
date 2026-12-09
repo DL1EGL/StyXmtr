@@ -40,6 +40,7 @@
 #include "core/config.h"
 #include "core/numtext.h"
 #include "app/diagnostics.h"
+#include "app/machine_info.h"
 #include "app/ptt_key.h"
 #include "app/radio.h"
 #include "app/settings_file.h"
@@ -141,8 +142,16 @@ int main(int argc, char* argv[]) {
     // leave a trace. Qt messages (QML) are included.
     log::setup(app::diagnostics::logPath().toStdString(), true, log::Format::Plain);
     app::diagnostics::installQtMessageHandler();
+    app::machine::startLoadSampling();
     log::info("styxmtr", "StyXmtr " STYXMTR_VERSION " startet, " + QSysInfo::prettyProductName().toStdString() + " (" +
                              QSysInfo::currentCpuArchitecture().toStdString() + "), Qt " + qVersion());
+    {
+        const app::machine::Info host = app::machine::info();
+        log::info("styxmtr", "Rechner: " + (host.cpu.isEmpty() ? std::string("CPU unbekannt") : host.cpu.toStdString()) +
+                                 ", " + std::to_string(host.threads) + " Threads, " +
+                                 app::machine::gigabytes(host.memoryTotal).toStdString() + " RAM" +
+                                 (host.power.isEmpty() ? std::string() : ", " + host.power.toStdString()));
+    }
     // Only one StyXmtr per settings folder: a second start brings the running
     // window to the front and exits before it opens the Pluto.
     app::SingleInstance instance(app::settingsFolder());

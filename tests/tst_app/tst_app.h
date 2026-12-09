@@ -37,6 +37,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QRegularExpression>
+#include <QElapsedTimer>
 #include <QScopeGuard>
 #include <QTimeZone>
 #include <QtQml/QQmlExtensionPlugin>
@@ -50,6 +51,7 @@
 #include "app/audio_in.h"
 #include "app/audio_out.h"
 #include "app/diagnostics.h"
+#include "app/machine_info.h"
 #include "app/ptt_key.h"
 #include "dsp/mic_denoiser.h"
 #include "app/audio_file.h"
@@ -410,6 +412,7 @@ private Q_SLOTS:
     void txSamplesAreCounted();
     void settingsMoveIntoTheFile();
     void diagnosticsHideSecretsAndKeepTheEnd();
+    void diagnosticsNameTheMachineAndTheLoad();
     void caretKeyTogglesPtt();
     void scopeSpeedChangesRate();
     void micEqIsRemembered();

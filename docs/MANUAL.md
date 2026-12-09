@@ -1734,6 +1734,16 @@ what you did and what happened next. If you would rather attach a file,
 *Save as file* writes the report as `StyXmtr-Diagnose.txt` into the `StyXmtr`
 folder in your home folder.
 
+Under *System* the report also says what machine StyXmtr runs on:
+processor, cores and threads, memory and, on Windows, the power plan. It adds
+how much of the machine StyXmtr itself took: over the last minute, as the
+highest value in 5 seconds of the last 10 minutes, and since the start. The
+percentages count as in the Task Manager, relative to the whole machine. Next
+to it stands the load of all programs together. If the audio stutters or
+StyXmtr says the Pluto delivers too little, this shows whether the computer
+cannot keep up. The peak is still there when you are already receiving again
+after transmitting.
+
 Keys, tokens and passwords are left out of the report. Your callsign and the
 Pluto's address are in it, because a connection fault is hard to follow
 without them. You see the whole text before you send it.

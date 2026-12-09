@@ -1789,6 +1789,16 @@ getan haben und was dann passiert ist. Hängen Sie lieber eine Datei an, legt
 *Als Datei speichern* den Bericht als `StyXmtr-Diagnose.txt` in den Ordner
 `StyXmtr` in Ihrem Benutzerordner.
 
+Unter *System* steht auch, auf welchem Rechner StyXmtr läuft: Prozessor,
+Kerne und Threads, Arbeitsspeicher und unter Windows der Energieplan. Dazu
+kommt, wie viel vom Rechner StyXmtr selbst gebraucht hat: über die letzte
+Minute, als höchster Wert in 5 Sekunden der letzten 10 Minuten und seit dem
+Start. Die Prozente zählen wie im Task-Manager, also bezogen auf den ganzen
+Rechner. Daneben steht die Last aller Programme zusammen. Hakt der Ton oder
+meldet StyXmtr, der Pluto liefere zu wenig, zeigt das, ob der Rechner nicht
+nachkommt. Den Höchstwert sieht man auch dann noch, wenn Sie nach dem Senden
+schon wieder empfangen.
+
 Schlüssel, Token und Kennwörter stehen nicht im Bericht. Ihr Rufzeichen und
 die Adresse des Pluto stehen darin, denn ohne sie lässt sich ein
 Verbindungsfehler kaum nachvollziehen. Sie sehen den ganzen Text, bevor Sie

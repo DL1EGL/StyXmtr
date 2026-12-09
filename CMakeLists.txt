@@ -420,6 +420,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/tcp_link.h src/app/tcp_link.cpp
         src/app/radio.h src/app/radio.cpp src/app/radio_station.cpp src/app/radio_diagnostics.cpp
         src/app/diagnostics.h src/app/diagnostics.cpp
+        src/app/machine_info.h src/app/machine_info.cpp
         src/app/mm_page.h src/app/mm_page.cpp
         src/app/hsmodem_feed.h src/app/hsmodem_feed.cpp
         src/app/audio_in.h src/app/audio_in.cpp
@@ -485,6 +486,9 @@ set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_A
 set_source_files_properties(src/app/qml/GradientBar.qml PROPERTIES QT_RESOURCE_ALIAS GradientBar.qml)
 target_link_libraries(styxmtr_ui PUBLIC styxmtr_service styxmtr_miniaudio styxmtr_rtmidi styxmtr_hidapi
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebSockets Qt6::WebEngineQuick)
+if(WIN32)
+    target_link_libraries(styxmtr_ui PUBLIC powrprof) # power plan in the error report
+endif()
 # The generated type registration includes the headers without folder.
 target_include_directories(styxmtr_ui PRIVATE src/app)
 target_compile_options(styxmtr_ui PRIVATE ${STYXMTR_WARNINGS})

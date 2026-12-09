@@ -1852,6 +1852,16 @@ passé ensuite. Si vous préférez joindre un fichier, *Enregistrer dans un
 fichier* dépose le rapport sous le nom `StyXmtr-Diagnose.txt` dans le dossier
 `StyXmtr` de votre dossier personnel.
 
+Sous *Système*, le rapport indique aussi sur quel ordinateur tourne
+StyXmtr : processeur, cœurs et threads, mémoire et, sous Windows, le mode
+d'alimentation. Il ajoute la part de l'ordinateur prise par StyXmtr : sur la
+dernière minute, comme valeur la plus haute en 5 secondes des 10 dernières
+minutes, et depuis le démarrage. Les pourcentages comptent comme dans le
+Gestionnaire des tâches, rapportés à tout l'ordinateur. À côté figure la charge
+de tous les programmes ensemble. Si le son hache ou si StyXmtr signale que le
+Pluto livre trop peu, cela montre si l'ordinateur ne suit pas. Le pic reste
+visible même si vous êtes déjà revenu en réception après l'émission.
+
 Les clés, jetons et mots de passe ne figurent pas dans le rapport. Votre
 indicatif et l'adresse du Pluto y figurent, car sans eux une panne de
 connexion est difficile à suivre. Vous voyez tout le texte avant de l'envoyer.

@@ -1787,6 +1787,15 @@ qué hizo y qué pasó después. Si prefiere adjuntar un archivo, *Guardar como
 archivo* deja el informe como `StyXmtr-Diagnose.txt` en la carpeta `StyXmtr`
 de su carpeta de usuario.
 
+En *Sistema* el informe dice también en qué ordenador funciona StyXmtr:
+procesador, núcleos e hilos, memoria y, en Windows, el plan de energía. Añade
+cuánto del ordenador usó StyXmtr: en el último minuto, como valor más alto en
+5 segundos de los últimos 10 minutos, y desde el inicio. Los porcentajes
+cuentan como en el Administrador de tareas, sobre todo el ordenador. Al lado
+figura la carga de todos los programas juntos. Si el audio se corta o StyXmtr
+avisa de que el Pluto entrega poco, esto muestra si el ordenador no da abasto.
+El pico sigue ahí aunque ya esté recibiendo de nuevo tras transmitir.
+
 Las claves, los tokens y las contraseñas no aparecen en el informe. Su
 indicativo y la dirección del Pluto sí, porque sin ellos un fallo de conexión
 es difícil de seguir. Usted ve el texto completo antes de enviarlo.

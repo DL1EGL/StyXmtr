@@ -17,6 +17,7 @@
 
 #include <exception>
 
+#include "app/machine_info.h"
 #include "app/settings_file.h"
 #include "core/config.h"
 #include "device/iio_backend.h"
@@ -163,6 +164,24 @@ QString systemText() {
     out += line(QStringLiteral("Kernel"), QSysInfo::kernelType() + QLatin1Char(' ') + QSysInfo::kernelVersion());
     out += line(QStringLiteral("Prozessor"),
                 QSysInfo::currentCpuArchitecture() + QStringLiteral(", gebaut für ") + QSysInfo::buildAbi());
+    const machine::Info host = machine::info();
+    out += line(QStringLiteral("CPU"), host.cpu);
+    QString cores = host.cores > 0 ? QStringLiteral("%1 Kerne").arg(host.cores) : QString();
+    if (host.efficiencyCores > 0) {
+        cores += QStringLiteral(" (davon %1 Effizienzkerne)").arg(host.efficiencyCores);
+    }
+    out += line(QStringLiteral("Kerne"),
+                cores + (cores.isEmpty() ? QString() : QStringLiteral(", ")) + QStringLiteral("%1 Threads").arg(host.threads));
+    out += line(QStringLiteral("Arbeitsspeicher"),
+                host.memoryTotal == 0 ? QString()
+                                      : machine::gigabytes(host.memoryTotal) +
+                                            (host.memoryAvailable > 0
+                                                 ? QStringLiteral(", frei ") + machine::gigabytes(host.memoryAvailable)
+                                                 : QString()));
+    if (!host.power.isEmpty()) {
+        out += line(QStringLiteral("Stromversorgung"), host.power);
+    }
+    out += machine::loadText();
     out += line(QStringLiteral("Qt"), QString::fromLatin1(qVersion()));
     out += line(QStringLiteral("Sprache des Systems"), QLocale::system().name());
     out += line(QStringLiteral("RADE"), yesNo(dsp::rade::available()));

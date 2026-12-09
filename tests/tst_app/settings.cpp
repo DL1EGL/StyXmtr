@@ -134,6 +134,42 @@ void TstApp::diagnosticsHideSecretsAndKeepTheEnd() {
     QCOMPARE(QString::fromUtf8(saved.readAll()), report);
 }
 
+// The report names processor, cores and memory, and how much of the machine
+// StyXmtr took: a slow machine looks like a slow link otherwise.
+void TstApp::diagnosticsNameTheMachineAndTheLoad() {
+    const app::machine::Info host = app::machine::info();
+    QVERIFY(host.threads > 0);
+    QVERIFY(host.memoryTotal > 0);
+    QVERIFY(host.memoryAvailable > 0 && host.memoryAvailable <= host.memoryTotal);
+    QVERIFY2(host.cores <= host.threads, qPrintable(QString::number(host.cores)));
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    QVERIFY(!host.cpu.isEmpty());
+    QVERIFY(host.cores > 0);
+#endif
+
+    // Before the sampler runs only a note, then own and total load.
+    QVERIFY(app::machine::loadText().contains(QStringLiteral("nur im laufenden Programm")));
+    app::machine::startLoadSampling();
+    const auto before = app::machine::processCpuSeconds();
+    QVERIFY(before.has_value());
+    QElapsedTimer busy;
+    busy.start();
+    volatile double sink = 0.0;
+    while (busy.elapsed() < 1200) { // one thread fully busy for 1.2 s
+        sink = sink + std::sqrt(double(busy.nsecsElapsed()));
+    }
+    QVERIFY(*app::machine::processCpuSeconds() - *before > 0.8);
+    const auto times = app::machine::systemTimes();
+    QVERIFY(times.has_value() && times->total > 0.0 && times->busy <= times->total);
+
+    const QString text = app::diagnostics::systemText();
+    for (const char* name : {"CPU: ", "Kerne: ", "Arbeitsspeicher: ", "Last StyXmtr: ", "Last gesamt: ",
+                             "Last seit Start: "}) {
+        QVERIFY2(text.contains(QString::fromLatin1(name)), qPrintable(text));
+    }
+    QVERIFY2(text.contains(QStringLiteral("%1 Threads").arg(host.threads)), qPrintable(text));
+}
+
 void TstApp::powerMaxSetsTheTop() {
     {
         app::Radio radio(synthConfig(),
