@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Statuszeile neben QTOC am Knopf ausgerichtet
+
+- **Was**: Die Statuszeile neben QTOC und Apply offset steht mittig auf Höhe des QTOC-Knopfs statt auf der Mitte der ganzen Spalte. Längere Texte brechen ungefähr in der Satzmitte um, bevorzugt nach einem Satzzeichen. Texte unter 50 Zeichen bleiben einzeilig.
+- **Warum**: Wunsch des Nutzers: Der Hinweis lief als eine lange Zeile neben drei Bedienelementen und gehörte sichtbar keinem davon. Kein neues Token.
+
 ## 09.12.2026: QTOC-Rufzeichen auf der VFO-Frequenz
 
 - **Was**: Die Marke eines gelesenen QTOC-Rufzeichens steht auf der Sendefrequenz (VFO) der Station, 1500 Hz unter der Signalmitte (bei LSB darüber), nicht mehr auf der Mitte.

@@ -109,6 +109,25 @@ RowLayout {
         return qsTr("Ablage %1, C/N0 %2 dBHz. Vorgeschlagener TX-Offset: %3 Hz")
             .arg(hz(cal.offset_hz)).arg(Theme.num(cal.cn0_db_hz, 0)).arg(Math.round(cal.suggested_offset_hz))
     }
+    // The state line beside QTOC in two lines of about the same length: the
+    // space nearest the middle becomes a line break, a sentence end close to
+    // it wins. Short texts stay on one line; a narrow window still wraps.
+    function halfBreak(text) {
+        if (text.length < 50 || text.indexOf("\n") >= 0)
+            return text
+        const middle = text.length / 2
+        let best = null
+        for (let i = 1; i < text.length - 1; ++i) {
+            if (text[i] !== " ")
+                continue
+            // A sentence or clause end may lie a quarter further away.
+            const sentence = ".:,".indexOf(text[i - 1]) >= 0
+            const distance = Math.abs(i - middle) * (sentence ? 0.75 : 1.0)
+            if (best === null || distance < best.distance)
+                best = { at: i, distance: distance }
+        }
+        return best === null ? text : text.slice(0, best.at) + "\n" + text.slice(best.at + 1)
+    }
     FontMetrics { id: buttonMetrics }
 
     // In dBm instead of percent: linear in dB between power_min_dbm (0 %) and
@@ -212,6 +231,7 @@ RowLayout {
                 Layout.fillWidth: false
                 spacing: 4
                 Button {
+                    id: calButton
                     objectName: "txCalibrateButton"
                     Layout.preferredWidth: root.buttonWidth
                     text: root.calLabels[0]
@@ -252,7 +272,9 @@ RowLayout {
             // question of the color schemes: a line in warn, field and buttons.
             RowLayout {
                 objectName: "txCalibrationCallsignRow"
-                Layout.alignment: Qt.AlignVCenter
+                // Level with the QTOC button, not with the middle of the column.
+                Layout.alignment: Qt.AlignTop
+                Layout.minimumHeight: calButton.height
                 Layout.fillWidth: true
                 visible: root.askCallsign
                 spacing: 8
@@ -295,7 +317,10 @@ RowLayout {
             }
             Label {
                 objectName: "txCalibrationStatus"
-                Layout.alignment: Qt.AlignVCenter
+                // Centred on the QTOC button, not on the whole column.
+                Layout.alignment: Qt.AlignTop
+                Layout.minimumHeight: calButton.height
+                verticalAlignment: Text.AlignVCenter
                 Layout.fillWidth: true
                 // Takes the free width even while empty, so the three groups
                 // sit packed on the left from the start and do not move.
@@ -306,7 +331,7 @@ RowLayout {
                      : !root.cal.ok ? Theme.warn
                      : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
                      : root.cal.control ? Theme.good : Theme.text
-                text: root.calText
+                text: root.halfBreak(root.calText)
             }
         }
     }

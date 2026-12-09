@@ -1957,6 +1957,34 @@ void TstApp::mainWindowTuneButtons() {
                 QVERIFY(!radio.txCalibration().value(QStringLiteral("running")).toBool());
             }
         }
+        // The state line beside QTOC: two lines of about half the sentence each,
+        // centred on the QTOC button rather than on the whole column.
+        {
+            QQuickItem* group = findItem(window->contentItem(), QStringLiteral("txCalibrationGroup"));
+            QQuickItem* qtoc = findItem(window->contentItem(), QStringLiteral("txCalibrateButton"));
+            QVERIFY(group && group->parentItem() && qtoc);
+            QQuickItem* panel = group->parentItem();
+            const bool correctionWas = radio.beaconCorrection();
+            radio.setBeaconCorrection(false);
+            panel->setProperty("beaconHint", true);
+            if (group->isVisible()) {
+                QTRY_VERIFY2(status->property("text").toString().startsWith(QStringLiteral("QTOC braucht die Bakenkorrektur")),
+                             qPrintable(status->property("text").toString()));
+                const QStringList lines = status->property("text").toString().split(QLatin1Char('\n'));
+                QCOMPARE(lines.size(), 2);
+                QVERIFY2(std::abs(lines[0].size() - lines[1].size()) < lines[0].size() / 2,
+                         qPrintable(lines.join(QStringLiteral(" | "))));
+                QTRY_VERIFY(status->height() > 0);
+                const qreal buttonMid = qtoc->mapToScene({0, qtoc->height() / 2}).y();
+                const qreal statusMid = status->mapToScene({0, status->height() / 2}).y();
+                QVERIFY2(std::abs(buttonMid - statusMid) < 3.0, qPrintable(QString::number(statusMid - buttonMid)));
+                if (const QString shot = qEnvironmentVariable("QTOC_SHOT"); !shot.isEmpty()) {
+                    window->grabWindow().save(shot);
+                }
+            }
+            panel->setProperty("beaconHint", false);
+            radio.setBeaconCorrection(correctionWas);
+        }
         // Off QO-100 the calibration group is hidden, the others stay on the left.
         {
             QQuickItem* group = findItem(window->contentItem(), QStringLiteral("txCalibrationGroup"));
