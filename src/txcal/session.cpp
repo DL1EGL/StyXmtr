@@ -55,7 +55,6 @@ public:
         on_ = false;
         const double now = port_.nowS();
         outcome_.txSeconds += now - onSince_;
-        outcome_.txEndS = now;
     }
 
 private:
@@ -89,9 +88,6 @@ Outcome refuse(Outcome out, std::string reason) {
 Outcome runCalibration(Port& port, const Request& request) {
     Outcome out;
     const Settings s = effective(request.settings, &out.notes);
-    const auto [windowLow, windowHigh] = signalWindow(request.centreDownlinkHz, s.uncertaintyHz);
-    const double windowHz = windowHigh - windowLow;
-    const double windowLowHz = windowLow; // for lambdas, without a structured binding
     const double frameS = dsp::pskcal::frameS();
     const double keyedS = frameS + kTxTailS;
 
@@ -106,21 +102,7 @@ Outcome runCalibration(Port& port, const Request& request) {
         }
     }
 
-    // 2. Pause.
-    if (request.waitForPause && request.lastTxEndS) {
-        port.phase("pause");
-        while (checkPause(request.lastTxEndS, port.nowS(), s.minPauseS)) {
-            if (port.abortRequested()) {
-                return refuse(out, "abgebrochen");
-            }
-            port.waitS(kTickS);
-        }
-    }
-    if (const auto reason = checkPause(request.lastTxEndS, port.nowS(), s.minPauseS)) {
-        return refuse(out, *reason);
-    }
-
-    // 3. Beacon.
+    // 2. Beacon.
     port.phase("beacon");
     const double waitUntil = port.nowS() + s.beaconWaitS;
     while (!port.beaconLocked()) {
@@ -133,7 +115,7 @@ Outcome runCalibration(Port& port, const Request& request) {
         port.waitS(kTickS);
     }
 
-    // 4. Listen on the channel.
+    // 3. Listen on the channel.
     port.phase("listen");
     std::vector<Snapshot> heard;
     const double listenUntil = port.nowS() + s.listenS;
@@ -153,54 +135,26 @@ Outcome runCalibration(Port& port, const Request& request) {
         return refuse(out, *busy);
     }
 
-    // 5. to 7. Transmit and capture.
+    // 4. to 6. Transmit and capture.
     Capture capture;
     double txStartS = 0.0;
     try {
         Transmission tx(port, out);
-        double tickElapsed = 0.0;
-        std::deque<Snapshot> own;
-        std::deque<Snapshot> beacon;
-        const auto ownLevel = [&]() -> std::optional<double> {
-            if (auto frame = port.snapshot(request.centreDownlinkHz, windowHz, windowHz + 20'000.0)) {
-                own.push_back(std::move(*frame));
-            }
-            if (auto frame = port.snapshot(port.beaconDownlinkHz(), kBeaconWidthHz, kBeaconWidthHz + 20'000.0)) {
-                beacon.push_back(std::move(*frame));
-            }
-            while (own.size() > kLevelFrames) {
-                own.pop_front();
-            }
-            while (beacon.size() > kLevelFrames) {
-                beacon.pop_front();
-            }
-            const std::vector<Snapshot> ownFrames(own.begin(), own.end());
-            const std::vector<Snapshot> beaconFrames(beacon.begin(), beacon.end());
-            const auto level = densityVsBeaconDb(ownFrames, beaconFrames, port.binHz());
-            port.trace("TX-Abgleich t=" + numtext::fixed(tickElapsed, 2) + " s, " + std::to_string(ownFrames.size()) +
-                       " Bilder: eigen " + describePeak(peakDetail(ownFrames), windowLowHz, port.binHz(), true) +
-                       "; Bake " + describePeak(peakDetail(beaconFrames), 0.0, port.binHz(), false) +
-                       "; Echo zur Bake " + (level ? numtext::fixed(*level, 1) + " dB/Hz" : std::string("–")));
-            return level;
-        };
         port.phase("transmit");
         tx.startCapture();
         const double captureStart = port.nowS();
         tx.key(true);
         const double started = port.nowS();
         txStartS = started - captureStart;
-        TxWatch watch(s, ownLevel, [&] { return port.beaconLocked(); }, [&] { return port.abortRequested(); }, started);
+        TxWatch watch(s, [&] { return port.beaconLocked(); }, [&] { return port.abortRequested(); }, started);
         for (double elapsed = 0.0; elapsed < keyedS; elapsed = port.nowS() - started) {
-            tickElapsed = elapsed;
             if (const auto stop = watch.check(port.nowS())) {
                 tx.key(false);
-                out.ownMaxDb = watch.ownMaxDb();
                 return refuse(out, *stop);
             }
             port.waitS(kTickS);
         }
         tx.key(false);
-        out.ownMaxDb = watch.ownMaxDb();
         port.phase("echo");
         const double echoUntil = port.nowS() + s.echoWaitS;
         while (port.nowS() < echoUntil) {
@@ -214,7 +168,7 @@ Outcome runCalibration(Port& port, const Request& request) {
         return refuse(out, std::string("Abgleich abgebrochen: ") + error.what());
     }
 
-    // 8. Evaluate.
+    // 7. Evaluate.
     port.phase("evaluate");
     dsp::PskEchoOptions options;
     options.expectedHz = capture.expectedHz;

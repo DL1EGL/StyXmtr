@@ -1,10 +1,13 @@
 // Tuning with a carrier (its own Tune area, moved here from the Transmit tab).
-// One row: Tune-PWR, then one button per signal, arranged in three columns. One
-// press transmits immediately, the second switches back to receive; another
-// button changes the signal, only one ever transmits.
+// Three groups in one row, each with a heading above it like in the Audio area:
+// the tuning power (Tune-PWR), the test signals (one button per signal in three
+// columns) and the QO-100 TX offset calibration. One press on a signal
+// transmits immediately, the second switches back to receive; another button
+// changes the signal, only one ever transmits.
 // After 90 s the rig switches off by itself (kTuneMaxS), the row shows the remaining time.
-// A fourth column holds the TX offset calibration: start (or abort) and apply;
-// applying starts the control run by itself. Its state stands next to it.
+// The calibration column holds QTOC (QO-100 TX offset calibration: start or
+// abort) and apply; applying starts the control run by itself. Its state stands
+// next to it.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -45,14 +48,13 @@ RowLayout {
             { key: "speech", name: "tuneSpeechButton", label: "Speech noise" }
         ]
     ]
-    readonly property var calLabels: ["TX offset cal", "Apply offset"]
+    readonly property var calLabels: ["QTOC", "Apply offset"]
     readonly property real buttonWidth: Math.ceil(Math.max(96, ...[].concat(...columns).map(b => b.label)
         .concat(calLabels).map(label => buttonMetrics.advanceWidth(label) + 2 * 4 + 8)))
 
     function hz(value) { return (value > 0 ? "+" : "") + Theme.num(value, 1) + " Hz" }
     function calPhase(key) {
         switch (key) {
-        case "pause": return qsTr("Wartet die Pause nach der letzten Sendung ab …")
         case "beacon": return qsTr("Wartet auf die eingerastete Bake …")
         case "listen": return qsTr("Hört, ob die Frequenz frei ist …")
         case "transmit": return qsTr("Sendet das Messsignal …")
@@ -81,102 +83,137 @@ RowLayout {
 
     // In dBm instead of percent: linear in dB between power_min_dbm (0 %) and
     // the maximum power (100 %), as in the rig.
-    CtlSlider {
-        objectName: "tunePowerSlider"
-        Layout.alignment: Qt.AlignVCenter
-        Layout.rightMargin: 12
-        label: qsTr("Tune-PWR")
-        from: 0; to: 100; unit: "%"
-        valueWidth: 84
-        property var meter: root.tx ? root.tx.meter : undefined
-        valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
-                   ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
-                               + " dBm")
-                   : null
-        value: root.txValue("tx_tune_power", 50)
-        available: root.txUsable && root.hasTx("tx_tune_power")
-        onMoved: v => root.tx.setTx("tx_tune_power", Math.round(v))
-    }
-    // Three columns: the sine tone, the two-tone and pulse signals, the noise
-    // signals, each stacked vertically.
-    Repeater {
-        model: root.columns
-        delegate: ColumnLayout {
-            id: column
-            required property var modelData
-            Layout.alignment: Qt.AlignTop
-            Layout.fillWidth: false
-            spacing: 4
-            Repeater {
-                model: column.modelData
-                delegate: Button {
-                    required property var modelData
-                    objectName: modelData.name
-                    Layout.preferredWidth: root.buttonWidth
-                    text: modelData.label
-                    // Not checkable: a click would break the binding; the rig reports the state.
-                    readonly property bool active: root.tuning && root.signal === modelData.key
-                    highlighted: active
-                    palette.buttonText: active ? Theme.bad : Theme.textSoft
-                    enabled: root.txUsable && root.hasTx("tx_tune")
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)")
-                    onClicked: root.tx.toggleTuneSignal(modelData.key)
-                }
-            }
-        }
-    }
     ColumnLayout {
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: false
-        Layout.leftMargin: 12
-        spacing: 4
-        Button {
-            objectName: "txCalibrateButton"
-            Layout.preferredWidth: root.buttonWidth
-            text: root.calLabels[0]
-            highlighted: root.calRunning
-            palette.buttonText: root.calRunning ? Theme.bad : Theme.textSoft
-            enabled: root.calRunning || (root.txUsable && !root.tuning && !!root.radio)
-            ToolTip.visible: hovered
-            ToolTip.delay: 600
-            ToolTip.text: root.calRunning
-                          ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
-                          : qsTr("Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Liegt das Echo höher als 10 dB unter der Bake (Leistung pro Hertz), schaltet StyXmtr ab. Gesendet wird mit Tune-PWR. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.")
-            onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.radio.startTxCalibration()
+        Layout.rightMargin: 12
+        spacing: 6 // like the rows under the Audio headings
+        Label {
+            objectName: "tunePowerHeading"
+            text: qsTr("Tuning-Leistung"); color: Theme.dim; font.bold: true
         }
-        Button {
-            objectName: "txCalibrateApplyButton"
-            Layout.preferredWidth: root.buttonWidth
-            text: root.calLabels[1]
-            enabled: root.calApplicable && !root.calRunning
-            ToolTip.visible: hovered
-            ToolTip.delay: 600
-            ToolTip.text: qsTr("Übernimmt den vorgeschlagenen TX-Offset und startet nach der Pause von 10 s den Kontrolllauf")
-            onClicked: root.radio.applyTxCalibration()
+        CtlSlider {
+            objectName: "tunePowerSlider"
+            label: qsTr("Tune-PWR")
+            from: 0; to: 100; unit: "%"
+            valueWidth: 84
+            property var meter: root.tx ? root.tx.meter : undefined
+            valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
+                       ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
+                                   + " dBm")
+                       : null
+            value: root.txValue("tx_tune_power", 50)
+            available: root.txUsable && root.hasTx("tx_tune_power")
+            onMoved: v => root.tx.setTx("tx_tune_power", Math.round(v))
         }
     }
-    Label {
-        objectName: "txCalibrationStatus"
-        Layout.alignment: Qt.AlignVCenter
+    // Three columns: the sine tone, the two-tone and pulse signals, the noise
+    // signals, each stacked vertically; the heading stands above the first. The
+    // remaining tune time follows the columns.
+    ColumnLayout {
+        Layout.alignment: Qt.AlignTop
+        Layout.fillWidth: false
+        spacing: 6
+        Label {
+            objectName: "tuneSignalsHeading"
+            text: qsTr("Testsignale"); color: Theme.dim; font.bold: true
+        }
+        RowLayout {
+            Layout.fillWidth: false
+            spacing: 8
+            Repeater {
+                model: root.columns
+                delegate: ColumnLayout {
+                    id: column
+                    required property var modelData
+                    Layout.alignment: Qt.AlignTop
+                    Layout.fillWidth: false
+                    spacing: 4
+                    Repeater {
+                        model: column.modelData
+                        delegate: Button {
+                            required property var modelData
+                            objectName: modelData.name
+                            Layout.preferredWidth: root.buttonWidth
+                            text: modelData.label
+                            // Not checkable: a click would break the binding; the rig reports the state.
+                            readonly property bool active: root.tuning && root.signal === modelData.key
+                            highlighted: active
+                            palette.buttonText: active ? Theme.bad : Theme.textSoft
+                            enabled: root.txUsable && root.hasTx("tx_tune")
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)")
+                            onClicked: root.tx.toggleTuneSignal(modelData.key)
+                        }
+                    }
+                }
+            }
+            Label {
+                objectName: "tuneLeftLabel"
+                Layout.alignment: Qt.AlignVCenter
+                Layout.leftMargin: 8
+                visible: root.tuning
+                color: Theme.bad
+                text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
+            }
+        }
+    }
+    // The calibration with its state; the heading spans both, so it does not
+    // widen the button column.
+    ColumnLayout {
+        Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
-        Layout.leftMargin: 8
-        visible: text !== ""
-        wrapMode: Text.WordWrap
-        color: root.calRunning ? Theme.dim
-             : !root.cal.ok ? Theme.warn
-             : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
-             : root.cal.control ? Theme.good : Theme.text
-        text: root.calText
+        Layout.leftMargin: 12
+        spacing: 6
+        Label {
+            objectName: "txCalibrationHeading"
+            text: qsTr("QO-100 TX-Offset-Kalibration"); color: Theme.dim; font.bold: true
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 8
+            ColumnLayout {
+                Layout.alignment: Qt.AlignTop
+                Layout.fillWidth: false
+                spacing: 4
+                Button {
+                    objectName: "txCalibrateButton"
+                    Layout.preferredWidth: root.buttonWidth
+                    text: root.calLabels[0]
+                    highlighted: root.calRunning
+                    palette.buttonText: root.calRunning ? Theme.bad : Theme.textSoft
+                    enabled: root.calRunning || (root.txUsable && !root.tuning && !!root.radio)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: root.calRunning
+                                  ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
+                                  : qsTr("QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.")
+                    onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.radio.startTxCalibration()
+                }
+                Button {
+                    objectName: "txCalibrateApplyButton"
+                    Layout.preferredWidth: root.buttonWidth
+                    text: root.calLabels[1]
+                    enabled: root.calApplicable && !root.calRunning
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf")
+                    onClicked: root.radio.applyTxCalibration()
+                }
+            }
+            Label {
+                objectName: "txCalibrationStatus"
+                Layout.alignment: Qt.AlignVCenter
+                Layout.fillWidth: true
+                visible: text !== ""
+                wrapMode: Text.WordWrap
+                color: root.calRunning ? Theme.dim
+                     : !root.cal.ok ? Theme.warn
+                     : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
+                     : root.cal.control ? Theme.good : Theme.text
+                text: root.calText
+            }
+        }
     }
-    Label {
-        objectName: "tuneLeftLabel"
-        Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: 8
-        visible: root.tuning
-        color: Theme.bad
-        text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
-    }
-    Item { Layout.fillWidth: true; visible: root.calText === "" }
 }

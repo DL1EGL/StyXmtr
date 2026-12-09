@@ -705,13 +705,18 @@ satellite. Le niveau de ce retour se règle avec *Coupure RX en TX*.
 
 ### 7.1 Section Tune
 
+Trois titres structurent la section : *Puissance d'accord* au-dessus de la
+puissance TX-Tune, *Signaux de test* au-dessus des boutons de signal et
+*Étalonnage de l'offset TX QO-100* au-dessus de **QTOC**. QTOC signifie QO-100
+TX Offset Calibration.
+
 À gauche, **Puissance TX-Tune** règle la puissance, et à côté vous voyez
 aussitôt combien de dBm cela donne. À droite, les signaux sont rangés en trois
 colonnes. La première contient **Sine** (sinus, 1000 Hz). La deuxième colonne a
 **Two-tone** (deux tons, 700 et 1900 Hz) et **Pulsed tone** (tonalité pulsée,
 1000 Hz, 100 ms allumée, 400 ms éteinte), la troisième **Noise** (bruit, 0 à
 3000 Hz) et **Speech noise** (bruit vocal). Une quatrième colonne porte
-**TX offset cal** et **Apply offset** pour l'étalonnage TX décrit plus bas.
+**QTOC** et **Apply offset** pour l'étalonnage TX décrit plus bas.
 
 Le bruit est blanc : jusqu'à 3000 Hz, toutes les fréquences ont la même force.
 Le bruit vocal a le spectre moyen d'une voix. Sous 100 Hz et au-dessus de
@@ -737,7 +742,7 @@ exemple, 100 % donne exactement −12 dBm et 50 % donne −24,5 dBm.
 
 Un Pluto sans horloge GPS émet un peu à côté de la fréquence réglée. La balise
 corrige la réception, mais pas l'émetteur. De combien il s'écarte, StyXmtr le
-mesure lui-même : **TX offset cal** émet pendant un peu plus de 4 secondes un
+mesure lui-même : **QTOC** émet pendant un peu plus de 4 secondes un
 signal de mesure via QO-100 et cherche son propre écho dans la liaison
 descendante.
 
@@ -749,25 +754,24 @@ un numéro de passage. Ainsi StyXmtr ne confond l'écho ni avec d'autres station
 ni avec un passage précédent, et qui écoute peut lire qui a émis. StyXmtr prend
 l'indicatif dans l'enregistrement.
 
-Avant d'émettre, StyXmtr vérifie plusieurs choses. La balise doit être
-accrochée et le mode doit être USB ou LSB. La fréquence d'émission et la plage
-de recherche (±5 kHz) doivent se trouver dans la partie SSB du plan de bande.
-Le canal doit être libre ; StyXmtr l'écoute pendant 2 secondes. Après une
-émission, StyXmtr attend au moins 10 secondes avant la suivante. Pendant
-l'émission, StyXmtr compare l'écho à la balise, en puissance par hertz. S'il
-dépasse 10 dB sous la balise, StyXmtr coupe aussitôt. L'émission se fait à la
-puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous le bruit.
+Avant d'émettre, StyXmtr vérifie plusieurs choses. La balise doit être accrochée
+et le mode doit être USB ou LSB. La fréquence d'émission et la plage de
+recherche (±5 kHz) doivent se trouver dans la partie SSB du plan de bande. Le
+canal doit être libre ; StyXmtr l'écoute pendant 2 secondes. StyXmtr ne
+surveille pas la force de votre écho ; la puissance dépend de vous. L'émission
+se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous
+le bruit.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
-sur **TX offset cal** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune
+sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune
 et changement de fréquence sont bloqués tant que l'étalonnage tourne.
 
 À la fin, la ligne affiche l'écart mesuré, le rapport signal/bruit C/N0 et
-l'offset TX proposé. StyXmtr n'applique rien de lui-même. Seul
-**Apply offset** inscrit la proposition comme offset TX (Paramètres, Contrôle TRX), et
-elle s'applique aussitôt. Après la pause de 10 secondes, StyXmtr lance de
-lui-même un passage de contrôle avec le nouvel offset. Si l'écart reste à 5 Hz
-ou moins, la ligne passe au vert et l'émetteur est étalonné.
+l'offset TX proposé. StyXmtr n'applique rien de lui-même. Seul **Apply offset**
+inscrit la proposition comme offset TX (Paramètres, Contrôle TRX), et elle
+s'applique aussitôt. Juste après, StyXmtr lance de lui-même un passage de
+contrôle avec le nouvel offset. Si l'écart reste à 5 Hz ou moins, la ligne passe
+au vert et l'émetteur est étalonné.
 
 Si StyXmtr ne trouve pas d'écho, la ligne donne la raison et il n'y a pas de
 proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal

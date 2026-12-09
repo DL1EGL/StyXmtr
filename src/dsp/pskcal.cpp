@@ -335,6 +335,8 @@ CVec toWork(const CVec& iq, double rateHz, double shiftHz, double& delayS) {
 
 struct Coarse {
     double prominenceDb = -std::numeric_limits<double>::infinity();
+    double peak = 0.0;        // raw correlation power
+    bool passes = false;      // prominence at least minProminenceDb
     double frequencyHz = 0.0; // in the baseband of the capture
     int lag = 0;              // code phase in work samples, 0 .. length-1
 };
@@ -414,7 +416,16 @@ Coarse coarseSearch(const CVec& iq, double rateHz, const PskEchoOptions& o, int 
                     for (int lag = 0; lag < length; ++lag) {
                         const double v = at(w, h, m, lag);
                         const double prominence = 10.0 * std::log10(v / median);
-                        if (prominence <= best.prominenceDb) {
+                        // Among the candidates above the threshold the strongest
+                        // correlation wins: shifted by the chip rate (1000 Hz) the
+                        // code still correlates, and with a loud echo that
+                        // neighbour reaches almost the same prominence. Below the
+                        // threshold the prominence decides, for the reason given.
+                        const bool passes = prominence >= o.minProminenceDb;
+                        const bool better = passes != best.passes ? passes
+                                            : passes              ? v > best.peak
+                                                                  : prominence > best.prominenceDb;
+                        if (!better) {
                             continue;
                         }
                         // Parabola through the neighbours half a bin away.
@@ -439,6 +450,8 @@ Coarse coarseSearch(const CVec& iq, double rateHz, const PskEchoOptions& o, int 
                         const double den = y0 - 2.0 * y1 + y2;
                         const double frac = den < 0.0 ? std::clamp(0.5 * (y0 - y2) / den, -0.5, 0.5) : 0.0;
                         best.prominenceDb = prominence;
+                        best.peak = v;
+                        best.passes = passes;
                         best.frequencyHz = centre + offset + frac * bin / 2.0;
                         best.lag = lag;
                     }

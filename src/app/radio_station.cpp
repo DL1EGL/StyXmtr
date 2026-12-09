@@ -341,7 +341,7 @@ void Radio::applyTxCalibration() {
         return;
     }
     setOffset(false, true, int(std::lround(suggested.toDouble())));
-    // The control run: the same measurement with the new offset, after the pause.
+    // The control run: the same measurement with the new offset, straight away.
     startTxCalibrationRun(true);
     txCalibration_[QStringLiteral("applied_offset_hz")] = int(std::lround(suggested.toDouble()));
     Q_EMIT txCalibrationChanged();

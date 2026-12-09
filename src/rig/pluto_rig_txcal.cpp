@@ -31,7 +31,6 @@ namespace {
 constexpr double kDefaultUncertaintyHz = 5'000.0;
 // The capture reaches no further: 48 kHz, filter edge 20 kHz.
 constexpr double kMaxUncertaintyHz = 18'000.0;
-constexpr double kLowestLimitVsBeaconDb = -30.0;
 constexpr double kCaptureRateHz = 48'000.0;
 constexpr double kCaptureCutoffHz = 20'000.0;
 
@@ -179,15 +178,9 @@ void PlutoRig::txCalRefuseWhileRunning(const char* what) {
 
 Value PlutoRig::txCalibrateStart(const Value& options) {
     const double uncertainty = optionalNumber(options, "uncertainty_hz").value_or(kDefaultUncertaintyHz);
-    const double limit = optionalNumber(options, "max_vs_beacon_db").value_or(txcal::Settings{}.maxVsBeaconDb);
     const Value* callArg = options.kind() == Value::Kind::Map ? options.find("callsign") : nullptr;
     const Value* controlArg = options.kind() == Value::Kind::Map ? options.find("control") : nullptr;
     const bool control = controlArg && truthy(*controlArg);
-    if (limit < kLowestLimitVsBeaconDb || limit > txcal::kHardLimitVsBeaconDb) {
-        throw refused("Pegelgrenze " + numtext::fixed(limit, 1) + " dB zur Bake: erlaubt sind " +
-                      numtext::fixed(kLowestLimitVsBeaconDb, 0) + " bis " +
-                      numtext::fixed(txcal::kHardLimitVsBeaconDb, 0) + " dB.");
-    }
     if (uncertainty <= 0.0 || uncertainty > kMaxUncertaintyHz) {
         throw refused("Suchbereich ±" + numtext::fixed(uncertainty, 0) + " Hz: erlaubt sind bis ±" +
                       numtext::fixed(kMaxUncertaintyHz, 0) + " Hz.");
@@ -229,15 +222,12 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     request.currentOffsetHz = currentOffset;
     request.callsign = callsign;
     request.settings.uncertaintyHz = uncertainty;
-    request.settings.maxVsBeaconDb = limit;
-    request.waitForPause = control;
     int run = 0;
     {
         std::lock_guard cal(txCalMutex_);
         txCalRun_ = (txCalRun_ + 1) & 0x0F;
         run = txCalRun_;
         request.run = run;
-        request.lastTxEndS = txCalLastEndS_;
         txCalStatus_ = Value::map();
         txCalStatus_.set("running", Value::boolean(true));
         txCalStatus_.set("done", Value::boolean(false));
@@ -246,15 +236,13 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         txCalStatus_.set("centre_hz", Value::number(centre));
         txCalStatus_.set("current_offset_hz", Value::number(currentOffset));
         txCalStatus_.set("uncertainty_hz", Value::number(uncertainty));
-        txCalStatus_.set("max_vs_beacon_db", Value::number(limit));
         txCalStatus_.set("run", Value::integer(run));
     }
     txCalAbort_ = false;
     txCalRunning_ = true;
     log::info(log::kRig, std::string(control ? "TX-Abgleich (Kontrolle)" : "TX-Abgleich") + " beginnt: Mitte " +
-                             numtext::fixed(centre / 1e6, 6) + " MHz, ±" + numtext::fixed(uncertainty, 0) +
-                             " Hz, Grenze " + numtext::fixed(limit, 1) + " dB zur Bake, " + callsign + ", Lauf " +
-                             std::to_string(run));
+                             numtext::fixed(centre / 1e6, 6) + " MHz, ±" + numtext::fixed(uncertainty, 0) + " Hz, " +
+                             callsign + ", Lauf " + std::to_string(run));
     txCalThread_ = std::thread([this, request, centre, callsign, run] {
         threads::nameCurrentThread("styxmtr-txcal");
         TxCalPort port(*this, centre, callsign, run);
@@ -268,9 +256,6 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         port.release();
         {
             std::lock_guard cal(txCalMutex_);
-            if (out.txEndS) {
-                txCalLastEndS_ = out.txEndS;
-            }
             txCalCapturing_ = false;
             Value& s = txCalStatus_;
             s.set("running", Value::boolean(false));
@@ -280,7 +265,6 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             s.set("transmitted", Value::boolean(out.transmitted));
             s.set("tx_seconds", Value::number(out.txSeconds));
             s.set("listen_db", numberOr(out.listenDb));
-            s.set("own_max_db", numberOr(out.ownMaxDb));
             const bool measured = out.echo.found || !out.echo.callsign.empty();
             s.set("offset_hz", measured ? Value::number(out.echo.offsetHz) : Value::null());
             s.set("prominence_db", Value::number(std::isfinite(out.echo.prominenceDb) ? out.echo.prominenceDb : -99.0));

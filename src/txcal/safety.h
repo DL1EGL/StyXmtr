@@ -9,8 +9,7 @@
 //   (checkFrequency).
 // * Listen before transmitting on the channel the signal is meant for
 //   (subbandExcessDb, listenVerdict).
-// * Short transmissions and a pause between two runs (checkDuration, checkPause).
-// * Power per hertz below the beacon, hard (densityVsBeaconDb, TxWatch).
+// * Short transmissions (checkDuration). There is no pause between two runs.
 // * Abort, beacon lost: safe state (TxWatch).
 #pragma once
 
@@ -42,10 +41,7 @@ inline constexpr double kBeaconWidthHz = 1'600.0;
 inline constexpr double kSignalReachHz = dsp::pskcal::kOccupiedHz / 2.0 + 250.0;
 // The channel listened to before transmitting: the signal plus 250 Hz either side.
 inline constexpr double kChannelWidthHz = 2.0 * kSignalReachHz;
-// Never above this power per hertz relative to the beacon, whatever is set.
-inline constexpr double kHardLimitVsBeaconDb = -3.0;
 inline constexpr double kMaxTxS = 10.0;
-inline constexpr double kMinPauseS = 10.0;
 inline constexpr double kListenS = 2.0;
 // The window never gets narrower than this, not even with an external clock.
 inline constexpr double kMinUncertaintyHz = 200.0;
@@ -56,10 +52,7 @@ struct Settings {
     // Busy if a 500 Hz sub-band of the averaged spectrum stands this far above
     // the local noise (dB), as in the path checker.
     double listenThresholdDb = 2.0;
-    double maxVsBeaconDb = -10.0; // own echo to the beacon, power per hertz
     double maxTxS = kMaxTxS;
-    double minPauseS = kMinPauseS;
-    double settleS = 1.0;      // only then is the echo in the spectrum
     double beaconWaitS = 30.0; // this long the run waits for the beacon to lock
     double echoWaitS = 2.5;    // keep capturing this long after transmitting
 };
@@ -73,7 +66,6 @@ std::pair<double, double> signalWindow(double centreDownlinkHz, double uncertain
 
 std::optional<std::string> checkFrequency(double centreDownlinkHz, double uncertaintyHz);
 std::optional<std::string> checkDuration(double seconds, double maxS);
-std::optional<std::string> checkPause(std::optional<double> lastEndS, double nowS, double minPauseS);
 
 // One picture from the spectrum: the bins of a window (power, linear) and the
 // median of their surroundings, like band_snapshot in the rig.
@@ -87,13 +79,7 @@ struct Snapshot {
 std::optional<double> subbandExcessDb(const std::vector<Snapshot>& snapshots, double binHz, double subHz = 500.0);
 std::optional<std::string> listenVerdict(const std::vector<std::optional<double>>& levelsDb, double thresholdDb);
 
-// Power per hertz above the noise: the strongest stretch of `signalWidthHz` in
-// the own window against the beacon over its whole width, dB. -99 if nothing of
-// the own window stands above the noise.
-std::optional<double> densityVsBeaconDb(const std::vector<Snapshot>& own, const std::vector<Snapshot>& beacon,
-                                        double binHz, double signalWidthHz = dsp::pskcal::kOccupiedHz);
-
-// For the watch's log: the highest bin of the averaged pictures, its place in
+// For the log while listening: the highest bin of the averaged pictures, its place in
 // the window and the mean floor, linear.
 struct PeakDetail {
     std::size_t index = 0;
@@ -102,23 +88,20 @@ struct PeakDetail {
 };
 std::optional<PeakDetail> peakDetail(const std::vector<Snapshot>& snapshots);
 
-// The watch while transmitting. check() returns the reason to switch off at
+// The watch while transmitting: abort, transmit time, beacon lost. The level
+// of the own echo is not watched. check() returns the reason to switch off at
 // once, or nothing; the caller switches off without asking.
 class TxWatch {
 public:
-    TxWatch(const Settings& settings, std::function<std::optional<double>()> ownLevelDb,
-            std::function<bool()> beaconLocked, std::function<bool()> abort, double startedS);
+    TxWatch(const Settings& settings, std::function<bool()> beaconLocked, std::function<bool()> abort, double startedS);
 
     std::optional<std::string> check(double nowS);
-    std::optional<double> ownMaxDb() const { return ownMax_; }
 
 private:
     Settings s_;
-    std::function<std::optional<double>()> own_;
     std::function<bool()> locked_;
     std::function<bool()> abort_;
     double started_;
-    std::optional<double> ownMax_;
 };
 
 } // namespace styxmtr::txcal

@@ -158,7 +158,7 @@ Numbers snap to the step of the slider. A value outside the range answers
 | `TO_VFO` (Hamlib) | recall the memory key chosen with `E` |
 | `B_TO_A` | B = A (A takes B) |
 | `BEACON_AUTO` | beacon back to automatic search |
-| `TX_CAL` | start the TX offset calibration (Tune panel, TX offset cal); while it runs, abort it |
+| `TX_CAL` | start the TX offset calibration (Tune panel, QTOC); while it runs, abort it |
 | `TX_CAL_APPLY` | apply the suggested TX offset and start the check run; refused without a result |
 | `EQ_FLAT` | EQ flat |
 | `MEM_UP`, `MEM_DOWN` | next or previous memory key that holds a frequency, round the list; starts from the key in use, else from the one recalled last |

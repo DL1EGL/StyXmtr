@@ -612,7 +612,6 @@ private:
     std::thread txCalThread_;
     std::mutex txCalMutex_;
     wire::Value txCalStatus_;
-    std::optional<double> txCalLastEndS_;
     int txCalRun_ = 0; // under txCalMutex_, 4 bits go out in the frame
     std::atomic<bool> txCalRunning_{false};
     std::atomic<bool> txCalAbort_{false};

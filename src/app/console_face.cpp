@@ -30,7 +30,7 @@ const std::map<std::string, std::string> kOps = {
     {"EQ_FLAT", "EQ flat"},
     {"MEM_UP", "Memory up"},
     {"MEM_DOWN", "Memory down"},
-    {"TX_CAL", "TX offset cal"},
+    {"TX_CAL", "QTOC"},
     {"TX_CAL_APPLY", "Apply offset"},
     {"AF_UP", "AF UP"},
     {"AF_DOWN", "AF DOWN"},

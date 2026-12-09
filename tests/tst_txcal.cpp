@@ -291,12 +291,18 @@ private Q_SLOTS:
     }
 
     // A loud echo is spread, not narrow: the excision of carriers leaves it alone.
+    // Very loud as well: shifted by the chip rate (1000 Hz) the code still
+    // correlates, the detector must not take that neighbour.
     void findsLoudEcho() {
-        Scene scene;
-        scene.echoes.push_back({1.0, 812.0, 62.0});
-        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
-        QVERIFY2(r.found, r.reason.c_str());
-        QVERIFY2(std::abs(r.offsetHz - 812.0) < 0.3, qPrintable(QString::number(r.offsetHz)));
+        for (const auto& [hz, cn0] :
+             std::vector<std::pair<double, double>>{{812.0, 62.0}, {700.0, 70.0}, {-300.0, 75.0}}) {
+            Scene scene;
+            scene.echoes.push_back({1.0, hz, cn0});
+            const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+            QVERIFY2(r.found, r.reason.c_str());
+            QVERIFY2(std::abs(r.offsetHz - hz) < 0.3,
+                     qPrintable(QStringLiteral("%1 Hz, %2 dBHz: %3").arg(hz).arg(cn0).arg(r.offsetHz)));
+        }
     }
 
     // Spread so far that it lies below the noise in the waterfall and is still found.
@@ -402,28 +408,20 @@ private Q_SLOTS:
 
     void effectiveOnlyTightens() {
         Settings s;
-        s.maxVsBeaconDb = 0.0;
         s.maxTxS = 30.0;
-        s.minPauseS = 1.0;
         s.listenS = 0.5;
         s.uncertaintyHz = 10.0;
         std::vector<std::string> notes;
         const Settings e = effective(s, &notes);
-        QCOMPARE(e.maxVsBeaconDb, kHardLimitVsBeaconDb);
         QCOMPARE(e.maxTxS, kMaxTxS);
-        QCOMPARE(e.minPauseS, kMinPauseS);
         QCOMPARE(e.listenS, kListenS);
         QCOMPARE(e.uncertaintyHz, kMinUncertaintyHz);
-        QCOMPARE(int(notes.size()), 5);
-        QVERIFY(effective(Settings{}).maxVsBeaconDb == -10.0);
+        QCOMPARE(int(notes.size()), 3);
     }
 
-    void durationAndPause() {
+    void duration() {
         QVERIFY(!checkDuration(5.4, 10.0));
         QVERIFY(checkDuration(10.5, 10.0));
-        QVERIFY(!checkPause(std::nullopt, 50.0, 10.0));
-        QVERIFY(checkPause(45.0, 50.0, 10.0));
-        QVERIFY(!checkPause(40.0, 50.0, 10.0));
     }
 
     void listening() {
@@ -444,37 +442,13 @@ private Q_SLOTS:
         QVERIFY(!subbandExcessDb({}, 50.0));
     }
 
-    // Power per hertz: a narrow peak counts with its share of the signal width,
-    // a wide signal with its height.
-    void densityAgainstBeacon() {
-        Snapshot beacon = flat(32, 11.0); // 10 above the floor of 1 everywhere
-        Snapshot wide = flat(200);
-        for (std::size_t i = 50; i < 80; ++i) {
-            wide.bins[i] = 2.0; // 1 above the floor over 1500 Hz
-        }
-        const auto w = densityVsBeaconDb({wide}, {beacon}, 50.0);
-        QVERIFY(w && std::abs(*w + 10.0) < 1e-9);
-        Snapshot narrow = flat(200);
-        narrow.bins[100] = 31.0; // 30 above the floor in a single bin
-        const auto n = densityVsBeaconDb({narrow}, {beacon}, 50.0);
-        QVERIFY(n && std::abs(*n + 10.0) < 1e-9);
-        QCOMPARE(*densityVsBeaconDb({flat(200)}, {beacon}, 50.0), -99.0);
-        QVERIFY(!densityVsBeaconDb({wide}, {}, 50.0));
-    }
-
     void watchStopsForEveryReason() {
         Settings s;
         bool abort = false;
         bool locked = true;
-        std::optional<double> level = -20.0;
-        TxWatch w(s, [&] { return level; }, [&] { return locked; }, [&] { return abort; }, 0.0);
+        TxWatch w(s, [&] { return locked; }, [&] { return abort; }, 0.0);
         QVERIFY(!w.check(0.5));
-        level = 0.0;
-        QVERIFY(!w.check(0.9)); // before settleS the level does not count
-        QVERIFY(w.check(1.2));
-        level = -15.0;
-        QVERIFY(!w.check(1.3));
-        QCOMPARE(*w.ownMaxDb(), 0.0);
+        QVERIFY(!w.check(9.5));
         locked = false;
         QVERIFY(w.check(1.4));
         locked = true;
@@ -496,8 +470,6 @@ private Q_SLOTS:
         QVERIFY2(std::abs(out.echo.offsetHz - 437.0) < 0.5, qPrintable(QString::number(out.echo.offsetHz)));
         QVERIFY(std::abs(out.suggestedOffsetHz - (-537.0)) < 0.5);
         QVERIFY(std::abs(out.txSeconds - (pk::frameS() + kTxTailS)) < 0.11);
-        QVERIFY(out.txEndS.has_value());
-        QVERIFY(out.ownMaxDb && std::abs(*out.ownMaxDb + 20.0) < 0.5);
         QVERIFY(port.snapshotsDuringListen >= 8); // 2 s listening
         QVERIFY2(std::abs(out.echo.delayS - 0.8) < 0.05, qPrintable(QString::number(out.echo.delayS)));
         const std::vector<std::string> expected = {"beacon", "listen", "transmit", "echo", "evaluate"};
@@ -542,43 +514,28 @@ private Q_SLOTS:
         QCOMPARE(port.snapshotsDuringListen, 0);
     }
 
-    void pauseIsRespected() {
-        FakePort port;
-        Request r = request();
-        r.lastTxEndS = port.t - 3.0;
-        const Outcome out = runCalibration(port, r);
-        QVERIFY(!out.ok);
-        QVERIFY(!out.transmitted);
-        QVERIFY(out.reason.find("Pause") != std::string::npos);
-    }
-
-    // The control run waits out the pause instead of refusing.
-    void controlRunWaitsForThePause() {
+    // Two runs straight after another: no pause in between.
+    void secondRunStartsAtOnce() {
         FakePort port;
         port.errorHz = 3.0;
-        Request r = request();
-        r.lastTxEndS = port.t - 3.0;
-        r.waitForPause = true;
-        const double before = port.t;
-        const Outcome out = runCalibration(port, r);
+        QVERIFY(runCalibration(port, request()).ok);
+        port.phases.clear();
+        const Outcome out = runCalibration(port, request());
         QVERIFY2(out.ok, out.reason.c_str());
-        QCOMPARE(port.phases.front(), std::string("pause"));
-        QVERIFY(port.keyed.front().first - before >= 7.0 - 1e-9);
+        QCOMPARE(port.phases.front(), std::string("beacon"));
     }
 
-    void tooLoudSwitchesOff() {
+    // The level of the own echo is not watched: even 10 dB above the beacon
+    // the frame goes out whole and is evaluated.
+    void loudEchoIsNotSwitchedOff() {
         FakePort port;
         port.ownDensity = 50.0; // +10 dB to the beacon
         const Outcome out = runCalibration(port, request());
-        QVERIFY(!out.ok);
-        QVERIFY(out.transmitted);
+        QVERIFY2(out.ok, out.reason.c_str());
         QVERIFY(!port.keyedNow());
-        QVERIFY(out.reason.find("über der Grenze") != std::string::npos);
-        QVERIFY(out.txSeconds < 1.2);
+        QVERIFY(std::abs(out.txSeconds - (pk::frameS() + kTxTailS)) < 0.11);
         QVERIFY(!port.traces.empty());
         QVERIFY(port.traces.front().find("TX-Abgleich hört: Spitze") != std::string::npos);
-        const std::string& last = port.traces.back();
-        QVERIFY2(last.find("Echo zur Bake 10.0 dB/Hz") != std::string::npos, last.c_str());
     }
 
     void abortSwitchesOff() {

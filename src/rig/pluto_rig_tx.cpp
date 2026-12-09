@@ -1122,7 +1122,11 @@ Value PlutoRig::txSettings() {
     out.set("rf_power", Value::number(tx_.rfPower));
     out.set("tx_rx_mute", Value::boolean(tx_.rxMute));
     out.set("tx_rx_mute_depth", Value::number(tx_.rxMuteDepth));
-    out.set("tx_tune", Value::boolean(tx_.tune));
+    // The measuring frame of the TX offset calibration runs on the tune path,
+    // but it is not the tune aid: reported as off, so no signal button and no
+    // countdown show the last chosen signal as on air.
+    const bool measuring = txCalRunning_.load();
+    out.set("tx_tune", Value::boolean(tx_.tune && !measuring));
     out.set("tx_tune_power", Value::number(tx_.tunePower));
     out.set("tx_tune_signal", Value::string(tx_.tuneSignal));
     out.set("tbw", Value::string(tx_.tbw));
@@ -1134,7 +1138,7 @@ Value PlutoRig::txSettings() {
     out.set("tx_highpass", Value::string(tx_.highpass));
     out.set("roger_peep", Value::string(tx_.rogerPeep));
     out.set("roger_level", Value::number(tx_.rogerLevel));
-    out.set("tx_tune_left_s", Value::number(std::nearbyint(tuneLeftS() * 10.0) / 10.0));
+    out.set("tx_tune_left_s", Value::number(measuring ? 0.0 : std::nearbyint(tuneLeftS() * 10.0) / 10.0));
     // Only with TX2 (2r2t): the transmitter that applies to this band on the next keying.
     if (tx2_) {
         out.set("antenna", Value::integer(txAntennaFor(bandKey())));

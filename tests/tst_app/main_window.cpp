@@ -1794,6 +1794,16 @@ void TstApp::mainWindowTuneButtons() {
         QCOMPARE(at("tuneSpeechButton").x(), at("tuneNoiseButton").x());
         QVERIFY(at("tuneNoiseButton").x() > at("tuneTwoToneButton").x());
         QCOMPARE(at("tuneTwoToneButton").y(), at("tuneSineButton").y());
+        // A heading above each group, left-aligned with it.
+        for (const auto& [heading, below] : std::vector<std::pair<const char*, const char*>>{
+                 {"tunePowerHeading", "tunePowerSlider"},
+                 {"tuneSignalsHeading", "tuneSineButton"},
+                 {"txCalibrationHeading", "txCalibrateButton"}}) {
+            QVERIFY2(at(heading).y() < at(below).y(), heading);
+            QCOMPARE(at(heading).x(), at(below).x());
+        }
+        QCOMPARE(findItem(window->contentItem(), QStringLiteral("txCalibrateButton"))->property("text").toString(),
+                 QStringLiteral("QTOC"));
     }
     // One fixed width for all signal buttons; it does not grow with the window.
     {

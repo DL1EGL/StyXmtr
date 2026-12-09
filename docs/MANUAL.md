@@ -667,12 +667,16 @@ that should be, you set with *RX mute on TX*.
 
 ### 7.1 Tune section
 
+Three headings divide the section: *Tuning power* above TX tune power,
+*Test signals* above the signal buttons and *QO-100 TX offset calibration*
+above **QTOC**. QTOC stands for QO-100 TX Offset Calibration.
+
 On the left, **TX tune power** sets the power, and next to it you see right
 away how many dBm that gives. To the right, the signals sit in three columns.
 The first holds **Sine** (1000 Hz). The second column has **Two-tone** (700
 and 1900 Hz) and **Pulsed tone** (1000 Hz, 100 ms on, 400 ms off), the third
 **Noise** (0 to 3000 Hz) and **Speech noise**. A fourth column holds
-**TX offset cal** and **Apply offset** for the TX calibration described
+**QTOC** and **Apply offset** for the TX calibration described
 further down.
 
 The noise is white: up to 3000 Hz every frequency is equally strong. Speech
@@ -698,7 +702,7 @@ gives −24.5 dBm.
 
 A Pluto without a GPS clock transmits a little off the frequency you set. The
 beacon corrects reception, but not the transmitter. StyXmtr measures how far
-off it is by itself: **TX offset cal** transmits a measuring signal over QO-100
+off it is by itself: **QTOC** transmits a measuring signal over QO-100
 for a little over 4 seconds and looks for its own echo in the downlink.
 
 The measuring signal is a spread PSK signal, 1500 Hz wide, centred 1500 Hz
@@ -712,22 +716,20 @@ registration.
 Before transmitting, StyXmtr checks a few things. The beacon must be locked and
 the mode must be USB or LSB. The transmit frequency and the search range
 (±5 kHz) must lie in the SSB part of the band plan. The channel must be free;
-StyXmtr listens to it for 2 seconds. After a transmission StyXmtr waits at
-least 10 seconds before the next. While transmitting, StyXmtr compares the
-echo with the beacon as power per hertz. If it comes higher than 10 dB below
-the beacon, StyXmtr switches off at once. It transmits at TX tune power. Start
-low rather than high: the echo may lie below the noise.
+StyXmtr listens to it for 2 seconds. StyXmtr does not watch how strong your echo
+comes back; the power is up to you. It transmits at TX tune power. Start low
+rather than high: the echo may lie below the noise.
 
 While it runs, the line next to the buttons says what is happening. A second
-press on **TX offset cal** aborts, and the transmitter is free at once. PTT,
+press on **QTOC** aborts, and the transmitter is free at once. PTT,
 tune and frequency changes are locked while the calibration runs.
 
 At the end the line shows the measured deviation, the signal-to-noise ratio
 C/N0 and the suggested TX offset. StyXmtr applies nothing by itself. Only
 **Apply offset** enters the suggestion as the TX offset (Settings, TRX control),
-and it applies at once. After the 10 second pause StyXmtr then starts a check
-run with the new offset by itself. If the deviation stays at 5 Hz or less, the
-line turns green and the transmitter is calibrated.
+and it applies at once. Right after that StyXmtr starts a check run with the new
+offset by itself. If the deviation stays at 5 Hz or less, the line turns green
+and the transmitter is calibrated.
 
 If StyXmtr finds no echo, the line gives the reason and there is no
 suggestion. Usually the tune power is too low, the channel is busy or the

@@ -692,12 +692,17 @@ essere basso quel ritorno lo imposta con *Muto RX in TX*.
 
 ### 7.1 Sezione Tune
 
+Tre titoli ordinano la sezione: *Potenza di sintonia* sopra la potenza
+TX-Tune, *Segnali di prova* sopra i pulsanti dei segnali e *Calibrazione
+dell'offset TX QO-100* sopra **QTOC**. QTOC sta per QO-100 TX Offset
+Calibration.
+
 A sinistra **Potenza TX-Tune** imposta la potenza, e accanto si legge subito
 quanti dBm ne risultano. A destra i segnali stanno in tre colonne. Nella prima
 c'è **Sine** (seno, 1000 Hz). La seconda colonna ha **Two-tone** (due toni, 700
 e 1900 Hz) e **Pulsed tone** (tono pulsato, 1000 Hz, 100 ms acceso, 400 ms
 spento), la terza **Noise** (rumore, da 0 a 3000 Hz) e **Speech noise**
-(rumore vocale). In una quarta colonna ci sono **TX offset cal** e
+(rumore vocale). In una quarta colonna ci sono **QTOC** e
 **Apply offset** per la calibrazione TX descritta più sotto.
 
 Il rumore è bianco: fino a 3000 Hz tutte le frequenze hanno la stessa forza.
@@ -724,7 +729,7 @@ potenza massima è impostata a −12 dBm, per esempio, 100 % dà esattamente
 
 Un Pluto senza clock GPS trasmette un po' a lato della frequenza impostata. Il
 beacon corregge la ricezione, ma non il trasmettitore. Di quanto si sposta lo
-misura StyXmtr da solo: **TX offset cal** trasmette per poco più di 4 secondi
+misura StyXmtr da solo: **QTOC** trasmette per poco più di 4 secondi
 un segnale di misura via QO-100 e cerca il proprio eco nel downlink.
 
 Il segnale di misura è un segnale PSK a spettro espanso, largo 1500 Hz, con il
@@ -738,22 +743,20 @@ StyXmtr prende il nominativo dalla registrazione.
 Prima di trasmettere StyXmtr controlla alcune cose. Il beacon deve essere
 agganciato e il modo deve essere USB o LSB. La frequenza di trasmissione e il
 campo di ricerca (±5 kHz) devono stare nella parte SSB del band plan. Il canale
-deve essere libero; StyXmtr lo ascolta per 2 secondi. Dopo una trasmissione
-StyXmtr attende almeno 10 secondi prima della successiva. Durante la
-trasmissione StyXmtr confronta l'eco con il beacon, come potenza per hertz. Se
-supera 10 dB sotto il beacon, StyXmtr spegne subito. Si trasmette con la
+deve essere libero; StyXmtr lo ascolta per 2 secondi. StyXmtr non controlla
+quanto forte arriva il suo eco; la potenza dipende da lei. Si trasmette con la
 potenza TX-Tune. Meglio partire basso: l'eco può stare sotto il rumore.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda
-pressione su **TX offset cal** interrompe, e il trasmettitore è subito libero.
+pressione su **QTOC** interrompe, e il trasmettitore è subito libero.
 PTT, Tune e cambi di frequenza sono bloccati finché la calibrazione è in corso.
 
 Alla fine la riga mostra lo scostamento misurato, il rapporto segnale/rumore
 C/N0 e l'offset TX proposto. StyXmtr non applica nulla da solo. Solo
-**Apply offset** inserisce la proposta come offset TX (Impostazioni, Controllo TRX),
-e vale subito. Dopo la pausa di 10 secondi StyXmtr avvia da solo una passata di
-controllo con il nuovo offset. Se lo scostamento resta entro 5 Hz, la riga
-diventa verde e il trasmettitore è calibrato.
+**Apply offset** inserisce la proposta come offset TX (Impostazioni, Controllo
+TRX), e vale subito. Subito dopo StyXmtr avvia da solo una passata di controllo
+con il nuovo offset. Se lo scostamento resta entro 5 Hz, la riga diventa verde e
+il trasmettitore è calibrato.
 
 Se StyXmtr non trova l'eco, la riga ne dà il motivo e non c'è proposta. Di
 solito la potenza TX-Tune è troppo bassa, il canale è occupato oppure lo

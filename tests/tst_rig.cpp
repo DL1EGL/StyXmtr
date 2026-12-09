@@ -742,7 +742,8 @@ private Q_SLOTS:
         }
         QVERIFY2(call(*f.rig, "beacon_status").get("locked").asBool(), "Bake rastet nicht ein");
         constexpr double kError = 700.0;
-        f.backend->setTransponderEcho(0.02, 0.27, kError);
+        // Loud on purpose: the level of the own echo is not watched.
+        f.backend->setTransponderEcho(0.2, 0.27, kError);
 
         // Without a callsign nothing is sent.
         bool refusedWithout = false;
@@ -756,6 +757,8 @@ private Q_SLOTS:
         QVERIFY(refusedWithout);
         QVERIFY(!f.rig->transmitting());
 
+        // Two-tone chosen last: the run must not show it as on air.
+        call(*f.rig, "set_tx", {Value::string("tx_tune_signal"), Value::string("twotone")});
         Value options = Value::map();
         options.set("callsign", Value::string("DL1EGL"));
         Value status = call(*f.rig, "tx_calibrate_start", {options});
@@ -775,7 +778,12 @@ private Q_SLOTS:
         }
         bool sawTransmit = false;
         while (elapsed() < 60.0 && (status = call(*f.rig, "tx_calibrate_status")).get("running").asBool()) {
-            sawTransmit = sawTransmit || f.rig->transmitting();
+            if (f.rig->transmitting()) {
+                sawTransmit = true;
+                const Value tx = call(*f.rig, "tx_settings");
+                QVERIFY(!tx.get("tx_tune").asBool());
+                QCOMPARE(tx.get("tx_tune_left_s").asDouble(), 0.0);
+            }
             QTest::qWait(50);
         }
         QVERIFY(sawTransmit);
@@ -794,7 +802,7 @@ private Q_SLOTS:
         QVERIFY(!f.rig->transmitting());
         QCOMPARE(call(*f.rig, "tx_settings").get("tx_tune").asBool(), false);
 
-        // Abort: the second run stops in the pause or on air, the transmitter is free.
+        // Abort: the second run, straight after the first, stops on air; the transmitter is free.
         options.set("control", Value::boolean(true));
         call(*f.rig, "tx_calibrate_start", {options});
         QTest::qWait(300);
@@ -808,7 +816,6 @@ private Q_SLOTS:
         // Closing during a run releases as well.
         options.set("control", Value::boolean(false));
         f.backend->setTransponderEcho(0.0, 0.0, 0.0);
-        QTest::qWait(10'500); // the pause after the last transmission
         call(*f.rig, "tx_calibrate_start", {options});
         while (elapsed() < 120.0 && !f.rig->transmitting()) {
             QTest::qWait(20);

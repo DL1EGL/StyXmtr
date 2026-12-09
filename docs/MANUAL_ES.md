@@ -687,12 +687,17 @@ Cuánto debe bajar ese audio lo ajusta con *Silenciar RX en TX*.
 
 ### 7.1 Sección Tune
 
+Tres títulos ordenan la sección: *Potencia de sintonía* sobre la potencia
+TX-Tune, *Señales de prueba* sobre los botones de señal y *Calibración del
+offset TX de QO-100* sobre **QTOC**. QTOC significa QO-100 TX Offset
+Calibration.
+
 A la izquierda, **Potencia TX-Tune** fija la potencia, y al lado se ve
 enseguida cuántos dBm resultan. A la derecha, las señales están en tres
 columnas. En la primera está **Sine** (seno, 1000 Hz). La segunda columna tiene
 **Two-tone** (700 y 1900 Hz) y **Pulsed tone** (tono pulsado, 1000 Hz, 100 ms
 encendido, 400 ms apagado), la tercera **Noise** (ruido, 0 a 3000 Hz) y
-**Speech noise** (ruido de voz). En una cuarta columna están **TX offset cal**
+**Speech noise** (ruido de voz). En una cuarta columna están **QTOC**
 y **Apply offset** para la calibración TX que se describe más abajo.
 
 El ruido es blanco: hasta 3000 Hz todas las frecuencias tienen la misma
@@ -719,7 +724,7 @@ exactamente −12 dBm y 50 % da −24,5 dBm.
 
 Un Pluto sin reloj GPS transmite un poco desplazado de la frecuencia ajustada.
 La baliza corrige la recepción, pero no el transmisor. Cuánto se desvía lo mide
-StyXmtr por sí mismo: **TX offset cal** transmite durante algo más de
+StyXmtr por sí mismo: **QTOC** transmite durante algo más de
 4 segundos una señal de medida por QO-100 y busca su propio eco en el enlace
 descendente.
 
@@ -734,23 +739,20 @@ toma el indicativo del registro.
 Antes de transmitir, StyXmtr comprueba varias cosas. La baliza debe estar
 enganchada y el modo debe ser USB o LSB. La frecuencia de transmisión y el
 margen de búsqueda (±5 kHz) deben estar en la parte SSB del plan de banda. El
-canal debe estar libre; para ello StyXmtr escucha 2 segundos. Tras una
-transmisión, StyXmtr espera al menos 10 segundos hasta la siguiente. Mientras
-transmite, StyXmtr compara el eco con la baliza, como potencia por hercio. Si
-queda por encima de 10 dB bajo la baliza, StyXmtr corta al instante. Se
-transmite con la potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por
-debajo del ruido.
+canal debe estar libre; para ello StyXmtr escucha 2 segundos. StyXmtr no vigila
+con qué fuerza llega su eco; la potencia depende de usted. Se transmite con la
+potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por debajo del ruido.
 
 Durante la pasada, la línea de al lado dice qué está ocurriendo. Una segunda
-pulsación en **TX offset cal** cancela, y el transmisor queda libre al
+pulsación en **QTOC** cancela, y el transmisor queda libre al
 instante. PTT, Tune y los cambios de frecuencia quedan bloqueados mientras dura
 la calibración.
 
 Al final la línea muestra la desviación medida, la relación señal/ruido C/N0 y
 el offset TX propuesto. StyXmtr no aplica nada por sí solo. Solo
-**Apply offset** introduce la propuesta como offset TX (Ajustes, Control del TRX), y
-se aplica al instante. Tras la pausa de 10 segundos, StyXmtr inicia por sí solo
-una pasada de control con el nuevo offset. Si la desviación se queda en 5 Hz o
+**Apply offset** introduce la propuesta como offset TX (Ajustes, Control del
+TRX), y se aplica al instante. Justo después, StyXmtr inicia por sí solo una
+pasada de control con el nuevo offset. Si la desviación se queda en 5 Hz o
 menos, la línea se pone verde y el transmisor queda calibrado.
 
 Si StyXmtr no encuentra eco, la línea da el motivo y no hay propuesta. Lo

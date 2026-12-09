@@ -2959,82 +2959,92 @@ Microphone: %2</translation>
 <context>
     <name>TunePanel</name>
     <message>
-        <location filename="../qml/TunePanel.qml" line="55" />
-        <source>Wartet die Pause nach der letzten Sendung ab …</source>
-        <translation>Waiting out the pause after the last transmission …</translation>
-    </message>
-    <message>
-        <location filename="../qml/TunePanel.qml" line="56" />
+        <location filename="../qml/TunePanel.qml" line="58" />
         <source>Wartet auf die eingerastete Bake …</source>
         <translation>Waiting for the locked beacon …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="57" />
+        <location filename="../qml/TunePanel.qml" line="59" />
         <source>Hört, ob die Frequenz frei ist …</source>
         <translation>Listening whether the frequency is free …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="58" />
+        <location filename="../qml/TunePanel.qml" line="60" />
         <source>Sendet das Messsignal …</source>
         <translation>Transmitting the measuring signal …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="59" />
+        <location filename="../qml/TunePanel.qml" line="61" />
         <source>Wartet auf das Echo …</source>
         <translation>Waiting for the echo …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="60" />
+        <location filename="../qml/TunePanel.qml" line="62" />
         <source>Wertet aus …</source>
         <translation>Evaluating …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="61" />
+        <location filename="../qml/TunePanel.qml" line="63" />
         <source>Beginnt …</source>
         <translation>Starting …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="66" />
+        <location filename="../qml/TunePanel.qml" line="68" />
         <source>Kontrolle: </source>
         <translation>Check: </translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="75" />
+        <location filename="../qml/TunePanel.qml" line="77" />
         <source>Kontrolle: Ablage %1, C/N0 %2 dBHz</source>
         <translation>Check: deviation %1, C/N0 %2 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="77" />
+        <location filename="../qml/TunePanel.qml" line="79" />
         <source>Ablage %1, C/N0 %2 dBHz. Vorgeschlagener TX-Offset: %3 Hz</source>
         <translation>Deviation %1, C/N0 %2 dBHz. Suggested TX offset: %3 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="124" />
+        <location filename="../qml/TunePanel.qml" line="93" />
+        <source>Tuning-Leistung</source>
+        <translation>Tuning power</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="119" />
+        <source>Testsignale</source>
+        <translation>Test signals</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="146" />
         <source>Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
         <translation>Transmits at once, the second press goes back to receive (90 s at most)</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="145" />
+        <location filename="../qml/TunePanel.qml" line="171" />
+        <source>QO-100 TX-Offset-Kalibration</source>
+        <translation>QO-100 TX offset calibration</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="190" />
         <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
         <translation>Aborts the TX calibration, the transmitter is released at once</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="146" />
-        <source>Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Liegt das Echo höher als 10 dB unter der Bake (Leistung pro Hertz), schaltet StyXmtr ab. Gesendet wird mit Tune-PWR. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.</source>
-        <translation>Transmits a spread PSK signal carrying your callsign over QO-100 for a little over 4 s and looks for your own echo in the downlink. From that, StyXmtr suggests a TX offset. First StyXmtr listens for 2 s to check that the frequency is free. If the echo comes higher than 10 dB below the beacon (power per hertz), StyXmtr switches off. It transmits at Tune-PWR. The beacon must be locked and the mode must be USB or LSB. StyXmtr takes the callsign from the registration. The Pluto really transmits over the satellite.</translation>
+        <location filename="../qml/TunePanel.qml" line="191" />
+        <source>QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.</source>
+        <translation>QTOC: QO-100 TX offset calibration. Transmits a spread PSK signal carrying your callsign over QO-100 for a little over 4 s and looks for your own echo in the downlink. From that, StyXmtr suggests a TX offset. First StyXmtr listens for 2 s to check that the frequency is free. It transmits at Tune-PWR; StyXmtr does not watch how strong the echo comes back. The beacon must be locked and the mode must be USB or LSB. StyXmtr takes the callsign from the registration. The Pluto really transmits over the satellite.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="156" />
-        <source>Übernimmt den vorgeschlagenen TX-Offset und startet nach der Pause von 10 s den Kontrolllauf</source>
-        <translation>Applies the suggested TX offset and starts the check run after the 10 s pause</translation>
+        <location filename="../qml/TunePanel.qml" line="201" />
+        <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
+        <translation>Applies the suggested TX offset and starts the check run right away</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="179" />
+        <location filename="../qml/TunePanel.qml" line="158" />
         <source>noch %1 s</source>
         <translation>%1 s left</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="88" />
+        <location filename="../qml/TunePanel.qml" line="97" />
         <source>Tune-PWR</source>
         <translation>TX tune power</translation>
     </message>

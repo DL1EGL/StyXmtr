@@ -2,10 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Überschriften im Bereich Tune, Taste QTOC
+
+- **Was**: Über den drei Gruppen im Bereich Tune steht je eine Überschrift, fett in `dim` wie im Bereich Audio, 6 über den Tasten: „Tuning-Leistung“ über Tune-PWR, „Testsignale“ über Sine, „QO-100 TX-Offset-Kalibration“ über der Kalibrierungstaste. Die Taste „TX offset cal“ heißt jetzt „QTOC“ (QO-100 TX Offset Calibration), auch in der Konsole; der Tooltip löst die Abkürzung auf. Die Restzeit von Tune steht jetzt rechts neben den Signalspalten. Beschrieben in 3.8. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers, damit der Bereich gegliedert ist wie Audio.
+
 ## 09.12.2026: Tune ohne Sine 50 % und 25 %, vierte Spalte für den TX-Abgleich
 
 - **Was**: Im Bereich Tune sind die Tasten „Sine 50%“ und „Sine 25%“ weg, die erste Spalte hält nur noch „Sine“. Neu ist eine vierte Spalte mit „TX offset cal“ (startet den TX-Offset-Abgleich; solange er läuft, ist die Taste hervorgehoben und `bad` beschriftet, ein zweiter Druck bricht ab) und „Apply offset“ (übernimmt den Vorschlag und startet den Kontrolllauf). Daneben steht der Stand in einer Zeile: `dim` während des Laufs, `warn` ohne Ergebnis oder wenn die Kontrolle mehr als 5 Hz Ablage zeigt, `good` nach einer guten Kontrolle, sonst `text`. Es bleiben sieben gleich breite Tasten. Beschrieben in 3.8. Kein neues Token, keine neue Komponente.
 - **Warum**: Wunsch des Nutzers. Der TX-Abgleich mit gespreiztem PSK gehört zum Tune-Bereich, weil er wie Tune sendet. Die abgeschwächten Sinustöne braucht niemand mehr.
+- **Nachtrag**: Die Tooltips von „TX offset cal“ und „Apply offset“ nennen keine Pegelgrenze und keine Pause mehr, weil beides aus dem Abgleich entfernt ist. Die Statuszeile kennt die Phase „Pause“ nicht mehr. Während des Messlaufs leuchtet keine Signaltaste und es läuft kein Countdown, auch wenn zuletzt etwa Two-tone gewählt war. Aussehen unverändert.
 
 ## 08.12.2026: Farbschema Spectravue eingebaut, Default und Heat umbenannt
 
