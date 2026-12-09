@@ -237,81 +237,111 @@
     </message>
     <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="254" />
+        <source>Spektrum</source>
+        <translation>Spettro</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
+        <source>So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema.</source>
+        <translation>Come StyXmtr disegna l'area sotto la curva dello spettro. Sfumatura: nel colore della curva, intensa al livello del rumore, pallida verso il bordo inferiore. Uniforme: ovunque della stessa intensità. Solo linea: nessuna area, solo la curva. Vale per il bandscope grande e per la vista di dettaglio, con ogni schema di colori.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
+        <source>Fläche unter der Kurve</source>
+        <translation>Area sotto la curva</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="269" />
+        <source>Verlauf</source>
+        <translation>Sfumatura</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="270" />
+        <source>Gleichmäßig</source>
+        <translation>Uniforme</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="271" />
+        <source>Nur Linie</source>
+        <translation>Solo linea</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="284" />
         <source>Bearbeiten</source>
         <translation>Modifica</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="290" />
         <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. Die Kurve ist die Linie des Spektrums, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
         <translation>A sinistra ci sono i colori per i segnali deboli, a destra quelli per i forti. Un clic su un campione lo seleziona e apre la scelta del colore. «Inserisci colore» mette dietro il campione selezionato il colore a metà strada verso il successivo; uno schema ha da 2 a 16 colori. La curva è la linea dello spettro, la usano anche i grafici temporali. Finché non salvi, tutte le visualizzazioni mostrano lo stato modificato.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="293" />
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="276" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="306" />
         <source>Autor</source>
         <translation>Autore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="314" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="344" />
         <source>Farbe einfügen</source>
         <translation>Inserisci colore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="320" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="350" />
         <source>Farbe entfernen</source>
         <translation>Rimuovi colore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="327" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="357" />
         <source>Kurve</source>
         <translation>Curva</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="339" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="369" />
         <source>Speichern</source>
         <translation>Salva</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="346" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
         <source>Verwerfen</source>
         <translation>Scarta</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="395" />
         <source>Farbe der Kurve</source>
         <translation>Colore della curva</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="395" />
         <source>Farbe %1</source>
         <translation>Colore %1</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="375" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="405" />
         <source>Farbschema importieren</source>
         <translation>Importa schema di colori</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
         <source>Farbschemata (*.json *.pal)</source>
         <translation>Schemi di colori (*.json *.pal)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
         <source>Alle Dateien (*)</source>
         <translation>Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="381" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="411" />
         <source>Farbschema exportieren</source>
         <translation>Esporta schema di colori</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="384" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="414" />
         <source>Farbschemata (*.json)</source>
         <translation>Schemi di colori (*.json)</translation>
     </message>
@@ -617,7 +647,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="438" />
-        <location filename="../qml/Main.qml" line="1379" />
+        <location filename="../qml/Main.qml" line="1386" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -647,7 +677,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="458" />
-        <location filename="../qml/Main.qml" line="1362" />
+        <location filename="../qml/Main.qml" line="1369" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
@@ -693,7 +723,7 @@
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1740" />
+        <location filename="../qml/Main.qml" line="1747" />
         <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
         <translation>SQL-Livello: si apre appena il segnale supera la soglia. SQL-Livello&amp;Voce: si apre solo quando il segnale supera la soglia e qualcuno parla; una portante o il rumore restano muti. A 0 % decide solo il riconoscimento della voce.</translation>
     </message>
@@ -703,50 +733,50 @@
         <translation>Cascata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="903" />
+        <location filename="../qml/Main.qml" line="910" />
         <source>%1 MHz · %2 (QO-100)</source>
         <translation>%1 MHz · %2 (QO-100)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1063" />
+        <location filename="../qml/Main.qml" line="1070" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>In attesa della prima scansione del ricetrasmettitore …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1064" />
+        <location filename="../qml/Main.qml" line="1071" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>Nessun collegamento con il ricetrasmettitore.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1141" />
+        <location filename="../qml/Main.qml" line="1148" />
         <source>Modus</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1125" />
-        <location filename="../qml/Main.qml" line="1163" />
+        <location filename="../qml/Main.qml" line="1132" />
+        <location filename="../qml/Main.qml" line="1170" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1126" />
-        <location filename="../qml/Main.qml" line="1184" />
+        <location filename="../qml/Main.qml" line="1133" />
+        <location filename="../qml/Main.qml" line="1191" />
         <source>Kanten</source>
         <translation>Bordi</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1253" />
+        <location filename="../qml/Main.qml" line="1260" />
         <source>Ref.-Pegel</source>
         <translation>Livello rif.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1264" />
+        <location filename="../qml/Main.qml" line="1271" />
         <source>Umfang</source>
         <translation>Ampiezza</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="456" />
-        <location filename="../qml/Main.qml" line="1298" />
+        <location filename="../qml/Main.qml" line="1305" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -757,29 +787,29 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="454" />
-        <location filename="../qml/Main.qml" line="1330" />
+        <location filename="../qml/Main.qml" line="1337" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="436" />
-        <location filename="../qml/Main.qml" line="1283" />
+        <location filename="../qml/Main.qml" line="1290" />
         <source>Detail</source>
         <translation>Dettaglio</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="457" />
-        <location filename="../qml/Main.qml" line="1346" />
+        <location filename="../qml/Main.qml" line="1353" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1410" />
+        <location filename="../qml/Main.qml" line="1417" />
         <source>Gerät bedienen</source>
         <translation>Comandi dell'apparato</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1062" />
+        <location filename="../qml/Main.qml" line="1069" />
         <source>Rig wird geöffnet …</source>
         <translation>Apertura apparato …</translation>
     </message>
@@ -789,125 +819,125 @@
         <translation>Correzione disattivata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1092" />
+        <location filename="../qml/Main.qml" line="1099" />
         <source>Senden gesperrt</source>
         <translation>Trasmissione bloccata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1785" />
+        <location filename="../qml/Main.qml" line="1792" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Altoparlante: %1
 Microfono: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1786" />
-        <location filename="../qml/Main.qml" line="1787" />
+        <location filename="../qml/Main.qml" line="1793" />
+        <location filename="../qml/Main.qml" line="1794" />
         <source>Vorgabe des Systems</source>
         <translation>Predefinito di sistema</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1843" />
+        <location filename="../qml/Main.qml" line="1850" />
         <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
         <translation>Nei modi dati il programma riceve sempre la ricezione, AF Mute qui non agisce</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1862" />
+        <location filename="../qml/Main.qml" line="1869" />
         <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
         <translation>Microfono o audio TX muto: si trasmette silenzio, il VOX non commuta</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1880" />
+        <location filename="../qml/Main.qml" line="1887" />
         <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
         <translation>VOX sì/no: trasmettere parlando. Soglia, ritardo VOX e anti-VOX nella sezione Audio</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1903" />
+        <location filename="../qml/Main.qml" line="1910" />
         <source>Mit VOX gibt es keinen Roger-Peep</source>
         <translation>Con il VOX niente roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1904" />
+        <location filename="../qml/Main.qml" line="1911" />
         <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
         <translation>Roger beep sì/no: un breve tono dopo il rilascio del PTT (USB e LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1934" />
+        <location filename="../qml/Main.qml" line="1941" />
         <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
         <translation>Commuta tra ricezione e trasmissione (tasto a sinistra dell'1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1935" />
+        <location filename="../qml/Main.qml" line="1942" />
         <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
         <translation>Trasmissione bloccata: avviare StyXmtr senza --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2015" />
+        <location filename="../qml/Main.qml" line="2022" />
         <source>Netz</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2017" />
+        <location filename="../qml/Main.qml" line="2024" />
         <source>offen</source>
         <translation>aperto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2017" />
+        <location filename="../qml/Main.qml" line="2024" />
         <source>öffnet</source>
         <translation>in apertura</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2017" />
+        <location filename="../qml/Main.qml" line="2024" />
         <source>zu</source>
         <translation>chiuso</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2018" />
+        <location filename="../qml/Main.qml" line="2025" />
         <source>Dienst %1</source>
         <translation>Servizio %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2032" />
+        <location filename="../qml/Main.qml" line="2039" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2051" />
+        <location filename="../qml/Main.qml" line="2058" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>persi: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2052" />
+        <location filename="../qml/Main.qml" line="2059" />
         <source>Aussetzer %1</source>
         <translation>interruzioni %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2063" />
+        <location filename="../qml/Main.qml" line="2070" />
         <source>Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>Il Pluto fornisce solo %1 di %2 MS/s: scelga una frequenza di campionamento più bassa</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2068" />
+        <location filename="../qml/Main.qml" line="2075" />
         <source>Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>Il collegamento con il Pluto non regge questa frequenza di campionamento. Mancano campioni tra i blocchi: l'audio si interrompe e il faro non si aggancia. Scelga una frequenza di campionamento più bassa in Impostazioni &gt; Controllo TRX, oppure colleghi il Pluto in modo più veloce.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2079" />
+        <location filename="../qml/Main.qml" line="2086" />
         <source>Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>Trasmissione: il Pluto riceve solo %1 di %2 MS/s: scelga una frequenza di campionamento più bassa</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2084" />
+        <location filename="../qml/Main.qml" line="2091" />
         <source>Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>Il flusso di trasmissione verso il Pluto non regge questa frequenza di campionamento. Mancano campioni: il segnale trasmesso si interrompe e si allarga, anche se la ricezione funziona bene. Scelga una frequenza di campionamento più bassa in Impostazioni &gt; Controllo TRX, oppure colleghi il Pluto con un collegamento più veloce.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2111" />
+        <location filename="../qml/Main.qml" line="2118" />
         <source>Neue Version %1</source>
         <translation>Nuova versione %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2115" />
+        <location filename="../qml/Main.qml" line="2122" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>Su GitHub c'è una versione più recente di StyXmtr. Un clic apre «Informazioni», dove può scaricarla.</translation>
     </message>
@@ -3041,57 +3071,57 @@ Microfono: %2</translation>
         <translation>Scostamento %1, C/N0 %2 dBHz. Offset TX proposto: %3 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="123" />
+        <location filename="../qml/TunePanel.qml" line="142" />
         <source>Tuning-Leistung</source>
         <translation>Potenza di sintonia</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="149" />
+        <location filename="../qml/TunePanel.qml" line="168" />
         <source>Testsignale</source>
         <translation>Segnali di prova</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="176" />
+        <location filename="../qml/TunePanel.qml" line="195" />
         <source>Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
         <translation>Trasmette subito, la seconda pressione torna in ricezione (al massimo 90 s)</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="205" />
+        <location filename="../qml/TunePanel.qml" line="224" />
         <source>QO-100 TX-Offset-Kalibration</source>
         <translation>Calibrazione dell'offset TX QO-100</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="224" />
+        <location filename="../qml/TunePanel.qml" line="244" />
         <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
         <translation>Interrompe la calibrazione TX, il trasmettitore si libera subito</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="225" />
+        <location filename="../qml/TunePanel.qml" line="245" />
         <source>Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.</source>
         <translation>Misura con la propria eco di quanto il trasmettitore è fuori su QO-100 e propone un offset TX. Trasmette poco più di 4 s via satellite. Altro nel manuale.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="248" />
+        <location filename="../qml/TunePanel.qml" line="268" />
         <source>Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.</source>
         <translation>Legge i segnali di misura QTOC di altre stazioni sulla frequenza impostata e mostra il loro nominativo per 5 s sopra il bandscope.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="262" />
+        <location filename="../qml/TunePanel.qml" line="284" />
         <source>QTOC sendet dein Rufzeichen mit. Wie lautet es?</source>
         <translation>QTOC trasmette il suo nominativo. Qual è?</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="235" />
+        <location filename="../qml/TunePanel.qml" line="255" />
         <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
         <translation>Applica l'offset TX proposto e avvia subito il controllo</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="188" />
+        <location filename="../qml/TunePanel.qml" line="207" />
         <source>noch %1 s</source>
         <translation>ancora %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="127" />
+        <location filename="../qml/TunePanel.qml" line="146" />
         <source>Tune-PWR</source>
         <translation>Potenza TX-Tune</translation>
     </message>
@@ -3945,77 +3975,77 @@ Microfono: %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="267" />
+        <location filename="../scope_schemes.cpp" line="313" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>Lo schema di colori ha bisogno di un nome.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="270" />
+        <location filename="../scope_schemes.cpp" line="316" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>Il nome supera %1 caratteri.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="273" />
+        <location filename="../scope_schemes.cpp" line="319" />
         <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
         <translation>Uno schema integrato ha già questo nome; scegline un altro.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="276" />
+        <location filename="../scope_schemes.cpp" line="322" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>Esiste già uno schema di colori «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="296" />
+        <location filename="../scope_schemes.cpp" line="342" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Impossibile creare la cartella %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="311" />
+        <location filename="../scope_schemes.cpp" line="357" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Impossibile scrivere %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="330" />
-        <location filename="../scope_schemes.cpp" line="341" />
-        <location filename="../scope_schemes.cpp" line="453" />
+        <location filename="../scope_schemes.cpp" line="376" />
+        <location filename="../scope_schemes.cpp" line="387" />
+        <location filename="../scope_schemes.cpp" line="499" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>«%1» non è un colore nel formato #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="335" />
+        <location filename="../scope_schemes.cpp" line="381" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>Uno schema di colori ha da 2 a %1 colori.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="347" />
-        <location filename="../scope_schemes.cpp" line="375" />
-        <location filename="../scope_schemes.cpp" line="400" />
-        <location filename="../scope_schemes.cpp" line="485" />
+        <location filename="../scope_schemes.cpp" line="393" />
+        <location filename="../scope_schemes.cpp" line="421" />
+        <location filename="../scope_schemes.cpp" line="446" />
+        <location filename="../scope_schemes.cpp" line="531" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>Non esiste uno schema di colori «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="403" />
+        <location filename="../scope_schemes.cpp" line="449" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>Impossibile eliminare %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="415" />
+        <location filename="../scope_schemes.cpp" line="461" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>Impossibile leggere %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="437" />
+        <location filename="../scope_schemes.cpp" line="483" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>La riga %1 non è un colore nel formato R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="446" />
+        <location filename="../scope_schemes.cpp" line="492" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 non è un JSON valido.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="462" />
+        <location filename="../scope_schemes.cpp" line="508" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 non contiene colori.</translation>
     </message>

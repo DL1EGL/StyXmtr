@@ -425,6 +425,13 @@ spectrograms: it runs from black through violet, red and orange to white, and
 the curves turn orange. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
+Under *Settings > Colour schemes*, **Area below the trace** sets how StyXmtr
+draws the area below the spectrum trace. *Gradient* is the default: in the
+colour of the trace, strong at the noise floor, pale towards the bottom edge.
+*Even* fills the area equally strong everywhere. *Line only* leaves the area out
+and draws the trace alone. This applies to the band scope and the detail view,
+with every colour scheme.
+
 **Peak** marks the 3, 5 or 7 strongest signals. Under **Peak label** you
 choose what the markers show: a symbol, the level or the frequency. **Unit**
 sets the scale to S, dBm or dBµV. On QO-100 that only
@@ -1452,6 +1459,20 @@ Demodulator, spectrum, waterfall and beacon move together, and on QO-100 the
 whole transponder stays in view. StyXmtr transmits shifted by the TX offset: if
 your signal arrives 300 Hz too high, enter −300. The TX offset applies at once.
 For the RX offset, StyXmtr reconnects briefly if the Pluto is connected.
+
+The sign follows a simple rule: take the **Offset** that the beacon sync area
+shows (section 8.1) with the same sign. If it shows −23000 Hz, enter −23000.
+If the field already holds an RX offset, add the offset shown to it.
+
+On QO-100, StyXmtr puts the receive LO 25 kHz below the transponder. That keeps
+the Pluto's DC spike outside the band. If the LNB drifts during operation, the
+band slides within the sampled window. At 1.344 MS/s only 12.6 kHz of reserve is
+left at the top; beyond that you can no longer reach the upper band edge. So
+StyXmtr follows with the receive LO itself. Once the locked beacon has shown for
+3 s that less than 3 kHz of reserve is left at the top or bottom, StyXmtr sets
+the LO anew, once. You hear a short gap, the beacon stays locked, and the log
+names the old and the new LO. While you transmit, while QTOC runs or while an
+I/Q recording runs, StyXmtr waits. Your RX offset stays as it is.
 
 **2R2T mode** is meant for a Pluto with two receive and two transmit
 channels and is off by default. The Pluto's firmware has to be set to `2r2t`

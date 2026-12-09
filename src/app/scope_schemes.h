@@ -24,11 +24,15 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <optional>
 #include <vector>
 
 #include "app/scope_colors.h"
 
 class QQmlEngine;
+class QPainter;
+class QLinearGradient;
+class QLineF;
 class QJSEngine;
 
 namespace styxmtr::app {
@@ -46,6 +50,10 @@ class ScopeSchemes : public QObject {
     Q_PROPERTY(QVariantList builtins READ builtins CONSTANT)
     // True while the page "Farbschemata" shows an edited scheme.
     Q_PROPERTY(bool previewing READ previewing NOTIFY previewChanged)
+    // The area under the spectrum curve: "gradient" (default), "solid" (evenly
+    // filled) or "line" (the curve alone). One setting for the band scope and the
+    // detail view, stored in the INI.
+    Q_PROPERTY(QString curveFill READ curveFill WRITE setCurveFill NOTIFY curveFillChanged)
 
 public:
     static ScopeSchemes* instance();
@@ -101,10 +109,13 @@ public:
     Q_INVOKABLE void setPreview(const QStringList& map, const QString& curve);
     Q_INVOKABLE void clearPreview();
     bool previewing() const { return previewing_; }
+    QString curveFill() const;
+    void setCurveFill(const QString& fill);
 
 Q_SIGNALS:
     void changed();
     void previewChanged();
+    void curveFillChanged();
 
 private:
     struct Entry {
@@ -128,7 +139,13 @@ private:
     mutable bool loaded_ = false;
     mutable std::vector<Entry> entries_;
     bool previewing_ = false;
+    mutable std::optional<QString> curveFill_; // read from the INI on first use
     ScopePalette preview_;
 };
+
+// Fills the area under a spectrum curve (vertical strokes, one per pixel) as
+// curveFill says: the gradient, evenly in the curve colour, or not at all.
+void paintCurveFill(QPainter* painter, const QList<QLineF>& strokes, const QLinearGradient& gradient,
+                    const QColor& curve);
 
 } // namespace styxmtr::app

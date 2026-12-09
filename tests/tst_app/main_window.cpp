@@ -2835,6 +2835,21 @@ void TstApp::mainWindowColorSchemeEditor() {
     QCOMPARE(colorsOf().first(), QStringLiteral("#060a1a"));
     QVERIFY(item("schemeColor4") != nullptr);
 
+    // The area under the spectrum curve: gradient by default; the choice
+    // switches all displays at once and stores the value in the INI.
+    QQuickItem* fill = item("curveFill");
+    QVERIFY(fill != nullptr);
+    QCOMPARE(schemes->curveFill(), QStringLiteral("gradient"));
+    QCOMPARE(fill->property("currentIndex").toInt(), 0);
+    for (const auto& [index, value] : {std::pair(1, "solid"), std::pair(2, "line"), std::pair(0, "gradient")}) {
+        QVERIFY(QMetaObject::invokeMethod(fill, "activated", Q_ARG(int, index)));
+        QCOMPARE(schemes->curveFill(), QString::fromLatin1(value));
+        QCOMPARE(QSettings().value(QStringLiteral("ui/scope/curve_fill")).toString(), QString::fromLatin1(value));
+        QTRY_COMPARE(fill->property("currentIndex").toInt(), index);
+    }
+    schemes->setCurveFill(QStringLiteral("nonsense")); // unknown values are ignored
+    QCOMPARE(schemes->curveFill(), QStringLiteral("gradient"));
+
     // "Neu": an unsaved copy, shown at once in all displays.
     click("schemeNew");
     QVERIFY(editor->property("dirty").toBool());

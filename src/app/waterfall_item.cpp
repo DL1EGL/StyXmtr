@@ -61,6 +61,7 @@ WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     };
     connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, follow);
     connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
+    connect(ScopeSchemes::instance(), &ScopeSchemes::curveFillChanged, this, [this] { update(); });
     // Markers and filter also when paused, when no new frame repaints.
     connect(this, &WaterfallItem::markersChanged, this, [this] { update(); });
     buildPalette();
@@ -543,8 +544,7 @@ void WaterfallItem::paintSpectrum(QPainter* painter, const QRectF& area) {
     shade.setColorAt(1.0, weak);
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, false);
-    painter->setPen(QPen(QBrush(shade), 1.0));
-    painter->drawLines(fill);
+    paintCurveFill(painter, fill, shade, curveColor_);
     painter->setPen(QPen(curveColor_, 1.0));
     painter->drawPolyline(line);
     painter->restore();

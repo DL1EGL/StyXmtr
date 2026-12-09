@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Fläche unter der Spektrumkurve wählbar
+
+- **Was**: Die Seite Farbschemata hat unter „Spektrum“ die Auswahl „Fläche unter der Kurve“: Verlauf (ab Werk, wie bisher `scopeFillTop`/`scopeFillBottom`), Gleichmäßig (Kurvenfarbe mit Alpha 0.45, zwischen den beiden Enden des Verlaufs) und Nur Linie. Gilt für großes Bandscope und Detailansicht.
+- **Warum**: Wunsch des Nutzers. Kein neues Token: Gleichmäßig nimmt den Mittelwert der beiden vorhandenen Alpha-Werte.
+
+## 09.12.2026: Trennlinie im Bandscope wie in der Detailansicht
+
+- **Was**: Die Trennlinie zwischen Spektrum und Wasserfall im großen Bandscope reicht von 15 bis 85 % statt 10 bis 70 %, Grundwert 38 % statt 20 %. Beide Ansichten haben damit denselben Bereich und denselben Grundwert.
+- **Warum**: Wunsch des Nutzers. Kein neues Token, nur andere Grenzen am vorhandenen Splitter K17.
+
 ## 09.12.2026: Filter im Bandscope bei Zoom
 
 - **Was**: Im Zoom (FIX x2 bis x16, nicht WFM) zeigt das große Bandscope den Empfangsfilter wie die Detailansicht: Fläche `passband` über Spektrum und Wasserfall, beide Kanten rot gestrichelt in `vfoMarker`. Bei 1x bleibt es bei der VFO-Linie allein.

@@ -39,6 +39,7 @@ TraceItem::TraceItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     };
     connect(ScopeSchemes::instance(), &ScopeSchemes::changed, this, follow);
     connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
+    connect(ScopeSchemes::instance(), &ScopeSchemes::curveFillChanged, this, [this] { update(); });
     buildPalette();
 }
 
@@ -295,8 +296,7 @@ void TraceItem::paint(QPainter* painter) {
             shade.setColorAt(1.0, weak);
             painter->save();
             painter->setRenderHint(QPainter::Antialiasing, false);
-            painter->setPen(QPen(QBrush(shade), 1.0));
-            painter->drawLines(fill);
+            paintCurveFill(painter, fill, shade, curveColor);
             painter->setPen(QPen(curveColor, 1.0));
             painter->drawPolyline(line);
             painter->restore();

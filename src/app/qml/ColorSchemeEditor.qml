@@ -249,6 +249,36 @@ ColumnLayout {
         }
     }
 
+    // -- Spectrum curve: one setting for all schemes -------------------------
+    Label {
+        text: qsTr("Spektrum")
+        color: Theme.text; font.bold: true
+        topPadding: 8
+    }
+    HintRow {
+        objectName: "curveFillRow"
+        hint: qsTr("So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema.")
+        RowLayout {
+            spacing: 6
+            Label { text: qsTr("Fläche unter der Kurve"); color: Theme.dim; Layout.preferredWidth: 128 }
+            ComboBox {
+                id: curveFillChoice
+                objectName: "curveFill"
+                Layout.preferredWidth: 220
+                readonly property var fills: [
+                    { text: qsTr("Verlauf"), value: "gradient" },
+                    { text: qsTr("Gleichmäßig"), value: "solid" },
+                    { text: qsTr("Nur Linie"), value: "line" }
+                ]
+                model: fills
+                textRole: "text"
+                valueRole: "value"
+                currentIndex: Math.max(0, fills.findIndex(f => f.value === ScopeSchemes.curveFill))
+                onActivated: index => ScopeSchemes.curveFill = fills[index].value
+            }
+        }
+    }
+
     // -- Editing ---------------------------------------------------------------
     Label {
         text: qsTr("Bearbeiten")

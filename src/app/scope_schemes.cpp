@@ -7,7 +7,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLinearGradient>
+#include <QPainter>
 #include <QSaveFile>
+#include <QSettings>
 
 #include <algorithm>
 #include <optional>
@@ -87,6 +90,49 @@ ScopeSchemes::ScopeSchemes() = default;
 ScopeSchemes* ScopeSchemes::instance() {
     static ScopeSchemes* schemes = new ScopeSchemes;
     return schemes;
+}
+
+namespace {
+const QString kCurveFillKey = QStringLiteral("ui/scope/curve_fill");
+const QString kCurveFillDefault = QStringLiteral("gradient");
+
+bool knownCurveFill(const QString& fill) {
+    return fill == QLatin1String("gradient") || fill == QLatin1String("solid") || fill == QLatin1String("line");
+}
+} // namespace
+
+QString ScopeSchemes::curveFill() const {
+    if (!curveFill_) {
+        const QString stored = QSettings().value(kCurveFillKey, kCurveFillDefault).toString();
+        curveFill_ = knownCurveFill(stored) ? stored : kCurveFillDefault;
+    }
+    return *curveFill_;
+}
+
+void ScopeSchemes::setCurveFill(const QString& fill) {
+    if (!knownCurveFill(fill) || curveFill() == fill) {
+        return;
+    }
+    curveFill_ = fill;
+    QSettings().setValue(kCurveFillKey, fill);
+    Q_EMIT curveFillChanged();
+}
+
+void paintCurveFill(QPainter* painter, const QList<QLineF>& strokes, const QLinearGradient& gradient,
+                    const QColor& curve) {
+    const QString fill = ScopeSchemes::instance()->curveFill();
+    if (fill == QLatin1String("line")) {
+        return;
+    }
+    if (fill == QLatin1String("solid")) {
+        // Between the two ends of the gradient (0.70 and 0.22).
+        QColor even = curve;
+        even.setAlphaF(0.45f);
+        painter->setPen(QPen(even, 1.0));
+    } else {
+        painter->setPen(QPen(QBrush(gradient), 1.0));
+    }
+    painter->drawLines(strokes);
 }
 
 ScopeSchemes* ScopeSchemes::create(QQmlEngine*, QJSEngine*) {

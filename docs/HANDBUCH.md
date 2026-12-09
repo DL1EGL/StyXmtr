@@ -444,6 +444,13 @@ Gelb zu fast Weiß. *StyXmtr Heat* kennen Sie vielleicht aus Audio-Spektrogramme
 geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
 orange. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
+Unter *Einstellungen > Farbschemata* wählen Sie bei **Fläche unter der Kurve**,
+wie StyXmtr die Fläche unter der Spektrumkurve zeichnet. *Verlauf* ist ab Werk
+eingestellt: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand
+hin blass. *Gleichmäßig* füllt die Fläche überall gleich kräftig. *Nur Linie*
+lässt die Fläche weg und zeichnet nur die Kurve. Das gilt für das Bandscope und
+die Detailansicht, mit jedem Farbschema.
+
 **Peak** markiert die 3, 5 oder 7 stärksten Signale. Unter **Peak label**
 wählen Sie, was an den Markierungen steht: ein Symbol, der Pegel oder die
 Frequenz. **Unit** stellt die Skala auf S, dBm oder dBµV. Auf QO-100 geht
@@ -1499,6 +1506,22 @@ Bake rücken gemeinsam, und auf QO-100 bleibt der ganze Transponder zu sehen.
 Gesendet wird um den TX-Offset versetzt: Kommt Ihr Signal 300 Hz zu hoch an,
 tragen Sie −300 ein. Der TX-Offset gilt sofort. Für den RX-Offset verbindet
 StyXmtr kurz neu, wenn der Pluto verbunden ist.
+
+Für das Vorzeichen gibt es eine einfache Regel: Den **Versatz**, den der
+Bereich Baken-Sync. anzeigt (Abschnitt 8.1), übernehmen Sie mit demselben
+Vorzeichen. Zeigt er −23000 Hz, tragen Sie −23000 ein. Steht schon ein
+RX-Offset im Feld, zählen Sie den angezeigten Versatz dazu.
+
+Auf QO-100 setzt StyXmtr den Empfangs-LO 25 kHz unter den Transponder. So
+liegt die Gleichspannungsspitze des Pluto außerhalb des Bandes. Wandert der LNB
+im Betrieb, rutscht das Band im abgetasteten Fenster. Bei 1,344 MS/s bleiben
+oben nur 12,6 kHz Reserve, danach erreichen Sie das obere Bandende nicht mehr.
+Deshalb führt StyXmtr den Empfangs-LO selbst nach. Zeigt die eingerastete Bake
+3 s lang, dass oben oder unten weniger als 3 kHz Reserve übrig sind, setzt
+StyXmtr den LO einmal neu. Sie hören eine kurze Lücke, die Bake bleibt
+eingerastet, und das Log nennt alten und neuen LO. Solange Sie senden, QTOC
+läuft oder eine I/Q-Aufnahme läuft, wartet StyXmtr damit. Ihr RX-Offset bleibt
+unverändert.
 
 Der **2R2T-Modus** ist für einen Pluto mit zwei Empfangs- und zwei
 Sendekanälen gedacht, ab Werk ist er aus. Dazu muss die Firmware des Pluto auf

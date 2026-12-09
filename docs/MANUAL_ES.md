@@ -441,6 +441,13 @@ espectrogramas de audio: va del negro al violeta, rojo y naranja, hasta el
 blanco, y las curvas pasan a naranja. *Spectravue* procede del programa SDR del mismo nombre y va del negro al azul, turquesa y verde, hasta el amarillo, rojo y rosa; también aquí las curvas son naranjas. Al cambiar se recolorea también lo que
 ya está en la cascada.
 
+En *Ajustes > Esquemas de color*, **Área bajo la curva** elige cómo dibuja
+StyXmtr el área bajo la curva del espectro. *Degradado* viene de fábrica: del
+color de la curva, intenso en el nivel de ruido y pálido hacia el borde
+inferior. *Uniforme* rellena el área con la misma intensidad en todas partes.
+*Solo línea* omite el área y dibuja solo la curva. Vale para el bandscope y la
+vista de detalle, con cualquier esquema de colores.
+
 **Peak** marca las 3, 5 o 7 señales más fuertes. En **Peak label**
 elige lo que muestran las marcas: un símbolo, el nivel o la frecuencia.
 **Unit** pone la escala en S, dBm o dBµV. En QO-100 eso solo
@@ -1499,6 +1506,22 @@ mueven juntos, y en QO-100 sigue viéndose todo el transpondedor. StyXmtr
 transmite desplazado en el offset TX: si su señal llega 300 Hz demasiado alta,
 introduzca −300. El offset TX se aplica al instante. Para el offset RX,
 StyXmtr se reconecta brevemente si el Pluto está conectado.
+
+Para el signo hay una regla sencilla: tome la **Desviación** que muestra el
+área de sincronización de baliza (apartado 8.1) con el mismo signo. Si muestra
+−23000 Hz, introduzca −23000. Si el campo ya tiene un offset RX, súmele la
+desviación mostrada.
+
+En QO-100, StyXmtr coloca el LO de recepción 25 kHz por debajo del
+transpondedor. Así el pico de continua del Pluto queda fuera de la banda. Si el
+LNB deriva durante el uso, la banda se desliza dentro de la ventana muestreada.
+A 1,344 MS/s solo quedan 12,6 kHz de reserva arriba; pasado eso ya no alcanza el
+borde superior de la banda. Por eso StyXmtr reajusta el LO de recepción por su
+cuenta. Cuando la baliza enganchada muestra durante 3 s que quedan menos de
+3 kHz de reserva arriba o abajo, StyXmtr fija el LO de nuevo, una vez. Oye un
+corte breve, la baliza sigue enganchada y el registro indica el LO antiguo y el
+nuevo. Mientras transmite, mientras corre QTOC o una grabación I/Q, StyXmtr
+espera. Su offset RX no cambia.
 
 El **modo 2R2T** está pensado para un Pluto con dos canales de recepción y
 dos de transmisión; de fábrica está desactivado. El firmware del Pluto tiene
