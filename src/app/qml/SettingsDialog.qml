@@ -867,6 +867,34 @@ ApplicationWindow {
                         }
                     }
 
+                    // The station's callsign: the measuring frame of QTOC carries it.
+                    // Empty: the registered callsign serves, if there is one.
+                    Label { text: qsTr("Rufzeichen"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Dein Rufzeichen. QTOC sendet es im Messsignal mit, damit StyXmtr das eigene Echo erkennt. Bist du registriert und das Feld bleibt leer, nimmt StyXmtr das registrierte Rufzeichen. 3 bis 10 Zeichen: Buchstaben, Ziffern, / und -.")
+                        ColumnLayout {
+                            spacing: 4
+                            TextField {
+                                id: callsignField
+                                objectName: "stationCallsignField"
+                                implicitWidth: 150
+                                placeholderText: dialog.radio.txCallsign
+                                text: dialog.radio.stationCallsign
+                                font.capitalization: Font.AllUppercase
+                                validator: RegularExpressionValidator { regularExpression: /^$|^[A-Za-z0-9\/-]{3,10}$/ }
+                                onEditingFinished: {
+                                    callsignError.text = dialog.radio.setStationCallsign(text)
+                                    text = Qt.binding(() => dialog.radio.stationCallsign)
+                                }
+                            }
+                            Label {
+                                id: callsignError
+                                visible: text !== ""
+                                color: Theme.warn
+                            }
+                        }
+                    }
+
                     // Offset compensation (as in SDR Console): fixed correction for
                     // receive and transmit, each with a check box.
                     Label { text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }

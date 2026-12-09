@@ -258,6 +258,7 @@ void Radio::refreshRegistration() {
     registration_.insert(QStringLiteral("download_url"), QString::fromLatin1(licensing::kDownloadUrl));
     registration_.insert(QStringLiteral("version"), QStringLiteral(STYXMTR_VERSION));
     Q_EMIT registrationChanged();
+    Q_EMIT callsignChanged(); // the registered callsign may serve for the TX calibration
 }
 
 QString Radio::installKey(const QString& key) {

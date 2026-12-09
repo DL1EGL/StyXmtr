@@ -523,12 +523,13 @@ the deviation often does not match.
 
 ### 5.6 S-Plot section
 
-The plot shows the signal strength of the last 1, 5, 15 or 60 minutes, one
-value per second. That way you can tell, for instance, whether a station is
-slowly fading. You choose the unit as for the waterfall (S, dBm, dBµV), plus
-*Beacon S/N*. On the right are the current value and the maximum, average and
-minimum of the period. For S, dBm and dBµV the plot needs the locked beacon as
-its reference.
+The plot shows the signal strength of the last 1, 5, 15 or 60 minutes, one value
+per second. That way you can tell, for instance, whether a station is slowly
+fading. You choose the unit as for the waterfall (S, dBm, dBµV), plus *Beacon
+S/N*. On the right are the current value and the maximum, average and minimum of
+the period. For S, dBm and dBµV the plot needs the locked beacon as its
+reference. Trace and fill look like the spectrum in the band scope, in the
+colour scheme set there under *Colors*.
 
 **Beacon S/N** helps you point the dish. Signal strength is no use for that,
 because the beacon is the reference for S9: with the VFO on it, the plot always
@@ -705,13 +706,16 @@ beacon corrects reception, but not the transmitter. StyXmtr measures how far
 off it is by itself: **QTOC** transmits a measuring signal over QO-100
 for a little over 4 seconds and looks for its own echo in the downlink.
 
-The measuring signal is a spread PSK signal, 1500 Hz wide, centred 1500 Hz
-above the transmit frequency (below it in LSB). Think of it as quiet noise with
-a fingerprint: it hardly shows in the waterfall, yet StyXmtr recognises it
+The measuring signal is a spread PSK signal, 1500 Hz wide, centred 1500 Hz above
+the transmit frequency (below it in LSB). Think of it as quiet noise with a
+fingerprint: it hardly shows in the waterfall, yet StyXmtr recognises it
 reliably. The signal carries your callsign and a run number. That way StyXmtr
-mistakes the echo neither for another station nor for an earlier run, and
-anyone listening can read who transmitted. StyXmtr takes the callsign from the
-registration.
+mistakes the echo neither for another station nor for an earlier run, and the
+evaluation knows the echo is your own. You enter your callsign in Settings under
+**TRX control**. If the field stays empty, StyXmtr takes the registered one. If
+there is none, StyXmtr asks for it right in the line at the first press on
+**QTOC**: type the callsign, press **Start**, and the run begins. The callsign
+stays saved.
 
 Before transmitting, StyXmtr checks a few things. The beacon must be locked and
 the mode must be USB or LSB. The transmit frequency and the search range
@@ -1393,6 +1397,11 @@ where the LNB oscillator goes, as printed on the LNB, usually 9750, on some
 10000 or 10600. If empty, the value from the configuration applies. If the Pluto
 is connected, StyXmtr reconnects briefly after a change, never in the middle of
 a transmission.
+
+**Callsign** is your own callsign, 3 to 10 characters of letters, digits, / and
+-. QTOC sends it in the measuring signal (section 7.1). If the field stays
+empty, StyXmtr takes the registered callsign, which then shows in grey in the
+field.
 
 **Offset compensation** helps stations whose receive or transmit is off by a
 fixed amount, as in SDR Console. You enter the **RX offset** and the **TX

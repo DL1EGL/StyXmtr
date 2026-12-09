@@ -527,12 +527,13 @@ distorcida ou muito baixa, muitas vezes o desvio não coincide.
 
 ### 5.6 Secção S-Plot
 
-O gráfico mostra a intensidade do sinal dos últimos 1, 5, 15 ou 60 minutos,
-um valor por segundo. Assim vê, por exemplo, se uma estação está a enfraquecer
+O gráfico mostra a intensidade do sinal dos últimos 1, 5, 15 ou 60 minutos, um
+valor por segundo. Assim vê, por exemplo, se uma estação está a enfraquecer
 lentamente. A unidade escolhe-se como na cascata (S, dBm, dBµV), e há ainda
 *Beacon S/N*. À direita ficam o valor atual e o máximo, a média e o mínimo do
 período. Para S, dBm e dBµV o gráfico precisa do farol sincronizado como
-referência.
+referência. A curva e a área têm o aspeto do espetro do Bandscope, no esquema de
+cores escolhido lá em *Colors*.
 
 **Beacon S/N** ajuda a apontar a parabólica. A intensidade do sinal não serve
 para isso, porque o farol é a referência de S9: com o VFO sobre ele, o gráfico
@@ -717,8 +718,11 @@ O sinal de medição é um sinal PSK espalhado, com 1500 Hz de largura e o centr
 discreto com impressão digital: na cascata quase não se nota, e mesmo assim o
 StyXmtr reconhece-o com segurança. O sinal leva o seu indicativo e um número de
 passagem. Assim o StyXmtr não confunde o eco nem com outras estações nem com uma
-passagem anterior, e quem ouvir pode ler quem emitiu. O StyXmtr tira o
-indicativo do registo.
+passagem anterior, e a avaliação sabe que o eco é o seu. O indicativo
+introduz-se em Definições, **Controlo do TRX**. Se o campo ficar vazio, o
+StyXmtr usa o registado. Se não houver nenhum, o StyXmtr pergunta-o na própria
+linha ao primeiro toque em **QTOC**: escreva o indicativo, toque em **Start** e
+a passagem começa. O indicativo fica guardado.
 
 Antes de emitir, o StyXmtr verifica várias coisas. O farol tem de estar
 sincronizado e o modo tem de ser USB ou LSB. A frequência de emissão e a faixa
@@ -1407,6 +1411,11 @@ QO-100 é aqui que vai o oscilador do LNB, tal como está escrito no LNB,
 normalmente 9750, em alguns 10000 ou 10600. Se estiver vazio, vale o valor da
 configuração. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente
 após uma alteração, nunca a meio de uma emissão.
+
+**Indicativo** é o seu próprio indicativo, de 3 a 10 caracteres entre letras,
+algarismos, / e -. O QTOC envia-o no sinal de medida (secção 7.1). Se o campo
+ficar vazio, o StyXmtr usa o indicativo registado, que aparece então a cinzento
+no campo.
 
 A **Compensação de offset** ajuda as estações cuja receção ou emissão está
 desviada de um valor fixo, como no SDR Console. O **Offset RX** e o **Offset

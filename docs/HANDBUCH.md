@@ -539,12 +539,13 @@ passt der Hub oft nicht zusammen.
 
 ### 5.6 Bereich S-Plot
 
-Der Plot zeigt die Signalstärke der letzten 1, 5, 15 oder 60 Minuten, einen
-Wert je Sekunde. So erkennen Sie etwa, ob eine Gegenstation langsam schwächer
-wird. Die Einheit wählen Sie wie beim Wasserfall (S, dBm, dBµV), dazu gibt es
-*Beacon S/N*. Rechts stehen der aktuelle Wert sowie Höchst-, Mittel- und
-Tiefstwert des Zeitraums. Für S, dBm und dBµV braucht der Plot die eingerastete
-Bake als Bezug.
+Der Plot zeigt die Signalstärke der letzten 1, 5, 15 oder 60 Minuten, einen Wert
+je Sekunde. So erkennen Sie etwa, ob eine Gegenstation langsam schwächer wird.
+Die Einheit wählen Sie wie beim Wasserfall (S, dBm, dBµV), dazu gibt es *Beacon
+S/N*. Rechts stehen der aktuelle Wert sowie Höchst-, Mittel- und Tiefstwert des
+Zeitraums. Für S, dBm und dBµV braucht der Plot die eingerastete Bake als Bezug.
+Kurve und Fläche sehen aus wie das Spektrum im Bandscope, in dem Farbschema, das
+dort unter *Colors* eingestellt ist.
 
 **Beacon S/N** hilft beim Ausrichten der Schüssel. Die Signalstärke taugt dafür
 nicht, denn die Bake ist der Bezug für S9: Steht der VFO auf ihr, zeigt der Plot
@@ -730,9 +731,13 @@ Das Messsignal ist ein gespreiztes PSK-Signal, 1500 Hz breit, mit der Mitte
 1500 Hz über der Sendefrequenz (bei LSB darunter). Stellen Sie es sich wie ein
 leises Rauschen mit Fingerabdruck vor: Im Wasserfall fällt es kaum auf, StyXmtr
 erkennt es trotzdem sicher wieder. Im Signal stecken Ihr Rufzeichen und eine
-Laufnummer. So verwechselt StyXmtr das Echo weder mit anderen Stationen noch
-mit einem früheren Lauf, und wer mithört, kann nachlesen, wer gesendet hat.
-Das Rufzeichen nimmt StyXmtr aus der Registrierung.
+Laufnummer. So verwechselt StyXmtr das Echo weder mit anderen Stationen noch mit
+einem früheren Lauf, und bei der Auswertung steht fest, dass es Ihr eigenes Echo
+ist. Ihr Rufzeichen tragen Sie in den Einstellungen unter **TRX-Steuerung** ein.
+Bleibt das Feld leer, nimmt StyXmtr das registrierte. Gibt es keines, fragt
+StyXmtr beim ersten Druck auf **QTOC** direkt in der Zeile danach: Rufzeichen
+eintippen, **Start** drücken, und der Lauf beginnt. Das Rufzeichen bleibt dann
+gespeichert.
 
 Vor dem Senden prüft StyXmtr einiges. Die Bake muss eingerastet sein und die
 Betriebsart USB oder LSB. Sendefrequenz und Suchbereich (±5 kHz) müssen im
@@ -1435,6 +1440,11 @@ steht hier der Oszillator des LNB, wie er auf dem LNB steht, meist 9750, bei
 manchen 10000 oder 10600. Leer gilt der Wert aus der Konfiguration. Ist der
 Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie mitten in
 einer Sendung.
+
+**Rufzeichen** ist Ihr eigenes Rufzeichen, 3 bis 10 Zeichen aus Buchstaben,
+Ziffern, / und -. QTOC sendet es im Messsignal mit (Abschnitt 7.1). Bleibt das
+Feld leer, nimmt StyXmtr das registrierte Rufzeichen, das dann grau im Feld
+steht.
 
 Die **Offset-Kompensation** hilft Stationen, bei denen Empfang oder Senden um
 einen festen Betrag daneben liegt, wie in SDR Console. Den **RX-Offset** und

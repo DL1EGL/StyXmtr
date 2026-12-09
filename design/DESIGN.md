@@ -801,9 +801,13 @@ Scale: 10 px; line from left + 30; anchor plotAnchorLine, otherwise plotTickLine
 Warning line: warn, dash 4 / 4
 Area under the trace (scope style): plotArea
 Trace: scope style plotCurve 1 px, otherwise meter 1.5 px
+Spectrum style (scope style plus spectrumStyle, S-Plot): area scopeBackground; trace the spectrum
+  trace of the chosen scheme (scopeCurve, scopeCurveHeat, scopeCurveSpectravue or the own scheme's
+  curve) 1 px; below it a gradient like the spectrum, scopeFillTop (alpha 0.70) at the noise floor
+  (median of the trace, 6 px above it) to scopeFillBottom (alpha 0.22) at the bottom edge
 ```
 
-S-Plot: 146 high (128 area + 18 axis), scope style, snapDb 6, minSpan 24. In the unit Beacon S/N snapDb 3, minSpan 12, scale lines every 5 dB without an anchor (plotTickLine). Updated every second (SMeterPlot.qml:118).
+S-Plot: 146 high (128 area + 18 axis), scope style with spectrumStyle (looks like the band scope's spectrum in the chosen color scheme, requested by the author, 9 Dec 2026), snapDb 6, minSpan 24. In the unit Beacon S/N snapDb 3, minSpan 12, scale lines every 5 dB without an anchor (plotTickLine). Updated every second (SMeterPlot.qml:118).
 
 ### 5.6 Spot strip: distribution
 

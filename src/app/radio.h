@@ -116,6 +116,10 @@ class Radio : public QObject {
     // TX offset calibration: the job's state in the rig (tx_calibrate_status),
     // plus applied (the suggested offset was taken over).
     Q_PROPERTY(QVariantMap txCalibration READ txCalibration NOTIFY txCalibrationChanged)
+    // The callsign typed in the settings (station/callsign), and the one the
+    // measuring frame carries: typed, else configuration, else registration.
+    Q_PROPERTY(QString stationCallsign READ stationCallsign NOTIFY callsignChanged)
+    Q_PROPERTY(QString txCallsign READ txCallsign NOTIFY callsignChanged)
 
     Q_PROPERTY(QVariantMap rx READ rx NOTIFY rxChanged)
     Q_PROPERTY(QVariantMap scope READ scope NOTIFY scopeChanged)
@@ -288,6 +292,8 @@ public:
     int rxOffsetHz() const;
     bool txOffsetOn() const;
     int txOffsetHz() const;
+    QString stationCallsign() const;
+    QString txCallsign() const;
     void setRxOffsetOn(bool on) { setOffset(true, on, rxOffsetHz()); }
     void setRxOffsetHz(int hz) { setOffset(true, rxOffsetOn(), hz); }
     void setTxOffsetOn(bool on) { setOffset(false, on, txOffsetHz()); }
@@ -457,6 +463,9 @@ public Q_SLOTS:
     // echo. Only on an explicit press; the suggested TX offset applies only
     // with applyTxCalibration, which then starts the control run by itself.
     void startTxCalibration();
+    // Stores the station's callsign (empty clears it); returns the reason if
+    // it cannot be used, else an empty text.
+    QString setStationCallsign(const QString& text);
     void abortTxCalibration();
     void applyTxCalibration();
     void refreshRegistration();
@@ -486,6 +495,7 @@ Q_SIGNALS:
     void radeWholeNbChanged();
     void calibrationChanged();
     void txCalibrationChanged();
+    void callsignChanged();
     void rxChanged();
     void scopeChanged();
     void meterChanged();

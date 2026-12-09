@@ -67,6 +67,7 @@ public:
     }
 
     ScopePalette palette(const QString& choice) const;
+    Q_INVOKABLE QColor curve(const QString& choice) const { return palette(choice).curve; }
     Q_INVOKABLE QColor plotCurve(const QString& choice) const { return palette(choice).plotCurve; }
     Q_INVOKABLE QColor plotArea(const QString& choice) const { return palette(choice).plotArea; }
 

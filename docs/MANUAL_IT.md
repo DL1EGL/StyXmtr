@@ -542,12 +542,13 @@ suona distorta o molto bassa, spesso la deviazione non corrisponde.
 
 ### 5.6 Sezione S-Plot
 
-Il grafico mostra l'intensità del segnale degli ultimi 1, 5, 15 o 60 minuti,
-un valore al secondo. Così vede, per esempio, se una stazione si sta
-lentamente indebolendo. L'unità si sceglie come per la cascata (S, dBm,
-dBµV), e in più c'è *Beacon S/N*. A destra ci sono il valore attuale e il
-massimo, la media e il minimo del periodo. Per S, dBm e dBµV il grafico ha
-bisogno del faro agganciato come riferimento.
+Il grafico mostra l'intensità del segnale degli ultimi 1, 5, 15 o 60 minuti, un
+valore al secondo. Così vede, per esempio, se una stazione si sta lentamente
+indebolendo. L'unità si sceglie come per la cascata (S, dBm, dBµV), e in più c'è
+*Beacon S/N*. A destra ci sono il valore attuale e il massimo, la media e il
+minimo del periodo. Per S, dBm e dBµV il grafico ha bisogno del faro agganciato
+come riferimento. Curva e area appaiono come lo spettro del Bandscope, nello
+schema di colori scelto lì in *Colors*.
 
 **Beacon S/N** aiuta a puntare la parabola. L'intensità del segnale non serve a
 questo, perché il faro è il riferimento per S9: con il VFO sopra, il grafico
@@ -737,8 +738,11 @@ centro 1500 Hz sopra la frequenza di trasmissione (sotto in LSB). Lo immagini
 come un rumore leggero con un'impronta digitale: nel waterfall si nota appena,
 eppure StyXmtr lo riconosce con sicurezza. Il segnale porta il suo nominativo e
 un numero di passata. Così StyXmtr non scambia l'eco né con altre stazioni né
-con una passata precedente, e chi ascolta può leggere chi ha trasmesso.
-StyXmtr prende il nominativo dalla registrazione.
+con una passata precedente, e la valutazione sa che l'eco è il suo. Il
+nominativo si inserisce in Impostazioni, **Controllo TRX**. Se il campo resta
+vuoto, StyXmtr prende quello registrato. Se non c'è, StyXmtr lo chiede
+direttamente nella riga alla prima pressione su **QTOC**: scriva il nominativo,
+prema **Start** e la passata comincia. Il nominativo resta salvato.
 
 Prima di trasmettere StyXmtr controlla alcune cose. Il beacon deve essere
 agganciato e il modo deve essere USB o LSB. La frequenza di trasmissione e il
@@ -1434,6 +1438,10 @@ convertitore. Per QO-100 qui va l'oscillatore del LNB, come è scritto sul LNB,
 di solito 9750, in alcuni 10000 o 10600. Se vuoto, vale il valore della
 configurazione. Se il Pluto è collegato, StyXmtr si ricollega brevemente dopo
 una modifica, mai nel mezzo di una trasmissione.
+
+**Nominativo** è il suo nominativo, da 3 a 10 caratteri tra lettere, cifre, / e
+-. QTOC lo invia nel segnale di misura (sezione 7.1). Se il campo resta vuoto,
+StyXmtr prende il nominativo registrato, che compare allora in grigio nel campo.
 
 La **Compensazione offset** aiuta le stazioni la cui ricezione o trasmissione è
 spostata di un valore fisso, come in SDR Console. L'**Offset RX** e l'**Offset

@@ -20,6 +20,16 @@ RowLayout {
     readonly property var cal: radio ? radio.txCalibration : ({})
     readonly property bool calRunning: !!cal.running
     readonly property bool calApplicable: !!cal.ok && !cal.control && !cal.applied
+    // Pressed QTOC without a callsign: ask for it in the state line.
+    property bool askCallsign: false
+    function startCalibration() {
+        if (!radio.txCallsign) {
+            askCallsign = true
+            return
+        }
+        askCallsign = false
+        radio.startTxCalibration()
+    }
     readonly property var s: tx ? tx.settings : ({})
     readonly property bool txUsable: !!tx && tx.available
     readonly property bool tuning: !!txValue("tx_tune", false)
@@ -188,8 +198,8 @@ RowLayout {
                     ToolTip.delay: 600
                     ToolTip.text: root.calRunning
                                   ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
-                                  : qsTr("QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.")
-                    onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.radio.startTxCalibration()
+                                  : qsTr("QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen steht in den Einstellungen unter TRX-Steuerung, sonst nimmt StyXmtr das registrierte. Der Pluto sendet dabei wirklich über den Satelliten.")
+                    onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.startCalibration()
                 }
                 Button {
                     objectName: "txCalibrateApplyButton"
@@ -202,11 +212,56 @@ RowLayout {
                     onClicked: root.radio.applyTxCalibration()
                 }
             }
+            // The question for the callsign, inside the area like the delete
+            // question of the color schemes: a line in warn, field and buttons.
+            RowLayout {
+                objectName: "txCalibrationCallsignRow"
+                Layout.alignment: Qt.AlignVCenter
+                Layout.fillWidth: true
+                visible: root.askCallsign
+                spacing: 8
+                onVisibleChanged: if (visible) { askField.text = ""; askError.text = ""; askField.forceActiveFocus() }
+                Label {
+                    color: Theme.warn
+                    text: qsTr("QTOC sendet dein Rufzeichen mit. Wie lautet es?")
+                }
+                TextField {
+                    id: askField
+                    objectName: "txCalibrationCallsignField"
+                    implicitWidth: 150
+                    font.capitalization: Font.AllUppercase
+                    validator: RegularExpressionValidator { regularExpression: /^[A-Za-z0-9\/-]{0,10}$/ }
+                    onAccepted: askStart.clicked()
+                }
+                Button {
+                    id: askStart
+                    objectName: "txCalibrationCallsignStart"
+                    text: "Start"
+                    enabled: askField.text.length >= 3
+                    onClicked: {
+                        askError.text = root.radio.setStationCallsign(askField.text)
+                        if (askError.text === "")
+                            root.startCalibration()
+                    }
+                }
+                Button {
+                    text: "Cancel"
+                    onClicked: root.askCallsign = false
+                }
+                Label {
+                    id: askError
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    wrapMode: Text.WordWrap
+                    color: Theme.warn
+                }
+                Item { Layout.fillWidth: true; visible: askError.text === "" }
+            }
             Label {
                 objectName: "txCalibrationStatus"
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                visible: text !== ""
+                visible: text !== "" && !root.askCallsign
                 wrapMode: Text.WordWrap
                 color: root.calRunning ? Theme.dim
                      : !root.cal.ok ? Theme.warn

@@ -560,10 +560,11 @@ pas.
 
 La courbe montre la force du signal des 1, 5, 15 ou 60 dernières minutes, une
 valeur par seconde. Vous voyez ainsi, par exemple, si une station faiblit
-lentement. L'unité se choisit comme pour la cascade (S, dBm, dBµV), et il y a
-en plus *Beacon S/N*. À droite figurent la valeur actuelle ainsi que le
-maximum, la moyenne et le minimum de la période. Pour S, dBm et dBµV, la courbe
-a besoin de la balise accrochée comme référence.
+lentement. L'unité se choisit comme pour la cascade (S, dBm, dBµV), et il y a en
+plus *Beacon S/N*. À droite figurent la valeur actuelle ainsi que le maximum, la
+moyenne et le minimum de la période. Pour S, dBm et dBµV, la courbe a besoin de
+la balise accrochée comme référence. La courbe et la surface ressemblent au
+spectre du Bandscope, dans le schéma de couleurs choisi là sous *Colors*.
 
 **Beacon S/N** vous aide à pointer la parabole. La force du signal n'y sert à
 rien, car la balise est la référence du S9 : avec le VFO dessus, la courbe
@@ -748,11 +749,15 @@ descendante.
 
 Le signal de mesure est un signal PSK étalé, large de 1500 Hz, centré 1500 Hz
 au-dessus de la fréquence d'émission (en dessous en LSB). Imaginez un bruit
-discret avec une empreinte digitale : dans la cascade il se remarque à peine,
-et StyXmtr le reconnaît pourtant sûrement. Le signal porte votre indicatif et
-un numéro de passage. Ainsi StyXmtr ne confond l'écho ni avec d'autres stations
-ni avec un passage précédent, et qui écoute peut lire qui a émis. StyXmtr prend
-l'indicatif dans l'enregistrement.
+discret avec une empreinte digitale : dans la cascade il se remarque à peine, et
+StyXmtr le reconnaît pourtant sûrement. Le signal porte votre indicatif et un
+numéro de passage. Ainsi StyXmtr ne confond l'écho ni avec d'autres stations ni
+avec un passage précédent, et l'évaluation sait que l'écho est bien le vôtre.
+Vous saisissez votre indicatif dans Paramètres, **Contrôle TRX**. Si le champ
+reste vide, StyXmtr prend l'indicatif enregistré. S'il n'y en a pas, StyXmtr le
+demande directement dans la ligne au premier appui sur **QTOC** : tapez
+l'indicatif, appuyez sur **Start**, et le passage commence. L'indicatif reste
+enregistré.
 
 Avant d'émettre, StyXmtr vérifie plusieurs choses. La balise doit être accrochée
 et le mode doit être USB ou LSB. La fréquence d'émission et la plage de
@@ -1488,6 +1493,11 @@ convertisseur. Pour QO-100, c'est ici que va l'oscillateur du LNB, tel qu'il est
 inscrit sur le LNB, en général 9750, parfois 10000 ou 10600. Vide, c'est la
 valeur de la configuration qui s'applique. Si le Pluto est connecté, StyXmtr se
 reconnecte brièvement après une modification, jamais au milieu d'une émission.
+
+**Indicatif** est votre propre indicatif, 3 à 10 caractères parmi lettres,
+chiffres, / et -. QTOC l'envoie dans le signal de mesure (section 7.1). Si le
+champ reste vide, StyXmtr prend l'indicatif enregistré, qui s'affiche alors en
+gris dans le champ.
 
 La **Compensation d'offset** aide les stations dont la réception ou l'émission
 est décalée d'une valeur fixe, comme dans SDR Console. Vous entrez l'**Offset

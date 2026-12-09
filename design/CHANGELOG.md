@@ -2,6 +2,12 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: S-Plot in den Farben des Bandscope; Rufzeichen-Feld und Nachfrage bei QTOC
+
+- **Was**: Der S-Plot zeichnet wie das Spektrum des Bandscope im eingestellten Farbschema: Grund `scopeBackground`, Kurve in der Spektrumfarbe des Schemas (`scopeCurve`, `scopeCurveHeat`, `scopeCurveSpectravue` oder die Kurve des eigenen Schemas), darunter der Verlauf von 70 % am Rauschboden zu 22 % am unteren Rand (`scopeFillTop`, `scopeFillBottom`). Bisher nahm er die eigenen Plotfarben `plotCurve` und `plotArea` mit flacher Fläche. Der Versatz-Plot unter Baken-Sync. bleibt so. Neu in LinePlot ist die Eigenschaft `spectrumStyle`. Beschrieben in 5.5.
+- **Was**: In den Einstellungen unter TRX-Steuerung steht das Feld „Rufzeichen“ (TextField 150, darüber die fette Unterüberschrift, rechts der Hinweis wie bei den anderen Zeilen, Fehler darunter in `warn`). Fehlt beim Druck auf QTOC das Rufzeichen, steht statt der Statuszeile eine Frage in `warn` mit Feld (150) und den Tasten „Start“ und „Cancel“ im Bereich, wie die Löschfrage bei den Farbschemata.
+- **Warum**: Wunsch des Nutzers. Der S-Plot soll zum Bandscope passen, und ohne Registrierung (Beta) gab es keinen Ort für das Rufzeichen, das QTOC im Messsignal mitsendet. Kein neues Token, keine neue Komponente.
+
 ## 09.12.2026: Überschriften im Bereich Tune, Taste QTOC
 
 - **Was**: Über den drei Gruppen im Bereich Tune steht je eine Überschrift, fett in `dim` wie im Bereich Audio, 6 über den Tasten: „Tuning-Leistung“ über Tune-PWR, „Testsignale“ über Sine, „QO-100 TX-Offset-Kalibration“ über der Kalibrierungstaste. Die Taste „TX offset cal“ heißt jetzt „QTOC“ (QO-100 TX Offset Calibration), auch in der Konsole; der Tooltip löst die Abkürzung auf. Die Restzeit von Tune steht jetzt rechts neben den Signalspalten. Beschrieben in 3.8. Kein neues Token, keine neue Komponente.

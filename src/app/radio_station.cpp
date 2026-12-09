@@ -15,6 +15,7 @@
 #include <QDir>
 #include <QSysInfo>
 #include <QMetaObject>
+#include <QRegularExpression>
 #include <QSettings>
 
 #include <cmath>
@@ -264,6 +265,49 @@ void Radio::applyStation(Value& config) const {
     }
 }
 
+// -- Station callsign ------------------------------------------------------------
+// The measuring frame of the TX offset calibration carries it. Typed in the
+// settings or asked for at the first QTOC; for a registered station the
+// registered callsign serves without typing.
+
+QString Radio::stationCallsign() const {
+    return QSettings().value(QStringLiteral("station/callsign")).toString();
+}
+
+QString Radio::txCallsign() const {
+    QString callsign = stationCallsign().trimmed();
+    if (callsign.isEmpty()) {
+        const Value& configured = config_.get("callsign");
+        callsign = configured.kind() == Value::Kind::String ? QString::fromStdString(configured.asString()).trimmed()
+                                                            : QString();
+    }
+    if (callsign.isEmpty()) {
+        callsign = registration_.value(QStringLiteral("callsign")).toString().trimmed();
+    }
+    return callsign.toUpper();
+}
+
+QString Radio::setStationCallsign(const QString& text) {
+    const QString callsign = text.trimmed().toUpper();
+    // What the measuring frame can carry: letters, digits, "/" and "-", ten at most.
+    static const QRegularExpression allowed(QStringLiteral("^[A-Z0-9/-]{3,10}$"));
+    if (!callsign.isEmpty() && !allowed.match(callsign).hasMatch()) {
+        return QStringLiteral("Rufzeichen mit 3 bis 10 Zeichen, nur Buchstaben, Ziffern, / und -.");
+    }
+    if (callsign == stationCallsign()) {
+        return {};
+    }
+    QSettings settings;
+    if (callsign.isEmpty()) {
+        settings.remove(QStringLiteral("station/callsign"));
+    } else {
+        settings.setValue(QStringLiteral("station/callsign"), callsign);
+    }
+    log::info(kLog, "Rufzeichen " + (callsign.isEmpty() ? std::string("gelöscht") : callsign.toStdString()));
+    Q_EMIT callsignChanged();
+    return {};
+}
+
 // -- TX offset calibration -------------------------------------------------------
 
 void Radio::startTxCalibration() {
@@ -283,14 +327,7 @@ void Radio::startTxCalibrationRun(bool control) {
         return;
     }
     Value options = Value::map();
-    // The callsign of the configuration, otherwise the registered one.
-    const Value& configured = config_.get("callsign");
-    QString callsign = configured.kind() == Value::Kind::String ? QString::fromStdString(configured.asString())
-                                                                : QString();
-    if (callsign.trimmed().isEmpty()) {
-        callsign = registration_.value(QStringLiteral("callsign")).toString();
-    }
-    options.set("callsign", Value::string(callsign.trimmed().toStdString()));
+    options.set("callsign", Value::string(txCallsign().toStdString()));
     options.set("control", Value::boolean(control));
     try {
         txCalibration_ = toVariant(client_->call("tx_calibrate_start", {options})).toMap();

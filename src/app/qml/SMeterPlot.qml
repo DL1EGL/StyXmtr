@@ -186,6 +186,7 @@ ColumnLayout {
                 samples: root.samples
                 minutes: store.minutes
                 scopeStyle: true
+                spectrumStyle: true // colours like the band scope's spectrum in the chosen scheme
                 // Small steps matter when aligning: finer than for the level.
                 snapDb: root.beaconSnr ? 3 : 6
                 minSpan: root.beaconSnr ? 12 : 24

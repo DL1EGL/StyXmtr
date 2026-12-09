@@ -1857,6 +1857,29 @@ void TstApp::mainWindowTuneButtons() {
         QTRY_VERIFY(status->isVisible());
         QVERIFY(!apply->isEnabled());
         QVERIFY(!radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool());
+
+        // The callsign: checked, stored, cleared again. Without one, QTOC asks
+        // in the state line instead of starting.
+        QVERIFY(!radio.setStationCallsign(QStringLiteral("D")).isEmpty());
+        QVERIFY(!radio.setStationCallsign(QStringLiteral("DL1EGL_X")).isEmpty());
+        QVERIFY(!radio.setStationCallsign(QStringLiteral("DL1EGL/P/MM")).isEmpty()); // eleven
+        QVERIFY(radio.setStationCallsign(QStringLiteral(" dl1egl/p ")).isEmpty());
+        QCOMPARE(radio.stationCallsign(), QStringLiteral("DL1EGL/P"));
+        QCOMPARE(radio.txCallsign(), QStringLiteral("DL1EGL/P"));
+        QVERIFY(radio.setStationCallsign(QString()).isEmpty());
+        QVERIFY(radio.stationCallsign().isEmpty());
+        if (radio.txCallsign().isEmpty()) {
+            QQuickItem* qtoc = findItem(window->contentItem(), QStringLiteral("txCalibrateButton"));
+            QQuickItem* ask = findItem(window->contentItem(), QStringLiteral("txCalibrationCallsignRow"));
+            QVERIFY(qtoc && ask);
+            QVERIFY(!ask->isVisible());
+            if (qtoc->isEnabled()) {
+                QMetaObject::invokeMethod(qtoc, "clicked");
+                QTRY_VERIFY(ask->isVisible());
+                QVERIFY(!radio.txCalibration().value(QStringLiteral("running")).toBool());
+                QVERIFY(!status->isVisible());
+            }
+        }
         section->setProperty("open", wasOpen);
     }
     QVERIFY(window->findChild<QObject*>(QStringLiteral("tuneBox")) == nullptr);

@@ -19,6 +19,11 @@ Canvas {
     // Like the large spectrum: dark plot area, light blue line with fill
     // below it - colours from WaterfallItem.
     property bool scopeStyle: false
+    // With scopeStyle: drawn like the spectrum of the band scope in the chosen
+    // colour scheme (WaterfallItem::paintSpectrum): its background, its trace
+    // colour, and below the trace a gradient from 70 % at the noise floor to
+    // 22 % at the bottom edge (S-Plot).
+    property bool spectrumStyle: false
     // Y labels inside the plot area (beacon sync offset): the area then spans
     // the full width.
     property bool labelsInside: false
@@ -62,7 +67,7 @@ Canvas {
         const left = inside ? 0.5 : 46, right = inside ? width - 0.5 : width - 6
         const top = inside ? 0.5 : 6, bottom = height - 18
         if (scopeStyle) {
-            ctx.fillStyle = "rgb(10, 14, 26)"
+            ctx.fillStyle = spectrumStyle ? "rgb(6, 10, 26)" : "rgb(10, 14, 26)"
             ctx.fillRect(left, top, right - left, bottom - top)
         }
         ctx.strokeStyle = scopeStyle ? "rgb(40, 50, 70)" : Theme.border
@@ -141,7 +146,22 @@ Canvas {
         }
         // Trace and fill of the colour scheme (scope_colors.cpp, scope_schemes.cpp).
         const scheme = Theme.scopeColors
-        if (scopeStyle && shown.length > 1) {
+        const curve = ScopeSchemes.curve(scheme)
+        if (scopeStyle && spectrumStyle && shown.length > 1) {
+            // Noise floor as in the spectrum: the median of the trace, 6 px above it.
+            const ys = shown.map(s => yOf(s.v)).sort((a, b) => a - b)
+            const floorY = Math.min(bottom, Math.max(top, ys[Math.floor(ys.length / 2)] - 6))
+            const shade = ctx.createLinearGradient(0, floorY, 0, Math.max(bottom, floorY + 1))
+            shade.addColorStop(0, Qt.rgba(curve.r, curve.g, curve.b, 0.70))
+            shade.addColorStop(1, Qt.rgba(curve.r, curve.g, curve.b, 0.22))
+            ctx.fillStyle = shade
+            ctx.beginPath()
+            ctx.moveTo(xOf(shown[0].t), bottom)
+            shown.forEach(s => ctx.lineTo(xOf(s.t), yOf(s.v)))
+            ctx.lineTo(xOf(shown[shown.length - 1].t), bottom)
+            ctx.closePath()
+            ctx.fill()
+        } else if (scopeStyle && shown.length > 1) {
             ctx.fillStyle = ScopeSchemes.plotArea(scheme)
             ctx.beginPath()
             ctx.moveTo(xOf(shown[0].t), bottom)
@@ -150,7 +170,7 @@ Canvas {
             ctx.closePath()
             ctx.fill()
         }
-        ctx.strokeStyle = scopeStyle ? ScopeSchemes.plotCurve(scheme) : lineColor
+        ctx.strokeStyle = !scopeStyle ? lineColor : spectrumStyle ? curve : ScopeSchemes.plotCurve(scheme)
         ctx.lineWidth = scopeStyle ? 1 : 1.5
         ctx.beginPath()
         shown.forEach((s, i) => {

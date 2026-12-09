@@ -193,7 +193,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     callsign = dsp::pskcal::normalizeCallsign(callsign);
     if (callsign.empty()) {
         throw refused(
-            "Der TX-Abgleich braucht das eigene Rufzeichen, das Messsignal trägt es. StyXmtr nimmt es aus der Registrierung.");
+            "Der TX-Abgleich braucht das eigene Rufzeichen, das Messsignal trägt es. Es steht in den Einstellungen unter TRX-Steuerung, sonst nimmt StyXmtr das registrierte.");
     }
     double centre = 0.0;
     double currentOffset = 0.0;

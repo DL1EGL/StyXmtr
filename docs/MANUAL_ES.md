@@ -538,12 +538,13 @@ suena distorsionada o muy baja, a menudo la desviación no coincide.
 
 ### 5.6 Sección S-Plot
 
-El gráfico muestra la intensidad de señal de los últimos 1, 5, 15 o 60
-minutos, un valor por segundo. Así puede ver, por ejemplo, si una estación se
-va debilitando. La unidad se elige como en la cascada (S, dBm, dBµV), y además
-está *Beacon S/N*. A la derecha están el valor actual y el máximo, la media y
-el mínimo del periodo. Para S, dBm y dBµV el gráfico necesita la baliza
-enganchada como referencia.
+El gráfico muestra la intensidad de señal de los últimos 1, 5, 15 o 60 minutos,
+un valor por segundo. Así puede ver, por ejemplo, si una estación se va
+debilitando. La unidad se elige como en la cascada (S, dBm, dBµV), y además está
+*Beacon S/N*. A la derecha están el valor actual y el máximo, la media y el
+mínimo del periodo. Para S, dBm y dBµV el gráfico necesita la baliza enganchada
+como referencia. La curva y el área se ven como el espectro del Bandscope, con
+el esquema de colores elegido allí en *Colors*.
 
 **Beacon S/N** le ayuda a orientar la parábola. La intensidad de señal no sirve
 para eso, porque la baliza es la referencia de S9: con el VFO sobre ella, el
@@ -730,11 +731,14 @@ descendente.
 
 La señal de medida es una señal PSK ensanchada, de 1500 Hz de ancho, con el
 centro 1500 Hz por encima de la frecuencia de transmisión (por debajo en LSB).
-Imagínela como un ruido suave con huella dactilar: en la cascada apenas se
-nota, pero StyXmtr la reconoce con seguridad. La señal lleva su indicativo y un
-número de pasada. Así StyXmtr no confunde el eco con otras estaciones ni con
-una pasada anterior, y quien escuche puede leer quién ha transmitido. StyXmtr
-toma el indicativo del registro.
+Imagínela como un ruido suave con huella dactilar: en la cascada apenas se nota,
+pero StyXmtr la reconoce con seguridad. La señal lleva su indicativo y un número
+de pasada. Así StyXmtr no confunde el eco con otras estaciones ni con una pasada
+anterior, y la evaluación sabe que el eco es el suyo. Su indicativo se introduce
+en Ajustes, **Control del TRX**. Si el campo queda vacío, StyXmtr toma el
+registrado. Si no hay ninguno, StyXmtr lo pregunta en la misma línea al pulsar
+**QTOC** por primera vez: escriba el indicativo, pulse **Start** y empieza la
+pasada. El indicativo queda guardado.
 
 Antes de transmitir, StyXmtr comprueba varias cosas. La baliza debe estar
 enganchada y el modo debe ser USB o LSB. La frecuencia de transmisión y el
@@ -1436,6 +1440,11 @@ aquí va el oscilador del LNB, tal como figura en el LNB, normalmente 9750, en
 algunos 10000 o 10600. Si está vacío, rige el valor de la configuración. Si el
 Pluto está conectado, StyXmtr se reconecta brevemente tras un cambio, nunca en
 mitad de una transmisión.
+
+**Indicativo** es su propio indicativo, de 3 a 10 caracteres entre letras,
+cifras, / y -. QTOC lo envía en la señal de medida (apartado 7.1). Si el campo
+queda vacío, StyXmtr toma el indicativo registrado, que aparece entonces en gris
+en el campo.
 
 La **Compensación de offset** ayuda a las estaciones cuya recepción o
 transmisión se desvía una cantidad fija, como en SDR Console. El **Offset RX** y
