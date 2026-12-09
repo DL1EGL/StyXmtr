@@ -53,6 +53,9 @@ const std::vector<std::string> kMethods = {
     "set_scope",
     "set_tx",
     "set_tx_offset",
+    "tx_calibrate_start",
+    "tx_calibrate_status",
+    "tx_calibrate_abort",
     "set_beacon_correction",
     "set_tx_scope_interval",
     "snr_db",
@@ -490,6 +493,7 @@ void PlutoRig::close() {
         open_ = false;
         stopping_ = true;
     }
+    txCalibrateJoin(); // before anything else: the calibration releases the transmitter
     stopAutotune();
     stopIqRecording();
     iqRecordStop();
@@ -652,6 +656,7 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     SweepSink sink;
     std::int64_t index = 0;
     bool simplexTx = false;
+    std::optional<double> calShiftHz; // TX offset calibration: mix the signal centre to 0 Hz
     // Computation happens only under chainMutex_: whoever asks under mutex_ thus
     // does not wait for the whole block (see chainMutex_).
     std::unique_lock chainLock(chainMutex_, std::defer_lock);
@@ -682,6 +687,10 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
         chainLock.lock();
         applyPending();
         blockStamp_ = autotuneStamp();
+        if (txCalCapturing_) {
+            std::lock_guard cal(txCalMutex_);
+            calShiftHz = -spectrum_->basebandOf(txCalCentreHz_);
+        }
     }
     if (!simplexTx) {
         audio = (*chain_)(block, index);
@@ -690,6 +699,9 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
         sweeps = spectrum_->feedAll(block);
     }
     chainLock.unlock();
+    if (calShiftHz) {
+        txCalCapture(block, *calShiftHz);
+    }
     {
         std::lock_guard lock(mutex_);
         std::lock_guard chainAgain(chainMutex_);
@@ -1849,7 +1861,18 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     if (name == "read_state") {
         return readState();
     }
+    if (name == "tx_calibrate_start") {
+        return txCalibrateStart(args.orDefault(0, "options", Value::map()));
+    }
+    if (name == "tx_calibrate_status") {
+        return txCalibrateStatus();
+    }
+    if (name == "tx_calibrate_abort") {
+        txCalibrateAbort();
+        return {};
+    }
     if (name == "set_ptt") {
+        txCalRefuseWhileRunning("Senden");
         setPtt(truthy(args.at(0, "on")), truthy(args.orDefault(1, "roger", Value::boolean(false))));
         return {};
     }
@@ -1867,6 +1890,7 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
         return Value::boolean(pttSwitchTest(finiteNumber(args.orDefault(0, "seconds", Value::number(0.5)), "seconds")));
     }
     if (name == "set_frequency") {
+        txCalRefuseWhileRunning("Frequenzwechsel");
         setFrequency(finiteNumber(args.at(0, "hz"), "Frequenz"));
         // jump: a memory recall, the zoom section follows like after a VFO button.
         if (truthy(args.orDefault(1, "jump", Value::boolean(false)))) {

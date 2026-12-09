@@ -1,0 +1,617 @@
+// TX offset calibration: the measuring signal, the search for its echo, the
+// safety rules and the run against a fake device. All signals are generated,
+// with fixed seeds.
+#include <QtTest>
+
+#include <cmath>
+#include <random>
+#include <stdexcept>
+
+#include "dsp/types.h"
+#include "dsp/pskcal.h"
+#include "txcal/safety.h"
+#include "txcal/session.h"
+
+using namespace styxmtr;
+using namespace styxmtr::txcal;
+namespace pk = styxmtr::dsp::pskcal;
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kRate = 48'000.0;
+constexpr const char* kCall = "DL1EGL";
+
+struct Echo {
+    double startS = 1.0;      // where the frame begins in the capture
+    double offsetHz = 0.0;    // relative to expectedHz
+    double cn0DbHz = 28.0;
+    std::string callsign = kCall;
+    int run = 3;
+    double phaseNoiseRad = 0.0; // random walk per sample
+};
+
+struct Scene {
+    double seconds = 8.0;
+    double expectedHz = 1'500.0;
+    std::vector<Echo> echoes;
+    // A steady carrier and an SSB-like tone pair, both relative to expectedHz.
+    std::optional<std::pair<double, double>> carrier; // (Hz, C/N0 in dBHz)
+    std::optional<std::pair<double, double>> voice;   // (Hz, C/N0 in dBHz)
+    unsigned seed = 1;
+};
+
+// Complex noise of power 1 per sample, so that C/N0 = amplitude^2 * kRate for
+// a signal of mean power amplitude^2.
+dsp::CVec render(const Scene& scene) {
+    std::mt19937 gen(scene.seed);
+    std::normal_distribution<double> n(0.0, std::sqrt(0.5));
+    const auto count = std::size_t(scene.seconds * kRate);
+    std::vector<std::complex<double>> x(count);
+    for (auto& v : x) {
+        v = {n(gen), n(gen)};
+    }
+    for (const Echo& e : scene.echoes) {
+        const dsp::DVec base = pk::baseband(kRate, e.callsign, e.run);
+        double power = 0.0;
+        for (double v : base) {
+            power += v * v;
+        }
+        power /= double(base.size());
+        const double amplitude = std::sqrt(std::pow(10.0, e.cn0DbHz / 10.0) / kRate / power);
+        const auto start = std::size_t(e.startS * kRate);
+        double drift = 0.0;
+        for (std::size_t i = 0; i < base.size() && start + i < count; ++i) {
+            drift += e.phaseNoiseRad * n(gen);
+            const double t = double(start + i) / kRate;
+            x[start + i] += amplitude * base[i] *
+                            std::polar(1.0, 2.0 * kPi * (scene.expectedHz + e.offsetHz) * t + drift);
+        }
+    }
+    if (scene.carrier) {
+        const double a = std::sqrt(std::pow(10.0, scene.carrier->second / 10.0) / kRate);
+        for (std::size_t i = 0; i < count; ++i) {
+            x[i] += std::polar(a, 2.0 * kPi * (scene.expectedHz + scene.carrier->first) * double(i) / kRate);
+        }
+    }
+    if (scene.voice) {
+        const double a = std::sqrt(std::pow(10.0, scene.voice->second / 10.0) / kRate / 2.0);
+        for (std::size_t i = 0; i < count; ++i) {
+            const double t = double(i) / kRate;
+            const double f = scene.expectedHz + scene.voice->first;
+            // Two tones that wander slowly, like a voice.
+            x[i] += std::polar(a, 2.0 * kPi * (f + 300.0 * std::sin(2.0 * kPi * 0.7 * t)) * t) +
+                    std::polar(a, 2.0 * kPi * (f + 900.0) * t);
+        }
+    }
+    dsp::CVec out(count);
+    for (std::size_t i = 0; i < count; ++i) {
+        out[i] = dsp::cf(float(x[i].real()), float(x[i].imag()));
+    }
+    return out;
+}
+
+dsp::PskEchoOptions options(const Scene& scene, int run = 3) {
+    dsp::PskEchoOptions o;
+    o.expectedHz = scene.expectedHz;
+    o.searchHz = 5'000.0;
+    o.callsign = kCall;
+    o.run = run;
+    o.txStartS = 0.5;
+    return o;
+}
+
+Snapshot flat(std::size_t bins, double level = 1.0) {
+    return Snapshot{dsp::DVec(bins, level), 1.0};
+}
+
+// The fake device: time only moves in waitS; the echo lands errorHz off and
+// arrives latencyS after keying.
+class FakePort : public Port {
+public:
+    double t = 100.0;
+    bool locked = true;
+    double errorHz = 0.0;
+    double latencyS = 0.8;
+    double expectedHz = 0.0;
+    double echoCn0DbHz = 28.0;
+    std::string echoCallsign = kCall;
+    double ownDensity = 0.05;  // own window, power per bin above the noise while keyed
+    double beaconDensity = 5.0; // beacon, power per bin above the noise: -20 dB
+    double busyPeak = 0.0;     // foreign signal while listening
+    bool abortWhileKeyed = false;
+    double abortAfterS = 1e9;
+    bool throwInWait = false;
+    std::vector<std::pair<double, bool>> keyed; // (time, on)
+    std::vector<std::string> phases;
+    double captureFrom = -1.0;
+    bool capturing = false;
+    int snapshotsDuringListen = 0;
+    int run = 3;
+
+    bool keyedNow() const { return !keyed.empty() && keyed.back().second; }
+
+    bool beaconLocked() override { return locked; }
+    double beaconDownlinkHz() override { return 10'489'750'000.0; }
+    double binHz() override { return 50.0; }
+    std::optional<Snapshot> snapshot(double downlinkHz, double widthHz, double) override {
+        const auto bins = std::size_t(std::lround(widthHz / binHz()));
+        Snapshot s = flat(bins);
+        if (downlinkHz == beaconDownlinkHz()) {
+            for (double& v : s.bins) {
+                v += beaconDensity;
+            }
+            return s;
+        }
+        if (keyedNow()) {
+            for (std::size_t i = bins / 2 - 15; i < bins / 2 + 15; ++i) {
+                s.bins[i] += ownDensity;
+            }
+        } else if (!capturing && busyPeak > 0.0) {
+            for (std::size_t i = 10; i < 20 && i < bins; ++i) {
+                s.bins[i] += busyPeak;
+            }
+        }
+        if (!capturing) {
+            ++snapshotsDuringListen;
+        }
+        return s;
+    }
+    void transmit(bool on) override { keyed.emplace_back(t, on); }
+    std::vector<std::string> traces;
+    void trace(const std::string& line) override { traces.push_back(line); }
+    void phase(const std::string& key) override { phases.push_back(key); }
+    void startCapture() override {
+        capturing = true;
+        captureFrom = t;
+    }
+    Capture stopCapture() override {
+        capturing = false;
+        Scene scene;
+        scene.seconds = t - captureFrom;
+        scene.expectedHz = expectedHz;
+        scene.seed = 11;
+        for (const auto& [when, on] : keyed) {
+            if (on && echoCn0DbHz > -50.0) {
+                Echo e;
+                e.startS = when - captureFrom + latencyS;
+                e.offsetHz = errorHz;
+                e.cn0DbHz = echoCn0DbHz;
+                e.callsign = echoCallsign;
+                e.run = run;
+                scene.echoes.push_back(e);
+            }
+        }
+        Capture c;
+        c.rateHz = kRate;
+        c.expectedHz = expectedHz;
+        c.iq = render(scene);
+        return c;
+    }
+    double nowS() override { return t; }
+    void waitS(double seconds) override {
+        if (throwInWait && keyedNow()) {
+            throw std::runtime_error("Gerät weg");
+        }
+        t += seconds;
+    }
+    bool abortRequested() override { return abortWhileKeyed && keyedNow() && t - keyed.front().first >= abortAfterS; }
+};
+
+Request request(double currentOffsetHz = 0.0) {
+    Request r;
+    r.centreDownlinkHz = 10'489'700'000.0;
+    r.currentOffsetHz = currentOffsetHz;
+    r.callsign = kCall;
+    r.run = 3;
+    return r;
+}
+
+} // namespace
+
+class TestTxcal : public QObject {
+    Q_OBJECT
+
+private Q_SLOTS:
+    // -- The measuring signal ------------------------------------------------
+
+    void codeIsAnMSequence() {
+        const auto& c = pk::code();
+        for (int shift = 0; shift < pk::kCodeChips; ++shift) {
+            int sum = 0;
+            for (int i = 0; i < pk::kCodeChips; ++i) {
+                sum += c[std::size_t(i)] * c[std::size_t((i + shift) % pk::kCodeChips)];
+            }
+            QCOMPARE(sum, shift == 0 ? pk::kCodeChips : -1);
+        }
+    }
+
+    void payloadRoundTrip() {
+        const auto bits = pk::payloadBits("dl1egl/p", 9);
+        QCOMPARE(int(bits.size()), pk::kPayloadBits);
+        const auto p = pk::parsePayload(bits);
+        QVERIFY(p);
+        QCOMPARE(p->callsign, std::string("DL1EGL/P"));
+        QCOMPARE(p->run, 9);
+        auto broken = bits;
+        broken[7] ^= 1U;
+        QVERIFY(!pk::parsePayload(broken));
+        QCOMPARE(pk::normalizeCallsign("vp2v/dl1egl-xyz!"), std::string("VP2V/DL1EG"));
+    }
+
+    void frameLengthAndSigns() {
+        const auto signs = pk::periodSigns(kCall, 3);
+        QCOMPARE(int(signs.size()), pk::kFramePeriods);
+        for (int i = 0; i < pk::kPreamblePeriods; ++i) {
+            QCOMPARE(signs[std::size_t(i)], 1);
+        }
+        QVERIFY(std::abs(pk::frameS() - 4.379) < 1e-9);
+        QVERIFY(pk::frameS() + kTxTailS <= kMaxTxS);
+    }
+
+    // The audio stays in 750-2250 Hz and never exceeds full scale.
+    void audioStaysInTheChannel() {
+        const dsp::FVec a = pk::audio(kRate, kCall, 1);
+        QCOMPARE(a.size(), std::size_t(std::lround(pk::frameS() * kRate)));
+        double peak = 0.0;
+        dsp::DVec x(a.size());
+        for (std::size_t i = 0; i < a.size(); ++i) {
+            peak = std::max(peak, double(std::abs(a[i])));
+            x[i] = a[i];
+        }
+        QVERIFY(std::abs(peak - 1.0) < 1e-6);
+        const dsp::CDVec spectrum = dsp::rfft(x);
+        double inside = 0.0;
+        double total = 0.0;
+        for (std::size_t k = 0; k < spectrum.size(); ++k) {
+            const double f = double(k) * kRate / double(x.size());
+            const double p = std::norm(spectrum[k]);
+            total += p;
+            if (f >= 700.0 && f <= 2'300.0) {
+                inside += p;
+            }
+        }
+        QVERIFY2(inside / total > 0.999, qPrintable(QString::number(inside / total)));
+    }
+
+    // -- The search ------------------------------------------------------------
+
+    void findsCleanEcho() {
+        Scene scene;
+        scene.echoes.push_back({1.3, 137.4, 30.0});
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY2(r.found, r.reason.c_str());
+        QVERIFY2(std::abs(r.offsetHz - 137.4) < 0.3, qPrintable(QString::number(r.offsetHz)));
+        QCOMPARE(r.callsign, std::string(kCall));
+        QCOMPARE(r.run, 3);
+        QVERIFY2(std::abs(r.delayS - 0.8) < 0.01, qPrintable(QString::number(r.delayS)));
+        QVERIFY2(std::abs(r.cn0DbHz - 30.0) < 2.0, qPrintable(QString::number(r.cn0DbHz)));
+        QVERIFY(r.spreadHz < 1.0);
+        QCOMPARE(int(r.quarterHz.size()), 4);
+    }
+
+    // A loud echo is spread, not narrow: the excision of carriers leaves it alone.
+    void findsLoudEcho() {
+        Scene scene;
+        scene.echoes.push_back({1.0, 812.0, 62.0});
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY2(r.found, r.reason.c_str());
+        QVERIFY2(std::abs(r.offsetHz - 812.0) < 0.3, qPrintable(QString::number(r.offsetHz)));
+    }
+
+    // Spread so far that it lies below the noise in the waterfall and is still found.
+    void findsEchoBelowTheNoise() {
+        for (double cn0 : {28.0, 24.0, 22.0}) {
+            Scene scene;
+            scene.seed = unsigned(cn0);
+            scene.echoes.push_back({1.0, -2'345.6, cn0});
+            const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+            QVERIFY2(r.found, qPrintable(QStringLiteral("%1 dBHz: %2").arg(cn0).arg(QString::fromStdString(r.reason))));
+            QVERIFY2(std::abs(r.offsetHz + 2'345.6) < 1.0, qPrintable(QString::number(r.offsetHz)));
+        }
+    }
+
+    void searchesTheWholeWindow() {
+        for (double off : {-4'950.0, -1'000.0, 0.0, 999.9, 3'210.0, 4'950.0}) {
+            Scene scene;
+            scene.echoes.push_back({1.0, off, 28.0});
+            const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+            QVERIFY2(r.found, qPrintable(QStringLiteral("%1 Hz: %2").arg(off).arg(QString::fromStdString(r.reason))));
+            QVERIFY2(std::abs(r.offsetHz - off) < 1.0, qPrintable(QString::number(r.offsetHz)));
+        }
+    }
+
+    void noiseIsNotAnEcho() {
+        Scene scene;
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY(!r.found);
+        QVERIFY(!r.reason.empty());
+    }
+
+    // A steady carrier and a voice next to the echo do not move it.
+    void foreignSignalsDoNotDisturb() {
+        Scene scene;
+        scene.echoes.push_back({1.0, 420.0, 26.0});
+        scene.carrier = {{600.0, 45.0}};
+        scene.voice = {{-1'800.0, 40.0}};
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY2(r.found, r.reason.c_str());
+        QVERIFY2(std::abs(r.offsetHz - 420.0) < 1.0, qPrintable(QString::number(r.offsetHz)));
+        // Without our echo the foreign signals are not taken for one.
+        Scene foreign = scene;
+        foreign.echoes.clear();
+        QVERIFY(!dsp::findPskEcho(render(foreign), kRate, options(foreign)).found);
+    }
+
+    // Someone else's calibration signal is recognised as such.
+    void otherCallsignIsRejected() {
+        Scene scene;
+        Echo e{1.0, 50.0, 30.0};
+        e.callsign = "DK0XYZ";
+        scene.echoes.push_back(e);
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY(!r.found);
+        QCOMPARE(r.callsign, std::string("DK0XYZ"));
+        QVERIFY2(r.reason.find("DK0XYZ") != std::string::npos, r.reason.c_str());
+    }
+
+    void otherRunIsRejected() {
+        Scene scene;
+        scene.echoes.push_back({1.0, 50.0, 30.0});
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene, 4));
+        QVERIFY(!r.found);
+        QVERIFY2(r.reason.find("Laufs") != std::string::npos, r.reason.c_str());
+    }
+
+    void echoTooEarlyIsRejected() {
+        Scene scene;
+        scene.echoes.push_back({0.52, 50.0, 30.0});
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY(!r.found);
+        QVERIFY2(r.reason.find("Echo nach") != std::string::npos, r.reason.c_str());
+    }
+
+    void truncatedEchoIsNotFound() {
+        Scene scene;
+        scene.seconds = 5.0;
+        scene.echoes.push_back({2.0, 50.0, 30.0});
+        QVERIFY(!dsp::findPskEcho(render(scene), kRate, options(scene)).found);
+    }
+
+    // Phase noise of the LNB: a few hertz at most.
+    void phaseNoiseStaysWithinAHertz() {
+        Scene scene;
+        Echo e{1.0, -88.0, 30.0};
+        e.phaseNoiseRad = 0.0015;
+        scene.echoes.push_back(e);
+        const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+        QVERIFY2(r.found, r.reason.c_str());
+        QVERIFY2(std::abs(r.offsetHz + 88.0) < 1.0, qPrintable(QString::number(r.offsetHz)));
+    }
+
+    // -- Safety ----------------------------------------------------------------
+
+    void frequencyRules() {
+        QVERIFY(!checkFrequency(10'489'700'000.0, 5'000.0));
+        QVERIFY(checkFrequency(10'489'750'000.0, 5'000.0)); // on the middle beacon
+        QVERIFY(checkFrequency(10'489'737'000.0, 5'000.0)); // window reaches into the beacon guard
+        QVERIFY(checkFrequency(10'489'858'000.0, 200.0));   // news broadcast and emergency traffic
+        const auto [low, high] = signalWindow(10'489'700'000.0, 5'000.0);
+        QCOMPARE(high - low, 2.0 * (5'000.0 + kSignalReachHz));
+    }
+
+    void effectiveOnlyTightens() {
+        Settings s;
+        s.maxVsBeaconDb = 0.0;
+        s.maxTxS = 30.0;
+        s.minPauseS = 1.0;
+        s.listenS = 0.5;
+        s.uncertaintyHz = 10.0;
+        std::vector<std::string> notes;
+        const Settings e = effective(s, &notes);
+        QCOMPARE(e.maxVsBeaconDb, kHardLimitVsBeaconDb);
+        QCOMPARE(e.maxTxS, kMaxTxS);
+        QCOMPARE(e.minPauseS, kMinPauseS);
+        QCOMPARE(e.listenS, kListenS);
+        QCOMPARE(e.uncertaintyHz, kMinUncertaintyHz);
+        QCOMPARE(int(notes.size()), 5);
+        QVERIFY(effective(Settings{}).maxVsBeaconDb == -10.0);
+    }
+
+    void durationAndPause() {
+        QVERIFY(!checkDuration(5.4, 10.0));
+        QVERIFY(checkDuration(10.5, 10.0));
+        QVERIFY(!checkPause(std::nullopt, 50.0, 10.0));
+        QVERIFY(checkPause(45.0, 50.0, 10.0));
+        QVERIFY(!checkPause(40.0, 50.0, 10.0));
+    }
+
+    void listening() {
+        const std::vector<Snapshot> quiet = {flat(40), flat(40)};
+        const auto q = subbandExcessDb(quiet, 50.0);
+        QVERIFY(q && std::abs(*q) < 1e-9);
+        QVERIFY(!listenVerdict({q}, 2.0));
+        std::vector<Snapshot> busy = quiet;
+        for (Snapshot& s : busy) {
+            for (std::size_t i = 10; i < 20; ++i) {
+                s.bins[i] = 3.0;
+            }
+        }
+        const auto b = subbandExcessDb(busy, 50.0);
+        QVERIFY(b && *b > 4.0);
+        QVERIFY(listenVerdict({b}, 2.0));
+        QVERIFY(listenVerdict({std::nullopt}, 2.0)); // hearing nothing is not listening
+        QVERIFY(!subbandExcessDb({}, 50.0));
+    }
+
+    // Power per hertz: a narrow peak counts with its share of the signal width,
+    // a wide signal with its height.
+    void densityAgainstBeacon() {
+        Snapshot beacon = flat(32, 11.0); // 10 above the floor of 1 everywhere
+        Snapshot wide = flat(200);
+        for (std::size_t i = 50; i < 80; ++i) {
+            wide.bins[i] = 2.0; // 1 above the floor over 1500 Hz
+        }
+        const auto w = densityVsBeaconDb({wide}, {beacon}, 50.0);
+        QVERIFY(w && std::abs(*w + 10.0) < 1e-9);
+        Snapshot narrow = flat(200);
+        narrow.bins[100] = 31.0; // 30 above the floor in a single bin
+        const auto n = densityVsBeaconDb({narrow}, {beacon}, 50.0);
+        QVERIFY(n && std::abs(*n + 10.0) < 1e-9);
+        QCOMPARE(*densityVsBeaconDb({flat(200)}, {beacon}, 50.0), -99.0);
+        QVERIFY(!densityVsBeaconDb({wide}, {}, 50.0));
+    }
+
+    void watchStopsForEveryReason() {
+        Settings s;
+        bool abort = false;
+        bool locked = true;
+        std::optional<double> level = -20.0;
+        TxWatch w(s, [&] { return level; }, [&] { return locked; }, [&] { return abort; }, 0.0);
+        QVERIFY(!w.check(0.5));
+        level = 0.0;
+        QVERIFY(!w.check(0.9)); // before settleS the level does not count
+        QVERIFY(w.check(1.2));
+        level = -15.0;
+        QVERIFY(!w.check(1.3));
+        QCOMPARE(*w.ownMaxDb(), 0.0);
+        locked = false;
+        QVERIFY(w.check(1.4));
+        locked = true;
+        abort = true;
+        QVERIFY(w.check(1.5));
+        abort = false;
+        QVERIFY(w.check(10.5)); // transmit time
+    }
+
+    // -- The run ---------------------------------------------------------------
+
+    void calibrationSuggestsOffset() {
+        FakePort port;
+        port.errorHz = 437.0;
+        const Outcome out = runCalibration(port, request(-100.0));
+        QVERIFY2(out.ok, out.reason.c_str());
+        QVERIFY(out.transmitted);
+        QVERIFY(!port.keyedNow());
+        QVERIFY2(std::abs(out.echo.offsetHz - 437.0) < 0.5, qPrintable(QString::number(out.echo.offsetHz)));
+        QVERIFY(std::abs(out.suggestedOffsetHz - (-537.0)) < 0.5);
+        QVERIFY(std::abs(out.txSeconds - (pk::frameS() + kTxTailS)) < 0.11);
+        QVERIFY(out.txEndS.has_value());
+        QVERIFY(out.ownMaxDb && std::abs(*out.ownMaxDb + 20.0) < 0.5);
+        QVERIFY(port.snapshotsDuringListen >= 8); // 2 s listening
+        QVERIFY2(std::abs(out.echo.delayS - 0.8) < 0.05, qPrintable(QString::number(out.echo.delayS)));
+        const std::vector<std::string> expected = {"beacon", "listen", "transmit", "echo", "evaluate"};
+        QCOMPARE(port.phases, expected);
+    }
+
+    void withoutCallsignNothingIsSent() {
+        FakePort port;
+        Request r = request();
+        r.callsign = " !";
+        const Outcome out = runCalibration(port, r);
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QVERIFY(out.reason.find("Rufzeichen") != std::string::npos);
+    }
+
+    void busyFrequencyIsNotUsed() {
+        FakePort port;
+        port.busyPeak = 2.0;
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QVERIFY(out.reason.find("belegt") != std::string::npos);
+    }
+
+    void noBeaconNoTransmission() {
+        FakePort port;
+        port.locked = false;
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QVERIFY(out.reason.find("Bake") != std::string::npos);
+    }
+
+    void forbiddenFrequencyIsRefusedFirst() {
+        FakePort port;
+        Request r = request();
+        r.centreDownlinkHz = 10'489'750'000.0;
+        const Outcome out = runCalibration(port, r);
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QCOMPARE(port.snapshotsDuringListen, 0);
+    }
+
+    void pauseIsRespected() {
+        FakePort port;
+        Request r = request();
+        r.lastTxEndS = port.t - 3.0;
+        const Outcome out = runCalibration(port, r);
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QVERIFY(out.reason.find("Pause") != std::string::npos);
+    }
+
+    // The control run waits out the pause instead of refusing.
+    void controlRunWaitsForThePause() {
+        FakePort port;
+        port.errorHz = 3.0;
+        Request r = request();
+        r.lastTxEndS = port.t - 3.0;
+        r.waitForPause = true;
+        const double before = port.t;
+        const Outcome out = runCalibration(port, r);
+        QVERIFY2(out.ok, out.reason.c_str());
+        QCOMPARE(port.phases.front(), std::string("pause"));
+        QVERIFY(port.keyed.front().first - before >= 7.0 - 1e-9);
+    }
+
+    void tooLoudSwitchesOff() {
+        FakePort port;
+        port.ownDensity = 50.0; // +10 dB to the beacon
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(out.transmitted);
+        QVERIFY(!port.keyedNow());
+        QVERIFY(out.reason.find("über der Grenze") != std::string::npos);
+        QVERIFY(out.txSeconds < 1.2);
+        QVERIFY(!port.traces.empty());
+        QVERIFY(port.traces.front().find("TX-Abgleich hört: Spitze") != std::string::npos);
+        const std::string& last = port.traces.back();
+        QVERIFY2(last.find("Echo zur Bake 10.0 dB/Hz") != std::string::npos, last.c_str());
+    }
+
+    void abortSwitchesOff() {
+        FakePort port;
+        port.abortWhileKeyed = true;
+        port.abortAfterS = 0.3;
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(!port.keyedNow());
+        QVERIFY(out.reason.find("abgebrochen") != std::string::npos);
+    }
+
+    void deviceErrorSwitchesOff() {
+        FakePort port;
+        port.throwInWait = true;
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(out.transmitted);
+        QVERIFY(!port.keyedNow());
+        QVERIFY(!port.capturing);
+        QVERIFY(out.reason.find("Gerät weg") != std::string::npos);
+    }
+
+    void noEchoNoSuggestion() {
+        FakePort port;
+        port.echoCn0DbHz = -99.0;
+        const Outcome out = runCalibration(port, request());
+        QVERIFY(!out.ok);
+        QVERIFY(out.transmitted);
+        QVERIFY2(out.reason.find("Kein Echo") != std::string::npos || out.reason.find("Rahmen") != std::string::npos,
+                 out.reason.c_str());
+    }
+};
+
+QTEST_GUILESS_MAIN(TestTxcal)
+#include "tst_txcal.moc"

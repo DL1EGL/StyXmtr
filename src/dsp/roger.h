@@ -37,12 +37,15 @@ private:
 
 class Fir;
 
-// "sine1000", "sine50", "sine25" (1000 Hz at 50 and 25 % amplitude), "twotone", "pulse", "noise", "speech"
+// "sine1000", "twotone", "pulse", "noise", "speech"
 const std::vector<std::string>& tuneSignals();
 
 class TuneTone {
 public:
     TuneTone(double rateHz, const std::string& signal = "sine1000");
+    // Plays `samples` once, then silence (the measuring frame of the TX offset
+    // calibration); signal() names it `signal`.
+    TuneTone(double rateHz, const std::string& signal, FVec samples);
     ~TuneTone();
     FVec operator()(std::size_t samples);
     void reset() { n_ = 0; }
@@ -53,6 +56,7 @@ private:
     double rate_;
     std::string signal_;
     long long n_ = 0;
+    FVec once_;                        // set: play this once instead of a signal
     std::uint64_t seed_ = 0x5eed;      // noise: splitmix64
     std::unique_ptr<Fir> lowpass_;     // noise: up to 3000 Hz
     double speechHp_ = 0.0;            // speech noise: state of the 100 Hz highpass

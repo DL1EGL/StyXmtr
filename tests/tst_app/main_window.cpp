@@ -1772,20 +1772,23 @@ void TstApp::mainWindowTuneButtons() {
         QSKIP("The main window did not load (mainWindowLoads).");
     }
     QQuickWindow* window = mainWindow_->window;
-    for (const char* name : {"tuneSineButton", "tuneSine50Button", "tuneSine25Button", "tuneTwoToneButton",
-                             "tunePulseButton", "tuneNoiseButton", "tuneSpeechButton"}) {
+    for (const char* name : {"tuneSineButton", "tuneTwoToneButton", "tunePulseButton", "tuneNoiseButton",
+                             "tuneSpeechButton", "txCalibrateButton", "txCalibrateApplyButton"}) {
         QVERIFY2(findItem(window->contentItem(), QString::fromLatin1(name)) != nullptr, name);
     }
-    // Three columns: sine tones, two-tone and pulse, noise, each stacked vertically.
+    // Four columns: sine, two-tone and pulse, noise, TX offset calibration, each
+    // stacked vertically. The 50 and 25 % sines are gone.
     {
         const auto at = [&](const char* name) {
             QQuickItem* item = findItem(window->contentItem(), QString::fromLatin1(name));
             return item ? item->mapToScene(QPointF(0, 0)) : QPointF(-1, -1);
         };
-        QCOMPARE(at("tuneSine50Button").x(), at("tuneSineButton").x());
-        QCOMPARE(at("tuneSine25Button").x(), at("tuneSineButton").x());
-        QVERIFY(at("tuneSineButton").y() < at("tuneSine50Button").y());
-        QVERIFY(at("tuneSine50Button").y() < at("tuneSine25Button").y());
+        QVERIFY(!findItem(window->contentItem(), QStringLiteral("tuneSine50Button")));
+        QVERIFY(!findItem(window->contentItem(), QStringLiteral("tuneSine25Button")));
+        QCOMPARE(at("txCalibrateApplyButton").x(), at("txCalibrateButton").x());
+        QVERIFY(at("txCalibrateButton").y() < at("txCalibrateApplyButton").y());
+        QVERIFY(at("txCalibrateButton").x() > at("tuneNoiseButton").x());
+        QCOMPARE(at("txCalibrateButton").y(), at("tuneSineButton").y());
         QCOMPARE(at("tunePulseButton").x(), at("tuneTwoToneButton").x());
         QVERIFY(at("tuneTwoToneButton").x() > at("tuneSineButton").x());
         QCOMPARE(at("tuneSpeechButton").x(), at("tuneNoiseButton").x());
@@ -1805,8 +1808,8 @@ void TstApp::mainWindowTuneButtons() {
         };
         const qreal width = widthOf("tuneSineButton");
         QVERIFY(width >= 96);
-        for (const char* name : {"tuneSine50Button", "tuneSine25Button", "tuneTwoToneButton", "tunePulseButton",
-                                 "tuneNoiseButton", "tuneSpeechButton"}) {
+        for (const char* name : {"tuneTwoToneButton", "tunePulseButton", "tuneNoiseButton",
+                                 "tuneSpeechButton", "txCalibrateButton", "txCalibrateApplyButton"}) {
             QCOMPARE(widthOf(name), width);
         }
         // Widen the Tune row itself (in the offscreen test the window does not pass
@@ -1822,6 +1825,30 @@ void TstApp::mainWindowTuneButtons() {
         section->setProperty("open", wasOpen);
     }
     QVERIFY(findItem(window->contentItem(), QStringLiteral("tuneSweepButton")) == nullptr); // removed again
+    // TX offset calibration: nothing to apply before a result; a start either
+    // runs (then it is aborted) or comes back with a reason, and the row says so.
+    {
+        app::Radio& radio = *mainWindow_->radio;
+        QQuickItem* section = findItem(window->contentItem(), QStringLiteral("tuneSection"));
+        QVERIFY(section != nullptr);
+        const QVariant wasOpen = section->property("open");
+        section->setProperty("open", true);
+        QQuickItem* apply = findItem(window->contentItem(), QStringLiteral("txCalibrateApplyButton"));
+        QQuickItem* status = findItem(window->contentItem(), QStringLiteral("txCalibrationStatus"));
+        QVERIFY(apply && status);
+        QVERIFY(!apply->isEnabled());
+        radio.startTxCalibration();
+        if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
+            radio.abortTxCalibration();
+            QTRY_VERIFY_WITH_TIMEOUT(!radio.txCalibration().value(QStringLiteral("running")).toBool(), 15000);
+        }
+        QVERIFY(!radio.txCalibration().value(QStringLiteral("ok")).toBool());
+        QVERIFY(!radio.txCalibration().value(QStringLiteral("reason")).toString().isEmpty());
+        QTRY_VERIFY(status->isVisible());
+        QVERIFY(!apply->isEnabled());
+        QVERIFY(!radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool());
+        section->setProperty("open", wasOpen);
+    }
     QVERIFY(window->findChild<QObject*>(QStringLiteral("tuneBox")) == nullptr);
     // Tune PWR shows dBm instead of percent. Here without TX enable: the transmit branch
     // delivers no scale, so the display stays at percent. The scale (power_min_dbm) is

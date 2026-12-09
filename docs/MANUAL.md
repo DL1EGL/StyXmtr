@@ -669,10 +669,11 @@ that should be, you set with *RX mute on TX*.
 
 On the left, **TX tune power** sets the power, and next to it you see right
 away how many dBm that gives. To the right, the signals sit in three columns.
-The first holds **Sine** (1000 Hz), **Sine 50%** and **Sine 25%** one below
-the other, the same tone at half and at a quarter of the amplitude. The second
-column has **Two-tone** (700 and 1900 Hz) and **Pulsed tone** (1000 Hz, 100 ms
-on, 400 ms off), the third **Noise** (0 to 3000 Hz) and **Speech noise**.
+The first holds **Sine** (1000 Hz). The second column has **Two-tone** (700
+and 1900 Hz) and **Pulsed tone** (1000 Hz, 100 ms on, 400 ms off), the third
+**Noise** (0 to 3000 Hz) and **Speech noise**. A fourth column holds
+**TX offset cal** and **Apply offset** for the TX calibration described
+further down.
 
 The noise is white: up to 3000 Hz every frequency is equally strong. Speech
 noise has the average spectrum of a voice. It falls by 6 dB per octave below
@@ -692,6 +693,45 @@ power, 0 % is −37 dBm, just above the threshold at which the Pluto transmits
 at all. In between, the percentages are spread evenly in dB. If the maximum
 power is set to −12 dBm, for example, 100 % gives exactly −12 dBm and 50 %
 gives −24.5 dBm.
+
+#### Calibrating the TX offset
+
+A Pluto without a GPS clock transmits a little off the frequency you set. The
+beacon corrects reception, but not the transmitter. StyXmtr measures how far
+off it is by itself: **TX offset cal** transmits a measuring signal over QO-100
+for a little over 4 seconds and looks for its own echo in the downlink.
+
+The measuring signal is a spread PSK signal, 1500 Hz wide, centred 1500 Hz
+above the transmit frequency (below it in LSB). Think of it as quiet noise with
+a fingerprint: it hardly shows in the waterfall, yet StyXmtr recognises it
+reliably. The signal carries your callsign and a run number. That way StyXmtr
+mistakes the echo neither for another station nor for an earlier run, and
+anyone listening can read who transmitted. StyXmtr takes the callsign from the
+registration.
+
+Before transmitting, StyXmtr checks a few things. The beacon must be locked and
+the mode must be USB or LSB. The transmit frequency and the search range
+(±5 kHz) must lie in the SSB part of the band plan. The channel must be free;
+StyXmtr listens to it for 2 seconds. After a transmission StyXmtr waits at
+least 10 seconds before the next. While transmitting, StyXmtr compares the
+echo with the beacon as power per hertz. If it comes higher than 10 dB below
+the beacon, StyXmtr switches off at once. It transmits at TX tune power. Start
+low rather than high: the echo may lie below the noise.
+
+While it runs, the line next to the buttons says what is happening. A second
+press on **TX offset cal** aborts, and the transmitter is free at once. PTT,
+tune and frequency changes are locked while the calibration runs.
+
+At the end the line shows the measured deviation, the signal-to-noise ratio
+C/N0 and the suggested TX offset. StyXmtr applies nothing by itself. Only
+**Apply offset** enters the suggestion as the TX offset (Settings, TRX control),
+and it applies at once. After the 10 second pause StyXmtr then starts a check
+run with the new offset by itself. If the deviation stays at 5 Hz or less, the
+line turns green and the transmitter is calibrated.
+
+If StyXmtr finds no echo, the line gives the reason and there is no
+suggestion. Usually the tune power is too low, the channel is busy or the
+deviation is more than 5 kHz.
 
 ### 7.2 Transmit section
 

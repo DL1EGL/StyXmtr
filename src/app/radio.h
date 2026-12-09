@@ -113,6 +113,9 @@ class Radio : public QObject {
     // {gain_db, noise_dbfs_per_hz, scatter_db, notes, usable}, error, applied
     // (true after applying), saved {gain_db, noise_dbfs_per_hz, rate_hz, when}.
     Q_PROPERTY(QVariantMap calibration READ calibration NOTIFY calibrationChanged)
+    // TX offset calibration: the job's state in the rig (tx_calibrate_status),
+    // plus applied (the suggested offset was taken over).
+    Q_PROPERTY(QVariantMap txCalibration READ txCalibration NOTIFY txCalibrationChanged)
 
     Q_PROPERTY(QVariantMap rx READ rx NOTIFY rxChanged)
     Q_PROPERTY(QVariantMap scope READ scope NOTIFY scopeChanged)
@@ -295,6 +298,7 @@ public:
     bool mode2r2t() const;
     void setMode2r2t(bool on);
     QVariantMap calibration() const;
+    QVariantMap txCalibration() const { return txCalibration_; }
     // For the "About" page, like LogRunner's getAbout(): version, platform, qt,
     // config_path, data_dir, mmbeacon_dir, voicekeyer_dir, settings, uri,
     // describe, service_version, rade. Only what the program really knows.
@@ -448,6 +452,13 @@ public Q_SLOTS:
     // open (QSettings calibration/); a standing connection is reopened.
     // The configuration file stays untouched.
     void applyCalibration();
+    // TX offset calibration (KONZEPT_StyXmtr_TX_Abgleich_PSK.md): the Pluto
+    // sends a spread PSK frame with the callsign over QO-100 and finds its own
+    // echo. Only on an explicit press; the suggested TX offset applies only
+    // with applyTxCalibration, which then starts the control run by itself.
+    void startTxCalibration();
+    void abortTxCalibration();
+    void applyTxCalibration();
     void refreshRegistration();
     void refresh();
     // After a tuning step: only frequency, TX frequency, range, VFO and
@@ -474,6 +485,7 @@ Q_SIGNALS:
     void radeCallingChanged();
     void radeWholeNbChanged();
     void calibrationChanged();
+    void txCalibrationChanged();
     void rxChanged();
     void scopeChanged();
     void meterChanged();
@@ -578,6 +590,10 @@ private:
     // Slightly delayed so that several changes result in one reconnect; with
     // PTT pressed it waits until the transmission is over.
     QTimer reconnectTimer_;
+    QTimer txCalibrationTimer_; // polls the TX calibration while it runs
+    QVariantMap txCalibration_;
+    void startTxCalibrationRun(bool control);
+    void pollTxCalibration();
     void reconnectForSettings();
     void applyFirstRunDefaults();
     void reconnectNow();

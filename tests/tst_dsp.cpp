@@ -371,19 +371,21 @@ private Q_SLOTS:
     // (tools/make_autotune_vectors.py).
     // Tune with noise and speech-shaped noise: both stay below 3000 Hz
     // and at most at full scale. The sweep no longer exists.
-    // Sine 50 % and 25 %: the same tone with half and quarter amplitude.
-    void tuneSineLevels() {
-        const double rate = 48'000.0;
-        dsp::TuneTone full(rate, "sine1000");
-        const auto ref = full(4800);
-        for (const auto& [signal, share] : {std::pair<std::string, double>{"sine50", 0.5}, {"sine25", 0.25}}) {
-            dsp::TuneTone tone(rate, signal);
-            const auto y = tone(4800);
-            QCOMPARE(y.size(), ref.size());
-            for (std::size_t i = 0; i < y.size(); ++i) {
-                QVERIFY(std::abs(double(y[i]) - share * double(ref[i])) < 1e-6);
-            }
-        }
+    // A ready source (the TX calibration frame) plays once, then silence;
+    // the 50 and 25 % sines are gone.
+    void tuneOnceThenSilence() {
+        const auto& known = dsp::tuneSignals();
+        QVERIFY(std::find(known.begin(), known.end(), "sine50") == known.end());
+        QVERIFY(std::find(known.begin(), known.end(), "sine25") == known.end());
+        dsp::TuneTone once(48'000.0, "pskcal", dsp::FVec{0.5f, -0.5f, 0.25f});
+        QCOMPARE(once.signal(), std::string("pskcal"));
+        const auto y = once(2);
+        const auto z = once(3);
+        QCOMPARE(y[0], 0.5f);
+        QCOMPARE(y[1], -0.5f);
+        QCOMPARE(z[0], 0.25f);
+        QCOMPARE(z[1], 0.0f);
+        QCOMPARE(z[2], 0.0f);
     }
 
     void tuneNoiseAndSpeech() {

@@ -674,12 +674,12 @@ baixo deve ficar esse retorno define-se com *Silenciar RX em TX*.
 ### 7.1 Secção Tune
 
 À esquerda, **Potência TX-Tune** define a potência, e ao lado vê logo
-quantos dBm isso dá. À direita, os sinais estão em três colunas. Na primeira,
-uns por baixo dos outros, **Sine** (seno, 1000 Hz), **Sine 50%** e
-**Sine 25%**, o mesmo tom com metade e um quarto da amplitude. A segunda coluna
-tem **Two-tone** (dois tons, 700 e 1900 Hz) e **Pulsed tone** (tom pulsado,
-1000 Hz, 100 ms ligado, 400 ms desligado), a terceira **Noise** (ruído, 0 a
-3000 Hz) e **Speech noise** (ruído de voz).
+quantos dBm isso dá. À direita, os sinais estão em três colunas. Na primeira
+está **Sine** (seno, 1000 Hz). A segunda coluna tem **Two-tone** (dois tons,
+700 e 1900 Hz) e **Pulsed tone** (tom pulsado, 1000 Hz, 100 ms ligado, 400 ms
+desligado), a terceira **Noise** (ruído, 0 a 3000 Hz) e **Speech noise**
+(ruído de voz). Numa quarta coluna estão **TX offset cal** e **Apply offset**
+para a calibração TX descrita mais abaixo.
 
 O ruído é branco: até 3000 Hz todas as frequências têm a mesma força. O ruído
 de voz tem o espectro médio de uma voz. Abaixo de 100 Hz e acima de 500 Hz cai
@@ -699,6 +699,45 @@ máxima, 0 % são −37 dBm, logo acima do limiar a partir do qual o Pluto emite
 Pelo meio, as percentagens distribuem-se de forma uniforme em dB. Se a
 potência máxima estiver em −12 dBm, por exemplo, 100 % dá exatamente −12 dBm
 e 50 % dá −24,5 dBm.
+
+#### Calibrar o offset TX
+
+Um Pluto sem relógio GPS emite um pouco ao lado da frequência definida. O
+farol corrige a receção, mas não o emissor. Quanto se desvia, o StyXmtr mede
+sozinho: **TX offset cal** emite durante pouco mais de 4 segundos um sinal de
+medição via QO-100 e procura o próprio eco no downlink.
+
+O sinal de medição é um sinal PSK espalhado, com 1500 Hz de largura e o centro
+1500 Hz acima da frequência de emissão (abaixo em LSB). Imagine-o como um ruído
+discreto com impressão digital: na cascata quase não se nota, e mesmo assim o
+StyXmtr reconhece-o com segurança. O sinal leva o seu indicativo e um número de
+passagem. Assim o StyXmtr não confunde o eco nem com outras estações nem com uma
+passagem anterior, e quem ouvir pode ler quem emitiu. O StyXmtr tira o
+indicativo do registo.
+
+Antes de emitir, o StyXmtr verifica várias coisas. O farol tem de estar
+sincronizado e o modo tem de ser USB ou LSB. A frequência de emissão e a faixa
+de procura (±5 kHz) têm de ficar na parte SSB do plano de banda. O canal tem de
+estar livre; o StyXmtr escuta-o durante 2 segundos. Depois de uma emissão, o
+StyXmtr espera pelo menos 10 segundos até à seguinte. Durante a emissão, o
+StyXmtr compara o eco com o farol, em potência por hertz. Se ficar acima de
+10 dB abaixo do farol, o StyXmtr desliga de imediato. Emite-se com a potência
+TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído.
+
+Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
+toque em **TX offset cal** interrompe, e o emissor fica livre de imediato. PTT,
+Tune e mudanças de frequência ficam bloqueados enquanto a calibração decorre.
+
+No fim, a linha mostra o desvio medido, a relação sinal/ruído C/N0 e o offset
+TX proposto. O StyXmtr não aplica nada sozinho. Só **Apply offset** introduz a
+proposta como offset TX (Definições, Controlo do TRX), e aplica-se de imediato. Após a
+pausa de 10 segundos, o StyXmtr inicia sozinho uma passagem de controlo com o
+novo offset. Se o desvio ficar em 5 Hz ou menos, a linha fica verde e o emissor
+está calibrado.
+
+Se o StyXmtr não encontrar eco, a linha dá o motivo e não há proposta. O mais
+comum é a potência TX-Tune ser demasiado baixa, o canal estar ocupado ou o
+desvio passar de 5 kHz.
 
 ### 7.2 Secção Transmissão
 

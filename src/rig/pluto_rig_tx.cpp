@@ -1259,6 +1259,7 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
         return;
     }
     if (key == "tx_tune_signal") {
+        txCalRefuseWhileRunning("Ein anderes Tune-Signal");
         const std::string name = oneOf(value, dsp::tuneSignals(), "Abstimmhilfe");
         bool running = false;
         {
@@ -1276,6 +1277,7 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
         return;
     }
     if (key == "tx_tune") {
+        txCalRefuseWhileRunning("Tune");
         if (truthy(value)) {
             tuneOn();
         } else {
@@ -1396,11 +1398,12 @@ Value PlutoRig::txMeter() {
 
 // Tone first, then the PTT: the guard asks for the power when keying,
 // and that depends on whether the tune aid is running.
-void PlutoRig::tuneOn() {
+void PlutoRig::tuneOn(std::shared_ptr<dsp::TuneTone> source) {
     {
         std::lock_guard lock(mutex_);
         std::lock_guard tone(toneMutex_);
-        tune_ = std::make_shared<dsp::TuneTone>(double(config_.integer("audio_rate_hz")), tx_.tuneSignal);
+        tune_ = source ? std::move(source)
+                       : std::make_shared<dsp::TuneTone>(double(config_.integer("audio_rate_hz")), tx_.tuneSignal);
         tx_.tune = true;
     }
     try {

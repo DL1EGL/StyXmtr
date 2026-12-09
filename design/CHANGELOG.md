@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Tune ohne Sine 50 % und 25 %, vierte Spalte für den TX-Abgleich
+
+- **Was**: Im Bereich Tune sind die Tasten „Sine 50%“ und „Sine 25%“ weg, die erste Spalte hält nur noch „Sine“. Neu ist eine vierte Spalte mit „TX offset cal“ (startet den TX-Offset-Abgleich; solange er läuft, ist die Taste hervorgehoben und `bad` beschriftet, ein zweiter Druck bricht ab) und „Apply offset“ (übernimmt den Vorschlag und startet den Kontrolllauf). Daneben steht der Stand in einer Zeile: `dim` während des Laufs, `warn` ohne Ergebnis oder wenn die Kontrolle mehr als 5 Hz Ablage zeigt, `good` nach einer guten Kontrolle, sonst `text`. Es bleiben sieben gleich breite Tasten. Beschrieben in 3.8. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers. Der TX-Abgleich mit gespreiztem PSK gehört zum Tune-Bereich, weil er wie Tune sendet. Die abgeschwächten Sinustöne braucht niemand mehr.
+
 ## 08.12.2026: Farbschema Spectravue eingebaut, Default und Heat umbenannt
 
 - **Was**: Ein drittes eingebautes Farbschema „Spectravue“ (Schwarz, Blau, Türkis, Grün, Gelb, Orange, Rot, Pink; neun Farben im Abstand 0,125, Kurve `#ff8800`). Neue Tokens `color.waterfallStopsSpectravue`, `color.waterfallLutSpectravue161`, `scopeCurveSpectravue`, `plotCurveSpectravue` und `plotAreaSpectravue` (gen_tokens.py). Die eingebauten Schemata heißen in den Listen jetzt „StyXmtr Default“ und „StyXmtr Heat“. Die gespeicherten Werte `default` und `heat` bleiben, eine vorhandene Wahl gilt also weiter. Eigene Schemata dürfen die drei Namen nicht tragen. Beschrieben in 3.4. Keine neue Komponente.

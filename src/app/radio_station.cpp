@@ -264,6 +264,89 @@ void Radio::applyStation(Value& config) const {
     }
 }
 
+// -- TX offset calibration -------------------------------------------------------
+
+void Radio::startTxCalibration() {
+    startTxCalibrationRun(false);
+}
+
+void Radio::startTxCalibrationRun(bool control) {
+    const auto refuse = [&](const QString& reason) {
+        txCalibration_ = {{QStringLiteral("done"), true},
+                          {QStringLiteral("ok"), false},
+                          {QStringLiteral("control"), control},
+                          {QStringLiteral("reason"), reason}};
+        Q_EMIT txCalibrationChanged();
+    };
+    if (!client_ || !connected_ || !client_->has("tx_calibrate_start")) {
+        refuse(QStringLiteral("Der TX-Abgleich braucht einen verbundenen Pluto."));
+        return;
+    }
+    Value options = Value::map();
+    // The callsign of the configuration, otherwise the registered one.
+    const Value& configured = config_.get("callsign");
+    QString callsign = configured.kind() == Value::Kind::String ? QString::fromStdString(configured.asString())
+                                                                : QString();
+    if (callsign.trimmed().isEmpty()) {
+        callsign = registration_.value(QStringLiteral("callsign")).toString();
+    }
+    options.set("callsign", Value::string(callsign.trimmed().toStdString()));
+    options.set("control", Value::boolean(control));
+    try {
+        txCalibration_ = toVariant(client_->call("tx_calibrate_start", {options})).toMap();
+        txCalibrationTimer_.start();
+        Q_EMIT txCalibrationChanged();
+    } catch (const std::exception& error) {
+        refuse(QString::fromStdString(error.what()));
+    }
+}
+
+void Radio::abortTxCalibration() {
+    if (client_ && connected_ && client_->has("tx_calibrate_abort")) {
+        attempt([&] { client_->call("tx_calibrate_abort"); });
+    }
+}
+
+void Radio::pollTxCalibration() {
+    if (!client_ || !connected_) {
+        txCalibrationTimer_.stop();
+        if (txCalibration_.value(QStringLiteral("running")).toBool()) {
+            txCalibration_[QStringLiteral("running")] = false;
+            txCalibration_[QStringLiteral("done")] = true;
+            txCalibration_[QStringLiteral("ok")] = false;
+            txCalibration_[QStringLiteral("reason")] = QStringLiteral("Verbindung getrennt.");
+            Q_EMIT txCalibrationChanged();
+        }
+        return;
+    }
+    try {
+        const QVariantMap status = toVariant(client_->call("tx_calibrate_status")).toMap();
+        if (!status.value(QStringLiteral("running")).toBool()) {
+            txCalibrationTimer_.stop();
+        }
+        if (status != txCalibration_) {
+            txCalibration_ = status;
+            Q_EMIT txCalibrationChanged();
+        }
+    } catch (const std::exception&) {
+        txCalibrationTimer_.stop();
+    }
+}
+
+void Radio::applyTxCalibration() {
+    const QVariant suggested = txCalibration_.value(QStringLiteral("suggested_offset_hz"));
+    if (!txCalibration_.value(QStringLiteral("ok")).toBool() ||
+        txCalibration_.value(QStringLiteral("control")).toBool() ||
+        txCalibration_.value(QStringLiteral("applied")).toBool() || !suggested.isValid() || suggested.isNull()) {
+        return;
+    }
+    setOffset(false, true, int(std::lround(suggested.toDouble())));
+    // The control run: the same measurement with the new offset, after the pause.
+    startTxCalibrationRun(true);
+    txCalibration_[QStringLiteral("applied_offset_hz")] = int(std::lround(suggested.toDouble()));
+    Q_EMIT txCalibrationChanged();
+}
+
 // -- Calibrate receive ---------------------------------------------------------
 
 QVariantMap Radio::calibration() const {

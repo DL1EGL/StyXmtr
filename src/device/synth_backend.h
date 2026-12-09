@@ -62,6 +62,10 @@ public:
     // Sees every TX block (tests); called from the TX thread, without lock.
     std::function<void(const Samples&)> txTap;
 
+    // Transponder loopback (tests): what is transmitted on QO-100 comes back in
+    // the downlink delayS later, errorHz off and scaled by gain. 0 switches it off.
+    void setTransponderEcho(double gain, double delayS, double errorHz);
+
     // Samples of a block from position `start`; for tests, also without a stream.
     Samples synth(std::int64_t start, std::size_t samples);
 
@@ -88,6 +92,10 @@ private:
     std::chrono::steady_clock::time_point txDue_;
     StreamStats rxStats_;
     StreamStats txStats_;
+    double echoGain_ = 0.0; // under mutex_, like the rest of the loopback
+    double echoDelayS_ = 0.0;
+    double echoErrorHz_ = 0.0;
+    std::vector<std::pair<std::int64_t, Samples>> echo_; // RX position, TX samples
 };
 
 } // namespace styxmtr::device

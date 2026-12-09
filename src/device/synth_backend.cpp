@@ -143,11 +143,55 @@ Samples SynthBackend::synth(std::int64_t start, std::size_t samples) {
             out[i] += amp * env[i] * std::polar(1.0, phase);
         }
     }
+    // The transponder loopback: TX samples at their RX position, moved from the
+    // TX LO through the transponder and the LNB to the RX LO.
+    std::vector<std::pair<std::int64_t, Samples>> echoes;
+    double gain = 0.0;
+    double shift = 0.0;
+    {
+        std::lock_guard lock(mutex_);
+        gain = echoGain_;
+        if (gain > 0.0) {
+            shift = txPlan_.loHz + qo100::kTransponderShift + echoErrorHz_ - lnbLoHz_ - lo;
+            const auto end = start + static_cast<std::int64_t>(samples);
+            std::erase_if(echo_, [&](const auto& e) {
+                return e.first + static_cast<std::int64_t>(e.second.size()) < start - 1'000'000;
+            });
+            for (const auto& e : echo_) {
+                if (e.first < end && e.first + static_cast<std::int64_t>(e.second.size()) > start) {
+                    echoes.push_back(e);
+                }
+            }
+        }
+    }
+    for (const auto& [at, chunk] : echoes) {
+        if (std::abs(shift) > rate / 2.0) {
+            break;
+        }
+        const double step = 2.0 * kPi * shift / rate;
+        for (std::size_t i = 0; i < chunk.size(); ++i) {
+            const std::int64_t pos = at + static_cast<std::int64_t>(i);
+            if (pos < start || pos >= start + static_cast<std::int64_t>(samples)) {
+                continue;
+            }
+            const double phase = std::fmod(step * double(pos), 2.0 * kPi);
+            const std::complex<double> v(chunk[i].real(), chunk[i].imag());
+            out[static_cast<std::size_t>(pos - start)] += gain * v * std::polar(1.0, phase);
+        }
+    }
     Samples result(samples);
     for (std::size_t i = 0; i < samples; ++i) {
         result[i] = {static_cast<float>(out[i].real()), static_cast<float>(out[i].imag())};
     }
     return result;
+}
+
+void SynthBackend::setTransponderEcho(double gain, double delayS, double errorHz) {
+    std::lock_guard lock(mutex_);
+    echoGain_ = gain;
+    echoDelayS_ = delayS;
+    echoErrorHz_ = errorHz;
+    echo_.clear();
 }
 
 void SynthBackend::writeAttr(const std::string& dev, const std::string& attr, const std::string& value,
@@ -230,6 +274,13 @@ void SynthBackend::writeTx(const Samples& samples) {
     wake_.wait_until(lock, txDue_, [this] { return !txRunning_; });
     txStats_.buffers += 1;
     txStats_.samples += static_cast<std::int64_t>(samples.size());
+    if (echoGain_ > 0.0 && rxRunning_ && rxPlan_.sampleRateHz == txPlan_.sampleRateHz) {
+        // These samples went out over the last block duration, up to txDue_.
+        const double sentS = std::chrono::duration<double>(txDue_ - rxT0_).count() -
+                             double(samples.size()) / txPlan_.sampleRateHz;
+        echo_.emplace_back(static_cast<std::int64_t>(std::llround((sentS + echoDelayS_) * rxPlan_.sampleRateHz)),
+                           samples);
+    }
     lock.unlock();
     if (txTap) {
         txTap(samples);

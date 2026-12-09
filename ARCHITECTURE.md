@@ -23,7 +23,7 @@ wire ← base ← core ← dsp ← iq ← device ← rig ← service ← app
 | `styxmtr_dsp` | `src/dsp` | All signal processing: receive chain, transmit chain, waterfall, beacon tracking, decoders. Pure computation, no device. |
 | `styxmtr_iq` | `src/iq` | I/Q files (raw and WAV/RF64) and level measurements. |
 | `styxmtr_device` | `src/device` | The Pluto behind a thin `Backend` interface (libiio, memory, synthetic transponder), TX safety, PTT outputs, serial lines, MQTT. |
-| `styxmtr_rig` | `src/rig` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). |
+| `styxmtr_rig` | `src/rig`, `src/txcal` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). `src/txcal` holds the safety rules and the run of the TX offset calibration behind a small `Port`, so the run is tested without a device. |
 | `styxmtr_service` | `src/service` | The network service: server, sessions, mDNS announcement. |
 | `styxmtr_pathcheck` | `src/pathcheck` | The path checker, on top of `dsp`. |
 | `styxmtr_ui` | `src/app` | The Qt user interface: C++ objects for QML, the QML files, audio, MIDI, the MX Creative Console, rigctld. |

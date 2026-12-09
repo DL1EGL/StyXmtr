@@ -461,7 +461,7 @@ ApplicationWindow {
     Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
     Component { id: audioComp; AudioPanel { tx: window.radio.transmit } }
     Component { id: memoryComp; MemoryKeys { radio: window.radio; store: memoryStore } }
-    Component { id: tuneComp; TunePanel { tx: window.radio.transmit } }
+    Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
     // A tab of Gerät bedienen as an area of its own.
@@ -1292,6 +1292,7 @@ ApplicationWindow {
                     TunePanel {
                         Layout.fillWidth: true
                         tx: window.radio.transmit
+                        radio: window.radio
                     }
                 }
 

@@ -689,11 +689,11 @@ Auf QO-100 bleibt es beim Duplex: Sie hören sich selbst über den Satelliten. W
 
 Links stellt **Tune-PWR** die Leistung ein, daneben steht gleich, wie viel
 dBm das ergibt. Rechts davon liegen die Signale in drei Spalten. In der ersten
-stehen untereinander **Sine** (Sinus, 1000 Hz), **Sine 50%** und **Sine 25%**,
-derselbe Ton mit halber und mit viertel Amplitude. Die zweite Spalte hält
-**Two-tone** (700 und 1900 Hz) und **Pulsed tone** (1000 Hz, 100 ms an, 400 ms
-aus), die dritte **Noise** (Rauschen, 0 bis 3000 Hz) und **Speech noise**
-(Sprachrauschen).
+steht **Sine** (Sinus, 1000 Hz). Die zweite Spalte hält **Two-tone** (700 und
+1900 Hz) und **Pulsed tone** (1000 Hz, 100 ms an, 400 ms aus), die dritte
+**Noise** (Rauschen, 0 bis 3000 Hz) und **Speech noise** (Sprachrauschen). In
+der vierten Spalte liegen **TX offset cal** und **Apply offset** für den
+TX-Abgleich, der weiter unten beschrieben ist.
 
 Das Rauschen ist weiß: Bis 3000 Hz sind alle Frequenzen gleich stark. Das
 Sprachrauschen hat das Spektrum einer Stimme im Mittel. Unter 100 Hz und über
@@ -714,6 +714,45 @@ Höchstleistung, 0 % sind −37 dBm, knapp über der Schwelle, ab der der Pluto
 überhaupt sendet. Dazwischen verteilen sich die Prozent gleichmäßig in dB.
 Steht die Höchstleistung zum Beispiel auf −12 dBm, ergeben 100 % genau
 −12 dBm und 50 % −24,5 dBm.
+
+#### TX-Offset abgleichen
+
+Ein Pluto ohne GPS-Takt sendet ein Stück neben der eingestellten Frequenz. Den
+Empfang korrigiert die Bake, den Sender nicht. Wie weit er danebenliegt, misst
+StyXmtr selbst: **TX offset cal** sendet gut 4 Sekunden lang ein Messsignal
+über QO-100 und sucht das eigene Echo im Downlink.
+
+Das Messsignal ist ein gespreiztes PSK-Signal, 1500 Hz breit, mit der Mitte
+1500 Hz über der Sendefrequenz (bei LSB darunter). Stellen Sie es sich wie ein
+leises Rauschen mit Fingerabdruck vor: Im Wasserfall fällt es kaum auf, StyXmtr
+erkennt es trotzdem sicher wieder. Im Signal stecken Ihr Rufzeichen und eine
+Laufnummer. So verwechselt StyXmtr das Echo weder mit anderen Stationen noch
+mit einem früheren Lauf, und wer mithört, kann nachlesen, wer gesendet hat.
+Das Rufzeichen nimmt StyXmtr aus der Registrierung.
+
+Vor dem Senden prüft StyXmtr einiges. Die Bake muss eingerastet sein und die
+Betriebsart USB oder LSB. Sendefrequenz und Suchbereich (±5 kHz) müssen im
+SSB-Teil des Bandplans liegen. Der Kanal muss frei sein, dazu hört StyXmtr
+2 Sekunden lang hinein. Nach einer Sendung wartet StyXmtr mindestens
+10 Sekunden bis zur nächsten. Während des Sendens vergleicht StyXmtr das Echo
+mit der Bake, gerechnet als Leistung pro Hertz. Liegt es höher als 10 dB unter
+der Bake, schaltet StyXmtr sofort ab. Gesendet wird mit Tune-PWR. Fangen Sie
+lieber niedrig an: Das Echo darf unter dem Rauschen liegen.
+
+Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
+Druck auf **TX offset cal** bricht ab, und der Sender ist sofort frei. PTT,
+Tune und Frequenzwechsel sind gesperrt, solange der Abgleich läuft.
+
+Am Ende zeigt die Zeile die gemessene Ablage, den Signal-Rausch-Abstand C/N0
+und den vorgeschlagenen TX-Offset. Von selbst übernimmt StyXmtr nichts. Erst
+**Apply offset** trägt den Vorschlag als TX-Offset ein (Einstellungen, TRX-Steuerung),
+und er gilt sofort. Nach der Pause von 10 Sekunden startet StyXmtr dann von
+selbst einen Kontrolllauf mit dem neuen Offset. Bleibt dabei eine Ablage von
+höchstens 5 Hz, wird die Zeile grün, und der Sender ist abgeglichen.
+
+Findet StyXmtr kein Echo, steht der Grund in der Zeile, und es gibt keinen
+Vorschlag. Meist ist Tune-PWR zu klein, der Kanal belegt oder die Ablage größer
+als 5 kHz.
 
 ### 7.2 Bereich Senden
 

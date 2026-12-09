@@ -3,6 +3,8 @@
 // press transmits immediately, the second switches back to receive; another
 // button changes the signal, only one ever transmits.
 // After 90 s the rig switches off by itself (kTuneMaxS), the row shows the remaining time.
+// A fourth column holds the TX offset calibration: start (or abort) and apply;
+// applying starts the control run by itself. Its state stands next to it.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,6 +13,10 @@ import StyxMTR
 RowLayout {
     id: root
     property var tx
+    property var radio
+    readonly property var cal: radio ? radio.txCalibration : ({})
+    readonly property bool calRunning: !!cal.running
+    readonly property bool calApplicable: !!cal.ok && !cal.control && !cal.applied
     readonly property var s: tx ? tx.settings : ({})
     readonly property bool txUsable: !!tx && tx.available
     readonly property bool tuning: !!txValue("tx_tune", false)
@@ -28,9 +34,7 @@ RowLayout {
     // the window.
     readonly property var columns: [
         [
-            { key: "sine1000", name: "tuneSineButton", label: "Sine" },
-            { key: "sine50", name: "tuneSine50Button", label: "Sine 50%" },
-            { key: "sine25", name: "tuneSine25Button", label: "Sine 25%" }
+            { key: "sine1000", name: "tuneSineButton", label: "Sine" }
         ],
         [
             { key: "twotone", name: "tuneTwoToneButton", label: "Two-tone" },
@@ -41,8 +45,38 @@ RowLayout {
             { key: "speech", name: "tuneSpeechButton", label: "Speech noise" }
         ]
     ]
-    readonly property real buttonWidth: Math.ceil(Math.max(96, ...[].concat(...columns).map(
-        b => buttonMetrics.advanceWidth(b.label) + 2 * 4 + 8)))
+    readonly property var calLabels: ["TX offset cal", "Apply offset"]
+    readonly property real buttonWidth: Math.ceil(Math.max(96, ...[].concat(...columns).map(b => b.label)
+        .concat(calLabels).map(label => buttonMetrics.advanceWidth(label) + 2 * 4 + 8)))
+
+    function hz(value) { return (value > 0 ? "+" : "") + Theme.num(value, 1) + " Hz" }
+    function calPhase(key) {
+        switch (key) {
+        case "pause": return qsTr("Wartet die Pause nach der letzten Sendung ab …")
+        case "beacon": return qsTr("Wartet auf die eingerastete Bake …")
+        case "listen": return qsTr("Hört, ob die Frequenz frei ist …")
+        case "transmit": return qsTr("Sendet das Messsignal …")
+        case "echo": return qsTr("Wartet auf das Echo …")
+        case "evaluate": return qsTr("Wertet aus …")
+        default: return qsTr("Beginnt …")
+        }
+    }
+    readonly property string calText: {
+        if (calRunning) {
+            return (cal.control ? qsTr("Kontrolle: ") : "") + calPhase(cal.phase)
+        }
+        if (!cal.done) {
+            return ""
+        }
+        if (!cal.ok) {
+            return String(cal.reason || "")
+        }
+        if (cal.control) {
+            return qsTr("Kontrolle: Ablage %1, C/N0 %2 dBHz").arg(hz(cal.offset_hz)).arg(Theme.num(cal.cn0_db_hz, 0))
+        }
+        return qsTr("Ablage %1, C/N0 %2 dBHz. Vorgeschlagener TX-Offset: %3 Hz")
+            .arg(hz(cal.offset_hz)).arg(Theme.num(cal.cn0_db_hz, 0)).arg(Math.round(cal.suggested_offset_hz))
+    }
     FontMetrics { id: buttonMetrics }
 
     // In dBm instead of percent: linear in dB between power_min_dbm (0 %) and
@@ -63,7 +97,7 @@ RowLayout {
         available: root.txUsable && root.hasTx("tx_tune_power")
         onMoved: v => root.tx.setTx("tx_tune_power", Math.round(v))
     }
-    // Three columns: the sine tones, the two-tone and pulse signals, the noise
+    // Three columns: the sine tone, the two-tone and pulse signals, the noise
     // signals, each stacked vertically.
     Repeater {
         model: root.columns
@@ -93,6 +127,49 @@ RowLayout {
             }
         }
     }
+    ColumnLayout {
+        Layout.alignment: Qt.AlignTop
+        Layout.fillWidth: false
+        Layout.leftMargin: 12
+        spacing: 4
+        Button {
+            objectName: "txCalibrateButton"
+            Layout.preferredWidth: root.buttonWidth
+            text: root.calLabels[0]
+            highlighted: root.calRunning
+            palette.buttonText: root.calRunning ? Theme.bad : Theme.textSoft
+            enabled: root.calRunning || (root.txUsable && !root.tuning && !!root.radio)
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: root.calRunning
+                          ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
+                          : qsTr("Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Liegt das Echo höher als 10 dB unter der Bake (Leistung pro Hertz), schaltet StyXmtr ab. Gesendet wird mit Tune-PWR. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.")
+            onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.radio.startTxCalibration()
+        }
+        Button {
+            objectName: "txCalibrateApplyButton"
+            Layout.preferredWidth: root.buttonWidth
+            text: root.calLabels[1]
+            enabled: root.calApplicable && !root.calRunning
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Übernimmt den vorgeschlagenen TX-Offset und startet nach der Pause von 10 s den Kontrolllauf")
+            onClicked: root.radio.applyTxCalibration()
+        }
+    }
+    Label {
+        objectName: "txCalibrationStatus"
+        Layout.alignment: Qt.AlignVCenter
+        Layout.fillWidth: true
+        Layout.leftMargin: 8
+        visible: text !== ""
+        wrapMode: Text.WordWrap
+        color: root.calRunning ? Theme.dim
+             : !root.cal.ok ? Theme.warn
+             : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
+             : root.cal.control ? Theme.good : Theme.text
+        text: root.calText
+    }
     Label {
         objectName: "tuneLeftLabel"
         Layout.alignment: Qt.AlignVCenter
@@ -101,5 +178,5 @@ RowLayout {
         color: Theme.bad
         text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
     }
-    Item { Layout.fillWidth: true }
+    Item { Layout.fillWidth: true; visible: root.calText === "" }
 }

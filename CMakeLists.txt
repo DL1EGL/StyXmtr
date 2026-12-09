@@ -92,6 +92,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/finebeacon.cpp
     src/dsp/beaconglide.cpp
     src/dsp/beacontext.cpp
+    src/dsp/pskcal.cpp
     src/dsp/hsframe.cpp
     src/dsp/mmbeacon.cpp
     src/dsp/mmcontent.cpp
@@ -202,6 +203,9 @@ add_library(styxmtr_rig STATIC
     src/rig/pluto_rig.cpp
     src/rig/pluto_rig_beacon.cpp
     src/rig/pluto_rig_tx.cpp
+    src/rig/pluto_rig_txcal.cpp
+    src/txcal/safety.cpp
+    src/txcal/session.cpp
     src/rig/pluto_rig_band.cpp
     src/rig/pluto_rig_autotune.cpp
     src/rig/hub.cpp
@@ -530,7 +534,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
-foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck)
+foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})

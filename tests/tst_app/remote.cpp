@@ -552,8 +552,7 @@ void TstApp::rigctldControlsProtocol() {
     QVERIFY(dump.contains(QStringLiteral("MEM_DOWN,MEM_STORE,MEM_UP")));
     QVERIFY(dump.contains(QStringLiteral("AF_DOWN,AF_SET1,AF_SET2,AF_UP")));
     QVERIFY(dump.contains(QStringLiteral("level AF_SET number 1..2 step 1 ro styxmtr\n")));
-    QVERIFY(dump.contains(
-        QStringLiteral("TUNE_NOISE,TUNE_PULSE,TUNE_SINE,TUNE_SINE25,TUNE_SINE50,TUNE_SPEECH,TUNE_TWOTONE")));
+    QVERIFY(dump.contains(QStringLiteral("TUNE_NOISE,TUNE_PULSE,TUNE_SINE,TUNE_SPEECH,TUNE_TWOTONE")));
 
     // Without setters (WSJT-X stub): everything as before.
     FakePort plain;
@@ -758,11 +757,8 @@ void TstApp::rigctldControlsReachTheRadio() {
     QVERIFY(!txValue("tx_tune").toBool());
     QCOMPARE(ask(socket, "G TUNE_PULSE"), QByteArray("RPRT 0\n"));
     QCOMPARE(txValue("tx_tune_signal").toString(), QStringLiteral("pulse"));
-    // Sine 50 % and 25 %.
-    QCOMPARE(ask(socket, "G TUNE_SINE50"), QByteArray("RPRT 0\n"));
-    QCOMPARE(txValue("tx_tune_signal").toString(), QStringLiteral("sine50"));
-    QCOMPARE(ask(socket, "G TUNE_SINE25"), QByteArray("RPRT 0\n"));
-    QCOMPARE(txValue("tx_tune_signal").toString(), QStringLiteral("sine25"));
+    // Sine 50 % and 25 % are gone.
+    QVERIFY(ask(socket, "G TUNE_SINE50").startsWith("RPRT -"));
     QCOMPARE(ask(socket, "U TX_TUNE 0"), QByteArray("RPRT 0\n"));
     QVERIFY(!txValue("tx_tune").toBool());
     // Noise and speech noise likewise.
@@ -772,6 +768,15 @@ void TstApp::rigctldControlsReachTheRadio() {
     QCOMPARE(txValue("tx_tune_signal").toString(), QStringLiteral("speech"));
     QVERIFY(txValue("tx_tune").toBool());
     QCOMPARE(ask(socket, "G TUNE_SPEECH"), QByteArray("RPRT 0\n"));
+    QVERIFY(!txValue("tx_tune").toBool());
+    // TX offset calibration: this configuration has no callsign, so TX_CAL is
+    // refused before anything is sent (the run itself: tst_rig txAbgleichImRig).
+    QCOMPARE(ask(socket, "u TX_CAL_RUNNING"), QByteArray("0\n"));
+    QVERIFY(ask(socket, "G TX_CAL_APPLY").startsWith("RPRT -"));
+    QVERIFY(ask(socket, "G TX_CAL").startsWith("RPRT -"));
+    QCOMPARE(ask(socket, "u TX_CAL_RUNNING"), QByteArray("0\n"));
+    QVERIFY(radio.txCalibration().value(QStringLiteral("reason")).toString().contains(QStringLiteral("Rufzeichen")));
+    QVERIFY(ask(socket, "G TX_CAL_APPLY").startsWith("RPRT -"));
     QVERIFY(!txValue("tx_tune").toBool());
 
     // The list names the rig's band buttons.

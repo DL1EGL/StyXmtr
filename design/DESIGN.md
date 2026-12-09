@@ -347,7 +347,7 @@ StyXmtr sizes (a selection; complete with sources in `size`):
 | Combo box | 150 | CtlChoice.qml:17 |
 | Meter | name 44, bar 10 high, 12 or 15 boxes, gap 1 | Meter.qml |
 | RIT/XIT button | 56 | VfoBlock.qml:197 |
-| Tune signal button | all seven equally wide, fixed: the longest label + 16, at least 96; they do not grow with the window | TunePanel.qml |
+| Tune signal button | all seven equally wide (Sine, Two-tone, Pulsed tone, Noise, Speech noise, and in a fourth column TX offset cal and Apply offset), fixed: the longest label + 16, at least 96; they do not grow with the window. Next to them the state of the TX offset calibration, `dim` while it runs, `warn` without a result or with a check deviation above 5 Hz, `good` after a good check | TunePanel.qml |
 | Frequency field unit | 76 | VfoBlock.qml:118 |
 | Section button | 120 (button bar), icon 16 | Main.qml:553-558 |
 | Spot row / band plan | 15 / 14 | SpotStrip.qml:20; Main.qml:877 |

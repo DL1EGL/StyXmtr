@@ -41,6 +41,7 @@
 #include "dsp/rx_chain.h"
 #include "dsp/spectrum.h"
 #include "dsp/rade.h"
+#include "dsp/resample.h"
 #include "dsp/roger.h"
 #include "dsp/txchain.h"
 #include "dsp/autotune.h"
@@ -254,7 +255,9 @@ private:
     double simplexTailS() const;
     bool simplexHolding() const;
     wire::Value txMeter();
-    void tuneOn();
+    // tone: a ready source (the measuring frame of the TX offset calibration);
+    // without it the set tune signal (tx_tune_signal).
+    void tuneOn(std::shared_ptr<dsp::TuneTone> tone = nullptr);
     void tuneOff();
     double tuneLeftS();
     void tuneCheck();
@@ -418,7 +421,19 @@ private:
     wire::Value sMeter();
     std::optional<double> levelVsBeaconDb(double downlinkHz, double widthHz);
     wire::Value bandSnapshot(double downlinkHz, double widthHz, double aroundHz);
+    // The same raw: bins and median of the surroundings (TX offset calibration).
+    std::optional<std::pair<dsp::DVec, double>> bandSnapshotRaw(double downlinkHz, double widthHz, double aroundHz);
     bool beaconLocked();
+
+    // TX offset calibration (pluto_rig_txcal.cpp): a job in its own thread,
+    // the application starts it and polls its state.
+    friend class TxCalPort;
+    wire::Value txCalibrateStart(const wire::Value& options);
+    wire::Value txCalibrateStatus();
+    void txCalibrateAbort();
+    void txCalibrateJoin();
+    void txCalCapture(const device::Samples& block, double shiftHz);
+    void txCalRefuseWhileRunning(const char* what);
 
     const core::Config config_;
     const bool allowTx_;
@@ -593,6 +608,19 @@ private:
     bool radeEnding_ = false;          // under radeMutex_
 
     std::atomic<bool> stopping_{false};
+    // TX offset calibration: thread, state (under txCalMutex_), capture
+    std::thread txCalThread_;
+    std::mutex txCalMutex_;
+    wire::Value txCalStatus_;
+    std::optional<double> txCalLastEndS_;
+    int txCalRun_ = 0; // under txCalMutex_, 4 bits go out in the frame
+    std::atomic<bool> txCalRunning_{false};
+    std::atomic<bool> txCalAbort_{false};
+    std::atomic<bool> txCalCapturing_{false};
+    double txCalCentreHz_ = 0.0;               // under txCalMutex_
+    std::unique_ptr<dsp::Nco> txCalNco_;       // under txCalMutex_
+    std::unique_ptr<dsp::Decimator> txCalDecim_;
+    dsp::CVec txCalIq_;
     std::thread rxThread_;
     std::thread dspThread_;
     std::thread txThread_;

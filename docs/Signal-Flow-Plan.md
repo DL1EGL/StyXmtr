@@ -250,7 +250,7 @@ flowchart LR
     K3(["+20 dB · EQ on · presets · Low · bands"]):::ctl -->|"boost, EQ gain, low cut"| M3
     K4(["MIC slider · Mic Mute"]):::ctl -->|"mic gain dB, mute"| M3
     K5(["VOX · threshold · delay · anti-VOX"]):::ctl -->|"VOX parameters"| M4
-    K6(["Tune: Sine · Sine 50% · Sine 25% · Two-tone · Pulsed · Noise · Speech noise"]):::ctl -->|"tx_tune_signal, transmits"| X2
+    K6(["Tune: Sine · Two-tone · Pulsed · Noise · Speech noise"]):::ctl -->|"tx_tune_signal, transmits"| X2
     K7(["Roger beep · beep level"]):::ctl -->|"roger_peep, roger_level"| X2
     K8(["Compressor · compression · clipping<br/>presence · high-pass · TBW"]):::ctl -->|"audio parameters<br/>txAudioApply pluto_rig_tx.cpp:732"| X3
     K9(["Mode · FM deviation · envelope clipping"]):::ctl -->|"modulator"| X4

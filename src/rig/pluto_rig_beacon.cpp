@@ -653,11 +653,12 @@ std::optional<double> PlutoRig::levelVsBeaconDb(double downlinkHz, double widthH
 // The bins of a window and the median of its surroundings, raw, for
 // measurements that average over time (band_snapshot, path checker). Nothing
 // without a spectrum or outside the sampled range.
-Value PlutoRig::bandSnapshot(double downlinkHz, double widthHz, double aroundHz) {
+std::optional<std::pair<dsp::DVec, double>> PlutoRig::bandSnapshotRaw(double downlinkHz, double widthHz,
+                                                                      double aroundHz) {
     std::lock_guard lock(mutex_);
     std::lock_guard chainLock(chainMutex_);
     if (!spectrum_ || spectrum_->lastPower().empty()) {
-        return Value::null();
+        return std::nullopt;
     }
     const dsp::DVec& power = spectrum_->lastPower();
     const double middle = spectrum_->basebandOf(downlinkHz);
@@ -676,14 +677,23 @@ Value PlutoRig::bandSnapshot(double downlinkHz, double widthHz, double aroundHz)
     const auto window = places(widthHz);
     const auto around = places(aroundHz);
     if (!window || !around) {
-        return Value::null();
+        return std::nullopt;
     }
-    std::string data(std::size_t(window->second - window->first) * sizeof(double), char(0));
-    std::memcpy(data.data(), power.data() + window->first, data.size());
+    dsp::DVec bins(power.begin() + window->first, power.begin() + window->second);
     const double med = dsp::npy::median(
         std::vector<double>(power.begin() + around->first, power.begin() + around->second));
+    return std::make_pair(std::move(bins), med);
+}
+
+Value PlutoRig::bandSnapshot(double downlinkHz, double widthHz, double aroundHz) {
+    const auto raw = bandSnapshotRaw(downlinkHz, widthHz, aroundHz);
+    if (!raw) {
+        return Value::null();
+    }
+    std::string data(raw->first.size() * sizeof(double), char(0));
+    std::memcpy(data.data(), raw->first.data(), data.size());
     return Value::tuple(
-        {Value::ndarray("<f8", {std::int64_t(window->second - window->first)}, std::move(data)), Value::number(med)});
+        {Value::ndarray("<f8", {std::int64_t(raw->first.size())}, std::move(data)), Value::number(raw->second)});
 }
 
 } // namespace styxmtr::rig

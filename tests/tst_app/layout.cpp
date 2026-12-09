@@ -367,8 +367,8 @@ void TstApp::layoutTwo() {
         const qreal width = widthOf("tuneSineButton");
         qInfo() << "tune buttons" << width << "area" << tune->width();
         QVERIFY2(width >= 96 && width < 160, qPrintable(QString::number(width)));
-        for (const char* name : {"tuneSine50Button", "tuneSine25Button", "tuneTwoToneButton", "tunePulseButton",
-                                 "tuneNoiseButton", "tuneSpeechButton"}) {
+        for (const char* name : {"tuneTwoToneButton", "tunePulseButton", "tuneNoiseButton", "tuneSpeechButton",
+                                 "txCalibrateButton", "txCalibrateApplyButton"}) {
             QCOMPARE(widthOf(name), width);
         }
         // In a wide window (2000 px) they used to stretch to a third of the row each.

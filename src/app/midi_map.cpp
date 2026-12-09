@@ -94,13 +94,13 @@ const std::map<std::string, std::string> kOpLabels = {
     {"EQ_FLAT", "EQ flach"},
     {"MEM_UP", "Speicher auf"},
     {"MEM_DOWN", "Speicher ab"},
+    {"TX_CAL", "TX-Offset abgleichen"},
+    {"TX_CAL_APPLY", "TX-Offset übernehmen"},
     {"AF_UP", "Lautstärke +5 %"},
     {"AF_DOWN", "Lautstärke −5 %"},
     {"AF_SET1", "AF-Set 1"},
     {"AF_SET2", "AF-Set 2"},
     {"TUNE_SINE", "Tune 1000-Hz-Ton"},
-    {"TUNE_SINE50", "Tune 1000-Hz-Ton 50 %"},
-    {"TUNE_SINE25", "Tune 1000-Hz-Ton 25 %"},
     {"TUNE_TWOTONE", "Tune zwei Töne"},
     {"TUNE_PULSE", "Tune Pulston"},
     {"TUNE_NOISE", "Tune Rauschen"},
@@ -197,7 +197,7 @@ std::vector<Function> buildFunctions() {
                                   : name.rfind("MEM_", 0) == 0                                       ? "Speicher"
                                   : name.rfind("AF_SET", 0) == 0                                     ? "Audio"
                                   : name.rfind("AF_", 0) == 0                                        ? "Empfang"
-                                  : name.rfind("TUNE_", 0) == 0                                      ? "Tune"
+                                  : name.rfind("TUNE_", 0) == 0 || name.rfind("TX_CAL", 0) == 0      ? "Tune"
                                   : name == "REC" || name == "REC_PLAY" || name.rfind("IQ_", 0) == 0 ? "Recording"
                                   : name.rfind("SHOW_", 0) == 0 || name.rfind("NEXT_", 0) == 0       ? "Bereiche"
                                   : name.rfind("CLOCK_", 0) == 0                                     ? "Uhr"
@@ -1092,10 +1092,11 @@ std::optional<bool> Engine::lit(const Binding& binding) {
         const QVariant pinned = rig_.control("beacon/pinned");
         return pinned.isValid() && !pinned.toBool();
     }
-    static const std::map<std::string, std::string> tuneOps = {
-        {"op:TUNE_SINE", "sine1000"},   {"op:TUNE_SINE50", "sine50"}, {"op:TUNE_SINE25", "sine25"},
-        {"op:TUNE_TWOTONE", "twotone"}, {"op:TUNE_PULSE", "pulse"},   {"op:TUNE_NOISE", "noise"},
-        {"op:TUNE_SPEECH", "speech"}};
+    static const std::map<std::string, std::string> tuneOps = {{"op:TUNE_SINE", "sine1000"},
+                                                               {"op:TUNE_TWOTONE", "twotone"},
+                                                               {"op:TUNE_PULSE", "pulse"},
+                                                               {"op:TUNE_NOISE", "noise"},
+                                                               {"op:TUNE_SPEECH", "speech"}};
     if (const auto op = tuneOps.find(id); op != tuneOps.end()) {
         const std::string& signal = op->second;
         return rig_.control("tx/tx_tune").toBool() &&

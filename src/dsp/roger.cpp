@@ -68,8 +68,7 @@ FVec RogerTone::operator()(std::size_t count) {
 }
 
 const std::vector<std::string>& tuneSignals() {
-    static const std::vector<std::string> names = {"sine1000", "sine50", "sine25", "twotone",
-                                                   "pulse",    "noise",  "speech"};
+    static const std::vector<std::string> names = {"sine1000", "twotone", "pulse", "noise", "speech"};
     return names;
 }
 
@@ -80,7 +79,7 @@ TuneTone::TuneTone(double rateHz, const std::string& signal) : rate_(rateHz), si
     const auto& known = tuneSignals();
     if (std::find(known.begin(), known.end(), signal) == known.end()) {
         throw std::invalid_argument("unbekannte Abstimmhilfe '" + signal +
-                                    "', bekannt: sine1000, sine50, sine25, twotone, pulse, noise, speech");
+                                    "', bekannt: sine1000, twotone, pulse, noise, speech");
     }
     if (signal_ == "noise" || signal_ == "speech") {
         lowpass_ = std::make_unique<Fir>(lowpass(kNoiseTopHz, rate_, kNoiseTaps));
@@ -131,6 +130,13 @@ FVec TuneTone::noiseBlock(std::size_t samples) {
     return out;
 }
 
+TuneTone::TuneTone(double rateHz, const std::string& signal, FVec samples)
+    : rate_(rateHz), signal_(signal), once_(std::move(samples)) {
+    if (rateHz <= 0) {
+        throw std::invalid_argument("die Abtastrate muss grösser als 0 sein");
+    }
+}
+
 TuneTone::~TuneTone() = default;
 
 // Normally distributed (Box-Muller) from splitmix64; no <random>, so every build sounds the same.
@@ -146,6 +152,14 @@ double TuneTone::gauss() {
 
 FVec TuneTone::operator()(std::size_t samples) {
     FVec out(samples);
+    if (!once_.empty()) {
+        for (std::size_t i = 0; i < samples; ++i) {
+            const auto at = std::size_t(n_) + i;
+            out[i] = at < once_.size() ? once_[at] : 0.0f;
+        }
+        n_ += (long long)samples;
+        return out;
+    }
     if (signal_ == "noise" || signal_ == "speech") {
         // White or speech-shaped, up to 3000 Hz, RMS kNoiseRms; peaks clipped at 1.
         out = noiseBlock(samples);
@@ -164,12 +178,6 @@ FVec TuneTone::operator()(std::size_t samples) {
             wave = std::sin(2.0 * kPi * kTuneToneHz * t);
             if (signal_ == "pulse" && !(pyMod(t, kPulsePeriodS) < kPulseOnS)) {
                 wave = 0.0;
-            }
-            // Sine at half and quarter amplitude.
-            if (signal_ == "sine50") {
-                wave *= 0.5;
-            } else if (signal_ == "sine25") {
-                wave *= 0.25;
             }
         }
         out[i] = float(wave);

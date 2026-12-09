@@ -260,6 +260,9 @@ const std::map<std::string, std::string> kVfoOps = {
     {"B_TO_A", "vfo_b_to_a"},    // own: B = A
     {"BEACON_AUTO", "beacon_auto"},
     {"EQ_FLAT", "eq_flat"},
+    // TX offset calibration: start or abort; apply the result (starts the control run).
+    {"TX_CAL", "tx_calibrate"},
+    {"TX_CAL_APPLY", "tx_calibrate_apply"},
     // For the Logitech keypad: volume in steps, Tune with a fixed signal
     // (on/off), store a memory key.
     {"AF_UP", "af_up"},          // volume 5 % louder
@@ -268,8 +271,6 @@ const std::map<std::string, std::string> kVfoOps = {
     {"AF_SET1", "af_set1"},
     {"AF_SET2", "af_set2"},
     {"TUNE_SINE", "tx_tune_sine1000"},  // Tune with a 1000 Hz tone; if it is already running like that: off
-    {"TUNE_SINE50", "tx_tune_sine50"},   // the same with 50 % amplitude
-    {"TUNE_SINE25", "tx_tune_sine25"},   // the same with 25 % amplitude
     {"TUNE_TWOTONE", "tx_tune_twotone"}, // Tune with two tones
     {"TUNE_PULSE", "tx_tune_pulse"},     // Tune with a pulsed tone
     {"TUNE_NOISE", "tx_tune_noise"},     // Tune with noise 0-3000 Hz
@@ -440,8 +441,7 @@ const std::vector<Control>& controls() {
         number("RX_MUTE_DEPTH", "tx/tx_rx_mute_depth", 0, 100, 1);
         choice("ROGER_PEEP", "tx/roger_peep", {"off", "quindar"});
         number("ROGER_LEVEL", "tx/roger_level", -60, 0, 1);
-        choice("TUNE_SIGNAL", "tx/tx_tune_signal",
-               {"sine1000", "sine50", "sine25", "twotone", "pulse", "noise", "speech"});
+        choice("TUNE_SIGNAL", "tx/tx_tune_signal", {"sine1000", "twotone", "pulse", "noise", "speech"});
         number("TUNE_POWER", "tx/tx_tune_power", 0, 100, 1);
         number("VOX_THRESHOLD", "vox/threshold_dbfs", -70, 0, 1);
         number("EQ_LOWCUT", "eq/low_cut", 50, 300, 10);
@@ -498,6 +498,9 @@ const std::vector<Control>& controls() {
         // The beacon fixed by hand (1) or searched automatically (0), read-only;
         // G BEACON_AUTO switches back to automatic.
         func("BEACON_PINNED", "beacon/pinned");
+        out.back().readOnly = true;
+        // The TX calibration is running (1), read only; G TX_CAL starts and aborts.
+        func("TX_CAL_RUNNING", "txcal/running");
         out.back().readOnly = true;
         return out;
     }();

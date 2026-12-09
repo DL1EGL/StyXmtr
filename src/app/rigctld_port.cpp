@@ -186,6 +186,9 @@ public:
         if (area == "beacon") {
             return radio_.beacon().value(name); // pinned: set by hand
         }
+        if (area == "txcal") {
+            return radio_.txCalibration().value(name).toBool(); // running
+        }
         if (area == "audio" && key == "af_set") {
             return radio_.afSet();
         }
@@ -505,6 +508,23 @@ public:
         }
         if (action == "beacon_auto") {
             return rigCall([&] { radio_.unpinBeacon(); });
+        }
+        if (action == "tx_calibrate") {
+            if (radio_.txCalibration().value(QStringLiteral("running")).toBool()) {
+                radio_.abortTxCalibration();
+                return Outcome::Ok;
+            }
+            radio_.startTxCalibration();
+            return radio_.txCalibration().value(QStringLiteral("running")).toBool() ? Outcome::Ok : Outcome::Rejected;
+        }
+        if (action == "tx_calibrate_apply") {
+            const QVariantMap cal = radio_.txCalibration();
+            if (!cal.value(QStringLiteral("ok")).toBool() || cal.value(QStringLiteral("control")).toBool() ||
+                cal.value(QStringLiteral("applied")).toBool()) {
+                return Outcome::Rejected;
+            }
+            radio_.applyTxCalibration();
+            return Outcome::Ok;
         }
         return Outcome::Unavailable;
     }

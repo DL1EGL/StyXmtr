@@ -99,7 +99,7 @@ StyXmtr window. StyXmtr names carry the units shown in the window.
 | `RX_MUTE_DEPTH` | Mute depth | 0–100 % |
 | `ROGER_PEEP` | Roger peep | `off` `quindar` |
 | `ROGER_LEVEL` | Roger peep level | −60 to 0 dB |
-| `TUNE_SIGNAL` | Tune signal | `sine1000` `sine50` `sine25` `twotone` `pulse` `noise` `speech` |
+| `TUNE_SIGNAL` | Tune signal | `sine1000` `twotone` `pulse` `noise` `speech` |
 | `TUNE_POWER` | Tune PWR | 0–100 % |
 | `VOX_THRESHOLD` | VOX threshold | −70 to 0 dBFS |
 | `EQ_LOWCUT` | EQ low cut | 50–300 Hz, step 10 |
@@ -144,6 +144,7 @@ Numbers snap to the step of the slider. A value outside the range answers
 | `EQ` | Microphone EQ |
 | `KEYER_REPEAT` | Voice keyer repeat |
 | `BEACON_PINNED` | Beacon set by hand (1) or searched automatically (0); read only, `G BEACON_AUTO` goes back to automatic |
+| `TX_CAL_RUNNING` | the TX offset calibration is running (1); read only, `G TX_CAL` starts and aborts |
 
 ## Buttons (`G`)
 
@@ -157,12 +158,14 @@ Numbers snap to the step of the slider. A value outside the range answers
 | `TO_VFO` (Hamlib) | recall the memory key chosen with `E` |
 | `B_TO_A` | B = A (A takes B) |
 | `BEACON_AUTO` | beacon back to automatic search |
+| `TX_CAL` | start the TX offset calibration (Tune panel, TX offset cal); while it runs, abort it |
+| `TX_CAL_APPLY` | apply the suggested TX offset and start the check run; refused without a result |
 | `EQ_FLAT` | EQ flat |
 | `MEM_UP`, `MEM_DOWN` | next or previous memory key that holds a frequency, round the list; starts from the key in use, else from the one recalled last |
 | `MEM_STORE` | store frequency and mode on the memory key chosen with `E` (like Set + key in the window) |
 | `AF_UP`, `AF_DOWN` | volume up or down by 5 %, within 0 to 200 % |
 | `AF_SET1`, `AF_SET2` | switch to AF set 1 or 2 (speaker, microphone and their audio settings) |
-| `TUNE_SINE`, `TUNE_SINE50`, `TUNE_SINE25`, `TUNE_TWOTONE`, `TUNE_PULSE`, `TUNE_NOISE`, `TUNE_SPEECH` | tune with the 1000 Hz tone (full, 50 % or 25 % amplitude), two tones, the pulse tone, noise from 0 to 3000 Hz or speech-shaped noise; if tune already runs with that signal, it stops |
+| `TUNE_SINE`, `TUNE_TWOTONE`, `TUNE_PULSE`, `TUNE_NOISE`, `TUNE_SPEECH` | tune with the 1000 Hz tone, two tones, the pulse tone, noise from 0 to 3000 Hz or speech-shaped noise; if tune already runs with that signal, it stops |
 
 ## `\dump_controls`
 
@@ -175,7 +178,7 @@ level BAND choice 2m,70cm,qo100 rw styxmtr
 level PRESENCE number -6..10 step 0.5 rw styxmtr
 level STRENGTH number -54..60 step 1 ro hamlib
 func TX_TUNE bool rw styxmtr
-op AF_DOWN,AF_SET1,AF_SET2,AF_UP,B_TO_A,BAND_DOWN,BAND_UP,BEACON_AUTO,CPY,DOWN,EQ_FLAT,MEM_DOWN,MEM_STORE,MEM_UP,TOGGLE,TO_VFO,TUNE_NOISE,TUNE_PULSE,TUNE_SINE,TUNE_SINE25,TUNE_SINE50,TUNE_SPEECH,TUNE_TWOTONE,UP,XCHG
+op AF_DOWN,AF_SET1,AF_SET2,AF_UP,B_TO_A,BAND_DOWN,BAND_UP,BEACON_AUTO,CPY,DOWN,EQ_FLAT,MEM_DOWN,MEM_STORE,MEM_UP,TOGGLE,TO_VFO,TUNE_NOISE,TUNE_PULSE,TUNE_SINE,TUNE_SPEECH,TUNE_TWOTONE,TX_CAL,TX_CAL_APPLY,UP,XCHG
 RPRT 0
 ```
 

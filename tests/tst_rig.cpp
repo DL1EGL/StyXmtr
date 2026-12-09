@@ -725,6 +725,99 @@ private Q_SLOTS:
               call(*f.rig, "beacon_status").get("offset_hz").asDouble(), meter.get("s").asDouble());
     }
 
+    // TX offset calibration end to end: the fake sends the frame back through
+    // the transponder, 700 Hz off; the job finds it, suggests the offset and
+    // releases the transmitter on every path.
+    void txAbgleichImRig() {
+        Fixture f(45.0, 0.0, true);
+        call(*f.rig, "open");
+        const double dial = kDial + 20'000.0; // the test tone stays outside the channel
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+        const auto start = std::chrono::steady_clock::now();
+        const auto elapsed = [&] {
+            return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        };
+        while (elapsed() < 20.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
+            QTest::qWait(100);
+        }
+        QVERIFY2(call(*f.rig, "beacon_status").get("locked").asBool(), "Bake rastet nicht ein");
+        constexpr double kError = 700.0;
+        f.backend->setTransponderEcho(0.02, 0.27, kError);
+
+        // Without a callsign nothing is sent.
+        bool refusedWithout = false;
+        try {
+            Value options = Value::map();
+            options.set("callsign", Value::string(""));
+            call(*f.rig, "tx_calibrate_start", {options});
+        } catch (const rig::RigException& error) {
+            refusedWithout = error.type() == "RigRefused";
+        }
+        QVERIFY(refusedWithout);
+        QVERIFY(!f.rig->transmitting());
+
+        Value options = Value::map();
+        options.set("callsign", Value::string("DL1EGL"));
+        Value status = call(*f.rig, "tx_calibrate_start", {options});
+        QVERIFY(status.get("running").asBool());
+        // While it runs: no PTT, no frequency change, no tune.
+        for (const auto& [name, args] : std::vector<std::pair<std::string, std::vector<Value>>>{
+                 {"set_ptt", {Value::boolean(true)}},
+                 {"set_frequency", {Value::integer(std::int64_t(dial + 1000.0))}},
+                 {"set_tx", {Value::string("tx_tune"), Value::boolean(true)}}}) {
+            bool refusedNow = false;
+            try {
+                call(*f.rig, name, args);
+            } catch (const rig::RigException& error) {
+                refusedNow = error.type() == "RigRefused";
+            }
+            QVERIFY2(refusedNow, name.c_str());
+        }
+        bool sawTransmit = false;
+        while (elapsed() < 60.0 && (status = call(*f.rig, "tx_calibrate_status")).get("running").asBool()) {
+            sawTransmit = sawTransmit || f.rig->transmitting();
+            QTest::qWait(50);
+        }
+        QVERIFY(sawTransmit);
+        QVERIFY(status.get("done").asBool());
+        QVERIFY2(status.get("ok").asBool(), status.get("reason").asString().c_str());
+        QVERIFY2(std::abs(status.get("offset_hz").asDouble() - kError) < 3.0,
+                 qPrintable(QString::number(status.get("offset_hz").asDouble())));
+        QVERIFY(std::abs(status.get("suggested_offset_hz").asDouble() + kError) < 3.0);
+        QCOMPARE(status.get("callsign_heard").asString(), std::string("DL1EGL"));
+        // The transponder's 0.27 s plus what lies in the TX buffers.
+        const double delay = status.get("delay_s").asDouble();
+        QVERIFY2(delay > 0.25 && delay < 1.3, qPrintable(QString::number(delay)));
+        for (int i = 0; i < 40 && f.rig->transmitting(); ++i) {
+            QTest::qWait(25);
+        }
+        QVERIFY(!f.rig->transmitting());
+        QCOMPARE(call(*f.rig, "tx_settings").get("tx_tune").asBool(), false);
+
+        // Abort: the second run stops in the pause or on air, the transmitter is free.
+        options.set("control", Value::boolean(true));
+        call(*f.rig, "tx_calibrate_start", {options});
+        QTest::qWait(300);
+        call(*f.rig, "tx_calibrate_abort");
+        while (elapsed() < 90.0 && call(*f.rig, "tx_calibrate_status").get("running").asBool()) {
+            QTest::qWait(50);
+        }
+        QVERIFY(!call(*f.rig, "tx_calibrate_status").get("ok").asBool());
+        QVERIFY(!f.rig->transmitting());
+
+        // Closing during a run releases as well.
+        options.set("control", Value::boolean(false));
+        f.backend->setTransponderEcho(0.0, 0.0, 0.0);
+        QTest::qWait(10'500); // the pause after the last transmission
+        call(*f.rig, "tx_calibrate_start", {options});
+        while (elapsed() < 120.0 && !f.rig->transmitting()) {
+            QTest::qWait(20);
+        }
+        QVERIFY(f.rig->transmitting());
+        f.rig->close();
+        QVERIFY(!f.rig->transmitting());
+    }
+
     // Transmitting with the fake - tuning aid and speech audio go out
     // as a tone at the right place, only zeros when not keyed.
     void sendenMitDerAttrappe() {

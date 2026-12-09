@@ -219,6 +219,8 @@ Radio::Radio(Value config, Options options, QObject* parent)
     reconnectTimer_.setSingleShot(true);
     reconnectTimer_.setInterval(400);
     connect(&reconnectTimer_, &QTimer::timeout, this, &Radio::reconnectNow);
+    txCalibrationTimer_.setInterval(250);
+    connect(&txCalibrationTimer_, &QTimer::timeout, this, &Radio::pollTxCalibration);
     viewTimer_.setInterval(100);
     connect(&viewTimer_, &QTimer::timeout, this, &Radio::pollViews);
     refreshRegistration();

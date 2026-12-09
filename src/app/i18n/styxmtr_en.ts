@@ -617,7 +617,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="436" />
-        <location filename="../qml/Main.qml" line="1366" />
+        <location filename="../qml/Main.qml" line="1367" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -647,7 +647,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="456" />
-        <location filename="../qml/Main.qml" line="1349" />
+        <location filename="../qml/Main.qml" line="1350" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
@@ -688,7 +688,7 @@
         <translation>refused</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1727" />
+        <location filename="../qml/Main.qml" line="1728" />
         <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
         <translation>SQL-Level: opens as soon as the signal is above the threshold. SQL-Level&amp;Voice: opens only when the signal is above the threshold and someone speaks; a carrier or noise stays muted. At 0 % only the speech detection decides.</translation>
     </message>
@@ -752,7 +752,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="452" />
-        <location filename="../qml/Main.qml" line="1317" />
+        <location filename="../qml/Main.qml" line="1318" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
@@ -764,12 +764,12 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="455" />
-        <location filename="../qml/Main.qml" line="1333" />
+        <location filename="../qml/Main.qml" line="1334" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1397" />
+        <location filename="../qml/Main.qml" line="1398" />
         <source>Gerät bedienen</source>
         <translation>Rig controls</translation>
     </message>
@@ -784,120 +784,120 @@
         <translation>Transmit disabled</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1772" />
+        <location filename="../qml/Main.qml" line="1773" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Speaker: %1
 Microphone: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1773" />
         <location filename="../qml/Main.qml" line="1774" />
+        <location filename="../qml/Main.qml" line="1775" />
         <source>Vorgabe des Systems</source>
         <translation>System default</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1830" />
+        <location filename="../qml/Main.qml" line="1831" />
         <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
         <translation>In the data modes the program always gets the receiver, AF Mute has no effect here</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1849" />
+        <location filename="../qml/Main.qml" line="1850" />
         <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
         <translation>Microphone or TX audio muted: silence is transmitted, VOX does not key</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1867" />
+        <location filename="../qml/Main.qml" line="1868" />
         <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
         <translation>VOX on/off: transmit on speech. Threshold, VOX delay and anti-VOX in the Audio section</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1890" />
+        <location filename="../qml/Main.qml" line="1891" />
         <source>Mit VOX gibt es keinen Roger-Peep</source>
         <translation>No roger beep while VOX is on</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1891" />
+        <location filename="../qml/Main.qml" line="1892" />
         <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
         <translation>Roger beep on/off: a short tone after releasing the PTT (USB and LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1921" />
+        <location filename="../qml/Main.qml" line="1922" />
         <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
         <translation>Switch between receive and transmit (key left of 1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1922" />
+        <location filename="../qml/Main.qml" line="1923" />
         <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
         <translation>Transmit disabled - start StyXmtr without --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2002" />
+        <location filename="../qml/Main.qml" line="2003" />
         <source>Netz</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2004" />
+        <location filename="../qml/Main.qml" line="2005" />
         <source>offen</source>
         <translation>open</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2004" />
+        <location filename="../qml/Main.qml" line="2005" />
         <source>öffnet</source>
         <translation>opening</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2004" />
+        <location filename="../qml/Main.qml" line="2005" />
         <source>zu</source>
         <translation>closed</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2005" />
+        <location filename="../qml/Main.qml" line="2006" />
         <source>Dienst %1</source>
         <translation>Service %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2019" />
+        <location filename="../qml/Main.qml" line="2020" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2038" />
+        <location filename="../qml/Main.qml" line="2039" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>lost: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2039" />
+        <location filename="../qml/Main.qml" line="2040" />
         <source>Aussetzer %1</source>
         <translation>dropouts %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2050" />
+        <location filename="../qml/Main.qml" line="2051" />
         <source>Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>Pluto delivers only %1 of %2 MS/s: choose a lower sample rate</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2055" />
+        <location filename="../qml/Main.qml" line="2056" />
         <source>Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>The link to the Pluto cannot keep up with this sample rate. Samples are missing between the blocks: the audio drops out and the beacon does not lock. Choose a lower sample rate under Settings &gt; TRX control, or connect the Pluto through a faster link.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2066" />
+        <location filename="../qml/Main.qml" line="2067" />
         <source>Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>Transmit: Pluto gets only %1 of %2 MS/s: choose a lower sample rate</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2071" />
+        <location filename="../qml/Main.qml" line="2072" />
         <source>Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>The transmit stream to the Pluto cannot keep up with this sample rate. Samples are missing: the transmit signal breaks up and gets wide, even if reception works well. Choose a lower sample rate under Settings &gt; TRX control, or connect the Pluto through a faster link.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2098" />
+        <location filename="../qml/Main.qml" line="2099" />
         <source>Neue Version %1</source>
         <translation>New version %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2102" />
+        <location filename="../qml/Main.qml" line="2103" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>A newer version of StyXmtr is on GitHub. Click to open “About”, where you can download it.</translation>
     </message>
@@ -2959,17 +2959,82 @@ Microphone: %2</translation>
 <context>
     <name>TunePanel</name>
     <message>
-        <location filename="../qml/TunePanel.qml" line="90" />
+        <location filename="../qml/TunePanel.qml" line="55" />
+        <source>Wartet die Pause nach der letzten Sendung ab …</source>
+        <translation>Waiting out the pause after the last transmission …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="56" />
+        <source>Wartet auf die eingerastete Bake …</source>
+        <translation>Waiting for the locked beacon …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="57" />
+        <source>Hört, ob die Frequenz frei ist …</source>
+        <translation>Listening whether the frequency is free …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="58" />
+        <source>Sendet das Messsignal …</source>
+        <translation>Transmitting the measuring signal …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="59" />
+        <source>Wartet auf das Echo …</source>
+        <translation>Waiting for the echo …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="60" />
+        <source>Wertet aus …</source>
+        <translation>Evaluating …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="61" />
+        <source>Beginnt …</source>
+        <translation>Starting …</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="66" />
+        <source>Kontrolle: </source>
+        <translation>Check: </translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="75" />
+        <source>Kontrolle: Ablage %1, C/N0 %2 dBHz</source>
+        <translation>Check: deviation %1, C/N0 %2 dBHz</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="77" />
+        <source>Ablage %1, C/N0 %2 dBHz. Vorgeschlagener TX-Offset: %3 Hz</source>
+        <translation>Deviation %1, C/N0 %2 dBHz. Suggested TX offset: %3 Hz</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="124" />
         <source>Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
         <translation>Transmits at once, the second press goes back to receive (90 s at most)</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="102" />
+        <location filename="../qml/TunePanel.qml" line="145" />
+        <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
+        <translation>Aborts the TX calibration, the transmitter is released at once</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="146" />
+        <source>Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Liegt das Echo höher als 10 dB unter der Bake (Leistung pro Hertz), schaltet StyXmtr ab. Gesendet wird mit Tune-PWR. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen nimmt StyXmtr aus der Registrierung. Der Pluto sendet dabei wirklich über den Satelliten.</source>
+        <translation>Transmits a spread PSK signal carrying your callsign over QO-100 for a little over 4 s and looks for your own echo in the downlink. From that, StyXmtr suggests a TX offset. First StyXmtr listens for 2 s to check that the frequency is free. If the echo comes higher than 10 dB below the beacon (power per hertz), StyXmtr switches off. It transmits at Tune-PWR. The beacon must be locked and the mode must be USB or LSB. StyXmtr takes the callsign from the registration. The Pluto really transmits over the satellite.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="156" />
+        <source>Übernimmt den vorgeschlagenen TX-Offset und startet nach der Pause von 10 s den Kontrolllauf</source>
+        <translation>Applies the suggested TX offset and starts the check run after the 10 s pause</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="179" />
         <source>noch %1 s</source>
         <translation>%1 s left</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="54" />
+        <location filename="../qml/TunePanel.qml" line="88" />
         <source>Tune-PWR</source>
         <translation>TX tune power</translation>
     </message>
@@ -3483,38 +3548,38 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="105" />
+        <source>TX-Offset abgleichen</source>
+        <translation>Calibrate TX offset</translation>
+    </message>
+    <message>
+        <location filename="../midi.cpp" line="106" />
+        <source>TX-Offset übernehmen</source>
+        <translation>Apply TX offset</translation>
+    </message>
+    <message>
+        <location filename="../midi.cpp" line="107" />
         <source>Lautstärke +5 %</source>
         <translation>Volume +5 %</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="106" />
+        <location filename="../midi.cpp" line="108" />
         <source>Lautstärke −5 %</source>
         <translation>Volume −5 %</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="107" />
+        <location filename="../midi.cpp" line="109" />
         <source>AF-Set 1</source>
         <translation>AF set 1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="108" />
+        <location filename="../midi.cpp" line="110" />
         <source>AF-Set 2</source>
         <translation>AF set 2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="109" />
+        <location filename="../midi.cpp" line="111" />
         <source>Tune 1000-Hz-Ton</source>
         <translation>Tune 1000 Hz tone</translation>
-    </message>
-    <message>
-        <location filename="../midi.cpp" line="110" />
-        <source>Tune 1000-Hz-Ton 50 %</source>
-        <translation>Tune 1000 Hz tone 50 %</translation>
-    </message>
-    <message>
-        <location filename="../midi.cpp" line="111" />
-        <source>Tune 1000-Hz-Ton 25 %</source>
-        <translation>Tune 1000 Hz tone 25 %</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="112" />
