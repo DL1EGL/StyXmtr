@@ -774,6 +774,12 @@ private Q_SLOTS:
         QVERIFY(!f.rig->transmitting());
 
         // QTOC-Decode on: it reads the frame of this run from the echo as well.
+        // The receiver sits on a voice channel as most do: plain USB with
+        // OM-LSA. QTOC-Decode takes the I/Q before demodulator, filter, NR and
+        // AGC, so neither matters.
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        call(*f.rig, "set_rx", {Value::string("nr_mode"), Value::string("omlsa")});
+        QCOMPARE(call(*f.rig, "rx_settings").get("nr_mode").asString(), std::string("omlsa"));
         QVERIFY(call(*f.rig, "qtoc_decode_set", {Value::boolean(true)}).get("on").asBool());
         // Two-tone chosen last: the run must not show it as on air.
         call(*f.rig, "set_tx", {Value::string("tx_tune_signal"), Value::string("twotone")});
