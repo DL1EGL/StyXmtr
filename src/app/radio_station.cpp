@@ -28,6 +28,7 @@
 #include "device/safety.h"
 #include "device/startup.h"
 #include "device/synth_backend.h"
+#include "dsp/pskcal.h"
 #include "dsp/rade.h"
 #include "service/server.h"
 #include "base/log.h"
@@ -503,6 +504,11 @@ void Radio::pollQtoc() {
         return;
     }
     QVariantList shown;
+    // The rig reports the centre of the measuring signal; the mark goes on
+    // the station's dial frequency, 1500 Hz below it (above in LSB), the same
+    // side the rig listened on.
+    const double toDial = mode_.startsWith(QLatin1String("LSB")) ? dsp::pskcal::kSubcarrierHz
+                                                                 : -dsp::pskcal::kSubcarrierHz;
     try {
         const QVariantMap status = toVariant(client_->call("qtoc_decode_status")).toMap();
         for (const QVariant& one : status.value(QStringLiteral("heard")).toList()) {
@@ -510,6 +516,7 @@ void Radio::pollQtoc() {
             if (h.value(QStringLiteral("age_s")).toDouble() <= kQtocShowS) {
                 shown.append(QVariantMap{{QStringLiteral("callsign"), h.value(QStringLiteral("callsign"))},
                                          {QStringLiteral("hz"), h.value(QStringLiteral("hz"))},
+                                         {QStringLiteral("dial_hz"), h.value(QStringLiteral("hz")).toDouble() + toDial},
                                          {QStringLiteral("cn0_db_hz"), h.value(QStringLiteral("cn0_db_hz"))}});
             }
         }

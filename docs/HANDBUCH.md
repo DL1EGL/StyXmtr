@@ -743,19 +743,22 @@ gespeichert.
 Vor dem Senden prüft StyXmtr einiges. Die Bake muss eingerastet sein und die
 Betriebsart USB oder LSB. Ist die Bake noch nicht eingerastet, nimmt **QTOC**
 den Druck nicht an und sagt das in der Zeile daneben. Sendefrequenz und
-Suchbereich (±5 kHz) müssen im SSB-Teil des Bandplans liegen. Auch die
-Bakenkorrektur muss eingeschaltet sein (*Einstellungen > TRX-Steuerung*), sonst
-würde StyXmtr die Drift des LNB mitmessen. Ist sie aus, nimmt **QTOC** den Druck
-ebenfalls nicht an und sagt das in der Zeile daneben. Wird sie während eines
-Laufs abgeschaltet, bricht StyXmtr das Senden ab. Der Kanal muss frei sein, dazu
-hört StyXmtr 2 Sekunden lang hinein. Wie stark Ihr Echo ankommt, überwacht
-StyXmtr nicht, die Leistung liegt bei Ihnen. Gesendet wird mit Tune-PWR. Fangen
-Sie lieber niedrig an: Das Echo darf unter dem Rauschen liegen. Beim Start
-schaltet StyXmtr RIT, XIT, Auto-RIT und NR aus, damit sie die Messung nicht
-verfälschen. Die Offset-Kompensation bleibt, wie sie ist: Gemessen wird, was
-darüber hinaus noch fehlt. Aus USB wird USB-D und aus LSB wird LSB-D, damit das
-Messsignal ohne ALC hinausgeht. Ist der Lauf zu Ende, stellt StyXmtr
-Betriebsart, RIT, XIT, Auto-RIT und NR wieder so ein wie vorher.
+Suchbereich (±5 kHz) müssen im SSB-Teil des Bandplans liegen. Dazu zählt auch
+der Bereich für digitale Betriebsarten bis 2700 Hz Bandbreite, im Uplink
+2400,080 bis 2400,150 MHz (Downlink 10489,580 bis 10489,650 MHz). Das Messsignal
+ist 1500 Hz breit und passt hinein. Auch die Bakenkorrektur muss eingeschaltet
+sein (*Einstellungen > TRX-Steuerung*), sonst würde StyXmtr die Drift des LNB
+mitmessen. Ist sie aus, nimmt **QTOC** den Druck ebenfalls nicht an und sagt das
+in der Zeile daneben. Wird sie während eines Laufs abgeschaltet, bricht StyXmtr
+das Senden ab. Der Kanal muss frei sein, dazu hört StyXmtr 2 Sekunden lang
+hinein. Wie stark Ihr Echo ankommt, überwacht StyXmtr nicht, die Leistung liegt
+bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig an: Das Echo
+darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT, XIT, Auto-RIT
+und NR aus, damit sie die Messung nicht verfälschen. Die Offset-Kompensation
+bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch fehlt. Aus USB wird
+USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC hinausgeht. Ist der
+Lauf zu Ende, stellt StyXmtr Betriebsart, RIT, XIT, Auto-RIT und NR wieder so
+ein wie vorher.
 
 Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
 Druck auf **QTOC** bricht ab, und der Sender ist sofort frei. PTT,
@@ -784,7 +787,8 @@ Unter **Apply offset** liegt **QTOC-Decode**. Mit Haken liest StyXmtr die
 QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz mit. Gesucht
 wird dort, wo ein Signal von dieser Frequenz aus läge, also 1500 Hz darüber (bei
 LSB darunter), und zwar ±3 kHz weit. Erkennt StyXmtr einen Rahmen, steht das
-Rufzeichen grün über dem Bandscope, genau über der Mitte des Signals, so wie die
+Rufzeichen grün über dem Bandscope, genau über der Sendefrequenz (VFO) der
+Station, also 1500 Hz unter der Mitte des Signals (bei LSB darüber), so wie die
 FreeDV-Marke und die Speichermarken. Nach 5 Sekunden verschwindet es wieder. Ein
 Klick darauf stellt die Frequenz ein, von der die Station gesendet hat. Ihr
 eigenes Echo erscheint dort auch, wenn Sie selbst **QTOC** drücken.
@@ -1790,9 +1794,10 @@ Ende rechnet bei jedem Bau ein Test nach.
 | Rahmen | 141 Perioden = 4371 Chips, mit Ein- und Ausschwingen 4379 Chips = 4,379 s |
 
 StyXmtr sendet das NF-Signal in USB-D, also ohne Equalizer, Kompressor und ALC,
-auf der eingestellten Frequenz im SSB-Teil von QO-100. In LSB-D liegt es
-spiegelbildlich darunter. Ein Empfänger muss nichts über Pegel oder Trägerphase
-wissen, das Verfahren ist darauf ausgelegt.
+auf der eingestellten Frequenz im SSB-Teil von QO-100 oder im Bereich für
+digitale Betriebsarten (Uplink 2400,080 bis 2400,150 MHz, bis 2700 Hz
+Bandbreite). In LSB-D liegt es spiegelbildlich darunter. Ein Empfänger muss
+nichts über Pegel oder Trägerphase wissen, das Verfahren ist darauf ausgelegt.
 
 ### 16.2 Der Spreizcode
 

@@ -721,18 +721,21 @@ stays saved.
 Before transmitting, StyXmtr checks a few things. The beacon must be locked and
 the mode must be USB or LSB. If the beacon is not locked yet, **QTOC** does not
 take the press and says so in the line beside it. The transmit frequency and the
-search range (±5 kHz) must lie in the SSB part of the band plan. The beacon
-correction must be on as well (*Settings > TRX control*), otherwise StyXmtr
-would measure the LNB drift too. If it is off, **QTOC** does not take the press
-either and says so in the line next to it. If it is switched off during a run,
-StyXmtr stops sending. The channel must be free; StyXmtr listens to it for
-2 seconds. StyXmtr does not watch how strong your echo comes back; the power is
-up to you. It transmits at TX tune power. Start low rather than high: the echo
-may lie below the noise. At the start StyXmtr switches RIT, XIT, auto RIT and NR
-off so they do not distort the measurement. The offset compensation stays as it
-is: the run measures what is still missing on top of it. USB becomes USB-D and
-LSB becomes LSB-D, so the measuring signal goes out without ALC. When the run is
-over, StyXmtr sets the mode, RIT, XIT, auto RIT and NR back to what they were.
+search range (±5 kHz) must lie in the SSB part of the band plan. This includes
+the range for digital modes up to 2700 Hz bandwidth, uplink 2400.080 to
+2400.150 MHz (downlink 10489.580 to 10489.650 MHz). The measuring signal is
+1500 Hz wide and fits. The beacon correction must be on as well
+(*Settings > TRX control*), otherwise StyXmtr would measure the LNB drift too.
+If it is off, **QTOC** does not take the press either and says so in the line
+next to it. If it is switched off during a run, StyXmtr stops sending. The
+channel must be free; StyXmtr listens to it for 2 seconds. StyXmtr does not
+watch how strong your echo comes back; the power is up to you. It transmits at
+TX tune power. Start low rather than high: the echo may lie below the noise. At
+the start StyXmtr switches RIT, XIT, auto RIT and NR off so they do not distort
+the measurement. The offset compensation stays as it is: the run measures what
+is still missing on top of it. USB becomes USB-D and LSB becomes LSB-D, so the
+measuring signal goes out without ALC. When the run is over, StyXmtr sets the
+mode, RIT, XIT, auto RIT and NR back to what they were.
 
 While it runs, the line next to the buttons says what is happening. A second
 press on **QTOC** aborts, and the transmitter is free at once. PTT,
@@ -760,7 +763,8 @@ Below **Apply offset** sits **QTOC-Decode**. With the tick set, StyXmtr also
 reads the QTOC measuring signals of other stations on the set frequency. It
 looks where a signal sent from that frequency would lie, 1500 Hz above (below in
 LSB), ±3 kHz wide. When StyXmtr recognises a frame, the callsign appears in
-green above the band scope, right over the centre of the signal, just like the
+green above the band scope, right over the station's transmit frequency (VFO),
+that is 1500 Hz below the centre of the signal (above in LSB), just like the
 FreeDV mark and the memory marks. After 5 seconds it disappears again. A click
 on it tunes to the frequency the station transmitted from. Your own echo shows
 up there as well when you press **QTOC** yourself.
@@ -1734,9 +1738,10 @@ values at the end with every build.
 | Frame | 141 periods = 4371 chips, with filter ramp-up and ramp-down 4379 chips = 4.379 s |
 
 StyXmtr sends the audio signal in USB-D, that is without equaliser, compressor
-and ALC, on the set frequency in the SSB part of QO-100. In LSB-D it lies
-mirrored below. A receiver needs to know nothing about level or carrier phase;
-the method is designed for that.
+and ALC, on the set frequency in the SSB part of QO-100 or in the range for
+digital modes (uplink 2400.080 to 2400.150 MHz, up to 2700 Hz bandwidth). In
+LSB-D it lies mirrored below. A receiver needs to know nothing about level or
+carrier phase; the method is designed for that.
 
 ### 16.2 The spreading code
 

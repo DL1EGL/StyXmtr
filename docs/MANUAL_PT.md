@@ -728,17 +728,20 @@ Antes de emitir, o StyXmtr verifica várias coisas. O farol tem de estar
 sincronizado e o modo tem de ser USB ou LSB. Se o farol ainda não estiver
 sincronizado, o **QTOC** não aceita o toque e diz isso na linha ao lado. A
 frequência de emissão e a faixa de procura (±5 kHz) têm de ficar na parte SSB do
-plano de banda. A correção pelo farol também tem de estar ligada
-(*Definições > Controlo do TRX*), senão o StyXmtr mediria também a deriva do
-LNB. Se estiver desligada, o **QTOC** também não aceita o clique e diz isso na
-linha ao lado. Se for desligada durante uma passagem, o StyXmtr deixa de emitir.
-O canal tem de estar livre; o StyXmtr escuta-o durante 2 segundos. O StyXmtr não
-vigia a força com que o seu eco chega; a potência depende de si. Emite-se com a
-potência TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído. Ao
-arrancar, o StyXmtr desliga RIT, XIT, Auto-RIT e NR para não falsearem a
-medição. A compensação de offset fica como está: mede-se o que ainda falta além
-dela. USB passa a USB-D e LSB a LSB-D, para o sinal de medida sair sem ALC. No
-fim da passagem, o StyXmtr repõe o modo, RIT, XIT, Auto-RIT e NR como estavam.
+plano de banda. Também conta a faixa para modos digitais até 2700 Hz de largura
+de banda, no uplink de 2400,080 a 2400,150 MHz (downlink de 10489,580 a
+10489,650 MHz). O sinal de medida tem 1500 Hz de largura e cabe lá. A correção
+pelo farol também tem de estar ligada (*Definições > Controlo do TRX*), senão o
+StyXmtr mediria também a deriva do LNB. Se estiver desligada, o **QTOC** também
+não aceita o clique e diz isso na linha ao lado. Se for desligada durante uma
+passagem, o StyXmtr deixa de emitir. O canal tem de estar livre; o StyXmtr
+escuta-o durante 2 segundos. O StyXmtr não vigia a força com que o seu eco
+chega; a potência depende de si. Emite-se com a potência TX-Tune. Mais vale
+começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar, o StyXmtr desliga
+RIT, XIT, Auto-RIT e NR para não falsearem a medição. A compensação de offset
+fica como está: mede-se o que ainda falta além dela. USB passa a USB-D e LSB a
+LSB-D, para o sinal de medida sair sem ALC. No fim da passagem, o StyXmtr repõe
+o modo, RIT, XIT, Auto-RIT e NR como estavam.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
 toque em **QTOC** interrompe, e o emissor fica livre de imediato. PTT,
@@ -768,7 +771,8 @@ StyXmtr lê também os sinais de medida QTOC de outras estações na frequência
 ajustada. Procura onde ficaria um sinal emitido a partir dessa frequência,
 1500 Hz acima (abaixo em LSB), numa largura de ±3 kHz. Quando o StyXmtr
 reconhece uma trama, o indicativo aparece a verde por cima do bandscope, mesmo
-sobre o centro do sinal, tal como a marca FreeDV e as marcas de memória. Ao fim
+sobre a frequência de emissão (VFO) da estação, ou seja 1500 Hz abaixo do centro
+do sinal (acima em LSB), tal como a marca FreeDV e as marcas de memória. Ao fim
 de 5 segundos desaparece. Um clique sobre ele sintoniza a frequência a partir da
 qual a estação emitiu. O seu próprio eco também aparece ali quando carrega em
 **QTOC**.
@@ -1750,9 +1754,11 @@ verificação do fim em cada compilação.
 | Trama | 141 períodos = 4371 chips, com subida e descida do filtro 4379 chips = 4,379 s |
 
 O StyXmtr emite o sinal de áudio em USB-D, ou seja sem equalizador, compressor
-nem ALC, na frequência ajustada dentro da parte SSB do QO-100. Em LSB-D fica
-espelhado por baixo. Um recetor não precisa de saber nada sobre o nível nem
-sobre a fase da portadora; o procedimento foi pensado para isso.
+nem ALC, na frequência ajustada dentro da parte SSB do QO-100 ou na faixa para
+modos digitais (uplink de 2400,080 a 2400,150 MHz, até 2700 Hz de largura de
+banda). Em LSB-D fica espelhado por baixo. Um recetor não precisa de saber nada
+sobre o nível nem sobre a fase da portadora; o procedimento foi pensado para
+isso.
 
 ### 16.2 O código de espalhamento
 

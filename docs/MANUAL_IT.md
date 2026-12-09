@@ -748,18 +748,20 @@ Prima di trasmettere StyXmtr controlla alcune cose. Il beacon deve essere
 agganciato e il modo deve essere USB o LSB. Se il beacon non è ancora
 agganciato, **QTOC** non accetta la pressione e lo dice nella riga accanto. La
 frequenza di trasmissione e il campo di ricerca (±5 kHz) devono stare nella
-parte SSB del band plan. Anche la correzione con il beacon deve essere attiva
-(*Impostazioni > Controllo TRX*), altrimenti StyXmtr misurerebbe anche la deriva
-dell'LNB. Se è spenta, **QTOC** non accetta la pressione e lo dice nella riga
-accanto. Se viene spenta durante un giro, StyXmtr smette di trasmettere. Il
-canale deve essere libero; StyXmtr lo ascolta per 2 secondi. StyXmtr non
-controlla quanto forte arriva il suo eco; la potenza dipende da lei. Si
-trasmette con la potenza TX-Tune. Meglio partire basso: l'eco può stare sotto il
-rumore. All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR, così non falsano la
-misura. La compensazione offset resta com'è: si misura ciò che manca ancora in
-aggiunta. USB diventa USB-D e LSB diventa LSB-D, così il segnale di misura esce
-senza ALC. Finito il passaggio, StyXmtr rimette modo, RIT, XIT, Auto-RIT e NR
-come prima.
+parte SSB del band plan. Vale anche il segmento per i modi digitali fino a
+2700 Hz di banda, in uplink da 2400,080 a 2400,150 MHz (downlink da 10489,580 a
+10489,650 MHz). Il segnale di misura è largo 1500 Hz e ci sta. Anche la
+correzione con il beacon deve essere attiva (*Impostazioni > Controllo TRX*),
+altrimenti StyXmtr misurerebbe anche la deriva dell'LNB. Se è spenta, **QTOC**
+non accetta la pressione e lo dice nella riga accanto. Se viene spenta durante
+un giro, StyXmtr smette di trasmettere. Il canale deve essere libero; StyXmtr lo
+ascolta per 2 secondi. StyXmtr non controlla quanto forte arriva il suo eco; la
+potenza dipende da lei. Si trasmette con la potenza TX-Tune. Meglio partire
+basso: l'eco può stare sotto il rumore. All'avvio StyXmtr spegne RIT, XIT,
+Auto-RIT e NR, così non falsano la misura. La compensazione offset resta com'è:
+si misura ciò che manca ancora in aggiunta. USB diventa USB-D e LSB diventa
+LSB-D, così il segnale di misura esce senza ALC. Finito il passaggio, StyXmtr
+rimette modo, RIT, XIT, Auto-RIT e NR come prima.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda
 pressione su **QTOC** interrompe, e il trasmettitore è subito libero.
@@ -788,10 +790,11 @@ Sotto **Apply offset** c'è **QTOC-Decode**. Con la casella spuntata, StyXmtr
 legge anche i segnali di misura QTOC di altre stazioni sulla frequenza
 impostata. Cerca dove si troverebbe un segnale trasmesso da quella frequenza,
 1500 Hz sopra (sotto in LSB), per ±3 kHz. Quando StyXmtr riconosce un frame, il
-nominativo compare in verde sopra il bandscope, proprio sopra il centro del
-segnale, come il marcatore FreeDV e i marcatori di memoria. Dopo 5 secondi
-scompare. Un clic sopra sintonizza la frequenza da cui la stazione ha trasmesso.
-Anche la propria eco compare lì quando si preme **QTOC**.
+nominativo compare in verde sopra il bandscope, proprio sopra la frequenza di
+trasmissione (VFO) della stazione, cioè 1500 Hz sotto il centro del segnale
+(sopra in LSB), come il marcatore FreeDV e i marcatori di memoria. Dopo
+5 secondi scompare. Un clic sopra sintonizza la frequenza da cui la stazione ha
+trasmesso. Anche la propria eco compare lì quando si preme **QTOC**.
 
 Con un'altra stazione StyXmtr non sa in anticipo che cosa contiene il frame. Per
 questo qui conta solo un frame con somma di controllo corretta, e il segnale
@@ -1782,9 +1785,11 @@ ricalcola i valori di prova in fondo a ogni compilazione.
 | Frame | 141 periodi = 4371 chip, con salita e discesa del filtro 4379 chip = 4,379 s |
 
 StyXmtr trasmette il segnale audio in USB-D, cioè senza equalizzatore,
-compressore e ALC, sulla frequenza impostata nella parte SSB di QO-100. In LSB-D
-si trova specchiato sotto. Un ricevitore non deve sapere nulla del livello né
-della fase della portante; il procedimento è pensato per questo.
+compressore e ALC, sulla frequenza impostata nella parte SSB di QO-100 o nel
+segmento per i modi digitali (uplink da 2400,080 a 2400,150 MHz, fino a 2700 Hz
+di banda). In LSB-D si trova specchiato sotto. Un ricevitore non deve sapere
+nulla del livello né della fase della portante; il procedimento è pensato per
+questo.
 
 ### 16.2 Il codice di espansione
 

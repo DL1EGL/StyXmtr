@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: QTOC-Rufzeichen auf der VFO-Frequenz
+
+- **Was**: Die Marke eines gelesenen QTOC-Rufzeichens steht auf der Sendefrequenz (VFO) der Station, 1500 Hz unter der Signalmitte (bei LSB darüber), nicht mehr auf der Mitte.
+- **Warum**: Wunsch des Nutzers: Marken stehen wie DX-Spots auf der Frequenz, auf die man abstimmt.
+
 ## 09.12.2026: QTOC ohne Bakenkorrektur gesperrt
 
 - **Was**: Ist die Bakenkorrektur aus, nimmt QTOC den Klick nicht an. Die Statuszeile nennt den Grund in `warn`, wie der Hinweis bei nicht eingerasteter Bake.

@@ -118,7 +118,8 @@ class Radio : public QObject {
     Q_PROPERTY(QVariantMap txCalibration READ txCalibration NOTIFY txCalibrationChanged)
     // QTOC-Decode: reads other stations' QTOC frames on the receive frequency
     // (remembered, tune/qtoc_decode). qtocHeard: what was read in the last
-    // 5 s, [{callsign, hz, cn0_db_hz}], for the marks above the band scope.
+    // 5 s, [{callsign, hz (signal centre), dial_hz (the station's dial
+    // frequency), cn0_db_hz}], for the marks above the band scope.
     Q_PROPERTY(bool qtocDecode READ qtocDecode NOTIFY qtocChanged)
     Q_PROPERTY(QVariantList qtocHeard READ qtocHeard NOTIFY qtocChanged)
     // The callsign typed in the settings (station/callsign), and the one the

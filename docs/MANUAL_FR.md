@@ -764,18 +764,21 @@ Avant d'émettre, StyXmtr vérifie plusieurs choses. La balise doit être accroc
 et le mode doit être USB ou LSB. Si la balise n'est pas encore accrochée,
 **QTOC** n'accepte pas l'appui et le signale dans la ligne d'à côté. La
 fréquence d'émission et la plage de recherche (±5 kHz) doivent se trouver dans
-la partie SSB du plan de bande. La correction par la balise doit aussi être
-activée (*Paramètres > Contrôle TRX*), sinon StyXmtr mesurerait aussi la dérive
-du LNB. Si elle est coupée, **QTOC** n'accepte pas non plus l'appui et l'indique
-dans la ligne voisine. Si elle est coupée pendant une passe, StyXmtr arrête
-d'émettre. Le canal doit être libre ; StyXmtr l'écoute pendant 2 secondes.
-StyXmtr ne surveille pas la force de votre écho ; la puissance dépend de vous.
-L'émission se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut
-rester sous le bruit. Au démarrage, StyXmtr coupe RIT, XIT, Auto-RIT et NR pour
-qu'ils ne faussent pas la mesure. La compensation d'offset reste telle quelle :
-on mesure ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D,
-pour que le signal de mesure sorte sans ALC. Une fois le passage terminé,
-StyXmtr remet le mode, RIT, XIT, Auto-RIT et NR comme avant.
+la partie SSB du plan de bande. La plage des modes numériques jusqu'à 2700 Hz de
+largeur de bande compte aussi, en montée de 2400,080 à 2400,150 MHz (en descente
+de 10489,580 à 10489,650 MHz). Le signal de mesure fait 1500 Hz de large et y
+tient. La correction par la balise doit aussi être activée
+(*Paramètres > Contrôle TRX*), sinon StyXmtr mesurerait aussi la dérive du LNB.
+Si elle est coupée, **QTOC** n'accepte pas non plus l'appui et l'indique dans la
+ligne voisine. Si elle est coupée pendant une passe, StyXmtr arrête d'émettre.
+Le canal doit être libre ; StyXmtr l'écoute pendant 2 secondes. StyXmtr ne
+surveille pas la force de votre écho ; la puissance dépend de vous. L'émission
+se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous
+le bruit. Au démarrage, StyXmtr coupe RIT, XIT, Auto-RIT et NR pour qu'ils ne
+faussent pas la mesure. La compensation d'offset reste telle quelle : on mesure
+ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D, pour que
+le signal de mesure sorte sans ALC. Une fois le passage terminé, StyXmtr remet
+le mode, RIT, XIT, Auto-RIT et NR comme avant.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
 sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune
@@ -805,10 +808,12 @@ Sous **Apply offset** se trouve **QTOC-Decode**. Case cochée, StyXmtr lit aussi
 les signaux de mesure QTOC d'autres stations sur la fréquence réglée. Il cherche
 là où se trouverait un signal émis depuis cette fréquence, 1500 Hz au-dessus (en
 dessous en LSB), sur ±3 kHz. Quand StyXmtr reconnaît une trame, l'indicatif
-s'affiche en vert au-dessus du bandscope, juste au-dessus du centre du signal,
-comme la marque FreeDV et les marques de mémoire. Au bout de 5 secondes il
-disparaît. Un clic dessus règle la fréquence depuis laquelle la station a émis.
-Votre propre écho y apparaît aussi quand vous appuyez vous-même sur **QTOC**.
+s'affiche en vert au-dessus du bandscope, juste au-dessus de la fréquence
+d'émission (VFO) de la station, soit 1500 Hz sous le centre du signal (au-dessus
+en LSB), comme la marque FreeDV et les marques de mémoire. Au bout de 5 secondes
+il disparaît. Un clic dessus règle la fréquence depuis laquelle la station a
+émis. Votre propre écho y apparaît aussi quand vous appuyez vous-même sur
+**QTOC**.
 
 Pour une autre station, StyXmtr ne sait pas à l'avance ce que contient la trame.
 Seule compte donc ici une trame dont la somme de contrôle est juste, et le
@@ -1849,9 +1854,10 @@ les valeurs de contrôle de la fin à chaque compilation.
 | Trame | 141 périodes = 4371 chips, avec montée et descente du filtre 4379 chips = 4,379 s |
 
 StyXmtr émet le signal audio en USB-D, donc sans égaliseur, compresseur ni ALC,
-sur la fréquence réglée dans la partie SSB de QO-100. En LSB-D il se trouve en
-miroir en dessous. Un récepteur n'a rien à savoir du niveau ni de la phase de la
-porteuse ; le procédé est conçu pour cela.
+sur la fréquence réglée dans la partie SSB de QO-100 ou dans la plage des modes
+numériques (montée de 2400,080 à 2400,150 MHz, jusqu'à 2700 Hz de largeur de
+bande). En LSB-D il se trouve en miroir en dessous. Un récepteur n'a rien à
+savoir du niveau ni de la phase de la porteuse ; le procédé est conçu pour cela.
 
 ### 16.2 Le code d'étalement
 

@@ -744,18 +744,21 @@ Antes de transmitir, StyXmtr comprueba varias cosas. La baliza debe estar
 enganchada y el modo debe ser USB o LSB. Si la baliza aún no está enganchada,
 **QTOC** no acepta la pulsación y lo indica en la línea de al lado. La
 frecuencia de transmisión y el margen de búsqueda (±5 kHz) deben estar en la
-parte SSB del plan de banda. También debe estar activada la corrección por
-baliza (*Ajustes > Control del TRX*); si no, StyXmtr mediría también la deriva
-del LNB. Si está desactivada, **QTOC** tampoco acepta la pulsación y lo indica
-en la línea de al lado. Si se desactiva durante una pasada, StyXmtr deja de
-emitir. El canal debe estar libre; para ello StyXmtr escucha 2 segundos. StyXmtr
-no vigila con qué fuerza llega su eco; la potencia depende de usted. Se
-transmite con la potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por
-debajo del ruido. Al empezar, StyXmtr apaga RIT, XIT, Auto-RIT y NR para que no
-falseen la medida. La compensación de offset se queda como está: se mide lo que
-aún falta por encima de ella. USB pasa a USB-D y LSB a LSB-D, para que la señal
-de medida salga sin ALC. Al terminar la pasada, StyXmtr deja el modo, RIT, XIT,
-Auto-RIT y NR como estaban.
+parte SSB del plan de banda. También vale el tramo para modos digitales de hasta
+2700 Hz de ancho de banda, en el enlace ascendente de 2400,080 a 2400,150 MHz
+(descendente de 10489,580 a 10489,650 MHz). La señal de medida ocupa 1500 Hz y
+cabe. También debe estar activada la corrección por baliza
+(*Ajustes > Control del TRX*); si no, StyXmtr mediría también la deriva del LNB.
+Si está desactivada, **QTOC** tampoco acepta la pulsación y lo indica en la
+línea de al lado. Si se desactiva durante una pasada, StyXmtr deja de emitir. El
+canal debe estar libre; para ello StyXmtr escucha 2 segundos. StyXmtr no vigila
+con qué fuerza llega su eco; la potencia depende de usted. Se transmite con la
+potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por debajo del ruido.
+Al empezar, StyXmtr apaga RIT, XIT, Auto-RIT y NR para que no falseen la medida.
+La compensación de offset se queda como está: se mide lo que aún falta por
+encima de ella. USB pasa a USB-D y LSB a LSB-D, para que la señal de medida
+salga sin ALC. Al terminar la pasada, StyXmtr deja el modo, RIT, XIT, Auto-RIT y
+NR como estaban.
 
 Durante la pasada, la línea de al lado dice qué está ocurriendo. Una segunda
 pulsación en **QTOC** cancela, y el transmisor queda libre al
@@ -785,11 +788,12 @@ Debajo de **Apply offset** está **QTOC-Decode**. Con la casilla marcada, StyXmt
 lee también las señales de medida QTOC de otras estaciones en la frecuencia
 ajustada. Busca donde quedaría una señal emitida desde esa frecuencia, 1500 Hz
 por encima (por debajo en LSB), con un margen de ±3 kHz. Cuando StyXmtr reconoce
-una trama, el indicativo aparece en verde sobre el bandscope, justo encima del
-centro de la señal, igual que la marca de FreeDV y las marcas de memoria. A los
-5 segundos desaparece. Un clic sobre él sintoniza la frecuencia desde la que
-emitió la estación. Su propio eco también aparece ahí cuando usted pulsa
-**QTOC**.
+una trama, el indicativo aparece en verde sobre el bandscope, justo encima de la
+frecuencia de emisión (VFO) de la estación, es decir 1500 Hz por debajo del
+centro de la señal (por encima en LSB), igual que la marca de FreeDV y las
+marcas de memoria. A los 5 segundos desaparece. Un clic sobre él sintoniza la
+frecuencia desde la que emitió la estación. Su propio eco también aparece ahí
+cuando usted pulsa **QTOC**.
 
 Con otra estación, StyXmtr no sabe de antemano qué lleva la trama. Por eso aquí
 solo cuenta una trama con la suma de comprobación correcta, y la señal tiene que
@@ -1786,9 +1790,11 @@ calcular los valores de prueba del final en cada compilación.
 | Trama | 141 periodos = 4371 chips, con subida y bajada del filtro 4379 chips = 4,379 s |
 
 StyXmtr emite la señal de audio en USB-D, es decir sin ecualizador, compresor ni
-ALC, en la frecuencia ajustada dentro de la parte SSB de QO-100. En LSB-D queda
-en espejo por debajo. Un receptor no necesita saber nada del nivel ni de la fase
-de la portadora; el procedimiento está pensado para ello.
+ALC, en la frecuencia ajustada dentro de la parte SSB de QO-100 o en el tramo
+para modos digitales (subida de 2400,080 a 2400,150 MHz, hasta 2700 Hz de ancho
+de banda). En LSB-D queda en espejo por debajo. Un receptor no necesita saber
+nada del nivel ni de la fase de la portadora; el procedimiento está pensado para
+ello.
 
 ### 16.2 El código de ensanchado
 

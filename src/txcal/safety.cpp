@@ -85,14 +85,8 @@ std::optional<std::string> checkFrequency(double centreDownlinkHz, double uncert
             return std::nullopt;
         }
     }
-    std::string ranges;
-    for (const auto& [a, b] : kSsbRangesHz) {
-        ranges += (ranges.empty() ? "" : ", ") + mhz(a, 3) + "-" + mhz(b, 3);
-    }
-    return "Das Messsignal kann zwischen " + mhz(low, 4) + " und " + mhz(high, 4) +
-           " MHz landen, und das liegt nicht ganz in einem freien SSB-Bereich (" + ranges +
-           " MHz). Nie auf oder neben einer Bake, nie auf Notfunk. Liegt der Sender weit daneben, erst grob "
-           "einen TX-Offset eintragen, dann wird das Fenster kleiner";
+    return "Hier sendet QTOC nicht: Das Signal reicht von " + mhz(low, 4) + " bis " + mhz(high, 4) +
+           " MHz, nicht ganz im SSB- oder Digitalbereich";
 }
 
 std::optional<std::string> checkDuration(double seconds, double maxS) {

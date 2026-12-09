@@ -25,11 +25,14 @@
 
 namespace styxmtr::txcal {
 
-// Free SSB ranges of the narrowband transponder (downlink, Hz), the same as in
-// the path checker of plutotrx: AMSAT-DL band plan of 8 Oct 2022, with distance
-// to the beacons, without the news broadcast (10489.855) and emergency traffic
-// (10489.860 MHz).
-inline constexpr std::array<std::pair<double, double>, 3> kSsbRangesHz = {{
+// Ranges of the narrowband transponder (downlink, Hz) the measuring signal may
+// use. The free SSB ranges, the same as in the path checker of plutotrx:
+// AMSAT-DL band plan of 8 Oct 2022, with distance to the beacons, without the
+// news broadcast (10489.855) and emergency traffic (10489.860 MHz). Before them
+// the range for digital modes up to 2700 Hz bandwidth (uplink 2400.080 to
+// 2400.150 MHz).
+inline constexpr std::array<std::pair<double, double>, 4> kSsbRangesHz = {{
+    {10'489'580'000.0, 10'489'650'000.0},
     {10'489'655'000.0, 10'489'740'000.0},
     {10'489'765'000.0, 10'489'845'000.0},
     {10'489'870'000.0, 10'489'985'000.0},
@@ -39,6 +42,9 @@ inline constexpr std::array<std::pair<double, double>, 3> kSsbRangesHz = {{
 inline constexpr double kBeaconWidthHz = 1'600.0;
 // Half the occupied width of the measuring signal plus some air.
 inline constexpr double kSignalReachHz = dsp::pskcal::kOccupiedHz / 2.0 + 250.0;
+// The digital range admits at most this bandwidth.
+inline constexpr double kDigitalMaxBandwidthHz = 2'700.0;
+static_assert(dsp::pskcal::kOccupiedHz <= kDigitalMaxBandwidthHz);
 // The channel listened to before transmitting: the signal plus 250 Hz either side.
 inline constexpr double kChannelWidthHz = 2.0 * kSignalReachHz;
 inline constexpr double kMaxTxS = 10.0;

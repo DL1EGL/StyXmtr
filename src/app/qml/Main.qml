@@ -762,20 +762,20 @@ ApplicationWindow {
                             memories: window.memorySlots
                             // FreeDV calling frequency, while the check box under RADE V2 is set.
                             // A click tunes there and selects RADE.
-                            // Plus the callsigns QTOC-Decode read in the last 5 s, at the
-                            // centre of their measuring signal.
+                            // Plus the callsigns QTOC-Decode read in the last 5 s, on the
+                            // dial frequency of the station (not the signal centre).
                             marks: (window.radio.radeCalling && window.tabAvailable("freedv")
                                     ? [{ key: "freedv", text: "FreeDV", hz: window.radio.radeCallingHz,
                                          tip: "FreeDV  " + Theme.num((window.radio.radeCallingHz / 1e6), 3) + " MHz" }]
                                     : []).concat((window.radio.qtocHeard || []).map(h => ({
-                                        key: "qtoc:" + h.callsign, text: h.callsign, hz: h.hz,
+                                        key: "qtoc:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · QTOC  %2 MHz, C/N0 %3 dBHz").arg(h.callsign)
-                                             .arg(Theme.num(h.hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
+                                             .arg(Theme.num(h.dial_hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
                             onTune: hz => window.radio.setFrequency(hz)
                             onMarkChosen: (key, hz) => {
-                                // A QTOC callsign: to the dial frequency of that station.
+                                // A QTOC callsign sits on the dial frequency of that station.
                                 if (key.startsWith("qtoc:")) {
-                                    window.radio.setFrequency(hz + (window.radio.mode.startsWith("LSB") ? 1500 : -1500))
+                                    window.radio.setFrequency(hz)
                                     return
                                 }
                                 const mode = window.radio.mode

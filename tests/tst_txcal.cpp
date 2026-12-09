@@ -624,6 +624,11 @@ private Q_SLOTS:
         QVERIFY(checkFrequency(10'489'750'000.0, 5'000.0)); // on the middle beacon
         QVERIFY(checkFrequency(10'489'737'000.0, 5'000.0)); // window reaches into the beacon guard
         QVERIFY(checkFrequency(10'489'858'000.0, 200.0));   // news broadcast and emergency traffic
+        // The range for digital modes, uplink 2400.080 to 2400.150 MHz.
+        QVERIFY(!checkFrequency(10'489'615'000.0, 5'000.0));
+        QVERIFY(checkFrequency(10'489'583'000.0, 5'000.0)); // window reaches below 10489.580
+        QVERIFY(checkFrequency(10'489'648'000.0, 5'000.0)); // window reaches into the gap at 10489.650
+        QVERIFY(checkFrequency(10'489'575'000.0, 200.0));   // narrowband digital, below the range
         const auto [low, high] = signalWindow(10'489'700'000.0, 5'000.0);
         QCOMPARE(high - low, 2.0 * (5'000.0 + kSignalReachHz));
     }
