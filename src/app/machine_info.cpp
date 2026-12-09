@@ -341,6 +341,32 @@ void startLoadSampling() {
     takeSample();
 }
 
+std::optional<Load> recentLoad() {
+    const Sampler& s = sampler();
+    const auto process = processCpuSeconds();
+    if (s.timer == nullptr || s.samples.empty() || !process) {
+        return std::nullopt;
+    }
+    const Sample now{double(s.clock.nsecsElapsed()) / 1e9, *process, systemTimes()};
+    // The newest sample at least 10 s old, otherwise the oldest.
+    const Sample* from = &s.samples.front();
+    for (const Sample& sample : s.samples) {
+        if (now.wall - sample.wall >= 10.0) {
+            from = &sample;
+        }
+    }
+    if (now.wall - from->wall < 2.0) {
+        return std::nullopt;
+    }
+    const int threads = std::max(1, int(std::thread::hardware_concurrency()));
+    Load out;
+    out.own = std::max(0.0, (now.process - from->process) / ((now.wall - from->wall) * threads));
+    if (now.system && from->system && now.system->total > from->system->total) {
+        out.all = (now.system->busy - from->system->busy) / (now.system->total - from->system->total);
+    }
+    return out;
+}
+
 QString loadText() {
     Sampler& s = sampler();
     if (s.timer == nullptr) {

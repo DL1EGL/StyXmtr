@@ -1651,6 +1651,16 @@ d'échantillons d'émission arrivent au Pluto, la barre d'état affiche
 s'élargit, même si la réception est propre. Là aussi, une fréquence plus basse
 aide.
 
+Si la fréquence la plus basse de 0,768 MS/s est déjà réglée, il n'y en a pas de
+plus petite. La barre d'état dit alors que l'ordinateur ou la liaison ne suit
+pas, et indique la part de l'ordinateur que StyXmtr utilise en ce moment. En
+survolant le texte, vous voyez aussi la charge de tous les programmes ensemble.
+Si l'ordinateur est chargé, fermez d'autres programmes et réglez le mode
+d'alimentation sur les performances maximales ; un portable, sur secteur. Sinon
+la liaison est en cause : reliez le Pluto directement en USB ou par un réseau
+plus rapide. Un rapport d'erreur (chapitre 15) indique processeur, mémoire et
+charge.
+
 En dessous se trouve **Niveau sans balise**. Sur 2 m, 70 cm, 23 cm et 13 cm,
 aucune balise ne sert de référence. On y applique S9 = −93 dBm selon la
 Recommandation R.1 de l'IARU Région 1. StyXmtr estime le niveau d'entrée à

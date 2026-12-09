@@ -661,6 +661,12 @@ private:
     LinkCheck txLinkCheck_;
     QElapsedTimer linkClock_;
     void checkLink(const QVariantMap& status);
+
+public:
+    // True for the smallest selectable sample rate (0.768 MS/s).
+    static bool smallestRate(double hz);
+
+private:
     QVariantMap health_; // temperatures of AD9361 and Zynq, for the instruments
     QVariantMap beacon_;
     QVariantMap vfo_;

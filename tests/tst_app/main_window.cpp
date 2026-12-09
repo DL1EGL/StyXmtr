@@ -124,6 +124,52 @@ void TstApp::mainWindowRitXitFillFromZero() {
 }
 
 // Squelch as a selection: SQL off, SQL level, SQL voice.
+// Too few samples: above the smallest rate the warning advises a smaller one; at
+// 0.768 MS/s it says the computer or the link does not keep up, with the load.
+void TstApp::mainWindowLinkWarningAtTheSmallestRate() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    QVERIFY(app::Radio::smallestRate(768'000.0));
+    QVERIFY(!app::Radio::smallestRate(1'344'000.0));
+    QVERIFY(!app::Radio::smallestRate(0.0));
+    const auto call = [window](const char* function, const QVariantMap& link, bool tx) {
+        QVariant text;
+        const bool called = QMetaObject::invokeMethod(window, function, Q_RETURN_ARG(QVariant, text),
+                                                      Q_ARG(QVariant, link), Q_ARG(QVariant, tx));
+        return called ? text.toString() : QStringLiteral("(not called)");
+    };
+    QVariantMap link{{QStringLiteral("slow"), true},
+                     {QStringLiteral("measured_hz"), 1'200'000.0},
+                     {QStringLiteral("wanted_hz"), 1'344'000.0},
+                     {QStringLiteral("lowest_rate"), false},
+                     {QStringLiteral("tx_measured_hz"), 700'000.0},
+                     {QStringLiteral("tx_wanted_hz"), 768'000.0},
+                     {QStringLiteral("tx_lowest_rate"), true}};
+    QString text = call("linkText", link, false);
+    QVERIFY2(text.contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
+    QVERIFY2(call("linkHint", link, false).contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
+    // Transmit stream at the smallest rate, load not known yet.
+    text = call("linkText", link, true);
+    QVERIFY2(text.startsWith(QStringLiteral("Senden: Pluto bekommt nur 0,700 von 0,768 MS/s")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("Rechner oder Verbindung kommt nicht nach")), qPrintable(text));
+    QVERIFY2(!text.contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
+    // With the load: own share in the line, both in the hint.
+    link.insert(QStringLiteral("cpu_own"), 0.25);
+    link.insert(QStringLiteral("cpu_all"), 0.6);
+    text = call("linkText", link, true);
+    QVERIFY2(text.contains(QStringLiteral("StyXmtr 25 % des Rechners")), qPrintable(text));
+    const QString hint = call("linkHint", link, true);
+    QVERIFY2(hint.contains(QStringLiteral("kleinste Abtastrate")) && hint.contains(QStringLiteral("25 %")) &&
+                 hint.contains(QStringLiteral("60 %")) && !hint.contains(QStringLiteral("kleinere Abtastrate")),
+             qPrintable(hint));
+    // The radio reports the fields; the sampler runs only in the real program.
+    const QVariantMap real = mainWindow_->radio->link();
+    QVERIFY(real.contains(QStringLiteral("lowest_rate")));
+    QVERIFY(real.contains(QStringLiteral("tx_lowest_rate")));
+}
+
 void TstApp::mainWindowSquelchChoice() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");

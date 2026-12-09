@@ -1,5 +1,6 @@
 #include "app/radio.h"
 #include "app/rigctld_port.h"
+#include "app/machine_info.h"
 #include "dsp/rade.h"
 #include "core/config.h"
 #include "app/audio_devices.h"
@@ -1887,7 +1888,21 @@ QVariantMap Radio::link() const {
     out.insert(QStringLiteral("tx_slow"), txLinkCheck_.slow());
     out.insert(QStringLiteral("tx_measured_hz"), txLinkCheck_.measuredHz());
     out.insert(QStringLiteral("tx_wanted_hz"), txLinkCheck_.wantedHz());
+    // Already at the smallest rate, "choose a smaller rate" leads nowhere: then the
+    // computer or the link does not keep up, and the load tells which.
+    out.insert(QStringLiteral("lowest_rate"), smallestRate(linkCheck_.wantedHz()));
+    out.insert(QStringLiteral("tx_lowest_rate"), smallestRate(txLinkCheck_.wantedHz()));
+    if (const auto load = machine::recentLoad()) {
+        out.insert(QStringLiteral("cpu_own"), load->own);
+        if (load->all) {
+            out.insert(QStringLiteral("cpu_all"), *load->all);
+        }
+    }
     return out;
+}
+
+bool Radio::smallestRate(double hz) {
+    return hz > 0.0 && hz <= kSampleRates.front() + 1.0;
 }
 
 // Does the full sample rate arrive (app/link_check.h)? A service without
@@ -1905,13 +1920,26 @@ void Radio::checkLink(const QVariantMap& status) {
         return std::to_string(check.measuredHz() / 1e6).substr(0, 5) + " von " +
                std::to_string(check.wantedHz() / 1e6).substr(0, 5) + " MS/s";
     };
+    const auto advice = [](const LinkCheck& check) -> std::string {
+        if (!smallestRate(check.wantedHz())) {
+            return "kleinere Abtastrate wählen (Einstellungen > TRX-Steuerung)";
+        }
+        std::string out = "schon die kleinste Abtastrate: Rechner oder Verbindung kommt nicht nach";
+        if (const auto load = machine::recentLoad()) {
+            out += ", StyXmtr " + std::to_string(int(load->own * 100.0 + 0.5)) + " % des Rechners";
+            if (load->all) {
+                out += ", alle Programme " + std::to_string(int(*load->all * 100.0 + 0.5)) + " %";
+            }
+        }
+        return out;
+    };
     bool changed = false;
     if (status.contains(QStringLiteral("rx_samples"))) {
         if (linkCheck_.feed(now, status.value(QStringLiteral("rx_samples")).toLongLong(), rate)) {
             changed = true;
             if (linkCheck_.slow()) {
-                log::warning(kLog, "Verbindung zum Pluto zu langsam: nur " + rates(linkCheck_) +
-                                       " kommen an - kleinere Abtastrate wählen (Einstellungen > TRX-Steuerung)");
+                log::warning(kLog, "Verbindung zum Pluto zu langsam: nur " + rates(linkCheck_) + " kommen an - " +
+                                       advice(linkCheck_));
             } else {
                 log::info(kLog, "Abtastrate kommt wieder vollständig an: " + rates(linkCheck_));
             }
@@ -1923,8 +1951,8 @@ void Radio::checkLink(const QVariantMap& status) {
         if (txLinkCheck_.feed(now, status.value(QStringLiteral("tx_samples")).toLongLong(), rate)) {
             changed = true;
             if (txLinkCheck_.slow()) {
-                log::warning(kLog, "Sendestrom zum Pluto zu langsam: nur " + rates(txLinkCheck_) +
-                                       " kommen an - kleinere Abtastrate wählen (Einstellungen > TRX-Steuerung)");
+                log::warning(kLog, "Sendestrom zum Pluto zu langsam: nur " + rates(txLinkCheck_) + " kommen an - " +
+                                       advice(txLinkCheck_));
             } else {
                 log::info(kLog, "Sendestrom kommt wieder vollständig an: " + rates(txLinkCheck_));
             }

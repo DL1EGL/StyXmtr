@@ -1139,12 +1139,60 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         "È ciò che trasmette il Pluto al 100 % di potenza e di potenza TX-Tune, da −35 a 0 dBm. Se vuoto, vale il valore della configurazione. Se il Pluto è collegato, StyXmtr si ricollega brevemente.",
         "É o que o Pluto emite a 100 % da potência e da potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da configuração. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente."),
     # Connection too slow for the sample rate.
-    "Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen": (
-        "Pluto delivers only %1 of %2 MS/s: choose a lower sample rate",
-        "El Pluto solo entrega %1 de %2 MS/s: elija una frecuencia de muestreo menor",
-        "Le Pluto ne fournit que %1 sur %2 MS/s : choisissez une fréquence d'échantillonnage plus basse",
-        "Il Pluto fornisce solo %1 di %2 MS/s: scelga una frequenza di campionamento più bassa",
-        "O Pluto só entrega %1 de %2 MS/s: escolha uma taxa de amostragem mais baixa"),
+    "Pluto liefert nur %1 von %2 MS/s": (
+        "Pluto delivers only %1 of %2 MS/s",
+        "El Pluto solo entrega %1 de %2 MS/s",
+        "Le Pluto ne fournit que %1 sur %2 MS/s",
+        "Il Pluto fornisce solo %1 di %2 MS/s",
+        "O Pluto só entrega %1 de %2 MS/s"),
+    "Senden: Pluto bekommt nur %1 von %2 MS/s": (
+        "Transmit: Pluto gets only %1 of %2 MS/s",
+        "Transmisión: el Pluto solo recibe %1 de %2 MS/s",
+        "Émission : le Pluto ne reçoit que %1 sur %2 MS/s",
+        "Trasmissione: il Pluto riceve solo %1 di %2 MS/s",
+        "Emissão: o Pluto só recebe %1 de %2 MS/s"),
+    "%1: kleinere Abtastrate wählen": (
+        "%1: choose a lower sample rate",
+        "%1: elija una frecuencia de muestreo menor",
+        "%1 : choisissez une fréquence d'échantillonnage plus basse",
+        "%1: scelga una frequenza di campionamento più bassa",
+        "%1: escolha uma taxa de amostragem mais baixa"),
+    "%1: Rechner oder Verbindung kommt nicht nach": (
+        "%1: computer or link cannot keep up",
+        "%1: el ordenador o el enlace no da abasto",
+        "%1 : l'ordinateur ou la liaison ne suit pas",
+        "%1: il computer o il collegamento non ce la fa",
+        "%1: o computador ou a ligação não acompanha"),
+    "%1: Rechner oder Verbindung kommt nicht nach (StyXmtr %2 % des Rechners)": (
+        "%1: computer or link cannot keep up (StyXmtr %2 % of the computer)",
+        "%1: el ordenador o el enlace no da abasto (StyXmtr %2 % del ordenador)",
+        "%1 : l'ordinateur ou la liaison ne suit pas (StyXmtr %2 % de l'ordinateur)",
+        "%1: il computer o il collegamento non ce la fa (StyXmtr %2 % del computer)",
+        "%1: o computador ou a ligação não acompanha (StyXmtr %2 % do computador)"),
+    "StyXmtr braucht gerade %1 % des Rechners.": (
+        "StyXmtr is using %1 % of the computer right now.",
+        "StyXmtr usa ahora el %1 % del ordenador.",
+        "StyXmtr utilise en ce moment %1 % de l'ordinateur.",
+        "StyXmtr usa in questo momento il %1 % del computer.",
+        "O StyXmtr usa neste momento %1 % do computador."),
+    "StyXmtr braucht gerade %1 % des Rechners, alle Programme zusammen %2 %.": (
+        "StyXmtr is using %1 % of the computer right now, all programs together %2 %.",
+        "StyXmtr usa ahora el %1 % del ordenador, todos los programas juntos el %2 %.",
+        "StyXmtr utilise en ce moment %1 % de l'ordinateur, tous les programmes ensemble %2 %.",
+        "StyXmtr usa in questo momento il %1 % del computer, tutti i programmi insieme il %2 %.",
+        "O StyXmtr usa neste momento %1 % do computador, todos os programas juntos %2 %."),
+    "Schon die kleinste Abtastrate ist eingestellt. Dann kommt entweder der Rechner nicht nach, oder die Verbindung zum Pluto stockt.": (
+        "The smallest sample rate is already set. Then either the computer cannot keep up, or the link to the Pluto stalls.",
+        "Ya está ajustada la frecuencia de muestreo más baja. Entonces o el ordenador no da abasto, o el enlace con el Pluto se atasca.",
+        "La fréquence d'échantillonnage la plus basse est déjà réglée. Alors soit l'ordinateur ne suit pas, soit la liaison avec le Pluto se bloque.",
+        "È già impostata la frequenza di campionamento più bassa. Allora o il computer non ce la fa, o il collegamento con il Pluto si inceppa.",
+        "Já está definida a taxa de amostragem mais baixa. Então ou o computador não acompanha, ou a ligação ao Pluto encrava."),
+    "Ist der Rechner stark ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf Höchstleistung, bei einem Laptop am Netz. Sonst binden Sie den Pluto direkt per USB oder über ein schnelleres Netz an. Ein Fehlerbericht (Einstellungen > Fehlerbericht) nennt Prozessor und Last.": (
+        "If the computer is heavily loaded, close other programs and set the power plan to best performance, with a laptop on mains power. Otherwise connect the Pluto directly by USB or through a faster network. A problem report (Settings > Problem report) names processor and load.",
+        "Si el ordenador está muy cargado, cierre otros programas y ponga el plan de energía en máximo rendimiento, con un portátil enchufado a la red. Si no, conecte el Pluto directamente por USB o por una red más rápida. Un informe de errores (Ajustes > Informe de errores) indica procesador y carga.",
+        "Si l'ordinateur est très chargé, fermez d'autres programmes et réglez le mode d'alimentation sur les performances maximales, avec un portable sur secteur. Sinon reliez le Pluto directement en USB ou par un réseau plus rapide. Un rapport d'erreur (Paramètres > Rapport d'erreur) indique le processeur et la charge.",
+        "Se il computer è molto carico, chiuda altri programmi e imposti il risparmio energetico su prestazioni elevate, con un portatile collegato alla rete. Altrimenti colleghi il Pluto direttamente via USB o tramite una rete più veloce. Una segnalazione errori (Impostazioni > Segnalazione errori) indica processore e carico.",
+        "Se o computador estiver muito carregado, feche outros programas e ponha o plano de energia em alto desempenho, com um portátil ligado à corrente. Caso contrário, ligue o Pluto diretamente por USB ou por uma rede mais rápida. Um relatório de erros (Definições > Relatório de erros) indica processador e carga."),
     "Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.": (
         "The link to the Pluto cannot keep up with this sample rate. Samples are missing between the blocks: the audio drops out and the beacon does not lock. Choose a lower sample rate under Settings > TRX control, or connect the Pluto through a faster link.",
         "La conexión con el Pluto no da abasto con esta frecuencia de muestreo. Faltan muestras entre los bloques: el audio se corta y la baliza no se engancha. Elija una frecuencia de muestreo menor en Ajustes > Control del TRX, o conecte el Pluto por una vía más rápida.",
@@ -1696,7 +1744,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "SQL-Schwelle": ("SQL threshold", "Umbral SQL", "Seuil SQL", "Soglia SQL", "Limiar SQL"),
     "SQL-Pegel: öffnet, sobald das Signal genug über dem Rauschen liegt. SQL-Voice: öffnet nur, wenn jemand spricht; ein Träger oder Rauschen bleibt stumm.": ("SQL Level: opens as soon as the signal is far enough above the noise. SQL Voice: opens only when someone speaks; a carrier or noise stays muted.", "SQL nivel: abre en cuanto la señal está lo bastante por encima del ruido. SQL voz: abre solo cuando alguien habla; una portadora o el ruido siguen en silencio.", "SQL niveau : s'ouvre dès que le signal dépasse assez le bruit. SQL voix : ne s'ouvre que si quelqu'un parle ; une porteuse ou le bruit restent muets.", "SQL livello: si apre appena il segnale supera abbastanza il rumore. SQL voce: si apre solo quando qualcuno parla; una portante o il rumore restano muti.", "SQL nível: abre assim que o sinal fica suficientemente acima do ruído. SQL voz: só abre quando alguém fala; uma portadora ou o ruído ficam mudos."),
     # TX stream too slow
-    "Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen": ("Transmit: Pluto gets only %1 of %2 MS/s: choose a lower sample rate", "Transmisión: el Pluto solo recibe %1 de %2 MS/s: elija una frecuencia de muestreo menor", "Émission : le Pluto ne reçoit que %1 sur %2 MS/s : choisissez une fréquence d'échantillonnage plus basse", "Trasmissione: il Pluto riceve solo %1 di %2 MS/s: scelga una frequenza di campionamento più bassa", "Emissão: o Pluto só recebe %1 de %2 MS/s: escolha uma taxa de amostragem mais baixa"),
     "Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.": ("The transmit stream to the Pluto cannot keep up with this sample rate. Samples are missing: the transmit signal breaks up and gets wide, even if reception works well. Choose a lower sample rate under Settings > TRX control, or connect the Pluto through a faster link.", "El flujo de transmisión hacia el Pluto no da abasto con esta frecuencia de muestreo. Faltan muestras: la señal transmitida se corta y se ensancha, aunque la recepción funcione bien. Elija una frecuencia de muestreo menor en Ajustes > Control del TRX, o conecte el Pluto con un enlace más rápido.", "Le flux d'émission vers le Pluto ne suit pas cette fréquence d'échantillonnage. Des échantillons manquent : le signal émis se coupe et s'élargit, même si la réception fonctionne bien. Choisissez une fréquence d'échantillonnage plus basse sous Paramètres > Contrôle TRX, ou reliez le Pluto par une liaison plus rapide.", "Il flusso di trasmissione verso il Pluto non regge questa frequenza di campionamento. Mancano campioni: il segnale trasmesso si interrompe e si allarga, anche se la ricezione funziona bene. Scelga una frequenza di campionamento più bassa in Impostazioni > Controllo TRX, oppure colleghi il Pluto con un collegamento più veloce.", "O fluxo de emissão para o Pluto não aguenta esta taxa de amostragem. Faltam amostras: o sinal emitido falha e alarga, mesmo que a receção funcione bem. Escolha uma taxa de amostragem mais baixa em Definições > Controlo do TRX, ou ligue o Pluto por uma ligação mais rápida."),
     # Squelch like RIT/XIT
     "Voice": ("Voice", "Voz", "Voix", "Voce", "Voz"),

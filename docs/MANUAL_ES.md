@@ -443,13 +443,13 @@ blanco, y las curvas pasan a naranja. *Spectravue* procede del programa SDR del 
 ya está en la cascada.
 
 Cada esquema de colores fija también cómo dibuja StyXmtr el área bajo la curva
-del espectro. En un esquema propio lo eliges en *Ajustes > Esquemas de color*,
-en **Área**, y lo guardas con *Guardar*, igual que los colores. *Degradado*
+del espectro. En un esquema propio lo elige en *Ajustes > Esquemas de color*,
+en **Área**, y lo guarda con *Guardar*, igual que los colores. *Degradado*
 dibuja del color de la curva, intenso en el nivel de ruido y pálido hacia el
 borde inferior. Así dibujan también los esquemas integrados. *Uniforme* rellena
 el área con la misma intensidad en todas partes. *Solo línea* omite el área y
-dibuja solo la curva. Vale para el bandscope y la vista de detalle. Si quieres
-un esquema integrado con otra área, crea una copia con *Nuevo*. En el archivo
+dibuja solo la curva. Vale para el bandscope y la vista de detalle. Si quiere
+un esquema integrado con otra área, cree una copia con *Nuevo*. En el archivo
 del esquema la elección figura como `"fill"` con `gradient`, `solid` o `line`.
 Si falta el campo, como en un esquema de SDR++, vale el degradado.
 
@@ -1591,6 +1591,15 @@ StyXmtr mide el flujo de transmisión del mismo modo. Si al Pluto llegan muy
 pocas muestras de transmisión, la barra de estado muestra *Transmisión: el
 Pluto solo recibe …*. La señal transmitida se corta entonces y se ensancha,
 aunque la recepción vaya bien. También aquí ayuda una frecuencia menor.
+
+Si ya está ajustada la frecuencia más baja de 0,768 MS/s, no hay otra menor. La
+barra de estado dice entonces que el ordenador o el enlace no da abasto, e
+indica cuánto del ordenador usa StyXmtr en ese momento. Al pasar el ratón por
+encima aparece también la carga de todos los programas juntos. Si el ordenador
+está cargado, cierre otros programas y ponga el plan de energía en máximo
+rendimiento; un portátil, enchufado a la red. Si no, la causa es el enlace:
+conecte el Pluto directamente por USB o por una red más rápida. Un informe de
+errores (capítulo 15) indica procesador, memoria y carga.
 
 Debajo está **Nivel sin baliza**. En 2 m, 70 cm, 23 cm y 13 cm no hay baliza
 que sirva de referencia. Allí rige S9 = −93 dBm según la Recomendación R.1 de

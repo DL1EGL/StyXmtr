@@ -1542,6 +1542,15 @@ reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The
 transmit signal then breaks up and gets wide, even while reception is clean.
 A lower rate helps here too.
 
+If the smallest rate of 0.768 MS/s is already set, there is no smaller one.
+The status bar then says that the computer or the link cannot keep up, and
+shows how much of the computer StyXmtr is using right now. Hover over it to see
+the load of all programs together as well. If the computer is busy, close other
+programs and set the power plan to best performance, and run a laptop on mains
+power. Otherwise the link is the cause: connect the Pluto directly by USB or
+through a faster network. A problem report (chapter 15) names processor, memory
+and load.
+
 Below that is **Level without beacon**. On 2 m, 70 cm, 23 cm and 13 cm there
 is no beacon to serve as reference. There S9 = −93 dBm according to
 Recommendation R.1 of IARU Region 1. StyXmtr estimates the input level from

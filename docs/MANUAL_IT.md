@@ -446,13 +446,13 @@ bianco, e le curve diventano arancioni. *Spectravue* viene dal programma SDR omo
 nella cascata.
 
 Ogni schema di colori stabilisce anche come StyXmtr disegna l'area sotto la
-curva dello spettro. Per uno schema proprio lo scegli in *Impostazioni > Schemi
-di colori* alla voce **Area** e lo salvi con *Salva*, come i colori. *Sfumatura*
+curva dello spettro. Per uno schema proprio lo sceglie in *Impostazioni > Schemi
+di colori* alla voce **Area** e lo salva con *Salva*, come i colori. *Sfumatura*
 disegna nel colore della curva, intensa al livello del rumore, pallida verso il
 bordo inferiore. Così disegnano anche gli schemi integrati. *Uniforme* riempie
 l'area ovunque con la stessa intensità. *Solo linea* toglie l'area e disegna
-solo la curva. Vale per il bandscope e per la vista di dettaglio. Se vuoi uno
-schema integrato con un'altra area, crea una copia con *Nuovo*. Nel file dello
+solo la curva. Vale per il bandscope e per la vista di dettaglio. Se vuole uno
+schema integrato con un'altra area, crei una copia con *Nuovo*. Nel file dello
 schema la scelta compare come `"fill"` con `gradient`, `solid` o `line`. Se il
 campo manca, come in uno schema di SDR++, vale la sfumatura.
 
@@ -1588,6 +1588,16 @@ arrivano troppo pochi campioni di trasmissione, la barra di stato mostra
 *Trasmissione: il Pluto riceve solo …*. Il segnale trasmesso allora si
 interrompe e si allarga, anche se la ricezione è pulita. Anche qui aiuta una
 frequenza più bassa.
+
+Se è già impostata la frequenza più bassa di 0,768 MS/s, non ce n'è una minore.
+La barra di stato dice allora che il computer o il collegamento non ce la fa, e
+indica quanto del computer usa StyXmtr in quel momento. Passando sopra con il
+mouse compare anche il carico di tutti i programmi insieme. Se il computer è
+carico, chiuda altri programmi e imposti il risparmio energetico su prestazioni
+elevate; un portatile, collegato alla rete. Altrimenti la causa è il
+collegamento: colleghi il Pluto direttamente via USB o tramite una rete più
+veloce. Una segnalazione errori (capitolo 15) indica processore, memoria e
+carico.
 
 Sotto c'è **Livello senza faro**. Su 2 m, 70 cm, 23 cm e 13 cm non c'è un
 faro come riferimento. Lì vale S9 = −93 dBm secondo la Raccomandazione R.1

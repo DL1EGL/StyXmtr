@@ -368,6 +368,7 @@ private Q_SLOTS:
     void mainWindowMeterAndButtons();
     void mainWindowRitXitFillFromZero();
     void mainWindowSquelchChoice();
+    void mainWindowLinkWarningAtTheSmallestRate();
     void mainWindowColumnsFitAtStartSize();
     void mainWindowBeaconSyncTab();
     void mainWindowVoiceKeyerRows();

@@ -432,13 +432,13 @@ branco, e as curvas ficam laranja. *Spectravue* vem do programa SDR com o mesmo 
 na cascata.
 
 Cada esquema de cores define também como o StyXmtr desenha a área sob a curva
-do espetro. Num esquema próprio escolhes isso em *Definições > Esquemas de
-cores*, em **Área**, e guardas com *Guardar*, como as cores. *Gradiente*
+do espetro. Num esquema próprio escolhe isso em *Definições > Esquemas de
+cores*, em **Área**, e guarda com *Guardar*, como as cores. *Gradiente*
 desenha na cor da curva, intenso no nível de ruído, pálido em direção à margem
 inferior. Os esquemas integrados também desenham assim. *Uniforme* preenche a
 área com a mesma intensidade em todo o lado. *Só linha* omite a área e desenha
-apenas a curva. Vale para o bandscope e para a vista de detalhe. Se quiseres um
-esquema integrado com outra área, cria uma cópia com *Novo*. No ficheiro do
+apenas a curva. Vale para o bandscope e para a vista de detalhe. Se quiser um
+esquema integrado com outra área, crie uma cópia com *Novo*. No ficheiro do
 esquema a escolha fica como `"fill"` com `gradient`, `solid` ou `line`. Se o
 campo faltar, como num esquema do SDR++, vale o gradiente.
 
@@ -1557,6 +1557,15 @@ O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
 demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
 Pluto só recebe …*. O sinal emitido falha então e alarga, mesmo que a receção
 esteja limpa. Também aqui ajuda uma taxa mais baixa.
+
+Se já estiver definida a taxa mais baixa de 0,768 MS/s, não há outra menor. A
+barra de estado diz então que o computador ou a ligação não acompanha, e indica
+quanto do computador o StyXmtr usa nesse momento. Ao passar o rato por cima
+aparece também a carga de todos os programas juntos. Se o computador estiver
+carregado, feche outros programas e ponha o plano de energia em alto
+desempenho; um portátil, ligado à corrente. Caso contrário, a causa é a
+ligação: ligue o Pluto diretamente por USB ou por uma rede mais rápida. Um
+relatório de erros (capítulo 15) indica processador, memória e carga.
 
 Por baixo está **Nível sem farol**. Em 2 m, 70 cm, 23 cm e 13 cm não há farol
 que sirva de referência. Aí vale S9 = −93 dBm segundo a Recomendação R.1 da

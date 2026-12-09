@@ -40,6 +40,15 @@ std::optional<SystemTimes> systemTimes();
 // Starts the sampler (GUI process only; idempotent).
 void startLoadSampling();
 
+// Load over roughly the last 10 s, as shares of the whole machine (0..1):
+// StyXmtr itself and all programs (if known). Empty without running sampler or
+// before 2 s of history.
+struct Load {
+    double own = 0.0;
+    std::optional<double> all;
+};
+std::optional<Load> recentLoad();
+
 // The text lines about load for the report; without running sampler a note.
 QString loadText();
 

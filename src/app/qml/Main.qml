@@ -116,6 +116,35 @@ ApplicationWindow {
         return m.plus_db > 0 ? "S9+" + m.plus_db : "S" + Math.round(m.s)
     }
     // State of the beacon correction in one line.
+    // The warning when the sample rate does not arrive completely (tx: the
+    // transmit stream). At the smallest rate a smaller one does not exist: then the
+    // computer or the link does not keep up, and the load says which.
+    function linkText(link, tx) {
+        const msps = hz => Theme.num(hz / 1e6, 3)
+        const measured = msps(tx ? link.tx_measured_hz : link.measured_hz)
+        const wanted = msps(tx ? link.tx_wanted_hz : link.wanted_hz)
+        const head = tx ? qsTr("Senden: Pluto bekommt nur %1 von %2 MS/s").arg(measured).arg(wanted)
+                        : qsTr("Pluto liefert nur %1 von %2 MS/s").arg(measured).arg(wanted)
+        if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
+            return qsTr("%1: kleinere Abtastrate wählen").arg(head)
+        if (link.cpu_own === undefined)
+            return qsTr("%1: Rechner oder Verbindung kommt nicht nach").arg(head)
+        return qsTr("%1: Rechner oder Verbindung kommt nicht nach (StyXmtr %2 % des Rechners)")
+                   .arg(head).arg(Theme.num(link.cpu_own * 100, 0))
+    }
+    function linkHint(link, tx) {
+        if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
+            return tx ? qsTr("Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+                      : qsTr("Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+        const load = link.cpu_own === undefined ? ""
+                   : " " + (link.cpu_all === undefined
+                            ? qsTr("StyXmtr braucht gerade %1 % des Rechners.").arg(Theme.num(link.cpu_own * 100, 0))
+                            : qsTr("StyXmtr braucht gerade %1 % des Rechners, alle Programme zusammen %2 %.")
+                                  .arg(Theme.num(link.cpu_own * 100, 0)).arg(Theme.num(link.cpu_all * 100, 0)))
+        return qsTr("Schon die kleinste Abtastrate ist eingestellt. Dann kommt entweder der Rechner nicht nach, oder die Verbindung zum Pluto stockt.")
+               + load + " "
+               + qsTr("Ist der Rechner stark ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf Höchstleistung, bei einem Laptop am Netz. Sonst binden Sie den Pluto direkt per USB oder über ein schnelleres Netz an. Ein Fehlerbericht (Einstellungen > Fehlerbericht) nennt Prozessor und Last.")
+    }
     function beaconText(b) {
         if (b.lock === undefined) {
             return ""
@@ -2067,13 +2096,11 @@ ApplicationWindow {
                     visible: !!link.slow
                     color: Theme.warnStrong
                     font.pixelSize: 12
-                    function msps(hz) { return Theme.num(hz / 1e6, 3) }
-                    text: visible ? qsTr("Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen")
-                                        .arg(msps(link.measured_hz)).arg(msps(link.wanted_hz)) : ""
+                    text: visible ? window.linkText(link, false) : ""
                     HoverHandler { id: linkHover }
                     ToolTip.visible: linkHover.hovered
                     ToolTip.delay: 300
-                    ToolTip.text: qsTr("Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+                    ToolTip.text: window.linkHint(link, false)
                 }
                 // The same for the transmit stream: if too few transmit samples reach
                 // the Pluto, the transmit signal breaks up and becomes wide.
@@ -2083,13 +2110,11 @@ ApplicationWindow {
                     visible: !!link.tx_slow
                     color: Theme.warnStrong
                     font.pixelSize: 12
-                    function msps(hz) { return Theme.num(hz / 1e6, 3) }
-                    text: visible ? qsTr("Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen")
-                                        .arg(msps(link.tx_measured_hz)).arg(msps(link.tx_wanted_hz)) : ""
+                    text: visible ? window.linkText(link, true) : ""
                     HoverHandler { id: txLinkHover }
                     ToolTip.visible: txLinkHover.hovered
                     ToolTip.delay: 300
-                    ToolTip.text: qsTr("Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+                    ToolTip.text: window.linkHint(link, true)
                 }
                 Label {
                     objectName: "beaconText"

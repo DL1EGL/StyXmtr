@@ -1592,6 +1592,15 @@ an, steht in der Fußzeile *Senden: Pluto bekommt nur …*. Das Sendesignal rei�
 dann und wird breit, auch wenn der Empfang sauber läuft. Auch hier hilft eine
 kleinere Rate.
 
+Steht schon die kleinste Rate von 0,768 MS/s, gibt es keine kleinere mehr. Die
+Fußzeile sagt dann, dass der Rechner oder die Verbindung nicht nachkommt, und
+nennt, wie viel vom Rechner StyXmtr gerade braucht. Fahren Sie mit der Maus
+darauf, steht dort auch die Last aller Programme zusammen. Ist der Rechner
+ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf
+Höchstleistung, einen Laptop betreiben Sie am Netz. Sonst liegt es an der
+Verbindung: Binden Sie den Pluto direkt per USB oder über ein schnelleres Netz
+an. Ein Fehlerbericht (Kapitel 15) nennt Prozessor, Arbeitsspeicher und Last.
+
 Darunter steht **Pegel ohne Bake**. Auf 2 m, 70 cm, 23 cm und 13 cm fehlt die
 Bake als Bezug. Dort gilt S9 = −93 dBm nach der Empfehlung R.1 der IARU
 Region 1. Den Pegel am Eingang schätzt StyXmtr aus der HF-Verstärkung und
