@@ -6,6 +6,7 @@
 #include <QMap>
 
 #include <cmath>
+#include <cstdint>
 #include <random>
 #include <stdexcept>
 
@@ -62,13 +63,23 @@ dsp::CVec render(const Scene& scene) {
         }
         power /= double(base.size());
         const double amplitude = std::sqrt(std::pow(10.0, e.cn0DbHz / 10.0) / kRate / power);
-        const auto start = std::size_t(e.startS * kRate);
+        // Signed: an echo of an earlier run may start before the capture, and
+        // only its tail lies in it. A negative double cast to size_t is
+        // undefined (0 on ARM, huge on x86).
+        const auto start = std::int64_t(std::floor(e.startS * kRate));
         double drift = 0.0;
-        for (std::size_t i = 0; i < base.size() && start + i < count; ++i) {
+        for (std::size_t i = 0; i < base.size(); ++i) {
             drift += e.phaseNoiseRad * n(gen);
-            const double t = double(start + i) / kRate;
-            x[start + i] += amplitude * base[i] *
-                            std::polar(1.0, 2.0 * kPi * (scene.expectedHz + e.offsetHz) * t + drift);
+            const std::int64_t at = start + std::int64_t(i);
+            if (at < 0) {
+                continue;
+            }
+            if (at >= std::int64_t(count)) {
+                break;
+            }
+            const double t = double(at) / kRate;
+            x[std::size_t(at)] += amplitude * base[i] *
+                                  std::polar(1.0, 2.0 * kPi * (scene.expectedHz + e.offsetHz) * t + drift);
         }
     }
     if (scene.carrier) {
