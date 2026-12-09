@@ -764,7 +764,11 @@ il trasmettitore è calibrato.
 
 Se StyXmtr non trova l'eco, la riga ne dà il motivo e non c'è proposta. Di
 solito la potenza TX-Tune è troppo bassa, il canale è occupato oppure lo
-scostamento supera 5 kHz.
+scostamento supera 5 kHz. Un eco debole non deve arrivare senza errori: StyXmtr
+confronta gli 80 bit con ciò che ha inviato, e bastano 64 corrispondenze. Un
+segnale estraneo ne indovina in media solo 40. Il Pluto deve comunque erogare
+abbastanza potenza. Con un'uscita di circa −19 dBm l'eco era proprio al limite
+in una stazione.
 
 ### 7.2 Sezione Trasmissione
 

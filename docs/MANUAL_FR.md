@@ -779,8 +779,12 @@ contrôle avec le nouvel offset. Si l'écart reste à 5 Hz ou moins, la ligne pa
 au vert et l'émetteur est étalonné.
 
 Si StyXmtr ne trouve pas d'écho, la ligne donne la raison et il n'y a pas de
-proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal
-est occupé ou l'écart dépasse 5 kHz.
+proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal est
+occupé ou l'écart dépasse 5 kHz. Un écho faible n'a pas besoin d'arriver sans
+erreur : StyXmtr compare les 80 bits à ce qu'il a envoyé, et 64 concordances
+suffisent. Un signal étranger n'en atteint que 40 en moyenne. Le Pluto doit tout
+de même fournir assez de puissance. Avec une sortie d'environ −19 dBm, l'écho
+était juste à la limite dans une station.
 
 ### 7.2 Section Émission
 

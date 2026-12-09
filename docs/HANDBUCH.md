@@ -759,7 +759,11 @@ einen Kontrolllauf mit dem neuen Offset. Bleibt dabei eine Ablage von höchstens
 
 Findet StyXmtr kein Echo, steht der Grund in der Zeile, und es gibt keinen
 Vorschlag. Meist ist Tune-PWR zu klein, der Kanal belegt oder die Ablage größer
-als 5 kHz.
+als 5 kHz. Ein schwaches Echo muss nicht fehlerfrei ankommen: StyXmtr vergleicht
+die 80 Bits mit dem, was es gesendet hat, und 64 Treffer genügen. Ein fremdes
+Signal trifft im Mittel nur 40. Der Pluto muss trotzdem genug Leistung abgeben.
+Mit einer Ausgangsleistung um −19 dBm lag das Echo an einer Station gerade an
+der Grenze.
 
 ### 7.2 Bereich Senden
 

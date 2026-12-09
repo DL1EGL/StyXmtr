@@ -761,7 +761,11 @@ menos, la línea se pone verde y el transmisor queda calibrado.
 
 Si StyXmtr no encuentra eco, la línea da el motivo y no hay propuesta. Lo
 habitual es que la potencia TX-Tune sea demasiado baja, que el canal esté
-ocupado o que la desviación supere 5 kHz.
+ocupado o que la desviación supere 5 kHz. Un eco débil no tiene que llegar sin
+errores: StyXmtr compara los 80 bits con lo que envió, y bastan 64 aciertos. Una
+señal ajena acierta de media solo 40. Aun así, el Pluto tiene que dar potencia
+suficiente. Con una salida de unos −19 dBm, el eco quedó justo en el límite en
+una estación.
 
 ### 7.2 Sección Transmisión
 

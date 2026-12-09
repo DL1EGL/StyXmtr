@@ -95,7 +95,10 @@ struct PskEchoOptions {
     double txStartS = 0.0;
     double delayMinS = 0.1;
     double delayMaxS = 3.0;
-    double minProminenceDb = 6.0;  // coarse correlation peak above the median
+    // Coarse correlation peak above the median. Low on purpose: preamble and
+    // sync, then the comparison of the payload with what was sent, keep noise
+    // and other stations out (tests/tst_txcal.cpp, weakEchoSweep).
+    double minProminenceDb = 5.0;
     double maxSpreadHz = 2.0;      // the four quarters of the preamble may differ this much
 };
 
@@ -111,6 +114,10 @@ struct PskEchoResult {
     double cn0DbHz = 0.0;     // carrier to noise density of the echo
     std::string callsign;     // as read from the echo
     int run = -1;
+    // How many of the 80 payload bits agree with what was sent (best of the
+    // coherent and the differential reading); -1 before the payload.
+    int payloadMatches = -1;
+    bool payloadByCrc = false; // read with a valid CRC, not only compared
 };
 
 PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& options);

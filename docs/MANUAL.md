@@ -735,9 +735,12 @@ and it applies at once. Right after that StyXmtr starts a check run with the new
 offset by itself. If the deviation stays at 5 Hz or less, the line turns green
 and the transmitter is calibrated.
 
-If StyXmtr finds no echo, the line gives the reason and there is no
-suggestion. Usually the tune power is too low, the channel is busy or the
-deviation is more than 5 kHz.
+If StyXmtr finds no echo, the line gives the reason and there is no suggestion.
+Usually the tune power is too low, the channel is busy or the deviation is more
+than 5 kHz. A weak echo need not arrive without errors: StyXmtr compares the
+80 bits with what it sent, and 64 hits are enough. A foreign signal hits only
+40 on average. The Pluto still has to put out enough power. With an output
+around −19 dBm the echo was right at the limit at one station.
 
 ### 7.2 Transmit section
 

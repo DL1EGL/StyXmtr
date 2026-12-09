@@ -226,6 +226,10 @@ constexpr double kSegmentHalfHz = 1'000.0;
 constexpr int kWindowBlocks = kPreamblePeriods;
 constexpr int kWindowStep = kPreamblePeriods / 4;
 constexpr double kMinSyncScore = 0.5;
+// A weak echo is not read but compared with the payload that was sent: this
+// many of the 80 bits must agree. Another station's frame, or noise, agrees in
+// about 40 (standard deviation 4.5), so 64 is more than five sigma away.
+constexpr int kMinPayloadMatches = 64;
 
 std::string hz(double value, int digits = 1) {
     return numtext::fixed(value, digits) + " Hz";
@@ -543,7 +547,8 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
     r.offsetHz = coarse.frequencyHz - o.expectedHz;
     if (!(coarse.prominenceDb >= o.minProminenceDb)) {
         return refuse(r, "Kein Echo gefunden: Korrelation " + numtext::fixed(coarse.prominenceDb, 1) +
-                             " dB über dem Rauschen, verlangt sind " + numtext::fixed(o.minProminenceDb, 0) + " dB");
+                             " dB über dem Rauschen, verlangt sind " + numtext::fixed(o.minProminenceDb, 0) +
+                             " dB. Mehr Tune-PWR hilft.");
     }
 
     // 2. Symbols at the best code phase (one sample either side tried as well).
@@ -690,16 +695,35 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
     for (int i = 0; i < kPayloadBits; ++i) {
         differentialBits.push_back(e[std::size_t(bestQ + kSyncPeriods + i)] < 0.0 ? 1 : 0);
     }
+    const std::string expected = normalizeCallsign(o.callsign);
+    {
+        const std::vector<std::uint8_t> sent = payloadBits(expected, o.run);
+        const auto matches = [&](const std::vector<std::uint8_t>& bits) {
+            int n = 0;
+            for (std::size_t i = 0; i < sent.size() && i < bits.size(); ++i) {
+                n += bits[i] == sent[i] ? 1 : 0;
+            }
+            return n;
+        };
+        r.payloadMatches = std::max(matches(coherentBits), matches(differentialBits));
+    }
     std::optional<Payload> payload = parsePayload(coherentBits);
     if (!payload) {
         payload = parsePayload(differentialBits);
     }
+    r.payloadByCrc = payload.has_value();
     if (!payload) {
-        return refuse(r, "Rufzeichen im Echo nicht lesbar (CRC falsch)");
+        // Too weak to read without errors: compared with what was sent instead.
+        if (r.payloadMatches < kMinPayloadMatches) {
+            return refuse(r, "Rufzeichen im Echo nicht lesbar: " + std::to_string(r.payloadMatches) + " von " +
+                                 std::to_string(kPayloadBits) + " Bits passen, verlangt sind " +
+                                 std::to_string(kMinPayloadMatches) + ", C/N0 " + numtext::fixed(r.cn0DbHz, 0) +
+                                 " dBHz. Mehr Tune-PWR hilft.");
+        }
+        payload = Payload{expected, o.run & 0x0F};
     }
     r.callsign = payload->callsign;
     r.run = payload->run;
-    const std::string expected = normalizeCallsign(o.callsign);
     if (payload->callsign != expected) {
         return refuse(r, "Im Echo steht „" + payload->callsign + "“ statt „" + expected + "“");
     }

@@ -317,6 +317,77 @@ private Q_SLOTS:
         }
     }
 
+    // Too weak to read without errors, but recognised by comparing the payload
+    // with what was sent; another callsign is not recognised at the same level.
+    void weakEchoIsRecognisedByComparison() {
+        int compared = 0;
+        for (unsigned seed = 1; seed <= 8; ++seed) {
+            Scene scene;
+            scene.seed = 300 + seed;
+            scene.echoes.push_back({1.0, 432.1, 19.0});
+            const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+            if (r.found) {
+                QVERIFY(r.payloadMatches >= 64);
+                QCOMPARE(r.callsign, std::string(kCall));
+                QVERIFY2(std::abs(r.offsetHz - 432.1) < 1.0, qPrintable(QString::number(r.offsetHz)));
+                compared += r.payloadByCrc ? 0 : 1;
+            } else {
+                QVERIFY(r.payloadMatches < 64);
+            }
+            auto other = options(scene);
+            other.callsign = "DK0SB";
+            const auto o = dsp::findPskEcho(render(scene), kRate, other);
+            QVERIFY(!o.found);
+        }
+        QVERIFY(compared >= 2);
+    }
+
+    // Measuring aid, only with STYXMTR_TXCAL_SWEEP (value: the threshold in dB): how often the frame is
+    // found, read by CRC or recognised by comparison at low C/N0.
+    void weakEchoSweep() {
+        if (qEnvironmentVariableIsEmpty("STYXMTR_TXCAL_SWEEP")) {
+            QSKIP("measuring aid");
+        }
+        for (double cn0 : {22.0, 20.0, 19.0, 18.0, 17.0, 16.0, 15.0, 14.0}) {
+            int found = 0, crc = 0, compared = 0, coarse = 0;
+            double prom = 0.0;
+            for (unsigned seed = 1; seed <= 12; ++seed) {
+                Scene scene;
+                scene.seed = seed * 7 + unsigned(cn0);
+                scene.echoes.push_back({1.0, -1'234.5, cn0});
+                auto o = options(scene);
+                o.minProminenceDb = qEnvironmentVariable("STYXMTR_TXCAL_SWEEP").toDouble();
+                const auto r = dsp::findPskEcho(render(scene), kRate, o);
+                prom += r.prominenceDb;
+                coarse += r.payloadMatches >= 0 ? 1 : 0;
+                found += r.found ? 1 : 0;
+                crc += r.found && r.payloadByCrc ? 1 : 0;
+                compared += r.found && !r.payloadByCrc ? 1 : 0;
+            }
+            qInfo("%.0f dBHz: prominence %.1f dB, frame %d/12, found %d (crc %d, compared %d)", cn0, prom / 12.0,
+                  coarse, found, crc, compared);
+        }
+        // False alarms: noise alone, and a strong frame of another callsign.
+        int falseNoise = 0, falseOther = 0, framesNoise = 0;
+        for (unsigned seed = 1; seed <= 40; ++seed) {
+            Scene scene;
+            scene.seed = 1000 + seed;
+            auto o = options(scene);
+            o.minProminenceDb = qEnvironmentVariable("STYXMTR_TXCAL_SWEEP").toDouble();
+            const auto r = dsp::findPskEcho(render(scene), kRate, o);
+            falseNoise += r.found ? 1 : 0;
+            framesNoise += r.payloadMatches >= 0 ? 1 : 0;
+            Scene other = scene;
+            other.echoes.push_back({1.0, 777.0, 20.0});
+            auto oo = options(other);
+            oo.minProminenceDb = o.minProminenceDb;
+            oo.callsign = "DK0SB";
+            falseOther += dsp::findPskEcho(render(other), kRate, oo).found ? 1 : 0;
+        }
+        qInfo("noise: frames %d/40, found %d/40; other callsign at 20 dBHz found %d/40", framesNoise, falseNoise,
+              falseOther);
+    }
+
     void searchesTheWholeWindow() {
         for (double off : {-4'950.0, -1'000.0, 0.0, 999.9, 3'210.0, 4'950.0}) {
             Scene scene;

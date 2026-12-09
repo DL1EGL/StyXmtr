@@ -272,13 +272,18 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             s.set("delay_s", Value::number(out.echo.delayS));
             s.set("cn0_db_hz", Value::number(out.echo.cn0DbHz));
             s.set("callsign_heard", Value::string(out.echo.callsign));
+            s.set("payload_matches", Value::integer(out.echo.payloadMatches));
+            s.set("payload_by_crc", Value::boolean(out.echo.payloadByCrc));
             s.set("suggested_offset_hz", out.ok ? Value::number(out.suggestedOffsetHz) : Value::null());
             s.set("notes", listOf(out.notes));
         }
         log::info(log::kRig, out.ok ? "TX-Abgleich: Ablage " + numtext::fixed(out.echo.offsetHz, 1) + " Hz, C/N0 " +
                                           numtext::fixed(out.echo.cn0DbHz, 1) + " dBHz, Laufzeit " +
                                           numtext::fixed(out.echo.delayS, 2) + " s, vorgeschlagener TX-Offset " +
-                                          numtext::fixed(out.suggestedOffsetHz, 0) + " Hz"
+                                          numtext::fixed(out.suggestedOffsetHz, 0) + " Hz, Rufzeichen " +
+                                          (out.echo.payloadByCrc ? std::string("gelesen")
+                                                                 : "verglichen (" + std::to_string(out.echo.payloadMatches) +
+                                                                       " von 80 Bits)")
                                     : "TX-Abgleich ohne Ergebnis: " + out.reason);
         txCalRunning_ = false;
     });
