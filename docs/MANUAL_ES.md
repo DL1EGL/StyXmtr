@@ -768,10 +768,10 @@ habitual es que la potencia TX-Tune sea demasiado baja, que el canal esté
 ocupado o que la desviación supere 5 kHz. Un eco débil no tiene que llegar sin
 errores: StyXmtr compara los 80 bits con lo que envió, y bastan 64 aciertos. Una
 señal ajena acierta de media solo 40. Aun así, el Pluto tiene que dar potencia
-suficiente. Con una salida de unos −19 dBm, el eco quedó justo en el límite en
-una estación. Si una pasada termina sin resultado, StyXmtr guarda la grabación
-de recepción en la carpeta StyXmtr/qtoc; se conservan las diez últimas. Sirven
-para seguir la pista a un fallo.
+suficiente. En una estación con Pluto y parábola, StyXmtr leyó el eco sin
+problemas entre −12 dBm y 0 dBm de salida. Si una pasada termina sin resultado,
+StyXmtr guarda la grabación de recepción en la carpeta StyXmtr/qtoc; se
+conservan las diez últimas. Sirven para seguir la pista a un fallo.
 
 ### 7.2 Sección Transmisión
 

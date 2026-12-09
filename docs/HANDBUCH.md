@@ -766,10 +766,10 @@ Vorschlag. Meist ist Tune-PWR zu klein, der Kanal belegt oder die Ablage größe
 als 5 kHz. Ein schwaches Echo muss nicht fehlerfrei ankommen: StyXmtr vergleicht
 die 80 Bits mit dem, was es gesendet hat, und 64 Treffer genügen. Ein fremdes
 Signal trifft im Mittel nur 40. Der Pluto muss trotzdem genug Leistung abgeben.
-Mit einer Ausgangsleistung um −19 dBm lag das Echo an einer Station gerade an
-der Grenze. Bleibt ein Lauf ohne Ergebnis, legt StyXmtr die Empfangsaufnahme im
-Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen Dateien lässt sich
-ein Fehler nachvollziehen.
+An einer Station mit Pluto und Spiegel las StyXmtr das Echo zwischen −12 dBm und
+0 dBm Ausgangsleistung sicher. Bleibt ein Lauf ohne Ergebnis, legt StyXmtr die
+Empfangsaufnahme im Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen
+Dateien lässt sich ein Fehler nachvollziehen.
 
 ### 7.2 Bereich Senden
 

@@ -743,10 +743,10 @@ If StyXmtr finds no echo, the line gives the reason and there is no suggestion.
 Usually the tune power is too low, the channel is busy or the deviation is more
 than 5 kHz. A weak echo need not arrive without errors: StyXmtr compares the
 80 bits with what it sent, and 64 hits are enough. A foreign signal hits only
-40 on average. The Pluto still has to put out enough power. With an output
-around −19 dBm the echo was right at the limit at one station. If a run ends
-without a result, StyXmtr keeps the received capture in the folder StyXmtr/qtoc;
-the last ten stay. They help to trace a fault.
+40 on average. The Pluto still has to put out enough power. At one station with
+a Pluto and a dish, StyXmtr read the echo reliably between −12 dBm and 0 dBm
+output. If a run ends without a result, StyXmtr keeps the received capture in
+the folder StyXmtr/qtoc; the last ten stay. They help to trace a fault.
 
 ### 7.2 Transmit section
 

@@ -337,7 +337,17 @@ CVec toWork(const CVec& iq, double rateHz, double shiftHz, double& delayS) {
     }
     Decimator decimator(rateHz, kWorkRateHz, kWorkCutoffHz);
     delayS = decimator.delayIn() / rateHz;
-    return excise(decimator(mixed));
+    CVec work = decimator(mixed);
+    // The decimator divides by whole numbers only: 51.2 kHz (0.768 MS/s / 15)
+    // ends at 4.27 kHz instead of 4 kHz, and one code period would no longer
+    // be `length` samples. The rest is done by a fractional resampler.
+    if (std::abs(decimator.rateOut() - kWorkRateHz) > 1e-6 * kWorkRateHz) {
+        constexpr int kHalf = 8;
+        FractionalResampler exact(decimator.rateOut(), kWorkRateHz, kHalf);
+        delayS += double(kHalf) / decimator.rateOut();
+        work = exact(work);
+    }
+    return excise(work);
 }
 
 struct Coarse {
@@ -590,15 +600,43 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
         return refuse(r, "Mitschnitt zu kurz für einen ganzen Rahmen");
     }
     CDVec diff(std::size_t(count), cd(0.0, 0.0));
-    cd squared(0.0, 0.0);
     for (int p = 1; p < count; ++p) {
         diff[std::size_t(p)] = symbols[std::size_t(p)] * std::conj(symbols[std::size_t(p - 1)]);
-        squared += diff[std::size_t(p)] * diff[std::size_t(p)];
     }
-    const cd unrotate = std::polar(1.0, -std::arg(squared) / 2.0);
+    // The rotation from one period to the next, local: on the air it wanders
+    // by several hertz within a second (transmit oscillator warming up, beacon
+    // correction), so one value for the whole capture turns the later bits by
+    // up to 90 degrees. From the squares of the neighbouring values (the sign
+    // drops out), unwrapped so it runs on smoothly, then halved.
+    constexpr int kRotationWindow = 6;
+    DVec rotation(std::size_t(count), 0.0);
+    {
+        CDVec squares(std::size_t(count), cd(0.0, 0.0));
+        for (int p = 1; p < count; ++p) {
+            squares[std::size_t(p)] = diff[std::size_t(p)] * diff[std::size_t(p)];
+        }
+        double previous = 0.0;
+        for (int p = 1; p < count; ++p) {
+            cd sum(0.0, 0.0);
+            for (int i = std::max(1, p - kRotationWindow); i <= std::min(count - 1, p + kRotationWindow); ++i) {
+                sum += squares[std::size_t(i)];
+            }
+            double a = std::arg(sum);
+            if (p > 1) {
+                while (a - previous > kPi) {
+                    a -= 2.0 * kPi;
+                }
+                while (a - previous < -kPi) {
+                    a += 2.0 * kPi;
+                }
+            }
+            previous = a;
+            rotation[std::size_t(p)] = a / 2.0;
+        }
+    }
     DVec e(std::size_t(count), 0.0);
     for (int p = 1; p < count; ++p) {
-        e[std::size_t(p)] = (diff[std::size_t(p)] * unrotate).real();
+        e[std::size_t(p)] = (diff[std::size_t(p)] * std::polar(1.0, -rotation[std::size_t(p)])).real();
     }
     // The rotation from the squares is only known up to half a turn: both
     // signs are tried, the preamble decides.
@@ -618,8 +656,13 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
             c += double(sync[std::size_t(i)]) * e[std::size_t(q + i)];
             norm += std::abs(e[std::size_t(q + i)]);
         }
-        if (std::abs(c) > bestScore) {
-            bestScore = std::abs(c);
+        // Normalised: the echo is not equally loud everywhere (its last
+        // quarter second arrives louder once transmitting has stopped and the
+        // receiver is no longer desensitised), and a raw sum would follow the
+        // loud part instead of the pattern.
+        const double score = norm > 0.0 ? std::abs(c) / norm : 0.0;
+        if (score > bestScore) {
+            bestScore = score;
             bestQ = q;
             bestNorm = norm;
             bestSign = c < 0.0 ? -1.0 : 1.0;
@@ -630,9 +673,9 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
             v = -v;
         }
     }
-    if (bestQ < 0 || bestNorm <= 0.0 || bestScore / bestNorm < kMinSyncScore) {
+    if (bestQ < 0 || bestNorm <= 0.0 || bestScore < kMinSyncScore) {
         return refuse(r, "Rahmen nicht gefunden: Präambel und Sync-Wort passen nicht (" +
-                             numtext::fixed(bestQ < 0 || bestNorm <= 0.0 ? 0.0 : bestScore / bestNorm, 2) + ")");
+                             numtext::fixed(bestQ < 0 || bestNorm <= 0.0 ? 0.0 : bestScore, 2) + ")");
     }
     const int p0 = bestQ - kPreamblePeriods;
 
@@ -685,8 +728,13 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
         constexpr int kMemory = 10;
         std::vector<int> decided;
         CDVec flat;
+        // The carrier phase follows the local rotation from step 3.
+        double carrier = 0.0;
         for (int p = p0; p < bestQ + kSyncPeriods + kPayloadBits; ++p) {
-            const cd z = symbols[std::size_t(p)] * std::polar(1.0, -2.0 * kPi * residual * double(p - p0) * kPeriodS);
+            if (p > p0) {
+                carrier += rotation[std::size_t(p)];
+            }
+            const cd z = symbols[std::size_t(p)] * std::polar(1.0, -carrier);
             int t = 1;
             if (p >= bestQ) {
                 cd reference(0.0, 0.0);

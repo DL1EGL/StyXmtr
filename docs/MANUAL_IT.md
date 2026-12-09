@@ -770,10 +770,10 @@ solito la potenza TX-Tune è troppo bassa, il canale è occupato oppure lo
 scostamento supera 5 kHz. Un eco debole non deve arrivare senza errori: StyXmtr
 confronta gli 80 bit con ciò che ha inviato, e bastano 64 corrispondenze. Un
 segnale estraneo ne indovina in media solo 40. Il Pluto deve comunque erogare
-abbastanza potenza. Con un'uscita di circa −19 dBm l'eco era proprio al limite
-in una stazione. Se un passaggio finisce senza risultato, StyXmtr conserva la
-registrazione di ricezione nella cartella StyXmtr/qtoc; restano le ultime dieci.
-Servono a ricostruire un guasto.
+abbastanza potenza. In una stazione con Pluto e parabola, StyXmtr ha letto l'eco
+con sicurezza tra −12 dBm e 0 dBm di uscita. Se un passaggio finisce senza
+risultato, StyXmtr conserva la registrazione di ricezione nella cartella
+StyXmtr/qtoc; restano le ultime dieci. Servono a ricostruire un guasto.
 
 ### 7.2 Sezione Trasmissione
 

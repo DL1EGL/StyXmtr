@@ -2,6 +2,8 @@
 // safety rules and the run against a fake device. All signals are generated,
 // with fixed seeds.
 #include <QtTest>
+#include <QFile>
+#include <QMap>
 
 #include <cmath>
 #include <random>
@@ -403,6 +405,98 @@ private Q_SLOTS:
                      qPrintable(QStringLiteral("%1 rad: %2").arg(wander).arg(QString::fromStdString(r.reason))));
             QVERIFY2(std::abs(r.cn0DbHz - 35.0) < 3.0, qPrintable(QString::number(r.cn0DbHz)));
             QVERIFY2(std::abs(r.offsetHz + 876.5) < 3.0, qPrintable(QString::number(r.offsetHz)));
+        }
+    }
+
+    // Measuring aid, only with STYXMTR_TXCAL_FILE: runs the detector on a
+    // capture that a failed run left in StyXmtr/qtoc (.cf32 with its .txt).
+    void capturedFile() {
+        const QString path = qEnvironmentVariable("STYXMTR_TXCAL_FILE");
+        if (path.isEmpty()) {
+            QSKIP("measuring aid");
+        }
+        QFile data(path);
+        QVERIFY(data.open(QIODevice::ReadOnly));
+        const QByteArray bytes = data.readAll();
+        dsp::CVec iq(std::size_t(bytes.size()) / 8);
+        const auto* f = reinterpret_cast<const float*>(bytes.constData());
+        for (std::size_t i = 0; i < iq.size(); ++i) {
+            iq[i] = {f[2 * i], f[2 * i + 1]};
+        }
+        QFile meta(QString(path).replace(QStringLiteral(".cf32"), QStringLiteral(".txt")));
+        QVERIFY(meta.open(QIODevice::ReadOnly | QIODevice::Text));
+        QMap<QString, QString> m;
+        for (const QString& line : QString::fromUtf8(meta.readAll()).split(QLatin1Char('\n'))) {
+            m.insert(line.section(QLatin1Char(' '), 0, 0), line.section(QLatin1Char(' '), 1));
+        }
+        dsp::PskEchoOptions o;
+        o.expectedHz = m.value(QStringLiteral("expected_hz")).toDouble();
+        o.searchHz = 5'000.0;
+        o.callsign = m.value(QStringLiteral("callsign")).toStdString();
+        o.run = m.value(QStringLiteral("run")).toInt();
+        o.txStartS = m.value(QStringLiteral("tx_start_s")).toDouble();
+        const double rate = m.value(QStringLiteral("rate_hz")).toDouble();
+        if (!qEnvironmentVariableIsEmpty("STYXMTR_TXCAL_REF")) {
+            const dsp::DVec base = pk::baseband(rate, o.callsign, o.run);
+            QFile out(qEnvironmentVariable("STYXMTR_TXCAL_REF"));
+            QVERIFY(out.open(QIODevice::WriteOnly));
+            out.write(reinterpret_cast<const char*>(base.data()), qint64(base.size() * sizeof(double)));
+        }
+        const auto r = dsp::findPskEcho(iq, rate, o);
+        qInfo("found %d: %s", int(r.found), r.reason.c_str());
+        qInfo("offset %.1f Hz, prominence %.1f dB, C/N0 %.1f dBHz, delay %.3f s, matches %d, call '%s' run %d",
+              r.offsetHz, r.prominenceDb, r.cn0DbHz, r.delayS, r.payloadMatches, r.callsign.c_str(), r.run);
+    }
+
+    // The capture rate at 0.768 MS/s is 51.2 kHz, which no chain of whole
+    // dividers turns into the 4 kHz of the detector. Found and read anyway,
+    // with the delay right.
+    void captureRateWithoutWholeDivider() {
+        for (double rate : {51'199.9, 44'100.0}) {
+            Scene scene;
+            scene.echoes.push_back({1.3, 321.0, 30.0});
+            const dsp::CVec at48 = render(scene);
+            // Resample the 48 kHz scene to the other rate (linear interpolation
+            // is enough at 30 dBHz and the narrow signal).
+            const auto count = std::size_t(double(at48.size()) * rate / kRate);
+            dsp::CVec iq(count);
+            for (std::size_t i = 0; i < count; ++i) {
+                const double t = double(i) * kRate / rate;
+                const auto k = std::size_t(t);
+                const double f = t - double(k);
+                const auto a = at48[std::min(k, at48.size() - 1)];
+                const auto b = at48[std::min(k + 1, at48.size() - 1)];
+                iq[i] = a * float(1.0 - f) + b * float(f);
+            }
+            const auto r = dsp::findPskEcho(iq, rate, options(scene));
+            QVERIFY2(r.found, qPrintable(QStringLiteral("%1 Hz: %2").arg(rate).arg(QString::fromStdString(r.reason))));
+            QVERIFY2(std::abs(r.offsetHz - 321.0) < 1.0, qPrintable(QString::number(r.offsetHz)));
+            QVERIFY2(r.payloadByCrc, "read by CRC");
+            QVERIFY2(std::abs(r.delayS - 0.8) < 0.01, qPrintable(QString::number(r.delayS)));
+            QVERIFY2(std::abs(r.cn0DbHz - 30.0) < 2.0, qPrintable(QString::number(r.cn0DbHz)));
+        }
+    }
+
+    // As captured at the station: the last quarter second of the echo 10 dB
+    // louder (the receiver recovers once transmitting stops) and the rotation
+    // between periods wandering. The frame is still found where it begins.
+    void louderTailAndWanderingRotation() {
+        for (unsigned seed : {5U, 6U, 7U}) {
+            Scene scene;
+            scene.seed = seed;
+            Echo e{1.0, 456.7, 29.0};
+            e.phaseNoiseRad = 0.5 / std::sqrt(kRate * pk::kPeriodS);
+            scene.echoes.push_back(e);
+            dsp::CVec iq = render(scene);
+            const double end = 1.0 + pk::frameS();
+            for (auto i = std::size_t((end - 0.28) * kRate); i < std::size_t(end * kRate) && i < iq.size(); ++i) {
+                iq[i] *= 3.16f;
+            }
+            const auto r = dsp::findPskEcho(iq, kRate, options(scene));
+            QVERIFY2(r.found,
+                     qPrintable(QStringLiteral("seed %1: %2").arg(seed).arg(QString::fromStdString(r.reason))));
+            QVERIFY2(std::abs(r.delayS - 0.5) < 0.01, qPrintable(QString::number(r.delayS)));
+            QCOMPARE(r.payloadMatches, 80);
         }
     }
 

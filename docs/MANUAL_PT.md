@@ -749,10 +749,11 @@ Se o StyXmtr não encontrar eco, a linha dá o motivo e não há proposta. O mai
 comum é a potência TX-Tune ser demasiado baixa, o canal estar ocupado ou o
 desvio passar de 5 kHz. Um eco fraco não tem de chegar sem erros: o StyXmtr
 compara os 80 bits com o que enviou, e bastam 64 acertos. Um sinal alheio acerta
-em média só 40. Mesmo assim, o Pluto tem de dar potência suficiente. Com uma
-saída de cerca de −19 dBm, o eco ficou mesmo no limite numa estação. Se uma
-passagem acabar sem resultado, o StyXmtr guarda a gravação de receção na pasta
-StyXmtr/qtoc; ficam as dez últimas. Ajudam a perceber uma falha.
+em média só 40. Mesmo assim, o Pluto tem de dar potência suficiente. Numa
+estação com Pluto e parábola, o StyXmtr leu o eco sem falhas entre −12 dBm e
+0 dBm de saída. Se uma passagem acabar sem resultado, o StyXmtr guarda a
+gravação de receção na pasta StyXmtr/qtoc; ficam as dez últimas. Ajudam a
+perceber uma falha.
 
 ### 7.2 Secção Transmissão
 

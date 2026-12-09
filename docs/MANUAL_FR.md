@@ -786,10 +786,11 @@ proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal est
 occupé ou l'écart dépasse 5 kHz. Un écho faible n'a pas besoin d'arriver sans
 erreur : StyXmtr compare les 80 bits à ce qu'il a envoyé, et 64 concordances
 suffisent. Un signal étranger n'en atteint que 40 en moyenne. Le Pluto doit tout
-de même fournir assez de puissance. Avec une sortie d'environ −19 dBm, l'écho
-était juste à la limite dans une station. Si un passage se termine sans
-résultat, StyXmtr garde l'enregistrement de réception dans le dossier
-StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un défaut.
+de même fournir assez de puissance. Dans une station avec Pluto et parabole,
+StyXmtr a lu l'écho sans faute entre −12 dBm et 0 dBm en sortie. Si un passage
+se termine sans résultat, StyXmtr garde l'enregistrement de réception dans le
+dossier StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un
+défaut.
 
 ### 7.2 Section Émission
 

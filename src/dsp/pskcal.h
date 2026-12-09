@@ -99,7 +99,10 @@ struct PskEchoOptions {
     // sync, then the comparison of the payload with what was sent, keep noise
     // and other stations out (tests/tst_txcal.cpp, weakEchoSweep).
     double minProminenceDb = 5.0;
-    double maxSpreadHz = 2.0;      // the four quarters of the preamble may differ this much
+    // The four quarters of the preamble may differ this much. A Pluto without
+    // an external reference drifts by a few hertz while it warms up on
+    // transmit (2.9 Hz seen at the station with a correct reading).
+    double maxSpreadHz = 5.0;
 };
 
 struct PskEchoResult {
