@@ -9,6 +9,7 @@
 // plutotrx/LogRunner and is only read here. On opening, the values are laid on
 // top of the configuration (applyStation).
 #include "app/radio.h"
+#include "app/settings_file.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -329,6 +330,11 @@ void Radio::startTxCalibrationRun(bool control) {
     // RIT, XIT and Auto-RIT (which drives RIT) off, so the run measures the
     // plain transmit and receive frequency, and NR off. The offset
     // compensation stays as it is: the run measures what remains on top of it.
+    // USB-D or LSB-D: the measuring frame goes out without ALC, as in the
+    // digital modes. Switching there also clears RIT and XIT (setMode).
+    if (mode_ == QLatin1String("USB") || mode_ == QLatin1String("LSB")) {
+        setMode(mode_ + QStringLiteral("-D"));
+    }
     const QString nr = rx_.value(QStringLiteral("nr_mode")).toString();
     if (!nr.isEmpty() && nr != QStringLiteral("off")) {
         setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
@@ -344,6 +350,7 @@ void Radio::startTxCalibrationRun(bool control) {
     Value options = Value::map();
     options.set("callsign", Value::string(txCallsign().toStdString()));
     options.set("control", Value::boolean(control));
+    options.set("capture_dir", Value::string(QDir(settingsFolder()).filePath(QStringLiteral("qtoc")).toStdString()));
     try {
         txCalibration_ = toVariant(client_->call("tx_calibrate_start", {options})).toMap();
         txCalibrationTimer_.start();

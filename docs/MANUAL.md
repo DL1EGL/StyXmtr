@@ -725,7 +725,8 @@ comes back; the power is up to you. It transmits at TX tune power. Start low
 rather than high: the echo may lie below the noise. At the start StyXmtr
 switches RIT, XIT, auto RIT and NR off so they do not distort the measurement.
 The offset compensation stays as it is: the run measures what is still missing
-on top of it.
+on top of it. USB becomes USB-D and LSB becomes LSB-D, so the measuring signal
+goes out without ALC.
 
 While it runs, the line next to the buttons says what is happening. A second
 press on **QTOC** aborts, and the transmitter is free at once. PTT,
@@ -743,7 +744,9 @@ Usually the tune power is too low, the channel is busy or the deviation is more
 than 5 kHz. A weak echo need not arrive without errors: StyXmtr compares the
 80 bits with what it sent, and 64 hits are enough. A foreign signal hits only
 40 on average. The Pluto still has to put out enough power. With an output
-around −19 dBm the echo was right at the limit at one station.
+around −19 dBm the echo was right at the limit at one station. If a run ends
+without a result, StyXmtr keeps the received capture in the folder StyXmtr/qtoc;
+the last ten stay. They help to trace a fault.
 
 ### 7.2 Transmit section
 

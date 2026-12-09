@@ -747,7 +747,8 @@ Leistung liegt bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig
 an: Das Echo darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT,
 XIT, Auto-RIT und NR aus, damit sie die Messung nicht verfälschen. Die
 Offset-Kompensation bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch
-fehlt.
+fehlt. Aus USB wird USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC
+hinausgeht.
 
 Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
 Druck auf **QTOC** bricht ab, und der Sender ist sofort frei. PTT,
@@ -766,7 +767,9 @@ als 5 kHz. Ein schwaches Echo muss nicht fehlerfrei ankommen: StyXmtr vergleicht
 die 80 Bits mit dem, was es gesendet hat, und 64 Treffer genügen. Ein fremdes
 Signal trifft im Mittel nur 40. Der Pluto muss trotzdem genug Leistung abgeben.
 Mit einer Ausgangsleistung um −19 dBm lag das Echo an einer Station gerade an
-der Grenze.
+der Grenze. Bleibt ein Lauf ohne Ergebnis, legt StyXmtr die Empfangsaufnahme im
+Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen Dateien lässt sich
+ein Fehler nachvollziehen.
 
 ### 7.2 Bereich Senden
 

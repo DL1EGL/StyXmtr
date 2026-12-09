@@ -11,8 +11,13 @@
 // that centre to 0 Hz and decimates to 48 kHz.
 #include "rig/pluto_rig.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
 
 #include "core/numtext.h"
 #include "dsp/pskcal.h"
@@ -176,10 +181,66 @@ void PlutoRig::txCalRefuseWhileRunning(const char* what) {
     }
 }
 
+namespace {
+
+// A run without result leaves its capture behind for offline analysis:
+// <dir>/qtoc_<time>_<run>.cf32 (complex float32, interleaved I/Q) and a .txt
+// beside it. Only the last few are kept.
+std::string writeFailedCapture(const std::string& dir, const txcal::Outcome& out, const std::string& callsign, int run,
+                               double centreHz) {
+    constexpr int kKeep = 10;
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path folder(std::u8string(dir.begin(), dir.end()));
+    fs::create_directories(folder, ec);
+    std::vector<fs::path> old;
+    for (const auto& entry : fs::directory_iterator(folder, ec)) {
+        if (entry.path().filename().string().rfind("qtoc_", 0) == 0 && entry.path().extension() == ".cf32") {
+            old.push_back(entry.path());
+        }
+    }
+    std::sort(old.begin(), old.end());
+    while (int(old.size()) >= kKeep) {
+        fs::remove(old.front(), ec);
+        fs::path text = old.front();
+        fs::remove(text.replace_extension(".txt"), ec);
+        old.erase(old.begin());
+    }
+    const std::time_t now = std::time(nullptr);
+    char stamp[32];
+    std::strftime(stamp, sizeof stamp, "%Y%m%d_%H%M%S", std::gmtime(&now));
+    const fs::path base = folder / ("qtoc_" + std::string(stamp) + "_" + std::to_string(run));
+    {
+        std::ofstream iq(fs::path(base).replace_extension(".cf32"), std::ios::binary);
+        for (const auto& v : out.capture.iq) {
+            const float pair[2] = {float(v.real()), float(v.imag())};
+            iq.write(reinterpret_cast<const char*>(pair), sizeof pair);
+        }
+        if (!iq) {
+            return {};
+        }
+    }
+    std::ofstream text(fs::path(base).replace_extension(".txt"));
+    text << "rate_hz " << numtext::fixed(out.capture.rateHz, 1) << '\n'
+         << "expected_hz " << numtext::fixed(out.capture.expectedHz, 1) << '\n'
+         << "centre_downlink_hz " << numtext::fixed(centreHz, 1) << '\n'
+         << "tx_start_s " << numtext::fixed(out.txStartS, 3) << '\n'
+         << "tx_seconds " << numtext::fixed(out.txSeconds, 2) << '\n'
+         << "callsign " << callsign << '\n'
+         << "run " << run << '\n'
+         << "reason " << out.reason << '\n';
+    const std::u8string name = fs::path(base).replace_extension(".cf32").u8string();
+    return std::string(name.begin(), name.end());
+}
+
+} // namespace
+
 Value PlutoRig::txCalibrateStart(const Value& options) {
     const double uncertainty = optionalNumber(options, "uncertainty_hz").value_or(kDefaultUncertaintyHz);
     const Value* callArg = options.kind() == Value::Kind::Map ? options.find("callsign") : nullptr;
     const Value* controlArg = options.kind() == Value::Kind::Map ? options.find("control") : nullptr;
+    const Value* dirArg = options.kind() == Value::Kind::Map ? options.find("capture_dir") : nullptr;
+    const std::string captureDir = dirArg && !dirArg->isNull() ? dirArg->asString() : std::string();
     const bool control = controlArg && truthy(*controlArg);
     if (uncertainty <= 0.0 || uncertainty > kMaxUncertaintyHz) {
         throw refused("Suchbereich ±" + numtext::fixed(uncertainty, 0) + " Hz: erlaubt sind bis ±" +
@@ -243,7 +304,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     log::info(log::kRig, std::string(control ? "TX-Abgleich (Kontrolle)" : "TX-Abgleich") + " beginnt: Mitte " +
                              numtext::fixed(centre / 1e6, 6) + " MHz, ±" + numtext::fixed(uncertainty, 0) + " Hz, " +
                              callsign + ", Lauf " + std::to_string(run));
-    txCalThread_ = std::thread([this, request, centre, callsign, run] {
+    txCalThread_ = std::thread([this, request, centre, callsign, run, captureDir] {
         threads::nameCurrentThread("styxmtr-txcal");
         TxCalPort port(*this, centre, callsign, run);
         txcal::Outcome out;
@@ -254,6 +315,12 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             out.reason = std::string("TX-Abgleich abgebrochen: ") + error.what();
         }
         port.release();
+        if (!out.ok && !captureDir.empty() && !out.capture.iq.empty()) {
+            const std::string file = writeFailedCapture(captureDir, out, callsign, run, centre);
+            if (!file.empty()) {
+                log::info(log::kRig, "TX-Abgleich: Aufnahme gespeichert in " + file);
+            }
+        }
         {
             std::lock_guard cal(txCalMutex_);
             txCalCapturing_ = false;
@@ -277,14 +344,15 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             s.set("suggested_offset_hz", out.ok ? Value::number(out.suggestedOffsetHz) : Value::null());
             s.set("notes", listOf(out.notes));
         }
-        log::info(log::kRig, out.ok ? "TX-Abgleich: Ablage " + numtext::fixed(out.echo.offsetHz, 1) + " Hz, C/N0 " +
-                                          numtext::fixed(out.echo.cn0DbHz, 1) + " dBHz, Laufzeit " +
-                                          numtext::fixed(out.echo.delayS, 2) + " s, vorgeschlagener TX-Offset " +
-                                          numtext::fixed(out.suggestedOffsetHz, 0) + " Hz, Rufzeichen " +
-                                          (out.echo.payloadByCrc ? std::string("gelesen")
-                                                                 : "verglichen (" + std::to_string(out.echo.payloadMatches) +
-                                                                       " von 80 Bits)")
-                                    : "TX-Abgleich ohne Ergebnis: " + out.reason);
+        log::info(log::kRig,
+                  out.ok ? "TX-Abgleich: Ablage " + numtext::fixed(out.echo.offsetHz, 1) + " Hz, C/N0 " +
+                               numtext::fixed(out.echo.cn0DbHz, 1) + " dBHz, Laufzeit " +
+                               numtext::fixed(out.echo.delayS, 2) + " s, vorgeschlagener TX-Offset " +
+                               numtext::fixed(out.suggestedOffsetHz, 0) + " Hz, Rufzeichen " +
+                               (out.echo.payloadByCrc
+                                    ? std::string("gelesen")
+                                    : "verglichen (" + std::to_string(out.echo.payloadMatches) + " von 80 Bits)")
+                         : "TX-Abgleich ohne Ergebnis: " + out.reason);
         txCalRunning_ = false;
     });
     return txCalibrateStatus();

@@ -767,7 +767,8 @@ surveille pas la force de votre écho ; la puissance dépend de vous. L'émissio
 se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous
 le bruit. Au démarrage, StyXmtr coupe RIT, XIT, Auto-RIT et NR pour qu'ils ne
 faussent pas la mesure. La compensation d'offset reste telle quelle : on mesure
-ce qui manque encore en plus.
+ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D, pour que
+le signal de mesure sorte sans ALC.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
 sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune
@@ -786,7 +787,9 @@ occupé ou l'écart dépasse 5 kHz. Un écho faible n'a pas besoin d'arriver san
 erreur : StyXmtr compare les 80 bits à ce qu'il a envoyé, et 64 concordances
 suffisent. Un signal étranger n'en atteint que 40 en moyenne. Le Pluto doit tout
 de même fournir assez de puissance. Avec une sortie d'environ −19 dBm, l'écho
-était juste à la limite dans une station.
+était juste à la limite dans une station. Si un passage se termine sans
+résultat, StyXmtr garde l'enregistrement de réception dans le dossier
+StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un défaut.
 
 ### 7.2 Section Émission
 

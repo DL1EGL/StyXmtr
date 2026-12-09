@@ -388,6 +388,24 @@ private Q_SLOTS:
               falseOther);
     }
 
+    // A carrier whose phase wanders: about 0.3 rad within one bit, so that the
+    // 1.5 s of the preamble are no longer coherent. C/N0 must still come out
+    // right, and the frame must be found and read.
+    void wanderingPhaseIsAnEcho() {
+        for (double wander : {0.15, 0.3}) {
+            Scene scene;
+            scene.seed = 77;
+            Echo e{1.0, -876.5, 35.0};
+            e.phaseNoiseRad = wander / std::sqrt(kRate * pk::kPeriodS);
+            scene.echoes.push_back(e);
+            const auto r = dsp::findPskEcho(render(scene), kRate, options(scene));
+            QVERIFY2(r.found,
+                     qPrintable(QStringLiteral("%1 rad: %2").arg(wander).arg(QString::fromStdString(r.reason))));
+            QVERIFY2(std::abs(r.cn0DbHz - 35.0) < 3.0, qPrintable(QString::number(r.cn0DbHz)));
+            QVERIFY2(std::abs(r.offsetHz + 876.5) < 3.0, qPrintable(QString::number(r.offsetHz)));
+        }
+    }
+
     void searchesTheWholeWindow() {
         for (double off : {-4'950.0, -1'000.0, 0.0, 999.9, 3'210.0, 4'950.0}) {
             Scene scene;
@@ -638,6 +656,9 @@ private Q_SLOTS:
         QVERIFY(out.transmitted);
         QVERIFY2(out.reason.find("Kein Echo") != std::string::npos || out.reason.find("Rahmen") != std::string::npos,
                  out.reason.c_str());
+        // The capture stays with the outcome, so it can be written out.
+        QVERIFY(!out.capture.iq.empty());
+        QVERIFY(out.capture.rateHz > 0.0);
     }
 };
 

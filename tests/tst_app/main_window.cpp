@@ -913,13 +913,10 @@ void TstApp::mainWindowSideBarValues() {
                         ->findChild<QQuickItem*>(QStringLiteral("rxAntennaChoice")) == nullptr);
         }
         // Receive, Transmit, Waterfall: prefix instead of a label on the left.
-        const QList<QPair<const char*, const char*>> choices{{"rxAgcChoice", "AGC "},
-                                                             {"rxFilterChoice", "Filter "},
-                                                             {"rxNrChoice", "NR "},
-                                                             {"tbwChoice", "TBW "},
-                                                             {"highpassChoice", "High-pass "},
-                                                             {"maxHoldChoice", "Max hold "},
-                                                             {"scopeColorsChoice", "Colors "}};
+        const QList<QPair<const char*, const char*>> choices{
+            {"rxAgcChoice", "AGC "},         {"rxFilterChoice", "Filter "},    {"rxNrChoice", "NR "},
+            {"tbwChoice", "TBW "},           {"highpassChoice", "High-pass "}, {"maxHoldChoice", "Max hold "},
+            {"scopeColorsChoice", "Colors "}};
         for (const auto& [name, prefix] : choices) {
             auto* choice = window->findChild<QQuickItem*>(QString::fromLatin1(name));
             QVERIFY2(choice != nullptr, name);
@@ -935,7 +932,8 @@ void TstApp::mainWindowSideBarValues() {
             auto* colors = window->findChild<QQuickItem*>(QStringLiteral("scopeColorsChoice"));
             auto* box = colors->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
             auto* store = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")
-                              ->property("store").value<QObject*>();
+                              ->property("store")
+                              .value<QObject*>();
             auto* waterfall = mainWindow_->waterfall;
             const QString before = store->property("scopeColors").toString();
             auto* schemes = app::ScopeSchemes::instance();
@@ -946,31 +944,32 @@ void TstApp::mainWindowSideBarValues() {
                 }
                 return out;
             };
-            QCOMPARE(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat"),
-                                            QStringLiteral("spectravue")}));
+            QCOMPARE(values(),
+                     (QStringList{QStringLiteral("default"), QStringLiteral("heat"), QStringLiteral("spectravue")}));
             QCOMPARE(colors->property("options").toList().value(0).toList().value(1).toString(),
                      QStringLiteral("StyXmtr Default"));
             QCOMPARE(colors->property("options").toList().value(1).toList().value(1).toString(),
                      QStringLiteral("StyXmtr Heat"));
-            const QVariantMap night{{QStringLiteral("name"), QStringLiteral("Nacht")},
-                                    {QStringLiteral("map"), QStringList{QStringLiteral("#000000"),
-                                                                        QStringLiteral("#0000ff"),
-                                                                        QStringLiteral("#ffffff")}}};
+            const QVariantMap night{
+                {QStringLiteral("name"), QStringLiteral("Nacht")},
+                {QStringLiteral("map"),
+                 QStringList{QStringLiteral("#000000"), QStringLiteral("#0000ff"), QStringLiteral("#ffffff")}}};
             QCOMPARE(schemes->save(night), QString());
             QVariantMap amber = night;
             amber.insert(QStringLiteral("name"), QStringLiteral("Bernstein"));
             QCOMPARE(schemes->save(amber), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(values(), (QStringList{QStringLiteral("default"), QStringLiteral("heat"),
-                                                             QStringLiteral("spectravue"),
-                                                             QStringLiteral("user:Bernstein"),
-                                                             QStringLiteral("user:Nacht")}),
-                                      2000);
+            QTRY_COMPARE_WITH_TIMEOUT(
+                values(),
+                (QStringList{QStringLiteral("default"), QStringLiteral("heat"), QStringLiteral("spectravue"),
+                             QStringLiteral("user:Bernstein"), QStringLiteral("user:Nacht")}),
+                2000);
             QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 4)));
             QTRY_COMPARE_WITH_TIMEOUT(store->property("scopeColors").toString(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Nacht"), 2000);
             QCOMPARE(schemes->remove(QStringLiteral("Nacht")), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors StyXmtr Default"), 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors StyXmtr Default"),
+                                      2000);
             QCOMPARE(colors->property("value").toString(), QStringLiteral("default"));
             QCOMPARE(schemes->remove(QStringLiteral("Bernstein")), QString());
             QTRY_COMPARE_WITH_TIMEOUT(values().size(), 3, 2000);
@@ -1158,7 +1157,8 @@ void TstApp::mainWindowZoom() {
                 QMetaObject::invokeMethod(mode, "chosen", Q_ARG(QVariant, QVariant(QString::fromLatin1(value))));
             };
             choose("fixed:4x");
-            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x"), 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(),
+                                      QStringLiteral("4x"), 3000);
             QTRY_VERIFY_WITH_TIMEOUT(bar->isVisible(), 3000);
             QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("fixed:4x"), 3000);
             choose("center");
@@ -1166,7 +1166,8 @@ void TstApp::mainWindowZoom() {
             QCOMPARE(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("4x")); // kept
             choose("fixed");
             QTRY_COMPARE_WITH_TIMEOUT(mode->property("value").toString(), QStringLiteral("fixed"), 3000);
-            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(), QStringLiteral("1x"), 3000);
+            QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_zoom")).toString(),
+                                      QStringLiteral("1x"), 3000);
             QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 3000);
         }
     }
@@ -1795,10 +1796,10 @@ void TstApp::mainWindowTuneButtons() {
         QVERIFY(at("tuneNoiseButton").x() > at("tuneTwoToneButton").x());
         QCOMPARE(at("tuneTwoToneButton").y(), at("tuneSineButton").y());
         // A heading above each group, left-aligned with it.
-        for (const auto& [heading, below] : std::vector<std::pair<const char*, const char*>>{
-                 {"tunePowerHeading", "tunePowerSlider"},
-                 {"tuneSignalsHeading", "tuneSineButton"},
-                 {"txCalibrationHeading", "txCalibrateButton"}}) {
+        for (const auto& [heading, below] :
+             std::vector<std::pair<const char*, const char*>>{{"tunePowerHeading", "tunePowerSlider"},
+                                                              {"tuneSignalsHeading", "tuneSineButton"},
+                                                              {"txCalibrationHeading", "txCalibrateButton"}}) {
             QVERIFY2(at(heading).y() < at(below).y(), heading);
             QCOMPARE(at(heading).x(), at(below).x());
         }
@@ -1818,8 +1819,8 @@ void TstApp::mainWindowTuneButtons() {
         };
         const qreal width = widthOf("tuneSineButton");
         QVERIFY(width >= 96);
-        for (const char* name : {"tuneTwoToneButton", "tunePulseButton", "tuneNoiseButton",
-                                 "tuneSpeechButton", "txCalibrateButton", "txCalibrateApplyButton"}) {
+        for (const char* name : {"tuneTwoToneButton", "tunePulseButton", "tuneNoiseButton", "tuneSpeechButton",
+                                 "txCalibrateButton", "txCalibrateApplyButton"}) {
             QCOMPARE(widthOf(name), width);
         }
         // Widen the Tune row itself (in the offscreen test the window does not pass
@@ -1847,11 +1848,17 @@ void TstApp::mainWindowTuneButtons() {
         QQuickItem* status = findItem(window->contentItem(), QStringLiteral("txCalibrationStatus"));
         QVERIFY(apply && status);
         QVERIFY(!apply->isEnabled());
+        QQuickItem* calHeading = findItem(window->contentItem(), QStringLiteral("txCalibrationHeading"));
+        QVERIFY(calHeading);
+        const qreal calHeadingX = calHeading->mapToScene({0, 0}).x();
         // QTOC switches RIT and XIT off; the offset compensation stays on.
         const bool offsetWas = radio.txOffsetOn();
         const int offsetHzWas = radio.txOffsetHz();
         radio.setTxOffsetHz(123);
         radio.setTxOffsetOn(true);
+        const QString modeWas = radio.mode();
+        radio.setMode(QStringLiteral("USB"));
+        QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
         radio.setVfo(QStringLiteral("rit"), true);
         radio.setVfo(QStringLiteral("xit"), true);
         if (radio.rx().contains(QStringLiteral("nr_mode"))) {
@@ -1865,6 +1872,7 @@ void TstApp::mainWindowTuneButtons() {
         QTRY_VERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
         QVERIFY(radio.txOffsetOn());
         QCOMPARE(radio.txOffsetHz(), 123);
+        QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
         if (radio.rx().contains(QStringLiteral("nr_mode"))) {
             QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"));
         }
@@ -1875,10 +1883,13 @@ void TstApp::mainWindowTuneButtons() {
         QVERIFY(!radio.txCalibration().value(QStringLiteral("ok")).toBool());
         QVERIFY(!radio.txCalibration().value(QStringLiteral("reason")).toString().isEmpty());
         QTRY_VERIFY(status->isVisible());
+        // The groups do not move when the state line fills.
+        QCOMPARE(calHeading->mapToScene({0, 0}).x(), calHeadingX);
         QVERIFY(!apply->isEnabled());
         QVERIFY(!radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool());
         radio.setTxOffsetHz(offsetHzWas);
         radio.setTxOffsetOn(offsetWas);
+        radio.setMode(modeWas);
 
         // The callsign: checked, stored, cleared again. Without one, QTOC asks
         // in the state line instead of starting.
@@ -2653,8 +2664,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     QObject* settings = mainWindow_->settings;
     auto* settingsWindow = qobject_cast<QQuickWindow*>(settings);
     QVERIFY(settingsWindow != nullptr);
-    auto* store = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")
-                      ->property("store").value<QObject*>();
+    auto* store =
+        mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")->property("store").value<QObject*>();
     QVERIFY(store != nullptr);
     auto* waterfall = mainWindow_->waterfall;
     auto* schemes = app::ScopeSchemes::instance();
@@ -2712,7 +2723,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     QVERIFY(schemes->previewing());
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("preview"), 2000);
     QVERIFY(!item("schemeChoice")->isEnabled());
-    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("#102030"))));
+    QVERIFY(
+        QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("#102030"))));
     QCOMPARE(schemes->palette(QStringLiteral("preview")).map.front(), qRgb(16, 32, 48));
     call("insertColor"); // behind colour 1: halfway to colour 2
     QCOMPARE(colorsOf().size(), 6);
@@ -2720,7 +2732,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     QCOMPARE(editor->property("selectedIndex").toInt(), 1);
     call("removeColor");
     QCOMPARE(colorsOf().size(), 5);
-    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, -1), Q_ARG(QVariant, QStringLiteral("#ff00ff"))));
+    QVERIFY(
+        QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, -1), Q_ARG(QVariant, QStringLiteral("#ff00ff"))));
     QCOMPARE(schemes->palette(QStringLiteral("preview")).curve, QColor(255, 0, 255));
     if (!shots.isEmpty()) {
         QTest::qWait(300);
@@ -2742,7 +2755,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     openPage();
     click("schemeNew");
     setName(QStringLiteral("Test F3"));
-    QVERIFY(QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 4), Q_ARG(QVariant, QStringLiteral("#ffffff"))));
+    QVERIFY(
+        QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 4), Q_ARG(QVariant, QStringLiteral("#ffffff"))));
     QVERIFY(!settingsWindow->close());
     QTRY_VERIFY(popup->property("visible").toBool());
     press("settingsCloseApply");

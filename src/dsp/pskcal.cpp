@@ -653,19 +653,21 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
     }
     r.spreadHz = high - low;
     {
-        cd mean(0.0, 0.0);
-        CDVec flat(preamble.size());
+        // Signal power from neighbouring periods only, so that a carrier
+        // whose phase wanders over the 1.5 s of the preamble (transmit
+        // oscillator, beacon correction) still counts in full.
+        cd neighbours(0.0, 0.0);
+        double total = 0.0;
         for (std::size_t p = 0; p < preamble.size(); ++p) {
-            flat[p] = preamble[p] * std::polar(1.0, -2.0 * kPi * residual * double(p) * kPeriodS);
-            mean += flat[p];
+            total += std::norm(preamble[p]);
+            if (p > 0) {
+                neighbours += preamble[p] * std::conj(preamble[p - 1]);
+            }
         }
-        mean /= double(flat.size());
-        double noise = 0.0;
-        for (const cd& v : flat) {
-            noise += std::norm(v - mean);
-        }
-        noise /= std::max(1.0, double(flat.size()) - 1.0);
-        r.cn0DbHz = 10.0 * std::log10(std::max(1e-30, std::norm(mean)) / std::max(1e-30, noise) / kPeriodS);
+        total /= double(preamble.size());
+        const double signal = std::abs(neighbours) / std::max(1.0, double(preamble.size()) - 1.0);
+        const double noise = std::max(total - signal, 1e-3 * total);
+        r.cn0DbHz = 10.0 * std::log10(std::max(1e-30, signal) / std::max(1e-30, noise) / kPeriodS);
     }
     // A frame found in pure noise: preamble and sync passed by chance, but the
     // preamble carries no carrier.

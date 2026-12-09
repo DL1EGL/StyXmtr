@@ -261,7 +261,9 @@ RowLayout {
                 objectName: "txCalibrationStatus"
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                visible: text !== "" && !root.askCallsign
+                // Takes the free width even while empty, so the three groups
+                // sit packed on the left from the start and do not move.
+                visible: !root.askCallsign
                 wrapMode: Text.WordWrap
                 color: root.calRunning ? Theme.dim
                      : !root.cal.ok ? Theme.warn

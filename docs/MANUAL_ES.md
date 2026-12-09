@@ -748,7 +748,8 @@ con qué fuerza llega su eco; la potencia depende de usted. Se transmite con la
 potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por debajo del ruido.
 Al empezar, StyXmtr apaga RIT, XIT, Auto-RIT y NR para que no falseen la medida.
 La compensación de offset se queda como está: se mide lo que aún falta por
-encima de ella.
+encima de ella. USB pasa a USB-D y LSB a LSB-D, para que la señal de medida
+salga sin ALC.
 
 Durante la pasada, la línea de al lado dice qué está ocurriendo. Una segunda
 pulsación en **QTOC** cancela, y el transmisor queda libre al
@@ -768,7 +769,9 @@ ocupado o que la desviación supere 5 kHz. Un eco débil no tiene que llegar sin
 errores: StyXmtr compara los 80 bits con lo que envió, y bastan 64 aciertos. Una
 señal ajena acierta de media solo 40. Aun así, el Pluto tiene que dar potencia
 suficiente. Con una salida de unos −19 dBm, el eco quedó justo en el límite en
-una estación.
+una estación. Si una pasada termina sin resultado, StyXmtr guarda la grabación
+de recepción en la carpeta StyXmtr/qtoc; se conservan las diez últimas. Sirven
+para seguir la pista a un fallo.
 
 ### 7.2 Sección Transmisión
 

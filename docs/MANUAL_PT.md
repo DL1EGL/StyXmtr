@@ -731,7 +731,8 @@ estar livre; o StyXmtr escuta-o durante 2 segundos. O StyXmtr não vigia a forç
 com que o seu eco chega; a potência depende de si. Emite-se com a potência
 TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar,
 o StyXmtr desliga RIT, XIT, Auto-RIT e NR para não falsearem a medição. A
-compensação de offset fica como está: mede-se o que ainda falta além dela.
+compensação de offset fica como está: mede-se o que ainda falta além dela. USB
+passa a USB-D e LSB a LSB-D, para o sinal de medida sair sem ALC.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
 toque em **QTOC** interrompe, e o emissor fica livre de imediato. PTT,
@@ -749,7 +750,9 @@ comum é a potência TX-Tune ser demasiado baixa, o canal estar ocupado ou o
 desvio passar de 5 kHz. Um eco fraco não tem de chegar sem erros: o StyXmtr
 compara os 80 bits com o que enviou, e bastam 64 acertos. Um sinal alheio acerta
 em média só 40. Mesmo assim, o Pluto tem de dar potência suficiente. Com uma
-saída de cerca de −19 dBm, o eco ficou mesmo no limite numa estação.
+saída de cerca de −19 dBm, o eco ficou mesmo no limite numa estação. Se uma
+passagem acabar sem resultado, o StyXmtr guarda a gravação de receção na pasta
+StyXmtr/qtoc; ficam as dez últimas. Ajudam a perceber uma falha.
 
 ### 7.2 Secção Transmissão
 

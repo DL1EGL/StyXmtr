@@ -178,6 +178,10 @@ Outcome runCalibration(Port& port, const Request& request) {
     options.txStartS = txStartS;
     options.delayMaxS = kTxTailS + s.echoWaitS;
     out.echo = dsp::findPskEcho(capture.iq, capture.rateHz, options);
+    out.txStartS = txStartS;
+    if (!out.echo.found) {
+        out.capture = std::move(capture);
+    }
     if (!out.echo.found) {
         return refuse(out, out.echo.reason);
     }

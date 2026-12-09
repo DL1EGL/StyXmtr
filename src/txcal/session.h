@@ -79,6 +79,9 @@ struct Outcome {
     double txSeconds = 0.0;
     std::optional<double> listenDb;
     dsp::PskEchoResult echo;
+    // What was received, kept for writing it out when nothing was found.
+    Capture capture;
+    double txStartS = 0.0;
     double suggestedOffsetHz = 0.0;
     std::vector<std::string> notes;
 };

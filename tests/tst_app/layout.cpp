@@ -63,6 +63,9 @@ void TstApp::layoutTwo() {
                        ? std::llround(slots[index].toObject().value(QStringLiteral("hz")).toDouble())
                        : 0LL;
         };
+        // A data mode stores no filter (earlier tests may leave one, QTOC does).
+        radio.setMode(QStringLiteral("USB"));
+        QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
         const qlonglong first = std::llround(radio.frequencyHz());
         // Filter and NR are stored too.
         radio.setRx(QStringLiteral("filter"), QStringLiteral("fil3"));
