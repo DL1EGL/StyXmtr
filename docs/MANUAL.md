@@ -425,12 +425,16 @@ spectrograms: it runs from black through violet, red and orange to white, and
 the curves turn orange. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
-Under *Settings > Colour schemes*, **Area below the trace** sets how StyXmtr
-draws the area below the spectrum trace. *Gradient* is the default: in the
+Each colour scheme also sets how StyXmtr draws the area below the spectrum
+trace. For an own scheme you pick it under *Settings > Colour schemes* at
+**Area** and keep it with *Save*, like the colours. *Gradient* draws in the
 colour of the trace, strong at the noise floor, pale towards the bottom edge.
-*Even* fills the area equally strong everywhere. *Line only* leaves the area out
-and draws the trace alone. This applies to the band scope and the detail view,
-with every colour scheme.
+The built-in schemes draw it that way too. *Even* fills the area equally strong
+everywhere. *Line only* leaves the area out and draws the trace alone. This
+applies to the band scope and the detail view. If you want a built-in scheme
+with a different area, make a copy with *New*. In the scheme's file the choice
+is stored as `"fill"` with `gradient`, `solid` or `line`. Without that field, as
+in a colour scheme from SDR++, the gradient applies.
 
 **Peak** marks the 3, 5 or 7 strongest signals. Under **Peak label** you
 choose what the markers show: a symbol, the level or the frequency. **Unit**

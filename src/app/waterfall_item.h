@@ -202,6 +202,7 @@ private:
     std::array<QRgb, 161> palette_{};
     QString colors_ = QStringLiteral("default");
     QColor curveColor_;
+    QString curveFill_; // of the scheme: gradient, solid or line
 };
 
 } // namespace styxmtr::app

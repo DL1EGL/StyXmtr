@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Fläche unter dem Spektrum gehört zum Farbschema
+
+- **Was**: Die Auswahl Verlauf/Gleichmäßig/Nur Linie heißt jetzt „Fläche“ und steht in „Bearbeiten“ unter dem Farbfeld „Spektrum“. Sie wird mit dem Schema gespeichert (`"fill"` in der Datei). Der Abschnitt „Für alle Farbschemata“ und `ui/scope/curve_fill` entfallen.
+- **Warum**: Wunsch des Nutzers (Weg A): Ein Farbschema beschreibt vollständig, wie das Spektrum aussieht. Kein neues Token.
+
 ## 09.12.2026: Testsignale hören vor dem Senden
 
 - **Was**: Neben den Testsignal-Tasten steht während der 2 s Hören „hört, ob die Frequenz frei ist …“ in `warn`, bei belegtem Kanal „Nicht gesendet: …“ mit dem Grund in `warn`. Die Restzeit bleibt in `bad`.

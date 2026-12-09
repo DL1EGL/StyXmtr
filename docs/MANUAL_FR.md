@@ -456,12 +456,17 @@ les spectrogrammes audio : du noir au violet, au rouge et à l'orange, jusqu'au
 blanc, et les courbes deviennent orange. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
 est déjà dans la cascade.
 
-Dans *Paramètres > Palettes de couleurs*, **Surface sous la courbe** choisit
-comment StyXmtr dessine la surface sous la courbe du spectre. *Dégradé* est le
-réglage d'origine : de la couleur de la courbe, soutenu au niveau du bruit, pâle
-vers le bord inférieur. *Uniforme* remplit la surface partout avec la même
-intensité. *Ligne seule* omet la surface et ne dessine que la courbe. Cela vaut
-pour le bandscope et la vue détaillée, avec toutes les palettes.
+Chaque palette fixe aussi comment StyXmtr dessine la surface sous la courbe du
+spectre. Pour une palette personnelle, vous le choisissez dans *Paramètres >
+Palettes de couleurs* à **Surface** et l'enregistrez avec *Enregistrer*, comme
+les couleurs. *Dégradé* dessine dans la couleur de la courbe, soutenu au niveau
+du bruit, pâle vers le bord inférieur. Les palettes intégrées dessinent ainsi
+aussi. *Uniforme* remplit la surface partout avec la même intensité. *Ligne
+seule* omet la surface et ne dessine que la courbe. Cela vaut pour le bandscope
+et la vue détaillée. Pour une palette intégrée avec une autre surface, créez une
+copie avec *Nouveau*. Dans le fichier de la palette, le choix figure sous
+`"fill"` avec `gradient`, `solid` ou `line`. Sans ce champ, par exemple dans une
+palette venue de SDR++, le dégradé s'applique.
 
 **Peak** marque les 3, 5 ou 7 signaux les plus forts. Dans **Peak label**,
 vous choisissez ce qu'affichent les repères : un symbole, le niveau

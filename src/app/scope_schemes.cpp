@@ -10,7 +10,6 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QSaveFile>
-#include <QSettings>
 
 #include <algorithm>
 #include <optional>
@@ -92,35 +91,8 @@ ScopeSchemes* ScopeSchemes::instance() {
     return schemes;
 }
 
-namespace {
-const QString kCurveFillKey = QStringLiteral("ui/scope/curve_fill");
-const QString kCurveFillDefault = QStringLiteral("gradient");
-
-bool knownCurveFill(const QString& fill) {
-    return fill == QLatin1String("gradient") || fill == QLatin1String("solid") || fill == QLatin1String("line");
-}
-} // namespace
-
-QString ScopeSchemes::curveFill() const {
-    if (!curveFill_) {
-        const QString stored = QSettings().value(kCurveFillKey, kCurveFillDefault).toString();
-        curveFill_ = knownCurveFill(stored) ? stored : kCurveFillDefault;
-    }
-    return *curveFill_;
-}
-
-void ScopeSchemes::setCurveFill(const QString& fill) {
-    if (!knownCurveFill(fill) || curveFill() == fill) {
-        return;
-    }
-    curveFill_ = fill;
-    QSettings().setValue(kCurveFillKey, fill);
-    Q_EMIT curveFillChanged();
-}
-
 void paintCurveFill(QPainter* painter, const QList<QLineF>& strokes, const QLinearGradient& gradient,
-                    const QColor& curve) {
-    const QString fill = ScopeSchemes::instance()->curveFill();
+                    const QColor& curve, const QString& fill) {
     if (fill == QLatin1String("line")) {
         return;
     }
@@ -184,6 +156,9 @@ void ScopeSchemes::load() const {
         if (const auto curve = colorOf(object.value(QStringLiteral("curve")))) {
             entry.curve = QColor::fromRgb(*curve);
         }
+        if (const QString fill = object.value(QStringLiteral("fill")).toString(); knownFill(fill)) {
+            entry.fill = fill;
+        }
         entry.file = info.filePath();
         if (entry.name.isEmpty() || entry.map.size() < 2) {
             log::warning(kLog, "Farbschema übersprungen, ohne Name oder Farben: " + info.fileName().toStdString());
@@ -240,7 +215,9 @@ ScopePalette ScopeSchemes::palette(const QString& choice) const {
     if (choice.startsWith(QStringLiteral("user:"))) {
         ensureLoaded();
         if (const Entry* entry = find(choice.mid(5))) {
-            return userPalette(entry->map, entry->curve);
+            ScopePalette own = userPalette(entry->map, entry->curve);
+            own.fill = entry->fill;
+            return own;
         }
     }
     return builtinPalette(choice);
@@ -259,7 +236,8 @@ QVariantMap ScopeSchemes::scheme(const QString& name) const {
     return {{QStringLiteral("name"), entry->name},
             {QStringLiteral("author"), entry->author},
             {QStringLiteral("map"), map},
-            {QStringLiteral("curve"), userPalette(entry->map, entry->curve).curve.name(QColor::HexRgb)}};
+            {QStringLiteral("curve"), userPalette(entry->map, entry->curve).curve.name(QColor::HexRgb)},
+            {QStringLiteral("fill"), entry->fill}};
 }
 
 QVariantMap ScopeSchemes::schemeOf(const QString& choice) const {
@@ -284,10 +262,11 @@ QVariantMap ScopeSchemes::schemeOf(const QString& choice) const {
             {QStringLiteral("author"), QString()},
             {QStringLiteral("map"), map},
             {QStringLiteral("curve"), builtin.curve.name(QColor::HexRgb)},
+            {QStringLiteral("fill"), builtin.fill},
             {QStringLiteral("builtin"), true}};
 }
 
-void ScopeSchemes::setPreview(const QStringList& map, const QString& curve) {
+void ScopeSchemes::setPreview(const QStringList& map, const QString& curve, const QString& fill) {
     std::vector<QRgb> colors;
     for (const QString& text : map) {
         if (const auto color = colorOf(QJsonValue(text))) {
@@ -296,6 +275,7 @@ void ScopeSchemes::setPreview(const QStringList& map, const QString& curve) {
     }
     const auto trace = colorOf(QJsonValue(curve));
     preview_ = userPalette(condensed(colors), trace ? QColor::fromRgb(*trace) : QColor());
+    preview_.fill = knownFill(fill) ? fill : QStringLiteral("gradient");
     previewing_ = true;
     Q_EMIT previewChanged();
 }
@@ -352,6 +332,8 @@ QString ScopeSchemes::write(const Entry& entry) const {
     if (entry.curve.isValid()) {
         object.insert(QStringLiteral("curve"), entry.curve.name(QColor::HexRgb));
     }
+    // Own addition to the SDR++ format; other programs pass over it.
+    object.insert(QStringLiteral("fill"), entry.fill);
     QSaveFile file(entry.file);
     if (!file.open(QIODevice::WriteOnly) || file.write(QJsonDocument(object).toJson()) < 0 || !file.commit()) {
         return tr("%1 lässt sich nicht schreiben.").arg(QDir::toNativeSeparators(entry.file));
@@ -387,6 +369,13 @@ QString ScopeSchemes::update(const QString& original, const QVariantMap& scheme)
             return tr("„%1“ ist keine Farbe im Format #RRGGBB.").arg(curve);
         }
         entry.curve = QColor::fromRgb(*color);
+    }
+    const QString fill = scheme.value(QStringLiteral("fill")).toString();
+    if (!fill.isEmpty() && !knownFill(fill)) {
+        return tr("„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).").arg(fill);
+    }
+    if (!fill.isEmpty()) {
+        entry.fill = fill;
     }
     const Entry* old = original.isEmpty() ? nullptr : find(original);
     if (!original.isEmpty() && !old) {
@@ -502,6 +491,9 @@ QVariantMap ScopeSchemes::importFile(const QString& path) {
         }
         if (const auto curve = colorOf(object.value(QStringLiteral("curve")))) {
             entry.curve = QColor::fromRgb(*curve);
+        }
+        if (const QString fill = object.value(QStringLiteral("fill")).toString(); knownFill(fill)) {
+            entry.fill = fill;
         }
     }
     if (entry.map.empty()) {

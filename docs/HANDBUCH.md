@@ -444,12 +444,16 @@ Gelb zu fast Weiß. *StyXmtr Heat* kennen Sie vielleicht aus Audio-Spektrogramme
 geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
 orange. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
-Unter *Einstellungen > Farbschemata* wählen Sie bei **Fläche unter der Kurve**,
-wie StyXmtr die Fläche unter der Spektrumkurve zeichnet. *Verlauf* ist ab Werk
-eingestellt: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand
-hin blass. *Gleichmäßig* füllt die Fläche überall gleich kräftig. *Nur Linie*
-lässt die Fläche weg und zeichnet nur die Kurve. Das gilt für das Bandscope und
-die Detailansicht, mit jedem Farbschema.
+Jedes Farbschema legt auch fest, wie StyXmtr die Fläche unter der Spektrumkurve
+zeichnet. Bei einem eigenen Schema wählen Sie das unter *Einstellungen >
+Farbschemata* bei **Fläche** und sichern es mit *Speichern*, wie die Farben.
+*Verlauf* zeichnet in der Farbe der Kurve, am Rauschboden kräftig, zum unteren
+Rand hin blass. So zeichnen auch die eingebauten Schemata. *Gleichmäßig* füllt
+die Fläche überall gleich kräftig. *Nur Linie* lässt die Fläche weg und zeichnet
+nur die Kurve. Das gilt für das Bandscope und die Detailansicht. Wollen Sie ein
+eingebautes Schema mit einer anderen Fläche, legen Sie mit *Neu* eine Kopie an.
+In der Datei des Schemas steht die Wahl als `"fill"` mit `gradient`, `solid`
+oder `line`. Fehlt das Feld, etwa bei einem Farbschema aus SDR++, gilt Verlauf.
 
 **Peak** markiert die 3, 5 oder 7 stärksten Signale. Unter **Peak label**
 wählen Sie, was an den Markierungen steht: ein Symbol, der Pegel oder die

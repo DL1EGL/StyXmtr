@@ -1,4 +1,8 @@
 // tst_app: The main window: loads without warnings, and its controls work.
+#include <QDir>
+#include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include "tst_app.h"
 
 // The main window, loaded once and checked in many steps. The steps share
@@ -2852,22 +2856,13 @@ void TstApp::mainWindowColorSchemeEditor() {
     QCOMPARE(colorsOf().first(), QStringLiteral("#060a1a"));
     QVERIFY(item("schemeColor4") != nullptr);
 
-    // The area under the spectrum curve: gradient by default; the choice
-    // switches all displays at once and stores the value in the INI.
-    QQuickItem* fill = item("curveFill");
+    // The area under the spectrum trace belongs to the scheme: gradient for the
+    // built-in ones, and the box stays locked there like the colours.
+    QQuickItem* fill = item("schemeFill");
     QVERIFY(fill != nullptr);
-    // Not stored with a scheme: at the end of the page, below "Speichern".
-    QVERIFY(item("allSchemesTitle")->mapToScene(QPointF()).y() > item("schemeSave")->mapToScene(QPointF()).y());
-    QCOMPARE(schemes->curveFill(), QStringLiteral("gradient"));
+    QVERIFY(!fill->isEnabled());
     QCOMPARE(fill->property("currentIndex").toInt(), 0);
-    for (const auto& [index, value] : {std::pair(1, "solid"), std::pair(2, "line"), std::pair(0, "gradient")}) {
-        QVERIFY(QMetaObject::invokeMethod(fill, "activated", Q_ARG(int, index)));
-        QCOMPARE(schemes->curveFill(), QString::fromLatin1(value));
-        QCOMPARE(QSettings().value(QStringLiteral("ui/scope/curve_fill")).toString(), QString::fromLatin1(value));
-        QTRY_COMPARE(fill->property("currentIndex").toInt(), index);
-    }
-    schemes->setCurveFill(QStringLiteral("nonsense")); // unknown values are ignored
-    QCOMPARE(schemes->curveFill(), QStringLiteral("gradient"));
+    QCOMPARE(schemes->palette(QStringLiteral("default")).fill, QStringLiteral("gradient"));
 
     // "Neu": an unsaved copy, shown at once in all displays.
     click("schemeNew");
@@ -2889,6 +2884,14 @@ void TstApp::mainWindowColorSchemeEditor() {
     QVERIFY(
         QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, -1), Q_ARG(QVariant, QStringLiteral("#ff00ff"))));
     QCOMPARE(schemes->palette(QStringLiteral("preview")).curve, QColor(255, 0, 255));
+    // The fill choice is part of the preview at once, for every option.
+    QVERIFY(fill->isEnabled());
+    for (const auto& [index, value] : {std::pair(1, "solid"), std::pair(2, "line"), std::pair(0, "gradient")}) {
+        QVERIFY(QMetaObject::invokeMethod(fill, "activated", Q_ARG(int, index)));
+        QCOMPARE(editor->property("fill").toString(), QString::fromLatin1(value));
+        QCOMPARE(schemes->palette(QStringLiteral("preview")).fill, QString::fromLatin1(value));
+        QTRY_COMPARE(fill->property("currentIndex").toInt(), index);
+    }
     if (!shots.isEmpty()) {
         QTest::qWait(300);
         settingsWindow->grabWindow().save(shots + QStringLiteral("/settings_colorschemes.png"));
@@ -2911,6 +2914,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     setName(QStringLiteral("Test F3"));
     QVERIFY(
         QMetaObject::invokeMethod(editor, "setColor", Q_ARG(QVariant, 4), Q_ARG(QVariant, QStringLiteral("#ffffff"))));
+    QVERIFY(QMetaObject::invokeMethod(item("schemeFill"), "activated", Q_ARG(int, 2)));
     QVERIFY(!settingsWindow->close());
     QTRY_VERIFY(popup->property("visible").toBool());
     press("settingsCloseApply");
@@ -2921,6 +2925,16 @@ void TstApp::mainWindowColorSchemeEditor() {
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Test F3"), 2000);
     QCOMPARE(schemes->scheme(QStringLiteral("Test F3")).value(QStringLiteral("map")).toStringList().last(),
              QStringLiteral("#ffffff"));
+    // Saved with the scheme: in the file, and the displays draw the line only.
+    QCOMPARE(schemes->scheme(QStringLiteral("Test F3")).value(QStringLiteral("fill")).toString(),
+             QStringLiteral("line"));
+    QCOMPARE(schemes->palette(QStringLiteral("user:Test F3")).fill, QStringLiteral("line"));
+    {
+        QFile file(QDir(schemes->folder()).filePath(QStringLiteral("Test F3.json")));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("fill")).toString(),
+                 QStringLiteral("line"));
+    }
 
     // Opened again the page shows it; a new name with "Speichern" renames it.
     openPage();

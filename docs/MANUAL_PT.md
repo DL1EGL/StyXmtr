@@ -431,12 +431,16 @@ espetrogramas de áudio: vai do preto ao violeta, vermelho e laranja, até ao
 branco, e as curvas ficam laranja. *Spectravue* vem do programa SDR com o mesmo nome e vai do preto ao azul, turquesa e verde, até ao amarelo, vermelho e rosa; também aqui as curvas ficam laranja. Ao mudar, também é recolorido o que já está
 na cascata.
 
-Em *Definições > Esquemas de cores*, **Área sob a curva** escolhe como o
-StyXmtr desenha a área sob a curva do espetro. *Gradiente* vem de fábrica: na
-cor da curva, intenso no nível de ruído, pálido em direção à margem inferior.
-*Uniforme* preenche a área com a mesma intensidade em todo o lado. *Só linha*
-omite a área e desenha apenas a curva. Vale para o bandscope e para a vista de
-detalhe, com qualquer esquema de cores.
+Cada esquema de cores define também como o StyXmtr desenha a área sob a curva
+do espetro. Num esquema próprio escolhes isso em *Definições > Esquemas de
+cores*, em **Área**, e guardas com *Guardar*, como as cores. *Gradiente*
+desenha na cor da curva, intenso no nível de ruído, pálido em direção à margem
+inferior. Os esquemas integrados também desenham assim. *Uniforme* preenche a
+área com a mesma intensidade em todo o lado. *Só linha* omite a área e desenha
+apenas a curva. Vale para o bandscope e para a vista de detalhe. Se quiseres um
+esquema integrado com outra área, cria uma cópia com *Novo*. No ficheiro do
+esquema a escolha fica como `"fill"` com `gradient`, `solid` ou `line`. Se o
+campo faltar, como num esquema do SDR++, vale o gradiente.
 
 **Peak** marca os 3, 5 ou 7 sinais mais fortes. Em **Peak label**
 escolhe o que as marcas mostram: um símbolo, o nível ou a frequência.

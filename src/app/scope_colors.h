@@ -22,13 +22,20 @@ inline constexpr std::size_t kMaxSchemeColors = 16;
 
 // A colour scheme: the colormap as colours at equal spacing from 0 to 1 (at
 // least two), the trace of the spectrum (grid and fill are derived from it),
-// and trace and fill of the time plots in scope style.
+// and trace and fill of the time plots in scope style. fill: how the area under
+// the spectrum trace is drawn, "gradient", "solid" or "line".
 struct ScopePalette {
     std::vector<QRgb> map;
     QColor curve;
     QColor plotCurve;
     QColor plotArea;
+    QString fill = QStringLiteral("gradient");
 };
+
+// "gradient", "solid" or "line".
+inline bool knownFill(const QString& fill) {
+    return fill == QLatin1String("gradient") || fill == QLatin1String("solid") || fill == QLatin1String("line");
+}
 
 // "default", "heat" or "spectravue"; any other name counts as "default".
 ScopePalette builtinPalette(const QString& id);

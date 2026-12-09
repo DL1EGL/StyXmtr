@@ -2085,19 +2085,19 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Spettro',
         'Espetro',
     ),
-    'So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema, und wird nicht mit dem Farbschema gespeichert.': (
-        'How StyXmtr draws the area below the spectrum trace. Gradient: in the colour of the trace, strong at the noise floor, pale towards the bottom edge. Even: equally strong everywhere. Line only: no area, just the trace. This applies to the large band scope and the detail view, with every colour scheme, and is not stored with the scheme.',
-        'Cómo dibuja StyXmtr el área bajo la curva del espectro. Degradado: del color de la curva, intenso en el nivel de ruido, pálido hacia el borde inferior. Uniforme: igual de intenso en todas partes. Solo línea: sin área, solo la curva. Vale para el bandscope grande y la vista de detalle, con cualquier esquema de colores, y no se guarda con el esquema.',
-        "Comment StyXmtr dessine la surface sous la courbe du spectre. Dégradé : de la couleur de la courbe, soutenu au niveau du bruit, pâle vers le bord inférieur. Uniforme : partout de la même intensité. Ligne seule : pas de surface, seulement la courbe. Cela vaut pour le grand bandscope et la vue détaillée, avec toutes les palettes, et n'est pas enregistré avec la palette.",
-        "Come StyXmtr disegna l'area sotto la curva dello spettro. Sfumatura: nel colore della curva, intensa al livello del rumore, pallida verso il bordo inferiore. Uniforme: ovunque della stessa intensità. Solo linea: nessuna area, solo la curva. Vale per il bandscope grande e per la vista di dettaglio, con ogni schema di colori, e non viene salvato con lo schema.",
-        'Como o StyXmtr desenha a área sob a curva do espetro. Gradiente: na cor da curva, intenso no nível de ruído, pálido em direção à margem inferior. Uniforme: igualmente intenso em todo o lado. Só linha: sem área, apenas a curva. Vale para o bandscope grande e para a vista de detalhe, com qualquer esquema de cores, e não é guardado com o esquema.',
+    '„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).': (
+        '“%1” is not a spectrum style (gradient, solid or line).',
+        '«%1» no es un estilo de espectro (gradient, solid o line).',
+        '« %1 » n’est pas un style de spectre (gradient, solid ou line).',
+        '«%1» non è uno stile dello spettro (gradient, solid o line).',
+        '«%1» não é um estilo de espetro (gradient, solid ou line).',
     ),
-    'Fläche unter der Kurve': (
-        'Area below the trace',
-        'Área bajo la curva',
-        'Surface sous la courbe',
-        'Area sotto la curva',
-        'Área sob a curva',
+    'Fläche': (
+        'Area',
+        'Área',
+        'Surface',
+        'Area',
+        'Área',
     ),
     'Verlauf': (
         'Gradient',
@@ -2127,12 +2127,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Modifica',
         'Editar',
     ),
-    'Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.': (
-        'The colours for weak signals are on the left, those for strong ones on the right. A click on a swatch selects it and opens the colour picker. “Insert colour” puts the colour halfway to the next one behind the selected swatch; a scheme has 2 to 16 colours. “Spectrum” is the colour of the spectrum line, the time plots use it too. Until you save, all displays show the edited state.',
-        'A la izquierda están los colores para señales débiles, a la derecha los de las fuertes. Un clic en una muestra la selecciona y abre el selector de color. «Insertar color» pone detrás de la muestra seleccionada el color a medio camino hacia la siguiente; un esquema tiene de 2 a 16 colores. «Espectro» es el color de la línea del espectro, los gráficos de tiempo también lo usan. Hasta que guardes, todas las vistas muestran el estado editado.',
-        "À gauche les couleurs des signaux faibles, à droite celles des signaux forts. Un clic sur une case la sélectionne et ouvre le choix de couleur. « Insérer une couleur » place derrière la case sélectionnée la couleur à mi-chemin vers la suivante ; une palette a de 2 à 16 couleurs. « Spectre » est la couleur de la ligne du spectre, les graphiques temporels l'utilisent aussi. Jusqu'à l'enregistrement, tous les affichages montrent l'état modifié.",
-        'A sinistra ci sono i colori per i segnali deboli, a destra quelli per i forti. Un clic su un campione lo seleziona e apre la scelta del colore. «Inserisci colore» mette dietro il campione selezionato il colore a metà strada verso il successivo; uno schema ha da 2 a 16 colori. «Spettro» è il colore della linea dello spettro, lo usano anche i grafici temporali. Finché non salvi, tutte le visualizzazioni mostrano lo stato modificato.',
-        'À esquerda estão as cores dos sinais fracos, à direita as dos fortes. Um clique numa amostra seleciona-a e abre a escolha de cor. «Inserir cor» coloca atrás da amostra selecionada a cor a meio caminho da seguinte; um esquema tem de 2 a 16 cores. «Espetro» é a cor da linha do espetro, os gráficos temporais também a usam. Até guardares, todas as vistas mostram o estado editado.',
+    'Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. „Fläche“ bestimmt, wie StyXmtr die Fläche unter der Spektrumlinie zeichnet: als Verlauf (am Rauschboden kräftig, nach unten blass), gleichmäßig oder gar nicht (nur Linie); das gilt für das große Bandscope und die Detailansicht. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.': (
+        'The colours for weak signals are on the left, those for strong ones on the right. A click on a swatch selects it and opens the colour picker. “Insert colour” puts the colour halfway to the next one behind the selected swatch; a scheme has 2 to 16 colours. “Spectrum” is the colour of the spectrum line, the time plots use it too. “Area” sets how StyXmtr draws the area under the spectrum line: as a gradient (strong at the noise floor, pale towards the bottom), even, or not at all (line only); this applies to the large band scope and the detail view. Until you save, all displays show the edited state.',
+        'A la izquierda están los colores para señales débiles, a la derecha los de las fuertes. Un clic en una muestra la selecciona y abre el selector de color. «Insertar color» pone detrás de la muestra seleccionada el color a medio camino hacia la siguiente; un esquema tiene de 2 a 16 colores. «Espectro» es el color de la línea del espectro, los gráficos de tiempo también lo usan. «Área» decide cómo dibuja StyXmtr el área bajo la línea del espectro: como degradado (intenso en el nivel de ruido, pálido hacia abajo), uniforme o nada (solo línea); vale para el bandscope grande y la vista de detalle. Hasta que guardes, todas las vistas muestran el estado editado.',
+        "À gauche les couleurs des signaux faibles, à droite celles des signaux forts. Un clic sur une case la sélectionne et ouvre le choix de couleur. « Insérer une couleur » place derrière la case sélectionnée la couleur à mi-chemin vers la suivante ; une palette a de 2 à 16 couleurs. « Spectre » est la couleur de la ligne du spectre, les graphiques temporels l'utilisent aussi. « Surface » fixe comment StyXmtr dessine la surface sous la ligne du spectre : en dégradé (soutenu au niveau du bruit, pâle vers le bas), uniforme ou pas du tout (ligne seule) ; cela vaut pour le grand bandscope et la vue détaillée. Jusqu'à l'enregistrement, tous les affichages montrent l'état modifié.",
+        'A sinistra ci sono i colori per i segnali deboli, a destra quelli per i forti. Un clic su un campione lo seleziona e apre la scelta del colore. «Inserisci colore» mette dietro il campione selezionato il colore a metà strada verso il successivo; uno schema ha da 2 a 16 colori. «Spettro» è il colore della linea dello spettro, lo usano anche i grafici temporali. «Area» stabilisce come StyXmtr disegna l’area sotto la linea dello spettro: in sfumatura (intensa al livello del rumore, pallida verso il basso), uniforme o per niente (solo linea); vale per il bandscope grande e per la vista di dettaglio. Finché non salvi, tutte le visualizzazioni mostrano lo stato modificato.',
+        'À esquerda estão as cores dos sinais fracos, à direita as dos fortes. Um clique numa amostra seleciona-a e abre a escolha de cor. «Inserir cor» coloca atrás da amostra selecionada a cor a meio caminho da seguinte; um esquema tem de 2 a 16 cores. «Espetro» é a cor da linha do espetro, os gráficos temporais também a usam. «Área» define como o StyXmtr desenha a área sob a linha do espetro: em gradiente (intenso no nível de ruído, pálido para baixo), uniforme ou nada (só linha); vale para o bandscope grande e para a vista de detalhe. Até guardares, todas as vistas mostram o estado editado.',
     ),
     'Name': (
         'Name',
@@ -2168,13 +2168,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Couleur du spectre',
         'Colore dello spettro',
         'Cor do espetro',
-    ),
-    'Für alle Farbschemata': (
-        'For all colour schemes',
-        'Para todos los esquemas de color',
-        'Pour toutes les palettes',
-        'Per tutti gli schemi di colori',
-        'Para todos os esquemas de cores',
     ),
     'Farbe %1': (
         'Colour %1',

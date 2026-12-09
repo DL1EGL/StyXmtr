@@ -25,10 +25,13 @@ ColumnLayout {
     property string author: ""
     property var colors: []
     property string curve: ""
+    // The area under the spectrum trace: "gradient", "solid" or "line"; stored in the scheme.
+    property string fill: "gradient"
     property int selectedIndex: 0
-    property var saved: ({ name: "", author: "", colors: [], curve: "" })
+    property var saved: ({ name: "", author: "", colors: [], curve: "", fill: "gradient" })
     readonly property bool dirty: isNew || name !== saved.name || author !== saved.author
-                                  || curve !== saved.curve || colors.join() !== saved.colors.join()
+                                  || curve !== saved.curve || fill !== saved.fill
+                                  || colors.join() !== saved.colors.join()
 
     property string message: ""
     property bool messageIsError: false
@@ -46,14 +49,15 @@ ColumnLayout {
         author = scheme.author
         colors = scheme.map
         curve = scheme.curve
-        saved = { name: name, author: author, colors: colors.slice(), curve: curve }
+        fill = scheme.fill || "gradient"
+        saved = { name: name, author: author, colors: colors.slice(), curve: curve, fill: fill }
         selectedIndex = 0
         confirmDelete = false
         ScopeSchemes.clearPreview()
     }
     function showPreview() {
         if (dirty)
-            ScopeSchemes.setPreview(colors, curve)
+            ScopeSchemes.setPreview(colors, curve, fill)
         else
             ScopeSchemes.clearPreview()
     }
@@ -76,6 +80,7 @@ ColumnLayout {
     }
     function setName(text) { name = text; message = "" }
     function setAuthor(text) { author = text; message = "" }
+    function setFill(value) { fill = value; message = ""; showPreview() }
     function setColor(index, value) {
         const hex = String(value).slice(0, 7).toLowerCase()
         if (index < 0) {
@@ -121,7 +126,7 @@ ColumnLayout {
     }
     // True when saved; the saved scheme becomes the one of Bandscope > Colors.
     function save() {
-        const error = ScopeSchemes.update(original, { name: name, author: author, map: colors, curve: curve })
+        const error = ScopeSchemes.update(original, { name: name, author: author, map: colors, curve: curve, fill: fill })
         if (error !== "") {
             message = error
             messageIsError = true
@@ -257,7 +262,7 @@ ColumnLayout {
     }
     HintRow {
         objectName: "schemeEditRow"
-        hint: qsTr("Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.")
+        hint: qsTr("Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. „Fläche“ bestimmt, wie StyXmtr die Fläche unter der Spektrumlinie zeichnet: als Verlauf (am Rauschboden kräftig, nach unten blass), gleichmäßig oder gar nicht (nur Linie); das gilt für das große Bandscope und die Detailansicht. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.")
         RowLayout {
             spacing: 6
             Label { text: qsTr("Name"); color: Theme.dim; Layout.preferredWidth: 128 }
@@ -334,6 +339,26 @@ ColumnLayout {
         }
         RowLayout {
             spacing: 6
+            Label { text: qsTr("Fläche"); color: Theme.dim; Layout.preferredWidth: 128 }
+            ComboBox {
+                objectName: "schemeFill"
+                readonly property bool appliedByButton: true // applied by "Speichern"
+                Layout.preferredWidth: 220
+                enabled: !editor.builtin
+                readonly property var fills: [
+                    { text: qsTr("Verlauf"), value: "gradient" },
+                    { text: qsTr("Gleichmäßig"), value: "solid" },
+                    { text: qsTr("Nur Linie"), value: "line" }
+                ]
+                model: fills
+                textRole: "text"
+                valueRole: "value"
+                currentIndex: Math.max(0, fills.findIndex(f => f.value === editor.fill))
+                onActivated: index => editor.setFill(fills[index].value)
+            }
+        }
+        RowLayout {
+            spacing: 6
             Button {
                 objectName: "schemeSave"
                 text: qsTr("Speichern")
@@ -356,37 +381,6 @@ ColumnLayout {
             color: editor.messageIsError ? Theme.warn : Theme.dim
             font.pixelSize: 12
             text: editor.message
-        }
-    }
-
-    // -- For all schemes: not stored with a scheme, hence at the end ----------
-    Label {
-        objectName: "allSchemesTitle"
-        text: qsTr("Für alle Farbschemata")
-        color: Theme.text; font.bold: true
-        topPadding: 8
-    }
-    HintRow {
-        objectName: "curveFillRow"
-        hint: qsTr("So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema, und wird nicht mit dem Farbschema gespeichert.")
-        RowLayout {
-            spacing: 6
-            Label { text: qsTr("Fläche unter der Kurve"); color: Theme.dim; Layout.preferredWidth: 128 }
-            ComboBox {
-                id: curveFillChoice
-                objectName: "curveFill"
-                Layout.preferredWidth: 220
-                readonly property var fills: [
-                    { text: qsTr("Verlauf"), value: "gradient" },
-                    { text: qsTr("Gleichmäßig"), value: "solid" },
-                    { text: qsTr("Nur Linie"), value: "line" }
-                ]
-                model: fills
-                textRole: "text"
-                valueRole: "value"
-                currentIndex: Math.max(0, fills.findIndex(f => f.value === ScopeSchemes.curveFill))
-                onActivated: index => ScopeSchemes.curveFill = fills[index].value
-            }
         }
     }
 

@@ -160,188 +160,178 @@
 <context>
     <name>ColorSchemeEditor</name>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="72" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="76" />
         <source>%1 Kopie</source>
         <translation>%1 copia</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="133" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="138" />
         <source>Gespeichert.</source>
         <translation>Salvato.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="153" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="158" />
         <source>„%1“ gelöscht.</source>
         <translation>«%1» eliminato.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="164" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="169" />
         <source>„%1“ importiert.</source>
         <translation>«%1» importato.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="169" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="174" />
         <source>„%1“ exportiert.</source>
         <translation>«%1» esportato.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="176" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="181" />
         <source>Schema</source>
         <translation>Schema</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="179" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
         <source>StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
         <translation>StyXmtr Default, StyXmtr Heat e Spectravue sono integrati e non si possono modificare. «Nuovo» crea una copia dello schema mostrato che puoi modificare. Ogni schema personale è un file nella cartella %1. «Importa…» legge le mappe di colori di SDR++ (JSON) e le palette di WSJT-X e JS8Call (.pal).</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="181" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="186" />
         <source>Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.</source>
         <translation>Prima salva o scarta, poi scegli un altro schema di colori.</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="189" />
         <source>Farbschema</source>
         <translation>Schema di colori</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="205" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="210" />
         <source>Neu</source>
         <translation>Nuovo</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="211" />
-        <location filename="../qml/ColorSchemeEditor.qml" line="241" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="216" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="246" />
         <source>Löschen</source>
         <translation>Elimina</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="217" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="222" />
         <source>Importieren…</source>
         <translation>Importa…</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="223" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="228" />
         <source>Exportieren…</source>
         <translation>Esporta…</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="237" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="242" />
         <source>„%1“ löschen?</source>
         <translation>Eliminare «%1»?</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="246" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="251" />
         <source>Abbrechen</source>
         <translation>Annulla</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
-        <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
-        <translation>A sinistra ci sono i colori per i segnali deboli, a destra quelli per i forti. Un clic su un campione lo seleziona e apre la scelta del colore. «Inserisci colore» mette dietro il campione selezionato il colore a metà strada verso il successivo; uno schema ha da 2 a 16 colori. «Spettro» è il colore della linea dello spettro, lo usano anche i grafici temporali. Finché non salvi, tutte le visualizzazioni mostrano lo stato modificato.</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="327" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="332" />
         <source>Spektrum</source>
         <translation>Spettro</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
-        <source>Für alle Farbschemata</source>
-        <translation>Per tutti gli schemi di colori</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="371" />
-        <source>So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema, und wird nicht mit dem Farbschema gespeichert.</source>
-        <translation>Come StyXmtr disegna l'area sotto la curva dello spettro. Sfumatura: nel colore della curva, intensa al livello del rumore, pallida verso il bordo inferiore. Uniforme: ovunque della stessa intensità. Solo linea: nessuna area, solo la curva. Vale per il bandscope grande e per la vista di dettaglio, con ogni schema di colori, e non viene salvato con lo schema.</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="374" />
-        <source>Fläche unter der Kurve</source>
-        <translation>Area sotto la curva</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="380" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="349" />
         <source>Verlauf</source>
         <translation>Sfumatura</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="381" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="350" />
         <source>Gleichmäßig</source>
         <translation>Uniforme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="382" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="351" />
         <source>Nur Linie</source>
         <translation>Solo linea</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="254" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="259" />
         <source>Bearbeiten</source>
         <translation>Modifica</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="265" />
+        <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. „Fläche“ bestimmt, wie StyXmtr die Fläche unter der Spektrumlinie zeichnet: als Verlauf (am Rauschboden kräftig, nach unten blass), gleichmäßig oder gar nicht (nur Linie); das gilt für das große Bandscope und die Detailansicht. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
+        <translation>A sinistra ci sono i colori per i segnali deboli, a destra quelli per i forti. Un clic su un campione lo seleziona e apre la scelta del colore. «Inserisci colore» mette dietro il campione selezionato il colore a metà strada verso il successivo; uno schema ha da 2 a 16 colori. «Spettro» è il colore della linea dello spettro, lo usano anche i grafici temporali. «Area» stabilisce come StyXmtr disegna l’area sotto la linea dello spettro: in sfumatura (intensa al livello del rumore, pallida verso il basso), uniforme o per niente (solo linea); vale per il bandscope grande e per la vista di dettaglio. Finché non salvi, tutte le visualizzazioni mostrano lo stato modificato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="268" />
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="276" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="281" />
         <source>Autor</source>
         <translation>Autore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="314" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="319" />
         <source>Farbe einfügen</source>
         <translation>Inserisci colore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="320" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="325" />
         <source>Farbe entfernen</source>
         <translation>Rimuovi colore</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="339" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="342" />
+        <source>Fläche</source>
+        <translation>Area</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="364" />
         <source>Speichern</source>
         <translation>Salva</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="346" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="371" />
         <source>Verwerfen</source>
         <translation>Scarta</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="396" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="390" />
         <source>Farbe %1</source>
         <translation>Colore %1</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="396" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="390" />
         <source>Farbe des Spektrums</source>
         <translation>Colore dello spettro</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="400" />
         <source>Farbschema importieren</source>
         <translation>Importa schema di colori</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="407" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="401" />
         <source>Farbschemata (*.json *.pal)</source>
         <translation>Schemi di colori (*.json *.pal)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="407" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="401" />
         <source>Alle Dateien (*)</source>
         <translation>Tutti i file (*)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="412" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
         <source>Farbschema exportieren</source>
         <translation>Esporta schema di colori</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="415" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="409" />
         <source>Farbschemata (*.json)</source>
         <translation>Schemi di colori (*.json)</translation>
     </message>
@@ -3985,77 +3975,82 @@ Microfono: %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="313" />
+        <location filename="../scope_schemes.cpp" line="293" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>Lo schema di colori ha bisogno di un nome.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="316" />
+        <location filename="../scope_schemes.cpp" line="296" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>Il nome supera %1 caratteri.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="319" />
+        <location filename="../scope_schemes.cpp" line="299" />
         <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
         <translation>Uno schema integrato ha già questo nome; scegline un altro.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="322" />
+        <location filename="../scope_schemes.cpp" line="302" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>Esiste già uno schema di colori «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="342" />
+        <location filename="../scope_schemes.cpp" line="322" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Impossibile creare la cartella %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="357" />
+        <location filename="../scope_schemes.cpp" line="339" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Impossibile scrivere %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="376" />
-        <location filename="../scope_schemes.cpp" line="387" />
-        <location filename="../scope_schemes.cpp" line="499" />
+        <location filename="../scope_schemes.cpp" line="358" />
+        <location filename="../scope_schemes.cpp" line="369" />
+        <location filename="../scope_schemes.cpp" line="488" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>«%1» non è un colore nel formato #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="381" />
+        <location filename="../scope_schemes.cpp" line="363" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>Uno schema di colori ha da 2 a %1 colori.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="393" />
-        <location filename="../scope_schemes.cpp" line="421" />
-        <location filename="../scope_schemes.cpp" line="446" />
-        <location filename="../scope_schemes.cpp" line="531" />
+        <location filename="../scope_schemes.cpp" line="375" />
+        <source>„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).</source>
+        <translation>«%1» non è uno stile dello spettro (gradient, solid o line).</translation>
+    </message>
+    <message>
+        <location filename="../scope_schemes.cpp" line="382" />
+        <location filename="../scope_schemes.cpp" line="410" />
+        <location filename="../scope_schemes.cpp" line="435" />
+        <location filename="../scope_schemes.cpp" line="523" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>Non esiste uno schema di colori «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="449" />
+        <location filename="../scope_schemes.cpp" line="438" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>Impossibile eliminare %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="461" />
+        <location filename="../scope_schemes.cpp" line="450" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>Impossibile leggere %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="483" />
+        <location filename="../scope_schemes.cpp" line="472" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>La riga %1 non è un colore nel formato R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="492" />
+        <location filename="../scope_schemes.cpp" line="481" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 non è un JSON valido.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="508" />
+        <location filename="../scope_schemes.cpp" line="500" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 non contiene colori.</translation>
     </message>

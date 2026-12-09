@@ -114,6 +114,7 @@ private:
     std::array<QRgb, 256> palette_{};
     QString colors_ = QStringLiteral("default");
     QColor curveColor_;
+    QString curveFill_; // of the scheme: gradient, solid or line
     int next_ = 0;
     int rows_ = 0;
     int shownRows_ = 0;

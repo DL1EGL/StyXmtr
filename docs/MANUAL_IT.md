@@ -445,12 +445,16 @@ spettrogrammi audio: va dal nero al viola, al rosso e all'arancione, fino al
 bianco, e le curve diventano arancioni. *Spectravue* viene dal programma SDR omonimo e va dal nero al blu, al turchese e al verde, fino al giallo, al rosso e al rosa; anche qui le curve sono arancioni. Il cambio ricolora anche ciò che è già
 nella cascata.
 
-In *Impostazioni > Schemi di colori*, **Area sotto la curva** sceglie come
-StyXmtr disegna l'area sotto la curva dello spettro. *Sfumatura* è l'impostazione
-di fabbrica: nel colore della curva, intensa al livello del rumore, pallida verso
-il bordo inferiore. *Uniforme* riempie l'area ovunque con la stessa intensità.
-*Solo linea* toglie l'area e disegna solo la curva. Vale per il bandscope e per
-la vista di dettaglio, con ogni schema di colori.
+Ogni schema di colori stabilisce anche come StyXmtr disegna l'area sotto la
+curva dello spettro. Per uno schema proprio lo scegli in *Impostazioni > Schemi
+di colori* alla voce **Area** e lo salvi con *Salva*, come i colori. *Sfumatura*
+disegna nel colore della curva, intensa al livello del rumore, pallida verso il
+bordo inferiore. Così disegnano anche gli schemi integrati. *Uniforme* riempie
+l'area ovunque con la stessa intensità. *Solo linea* toglie l'area e disegna
+solo la curva. Vale per il bandscope e per la vista di dettaglio. Se vuoi uno
+schema integrato con un'altra area, crea una copia con *Nuovo*. Nel file dello
+schema la scelta compare come `"fill"` con `gradient`, `solid` o `line`. Se il
+campo manca, come in uno schema di SDR++, vale la sfumatura.
 
 **Peak** segna i 3, 5 o 7 segnali più forti. In **Peak label** sceglie
 che cosa mostrano i segni: un simbolo, il livello o la frequenza. **Unit**

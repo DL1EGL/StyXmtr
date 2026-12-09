@@ -2,10 +2,12 @@
 // ~/StyXmtr/ColorSchemes (no registry). The format follows SDR++ colormaps:
 //
 //   { "name": "Night", "author": "...", "map": ["#060a1a", ..., "#ffffeb"],
-//     "curve": "#78d2eb" }
+//     "curve": "#78d2eb", "fill": "gradient" }
 //
 // "map" holds 2 to 16 colours at equal spacing, "curve" the trace of the
-// spectrum (free choice; missing means the colour at 0.75 of the map).
+// spectrum (free choice; missing means the colour at 0.75 of the map), "fill"
+// the area under it: "gradient", "solid" or "line" (own addition to the SDR++
+// format; missing means "gradient").
 // SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (.pal, "R;G;B" per line)
 // can be imported.
 //
@@ -50,10 +52,6 @@ class ScopeSchemes : public QObject {
     Q_PROPERTY(QVariantList builtins READ builtins CONSTANT)
     // True while the page "Farbschemata" shows an edited scheme.
     Q_PROPERTY(bool previewing READ previewing NOTIFY previewChanged)
-    // The area under the spectrum curve: "gradient" (default), "solid" (evenly
-    // filled) or "line" (the curve alone). One setting for the band scope and the
-    // detail view, stored in the INI.
-    Q_PROPERTY(QString curveFill READ curveFill WRITE setCurveFill NOTIFY curveFillChanged)
 
 public:
     static ScopeSchemes* instance();
@@ -106,16 +104,14 @@ public:
 
     // The edited colours for all displays (choice "preview"); invalid colours
     // are left out, fewer than two give Default. clearPreview() ends it.
-    Q_INVOKABLE void setPreview(const QStringList& map, const QString& curve);
+    Q_INVOKABLE void setPreview(const QStringList& map, const QString& curve,
+                                const QString& fill = QStringLiteral("gradient"));
     Q_INVOKABLE void clearPreview();
     bool previewing() const { return previewing_; }
-    QString curveFill() const;
-    void setCurveFill(const QString& fill);
 
 Q_SIGNALS:
     void changed();
     void previewChanged();
-    void curveFillChanged();
 
 private:
     struct Entry {
@@ -123,6 +119,7 @@ private:
         QString author;
         std::vector<QRgb> map;
         QColor curve; // invalid: derived from the map
+        QString fill = QStringLiteral("gradient"); // missing in a file: gradient
         QString file;
     };
 
@@ -139,13 +136,12 @@ private:
     mutable bool loaded_ = false;
     mutable std::vector<Entry> entries_;
     bool previewing_ = false;
-    mutable std::optional<QString> curveFill_; // read from the INI on first use
     ScopePalette preview_;
 };
 
-// Fills the area under a spectrum curve (vertical strokes, one per pixel) as
-// curveFill says: the gradient, evenly in the curve colour, or not at all.
+// Fills the area under a spectrum curve (vertical strokes, one per pixel) as the
+// scheme's fill says: the gradient, evenly in the curve colour, or not at all.
 void paintCurveFill(QPainter* painter, const QList<QLineF>& strokes, const QLinearGradient& gradient,
-                    const QColor& curve);
+                    const QColor& curve, const QString& fill);
 
 } // namespace styxmtr::app
