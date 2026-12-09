@@ -46,6 +46,8 @@ inline constexpr std::size_t kBeaconInboxMax = 8;
 // 100 ms, and the beacon no longer locked on the Pluto. At 1.344 MS/s, 8 blocks
 // are 390 ms; with 0.8 s everything there stays as before or gets more generous.
 inline constexpr double kBeaconInboxSeconds = 0.8;
+// After the receive LO moved: what the device still delivers from the old position.
+inline constexpr double kBeaconRetuneSkipS = 0.25;
 
 struct BeaconState {
     double offsetHz = 0.0;
@@ -124,6 +126,11 @@ public:
     std::optional<double> pinnedOffsetHz() const;
     bool pinned() const;
     void reset();
+    // The receive LO moved (follow-up of the LNB drift): the beacon stays where
+    // it was measured, only its position in the baseband changes. Keeps offset and
+    // lock; drops what is still stored or in flight for the old position.
+    void setLo(double loHz);
+    double loHz() const;
     // The raw measurements with their centre in the stream: (position, offset Hz).
     std::vector<std::pair<double, double>> fineTrack() const;
     // The same as a stored copy, without waiting for a coarse search (RADE).
@@ -186,6 +193,7 @@ private:
     mutable std::mutex inboxMutex_;
     std::vector<std::pair<CVec, std::optional<std::int64_t>>> inbox_;
     std::size_t inboxSamples_ = 0;
+    std::size_t inboxSkip_ = 0; // samples still to drop after setLo
     std::int64_t dropped_ = 0;
 
     mutable std::recursive_mutex workMutex_;

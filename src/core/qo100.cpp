@@ -230,6 +230,35 @@ LoPlan planRxLo(double sampleRateHz, double lnbLoHz, double beaconOffsetHz, doub
     return {lo, sampleRateHz, low, high, guardHz, side};
 }
 
+namespace {
+// The smaller of the two reserves of a LO below or above the band (IF, Hz).
+double rxLoReserve(double loHz, const LoPlan& plan) {
+    const double reach = plan.sampleRateHz * 0.4;
+    if (plan.side == "below") {
+        return std::min(loHz + reach - plan.spanHighHz, plan.spanLowHz - loHz);
+    }
+    return std::min(plan.spanLowHz - (loHz - reach), loHz - plan.spanHighHz);
+}
+} // namespace
+
+std::optional<double> rxLoRecenter(double currentLoHz, double sampleRateHz, double lnbLoHz, double beaconOffsetHz,
+                                   double guardHz, const std::string& side, double marginHz) {
+    LoPlan plan;
+    try {
+        plan = planRxLo(sampleRateHz, lnbLoHz, beaconOffsetHz, guardHz, 0.8, side);
+    } catch (const std::invalid_argument&) {
+        return std::nullopt;
+    }
+    if (plan.side == "inside") {
+        return std::nullopt;
+    }
+    const double now = rxLoReserve(currentLoHz, plan);
+    if (now >= marginHz || rxLoReserve(plan.loHz, plan) < now + marginHz) {
+        return std::nullopt;
+    }
+    return plan.loHz;
+}
+
 LoPlan planTxLo(double sampleRateHz, double guardHz, double usableFraction, const std::string& sideIn,
                 std::optional<double> uplinkHz) {
     if (sideIn != "auto" && sideIn != "below" && sideIn != "above") {

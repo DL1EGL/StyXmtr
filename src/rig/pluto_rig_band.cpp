@@ -26,6 +26,8 @@ namespace {
 
 constexpr double kRitMaxHz = 2'500.0;            // RIT_MAX_HZ
 constexpr double kLoReadbackToleranceHz = 1'000.0; // LO_READBACK_TOLERANCE_HZ
+// How long the beacon must show the drift before the receive LO follows it.
+constexpr double kRxLoFollowHoldS = 3.0;
 
 using numtext::mhz;
 
@@ -378,6 +380,58 @@ void PlutoRig::followBand(double hz) {
         log::info(log::kRig, "Band " + bandKey() + ": Empfangs-LO " + mhz(lo, 3) + " MHz fuer " + mhz(hz, 6) + " MHz" +
                                  (band ? "" : " (QO-100, hinter dem LNB)"));
     }
+}
+
+// Under mutex_, in the beacon thread with a locked measurement. The LO for
+// QO-100 was planned with the LNB as configured; a drift of more than the
+// reserve on the far side cuts off the band's end, towards the LO the DC spike
+// moves into the band. Only after kRxLoFollowHoldS, never while transmitting, during
+// QTOC, an I/Q recording or playback; with a LO set by hand (rx_lo_hz) never.
+std::optional<double> PlutoRig::rxLoFollow(double offsetHz, double now, bool recording) {
+    if (!chain_ || direct_ || playback_ || config_.number("rx_lo_hz") != 0.0) {
+        rxLoFollowSince_.reset();
+        return std::nullopt;
+    }
+    const std::optional<double> wanted =
+        qo100::rxLoRecenter(rxLoHz_, rateHz_, qo100LnbHz(), offsetHz, config_.number("rx_lo_guard_hz"),
+                            config_.text("rx_lo_placement"));
+    if (!wanted) {
+        rxLoFollowSince_.reset();
+        return std::nullopt;
+    }
+    if (!rxLoFollowSince_) {
+        rxLoFollowSince_ = now;
+    }
+    if (now - *rxLoFollowSince_ < kRxLoFollowHoldS || txOn_ || pttWanted_ || txCalRunning_ || recording) {
+        return std::nullopt; // the drift must hold, and nothing may depend on the position
+    }
+    rxLoFollowSince_.reset();
+    const double old = rxLoHz_;
+    try {
+        setDeviceRxLo(double(freqHz_), std::nullopt, *wanted, old);
+    } catch (const RigException& error) {
+        log::warning(log::kRig, std::string("Empfangs-LO bleibt: ") + error.what());
+        return std::nullopt;
+    }
+    std::lock_guard chainLock(chainMutex_);
+    rxLoHz_ = *wanted;
+    const auto [chainOffset, viewOffset] = qo100OffsetNow();
+    const double lnb = rxLnbHz();
+    chain_->retarget(*wanted, lnb, chainOffset);
+    chainLoHz_ = *wanted;
+    pendingTuneHz_.reset();
+    pendingChainBeaconOffset_.reset();
+    chain_->tune(double(freqHz_) + (vfo_.rit ? vfo_.ritOffset : 0.0));
+    if (spectrum_) {
+        spectrum_->retarget(*wanted, lnb, viewOffset);
+        applyScopeView();
+    }
+    if (beaconView_) {
+        beaconView_->retarget(*wanted, qo100LnbHz(), beaconView_->beaconOffsetHz());
+    }
+    log::info(log::kRig, "Empfangs-LO nachgesetzt: " + mhz(old, 6) + " auf " + mhz(*wanted, 6) +
+                             " MHz, die Bake zeigt den LNB " + numtext::fixed(offsetHz / 1e3, 1) + " kHz daneben");
+    return wanted;
 }
 
 void PlutoRig::setDirect(std::optional<bands::DirectBand> band) {

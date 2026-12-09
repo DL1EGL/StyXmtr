@@ -68,6 +68,19 @@ struct LoPlan {
 LoPlan planRxLo(double sampleRateHz, double lnbLoHz = kLnbLoNominal, double beaconOffsetHz = 0.0,
                 double guardHz = 50'000.0, double usableFraction = 0.8, const std::string& side = "auto",
                 double beaconGuardHz = kLoBeaconGuardHz);
+// Follow-up of the receive LO in operation. The LO sits guardHz below (or
+// above) the transponder, planned with the LNB as configured. If the beacon shows
+// the LNB elsewhere, the band slides within the sampled window: by more than the
+// reserve on the far side, its end can no longer be reached; towards the LO,
+// the DC spike of the Pluto moves into the band. Returns the LO planned with the
+// measured offset when one of the two reserves has shrunk below marginHz and the
+// new position gains at least marginHz on it; otherwise nothing. Nothing for
+// the placement inside the transponder and when the rate is too low.
+inline constexpr double kRxLoRecenterMarginHz = 3'000.0;
+std::optional<double> rxLoRecenter(double currentLoHz, double sampleRateHz, double lnbLoHz, double beaconOffsetHz,
+                                   double guardHz, const std::string& side,
+                                   double marginHz = kRxLoRecenterMarginHz);
+
 LoPlan planTxLo(double sampleRateHz, double guardHz = 50'000.0, double usableFraction = 0.8,
                 const std::string& side = "auto", std::optional<double> uplinkHz = {});
 

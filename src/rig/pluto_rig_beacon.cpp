@@ -108,6 +108,7 @@ void PlutoRig::buildBeacon() {
     beaconSweep_.reset();
     beaconViewCount_ = 0;
     glide_.reset();
+    rxLoFollowSince_.reset();
     resetS9();
     // The multimedia beacon always runs along on QO-100.
     attachMultimedia();
@@ -253,6 +254,12 @@ void PlutoRig::beaconLoop() {
             return;
         }
         const double now = seconds(std::chrono::steady_clock::now());
+        std::optional<double> newLo;
+        bool recording = false;
+        {
+            std::lock_guard lock(iqMutex_); // not under mutex_
+            recording = iqWriter_ != nullptr;
+        }
         {
             std::lock_guard lock(mutex_);
             // Beacon correction off: measurement continues, but nothing glides.
@@ -277,6 +284,13 @@ void PlutoRig::beaconLoop() {
                 served = current;
             }
             applyPendingIfFree();
+            if (state && state->locked()) {
+                newLo = rxLoFollow(state->offsetHz, now, recording);
+            }
+        }
+        if (newLo) {
+            tracker->setLo(*newLo); // outside of mutex_, like pin
+            newLo.reset();
         }
         beaconViewFollow();
         // Measurement losses and loop dropouts, at most every 10 s.

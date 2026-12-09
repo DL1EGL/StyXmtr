@@ -1,5 +1,6 @@
 #include "dsp/beacon.h"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <stdexcept>
@@ -223,6 +224,10 @@ void BeaconTracker::collect(const CVec& iq, std::optional<std::int64_t> index) {
         return;
     }
     std::lock_guard lock(inboxMutex_);
+    if (inboxSkip_ > 0) {
+        inboxSkip_ -= std::min(inboxSkip_, iq.size());
+        return;
+    }
     inboxSamples_ += iq.size();
     inbox_.emplace_back(iq, index);
     const auto most = static_cast<std::size_t>(kBeaconInboxSeconds * rate_);
@@ -732,6 +737,36 @@ void BeaconTracker::reset() {
     text_.reset();
     retune();
     publish();
+}
+
+void BeaconTracker::setLo(double loHz) {
+    {
+        std::lock_guard lock(inboxMutex_);
+        inbox_.clear();
+        inboxSamples_ = 0;
+        // Blocks already on their way from the device still carry the old position.
+        inboxSkip_ = static_cast<std::size_t>(kBeaconRetuneSkipS * rate_);
+    }
+    {
+        std::lock_guard lock(workMutex_);
+        lo_ = loHz;
+        buffer_.clear();
+        coarseBuffer_.clear();
+        jumpCandidate_.reset();
+        jumpCount_ = 0;
+        decimator_.reset();
+        nco_.reset();
+        pllStop();
+        retune();
+        publish();
+    }
+    log::info(log::kRig, "Bake: Empfangs-LO jetzt " + hz(loHz, 0) + " Hz, Versatz bleibt " + hz(state().offsetHz, 1) +
+                             " Hz");
+}
+
+double BeaconTracker::loHz() const {
+    std::lock_guard lock(workMutex_);
+    return lo_;
 }
 
 void BeaconTracker::setMultimedia(std::shared_ptr<mmbeacon::Receiver> receiver) {

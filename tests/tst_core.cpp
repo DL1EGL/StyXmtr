@@ -481,6 +481,28 @@ private Q_SLOTS:
         QVERIFY(checked >= 28);
     }
 
+    // The receive LO follows the LNB only when a reserve is nearly used up,
+    // and then to the position planned with the measured offset.
+    void rx_lo_folgt_dem_lnb() {
+        const double rate = 1'344'000.0;
+        const double lnb = qo100::kLnbLoNominal;
+        const double lo = qo100::planRxLo(rate, lnb, 0.0, 25'000.0, 0.8, "below").loHz;
+        // Upper reserve 12.6 kHz: 9 kHz drift stays, 10 kHz moves the LO.
+        QVERIFY(!qo100::rxLoRecenter(lo, rate, lnb, -9'000.0, 25'000.0, "auto"));
+        const std::optional<double> up = qo100::rxLoRecenter(lo, rate, lnb, -10'000.0, 25'000.0, "auto");
+        QVERIFY(up.has_value());
+        QCOMPARE(*up, qo100::planRxLo(rate, lnb, -10'000.0, 25'000.0, 0.8, "below").loHz);
+        QCOMPARE(*up - lo, 10'000.0);
+        // Towards the LO: 25 kHz distance, 22 kHz stays, 22.5 kHz moves it.
+        QVERIFY(!qo100::rxLoRecenter(lo, rate, lnb, 22'000.0, 25'000.0, "auto"));
+        QVERIFY(qo100::rxLoRecenter(lo, rate, lnb, 22'500.0, 25'000.0, "auto").has_value());
+        // Once moved, the same drift no longer moves it.
+        QVERIFY(!qo100::rxLoRecenter(*up, rate, lnb, -10'000.0, 25'000.0, "auto"));
+        // Inside the transponder (low rate) and at a rate too low: never.
+        QVERIFY(!qo100::rxLoRecenter(lo, 768'000.0, lnb, -40'000.0, 25'000.0, "auto"));
+        QVERIFY(!qo100::rxLoRecenter(lo, 768'000.0, lnb, -40'000.0, 25'000.0, "below"));
+    }
+
     void tx_lo_plaene_wie_in_python() {
         int checked = 0;
         for (const Value& entry : vectors().get("tx_lo_plans").items()) {

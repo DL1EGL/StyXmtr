@@ -635,6 +635,42 @@ private Q_SLOTS:
         QCOMPARE(int(f.sweeps), held);
     }
 
+    // An LNB 20 kHz off cuts off the band's upper end (reserve 12.6 kHz at
+    // 1.344 MS/s). As soon as the beacon has locked, the receive LO follows,
+    // the beacon stays locked at the same offset, and 10490.000 MHz is reachable.
+    void empfangsLoFolgtDemLnb() {
+        constexpr double kLnbError = -20'000.0;
+        constexpr double kTop = 10'490'000'000.0;
+        Fixture f(45.0, kLnbError);
+        call(*f.rig, "open");
+        const double loBefore = call(*f.rig, "iq_status").get("center_hz").asDouble();
+        const auto start = std::chrono::steady_clock::now();
+        auto elapsed = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
+        double lo = loBefore;
+        while (elapsed() < 30.0 && std::abs(lo - loBefore) < 1.0) {
+            QTest::qWait(200);
+            lo = call(*f.rig, "iq_status").get("center_hz").asDouble();
+        }
+        QVERIFY2(std::abs(lo - loBefore - 20'000.0) < 1.0,
+                 qPrintable(QStringLiteral("LO um %1 Hz statt 20000 Hz versetzt").arg(lo - loBefore)));
+        Value status;
+        while (elapsed() < 40.0) {
+            status = call(*f.rig, "beacon_status");
+            if (status.get("locked").asBool()) {
+                break;
+            }
+            QTest::qWait(100);
+        }
+        QVERIFY2(status.get("locked").asBool(), "Bake rastet nach dem Nachsetzen nicht wieder ein");
+        QVERIFY2(std::abs(status.get("offset_hz").asDouble() - kLnbError) < 2.0,
+                 qPrintable(QStringLiteral("Versatz %1").arg(status.get("offset_hz").asDouble())));
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kTop))});
+        QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), static_cast<std::int64_t>(kTop));
+        // It stays there: the same drift does not move the LO again.
+        QTest::qWait(4'000);
+        QCOMPARE(call(*f.rig, "iq_status").get("center_hz").asDouble(), lo);
+    }
+
     // The beacon in the rig - lock, glide into reception, PLL,
     // S-meter, beacon picture and fixing by click (rig_parts/beacon.py).
     void bakeImRig() {

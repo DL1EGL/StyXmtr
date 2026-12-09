@@ -294,6 +294,10 @@ private:
     void checkReachable(double hz);
     std::pair<std::optional<bands::DirectBand>, std::vector<double>> rxTarget(double hz);
     void followBand(double hz);
+    // Follow-up of the QO-100 receive LO when the beacon shows the LNB so far off
+    // that the band leaves the sampled window (beacon thread). Returns the new LO
+    // for the tracker, which the caller sets outside of mutex_.
+    std::optional<double> rxLoFollow(double offsetHz, double now, bool recording);
     void setDirect(std::optional<bands::DirectBand> band);
     // Antenna selection: which receive channel (1 = RX1, 2 = RX2) belongs to
     // a band, RX1 if there is no entry. Stored as "qo100:1,2m:2"
@@ -680,6 +684,7 @@ private:
     int beaconViewCount_ = 0;
     std::chrono::steady_clock::time_point beaconViewAsked_{};
     std::optional<std::pair<double, bool>> pin_; // remembered pinning
+    std::optional<double> rxLoFollowSince_; // since when the LO should move (steady seconds)
     // The multimedia beacon: the receiver per opened device, the content
     // across device changes (like _mm_content in Python).
     std::shared_ptr<dsp::mmbeacon::Receiver> mmReceiver_;
