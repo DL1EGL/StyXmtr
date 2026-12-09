@@ -1433,14 +1433,15 @@ always receives on RX1 and transmits on TX1, even if RX2 or TX2 was chosen
 before. The choice remembered per band is kept and applies again as soon as
 you tick the box. If the Pluto is connected, StyXmtr reconnects briefly.
 
-Below that is **Beacon correction**, on by default. StyXmtr measures the
-beacon and uses it to cancel the LNB drift in reception and in the waterfall.
-If your Pluto and LNB are locked to a GPS reference, you don't need this.
-Without the tick, a false lock on the beacon, for example from interference or
-a weak beacon, can no longer shift the receive frequency. Measuring goes on:
-Beacon sync shows the offset with the note "correction off", the S-meter keeps
-the beacon as its S9 reference, and the MM beacon keeps running. The tick
-applies at once.
+Below that is **Beacon correction**, on by default. StyXmtr measures the beacon
+and uses it to cancel the LNB drift in reception and in the waterfall. If your
+Pluto and LNB are locked to a GPS reference, you don't need this. Without the
+tick, a false lock on the beacon, for example from interference or a weak
+beacon, can no longer shift the receive frequency. Measuring goes on: Beacon
+sync shows the offset with the note "correction off", the S-meter keeps the
+beacon as its S9 reference, and the MM beacon keeps running. The tick applies at
+once. Instead of "locked" the beacon then shows "Correction disabled", with a
+grey dot.
 
 Next comes **Maximum power**: this is what the Pluto transmits at 100 % of power
 and TX tune power, from −35 to 0 dBm. If empty, the value from the configuration

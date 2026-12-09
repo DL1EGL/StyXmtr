@@ -125,8 +125,13 @@ ColumnLayout {
         Label { text: qsTr("Bake"); color: Theme.dim; Layout.preferredWidth: 44 }
         Rectangle {
             implicitWidth: 10; implicitHeight: 10; radius: 5
-            color: root.bc.locked ? Theme.good : root.bc.lock === undefined ? Theme.border : Theme.warn
+            color: root.bc.correction === false ? Theme.dim
+                 : root.bc.locked ? Theme.good : root.bc.lock === undefined ? Theme.border : Theme.warn
         }
-        Label { color: Theme.text; text: root.bc.lock === undefined ? "–" : Choices.beaconState(root.bc.lock) }
+        Label {
+            color: Theme.text
+            text: root.bc.lock === undefined ? "–"
+                : root.bc.correction === false ? qsTr("Korrektur deaktiviert") : Choices.beaconState(root.bc.lock)
+        }
     }
 }

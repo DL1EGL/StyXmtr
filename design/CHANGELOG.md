@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Bake zeigt „Korrektur deaktiviert“
+
+- **Was**: Ist die Bakenkorrektur aus, steht in der Statuszeile, unter Instrumente und unter Baken-Sync. „Korrektur deaktiviert“ statt „eingerastet“, der Punkt ist `dim` statt `good`. Der Zusatz „Korrektur aus“ in der Statuszeile entfällt, beim Versatz unter Baken-Sync. bleibt er.
+- **Warum**: Wunsch des Nutzers. Grün und „eingerastet“ sahen aus, als würde korrigiert. Gemessen wird weiter (S9-Bezug, MM-Bake), die Entscheidung vom 05.12. bleibt. Kein neues Token.
+
 ## 09.12.2026: QTOC-Gruppe nur auf QO-100, kurzer Tooltip, Hinweis ohne Bake
 
 - **Was**: Die Gruppe „QO-100 TX-Offset-Kalibration“ erscheint nur, wenn das Band 13 cm/3 cm gewählt ist (und solange ein Lauf noch läuft, damit er sich abbrechen lässt). Ist sie verborgen, hält ein leeres Element die freie Breite, die anderen Gruppen bleiben links. Der Tooltip von QTOC ist auf zwei Sätze und „Mehr im Handbuch“ gekürzt. Ohne eingerastete Bake nimmt QTOC den Druck nicht an und schreibt den Hinweis in `warn` in die Statuszeile.

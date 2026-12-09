@@ -122,10 +122,12 @@ ApplicationWindow {
         }
         const hz = Math.abs(b.offset_hz) < 0.05 ? 0 : b.offset_hz // no "-0,0"
         const offset = (hz >= 0 ? "+" : "") + Theme.num(hz, 1) + " Hz"
-        const state = b.locked ? qsTr("eingerastet") : (b.lock === "verloren" ? qsTr("verloren, gehalten") : qsTr("sucht"))
+        // Correction off: still measured (S9 reference, MM beacon), but not
+        // applied, so the state says that instead of "locked".
+        const state = b.correction === false ? qsTr("Korrektur deaktiviert")
+                    : b.locked ? qsTr("eingerastet") : (b.lock === "verloren" ? qsTr("verloren, gehalten") : qsTr("sucht"))
         return qsTr("Bake %1  %2").arg(state).arg(offset) + (b.pll_locked ? "  ·  PLL" : "")
                + (b.pinned ? "  ·  " + qsTr("festgelegt") : "")
-               + (b.correction === false ? "  ·  " + qsTr("Korrektur aus") : "")
     }
 
     // The text of the middle beacon: per block the most recently read frame.
@@ -2073,7 +2075,7 @@ ApplicationWindow {
                 }
                 Label {
                     objectName: "beaconText"
-                    color: window.radio.beacon.locked ? Theme.good : window.dim
+                    color: window.radio.beacon.locked && window.radio.beacon.correction !== false ? Theme.good : window.dim
                     font.pixelSize: 12
                     text: window.beaconText(window.radio.beacon)
                 }

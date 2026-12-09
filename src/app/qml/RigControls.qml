@@ -889,16 +889,19 @@ RowLayout {
                                 stateMetrics.advanceWidth(qsTr("gerastet") + "  ·  " + qsTr("festgelegt")),
                                 stateMetrics.advanceWidth("−9999,9 Hz/min"),
                                 stateMetrics.advanceWidth("−99999,9 Hz  ·  " + qsTr("Korrektur aus")),
-                                stateMetrics.advanceWidth(qsTr("eingerastet")))
+                                stateMetrics.advanceWidth(qsTr("eingerastet")),
+                                stateMetrics.advanceWidth(qsTr("Korrektur deaktiviert") + "  ·  " + qsTr("festgelegt")))
                             objectName: "beaconStateValue"
                             spacing: 6
                             Rectangle {
                                 implicitWidth: 10; implicitHeight: 10; radius: 5
-                                color: root.bc.locked ? Theme.good : Theme.warn
+                                color: root.bc.correction === false ? Theme.dim : root.bc.locked ? Theme.good : Theme.warn
                             }
                             Label {
+                                objectName: "beaconStateText"
                                 color: Theme.text
-                                text: root.beaconState(root.bc.lock) + (root.bc.pinned ? "  ·  " + qsTr("festgelegt") : "")
+                                text: (root.bc.correction === false ? qsTr("Korrektur deaktiviert") : root.beaconState(root.bc.lock))
+                                      + (root.bc.pinned ? "  ·  " + qsTr("festgelegt") : "")
                             }
                             Item { Layout.fillWidth: true } // dot and text stay together on the left
                         }

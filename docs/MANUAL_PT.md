@@ -1455,7 +1455,8 @@ marca, um bloqueio errado na baliza, por exemplo por interferências ou baliza
 fraca, já não consegue deslocar a frequência de receção. A medição continua: o
 Beacon sync mostra o desvio com a nota «correção desligada», o S-meter mantém a
 baliza como referência S9 e a baliza MM continua a funcionar. A marca aplica-se
-de imediato.
+de imediato. Em vez de «sincronizado», o farol mostra então «Correção
+desativada», com um ponto cinzento.
 
 Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % da potência e da
 potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da

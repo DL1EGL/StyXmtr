@@ -1481,11 +1481,12 @@ conectado, StyXmtr se reconecta un momento.
 Debajo está la **Corrección por baliza**, activada de fábrica. StyXmtr mide la
 baliza y compensa con ella la deriva del LNB en la recepción y en la cascada. Si
 el Pluto y el LNB están sincronizados con una referencia GPS, no la necesita.
-Sin la marca, un enganche erróneo de la baliza, por ejemplo por interferencias
-o una baliza débil, ya no puede desplazar la frecuencia de recepción. La medida
+Sin la marca, un enganche erróneo de la baliza, por ejemplo por interferencias o
+una baliza débil, ya no puede desplazar la frecuencia de recepción. La medida
 sigue: Beacon sync muestra el desplazamiento con la nota «corrección
 desactivada», el S-meter mantiene la baliza como referencia S9 y la baliza MM
-sigue funcionando. La marca se aplica al instante.
+sigue funcionando. La marca se aplica al instante. En lugar de «enganchada», la
+baliza muestra entonces «Corrección desactivada», con un punto gris.
 
 Sigue la **Potencia máxima**: es lo que transmite el Pluto al 100 % de potencia
 y de potencia TX-Tune, de −35 a 0 dBm. Si está vacío, rige el valor de la

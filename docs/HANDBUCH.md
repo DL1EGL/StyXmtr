@@ -1479,13 +1479,14 @@ auf TX1, auch wenn vorher RX2 oder TX2 gewählt war. Die gemerkte Wahl je Band
 bleibt erhalten und gilt wieder, sobald Sie den Haken setzen. Ist der Pluto
 verbunden, verbindet StyXmtr dafür kurz neu.
 
-Darunter steht die **Bakenkorrektur**, ab Werk an. StyXmtr misst die Bake
-und gleicht damit die Drift des LNB im Empfang und im Wasserfall aus. Hängen
-Pluto und LNB an einer GPS-Referenz, brauchen Sie das nicht. Ohne Haken kann
-eine Fehlrastung der Bake, etwa bei Störungen oder schwacher Bake, die
+Darunter steht die **Bakenkorrektur**, ab Werk an. StyXmtr misst die Bake und
+gleicht damit die Drift des LNB im Empfang und im Wasserfall aus. Hängen Pluto
+und LNB an einer GPS-Referenz, brauchen Sie das nicht. Ohne Haken kann eine
+Fehlrastung der Bake, etwa bei Störungen oder schwacher Bake, die
 Empfangsfrequenz nicht mehr verschieben. Gemessen wird weiter: Baken-Sync. zeigt
 den Versatz mit dem Zusatz „Korrektur aus“, das S-Meter behält die Bake als
-S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort.
+S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort. Statt „eingerastet“
+steht bei der Bake dann „Korrektur deaktiviert“, mit grauem Punkt.
 
 Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von Leistung
 und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Sie

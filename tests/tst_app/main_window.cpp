@@ -2424,6 +2424,13 @@ void TstApp::mainWindowSettingsTrxControl() {
             correction->setProperty("checked", false); // like a click: first checked, then toggled
             QVERIFY(QMetaObject::invokeMethod(correction, "toggled"));
             QVERIFY(!radio.beaconCorrection());
+            // The status line no longer says "locked", but that the correction is off.
+            if (QQuickItem* line = findItem(mainWindow_->window->contentItem(), QStringLiteral("beaconText"));
+                line && radio.beacon().contains(QStringLiteral("lock"))) {
+                QTRY_VERIFY2(line->property("text").toString().contains(QStringLiteral("Korrektur deaktiviert")),
+                             qPrintable(line->property("text").toString()));
+                QVERIFY(!line->property("text").toString().contains(QStringLiteral("eingerastet")));
+            }
             radio.setBeaconCorrection(before);
         }
         // 2R2T mode: off by default, the check box follows the setting.

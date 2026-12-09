@@ -1480,9 +1480,10 @@ il beacon e compensa così la deriva dell'LNB in ricezione e nella cascata. Se i
 Pluto e l'LNB sono agganciati a un riferimento GPS, non le serve. Senza la
 spunta, un aggancio errato del beacon, per esempio per disturbi o un beacon
 debole, non può più spostare la frequenza di ricezione. La misura continua:
-Beacon sync mostra lo scostamento con la nota «correzione disattivata», l'S-meter
-tiene il beacon come riferimento S9 e il beacon MM continua a funzionare. La
-spunta vale subito.
+Beacon sync mostra lo scostamento con la nota «correzione disattivata»,
+l'S-meter tiene il beacon come riferimento S9 e il beacon MM continua a
+funzionare. La spunta vale subito. Al posto di «agganciato» il beacon mostra
+allora «Correzione disattivata», con un punto grigio.
 
 Segue la **Potenza massima**: è ciò che trasmette il Pluto al 100 % di potenza e
 di potenza TX-Tune, da −35 a 0 dBm. Se vuoto, vale il valore della

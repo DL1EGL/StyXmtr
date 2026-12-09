@@ -1540,7 +1540,9 @@ pas besoin. Sans la coche, un faux accrochage de la balise, par exemple dû à d
 perturbations ou à une balise faible, ne peut plus décaler la fréquence de
 réception. La mesure continue : Beacon sync affiche le décalage avec la mention
 « correction désactivée », le S-mètre garde la balise comme référence S9 et la
-balise MM continue de tourner. La coche s'applique aussitôt.
+balise MM continue de tourner. La coche s'applique aussitôt. Au lieu de «
+accrochée », la balise affiche alors « Correction désactivée », avec un point
+gris.
 
 Vient ensuite la **Puissance maximale** : c'est ce qu'émet le Pluto à 100 % de
 la puissance et de la puissance TX-Tune, de −35 à 0 dBm. Vide, c'est la valeur
