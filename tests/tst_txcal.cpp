@@ -45,15 +45,41 @@ struct Scene {
     unsigned seed = 1;
 };
 
+// Gaussian noise that is the same on every platform: std::mt19937 is fixed
+// by the standard, std::normal_distribution is not (libstdc++, libc++ and
+// MSVC draw different numbers from the same seed).
+class Gauss {
+public:
+    Gauss(unsigned seed, double sigma) : gen_(seed), sigma_(sigma) {}
+    double operator()() {
+        if (haveSpare_) {
+            haveSpare_ = false;
+            return spare_;
+        }
+        // Box-Muller from two uniforms in (0, 1).
+        const double u1 = (double(gen_()) + 0.5) / 4294967296.0;
+        const double u2 = (double(gen_()) + 0.5) / 4294967296.0;
+        const double r = sigma_ * std::sqrt(-2.0 * std::log(u1));
+        spare_ = r * std::sin(2.0 * kPi * u2);
+        haveSpare_ = true;
+        return r * std::cos(2.0 * kPi * u2);
+    }
+
+private:
+    std::mt19937 gen_;
+    double sigma_;
+    double spare_ = 0.0;
+    bool haveSpare_ = false;
+};
+
 // Complex noise of power 1 per sample, so that C/N0 = amplitude^2 * kRate for
 // a signal of mean power amplitude^2.
 dsp::CVec render(const Scene& scene) {
-    std::mt19937 gen(scene.seed);
-    std::normal_distribution<double> n(0.0, std::sqrt(0.5));
+    Gauss n(scene.seed, std::sqrt(0.5));
     const auto count = std::size_t(scene.seconds * kRate);
     std::vector<std::complex<double>> x(count);
     for (auto& v : x) {
-        v = {n(gen), n(gen)};
+        v = {n(), n()};
     }
     for (const Echo& e : scene.echoes) {
         const dsp::DVec base = pk::baseband(kRate, e.callsign, e.run);
@@ -69,7 +95,7 @@ dsp::CVec render(const Scene& scene) {
         const auto start = std::int64_t(std::floor(e.startS * kRate));
         double drift = 0.0;
         for (std::size_t i = 0; i < base.size(); ++i) {
-            drift += e.phaseNoiseRad * n(gen);
+            drift += e.phaseNoiseRad * n();
             const std::int64_t at = start + std::int64_t(i);
             if (at < 0) {
                 continue;
