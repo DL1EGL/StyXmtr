@@ -690,7 +690,8 @@ Auf QO-100 bleibt es beim Duplex: Sie hören sich selbst über den Satelliten. W
 
 Drei Überschriften gliedern den Bereich: *Tuning-Leistung* über Tune-PWR,
 *Testsignale* über den Signaltasten und *QO-100 TX-Offset-Kalibration* über
-**QTOC**. QTOC steht für QO-100 TX Offset Calibration.
+**QTOC**. QTOC steht für QO-100 TX Offset Calibration. Diese Gruppe erscheint
+nur, wenn das Band 13 cm/3 cm gewählt ist.
 
 Links stellt **Tune-PWR** die Leistung ein, daneben steht gleich, wie viel
 dBm das ergibt. Rechts davon liegen die Signale in drei Spalten. In der ersten
@@ -740,15 +741,17 @@ eintippen, **Start** drücken, und der Lauf beginnt. Das Rufzeichen bleibt dann
 gespeichert.
 
 Vor dem Senden prüft StyXmtr einiges. Die Bake muss eingerastet sein und die
-Betriebsart USB oder LSB. Sendefrequenz und Suchbereich (±5 kHz) müssen im
-SSB-Teil des Bandplans liegen. Der Kanal muss frei sein, dazu hört StyXmtr
-2 Sekunden lang hinein. Wie stark Ihr Echo ankommt, überwacht StyXmtr nicht, die
-Leistung liegt bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig
-an: Das Echo darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT,
-XIT, Auto-RIT und NR aus, damit sie die Messung nicht verfälschen. Die
-Offset-Kompensation bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch
-fehlt. Aus USB wird USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC
-hinausgeht.
+Betriebsart USB oder LSB. Ist die Bake noch nicht eingerastet, nimmt **QTOC**
+den Druck nicht an und sagt das in der Zeile daneben. Sendefrequenz und
+Suchbereich (±5 kHz) müssen im SSB-Teil des Bandplans liegen. Der Kanal muss
+frei sein, dazu hört StyXmtr 2 Sekunden lang hinein. Wie stark Ihr Echo ankommt,
+überwacht StyXmtr nicht, die Leistung liegt bei Ihnen. Gesendet wird mit
+Tune-PWR. Fangen Sie lieber niedrig an: Das Echo darf unter dem Rauschen liegen.
+Beim Start schaltet StyXmtr RIT, XIT, Auto-RIT und NR aus, damit sie die Messung
+nicht verfälschen. Die Offset-Kompensation bleibt, wie sie ist: Gemessen wird,
+was darüber hinaus noch fehlt. Aus USB wird USB-D und aus LSB wird LSB-D, damit
+das Messsignal ohne ALC hinausgeht. Ist der Lauf zu Ende, stellt StyXmtr
+Betriebsart, RIT, XIT, Auto-RIT und NR wieder so ein wie vorher.
 
 Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
 Druck auf **QTOC** bricht ab, und der Sender ist sofort frei. PTT,

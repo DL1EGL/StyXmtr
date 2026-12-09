@@ -668,9 +668,10 @@ that should be, you set with *RX mute on TX*.
 
 ### 7.1 Tune section
 
-Three headings divide the section: *Tuning power* above TX tune power,
-*Test signals* above the signal buttons and *QO-100 TX offset calibration*
-above **QTOC**. QTOC stands for QO-100 TX Offset Calibration.
+Three headings divide the section: *Tuning power* above TX tune power, *Test
+signals* above the signal buttons and *QO-100 TX offset calibration* above
+**QTOC**. QTOC stands for QO-100 TX Offset Calibration. This group only appears
+when the 13 cm/3 cm band is selected.
 
 On the left, **TX tune power** sets the power, and next to it you see right
 away how many dBm that gives. To the right, the signals sit in three columns.
@@ -718,15 +719,17 @@ there is none, StyXmtr asks for it right in the line at the first press on
 stays saved.
 
 Before transmitting, StyXmtr checks a few things. The beacon must be locked and
-the mode must be USB or LSB. The transmit frequency and the search range
-(±5 kHz) must lie in the SSB part of the band plan. The channel must be free;
-StyXmtr listens to it for 2 seconds. StyXmtr does not watch how strong your echo
-comes back; the power is up to you. It transmits at TX tune power. Start low
-rather than high: the echo may lie below the noise. At the start StyXmtr
-switches RIT, XIT, auto RIT and NR off so they do not distort the measurement.
-The offset compensation stays as it is: the run measures what is still missing
-on top of it. USB becomes USB-D and LSB becomes LSB-D, so the measuring signal
-goes out without ALC.
+the mode must be USB or LSB. If the beacon is not locked yet, **QTOC** does not
+take the press and says so in the line beside it. The transmit frequency and the
+search range (±5 kHz) must lie in the SSB part of the band plan. The channel
+must be free; StyXmtr listens to it for 2 seconds. StyXmtr does not watch how
+strong your echo comes back; the power is up to you. It transmits at TX tune
+power. Start low rather than high: the echo may lie below the noise. At the
+start StyXmtr switches RIT, XIT, auto RIT and NR off so they do not distort the
+measurement. The offset compensation stays as it is: the run measures what is
+still missing on top of it. USB becomes USB-D and LSB becomes LSB-D, so the
+measuring signal goes out without ALC. When the run is over, StyXmtr sets the
+mode, RIT, XIT, auto RIT and NR back to what they were.
 
 While it runs, the line next to the buttons says what is happening. A second
 press on **QTOC** aborts, and the transmitter is free at once. PTT,

@@ -22,7 +22,17 @@ RowLayout {
     readonly property bool calApplicable: !!cal.ok && !cal.control && !cal.applied
     // Pressed QTOC without a callsign: ask for it in the state line.
     property bool askCallsign: false
+    // QTOC only takes the click with the beacon locked; otherwise it says so
+    // in the state line until the beacon locks.
+    readonly property bool beaconLocked: !!radio && !!radio.beacon.locked
+    property bool beaconHint: false
     function startCalibration() {
+        if (!beaconLocked) {
+            askCallsign = false
+            beaconHint = true
+            return
+        }
+        beaconHint = false
         if (!radio.txCallsign) {
             askCallsign = true
             return
@@ -73,7 +83,11 @@ RowLayout {
         default: return qsTr("Beginnt …")
         }
     }
+    readonly property bool showBeaconHint: beaconHint && !beaconLocked && !calRunning
     readonly property string calText: {
+        if (showBeaconHint) {
+            return qsTr("QTOC startet erst, wenn die Bake eingerastet ist. Warte, bis ihre Anzeige grün wird, und drück dann noch einmal.")
+        }
         if (calRunning) {
             return (cal.control ? qsTr("Kontrolle: ") : "") + calPhase(cal.phase)
         }
@@ -170,8 +184,12 @@ RowLayout {
         }
     }
     // The calibration with its state; the heading spans both, so it does not
-    // widen the button column.
+    // widen the button column. Only on QO-100 (13 cm/3 cm), and while a run is
+    // still going, so it can be aborted.
+    readonly property bool qo100: !!radio && radio.band.band === "qo100"
     ColumnLayout {
+        objectName: "txCalibrationGroup"
+        visible: root.qo100 || root.calRunning
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
         Layout.leftMargin: 12
@@ -198,7 +216,7 @@ RowLayout {
                     ToolTip.delay: 600
                     ToolTip.text: root.calRunning
                                   ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
-                                  : qsTr("QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen steht in den Einstellungen unter TRX-Steuerung, sonst nimmt StyXmtr das registrierte. Der Pluto sendet dabei wirklich über den Satelliten.")
+                                  : qsTr("Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.")
                     onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.startCalibration()
                 }
                 Button {
@@ -265,12 +283,18 @@ RowLayout {
                 // sit packed on the left from the start and do not move.
                 visible: !root.askCallsign
                 wrapMode: Text.WordWrap
-                color: root.calRunning ? Theme.dim
+                color: root.showBeaconHint ? Theme.warn
+                     : root.calRunning ? Theme.dim
                      : !root.cal.ok ? Theme.warn
                      : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
                      : root.cal.control ? Theme.good : Theme.text
                 text: root.calText
             }
         }
+    }
+    // Keeps the other groups on the left when the calibration is hidden.
+    Item {
+        Layout.fillWidth: true
+        visible: !root.qo100 && !root.calRunning
     }
 }

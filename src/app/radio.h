@@ -602,8 +602,11 @@ private:
     QTimer reconnectTimer_;
     QTimer txCalibrationTimer_; // polls the TX calibration while it runs
     QVariantMap txCalibration_;
+    // What a run switched (mode, NR, Auto-RIT, RIT, XIT), set back when it ends.
+    QVariantMap txCalibrationRestore_;
     void startTxCalibrationRun(bool control);
     void pollTxCalibration();
+    void restoreAfterTxCalibration();
     void reconnectForSettings();
     void applyFirstRunDefaults();
     void reconnectNow();

@@ -2969,97 +2969,102 @@ Microfone: %2</translation>
 <context>
     <name>TunePanel</name>
     <message>
-        <location filename="../qml/TunePanel.qml" line="68" />
+        <location filename="../qml/TunePanel.qml" line="78" />
         <source>Wartet auf die eingerastete Bake …</source>
         <translation>A aguardar o farol sincronizado …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="69" />
+        <location filename="../qml/TunePanel.qml" line="79" />
         <source>Hört, ob die Frequenz frei ist …</source>
         <translation>A escutar se a frequência está livre …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="70" />
+        <location filename="../qml/TunePanel.qml" line="80" />
         <source>Sendet das Messsignal …</source>
         <translation>A emitir o sinal de medição …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="71" />
+        <location filename="../qml/TunePanel.qml" line="81" />
         <source>Wartet auf das Echo …</source>
         <translation>A aguardar o eco …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="72" />
+        <location filename="../qml/TunePanel.qml" line="82" />
         <source>Wertet aus …</source>
         <translation>A avaliar …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="73" />
+        <location filename="../qml/TunePanel.qml" line="83" />
         <source>Beginnt …</source>
         <translation>A começar …</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="78" />
+        <location filename="../qml/TunePanel.qml" line="89" />
+        <source>QTOC startet erst, wenn die Bake eingerastet ist. Warte, bis ihre Anzeige grün wird, und drück dann noch einmal.</source>
+        <translation>O QTOC só arranca com o farol travado. Espera que o indicador fique verde e carrega outra vez.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="92" />
         <source>Kontrolle: </source>
         <translation>Controlo: </translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="87" />
+        <location filename="../qml/TunePanel.qml" line="101" />
         <source>Kontrolle: Ablage %1, C/N0 %2 dBHz</source>
         <translation>Controlo: desvio %1, C/N0 %2 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="89" />
+        <location filename="../qml/TunePanel.qml" line="103" />
         <source>Ablage %1, C/N0 %2 dBHz. Vorgeschlagener TX-Offset: %3 Hz</source>
         <translation>Desvio %1, C/N0 %2 dBHz. Offset TX proposto: %3 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="103" />
+        <location filename="../qml/TunePanel.qml" line="117" />
         <source>Tuning-Leistung</source>
         <translation>Potência de sintonia</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="129" />
+        <location filename="../qml/TunePanel.qml" line="143" />
         <source>Testsignale</source>
         <translation>Sinais de teste</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="156" />
+        <location filename="../qml/TunePanel.qml" line="170" />
         <source>Sendet sofort, der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
         <translation>Transmite de imediato, o segundo toque volta à receção (90 s no máximo)</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="181" />
+        <location filename="../qml/TunePanel.qml" line="199" />
         <source>QO-100 TX-Offset-Kalibration</source>
         <translation>Calibração do offset TX do QO-100</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="200" />
+        <location filename="../qml/TunePanel.qml" line="218" />
         <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
         <translation>Interrompe a calibração TX, o emissor fica livre de imediato</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="201" />
-        <source>QTOC: QO-100 TX-Offset-Kalibration. Sendet gut 4 s lang ein gespreiztes PSK-Signal mit deinem Rufzeichen über QO-100 und sucht das eigene Echo im Downlink. Daraus schlägt StyXmtr einen TX-Offset vor. Vorher hört StyXmtr 2 s, ob die Frequenz frei ist. Gesendet wird mit Tune-PWR, wie stark das Echo ankommt, überwacht StyXmtr nicht. Die Bake muss eingerastet sein und die Betriebsart USB oder LSB. Das Rufzeichen steht in den Einstellungen unter TRX-Steuerung, sonst nimmt StyXmtr das registrierte. Der Pluto sendet dabei wirklich über den Satelliten.</source>
-        <translation>QTOC: calibração do offset TX do QO-100. Emite durante pouco mais de 4 s um sinal PSK espalhado com o teu indicativo via QO-100 e procura o próprio eco no downlink. Daí o StyXmtr propõe um offset TX. Antes o StyXmtr escuta 2 s para ver se a frequência está livre. Emite-se com Tune-PWR; o StyXmtr não vigia a força com que o eco chega. O farol tem de estar sincronizado e o modo tem de ser USB ou LSB. O indicativo define-se em Definições, Controlo do TRX; senão o StyXmtr usa o registado. O Pluto emite mesmo através do satélite.</translation>
+        <location filename="../qml/TunePanel.qml" line="219" />
+        <source>Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.</source>
+        <translation>Mede com o próprio eco quanto o emissor está desviado no QO-100 e propõe um offset TX. Emite pouco mais de 4 s pelo satélite. Mais no manual.</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="226" />
+        <location filename="../qml/TunePanel.qml" line="244" />
         <source>QTOC sendet dein Rufzeichen mit. Wie lautet es?</source>
         <translation>O QTOC emite o seu indicativo. Qual é?</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="211" />
+        <location filename="../qml/TunePanel.qml" line="229" />
         <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
         <translation>Aplica o offset TX proposto e inicia logo a passagem de controlo</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="168" />
+        <location filename="../qml/TunePanel.qml" line="182" />
         <source>noch %1 s</source>
         <translation>faltam %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/TunePanel.qml" line="107" />
+        <location filename="../qml/TunePanel.qml" line="121" />
         <source>Tune-PWR</source>
         <translation>Potência TX-Tune</translation>
     </message>

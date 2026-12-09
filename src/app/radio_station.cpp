@@ -20,6 +20,7 @@
 #include <QSettings>
 
 #include <cmath>
+#include <utility>
 
 #include "core/config.h"
 #include "device/calibrate.h"
@@ -321,11 +322,23 @@ void Radio::startTxCalibrationRun(bool control) {
                           {QStringLiteral("ok"), false},
                           {QStringLiteral("control"), control},
                           {QStringLiteral("reason"), reason}};
+        restoreAfterTxCalibration();
         Q_EMIT txCalibrationChanged();
     };
     if (!client_ || !connected_ || !client_->has("tx_calibrate_start")) {
         refuse(QStringLiteral("Der TX-Abgleich braucht einen verbundenen Pluto."));
         return;
+    }
+    // Remember what is switched below; restoreAfterTxCalibration() sets it
+    // back when the run ends, whatever the outcome.
+    if (txCalibrationRestore_.isEmpty()) {
+        txCalibrationRestore_ = {
+            {QStringLiteral("mode"), mode_},
+            {QStringLiteral("nr_mode"), rx_.value(QStringLiteral("nr_mode")).toString()},
+            {QStringLiteral("auto_rit"), autoRit_.value(QStringLiteral("active")).toBool()},
+            {QStringLiteral("rit"), vfo_.value(QStringLiteral("rit")).toBool()},
+            {QStringLiteral("xit"), vfo_.value(QStringLiteral("xit")).toBool()},
+        };
     }
     // RIT, XIT and Auto-RIT (which drives RIT) off, so the run measures the
     // plain transmit and receive frequency, and NR off. The offset
@@ -376,12 +389,14 @@ void Radio::pollTxCalibration() {
             txCalibration_[QStringLiteral("reason")] = QStringLiteral("Verbindung getrennt.");
             Q_EMIT txCalibrationChanged();
         }
+        restoreAfterTxCalibration(); // nothing to set back without a connection: forgotten
         return;
     }
     try {
         const QVariantMap status = toVariant(client_->call("tx_calibrate_status")).toMap();
         if (!status.value(QStringLiteral("running")).toBool()) {
             txCalibrationTimer_.stop();
+            restoreAfterTxCalibration();
         }
         if (status != txCalibration_) {
             txCalibration_ = status;
@@ -389,6 +404,34 @@ void Radio::pollTxCalibration() {
         }
     } catch (const std::exception&) {
         txCalibrationTimer_.stop();
+    }
+}
+
+// Mode first: leaving USB-D may bring RIT and XIT back on their own, so
+// they are set explicitly afterwards.
+void Radio::restoreAfterTxCalibration() {
+    if (txCalibrationRestore_.isEmpty()) {
+        return;
+    }
+    const QVariantMap was = std::exchange(txCalibrationRestore_, {});
+    if (!client_ || !connected_) {
+        return;
+    }
+    const QString mode = was.value(QStringLiteral("mode")).toString();
+    if (!mode.isEmpty() && mode != mode_) {
+        setMode(mode);
+    }
+    for (const QString& key : {QStringLiteral("rit"), QStringLiteral("xit")}) {
+        if (vfo_.contains(key) && vfo_.value(key).toBool() != was.value(key).toBool()) {
+            setVfo(key, was.value(key).toBool());
+        }
+    }
+    const QString nr = was.value(QStringLiteral("nr_mode")).toString();
+    if (!nr.isEmpty() && nr != rx_.value(QStringLiteral("nr_mode")).toString()) {
+        setRx(QStringLiteral("nr_mode"), nr);
+    }
+    if (was.value(QStringLiteral("auto_rit")).toBool() && !autoRit_.value(QStringLiteral("active")).toBool()) {
+        setAutoRit(true);
     }
 }
 

@@ -693,10 +693,10 @@ essere basso quel ritorno lo imposta con *Muto RX in TX*.
 
 ### 7.1 Sezione Tune
 
-Tre titoli ordinano la sezione: *Potenza di sintonia* sopra la potenza
-TX-Tune, *Segnali di prova* sopra i pulsanti dei segnali e *Calibrazione
-dell'offset TX QO-100* sopra **QTOC**. QTOC sta per QO-100 TX Offset
-Calibration.
+Tre titoli ordinano la sezione: *Potenza di sintonia* sopra la potenza TX-Tune,
+*Segnali di prova* sopra i pulsanti dei segnali e *Calibrazione dell'offset TX
+QO-100* sopra **QTOC**. QTOC sta per QO-100 TX Offset Calibration. Questo gruppo
+compare solo quando è scelta la banda 13 cm/3 cm.
 
 A sinistra **Potenza TX-Tune** imposta la potenza, e accanto si legge subito
 quanti dBm ne risultano. A destra i segnali stanno in tre colonne. Nella prima
@@ -745,14 +745,17 @@ direttamente nella riga alla prima pressione su **QTOC**: scriva il nominativo,
 prema **Start** e la passata comincia. Il nominativo resta salvato.
 
 Prima di trasmettere StyXmtr controlla alcune cose. Il beacon deve essere
-agganciato e il modo deve essere USB o LSB. La frequenza di trasmissione e il
-campo di ricerca (±5 kHz) devono stare nella parte SSB del band plan. Il canale
-deve essere libero; StyXmtr lo ascolta per 2 secondi. StyXmtr non controlla
-quanto forte arriva il suo eco; la potenza dipende da lei. Si trasmette con la
-potenza TX-Tune. Meglio partire basso: l'eco può stare sotto il rumore.
-All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR, così non falsano la misura. La
-compensazione offset resta com'è: si misura ciò che manca ancora in aggiunta.
-USB diventa USB-D e LSB diventa LSB-D, così il segnale di misura esce senza ALC.
+agganciato e il modo deve essere USB o LSB. Se il beacon non è ancora
+agganciato, **QTOC** non accetta la pressione e lo dice nella riga accanto. La
+frequenza di trasmissione e il campo di ricerca (±5 kHz) devono stare nella
+parte SSB del band plan. Il canale deve essere libero; StyXmtr lo ascolta per
+2 secondi. StyXmtr non controlla quanto forte arriva il suo eco; la potenza
+dipende da lei. Si trasmette con la potenza TX-Tune. Meglio partire basso: l'eco
+può stare sotto il rumore. All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR,
+così non falsano la misura. La compensazione offset resta com'è: si misura ciò
+che manca ancora in aggiunta. USB diventa USB-D e LSB diventa LSB-D, così il
+segnale di misura esce senza ALC. Finito il passaggio, StyXmtr rimette modo,
+RIT, XIT, Auto-RIT e NR come prima.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda
 pressione su **QTOC** interrompe, e il trasmettitore è subito libero.

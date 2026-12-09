@@ -676,8 +676,8 @@ baixo deve ficar esse retorno define-se com *Silenciar RX em TX*.
 
 Três títulos organizam a secção: *Potência de sintonia* por cima da potência
 TX-Tune, *Sinais de teste* por cima dos botões de sinal e *Calibração do offset
-TX do QO-100* por cima de **QTOC**. QTOC significa QO-100 TX Offset
-Calibration.
+TX do QO-100* por cima de **QTOC**. QTOC significa QO-100 TX Offset Calibration.
+Este grupo só aparece quando a banda de 13 cm/3 cm está escolhida.
 
 À esquerda, **Potência TX-Tune** define a potência, e ao lado vê logo
 quantos dBm isso dá. À direita, os sinais estão em três colunas. Na primeira
@@ -725,14 +725,17 @@ linha ao primeiro toque em **QTOC**: escreva o indicativo, toque em **Start** e
 a passagem começa. O indicativo fica guardado.
 
 Antes de emitir, o StyXmtr verifica várias coisas. O farol tem de estar
-sincronizado e o modo tem de ser USB ou LSB. A frequência de emissão e a faixa
-de procura (±5 kHz) têm de ficar na parte SSB do plano de banda. O canal tem de
-estar livre; o StyXmtr escuta-o durante 2 segundos. O StyXmtr não vigia a força
-com que o seu eco chega; a potência depende de si. Emite-se com a potência
-TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar,
-o StyXmtr desliga RIT, XIT, Auto-RIT e NR para não falsearem a medição. A
-compensação de offset fica como está: mede-se o que ainda falta além dela. USB
-passa a USB-D e LSB a LSB-D, para o sinal de medida sair sem ALC.
+sincronizado e o modo tem de ser USB ou LSB. Se o farol ainda não estiver
+sincronizado, o **QTOC** não aceita o toque e diz isso na linha ao lado. A
+frequência de emissão e a faixa de procura (±5 kHz) têm de ficar na parte SSB do
+plano de banda. O canal tem de estar livre; o StyXmtr escuta-o durante
+2 segundos. O StyXmtr não vigia a força com que o seu eco chega; a potência
+depende de si. Emite-se com a potência TX-Tune. Mais vale começar baixo: o eco
+pode ficar abaixo do ruído. Ao arrancar, o StyXmtr desliga RIT, XIT, Auto-RIT e
+NR para não falsearem a medição. A compensação de offset fica como está: mede-se
+o que ainda falta além dela. USB passa a USB-D e LSB a LSB-D, para o sinal de
+medida sair sem ALC. No fim da passagem, o StyXmtr repõe o modo, RIT, XIT,
+Auto-RIT e NR como estavam.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
 toque em **QTOC** interrompe, e o emissor fica livre de imediato. PTT,

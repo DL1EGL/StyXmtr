@@ -1778,7 +1778,15 @@ void TstApp::mainWindowTuneButtons() {
         QVERIFY2(findItem(window->contentItem(), QString::fromLatin1(name)) != nullptr, name);
     }
     // Four columns: sine, two-tone and pulse, noise, TX offset calibration, each
-    // stacked vertically. The 50 and 25 % sines are gone.
+    // stacked vertically. The 50 and 25 % sines are gone. The calibration
+    // shows on QO-100 only.
+    QTRY_COMPARE_WITH_TIMEOUT(mainWindow_->radio->band().value(QStringLiteral("band")).toString(),
+                              QStringLiteral("qo100"), 10000);
+    QQuickItem* tuneSection = findItem(window->contentItem(), QStringLiteral("tuneSection"));
+    QVERIFY(tuneSection);
+    const QVariant tuneWasOpen = tuneSection->property("open");
+    tuneSection->setProperty("open", true);
+    QTRY_VERIFY(findItem(window->contentItem(), QStringLiteral("txCalibrationGroup"))->isVisible());
     {
         const auto at = [&](const char* name) {
             QQuickItem* item = findItem(window->contentItem(), QString::fromLatin1(name));
@@ -1788,7 +1796,9 @@ void TstApp::mainWindowTuneButtons() {
         QVERIFY(!findItem(window->contentItem(), QStringLiteral("tuneSine25Button")));
         QCOMPARE(at("txCalibrateApplyButton").x(), at("txCalibrateButton").x());
         QVERIFY(at("txCalibrateButton").y() < at("txCalibrateApplyButton").y());
-        QVERIFY(at("txCalibrateButton").x() > at("tuneNoiseButton").x());
+        QTRY_VERIFY2(
+            at("txCalibrateButton").x() > at("tuneNoiseButton").x(),
+            qPrintable(QStringLiteral("%1 %2").arg(at("txCalibrateButton").x()).arg(at("tuneNoiseButton").x())));
         QCOMPARE(at("txCalibrateButton").y(), at("tuneSineButton").y());
         QCOMPARE(at("tunePulseButton").x(), at("tuneTwoToneButton").x());
         QVERIFY(at("tuneTwoToneButton").x() > at("tuneSineButton").x());
@@ -1806,6 +1816,7 @@ void TstApp::mainWindowTuneButtons() {
         QCOMPARE(findItem(window->contentItem(), QStringLiteral("txCalibrateButton"))->property("text").toString(),
                  QStringLiteral("QTOC"));
     }
+    tuneSection->setProperty("open", tuneWasOpen);
     // One fixed width for all signal buttons; it does not grow with the window.
     {
         QQuickItem* section = findItem(window->contentItem(), QStringLiteral("tuneSection"));
@@ -1868,20 +1879,34 @@ void TstApp::mainWindowTuneButtons() {
         QTRY_VERIFY(radio.vfo().value(QStringLiteral("rit")).toBool());
         QTRY_VERIFY(radio.vfo().value(QStringLiteral("xit")).toBool());
         radio.startTxCalibration();
-        QTRY_VERIFY(!radio.vfo().value(QStringLiteral("rit")).toBool());
-        QTRY_VERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
+        // While the run is going (the switching is synchronous, setting back
+        // waits for the end); a run refused at once sets back straight away.
+        if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
+            QVERIFY(!radio.vfo().value(QStringLiteral("rit")).toBool());
+            QVERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
+            QCOMPARE(radio.mode(), QStringLiteral("USB-D"));
+            if (radio.rx().contains(QStringLiteral("nr_mode"))) {
+                QCOMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"));
+            }
+        }
         QVERIFY(radio.txOffsetOn());
         QCOMPARE(radio.txOffsetHz(), 123);
-        QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
-        if (radio.rx().contains(QStringLiteral("nr_mode"))) {
-            QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"));
-        }
         if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
             radio.abortTxCalibration();
             QTRY_VERIFY_WITH_TIMEOUT(!radio.txCalibration().value(QStringLiteral("running")).toBool(), 15000);
         }
         QVERIFY(!radio.txCalibration().value(QStringLiteral("ok")).toBool());
         QVERIFY(!radio.txCalibration().value(QStringLiteral("reason")).toString().isEmpty());
+        // At the end everything QTOC switched is back as it was.
+        QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+        QTRY_VERIFY(radio.vfo().value(QStringLiteral("rit")).toBool());
+        QTRY_VERIFY(radio.vfo().value(QStringLiteral("xit")).toBool());
+        if (radio.rx().contains(QStringLiteral("nr_mode"))) {
+            QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("omlsa"));
+            radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
+        }
+        radio.setVfo(QStringLiteral("rit"), false);
+        radio.setVfo(QStringLiteral("xit"), false);
         QTRY_VERIFY(status->isVisible());
         // The groups do not move when the state line fills.
         QCOMPARE(calHeading->mapToScene({0, 0}).x(), calHeadingX);
@@ -1908,9 +1933,32 @@ void TstApp::mainWindowTuneButtons() {
             QVERIFY(!ask->isVisible());
             if (qtoc->isEnabled()) {
                 QMetaObject::invokeMethod(qtoc, "clicked");
-                QTRY_VERIFY(ask->isVisible());
+                if (radio.beacon().value(QStringLiteral("locked")).toBool()) {
+                    QTRY_VERIFY(ask->isVisible());
+                    QVERIFY(!status->isVisible());
+                } else {
+                    // Without a locked beacon QTOC only says so.
+                    QVERIFY(!ask->isVisible());
+                    QTRY_VERIFY(status->property("text").toString().startsWith(QStringLiteral("QTOC startet erst")));
+                }
                 QVERIFY(!radio.txCalibration().value(QStringLiteral("running")).toBool());
-                QVERIFY(!status->isVisible());
+            }
+        }
+        // Off QO-100 the calibration group is hidden, the others stay on the left.
+        {
+            QQuickItem* group = findItem(window->contentItem(), QStringLiteral("txCalibrationGroup"));
+            QVERIFY(group);
+            QVERIFY(group->isVisible());
+            const double qoHz = radio.frequencyHz();
+            radio.setFrequency(145'500'000.0);
+            QTest::qWait(300);
+            if (radio.band().value(QStringLiteral("band")).toString() != QLatin1String("qo100")) {
+                QTRY_VERIFY(!group->isVisible());
+                radio.setFrequency(qoHz);
+                QTRY_COMPARE(radio.band().value(QStringLiteral("band")).toString(), QStringLiteral("qo100"));
+                QTRY_VERIFY(group->isVisible());
+            } else {
+                qInfo("no 2 m band in this setup: hiding not checked");
             }
         }
         section->setProperty("open", wasOpen);

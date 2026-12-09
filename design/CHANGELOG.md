@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: QTOC-Gruppe nur auf QO-100, kurzer Tooltip, Hinweis ohne Bake
+
+- **Was**: Die Gruppe „QO-100 TX-Offset-Kalibration“ erscheint nur, wenn das Band 13 cm/3 cm gewählt ist (und solange ein Lauf noch läuft, damit er sich abbrechen lässt). Ist sie verborgen, hält ein leeres Element die freie Breite, die anderen Gruppen bleiben links. Der Tooltip von QTOC ist auf zwei Sätze und „Mehr im Handbuch“ gekürzt. Ohne eingerastete Bake nimmt QTOC den Druck nicht an und schreibt den Hinweis in `warn` in die Statuszeile.
+- **Warum**: Wunsch des Nutzers. Außerhalb von QO-100 ist QTOC sinnlos, der lange Tooltip gehört ins Handbuch, und ein Druck ohne Bake soll nicht erst senden wollen. Kein neues Token, keine neue Komponente.
+
 ## 09.12.2026: Tune-Gruppen stehen von Anfang an links
 
 - **Was**: Die Statuszeile von QTOC nimmt die freie Breite auch dann ein, wenn sie leer ist. So stehen Tuning-Leistung, Testsignale und QO-100 TX-Offset-Kalibration schon beim ersten Start dicht nebeneinander links und rutschen nicht, sobald eine Meldung erscheint.
