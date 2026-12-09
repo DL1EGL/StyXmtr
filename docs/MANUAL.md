@@ -723,9 +723,9 @@ the mode must be USB or LSB. The transmit frequency and the search range
 StyXmtr listens to it for 2 seconds. StyXmtr does not watch how strong your echo
 comes back; the power is up to you. It transmits at TX tune power. Start low
 rather than high: the echo may lie below the noise. At the start StyXmtr
-switches RIT, XIT and auto RIT off so they do not distort the measurement. The
-offset compensation stays as it is: the run measures what is still missing on
-top of it.
+switches RIT, XIT, auto RIT and NR off so they do not distort the measurement.
+The offset compensation stays as it is: the run measures what is still missing
+on top of it.
 
 While it runs, the line next to the buttons says what is happening. A second
 press on **QTOC** aborts, and the transmitter is free at once. PTT,

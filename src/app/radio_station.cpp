@@ -327,8 +327,12 @@ void Radio::startTxCalibrationRun(bool control) {
         return;
     }
     // RIT, XIT and Auto-RIT (which drives RIT) off, so the run measures the
-    // plain transmit and receive frequency. The offset compensation stays as
-    // it is: the run measures what remains on top of it.
+    // plain transmit and receive frequency, and NR off. The offset
+    // compensation stays as it is: the run measures what remains on top of it.
+    const QString nr = rx_.value(QStringLiteral("nr_mode")).toString();
+    if (!nr.isEmpty() && nr != QStringLiteral("off")) {
+        setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
+    }
     if (autoRit_.value(QStringLiteral("active")).toBool()) {
         setAutoRit(false);
     }

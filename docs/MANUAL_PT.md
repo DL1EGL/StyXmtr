@@ -730,7 +730,7 @@ de procura (±5 kHz) têm de ficar na parte SSB do plano de banda. O canal tem d
 estar livre; o StyXmtr escuta-o durante 2 segundos. O StyXmtr não vigia a força
 com que o seu eco chega; a potência depende de si. Emite-se com a potência
 TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar,
-o StyXmtr desliga RIT, XIT e Auto-RIT para não falsearem a medição. A
+o StyXmtr desliga RIT, XIT, Auto-RIT e NR para não falsearem a medição. A
 compensação de offset fica como está: mede-se o que ainda falta além dela.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo

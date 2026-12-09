@@ -750,7 +750,7 @@ campo di ricerca (±5 kHz) devono stare nella parte SSB del band plan. Il canale
 deve essere libero; StyXmtr lo ascolta per 2 secondi. StyXmtr non controlla
 quanto forte arriva il suo eco; la potenza dipende da lei. Si trasmette con la
 potenza TX-Tune. Meglio partire basso: l'eco può stare sotto il rumore.
-All'avvio StyXmtr spegne RIT, XIT e Auto-RIT, così non falsano la misura. La
+All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR, così non falsano la misura. La
 compensazione offset resta com'è: si misura ciò che manca ancora in aggiunta.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda

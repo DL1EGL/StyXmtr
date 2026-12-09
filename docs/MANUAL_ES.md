@@ -746,9 +746,9 @@ margen de búsqueda (±5 kHz) deben estar en la parte SSB del plan de banda. El
 canal debe estar libre; para ello StyXmtr escucha 2 segundos. StyXmtr no vigila
 con qué fuerza llega su eco; la potencia depende de usted. Se transmite con la
 potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por debajo del ruido.
-Al empezar, StyXmtr apaga RIT, XIT y Auto-RIT para que no falseen la medida. La
-compensación de offset se queda como está: se mide lo que aún falta por encima
-de ella.
+Al empezar, StyXmtr apaga RIT, XIT, Auto-RIT y NR para que no falseen la medida.
+La compensación de offset se queda como está: se mide lo que aún falta por
+encima de ella.
 
 Durante la pasada, la línea de al lado dice qué está ocurriendo. Una segunda
 pulsación en **QTOC** cancela, y el transmisor queda libre al

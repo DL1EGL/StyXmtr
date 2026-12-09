@@ -230,6 +230,9 @@ constexpr double kMinSyncScore = 0.5;
 // many of the 80 bits must agree. Another station's frame, or noise, agrees in
 // about 40 (standard deviation 4.5), so 64 is more than five sigma away.
 constexpr int kMinPayloadMatches = 64;
+// Below this the preamble is no carrier but noise; the weakest real echo the
+// coarse search finds lies at about 18 dBHz (weakEchoSweep).
+constexpr double kMinCn0DbHz = 12.0;
 
 std::string hz(double value, int digits = 1) {
     return numtext::fixed(value, digits) + " Hz";
@@ -663,6 +666,12 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
         }
         noise /= std::max(1.0, double(flat.size()) - 1.0);
         r.cn0DbHz = 10.0 * std::log10(std::max(1e-30, std::norm(mean)) / std::max(1e-30, noise) / kPeriodS);
+    }
+    // A frame found in pure noise: preamble and sync passed by chance, but the
+    // preamble carries no carrier.
+    if (r.cn0DbHz < kMinCn0DbHz) {
+        return refuse(r, "Kein Echo gefunden: nur Rauschen (C/N0 " + numtext::fixed(r.cn0DbHz, 0) +
+                             " dBHz). Mehr Tune-PWR hilft.");
     }
     const double startS = (double(lag) + double(p0) * length) / kWorkRateHz - delay;
     r.delayS = startS - (o.txStartS + kPulseSpanChips / 2.0 / kChipRateHz);

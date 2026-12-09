@@ -1854,6 +1854,10 @@ void TstApp::mainWindowTuneButtons() {
         radio.setTxOffsetOn(true);
         radio.setVfo(QStringLiteral("rit"), true);
         radio.setVfo(QStringLiteral("xit"), true);
+        if (radio.rx().contains(QStringLiteral("nr_mode"))) {
+            radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("omlsa"));
+            QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("omlsa"));
+        }
         QTRY_VERIFY(radio.vfo().value(QStringLiteral("rit")).toBool());
         QTRY_VERIFY(radio.vfo().value(QStringLiteral("xit")).toBool());
         radio.startTxCalibration();
@@ -1861,6 +1865,9 @@ void TstApp::mainWindowTuneButtons() {
         QTRY_VERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
         QVERIFY(radio.txOffsetOn());
         QCOMPARE(radio.txOffsetHz(), 123);
+        if (radio.rx().contains(QStringLiteral("nr_mode"))) {
+            QTRY_COMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"));
+        }
         if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
             radio.abortTxCalibration();
             QTRY_VERIFY_WITH_TIMEOUT(!radio.txCalibration().value(QStringLiteral("running")).toBool(), 15000);
