@@ -746,6 +746,21 @@ private Q_SLOTS:
         // Loud on purpose: the level of the own echo is not watched.
         f.backend->setTransponderEcho(0.2, 0.27, kError);
 
+        // Without the beacon correction nothing is sent either.
+        call(*f.rig, "set_beacon_correction", {Value::boolean(false)});
+        {
+            bool refusedUncorrected = false;
+            try {
+                Value options = Value::map();
+                options.set("callsign", Value::string("DL1EGL"));
+                call(*f.rig, "tx_calibrate_start", {options});
+            } catch (const rig::RigException& error) {
+                refusedUncorrected = error.type() == "RigRefused";
+            }
+            QVERIFY(refusedUncorrected);
+            QVERIFY(!f.rig->transmitting());
+        }
+        call(*f.rig, "set_beacon_correction", {Value::boolean(true)});
         // Without a callsign nothing is sent.
         bool refusedWithout = false;
         try {

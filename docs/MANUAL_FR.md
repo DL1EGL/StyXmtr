@@ -764,15 +764,18 @@ Avant d'émettre, StyXmtr vérifie plusieurs choses. La balise doit être accroc
 et le mode doit être USB ou LSB. Si la balise n'est pas encore accrochée,
 **QTOC** n'accepte pas l'appui et le signale dans la ligne d'à côté. La
 fréquence d'émission et la plage de recherche (±5 kHz) doivent se trouver dans
-la partie SSB du plan de bande. Le canal doit être libre ; StyXmtr l'écoute
-pendant 2 secondes. StyXmtr ne surveille pas la force de votre écho ; la
-puissance dépend de vous. L'émission se fait à la puissance TX-Tune. Commencez
-plutôt bas : l'écho peut rester sous le bruit. Au démarrage, StyXmtr coupe RIT,
-XIT, Auto-RIT et NR pour qu'ils ne faussent pas la mesure. La compensation
-d'offset reste telle quelle : on mesure ce qui manque encore en plus. USB
-devient USB-D et LSB devient LSB-D, pour que le signal de mesure sorte sans ALC.
-Une fois le passage terminé, StyXmtr remet le mode, RIT, XIT, Auto-RIT et NR
-comme avant.
+la partie SSB du plan de bande. La correction par la balise doit aussi être
+activée (*Paramètres > Contrôle TRX*), sinon StyXmtr mesurerait aussi la dérive
+du LNB. Si elle est coupée, **QTOC** n'accepte pas non plus l'appui et l'indique
+dans la ligne voisine. Si elle est coupée pendant une passe, StyXmtr arrête
+d'émettre. Le canal doit être libre ; StyXmtr l'écoute pendant 2 secondes.
+StyXmtr ne surveille pas la force de votre écho ; la puissance dépend de vous.
+L'émission se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut
+rester sous le bruit. Au démarrage, StyXmtr coupe RIT, XIT, Auto-RIT et NR pour
+qu'ils ne faussent pas la mesure. La compensation d'offset reste telle quelle :
+on mesure ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D,
+pour que le signal de mesure sorte sans ALC. Une fois le passage terminé,
+StyXmtr remet le mode, RIT, XIT, Auto-RIT et NR comme avant.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
 sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune

@@ -74,7 +74,10 @@ public:
     bool beaconLocked() override {
         std::lock_guard lock(rig_.mutex_);
         std::lock_guard chain(rig_.chainMutex_);
-        return rig_.open_ && !rig_.direct_ && rig_.tracker_ && rig_.tracker_->state().locked();
+        // Without the beacon correction the capture carries the LNB drift:
+        // counts as not locked, so the run refuses or stops sending.
+        return rig_.open_ && !rig_.direct_ && rig_.beaconCorrection_ && rig_.tracker_ &&
+               rig_.tracker_->state().locked();
     }
     double beaconDownlinkHz() override {
         std::lock_guard lock(rig_.mutex_);
@@ -265,6 +268,10 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         }
         if (direct_) {
             throw refused("Der TX-Abgleich geht nur auf QO-100, nicht auf einem direkten Band.");
+        }
+        if (!beaconCorrection_) {
+            throw refused("Der TX-Abgleich braucht die Bakenkorrektur, sonst misst er die Drift des LNB mit. "
+                          "Sie lässt sich unter Einstellungen > TRX-Steuerung einschalten.");
         }
         const bool usb = mode_ == "USB" || mode_ == "USB-D";
         const bool lsb = mode_ == "LSB" || mode_ == "LSB-D";

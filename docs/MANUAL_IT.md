@@ -748,14 +748,18 @@ Prima di trasmettere StyXmtr controlla alcune cose. Il beacon deve essere
 agganciato e il modo deve essere USB o LSB. Se il beacon non è ancora
 agganciato, **QTOC** non accetta la pressione e lo dice nella riga accanto. La
 frequenza di trasmissione e il campo di ricerca (±5 kHz) devono stare nella
-parte SSB del band plan. Il canale deve essere libero; StyXmtr lo ascolta per
-2 secondi. StyXmtr non controlla quanto forte arriva il suo eco; la potenza
-dipende da lei. Si trasmette con la potenza TX-Tune. Meglio partire basso: l'eco
-può stare sotto il rumore. All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR,
-così non falsano la misura. La compensazione offset resta com'è: si misura ciò
-che manca ancora in aggiunta. USB diventa USB-D e LSB diventa LSB-D, così il
-segnale di misura esce senza ALC. Finito il passaggio, StyXmtr rimette modo,
-RIT, XIT, Auto-RIT e NR come prima.
+parte SSB del band plan. Anche la correzione con il beacon deve essere attiva
+(*Impostazioni > Controllo TRX*), altrimenti StyXmtr misurerebbe anche la deriva
+dell'LNB. Se è spenta, **QTOC** non accetta la pressione e lo dice nella riga
+accanto. Se viene spenta durante un giro, StyXmtr smette di trasmettere. Il
+canale deve essere libero; StyXmtr lo ascolta per 2 secondi. StyXmtr non
+controlla quanto forte arriva il suo eco; la potenza dipende da lei. Si
+trasmette con la potenza TX-Tune. Meglio partire basso: l'eco può stare sotto il
+rumore. All'avvio StyXmtr spegne RIT, XIT, Auto-RIT e NR, così non falsano la
+misura. La compensazione offset resta com'è: si misura ciò che manca ancora in
+aggiunta. USB diventa USB-D e LSB diventa LSB-D, così il segnale di misura esce
+senza ALC. Finito il passaggio, StyXmtr rimette modo, RIT, XIT, Auto-RIT e NR
+come prima.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda
 pressione su **QTOC** interrompe, e il trasmettitore è subito libero.

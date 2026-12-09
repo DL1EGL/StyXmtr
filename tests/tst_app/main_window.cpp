@@ -2444,6 +2444,15 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(line->property("text").toString()));
                 QVERIFY(!line->property("text").toString().contains(QStringLiteral("eingerastet")));
             }
+            // QTOC does not take the click then, it says why.
+            QQuickItem* qtoc = findItem(mainWindow_->window->contentItem(), QStringLiteral("txCalibrateButton"));
+            QQuickItem* calStatus = findItem(mainWindow_->window->contentItem(), QStringLiteral("txCalibrationStatus"));
+            if (qtoc && calStatus && qtoc->isEnabled()) {
+                QMetaObject::invokeMethod(qtoc, "clicked");
+                QTRY_VERIFY2(calStatus->property("text").toString().startsWith(QStringLiteral("QTOC braucht die Bakenkorrektur")),
+                             qPrintable(calStatus->property("text").toString()));
+                QVERIFY(!radio.txCalibration().value(QStringLiteral("running")).toBool());
+            }
             radio.setBeaconCorrection(before);
         }
         // 2R2T mode: off by default, the check box follows the setting.

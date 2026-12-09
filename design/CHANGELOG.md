@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: QTOC ohne Bakenkorrektur gesperrt
+
+- **Was**: Ist die Bakenkorrektur aus, nimmt QTOC den Klick nicht an. Die Statuszeile nennt den Grund in `warn`, wie der Hinweis bei nicht eingerasteter Bake.
+- **Warum**: Fund des Nutzers: QTOC sendete trotz „Korrektur deaktiviert“. Ohne Korrektur misst der Lauf die LNB-Drift mit. Kein neues Token, gleiche Zeile und Farbe wie der Bakenhinweis.
+
 ## 09.12.2026: QTOC-Decode
 
 - **Was**: Unter Apply offset eine Fusion-CheckBox „QTOC-Decode“ (Text englisch wie die Tasten). Gelesene Rufzeichen stehen 5 s lang als Marke in der Spot-Leiste über dem Bandscope, in `good` wie die FreeDV-Marke, mit gestrichelter Linie wie dort. Ein Klick stellt die Sendefrequenz der Station ein.
