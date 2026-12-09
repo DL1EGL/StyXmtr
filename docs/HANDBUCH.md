@@ -744,7 +744,10 @@ Betriebsart USB oder LSB. Sendefrequenz und Suchbereich (±5 kHz) müssen im
 SSB-Teil des Bandplans liegen. Der Kanal muss frei sein, dazu hört StyXmtr
 2 Sekunden lang hinein. Wie stark Ihr Echo ankommt, überwacht StyXmtr nicht, die
 Leistung liegt bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig
-an: Das Echo darf unter dem Rauschen liegen.
+an: Das Echo darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT,
+XIT und Auto-RIT aus, damit sie die Messung nicht verfälschen. Die
+Offset-Kompensation bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch
+fehlt.
 
 Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
 Druck auf **QTOC** bricht ab, und der Sender ist sofort frei. PTT,

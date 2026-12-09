@@ -326,6 +326,17 @@ void Radio::startTxCalibrationRun(bool control) {
         refuse(QStringLiteral("Der TX-Abgleich braucht einen verbundenen Pluto."));
         return;
     }
+    // RIT, XIT and Auto-RIT (which drives RIT) off, so the run measures the
+    // plain transmit and receive frequency. The offset compensation stays as
+    // it is: the run measures what remains on top of it.
+    if (autoRit_.value(QStringLiteral("active")).toBool()) {
+        setAutoRit(false);
+    }
+    for (const QString& key : {QStringLiteral("rit"), QStringLiteral("xit")}) {
+        if (vfo_.value(key).toBool()) {
+            setVfo(key, false);
+        }
+    }
     Value options = Value::map();
     options.set("callsign", Value::string(txCallsign().toStdString()));
     options.set("control", Value::boolean(control));

@@ -729,7 +729,9 @@ sincronizado e o modo tem de ser USB ou LSB. A frequência de emissão e a faixa
 de procura (±5 kHz) têm de ficar na parte SSB do plano de banda. O canal tem de
 estar livre; o StyXmtr escuta-o durante 2 segundos. O StyXmtr não vigia a força
 com que o seu eco chega; a potência depende de si. Emite-se com a potência
-TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído.
+TX-Tune. Mais vale começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar,
+o StyXmtr desliga RIT, XIT e Auto-RIT para não falsearem a medição. A
+compensação de offset fica como está: mede-se o que ainda falta além dela.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
 toque em **QTOC** interrompe, e o emissor fica livre de imediato. PTT,

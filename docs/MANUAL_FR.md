@@ -765,7 +765,9 @@ recherche (±5 kHz) doivent se trouver dans la partie SSB du plan de bande. Le
 canal doit être libre ; StyXmtr l'écoute pendant 2 secondes. StyXmtr ne
 surveille pas la force de votre écho ; la puissance dépend de vous. L'émission
 se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous
-le bruit.
+le bruit. Au démarrage, StyXmtr coupe RIT, XIT et Auto-RIT pour qu'ils ne
+faussent pas la mesure. La compensation d'offset reste telle quelle : on mesure
+ce qui manque encore en plus.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
 sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune

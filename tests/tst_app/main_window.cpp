@@ -1847,7 +1847,20 @@ void TstApp::mainWindowTuneButtons() {
         QQuickItem* status = findItem(window->contentItem(), QStringLiteral("txCalibrationStatus"));
         QVERIFY(apply && status);
         QVERIFY(!apply->isEnabled());
+        // QTOC switches RIT and XIT off; the offset compensation stays on.
+        const bool offsetWas = radio.txOffsetOn();
+        const int offsetHzWas = radio.txOffsetHz();
+        radio.setTxOffsetHz(123);
+        radio.setTxOffsetOn(true);
+        radio.setVfo(QStringLiteral("rit"), true);
+        radio.setVfo(QStringLiteral("xit"), true);
+        QTRY_VERIFY(radio.vfo().value(QStringLiteral("rit")).toBool());
+        QTRY_VERIFY(radio.vfo().value(QStringLiteral("xit")).toBool());
         radio.startTxCalibration();
+        QTRY_VERIFY(!radio.vfo().value(QStringLiteral("rit")).toBool());
+        QTRY_VERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
+        QVERIFY(radio.txOffsetOn());
+        QCOMPARE(radio.txOffsetHz(), 123);
         if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
             radio.abortTxCalibration();
             QTRY_VERIFY_WITH_TIMEOUT(!radio.txCalibration().value(QStringLiteral("running")).toBool(), 15000);
@@ -1857,6 +1870,8 @@ void TstApp::mainWindowTuneButtons() {
         QTRY_VERIFY(status->isVisible());
         QVERIFY(!apply->isEnabled());
         QVERIFY(!radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool());
+        radio.setTxOffsetHz(offsetHzWas);
+        radio.setTxOffsetOn(offsetWas);
 
         // The callsign: checked, stored, cleared again. Without one, QTOC asks
         // in the state line instead of starting.
