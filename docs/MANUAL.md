@@ -1724,6 +1724,11 @@ own QTOC transmitter and receiver that works together with StyXmtr. The values
 come from the source code (`src/dsp/pskcal.cpp`). A test recomputes the check
 values at the end with every build.
 
+QTOC is free. Anyone may rebuild it without asking, in their own programs too.
+The source code of StyXmtr is public at github.com/DL1EGL/StyXmtr. Besides
+`src/dsp/pskcal.cpp` you will find a small reference program in Python there,
+`tools/qtoc_reference.py` (section 16.8).
+
 ### 16.1 Overview
 
 | Quantity | Value |
@@ -1736,6 +1741,7 @@ values at the end with every build.
 | Subcarrier | 1500 Hz in the audio signal |
 | Occupied bandwidth | 1500 Hz, from 750 to 2250 Hz above the transmit frequency (USB) |
 | Frame | 141 periods = 4371 chips, with filter ramp-up and ramp-down 4379 chips = 4.379 s |
+| One run | one frame, then the transmitter stays keyed for 1 s without a signal |
 
 StyXmtr sends the audio signal in USB-D, that is without equaliser, compressor
 and ALC, on the set frequency in the SSB part of QO-100 or in the range for
@@ -1801,6 +1807,10 @@ For the checksum, bits 0 to 63 are packed into 8 bytes, most significant bit
 first. CRC-16/CCITT-FALSE means: polynomial 0x1021, initial value 0xFFFF, no bit
 reflection, no final XOR. The 16 bits also follow most significant first.
 
+An example: "DL1EGL" gives the character values 4, 12, 28, 5, 7, 12 and four
+times 0 as padding. With run number 3 and the checksum, these are the 80 bits in
+16.7.
+
 ### 16.5 The waveform
 
 Every chip is shaped with a root raised cosine pulse (roll-off 0.5), truncated
@@ -1845,6 +1855,17 @@ Because the signal is spread, it lies about 17 dB lower in the waterfall than a
 carrier of the same power. Correlating over the whole frame brings that energy
 back.
 
+Steps 4 and 5 can also swap places. The square of z[k] · conj(z[k−1]) no longer
+depends on the data and gives the rotation before any decision. The reference
+program does it this way. It matters because a residual of 8 Hz already turns
+the phase by 90° from one period to the next.
+
+The audio of an ordinary SSB receiver in USB works as well as I/Q data. The
+frame then sits at 1500 Hz in the audio band, and step 1 mixes those 1500 Hz
+down to 0 Hz. For the other station's transmit frequency, subtract 1500 Hz from
+the centre of the signal; in LSB, add 1500 Hz. That is how QTOC-Decode puts its
+mark on the other station's VFO.
+
 ### 16.7 Check values
 
 Use these values to test your own encoder:
@@ -1855,4 +1876,33 @@ sync, period signs 48..60      -+-+---+--++-
 CRC-16/CCITT-FALSE("123456789") 0x29B1
 payload "DL1EGL", run 3        10C7051CC00000032C6C
   as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+audio "DL1EGL", run 3, 8000 Hz 35032 samples, sum of squares 8505.0258
+  samples 4000..4005           -0.778686 -0.327081 0.617219 0.787136 0.000000 -0.696550
 ```
+
+The samples are those of the audio after scaling to a peak of 1 (section 16.5).
+They check pulse shape, timing and subcarrier in one go.
+
+### 16.8 The reference program
+
+`tools/qtoc_reference.py` is a small encoder and decoder in Python that needs
+nothing but numpy. We wrote it from this chapter alone, without any part of
+StyXmtr. It produces the same signal as StyXmtr sample by sample, and a test
+checks that with every build.
+
+```
+python qtoc_reference.py encode DL1EGL 3 qtoc.wav --rate 48000
+python qtoc_reference.py decode recording.wav
+python qtoc_reference.py selftest
+```
+
+`encode` writes one frame as a WAV file. Fed into an SSB transmitter in USB, it
+is a QTOC frame on the dial frequency. Only transmit in the ranges from 16.1.
+
+`decode` reads the audio of an SSB receiver in USB: a mono WAV file at any
+sample rate, at least 4.6 s long with the whole frame in it. It prints callsign,
+run number, the start of the frame and how far the subcarrier sits from 1500 Hz.
+It searches ±600 Hz wide (`--search` changes that) and reads frames from about
+25 dB-Hz C/N0.
+
+`selftest` checks the values from 16.7 and reads a noisy frame.

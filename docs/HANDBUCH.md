@@ -1780,6 +1780,11 @@ eigenen Sender und Empfänger für QTOC bauen, der mit StyXmtr zusammenarbeitet.
 Die Werte stammen aus dem Quelltext (`src/dsp/pskcal.cpp`). Die Prüfwerte am
 Ende rechnet bei jedem Bau ein Test nach.
 
+QTOC ist frei. Jeder darf es ohne Rückfrage nachbauen, auch in eigenen
+Programmen. Der Quelltext von StyXmtr liegt offen unter
+github.com/DL1EGL/StyXmtr. Neben `src/dsp/pskcal.cpp` finden Sie dort ein
+kleines Referenzprogramm in Python, `tools/qtoc_reference.py` (Abschnitt 16.8).
+
 ### 16.1 Überblick
 
 | Größe | Wert |
@@ -1792,6 +1797,7 @@ Ende rechnet bei jedem Bau ein Test nach.
 | Hilfsträger | 1500 Hz im NF-Signal |
 | Belegte Bandbreite | 1500 Hz, von 750 bis 2250 Hz über der Sendefrequenz (USB) |
 | Rahmen | 141 Perioden = 4371 Chips, mit Ein- und Ausschwingen 4379 Chips = 4,379 s |
+| Ein Lauf | ein Rahmen, danach bleibt der Sender 1 s ohne Signal getastet |
 
 StyXmtr sendet das NF-Signal in USB-D, also ohne Equalizer, Kompressor und ALC,
 auf der eingestellten Frequenz im SSB-Teil von QO-100 oder im Bereich für
@@ -1859,6 +1865,9 @@ Bit zuerst. CRC-16/CCITT-FALSE heißt: Polynom 0x1021, Startwert 0xFFFF, keine
 Bitspiegelung, kein abschließendes XOR. Die 16 Bits folgen ebenfalls mit dem
 höchstwertigen zuerst.
 
+Ein Beispiel: „DL1EGL“ ergibt die Zeichenwerte 4, 12, 28, 5, 7, 12 und viermal 0
+als Füllung. Mit Laufnummer 3 und Prüfsumme sind das die 80 Bits aus 16.7.
+
 ### 16.5 Die Signalform
 
 Jeder Chip wird mit einem Root-Raised-Cosine-Impuls (Roll-off 0,5) geformt, der
@@ -1904,6 +1913,17 @@ Weil das Signal gespreizt ist, liegt es im Wasserfall rund 17 dB tiefer als ein
 Träger gleicher Leistung. Die Korrelation über den ganzen Rahmen holt diese
 Energie wieder heraus.
 
+Schritt 4 und 5 lassen sich auch tauschen. Das Quadrat von z[k] · konj(z[k−1])
+hängt nicht mehr von den Daten ab und liefert die Drehung schon vor der
+Entscheidung. So macht es das Referenzprogramm. Wichtig ist das, weil ein Rest
+von 8 Hz die Phase von Periode zu Periode schon um 90° dreht.
+
+Statt I/Q-Daten taugt auch die NF eines gewöhnlichen SSB-Empfängers in USB. Der
+Rahmen liegt dann bei 1500 Hz im NF-Band, und Schritt 1 mischt diese 1500 Hz
+nach 0 Hz. Für die Sendefrequenz der Gegenstation ziehen Sie von der Mitte des
+Signals 1500 Hz ab, in LSB zählen Sie 1500 Hz dazu. So setzt QTOC-Decode seine
+Marke auf den VFO der Gegenstation.
+
 ### 16.7 Prüfwerte
 
 Mit diesen Werten können Sie einen eigenen Encoder prüfen:
@@ -1914,4 +1934,35 @@ sync, period signs 48..60      -+-+---+--++-
 CRC-16/CCITT-FALSE("123456789") 0x29B1
 payload "DL1EGL", run 3        10C7051CC00000032C6C
   as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+audio "DL1EGL", run 3, 8000 Hz 35032 samples, sum of squares 8505.0258
+  samples 4000..4005           -0.778686 -0.327081 0.617219 0.787136 0.000000 -0.696550
 ```
+
+Die Abtastwerte gelten für die NF nach der Normierung auf den Spitzenwert 1
+(Abschnitt 16.5). Damit prüfen Sie Impulsform, Zeitlage und Hilfsträger auf
+einmal.
+
+### 16.8 Das Referenzprogramm
+
+`tools/qtoc_reference.py` ist ein kleiner Encoder und Decoder in Python, der nur
+numpy braucht. Wir haben ihn allein nach diesem Kapitel geschrieben, ohne Teile
+von StyXmtr. Er erzeugt Abtastwert für Abtastwert dasselbe Signal wie StyXmtr,
+und ein Test prüft das bei jedem Bau.
+
+```
+python qtoc_reference.py encode DL1EGL 3 qtoc.wav --rate 48000
+python qtoc_reference.py decode aufnahme.wav
+python qtoc_reference.py selftest
+```
+
+`encode` schreibt einen Rahmen als WAV-Datei. In einen SSB-Sender in USB
+eingespeist, ist das ein QTOC-Rahmen auf der eingestellten Frequenz. Senden Sie
+nur in den Bereichen aus 16.1.
+
+`decode` liest die NF eines SSB-Empfängers in USB: eine Mono-WAV-Datei mit
+beliebiger Abtastrate, mindestens 4,6 s lang und mit dem ganzen Rahmen darin. Es
+gibt Rufzeichen, Laufnummer, den Anfang des Rahmens und die Ablage des
+Hilfsträgers von 1500 Hz aus. Es sucht ±600 Hz weit (`--search` ändert das) und
+liest Rahmen ab etwa 25 dB-Hz C/N0.
+
+`selftest` prüft die Werte aus 16.7 und liest einen verrauschten Rahmen.

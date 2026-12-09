@@ -1771,6 +1771,11 @@ costruire un vostro trasmettitore e ricevitore QTOC che funziona insieme a
 StyXmtr. I valori provengono dal codice sorgente (`src/dsp/pskcal.cpp`). Un test
 ricalcola i valori di prova in fondo a ogni compilazione.
 
+QTOC è libero. Chiunque può riprodurlo senza chiedere, anche nei propri
+programmi. Il codice sorgente di StyXmtr è pubblico su
+github.com/DL1EGL/StyXmtr. Accanto a `src/dsp/pskcal.cpp` vi trovate un piccolo
+programma di riferimento in Python, `tools/qtoc_reference.py` (sezione 16.8).
+
 ### 16.1 Panoramica
 
 | Grandezza | Valore |
@@ -1783,6 +1788,7 @@ ricalcola i valori di prova in fondo a ogni compilazione.
 | Sottoportante | 1500 Hz nel segnale audio |
 | Banda occupata | 1500 Hz, da 750 a 2250 Hz sopra la frequenza di trasmissione (USB) |
 | Frame | 141 periodi = 4371 chip, con salita e discesa del filtro 4379 chip = 4,379 s |
+| Un passaggio | un frame; poi il trasmettitore resta in trasmissione 1 s senza segnale |
 
 StyXmtr trasmette il segnale audio in USB-D, cioè senza equalizzatore,
 compressore e ALC, sulla frequenza impostata nella parte SSB di QO-100 o nel
@@ -1851,6 +1857,10 @@ significativo per primo. CRC-16/CCITT-FALSE significa: polinomio 0x1021, valore
 iniziale 0xFFFF, nessuna riflessione dei bit, nessun XOR finale. Anche i 16 bit
 seguono con il più significativo per primo.
 
+Un esempio: «DL1EGL» dà i valori di carattere 4, 12, 28, 5, 7, 12 e quattro
+volte 0 come riempimento. Con il numero di passaggio 3 e la somma di controllo,
+sono gli 80 bit di 16.7.
+
 ### 16.5 La forma d'onda
 
 Ogni chip è sagomato con un impulso a radice di coseno rialzato (roll-off 0,5),
@@ -1894,6 +1904,17 @@ QTOC cerca la propria eco su ±5 kHz, QTOC-Decode i frame altrui su ±3 kHz.
 Poiché il segnale è espanso, nel waterfall sta circa 17 dB sotto una portante di
 pari potenza. La correlazione su tutto il frame recupera questa energia.
 
+I passi 4 e 5 si possono anche scambiare. Il quadrato di z[k] · conj(z[k−1]) non
+dipende più dai dati e dà la rotazione prima di ogni decisione. Così fa il
+programma di riferimento. È importante perché un residuo di 8 Hz ruota già la
+fase di 90° da un periodo al successivo.
+
+Al posto dei dati I/Q va bene anche la BF di un comune ricevitore SSB in USB. Il
+frame si trova allora a 1500 Hz nella banda BF, e il passo 1 porta questi 1500
+Hz a 0 Hz. Per la frequenza di trasmissione dell'altra stazione sottraete 1500
+Hz dal centro del segnale; in LSB aggiungete 1500 Hz. Così QTOC-Decode mette il
+suo segno sul VFO dell'altra stazione.
+
 ### 16.7 Valori di prova
 
 Con questi valori potete verificare il vostro encoder:
@@ -1904,4 +1925,35 @@ sync, period signs 48..60      -+-+---+--++-
 CRC-16/CCITT-FALSE("123456789") 0x29B1
 payload "DL1EGL", run 3        10C7051CC00000032C6C
   as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+audio "DL1EGL", run 3, 8000 Hz 35032 samples, sum of squares 8505.0258
+  samples 4000..4005           -0.778686 -0.327081 0.617219 0.787136 0.000000 -0.696550
 ```
+
+I campioni sono quelli della BF dopo la normalizzazione a un picco di 1 (sezione
+16.5). Verificano in un colpo forma dell'impulso, posizione nel tempo e
+sottoportante.
+
+### 16.8 Il programma di riferimento
+
+`tools/qtoc_reference.py` è un piccolo encoder e decoder in Python che richiede
+solo numpy. Lo abbiamo scritto basandoci soltanto su questo capitolo, senza
+alcuna parte di StyXmtr. Produce campione per campione lo stesso segnale di
+StyXmtr, e un test lo verifica a ogni compilazione.
+
+```
+python qtoc_reference.py encode DL1EGL 3 qtoc.wav --rate 48000
+python qtoc_reference.py decode registrazione.wav
+python qtoc_reference.py selftest
+```
+
+`encode` scrive un frame in un file WAV. Immesso in un trasmettitore SSB in USB,
+è un frame QTOC sulla frequenza impostata. Trasmettete solo negli intervalli di
+16.1.
+
+`decode` legge la BF di un ricevitore SSB in USB: un file WAV mono a qualsiasi
+frequenza di campionamento, lungo almeno 4,6 s e con dentro il frame intero.
+Stampa nominativo, numero di passaggio, l'inizio del frame e lo scarto della
+sottoportante da 1500 Hz. Cerca su ±600 Hz (`--search` lo cambia) e legge frame
+a partire da circa 25 dB-Hz di C/N0.
+
+`selftest` verifica i valori di 16.7 e legge un frame rumoroso.

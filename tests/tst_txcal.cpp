@@ -263,6 +263,19 @@ private Q_SLOTS:
             sync += signs[std::size_t(i)] > 0 ? '+' : '-';
         }
         QCOMPARE(sync, std::string("-+-+---+--++-"));
+        // The waveform, as in the manual and tools/qtoc_reference.py.
+        const auto wave = pk::audio(8'000.0, "DL1EGL", 3);
+        QCOMPARE(int(wave.size()), 35032);
+        double energy = 0.0;
+        for (float v : wave) {
+            energy += double(v) * double(v);
+        }
+        QVERIFY2(std::abs(energy - 8505.0258) < 0.01, qPrintable(QString::number(energy, 'f', 4)));
+        const double expected[] = {-0.778686, -0.327081, 0.617219, 0.787136, 0.0, -0.696550};
+        for (int i = 0; i < 6; ++i) {
+            QVERIFY2(std::abs(double(wave[std::size_t(4000 + i)]) - expected[i]) < 2e-6,
+                     qPrintable(QString::number(wave[std::size_t(4000 + i)], 'f', 6)));
+        }
     }
 
     // QTOC-Decode: reads any callsign, without knowing what was sent.

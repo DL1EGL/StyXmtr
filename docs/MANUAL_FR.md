@@ -1840,6 +1840,12 @@ construire votre propre émetteur et récepteur QTOC qui fonctionne avec StyXmtr
 Les valeurs proviennent du code source (`src/dsp/pskcal.cpp`). Un test recalcule
 les valeurs de contrôle de la fin à chaque compilation.
 
+QTOC est libre. Chacun peut le reproduire sans demander, y compris dans ses
+propres programmes. Le code source de StyXmtr est public sur
+github.com/DL1EGL/StyXmtr. À côté de `src/dsp/pskcal.cpp`, vous y trouverez un
+petit programme de référence en Python, `tools/qtoc_reference.py` (section
+16.8).
+
 ### 16.1 Vue d'ensemble
 
 | Grandeur | Valeur |
@@ -1852,6 +1858,7 @@ les valeurs de contrôle de la fin à chaque compilation.
 | Sous-porteuse | 1500 Hz dans le signal audio |
 | Bande occupée | 1500 Hz, de 750 à 2250 Hz au-dessus de la fréquence d'émission (USB) |
 | Trame | 141 périodes = 4371 chips, avec montée et descente du filtre 4379 chips = 4,379 s |
+| Un passage | une trame ; ensuite l'émetteur reste passé en émission 1 s sans signal |
 
 StyXmtr émet le signal audio en USB-D, donc sans égaliseur, compresseur ni ALC,
 sur la fréquence réglée dans la partie SSB de QO-100 ou dans la plage des modes
@@ -1919,6 +1926,10 @@ poids fort en premier. CRC-16/CCITT-FALSE signifie : polynôme 0x1021, valeur
 initiale 0xFFFF, pas d'inversion des bits, pas de XOR final. Les 16 bits suivent
 eux aussi poids fort en premier.
 
+Un exemple : « DL1EGL » donne les valeurs de caractère 4, 12, 28, 5, 7, 12 et
+quatre fois 0 pour le remplissage. Avec le numéro de passage 3 et la somme de
+contrôle, ce sont les 80 bits de 16.7.
+
 ### 16.5 La forme d'onde
 
 Chaque chip est mis en forme par une impulsion en racine de cosinus surélevé
@@ -1964,6 +1975,17 @@ stations sur ±3 kHz. Comme le signal est étalé, il apparaît dans la cascade
 environ 17 dB plus bas qu'une porteuse de même puissance. La corrélation sur
 toute la trame récupère cette énergie.
 
+Les étapes 4 et 5 peuvent aussi s'inverser. Le carré de z[k] · conj(z[k−1]) ne
+dépend plus des données et donne la rotation avant toute décision. C'est ce que
+fait le programme de référence. Cela compte, car un reste de 8 Hz fait déjà
+tourner la phase de 90° d'une période à la suivante.
+
+Au lieu de données I/Q, le signal BF d'un récepteur SSB ordinaire en USB
+convient aussi. La trame se trouve alors à 1500 Hz dans la bande BF, et l'étape
+1 ramène ces 1500 Hz à 0 Hz. Pour la fréquence d'émission de l'autre station,
+retranchez 1500 Hz du centre du signal ; en LSB, ajoutez 1500 Hz. C'est ainsi
+que QTOC-Decode place son repère sur le VFO de l'autre station.
+
 ### 16.7 Valeurs de contrôle
 
 Ces valeurs permettent de vérifier votre propre encodeur :
@@ -1974,4 +1996,35 @@ sync, period signs 48..60      -+-+---+--++-
 CRC-16/CCITT-FALSE("123456789") 0x29B1
 payload "DL1EGL", run 3        10C7051CC00000032C6C
   as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+audio "DL1EGL", run 3, 8000 Hz 35032 samples, sum of squares 8505.0258
+  samples 4000..4005           -0.778686 -0.327081 0.617219 0.787136 0.000000 -0.696550
 ```
+
+Les échantillons sont ceux du signal BF après normalisation à une crête de 1
+(section 16.5). Ils vérifient d'un coup la forme d'impulsion, le calage temporel
+et la sous-porteuse.
+
+### 16.8 Le programme de référence
+
+`tools/qtoc_reference.py` est un petit encodeur et décodeur en Python qui n'a
+besoin que de numpy. Nous l'avons écrit uniquement à partir de ce chapitre, sans
+aucune partie de StyXmtr. Il produit échantillon par échantillon le même signal
+que StyXmtr, et un test le vérifie à chaque compilation.
+
+```
+python qtoc_reference.py encode DL1EGL 3 qtoc.wav --rate 48000
+python qtoc_reference.py decode enregistrement.wav
+python qtoc_reference.py selftest
+```
+
+`encode` écrit une trame dans un fichier WAV. Injectée dans un émetteur SSB en
+USB, c'est une trame QTOC sur la fréquence réglée. N'émettez que dans les plages
+de 16.1.
+
+`decode` lit le signal BF d'un récepteur SSB en USB : un fichier WAV mono à
+n'importe quelle fréquence d'échantillonnage, d'au moins 4,6 s et contenant la
+trame entière. Il affiche l'indicatif, le numéro de passage, le début de la
+trame et l'écart de la sous-porteuse par rapport à 1500 Hz. Il cherche sur ±600
+Hz (`--search` le change) et lit les trames à partir d'environ 25 dB-Hz de C/N0.
+
+`selftest` vérifie les valeurs de 16.7 et lit une trame bruitée.

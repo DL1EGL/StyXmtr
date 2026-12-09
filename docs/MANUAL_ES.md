@@ -1776,6 +1776,12 @@ construir su propio emisor y receptor QTOC que funcione junto con StyXmtr. Los
 valores salen del código fuente (`src/dsp/pskcal.cpp`). Un test vuelve a
 calcular los valores de prueba del final en cada compilación.
 
+QTOC es libre. Cualquiera puede reproducirlo sin pedir permiso, también en sus
+propios programas. El código fuente de StyXmtr está publicado en
+github.com/DL1EGL/StyXmtr. Además de `src/dsp/pskcal.cpp` encontrará allí un
+pequeño programa de referencia en Python, `tools/qtoc_reference.py` (apartado
+16.8).
+
 ### 16.1 Resumen
 
 | Magnitud | Valor |
@@ -1788,6 +1794,7 @@ calcular los valores de prueba del final en cada compilación.
 | Subportadora | 1500 Hz en la señal de audio |
 | Ancho de banda ocupado | 1500 Hz, de 750 a 2250 Hz por encima de la frecuencia de emisión (USB) |
 | Trama | 141 periodos = 4371 chips, con subida y bajada del filtro 4379 chips = 4,379 s |
+| Una pasada | una trama; después el emisor sigue activado 1 s sin señal |
 
 StyXmtr emite la señal de audio en USB-D, es decir sin ecualizador, compresor ni
 ALC, en la frecuencia ajustada dentro de la parte SSB de QO-100 o en el tramo
@@ -1856,6 +1863,10 @@ bit más significativo primero. CRC-16/CCITT-FALSE significa: polinomio 0x1021,
 valor inicial 0xFFFF, sin reflexión de bits y sin XOR final. Los 16 bits siguen
 también con el más significativo primero.
 
+Un ejemplo: «DL1EGL» da los valores de carácter 4, 12, 28, 5, 7, 12 y cuatro
+veces 0 como relleno. Con el número de pasada 3 y la suma de control, son los 80
+bits de 16.7.
+
 ### 16.5 La forma de onda
 
 Cada chip se conforma con un pulso de raíz de coseno alzado (roll-off 0,5),
@@ -1900,6 +1911,17 @@ con ±3 kHz. Como la señal está ensanchada, en la cascada queda unos 17 dB por
 debajo de una portadora de la misma potencia. La correlación sobre toda la trama
 recupera esa energía.
 
+Los pasos 4 y 5 también pueden intercambiarse. El cuadrado de z[k] ·
+conj(z[k−1]) ya no depende de los datos y da el giro antes de decidir. Así lo
+hace el programa de referencia. Importa porque un resto de 8 Hz ya gira la fase
+90° de un periodo al siguiente.
+
+En lugar de datos I/Q sirve también el audio de un receptor SSB corriente en
+USB. La trama queda entonces en 1500 Hz dentro de la banda de audio, y el paso 1
+lleva esos 1500 Hz a 0 Hz. Para la frecuencia de emisión de la otra estación,
+reste 1500 Hz al centro de la señal; en LSB, sume 1500 Hz. Así coloca
+QTOC-Decode su marca en el VFO de la otra estación.
+
 ### 16.7 Valores de prueba
 
 Con estos valores puede comprobar su propio codificador:
@@ -1910,4 +1932,34 @@ sync, period signs 48..60      -+-+---+--++-
 CRC-16/CCITT-FALSE("123456789") 0x29B1
 payload "DL1EGL", run 3        10C7051CC00000032C6C
   as bytes                     10 C7 05 1C C0 00 00 03 | CRC 2C 6C
+audio "DL1EGL", run 3, 8000 Hz 35032 samples, sum of squares 8505.0258
+  samples 4000..4005           -0.778686 -0.327081 0.617219 0.787136 0.000000 -0.696550
 ```
+
+Las muestras son las del audio tras normalizarlo a un pico de 1 (apartado 16.5).
+Con ellas comprueba de una vez la forma del impulso, la posición en el tiempo y
+la subportadora.
+
+### 16.8 El programa de referencia
+
+`tools/qtoc_reference.py` es un pequeño codificador y decodificador en Python
+que solo necesita numpy. Lo escribimos únicamente a partir de este capítulo, sin
+ninguna parte de StyXmtr. Genera muestra a muestra la misma señal que StyXmtr, y
+un test lo comprueba en cada compilación.
+
+```
+python qtoc_reference.py encode DL1EGL 3 qtoc.wav --rate 48000
+python qtoc_reference.py decode grabacion.wav
+python qtoc_reference.py selftest
+```
+
+`encode` escribe una trama como archivo WAV. Inyectada en un emisor SSB en USB,
+es una trama QTOC en la frecuencia ajustada. Emita solo en los rangos de 16.1.
+
+`decode` lee el audio de un receptor SSB en USB: un archivo WAV mono con
+cualquier frecuencia de muestreo, de al menos 4,6 s y con la trama completa
+dentro. Muestra indicativo, número de pasada, el inicio de la trama y la
+desviación de la subportadora respecto a 1500 Hz. Busca ±600 Hz (`--search` lo
+cambia) y lee tramas a partir de unos 25 dB-Hz de C/N0.
+
+`selftest` comprueba los valores de 16.7 y lee una trama con ruido.

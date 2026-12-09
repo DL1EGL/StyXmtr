@@ -15,6 +15,7 @@ There are two kinds of tools here. Everyone who builds or measures StyXmtr needs
 | `calibrate.cpp` → `styxmtr-calibrate` | Measure gain and noise floor on the Pluto. Receive only. |
 | `rx_bare.cpp`, `rx_bare.py` | Read the Pluto without service and chain, and measure the block timing. Receive only. |
 | `rx_audio_live.cpp` | Measure the application's receive path without the user interface. Never transmits. |
+| `qtoc_reference.py` | QTOC encoder and decoder in Python with numpy, written from chapter 16 of the manual alone: `encode` writes a frame as WAV, `decode` reads frames from the audio of an SSB receiver, `selftest` checks the test values. Never transmits by itself. |
 | `rx_port.cpp`, `tx_port.cpp` | Switch between RX1/RX2 and TX1/TX2 (firmware in 2r2t mode). `tx_port` turns the TX LO off and does not transmit. |
 
 ## Checking without GitHub
