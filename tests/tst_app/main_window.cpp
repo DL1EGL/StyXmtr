@@ -2856,6 +2856,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     // switches all displays at once and stores the value in the INI.
     QQuickItem* fill = item("curveFill");
     QVERIFY(fill != nullptr);
+    // Not stored with a scheme: at the end of the page, below "Speichern".
+    QVERIFY(item("allSchemesTitle")->mapToScene(QPointF()).y() > item("schemeSave")->mapToScene(QPointF()).y());
     QCOMPARE(schemes->curveFill(), QStringLiteral("gradient"));
     QCOMPARE(fill->property("currentIndex").toInt(), 0);
     for (const auto& [index, value] : {std::pair(1, "solid"), std::pair(2, "line"), std::pair(0, "gradient")}) {

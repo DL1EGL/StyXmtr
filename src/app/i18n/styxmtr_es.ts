@@ -236,112 +236,112 @@
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="254" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
+        <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
+        <translation>A la izquierda están los colores para señales débiles, a la derecha los de las fuertes. Un clic en una muestra la selecciona y abre el selector de color. «Insertar color» pone detrás de la muestra seleccionada el color a medio camino hacia la siguiente; un esquema tiene de 2 a 16 colores. «Espectro» es el color de la línea del espectro, los gráficos de tiempo también lo usan. Hasta que guardes, todas las vistas muestran el estado editado.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="327" />
         <source>Spektrum</source>
         <translation>Espectro</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="260" />
-        <source>So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema.</source>
-        <translation>Cómo dibuja StyXmtr el área bajo la curva del espectro. Degradado: del color de la curva, intenso en el nivel de ruido, pálido hacia el borde inferior. Uniforme: igual de intenso en todas partes. Solo línea: sin área, solo la curva. Vale para el bandscope grande y la vista de detalle, con cualquier esquema de colores.</translation>
+        <location filename="../qml/ColorSchemeEditor.qml" line="365" />
+        <source>Für alle Farbschemata</source>
+        <translation>Para todos los esquemas de color</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="371" />
+        <source>So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema, und wird nicht mit dem Farbschema gespeichert.</source>
+        <translation>Cómo dibuja StyXmtr el área bajo la curva del espectro. Degradado: del color de la curva, intenso en el nivel de ruido, pálido hacia el borde inferior. Uniforme: igual de intenso en todas partes. Solo línea: sin área, solo la curva. Vale para el bandscope grande y la vista de detalle, con cualquier esquema de colores, y no se guarda con el esquema.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="374" />
         <source>Fläche unter der Kurve</source>
         <translation>Área bajo la curva</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="269" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="380" />
         <source>Verlauf</source>
         <translation>Degradado</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="270" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="381" />
         <source>Gleichmäßig</source>
         <translation>Uniforme</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="271" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="382" />
         <source>Nur Linie</source>
         <translation>Solo línea</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="284" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="254" />
         <source>Bearbeiten</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="290" />
-        <source>Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. Die Kurve ist die Linie des Spektrums, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.</source>
-        <translation>A la izquierda están los colores para señales débiles, a la derecha los de las fuertes. Un clic en una muestra la selecciona y abre el selector de color. «Insertar color» pone detrás de la muestra seleccionada el color a medio camino hacia la siguiente; un esquema tiene de 2 a 16 colores. La curva es la línea del espectro, los gráficos de tiempo también la usan. Hasta que guardes, todas las vistas muestran el estado editado.</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="293" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="263" />
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="306" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="276" />
         <source>Autor</source>
         <translation>Autor</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="344" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="314" />
         <source>Farbe einfügen</source>
         <translation>Insertar color</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="350" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="320" />
         <source>Farbe entfernen</source>
         <translation>Quitar color</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="357" />
-        <source>Kurve</source>
-        <translation>Curva</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="369" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="339" />
         <source>Speichern</source>
         <translation>Guardar</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="376" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="346" />
         <source>Verwerfen</source>
         <translation>Descartar</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="395" />
-        <source>Farbe der Kurve</source>
-        <translation>Color de la curva</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="395" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="396" />
         <source>Farbe %1</source>
         <translation>Color %1</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="405" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="396" />
+        <source>Farbe des Spektrums</source>
+        <translation>Color del espectro</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
         <source>Farbschema importieren</source>
         <translation>Importar esquema de color</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="407" />
         <source>Farbschemata (*.json *.pal)</source>
         <translation>Esquemas de color (*.json *.pal)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="406" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="407" />
         <source>Alle Dateien (*)</source>
         <translation>Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="411" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="412" />
         <source>Farbschema exportieren</source>
         <translation>Exportar esquema de color</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="414" />
+        <location filename="../qml/ColorSchemeEditor.qml" line="415" />
         <source>Farbschemata (*.json)</source>
         <translation>Esquemas de color (*.json)</translation>
     </message>
@@ -647,7 +647,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="438" />
-        <location filename="../qml/Main.qml" line="1386" />
+        <location filename="../qml/Main.qml" line="1387" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -677,7 +677,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="458" />
-        <location filename="../qml/Main.qml" line="1369" />
+        <location filename="../qml/Main.qml" line="1370" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
@@ -723,7 +723,7 @@
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1747" />
+        <location filename="../qml/Main.qml" line="1748" />
         <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
         <translation>SQL-Nivel: abre en cuanto la señal supera el umbral. SQL-Nivel&amp;Voz: abre solo cuando la señal supera el umbral y alguien habla; una portadora o el ruido siguen en silencio. Con 0 % decide solo la detección de voz.</translation>
     </message>
@@ -733,50 +733,50 @@
         <translation>Cascada</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="910" />
+        <location filename="../qml/Main.qml" line="911" />
         <source>%1 MHz · %2 (QO-100)</source>
         <translation>%1 MHz · %2 (QO-100)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1070" />
+        <location filename="../qml/Main.qml" line="1071" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>Esperando el primer barrido del transceptor …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1071" />
+        <location filename="../qml/Main.qml" line="1072" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>Sin conexión con el transceptor.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1148" />
+        <location filename="../qml/Main.qml" line="1149" />
         <source>Modus</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1132" />
-        <location filename="../qml/Main.qml" line="1170" />
+        <location filename="../qml/Main.qml" line="1133" />
+        <location filename="../qml/Main.qml" line="1171" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1133" />
-        <location filename="../qml/Main.qml" line="1191" />
+        <location filename="../qml/Main.qml" line="1134" />
+        <location filename="../qml/Main.qml" line="1192" />
         <source>Kanten</source>
         <translation>Bordes</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1260" />
+        <location filename="../qml/Main.qml" line="1261" />
         <source>Ref.-Pegel</source>
         <translation>Nivel ref.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1271" />
+        <location filename="../qml/Main.qml" line="1272" />
         <source>Umfang</source>
         <translation>Rango</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="456" />
-        <location filename="../qml/Main.qml" line="1305" />
+        <location filename="../qml/Main.qml" line="1306" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -787,29 +787,29 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="454" />
-        <location filename="../qml/Main.qml" line="1337" />
+        <location filename="../qml/Main.qml" line="1338" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="436" />
-        <location filename="../qml/Main.qml" line="1290" />
+        <location filename="../qml/Main.qml" line="1291" />
         <source>Detail</source>
         <translation>Detalle</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="457" />
-        <location filename="../qml/Main.qml" line="1353" />
+        <location filename="../qml/Main.qml" line="1354" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1417" />
+        <location filename="../qml/Main.qml" line="1418" />
         <source>Gerät bedienen</source>
         <translation>Controles del equipo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1069" />
+        <location filename="../qml/Main.qml" line="1070" />
         <source>Rig wird geöffnet …</source>
         <translation>Abriendo equipo …</translation>
     </message>
@@ -819,125 +819,125 @@
         <translation>Corrección desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1099" />
+        <location filename="../qml/Main.qml" line="1100" />
         <source>Senden gesperrt</source>
         <translation>Transmisión bloqueada</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1792" />
+        <location filename="../qml/Main.qml" line="1793" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Altavoz: %1
 Micrófono: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1793" />
         <location filename="../qml/Main.qml" line="1794" />
+        <location filename="../qml/Main.qml" line="1795" />
         <source>Vorgabe des Systems</source>
         <translation>Predeterminado del sistema</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1850" />
+        <location filename="../qml/Main.qml" line="1851" />
         <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
         <translation>En los modos de datos el programa recibe siempre la recepción, AF Mute no actúa aquí</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1869" />
+        <location filename="../qml/Main.qml" line="1870" />
         <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
         <translation>Micrófono o audio TX silenciado: se transmite silencio, el VOX no conmuta</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1887" />
+        <location filename="../qml/Main.qml" line="1888" />
         <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
         <translation>VOX sí/no: transmitir al hablar. Umbral, retardo VOX y anti-VOX en la sección Audio</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1910" />
+        <location filename="../qml/Main.qml" line="1911" />
         <source>Mit VOX gibt es keinen Roger-Peep</source>
         <translation>Con VOX no hay roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1911" />
+        <location filename="../qml/Main.qml" line="1912" />
         <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
         <translation>Roger beep sí/no: un tono corto al soltar el PTT (USB y LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1941" />
+        <location filename="../qml/Main.qml" line="1942" />
         <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
         <translation>Cambiar entre recepción y transmisión (tecla a la izquierda del 1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1942" />
+        <location filename="../qml/Main.qml" line="1943" />
         <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
         <translation>Transmisión bloqueada: inicie StyXmtr sin --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2022" />
+        <location filename="../qml/Main.qml" line="2023" />
         <source>Netz</source>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2024" />
+        <location filename="../qml/Main.qml" line="2025" />
         <source>offen</source>
         <translation>abierto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2024" />
+        <location filename="../qml/Main.qml" line="2025" />
         <source>öffnet</source>
         <translation>abriendo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2024" />
+        <location filename="../qml/Main.qml" line="2025" />
         <source>zu</source>
         <translation>cerrado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2025" />
+        <location filename="../qml/Main.qml" line="2026" />
         <source>Dienst %1</source>
         <translation>Servicio %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2039" />
+        <location filename="../qml/Main.qml" line="2040" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2058" />
+        <location filename="../qml/Main.qml" line="2059" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>perdidos: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2059" />
+        <location filename="../qml/Main.qml" line="2060" />
         <source>Aussetzer %1</source>
         <translation>cortes %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2070" />
+        <location filename="../qml/Main.qml" line="2071" />
         <source>Pluto liefert nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>El Pluto solo entrega %1 de %2 MS/s: elija una frecuencia de muestreo menor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2075" />
+        <location filename="../qml/Main.qml" line="2076" />
         <source>Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>La conexión con el Pluto no da abasto con esta frecuencia de muestreo. Faltan muestras entre los bloques: el audio se corta y la baliza no se engancha. Elija una frecuencia de muestreo menor en Ajustes &gt; Control del TRX, o conecte el Pluto por una vía más rápida.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2086" />
+        <location filename="../qml/Main.qml" line="2087" />
         <source>Senden: Pluto bekommt nur %1 von %2 MS/s: kleinere Abtastrate wählen</source>
         <translation>Transmisión: el Pluto solo recibe %1 de %2 MS/s: elija una frecuencia de muestreo menor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2091" />
+        <location filename="../qml/Main.qml" line="2092" />
         <source>Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
         <translation>El flujo de transmisión hacia el Pluto no da abasto con esta frecuencia de muestreo. Faltan muestras: la señal transmitida se corta y se ensancha, aunque la recepción funcione bien. Elija una frecuencia de muestreo menor en Ajustes &gt; Control del TRX, o conecte el Pluto con un enlace más rápido.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2118" />
+        <location filename="../qml/Main.qml" line="2119" />
         <source>Neue Version %1</source>
         <translation>Nueva versión %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2122" />
+        <location filename="../qml/Main.qml" line="2123" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>Hay una versión más reciente de StyXmtr en GitHub. Un clic abre «Acerca de», donde puede descargarla.</translation>
     </message>

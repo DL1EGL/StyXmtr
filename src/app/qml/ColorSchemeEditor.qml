@@ -249,36 +249,6 @@ ColumnLayout {
         }
     }
 
-    // -- Spectrum curve: one setting for all schemes -------------------------
-    Label {
-        text: qsTr("Spektrum")
-        color: Theme.text; font.bold: true
-        topPadding: 8
-    }
-    HintRow {
-        objectName: "curveFillRow"
-        hint: qsTr("So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema.")
-        RowLayout {
-            spacing: 6
-            Label { text: qsTr("Fläche unter der Kurve"); color: Theme.dim; Layout.preferredWidth: 128 }
-            ComboBox {
-                id: curveFillChoice
-                objectName: "curveFill"
-                Layout.preferredWidth: 220
-                readonly property var fills: [
-                    { text: qsTr("Verlauf"), value: "gradient" },
-                    { text: qsTr("Gleichmäßig"), value: "solid" },
-                    { text: qsTr("Nur Linie"), value: "line" }
-                ]
-                model: fills
-                textRole: "text"
-                valueRole: "value"
-                currentIndex: Math.max(0, fills.findIndex(f => f.value === ScopeSchemes.curveFill))
-                onActivated: index => ScopeSchemes.curveFill = fills[index].value
-            }
-        }
-    }
-
     // -- Editing ---------------------------------------------------------------
     Label {
         text: qsTr("Bearbeiten")
@@ -287,7 +257,7 @@ ColumnLayout {
     }
     HintRow {
         objectName: "schemeEditRow"
-        hint: qsTr("Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. Die Kurve ist die Linie des Spektrums, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.")
+        hint: qsTr("Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.")
         RowLayout {
             spacing: 6
             Label { text: qsTr("Name"); color: Theme.dim; Layout.preferredWidth: 128 }
@@ -354,7 +324,7 @@ ColumnLayout {
         }
         RowLayout {
             spacing: 6
-            Label { text: qsTr("Kurve"); color: Theme.dim; Layout.preferredWidth: 128 }
+            Label { text: qsTr("Spektrum"); color: Theme.dim; Layout.preferredWidth: 128 }
             ColorSwatch {
                 objectName: "schemeCurve"
                 value: editor.curve
@@ -389,10 +359,41 @@ ColumnLayout {
         }
     }
 
+    // -- For all schemes: not stored with a scheme, hence at the end ----------
+    Label {
+        objectName: "allSchemesTitle"
+        text: qsTr("Für alle Farbschemata")
+        color: Theme.text; font.bold: true
+        topPadding: 8
+    }
+    HintRow {
+        objectName: "curveFillRow"
+        hint: qsTr("So zeichnet StyXmtr die Fläche unter der Spektrumkurve. Verlauf: in der Farbe der Kurve, am Rauschboden kräftig, zum unteren Rand hin blass. Gleichmäßig: überall gleich kräftig. Nur Linie: keine Fläche, nur die Kurve. Das gilt für das große Bandscope und die Detailansicht, mit jedem Farbschema, und wird nicht mit dem Farbschema gespeichert.")
+        RowLayout {
+            spacing: 6
+            Label { text: qsTr("Fläche unter der Kurve"); color: Theme.dim; Layout.preferredWidth: 128 }
+            ComboBox {
+                id: curveFillChoice
+                objectName: "curveFill"
+                Layout.preferredWidth: 220
+                readonly property var fills: [
+                    { text: qsTr("Verlauf"), value: "gradient" },
+                    { text: qsTr("Gleichmäßig"), value: "solid" },
+                    { text: qsTr("Nur Linie"), value: "line" }
+                ]
+                model: fills
+                textRole: "text"
+                valueRole: "value"
+                currentIndex: Math.max(0, fills.findIndex(f => f.value === ScopeSchemes.curveFill))
+                onActivated: index => ScopeSchemes.curveFill = fills[index].value
+            }
+        }
+    }
+
     ColorDialog {
         id: picker
         property int target: 0
-        title: target < 0 ? qsTr("Farbe der Kurve") : qsTr("Farbe %1").arg(target + 1)
+        title: target < 0 ? qsTr("Farbe des Spektrums") : qsTr("Farbe %1").arg(target + 1)
         function edit(index, value) {
             target = index
             selectedColor = value

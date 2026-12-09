@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 09.12.2026: Farbschemata: „Spektrum“ statt „Kurve“, Flächenwahl ans Ende
+
+- **Was**: Das Farbfeld „Kurve“ heißt jetzt „Spektrum“. Die Auswahl „Fläche unter der Kurve“ steht ganz unten unter der Überschrift „Für alle Farbschemata“.
+- **Warum**: Wunsch des Nutzers. Die Flächenwahl wird nicht mit dem Farbschema gespeichert und gehört deshalb nicht zwischen Schemawahl und Bearbeiten.
+
 ## 09.12.2026: Filter im Bandscope auch in CENT
 
 - **Was**: Das große Bandscope zeigt den Empfangsfilter (Fläche `passband`, Kanten gestrichelt in `vfoMarker`) jetzt auch in CENT, bei jeder Spanne. Nur bei FIX 1x bleibt es bei der VFO-Linie allein.
