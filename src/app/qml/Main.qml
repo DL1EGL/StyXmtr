@@ -304,7 +304,7 @@ ApplicationWindow {
         property bool sMeter: true
         property string unit: "s"
         // Share of the spectrum above the waterfall, like LogRunner's scope.split.
-        property real split: 0.2
+        property real split: 0.38
         // Step for the mouse wheel on the waterfall: the digit of the frequency display turned last.
         property int step: 10
         property int peakLabel: 4
@@ -834,13 +834,13 @@ ApplicationWindow {
                                     onSteps: count => window.radio.tuneSteps(count)
                                 }
                             }
-                            // Divider between spectrum and waterfall as in LogRunner: 10 to 70 %.
+                            // Divider between spectrum and waterfall, like the detail view: 15 to 85 %.
                             SplitHandle {
                                 objectName: "scopeSplit"
                                 fraction: uiState.split
-                                minimum: 0.1
-                                maximum: 0.7
-                                standard: 0.2
+                                minimum: 0.15
+                                maximum: 0.85
+                                standard: 0.38
                                 onMoved: f => uiState.split = f
                             }
                             // Band plan strip at the bottom edge: QO-100 and the direct bands
