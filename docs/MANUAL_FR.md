@@ -1266,14 +1266,14 @@ Certaines se comportent comme sur le dialpad de la console Logitech :
   demi-seconde et l'enregistrement commence. L'appui suivant sur la même
   touche l'arrête.
 * **PTT (maintenir)** n'émet que tant que la touche est enfoncée, au plus la
-  durée d'émission maximale d'affilée (2 minutes en usine, section 10). Si
+  durée d'émission maximale d'affilée (5 minutes en usine, section 10). Si
   quelqu'un tire le câble, StyXmtr relâche aussitôt le PTT. Avec `--no-tx`,
   StyXmtr n'émet pas non plus par MIDI.
 * **PTT (verrouillé)** passe en émission au premier appui et revient en
   réception au second, comme le bouton PTT de StyXmtr. Si StyXmtr émet déjà,
   par exemple depuis ce bouton, un appui revient en réception. La durée
   d'émission maximale s'applique ici aussi. Si elle vaut 0, le chien de garde
-  d'émission de StyXmtr met fin à l'émission après 10 minutes d'affilée. Si
+  d'émission de StyXmtr met fin à l'émission après 15 minutes d'affilée. Si
   quelqu'un tire le câble, StyXmtr revient aussitôt en réception.
 
 **LED et anneaux de LED.** Choisissez encore une fois l'appareil sous
@@ -1469,7 +1469,7 @@ réduction de bruit.
   maximale de la section 10 ne s'applique pas ici.
 * **PTT (latch, key)** : le premier appui émet, le second reçoit. Si StyXmtr
   émet déjà, un appui revient en réception. Au lieu des 120 secondes, c'est le
-  chien de garde d'émission de StyXmtr qui s'applique (10 minutes). Si le
+  chien de garde d'émission de StyXmtr qui s'applique (15 minutes). Si le
   plugin ou Options+ disparaît, StyXmtr revient en réception après une seconde
   sans signe de vie. Il faut le plugin 0.32 ou plus récent.
 
@@ -1620,12 +1620,12 @@ reconnecte brièvement après une modification, jamais au milieu d'une émission
 côté du champ, vous voyez quelle valeur est en vigueur. Une nouvelle installation inscrit 0 dBm. Depuis la 0.7.1b10, StyXmtr émet plus fort qu'avant à puissance maximale égale, d'environ 12 dB à 0,768 MS/s et d'environ 6 dB à 1,344 MS/s et au-delà. Si un amplificateur suit le Pluto, vérifiez la puissance avant votre première émission.
 
 Vient ensuite la **durée d'émission maximale** pour la pédale, le MIDI et la
-console (directement dans StyXmtr), de 0 à 10 minutes, 2 en usine. Par ces voies,
+console (directement dans StyXmtr), de 0 à 15 minutes, 5 en usine. Par ces voies,
 StyXmtr émet au plus cette durée d'affilée, que vous mainteniez la touche ou
 que vous l'utilisiez en verrouillé. Ensuite il revient en réception, et l'appui
 suivant émet à nouveau. Avec 0, ces voies n'ont pas de limite propre ; seul le
 chien de garde d'émission de StyXmtr arrête alors une émission au bout de
-10 minutes. Le chien de garde s'applique toujours, au bouton PTT aussi. Le
+15 minutes. Le chien de garde s'applique toujours, au bouton PTT aussi. Le
 réglage prend effet immédiatement, sans reconnexion.
 
 En dessous se trouve le **Tampon d'émission**, la réserve dans le flux
@@ -1732,7 +1732,7 @@ choisissez ou saisissez le port (Windows `COM5`, Linux `/dev/ttyUSB1`, macOS
 *Maintenir* émet tant que le pied reste sur la pédale. *Verrouillé* bascule
 entre émission et réception à chaque appui. Dans les deux cas, l'émission
 s'arrête au plus tard après la durée d'émission maximale sous *Contrôle TRX*
-(2 minutes en usine).
+(5 minutes en usine).
 Pour un contact normalement fermé, cochez *Inverser*. La ligne en dessous
 indique en direct si la pédale est relâchée ou enfoncée : vous vérifiez ainsi
 le câblage sans Pluto. Si le pied est déjà sur la pédale au démarrage ou au

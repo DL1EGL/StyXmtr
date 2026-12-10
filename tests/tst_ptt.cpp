@@ -552,9 +552,9 @@ private Q_SLOTS:
         QCOMPARE(rig.calls, (std::vector<bool>{true, false, true, true}));
     }
 
-    void fuss_halten_hoechstens_120_s() {
+    void fuss_halten_hoechstens_5_min() {
         FootRig rig;
-        QCOMPARE(rig.logic.maxKeyed(), std::chrono::seconds(120)); // factory value
+        QCOMPARE(rig.logic.maxKeyed(), std::chrono::seconds(300)); // factory value
         rig.hold(false, 50);
         rig.hold(true, 50);
         QVERIFY(rig.logic.keyed());
@@ -575,10 +575,10 @@ private Q_SLOTS:
     // of its own.
     void fuss_maximale_sendezeit_einstellbar() {
         FootRig rig;
-        rig.logic.setMaxKeyed(std::chrono::seconds(300));
+        rig.logic.setMaxKeyed(std::chrono::seconds(600));
         rig.hold(false, 50);
         rig.hold(true, 50);
-        rig.t += std::chrono::seconds(299);
+        rig.t += std::chrono::seconds(599);
         rig.hold(true, 10);
         QVERIFY(rig.logic.keyed());
         rig.t += std::chrono::seconds(1);

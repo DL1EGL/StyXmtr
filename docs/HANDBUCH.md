@@ -1225,14 +1225,14 @@ Logitech-Konsole:
   eine halbe Sekunde, beginnt die Aufnahme. Der nächste Druck auf dieselbe
   Taste beendet sie.
 * **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange
-  am Stück, wie die maximale Sendezeit erlaubt (ab Werk 2 Minuten, Abschnitt
+  am Stück, wie die maximale Sendezeit erlaubt (ab Werk 5 Minuten, Abschnitt
   10). Zieht jemand das Kabel, nimmt StyXmtr die PTT sofort zurück. Mit
   `--no-tx` sendet StyXmtr auch über MIDI nicht.
 * **PTT (rastend)** geht beim ersten Druck auf Senden und beim zweiten wieder
   auf Empfang, wie der PTT-Knopf in StyXmtr. Sendet StyXmtr schon, etwa über
   den Knopf, geht ein Druck auf Empfang. Auch hier gilt die maximale
   Sendezeit. Steht sie auf 0, beendet der Sendewächter von StyXmtr die
-  Sendung nach 10 Minuten am Stück. Zieht jemand das Kabel, geht StyXmtr
+  Sendung nach 15 Minuten am Stück. Zieht jemand das Kabel, geht StyXmtr
   sofort auf Empfang.
 
 **LEDs und Leuchtringe.** Wählen Sie unter **Ausgang** das Gerät noch einmal,
@@ -1415,7 +1415,7 @@ Rauschminderung.
   die maximale Sendezeit aus Abschnitt 10 gilt hier nicht.
 * **PTT (latch, key)**: Der erste Druck sendet, der zweite empfängt. Sendet
   StyXmtr schon, geht ein Druck auf Empfang. Statt der 120 Sekunden gilt der
-  Sendewächter von StyXmtr (10 Minuten). Fällt das Plugin oder Options+ aus,
+  Sendewächter von StyXmtr (15 Minuten). Fällt das Plugin oder Options+ aus,
   geht StyXmtr nach einer Sekunde ohne Lebenszeichen auf Empfang. Dafür
   braucht es das Plugin ab 0.32.
 
@@ -1566,11 +1566,11 @@ und darüber um rund 6 dB. Steht eine Endstufe hinter dem Pluto, prüfen Sie die
 Leistung vor dem ersten Durchgang.
 
 Danach kommt die **maximale Sendezeit** für Fußschalter, MIDI und die Konsole
-(direkt in StyXmtr), von 0 bis 10 Minuten, ab Werk 2. So lange sendet StyXmtr
+(direkt in StyXmtr), von 0 bis 15 Minuten, ab Werk 5. So lange sendet StyXmtr
 über diese Wege höchstens am Stück, egal ob Sie die Taste halten oder rastend
 tasten. Dann geht es auf Empfang, und der nächste Druck oder Tritt sendet
 wieder. Mit 0 haben diese Wege keine eigene Grenze, dann beendet nur der
-Sendewächter von StyXmtr eine Sendung nach 10 Minuten. Der gilt immer, auch für
+Sendewächter von StyXmtr eine Sendung nach 15 Minuten. Der gilt immer, auch für
 den PTT-Knopf. Die Einstellung wirkt sofort, ohne neu zu verbinden.
 
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
@@ -1669,7 +1669,7 @@ macOS `/dev/cu.usbserial-…`).
 
 *Halten* sendet, solange der Fuß auf dem Pedal steht. *Rastend* wechselt mit
 jedem Tritt zwischen Senden und Empfang. Beides endet spätestens nach der
-maximalen Sendezeit unter *TRX-Steuerung* (ab Werk 2 Minuten). Für
+maximalen Sendezeit unter *TRX-Steuerung* (ab Werk 5 Minuten). Für
 einen Schalter mit Öffner setzen Sie *Umkehren*. Die Zeile darunter zeigt live,
 ob der Schalter offen oder gedrückt ist. Damit prüfen Sie die Verdrahtung ohne
 Pluto. Steht der Fuß beim Start oder beim Einstecken schon auf dem Pedal,

@@ -621,7 +621,7 @@ void Engine::tick(Clock::time_point now) {
         pttTimedOut_ = true;
         rig_.setPtt(false);
     }
-    // Latching PTT: if the rig switches off by itself (TX guard after 600 s), the
+    // Latching PTT: if the rig switches off by itself (TX guard after 900 s), the
     // next press would otherwise not key but only clear the flag. Without a report
     // of transmitting after 2 s, keying counts as failed.
     if (pttLatched_ && limited && now - latchSince_ >= pttMax_) {

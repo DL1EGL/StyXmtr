@@ -1016,13 +1016,13 @@ ApplicationWindow {
                     Label { text: qsTr("Maximale Sendezeit"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "pttMaxRow"
-                        hint: qsTr("Gilt für Fußschalter, MIDI und Konsole, gehalten wie rastend: So lange sendet StyXmtr höchstens am Stück, dann geht es auf Empfang. Ab Werk 2 Minuten. 0 heißt keine eigene Grenze, dann beendet nur der Sendewächter nach 10 Minuten. Der PTT-Knopf in StyXmtr hat keine eigene Grenze, für ihn gilt ebenfalls der Sendewächter. Gilt sofort.")
+                        hint: qsTr("Gilt für Fußschalter, MIDI und Konsole, gehalten wie rastend: So lange sendet StyXmtr höchstens am Stück, dann geht es auf Empfang. Ab Werk 5 Minuten, höchstens 15. 0 heißt keine eigene Grenze, dann beendet nur der Sendewächter nach 15 Minuten. Der PTT-Knopf in StyXmtr hat keine eigene Grenze, für ihn gilt ebenfalls der Sendewächter. Gilt sofort.")
                         RowLayout {
                             spacing: 8
                             SpinBox {
                                 objectName: "pttMaxMinutes"
                                 from: 0
-                                to: 10
+                                to: 15
                                 value: dialog.radio.pttMaxMinutes
                                 onValueModified: dialog.radio.pttMaxMinutes = value
                             }

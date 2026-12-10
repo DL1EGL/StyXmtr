@@ -229,7 +229,7 @@ void Radio::setBeaconCorrection(bool on) {
 // -- Maximum transmit time ------------------------------------------------------
 // One value for foot switch, MIDI and console, holding and latching alike. 0 means
 // none of their own: then only the TX guard of the rig ends a transmission
-// (watchdog_s, 10 minutes). Applies at once.
+// (watchdog_s, 15 minutes). Applies at once.
 
 int Radio::pttMaxMinutes() const {
     bool ok = false;

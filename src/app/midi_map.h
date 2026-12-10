@@ -202,8 +202,8 @@ public:
     static constexpr std::chrono::milliseconds kLearnWindow{600};
     // From here on a button counts as held (like LongPress of the Logitech console).
     static constexpr std::chrono::milliseconds kHoldDelay{500};
-    // Factory value of pttMax(): 2 minutes, as on the keypad.
-    static constexpr std::chrono::seconds kPttMaxDefault{120};
+    // Factory value of pttMax(): 5 minutes, as in the settings.
+    static constexpr std::chrono::seconds kPttMaxDefault{300};
     // This is how long the rig may take to report transmitting for the latching PTT.
     static constexpr std::chrono::seconds kLatchConfirm{2};
     // VFO-DYN: after this pause, back to finest.

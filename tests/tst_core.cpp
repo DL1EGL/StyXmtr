@@ -445,13 +445,15 @@ private Q_SLOTS:
         QVERIFY(config.values().size() >= 70);
     }
 
-    // StyXmtr's own value: 10 minutes. The old default 180 s in a saved file
-    // (shared with LogRunner) counts as the default; anything else stays.
-    void sendewaechter_zehn_minuten() {
-        QCOMPARE(core::Config().number("watchdog_s"), 600.0);
+    // StyXmtr's own value: 15 minutes. The old defaults 180 s and 600 s in a saved file
+    // (shared with LogRunner) count as the default; anything else stays.
+    void sendewaechter_fuenfzehn_minuten() {
+        QCOMPARE(core::Config().number("watchdog_s"), 900.0);
         Value saved = Value::map();
         saved.set("watchdog_s", Value::number(180.0));
-        QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 600.0);
+        QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 900.0);
+        saved.set("watchdog_s", Value::number(600.0));
+        QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 900.0);
         saved.set("watchdog_s", Value::number(300.0));
         QCOMPARE(core::Config::fromDict(saved).number("watchdog_s"), 300.0);
     }

@@ -669,23 +669,23 @@ void TstApp::midiHoldsAndTunes() {
     QVERIFY(rig.tx);
     engine.feed(*parse({0x90, 70, 0}), t + milliseconds(1500)); // Note On with velocity 0 = release
     QVERIFY(!rig.tx && !engine.pttHeld());
-    // Release never comes: back after the maximum transmit time (factory 120 s).
-    QCOMPARE(engine.pttMax(), std::chrono::seconds(120));
+    // Release never comes: back after the maximum transmit time (factory 5 minutes).
+    QCOMPARE(engine.pttMax(), std::chrono::seconds(300));
     engine.feed(*parse({0x90, 70, 127}), t + milliseconds(2000));
-    engine.tick(t + milliseconds(2000) + std::chrono::seconds(119));
+    engine.tick(t + milliseconds(2000) + std::chrono::seconds(299));
     QVERIFY(rig.tx);
-    engine.tick(t + milliseconds(2000) + std::chrono::seconds(120));
+    engine.tick(t + milliseconds(2000) + std::chrono::seconds(300));
     QVERIFY(!rig.tx && engine.pttTimedOut());
     // A late release does nothing any more, the next press transmits again.
-    engine.feed(*parse({0x80, 70, 0}), t + std::chrono::seconds(130));
+    engine.feed(*parse({0x80, 70, 0}), t + std::chrono::seconds(310));
     QVERIFY(!rig.tx);
-    engine.feed(*parse({0x90, 70, 127}), t + std::chrono::seconds(131));
+    engine.feed(*parse({0x90, 70, 127}), t + std::chrono::seconds(311));
     QVERIFY(rig.tx && !engine.pttTimedOut());
     // Device gone: everything released.
     engine.releaseAll();
     QVERIFY(!rig.tx);
     // Learning never transmits, not even a PTT that is still held.
-    engine.feed(*parse({0x90, 70, 127}), t + std::chrono::seconds(140));
+    engine.feed(*parse({0x90, 70, 127}), t + std::chrono::seconds(320));
     QVERIFY(rig.tx);
     engine.learn("switch:NR");
     QVERIFY(!rig.tx);
@@ -695,15 +695,15 @@ void TstApp::midiHoldsAndTunes() {
     // The same maximum transmit time as holding; 0 = none of its own.
     rig.tx = false;
     engine.bind({"ptt_toggle", {Kind::Note, 1, 71}, Mode::Button});
-    t += std::chrono::seconds(200);
+    t += std::chrono::seconds(400);
     engine.feed(*parse({0x90, 71, 127}), t);
     engine.feed(*parse({0x80, 71, 0}), t + milliseconds(100));
     QVERIFY(rig.tx && !engine.pttTimedOut());
-    engine.tick(t + std::chrono::seconds(119));
+    engine.tick(t + std::chrono::seconds(299));
     QVERIFY(rig.tx);
-    engine.tick(t + std::chrono::seconds(120));
+    engine.tick(t + std::chrono::seconds(300));
     QVERIFY(!rig.tx && engine.pttTimedOut());
-    t += std::chrono::seconds(130);
+    t += std::chrono::seconds(310);
     engine.setPttMax(std::chrono::seconds(0));
     engine.feed(*parse({0x90, 71, 127}), t);
     engine.feed(*parse({0x80, 71, 0}), t + milliseconds(100));
@@ -720,7 +720,7 @@ void TstApp::midiHoldsAndTunes() {
     // Device gone while latched: receive.
     engine.feed(*parse({0x90, 71, 127}), t + std::chrono::seconds(170));
     QVERIFY(rig.tx);
-    // The rig switches off by itself (TX guard after 600 s): the next press keys
+    // The rig switches off by itself (TX guard after 900 s): the next press keys
     // immediately instead of only clearing the flag.
     engine.tick(t + std::chrono::seconds(171));
     rig.tx = false;

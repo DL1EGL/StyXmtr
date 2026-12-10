@@ -29,8 +29,8 @@ public:
     enum class Mode { Hold, Toggle };
 
     static constexpr std::chrono::milliseconds kDebounce{20};
-    // Factory value of maxKeyed(): 2 minutes.
-    static constexpr std::chrono::seconds kMaxKeyedDefault{120};
+    // Factory value of maxKeyed(): 5 minutes.
+    static constexpr std::chrono::seconds kMaxKeyedDefault{300};
 
     // setPtt: key or unkey, true = succeeded. tx: is the rig transmitting right now?
     FootSwitchLogic(std::function<bool(bool)> setPtt, std::function<bool()> tx);

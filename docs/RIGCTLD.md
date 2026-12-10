@@ -210,8 +210,8 @@ function.
 | `store:1` … `store:10` | store frequency and mode | button |
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
-| `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 10 minutes, factory 2) | button |
-| `ptt_toggle` | first press transmits, second receives (like the PTT button); the same maximum transmit time, with 0 StyXmtr's 600 s watchdog | button |
+| `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 15 minutes, factory 5) | button |
+| `ptt_toggle` | first press transmits, second receives (like the PTT button); the same maximum transmit time, with 0 StyXmtr's 900 s watchdog | button |
 
 Held buttons repeat: `op:UP`/`op:DOWN` every 0.1 s, `op:AF_UP`/`op:AF_DOWN`
 every 0.15 s, `op:MEM_UP`/`op:MEM_DOWN` and `stepsize:*` every 0.4 s,

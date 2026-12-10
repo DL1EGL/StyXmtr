@@ -73,7 +73,7 @@
  "ptt_relay_channel": 1,
  "ptt_ssh_user": "root",
  "ptt_ssh_key": "~/.ssh/pluto_ecdsa",
- "watchdog_s": 600.0,
+ "watchdog_s": 900.0,
  "heartbeat_timeout_s": 2.0,
  "vox_enabled": false,
  "vox_threshold_dbfs": -35.0,

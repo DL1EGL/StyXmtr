@@ -280,7 +280,7 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
         if (on) {
             face.label = "TX";
         } else if (engine.pttTimedOut()) {
-            // The maximum transmit time that released it: "2 min", or seconds
+            // The maximum transmit time that released it: "5 min", or seconds
             // if it is not whole minutes.
             const long long s = engine.pttMax().count();
             face.value = s % 60 == 0 ? std::to_string(s / 60) + " min" : std::to_string(s) + " s";

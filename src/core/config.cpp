@@ -33,9 +33,11 @@ constexpr double kBeaconPllMinHz = 5.0;
 constexpr double kBeaconPllMaxHz = 300.0;
 constexpr double kOldAgcTargetDbfs = -10.0;
 constexpr double kAgcTargetDbfs = -3.0;
-// Transmit watchdog: StyXmtr allows 10 minutes in one go, plutotrx 180 s.
+// Transmit watchdog: StyXmtr allows 15 minutes in one go, plutotrx 180 s.
+// 600 s was StyXmtr's own default for a day (10.12.2026).
 constexpr double kOldWatchdogS = 180.0;
-constexpr double kWatchdogS = 600.0;
+constexpr double kOldStyxWatchdogS = 600.0;
+constexpr double kWatchdogS = 900.0;
 
 const Value& defaults() {
     static const Value instance = [] {
@@ -110,11 +112,11 @@ Config Config::fromDict(const Value& data) {
     if (agc.isNumber() && agc.asDouble() == kOldAgcTargetDbfs) {
         config.values_.set("agc_target_dbfs", Value::number(kAgcTargetDbfs));
     }
-    // Likewise the old watchdog default: the file is shared with LogRunner, which
-    // keeps reading 180 s from it; StyXmtr reads it as its own default. Any
-    // other value was set on purpose and stays.
+    // Likewise the old watchdog defaults: the file is shared with LogRunner, which
+    // keeps reading 180 s from it; StyXmtr reads it (and its own former 600 s)
+    // as its own default. Any other value was set on purpose and stays.
     const Value& watchdog = config.values_.get("watchdog_s");
-    if (watchdog.isNumber() && watchdog.asDouble() == kOldWatchdogS) {
+    if (watchdog.isNumber() && (watchdog.asDouble() == kOldWatchdogS || watchdog.asDouble() == kOldStyxWatchdogS)) {
         config.values_.set("watchdog_s", Value::number(kWatchdogS));
     }
     return config;

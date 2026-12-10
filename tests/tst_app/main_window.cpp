@@ -2579,7 +2579,7 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY(radio.mode2r2t());
             radio.setMode2r2t(before);
         }
-        // Maximum transmit time: 2 minutes by default, 0 to 10; the field follows the
+        // Maximum transmit time: 5 minutes by default, 0 to 15; the field follows the
         // setting, and foot switch, MIDI and console get it at once.
         {
             QQuickItem* maxField = findItem(window->contentItem(), QStringLiteral("pttMaxMinutes"));
@@ -2600,19 +2600,20 @@ void TstApp::mainWindowSettingsTrxControl() {
             }
             const int before = radio.pttMaxMinutes();
             radio.setPttMaxMinutes(app::Radio::kPttMaxMinutesDefault);
-            QTRY_COMPARE(maxField->property("value").toInt(), 2);
-            QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(120));
-            maxField->setProperty("value", 5); // like the arrows: first the value, then valueModified
-            QVERIFY(QMetaObject::invokeMethod(maxField, "valueModified"));
-            QCOMPARE(radio.pttMaxMinutes(), 5);
-            QCOMPARE(QSettings().value(QStringLiteral("ptt/max_minutes")).toInt(), 5);
+            QTRY_COMPARE(maxField->property("value").toInt(), 5);
+            QCOMPARE(maxField->property("to").toInt(), 15);
             QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(300));
-            QCOMPARE(radio.console()->engine().pttMax(), std::chrono::seconds(300));
-            QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(300));
+            maxField->setProperty("value", 12); // like the arrows: first the value, then valueModified
+            QVERIFY(QMetaObject::invokeMethod(maxField, "valueModified"));
+            QCOMPARE(radio.pttMaxMinutes(), 12);
+            QCOMPARE(QSettings().value(QStringLiteral("ptt/max_minutes")).toInt(), 12);
+            QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(720));
+            QCOMPARE(radio.console()->engine().pttMax(), std::chrono::seconds(720));
+            QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(720));
             radio.setPttMaxMinutes(0); // none of their own
             QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(0));
             radio.setPttMaxMinutes(25); // clamped
-            QCOMPARE(radio.pttMaxMinutes(), 10);
+            QCOMPARE(radio.pttMaxMinutes(), 15);
             radio.setPttMaxMinutes(before);
         }
         // PTT control: the check box follows the setting; without a relay plugged in,

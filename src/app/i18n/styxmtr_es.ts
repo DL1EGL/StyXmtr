@@ -1918,11 +1918,6 @@ Micrófono: %2</translation>
         <translation>Tiempo máximo de transmisión</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1019" />
-        <source>Gilt für Fußschalter, MIDI und Konsole, gehalten wie rastend: So lange sendet StyXmtr höchstens am Stück, dann geht es auf Empfang. Ab Werk 2 Minuten. 0 heißt keine eigene Grenze, dann beendet nur der Sendewächter nach 10 Minuten. Der PTT-Knopf in StyXmtr hat keine eigene Grenze, für ihn gilt ebenfalls der Sendewächter. Gilt sofort.</source>
-        <translation>Vale para el pedal, MIDI y la consola, tanto mantenido como enclavado: StyXmtr transmite como máximo este tiempo seguido y después vuelve a recepción. De fábrica son 2 minutos. 0 significa sin límite propio; entonces solo el vigilante de transmisión termina la emisión a los 10 minutos. El botón PTT de StyXmtr tampoco tiene límite propio; también para él rige el vigilante de transmisión. Se aplica al instante.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1035" />
         <source>Sendepuffer</source>
         <translation>Búfer de transmisión</translation>
@@ -2444,6 +2439,11 @@ Micrófono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="978" />
         <source>So viel sendet der Pluto bei 100 % von Leistung und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.</source>
         <translation>Es lo que transmite el Pluto al 100 % de potencia y de potencia TX-Tune, de −35 a 0 dBm. Si está vacío, rige el valor de la configuración. Si el Pluto está conectado, StyXmtr se reconecta brevemente para ello.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1019" />
+        <source>Gilt für Fußschalter, MIDI und Konsole, gehalten wie rastend: So lange sendet StyXmtr höchstens am Stück, dann geht es auf Empfang. Ab Werk 5 Minuten, höchstens 15. 0 heißt keine eigene Grenze, dann beendet nur der Sendewächter nach 15 Minuten. Der PTT-Knopf in StyXmtr hat keine eigene Grenze, für ihn gilt ebenfalls der Sendewächter. Gilt sofort.</source>
+        <translation>Vale para el pedal, MIDI y la consola, tanto mantenido como enclavado: StyXmtr transmite como máximo este tiempo seguido y después vuelve a recepción. De fábrica son 5 minutos, como máximo 15. 0 significa sin límite propio; entonces solo el vigilante de transmisión termina la emisión a los 15 minutos. El botón PTT de StyXmtr tampoco tiene límite propio; también para él rige el vigilante de transmisión. Se aplica al instante.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1037" />

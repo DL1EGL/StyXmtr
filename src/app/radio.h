@@ -314,8 +314,8 @@ public:
     void setMode2r2t(bool on);
     int pttMaxMinutes() const;
     void setPttMaxMinutes(int minutes);
-    static constexpr int kPttMaxMinutesLimit = 10;
-    static constexpr int kPttMaxMinutesDefault = 2;
+    static constexpr int kPttMaxMinutesLimit = 15;
+    static constexpr int kPttMaxMinutesDefault = 5;
     QVariantMap calibration() const;
     QVariantMap txCalibration() const { return txCalibration_; }
     bool qtocDecode() const;

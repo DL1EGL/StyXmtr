@@ -51,9 +51,9 @@ def main() -> int:
     from plutotrx.device import firfilter, mio, mqtt, safety
 
     defaults = Config().to_dict()
-    # StyXmtr's own value (10.12.2026): the transmit watchdog allows 10 minutes
-    # instead of plutotrx's 180 s. src/core/config.cpp reads a saved 180 as 600.
-    defaults["watchdog_s"] = 600.0
+    # StyXmtr's own value (10.12.2026): the transmit watchdog allows 15 minutes
+    # instead of plutotrx's 180 s. src/core/config.cpp reads a saved 180 or 600 as 900.
+    defaults["watchdog_s"] = 900.0
     beacons = [
         {
             "key": b.key,

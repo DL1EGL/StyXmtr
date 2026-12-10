@@ -1228,14 +1228,14 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
   mantiene medio segundo, empieza la grabación. La siguiente pulsación en la
   misma tecla la termina.
 * **PTT (mantener)** transmite solo mientras la tecla está pulsada, como
-  mucho el tiempo máximo de transmisión seguido (de fábrica 2 minutos,
+  mucho el tiempo máximo de transmisión seguido (de fábrica 5 minutos,
   sección 10). Si alguien tira del cable, StyXmtr suelta el PTT en el acto.
   Con `--no-tx` StyXmtr tampoco transmite por MIDI.
 * **PTT (enclavado)** transmite con la primera pulsación y vuelve a recepción
   con la segunda, como el botón PTT de StyXmtr. Si StyXmtr ya está
   transmitiendo, por ejemplo desde ese botón, una pulsación vuelve a
   recepción. También aquí rige el tiempo máximo de transmisión. Si está en 0,
-  el vigilante de transmisión de StyXmtr termina la emisión tras 10 minutos
+  el vigilante de transmisión de StyXmtr termina la emisión tras 15 minutos
   seguidos. Si alguien tira del cable, StyXmtr pasa a recepción en el acto.
 
 **LED y anillos de LED.** Elija otra vez el aparato en **Salida** y el
@@ -1421,7 +1421,7 @@ reducción de ruido.
   transmisión de la sección 10 no rige aquí.
 * **PTT (latch, key)**: la primera pulsación transmite, la segunda recibe. Si
   StyXmtr ya está transmitiendo, una pulsación vuelve a recepción. En lugar de
-  los 120 segundos rige el vigilante de transmisión de StyXmtr (10
+  los 120 segundos rige el vigilante de transmisión de StyXmtr (15
   minutos). Si el plugin u Options+ fallan, StyXmtr pasa a recepción tras un
   segundo sin señal de vida. Hace falta el plugin 0.32 o posterior.
 
@@ -1565,7 +1565,7 @@ tras un cambio, nunca en mitad de una transmisión. Junto al campo se ve qué
 valor rige en este momento. Una instalación nueva introduce 0 dBm. Desde la 0.7.1b10, StyXmtr transmite más fuerte que antes con la misma potencia máxima, unos 12 dB más a 0,768 MS/s y unos 6 dB más a 1,344 MS/s y por encima. Si hay un amplificador tras el Pluto, compruebe la potencia antes de la primera transmisión.
 
 Después viene el **tiempo máximo de transmisión** para el pedal, MIDI y la
-consola (directamente en StyXmtr), de 0 a 10 minutos, 2 de fábrica. Por estas
+consola (directamente en StyXmtr), de 0 a 15 minutos, 5 de fábrica. Por estas
 vías StyXmtr transmite como mucho ese tiempo seguido, tanto si mantiene la tecla
 como si la usa enclavada. Después vuelve a recepción, y la siguiente pulsación
 o pisada transmite de nuevo. Con 0 estas vías no tienen límite propio; entonces
@@ -1671,7 +1671,7 @@ elija o escriba el puerto (Windows `COM5`, Linux `/dev/ttyUSB1`, macOS
 *Mantener* transmite mientras el pie está sobre el pedal. *Enclavado* alterna
 entre transmisión y recepción con cada pisada. En ambos casos termina como muy
 tarde al alcanzar el tiempo máximo de transmisión en *Control del TRX* (de
-fábrica 2 minutos).
+fábrica 5 minutos).
 Para un interruptor normalmente cerrado, marque *Invertir*. La línea de debajo
 muestra en directo si el pedal está abierto o pulsado, así puede comprobar el
 cableado sin Pluto. Si el pie ya está sobre el pedal al arrancar o al conectar
