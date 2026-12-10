@@ -1271,7 +1271,7 @@ Certaines se comportent comme sur le dialpad de la console Logitech :
 * **PTT (verrouillé)** passe en émission au premier appui et revient en
   réception au second, comme le bouton PTT de StyXmtr. Si StyXmtr émet déjà,
   par exemple depuis ce bouton, un appui revient en réception. Ici, pas de
-  limite de 120 secondes ; après 180 secondes d'affilée, le chien de garde
+  limite de 120 secondes ; après 10 minutes d'affilée, le chien de garde
   d'émission de StyXmtr met fin à l'émission. Si quelqu'un tire le câble,
   StyXmtr revient aussitôt en réception.
 
@@ -1466,7 +1466,7 @@ réduction de bruit.
   secondes.
 * **PTT (latch, key)** : le premier appui émet, le second reçoit. Si StyXmtr
   émet déjà, un appui revient en réception. Au lieu des 120 secondes, c'est le
-  chien de garde d'émission de StyXmtr qui s'applique (180 secondes). Si le
+  chien de garde d'émission de StyXmtr qui s'applique (10 minutes). Si le
   plugin ou Options+ disparaît, StyXmtr revient en réception après une seconde
   sans signe de vie. Il faut le plugin 0.32 ou plus récent.
 

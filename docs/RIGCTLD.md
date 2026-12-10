@@ -211,7 +211,7 @@ function.
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
 | `ptt_hold` | transmit while held, at most 120 s | button |
-| `ptt_toggle` | first press transmits, second receives (like the PTT button; StyXmtr's 180 s watchdog applies) | button |
+| `ptt_toggle` | first press transmits, second receives (like the PTT button; StyXmtr's 600 s watchdog applies) | button |
 
 Held buttons repeat: `op:UP`/`op:DOWN` every 0.1 s, `op:AF_UP`/`op:AF_DOWN`
 every 0.15 s, `op:MEM_UP`/`op:MEM_DOWN` and `stepsize:*` every 0.4 s,

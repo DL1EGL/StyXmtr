@@ -710,7 +710,7 @@ void TstApp::midiHoldsAndTunes() {
     // Device gone while latched: receive.
     engine.feed(*parse({0x90, 71, 127}), t + std::chrono::seconds(170));
     QVERIFY(rig.tx);
-    // The rig switches off by itself (TX guard after 180 s): the next press keys
+    // The rig switches off by itself (TX guard after 600 s): the next press keys
     // immediately instead of only clearing the flag.
     engine.tick(t + std::chrono::seconds(171));
     rig.tx = false;

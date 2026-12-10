@@ -274,7 +274,7 @@ Alle Quellen enden in `Transmit::setPtt` bzw. `Transmit::applyPtt` (`transmit.cp
 
 **Ausschalten:** Erst die Nachläufe (RADE-Ende, CW-Haltezeit 0,8 s, Roger-Peep; `pluto_rig_rade.cpp:142-195`, `pluto_rig_tx.cpp:572-695`), dann `pttOff` (`pluto_rig_tx.cpp:483-524`) und `keyOff`: `ptt_tail_s` (0,05 s) warten, `hardwaregain` auf Ruhe (−40 dB), PTT-Ausgang lösen, Wächter stoppen, TX-LO nach 250 ms aus (`safety.cpp:53, 228-257, 383-407`).
 
-**Sicherheit:** Wächter mit 180 s Sendedauer und 2 s Herzschlag (`safety.cpp:437-466`, `config_defaults.json:72-73`), Lease für rigctld (`rigctld.cpp:620-639, 905-910`), Halte-PTT höchstens 120 s für Fußschalter und MIDI. Die Leistung steigt nur über `setTxHardwaregainDb` (`safety.h:4-7`).
+**Sicherheit:** Wächter mit 600 s Sendedauer und 2 s Herzschlag (`safety.cpp:437-466`, `config_defaults.json:72-73`), Lease für rigctld (`rigctld.cpp:620-639, 905-910`), Halte-PTT höchstens 120 s für Fußschalter und MIDI. Die Leistung steigt nur über `setTxHardwaregainDb` (`safety.h:4-7`).
 
 ---
 

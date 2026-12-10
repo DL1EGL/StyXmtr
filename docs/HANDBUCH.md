@@ -1230,7 +1230,7 @@ Logitech-Konsole:
 * **PTT (rastend)** geht beim ersten Druck auf Senden und beim zweiten wieder
   auf Empfang, wie der PTT-Knopf in StyXmtr. Sendet StyXmtr schon, etwa über
   den Knopf, geht ein Druck auf Empfang. Hier gibt es keine 120 Sekunden;
-  nach 180 Sekunden am Stück beendet der Sendewächter von StyXmtr die
+  nach 10 Minuten am Stück beendet der Sendewächter von StyXmtr die
   Sendung. Zieht jemand das Kabel, geht StyXmtr sofort auf Empfang.
 
 **LEDs und Leuchtringe.** Wählen Sie unter **Ausgang** das Gerät noch einmal,
@@ -1411,7 +1411,7 @@ Rauschminderung.
   spätestens nach 120 Sekunden.
 * **PTT (latch, key)**: Der erste Druck sendet, der zweite empfängt. Sendet
   StyXmtr schon, geht ein Druck auf Empfang. Statt der 120 Sekunden gilt der
-  Sendewächter von StyXmtr (180 Sekunden). Fällt das Plugin oder Options+ aus,
+  Sendewächter von StyXmtr (10 Minuten). Fällt das Plugin oder Options+ aus,
   geht StyXmtr nach einer Sekunde ohne Lebenszeichen auf Empfang. Dafür
   braucht es das Plugin ab 0.32.
 

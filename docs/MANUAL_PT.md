@@ -1208,7 +1208,7 @@ Algumas comportam-se como no dialpad da consola Logitech:
 * **PTT (fixo)** passa a transmitir no primeiro toque e volta à receção no
   segundo, como o botão PTT do StyXmtr. Se o StyXmtr já estiver a transmitir,
   por exemplo a partir desse botão, um toque volta à receção. Aqui não há o
-  limite de 120 segundos; após 180 segundos seguidos, o vigilante de
+  limite de 120 segundos; após 10 minutos seguidos, o vigilante de
   transmissão do StyXmtr termina a emissão. Se alguém puxar o cabo, o StyXmtr
   volta de imediato à receção.
 
@@ -1386,7 +1386,7 @@ redução de ruído.
   sinal de vida, também se a ligação cair, e no máximo após 120 segundos.
 * **PTT (latch, key)**: o primeiro toque transmite, o segundo recebe. Se o
   StyXmtr já estiver a transmitir, um toque volta à receção. Em vez dos 120
-  segundos vale o vigilante de transmissão do StyXmtr (180 segundos). Se o
+  segundos vale o vigilante de transmissão do StyXmtr (10 minutos). Se o
   plugin ou o Options+ falharem, o StyXmtr volta à receção após um segundo sem
   sinal de vida. É preciso o plugin 0.32 ou mais recente.
 

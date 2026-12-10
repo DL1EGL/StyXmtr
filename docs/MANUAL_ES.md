@@ -1233,7 +1233,7 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
 * **PTT (enclavado)** transmite con la primera pulsación y vuelve a recepción
   con la segunda, como el botón PTT de StyXmtr. Si StyXmtr ya está
   transmitiendo, por ejemplo desde ese botón, una pulsación vuelve a
-  recepción. Aquí no hay límite de 120 segundos; tras 180 segundos seguidos,
+  recepción. Aquí no hay límite de 120 segundos; tras 10 minutos seguidos,
   el vigilante de transmisión de StyXmtr termina la emisión. Si alguien tira
   del cable, StyXmtr pasa a recepción en el acto.
 
@@ -1417,8 +1417,8 @@ reducción de ruido.
   120 segundos.
 * **PTT (latch, key)**: la primera pulsación transmite, la segunda recibe. Si
   StyXmtr ya está transmitiendo, una pulsación vuelve a recepción. En lugar de
-  los 120 segundos rige el vigilante de transmisión de StyXmtr (180
-  segundos). Si el plugin u Options+ fallan, StyXmtr pasa a recepción tras un
+  los 120 segundos rige el vigilante de transmisión de StyXmtr (10
+  minutos). Si el plugin u Options+ fallan, StyXmtr pasa a recepción tras un
   segundo sin señal de vida. Hace falta el plugin 0.32 o posterior.
 
 Las teclas mantenidas se repiten como en el controlador MIDI: paso arriba y

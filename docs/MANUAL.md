@@ -1194,7 +1194,7 @@ dialpad of the Logitech console:
 * **PTT (latch)** transmits on the first press and receives on the second,
   like the PTT button in StyXmtr. If StyXmtr is already transmitting, for
   example from that button, a press goes back to receive. There is no 120
-  second limit here; after 180 seconds in a row StyXmtr's transmit watchdog
+  second limit here; after 10 minutes in a row StyXmtr's transmit watchdog
   ends the transmission. If someone pulls the cable, StyXmtr receives at once.
 
 **LEDs and LED rings.** Choose the device once more under **Output**, and the
@@ -1370,7 +1370,7 @@ speed. On a level, pressing the dial toggles the matching switch, for example
   latest.
 * **PTT (latch, key)**: the first press transmits, the second receives. If
   StyXmtr is already transmitting, a press goes back to receive. Instead of
-  the 120 seconds, StyXmtr's transmit watchdog applies (180 seconds). If the
+  the 120 seconds, StyXmtr's transmit watchdog applies (10 minutes). If the
   plugin or Options+ goes away, StyXmtr receives after one second without a
   sign of life. This needs the plugin 0.32 or later.
 

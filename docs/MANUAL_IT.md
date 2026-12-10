@@ -1227,7 +1227,7 @@ successiva. Alcune si comportano come sul dialpad della console Logitech:
 * **PTT (a ritenuta)** va in trasmissione alla prima pressione e torna in
   ricezione alla seconda, come il pulsante PTT di StyXmtr. Se StyXmtr sta già
   trasmettendo, per esempio da quel pulsante, una pressione torna in
-  ricezione. Qui non c'è il limite di 120 secondi; dopo 180 secondi di fila il
+  ricezione. Qui non c'è il limite di 120 secondi; dopo 10 minuti di fila il
   controllo di trasmissione di StyXmtr termina la trasmissione. Se qualcuno
   stacca il cavo, StyXmtr torna subito in ricezione.
 
@@ -1411,7 +1411,7 @@ la riduzione del rumore.
   secondi.
 * **PTT (latch, key)**: la prima pressione trasmette, la seconda riceve. Se
   StyXmtr sta già trasmettendo, una pressione torna in ricezione. Al posto dei
-  120 secondi vale il controllo di trasmissione di StyXmtr (180 secondi). Se il
+  120 secondi vale il controllo di trasmissione di StyXmtr (10 minuti). Se il
   plugin o Options+ vengono meno, StyXmtr torna in ricezione dopo un secondo
   senza segni di vita. Serve il plugin 0.32 o successivo.
 
