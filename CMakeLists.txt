@@ -143,7 +143,7 @@ if(STYXMTR_RADE_DEV_DIR)
     target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_RADE_DEV_DIR="${STYXMTR_RADE_DEV_DIR}")
 endif()
 # ONNX Runtime 1.32 from the NuGet package Microsoft.ML.OnnxRuntime, with one
-# subfolder per platform (win-x64, osx-arm64, linux-arm64);
+# subfolder per platform (win-x64, osx-arm64, linux-arm64, linux-x64);
 # third_party/onnxruntime/VERSION.txt.
 set(_styxmtr_ort_default "")
 if(EXISTS "${CMAKE_SOURCE_DIR}/../deps/onnxruntime-1.32.0")

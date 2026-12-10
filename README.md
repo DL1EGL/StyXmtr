@@ -42,9 +42,9 @@ tools\build_windows.cmd
 
 This builds into `build\windows` and runs the tests. `tools\start_windows.cmd` starts the program with the Qt DLLs on the `PATH`.
 
-### Raspberry Pi 5 (Debian 13 "trixie")
+### Linux: Raspberry Pi 5 and x86_64 PC (Debian 13 "trixie")
 
-Debian ships Qt 6.8.2. Install once:
+Debian ships Qt 6.8.2. The same packages work on the Pi (aarch64) and on a PC (x86_64). Other distributions need Qt 6.8 or newer; Ubuntu 24.04 ships only 6.4. Install once:
 
 ```
 sudo apt-get install --no-install-recommends cmake ninja-build g++ \
@@ -65,6 +65,8 @@ ctest --preset linux
 ```
 
 A build takes a little under a minute on the Pi 5. miniaudio loads ALSA, PulseAudio or PipeWire at run time, so you need no audio development packages.
+
+`tools/build_release_linux.sh` packages a release for the machine it runs on: `StyXmtr-<version>-linux-arm64.tar.gz` on the Pi, `-linux-x64.tar.gz` on a PC. `install.sh` in the archive refuses an archive built for the other architecture and a system with a Qt older than 6.8.
 
 ### macOS (arm64)
 

@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Install StyXmtr on the Raspberry Pi, or update it to a new version
-# (modelled on LogRunner's install.sh).
+# Install StyXmtr on the Raspberry Pi or on a Linux PC, or update it to a
+# new version (modelled on LogRunner's install.sh).
 #
 # Ships in the archive next to the program:
 #
-#     tar xzf StyXmtr-<Version>-linux-arm64.tar.gz
+#     tar xzf StyXmtr-<Version>-linux-arm64.tar.gz   # Pi (aarch64)
+#     tar xzf StyXmtr-<Version>-linux-x64.tar.gz     # PC (x86_64)
 #     bash StyXmtr/install.sh                 # application (with window)
 #     bash StyXmtr/install.sh --service-only  # service only (Pi at the Pluto in the case)
 #
 # Steps:
-#   1. check: 64-bit ARM, not root, no overlay file system
-#   2. system packages: Qt 6 and libiio0 (for the service only Qt Core/Network)
+#   1. check: archive fits this machine (aarch64 or x86_64), not root,
+#      no overlay file system
+#   2. system packages: Qt 6.8 or newer and libiio0 (for the service only
+#      Qt Core/Network); an older Qt stops the installation
 #   3. copy the program to ~/Programme/StyxMTR; an existing version is
 #      moved aside, not deleted
 #   4. start menu entry and udev rule for the MX Creative Console
@@ -69,12 +72,25 @@ done
 
 # ---------------------------------------------------------------------------
 step "1/5  Pruefen"
-[[ $(uname -m) == aarch64 ]] || die "nur fuer 64-bit-ARM (Raspberry Pi OS 64 bit), hier: $(uname -m)"
+MACHINE=$(uname -m)
+case $MACHINE in
+    aarch64) ELF_MACHINE=183; PLATFORM=linux-arm64 ;;
+    x86_64)  ELF_MACHINE=62;  PLATFORM=linux-x64 ;;
+    *) die "nur fuer 64-bit-ARM (Raspberry Pi) und 64-bit-PC (x86_64), hier: $MACHINE" ;;
+esac
 [[ $EUID -ne 0 ]] || die "bitte als normaler Benutzer starten, nicht mit sudo"
 if command -v findmnt >/dev/null 2>&1 && [[ "$(findmnt -n -o FSTYPE /)" == overlay ]]; then
-    die "das Dateisystem ist schreibgeschuetzt (Overlay). Erst abschalten: sudo raspi-config nonint disable_overlayfs, dann neu starten."
+    if command -v raspi-config >/dev/null 2>&1; then
+        die "das Dateisystem ist schreibgeschuetzt (Overlay). Erst abschalten: sudo raspi-config nonint disable_overlayfs, dann neu starten."
+    fi
+    die "das Dateisystem ist schreibgeschuetzt (Overlay). Erst abschalten, dann neu starten."
 fi
 [[ -x $SOURCE/styxmtr-service ]] || die "styxmtr-service fehlt neben install.sh - Archiv vollstaendig entpackt?"
+# The machine field of the ELF file (offset 18): 183 aarch64, 62 x86_64. Checked
+# before the program runs, because Qt may still be missing here.
+if [[ "$(od -An -tu2 -j18 -N2 "$SOURCE/styxmtr-service" 2>/dev/null | tr -d ' ')" != "$ELF_MACHINE" ]]; then
+    die "dieses Archiv ist nicht fuer $MACHINE gebaut. Hier passt StyXmtr-<Version>-$PLATFORM.tar.gz."
+fi
 case $SOURCE/ in
     "$DATA_DIR"/*) die "das Programm gehoert nicht in den Datenordner $DATA_DIR" ;;
 esac
@@ -124,6 +140,14 @@ else
                  qml6-module-qtquick-dialogs libmp3lame0)
         meta="$(pick libqt6qmlmeta6)"
         [[ -n $meta ]] && wanted+=("$meta")
+    fi
+    # The programs are built against Qt 6.8; an older Qt (Ubuntu 24.04 has 6.4)
+    # would only fail when starting.
+    core="$(pick libqt6core6t64 libqt6core6)"
+    qt=""
+    [[ -n $core ]] && qt="$(LC_ALL=C apt-cache policy "$core" 2>/dev/null | awk '/Candidate:/ {print $2}')"
+    if [[ -n $qt && $qt != "(none)" ]] && ! dpkg --compare-versions "$qt" ge 6.8; then
+        die "dieses System bietet Qt $qt, StyXmtr braucht Qt 6.8 oder neuer (zum Beispiel Debian 13 oder Ubuntu 25.04)."
     fi
     missing=()
     for pkg in "${wanted[@]}"; do
@@ -227,7 +251,7 @@ else
     WANT=0
     if [[ -f $UNIT_FILE || $SERVICE == yes || $SERVICE_ONLY -eq 1 ]]; then
         WANT=1
-    elif ask "Steht dieser Pi am Pluto, und sollen StyXmtr oder LogRunner am PC ihn uebers Netz nutzen?" n; then
+    elif ask "Steht dieser Rechner am Pluto, und sollen StyXmtr oder LogRunner an einem anderen PC ihn uebers Netz nutzen?" n; then
         WANT=1
     fi
     if [[ $WANT -eq 1 ]] && systemctl --user is-enabled --quiet "$LOGRUNNER_UNIT" 2>/dev/null; then
@@ -267,7 +291,7 @@ EOF
         fi
         systemctl --user restart "$UNIT_NAME"
         say "StyXmtr-Dienst laeuft ($UNIT_NAME)."
-        say "Adresse dieses Pi: $(hostname -I 2>/dev/null | cut -d' ' -f1)  (Port 52100)"
+        say "Adresse dieses Rechners: $(hostname -I 2>/dev/null | cut -d' ' -f1)  (Port 52100)"
         KEY="$DATA_DIR/pluto-service/schluessel.txt"
         for _ in 1 2 3 4 5 6 7 8 9 10; do
             [[ -s $KEY ]] && break

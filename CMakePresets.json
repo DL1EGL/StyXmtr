@@ -14,7 +14,7 @@
     },
     {
       "name": "linux",
-      "displayName": "Linux (Pi), System-Qt",
+      "displayName": "Linux (Pi, x86_64), System-Qt",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/linux",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
