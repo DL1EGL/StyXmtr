@@ -152,7 +152,11 @@ class NetService {
 public:
     NetService(const QString& program, const QStringList& arguments) {
         QFile file(dir.filePath(QStringLiteral("schluessel.txt")));
-        file.open(QIODevice::WriteOnly);
+        // Without the key the service rejects every client; better stop here than
+        // fail later with a puzzling refusal.
+        if (!file.open(QIODevice::WriteOnly)) {
+            qFatal("Schluesseldatei nicht anlegbar: %s", qPrintable(file.fileName()));
+        }
         file.write(token.toUtf8());
         file.close();
         // stderr into a file: an unread channel would fill up and stall the service (seen in
@@ -188,7 +192,9 @@ public:
     }
     QString log() const {
         QFile file(dir.filePath(QStringLiteral("dienst.log")));
-        file.open(QIODevice::ReadOnly);
+        if (!file.open(QIODevice::ReadOnly)) {
+            return QStringLiteral("(kein dienst.log: %1)").arg(file.errorString());
+        }
         return QString::fromUtf8(file.readAll()).right(2000);
     }
     void stop() {

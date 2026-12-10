@@ -2,10 +2,18 @@
 
 #ifdef _MSC_VER
 #pragma warning(push, 0)
+#elif defined(__GNUC__) && !defined(__clang__)
+// GCC 15 (Ubuntu 26.04) loses track of multi_iter when inlining and reports
+// "may be used uninitialized" inside pocketfft; the iterator is set in its
+// constructor. Only for this header, -Werror stays for our own code.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
 #include "pocketfft_hdronly.h"
 #ifdef _MSC_VER
 #pragma warning(pop)
+#elif defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
 #endif
 
 namespace styxmtr::dsp {
