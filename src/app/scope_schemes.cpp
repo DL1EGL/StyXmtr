@@ -10,6 +10,7 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QSaveFile>
+#include <QSettings>
 
 #include <algorithm>
 #include <optional>
@@ -182,6 +183,39 @@ void ScopeSchemes::sortEntries() const {
 void ScopeSchemes::reload() {
     load();
     Q_EMIT changed();
+}
+
+QStringList ScopeSchemes::installShipped() {
+    QSettings settings;
+    const QString key = QStringLiteral("colorschemes/shipped");
+    QStringList offered = settings.value(key).toStringList();
+    ensureLoaded();
+    QStringList copied;
+    const QDir shipped(QStringLiteral(":/colorschemes"));
+    for (const QFileInfo& info : shipped.entryInfoList({QStringLiteral("*.json")}, QDir::Files, QDir::Name)) {
+        const QString name = info.completeBaseName();
+        if (offered.contains(name, Qt::CaseInsensitive)) {
+            continue;
+        }
+        offered << name;
+        if (find(name) != nullptr) {
+            continue; // an own scheme of that name stays as it is
+        }
+        const QString target = QDir(folder()).filePath(info.fileName());
+        if (!QDir().mkpath(folder()) || QFileInfo::exists(target) || !QFile::copy(info.filePath(), target)) {
+            log::warning(kLog, "Mitgeliefertes Farbschema nicht angelegt: " + target.toStdString());
+            continue;
+        }
+        // Files from the resource are read-only; the copy is the user's to edit.
+        QFile::setPermissions(target, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther);
+        copied << name;
+    }
+    settings.setValue(key, offered);
+    if (!copied.isEmpty()) {
+        log::info(kLog, "Mitgelieferte Farbschemata angelegt: " + copied.join(QStringLiteral(", ")).toStdString());
+        reload();
+    }
+    return copied;
 }
 
 const ScopeSchemes::Entry* ScopeSchemes::find(const QString& name) const {

@@ -1,0 +1,12 @@
+{
+    "author": "Alexandru Csete (SatNOGS)",
+    "map": [
+        "#000000",
+        "#0000ff",
+        "#00ffff",
+        "#00ff00",
+        "#ffff00",
+        "#ff0000"
+    ],
+    "name": "RGB2"
+}

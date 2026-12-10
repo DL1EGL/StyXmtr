@@ -437,6 +437,7 @@ private Q_SLOTS:
     void traceRowsFollowHeight();
     void scopeColorsRecolor();
     void ownColorSchemes();
+    void shippedColorSchemes();
     void spectrogramRunsRight();
     void waveformRunsRight();
     void lastConnectionIsRestored();

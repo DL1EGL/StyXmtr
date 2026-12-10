@@ -43,6 +43,7 @@
 #include "app/machine_info.h"
 #include "app/ptt_key.h"
 #include "app/radio.h"
+#include "app/scope_schemes.h"
 #include "app/settings_file.h"
 #include "app/single_instance.h"
 #include "app/transmit.h"
@@ -244,6 +245,9 @@ int main(int argc, char* argv[]) {
         // the network, or simulated.
         radio.restoreLastConnection();
     }
+
+    // The colour schemes that come with StyXmtr, once into ~/StyXmtr/ColorSchemes.
+    app::ScopeSchemes::instance()->installShipped();
 
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});

@@ -147,6 +147,37 @@ void TstApp::scopeColorsRecolor() {
 
 // Own colour schemes: files in the folder, saved, renamed, deleted,
 // imported (SDR++ JSON, WSJT-X .pal) and exported; the displays follow.
+// The colour schemes that come with StyXmtr: copied once into the folder, an
+// own scheme of the same name wins, a deleted one does not come back.
+void TstApp::shippedColorSchemes() {
+    auto* schemes = app::ScopeSchemes::instance();
+    const QString before = schemes->folder();
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    schemes->setFolder(QDir(dir.path()).filePath(QStringLiteral("ColorSchemes")));
+    QSettings().remove(QStringLiteral("colorschemes/shipped"));
+    const QStringList own = {QStringLiteral("#101010"), QStringLiteral("#f0f0f0")};
+    QCOMPARE(schemes->save({{QStringLiteral("name"), QStringLiteral("Glow")}, {QStringLiteral("map"), own}}), QString());
+
+    const QStringList copied = schemes->installShipped();
+    QCOMPARE(copied.size(), 10); // eleven come with StyXmtr, Glow is already an own one
+    QVERIFY(!copied.contains(QStringLiteral("Glow")));
+    for (const QString& name : {QStringLiteral("SDR#"), QStringLiteral("StyXmtr #1"), QStringLiteral("Linrad")}) {
+        QVERIFY2(schemes->names().contains(name), qPrintable(name));
+    }
+    QCOMPARE(schemes->scheme(QStringLiteral("Glow")).value(QStringLiteral("map")).toStringList(), own);
+    QCOMPARE(schemes->scheme(QStringLiteral("Nature")).value(QStringLiteral("author")).toString(),
+             QStringLiteral("Alexandru Csete (SatNOGS)"));
+    // The copy belongs to the user: it can be edited and deleted.
+    QVERIFY(QFileInfo(QDir(schemes->folder()).filePath(QStringLiteral("Linrad.json"))).isWritable());
+    QCOMPARE(schemes->remove(QStringLiteral("Linrad")), QString());
+    QVERIFY(schemes->installShipped().isEmpty());
+    QVERIFY(!schemes->names().contains(QStringLiteral("Linrad")));
+
+    QSettings().remove(QStringLiteral("colorschemes/shipped"));
+    schemes->setFolder(before);
+}
+
 void TstApp::ownColorSchemes() {
     auto* schemes = app::ScopeSchemes::instance();
     QVERIFY(schemes->folder().startsWith(configDir_.path()));

@@ -101,6 +101,12 @@ public:
     }
     // Read the folder again.
     Q_INVOKABLE void reload();
+    // The schemes that come with StyXmtr (resource :/colorschemes): each one is
+    // copied into the folder once, the first time this installation sees it,
+    // unless an own scheme of that name is already there. One the user deletes
+    // stays deleted: the names offered so far are kept in the settings
+    // (colorschemes/shipped). Returns the names copied.
+    QStringList installShipped();
 
     // The edited colours for all displays (choice "preview"); invalid colours
     // are left out, fewer than two give Default. clearPreview() ends it.

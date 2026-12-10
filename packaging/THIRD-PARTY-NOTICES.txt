@@ -1,7 +1,7 @@
 StyXmtr – Hinweise zu Bestandteilen Dritter
 ==============================================
 
-Stand: 8. Dezember 2026.
+Stand: 10. Dezember 2026.
 
 StyXmtr selbst steht unter der GNU General Public License, Version 3 oder
 (nach Ihrer Wahl) jede spätere Version (licenses/GPL-3.0.txt),
@@ -25,8 +25,10 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Version 3 (licenses/LGPL-3.0.txt, sie verweist auf licenses/GPL-3.0.txt).
     Qt ist dynamisch gebunden: Unter Windows liegen die Qt-Bibliotheken als
     eigene Dateien (Qt6*.dll und die Ordner qml, platforms, styles …) im
-    Programmordner, auf dem Raspberry Pi kommen sie aus den Paketen des
-    Systems. Wer sie gegen eine andere, kompatible Fassung austauschen will,
+    Programmordner, auf dem Raspberry Pi und im Linux-Archiv ohne eigenes Qt
+    kommen sie aus den Paketen des Systems. Das Archiv -linux-x64-qt (für
+    Linux Mint 22 und Ubuntu 24.04) bringt sie als eigene Dateien in den
+    Ordnern lib, plugins, qml, libexec und resources mit. Wer sie gegen eine andere, kompatible Fassung austauschen will,
     darf das; StyXmtr hindert niemanden daran.
 
     Den Quelltext von Qt gibt es unter https://download.qt.io/ und
@@ -136,6 +138,15 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
 
     mdns.h (mjansson/mdns)
     Lizenz: Public Domain (Unlicense) – Wortlaut in licenses/mdns-LICENSE.txt
+
+    Wasserfall-Paletten (mitgelieferte Farbschemata Black-white, Blue-white,
+    Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#)
+    Zusammengestellt von Alexandru Csete für die Wasserfälle von SatNOGS,
+    veröffentlicht 2017 im Forum der Libre Space Foundation:
+    https://community.libre.space/t/waterfall-gradients/1082
+    Linrad, SDR# und Blue-white bilden die Farben der gleichnamigen Programme
+    nach. Jede Palette ist eine Liste von 7 bis 11 Farbstufen; StyXmtr
+    übernimmt sie unverändert und nennt den Autor in jeder Datei ("author").
 
     Microsoft Visual C++ Runtime (nur Windows, sofern mitgeliefert)
     Copyright © Microsoft Corporation. Weitergabe im Rahmen der

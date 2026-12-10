@@ -466,6 +466,13 @@ les spectrogrammes audio : du noir au violet, au rouge et à l'orange, jusqu'au
 blanc, et les courbes deviennent orange. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
 est déjà dans la cascade.
 
+StyXmtr fournit en outre onze palettes sous forme de fichiers : les neuf
+palettes de cascade qu'Alexandru Csete a réunies pour SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 et SDR#),
+ainsi que StyXmtr #1 et #2. Au premier démarrage, StyXmtr les place dans le
+dossier des palettes personnelles. Vous les y modifiez, renommez ou supprimez
+comme les vôtres. Ce que vous supprimez ne revient pas. Si l'une de vos palettes
+porte déjà le même nom, la vôtre reste intacte.
+
 Chaque palette fixe aussi comment StyXmtr dessine la surface sous la courbe du
 spectre. Pour une palette personnelle, vous le choisissez dans *Paramètres >
 Palettes de couleurs* à **Surface** et l'enregistrez avec *Enregistrer*, comme

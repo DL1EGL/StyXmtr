@@ -1,0 +1,15 @@
+{
+    "author": "Alexandru Csete (SatNOGS)",
+    "map": [
+        "#000000",
+        "#900000",
+        "#ff0000",
+        "#ff2600",
+        "#ff7b00",
+        "#ffd500",
+        "#ffff26",
+        "#ffff81",
+        "#ffffff"
+    ],
+    "name": "Glow"
+}

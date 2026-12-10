@@ -454,6 +454,13 @@ Gelb zu fast Weiß. *StyXmtr Heat* kennen Sie vielleicht aus Audio-Spektrogramme
 geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
 orange. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
+Dazu bringt StyXmtr elf Farbschemata als Dateien mit: die neun
+Wasserfall-Paletten, die Alexandru Csete für SatNOGS zusammengestellt hat
+(Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#), und StyXmtr #1 und #2. Beim ersten Start legt StyXmtr sie im
+Ordner für eigene Farbschemata an. Dort ändern, benennen oder löschen Sie sie wie
+Ihre eigenen. Was Sie löschen, kommt nicht wieder. Heißt eines Ihrer Schemata
+schon genauso, bleibt Ihres unangetastet.
+
 Jedes Farbschema legt auch fest, wie StyXmtr die Fläche unter der Spektrumkurve
 zeichnet. Bei einem eigenen Schema wählen Sie das unter *Einstellungen >
 Farbschemata* bei **Fläche** und sichern es mit *Speichern*, wie die Farben.

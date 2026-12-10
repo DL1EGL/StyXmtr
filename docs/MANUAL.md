@@ -435,6 +435,13 @@ spectrograms: it runs from black through violet, red and orange to white, and
 the curves turn orange. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
+StyXmtr also comes with eleven colour schemes as files: the nine waterfall
+palettes Alexandru Csete put together for SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 and SDR#), and
+StyXmtr #1 and #2. On the first start StyXmtr puts them into the folder for own
+colour schemes. There you change, rename or delete them like your own. What you
+delete does not come back. If one of your schemes already has the same name,
+yours stays untouched.
+
 Each colour scheme also sets how StyXmtr draws the area below the spectrum
 trace. For an own scheme you pick it under *Settings > Colour schemes* at
 **Area** and keep it with *Save*, like the colours. *Gradient* draws in the

@@ -1,0 +1,16 @@
+{
+    "author": "Alexandru Csete (SatNOGS)",
+    "map": [
+        "#000000",
+        "#313131",
+        "#696969",
+        "#a3a3a3",
+        "#c6c6c6",
+        "#d3d3d3",
+        "#e0e0e0",
+        "#ececec",
+        "#fbfbfb",
+        "#ffffff"
+    ],
+    "name": "Black-white"
+}

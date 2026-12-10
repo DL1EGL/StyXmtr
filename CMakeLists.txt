@@ -367,6 +367,15 @@ qt_add_resources(styxmtr_ui "midi_templates" PREFIX "/midi" BASE src/app/midi_te
 # The model for Mic NR (GTCRN, MIT, 535 KB) as resource :/models.
 qt_add_resources(styxmtr_ui "models" PREFIX "/models" BASE src/app/models FILES
     src/app/models/gtcrn_simple.onnx)
+# Colour schemes that come with StyXmtr as resource :/colorschemes; copied once
+# into ~/StyXmtr/ColorSchemes (ScopeSchemes::installShipped). Nine are the
+# waterfall palettes by Alexandru Csete (SatNOGS), see THIRD-PARTY-NOTICES.
+qt_add_resources(styxmtr_ui "colorschemes" PREFIX "/colorschemes" BASE src/app/colorschemes FILES
+    src/app/colorschemes/Black-white.json src/app/colorschemes/Blue-white.json
+    src/app/colorschemes/Current.json src/app/colorschemes/Glow.json src/app/colorschemes/Linrad.json
+    src/app/colorschemes/Nature.json src/app/colorschemes/RGB1.json src/app/colorschemes/RGB2.json
+    "src/app/colorschemes/SDR#.json" "src/app/colorschemes/StyXmtr #1.json"
+    "src/app/colorschemes/StyXmtr #2.json")
 # Logo (light/dark) and program icon as resource :/images.
 qt_add_resources(styxmtr_ui "images" PREFIX "/images" BASE src/app/images FILES
     src/app/images/logo_dark.png src/app/images/logo_light.png src/app/images/icon_256.png)

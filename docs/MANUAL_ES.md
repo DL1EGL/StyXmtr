@@ -452,6 +452,12 @@ espectrogramas de audio: va del negro al violeta, rojo y naranja, hasta el
 blanco, y las curvas pasan a naranja. *Spectravue* procede del programa SDR del mismo nombre y va del negro al azul, turquesa y verde, hasta el amarillo, rojo y rosa; también aquí las curvas son naranjas. Al cambiar se recolorea también lo que
 ya está en la cascada.
 
+Además, StyXmtr trae once esquemas de color como archivos: las nueve paletas de
+cascada que Alexandru Csete reunió para SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 y SDR#), y StyXmtr #1 y
+#2. En el primer arranque StyXmtr los crea en la carpeta de esquemas propios.
+Allí los cambia, renombra o borra como los suyos. Lo que borre no vuelve. Si uno
+de sus esquemas ya se llama igual, el suyo queda intacto.
+
 Cada esquema de colores fija también cómo dibuja StyXmtr el área bajo la curva
 del espectro. En un esquema propio lo elige en *Ajustes > Esquemas de color*,
 en **Área**, y lo guarda con *Guardar*, igual que los colores. *Degradado*
