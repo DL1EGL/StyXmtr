@@ -38,6 +38,11 @@ export STYXMTR_NO_OPEN=1
 export QT_QPA_PLATFORM=offscreen
 export PLUTOTRX_CONFIG="$TMPHOME/cfg.json"
 export LOGRUNNER_HOME="$TMPHOME"
+# As root (WSL by default, containers) Qt WebEngine refuses to start with its
+# sandbox, and tst_app crashes at the first web view.
+if [[ $EUID -eq 0 ]]; then
+    export QTWEBENGINE_DISABLE_SANDBOX=1
+fi
 
 failed=0
 
