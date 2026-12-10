@@ -1172,6 +1172,14 @@ void TstApp::updateCheckPicksNewestRelease() {
     const auto noneX64 = app::updates::pickRelease(json, QStringLiteral("-linux-x64.tar.gz"));
     QVERIFY(noneX64 && noneX64->assetName.isEmpty());
     QVERIFY(!app::updates::pickRelease("{}", QStringLiteral("x")).has_value());
+    // Linux x64 with and without its own Qt: each takes its own kind of archive.
+    const QByteArray linuxJson = R"([{"tag_name":"v0.8.0b40","draft":false,"html_url":"z","assets":[
+      {"name":"StyXmtr-0.8.0b40-linux-x64-qt.tar.gz","size":7,"browser_download_url":"https://example.invalid/q"},
+      {"name":"StyXmtr-0.8.0b40-linux-x64.tar.gz","size":2,"browser_download_url":"https://example.invalid/s"}]}])";
+    const auto system = app::updates::pickRelease(linuxJson, QStringLiteral("-linux-x64.tar.gz"));
+    QVERIFY(system && system->assetName == QStringLiteral("StyXmtr-0.8.0b40-linux-x64.tar.gz"));
+    const auto ownQt = app::updates::pickRelease(linuxJson, QStringLiteral("-linux-x64-qt.tar.gz"));
+    QVERIFY(ownQt && ownQt->assetName == QStringLiteral("StyXmtr-0.8.0b40-linux-x64-qt.tar.gz"));
 
     // Newer than the own version: available; equally old: not.
     app::UpdateCheck check;

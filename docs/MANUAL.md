@@ -85,7 +85,7 @@ For transmitting, connect the Mac to the network by cable if you can. Over
 Wi-Fi the data stream to the Pluto easily gets gaps, and you can hear them in
 the transmit signal.
 
-### 2.3 Raspberry Pi
+### 2.3 Raspberry Pi and Linux PC
 
 You need Raspberry Pi OS in 64 bit. Unpack the archive and run the
 installation script:
@@ -101,6 +101,16 @@ moves an existing version aside and does not delete it. For the Logitech MX
 Creative Console it adds a udev rule so that StyXmtr may read the keypad and
 the dialpad without administrator rights. It asks for the sudo password once
 for this (section 9.5).
+
+On a Linux PC (x86_64) it works the same way. Which archive fits depends on
+the Qt of your system. Debian 13, LMDE 7, Ubuntu 26.04 and Linux Mint 23, which
+is built on it, come with Qt 6.8 or newer; there you take
+`StyXmtr-<version>-linux-x64.tar.gz`. Linux Mint 22 and Ubuntu 24.04 only have
+Qt 6.4. For them there is `StyXmtr-<version>-linux-x64-qt.tar.gz`. It brings
+its own Qt and is therefore about 140 MB. The script then only fetches the
+system libraries Qt needs. If you pick the wrong archive, the script tells you
+which one fits. The search for a new version also sticks to the kind you
+installed.
 
 If the Pi runs without a screen next to the Pluto at the dish, the service is
 enough:

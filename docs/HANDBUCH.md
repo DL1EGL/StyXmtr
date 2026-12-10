@@ -87,7 +87,7 @@ neuer). libiio steckt in der App, Sie müssen nichts weiter installieren.
 Zum Senden hängen Sie den Mac am besten per Kabel ans Netz. Über WLAN bekommt
 der Datenstrom zum Pluto leicht Lücken, und das hört man im Sendesignal.
 
-### 2.3 Raspberry Pi
+### 2.3 Raspberry Pi und Linux-PC
 
 Sie brauchen Raspberry Pi OS in 64 bit. Entpacken Sie das Archiv und starten
 Sie das Installationsskript:
@@ -103,6 +103,16 @@ vorhandene Fassung legt es beiseite, es löscht sie nicht. Für die Logitech MX
 Creative Console legt es eine udev-Regel an, damit StyXmtr Keypad und Dialpad
 ohne Administratorrechte lesen darf. Dafür fragt es einmal nach dem
 sudo-Passwort (Abschnitt 9.5).
+
+Auf einem Linux-PC (x86_64) geht es genauso. Welches Archiv passt, hängt vom
+Qt Ihres Systems ab. Debian 13, LMDE 7, Ubuntu 26.04 und das darauf
+aufbauende Linux Mint 23 bringen Qt 6.8 oder neuer mit, dort nehmen Sie
+`StyXmtr-<Version>-linux-x64.tar.gz`. Linux Mint 22 und Ubuntu 24.04 haben nur
+Qt 6.4. Für sie gibt es `StyXmtr-<Version>-linux-x64-qt.tar.gz`. Es bringt sein
+eigenes Qt mit und ist darum rund 140 MB groß. Das Skript holt dann nur die
+Systembibliotheken, die Qt braucht. Greifen Sie zum falschen Archiv, sagt Ihnen
+das Skript, welches passt. Auch die Suche nach einer neuen Version bleibt bei
+der Sorte, die Sie installiert haben.
 
 Steht der Pi ohne Bildschirm am Pluto an der Schüssel, genügt der Dienst:
 

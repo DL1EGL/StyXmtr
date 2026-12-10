@@ -68,6 +68,8 @@ A build takes a little under a minute on the Pi 5. miniaudio loads ALSA, PulseAu
 
 `tools/build_release_linux.sh` packages a release for the machine it runs on: `StyXmtr-<version>-linux-arm64.tar.gz` on the Pi, `-linux-x64.tar.gz` on a PC. `install.sh` in the archive refuses an archive built for the other architecture and a system with a Qt older than 6.8.
 
+For Linux Mint 22 and Ubuntu 24.04 (Qt 6.4) the archive brings its own Qt: build on Ubuntu 24.04 (so that the glibc fits) with Qt 6.8.3 from aqt (`aqt install-qt linux desktop 6.8.3 linux_gcc_64 -m qtwebengine qtwebchannel qtpositioning qtwebsockets`) and `bash tools/build_release_linux.sh --qt /opt/Qt/6.8.3/gcc_64`. The result is `-linux-x64-qt.tar.gz` (about 140 MB) with Qt's libraries, plugins, QML modules and Qt WebEngine next to the programs; it needs `patchelf`. Its `install.sh` fetches only the system libraries Qt loads, and the update check stays with that kind of archive.
+
 ### macOS (arm64)
 
 Qt 6.8.3 installed with aqtinstall under `~/Qt/6.8.3/macos` (with the modules qtwebengine, qtwebchannel, qtwebsockets and qtpositioning), plus CMake and Ninja, for example from Homebrew.

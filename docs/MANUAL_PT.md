@@ -89,7 +89,7 @@ recente). A libiio vem dentro da aplicação, não é preciso instalar mais nada
 Para emitir, ligue o Mac à rede por cabo, se puder. Por Wi-Fi, o fluxo de
 dados para o Pluto tem facilmente falhas, e ouvem-se no sinal emitido.
 
-### 2.3 Raspberry Pi
+### 2.3 Raspberry Pi e PC com Linux
 
 Precisa do Raspberry Pi OS de 64 bits. Descompacte o arquivo e execute o
 script de instalação:
@@ -105,6 +105,16 @@ versão já existente é posta de lado pelo script, não apagada. Para a Logitec
 MX Creative Console cria uma regra udev, para que o StyXmtr possa ler o keypad
 e o dialpad sem direitos de administrador. Para isso pede uma vez a
 palavra-passe de sudo (secção 9.5).
+
+Num PC com Linux (x86_64) funciona da mesma forma. O arquivo certo depende do
+Qt do seu sistema. Debian 13, LMDE 7, Ubuntu 26.04 e o Linux Mint 23, que nele
+se baseia, trazem Qt 6.8 ou mais recente; aí use
+`StyXmtr-<versão>-linux-x64.tar.gz`. Linux Mint 22 e Ubuntu 24.04 só têm Qt 6.4.
+Para eles existe `StyXmtr-<versão>-linux-x64-qt.tar.gz`. Traz o seu próprio Qt
+e por isso tem cerca de 140 MB. O script só obtém então as bibliotecas do
+sistema de que o Qt precisa. Se escolher o arquivo errado, o script diz-lhe
+qual é o certo. A procura de uma versão nova também se mantém no tipo que
+instalou.
 
 Se o Pi funcionar sem ecrã junto ao Pluto na parabólica, basta o serviço:
 

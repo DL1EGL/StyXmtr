@@ -13,7 +13,9 @@
 #   1. check: archive fits this machine (aarch64 or x86_64), not root,
 #      no overlay file system
 #   2. system packages: Qt 6.8 or newer and libiio0 (for the service only
-#      Qt Core/Network); an older Qt stops the installation
+#      Qt Core/Network); an older Qt stops the installation. An archive with
+#      its own Qt (-linux-x64-qt, for Linux Mint 22) only needs the system
+#      libraries that Qt and Qt WebEngine load
 #   3. copy the program to ~/Programme/StyxMTR; an existing version is
 #      moved aside, not deleted
 #   4. start menu entry and udev rule for the MX Creative Console
@@ -119,10 +121,40 @@ pick() {
         fi
     done
 }
+# Installs what is missing from the list in "wanted" (empty names are skipped).
+install_missing() {
+    local pkg missing=()
+    for pkg in "${wanted[@]}"; do
+        [[ -z $pkg ]] && continue
+        dpkg -s "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+    done
+    if [[ ${#missing[@]} -eq 0 ]]; then
+        say "Alles da."
+    else
+        say "Fehlt: ${missing[*]}"
+        say "Dafuer wird das sudo-Passwort gebraucht."
+        sudo apt-get update -qq
+        sudo apt-get install -y "${missing[@]}"
+    fi
+}
 if [[ $USE_APT -eq 0 ]]; then
     say "Uebersprungen (--no-apt)."
 elif ! command -v apt-get >/dev/null 2>&1; then
     warn "kein apt - die Pakete bitte von Hand installieren (Qt 6, libiio0)."
+elif [[ -f $SOURCE/lib/libQt6Core.so.6 ]]; then
+    # Own Qt in lib/: no Qt from apt, so no check of its version either.
+    wanted=(libiio0 "$(pick libglib2.0-0t64 libglib2.0-0)" libdbus-1-3)
+    if [[ $SERVICE_ONLY -eq 0 ]]; then
+        wanted+=("$(pick libudev1)" "$(pick libasound2t64 libasound2)" libmp3lame0 libpulse0
+                 libfontconfig1 libfreetype6 libegl1 libgl1 libopengl0 libxkbcommon0 libxkbcommon-x11-0
+                 libxcb1 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0
+                 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1 libxcb-xfixes0 libxcb-sync1
+                 libxcb-shm0 libxcb-glx0 libx11-xcb1 libwayland-client0 libwayland-cursor0 libwayland-egl1
+                 # Qt WebEngine (multimedia beacon)
+                 libnss3 libxshmfence1 libxkbfile1 libxcomposite1 libxdamage1 libxrandr2 libxtst6
+                 libgbm1 libdrm2)
+    fi
+    install_missing
 else
     wanted=("$(pick libqt6core6t64 libqt6core6)" libqt6network6 libiio0)
     if [[ $SERVICE_ONLY -eq 0 ]]; then
@@ -147,21 +179,11 @@ else
     qt=""
     [[ -n $core ]] && qt="$(LC_ALL=C apt-cache policy "$core" 2>/dev/null | awk '/Candidate:/ {print $2}')"
     if [[ -n $qt && $qt != "(none)" ]] && ! dpkg --compare-versions "$qt" ge 6.8; then
-        die "dieses System bietet Qt $qt, StyXmtr braucht Qt 6.8 oder neuer (zum Beispiel Debian 13 oder Ubuntu 25.04)."
+        hint=""
+        [[ $PLATFORM == linux-x64 ]] && hint=" Fuer aeltere Systeme wie Linux Mint 22 gibt es StyXmtr-<Version>-linux-x64-qt.tar.gz mit eigenem Qt."
+        die "dieses System bietet Qt $qt, StyXmtr braucht Qt 6.8 oder neuer (zum Beispiel Debian 13 oder Ubuntu 25.04).$hint"
     fi
-    missing=()
-    for pkg in "${wanted[@]}"; do
-        [[ -z $pkg ]] && continue
-        dpkg -s "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
-    done
-    if [[ ${#missing[@]} -eq 0 ]]; then
-        say "Alles da."
-    else
-        say "Fehlt: ${missing[*]}"
-        say "Dafuer wird das sudo-Passwort gebraucht."
-        sudo apt-get update -qq
-        sudo apt-get install -y "${missing[@]}"
-    fi
+    install_missing
 fi
 
 # ---------------------------------------------------------------------------

@@ -92,7 +92,7 @@ Per trasmettere, colleghi il Mac alla rete via cavo se possibile. Via Wi-Fi il
 flusso dati verso il Pluto ha facilmente dei vuoti, e si sentono nel segnale
 trasmesso.
 
-### 2.3 Raspberry Pi
+### 2.3 Raspberry Pi e PC Linux
 
 Serve Raspberry Pi OS a 64 bit. Decomprima l'archivio e avvii lo script di
 installazione:
@@ -108,6 +108,16 @@ versione già presente viene messa da parte dallo script, non cancellata. Per
 la Logitech MX Creative Console crea una regola udev, così StyXmtr può leggere
 keypad e dialpad senza diritti di amministratore. Per questo chiede una volta
 la password di sudo (paragrafo 9.5).
+
+Su un PC Linux (x86_64) funziona allo stesso modo. L'archivio giusto dipende
+dal Qt del sistema. Debian 13, LMDE 7, Ubuntu 26.04 e Linux Mint 23, che si basa
+su di esso, hanno Qt 6.8 o più recente; lì prenda
+`StyXmtr-<versione>-linux-x64.tar.gz`. Linux Mint 22 e Ubuntu 24.04 hanno solo
+Qt 6.4. Per loro c'è `StyXmtr-<versione>-linux-x64-qt.tar.gz`. Porta con sé il
+proprio Qt ed è quindi di circa 140 MB. Lo script scarica allora solo le
+librerie di sistema di cui Qt ha bisogno. Se sceglie l'archivio sbagliato, lo
+script le dice quale è quello giusto. Anche la ricerca di una nuova versione
+resta sul tipo installato.
 
 Se il Pi funziona senza schermo accanto al Pluto vicino alla parabola, basta
 il servizio:

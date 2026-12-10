@@ -4,11 +4,18 @@
 # a PC (x86_64), each with Debian 13 or another system with Qt 6.8 or newer.
 #
 #     bash tools/build_release_linux.sh [--skip-tests] [--rade <path/rade_speech.so>]
+#                                       [--qt <Qt prefix, e.g. /opt/Qt/6.8.3/gcc_64>]
 #
 # Result: dist/StyXmtr-<version>-linux-arm64.tar.gz or -linux-x64.tar.gz with
 # the three programs, rade_speech.so, install.sh, notices and licenses. On the
 # target Qt comes from the system packages (install.sh fetches them). The
 # archive runs on systems whose glibc is at least as new as the build machine's.
+#
+# With --qt the archive brings its own Qt (from aqt), for systems whose Qt is
+# older than 6.8, such as Linux Mint 22 / Ubuntu 24.04: build there, so that the
+# glibc fits. Result: -linux-x64-qt.tar.gz with lib/, plugins/, qml/,
+# libexec/QtWebEngineProcess, resources/ and translations/ next to the programs,
+# laid out like the Qt prefix, so that the run paths Qt ships with keep working.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -20,11 +27,13 @@ DIST="$ROOT/dist"
 BUNDLE="$DIST/StyXmtr"
 SKIP_TESTS=0
 RADE=""
+QT_DIR=""
 
 while [[ $# -gt 0 ]]; do
     case $1 in
         --skip-tests) SKIP_TESTS=1; shift ;;
         --rade) RADE=$2; shift 2 ;;
+        --qt) QT_DIR=$2; shift 2 ;;
         *) echo "unbekannter Schalter: $1" >&2; exit 2 ;;
     esac
 done
@@ -39,6 +48,16 @@ esac
 # A library for the other architecture would only fail on the target.
 elf_machine() { od -An -tu2 -j18 -N2 "$1" 2>/dev/null | tr -d ' '; }
 matches_platform() { [[ "$(elf_machine "$1")" == "$ELF_MACHINE" ]]; }
+
+SUFFIX=$PLATFORM
+CONFIGURE_QT=()
+if [[ -n $QT_DIR ]]; then
+    [[ -f $QT_DIR/lib/libQt6Core.so.6 ]] || { echo "kein Qt unter $QT_DIR" >&2; exit 1; }
+    command -v patchelf >/dev/null 2>&1 || { echo "patchelf fehlt: sudo apt install patchelf" >&2; exit 1; }
+    SUFFIX=$PLATFORM-qt
+    CONFIGURE_QT=(-DCMAKE_PREFIX_PATH="$QT_DIR")
+    BUILD="$ROOT/build/release-linux-qt"
+fi
 
 if [[ -z $RADE ]]; then
     for candidate in "$ROOT/build/rade/rade_speech.so" \
@@ -67,7 +86,7 @@ if [[ -f $ORT ]] && ! matches_platform "$ORT"; then
     echo "Hinweis: $ORT ist nicht fuer $PLATFORM gebaut - weggelassen." >&2
     ORT=""
 fi
-cmake --preset linux -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= >/dev/null
+cmake --preset linux -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= "${CONFIGURE_QT[@]}" >/dev/null
 cmake --build "$BUILD" -j"$(nproc)"
 if [[ $SKIP_TESTS -eq 0 ]]; then
     echo "== Testen"
@@ -99,6 +118,55 @@ install -m 755 "$ROOT/packaging/linux/install.sh" "$BUNDLE/install.sh"
 cp "$ROOT/packaging/LIESMICH.txt" "$ROOT/packaging/THIRD-PARTY-NOTICES.txt" "$BUNDLE/"
 cp -r "$ROOT/packaging/licenses" "$BUNDLE/licenses"
 
-ARCHIVE="$DIST/StyXmtr-$VERSION-$PLATFORM.tar.gz"
+if [[ -n $QT_DIR ]]; then
+    echo "== Qt aus $QT_DIR mitnehmen"
+    # Plugins: X11 and Wayland, TLS, image formats, input methods, themes
+    # (file dialogs via the portal). Not eglfs (no desktop).
+    mkdir -p "$BUNDLE/plugins/platforms"
+    for plugin in libqxcb.so libqwayland-egl.so libqwayland-generic.so libqoffscreen.so; do
+        cp "$QT_DIR/plugins/platforms/$plugin" "$BUNDLE/plugins/platforms/"
+    done
+    for dir in xcbglintegrations wayland-decoration-client wayland-graphics-integration-client \
+               wayland-shell-integration platforminputcontexts imageformats iconengines tls \
+               networkinformation platformthemes; do
+        [[ -d $QT_DIR/plugins/$dir ]] && cp -r "$QT_DIR/plugins/$dir" "$BUNDLE/plugins/"
+    done
+    # QML: the modules qmlimportscanner finds in src/app/qml, as whole top folders.
+    mkdir -p "$BUNDLE/qml"
+    for top in $("$QT_DIR/libexec/qmlimportscanner" -rootPath "$ROOT/src/app/qml" -importPath "$QT_DIR/qml" |
+                 sed -n 's|.*"path": *"'"$QT_DIR"'/qml/\([^/"]*\).*|\1|p' | sort -u); do
+        cp -r "$QT_DIR/qml/$top" "$BUNDLE/qml/"
+    done
+    # Qt WebEngine (multimedia beacon): helper process, resources, locales.
+    mkdir -p "$BUNDLE/libexec" "$BUNDLE/translations/qtwebengine_locales"
+    cp "$QT_DIR/libexec/QtWebEngineProcess" "$BUNDLE/libexec/"
+    cp -r "$QT_DIR/resources" "$BUNDLE/"
+    for locale in de en-US es fr it pt-BR pt-PT; do
+        cp "$QT_DIR/translations/qtwebengine_locales/$locale.pak" "$BUNDLE/translations/qtwebengine_locales/"
+    done
+    for language in de en es fr it pt; do
+        cp "$QT_DIR"/translations/qt*_"$language".qm "$BUNDLE/translations/" 2>/dev/null || true
+    done
+    # Libraries: whatever programs, plugins and the helper process load from Qt
+    # (their run paths point into the still empty lib/, hence LD_LIBRARY_PATH).
+    mkdir -p "$BUNDLE/lib"
+    find "$BUNDLE" -type f \( -name '*.so' -o -name 'styxmtr*' -o -name QtWebEngineProcess \) -print0 |
+        LD_LIBRARY_PATH="$QT_DIR/lib" xargs -0 -n1 ldd 2>/dev/null | awk -v q="$QT_DIR/lib/" 'index($3, q) == 1 {print $3}' | sort -u |
+        while read -r lib; do cp -L "$lib" "$BUNDLE/lib/"; done
+    # The programs find lib/ next to them; Qt finds the rest through qt.conf
+    # (also next to the helper process, which looks for its own).
+    for program in styxmtr styxmtr-service styxmtr-calibrate; do
+        patchelf --set-rpath '$ORIGIN/lib' "$BUNDLE/$program"
+    done
+    printf '[Paths]\nPrefix=.\n' > "$BUNDLE/qt.conf"
+    printf '[Paths]\nPrefix=..\n' > "$BUNDLE/libexec/qt.conf"
+    cp "$QT_DIR/../../Licenses/"* "$BUNDLE/licenses/" 2>/dev/null || true
+    missing=$(find "$BUNDLE" -type f \( -name '*.so*' -o -name 'styxmtr*' -o -name QtWebEngineProcess \) -print0 |
+              xargs -0 -n1 env -u LD_LIBRARY_PATH ldd 2>/dev/null | grep -c "libQt6.*not found" || true)
+    [[ $missing -eq 0 ]] || { echo "Qt-Bibliotheken fehlen im Buendel ($missing)" >&2; exit 1; }
+    echo "   $(du -sh "$BUNDLE" | cut -f1) im Buendel, $(ls "$BUNDLE/lib" | wc -l) Bibliotheken"
+fi
+
+ARCHIVE="$DIST/StyXmtr-$VERSION-$SUFFIX.tar.gz"
 tar -C "$DIST" -czf "$ARCHIVE" StyXmtr
 echo "Fertig: $ARCHIVE ($(du -h "$ARCHIVE" | cut -f1))"

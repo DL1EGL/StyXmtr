@@ -1,5 +1,6 @@
 #include "app/update_check.h"
 
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFileInfo>
@@ -70,11 +71,18 @@ QString platformSuffix() {
     return QStringLiteral("-macos-arm64.zip");
 #elif defined(__linux__)
     const QString arch = QSysInfo::currentCpuArchitecture();
+    QString platform;
     if (arch == QLatin1String("arm64"))
-        return QStringLiteral("-linux-arm64.tar.gz");
-    if (arch == QLatin1String("x86_64"))
-        return QStringLiteral("-linux-x64.tar.gz");
-    return {};
+        platform = QStringLiteral("linux-arm64");
+    else if (arch == QLatin1String("x86_64"))
+        platform = QStringLiteral("linux-x64");
+    else
+        return {};
+    // An archive with its own Qt (for systems whose Qt is too old, such as Linux
+    // Mint 22) has lib/ next to the program and updates to the same kind.
+    if (QFileInfo::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/lib/libQt6Core.so.6")))
+        platform += QStringLiteral("-qt");
+    return QLatin1Char('-') + platform + QStringLiteral(".tar.gz");
 #else
     return {};
 #endif
