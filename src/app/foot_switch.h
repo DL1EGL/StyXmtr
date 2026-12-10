@@ -71,6 +71,9 @@ public:
     bool pressed() const { return logic_.pressed(); }
     bool waitingForRelease() const { return logic_.waitingForRelease(); }
     bool timedOut() const { return logic_.timedOut(); }
+    // Maximum transmit time, set by Radio for foot switch, MIDI and console together.
+    void setMaxKeyed(std::chrono::seconds max) { logic_.setMaxKeyed(max); }
+    std::chrono::seconds maxKeyed() const { return logic_.maxKeyed(); }
     QString problem() const { return problem_; }
 
     // For tests: set the line state instead of reading it (-1 absent, 0 off, 1 on).

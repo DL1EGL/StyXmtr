@@ -1011,6 +1011,25 @@ ApplicationWindow {
                         }
                     }
 
+                    // Maximum transmit time: one value for foot switch, MIDI and console,
+                    // holding and latching. 0 = none of their own, the TX guard applies.
+                    Label { text: qsTr("Maximale Sendezeit"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "pttMaxRow"
+                        hint: qsTr("Gilt für Fußschalter, MIDI und Konsole, gehalten wie rastend: So lange sendet StyXmtr höchstens am Stück, dann geht es auf Empfang. Ab Werk 2 Minuten. 0 heißt keine eigene Grenze, dann beendet nur der Sendewächter nach 10 Minuten. Der PTT-Knopf in StyXmtr hat keine eigene Grenze, für ihn gilt ebenfalls der Sendewächter. Gilt sofort.")
+                        RowLayout {
+                            spacing: 8
+                            SpinBox {
+                                objectName: "pttMaxMinutes"
+                                from: 0
+                                to: 10
+                                value: dialog.radio.pttMaxMinutes
+                                onValueModified: dialog.radio.pttMaxMinutes = value
+                            }
+                            Label { text: "min"; color: Theme.dim }
+                        }
+                    }
+
                     // Transmit buffer (against a distorted transmit signal over WLAN,
                     // tx_underflows in the error report).
                     Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
@@ -1322,7 +1341,7 @@ ApplicationWindow {
                     HintRow {
                         id: footRow
                         readonly property var foot: dialog.radio.footSwitch
-                        hint: qsTr("Ein Fußschalter an einem USB-Seriell-Adapter mit FTDI-Chip tastet wie die PTT-Taste. RTS und DTR sind Ausgänge, StyXmtr setzt beide auf „an“. Der Schalter verbindet RTS mit CTS (DB9: Pin 7 und 8) oder DTR mit DSR (Pin 4 und 6). Beim TTL-Kabel legt er CTS auf Masse. „Halten“ sendet, solange der Fuß unten ist, höchstens 120 s am Stück. „Rastend“ wechselt mit jedem Tritt zwischen Senden und Empfang. Steht der Fuß beim Start schon auf dem Pedal, sendet StyXmtr erst nach einmal Loslassen. Der Fußschalter gilt auch im Netz (RemoteRig).")
+                        hint: qsTr("Ein Fußschalter an einem USB-Seriell-Adapter mit FTDI-Chip tastet wie die PTT-Taste. RTS und DTR sind Ausgänge, StyXmtr setzt beide auf „an“. Der Schalter verbindet RTS mit CTS (DB9: Pin 7 und 8) oder DTR mit DSR (Pin 4 und 6). Beim TTL-Kabel legt er CTS auf Masse. „Halten“ sendet, solange der Fuß unten ist. „Rastend“ wechselt mit jedem Tritt zwischen Senden und Empfang. Beides endet spätestens nach der maximalen Sendezeit (TRX-Steuerung). Steht der Fuß beim Start schon auf dem Pedal, sendet StyXmtr erst nach einmal Loslassen. Der Fußschalter gilt auch im Netz (RemoteRig).")
                         CheckBox {
                             objectName: "footSwitchEnabled"
                             text: qsTr("PTT über Fußschalter")
@@ -1397,7 +1416,7 @@ ApplicationWindow {
                                   : qsTr("%1: Schalter %2").arg(footRow.foot.openedPort)
                                         .arg(footRow.foot.pressed ? qsTr("gedrückt") : qsTr("offen"))
                                     + (footRow.foot.waitingForRelease ? "  ·  " + qsTr("erst loslassen") : "")
-                                    + (footRow.foot.timedOut ? "  ·  " + qsTr("nach 120 s zurückgenommen") : "")
+                                    + (footRow.foot.timedOut ? "  ·  " + qsTr("nach der maximalen Sendezeit zurückgenommen") : "")
                         }
                         Label {
                             Layout.fillWidth: true

@@ -1188,14 +1188,16 @@ dialpad of the Logitech console:
   second and StyXmtr stores frequency and mode there.
 * **Voice keyer M1 to M8**: a short press plays the memory. Hold it for half
   a second and recording starts. The next press on the same button ends it.
-* **PTT (hold)** transmits only while the button is down, for at most 120
-  seconds in a row. If someone pulls the cable, StyXmtr releases the PTT at
-  once. With `--no-tx` StyXmtr does not transmit over MIDI either.
+* **PTT (hold)** transmits only while the button is down, for no longer in a
+  row than the maximum transmit time allows (2 minutes from the factory,
+  section 10). If someone pulls the cable, StyXmtr releases the PTT at once.
+  With `--no-tx` StyXmtr does not transmit over MIDI either.
 * **PTT (latch)** transmits on the first press and receives on the second,
   like the PTT button in StyXmtr. If StyXmtr is already transmitting, for
-  example from that button, a press goes back to receive. There is no 120
-  second limit here; after 10 minutes in a row StyXmtr's transmit watchdog
-  ends the transmission. If someone pulls the cable, StyXmtr receives at once.
+  example from that button, a press goes back to receive. The maximum transmit
+  time applies here too. If it is set to 0, StyXmtr's transmit watchdog ends
+  the transmission after 10 minutes in a row. If someone pulls the cable,
+  StyXmtr receives at once.
 
 **LEDs and LED rings.** Choose the device once more under **Output**, and the
 controller shows what applies. Buttons light up for switches that are on, the
@@ -1296,7 +1298,8 @@ The keys behave as with the plugin (section 9.5.2):
 * **Voice keyer M1 to M8**: a short press plays, holding records.
 * **RIT and XIT**: a short press switches, holding sets the offset to 0.
 * **PTT (hold)** transmits while the key is down. **PTT (latch)** transmits on
-  the first press and receives on the second.
+  the first press and receives on the second. Both go back to receive after
+  the maximum transmit time at the latest (section 10).
 * Switches light up orange while they are on, transmit and tune red.
 
 **VFO-DYN** on the large knob tunes in steps from 1 Hz to 1 kHz depending on
@@ -1367,7 +1370,8 @@ speed. On a level, pressing the dial toggles the matching switch, for example
 * **PTT (hold, key)**: transmits only while the key is down. If the release
   gets lost, StyXmtr drops the PTT by itself after one second without a sign
   of life, also when the connection breaks, and after 120 seconds at the
-  latest.
+  latest. The plugin brings this limit itself; the maximum transmit time from
+  section 10 does not apply here.
 * **PTT (latch, key)**: the first press transmits, the second receives. If
   StyXmtr is already transmitting, a press goes back to receive. Instead of
   the 120 seconds, StyXmtr's transmit watchdog applies (10 minutes). If the
@@ -1510,6 +1514,15 @@ holds on to. If the Pluto is connected, StyXmtr reconnects briefly after a
 change, never in the middle of a transmission. Next to the field you see which
 value is in effect right now. A new installation enters 0 dBm. Since 0.7.1b10, StyXmtr transmits stronger than before at the same maximum power, by about 12 dB at 0.768 MS/s and by about 6 dB at 1.344 MS/s and above. If a power amplifier follows the Pluto, check the power before your first over.
 
+After that comes the **maximum transmit time** for the foot switch, MIDI and
+the console (directly in StyXmtr), from 0 to 10 minutes, 2 from the factory.
+StyXmtr transmits through these for at most this long in a row, whether you
+hold the key or latch it. Then it goes back to receive, and the next press or
+step transmits again. With 0 these have no limit of their own; then only
+StyXmtr's transmit watchdog ends a transmission after 10 minutes. The watchdog
+always applies, to the PTT button as well. The setting takes effect at once,
+without reconnecting.
+
 Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,
 from 60 to 500 ms. If the network to the Pluto stalls, for example over Wi-Fi,
 the Pluto runs out of samples while transmitting. Each such gap tears a small
@@ -1605,8 +1618,9 @@ foot switch* and pick the input under *Line*. *Automatic* takes the one FTDI
 adapter that is plugged in; otherwise pick or type the port (Windows `COM5`,
 Linux `/dev/ttyUSB1`, macOS `/dev/cu.usbserial-…`).
 
-*Hold* transmits while your foot is on the pedal, for at most 120 s at a time.
-*Latch* switches between transmit and receive with every press. For a normally
+*Hold* transmits while your foot is on the pedal. *Latch* switches between
+transmit and receive with every press. Either way it ends after the maximum
+transmit time under *TRX control* at the latest (2 minutes from the factory). For a normally
 closed switch tick *Invert*. The line below shows live whether the switch is
 open or pressed, so you can check the wiring without a Pluto. If your foot is
 already on the pedal at startup or when you plug in the adapter, StyXmtr only

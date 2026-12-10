@@ -4,6 +4,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "tst_app.h"
+#include "app/console.h"
+#include "app/foot_switch.h"
 
 // The main window, loaded once and checked in many steps. The steps share
 // the window, the radio and the QML engine (TstApp::MainWindow); they run in
@@ -2576,6 +2578,42 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY(QMetaObject::invokeMethod(dual, "toggled"));
             QVERIFY(radio.mode2r2t());
             radio.setMode2r2t(before);
+        }
+        // Maximum transmit time: 2 minutes by default, 0 to 10; the field follows the
+        // setting, and foot switch, MIDI and console get it at once.
+        {
+            QQuickItem* maxField = findItem(window->contentItem(), QStringLiteral("pttMaxMinutes"));
+            QVERIFY(maxField != nullptr);
+            if (!shots.isEmpty()) { // scroll to the group
+                QQuickItem* page = findItem(window->contentItem(), QStringLiteral("trxPage"));
+                QObject* flick = page ? page->property("contentItem").value<QObject*>() : nullptr;
+                if (auto* item = qobject_cast<QQuickItem*>(flick)) {
+                    const QPointF at = maxField->mapToItem(item->childItems().value(0), QPointF(0, 0));
+                    item->setProperty("contentY", std::max(0.0, at.y() - 160.0));
+                }
+                QTest::qWait(300);
+                qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots +
+                                                                         QStringLiteral("/settings_trx_pttmax.png"));
+                if (auto* item = qobject_cast<QQuickItem*>(flick)) {
+                    item->setProperty("contentY", 0.0);
+                }
+            }
+            const int before = radio.pttMaxMinutes();
+            radio.setPttMaxMinutes(app::Radio::kPttMaxMinutesDefault);
+            QTRY_COMPARE(maxField->property("value").toInt(), 2);
+            QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(120));
+            maxField->setProperty("value", 5); // like the arrows: first the value, then valueModified
+            QVERIFY(QMetaObject::invokeMethod(maxField, "valueModified"));
+            QCOMPARE(radio.pttMaxMinutes(), 5);
+            QCOMPARE(QSettings().value(QStringLiteral("ptt/max_minutes")).toInt(), 5);
+            QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(300));
+            QCOMPARE(radio.console()->engine().pttMax(), std::chrono::seconds(300));
+            QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(300));
+            radio.setPttMaxMinutes(0); // none of their own
+            QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(0));
+            radio.setPttMaxMinutes(25); // clamped
+            QCOMPARE(radio.pttMaxMinutes(), 10);
+            radio.setPttMaxMinutes(before);
         }
         // PTT control: the check box follows the setting; without a relay plugged in,
         // "Relais prüfen" reports a reason instead of success.

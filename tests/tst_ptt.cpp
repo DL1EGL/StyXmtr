@@ -554,10 +554,11 @@ private Q_SLOTS:
 
     void fuss_halten_hoechstens_120_s() {
         FootRig rig;
+        QCOMPARE(rig.logic.maxKeyed(), std::chrono::seconds(120)); // factory value
         rig.hold(false, 50);
         rig.hold(true, 50);
         QVERIFY(rig.logic.keyed());
-        rig.t += device::FootSwitchLogic::kMaxHold;
+        rig.t += device::FootSwitchLogic::kMaxKeyedDefault;
         rig.hold(true, 10);
         QVERIFY(!rig.logic.keyed());
         QVERIFY(rig.logic.timedOut());
@@ -568,6 +569,42 @@ private Q_SLOTS:
         rig.hold(true, 50); // new press
         QVERIFY(!rig.logic.timedOut());
         QCOMPARE(rig.calls, (std::vector<bool>{true, false, true}));
+    }
+
+    // The maximum transmit time from the settings: also for latching, and 0 = none
+    // of its own.
+    void fuss_maximale_sendezeit_einstellbar() {
+        FootRig rig;
+        rig.logic.setMaxKeyed(std::chrono::seconds(300));
+        rig.hold(false, 50);
+        rig.hold(true, 50);
+        rig.t += std::chrono::seconds(299);
+        rig.hold(true, 10);
+        QVERIFY(rig.logic.keyed());
+        rig.t += std::chrono::seconds(1);
+        rig.hold(true, 10);
+        QVERIFY(!rig.logic.keyed() && rig.logic.timedOut());
+
+        FootRig latch;
+        latch.logic.setMode(device::FootSwitchLogic::Mode::Toggle);
+        latch.hold(false, 50);
+        latch.hold(true, 50);
+        latch.hold(false, 50);
+        QVERIFY(latch.tx);
+        latch.t += device::FootSwitchLogic::kMaxKeyedDefault;
+        latch.hold(false, 10);
+        QVERIFY(!latch.tx && latch.logic.timedOut());
+        QCOMPARE(latch.calls, (std::vector<bool>{true, false}));
+        latch.hold(true, 50); // the next press keys again
+        QVERIFY(latch.tx && !latch.logic.timedOut());
+
+        FootRig open;
+        open.logic.setMaxKeyed(std::chrono::seconds(0));
+        open.hold(false, 50);
+        open.hold(true, 50);
+        open.t += std::chrono::minutes(30);
+        open.hold(true, 10);
+        QVERIFY(open.logic.keyed() && !open.logic.timedOut());
     }
 
     void fuss_abgezogen_loest() {

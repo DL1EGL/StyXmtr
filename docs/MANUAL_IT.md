@@ -1222,14 +1222,15 @@ successiva. Alcune si comportano come sul dialpad della console Logitech:
   tieni premuto mezzo secondo, parte la registrazione. La pressione
   successiva sullo stesso tasto la termina.
 * **PTT (tenere premuto)** trasmette solo finché il tasto è giù, al massimo
-  120 secondi di fila. Se qualcuno stacca il cavo, StyXmtr rilascia subito il
-  PTT. Con `--no-tx` StyXmtr non trasmette nemmeno via MIDI.
+  per il tempo massimo di trasmissione di fila (di fabbrica 2 minuti, sezione
+  10). Se qualcuno stacca il cavo, StyXmtr rilascia subito il PTT. Con
+  `--no-tx` StyXmtr non trasmette nemmeno via MIDI.
 * **PTT (a ritenuta)** va in trasmissione alla prima pressione e torna in
   ricezione alla seconda, come il pulsante PTT di StyXmtr. Se StyXmtr sta già
   trasmettendo, per esempio da quel pulsante, una pressione torna in
-  ricezione. Qui non c'è il limite di 120 secondi; dopo 10 minuti di fila il
-  controllo di trasmissione di StyXmtr termina la trasmissione. Se qualcuno
-  stacca il cavo, StyXmtr torna subito in ricezione.
+  ricezione. Anche qui vale il tempo massimo di trasmissione. Se è su 0, il
+  controllo di trasmissione di StyXmtr termina la trasmissione dopo 10 minuti
+  di fila. Se qualcuno stacca il cavo, StyXmtr torna subito in ricezione.
 
 **LED e anelli di LED.** Scegli ancora una volta l'apparecchio in
 **Uscita**, e il controller mostra cosa vale. I tasti si accendono per gli
@@ -1331,7 +1332,8 @@ I tasti si comportano come con il plugin (paragrafo 9.5.2):
 * **RIT e XIT**: una pressione breve commuta, tenere premuto porta lo
   scostamento a 0.
 * **PTT (tenuto)** trasmette finché il tasto è giù. **PTT (a ritenuta)**
-  trasmette alla prima pressione e riceve alla seconda.
+  trasmette alla prima pressione e riceve alla seconda. Entrambi tornano in
+  ricezione al più tardi dopo il tempo massimo di trasmissione (sezione 10).
 * Gli interruttori si accendono in arancione finché sono attivi, trasmissione
   e Tune in rosso.
 
@@ -1408,7 +1410,8 @@ la riduzione del rumore.
 * **PTT (hold, key)**: trasmette solo finché il tasto è premuto. Se il
   rilascio va perso, StyXmtr rilascia da solo il PTT dopo un secondo senza
   segni di vita, così anche se la connessione cade, e al più tardi dopo 120
-  secondi.
+  secondi. Questo limite lo porta il plugin stesso; il tempo massimo di
+  trasmissione della sezione 10 qui non vale.
 * **PTT (latch, key)**: la prima pressione trasmette, la seconda riceve. Se
   StyXmtr sta già trasmettendo, una pressione torna in ricezione. Al posto dei
   120 secondi vale il controllo di trasmissione di StyXmtr (10 minuti). Se il
@@ -1554,6 +1557,15 @@ poi mantiene. Se il Pluto è collegato, StyXmtr si ricollega brevemente dopo una
 modifica, mai nel mezzo di una trasmissione. Accanto al campo si legge quale
 valore vale in quel momento. Una nuova installazione imposta 0 dBm. Dalla 0.7.1b10 StyXmtr trasmette più forte di prima a parità di potenza massima, di circa 12 dB a 0,768 MS/s e di circa 6 dB a 1,344 MS/s e oltre. Se dopo il Pluto c'è un amplificatore, controlli la potenza prima della prima trasmissione.
 
+Segue il **tempo massimo di trasmissione** per il pedale, il MIDI e la console
+(direttamente in StyXmtr), da 0 a 10 minuti, 2 di fabbrica. Attraverso queste
+vie StyXmtr trasmette al massimo per questo tempo di fila, sia che teniate
+premuto il tasto sia che lo usiate a ritenuta. Poi torna in ricezione, e la
+pressione successiva trasmette di nuovo. Con 0 queste vie non hanno un limite
+proprio; allora solo il controllo di trasmissione di StyXmtr termina una
+trasmissione dopo 10 minuti. Il controllo vale sempre, anche per il pulsante
+PTT. L'impostazione vale subito, senza riconnettere.
+
 Sotto si trova il **Buffer di trasmissione**, la riserva nel flusso di
 trasmissione verso il Pluto, da 60 a 500 ms. Se la rete verso il Pluto si
 blocca, ad esempio via Wi-Fi, al Pluto mancano i campioni durante la
@@ -1651,8 +1663,10 @@ pedale* e scelga l'ingresso in *Linea*. *Automatica* prende l'unico adattatore
 FTDI collegato; altrimenti scelga o digiti la porta (Windows `COM5`, Linux
 `/dev/ttyUSB1`, macOS `/dev/cu.usbserial-…`).
 
-*Tenere premuto* trasmette finché il piede resta sul pedale, al massimo 120 s
-di seguito. *A ritenuta* alterna trasmissione e ricezione a ogni pressione. Per
+*Tenere premuto* trasmette finché il piede resta sul pedale. *A ritenuta*
+alterna trasmissione e ricezione a ogni pressione. In entrambi i casi la
+trasmissione finisce al più tardi dopo il tempo massimo di trasmissione in
+*Controllo TRX* (di fabbrica 2 minuti). Per
 un interruttore normalmente chiuso spunti *Inverti*. La riga sotto mostra in
 diretta se il pedale è aperto o premuto, così può verificare il cablaggio senza
 Pluto. Se all'avvio o quando collega l'adattatore il piede è già sul pedale,

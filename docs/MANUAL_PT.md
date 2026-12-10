@@ -1203,14 +1203,15 @@ Algumas comportam-se como no dialpad da consola Logitech:
 * **Voice keyer M1 a M8**: um toque curto reproduz a memória. Se mantiver
   meio segundo, começa a gravação. O toque seguinte na mesma tecla termina-a.
 * **PTT (manter)** só transmite enquanto a tecla estiver em baixo, no máximo
-  120 segundos seguidos. Se alguém puxar o cabo, o StyXmtr larga o PTT de
-  imediato. Com `--no-tx` o StyXmtr também não transmite por MIDI.
+  durante o tempo máximo de emissão seguido (de fábrica 2 minutos, secção 10).
+  Se alguém puxar o cabo, o StyXmtr larga o PTT de imediato. Com `--no-tx` o
+  StyXmtr também não transmite por MIDI.
 * **PTT (fixo)** passa a transmitir no primeiro toque e volta à receção no
   segundo, como o botão PTT do StyXmtr. Se o StyXmtr já estiver a transmitir,
-  por exemplo a partir desse botão, um toque volta à receção. Aqui não há o
-  limite de 120 segundos; após 10 minutos seguidos, o vigilante de
-  transmissão do StyXmtr termina a emissão. Se alguém puxar o cabo, o StyXmtr
-  volta de imediato à receção.
+  por exemplo a partir desse botão, um toque volta à receção. Também aqui vale
+  o tempo máximo de emissão. Se estiver em 0, o vigilante de transmissão do
+  StyXmtr termina a emissão após 10 minutos seguidos. Se alguém puxar o cabo,
+  o StyXmtr volta de imediato à receção.
 
 **LED e anéis de LED.** Escolha outra vez o aparelho em **Saída**, e o
 controlador mostra o que vale. As teclas acendem para os interruptores
@@ -1310,7 +1311,8 @@ As teclas comportam-se como com o plugin (secção 9.5.2):
 * **Voice keyer M1 a M8**: um toque curto reproduz, manter grava.
 * **RIT e XIT**: um toque curto comuta, manter põe o desvio a 0.
 * **PTT (manter)** emite enquanto a tecla está em baixo. **PTT (fixo)** emite
-  ao primeiro toque e recebe ao segundo.
+  ao primeiro toque e recebe ao segundo. Ambos voltam à receção o mais tardar
+  ao fim do tempo máximo de emissão (secção 10).
 * Os interruptores acendem-se a laranja enquanto estão ligados; emissão e
   Tune a vermelho.
 
@@ -1384,6 +1386,8 @@ redução de ruído.
 * **PTT (hold, key)**: só transmite enquanto a tecla estiver em baixo. Se a
   libertação se perder, o StyXmtr larga o PTT sozinho após um segundo sem
   sinal de vida, também se a ligação cair, e no máximo após 120 segundos.
+  Este limite vem do próprio plugin; o tempo máximo de emissão da secção 10
+  não se aplica aqui.
 * **PTT (latch, key)**: o primeiro toque transmite, o segundo recebe. Se o
   StyXmtr já estiver a transmitir, um toque volta à receção. Em vez dos 120
   segundos vale o vigilante de transmissão do StyXmtr (10 minutos). Se o
@@ -1527,6 +1531,15 @@ o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente após uma
 alteração, nunca a meio de uma emissão. Ao lado do campo vê que valor está em
 vigor nesse momento. Uma instalação nova introduz 0 dBm. Desde a 0.7.1b10, o StyXmtr emite mais forte do que antes com a mesma potência máxima, cerca de 12 dB a 0,768 MS/s e cerca de 6 dB a 1,344 MS/s e acima. Se houver um amplificador depois do Pluto, verifique a potência antes da primeira emissão.
 
+Segue-se o **tempo máximo de emissão** para o pedal, o MIDI e a consola
+(diretamente no StyXmtr), de 0 a 10 minutos, 2 de fábrica. Por estas vias o
+StyXmtr emite no máximo este tempo seguido, quer mantenha a tecla premida quer
+a use fixa. Depois volta à receção, e o toque ou pisadela seguinte emite de
+novo. Com 0 estas vias não têm limite próprio; então só o vigilante de
+transmissão do StyXmtr termina uma emissão ao fim de 10 minutos. O vigilante
+aplica-se sempre, também ao botão PTT. A definição aplica-se de imediato, sem
+voltar a ligar.
+
 Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
 para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por
 Wi-Fi, o Pluto fica sem amostras enquanto transmite. Cada falha destas abre um
@@ -1620,8 +1633,9 @@ entrada em *Linha*. *Automática* usa o único adaptador FTDI ligado; caso
 contrário, escolha ou escreva a porta (Windows `COM5`, Linux `/dev/ttyUSB1`,
 macOS `/dev/cu.usbserial-…`).
 
-*Manter* emite enquanto o pé estiver no pedal, no máximo 120 s seguidos.
-*Fixo* alterna entre emissão e receção a cada pressão. Para um interruptor
+*Manter* emite enquanto o pé estiver no pedal. *Fixo* alterna entre emissão e
+receção a cada pressão. Em ambos os casos, a emissão termina o mais tardar ao
+fim do tempo máximo de emissão em *Controlo do TRX* (de fábrica 2 minutos). Para um interruptor
 normalmente fechado, marque *Inverter*. A linha por baixo mostra em direto se
 o pedal está aberto ou premido, para verificar a cablagem sem Pluto. Se o pé
 já estiver no pedal no arranque ou ao ligar o adaptador, o StyXmtr só emite

@@ -151,15 +151,20 @@ public:
     void feed(const Message& message, Clock::time_point now = Clock::now());
     // Call regularly (about every 20 ms): finishes a running learn after the
     // collection time, repeats held buttons, stores memories after a long
-    // press and releases the PTT after kPttMax.
+    // press and releases the PTT after pttMax() (held and latching alike).
     void tick(Clock::time_point now = Clock::now());
 
     // Release all held buttons without triggering anything; a held PTT goes
     // back. For: device gone, input changed, bindings changed.
     void releaseAll();
     bool pttHeld() const { return ptt_; }
-    // The PTT ran for kPttMax in one go and was released.
+    // The PTT ran for pttMax() in one go and was released.
     bool pttTimedOut() const { return pttTimedOut_; }
+    // Maximum transmit time of the PTT functions (hold and latch), set in the
+    // settings for foot switch, MIDI and console together; 0 = none of its own,
+    // only the TX guard of the rig applies.
+    void setPttMax(std::chrono::seconds max) { pttMax_ = std::max(max, std::chrono::seconds(0)); }
+    std::chrono::seconds pttMax() const { return pttMax_; }
     // The current step of VFO-DYN (1, 10, 100 or 1000 Hz).
     int dynStepHz() const { return dynStep_; }
     // The step VFO is currently tuning with (for key images).
@@ -197,8 +202,8 @@ public:
     static constexpr std::chrono::milliseconds kLearnWindow{600};
     // From here on a button counts as held (like LongPress of the Logitech console).
     static constexpr std::chrono::milliseconds kHoldDelay{500};
-    // Hold-to-talk PTT: at most this long in one go (as on the keypad).
-    static constexpr std::chrono::seconds kPttMax{120};
+    // Factory value of pttMax(): 2 minutes, as on the keypad.
+    static constexpr std::chrono::seconds kPttMaxDefault{120};
     // This is how long the rig may take to report transmitting for the latching PTT.
     static constexpr std::chrono::seconds kLatchConfirm{2};
     // VFO-DYN: after this pause, back to finest.
@@ -258,6 +263,7 @@ private:
     Clock::time_point latchSince_{};
     bool pttTimedOut_ = false;
     Clock::time_point pttSince_{};
+    std::chrono::seconds pttMax_ = kPttMaxDefault;
 };
 
 } // namespace styxmtr::app::midi

@@ -10,11 +10,13 @@
 // - Invert for switches with a normally closed contact.
 // - Armed only after one "released": a foot that is already on the pedal at
 //   start, when plugging in or after a change does not transmit.
-// - Hold at most kMaxHold in one go (like the PTT from MIDI and console).
+// - At most maxKeyed() in one go, holding and latching alike (one setting for
+//   foot switch, MIDI and console); 0 = none of its own, the TX guard applies.
 // - Line gone (adapter unplugged) or switched off: a PTT given by the foot
 //   switch is withdrawn.
 #pragma once
 
+#include <algorithm>
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -27,13 +29,16 @@ public:
     enum class Mode { Hold, Toggle };
 
     static constexpr std::chrono::milliseconds kDebounce{20};
-    static constexpr std::chrono::seconds kMaxHold{120};
+    // Factory value of maxKeyed(): 2 minutes.
+    static constexpr std::chrono::seconds kMaxKeyedDefault{120};
 
     // setPtt: key or unkey, true = succeeded. tx: is the rig transmitting right now?
     FootSwitchLogic(std::function<bool(bool)> setPtt, std::function<bool()> tx);
 
     void setMode(Mode mode);
     void setInverted(bool inverted);
+    void setMaxKeyed(std::chrono::seconds max) { maxKeyed_ = std::max(max, std::chrono::seconds(0)); }
+    std::chrono::seconds maxKeyed() const { return maxKeyed_; }
     Mode mode() const { return mode_; }
     bool inverted() const { return inverted_; }
 
@@ -53,7 +58,7 @@ public:
     bool waitingForRelease() const { return present_ && !armed_; }
     // Has the foot switch given the PTT right now?
     bool keyed() const { return keyed_; }
-    // Hold ran for kMaxHold and was withdrawn (until the next press).
+    // Keyed for maxKeyed() and withdrawn (until the next press).
     bool timedOut() const { return timedOut_; }
 
 private:
@@ -73,6 +78,7 @@ private:
     bool keyed_ = false;
     Clock::time_point keyedSince_{};
     bool timedOut_ = false;
+    std::chrono::seconds maxKeyed_ = kMaxKeyedDefault;
 };
 
 } // namespace styxmtr::device

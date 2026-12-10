@@ -279,8 +279,11 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
     if (id == "ptt_hold" || id == "ptt_toggle") {
         if (on) {
             face.label = "TX";
-        } else if (id == "ptt_hold" && engine.pttTimedOut()) {
-            face.value = "120 s";
+        } else if (engine.pttTimedOut()) {
+            // The maximum transmit time that released it: "2 min", or seconds
+            // if it is not whole minutes.
+            const long long s = engine.pttMax().count();
+            face.value = s % 60 == 0 ? std::to_string(s / 60) + " min" : std::to_string(s) + " s";
         }
     }
     if (id == "voice:stop") {

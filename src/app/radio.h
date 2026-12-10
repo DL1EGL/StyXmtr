@@ -107,6 +107,9 @@ class Radio : public QObject {
     Q_PROPERTY(int txOffsetHz READ txOffsetHz WRITE setTxOffsetHz NOTIFY stationChanged)
     // Beacon correction: on by default; off for GPS-locked stations.
     Q_PROPERTY(bool beaconCorrection READ beaconCorrection WRITE setBeaconCorrection NOTIFY stationChanged)
+    // Maximum transmit time in minutes (0 to 10) for foot switch, MIDI and
+    // console, holding and latching; 0 = none of their own, only the TX guard.
+    Q_PROPERTY(int pttMaxMinutes READ pttMaxMinutes WRITE setPttMaxMinutes NOTIFY stationChanged)
     // 2R2T mode: off by default, then RX1 and TX1 without antenna selection.
     Q_PROPERTY(bool mode2r2t READ mode2r2t WRITE setMode2r2t NOTIFY stationChanged)
     // Receive calibration as in PlutoTRX: running, progress (last line), report
@@ -309,6 +312,10 @@ public:
     void setBeaconCorrection(bool on);
     bool mode2r2t() const;
     void setMode2r2t(bool on);
+    int pttMaxMinutes() const;
+    void setPttMaxMinutes(int minutes);
+    static constexpr int kPttMaxMinutesLimit = 10;
+    static constexpr int kPttMaxMinutesDefault = 2;
     QVariantMap calibration() const;
     QVariantMap txCalibration() const { return txCalibration_; }
     bool qtocDecode() const;
@@ -568,6 +575,7 @@ private:
     std::unique_ptr<Console> console_;
     // The foot switch on the FTDI adapter likewise.
     std::unique_ptr<FootSwitch> footSwitch_;
+    void applyPttMax(); // pttMaxMinutes() to foot switch, MIDI and console
     std::unique_ptr<CwKeyerInput> cwKeyer_;
     std::unique_ptr<CwPaddleInput> cwPaddle_; // after cwKeyer_: reads its setting
     // Sharing: the rig via the hub, the service on it (radio.cpp).

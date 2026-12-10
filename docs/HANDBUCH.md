@@ -1224,14 +1224,16 @@ Logitech-Konsole:
 * **Voice-Keyer M1 bis M8**: Kurz drücken spielt den Speicher ab. Halten Sie
   eine halbe Sekunde, beginnt die Aufnahme. Der nächste Druck auf dieselbe
   Taste beendet sie.
-* **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens 120
-  Sekunden am Stück. Zieht jemand das Kabel, nimmt StyXmtr die PTT sofort
-  zurück. Mit `--no-tx` sendet StyXmtr auch über MIDI nicht.
+* **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange
+  am Stück, wie die maximale Sendezeit erlaubt (ab Werk 2 Minuten, Abschnitt
+  10). Zieht jemand das Kabel, nimmt StyXmtr die PTT sofort zurück. Mit
+  `--no-tx` sendet StyXmtr auch über MIDI nicht.
 * **PTT (rastend)** geht beim ersten Druck auf Senden und beim zweiten wieder
   auf Empfang, wie der PTT-Knopf in StyXmtr. Sendet StyXmtr schon, etwa über
-  den Knopf, geht ein Druck auf Empfang. Hier gibt es keine 120 Sekunden;
-  nach 10 Minuten am Stück beendet der Sendewächter von StyXmtr die
-  Sendung. Zieht jemand das Kabel, geht StyXmtr sofort auf Empfang.
+  den Knopf, geht ein Druck auf Empfang. Auch hier gilt die maximale
+  Sendezeit. Steht sie auf 0, beendet der Sendewächter von StyXmtr die
+  Sendung nach 10 Minuten am Stück. Zieht jemand das Kabel, geht StyXmtr
+  sofort auf Empfang.
 
 **LEDs und Leuchtringe.** Wählen Sie unter **Ausgang** das Gerät noch einmal,
 dann zeigt der Controller, was gilt. Tasten leuchten für eingeschaltete
@@ -1332,7 +1334,8 @@ Die Tasten verhalten sich wie mit dem Plugin (Abschnitt 9.5.2):
 * **Voice-Keyer M1 bis M8**: kurz drücken spielt ab, halten nimmt auf.
 * **RIT und XIT**: kurz drücken schaltet, halten setzt die Ablage auf 0.
 * **PTT (halten)** sendet, solange die Taste unten ist. **PTT (rastend)**
-  sendet beim ersten Druck und empfängt beim zweiten.
+  sendet beim ersten Druck und empfängt beim zweiten. Beide gehen spätestens
+  nach der maximalen Sendezeit auf Empfang (Abschnitt 10).
 * Schalter leuchten orange, solange sie an sind, Senden und Tune rot.
 
 **VFO-DYN** am großen Knopf stimmt je nach Drehtempo in Stufen von 1 Hz bis
@@ -1408,7 +1411,8 @@ Rauschminderung.
 * **PTT (hold, key)**: Gesendet wird nur, solange die Taste unten ist. Kommt
   das Loslassen nicht an, nimmt StyXmtr die PTT nach einer Sekunde ohne
   Lebenszeichen selbst zurück, ebenso, wenn die Verbindung abreißt, und
-  spätestens nach 120 Sekunden.
+  spätestens nach 120 Sekunden. Diese Grenze bringt das Plugin selbst mit;
+  die maximale Sendezeit aus Abschnitt 10 gilt hier nicht.
 * **PTT (latch, key)**: Der erste Druck sendet, der zweite empfängt. Sendet
   StyXmtr schon, geht ein Druck auf Empfang. Statt der 120 Sekunden gilt der
   Sendewächter von StyXmtr (10 Minuten). Fällt das Plugin oder Options+ aus,
@@ -1561,6 +1565,14 @@ Höchstleistung stärker als vorher, bei 0,768 MS/s um rund 12 dB, bei 1,344 MS/
 und darüber um rund 6 dB. Steht eine Endstufe hinter dem Pluto, prüfen Sie die
 Leistung vor dem ersten Durchgang.
 
+Danach kommt die **maximale Sendezeit** für Fußschalter, MIDI und die Konsole
+(direkt in StyXmtr), von 0 bis 10 Minuten, ab Werk 2. So lange sendet StyXmtr
+über diese Wege höchstens am Stück, egal ob Sie die Taste halten oder rastend
+tasten. Dann geht es auf Empfang, und der nächste Druck oder Tritt sendet
+wieder. Mit 0 haben diese Wege keine eigene Grenze, dann beendet nur der
+Sendewächter von StyXmtr eine Sendung nach 10 Minuten. Der gilt immer, auch für
+den PTT-Knopf. Die Einstellung wirkt sofort, ohne neu zu verbinden.
+
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
 bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim
 Senden der Vorrat aus. Jede solche Lücke reißt ein kleines Loch ins Signal, und
@@ -1655,8 +1667,9 @@ den Eingang. *Automatisch* nimmt den einen gesteckten FTDI-Adapter, sonst
 wählen oder tippen Sie die Schnittstelle (Windows `COM5`, Linux `/dev/ttyUSB1`,
 macOS `/dev/cu.usbserial-…`).
 
-*Halten* sendet, solange der Fuß auf dem Pedal steht, höchstens 120 s am
-Stück. *Rastend* wechselt mit jedem Tritt zwischen Senden und Empfang. Für
+*Halten* sendet, solange der Fuß auf dem Pedal steht. *Rastend* wechselt mit
+jedem Tritt zwischen Senden und Empfang. Beides endet spätestens nach der
+maximalen Sendezeit unter *TRX-Steuerung* (ab Werk 2 Minuten). Für
 einen Schalter mit Öffner setzen Sie *Umkehren*. Die Zeile darunter zeigt live,
 ob der Schalter offen oder gedrückt ist. Damit prüfen Sie die Verdrahtung ohne
 Pluto. Steht der Fuß beim Start oder beim Einstecken schon auf dem Pedal,

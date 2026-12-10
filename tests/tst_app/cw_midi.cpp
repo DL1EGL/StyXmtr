@@ -669,7 +669,8 @@ void TstApp::midiHoldsAndTunes() {
     QVERIFY(rig.tx);
     engine.feed(*parse({0x90, 70, 0}), t + milliseconds(1500)); // Note On with velocity 0 = release
     QVERIFY(!rig.tx && !engine.pttHeld());
-    // Release never comes: back after 120 s.
+    // Release never comes: back after the maximum transmit time (factory 120 s).
+    QCOMPARE(engine.pttMax(), std::chrono::seconds(120));
     engine.feed(*parse({0x90, 70, 127}), t + milliseconds(2000));
     engine.tick(t + milliseconds(2000) + std::chrono::seconds(119));
     QVERIFY(rig.tx);
@@ -690,14 +691,23 @@ void TstApp::midiHoldsAndTunes() {
     QVERIFY(!rig.tx);
     engine.cancelLearn();
 
-    // Latching PTT: first press transmits, second receives; release does nothing, no 120 s
-    // as with holding.
+    // Latching PTT: first press transmits, second receives; release does nothing.
+    // The same maximum transmit time as holding; 0 = none of its own.
     rig.tx = false;
     engine.bind({"ptt_toggle", {Kind::Note, 1, 71}, Mode::Button});
     t += std::chrono::seconds(200);
     engine.feed(*parse({0x90, 71, 127}), t);
     engine.feed(*parse({0x80, 71, 0}), t + milliseconds(100));
+    QVERIFY(rig.tx && !engine.pttTimedOut());
+    engine.tick(t + std::chrono::seconds(119));
     QVERIFY(rig.tx);
+    engine.tick(t + std::chrono::seconds(120));
+    QVERIFY(!rig.tx && engine.pttTimedOut());
+    t += std::chrono::seconds(130);
+    engine.setPttMax(std::chrono::seconds(0));
+    engine.feed(*parse({0x90, 71, 127}), t);
+    engine.feed(*parse({0x80, 71, 0}), t + milliseconds(100));
+    QVERIFY(rig.tx && !engine.pttTimedOut());
     engine.tick(t + std::chrono::seconds(150));
     QVERIFY(rig.tx && !engine.pttTimedOut());
     engine.feed(*parse({0x90, 71, 127}), t + std::chrono::seconds(151));

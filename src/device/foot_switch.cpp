@@ -63,7 +63,7 @@ void FootSwitchLogic::update(std::optional<bool> line, Clock::time_point now) {
             edge(down, now);
         }
     }
-    if (keyed_ && mode_ == Mode::Hold && now - keyedSince_ >= kMaxHold) {
+    if (keyed_ && maxKeyed_.count() > 0 && now - keyedSince_ >= maxKeyed_) {
         unkey();
         timedOut_ = true;
     }
@@ -92,6 +92,7 @@ void FootSwitchLogic::edge(bool down, Clock::time_point now) {
     } else if (setPtt_(true)) {
         keyed_ = true;
         keyedSince_ = now;
+        timedOut_ = false;
     }
 }
 

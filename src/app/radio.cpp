@@ -232,6 +232,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);
+    applyPttMax();
     cwKeyer_ = std::make_unique<CwKeyerInput>(*rigctldPort_);
     cwPaddle_ = std::make_unique<CwPaddleInput>(*rigctldPort_, *cwKeyer_);
     // Network buffer of the CW key to the transmit side; it only goes out on the network.

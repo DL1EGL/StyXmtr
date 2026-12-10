@@ -9,6 +9,9 @@
 // plutotrx/LogRunner and is only read here. On opening, the values are laid on
 // top of the configuration (applyStation).
 #include "app/radio.h"
+#include "app/console.h"
+#include "app/foot_switch.h"
+#include "app/midi.h"
 #include "app/settings_file.h"
 
 #include <QCoreApplication>
@@ -19,7 +22,10 @@
 #include <QRegularExpression>
 #include <QSettings>
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <string>
 #include <utility>
 
 #include "core/config.h"
@@ -217,6 +223,42 @@ void Radio::setBeaconCorrection(bool on) {
                       attempt([&] { client_->call("set_beacon_correction", {Value::boolean(on)}); });
     if (!live) {
         reconnectForSettings();
+    }
+}
+
+// -- Maximum transmit time ------------------------------------------------------
+// One value for foot switch, MIDI and console, holding and latching alike. 0 means
+// none of their own: then only the TX guard of the rig ends a transmission
+// (watchdog_s, 10 minutes). Applies at once.
+
+int Radio::pttMaxMinutes() const {
+    bool ok = false;
+    const int stored = QSettings().value(QStringLiteral("ptt/max_minutes"), kPttMaxMinutesDefault).toInt(&ok);
+    return ok ? std::clamp(stored, 0, kPttMaxMinutesLimit) : kPttMaxMinutesDefault;
+}
+
+void Radio::setPttMaxMinutes(int minutes) {
+    minutes = std::clamp(minutes, 0, kPttMaxMinutesLimit);
+    if (minutes == pttMaxMinutes()) {
+        return;
+    }
+    QSettings().setValue(QStringLiteral("ptt/max_minutes"), minutes);
+    applyPttMax();
+    Q_EMIT stationChanged();
+    log::info(kLog, minutes == 0 ? std::string("Maximale Sendezeit: keine eigene, es gilt der Sendewächter")
+                                 : "Maximale Sendezeit: " + std::to_string(minutes) + " min");
+}
+
+void Radio::applyPttMax() {
+    const std::chrono::seconds max(std::int64_t(pttMaxMinutes()) * 60);
+    if (midi_) {
+        midi_->engine().setPttMax(max);
+    }
+    if (console_) {
+        console_->engine().setPttMax(max);
+    }
+    if (footSwitch_) {
+        footSwitch_->setMaxKeyed(max);
     }
 }
 

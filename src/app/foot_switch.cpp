@@ -224,7 +224,8 @@ void FootSwitch::tick() {
         logic_.update(state < 0 ? std::nullopt : std::optional<bool>(state > 0));
     }
     if (logic_.timedOut() && !wasTimedOut) {
-        log::warning(log::kRig, "Fußschalter: PTT nach 120 s am Stück zurückgenommen");
+        log::warning(log::kRig, "Fußschalter: PTT nach " + std::to_string(logic_.maxKeyed().count()) +
+                                    " s am Stück zurückgenommen (maximale Sendezeit)");
     }
     if (logic_.keyed() != wasKeyed) {
         log::info(log::kRig, logic_.keyed() ? "Fußschalter: Senden" : "Fußschalter: Empfang");

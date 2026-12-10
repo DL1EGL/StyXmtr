@@ -274,7 +274,7 @@ All sources end in `Transmit::setPtt` or `Transmit::applyPtt` (`transmit.cpp:494
 
 **Releasing:** first the tails (end of a RADE over, CW hang time 0.8 s, roger beep; `pluto_rig_rade.cpp:142-195`, `pluto_rig_tx.cpp:572-695`), then `pttOff` (`pluto_rig_tx.cpp:483-524`) and `keyOff`: wait `ptt_tail_s` (0.05 s), `hardwaregain` to idle (−40 dB), release the PTT output, stop the watchdog, TX LO off after 250 ms (`safety.cpp:53, 228-257, 383-407`).
 
-**Safety:** watchdog with 600 s transmit time and 2 s heartbeat (`safety.cpp:437-466`, `config_defaults.json:72-73`), lease for rigctld (`rigctld.cpp:620-639, 905-910`), hold PTT at most 120 s for foot switch and MIDI. Power only rises through `setTxHardwaregainDb` (`safety.h:4-7`).
+**Safety:** watchdog with 600 s transmit time and 2 s heartbeat (`safety.cpp:437-466`, `config_defaults.json:72-73`), lease for rigctld (`rigctld.cpp:620-639, 905-910`), maximum transmit time for foot switch, MIDI and console, held or latched (0 to 10 min, factory 2, `Radio::pttMaxMinutes`). Power only rises through `setTxHardwaregainDb` (`safety.h:4-7`).
 
 ---
 

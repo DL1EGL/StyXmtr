@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 10.12.2026: Maximale Sendezeit unter TRX-Steuerung
+
+- **Was**: Unter Einstellungen > TRX-Steuerung steht nach „Höchstleistung“ der Abschnitt „Maximale Sendezeit“: eine SpinBox von 0 bis 10 mit der Einheit „min“ in `dim`, rechts die Erklärung (HintRow). Auf der PTT-Steuerung heißt die Live-Zeile des Fußschalters jetzt „nach der maximalen Sendezeit zurückgenommen“ statt „nach 120 s zurückgenommen“; die Konsolentaste zeigt nach Ablauf die eingestellte Zeit („2 min“) statt fest „120 s“.
+- **Warum**: Wunsch des Nutzers: eine gemeinsame, einstellbare Höchstdauer für Fußschalter, MIDI und Konsole, gehalten wie rastend. Vorhandene Bausteine (SpinBox wie „Kanal“ auf der PTT-Steuerung), kein neues Token.
+
 ## 09.12.2026: Hör-Meldung der Testsignale unter den Tasten
 
 - **Was**: „hört, ob die Frequenz frei ist …“ und „Nicht gesendet: …“ stehen jetzt unter den drei Testsignal-Spalten, links bündig mit Sine und höchstens so breit wie die Spalten. Rechts daneben bleibt nur die Restzeit.

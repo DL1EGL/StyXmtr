@@ -611,8 +611,9 @@ void Engine::tick(Clock::time_point now) {
     if (learning() && learnElement_ && now - learnSince_ >= kLearnWindow) {
         finishLearn();
     }
-    if (ptt_ && now - pttSince_ >= kPttMax) {
-        // At most 120 s in one go, even if the release never arrives.
+    const bool limited = pttMax_.count() > 0;
+    if (ptt_ && limited && now - pttSince_ >= pttMax_) {
+        // At most pttMax_ in one go, even if the release never arrives.
         held_.erase(
             std::remove_if(held_.begin(), held_.end(), [](const Held& h) { return h.binding.function == "ptt_hold"; }),
             held_.end());
@@ -623,6 +624,13 @@ void Engine::tick(Clock::time_point now) {
     // Latching PTT: if the rig switches off by itself (TX guard after 600 s), the
     // next press would otherwise not key but only clear the flag. Without a report
     // of transmitting after 2 s, keying counts as failed.
+    if (pttLatched_ && limited && now - latchSince_ >= pttMax_) {
+        // Latching too: the same maximum, then receive.
+        pttLatched_ = false;
+        latchSeen_ = false;
+        pttTimedOut_ = true;
+        rig_.setPtt(false);
+    }
     if (pttLatched_) {
         const bool tx = rig_.reading().tx.value_or(false);
         if (tx) {
@@ -860,8 +868,8 @@ void Engine::button(const Binding& binding, bool pressed, Clock::time_point now)
     }
     if (id == "ptt_toggle") {
         // Latching: if the rig is transmitting it goes to receive, otherwise to
-        // transmit - like the PTT button in StyXmtr. Hence also without the 120 s
-        // of the hold PTT; the rig's TX guard applies.
+        // transmit - like the PTT button in StyXmtr. The maximum transmit time
+        // counts from here, like with the hold PTT.
         // pttLatched_ first: the rig's display comes one cycle later.
         if (pttLatched_ || rig_.reading().tx.value_or(false)) {
             pttLatched_ = false;
@@ -869,6 +877,7 @@ void Engine::button(const Binding& binding, bool pressed, Clock::time_point now)
             rig_.setPtt(false);
         } else if (rig_.setPtt(true).empty()) {
             pttLatched_ = true;
+            pttTimedOut_ = false;
             latchSeen_ = false;
             latchSince_ = now;
         }
