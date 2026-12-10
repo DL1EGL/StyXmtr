@@ -53,7 +53,7 @@ target_include_directories(styxmtr_base PUBLIC src)
 # The version with pre-release tag: a beta runs for 90 days from its build date
 # (core/licensing). The build date counts from configuring - a
 # release is configured from scratch (tools/build_windows.cmd, installer).
-set(STYXMTR_PRERELEASE "b31" CACHE STRING "Vorabkennung (leer = Vollversion)")
+set(STYXMTR_PRERELEASE "b32" CACHE STRING "Vorabkennung (leer = Vollversion)")
 string(TIMESTAMP STYXMTR_BUILD_DATE "%Y-%m-%d" UTC)
 target_compile_definitions(styxmtr_base PUBLIC
     STYXMTR_VERSION="${PROJECT_VERSION}${STYXMTR_PRERELEASE}"
