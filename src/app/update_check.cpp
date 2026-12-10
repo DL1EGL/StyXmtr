@@ -70,7 +70,11 @@ QString platformSuffix() {
     return QStringLiteral("-macos-arm64.zip");
 #elif defined(__linux__)
     const QString arch = QSysInfo::currentCpuArchitecture();
-    return arch == QLatin1String("arm64") ? QStringLiteral("-linux-arm64.tar.gz") : QString();
+    if (arch == QLatin1String("arm64"))
+        return QStringLiteral("-linux-arm64.tar.gz");
+    if (arch == QLatin1String("x86_64"))
+        return QStringLiteral("-linux-x64.tar.gz");
+    return {};
 #else
     return {};
 #endif

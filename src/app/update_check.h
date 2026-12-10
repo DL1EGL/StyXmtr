@@ -7,6 +7,7 @@
 //   Windows  StyXmtr-<v>-win64-setup.exe     "Install" starts the installer
 //   macOS    StyXmtr-<v>-macos-arm64.zip     then shown in the Finder
 //   Pi       StyXmtr-<v>-linux-arm64.tar.gz  then shown in the folder
+//   Linux PC StyXmtr-<v>-linux-x64.tar.gz    then shown in the folder
 //
 // All betas are marked as pre-release on GitHub. /releases/latest does not
 // return them, so the list is fetched and the highest version taken from it.

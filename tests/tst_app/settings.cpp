@@ -1169,6 +1169,8 @@ void TstApp::updateCheckPicksNewestRelease() {
     QVERIFY(mac && mac->assetUrl == QStringLiteral("https://example.invalid/m") && mac->sha256.isEmpty());
     const auto none = app::updates::pickRelease(json, QStringLiteral("-linux-arm64.tar.gz"));
     QVERIFY(none && none->assetName.isEmpty());
+    const auto noneX64 = app::updates::pickRelease(json, QStringLiteral("-linux-x64.tar.gz"));
+    QVERIFY(noneX64 && noneX64->assetName.isEmpty());
     QVERIFY(!app::updates::pickRelease("{}", QStringLiteral("x")).has_value());
 
     // Newer than the own version: available; equally old: not.

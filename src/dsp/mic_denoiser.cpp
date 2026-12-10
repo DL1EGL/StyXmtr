@@ -34,7 +34,11 @@ const char* const kLibNames[] = {"libonnxruntime.dylib", "libonnxruntime.1.32.0.
 const char* const kPlatformDir = "osx-arm64";
 #else
 const char* const kLibNames[] = {"libonnxruntime.so", "libonnxruntime.so.1"};
+#if defined(__x86_64__)
+const char* const kPlatformDir = "linux-x64";
+#else
 const char* const kPlatformDir = "linux-arm64";
+#endif
 #endif
 
 std::vector<fs::path> candidates() {
