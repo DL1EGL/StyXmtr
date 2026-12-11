@@ -1,4 +1,5 @@
 // tst_app: Layout 2, the S-meter and the manual screenshots.
+#include <QRegularExpression>
 #include "tst_app.h"
 
 // Layout 2 (requested by a user): exactly one display at the top, below it the control
@@ -427,7 +428,9 @@ void TstApp::layoutTwo() {
         QVERIFY(ifTrace != nullptr);
         QTRY_VERIFY(ifTrace->property("passFrom").toDouble() >= 0.0);
         QVERIFY(ifTrace->property("passTo").toDouble() > ifTrace->property("passFrom").toDouble());
-        // AF: the dashed 1 kHz line only in the view "Spectrum".
+        // AF: the dashed 1 kHz line only in the view "Spectrum", without a binding
+        // loop (marker once read the Trace's own view, which shares its signal).
+        QTest::failOnWarning(QRegularExpression(QStringLiteral("Binding loop")));
         {
             QQuickItem* af = findItem(dv, QStringLiteral("detailAudioTrace"));
             QVERIFY(af != nullptr);

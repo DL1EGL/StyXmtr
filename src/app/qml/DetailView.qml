@@ -113,7 +113,9 @@ RowLayout {
                 frame: (half.isIf ? root.view.if_seq : root.view.audio_seq) ?? -1
                 // AF: the 1 kHz line dashed, only in the view "Spectrum" (requested by
                 // the author, 11 Dec 2026), as a reference for the tone height.
-                marker: half.isIf ? 0.5 : view === "spectrum" ? 1000 / half.dataSpan : -1
+                // From the store, not from the own `view`: all properties of Trace share
+                // one change signal, so writing marker re-ran this binding (binding loop).
+                marker: half.isIf ? 0.5 : store.audioView === "spectrum" ? 1000 / half.dataSpan : -1
                 markerDashed: !half.isIf
                 // The VFO line red, the filter (FIL 0 to FIL 3) from start to end
                 // dashed red with a light area in between.
