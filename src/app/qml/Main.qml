@@ -387,6 +387,9 @@ ApplicationWindow {
     // In "Klassisch" everything is visible as before; the states stay remembered.
     readonly property bool grouped: Theme.store.sidebarStyle === "groups"
     function groupShown(open) { return !grouped || open }
+    // Above each group header (except Instrumente): what the half-gap spacer of
+    // "Klassisch" adds, so that closed groups stand evenly spaced.
+    readonly property real groupGap: halfGap + rightColumn.spacing
     Settings {
         id: sidebarGroups
         category: "ui/sidebarGroups"
@@ -1689,15 +1692,18 @@ ApplicationWindow {
                         }
                     }
                     // Half a button height of spacing.
-                    Item { implicitHeight: window.halfGap }
+                    // With groups each header brings its own spacing (groupGap).
+                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
                     // Band and mode, below them one button height of spacing to the VFO block.
                     // Side by side in two equally wide columns like VFO A / A = B, the
                     // label above.
                     GroupToggle {
                         objectName: "groupBandMode"
                         visible: window.grouped
-                        // 6 px to the group below it, like the button rows.
-                        Layout.bottomMargin: -4
+                        // The same spacing above every header, open or closed groups alike;
+                        // 6 px to its open group, like the button rows.
+                        Layout.topMargin: window.groupGap
+                        Layout.bottomMargin: open ? -4 : 0
                         title: "Band/Mode"
                         open: sidebarGroups.bandMode
                         onOpenToggled: o => sidebarGroups.bandMode = o
@@ -1796,8 +1802,10 @@ ApplicationWindow {
                     GroupToggle {
                         objectName: "groupReceive"
                         visible: window.grouped
-                        // 6 px to the group below it, like the button rows.
-                        Layout.bottomMargin: -4
+                        // The same spacing above every header, open or closed groups alike;
+                        // 6 px to its open group, like the button rows.
+                        Layout.topMargin: window.groupGap
+                        Layout.bottomMargin: open ? -4 : 0
                         title: qsTr("Empfang")
                         open: sidebarGroups.receive
                         onOpenToggled: o => sidebarGroups.receive = o
@@ -1946,12 +1954,15 @@ ApplicationWindow {
                             onMoved: v => window.radio.setRx("squelch", Math.round(v))
                         }
                     }
-                    Item { implicitHeight: window.halfGap }
+                    // With groups each header brings its own spacing (groupGap).
+                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
                     GroupToggle {
                         objectName: "groupVfo"
                         visible: window.grouped
-                        // 6 px to the group below it, like the button rows.
-                        Layout.bottomMargin: -4
+                        // The same spacing above every header, open or closed groups alike;
+                        // 6 px to its open group, like the button rows.
+                        Layout.topMargin: window.groupGap
+                        Layout.bottomMargin: open ? -4 : 0
                         title: "VFO"
                         open: sidebarGroups.vfo
                         onOpenToggled: o => sidebarGroups.vfo = o
@@ -1963,7 +1974,8 @@ ApplicationWindow {
                         radio: window.radio
                         autoVfoText: window.autoVfoText()
                     }
-                    Item { implicitHeight: window.halfGap }
+                    // With groups each header brings its own spacing (groupGap).
+                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
                     // Switch AF set, above AF and MIC: the devices of the sets are
                     // under Settings > Audio. The selected set is highlighted like
                     // VFO A; not checkable, so that a second click on the active set
@@ -1971,8 +1983,10 @@ ApplicationWindow {
                     GroupToggle {
                         objectName: "groupAudio"
                         visible: window.grouped
-                        // 6 px to the group below it, like the button rows.
-                        Layout.bottomMargin: -4
+                        // The same spacing above every header, open or closed groups alike;
+                        // 6 px to its open group, like the button rows.
+                        Layout.topMargin: window.groupGap
+                        Layout.bottomMargin: open ? -4 : 0
                         title: "Audio"
                         open: sidebarGroups.audio
                         onOpenToggled: o => sidebarGroups.audio = o
@@ -2081,8 +2095,10 @@ ApplicationWindow {
                     GroupToggle {
                         objectName: "groupTransmit"
                         visible: window.grouped
-                        // 6 px to the group below it, like the button rows.
-                        Layout.bottomMargin: -4
+                        // The same spacing above every header, open or closed groups alike;
+                        // 6 px to its open group, like the button rows.
+                        Layout.topMargin: window.groupGap
+                        Layout.bottomMargin: open ? -4 : 0
                         title: "Transmit"
                         open: sidebarGroups.transmit
                         onOpenToggled: o => sidebarGroups.transmit = o

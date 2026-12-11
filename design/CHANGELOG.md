@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Pegelanzeigen einheitlich, „Durchgehend“ als Strich
+
+- **Was**: „Segmente fein“ teilt jeden Balken gleich: 4 px Kästchen, 1 px Lücke. „Durchgehend“ zeigt die Farbzonen gedimmt als Hintergrund ohne jede Teilung, darauf läuft ein einzelner 2-px-Strich mit dem Pegel; der Spitzenwert ist ein dünnerer, halb heller Strich.
+- **Warum**: Rückmeldung des Nutzers: Die Teilung war je Anzeige verschieden (6, 5 und 4 px), und „Durchgehend“ zeigte noch Unterteilungen. Kein neues Token.
+
+## 11.12.2026: Gleiche Abstände zwischen geschlossenen Gruppen
+
+- **Was**: Über jeder Gruppenüberschrift (außer Instrumente) steht derselbe Abstand `groupGap` (halber Abstand + 10). Die Abstandshalter der klassischen Ansicht entfallen bei „Gruppen“.
+- **Warum**: Rückmeldung des Nutzers zu b36: Mit allen Gruppen zu standen die Überschriften ungleich weit auseinander (22, 6, 18, 18, 6 px). Kein neues Token.
+
 ## 11.12.2026: Rechte Spalte in Gruppen
 
 - **Was**: Neue Auswahl „Rechte Spalte“ unter Darstellung: „Klassisch“ (ab Werk, wie bisher) oder „Gruppen“. Bei Gruppen klappen Überschriften mit ▾/▸ die Teile Instrumente, Band/Mode, Empfang, VFO, Audio und Transmit einzeln auf und zu; der Zustand bleibt gespeichert. Neuer Baustein GroupToggle (K11a).

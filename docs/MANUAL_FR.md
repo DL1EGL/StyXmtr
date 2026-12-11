@@ -319,9 +319,7 @@ RX, TX et État au-dessus, alignés à gauche. Avec *Alternance RX/TX*, vous ne
 voyez que RX en réception et que TX en émission ; État reste toujours.
 L'emplacement a la hauteur du plus grand des deux groupes, pour que rien ne
 saute en dessous. **Indicateurs de niveau** vaut pour toutes les barres, le
-vumètre d'Audio compris. *Segments fins* affiche environ deux fois plus de cases, toutes de même largeur,
-qu'avant, *Continue* trace la mesure au pixel près sur les zones de couleur,
-avec de fins traits pour l'échelle. **Inertie des indicateurs** calme les
+vumètre d'Audio compris. *Segments fins* divise toutes les barres de la même façon, en cases étroites de 4 px. *Continue* montre les zones de couleur sans division comme fond, et un seul trait y suit le niveau. **Inertie des indicateurs** calme les
 barres. *Aucune* affiche chaque mesure aussitôt ; c'est le réglage d'usine.
 *Moyenne* monte aussitôt et redescend en 300 ms environ, à peu près comme un
 vumètre. *Forte* monte en 100 ms environ et redescend en 1,5 s environ. Le

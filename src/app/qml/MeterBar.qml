@@ -1,9 +1,8 @@
 // The bar of every level display: the instruments (Meter.qml) and the VU meter
 // in Audio. Settings > Darstellung chooses for all of them at once:
-//   meterStyle   "fine": about twice as many boxes as scale steps, all of the
-//                same whole-pixel width with a 1 px gap;
-//                "continuous": the colour zones without gaps, the deflection to
-//                the pixel, thin scale marks at the step edges.
+//   meterStyle   "fine": boxes of 4 px with a 1 px gap, the same in every bar;
+//                "continuous": the colour zones dimmed as background without
+//                any division, a single line runs with the reading.
 //   meterInertia "off": every reading as it comes; "mid": rises at once, falls
 //                in about 300 ms; "strong": rises in about 100 ms, falls in
 //                about 1.5 s. Peak hold always follows the raw reading.
@@ -30,11 +29,11 @@ Item {
     readonly property bool continuous: Theme.store.meterStyle === "continuous"
     readonly property string inertiaMode: inertia ? Theme.store.meterInertia : "off"
     readonly property real length: vertical ? height : width
-    // Counting unit: a box, or a pixel when continuous. Fine: a box with its gap
-    // takes a whole number of pixels near the length of half a scale step, so
-    // every box is equally wide (alternating 5 and 6 px looked uneven); as many
-    // as fit, the rest (less than one pitch) stays empty at the end.
-    readonly property int pitch: Math.max(3, Math.round((length + 1) / (segments * 2)))
+    // Counting unit: a box, or a pixel when continuous. Fine: every bar has the
+    // same division, a box of 4 px and a 1 px gap, whatever its scale steps
+    // (12, 15 or 20 gave 6, 5 and 4 px and looked different); as many as fit,
+    // the rest (less than one pitch) stays empty at the end.
+    readonly property int pitch: 5
     readonly property int boxes: continuous ? Math.max(1, Math.round(length))
                                             : Math.max(segments, Math.floor((length + 1) / pitch))
     property real smoothed: 0
@@ -94,7 +93,8 @@ Item {
     }
 
     // -- Continuous ------------------------------------------------------------
-    // The zones dimmed, above them the same zones bright up to the deflection.
+    // The zones dimmed as background, without division; on them a single line of
+    // 2 px runs with the reading, in the colour of its zone.
     Repeater {
         model: root.continuous ? root.segments : 0
         delegate: Rectangle {
@@ -107,46 +107,24 @@ Item {
             opacity: 0.25
         }
     }
-    Item {
-        id: fill
-        objectName: "meterFill"
-        visible: root.continuous
-        clip: true
-        x: 0
-        y: root.vertical ? root.height - height : 0
-        width: root.vertical ? root.width : root.litCount
-        height: root.vertical ? root.litCount : root.height
-        Repeater {
-            model: root.continuous ? root.segments : 0
-            delegate: Rectangle {
-                required property int index
-                readonly property real from: root.zoneFrom(index)
-                readonly property real size: root.zoneFrom(index + 1) - from
-                // In bar coordinates; the clip grows from the start of the bar.
-                x: root.pieceX(from)
-                y: root.pieceY(from, size) - fill.y
-                width: root.pieceW(size); height: root.pieceH(size)
-                color: root.zoneColor(index)
-            }
-        }
-    }
-    // Scale marks at the step edges.
-    Repeater {
-        model: root.continuous ? root.segments - 1 : 0
-        delegate: Rectangle {
-            required property int index
-            readonly property real from: root.zoneFrom(index + 1)
-            x: root.pieceX(from); y: root.pieceY(from, 1)
-            width: root.pieceW(1); height: root.pieceH(1)
-            color: Theme.window
-        }
-    }
-    // Peak hold: a bright 2 px mark.
+    function zoneAt(px) { return Math.min(segments - 1, Math.floor(px * segments / Math.max(1, length))) }
     Rectangle {
-        readonly property real from: Math.max(0, Math.min(root.length, peak.held) - 2)
-        visible: root.continuous && root.peakHold && peak.held > 0
+        id: level
+        objectName: "meterLine"
+        readonly property real from: Math.max(0, Math.min(root.length, root.litCount) - 2)
+        visible: root.continuous && root.shown >= 0
         x: root.pieceX(from); y: root.pieceY(from, 2)
         width: root.pieceW(2); height: root.pieceH(2)
-        color: root.zoneColor(Math.min(root.segments - 1, Math.floor(from * root.segments / Math.max(1, root.length))))
+        color: root.zoneColor(root.zoneAt(from))
+    }
+    // Peak hold: a thinner, half-bright line, so that it is not taken for the reading.
+    Rectangle {
+        objectName: "meterPeakLine"
+        readonly property real from: Math.max(0, Math.min(root.length, peak.held) - 1)
+        visible: root.continuous && root.peakHold && peak.held > root.litCount
+        x: root.pieceX(from); y: root.pieceY(from, 1)
+        width: root.pieceW(1); height: root.pieceH(1)
+        color: root.zoneColor(root.zoneAt(from))
+        opacity: 0.6
     }
 }

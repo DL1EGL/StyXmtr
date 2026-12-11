@@ -312,9 +312,7 @@ mette RX, TX e Stato sopra come titoli a sinistra. Con *Cambio gruppo RX/TX*
 vedete solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo
 spazio è alto quanto il maggiore dei due gruppi, così sotto non salta niente.
 **Indicatori di livello** vale per tutte le barre, compreso il VU meter in
-Audio. *Segmenti fini* mostra circa il doppio delle caselle, tutte della stessa larghezza, di prima, *Continua*
-disegna la lettura al pixel sopra le zone di colore, con sottili tacche per la
-scala. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
+Audio. *Segmenti fini* divide tutte le barre allo stesso modo, in caselle strette di 4 px. *Continua* mostra le zone di colore senza divisione come sfondo, e un solo tratto segue il livello. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
 ogni lettura; è l'impostazione di fabbrica. *Media* sale subito e scende in
 circa 300 ms, più o meno come un VU meter. *Forte* sale in circa 100 ms e
 scende in circa 1,5 s. Il segno di picco segue sempre il valore reale. PTT, RF

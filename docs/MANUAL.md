@@ -298,8 +298,7 @@ default. *Group names on* puts RX, TX and Status above them as headings on the
 left. With *Switch groups RX/TX* you see only RX while receiving and only TX
 while transmitting, and Status always stays. The space is as tall as the
 larger of the two groups, so nothing below jumps. **Level meters** applies to
-every bar, the VU meter in Audio included. *Fine segments* shows about twice as many boxes, all of the same width, as before, *Continuous* draws the reading to the pixel across the colour
-zones, with thin marks for the scale. **Level meter inertia** calms the bars.
+every bar, the VU meter in Audio included. *Fine segments* divides every bar alike, into narrow 4 px boxes. *Continuous* shows the colour zones undivided as a background, and a single line runs along with the level. **Level meter inertia** calms the bars.
 *None* shows every reading at once; that is the default. *Medium* rises at
 once and falls in about 300 ms, much like a VU meter. *Strong* rises in about
 100 ms and falls in about 1.5 s. The peak mark always follows the real value.

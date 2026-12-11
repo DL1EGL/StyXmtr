@@ -310,9 +310,7 @@ Estado encima, alineados a la izquierda. Con *Cambio de grupo RX/TX* ve solo
 RX al recibir y solo TX al transmitir; Estado se queda siempre. El espacio es
 tan alto como el mayor de los dos grupos, para que nada salte debajo.
 **Medidores de nivel** vale para todas las barras, también para el vúmetro de
-Audio. *Segmentos finos* muestra aproximadamente el doble de casillas, todas del mismo ancho, que antes, *Continua*
-dibuja la lectura al píxel sobre las zonas de color, con rayas finas para la
-escala. **Inercia de los medidores** calma las barras. *Sin* muestra cada
+Audio. *Segmentos finos* divide todas las barras por igual, en casillas estrechas de 4 px. *Continua* muestra las zonas de color sin división como fondo, y sobre ellas una sola raya sigue al nivel. **Inercia de los medidores** calma las barras. *Sin* muestra cada
 lectura al instante; es el ajuste de fábrica. *Media* sube al instante y baja
 en unos 300 ms, más o menos como un vúmetro. *Fuerte* sube en unos 100 ms y
 baja en unos 1,5 s. La marca de pico sigue siempre el valor real. PTT, RF y

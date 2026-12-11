@@ -1691,7 +1691,9 @@ void TstApp::mainWindowInstruments() {
         QVERIFY(poBar != nullptr);
         const int boxes = po->property("boxes").toInt();
         const int pitch = poBar->property("pitch").toInt();
-        QVERIFY2(boxes >= 20 && boxes <= 28, qPrintable(QString::number(boxes)));
+        // The same division in every bar: 4 px box, 1 px gap.
+        QCOMPARE(pitch, 5);
+        QCOMPARE(boxes, int((poBar->width() + 1) / 5));
         QVERIFY(boxes * pitch <= poBar->width() + 1 && (boxes + 1) * pitch > poBar->width() + 1);
         // Every box equally wide (the 2 px peak mark is no box).
         int equal = 0;
@@ -1798,6 +1800,20 @@ void TstApp::mainWindowInstrumentGroups() {
     QTRY_COMPARE(po->property("boxes").toInt(), qRound(bar->width()));
     const double share = po->property("fraction").toDouble();
     QVERIFY(std::abs(po->property("litCount").toInt() - share * bar->width()) <= 1.0);
+    // No division: no boxes, no scale marks; a single 2 px line at the reading.
+    auto* line = bar->findChild<QQuickItem*>(QStringLiteral("meterLine"));
+    QVERIFY(line != nullptr);
+    QTRY_VERIFY(line->isVisible());
+    QCOMPARE(line->width(), 2.0);
+    QVERIFY(std::abs(line->x() + 2 - po->property("litCount").toInt()) <= 1.0);
+    int narrow = 0;
+    for (QQuickItem* child : bar->childItems()) {
+        if (child->isVisible() && child != line && child->width() < 2.5 && child->height() == bar->height()
+            && child->objectName() != QStringLiteral("meterPeakLine")) {
+            ++narrow;
+        }
+    }
+    QCOMPARE(narrow, 0);
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));
         QVERIFY(column != nullptr);
@@ -1985,6 +2001,24 @@ void TstApp::mainWindowSidebarGroups() {
         }
         QVERIFY(item(toggle)->isVisible());
         QVERIFY(item(toggle)->property("text").toString().startsWith(QStringLiteral("▸")));
+    }
+    // All closed: the headers stand evenly spaced (b36 had uneven gaps).
+    {
+        QString gapText;
+        const auto even = [&] {
+            QList<qreal> gaps;
+            for (int i = 1; i < toggles.size(); ++i) {
+                gaps << sceneRect(item(toggles[i])).top() - sceneRect(item(toggles[i - 1])).bottom();
+            }
+            gapText.clear();
+            bool ok = true;
+            for (const qreal gap : gaps) {
+                gapText += QString::number(gap) + QLatin1Char(' ');
+                ok = ok && std::abs(gap - gaps.first()) < 0.5;
+            }
+            return ok;
+        };
+        QTRY_VERIFY2(even(), qPrintable(gapText));
     }
     // "Klassisch" shows everything even with closed groups.
     QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));

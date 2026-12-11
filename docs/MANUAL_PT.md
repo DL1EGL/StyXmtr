@@ -301,8 +301,7 @@ título; é a definição de fábrica. *Nomes de grupo ligados* coloca RX, TX e
 Estado por cima, à esquerda. Com *Alternar grupo RX/TX* vê só RX na receção e
 só TX na emissão; Estado fica sempre. O espaço tem a altura do maior dos dois
 grupos, para que nada salte por baixo. **Indicadores de nível** vale para
-todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* mostra cerca do dobro das casas de antes, todas da mesma largura, *Contínua* desenha a leitura ao píxel sobre as zonas
-de cor, com traços finos para a escala. **Inércia dos indicadores** acalma as
+todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* divide todas as barras da mesma forma, em casas estreitas de 4 px. *Contínua* mostra as zonas de cor sem divisão como fundo, e um único traço acompanha o nível. **Inércia dos indicadores** acalma as
 barras. *Sem* mostra cada leitura de imediato; é a definição de fábrica.
 *Média* sobe de imediato e desce em cerca de 300 ms, mais ou menos como um VU
 meter. *Forte* sobe em cerca de 100 ms e desce em cerca de 1,5 s. A marca de

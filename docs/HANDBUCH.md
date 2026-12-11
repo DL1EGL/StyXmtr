@@ -308,9 +308,7 @@ und Status links als Überschrift darüber. Bei *Gruppenwechsel RX/TX* sehen Sie
 beim Empfang nur RX und beim Senden nur TX, Status bleibt immer stehen. Der
 Platz ist dabei so hoch wie die größere der beiden Gruppen, damit darunter
 nichts springt. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
-im Bereich Audio. *Segmente fein* zeigt etwa doppelt so viele gleich breite Kästchen wie früher,
-*Durchgehend* zeichnet den Ausschlag pixelgenau über die Farbzonen, dünne
-Striche markieren die Skala. **Trägheit der Pegelanzeigen** beruhigt die
+im Bereich Audio. *Segmente fein* teilt jeden Balken gleich, in schmale Kästchen von 4 px. *Durchgehend* zeigt die Farbzonen ohne Teilung als Hintergrund, darauf läuft ein einzelner Strich mit dem Pegel mit. **Trägheit der Pegelanzeigen** beruhigt die
 Balken. *Ohne* zeigt jeden Messwert sofort, das ist ab Werk eingestellt.
 *Mittel* steigt sofort und fällt in etwa 300 ms, ungefähr wie ein VU-Meter.
 *Stark* steigt in etwa 100 ms und fällt in etwa 1,5 s. Die Spitzenanzeige
