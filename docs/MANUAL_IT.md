@@ -546,7 +546,7 @@ ricezione. Due linee rosse tratteggiate segnano inizio e fine del filtro scelto
 (FIL 0 a FIL 3), e la zona tra di esse è leggermente schiarita. La cascata
 grande mostra solo la linea del VFO.
 
-Se la metà destra è su *Spectrum*, una linea rossa tratteggiata segna
+Se la metà destra è su *Spectrum*, una linea tratteggiata del colore delle linee verticali del bandscope segna
 1 kHz. Così stimate l'altezza del tono a colpo d'occhio, per esempio quando vi
 sintonizzate su un radiofaro. Le altre viste non mostrano la linea.
 

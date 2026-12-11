@@ -543,7 +543,7 @@ die Empfangsfrequenz. Zwei rot gestrichelte Linien markieren Anfang und Ende
 des gewählten Filters (FIL 0 bis FIL 3), der Bereich dazwischen ist leicht
 aufgehellt. Der große Wasserfall zeigt nur die VFO-Linie.
 
-Steht die rechte Hälfte auf *Spectrum*, zeigt eine rot gestrichelte Linie
+Steht die rechte Hälfte auf *Spectrum*, zeigt eine gestrichelte Linie im Farbton der senkrechten Linien im Bandscope
 1 kHz an. So schätzen Sie die Tonhöhe auf einen Blick ab, etwa beim
 Einpfeifen auf eine Bake. In den anderen Ansichten fehlt die Linie.
 

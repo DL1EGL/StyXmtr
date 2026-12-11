@@ -529,7 +529,7 @@ receção. Duas linhas vermelhas tracejadas marcam o início e o fim do filtro
 escolhido (FIL 0 a FIL 3), e a zona entre elas aparece ligeiramente clareada.
 A cascata grande mostra só a linha do VFO.
 
-Com a metade direita em *Spectrum*, uma linha vermelha tracejada marca
+Com a metade direita em *Spectrum*, uma linha tracejada da cor das linhas verticais do bandscope marca
 1 kHz. Assim avalia a altura do tom num relance, por exemplo ao sintonizar
 uma baliza. As outras vistas não mostram a linha.
 

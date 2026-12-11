@@ -562,7 +562,7 @@ réception. Deux lignes rouges en pointillé marquent le début et la fin du
 filtre choisi (FIL 0 à FIL 3), et la zone entre elles est légèrement éclaircie.
 La grande cascade ne montre que la ligne du VFO.
 
-Quand la moitié droite est sur *Spectrum*, une ligne rouge en pointillés
+Quand la moitié droite est sur *Spectrum*, une ligne en pointillés de la teinte des lignes verticales du bandscope
 marque 1 kHz. Vous estimez ainsi la hauteur du son d'un coup d'œil, par
 exemple en vous calant sur une balise. Les autres vues n'affichent pas la
 ligne.

@@ -542,7 +542,7 @@ recepción. Dos líneas rojas discontinuas marcan el inicio y el final del filtr
 elegido (FIL 0 a FIL 3), y la zona entre ellas aparece algo aclarada. La
 cascada grande muestra solo la línea del VFO.
 
-Si la mitad derecha está en *Spectrum*, una línea roja discontinua marca
+Si la mitad derecha está en *Spectrum*, una línea discontinua del tono de las líneas verticales del bandscope marca
 1 kHz. Así estima el tono de un vistazo, por ejemplo al ajustarse a una
 baliza. Las demás vistas no muestran la línea.
 

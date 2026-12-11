@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: 1-kHz-Linie in der Farbe der Skalenlinien
+
+- **Was**: Die gestrichelte 1-kHz-Linie im NF-Spektrum der Detailansicht hat den Farbton der senkrechten Linien im Bandscope (`scaleLine`, `#3c4b64`) statt Rot (`vfoMarker`).
+- **Warum**: Wunsch des Nutzers; Rot steht für VFO und Filterkanten. Vorhandenes Token.
+
 ## 11.12.2026: Layout 2: Fenster wächst, wenn ein Bereich nicht passt
 
 - **Was**: In Layout 2 wird das Hauptfenster höher, wenn eine geöffnete Anzeige oben samt Knopfleiste Audio bis Voice-Keyer (und 150 px Bedienung) oder ein geöffneter Bereich unten nicht hineinpasst. Höchstens bis zur Bildschirmhöhe, nur als normales Fenster, nie kleiner.

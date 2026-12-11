@@ -527,7 +527,7 @@ Two dashed red lines mark where the selected filter (FIL 0 to FIL 3) starts
 and ends, and the area between them is slightly lightened. The large waterfall
 shows only the VFO line.
 
-When the right half is set to *Spectrum*, a dashed red line marks 1 kHz.
+When the right half is set to *Spectrum*, a dashed line in the shade of the vertical lines in the band scope marks 1 kHz.
 That lets you judge the pitch at a glance, for example when zero-beating a
 beacon. The other views do not show the line.
 
