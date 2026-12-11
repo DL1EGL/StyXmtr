@@ -1523,12 +1523,11 @@ chiusura: *Applica* mantiene la modifica, *Scarta* ripristina lo stato
 dell'apertura.
 
 In **Aspetto** sceglie il tema (scuro, chiaro o come il sistema) e la lingua,
-che cambia subito. Tutti i numeri la seguono, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Si aggiungono le righe per gli spot DX sopra la cascata, la
-sua altezza.
+che cambia subito. Tutti i numeri la seguono, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
 Stabilisce anche quali modi offre l'elenco **Modo** nella barra laterale.
 I modi deselezionati spariscono solo lì; via MIDI e rigctld restano
 disponibili. Il modo attuale resta sempre nell'elenco.
-Lì sceglie anche il layout (paragrafo 4.5).
+In **Finestra principale** sceglie **Layout 1** o **Layout 2**. Layout 1 mette tutte le aree una sotto l'altra. Layout 2 mostra in alto, sotto la cascata, una visualizzazione e sotto i comandi; altro al paragrafo 4.5.
 
 Quando il puntatore del mouse è sopra il bandscope grande, StyXmtr mostra
 accanto la frequenza su cui un clic sintonizzerebbe. In **Frequenza al
@@ -1538,8 +1537,7 @@ o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
 10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
 all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
-Sotto seguono **Strumenti**, **Indicatori di livello** e **Inerzia degli
-indicatori**. La sezione 4.2 spiega cosa fanno.
+Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno gli ultimi tre.
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
 **F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue.
@@ -1547,7 +1545,7 @@ Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destr
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
 cade il PTT.
 
-**Colonna destra** stabilisce l'aspetto della colonna a destra della
+**Disposizione** stabilisce l'aspetto della colonna a destra della
 cascata. *Classica* mostra tutto impilato, come prima; è l'impostazione di
 fabbrica. Con *Gruppi* ogni parte riceve un titolo con ▾ o ▸: Strumenti,
 Band/Mode, Ricezione (da Filter a SQL), VFO (dall'inserimento della frequenza ad

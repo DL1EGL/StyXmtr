@@ -1527,12 +1527,11 @@ alguna desde que abrió la ventana, StyXmtr también pregunta al cerrar:
 *Aplicar* conserva el cambio, *Descartar* restablece el estado de la apertura.
 
 En **Apariencia** elige el diseño (oscuro, claro o como el sistema) y el
-idioma, que cambia al instante. Todos los números se rigen por él, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Además están las filas para anuncios DX sobre
-la cascada y su altura.
+idioma, que cambia al instante. Todos los números se rigen por él, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 Además decide qué modos ofrece la lista **Modo** de la barra lateral. Los
 modos desmarcados solo desaparecen ahí; por MIDI y rigctld siguen
 disponibles. El modo actual siempre permanece en la lista.
-Ahí elige también el diseño (apartado 4.5).
+En **Ventana principal** elige **Layout 1** o **Layout 2**. Layout 1 pone todas las áreas una debajo de otra. Layout 2 muestra arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5.
 
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
 su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el
@@ -1542,8 +1541,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Debajo vienen **Medidores**, **Medidores de nivel** e **Inercia de los
-medidores**. La sección 4.2 explica qué hacen.
+Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen los tres últimos.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
 **F11** la activa y desactiva en cualquier momento, y la casilla la sigue. Como
@@ -1551,7 +1549,7 @@ en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
 el PTT.
 
-**Columna derecha** decide el aspecto de la columna a la derecha de la
+**Disposición** decide el aspecto de la columna a la derecha de la
 cascada. *Clásica* lo muestra todo apilado, como hasta ahora; es el valor de
 fábrica. Con *Grupos* cada parte recibe un título con ▾ o ▸: Medidores,
 Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta

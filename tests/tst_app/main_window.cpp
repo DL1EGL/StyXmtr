@@ -1,6 +1,7 @@
 // tst_app: The main window: loads without warnings, and its controls work.
 #include <QDir>
 #include <QFile>
+#include <QFont>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "tst_app.h"
@@ -2014,7 +2015,7 @@ void TstApp::mainWindowSidebarGroups() {
             bool ok = true;
             for (const qreal gap : gaps) {
                 gapText += QString::number(gap) + QLatin1Char(' ');
-                ok = ok && std::abs(gap - gaps.first()) < 0.5;
+                ok = ok && std::abs(gap - 6) < 0.5; // the gap between two button rows
             }
             return ok;
         };
@@ -2033,6 +2034,13 @@ void TstApp::mainWindowSidebarGroups() {
             QTRY_VERIFY2(findItem(window->contentItem(), m)->isVisible(), qPrintable(m));
         }
     }
+    // Every header except Instrumente as high as a button.
+    for (const char* name : {"groupBandMode", "groupReceive", "groupVfo", "groupAudio", "groupTransmit"}) {
+        QVERIFY2(qRound(item(name)->height()) == qRound(item("rxTxButton")->implicitHeight()), name);
+    }
+    QVERIFY(item("groupInstruments")->height() < item("rxTxButton")->implicitHeight());
+    // Open: 6 px from the area before to the next header as well.
+    QTRY_COMPARE(qRound(sceneRect(item("groupTransmit")).top() - sceneRect(item("muteRow")).bottom()), 6);
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         QVERIFY(QMetaObject::invokeMethod(item("groupVfo"), "clicked"));
         QTest::qWait(200);
@@ -3085,6 +3093,37 @@ void TstApp::mainWindowSettingsTrxControl() {
             QTRY_VERIFY(!enabled->property("checked").toBool());
             QVERIFY(!QSettings().contains(QStringLiteral("cw/keyer_port")));
             QVERIFY(!QSettings().contains(QStringLiteral("cw/paddle_port")));
+        }
+        // Darstellung: Farbdesign as a selection, three headings, all selections 200 wide,
+        // Layout only "Layout 1" and "Layout 2" (requested by the author, 11 Dec 2026).
+        tabs->setProperty("currentIndex", 0);
+        {
+            QQuickItem* page = findItem(window->contentItem(), QStringLiteral("appearancePage"));
+            QVERIFY(page != nullptr);
+            QTRY_VERIFY(page->isVisible());
+            for (const char* name : {"bandscopeHeading", "sidebarHeading", "mainWindowHeading"}) {
+                QQuickItem* heading = findItem(page, QString::fromLatin1(name));
+                QVERIFY2(heading != nullptr && heading->isVisible(), name);
+                QVERIFY(heading->property("font").value<QFont>().bold());
+            }
+            QCOMPARE(findItem(page, QStringLiteral("bandscopeHeading"))->property("text").toString(), QStringLiteral("Bandscope"));
+            for (const char* name : {"themeBox", "languageBox", "spotRowsBox", "pointerStepBox", "sidebarStyleBox",
+                                     "instrumentGroupsBox", "meterStyleBox", "meterInertiaBox", "layoutBox"}) {
+                QQuickItem* box = findItem(page, QString::fromLatin1(name));
+                QVERIFY2(box != nullptr, name);
+                if (QByteArray(name) != "spotRowsBox") {
+                    QVERIFY2(qRound(box->width()) == 200, qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
+                }
+            }
+            QQuickItem* layoutBox = findItem(page, QStringLiteral("layoutBox"));
+            QCOMPARE(layoutBox->property("model").toStringList(), (QStringList{QStringLiteral("Layout 1"), QStringLiteral("Layout 2")}));
+            QQuickItem* themeBox = findItem(page, QStringLiteral("themeBox"));
+            QCOMPARE(themeBox->property("count").toInt(), 3);
+            QVERIFY(findItem(page, QStringLiteral("theme_dunkel")) == nullptr); // no radio buttons any more
+            if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+                QTest::qWait(200);
+                page->window()->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT") + QStringLiteral("/settings_display.png"));
+            }
         }
         // Audio: every page scrolls, with the wide bar of the main window.
         tabs->setProperty("currentIndex", 1);

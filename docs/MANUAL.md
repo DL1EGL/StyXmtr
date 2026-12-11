@@ -1483,12 +1483,11 @@ opening the window, StyXmtr asks as well when you close it: *Apply* keeps the
 change, *Discard* restores the state from when you opened the window.
 
 Under **Appearance** you choose the design (dark, light or like the system)
-and the language, which changes immediately. All numbers follow it as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Then come the rows for DX spots
-above the waterfall and its height.
+and the language, which changes immediately. All numbers follow it as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 You also decide which modes the **Mode** list in the side bar offers.
 Unchecked modes only disappear there; they stay available via MIDI and
 rigctld. The current mode always stays in the list.
-This is also where you choose the layout (section 4.5).
+Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks all areas one below the other. Layout 2 shows one display at the top below the waterfall and the controls below it; section 4.5 has more.
 
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**
@@ -1497,15 +1496,14 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Below it come **Meters**, **Level meters** and **Level meter inertia**.
-Section 4.2 explains what they do.
+Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what the last three do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
 switches it on and off at any time, and the check box follows it. Since full
 screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
-**Right column** decides how the column to the right of the waterfall looks.
+**Arrangement** decides how the column to the right of the waterfall looks.
 *Classic* shows everything stacked, as before; that is the default. With
 *Groups* each part gets a heading with ▾ or ▸: Meters, Band/Mode, Receive
 (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic

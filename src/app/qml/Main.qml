@@ -387,9 +387,10 @@ ApplicationWindow {
     // In "Klassisch" everything is visible as before; the states stay remembered.
     readonly property bool grouped: Theme.store.sidebarStyle === "groups"
     function groupShown(open) { return !grouped || open }
-    // Above each group header (except Instrumente): what the half-gap spacer of
-    // "Klassisch" adds, so that closed groups stand evenly spaced.
-    readonly property real groupGap: halfGap + rightColumn.spacing
+    // Above each group header (except Instrumente): the gap between two button rows
+    // (6 px) to the area before it, the same for closed groups (requested by the
+    // author, 11 Dec 2026; before half gap + 10).
+    readonly property real groupGap: 6 - rightColumn.spacing
     Settings {
         id: sidebarGroups
         category: "ui/sidebarGroups"
@@ -1759,6 +1760,7 @@ ApplicationWindow {
                     // label above.
                     GroupToggle {
                         objectName: "groupBandMode"
+                        buttonHeight: rxTxButton.implicitHeight
                         visible: window.grouped
                         // The same spacing above every header, open or closed groups alike;
                         // 6 px to its open group, like the button rows.
@@ -1861,6 +1863,7 @@ ApplicationWindow {
                     }
                     GroupToggle {
                         objectName: "groupReceive"
+                        buttonHeight: rxTxButton.implicitHeight
                         visible: window.grouped
                         // The same spacing above every header, open or closed groups alike;
                         // 6 px to its open group, like the button rows.
@@ -2018,6 +2021,7 @@ ApplicationWindow {
                     Item { visible: !window.grouped; implicitHeight: window.halfGap }
                     GroupToggle {
                         objectName: "groupVfo"
+                        buttonHeight: rxTxButton.implicitHeight
                         visible: window.grouped
                         // The same spacing above every header, open or closed groups alike;
                         // 6 px to its open group, like the button rows.
@@ -2042,6 +2046,7 @@ ApplicationWindow {
                     // does not deselect anything.
                     GroupToggle {
                         objectName: "groupAudio"
+                        buttonHeight: rxTxButton.implicitHeight
                         visible: window.grouped
                         // The same spacing above every header, open or closed groups alike;
                         // 6 px to its open group, like the button rows.
@@ -2154,6 +2159,7 @@ ApplicationWindow {
                     }
                     GroupToggle {
                         objectName: "groupTransmit"
+                        buttonHeight: rxTxButton.implicitHeight
                         visible: window.grouped
                         // The same spacing above every header, open or closed groups alike;
                         // 6 px to its open group, like the button rows.

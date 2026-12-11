@@ -102,7 +102,7 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 | Unit, Peak label, Max hold, Waterfall panel | same | only `uiState`, Max hold also `waterfall.clearHold` | display | WaterfallItem/TraceItem | display | M:1280-1285 | immediate |
 | SplitHandle `scopeSplit` (drag, double click, Up/Down) | tooltip "Split between curve and waterfall" | `uiState.split` | share curve/waterfall | UI only | – | M:812-819; SplitHandle.qml:25-47 | immediate |
 | ComboBox, Settings "Appearance" | "Spectrum smoothing" | `Theme.store.smoothing` | factor 1/0.5/0.3/0.15 | smoothing of the curve (not the waterfall) | display | SD:162-169; M:775; RC:676; DetailView.qml:95 | immediate |
-| ComboBox, Slider, Settings "Appearance" | "Rows for DX spots …", "Height of the waterfall display" | `Theme.store.spotRows` / `scopeHeight` | rows, 200-900 px | UI only | – | SD:124-140; M:751, 778 | immediate |
+| ComboBox, Slider, Settings "Appearance" | "Rows for DX spots", "Height of the band scope" | `Theme.store.spotRows` / `scopeHeight` | rows, 200-900 px | UI only | – | SD:124-140; M:751, 778 | immediate |
 | Panel buttons Detail / Beacon sync | "Detail", "Beacon sync" | `uiState` → `setViewsWanted` | polling on/off | starts/stops polling `read_detail_view` / `read_beacon_view` | display | M:633-634; R:2115, 2136-2164 | immediate |
 | Level/view choice, Span/Range/Ref. controls, Detail panel | same | display only | – | DetailView | display | DetailView.qml:219-293 | immediate |
 | Choice "Time", Detail panel | "Time" | `setWaveDivMs` | polling parameter | detail polling | display | DetailView.qml:38; R:2166 | immediate |

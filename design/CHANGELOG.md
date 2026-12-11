@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Klappschalter so hoch wie eine Taste
+
+- **Was**: Jeder Klappschalter der rechten Spalte außer „Instrumente“ ist so hoch wie eine Taste und steht 6 px unter dem Bereich davor, so wie eine weitere Tastenzeile. Vorher war er nur so hoch wie seine Schrift, darüber lagen ein halber Abstand plus 10 px. „Instrumente“ bleibt, wo und wie es war.
+- **Warum**: Vorschlag des Nutzers, die Gruppen wirkten zu weit auseinander.
+
+## 11.12.2026: Seite Darstellung neu gegliedert
+
+- **Was**: „Farbdesign“ als Auswahlfeld statt drei Optionsknöpfen. „Farbdesign“, „Sprache“ und „Betriebsarten im Menü Mode“ in Textfarbe. Überschriften „Bandscope“, „Bedienspalte“ und „Hauptfenster“ (Textfarbe, fett). Umbenannt: „Zeilen für DX-Spots“ (vorher „… über dem Wasserfall“), „Höhe des Bandscope“ (vorher „Höhe der Wasserfallanzeige“), „Aufteilung“ (vorher „Rechte Spalte“). „Layout“ zeigt nur noch „Layout 1“ und „Layout 2“. Alle Auswahlfelder der Seite 200 breit.
+- **Warum**: Wunsch des Nutzers, die Seite übersichtlicher zu gliedern. Vorhandene Tokens (`text`, `dim`), kein neues Token.
+
 ## 11.12.2026: Aus-Wert immer zuerst
 
 - **Was**: In Auswahlfeldern steht ein Aus-Wert immer an erster Stelle (K6). Umgestellt war nur „Instrumente“ unter Darstellung: jetzt „Gruppenname aus“, „Gruppenname an“, „Gruppenwechsel RX/TX“.

@@ -1497,12 +1497,11 @@ alguma desde que abriu a janela, o StyXmtr também pergunta ao fechar:
 *Aplicar* mantém a alteração, *Descartar* repõe o estado da abertura.
 
 Em **Aparência** escolhe o tema (escuro, claro ou como o sistema) e o idioma,
-que muda de imediato. Todos os números o seguem também, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Juntam-se as linhas para spots DX por cima da cascata, a
-sua altura.
+que muda de imediato. Todos os números o seguem também, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
 Escolhe também que modos oferece a lista **Modo** na barra lateral. Os
 modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
 disponíveis. O modo atual fica sempre na lista.
-É também aí que escolhe a disposição (ponto 4.5).
+Em **Janela principal** escolhe **Layout 1** ou **Layout 2**. O Layout 1 põe todas as áreas umas por baixo das outras. O Layout 2 mostra em cima, por baixo da cascata, uma vista e por baixo os comandos; mais no ponto 4.5.
 
 Quando o ponteiro do rato está sobre o bandscope grande, o StyXmtr mostra ao
 lado a frequência para a qual um clique sintonizaria. Em **Frequência no
@@ -1512,15 +1511,14 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-Por baixo vêm **Instrumentos**, **Indicadores de nível** e **Inércia dos
-indicadores**. A secção 4.2 explica o que fazem.
+Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem os três últimos.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
 liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. Como no ecrã
 inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado, junto a **Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
 
-**Coluna direita** define o aspeto da coluna à direita da cascata.
+**Disposição** define o aspeto da coluna à direita da cascata.
 *Clássica* mostra tudo empilhado, como até agora; é o valor de fábrica. Com
 *Grupos* cada parte recebe um título com ▾ ou ▸: Instrumentos, Band/Mode,
 Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de

@@ -509,25 +509,25 @@ ApplicationWindow {
                     spacing: 8
                     HintRow {
                         hint: qsTr("Der Wasserfall bleibt in beiden Designs dunkel: Auf hellem Grund verschwinden schwache Signale.")
-                        Label { text: qsTr("Farbdesign"); color: Theme.dim }
-                        RowLayout {
-                            spacing: 6
-                            Repeater {
-                                model: [["dunkel", qsTr("Dunkel")], ["hell", qsTr("Hell")], ["system", qsTr("Wie das System")]]
-                                delegate: RadioButton {
-                                    required property var modelData
-                                    objectName: "theme_" + modelData[0]
-                                    text: modelData[1]
-                                    checked: Theme.choice === modelData[0]
-                                    onToggled: if (checked) Theme.choice = modelData[0]
-                                }
-                            }
+                        Label { text: qsTr("Farbdesign"); color: Theme.text }
+                        ComboBox {
+                            objectName: "themeBox"
+                            implicitWidth: 200
+                            textRole: "text"
+                            valueRole: "value"
+                            model: [
+                                { value: "dunkel", text: qsTr("Dunkel") },
+                                { value: "hell", text: qsTr("Hell") },
+                                { value: "system", text: qsTr("Wie das System") }
+                            ]
+                            currentIndex: Math.max(0, indexOfValue(Theme.choice))
+                            onActivated: Theme.choice = currentValue
                         }
                     }
-                    Label { text: qsTr("Sprache"); color: Theme.dim }
+                    Label { text: qsTr("Sprache"); color: Theme.text }
                     ComboBox {
                         objectName: "languageBox"
-                        implicitWidth: 220
+                        implicitWidth: 200 // as wide as Pegelanzeigen
                         // The languages in their own spelling - someone who cannot read the
                         // UI still finds their own language this way.
                         model: [
@@ -541,7 +541,8 @@ ApplicationWindow {
                         currentIndex: Math.max(0, Translations.languages.indexOf(Translations.language))
                         onActivated: Translations.language = currentValue
                     }
-                    Label { text: qsTr("Zeilen für DX-Spots über dem Wasserfall"); color: Theme.dim }
+                    Label { text: qsTr("Bandscope"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "bandscopeHeading" }
+                    Label { text: qsTr("Zeilen für DX-Spots"); color: Theme.dim }
                     ComboBox {
                         objectName: "spotRowsBox"
                         implicitWidth: 120
@@ -549,7 +550,7 @@ ApplicationWindow {
                         currentIndex: Math.max(0, model.indexOf(Theme.store.spotRows))
                         onActivated: Theme.store.spotRows = currentValue
                     }
-                    Label { text: qsTr("Höhe der Wasserfallanzeige"); color: Theme.dim }
+                    Label { text: qsTr("Höhe des Bandscope"); color: Theme.dim }
                     RowLayout {
                         spacing: 8
                         Slider {
@@ -599,7 +600,8 @@ ApplicationWindow {
                         onActivated: Theme.store.pointerStep = currentValue
                     }
                     // Right column: as before, or in groups with headers to fold.
-                    Label { text: qsTr("Rechte Spalte"); color: Theme.dim }
+                    Label { text: qsTr("Bedienspalte"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "sidebarHeading" }
+                    Label { text: qsTr("Aufteilung"); color: Theme.dim }
                     ComboBox {
                         objectName: "sidebarStyleBox"
                         implicitWidth: 200
@@ -656,15 +658,17 @@ ApplicationWindow {
                         currentIndex: Math.max(0, indexOfValue(Theme.store.meterInertia))
                         onActivated: Theme.store.meterInertia = currentValue
                     }
+                    Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.
                 HintRow {
                     hint: qsTr("In Layout 2 zeigt der obere Bereich unter dem Wasserfall genau eine Anzeige: Baken-Sync., Detail, MM-Bake oder S-Plot. Er ist so hoch wie sein Inhalt. Darunter stehen Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune und Voice-Keyer, beliebig viele zugleich. Dieser Bereich füllt den Rest des Fensters und rollt für sich.")
                     Label { text: qsTr("Layout"); color: Theme.dim }
+                    // Only the names; what each one does is in the manual and the hint.
                     ComboBox {
                         objectName: "layoutBox"
-                        Layout.preferredWidth: 360
-                        model: [qsTr("Layout 1: alle Bereiche untereinander"), qsTr("Layout 2: Anzeige oben, Bedienung darunter")]
+                        Layout.preferredWidth: 200 // as wide as Pegelanzeigen
+                        model: ["Layout 1", "Layout 2"]
                         currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
                         onActivated: index => Theme.store.layout = index + 1
                     }
@@ -678,7 +682,7 @@ ApplicationWindow {
                 // Which modes the Mode menu offers.
                     HintRow {
                         hint: qsTr("Abgewählte Betriebsarten fehlen nur im Menü Mode über dem VFO. Im Reiter Mode unter Gerät bedienen, über MIDI und über rigctld bleiben sie erreichbar.")
-                        Label { text: qsTr("Betriebsarten im Menü Mode"); color: Theme.dim }
+                        Label { text: qsTr("Betriebsarten im Menü Mode"); color: Theme.text }
                         Flow {
                             objectName: "modeShownFlow"
                             Layout.preferredWidth: 380

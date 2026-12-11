@@ -1584,13 +1584,12 @@ question à la fermeture : *Appliquer* conserve la modification, *Abandonner*
 rétablit l'état de l'ouverture.
 
 Dans **Apparence**, vous choisissez le thème (sombre, clair ou comme le
-système) et la langue, qui change aussitôt. Tous les nombres la suivent aussi, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. S'y ajoutent les lignes pour les
-annonces DX au-dessus de la cascade et sa hauteur.
+système) et la langue, qui change aussitôt. Tous les nombres la suivent aussi, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 Vous y décidez aussi quels modes propose la liste **Mode** de la barre
 latérale. Les modes décochés disparaissent seulement de là ; ils restent
 accessibles par MIDI et rigctld. Le mode en cours reste toujours dans la
 liste.
-C'est aussi là que vous choisissez la disposition (paragraphe 4.5).
+Sous **Fenêtre principale**, vous choisissez **Layout 1** ou **Layout 2**. Layout 1 empile toutes les zones les unes sous les autres. Layout 2 montre en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5.
 
 Quand le pointeur de la souris survole le grand bandscope, StyXmtr affiche à
 côté la fréquence sur laquelle un clic accorderait. **Fréquence au pointeur de
@@ -1600,15 +1599,14 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Viennent ensuite **Instruments**, **Indicateurs de niveau** et **Inertie des
-indicateurs**. La section 4.2 explique leur effet.
+Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet des trois derniers.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. La touche **F11**
 l'active et le désactive à tout moment, et la case suit. Comme le plein écran
 n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état, à côté de **Settings**. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.
 
-**Colonne de droite** détermine l'aspect de la colonne à droite de la
+**Disposition** détermine l'aspect de la colonne à droite de la
 cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage
 d'usine. Avec *Groupes*, chaque partie reçoit un titre avec ▾ ou ▸ :
 Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréquence

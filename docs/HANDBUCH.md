@@ -1527,13 +1527,12 @@ geändert, fragt StyXmtr beim Schließen ebenso nach: *Übernehmen* behält die
 Unter **Darstellung** wählen Sie das Farbdesign (dunkel, hell oder wie das
 System) und die Sprache, die sofort wechselt. Nach ihr richten sich auch alle
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
-die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Dazu kommen die Zeilen für
-DX-Spots über dem Wasserfall und seine Höhe.
+die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Außerdem legen Sie fest, welche Betriebsarten die Liste **Mode** in der
 Seitenleiste anbietet. Abgewählte fehlen nur dort, über MIDI und rigctld
 bleiben sie erreichbar. Die gerade eingestellte Betriebsart bleibt immer in
 der Liste.
-Dort wählen Sie auch das Layout (Abschnitt 4.5).
+Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 stehen alle Bereiche untereinander. Layout 2 zeigt oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5.
 
 Steht der Mauszeiger über dem großen Bandscope, zeigt StyXmtr neben ihm die
 Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** legen
@@ -1543,15 +1542,14 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Darunter folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der
-Pegelanzeigen**. Was sie bewirken, steht in Abschnitt 4.2.
+Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was die letzten drei bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
 schaltet es jederzeit ein und aus, der Haken folgt ihr. Weil im Vollbild das
 Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
-**Rechte Spalte** legt fest, wie die Spalte rechts neben dem Wasserfall
+**Aufteilung** legt fest, wie die Spalte rechts neben dem Wasserfall
 aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk
 eingestellt. Bei *Gruppen* bekommt jeder Teil eine Überschrift mit ▾ oder ▸:
 Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis

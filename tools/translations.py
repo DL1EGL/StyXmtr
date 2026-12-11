@@ -733,20 +733,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Manter premido: guardar aqui frequência, modo, filtro e NR',
     ),
     'Layout': ('Layout', 'Diseño', 'Disposition', 'Layout', 'Disposição'),
-    'Layout 1: alle Bereiche untereinander': (
-        'Layout 1: all sections one below the other',
-        'Diseño 1: todas las secciones una debajo de otra',
-        'Disposition 1 : toutes les sections les unes sous les autres',
-        "Layout 1: tutte le sezioni una sotto l'altra",
-        'Disposição 1: todas as secções umas por baixo das outras',
-    ),
-    'Layout 2: Anzeige oben, Bedienung darunter': (
-        'Layout 2: display on top, controls below',
-        'Diseño 2: indicador arriba, controles debajo',
-        'Disposition 2 : affichage en haut, commandes en dessous',
-        'Layout 2: visualizzazione in alto, comandi sotto',
-        'Disposição 2: visualização em cima, comandos por baixo',
-    ),
     'In Layout 2 zeigt der obere Bereich unter dem Wasserfall genau eine Anzeige: Baken-Sync., Detail, MM-Bake oder S-Plot. Er ist so hoch wie sein Inhalt. Darunter stehen Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune und Voice-Keyer, beliebig viele zugleich. Dieser Bereich füllt den Rest des Fensters und rollt für sich.': (
         'In layout 2 the upper section below the waterfall shows exactly one display: Beacon sync, Detail, MM beacon or S-Plot. It is as tall as its content. Below it are Audio, Bandscope, Receive, FreeDV, Memory, Recording, Transmit, Tune and Voice-Keyer, as many at once as you like. This section fills the rest of the window and scrolls on its own.',
         'En el diseño 2, la sección superior bajo la cascada muestra exactamente un indicador: Sinc. baliza, Detalle, Baliza MM o S-Plot. Tiene la altura de su contenido. Debajo están Audio, Bandscope, Recepción, FreeDV, Memory, Recording, Transmisión, Tune y Voice-Keyer, tantos a la vez como quiera. Esta sección llena el resto de la ventana y se desplaza por sí sola.',
@@ -1517,7 +1503,9 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Segmente fein": ("Fine segments", "Segmentos finos", "Segments fins", "Segmenti fini", "Segmentos finos"),
     "Pegelanzeigen": ("Level meters", "Medidores de nivel", "Indicateurs de niveau", "Indicatori di livello", "Indicadores de nível"),
     "Trägheit der Pegelanzeigen": ("Level meter inertia", "Inercia de los medidores", "Inertie des indicateurs", "Inerzia degli indicatori", "Inércia dos indicadores"),
-    "Rechte Spalte": ("Right column", "Columna derecha", "Colonne de droite", "Colonna destra", "Coluna direita"),
+    "Bedienspalte": ("Control column", "Columna de mando", "Colonne de commande", "Colonna dei comandi", "Coluna de comando"),
+    "Hauptfenster": ("Main window", "Ventana principal", "Fenêtre principale", "Finestra principale", "Janela principal"),
+    "Aufteilung": ("Arrangement", "Disposición", "Disposition", "Disposizione", "Disposição"),
     "Klassisch": ("Classic", "Clásica", "Classique", "Classica", "Clássica"),
     "Gruppen": ("Groups", "Grupos", "Groupes", "Gruppi", "Grupos"),
     "Gruppenname an": ("Group names on", "Nombres de grupo activados", "Noms de groupe affichés", "Nomi dei gruppi attivi", "Nomes de grupo ligados"),
@@ -1531,8 +1519,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Ein, 100 kHz genau": ("On, 100 kHz steps", "Activado, pasos de 100 kHz", "Activé, pas de 100 kHz", "Attivo, passi di 100 kHz", "Ligado, passos de 100 kHz"),
     "Verbleibende Sendezeit bis zum PTT-Timer": ("Transmit time left until the PTT timer", "Tiempo de transmisión restante hasta el temporizador PTT", "Temps d'émission restant avant la minuterie PTT", "Tempo di trasmissione rimanente fino al timer PTT", "Tempo de emissão restante até ao temporizador PTT"),
     "Im großen Bandscope anzeigen, worauf ein Klick abstimmt": ("Show in the large band scope where a click tunes to", "Mostrar en el bandscope grande dónde sintoniza un clic", "Afficher dans le grand bandscope où un clic accorde", "Mostrare nel bandscope grande dove sintonizza un clic", "Mostrar no bandscope grande onde um clique sintoniza"),
-    "Höhe der Wasserfallanzeige": ("Height of the waterfall display", "Altura de la cascada", "Hauteur de l'affichage cascade", "Altezza della cascata", "Altura da cascata"),
-    "Zeilen für DX-Spots über dem Wasserfall": ("Rows for DX spots above the waterfall", "Filas para anuncios DX sobre la cascada", "Lignes pour les annonces DX au-dessus de la cascade", "Righe per le segnalazioni DX sopra la cascata", "Linhas para spots DX por cima da cascata"),
+    "Höhe des Bandscope": ("Height of the band scope", "Altura del bandscope", "Hauteur du bandscope", "Altezza del bandscope", "Altura do bandscope"),
+    "Zeilen für DX-Spots": ("Rows for DX spots", "Filas para anuncios DX", "Lignes pour les annonces DX", "Righe per le segnalazioni DX", "Linhas para spots DX"),
     # Finer steps of the waterfall resolution; matching "fein" from LogRunner.
     "sehr fein": ("very fine", "muy fina", "très fine", "molto fine", "muito fina"),
     # RX/TX button below the VFO block.
