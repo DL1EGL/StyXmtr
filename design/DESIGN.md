@@ -638,6 +638,10 @@ Meter { label: "S"; segments: 15; fraction: s / 15; valueText: "S9+10"
         colorAt: i => i >= 9 ? Theme.bad : Theme.meter }
 ```
 
+### K11a Group header in the right column (GroupToggle)
+
+Settings > Darstellung, „Rechte Spalte“: „Klassisch“ (default, `ui/sidebarStyle = classic`) shows the column as before; „Gruppen“ (`groups`) puts a header before each group: „Instrumente“ (replaces the plain heading, same place), „Band/Mode“, „Empfang“ (Filter, NR, Auto notch, AGC, SQL), „VFO“ (VfoBlock), „Audio“ (AF-Set to Mic Mute), „Transmit“ (VOX, Roger beep, PTT). The section buttons below have none and stay. Header: flat ToolButton without padding, text „▾  “/„▸  “ + name, 12 px bold `dim`, full width, 6 px to its group (Layout.bottomMargin −4 against the column spacing 10). A click folds the group; the state per group is remembered in `ui/sidebarGroups`; „Klassisch“ shows every group regardless. „Band/Mode“, „VFO“, „Audio“ and „Transmit“ are the same in all languages, „Instrumente“ and „Empfang“ are translated (requested by the author, 11 Dec 2026; GroupToggle.qml, Main.qml). For this, Filter to AGC (`receiveRow`) and VOX/Roger beep (`voxRow`) became grids of their own, in „Klassisch“ 6 px below the row above as before.
+
 ### K12 Frequency display (FrequencyDisplay / SgFrequencyDisplay)
 
 Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter spacing. After every third digit from the right a dot: the same color, opacity 0.6, 32 px, on the baseline. The active tuning digit is underlined: width of the digit, height `max(2, round(px / 16))` = 3, pulled up under the digit by `round(px · 0.12)` = 5. A click on the upper half of a digit = +1 step of that digit, the lower half = −1; the mouse wheel over a digit turns that digit.

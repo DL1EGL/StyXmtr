@@ -566,7 +566,8 @@ void TstApp::mainWindowBandAndModeSideBySide() {
         QVERIFY(filter && nr);
         QCOMPARE(filter->x(), band->x());
         QCOMPARE(nr->x(), mode->x());
-        QVERIFY(filter->y() > band->y());
+        // Filter to AGC are a grid of their own (groups in the right column): in scene coordinates.
+        QVERIFY(filter->mapToScene(QPointF()).y() > band->mapToScene(QPointF()).y());
         QCOMPARE(filter->y(), nr->y());
         radio.setRx(QStringLiteral("filter"), QStringLiteral("fil1"));
         QTRY_COMPARE_WITH_TIMEOUT(filter->property("currentIndex").toInt(), 1, 2000);
@@ -927,7 +928,8 @@ void TstApp::mainWindowSideBarValues() {
         auto* filter = window->findChild<QQuickItem*>(QStringLiteral("filterChoice"));
         auto* notch = window->findChild<QQuickItem*>(QStringLiteral("autoNotchButton"));
         QVERIFY(band && filter && notch);
-        const double gap1 = filter->y() - (band->y() + band->height());
+        // Band and Filter lie in different grids: in scene coordinates.
+        const double gap1 = filter->mapToScene(QPointF()).y() - (band->mapToScene(QPointF()).y() + band->height());
         const double gap2 = notch->y() - (filter->y() + filter->height());
         QCOMPARE(gap1, gap2);
         QCOMPARE(gap1, 6.0);
@@ -1912,6 +1914,93 @@ void TstApp::mainWindowFooterError() {
     QTRY_COMPARE(window->size(), size);
 }
 
+// Right column: "Klassisch" as before, "Gruppen" with headers that fold.
+void TstApp::mainWindowSidebarGroups() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    const auto sceneRect = [](QQuickItem* i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
+    const QList<const char*> toggles{"groupInstruments", "groupBandMode", "groupReceive", "groupVfo", "groupAudio", "groupTransmit"};
+    const QList<const char*> parts{"instruments", "bandModeRow", "receiveRow", "squelchRow", "vfoBlock",
+                                   "afSetRow", "afGain", "micGain", "muteRow", "voxRow", "rxTxButton"};
+    for (const char* name : toggles) {
+        QVERIFY2(item(name), name);
+    }
+    for (const char* name : parts) {
+        QVERIFY2(item(name), name);
+    }
+    // Klassisch (default): no headers, everything there, rows 6 px apart as before.
+    QCOMPARE(store->property("sidebarStyle").toString(), QStringLiteral("classic"));
+    for (const char* name : toggles) {
+        QVERIFY2(!item(name)->isVisible(), name);
+    }
+    for (const char* name : parts) {
+        QVERIFY2(item(name)->isVisible(), name);
+    }
+    QVERIFY(item("instrumentsHeading")->isVisible());
+    QTRY_COMPARE(qRound(sceneRect(item("receiveRow")).top() - sceneRect(item("bandModeRow")).bottom()), 6);
+    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(item("muteRow")).bottom()), 6);
+    const qreal headingY = sceneRect(item("instrumentsHeading")).top();
+    const qreal instrumentsY = sceneRect(item("instruments")).top();
+
+    // Gruppen: every header visible, the instruments start where they did.
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+    for (const char* name : toggles) {
+        QTRY_VERIFY2(item(name)->isVisible(), name);
+    }
+    QVERIFY(!item("instrumentsHeading")->isVisible());
+    QTRY_COMPARE(sceneRect(item("groupInstruments")).top(), headingY);
+    QTRY_VERIFY(std::abs(sceneRect(item("instruments")).top() - instrumentsY) <= 2.0);
+    QCOMPARE(item("groupVfo")->property("text").toString(), QStringLiteral("▾  VFO"));
+    // Header and its group 6 px apart.
+    QTRY_COMPARE(qRound(sceneRect(item("vfoBlock")).top() - sceneRect(item("groupVfo")).bottom()), 6);
+    // Folding: the header stays, the group goes, and comes back.
+    const QList<QPair<const char*, QStringList>> groups{
+        {"groupInstruments", {"instruments"}},
+        {"groupBandMode", {"bandModeRow"}},
+        {"groupReceive", {"receiveRow", "squelchRow"}},
+        {"groupVfo", {"vfoBlock"}},
+        {"groupAudio", {"afSetRow", "afGain", "micGain", "muteRow"}},
+        {"groupTransmit", {"voxRow", "rxTxButton"}}};
+    for (const auto& [toggle, members] : groups) {
+        QVERIFY(QMetaObject::invokeMethod(item(toggle), "clicked"));
+        for (const QString& m : members) {
+            QTRY_VERIFY2(!findItem(window->contentItem(), m)->isVisible(), qPrintable(m));
+        }
+        QVERIFY(item(toggle)->isVisible());
+        QVERIFY(item(toggle)->property("text").toString().startsWith(QStringLiteral("▸")));
+    }
+    // "Klassisch" shows everything even with closed groups.
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
+    for (const char* name : parts) {
+        QTRY_VERIFY2(item(name)->isVisible(), name);
+    }
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+    for (const auto& [toggle, members] : groups) {
+        QTRY_VERIFY(item(toggle)->isVisible());
+        QVERIFY(QMetaObject::invokeMethod(item(toggle), "clicked"));
+        for (const QString& m : members) {
+            QTRY_VERIFY2(findItem(window->contentItem(), m)->isVisible(), qPrintable(m));
+        }
+    }
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+        QVERIFY(QMetaObject::invokeMethod(item("groupVfo"), "clicked"));
+        QTest::qWait(200);
+        const QRectF r = sceneRect(item("sidebar"));
+        window->grabWindow().copy(r.toAlignedRect().adjusted(-4, -24, 4, 4))
+            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_groups.png")));
+        QVERIFY(QMetaObject::invokeMethod(item("groupVfo"), "clicked"));
+    }
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
+    QTRY_VERIFY(item("instrumentsHeading")->isVisible());
+}
+
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons
 // under AF Mute / Mic Mute. Locked without transmitting.
 void TstApp::mainWindowAudioMixer() {
@@ -2044,7 +2133,7 @@ void TstApp::mainWindowAudioMixer() {
         QVERIFY(af && mic && vox && roger);
         QCOMPARE(vox->x(), af->x());
         QCOMPARE(roger->x(), mic->x());
-        QVERIFY(vox->y() > af->y());
+        QVERIFY(vox->mapToScene(QPointF()).y() > af->mapToScene(QPointF()).y());
         QCOMPARE(vox->y(), roger->y());
         QVERIFY(!vox->isEnabled()); // this test runs without transmitting
         // The VOX button in the Audio area switches together with the one in the side bar.

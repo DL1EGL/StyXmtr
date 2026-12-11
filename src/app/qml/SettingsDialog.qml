@@ -598,6 +598,20 @@ ApplicationWindow {
                         currentIndex: Math.max(0, indexOfValue(Theme.store.pointerStep))
                         onActivated: Theme.store.pointerStep = currentValue
                     }
+                    // Right column: as before, or in groups with headers to fold.
+                    Label { text: qsTr("Rechte Spalte"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "sidebarStyleBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Klassisch"), value: "classic" },
+                            { text: qsTr("Gruppen"), value: "groups" }
+                        ]
+                        currentIndex: Math.max(0, indexOfValue(Theme.store.sidebarStyle))
+                        onActivated: Theme.store.sidebarStyle = currentValue
+                    }
                     // Instruments: group names, or RX/TX alternating with the PTT.
                     Label { text: qsTr("Instrumente"); color: Theme.dim }
                     ComboBox {

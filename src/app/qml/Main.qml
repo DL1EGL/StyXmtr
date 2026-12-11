@@ -383,6 +383,21 @@ ApplicationWindow {
         }
     }
 
+    // Right column with groups to fold (Settings > Darstellung > "Rechte Spalte").
+    // In "Klassisch" everything is visible as before; the states stay remembered.
+    readonly property bool grouped: Theme.store.sidebarStyle === "groups"
+    function groupShown(open) { return !grouped || open }
+    Settings {
+        id: sidebarGroups
+        category: "ui/sidebarGroups"
+        property bool instruments: true
+        property bool bandMode: true
+        property bool receive: true
+        property bool vfo: true
+        property bool audio: true
+        property bool transmit: true
+    }
+
     // Which areas are open and which tab is active, remembered as in LogRunner.
     Settings {
         id: uiState
@@ -1650,14 +1665,26 @@ ApplicationWindow {
                         Label {
                             id: instrumentsHeading
                             objectName: "instrumentsHeading"
+                            visible: !window.grouped
                             text: qsTr("Instrumente")
                             color: Theme.dim
                             font.bold: true
                         }
+                        // With groups the heading folds the instruments.
+                        GroupToggle {
+                            id: instrumentsToggle
+                            objectName: "groupInstruments"
+                            visible: window.grouped
+                            title: qsTr("Instrumente")
+                            open: sidebarGroups.instruments
+                            onOpenToggled: o => sidebarGroups.instruments = o
+                        }
                         Instruments {
+                            visible: window.groupShown(sidebarGroups.instruments)
                             Layout.fillWidth: true
                             // Down to the top edge of the spectrum (row plus gap of the strip).
-                            Layout.topMargin: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap - instrumentsHeading.height)
+                            Layout.topMargin: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap
+                                                          - (window.grouped ? instrumentsToggle.height : instrumentsHeading.height))
                             radio: window.radio
                         }
                     }
@@ -1666,8 +1693,18 @@ ApplicationWindow {
                     // Band and mode, below them one button height of spacing to the VFO block.
                     // Side by side in two equally wide columns like VFO A / A = B, the
                     // label above.
+                    GroupToggle {
+                        objectName: "groupBandMode"
+                        visible: window.grouped
+                        // 6 px to the group below it, like the button rows.
+                        Layout.bottomMargin: -4
+                        title: "Band/Mode"
+                        open: sidebarGroups.bandMode
+                        onOpenToggled: o => sidebarGroups.bandMode = o
+                    }
                     GridLayout {
                         objectName: "bandModeRow"
+                        visible: window.groupShown(sidebarGroups.bandMode)
                         Layout.fillWidth: true
                         columns: 2
                         columnSpacing: 6
@@ -1755,6 +1792,26 @@ ApplicationWindow {
                             enabled: window.radio.connected
                             onActivated: function (index) { window.radio.setMode(modes[index]) }
                         }
+                    }
+                    GroupToggle {
+                        objectName: "groupReceive"
+                        visible: window.grouped
+                        // 6 px to the group below it, like the button rows.
+                        Layout.bottomMargin: -4
+                        title: qsTr("Empfang")
+                        open: sidebarGroups.receive
+                        onOpenToggled: o => sidebarGroups.receive = o
+                    }
+                    // Filter, NR, Auto notch and AGC: own grid, so that the group
+                    // "Empfang" folds them; in "Klassisch" 6 px below Band/Mode as before.
+                    GridLayout {
+                        objectName: "receiveRow"
+                        visible: window.groupShown(sidebarGroups.receive)
+                        Layout.fillWidth: true
+                        Layout.topMargin: window.grouped ? 0 : -4
+                        columns: 2
+                        columnSpacing: 6
+                        rowSpacing: 6
                         // Below them Filter and NR, in addition to the Receive tab;
                         // both places show the same value.
                         ComboBox {
@@ -1762,7 +1819,7 @@ ApplicationWindow {
                             // Release the focus after choosing, so that the arrow keys tune again
                             // (same as CtlChoice).
                             popup.onClosed: focus = false
-                            Layout.row: 2
+                            Layout.row: 0
                             Layout.column: 0
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
@@ -1777,7 +1834,7 @@ ApplicationWindow {
                             // Release the focus after choosing, so that the arrow keys tune again
                             // (same as CtlChoice).
                             popup.onClosed: focus = false
-                            Layout.row: 2
+                            Layout.row: 0
                             Layout.column: 1
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
@@ -1793,7 +1850,7 @@ ApplicationWindow {
                             id: autoNotchButton
                             objectName: "autoNotchButton"
                             readonly property bool on: !!window.rxValue("auto_notch", false)
-                            Layout.row: 3
+                            Layout.row: 1
                             Layout.column: 0
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
@@ -1809,7 +1866,7 @@ ApplicationWindow {
                             // Release the focus after choosing, so that the arrow keys tune again
                             // (same as CtlChoice).
                             popup.onClosed: focus = false
-                            Layout.row: 3
+                            Layout.row: 1
                             Layout.column: 1
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
@@ -1831,6 +1888,7 @@ ApplicationWindow {
                     // No "Squelch" label: the values say "SQL-".
                     GridLayout {
                         objectName: "squelchRow"
+                        visible: window.groupShown(sidebarGroups.receive)
                         Layout.fillWidth: true; Layout.topMargin: -4 // the column has 10, here 6 like Band/Filter/Auto notch
                         columns: 2
                         columnSpacing: 6
@@ -1889,8 +1947,18 @@ ApplicationWindow {
                         }
                     }
                     Item { implicitHeight: window.halfGap }
+                    GroupToggle {
+                        objectName: "groupVfo"
+                        visible: window.grouped
+                        // 6 px to the group below it, like the button rows.
+                        Layout.bottomMargin: -4
+                        title: "VFO"
+                        open: sidebarGroups.vfo
+                        onOpenToggled: o => sidebarGroups.vfo = o
+                    }
                     VfoBlock {
                         id: vfoBlock
+                        visible: window.groupShown(sidebarGroups.vfo)
                         Layout.fillWidth: true
                         radio: window.radio
                         autoVfoText: window.autoVfoText()
@@ -1900,8 +1968,18 @@ ApplicationWindow {
                     // under Settings > Audio. The selected set is highlighted like
                     // VFO A; not checkable, so that a second click on the active set
                     // does not deselect anything.
+                    GroupToggle {
+                        objectName: "groupAudio"
+                        visible: window.grouped
+                        // 6 px to the group below it, like the button rows.
+                        Layout.bottomMargin: -4
+                        title: "Audio"
+                        open: sidebarGroups.audio
+                        onOpenToggled: o => sidebarGroups.audio = o
+                    }
                     GridLayout {
                         objectName: "afSetRow"
+                        visible: window.groupShown(sidebarGroups.audio)
                         Layout.fillWidth: true
                         columns: 2
                         columnSpacing: 6
@@ -1928,6 +2006,7 @@ ApplicationWindow {
                     // The volume directly above AF Mute and Mic-Mute.
                     CtlSlider {
                         objectName: "afGain"
+                        visible: window.groupShown(sidebarGroups.audio)
                         Layout.fillWidth: true
                         // "AF" in all languages; the slider starts like the one of RIT and XIT:
                         // button 56 px + 6 px spacing.
@@ -1946,6 +2025,7 @@ ApplicationWindow {
                     // with it; "MIC" in all languages.
                     CtlSlider {
                         objectName: "micGain"
+                        visible: window.groupShown(sidebarGroups.audio)
                         Layout.fillWidth: true
                         label: "MIC"
                         labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
@@ -1958,6 +2038,7 @@ ApplicationWindow {
                     // A = B; pressed = muted.
                     GridLayout {
                     objectName: "muteRow"
+                    visible: window.groupShown(sidebarGroups.audio)
                     Layout.fillWidth: true
                     columns: 2
                     columnSpacing: 6; rowSpacing: 6 // like the buttons above
@@ -1996,8 +2077,26 @@ ApplicationWindow {
                         ToolTip.delay: 600
                         ToolTip.text: qsTr("Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht")
                     }
-                    // Below them VOX and Roger-Peep on/off;
-                    // threshold, delay and anti-VOX are in the Audio area.
+                    }
+                    GroupToggle {
+                        objectName: "groupTransmit"
+                        visible: window.grouped
+                        // 6 px to the group below it, like the button rows.
+                        Layout.bottomMargin: -4
+                        title: "Transmit"
+                        open: sidebarGroups.transmit
+                        onOpenToggled: o => sidebarGroups.transmit = o
+                    }
+                    // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
+                    // the Audio area. Own grid, so that the group "Transmit" folds it;
+                    // in "Klassisch" 6 px below the mute buttons as before.
+                    GridLayout {
+                    objectName: "voxRow"
+                    visible: window.groupShown(sidebarGroups.transmit)
+                    Layout.fillWidth: true
+                    Layout.topMargin: window.grouped ? 0 : -4
+                    columns: 2
+                    columnSpacing: 6; rowSpacing: 6
                     Button {
                         id: voxButton
                         objectName: "voxButton"
@@ -2039,10 +2138,11 @@ ApplicationWindow {
                                                    : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
                     }
                     }
-                    Item { implicitHeight: window.halfGap }
+                    Item { visible: window.groupShown(sidebarGroups.transmit); implicitHeight: window.halfGap }
                     // Switching between receive and transmit. Disabled with --no-tx.
                     Button {
                         id: rxTxButton
+                        visible: window.groupShown(sidebarGroups.transmit)
                         objectName: "rxTxButton"
                         readonly property var tx: window.radio.transmit
                         Layout.fillWidth: true

@@ -1514,6 +1514,15 @@ liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. Como no ecrã
 inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado, junto a **Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
 
+**Coluna direita** define o aspeto da coluna à direita da cascata.
+*Clássica* mostra tudo empilhado, como até agora; é o valor de fábrica. Com
+*Grupos* cada parte recebe um título com ▾ ou ▸: Instrumentos, Band/Mode,
+Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de
+AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o grupo
+ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
+lembra-se de quais grupos estão abertos. Os botões das áreas por baixo ficam
+sempre visíveis.
+
 ![Definições, página Aparência.](images/pt/settings_display.png)
 
 Em **Áudio** escolhe um altifalante e um microfone para **Conjunto AF 1** e

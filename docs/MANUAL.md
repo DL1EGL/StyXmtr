@@ -1498,6 +1498,14 @@ switches it on and off at any time, and the check box follows it. Since full
 screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
+**Right column** decides how the column to the right of the waterfall looks.
+*Classic* shows everything stacked, as before; that is the default. With
+*Groups* each part gets a heading with ▾ or ▸: Meters, Band/Mode, Receive
+(Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic
+Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
+opens it again, so you hide what you do not need right now. StyXmtr remembers
+which groups are open. The buttons for the areas below always stay visible.
+
 ![Settings, Appearance page.](images/en/settings_display.png)
 
 Under **Audio** you choose a speaker and a microphone for **AF set 1** and **AF

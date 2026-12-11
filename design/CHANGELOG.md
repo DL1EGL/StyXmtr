@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Rechte Spalte in Gruppen
+
+- **Was**: Neue Auswahl „Rechte Spalte“ unter Darstellung: „Klassisch“ (ab Werk, wie bisher) oder „Gruppen“. Bei Gruppen klappen Überschriften mit ▾/▸ die Teile Instrumente, Band/Mode, Empfang, VFO, Audio und Transmit einzeln auf und zu; der Zustand bleibt gespeichert. Neuer Baustein GroupToggle (K11a).
+- **Warum**: Wunsch des Nutzers, damit jeder nur die Gruppen sieht, die er braucht. Vorhandene Tokens (`dim`, 12 px fett, Abstände 6/10), kein neues Token.
+
 ## 11.12.2026: Feine Pegelkästchen gleich breit
 
 - **Was**: Bei „Segmente fein“ sind alle Kästchen gleich breit: ein ganzzahliger Abstand nahe einem halben Skalenschritt, 1 px Lücke, keine Rundung. Es passen so viele hinein, wie Platz ist; ein Rest unter einem Abstand bleibt am Ende frei.

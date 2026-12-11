@@ -1602,6 +1602,15 @@ l'active et le désactive à tout moment, et la case suit. Comme le plein écran
 n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état, à côté de **Settings**. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.
 
+**Colonne de droite** détermine l'aspect de la colonne à droite de la
+cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage
+d'usine. Avec *Groupes*, chaque partie reçoit un titre avec ▾ ou ▸ :
+Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréquence
+jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à
+PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
+dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
+ouverts. Les boutons des zones en dessous restent toujours visibles.
+
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 
 Dans **Audio**, vous choisissez un haut-parleur et un microphone pour **Jeu AF

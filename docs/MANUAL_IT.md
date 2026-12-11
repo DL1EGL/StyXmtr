@@ -1541,6 +1541,15 @@ Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destr
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
 cade il PTT.
 
+**Colonna destra** stabilisce l'aspetto della colonna a destra della
+cascata. *Classica* mostra tutto impilato, come prima; è l'impostazione di
+fabbrica. Con *Gruppi* ogni parte riceve un titolo con ▾ o ▸: Strumenti,
+Band/Mode, Ricezione (da Filter a SQL), VFO (dall'inserimento della frequenza ad
+Auto-RIT), Audio (da AF-Set 1 a Mic Mute) e Transmit (da VOX a PTT). Un clic sul
+titolo chiude il gruppo o lo riapre, così nascondete ciò che al momento non vi
+serve. StyXmtr ricorda quali gruppi sono aperti. I pulsanti delle aree sotto
+restano sempre visibili.
+
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 
 In **Audio** sceglie un altoparlante e un microfono per **Set AF 1** e **Set AF

@@ -1545,6 +1545,15 @@ schaltet es jederzeit ein und aus, der Haken folgt ihr. Weil im Vollbild das
 Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
+**Rechte Spalte** legt fest, wie die Spalte rechts neben dem Wasserfall
+aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk
+eingestellt. Bei *Gruppen* bekommt jeder Teil eine Überschrift mit ▾ oder ▸:
+Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis
+Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
+auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
+was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
+Die Knöpfe für die Bereiche darunter bleiben immer sichtbar.
+
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 
 Unter **Audio** wählen Sie für **AF-Set 1** und **AF-Set 2** je einen

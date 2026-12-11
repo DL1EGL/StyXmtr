@@ -35,6 +35,8 @@ QtObject {
         // Instruments (Settings > Darstellung): group names "off", "on", or
         // "switch" (RX group while receiving, TX group while transmitting).
         property string instrumentGroups: "off"
+        // Right column: "classic" as before, or "groups" with headers to fold.
+        property string sidebarStyle: "classic"
         // All level displays: "fine" boxes or "continuous"; inertia "off", "mid", "strong".
         property string meterStyle: "fine"
         property string meterInertia: "off"
