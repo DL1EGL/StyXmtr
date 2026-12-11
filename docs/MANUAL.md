@@ -1492,8 +1492,7 @@ Section 4.2 explains what they do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
 switches it on and off at any time, and the check box follows it. Since full
-screen has no close button, an **Exit** button then appears at the top right
-next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
+screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
 ![Settings, Appearance page.](images/en/settings_display.png)

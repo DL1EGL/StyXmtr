@@ -655,7 +655,7 @@ ApplicationWindow {
                     }
                     CheckBox {
                         objectName: "fullScreenBox"
-                        text: qsTr("Vollbild (F11 schaltet um, Exit oben rechts beendet)")
+                        text: qsTr("Vollbild (F11 schaltet um, Exit unten rechts beendet)")
                         checked: Theme.store.fullScreen
                         onToggled: Theme.store.fullScreen = checked
                     }

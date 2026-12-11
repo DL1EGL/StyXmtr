@@ -933,42 +933,42 @@ Microphone: %2</translation>
         <translation>Transmit disabled - start StyXmtr without --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2151" />
+        <location filename="../qml/Main.qml" line="2162" />
         <source>Netz</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2153" />
+        <location filename="../qml/Main.qml" line="2164" />
         <source>offen</source>
         <translation>open</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2153" />
+        <location filename="../qml/Main.qml" line="2164" />
         <source>öffnet</source>
         <translation>opening</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2153" />
+        <location filename="../qml/Main.qml" line="2164" />
         <source>zu</source>
         <translation>closed</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2154" />
+        <location filename="../qml/Main.qml" line="2165" />
         <source>Dienst %1</source>
         <translation>Service %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2168" />
+        <location filename="../qml/Main.qml" line="2179" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2187" />
+        <location filename="../qml/Main.qml" line="2198" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>lost: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2188" />
+        <location filename="../qml/Main.qml" line="2199" />
         <source>Aussetzer %1</source>
         <translation>dropouts %1</translation>
     </message>
@@ -983,12 +983,12 @@ Microphone: %2</translation>
         <translation>The transmit stream to the Pluto cannot keep up with this sample rate. Samples are missing: the transmit signal breaks up and gets wide, even if reception works well. Choose a lower sample rate under Settings &gt; TRX control, or connect the Pluto through a faster link.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2243" />
+        <location filename="../qml/Main.qml" line="2266" />
         <source>Neue Version %1</source>
         <translation>New version %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2247" />
+        <location filename="../qml/Main.qml" line="2270" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>A newer version of StyXmtr is on GitHub. Click to open “About”, where you can download it.</translation>
     </message>
@@ -1899,6 +1899,11 @@ Microphone: %2</translation>
         <translation>On, 100 kHz steps</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="658" />
+        <source>Vollbild (F11 schaltet um, Exit unten rechts beendet)</source>
+        <translation>Full screen (F11 switches, Exit at the bottom right quits)</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="708" />
         <source>AF-Set %1 (Lautsprecher/Mikrofon)</source>
         <translation>AF set %1 (speaker/microphone)</translation>
@@ -2499,11 +2504,6 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="647" />
         <source>In Layout 2 zeigt der obere Bereich unter dem Wasserfall genau eine Anzeige: Baken-Sync., Detail, MM-Bake oder S-Plot. Er ist so hoch wie sein Inhalt. Darunter stehen Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune und Voice-Keyer, beliebig viele zugleich. Dieser Bereich füllt den Rest des Fensters und rollt für sich.</source>
         <translation>In layout 2 the upper section below the waterfall shows exactly one display: Beacon sync, Detail, MM beacon or S-Plot. It is as tall as its content. Below it are Audio, Bandscope, Receive, FreeDV, Memory, Recording, Transmit, Tune and Voice-Keyer, as many at once as you like. This section fills the rest of the window and scrolls on its own.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="658" />
-        <source>Vollbild (F11 schaltet um, Exit oben rechts beendet)</source>
-        <translation>Full screen (F11 switches, Exit at the top right quits)</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="734" />

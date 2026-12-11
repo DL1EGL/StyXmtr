@@ -1533,8 +1533,7 @@ indicatori**. La sezione 4.2 spiega cosa fanno.
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
 **F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue.
-Poiché a schermo intero manca il pulsante di chiusura, compare in alto a
-destra, accanto a **Settings**, il pulsante **Exit**. Chiede conferma prima di
+Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destra nella barra di stato, accanto a **Settings**, il pulsante **Exit**. Chiede conferma prima di
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
 cade il PTT.
 

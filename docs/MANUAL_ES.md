@@ -1538,8 +1538,7 @@ medidores**. La sección 4.2 explica qué hacen.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
 **F11** la activa y desactiva en cualquier momento, y la casilla la sigue. Como
-en pantalla completa falta el botón de cerrar, aparece arriba a la derecha,
-junto a **Settings**, el botón **Exit**. Pregunta antes de salir, igual que
+en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la barra de estado, junto a **Settings**, el botón **Exit**. Pregunta antes de salir, igual que
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
 el PTT.
 

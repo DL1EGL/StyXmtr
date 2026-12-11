@@ -1351,7 +1351,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Neue Belegung": ("New assignment", "Nueva asignación", "Nouvelle affectation", "Nuova assegnazione", "Nova atribuição"),
     "StyXmtr beenden?": ("Quit StyXmtr?", "¿Salir de StyXmtr?", "Quitter StyXmtr ?", "Uscire da StyXmtr?", "Sair do StyXmtr?"),
     "StyXmtr sendet gerade. Die PTT fällt zuerst ab.": ("StyXmtr is transmitting. The PTT drops first.", "StyXmtr está transmitiendo. Primero se suelta el PTT.", "StyXmtr est en émission. Le PTT retombe d'abord.", "StyXmtr sta trasmettendo. Prima cade il PTT.", "O StyXmtr está a emitir. Primeiro o PTT é largado."),
-    "Vollbild (F11 schaltet um, Exit oben rechts beendet)": ("Full screen (F11 switches, Exit at the top right quits)", "Pantalla completa (F11 alterna, Exit arriba a la derecha sale)", "Plein écran (F11 bascule, Exit en haut à droite quitte)", "Schermo intero (F11 commuta, Exit in alto a destra esce)", "Ecrã inteiro (F11 alterna, Exit em cima à direita sai)"),
+    "Vollbild (F11 schaltet um, Exit unten rechts beendet)": ("Full screen (F11 switches, Exit at the bottom right quits)", "Pantalla completa (F11 alterna, Exit abajo a la derecha sale)", "Plein écran (F11 bascule, Exit en bas à droite quitte)", "Schermo intero (F11 commuta, Exit in basso a destra esce)", "Ecrã inteiro (F11 alterna, Exit em baixo à direita sai)"),
     "Abbrechen": ("Cancel", "Cancelar", "Annuler", "Annulla", "Cancelar"),
     "Lernen": ("Learn", "Aprender", "Apprendre", "Apprendi", "Aprender"),
     "Jetzt am Controller die Taste drücken oder den Regler nach rechts drehen …": (

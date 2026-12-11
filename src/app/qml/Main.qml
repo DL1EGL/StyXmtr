@@ -320,7 +320,7 @@ ApplicationWindow {
 
     // -- Quit and full screen ------------------------------------------------
     // In full screen there is no title bar and no close button: Exit in the
-    // header and Ctrl+Q (Cmd+Q on the Mac) ask first, so that a stray click in
+    // status bar and Ctrl+Q (Cmd+Q on the Mac) ask first, so that a stray click in
     // the corner does not end the program. While transmitting the PTT drops
     // first. F11 switches full screen like the check box under Darstellung.
     function askQuit() {
@@ -2140,95 +2140,118 @@ ApplicationWindow {
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 spacing: 18
-                Rectangle {
-                    implicitWidth: 10; implicitHeight: 10; radius: 5
-                    color: window.radio.connected ? Theme.good : window.radio.busy ? Theme.warn : Theme.border
-                }
-                ToolButton {
-                    objectName: "connectionButton"
-                    font.pixelSize: 12
-                    implicitHeight: 22
-                    text: (window.radio.remoteAddress !== "" ? qsTr("Netz") + " " : "")
-                          + window.radio.uri
-                          + "  ·  " + (window.radio.connected ? qsTr("offen") : window.radio.busy ? qsTr("öffnet") : qsTr("zu"))
-                          + (window.radio.serviceVersion !== "" ? "  ·  " + qsTr("Dienst %1").arg(window.radio.serviceVersion) : "")
-                    // The connection is set in Settings > TRX control.
-                    onClicked: { window.radio.refreshDevices(); settingsDialog.openTrx() }
-                }
-                Label {
-                    objectName: "statusFrequency"
-                    visible: window.radio.connected
-                    color: Theme.text
-                    font.pixelSize: 12
-                    text: Theme.num((window.radio.frequencyHz / 1000), 3) + " kHz  " + window.radio.mode
-                }
-                Label {
-                    objectName: "onAir"
-                    visible: window.radio.transmit.ptt
-                    text: qsTr("On Air")
-                    color: "white"
-                    font.bold: true
-                    font.pixelSize: 12
-                    padding: 2
-                    background: Rectangle { color: Theme.bad; radius: 3 }
-                    SequentialAnimation on opacity {
-                        running: window.radio.transmit.ptt
-                        loops: Animation.Infinite
-                        NumberAnimation { to: 0.45; duration: 600 }
-                        NumberAnimation { to: 1.0; duration: 600 }
+                // Readings on the left, buttons on the right: the readings get the
+                // room the buttons leave and are cut off at its edge (the error is
+                // shortened first), so Settings and Exit always stay in view.
+                Item {
+                    objectName: "statusReadings"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 18
+                        Rectangle {
+                            implicitWidth: 10; implicitHeight: 10; radius: 5
+                            color: window.radio.connected ? Theme.good : window.radio.busy ? Theme.warn : Theme.border
+                        }
+                        ToolButton {
+                            objectName: "connectionButton"
+                            font.pixelSize: 12
+                            implicitHeight: 22
+                            text: (window.radio.remoteAddress !== "" ? qsTr("Netz") + " " : "")
+                                  + window.radio.uri
+                                  + "  ·  " + (window.radio.connected ? qsTr("offen") : window.radio.busy ? qsTr("öffnet") : qsTr("zu"))
+                                  + (window.radio.serviceVersion !== "" ? "  ·  " + qsTr("Dienst %1").arg(window.radio.serviceVersion) : "")
+                            // The connection is set in Settings > TRX control.
+                            onClicked: { window.radio.refreshDevices(); settingsDialog.openTrx() }
+                        }
+                        Label {
+                            objectName: "statusFrequency"
+                            visible: window.radio.connected
+                            color: Theme.text
+                            font.pixelSize: 12
+                            text: Theme.num((window.radio.frequencyHz / 1000), 3) + " kHz  " + window.radio.mode
+                        }
+                        Label {
+                            objectName: "onAir"
+                            visible: window.radio.transmit.ptt
+                            text: qsTr("On Air")
+                            color: "white"
+                            font.bold: true
+                            font.pixelSize: 12
+                            padding: 2
+                            background: Rectangle { color: Theme.bad; radius: 3 }
+                            SequentialAnimation on opacity {
+                                running: window.radio.transmit.ptt
+                                loops: Animation.Infinite
+                                NumberAnimation { to: 0.45; duration: 600 }
+                                NumberAnimation { to: 1.0; duration: 600 }
+                            }
+                        }
+                        Label {
+                            objectName: "streamText"
+                            color: window.dim
+                            font.pixelSize: 12
+                            readonly property var s: window.radio.status
+                            text: s.rate_hz === undefined ? ""
+                                  : Theme.num((s.rate_hz / 1e6), 3) + " MS/s  ·  " + qsTr("verloren: DSP %1, Ton %2").arg(s.dsp_dropped).arg(s.audio_lost)
+                                    + (s.audio_underruns !== undefined ? ", " + qsTr("Aussetzer %1").arg(s.audio_underruns) : "")
+                        }
+                        // If the sample rate does not arrive completely, the audio drops out
+                        // and the beacon does not lock - this says why.
+                        Label {
+                            objectName: "linkWarning"
+                            readonly property var link: window.radio.link
+                            visible: !!link.slow
+                            color: Theme.warnStrong
+                            font.pixelSize: 12
+                            text: visible ? window.linkText(link, false) : ""
+                            HoverHandler { id: linkHover }
+                            ToolTip.visible: linkHover.hovered
+                            ToolTip.delay: 300
+                            ToolTip.text: window.linkHint(link, false)
+                        }
+                        // The same for the transmit stream: if too few transmit samples reach
+                        // the Pluto, the transmit signal breaks up and becomes wide.
+                        Label {
+                            objectName: "txLinkWarning"
+                            readonly property var link: window.radio.link
+                            visible: !!link.tx_slow
+                            color: Theme.warnStrong
+                            font.pixelSize: 12
+                            text: visible ? window.linkText(link, true) : ""
+                            HoverHandler { id: txLinkHover }
+                            ToolTip.visible: txLinkHover.hovered
+                            ToolTip.delay: 300
+                            ToolTip.text: window.linkHint(link, true)
+                        }
+                        Label {
+                            objectName: "beaconText"
+                            color: window.radio.beacon.locked && window.radio.beacon.correction !== false ? Theme.good : window.dim
+                            font.pixelSize: 12
+                            text: window.beaconText(window.radio.beacon)
+                        }
+                        // The error takes only the room left over and is shortened with
+                        // "…" there, so it never pushes Settings and Exit aside; the
+                        // whole text in the tooltip.
+                        Label {
+                            id: errorLabel
+                            objectName: "errorText"
+                            color: Theme.warnStrong
+                            font.pixelSize: 12
+                            text: window.radio.errorText
+                            elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignRight
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            Layout.preferredWidth: 0
+                            HoverHandler { id: errorHover }
+                            ToolTip.visible: errorHover.hovered && errorLabel.truncated
+                            ToolTip.delay: 300
+                            ToolTip.text: errorLabel.text
+                        }
                     }
-                }
-                Label {
-                    objectName: "streamText"
-                    color: window.dim
-                    font.pixelSize: 12
-                    readonly property var s: window.radio.status
-                    text: s.rate_hz === undefined ? ""
-                          : Theme.num((s.rate_hz / 1e6), 3) + " MS/s  ·  " + qsTr("verloren: DSP %1, Ton %2").arg(s.dsp_dropped).arg(s.audio_lost)
-                            + (s.audio_underruns !== undefined ? ", " + qsTr("Aussetzer %1").arg(s.audio_underruns) : "")
-                }
-                // If the sample rate does not arrive completely, the audio drops out
-                // and the beacon does not lock - this says why.
-                Label {
-                    objectName: "linkWarning"
-                    readonly property var link: window.radio.link
-                    visible: !!link.slow
-                    color: Theme.warnStrong
-                    font.pixelSize: 12
-                    text: visible ? window.linkText(link, false) : ""
-                    HoverHandler { id: linkHover }
-                    ToolTip.visible: linkHover.hovered
-                    ToolTip.delay: 300
-                    ToolTip.text: window.linkHint(link, false)
-                }
-                // The same for the transmit stream: if too few transmit samples reach
-                // the Pluto, the transmit signal breaks up and becomes wide.
-                Label {
-                    objectName: "txLinkWarning"
-                    readonly property var link: window.radio.link
-                    visible: !!link.tx_slow
-                    color: Theme.warnStrong
-                    font.pixelSize: 12
-                    text: visible ? window.linkText(link, true) : ""
-                    HoverHandler { id: txLinkHover }
-                    ToolTip.visible: txLinkHover.hovered
-                    ToolTip.delay: 300
-                    ToolTip.text: window.linkHint(link, true)
-                }
-                Label {
-                    objectName: "beaconText"
-                    color: window.radio.beacon.locked && window.radio.beacon.correction !== false ? Theme.good : window.dim
-                    font.pixelSize: 12
-                    text: window.beaconText(window.radio.beacon)
-                }
-                Item { Layout.fillWidth: true }
-                Label {
-                    objectName: "errorText"
-                    color: Theme.warnStrong
-                    font.pixelSize: 12
-                    text: window.radio.errorText
-                    elide: Text.ElideRight
-                    Layout.maximumWidth: 520
                 }
                 // New version on GitHub: a click leads to "About", where it can be
                 // downloaded.

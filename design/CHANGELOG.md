@@ -2,9 +2,14 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Statuszeile hält Settings und Exit frei
+
+- **Was**: Die Statuszeile ist zweigeteilt. Links stehen die Anzeigen in einem Bereich, der nur den übrigen Platz bekommt und an seinem Rand abschneidet; die Fehlermeldung kürzt sich dort zuerst mit „…“, der ganze Text steht im Tooltip. Rechts stehen „Neue Version“, „Settings“ und „Exit“ immer sichtbar.
+- **Warum**: Wunsch des Nutzers: Lange Fehlermeldungen verdeckten zum Teil die Settings-Taste. Kein neues Token.
+
 ## 11.12.2026: Exit im Vollbild, F11 und Strg+Q
 
-- **Was**: Im Vollbild steht rechts neben „Settings“ der Knopf „Exit“. Er und Strg+Q (Mac Cmd+Q) fragen vor dem Beenden nach, beim Senden mit dem Hinweis, dass die PTT zuerst abfällt. F11 schaltet das Vollbild um; der Haken unter Darstellung nennt beides.
+- **Was**: Im Vollbild steht unten rechts in der Statuszeile neben „Settings“ der Knopf „Exit“. Er und Strg+Q (Mac Cmd+Q) fragen vor dem Beenden nach, beim Senden mit dem Hinweis, dass die PTT zuerst abfällt. F11 schaltet das Vollbild um; der Haken unter Darstellung nennt beides.
 - **Warum**: Wunsch des Nutzers: Im Vollbild fehlte ein Weg, das Programm zu beenden. Vorhandene Bausteine (ToolButton wie Settings, Popup wie die Bakentextanzeige), kein neues Token.
 
 ## 11.12.2026: Instrumente in Gruppen, Pegelanzeigen fein oder durchgehend, Trägheit

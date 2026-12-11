@@ -1594,8 +1594,7 @@ indicateurs**. La section 4.2 explique leur effet.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. La touche **F11**
 l'active et le désactive à tout moment, et la case suit. Comme le plein écran
-n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en haut à
-droite, à côté de **Settings**. Il demande confirmation avant de quitter, tout
+n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état, à côté de **Settings**. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)

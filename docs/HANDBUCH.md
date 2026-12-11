@@ -1538,8 +1538,7 @@ Pegelanzeigen**. Was sie bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
 schaltet es jederzeit ein und aus, der Haken folgt ihr. Weil im Vollbild das
-Schließen-Kreuz fehlt, steht dann oben rechts neben **Settings** der Knopf
-**Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
+Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)

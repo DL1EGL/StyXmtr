@@ -1849,6 +1849,52 @@ void TstApp::mainWindowQuitAndFullScreen() {
     QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
 }
 
+// A long error in the status bar is shortened with "…" and leaves Settings in view.
+void TstApp::mainWindowFooterError() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* error = findItem(window->contentItem(), QStringLiteral("errorText"));
+    auto* settings = findItem(window->contentItem(), QStringLiteral("settingsButton"));
+    QVERIFY(error && settings);
+    const QString before = error->property("text").toString();
+    // At the smallest window width, where the status bar is fullest.
+    const QSize size = window->size();
+    window->resize(window->minimumWidth(), size.height());
+    QTRY_COMPARE(window->width(), window->minimumWidth());
+    QTRY_COMPARE(window->contentItem()->width(), qreal(window->minimumWidth()));
+    // The other fields as they stand at the device.
+    QStringList fieldTexts;
+    const QList<QPair<QString, QString>> fields = {
+        {QStringLiteral("connectionButton"), QStringLiteral("ip:192.168.2.1  ·  offen  ·  Dienst 0.8.0b35")},
+        {QStringLiteral("streamText"), QStringLiteral("1,344 MS/s  ·  verloren: DSP 0, Ton 0, Aussetzer 0")},
+        {QStringLiteral("beaconText"), QStringLiteral("Bake eingerastet  ·  Korrektur +312 Hz")}};
+    for (const auto& [name, text] : fields) {
+        auto* field = findItem(window->contentItem(), name);
+        QVERIFY(field);
+        fieldTexts << field->property("text").toString();
+        QVERIFY(field->setProperty("text", text));
+    }
+    QVERIFY(error->setProperty("text", QStringLiteral("Pluto antwortet nicht: ").repeated(20)));
+    QTRY_VERIFY(error->property("truncated").toBool());
+    const QRectF e = error->mapRectToScene(QRectF(0, 0, error->width(), error->height()));
+    const QRectF s = settings->mapRectToScene(QRectF(0, 0, settings->width(), settings->height()));
+    QVERIFY2(s.right() <= window->width(), qPrintable(QStringLiteral("%1 %2").arg(s.right()).arg(window->width())));
+    auto* readings = findItem(window->contentItem(), QStringLiteral("statusReadings"));
+    QVERIFY(readings);
+    const QRectF r = readings->mapRectToScene(QRectF(0, 0, readings->width(), readings->height()));
+    QVERIFY(readings->clip());
+    QVERIFY2(r.right() <= s.left(), qPrintable(QStringLiteral("%1 %2").arg(r.right()).arg(s.left())));
+    QVERIFY(e.width() <= r.width());
+    QVERIFY(error->setProperty("text", before));
+    for (int i = 0; i < fields.size(); ++i) {
+        findItem(window->contentItem(), fields[i].first)->setProperty("text", fieldTexts[i]);
+    }
+    window->resize(size);
+    QTRY_COMPARE(window->size(), size);
+}
+
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons
 // under AF Mute / Mic Mute. Locked without transmitting.
 void TstApp::mainWindowAudioMixer() {
