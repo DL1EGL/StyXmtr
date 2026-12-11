@@ -155,7 +155,7 @@ if [[ -n $QT_DIR ]]; then
     # Libraries: whatever programs, plugins and the helper process load from Qt
     # (their run paths point into the still empty lib/, hence LD_LIBRARY_PATH).
     mkdir -p "$BUNDLE/lib"
-    find "$BUNDLE" -type f \( -name '*.so' -o -name 'styxmtr*' -o -name QtWebEngineProcess \) -print0 |
+    find "$BUNDLE" -type f \( -name '*.so' -o \( -name 'styxmtr*' ! -name '*.png' \) -o -name QtWebEngineProcess \) -print0 |
         LD_LIBRARY_PATH="$QT_DIR/lib" xargs -0 -n1 ldd 2>/dev/null | awk -v q="$QT_DIR/lib/" 'index($3, q) == 1 {print $3}' | sort -u |
         while read -r lib; do cp -L "$lib" "$BUNDLE/lib/"; done
     # The programs find lib/ next to them; Qt finds the rest through qt.conf
@@ -166,7 +166,7 @@ if [[ -n $QT_DIR ]]; then
     printf '[Paths]\nPrefix=.\n' > "$BUNDLE/qt.conf"
     printf '[Paths]\nPrefix=..\n' > "$BUNDLE/libexec/qt.conf"
     cp "$QT_DIR/../../Licenses/"* "$BUNDLE/licenses/" 2>/dev/null || true
-    missing=$(find "$BUNDLE" -type f \( -name '*.so*' -o -name 'styxmtr*' -o -name QtWebEngineProcess \) -print0 |
+    missing=$(find "$BUNDLE" -type f \( -name '*.so*' -o \( -name 'styxmtr*' ! -name '*.png' \) -o -name QtWebEngineProcess \) -print0 |
               xargs -0 -n1 env -u LD_LIBRARY_PATH ldd 2>/dev/null | grep -c "libQt6.*not found" || true)
     [[ $missing -eq 0 ]] || { echo "Qt-Bibliotheken fehlen im Buendel ($missing)" >&2; exit 1; }
     echo "   $(du -sh "$BUNDLE" | cut -f1) im Buendel, $(ls "$BUNDLE/lib" | wc -l) Bibliotheken"
