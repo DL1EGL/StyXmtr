@@ -18,8 +18,8 @@
 #      libraries that Qt and Qt WebEngine load
 #   3. copy the program to ~/Programme/StyxMTR; an existing version is
 #      moved aside, not deleted
-#   4. start menu entry and udev rule for the MX Creative Console
-#      (not with --service-only)
+#   4. start menu entry with icon, launcher on the desktop and udev rule
+#      for the MX Creative Console (not with --service-only)
 #   5. optionally the network service (styxmtr-service --net, port 52100)
 #
 # It does not touch data: configuration and key live under
@@ -210,6 +210,8 @@ Name=StyXmtr
 Comment=ADALM-Pluto ueber QO-100 und auf 2 m bis 13 cm
 Exec="$TARGET/styxmtr"
 Path=$TARGET
+Icon=$TARGET/styxmtr.png
+StartupWMClass=styxmtr
 Terminal=false
 Categories=HamRadio;Network;
 EOF
@@ -221,6 +223,7 @@ Name=StyXmtr Fehlerbericht
 Comment=Bericht fuer die Fehlersuche als Datei anlegen und oeffnen
 Exec="$TARGET/styxmtr" --diagnose
 Path=$TARGET
+Icon=$TARGET/styxmtr.png
 Terminal=false
 Categories=HamRadio;Network;
 EOF
@@ -228,6 +231,22 @@ EOF
         update-desktop-database "$APPS" >/dev/null 2>&1 || true
     fi
     say "Eintrag angelegt: Startmenue > Hamradio > StyXmtr"
+
+    # Launcher on the desktop (the folder of the desktop's language, such as
+    # ~/Schreibtisch). Cinnamon/Nemo and GNOME only start it once it is
+    # executable and marked trusted; without a session bus the user confirms
+    # it once with a double click.
+    DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+    [[ -n $DESKTOP_DIR && $DESKTOP_DIR != "$HOME" ]] || DESKTOP_DIR="$HOME/Desktop"
+    if [[ -d $DESKTOP_DIR ]]; then
+        install -m 755 "$APPS/styxmtr.desktop" "$DESKTOP_DIR/styxmtr.desktop"
+        if command -v gio >/dev/null 2>&1; then
+            gio set "$DESKTOP_DIR/styxmtr.desktop" metadata::trusted true >/dev/null 2>&1 || true
+        fi
+        say "Verknuepfung auf dem Schreibtisch: $DESKTOP_DIR/styxmtr.desktop"
+    else
+        say "Kein Schreibtisch-Ordner gefunden, keine Verknuepfung angelegt."
+    fi
 
     # MX Creative Console without Logi Options+: keypad (USB) and dialpad
     # (Bluetooth) belong to root by default. The rule gives them to the

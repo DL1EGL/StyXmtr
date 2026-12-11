@@ -118,6 +118,8 @@ else
     echo "Hinweis: ONNX Runtime fuer $PLATFORM nicht gefunden - Mic NR geht dann nicht." >&2
 fi
 install -m 755 "$ROOT/packaging/linux/install.sh" "$BUNDLE/install.sh"
+# Icon for the start menu entry and the desktop launcher (install.sh).
+install -m 644 "$ROOT/src/app/images/icon_256.png" "$BUNDLE/styxmtr.png"
 cp "$ROOT/packaging/LIESMICH.txt" "$ROOT/packaging/THIRD-PARTY-NOTICES.txt" "$BUNDLE/"
 cp -r "$ROOT/packaging/licenses" "$BUNDLE/licenses"
 
