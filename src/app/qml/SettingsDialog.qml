@@ -620,8 +620,9 @@ ApplicationWindow {
                         textRole: "text"
                         valueRole: "value"
                         model: [
-                            { text: qsTr("Gruppenname an"), value: "on" },
+                            // "Aus" always first in a selection (requested by the author, 11 Dec 2026).
                             { text: qsTr("Gruppenname aus"), value: "off" },
+                            { text: qsTr("Gruppenname an"), value: "on" },
                             { text: qsTr("Gruppenwechsel RX/TX"), value: "switch" }
                         ]
                         currentIndex: Math.max(0, indexOfValue(Theme.store.instrumentGroups))

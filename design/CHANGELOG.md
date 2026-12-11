@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Aus-Wert immer zuerst
+
+- **Was**: In Auswahlfeldern steht ein Aus-Wert immer an erster Stelle (K6). Umgestellt war nur „Instrumente“ unter Darstellung: jetzt „Gruppenname aus“, „Gruppenname an“, „Gruppenwechsel RX/TX“.
+- **Warum**: Wunsch des Nutzers. Kein neues Token.
+
 ## 11.12.2026: 1-kHz-Linie in der Farbe der Skalenlinien
 
 - **Was**: Die gestrichelte 1-kHz-Linie im NF-Spektrum der Detailansicht hat den Farbton der senkrechten Linien im Bandscope (`scaleLine`, `#3c4b64`) statt Rot (`vfoMarker`).
