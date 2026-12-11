@@ -111,6 +111,7 @@ for program in styxmtr styxmtr-service styxmtr-calibrate; do
 done
 strip "$BUNDLE"/styxmtr* || true
 install -m 755 "$RADE" "$BUNDLE/rade_speech.so"
+strip --strip-unneeded "$BUNDLE/rade_speech.so" || true
 if [[ -n $ORT && -f $ORT ]]; then
     install -m 755 "$ORT" "$BUNDLE/libonnxruntime.so"
 else
