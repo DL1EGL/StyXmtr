@@ -308,7 +308,7 @@ und Status links als Überschrift darüber. Bei *Gruppenwechsel RX/TX* sehen Sie
 beim Empfang nur RX und beim Senden nur TX, Status bleibt immer stehen. Der
 Platz ist dabei so hoch wie die größere der beiden Gruppen, damit darunter
 nichts springt. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
-im Bereich Audio. *Segmente fein* zeigt doppelt so viele Kästchen wie früher,
+im Bereich Audio. *Segmente fein* zeigt etwa doppelt so viele gleich breite Kästchen wie früher,
 *Durchgehend* zeichnet den Ausschlag pixelgenau über die Farbzonen, dünne
 Striche markieren die Skala. **Trägheit der Pegelanzeigen** beruhigt die
 Balken. *Ohne* zeigt jeden Messwert sofort, das ist ab Werk eingestellt.
@@ -536,6 +536,10 @@ VFO auf diese Stelle ab. Wie im großen Wasserfall zeigt links eine rote Linie
 die Empfangsfrequenz. Zwei rot gestrichelte Linien markieren Anfang und Ende
 des gewählten Filters (FIL 0 bis FIL 3), der Bereich dazwischen ist leicht
 aufgehellt. Der große Wasserfall zeigt nur die VFO-Linie.
+
+Steht die rechte Hälfte auf *Spectrum*, zeigt eine rot gestrichelte Linie
+1 kHz an. So schätzen Sie die Tonhöhe auf einen Blick ab, etwa beim
+Einpfeifen auf eine Bake. In den anderen Ansichten fehlt die Linie.
 
 Stellen Sie den Span klein, wird die Anzeige feiner. StyXmtr rechnet dann
 nur den gezeigten Ausschnitt und tastet ihn dichter ab, bis zu viermal so

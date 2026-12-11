@@ -319,7 +319,7 @@ RX, TX et État au-dessus, alignés à gauche. Avec *Alternance RX/TX*, vous ne
 voyez que RX en réception et que TX en émission ; État reste toujours.
 L'emplacement a la hauteur du plus grand des deux groupes, pour que rien ne
 saute en dessous. **Indicateurs de niveau** vaut pour toutes les barres, le
-vumètre d'Audio compris. *Segments fins* affiche deux fois plus de cases
+vumètre d'Audio compris. *Segments fins* affiche environ deux fois plus de cases, toutes de même largeur,
 qu'avant, *Continue* trace la mesure au pixel près sur les zones de couleur,
 avec de fins traits pour l'échelle. **Inertie des indicateurs** calme les
 barres. *Aucune* affiche chaque mesure aussitôt ; c'est le réglage d'usine.
@@ -555,6 +555,11 @@ Comme dans la grande cascade, une ligne rouge à gauche marque la fréquence de
 réception. Deux lignes rouges en pointillé marquent le début et la fin du
 filtre choisi (FIL 0 à FIL 3), et la zone entre elles est légèrement éclaircie.
 La grande cascade ne montre que la ligne du VFO.
+
+Quand la moitié droite est sur *Spectrum*, une ligne rouge en pointillés
+marque 1 kHz. Vous estimez ainsi la hauteur du son d'un coup d'œil, par
+exemple en vous calant sur une balise. Les autres vues n'affichent pas la
+ligne.
 
 Si vous réduisez le span, l'affichage devient plus fin. StyXmtr ne calcule
 alors que la partie visible et l'échantillonne plus finement, jusqu'à quatre

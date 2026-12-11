@@ -310,7 +310,7 @@ Estado encima, alineados a la izquierda. Con *Cambio de grupo RX/TX* ve solo
 RX al recibir y solo TX al transmitir; Estado se queda siempre. El espacio es
 tan alto como el mayor de los dos grupos, para que nada salte debajo.
 **Medidores de nivel** vale para todas las barras, también para el vúmetro de
-Audio. *Segmentos finos* muestra el doble de casillas que antes, *Continua*
+Audio. *Segmentos finos* muestra aproximadamente el doble de casillas, todas del mismo ancho, que antes, *Continua*
 dibuja la lectura al píxel sobre las zonas de color, con rayas finas para la
 escala. **Inercia de los medidores** calma las barras. *Sin* muestra cada
 lectura al instante; es el ajuste de fábrica. *Media* sube al instante y baja
@@ -536,6 +536,10 @@ Como en la cascada grande, una línea roja a la izquierda marca la frecuencia de
 recepción. Dos líneas rojas discontinuas marcan el inicio y el final del filtro
 elegido (FIL 0 a FIL 3), y la zona entre ellas aparece algo aclarada. La
 cascada grande muestra solo la línea del VFO.
+
+Si la mitad derecha está en *Spectrum*, una línea roja discontinua marca
+1 kHz. Así estima el tono de un vistazo, por ejemplo al ajustarse a una
+baliza. Las demás vistas no muestran la línea.
 
 Si pone el span pequeño, la imagen se vuelve más fina. StyXmtr calcula
 entonces solo la parte que ve y la muestrea con más densidad, hasta cuatro

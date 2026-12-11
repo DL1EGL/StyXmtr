@@ -1682,20 +1682,37 @@ void TstApp::mainWindowInstruments() {
         QVERIFY(std::abs(po->property("fraction").toDouble() - 12.48 / 37.0) < 0.001);
         // As in LogRunner/OBS: twelve boxes, the fourth reached; when the reading drops, the
         // mark stays until the hold time is over.
-        // "Segmente fein" (default): twice as many boxes as scale steps.
+        // "Segmente fein" (default): about twice as many boxes as scale steps, all
+        // equally wide.
         QCOMPARE(po->property("segments").toInt(), 12);
-        QCOMPARE(po->property("boxes").toInt(), 24);
-        QCOMPARE(po->property("litCount").toInt(), 8);
+        auto* poBar = po->findChild<QQuickItem*>(QStringLiteral("meterBar"));
+        QVERIFY(poBar != nullptr);
+        const int boxes = po->property("boxes").toInt();
+        const int pitch = poBar->property("pitch").toInt();
+        QVERIFY2(boxes >= 20 && boxes <= 28, qPrintable(QString::number(boxes)));
+        QVERIFY(boxes * pitch <= poBar->width() + 1 && (boxes + 1) * pitch > poBar->width() + 1);
+        // Every box equally wide (the 2 px peak mark is no box).
+        int equal = 0;
+        for (QQuickItem* child : poBar->childItems()) {
+            if (QString::fromLatin1(child->metaObject()->className()).startsWith(QStringLiteral("QQuickRectangle"))
+                && child->objectName().isEmpty() && child->height() == poBar->height()
+                && qRound(child->width()) == pitch - 1 && qRound(child->x()) % pitch == 0) {
+                ++equal;
+            }
+        }
+        QCOMPARE(equal, boxes);
+        const int lit = int(std::floor(12.48 / 37.0 * boxes + 1e-9));
+        QCOMPARE(po->property("litCount").toInt(), lit);
         auto* peak = po->findChild<QObject*>(QStringLiteral("peakHold"));
         QVERIFY(peak != nullptr);
-        QCOMPARE(peak->property("held").toInt(), 8);
+        QCOMPARE(peak->property("held").toInt(), lit);
         sent.insert(QStringLiteral("peak"), 0.9);
         QVERIFY(po->setProperty("m", sent));
         const int top = po->property("litCount").toInt();
-        QVERIFY(top > 8);
+        QVERIFY(top > lit);
         sent.insert(QStringLiteral("peak"), 0.5);
         QVERIFY(po->setProperty("m", sent));
-        QCOMPARE(po->property("litCount").toInt(), 8);
+        QCOMPARE(po->property("litCount").toInt(), lit);
         QCOMPARE(peak->property("held").toInt(), top);
         if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
             auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));

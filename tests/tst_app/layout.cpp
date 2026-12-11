@@ -427,6 +427,30 @@ void TstApp::layoutTwo() {
         QVERIFY(ifTrace != nullptr);
         QTRY_VERIFY(ifTrace->property("passFrom").toDouble() >= 0.0);
         QVERIFY(ifTrace->property("passTo").toDouble() > ifTrace->property("passFrom").toDouble());
+        // AF: the dashed 1 kHz line only in the view "Spectrum".
+        {
+            QQuickItem* af = findItem(dv, QStringLiteral("detailAudioTrace"));
+            QVERIFY(af != nullptr);
+            const QString viewBefore = af->property("view").toString();
+            QObject* detailStore = nullptr;
+            for (QObject* o : dv->findChildren<QObject*>()) {
+                if (o->property("category").toString() == QStringLiteral("ui/detail")) {
+                    detailStore = o;
+                }
+            }
+            QVERIFY(detailStore != nullptr);
+            detailStore->setProperty("audioView", QStringLiteral("spectrum"));
+            QTRY_COMPARE(af->property("view").toString(), QStringLiteral("spectrum"));
+            QVERIFY(af->property("markerDashed").toBool());
+            QVERIFY2(af->property("marker").toDouble() > 0.0 && af->property("marker").toDouble() < 1.0,
+                     qPrintable(QString::number(af->property("marker").toDouble())));
+            for (const char* other : {"all", "waterfall"}) {
+                detailStore->setProperty("audioView", QString::fromLatin1(other));
+                QTRY_COMPARE(af->property("marker").toDouble(), -1.0);
+            }
+            detailStore->setProperty("audioView", viewBefore);
+            QVERIFY(!ifTrace->property("markerDashed").toBool());
+        }
         if (!shots.isEmpty()) {
             const QSharedPointer<QQuickItemGrabResult> grab = dv->grabToImage();
             QVERIFY(grab);

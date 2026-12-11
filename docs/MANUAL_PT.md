@@ -301,8 +301,7 @@ título; é a definição de fábrica. *Nomes de grupo ligados* coloca RX, TX e
 Estado por cima, à esquerda. Com *Alternar grupo RX/TX* vê só RX na receção e
 só TX na emissão; Estado fica sempre. O espaço tem a altura do maior dos dois
 grupos, para que nada salte por baixo. **Indicadores de nível** vale para
-todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* mostra o
-dobro das casas de antes, *Contínua* desenha a leitura ao píxel sobre as zonas
+todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* mostra cerca do dobro das casas de antes, todas da mesma largura, *Contínua* desenha a leitura ao píxel sobre as zonas
 de cor, com traços finos para a escala. **Inércia dos indicadores** acalma as
 barras. *Sem* mostra cada leitura de imediato; é a definição de fábrica.
 *Média* sobe de imediato e desce em cerca de 300 ms, mais ou menos como um VU
@@ -523,6 +522,10 @@ Como na cascata grande, uma linha vermelha à esquerda marca a frequência de
 receção. Duas linhas vermelhas tracejadas marcam o início e o fim do filtro
 escolhido (FIL 0 a FIL 3), e a zona entre elas aparece ligeiramente clareada.
 A cascata grande mostra só a linha do VFO.
+
+Com a metade direita em *Spectrum*, uma linha vermelha tracejada marca
+1 kHz. Assim avalia a altura do tom num relance, por exemplo ao sintonizar
+uma baliza. As outras vistas não mostram a linha.
 
 Se puser o span pequeno, a imagem fica mais fina. O StyXmtr calcula então só
 a parte que vê e amostra-a com mais densidade, até quatro vezes mais fina do

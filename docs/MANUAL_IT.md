@@ -312,7 +312,7 @@ mette RX, TX e Stato sopra come titoli a sinistra. Con *Cambio gruppo RX/TX*
 vedete solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo
 spazio è alto quanto il maggiore dei due gruppi, così sotto non salta niente.
 **Indicatori di livello** vale per tutte le barre, compreso il VU meter in
-Audio. *Segmenti fini* mostra il doppio delle caselle di prima, *Continua*
+Audio. *Segmenti fini* mostra circa il doppio delle caselle, tutte della stessa larghezza, di prima, *Continua*
 disegna la lettura al pixel sopra le zone di colore, con sottili tacche per la
 scala. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
 ogni lettura; è l'impostazione di fabbrica. *Media* sale subito e scende in
@@ -539,6 +539,10 @@ Come nella cascata grande, una linea rossa a sinistra segna la frequenza di
 ricezione. Due linee rosse tratteggiate segnano inizio e fine del filtro scelto
 (FIL 0 a FIL 3), e la zona tra di esse è leggermente schiarita. La cascata
 grande mostra solo la linea del VFO.
+
+Se la metà destra è su *Spectrum*, una linea rossa tratteggiata segna
+1 kHz. Così stimate l'altezza del tono a colpo d'occhio, per esempio quando vi
+sintonizzate su un radiofaro. Le altre viste non mostrano la linea.
 
 Se riducete lo span, la visualizzazione diventa più fine. StyXmtr calcola
 allora solo la parte visibile e la campiona più fitta, fino a quattro volte più

@@ -298,8 +298,7 @@ default. *Group names on* puts RX, TX and Status above them as headings on the
 left. With *Switch groups RX/TX* you see only RX while receiving and only TX
 while transmitting, and Status always stays. The space is as tall as the
 larger of the two groups, so nothing below jumps. **Level meters** applies to
-every bar, the VU meter in Audio included. *Fine segments* shows twice as many
-boxes as before, *Continuous* draws the reading to the pixel across the colour
+every bar, the VU meter in Audio included. *Fine segments* shows about twice as many boxes, all of the same width, as before, *Continuous* draws the reading to the pixel across the colour
 zones, with thin marks for the scale. **Level meter inertia** calms the bars.
 *None* shows every reading at once; that is the default. *Medium* rises at
 once and falls in about 300 ms, much like a VU meter. *Strong* rises in about
@@ -520,6 +519,10 @@ As in the large waterfall, a red line on the left marks the receive frequency.
 Two dashed red lines mark where the selected filter (FIL 0 to FIL 3) starts
 and ends, and the area between them is slightly lightened. The large waterfall
 shows only the VFO line.
+
+When the right half is set to *Spectrum*, a dashed red line marks 1 kHz.
+That lets you judge the pitch at a glance, for example when zero-beating a
+beacon. The other views do not show the line.
 
 Set the span small and the display gets finer. StyXmtr then computes only
 the part you see and samples it more densely, up to four times as fine as

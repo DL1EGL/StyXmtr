@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Feine Pegelkästchen gleich breit
+
+- **Was**: Bei „Segmente fein“ sind alle Kästchen gleich breit: ein ganzzahliger Abstand nahe einem halben Skalenschritt, 1 px Lücke, keine Rundung. Es passen so viele hinein, wie Platz ist; ein Rest unter einem Abstand bleibt am Ende frei.
+- **Warum**: Rückmeldung des Nutzers: In den waagerechten Balken sah die feinere Teilung unruhig aus, weil die Kästchen zwischen zwei Breiten (etwa 5 und 6 px, beim PTT-Timer 2 und 3 px) wechselten. Kein neues Token.
+
+## 11.12.2026: 1-kHz-Linie in der NF-Detailansicht
+
+- **Was**: In der rechten Hälfte von Detail (NF) steht bei der Ansicht „Spectrum“ eine gestrichelte Linie in `vfoMarker` bei 1 kHz, wie die Filterkanten links. In All, Waterfall, Spectrogram und Waveform fehlt sie.
+- **Warum**: Wunsch des Nutzers, als Bezug für die Tonhöhe. Vorhandener Marker von TraceItem, kein neues Token.
+
 ## 11.12.2026: Statuszeile hält Settings und Exit frei
 
 - **Was**: Die Statuszeile ist zweigeteilt. Links stehen die Anzeigen in einem Bereich, der nur den übrigen Platz bekommt und an seinem Rand abschneidet; die Fehlermeldung kürzt sich dort zuerst mit „…“, der ganze Text steht im Tooltip. Rechts stehen „Neue Version“, „Settings“ und „Exit“ immer sichtbar.

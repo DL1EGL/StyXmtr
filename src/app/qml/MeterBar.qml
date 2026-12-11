@@ -1,6 +1,7 @@
 // The bar of every level display: the instruments (Meter.qml) and the VU meter
 // in Audio. Settings > Darstellung chooses for all of them at once:
-//   meterStyle   "fine": twice as many boxes as scale steps, 1 px gap;
+//   meterStyle   "fine": about twice as many boxes as scale steps, all of the
+//                same whole-pixel width with a 1 px gap;
 //                "continuous": the colour zones without gaps, the deflection to
 //                the pixel, thin scale marks at the step edges.
 //   meterInertia "off": every reading as it comes; "mid": rises at once, falls
@@ -29,8 +30,13 @@ Item {
     readonly property bool continuous: Theme.store.meterStyle === "continuous"
     readonly property string inertiaMode: inertia ? Theme.store.meterInertia : "off"
     readonly property real length: vertical ? height : width
-    // Counting unit: a box, or a pixel when continuous.
-    readonly property int boxes: continuous ? Math.max(1, Math.round(length)) : segments * 2
+    // Counting unit: a box, or a pixel when continuous. Fine: a box with its gap
+    // takes a whole number of pixels near the length of half a scale step, so
+    // every box is equally wide (alternating 5 and 6 px looked uneven); as many
+    // as fit, the rest (less than one pitch) stays empty at the end.
+    readonly property int pitch: Math.max(3, Math.round((length + 1) / (segments * 2)))
+    readonly property int boxes: continuous ? Math.max(1, Math.round(length))
+                                            : Math.max(segments, Math.floor((length + 1) / pitch))
     property real smoothed: 0
     readonly property real shown: fraction < 0 ? -1 : (inertiaMode === "off" ? fraction : smoothed)
     function countOf(share) { return share >= 0 ? Math.min(boxes, Math.floor(share * boxes + 1e-9)) : 0 }
@@ -72,17 +78,16 @@ Item {
     function zoneFrom(step) { return Math.round(step * length / segments) }
 
     // -- Boxes ("fine") --------------------------------------------------------
-    // On whole pixels, so that every 1 px gap stays visible.
+    // On whole pixels, all equally wide, so that every 1 px gap stays visible.
     Repeater {
         model: root.continuous ? 0 : root.boxes
         delegate: Rectangle {
             required property int index
             readonly property bool lit: index < root.litCount || (root.peakHold && index === peak.held - 1)
-            readonly property real from: Math.round(index * (root.length + 1) / root.boxes)
-            readonly property real size: Math.round((index + 1) * (root.length + 1) / root.boxes) - from - 1
+            readonly property real from: index * root.pitch
+            readonly property real size: root.pitch - 1
             x: root.pieceX(from); y: root.pieceY(from, size)
             width: root.pieceW(size); height: root.pieceH(size)
-            radius: 1
             color: root.zoneColor(Math.floor(index * root.segments / root.boxes))
             opacity: lit ? 1 : 0.25
         }
