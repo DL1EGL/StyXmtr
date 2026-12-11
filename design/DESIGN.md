@@ -555,7 +555,7 @@ Button { text: "VOX"; palette.button: on ? Theme.buttonOn : Theme.button
 
 ### K4 PTT
 
-Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779). While transmitting the text carries the transmit time left, "PTT 4:59" (minutes:seconds, same font), until the first limit that applies: the TX guard (15 min), or the maximum transmit time if foot switch, MIDI or console keyed (requested by the author, 10 Dec 2026).
+Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779). The text stays "PTT" while transmitting; the time left stands in the PTT bar of the instruments (K11; requested by the author, 11 Dec 2026, replacing "PTT 4:59" on the button).
 
 | State | Appearance |
 |---|---|
@@ -621,9 +621,11 @@ lit = i < floor(share · n + 1e-9)  or  i == peak − 1
 opacity: lit 1, otherwise 0.25;  whole row 0.5 if there is no value (text "–")
 ```
 
-Peak hold: the highest box that was last lit stays bright for 20 s (PeakHold.qml).
+Peak hold: the highest box that was last lit stays bright for 20 s (PeakHold.qml). Not for the PTT bar (`peakHold: false`).
 
 Scales (Instruments.qml): S-meter 15 boxes, from index 9 `bad`; S/N 0 to 40 dB; PO from minimum to maximum power (default −40 to 0 dBm); ALC 0 to 10 dB; RF and FPGA 0 to 100 °C; level −120 to 0 dBFS (12 boxes). VU (MIC, AF): 15 boxes of 3 dB from −27 to +18 dB (0 dB = −18 dBFS); upper edge ≤ 0 `good`, ≤ +12 `warn`, above that `bad` (9 green, 4 yellow, 2 red).
+
+PTT timer (after ALC, only when the timer is above 0): 20 boxes, share = time left / timer, full while receiving; box 0 `bad` (last 5 %), 1 to 9 `warn` (below 50 %), from 10 `good`; number "4:59" (minutes:seconds), unit "min".
 
 Beacon row: name 44, status dot 10 × 10 round (`good` locked, `warn` searching, `border` unknown), text.
 

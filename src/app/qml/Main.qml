@@ -1965,31 +1965,9 @@ ApplicationWindow {
                         objectName: "rxTxButton"
                         readonly property var tx: window.radio.transmit
                         Layout.fillWidth: true
-                        // PTT: red background while transmitting, and the time left
-                        // until the first limit ends the transmission (TX guard,
-                        // or the maximum transmit time of foot switch, MIDI, console).
-                        property double keyedAt: 0
-                        property int remainingS: -1
-                        function updateRemaining() {
-                            remainingS = tx.ptt ? Math.max(0, Math.ceil(window.radio.pttLimitS()
-                                                                        - (Date.now() - keyedAt) / 1000)) : -1
-                        }
-                        Connections {
-                            target: rxTxButton.tx
-                            function onPttChanged() {
-                                rxTxButton.keyedAt = rxTxButton.tx.ptt ? Date.now() : 0
-                                rxTxButton.updateRemaining()
-                            }
-                        }
-                        Timer {
-                            interval: 250
-                            repeat: true
-                            running: rxTxButton.tx.ptt
-                            onTriggered: rxTxButton.updateRemaining()
-                        }
-                        text: remainingS < 0 ? "PTT"
-                                             : "PTT " + Math.floor(remainingS / 60) + ":"
-                                               + String(remainingS % 60).padStart(2, "0")
+                        // PTT: red background while transmitting. The time left stands
+                        // in the instruments (PTT timer).
+                        text: "PTT"
                         font.bold: true
                         checkable: true
                         checked: tx.ptt

@@ -517,7 +517,10 @@ void TxGuard::stopWatchdog() {
 
 void TxGuard::watch() {
     threads::nameCurrentThread("plutotrx-watchdog");
-    const double limitS = config_.number("watchdog_s");
+    // StyXmtr's PTT timer (Settings > TRX-Steuerung) replaces watchdog_s; 0 switches
+    // the time limit off. Without it (styxmtr-service for LogRunner) watchdog_s applies.
+    const wire::Value& timer = config_.values().get("ptt_timer_s");
+    const double limitS = timer.isNumber() ? timer.asDouble() : config_.number("watchdog_s");
     const double heartbeatS = config_.number("heartbeat_timeout_s");
     std::unique_lock lock(watchMutex_);
     while (!watchWake_.wait_for(lock, std::chrono::milliseconds(100), [this] { return watchStop_; })) {
@@ -527,8 +530,8 @@ void TxGuard::watch() {
         const double since = std::chrono::duration<double>(std::chrono::steady_clock::now() - keyT0_).count();
         const double silent = double(nowNs() - lastHeartbeatNs_) / 1e9;
         std::string why;
-        if (since > limitS) {
-            why = "Wächter: " + fixed(limitS, 0) + " s Sendedauer überschritten - PTT aus";
+        if (limitS > 0.0 && since > limitS) {
+            why = "PTT-Timer: " + fixed(limitS, 0) + " s Sendedauer überschritten - PTT aus";
         } else if (silent > heartbeatS) {
             why = "Wächter: kein Herzschlag seit " + fixed(silent, 1) + " s - PTT aus";
         }

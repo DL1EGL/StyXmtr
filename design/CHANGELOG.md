@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: PTT-Timer mit Balken unter den Instrumenten
+
+- **Was**: „Maximale Sendezeit“ unter Einstellungen > TRX-Steuerung heißt jetzt „PTT-Timer“ (0 bis 15 min, ab Werk 5) und gilt für jede Sendung; 0 schaltet die Überwachung ganz ab. Unter den Instrumenten steht nach ALC der Balken „PTT“ mit der verbleibenden Zeit: 20 Kästchen, grün ab 50 %, gelb darunter, rot die letzten 5 %, ohne Spitzenhalten. Der PTT-Knopf zeigt nur noch „PTT“, die Restzeit ist von dort weg.
+- **Warum**: Wunsch des Nutzers. Vorhandene Bausteine (Meter K11, Rollen good/warn/bad), kein neues Token.
+
 ## 11.12.2026: Frequenz am Mauszeiger als Auswahl mit Schrittweite
 
 - **Was**: Unter Einstellungen > Darstellung ist „Frequenz am Mauszeiger“ jetzt eine Auswahl statt eines Hakens: Aus, Ein mit 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz oder 100 kHz. Ein Klick ins große Bandscope rastet auf diesen Schritt ein (auf den näheren Wert gerundet), der ToolTip zeigt denselben Wert. Ab Werk 1 Hz, wie vorher.

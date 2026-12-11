@@ -1000,6 +1000,28 @@ private Q_SLOTS:
         QVERIFY2(share > 0.9, qPrintable(QStringLiteral("Anteil bei %1 Hz: %2").arg(expected).arg(share)));
         QVERIFY(power(expected + 2'000.0) / total < 0.01);
 
+        // A PTT from outside ends the tune aid: the tone stops, the PTT keys again
+        // with speech power. CW key alike (cw_key down).
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        QCOMPARE(call(*f.rig, "tx_settings").get("tx_tune").asBool(), false);
+        for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        }
+        QVERIFY(f.rig->transmitting());
+        call(*f.rig, "set_ptt", {Value::boolean(false)});
+        QVERIFY(!f.rig->transmitting());
+        // While tune is still listening, the PTT aborts the listening.
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kDial))});
+        call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(true)});
+        QVERIFY(call(*f.rig, "tx_settings").get("tx_tune_listening").asBool());
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        QVERIFY(!call(*f.rig, "tx_settings").get("tx_tune_listening").asBool());
+        call(*f.rig, "set_ptt", {Value::boolean(false)});
+        std::this_thread::sleep_for(std::chrono::milliseconds(2'600));
+        QVERIFY(!f.rig->transmitting());
+        QVERIFY(!call(*f.rig, "tx_settings").get("tx_tune").asBool());
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+
         // Off: the PTT drops, zeros go out again.
         call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(false)});
         QVERIFY(!f.rig->transmitting());
@@ -1061,6 +1083,41 @@ private Q_SLOTS:
     // RADE in the rig - both versions selectable, the receiver in the
     // chain, modem tone between 1 and 2 kHz is transmitted, and on release
     // the end-of-over frame goes out first, then the PTT drops.
+    // StyXmtr's PTT timer (ptt_timer_s) takes the place of watchdog_s: a value
+    // ends the transmission after that long, 0 switches the time limit off.
+    void pttTimer() {
+        const double dial = kDial + 20'000.0;
+        const auto keyed = [](Fixture& f, int ms) {
+            for (int i = 0; i < ms / 25 && !f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            return f.rig->transmitting();
+        };
+        {
+            Fixture f(45.0, 0.0, true, 0.0, {{"ptt_timer_s", 1.0}});
+            call(*f.rig, "open");
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+            call(*f.rig, "set_ptt", {Value::boolean(true)});
+            QVERIFY(keyed(f, 5000));
+            for (int i = 0; i < 120 && f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            QVERIFY(!f.rig->transmitting());
+            call(*f.rig, "set_ptt", {Value::boolean(false)});
+        }
+        {
+            Fixture f(45.0, 0.0, true, 0.0, {{"ptt_timer_s", 0.0}, {"watchdog_s", 1.0}});
+            call(*f.rig, "open");
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+            call(*f.rig, "set_ptt", {Value::boolean(true)});
+            QVERIFY(keyed(f, 5000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(2'000));
+            QVERIFY(f.rig->transmitting()); // watchdog_s does not apply any more
+            call(*f.rig, "set_ptt", {Value::boolean(false)});
+            QVERIFY(!f.rig->transmitting());
+        }
+    }
+
     void radeImRig() {
         if (!dsp::rade::available()) {
             QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));

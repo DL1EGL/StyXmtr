@@ -259,6 +259,9 @@ private:
     // without it the set tune signal (tx_tune_signal).
     void tuneOn(std::shared_ptr<dsp::TuneTone> tone = nullptr);
     void tuneOff();
+    // A PTT from outside (button, foot switch, VOX, MIDI, CW key ...) ends the tune
+    // aid first, listening included: tone and speech never go out together.
+    void tuneYield();
     double tuneLeftS();
     void tuneCheck();
     // A test signal (tx_tune) first listens on its channel like QTOC and only

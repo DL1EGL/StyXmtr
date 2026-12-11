@@ -1894,6 +1894,9 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "set_ptt") {
         txCalRefuseWhileRunning("Senden");
+        if (truthy(args.at(0, "on"))) {
+            tuneYield(); // never tone and speech at once
+        }
         setPtt(truthy(args.at(0, "on")), truthy(args.orDefault(1, "roger", Value::boolean(false))));
         return {};
     }
@@ -1904,6 +1907,9 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
         const double buffer = finiteNumber(args.orDefault(2, "buffer_us", Value::number(0.0)), "buffer_us");
         const auto t = std::chrono::steady_clock::now() -
                        std::chrono::microseconds(std::int64_t(std::clamp(age, 0.0, 1e6)));
+        if (truthy(args.at(0, "down"))) {
+            tuneYield();
+        }
         cwKey(truthy(args.at(0, "down")), t, std::clamp(buffer, 0.0, kCwNetBufferMaxS * 1e6) / 1e6);
         return {};
     }

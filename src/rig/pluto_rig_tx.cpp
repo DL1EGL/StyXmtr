@@ -1439,6 +1439,23 @@ void PlutoRig::tuneOff() {
     setPtt(false);
 }
 
+void PlutoRig::tuneYield() {
+    if (tuneListening_) {
+        tuneListenAbort_ = true;
+        tuneListening_ = false;
+        log::info(log::kRig, "Tune: Hören abgebrochen, die PTT übernimmt");
+    }
+    bool running = false;
+    {
+        std::lock_guard lock(mutex_);
+        running = tx_.tune;
+    }
+    if (running) {
+        tuneOff(); // drops the PTT; it keys again at once with the power for speech
+        log::info(log::kRig, "Tune beendet, die PTT übernimmt");
+    }
+}
+
 // Like QTOC: before a test signal goes out, StyXmtr listens 2 s on the channel
 // it would occupy (the mode's width around the transmit frequency, 250 Hz of
 // air either side) and keys only if no 500 Hz piece stands 2 dB above the

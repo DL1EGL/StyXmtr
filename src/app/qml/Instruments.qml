@@ -59,6 +59,31 @@ ColumnLayout {
         valueText: m.alc_db === undefined ? "–" : Theme.num(m.alc_db, 1)
         unit: "dB"
     }
+    // PTT timer: the time left of this transmission, only when the timer is on.
+    // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
+    Meter {
+        id: pttMeter
+        objectName: "pttMeter"
+        label: "PTT"
+        visible: limitS > 0
+        readonly property int limitS: root.radio.pttMaxMinutes * 60
+        readonly property bool keyed: root.tx ? root.tx.ptt : false
+        property double keyedAt: 0
+        property int leftS: limitS
+        function update() {
+            leftS = keyed ? Math.max(0, Math.ceil(limitS - (Date.now() - keyedAt) / 1000)) : limitS
+        }
+        onKeyedChanged: { keyedAt = keyed ? Date.now() : 0; update() }
+        onLimitSChanged: update()
+        Timer { interval: 250; repeat: true; running: pttMeter.keyed; onTriggered: pttMeter.update() }
+        segments: 20
+        peakHold: false
+        colorAt: index => index < 1 ? Theme.bad : index < 10 ? Theme.warn : Theme.good
+        fraction: limitS > 0 ? leftS / limitS : -1
+        valueText: Math.floor(leftS / 60) + ":" + String(leftS % 60).padStart(2, "0")
+        unit: "min"
+        tip: qsTr("Verbleibende Sendezeit bis zum PTT-Timer")
+    }
     Meter {
         label: "RF"
         fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))

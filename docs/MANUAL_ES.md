@@ -285,6 +285,11 @@ que protege al transmisor de la sobremodulación. **RF** y **FPGA** son
 temperaturas dentro del Pluto en °C. Si en verano se calienta junto a la
 parábola, lo verá aquí primero.
 
+**PTT** muestra cuánto tiempo queda hasta el temporizador PTT (sección 10). Al
+recibir la barra está llena; al transmitir se encoge hacia la izquierda. Verde
+significa que queda al menos la mitad, amarillo menos de la mitad, rojo el
+último 5 por ciento. Si el temporizador PTT está en 0, la barra no aparece.
+
 **MIC** muestra el nivel del micrófono o del audio de transmisión, **AF** el
 audio de recepción en la tarjeta de sonido. En ambos, 0 dB = −18 dBFS. dBFS
 significa «decibelios por debajo de fondo de escala»: 0 dBFS es el valor más
@@ -707,11 +712,10 @@ sintonía. También **AM** y **N-FM** funcionan solo en las bandas directas,
 porque el transpondedor de banda estrecha admite como máximo 2,7 kHz de ancho
 de banda. **WFM** es solo de recepción.
 
-Mientras transmite, el botón PTT cuenta hacia atrás el tiempo de transmisión
-que queda, por ejemplo «PTT 4:59». Muestra el tiempo hasta el primer límite que
-se aplica. Para el propio botón y la tecla **^** es el vigilante a los 15
-minutos. Si el pedal, MIDI o la consola activaron el PTT, vale el tiempo máximo
-de transmisión de los ajustes, 5 minutos de fábrica.
+Cada emisión termina como muy tarde con el temporizador PTT, de fábrica tras
+5 minutos seguidos. Vale igual para el botón, la tecla **^**, VOX, pedal, MIDI
+y consola (sección 10). La barra **PTT** de los medidores muestra cuánto tiempo
+queda (sección 4.2).
 
 Aun así, CW en QO-100 funciona con un programa de CW en los modos **CW-D** y
 **CW-R-D** (apartado 9.6). StyXmtr transmite entonces el tono del programa
@@ -757,6 +761,11 @@ transmitiendo, por ejemplo con el PTT pulsado, no escucha. La segunda pulsación
 en la misma tecla vuelve a recepción, también mientras escucha. Si pulsa otra tecla mientras transmite, solo cambia la
 señal, así que nunca sale más de una. La tecla pulsada se ilumina y al lado
 corre el tiempo restante: a los 90 segundos StyXmtr vuelve solo a recepción.
+
+Si activa el PTT durante Tune, Tune se detiene en el acto. Da igual que use el
+botón, la tecla **^**, el pedal, VOX, MIDI, la consola o la tecla CW. Entonces
+solo sale su propia señal, nunca las dos a la vez. Esto vale también mientras
+StyXmtr aún escucha el canal antes de la señal de prueba.
 
 **Potencia** y **Potencia TX-Tune** usan la misma escala: 100 % es la
 potencia máxima, 0 % son −37 dBm, justo por encima del umbral a partir del
@@ -1249,16 +1258,13 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
 * **Voice keyer M1 a M8**: una pulsación corta reproduce la memoria. Si la
   mantiene medio segundo, empieza la grabación. La siguiente pulsación en la
   misma tecla la termina.
-* **PTT (mantener)** transmite solo mientras la tecla está pulsada, como
-  mucho el tiempo máximo de transmisión seguido (de fábrica 5 minutos,
+* **PTT (mantener)** transmite solo mientras la tecla está pulsada, como mucho lo que permite el temporizador PTT seguido (de fábrica 5 minutos,
   sección 10). Si alguien tira del cable, StyXmtr suelta el PTT en el acto.
   Con `--no-tx` StyXmtr tampoco transmite por MIDI.
 * **PTT (enclavado)** transmite con la primera pulsación y vuelve a recepción
   con la segunda, como el botón PTT de StyXmtr. Si StyXmtr ya está
   transmitiendo, por ejemplo desde ese botón, una pulsación vuelve a
-  recepción. También aquí rige el tiempo máximo de transmisión. Si está en 0,
-  el vigilante de transmisión de StyXmtr termina la emisión tras 15 minutos
-  seguidos. Si alguien tira del cable, StyXmtr pasa a recepción en el acto.
+  recepción. También aquí rige el temporizador PTT. Si está en 0, StyXmtr transmite sin límite de tiempo. Si alguien tira del cable, StyXmtr pasa a recepción en el acto.
 
 **LED y anillos de LED.** Elija otra vez el aparato en **Salida** y el
 controlador mostrará lo que vale. Las teclas se iluminan para los
@@ -1364,8 +1370,7 @@ Las teclas se comportan como con el plugin (apartado 9.5.2):
   a 0.
 * **PTT (mantener)** transmite mientras la tecla está abajo. **PTT
   (enclavado)** transmite con la primera pulsación y recibe con la segunda.
-  Ambos vuelven a recepción como muy tarde al alcanzar el tiempo máximo de
-  transmisión (sección 10).
+  Ambos vuelven a recepción como muy tarde con el temporizador PTT (sección 10).
 * Los interruptores se iluminan en naranja mientras están activos; transmitir
   y Tune, en rojo.
 
@@ -1439,12 +1444,9 @@ reducción de ruido.
 * **PTT (hold, key)**: solo transmite mientras la tecla está pulsada. Si se
   pierde la liberación, StyXmtr suelta el PTT por sí mismo tras un segundo
   sin señal de vida, también si se corta la conexión, y como muy tarde tras
-  120 segundos. Este límite lo trae el propio plugin; el tiempo máximo de
-  transmisión de la sección 10 no rige aquí.
+  120 segundos. Este límite lo trae el propio plugin. Si el temporizador PTT de la sección 10 es más corto, rige este.
 * **PTT (latch, key)**: la primera pulsación transmite, la segunda recibe. Si
-  StyXmtr ya está transmitiendo, una pulsación vuelve a recepción. En lugar de
-  los 120 segundos rige el vigilante de transmisión de StyXmtr (15
-  minutos). Si el plugin u Options+ fallan, StyXmtr pasa a recepción tras un
+  StyXmtr ya está transmitiendo, una pulsación vuelve a recepción. En lugar de los 120 segundos rige el temporizador PTT (sección 10). Si el plugin u Options+ fallan, StyXmtr pasa a recepción tras un
   segundo sin señal de vida. Hace falta el plugin 0.32 o posterior.
 
 Las teclas mantenidas se repiten como en el controlador MIDI: paso arriba y
@@ -1594,14 +1596,14 @@ después mantiene. Si el Pluto está conectado, StyXmtr se reconecta brevemente
 tras un cambio, nunca en mitad de una transmisión. Junto al campo se ve qué
 valor rige en este momento. Una instalación nueva introduce 0 dBm. Desde la 0.7.1b10, StyXmtr transmite más fuerte que antes con la misma potencia máxima, unos 12 dB más a 0,768 MS/s y unos 6 dB más a 1,344 MS/s y por encima. Si hay un amplificador tras el Pluto, compruebe la potencia antes de la primera transmisión.
 
-Después viene el **tiempo máximo de transmisión** para el pedal, MIDI y la
-consola (directamente en StyXmtr), de 0 a 15 minutos, 5 de fábrica. Por estas
-vías StyXmtr transmite como mucho ese tiempo seguido, tanto si mantiene la tecla
-como si la usa enclavada. Después vuelve a recepción, y la siguiente pulsación
-o pisada transmite de nuevo. Con 0 estas vías no tienen límite propio; entonces
-solo el vigilante de transmisión de StyXmtr termina una emisión a los 10
-minutos. El vigilante rige siempre, también para el botón PTT. El ajuste se
-aplica al instante, sin volver a conectar.
+Después viene el **temporizador PTT**, de 0 a 15 minutos, 5 de fábrica. Es lo
+máximo que StyXmtr transmite seguido, sin importar quién active el PTT: el
+botón, la tecla **^**, VOX, pedal, MIDI, la consola, rigctld o Tune. Después
+vuelve a recepción, y la siguiente pulsación o pisada transmite de nuevo. La
+barra **PTT** de los medidores muestra el tiempo restante. Con 0 el
+temporizador PTT está apagado. StyXmtr deja entonces de vigilar el tiempo de
+transmisión y la responsabilidad es suya. Si el Pluto está conectado, StyXmtr
+se reconecta brevemente tras un cambio.
 
 Debajo está el **Búfer de transmisión**, la reserva en el flujo de transmisión
 hacia el Pluto, de 60 a 500 ms. Si la red hacia el Pluto se atasca, por ejemplo
@@ -1699,8 +1701,7 @@ elija o escriba el puerto (Windows `COM5`, Linux `/dev/ttyUSB1`, macOS
 `/dev/cu.usbserial-…`).
 
 *Mantener* transmite mientras el pie está sobre el pedal. *Enclavado* alterna
-entre transmisión y recepción con cada pisada. En ambos casos termina como muy
-tarde al alcanzar el tiempo máximo de transmisión en *Control del TRX* (de
+entre transmisión y recepción con cada pisada. En ambos casos termina como muy tarde con el temporizador PTT en *Control del TRX* (de
 fábrica 5 minutos).
 Para un interruptor normalmente cerrado, marque *Invertir*. La línea de debajo
 muestra en directo si el pedal está abierto o pulsado, así puede comprobar el

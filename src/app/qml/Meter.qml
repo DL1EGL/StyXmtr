@@ -20,6 +20,8 @@ RowLayout {
     // its share (as in LogRunner, not rounded).
     readonly property int litCount: fraction >= 0 ? Math.min(segments, Math.floor(fraction * segments + 1e-9)) : 0
     property string tip: ""
+    // The bright segment of the highest recent deflection (off for the PTT timer).
+    property bool peakHold: true
     // Number and unit in two columns: the number right-aligned, the unit
     // left-aligned next to it. Both widths are the same in all rows, so all
     // bars have the same length too.
@@ -50,7 +52,7 @@ RowLayout {
             model: root.segments
             delegate: Rectangle {
                 required property int index
-                readonly property bool lit: index < root.litCount || index === peak.held - 1
+                readonly property bool lit: index < root.litCount || (root.peakHold && index === peak.held - 1)
                 // On whole pixels, so that every 1 px gap stays visible (fractional
                 // widths would otherwise make segments run into each other).
                 x: Math.round(index * (bar.width + 1) / root.segments)

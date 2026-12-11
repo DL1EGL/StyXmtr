@@ -284,6 +284,11 @@ in Kapitel 10. **S/N** ist der Rauschabstand im Filter. Beim Senden zeigen **PO*
 **FPGA** sind Temperaturen im Pluto in °C. Wird er im Sommer an der Schüssel
 heiß, sehen Sie es hier zuerst.
 
+**PTT** zeigt, wie viel Zeit bis zum PTT-Timer bleibt (Abschnitt 10). Beim
+Empfang ist der Balken voll, beim Senden schrumpft er nach links. Grün heißt,
+mindestens die Hälfte ist noch übrig, gelb weniger als die Hälfte, rot die
+letzten 5 Prozent. Steht der PTT-Timer auf 0, fehlt der Balken.
+
 **MIC** zeigt den Pegel von Mikrofon oder Sendeton, **AF** den Empfangston an
 der Soundkarte. Bei beiden gilt 0 dB = −18 dBFS. dBFS heißt „Dezibel unter
 Vollaussteuerung“: 0 dBFS ist der lauteste Wert, den die Technik darstellen
@@ -708,11 +713,10 @@ kein Relais klappert. Auf QO-100 gibt es in CW nur die Abstimmhilfe. Auch
 Schmalbandtransponder erlaubt höchstens 2,7 kHz Bandbreite. **WFM** können Sie
 nur empfangen.
 
-Während Sie senden, zählt der PTT-Knopf die verbleibende Sendezeit herunter,
-etwa „PTT 4:59“. Er zeigt die Zeit bis zur ersten Grenze, die greift. Beim
-Knopf selbst und bei der Taste **^** ist das der Wächter nach 15 Minuten. Haben
-Fußschalter, MIDI oder Konsole die PTT gedrückt, gilt die maximale Sendezeit
-aus den Einstellungen, ab Werk 5 Minuten.
+Jede Sendung endet spätestens mit dem PTT-Timer, ab Werk nach 5 Minuten am
+Stück. Das gilt für den Knopf, die Taste **^**, VOX, Fußschalter, MIDI und
+Konsole gleichermaßen (Abschnitt 10). Wie viel Zeit noch bleibt, zeigt der
+Balken **PTT** unter den Instrumenten (Abschnitt 4.2).
 
 CW auf QO-100 geht trotzdem, und zwar mit einem CW-Programm in den
 Betriebsarten **CW-D** und **CW-R-D** (Abschnitt 9.6). StyXmtr sendet dann den
@@ -757,6 +761,11 @@ zweite Druck auf dieselbe Taste schaltet auf Empfang, auch während des Hörens.
 Signal, es sendet also immer nur eines. Die gedrückte Taste leuchtet, und
 daneben läuft die Restzeit: Nach 90 Sekunden schaltet StyXmtr von selbst auf
 Empfang.
+
+Tasten Sie während Tune die PTT, hört Tune sofort auf. Dabei ist es egal, ob
+Sie den Knopf, die Taste **^**, den Fußschalter, VOX, MIDI, die Konsole oder
+die CW-Taste nehmen. Dann geht nur noch Ihr Signal hinaus, nie beides zugleich.
+Das gilt auch, solange StyXmtr vor dem Testsignal noch in den Kanal hört.
 
 **Leistung** und **Tune-PWR** benutzen dieselbe Skala: 100 % sind die
 Höchstleistung, 0 % sind −37 dBm, knapp über der Schwelle, ab der der Pluto
@@ -1247,15 +1256,12 @@ Logitech-Konsole:
 * **Voice-Keyer M1 bis M8**: Kurz drücken spielt den Speicher ab. Halten Sie
   eine halbe Sekunde, beginnt die Aufnahme. Der nächste Druck auf dieselbe
   Taste beendet sie.
-* **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange
-  am Stück, wie die maximale Sendezeit erlaubt (ab Werk 5 Minuten, Abschnitt
+* **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange am Stück, wie der PTT-Timer erlaubt (ab Werk 5 Minuten, Abschnitt
   10). Zieht jemand das Kabel, nimmt StyXmtr die PTT sofort zurück. Mit
   `--no-tx` sendet StyXmtr auch über MIDI nicht.
 * **PTT (rastend)** geht beim ersten Druck auf Senden und beim zweiten wieder
   auf Empfang, wie der PTT-Knopf in StyXmtr. Sendet StyXmtr schon, etwa über
-  den Knopf, geht ein Druck auf Empfang. Auch hier gilt die maximale
-  Sendezeit. Steht sie auf 0, beendet der Sendewächter von StyXmtr die
-  Sendung nach 15 Minuten am Stück. Zieht jemand das Kabel, geht StyXmtr
+  den Knopf, geht ein Druck auf Empfang. Auch hier gilt der PTT-Timer. Steht er auf 0, sendet StyXmtr ohne zeitliche Grenze. Zieht jemand das Kabel, geht StyXmtr
   sofort auf Empfang.
 
 **LEDs und Leuchtringe.** Wählen Sie unter **Ausgang** das Gerät noch einmal,
@@ -1357,8 +1363,7 @@ Die Tasten verhalten sich wie mit dem Plugin (Abschnitt 9.5.2):
 * **Voice-Keyer M1 bis M8**: kurz drücken spielt ab, halten nimmt auf.
 * **RIT und XIT**: kurz drücken schaltet, halten setzt die Ablage auf 0.
 * **PTT (halten)** sendet, solange die Taste unten ist. **PTT (rastend)**
-  sendet beim ersten Druck und empfängt beim zweiten. Beide gehen spätestens
-  nach der maximalen Sendezeit auf Empfang (Abschnitt 10).
+  sendet beim ersten Druck und empfängt beim zweiten. Beide gehen spätestens mit dem PTT-Timer auf Empfang (Abschnitt 10).
 * Schalter leuchten orange, solange sie an sind, Senden und Tune rot.
 
 **VFO-DYN** am großen Knopf stimmt je nach Drehtempo in Stufen von 1 Hz bis
@@ -1434,11 +1439,9 @@ Rauschminderung.
 * **PTT (hold, key)**: Gesendet wird nur, solange die Taste unten ist. Kommt
   das Loslassen nicht an, nimmt StyXmtr die PTT nach einer Sekunde ohne
   Lebenszeichen selbst zurück, ebenso, wenn die Verbindung abreißt, und
-  spätestens nach 120 Sekunden. Diese Grenze bringt das Plugin selbst mit;
-  die maximale Sendezeit aus Abschnitt 10 gilt hier nicht.
+  spätestens nach 120 Sekunden. Diese Grenze bringt das Plugin selbst mit. Ist der PTT-Timer aus Abschnitt 10 kürzer, gilt er.
 * **PTT (latch, key)**: Der erste Druck sendet, der zweite empfängt. Sendet
-  StyXmtr schon, geht ein Druck auf Empfang. Statt der 120 Sekunden gilt der
-  Sendewächter von StyXmtr (15 Minuten). Fällt das Plugin oder Options+ aus,
+  StyXmtr schon, geht ein Druck auf Empfang. Statt der 120 Sekunden gilt der PTT-Timer (Abschnitt 10). Fällt das Plugin oder Options+ aus,
   geht StyXmtr nach einer Sekunde ohne Lebenszeichen auf Empfang. Dafür
   braucht es das Plugin ab 0.32.
 
@@ -1596,13 +1599,14 @@ Höchstleistung stärker als vorher, bei 0,768 MS/s um rund 12 dB, bei 1,344 MS/
 und darüber um rund 6 dB. Steht eine Endstufe hinter dem Pluto, prüfen Sie die
 Leistung vor dem ersten Durchgang.
 
-Danach kommt die **maximale Sendezeit** für Fußschalter, MIDI und die Konsole
-(direkt in StyXmtr), von 0 bis 15 Minuten, ab Werk 5. So lange sendet StyXmtr
-über diese Wege höchstens am Stück, egal ob Sie die Taste halten oder rastend
-tasten. Dann geht es auf Empfang, und der nächste Druck oder Tritt sendet
-wieder. Mit 0 haben diese Wege keine eigene Grenze, dann beendet nur der
-Sendewächter von StyXmtr eine Sendung nach 15 Minuten. Der gilt immer, auch für
-den PTT-Knopf. Die Einstellung wirkt sofort, ohne neu zu verbinden.
+Danach kommt der **PTT-Timer**, von 0 bis 15 Minuten, ab Werk 5. So lange
+sendet StyXmtr höchstens am Stück, ganz gleich, wer die PTT drückt: der Knopf,
+die Taste **^**, VOX, Fußschalter, MIDI, die Konsole, rigctld oder Tune. Dann
+geht es auf Empfang, und der nächste Druck oder Tritt sendet wieder. Die
+verbleibende Zeit zeigt der Balken **PTT** unter den Instrumenten. Mit 0 ist
+der PTT-Timer aus. StyXmtr überwacht die Sendedauer dann gar nicht mehr, die
+Verantwortung liegt bei Ihnen. Ist der Pluto verbunden, verbindet StyXmtr nach
+einer Änderung kurz neu.
 
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
 bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim
@@ -1699,8 +1703,7 @@ wählen oder tippen Sie die Schnittstelle (Windows `COM5`, Linux `/dev/ttyUSB1`,
 macOS `/dev/cu.usbserial-…`).
 
 *Halten* sendet, solange der Fuß auf dem Pedal steht. *Rastend* wechselt mit
-jedem Tritt zwischen Senden und Empfang. Beides endet spätestens nach der
-maximalen Sendezeit unter *TRX-Steuerung* (ab Werk 5 Minuten). Für
+jedem Tritt zwischen Senden und Empfang. Beides endet spätestens mit dem PTT-Timer unter *TRX-Steuerung* (ab Werk 5 Minuten). Für
 einen Schalter mit Öffner setzen Sie *Umkehren*. Die Zeile darunter zeigt live,
 ob der Schalter offen oder gedrückt ist. Damit prüfen Sie die Verdrahtung ohne
 Pluto. Steht der Fuß beim Start oder beim Einstecken schon auf dem Pedal,

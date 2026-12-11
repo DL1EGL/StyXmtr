@@ -2648,10 +2648,17 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(720));
             QCOMPARE(radio.console()->engine().pttMax(), std::chrono::seconds(720));
             QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(720));
-            // The count on the PTT button: keyed on screen only the TX guard applies
-            // (15 minutes), the maximum transmit time only for foot switch, MIDI, console.
-            QCOMPARE(radio.pttLimitS(), 900);
-            radio.setPttMaxMinutes(0); // none of their own
+            // The PTT timer applies to every transmission; the PTT bar under the
+            // instruments shows the time left and is hidden at 0.
+            QCOMPARE(radio.pttLimitS(), 720);
+            auto* pttMeter = mainWindow_->window->findChild<QObject*>(QStringLiteral("pttMeter"));
+            QVERIFY(pttMeter);
+            QTRY_COMPARE(pttMeter->property("limitS").toInt(), 720); // shown from 1 s on
+            QTRY_COMPARE(pttMeter->property("valueText").toString(), QStringLiteral("12:00"));
+            QCOMPARE(pttMeter->property("fraction").toDouble(), 1.0);
+            radio.setPttMaxMinutes(0); // off: no limit anywhere
+            QCOMPARE(radio.pttLimitS(), 0);
+            QTRY_COMPARE(pttMeter->property("limitS").toInt(), 0); // hidden
             QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(0));
             radio.setPttMaxMinutes(25); // clamped
             QCOMPARE(radio.pttMaxMinutes(), 15);

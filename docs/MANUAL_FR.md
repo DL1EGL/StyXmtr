@@ -294,6 +294,11 @@ régulation qui protège l'émetteur de la surmodulation. **RF** et **FPGA**
 sont des températures à l'intérieur du Pluto, en °C. S'il chauffe l'été près
 de la parabole, vous le voyez d'abord ici.
 
+**PTT** montre le temps qui reste avant la minuterie PTT (section 10). En
+réception la barre est pleine, en émission elle rétrécit vers la gauche. Vert
+signifie qu'il reste au moins la moitié, jaune moins de la moitié, rouge les
+5 derniers pour cent. Si la minuterie PTT vaut 0, la barre n'apparaît pas.
+
 **MIC** indique le niveau du microphone ou du son d'émission, **AF** le son de
 réception sur la carte son. Pour les deux, 0 dB = −18 dBFS. dBFS signifie
 « décibels sous la pleine échelle » : 0 dBFS est la valeur la plus forte que
@@ -727,12 +732,10 @@ que l'aide au réglage. **AM** et **N-FM** ne fonctionnent aussi que sur les
 bandes directes, car le transpondeur bande étroite n'autorise pas plus de
 2,7 kHz de bande passante. La **WFM** est en réception seule.
 
-Pendant l'émission, le bouton PTT décompte le temps d'émission restant, par
-exemple « PTT 4:59 ». Il affiche le temps jusqu'à la première limite qui
-s'applique. Pour le bouton lui-même et la touche **^**, c'est le chien de garde
-au bout de 15 minutes. Si la pédale, le MIDI ou la console ont enclenché le
-PTT, c'est la durée d'émission maximale des réglages qui compte, 5 minutes par
-défaut.
+Chaque émission s'arrête au plus tard avec la minuterie PTT, après 5 minutes
+d'affilée en usine. Cela vaut pour le bouton, la touche **^**, le VOX, la
+pédale, le MIDI et la console (section 10). La barre **PTT** sous les
+instruments montre le temps qui reste (section 4.2).
 
 La CW sur QO-100 reste possible avec un programme CW, dans les modes
 **CW-D** et **CW-R-D** (paragraphe 9.6). StyXmtr émet alors le son du
@@ -779,6 +782,12 @@ touche repasse en réception, aussi pendant l'écoute. Si vous appuyez sur une a
 signal change, il n'en part donc jamais qu'un. La touche appuyée s'allume, et
 le temps restant défile à côté : après 90 secondes, StyXmtr repasse de
 lui-même en réception.
+
+Si vous enclenchez le PTT pendant le Tune, le Tune s'arrête aussitôt. Peu
+importe que ce soit par le bouton, la touche **^**, la pédale, le VOX, le MIDI,
+la console ou le manipulateur CW. Seul votre signal part alors, jamais les deux
+à la fois. Cela vaut aussi tant que StyXmtr écoute encore le canal avant le
+signal de test.
 
 **Puissance** et **Puissance TX-Tune** utilisent la même échelle : 100 %
 correspond à la puissance maximale, 0 % à −37 dBm, juste au-dessus du seuil à
@@ -1289,15 +1298,12 @@ Certaines se comportent comme sur le dialpad de la console Logitech :
 * **Voice keyer M1 à M8** : un appui court joue la mémoire. Maintenez une
   demi-seconde et l'enregistrement commence. L'appui suivant sur la même
   touche l'arrête.
-* **PTT (maintenir)** n'émet que tant que la touche est enfoncée, au plus la
-  durée d'émission maximale d'affilée (5 minutes en usine, section 10). Si
+* **PTT (maintenir)** n'émet que tant que la touche est enfoncée, au plus ce que permet la minuterie PTT d'affilée (5 minutes en usine, section 10). Si
   quelqu'un tire le câble, StyXmtr relâche aussitôt le PTT. Avec `--no-tx`,
   StyXmtr n'émet pas non plus par MIDI.
 * **PTT (verrouillé)** passe en émission au premier appui et revient en
   réception au second, comme le bouton PTT de StyXmtr. Si StyXmtr émet déjà,
-  par exemple depuis ce bouton, un appui revient en réception. La durée
-  d'émission maximale s'applique ici aussi. Si elle vaut 0, le chien de garde
-  d'émission de StyXmtr met fin à l'émission après 15 minutes d'affilée. Si
+  par exemple depuis ce bouton, un appui revient en réception. La minuterie PTT s'applique ici aussi. Si elle vaut 0, StyXmtr émet sans limite de durée. Si
   quelqu'un tire le câble, StyXmtr revient aussitôt en réception.
 
 **LED et anneaux de LED.** Choisissez encore une fois l'appareil sous
@@ -1409,8 +1415,7 @@ Les touches se comportent comme avec le plugin (section 9.5.2) :
   enregistre.
 * **RIT et XIT** : un appui court commute, un appui long remet le décalage à 0.
 * **PTT (maintenu)** émet tant que la touche est enfoncée. **PTT (verrouillé)**
-  émet au premier appui et repasse en réception au second. Les deux reviennent
-  en réception au plus tard après la durée d'émission maximale (section 10).
+  émet au premier appui et repasse en réception au second. Les deux reviennent en réception au plus tard avec la minuterie PTT (section 10).
 * Les interrupteurs s'allument en orange tant qu'ils sont actifs, l'émission
   et le Tune en rouge.
 
@@ -1489,11 +1494,9 @@ réduction de bruit.
 * **PTT (hold, key)** : n'émet que tant que la touche est enfoncée. Si le
   relâchement se perd, StyXmtr relâche lui-même le PTT après une seconde sans
   signe de vie, de même si la liaison se coupe, et au plus tard après 120
-  secondes. Cette limite vient du plugin lui-même ; la durée d'émission
-  maximale de la section 10 ne s'applique pas ici.
+  secondes. Cette limite vient du plugin lui-même. Si la minuterie PTT de la section 10 est plus courte, c'est elle qui s'applique.
 * **PTT (latch, key)** : le premier appui émet, le second reçoit. Si StyXmtr
-  émet déjà, un appui revient en réception. Au lieu des 120 secondes, c'est le
-  chien de garde d'émission de StyXmtr qui s'applique (15 minutes). Si le
+  émet déjà, un appui revient en réception. Au lieu des 120 secondes, c'est la minuterie PTT qui s'applique (section 10). Si le
   plugin ou Options+ disparaît, StyXmtr revient en réception après une seconde
   sans signe de vie. Il faut le plugin 0.32 ou plus récent.
 
@@ -1651,14 +1654,14 @@ reprend à la connexion et conserve ensuite. Si le Pluto est connecté, StyXmtr 
 reconnecte brièvement après une modification, jamais au milieu d'une émission. À
 côté du champ, vous voyez quelle valeur est en vigueur. Une nouvelle installation inscrit 0 dBm. Depuis la 0.7.1b10, StyXmtr émet plus fort qu'avant à puissance maximale égale, d'environ 12 dB à 0,768 MS/s et d'environ 6 dB à 1,344 MS/s et au-delà. Si un amplificateur suit le Pluto, vérifiez la puissance avant votre première émission.
 
-Vient ensuite la **durée d'émission maximale** pour la pédale, le MIDI et la
-console (directement dans StyXmtr), de 0 à 15 minutes, 5 en usine. Par ces voies,
-StyXmtr émet au plus cette durée d'affilée, que vous mainteniez la touche ou
-que vous l'utilisiez en verrouillé. Ensuite il revient en réception, et l'appui
-suivant émet à nouveau. Avec 0, ces voies n'ont pas de limite propre ; seul le
-chien de garde d'émission de StyXmtr arrête alors une émission au bout de
-15 minutes. Le chien de garde s'applique toujours, au bouton PTT aussi. Le
-réglage prend effet immédiatement, sans reconnexion.
+Vient ensuite la **minuterie PTT**, de 0 à 15 minutes, 5 en usine. StyXmtr émet
+au plus cette durée d'affilée, quel que soit ce qui enclenche le PTT : le
+bouton, la touche **^**, le VOX, la pédale, le MIDI, la console, rigctld ou le
+Tune. Ensuite il revient en réception, et l'appui suivant émet à nouveau. La
+barre **PTT** sous les instruments montre le temps restant. Avec 0, la
+minuterie PTT est désactivée. StyXmtr ne surveille alors plus du tout la durée
+d'émission, et la responsabilité vous revient. Si le Pluto est connecté,
+StyXmtr se reconnecte brièvement après un changement.
 
 En dessous se trouve le **Tampon d'émission**, la réserve dans le flux
 d'émission vers le Pluto, de 60 à 500 ms. Si le réseau vers le Pluto bloque, par
@@ -1762,8 +1765,7 @@ choisissez ou saisissez le port (Windows `COM5`, Linux `/dev/ttyUSB1`, macOS
 `/dev/cu.usbserial-…`).
 
 *Maintenir* émet tant que le pied reste sur la pédale. *Verrouillé* bascule
-entre émission et réception à chaque appui. Dans les deux cas, l'émission
-s'arrête au plus tard après la durée d'émission maximale sous *Contrôle TRX*
+entre émission et réception à chaque appui. Dans les deux cas, l'émission s'arrête au plus tard avec la minuterie PTT sous *Contrôle TRX*
 (5 minutes en usine).
 Pour un contact normalement fermé, cochez *Inverser*. La ligne en dessous
 indique en direct si la pédale est relâchée ou enfoncée : vous vérifiez ainsi

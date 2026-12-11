@@ -226,10 +226,11 @@ void Radio::setBeaconCorrection(bool on) {
     }
 }
 
-// -- Maximum transmit time ------------------------------------------------------
-// One value for foot switch, MIDI and console, holding and latching alike. 0 means
-// none of their own: then only the TX guard of the rig ends a transmission
-// (watchdog_s, 15 minutes). Applies at once.
+// -- PTT timer -----------------------------------------------------------------
+// One limit for every transmission, whoever keys: the rig's TX guard ends it
+// (ptt_timer_s instead of watchdog_s), foot switch, MIDI and console release
+// their own PTT at the same moment. 0 switches all of it off, the operator is
+// responsible then. The guard takes it on (re)connecting.
 
 int Radio::pttMaxMinutes() const {
     bool ok = false;
@@ -245,24 +246,13 @@ void Radio::setPttMaxMinutes(int minutes) {
     QSettings().setValue(QStringLiteral("ptt/max_minutes"), minutes);
     applyPttMax();
     Q_EMIT stationChanged();
-    log::info(kLog, minutes == 0 ? std::string("Maximale Sendezeit: keine eigene, es gilt der Sendewächter")
-                                 : "Maximale Sendezeit: " + std::to_string(minutes) + " min");
+    log::info(kLog, minutes == 0 ? std::string("PTT-Timer aus: keine Überwachung der Sendedauer")
+                                 : "PTT-Timer: " + std::to_string(minutes) + " min");
+    reconnectForSettings(); // the TX guard reads it on opening
 }
 
 int Radio::pttLimitS() const {
-    double watchdog = 900.0;
-    try {
-        watchdog = core::Config::fromDict(config_).number("watchdog_s");
-    } catch (const std::exception&) {
-    }
-    int limit = int(std::lround(watchdog));
-    const int own = pttMaxMinutes() * 60;
-    const bool byDevice = (footSwitch_ && footSwitch_->keyed()) || (midi_ && midi_->engine().pttActive()) ||
-                          (console_ && console_->engine().pttActive());
-    if (own > 0 && byDevice) {
-        limit = std::min(limit, own);
-    }
-    return limit;
+    return pttMaxMinutes() * 60;
 }
 
 void Radio::applyPttMax() {
@@ -305,6 +295,7 @@ void Radio::applyStation(Value& config) const {
     config.set("tx_offset_hz", Value::number(txOffsetOn() ? txOffsetHz() : 0));
     config.set("beacon_correction", Value::boolean(beaconCorrection()));
     config.set("mode_2r2t", Value::boolean(mode2r2t()));
+    config.set("ptt_timer_s", Value::number(pttMaxMinutes() * 60)); // 0 = off (TxGuard::watch)
     // Antenna per band ("qo100:1,2m:2"), remembered when switching during receive.
     config.set("rx_antenna",
                Value::string(QSettings().value(QStringLiteral("station/rx_antenna")).toString().toStdString()));
