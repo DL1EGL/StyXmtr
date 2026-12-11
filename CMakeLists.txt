@@ -281,6 +281,11 @@ add_executable(styxmtr-tx-port tools/tx_port.cpp)
 target_link_libraries(styxmtr-tx-port PRIVATE styxmtr_service)
 target_compile_options(styxmtr-tx-port PRIVATE ${STYXMTR_WARNINGS})
 
+# Does the network carry the TX stream? Zeros with the TX LO off, RX alongside (measurement).
+add_executable(styxmtr-tx-bare tools/tx_bare.cpp)
+target_link_libraries(styxmtr-tx-bare PRIVATE styxmtr_service)
+target_compile_options(styxmtr-tx-bare PRIVATE ${STYXMTR_WARNINGS})
+
 # Second connector with factory firmware 1r1t: register against driver re-init (measurement).
 add_executable(styxmtr-port-1r1t tools/port_1r1t.cpp)
 target_link_libraries(styxmtr-port-1r1t PRIVATE styxmtr_service)

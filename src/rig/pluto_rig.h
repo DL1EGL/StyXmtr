@@ -573,6 +573,9 @@ private:
     // same breath in which it releases it; on Linux the restart starved
     // this way (mutexes are not fair there).
     std::atomic<int> txPushWanted_{0};
+    // Silence blocks the TX thread still pushes at once, without pacing, to fill
+    // the kernel buffers after the stream opened. Set on every (re)start.
+    std::atomic<int> txPrimeLeft_{0};
     std::optional<device::StreamPlan> txPlan_;
     TxAudioFeed txFeed_{48'000};
     std::mutex toneMutex_;

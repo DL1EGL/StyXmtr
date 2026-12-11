@@ -1866,7 +1866,52 @@ pagina *Console*.
 
 **Interruzioni dell'audio o vuoti nel segnale trasmesso**: la barra di stato
 conta i blocchi persi e le interruzioni. Se i numeri salgono, colleghi
-computer e Pluto alla rete via cavo invece che via Wi-Fi.
+computer e Pluto alla rete via cavo invece che via Wi-Fi. Se la barra in
+basso indica *Il Pluto fornisce solo …* o *Trasmissione: il Pluto riceve
+solo …*, il collegamento non regge la frequenza di campionamento (capitolo 10,
+frequenza di campionamento).
+
+Può controllare il percorso verso il Pluto anche senza StyXmtr. Tre cose
+tradiscono più spesso un adattatore di rete poco adatto:
+
+- **Velocità del collegamento.** Molti adattatori di rete USB si collegano
+  solo a 100 Mbit/s. Nell'uso quotidiano non si nota, ma per trasmettere e
+  ricevere insieme basta solo a frequenze di campionamento basse. StyXmtr
+  trasferisce 4 byte per campione in ogni direzione, quindi a 1,344 MS/s
+  circa 5,4 MB/s in andata e altrettanti al ritorno. Su Windows, PowerShell
+  mostra la velocità di ogni adattatore:
+
+  ```
+  Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
+  ```
+
+  Su Linux e sul Pi, `ethtool eth0` (adatti il nome dell'adattatore) mostra
+  la riga `Speed`; sul Mac guardi in *Impostazioni di Sistema > Rete >
+  Dettagli > Hardware*.
+
+- **Tempo di risposta irregolare.** Un ping di un minuto mostra se i
+  pacchetti arrivano in modo regolare. Inserisca l'indirizzo del suo Pluto:
+
+  ```
+  ping -n 60 -l 1400 192.168.2.1
+  ```
+
+  Sul Mac e su Linux è `ping -c 60 -s 1400 192.168.2.1`. Via cavo i tempi
+  restano di solito sotto i 2 ms. Picchi isolati sopra i 20 ms o pacchetti
+  persi corrispondono a interruzioni ogni secondo. Con il Wi-Fi tali picchi
+  sono normali; per questo il Pluto va collegato via cavo.
+
+- **Risparmio energetico dell'adattatore.** Nelle proprietà dell'adattatore
+  (Windows: *Gestione dispositivi > Schede di rete > Proprietà > Avanzate*)
+  disattivi *Energy Efficient Ethernet* o *Green Ethernet*. In *Risparmio
+  energia* tolga la spunta a «Consenti al computer di spegnere il
+  dispositivo». Su Windows rientra qui anche la sospensione selettiva USB
+  nelle opzioni risparmio energia. Queste funzioni addormentano l'adattatore
+  nelle brevi pause, e il risveglio costa proprio i millisecondi che mancano
+  al flusso di trasmissione.
+
+Se niente di tutto questo aiuta, scelga una frequenza di campionamento più
+bassa. Con 0,768 MS/s StyXmtr se la cava anche con un collegamento lento.
 
 
 ## 15. Inviare una segnalazione errori

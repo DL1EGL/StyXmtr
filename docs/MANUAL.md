@@ -1816,7 +1816,49 @@ and paints over the images from StyXmtr. Stop it with the button on the
 
 **Dropouts in the audio or gaps in the transmit signal**: The status bar
 counts lost blocks and dropouts. If the numbers climb, connect the computer
-and the Pluto to the network by cable instead of Wi-Fi.
+and the Pluto to the network by cable instead of Wi-Fi. If the status bar says
+*Pluto delivers only …* or *Transmit: Pluto gets only …*, the connection
+cannot keep up with the sample rate (chapter 10, sample rate).
+
+You can also check the path to the Pluto without StyXmtr. Three things most
+often give away an unsuitable network adapter:
+
+- **Link speed.** Many USB network adapters only connect at 100 Mbit/s. You
+  won't notice in everyday use, but for transmit and receive together it is
+  only enough at low sample rates. StyXmtr moves 4 bytes per sample in each
+  direction, so at 1.344 MS/s about 5.4 MB/s one way and as much again the
+  other way. On Windows, PowerShell shows the speed of every adapter:
+
+  ```
+  Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
+  ```
+
+  On Linux and the Pi, `ethtool eth0` (adjust the adapter name) shows the
+  line `Speed`; on the Mac look under *System Settings > Network > Details >
+  Hardware*.
+
+- **Varying round-trip time.** A ping over one minute shows whether the
+  packets arrive evenly. Put in the address of your Pluto:
+
+  ```
+  ping -n 60 -l 1400 192.168.2.1
+  ```
+
+  On the Mac and on Linux it is `ping -c 60 -s 1400 192.168.2.1`. Over a
+  cable the times are usually below 2 ms. Single spikes above 20 ms or lost
+  packets fit dropouts once a second. On Wi-Fi such spikes are normal, which
+  is why the Pluto belongs on a cable.
+
+- **Power saving on the adapter.** In the adapter's properties (Windows:
+  *Device Manager > Network adapters > Properties > Advanced*), switch off
+  *Energy Efficient Ethernet* or *Green Ethernet*. Under *Power Management*,
+  clear "Allow the computer to turn off this device". On Windows, USB
+  selective suspend in the power options belongs here too. These features
+  put the adapter to sleep in short pauses, and waking up costs exactly the
+  milliseconds the transmit stream is missing.
+
+If none of this helps, choose a lower sample rate. At 0.768 MS/s StyXmtr
+gets by even over a slow connection.
 
 
 ## 15. Sending a problem report

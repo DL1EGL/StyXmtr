@@ -1982,6 +1982,25 @@ void Radio::reportLosses(const QVariantMap& now) {
             grew += (grew.empty() ? "" : ", ") + std::string(key) + " +" + std::to_string(value - before);
         }
     }
+    // Gaps while keyed get their own line: until 0.8.0b38 they showed only in the
+    // status bar and the error report, so a report of choppy transmit audio could
+    // not be checked against the log.
+    std::string txGrew;
+    for (const char* key : {"tx_gaps_device", "tx_gaps_feed"}) {
+        const QString name = QString::fromLatin1(key);
+        if (!now.contains(name)) {
+            continue;
+        }
+        const qlonglong value = now.value(name).toLongLong();
+        const qlonglong before = status_.contains(name) ? status_.value(name).toLongLong() : 0;
+        if (value > before) {
+            txGrew += (txGrew.empty() ? "" : ", ") + std::string(key) + " +" + std::to_string(value - before);
+        }
+    }
+    if (!txGrew.empty()) {
+        log::warning(kLog, "Sendelücken: " + txGrew + " (Sendepuffer " +
+                               std::to_string(int(now.value(QStringLiteral("tx_buffer_ms")).toDouble())) + " ms)");
+    }
     const double gap = audio_ ? audio_->takeLongestFeedGapMs() : 0.0;
     if (!grew.empty()) {
         log::warning(kLog, "Verluste: " + grew + " (Tonvorrat " +

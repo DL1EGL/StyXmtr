@@ -1873,7 +1873,51 @@ zeichnet über die Bilder von StyXmtr. Halten Sie es mit der Taste auf der Seite
 
 **Aussetzer im Ton oder Lücken im Sendesignal**: Die Statuszeile zählt
 verlorene Blöcke und Aussetzer. Steigen die Zahlen, hängen Sie Rechner und
-Pluto per Kabel statt WLAN ans Netz.
+Pluto per Kabel statt WLAN ans Netz. Meldet die Fußzeile *Pluto liefert nur …*
+oder *Senden: Pluto bekommt nur …*, schafft die Verbindung die Abtastrate nicht
+(Kapitel 10, Abtastrate).
+
+Den Weg zum Pluto können Sie auch ohne StyXmtr prüfen. Drei Dinge verraten
+einen ungeeigneten Netzwerkadapter am häufigsten:
+
+- **Geschwindigkeit der Verbindung.** Viele USB-Netzwerkadapter verbinden nur
+  mit 100 Mbit/s. Das fällt im Alltag nicht auf, reicht aber für Senden und
+  Empfang zusammen nur bei kleinen Abtastraten. StyXmtr überträgt je Richtung
+  4 Byte pro Abtastwert, bei 1,344 MS/s also rund 5,4 MB/s hin und noch einmal
+  so viel zurück. Unter Windows zeigt die PowerShell die Geschwindigkeit jedes
+  Adapters:
+
+  ```
+  Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
+  ```
+
+  Unter Linux und auf dem Pi zeigt `ethtool eth0` (Name des Adapters
+  anpassen) die Zeile `Speed`, am Mac *Systemeinstellungen > Netzwerk >
+  Details > Hardware*.
+
+- **Schwankende Laufzeit.** Ein Ping über eine Minute zeigt, ob die Pakete
+  gleichmäßig ankommen. Setzen Sie die Adresse Ihres Pluto ein:
+
+  ```
+  ping -n 60 -l 1400 192.168.2.1
+  ```
+
+  Am Mac und unter Linux heißt es `ping -c 60 -s 1400 192.168.2.1`. Über
+  Kabel liegen die Zeiten meist unter 2 ms. Einzelne Ausreißer über 20 ms
+  oder verlorene Pakete passen zu Aussetzern im Sekundentakt. Bei WLAN sind
+  solche Ausreißer normal, deshalb gehört der Pluto ans Kabel.
+
+- **Energiesparen am Adapter.** Schalten Sie in den Eigenschaften des
+  Adapters (Windows: *Geräte-Manager > Netzwerkadapter > Eigenschaften >
+  Erweitert*) *Energy Efficient Ethernet* oder *Green Ethernet* aus. Unter
+  *Energieverwaltung* nehmen Sie den Haken bei „Computer kann das Gerät
+  ausschalten“ heraus. Unter Windows gehört auch das selektive USB-Energiesparen
+  in den Energieoptionen dazu. Diese Sparfunktionen legen den Adapter in
+  kurzen Pausen schlafen, und das Aufwachen kostet genau die Millisekunden,
+  die dem Sendestrom fehlen.
+
+Hilft das alles nicht, wählen Sie eine kleinere Abtastrate. Mit 0,768 MS/s
+kommt StyXmtr auch über eine langsame Verbindung aus.
 
 
 ## 15. Fehlerbericht schicken

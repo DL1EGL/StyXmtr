@@ -116,4 +116,10 @@ inline int kernelBuffersFor(double bufferMs, double blockS) {
     return std::max(2, buffers - 1);
 }
 
+// How many silence blocks fill the kernel buffers of a freshly opened TX stream
+// (0 = library default, 4 buffers).
+inline int txPrimeBlocks(int kernelBuffers) {
+    return kernelBuffers > 0 ? kernelBuffers : 4;
+}
+
 } // namespace styxmtr::rig

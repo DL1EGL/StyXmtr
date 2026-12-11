@@ -242,6 +242,7 @@ std::string PlutoRig::txLoCheck(double hz) {
             backend_->stopTx();
             backend_->startTx(*txPlan_);
             txchain_->reset();
+            txPrimeLeft_ = txPrimeBlocks(txPlan_->kernelBuffers);
         } catch (const device::DeviceError& error) {
             log::error(log::kRig, std::string("Sendestrom liess sich nicht neu starten: ") + error.what());
             return "Der Sendestrom liess sich nicht auf " + side + " umstellen: " + error.what();
@@ -299,7 +300,30 @@ void PlutoRig::txLoop() {
     using Clock = std::chrono::steady_clock;
     auto next = Clock::now();
     auto nextPoll = next + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(kUnderflowPollS));
+    txPrimeLeft_ = txPrimeBlocks(txPlan_->kernelBuffers);
     while (!stopping_) {
+        // Fill the kernel buffers right away. Paced at kTxPaceAhead alone they
+        // filled by only 2 ms per second: measured 11.12.2026, 90 ms in the Pluto
+        // 37 s after opening although 340 ms were set, and a 220 ms stall on the
+        // network ran it empty. Only unkeyed: keyed, silence would delay the speech.
+        if (txPrimeLeft_ > 0 && !txOn_ && txPushWanted_ == 0) {
+            --txPrimeLeft_;
+            try {
+                guard_->heartbeat();
+                txFeed_.pull(perBuffer, false); // unkeyed it is pulled anyway, see below
+                std::lock_guard push(txPushMutex_);
+                backend_->writeTx(silence);
+                ++txWrites_;
+            } catch (const std::exception& error) {
+                if (stopping_) {
+                    return;
+                }
+                log::warning(log::kRig, std::string("Sendestrom vorfuellen: ") + error.what());
+                txPrimeLeft_ = 0;
+            }
+            next = Clock::now();
+            continue;
+        }
         const auto now = Clock::now();
         if (next > now) {
             std::this_thread::sleep_until(next);

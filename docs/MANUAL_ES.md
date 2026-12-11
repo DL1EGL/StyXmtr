@@ -1871,7 +1871,52 @@ página *Consola*.
 
 **Cortes en el audio o huecos en la señal transmitida**: La barra de estado
 cuenta los bloques perdidos y los cortes. Si las cifras suben, conecte el
-ordenador y el Pluto a la red por cable en lugar de wifi.
+ordenador y el Pluto a la red por cable en lugar de wifi. Si la barra
+inferior indica *El Pluto solo entrega …* o *Transmisión: el Pluto solo recibe
+…*, la conexión no da abasto con la frecuencia de muestreo (capítulo 10,
+frecuencia de muestreo).
+
+También puede comprobar el camino hasta el Pluto sin StyXmtr. Tres cosas
+delatan con más frecuencia un adaptador de red poco adecuado:
+
+- **Velocidad del enlace.** Muchos adaptadores de red USB solo enlazan a
+  100 Mbit/s. En el día a día no se nota, pero para transmitir y recibir a la
+  vez solo alcanza con frecuencias de muestreo bajas. StyXmtr envía 4 bytes
+  por muestra en cada sentido; a 1,344 MS/s son unos 5,4 MB/s de ida y otro
+  tanto de vuelta. En Windows, PowerShell muestra la velocidad de cada
+  adaptador:
+
+  ```
+  Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
+  ```
+
+  En Linux y en la Pi, `ethtool eth0` (ajuste el nombre del adaptador)
+  muestra la línea `Speed`; en el Mac, *Ajustes del Sistema > Red >
+  Detalles > Hardware*.
+
+- **Tiempo de respuesta irregular.** Un ping durante un minuto muestra si
+  los paquetes llegan de forma regular. Ponga la dirección de su Pluto:
+
+  ```
+  ping -n 60 -l 1400 192.168.2.1
+  ```
+
+  En el Mac y en Linux es `ping -c 60 -s 1400 192.168.2.1`. Por cable los
+  tiempos suelen quedar por debajo de 2 ms. Picos sueltos de más de 20 ms o
+  paquetes perdidos encajan con cortes cada segundo. Con wifi esos picos son
+  normales; por eso el Pluto va por cable.
+
+- **Ahorro de energía en el adaptador.** En las propiedades del adaptador
+  (Windows: *Administrador de dispositivos > Adaptadores de red >
+  Propiedades > Opciones avanzadas*) desactive *Energy Efficient Ethernet* o
+  *Green Ethernet*. En *Administración de energía*, quite la marca «Permitir
+  que el equipo apague este dispositivo». En Windows también cuenta la
+  suspensión selectiva de USB de las opciones de energía. Estas funciones
+  duermen el adaptador en pausas cortas, y despertarlo cuesta justo los
+  milisegundos que le faltan al flujo de transmisión.
+
+Si nada de esto ayuda, elija una frecuencia de muestreo menor. Con
+0,768 MS/s StyXmtr funciona incluso con una conexión lenta.
 
 
 ## 15. Enviar un informe de errores

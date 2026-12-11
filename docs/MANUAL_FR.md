@@ -1940,7 +1940,54 @@ la page *Console*.
 
 **Coupures du son ou trous dans le signal émis** : la barre d'état compte les
 blocs perdus et les coupures. Si les chiffres augmentent, reliez l'ordinateur
-et le Pluto au réseau par câble plutôt qu'en Wi-Fi.
+et le Pluto au réseau par câble plutôt qu'en Wi-Fi. Si la barre du bas
+affiche *Le Pluto ne fournit que …* ou *Émission : le Pluto ne reçoit que …*,
+la liaison ne suit pas la fréquence d'échantillonnage (chapitre 10, fréquence
+d'échantillonnage).
+
+Vous pouvez aussi vérifier le chemin vers le Pluto sans StyXmtr. Trois
+choses trahissent le plus souvent un adaptateur réseau inadapté :
+
+- **Vitesse de la liaison.** Beaucoup d'adaptateurs réseau USB ne se
+  connectent qu'à 100 Mbit/s. Au quotidien, on ne le remarque pas, mais pour
+  l'émission et la réception ensemble cela ne suffit qu'aux faibles
+  fréquences d'échantillonnage. StyXmtr transfère 4 octets par échantillon
+  dans chaque sens, soit à 1,344 MS/s environ 5,4 Mo/s à l'aller et autant
+  au retour. Sous Windows, PowerShell affiche la vitesse de chaque
+  adaptateur :
+
+  ```
+  Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
+  ```
+
+  Sous Linux et sur le Pi, `ethtool eth0` (adaptez le nom de l'adaptateur)
+  affiche la ligne `Speed` ; sur le Mac, voyez *Réglages Système > Réseau >
+  Détails > Matériel*.
+
+- **Temps de réponse irrégulier.** Un ping d'une minute montre si les
+  paquets arrivent régulièrement. Indiquez l'adresse de votre Pluto :
+
+  ```
+  ping -n 60 -l 1400 192.168.2.1
+  ```
+
+  Sur le Mac et sous Linux, c'est `ping -c 60 -s 1400 192.168.2.1`. Par
+  câble, les temps restent en général sous 2 ms. Des pointes isolées
+  au-delà de 20 ms ou des paquets perdus collent avec des coupures chaque
+  seconde. En Wi-Fi, de telles pointes sont normales ; c'est pourquoi le
+  Pluto se branche par câble.
+
+- **Économie d'énergie de l'adaptateur.** Dans les propriétés de
+  l'adaptateur (Windows : *Gestionnaire de périphériques > Cartes réseau >
+  Propriétés > Avancé*), désactivez *Energy Efficient Ethernet* ou *Green
+  Ethernet*. Sous *Gestion de l'alimentation*, décochez « Autoriser
+  l'ordinateur à éteindre ce périphérique ». Sous Windows, la suspension
+  sélective USB des options d'alimentation en fait aussi partie. Ces
+  fonctions endorment l'adaptateur pendant de courtes pauses, et le réveil
+  coûte exactement les millisecondes qui manquent au flux d'émission.
+
+Si rien de tout cela n'aide, choisissez une fréquence d'échantillonnage plus
+basse. À 0,768 MS/s, StyXmtr s'en sort même avec une liaison lente.
 
 
 ## 15. Envoyer un rapport d'erreur
