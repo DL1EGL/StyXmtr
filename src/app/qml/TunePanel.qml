@@ -162,7 +162,7 @@ RowLayout {
     }
     // Three columns: the sine tone, the two-tone and pulse signals, the noise
     // signals, each stacked vertically; the heading stands above the first. The
-    // remaining tune time follows the columns.
+    // remaining tune time stands below the columns.
     ColumnLayout {
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: false
@@ -202,14 +202,18 @@ RowLayout {
                     }
                 }
             }
-            Label {
-                objectName: "tuneLeftLabel"
-                Layout.alignment: Qt.AlignVCenter
-                Layout.leftMargin: 8
-                visible: root.tuning && !root.listening
-                color: Theme.bad
-                text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
-            }
+        }
+        // The remaining time under the signal columns, level with QTOC-Decode; to the
+        // right of the columns it pushed the calibration aside (requested by the
+        // author, 11 Dec 2026).
+        Label {
+            objectName: "tuneLeftLabel"
+            Layout.topMargin: -2 // 4 below the buttons, like QTOC-Decode
+            Layout.preferredHeight: qtocDecodeBox.implicitHeight
+            verticalAlignment: Text.AlignVCenter
+            visible: root.tuning && !root.listening
+            color: Theme.bad
+            text: qsTr("noch %1 s").arg(Math.round(root.txValue("tx_tune_left_s", 0)))
         }
         // Under the signal columns and no wider than they are.
         Label {
@@ -272,6 +276,7 @@ RowLayout {
                 }
                 // Main window: the text stays English, like the buttons.
                 CheckBox {
+                    id: qtocDecodeBox
                     objectName: "qtocDecodeBox"
                     text: "QTOC-Decode"
                     leftPadding: 0

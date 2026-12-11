@@ -30,12 +30,17 @@ ApplicationWindow {
         property bool maximized: false
     }
     function restoreGeometry() {
+        // Never larger than the free part of the screen: a full screen size
+        // remembered as window size (before 11 Dec 2026) put the title bar
+        // out of reach and the status bar under the task bar.
         if (windowStore.width >= minimumWidth && windowStore.height >= minimumHeight) {
-            width = windowStore.width
-            height = windowStore.height
+            width = Math.max(minimumWidth, Math.min(windowStore.width, Screen.desktopAvailableWidth))
+            height = Math.max(minimumHeight, Math.min(windowStore.height, Screen.desktopAvailableHeight - 40))
         }
+        // y is the top of the content: with less than 20 px above it the title
+        // bar would lie off the screen.
         const free = Qt.rect(Screen.virtualX, Screen.virtualY, Screen.desktopAvailableWidth, Screen.desktopAvailableHeight)
-        if (windowStore.x >= free.x - 50 && windowStore.y >= free.y && windowStore.x < free.x + free.width - 100
+        if (windowStore.x >= free.x - 50 && windowStore.y >= free.y + 20 && windowStore.x < free.x + free.width - 100
                 && windowStore.y < free.y + free.height - 100) {
             x = windowStore.x
             y = windowStore.y
@@ -50,13 +55,35 @@ ApplicationWindow {
     Connections {
         target: Theme.store
         function onFullScreenChanged() {
+            // While the window changes, its sizes are the screen's, not the
+            // window's: remember nothing until it has settled.
+            fullScreenSettle.restart()
+            if (Theme.store.fullScreen && window.visibility === Window.Windowed)
+                window.beforeFullScreen = Qt.rect(window.x, window.y, window.width, window.height)
             window.visibility = Theme.store.fullScreen ? Window.FullScreen
                               : windowStore.maximized ? Window.Maximized : Window.Windowed
+            // Back to exactly the window of before, not to the screen's size.
+            const r = window.beforeFullScreen
+            if (!Theme.store.fullScreen && !windowStore.maximized && r.width > 0) {
+                window.x = r.x
+                window.y = r.y
+                window.width = r.width
+                window.height = r.height
+            }
+            // Settings is modal: if the full screen window covered it, nothing
+            // could be clicked any more and only the task manager helped.
+            Qt.callLater(window.raiseSettings)
         }
     }
     property bool geometryReady: false
+    property rect beforeFullScreen: Qt.rect(0, 0, 0, 0)
+    Timer {
+        id: fullScreenSettle
+        interval: 600
+    }
     function rememberGeometry() {
-        if (!geometryReady || visibility === Window.FullScreen)
+        if (!geometryReady || visibility === Window.FullScreen || Theme.store.fullScreen
+                || fullScreenSettle.running)
             return
         windowStore.maximized = visibility === Window.Maximized
         if (visibility === Window.Windowed) {
@@ -322,9 +349,22 @@ ApplicationWindow {
     // In full screen there is no title bar and no close button: Exit in the
     // status bar and Ctrl+Q (Cmd+Q on the Mac) ask first, so that a stray click in
     // the corner does not end the program. While transmitting the PTT drops
-    // first. F11 switches full screen like the check box under Darstellung.
+    // first. F11 switches full screen like the check box under Darstellung, Esc
+    // leaves it (only in the main window and not while the quit question is open).
     function askQuit() {
+        // While the modal Settings are open the main window takes no clicks:
+        // bring them to the front instead of a question nobody can answer.
+        if (settingsDialog.visible) {
+            raiseSettings()
+            return
+        }
         quitPopup.open()
+    }
+    function raiseSettings() {
+        if (!settingsDialog.visible)
+            return
+        settingsDialog.raise()
+        settingsDialog.requestActivate()
     }
     function quitNow() {
         const tx = window.radio.transmit
@@ -336,6 +376,11 @@ ApplicationWindow {
         sequences: ["F11"]
         context: Qt.ApplicationShortcut
         onActivated: Theme.store.fullScreen = !Theme.store.fullScreen
+    }
+    Shortcut {
+        sequences: ["Esc"]
+        enabled: Theme.store.fullScreen && !quitPopup.opened
+        onActivated: Theme.store.fullScreen = false
     }
     Shortcut {
         sequences: ["Ctrl+Q"]
@@ -1715,8 +1760,11 @@ ApplicationWindow {
                     // The heading "Instrumente" on the level of the first (lowest) row of
                     // the memory markers in the spot strip; the instruments themselves
                     // start at the top edge of the spectrum.
-                    Layout.topMargin: waterfallSection.open
-                                      ? waterfallSection.headerHeight + (spotStrip.rows - 1) * spotStrip.rowHeight : 8
+                    // With groups the header "Instrumente" is as high as a button and
+                    // grows upwards by the difference, so the instruments keep their place.
+                    Layout.topMargin: Math.max(0, (waterfallSection.open
+                                      ? waterfallSection.headerHeight + (spotStrip.rows - 1) * spotStrip.rowHeight : 8)
+                                      - (window.grouped ? instrumentsToggle.height - instrumentsHeading.implicitHeight : 0))
                     // Fixed: a column inherits "fills the width" from its children
                     // and otherwise took the space away from the waterfall.
                     Layout.fillWidth: false
@@ -1740,6 +1788,8 @@ ApplicationWindow {
                             objectName: "groupInstruments"
                             visible: window.grouped
                             title: qsTr("Instrumente")
+                            // As high as the other headers (requested by the author, 11 Dec 2026).
+                            buttonHeight: rxTxButton.implicitHeight
                             open: sidebarGroups.instruments
                             onOpenToggled: o => sidebarGroups.instruments = o
                         }
@@ -1747,8 +1797,9 @@ ApplicationWindow {
                             visible: window.groupShown(sidebarGroups.instruments)
                             Layout.fillWidth: true
                             // Down to the top edge of the spectrum (row plus gap of the strip).
+                            // The header's extra height went upwards (see the column's topMargin).
                             Layout.topMargin: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap
-                                                          - (window.grouped ? instrumentsToggle.height : instrumentsHeading.height))
+                                                          - instrumentsHeading.implicitHeight)
                             radio: window.radio
                         }
                     }
@@ -2169,6 +2220,52 @@ ApplicationWindow {
                         open: sidebarGroups.transmit
                         onOpenToggled: o => sidebarGroups.transmit = o
                     }
+                    // Transmit power, until 11 Dec 2026 the first row of the Transmit area
+                    // (requested by the author). "PWR" in all languages, like AF and MIC.
+                    // In dBm, linear in dB between power_min_dbm (0 %) and the maximum
+                    // power (100 %) as in the rig; without a scale (no transmit) percent.
+                    // The maximum power itself is set in Settings > TRX control.
+                    CtlSlider {
+                        id: rfPowerSlider
+                        objectName: "rfPowerSlider"
+                        visible: window.groupShown(sidebarGroups.transmit)
+                        Layout.fillWidth: true
+                        readonly property var tx: window.radio.transmit
+                        readonly property var settings: tx ? tx.settings : ({})
+                        label: "PWR"
+                        // A dBm value needs more room than "+2500 Hz".
+                        labelWidth: 56; sliderWidth: 100
+                        valueWidth: Math.max(vfoBlock.offsetValueWidth, Math.ceil(powerMetrics.advanceWidth("-40.0 dBm")) + 2)
+                        stretch: true; valueAlign: Text.AlignRight
+                        from: 0; to: 100; unit: "%"
+                        property var meter: tx ? tx.meter : undefined
+                        valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
+                                   ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
+                                               + " dBm")
+                                   : null
+                        value: settings.rf_power !== undefined ? settings.rf_power : 100
+                        available: !!tx && tx.available && settings.rf_power !== undefined
+                        onMoved: v => tx.setTx("rf_power", Math.round(v))
+                        FontMetrics { id: powerMetrics }
+                    }
+                    // What 100 % power means, directly below PWR.
+                    Label {
+                        objectName: "powerMaxNote"
+                        visible: window.groupShown(sidebarGroups.transmit) && text !== ""
+                        Layout.fillWidth: true
+                        Layout.topMargin: -6
+                        wrapMode: Text.WordWrap
+                        color: Theme.dim
+                        font.pixelSize: 11
+                        readonly property var applied: rfPowerSlider.meter ? rfPowerSlider.meter.power_max_dbm : undefined
+                        readonly property var wanted: window.radio.powerMaxDbm
+                        readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
+                                                        && Math.abs(wanted - applied) > 0.05
+                        text: applied === undefined ? ""
+                              : qsTr("Höchstleistung") + ": "
+                                + qsTr("100 % = %1 dBm").arg(Theme.num(applied, 1))
+                                + (pending ? "  ·  " + qsTr("neu ab dem nächsten Verbinden") : "")
+                    }
                     // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
                     // the Audio area. Own grid, so that the group "Transmit" folds it;
                     // in "Klassisch" 6 px below the mute buttons as before.
@@ -2176,7 +2273,8 @@ ApplicationWindow {
                     objectName: "voxRow"
                     visible: window.groupShown(sidebarGroups.transmit)
                     Layout.fillWidth: true
-                    Layout.topMargin: window.grouped ? 0 : -4
+                    // 6 px below PWR and its note, like the button rows.
+                    Layout.topMargin: -4
                     columns: 2
                     columnSpacing: 6; rowSpacing: 6
                     Button {

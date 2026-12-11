@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Darstellung: Höhe des Bandscope und Vollbild
+
+- **Was**: Der Regler „Höhe des Bandscope“ ist 200 breit wie die Auswahlfelder der Seite (vorher 260), der Wert in px steht rechts daneben. „Vollbild“ steht als Beschriftung darüber, die Checkbox heißt „F11 zum Umschalten“; der Hinweis auf Exit entfällt. Esc verlässt das Vollbild.
+- **Warum**: Wunsch des Nutzers. Esc, weil man es aus anderen Programmen kennt. Kein neues Token.
+
+## 11.12.2026: PWR in der rechten Spalte, Instrumente-Kopf, Tune-Restzeit, grüne 1-kHz-Linie
+
+- **Was**: Der Leistungsregler steht jetzt als „PWR“ in der rechten Spalte unter dem Kopf „Transmit“, darunter der Hinweis „Höchstleistung: 100 % = … dBm“. In der ersten Spalte des Bereichs Transmit ist er entfallen. Der Klappschalter „Instrumente“ ist so hoch wie die anderen und wächst dafür nach oben, die Instrumente bleiben an der Oberkante des Spektrums. Die Restzeit eines Testsignals („noch … s“) steht unter den Signal-Spalten auf Höhe von QTOC-Decode statt rechts daneben. Die 1-kHz-Linie im NF-Spektrum ist grün (`good`).
+- **Warum**: Wunsch des Nutzers. Die Restzeit schob die TX-Offset-Kalibration nach rechts. Vorhandene Tokens und Komponenten (CtlSlider, GroupToggle, `good`), kein neues Token.
+
 ## 11.12.2026: Klappschalter so hoch wie eine Taste
 
 - **Was**: Jeder Klappschalter der rechten Spalte außer „Instrumente“ ist so hoch wie eine Taste und steht 6 px unter dem Bereich davor, so wie eine weitere Tastenzeile. Vorher war er nur so hoch wie seine Schrift, darüber lagen ein halber Abstand plus 10 px. „Instrumente“ bleibt, wo und wie es war.

@@ -259,6 +259,14 @@ recibe siempre la recepción. **Mic Mute** silencia el micrófono: StyXmtr trans
 silencio y el VOX no conmuta. **VOX** y **Roger beep** activan y desactivan
 estas dos funciones. Con VOX no hay roger beep.
 
+Encima, bajo el título Transmit, **PWR** fija la potencia de transmisión, con la
+misma escala que la potencia TX-Tune (apartado 7.1). Al lado se ve enseguida
+cuántos dBm resultan. Qué significa 100 % lo fija la potencia máxima en *Ajustes
+> Control del TRX* (capítulo 10). Justo debajo de PWR se ve cuántos dBm
+significa 100 % en este momento. Si cambia la potencia máxima durante una
+transmisión, ahí pone «nuevo desde la próxima conexión». StyXmtr se reconecta en
+cuanto termina la transmisión.
+
 El botón grande **PTT** cambia entre recepción y transmisión y se pone rojo
 mientras transmite. Debajo están los botones de las secciones, ordenados
 alfabéticamente. Un clic abre una sección y un segundo clic la cierra.
@@ -788,15 +796,15 @@ algún trozo de 500 Hz queda 2 dB o más sobre el ruido, StyXmtr no transmite e
 indica el motivo debajo de las teclas. Si no, la señal sale. Si StyXmtr ya está
 transmitiendo, por ejemplo con el PTT pulsado, no escucha. La segunda pulsación
 en la misma tecla vuelve a recepción, también mientras escucha. Si pulsa otra tecla mientras transmite, solo cambia la
-señal, así que nunca sale más de una. La tecla pulsada se ilumina y al lado
-corre el tiempo restante: a los 90 segundos StyXmtr vuelve solo a recepción.
+señal, así que nunca sale más de una. La tecla pulsada se ilumina y debajo
+de las teclas corre el tiempo restante: a los 90 segundos StyXmtr vuelve solo a recepción.
 
 Si activa el PTT durante Tune, Tune se detiene en el acto. Da igual que use el
 botón, la tecla **^**, el pedal, VOX, MIDI, la consola o la tecla CW. Entonces
 solo sale su propia señal, nunca las dos a la vez. Esto vale también mientras
 StyXmtr aún escucha el canal antes de la señal de prueba.
 
-**Potencia** y **Potencia TX-Tune** usan la misma escala: 100 % es la
+**PWR** y **Potencia TX-Tune** usan la misma escala: 100 % es la
 potencia máxima, 0 % son −37 dBm, justo por encima del umbral a partir del
 cual el Pluto transmite. Entre medias, los porcentajes se reparten de forma
 uniforme en dB. Si la potencia máxima está en −12 dBm, por ejemplo, 100 % da
@@ -888,15 +896,10 @@ también puedan emitir y leer QTOC.
 
 ![La sección Transmisión con sus tres columnas.](images/es/rig_tx.png)
 
-La sección tiene tres columnas. En la primera, **Potencia** fija la salida, con
-la misma escala que la potencia TX-Tune (apartado 7.1). Al lado se ve enseguida
-cuántos dBm resultan. Qué significa 100 % lo fija la potencia máxima en *Ajustes
-> Control del TRX* (capítulo 10). Debajo de las columnas se ve cuántos dBm
-significa 100 % en este momento. Si cambia la potencia máxima durante una
-transmisión, ahí pone «nuevo desde la próxima conexión». StyXmtr se reconecta en
-cuanto termina la transmisión.
+La sección tiene tres columnas. La potencia de transmisión la fija con **PWR**
+en la barra lateral, bajo el título Transmit (apartado 4.1).
 
-Bajo la potencia siguen los controles que ayudan a que su voz se imponga. El **Compresor** sube las
+En la primera columna están los controles que ayudan a que su voz se imponga. El **Compresor** sube las
 sílabas bajas y contiene las fuertes. **Compresión** fija su intensidad, de 1
 a 10. En la segunda columna, **Recorte** corta además los picos más altos, de 0 a 10 dB. Con
 **Recorte en envolvente**, StyXmtr no recorta las muestras individuales sino
@@ -1544,7 +1547,7 @@ hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen los tres últimos.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
-**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. Como
+**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Como
 en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la barra de estado, junto a **Settings**, el botón **Exit**. Pregunta antes de salir, igual que
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
 el PTT.
@@ -1634,7 +1637,7 @@ desactivada», el S-meter mantiene la baliza como referencia S9 y la baliza MM
 sigue funcionando. La marca se aplica al instante. En lugar de «enganchada», la
 baliza muestra entonces «Corrección desactivada», con un punto gris.
 
-Sigue la **Potencia máxima**: es lo que transmite el Pluto al 100 % de potencia
+Sigue la **Potencia máxima**: es lo que transmite el Pluto al 100 % de PWR
 y de potencia TX-Tune, de −35 a 0 dBm. Si está vacío, rige el valor de la
 configuración. Es el límite que la vía de transmisión adopta al conectar y que
 después mantiene. Si el Pluto está conectado, StyXmtr se reconecta brevemente

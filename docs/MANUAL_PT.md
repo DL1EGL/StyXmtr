@@ -255,6 +255,14 @@ recebe sempre a receção. **Mic Mute** silencia o microfone: o StyXmtr emite en
 VOX não comuta. **VOX** e **Roger beep** ligam e desligam estas duas
 funções. Com VOX não há roger beep.
 
+Por cima, sob o título Transmit, **PWR** define a potência de emissão, na mesma
+escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
+O que significa 100 % define-o a potência máxima em *Definições > Controlo do
+TRX* (capítulo 10). Logo abaixo de PWR vê quantos dBm correspondem a 100 %
+nesse momento. Se alterar a potência máxima durante uma emissão, aparece aí
+«novo a partir da próxima ligação». O StyXmtr volta a ligar-se assim que a
+emissão termina.
+
 O botão grande **PTT** alterna entre receção e emissão e fica vermelho
 enquanto emite. Por baixo estão os botões das secções, por ordem alfabética.
 Um clique abre uma secção, um segundo clique fecha-a.
@@ -771,7 +779,7 @@ frequência de emissão, com 250 Hz de folga de cada lado. Se algum troço de
 motivo por baixo das teclas. Caso contrário, o sinal sai. Se o StyXmtr já estiver
 a transmitir, por exemplo com o PTT premido, não escuta. O segundo toque na
 mesma tecla volta à receção, também durante a escuta. Se tocar noutra tecla enquanto transmite, muda só o sinal, por isso
-sai sempre um só. A tecla tocada acende-se e ao lado corre o tempo restante:
+sai sempre um só. A tecla tocada acende-se e por baixo das teclas corre o tempo restante:
 ao fim de 90 segundos o StyXmtr volta sozinho à receção.
 
 Se acionar o PTT durante o Tune, o Tune para de imediato. Tanto faz usar o
@@ -779,7 +787,7 @@ botão, a tecla **^**, o pedal, VOX, MIDI, a consola ou a tecla CW. Sai então
 só o seu sinal, nunca os dois ao mesmo tempo. Isto vale também enquanto o
 StyXmtr ainda escuta o canal antes do sinal de teste.
 
-**Potência** e **Potência TX-Tune** usam a mesma escala: 100 % é a potência
+**PWR** e **Potência TX-Tune** usam a mesma escala: 100 % é a potência
 máxima, 0 % são −37 dBm, logo acima do limiar a partir do qual o Pluto emite.
 Pelo meio, as percentagens distribuem-se de forma uniforme em dB. Se a
 potência máxima estiver em −12 dBm, por exemplo, 100 % dá exatamente −12 dBm
@@ -868,15 +876,10 @@ também possam emitir e ler QTOC.
 
 ![A secção Transmissão com as suas três colunas.](images/pt/rig_tx.png)
 
-A secção tem três colunas. Na primeira, **Potência** define a saída, na mesma
-escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
-O que significa 100 % define-o a potência máxima em *Definições > Controlo do
-TRX* (capítulo 10). Por baixo das colunas vê quantos dBm correspondem a 100 %
-nesse momento. Se alterar a potência máxima durante uma emissão, aparece aí
-«novo a partir da próxima ligação». O StyXmtr volta a ligar-se assim que a
-emissão termina.
+A secção tem três colunas. A potência de emissão define-a com **PWR** na barra
+lateral, sob o título Transmit (ponto 4.1).
 
-Por baixo da potência seguem os controlos que ajudam a sua voz a impor-se. O **Compressor** levanta as
+Na primeira coluna estão os controlos que ajudam a sua voz a impor-se. O **Compressor** levanta as
 sílabas baixas e segura as fortes. **Compressão** define a sua intensidade,
 de 1 a 10. Na segunda coluna, **Corte** corta ainda os picos mais altos, de 0 a 10 dB. Com
 **Corte na envoltória**, o StyXmtr não corta as amostras uma a uma, mas o
@@ -1514,7 +1517,7 @@ hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem os três últimos.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
-liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. Como no ecrã
+liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Como no ecrã
 inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado, junto a **Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
 
@@ -1600,7 +1603,7 @@ baliza como referência S9 e a baliza MM continua a funcionar. A marca aplica-se
 de imediato. Em vez de «sincronizado», o farol mostra então «Correção
 desativada», com um ponto cinzento.
 
-Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % da potência e da
+Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % de PWR e da
 potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da
 configuração. É o limite que a via de emissão adota ao ligar e depois mantém. Se
 o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente após uma

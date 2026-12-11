@@ -259,6 +259,14 @@ Programm den Empfang immer.
 VOX tastet nicht. **VOX** und **Roger beep** schalten diese beiden Funktionen
 ein und aus. Mit VOX gibt es keinen Roger-Peep.
 
+Darüber, unter der Überschrift Transmit, stellt **PWR** die Sendeleistung ein,
+auf derselben Skala wie Tune-PWR (Abschnitt 7.1). Daneben steht gleich, wie
+viel dBm das ergibt. Was 100 % bedeuten, legt die Höchstleistung unter
+*Einstellungen > TRX-Steuerung* fest (Kapitel 10). Direkt unter PWR steht, wie
+viel dBm 100 % gerade bedeuten. Ändern Sie die Höchstleistung während einer
+Sendung, steht dort „neu ab dem nächsten Verbinden“. StyXmtr verbindet dann
+neu, sobald die Sendung vorbei ist.
+
 Der große Knopf **PTT** schaltet zwischen Empfang und Senden um und leuchtet
 beim Senden rot. Unter ihm sitzen die Knöpfe für die Bereiche, alphabetisch
 sortiert. Ein Klick klappt einen Bereich auf, ein zweiter wieder zu.
@@ -789,7 +797,7 @@ sendet StyXmtr nicht und nennt den Grund unter den Tasten. Sonst geht das Signal
 hinaus. Sendet StyXmtr schon, etwa mit gedrückter PTT, entfällt das Hören. Der
 zweite Druck auf dieselbe Taste schaltet auf Empfang, auch während des Hörens. Drücken Sie während des Sendens eine andere Taste, wechselt nur das
 Signal, es sendet also immer nur eines. Die gedrückte Taste leuchtet, und
-daneben läuft die Restzeit: Nach 90 Sekunden schaltet StyXmtr von selbst auf
+unter den Tasten läuft die Restzeit: Nach 90 Sekunden schaltet StyXmtr von selbst auf
 Empfang.
 
 Tasten Sie während Tune die PTT, hört Tune sofort auf. Dabei ist es egal, ob
@@ -797,7 +805,7 @@ Sie den Knopf, die Taste **^**, den Fußschalter, VOX, MIDI, die Konsole oder
 die CW-Taste nehmen. Dann geht nur noch Ihr Signal hinaus, nie beides zugleich.
 Das gilt auch, solange StyXmtr vor dem Testsignal noch in den Kanal hört.
 
-**Leistung** und **Tune-PWR** benutzen dieselbe Skala: 100 % sind die
+**PWR** und **Tune-PWR** benutzen dieselbe Skala: 100 % sind die
 Höchstleistung, 0 % sind −37 dBm, knapp über der Schwelle, ab der der Pluto
 überhaupt sendet. Dazwischen verteilen sich die Prozent gleichmäßig in dB.
 Steht die Höchstleistung zum Beispiel auf −12 dBm, ergeben 100 % genau
@@ -887,15 +895,10 @@ QTOC senden und lesen können.
 
 ![Der Bereich Senden mit seinen drei Spalten.](images/de/rig_tx.png)
 
-Der Bereich hat drei Spalten. In der ersten stellen Sie mit **Leistung** den
-Ausgang ein, auf derselben Skala wie Tune-PWR (Abschnitt 7.1). Daneben steht
-gleich, wie viel dBm das ergibt. Was 100 % bedeuten, legt die Höchstleistung
-unter *Einstellungen > TRX-Steuerung* fest (Kapitel 10). Unter den Spalten
-steht, wie viel dBm 100 % gerade bedeuten. Ändern Sie die Höchstleistung während
-einer Sendung, steht dort „neu ab dem nächsten Verbinden“. StyXmtr verbindet
-dann neu, sobald die Sendung vorbei ist.
+Der Bereich hat drei Spalten. Die Sendeleistung stellen Sie mit **PWR** in der
+Seitenleiste ein, unter der Überschrift Transmit (Abschnitt 4.1).
 
-Unter der Leistung folgen die Regler, die Ihre Stimme durchsetzungsfähiger machen. Der **Kompressor**
+In der ersten Spalte stehen die Regler, die Ihre Stimme durchsetzungsfähiger machen. Der **Kompressor**
 hebt leise Silben an und hält laute im Zaum. **Kompression** stellt seine Stärke ein, von
 1 bis 10. In der zweiten Spalte schneidet **Clipping** zusätzlich die höchsten Spitzen ab, von 0 bis
 10 dB. Mit **Clip auf Hüllkurve** kappt StyXmtr nicht die einzelnen Werte,
@@ -1545,7 +1548,7 @@ Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was die letzten drei bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
-schaltet es jederzeit ein und aus, der Haken folgt ihr. Weil im Vollbild das
+schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Weil im Vollbild das
 Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
@@ -1634,7 +1637,7 @@ den Versatz mit dem Zusatz „Korrektur aus“, das S-Meter behält die Bake als
 S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort. Statt „eingerastet“
 steht bei der Bake dann „Korrektur deaktiviert“, mit grauem Punkt.
 
-Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von Leistung
+Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von PWR
 und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Sie
 ist die Grenze, die der Sendezweig beim Verbinden übernimmt und danach festhält.
 Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie

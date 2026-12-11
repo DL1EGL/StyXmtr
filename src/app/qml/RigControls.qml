@@ -53,7 +53,7 @@ RowLayout {
     FontMetrics { id: labelMetrics }
     readonly property int compactLabel: Math.max(104, Math.ceil(Math.max(...[
         qsTr("AGC"), qsTr("HF-Verstärkung"), qsTr("Filter"), qsTr("Filterbreite"), qsTr("NR"), qsTr("NR-Level"),
-        qsTr("Auto-Notch"), qsTr("Squelch"), qsTr("Höchstleistung"), qsTr("Leistung"), qsTr("Kompressor"), qsTr("Kompression"),
+        qsTr("Auto-Notch"), qsTr("Squelch"), qsTr("Kompressor"), qsTr("Kompression"),
         qsTr("Clipping"), qsTr("Clip auf Hüllkurve"), qsTr("TBW"), qsTr("Präsenz"), qsTr("Hochpass"), "CW WPM"
     ].map(t => labelMetrics.advanceWidth(t)))) + 2)
     readonly property int compactSlider: 92
@@ -296,7 +296,7 @@ RowLayout {
 
                 // -- Transmit --------------------------------------------------
                 // Columns without wrapping, closer together:
-                // power/compressor/compression, clipping, TBW/presence/high-pass, CW WPM. RX-Mute and
+                // compressor/compression, clipping, TBW/presence/high-pass, CW WPM. RX-Mute and
                 // Roger-Peep are under Audio (provided by StyXmtr).
                 RowLayout {
                     objectName: "txColumns"
@@ -305,26 +305,6 @@ RowLayout {
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right
                         Layout.alignment: Qt.AlignTop
-                        // The maximum power itself is set in Settings > TRX control:
-                        // it only takes effect when connecting.
-                        // In dBm instead of percent, like Tune-PWR:
-                        // linear in dB between power_min_dbm (0 %) and the
-                        // maximum power (100 %), as in the rig. Without a scale (no transmit) percent.
-                        CtlSlider {
-                            objectName: "rfPowerSlider"
-                            uniform: true
-                            label: qsTr("Leistung")
-                            labelWidth: root.compactLabel; sliderWidth: root.compactSlider; valueWidth: 84
-                            from: 0; to: 100; unit: "%"
-                            property var meter: root.tx ? root.tx.meter : undefined
-                            valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
-                                       ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
-                                                   + " dBm")
-                                       : null
-                            value: root.txValue("rf_power", 100)
-                            available: root.txUsable && root.hasTx("rf_power")
-                            onMoved: v => root.tx.setTx("rf_power", Math.round(v))
-                        }
                         CtlCheck {
                             uniform: true
                             label: qsTr("Kompressor")
@@ -415,23 +395,6 @@ RowLayout {
                             onMoved: v => root.radio.cwKeyer.wpm = Math.round(v)
                         }
                     }
-                }
-                // What 100 % power means, below the columns instead of below the maximum power:
-                // this way the rows of all columns line up.
-                Label {
-                    objectName: "powerMaxNote"
-                    visible: root.shown === "tx" && text !== ""
-                    Layout.topMargin: 4
-                    color: Theme.dim
-                    font.pixelSize: 11
-                    readonly property var applied: root.tx && root.tx.meter ? root.tx.meter.power_max_dbm : undefined
-                    readonly property var wanted: root.radio.powerMaxDbm
-                    readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
-                                                    && Math.abs(wanted - applied) > 0.05
-                    text: applied === undefined ? ""
-                          : qsTr("Höchstleistung") + ": "
-                            + qsTr("100 % = %1 dBm").arg(Theme.num(applied, 1))
-                            + (pending ? "  ·  " + qsTr("neu ab dem nächsten Verbinden") : "")
                 }
                 // Transmit hint below the columns instead of as a column of its own - this way
                 // the row does not wrap even with the hint. Microphone, gain and VOX are in

@@ -118,10 +118,10 @@ RowLayout {
                 // The VFO line red, the filter (FIL 0 to FIL 3) from start to end
                 // dashed red with a light area in between.
                 // filter_low/filter_high: Hz around the VFO, as the rig reports them.
-                                // The 1 kHz line in the AF half in the colour of the vertical scale
-                // lines of the band scope (`scaleLine`), so that it is not taken for
-                // the VFO or a filter edge (requested by the author, 11 Dec 2026).
-                markerColor: half.isIf ? "#ff503c" : "#3c4b64"
+                // The 1 kHz line in the AF half green (`good`), so that it is not taken
+                // for the VFO or a filter edge (requested by the author, 11 Dec 2026;
+                // before that `scaleLine`, at first `vfoMarker`).
+                markerColor: half.isIf ? "#ff503c" : Theme.good
                 readonly property var rx: root.radio.rx
                 readonly property bool hasFilter: half.isIf && !root.wfm && !!rx
                                                   && rx.filter_low !== undefined && rx.filter_high !== undefined

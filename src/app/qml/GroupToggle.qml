@@ -12,8 +12,8 @@ ToolButton {
     property string title
     property bool open: true
     signal openToggled(bool open)
-    // As high as a button of the column (requested by the author, 11 Dec 2026);
-    // 0 keeps the height of the text (Instrumente, whose place stays).
+    // As high as a button of the column (requested by the author, 11 Dec 2026,
+    // since then also Instrumente); 0 keeps the height of the text.
     property real buttonHeight: 0
     Layout.fillWidth: true
     Layout.preferredHeight: buttonHeight > 0 ? buttonHeight : implicitHeight

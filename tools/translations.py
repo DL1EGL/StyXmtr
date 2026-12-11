@@ -1519,6 +1519,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Ein, 100 kHz genau": ("On, 100 kHz steps", "Activado, pasos de 100 kHz", "Activé, pas de 100 kHz", "Attivo, passi di 100 kHz", "Ligado, passos de 100 kHz"),
     "Verbleibende Sendezeit bis zum PTT-Timer": ("Transmit time left until the PTT timer", "Tiempo de transmisión restante hasta el temporizador PTT", "Temps d'émission restant avant la minuterie PTT", "Tempo di trasmissione rimanente fino al timer PTT", "Tempo de emissão restante até ao temporizador PTT"),
     "Im großen Bandscope anzeigen, worauf ein Klick abstimmt": ("Show in the large band scope where a click tunes to", "Mostrar en el bandscope grande dónde sintoniza un clic", "Afficher dans le grand bandscope où un clic accorde", "Mostrare nel bandscope grande dove sintonizza un clic", "Mostrar no bandscope grande onde um clique sintoniza"),
+    "F11 zum Umschalten": ("F11 to switch", "F11 para cambiar", "F11 pour basculer", "F11 per commutare", "F11 para alternar"),
     "Höhe des Bandscope": ("Height of the band scope", "Altura del bandscope", "Hauteur du bandscope", "Altezza del bandscope", "Altura do bandscope"),
     "Zeilen für DX-Spots": ("Rows for DX spots", "Filas para anuncios DX", "Lignes pour les annonces DX", "Righe per le segnalazioni DX", "Linhas para spots DX"),
     # Finer steps of the waterfall resolution; matching "fein" from LogRunner.

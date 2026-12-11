@@ -556,7 +556,7 @@ ApplicationWindow {
                         Slider {
                             id: scopeHeightSlider
                             objectName: "scopeHeightSlider"
-                            implicitWidth: 260
+                            Layout.preferredWidth: 200 // as wide as the combo boxes of the page
                             from: 200; to: 900; stepSize: 10
                             snapMode: Slider.SnapAlways
                             onMoved: Theme.store.scopeHeight = Math.round(value)
@@ -672,9 +672,10 @@ ApplicationWindow {
                         currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
                         onActivated: index => Theme.store.layout = index + 1
                     }
+                    Label { text: qsTr("Vollbild"); color: Theme.dim }
                     CheckBox {
                         objectName: "fullScreenBox"
-                        text: qsTr("Vollbild (F11 schaltet um, Exit unten rechts beendet)")
+                        text: qsTr("F11 zum Umschalten")
                         checked: Theme.store.fullScreen
                         onToggled: Theme.store.fullScreen = checked
                     }

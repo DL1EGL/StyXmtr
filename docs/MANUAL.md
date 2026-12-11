@@ -251,6 +251,14 @@ always gets the receiver.
 VOX does not key. **VOX** and **Roger beep** turn these two functions on and
 off. With VOX there is no roger beep.
 
+Above them, under the heading Transmit, **PWR** sets the transmit power, on the
+same scale as TX tune power (section 7.1). Next to it you see right away how
+many dBm that gives. What 100 % means is set by the maximum power under
+*Settings > TRX control* (chapter 10). Directly below PWR you see how many dBm
+100 % means right now. If you change the maximum power during a transmission, it
+says "new from the next connection" there. StyXmtr then reconnects as soon as
+the transmission is over.
+
 The large **PTT** button switches between receive and transmit and turns red
 while you transmit. Below it sit the buttons for the sections, sorted
 alphabetically. One click opens a section, a second click closes it.
@@ -768,8 +776,8 @@ transmit and gives the reason below the keys. Otherwise the signal goes out.
 If StyXmtr is already transmitting, say with the PTT pressed, there is no
 listening. A second press on the same key goes back to receive, also while
 listening. Press another key while transmitting, and only the signal changes, so
-only one ever goes out. The pressed key lights up, and the time left runs next
-to the keys: after 90 seconds StyXmtr goes back to receive by itself.
+only one ever goes out. The pressed key lights up, and the time left runs below
+the keys: after 90 seconds StyXmtr goes back to receive by itself.
 
 If you key the PTT during tune, tune stops at once. It makes no difference
 whether you use the button, the key **^**, the foot switch, VOX, MIDI, the
@@ -777,7 +785,7 @@ console or the CW key. Only your own signal goes out then, never both at once.
 This also holds while StyXmtr is still listening on the channel before the
 test signal.
 
-**Power** and **TX tune power** share the same scale: 100 % is the maximum
+**PWR** and **TX tune power** share the same scale: 100 % is the maximum
 power, 0 % is −37 dBm, just above the threshold at which the Pluto transmits
 at all. In between, the percentages are spread evenly in dB. If the maximum
 power is set to −12 dBm, for example, 100 % gives exactly −12 dBm and 50 %
@@ -863,15 +871,10 @@ signal is built, so other programs can send and read QTOC too.
 
 ![The Transmit section with its three columns.](images/en/rig_tx.png)
 
-The section has three columns. In the first, **Power** sets the output, on the
-same scale as TX tune power (section 7.1). Next to it you see right away how
-many dBm that gives. What 100 % means is set by the maximum power under
-*Settings > TRX control* (chapter 10). Below the columns you see how many dBm
-100 % means right now. If you change the maximum power during a transmission, it
-says "new from the next connection" there. StyXmtr then reconnects as soon as
-the transmission is over.
+The section has three columns. You set the transmit power with **PWR** in the
+sidebar, under the heading Transmit (section 4.1).
 
-Below the power come the controls that help your voice cut through. The **Compressor** lifts quiet
+The first column holds the controls that help your voice cut through. The **Compressor** lifts quiet
 syllables and keeps loud ones in check. **Compression** sets its strength,
 from 1 to 10. In the second column, **Clipping** also cuts off the highest peaks, from 0 to 10 dB.
 With **Envelope clipping**, StyXmtr does not clip the individual samples but
@@ -1499,7 +1502,7 @@ click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what the last three do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
-switches it on and off at any time, and the check box follows it. Since full
+switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Since full
 screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
@@ -1584,7 +1587,7 @@ beacon as its S9 reference, and the MM beacon keeps running. The tick applies at
 once. Instead of "locked" the beacon then shows "Correction disabled", with a
 grey dot.
 
-Next comes **Maximum power**: this is what the Pluto transmits at 100 % of power
+Next comes **Maximum power**: this is what the Pluto transmits at 100 % of PWR
 and TX tune power, from −35 to 0 dBm. If empty, the value from the configuration
 applies. It is the limit the transmit path takes over when connecting and then
 holds on to. If the Pluto is connected, StyXmtr reconnects briefly after a
