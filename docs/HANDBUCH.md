@@ -1503,8 +1503,12 @@ der Liste.
 Dort wählen Sie auch das Layout (Abschnitt 4.5).
 
 Steht der Mauszeiger über dem großen Bandscope, zeigt StyXmtr neben ihm die
-Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** schalten
-Sie das ab.
+Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** legen
+Sie fest, wie genau: auf 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz oder 100 kHz. Ein
+Klick rastet dann auf diesen Schritt ein, StyXmtr rundet auf den näheren Wert
+auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
+Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
+Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

@@ -1471,7 +1471,7 @@ void TstApp::mainWindowPointerFrequency() {
     QVERIFY(theme);
     auto* store = theme->property("store").value<QObject*>();
     QVERIFY(store);
-    store->setProperty("pointerFrequency", true);
+    store->setProperty("pointerStep", 1);
     const QPointF local(waterfall->width() * 0.3, waterfall->height() * 0.5);
     QTest::mouseMove(window, waterfall->mapToScene(local).toPoint());
     QTRY_VERIFY_WITH_TIMEOUT(tip->property("visible").toBool(), 2000);
@@ -1481,9 +1481,16 @@ void TstApp::mainWindowPointerFrequency() {
     QVERIFY(std::abs(hz - waterfall->hzAt(local.x())) <= 2 * perPixel + 1);
     QCOMPARE(hz, std::round(hz));
     QCOMPARE(tip->property("text").toString(), QLocale().toString(hz / 1000, 'f', 3) + QStringLiteral(" kHz"));
-    store->setProperty("pointerFrequency", false);
+    // 1 kHz: the pointer shows the nearest whole kHz, and a click tunes there.
+    store->setProperty("pointerStep", 1000);
+    QTRY_COMPARE(std::fmod(tip->property("hz").toDouble(), 1000.0), 0.0);
+    const double snapped = tip->property("hz").toDouble();
+    QVERIFY(std::abs(snapped - waterfall->hzAt(local.x())) <= 500 + 2 * perPixel + 1);
+    QTest::mouseClick(window, Qt::LeftButton, {}, waterfall->mapToScene(local).toPoint());
+    QTRY_COMPARE_WITH_TIMEOUT(mainWindow_->radio->frequencyHz(), snapped, 3000);
+    store->setProperty("pointerStep", 0);
     QTRY_VERIFY(!tip->property("visible").toBool());
-    store->setProperty("pointerFrequency", true);
+    store->setProperty("pointerStep", 1);
     QTest::mouseMove(window, QPoint(2, 2)); // away again
     QTRY_VERIFY(!tip->property("visible").toBool());
 }

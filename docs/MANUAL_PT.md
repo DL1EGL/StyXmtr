@@ -1474,8 +1474,12 @@ disponíveis. O modo atual fica sempre na lista.
 É também aí que escolhe a disposição (ponto 4.5).
 
 Quando o ponteiro do rato está sobre o bandscope grande, o StyXmtr mostra ao
-lado a frequência para a qual um clique sintonizaria. **Frequência no ponteiro
-do rato** desliga isto.
+lado a frequência para a qual um clique sintonizaria. Em **Frequência no
+ponteiro do rato** escolhe a precisão: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz ou
+100 kHz. Um clique encaixa então nesse passo e arredonda para cima ou para
+baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
+10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
+hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

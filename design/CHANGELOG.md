@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Frequenz am Mauszeiger als Auswahl mit Schrittweite
+
+- **Was**: Unter Einstellungen > Darstellung ist „Frequenz am Mauszeiger“ jetzt eine Auswahl statt eines Hakens: Aus, Ein mit 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz oder 100 kHz. Ein Klick ins große Bandscope rastet auf diesen Schritt ein (auf den näheren Wert gerundet), der ToolTip zeigt denselben Wert. Ab Werk 1 Hz, wie vorher.
+- **Warum**: Wunsch des Nutzers. Vorhandene Bausteine (Fusion-ComboBox mit Text/Wert wie „Sprache“), kein neues Token.
+
 ## 10.12.2026: Restsendezeit auf dem PTT-Knopf, Frequenz am Mauszeiger
 
 - **Was**: Beim Senden steht auf dem PTT-Knopf die verbleibende Sendezeit, „PTT 4:59“, bis zur ersten Grenze (Wächter 15 min oder maximale Sendezeit bei Fußschalter, MIDI, Konsole). Über dem großen Bandscope zeigt ein ToolTip neben dem Mauszeiger die Frequenz, auf die ein Klick abstimmt; abschaltbar unter Einstellungen > Darstellung („Frequenz am Mauszeiger“, ab Werk an).

@@ -1511,6 +1511,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     # Spot lines and height of the waterfall display, from LogRunner.
     # Settings > Darstellung: frequency beside the pointer over the large band scope.
     "Frequenz am Mauszeiger": ("Frequency at the mouse pointer", "Frecuencia en el puntero del ratón", "Fréquence au pointeur de la souris", "Frequenza al puntatore del mouse", "Frequência no ponteiro do rato"),
+    "Ein, 1 Hz genau": ("On, 1 Hz steps", "Activado, pasos de 1 Hz", "Activé, pas de 1 Hz", "Attivo, passi di 1 Hz", "Ligado, passos de 1 Hz"),
+    "Ein, 10 Hz genau": ("On, 10 Hz steps", "Activado, pasos de 10 Hz", "Activé, pas de 10 Hz", "Attivo, passi di 10 Hz", "Ligado, passos de 10 Hz"),
+    "Ein, 100 Hz genau": ("On, 100 Hz steps", "Activado, pasos de 100 Hz", "Activé, pas de 100 Hz", "Attivo, passi di 100 Hz", "Ligado, passos de 100 Hz"),
+    "Ein, 1 kHz genau": ("On, 1 kHz steps", "Activado, pasos de 1 kHz", "Activé, pas de 1 kHz", "Attivo, passi di 1 kHz", "Ligado, passos de 1 kHz"),
+    "Ein, 10 kHz genau": ("On, 10 kHz steps", "Activado, pasos de 10 kHz", "Activé, pas de 10 kHz", "Attivo, passi di 10 kHz", "Ligado, passos de 10 kHz"),
+    "Ein, 100 kHz genau": ("On, 100 kHz steps", "Activado, pasos de 100 kHz", "Activé, pas de 100 kHz", "Attivo, passi di 100 kHz", "Ligado, passos de 100 kHz"),
     "Im großen Bandscope anzeigen, worauf ein Klick abstimmt": ("Show in the large band scope where a click tunes to", "Mostrar en el bandscope grande dónde sintoniza un clic", "Afficher dans le grand bandscope où un clic accorde", "Mostrare nel bandscope grande dove sintonizza un clic", "Mostrar no bandscope grande onde um clique sintoniza"),
     "Höhe der Wasserfallanzeige": ("Height of the waterfall display", "Altura de la cascada", "Hauteur de l'affichage cascade", "Altezza della cascata", "Altura da cascata"),
     "Zeilen für DX-Spots über dem Wasserfall": ("Rows for DX spots above the waterfall", "Filas para anuncios DX sobre la cascada", "Lignes pour les annonces DX au-dessus de la cascade", "Righe per le segnalazioni DX sopra la cascata", "Linhas para spots DX por cima da cascata"),

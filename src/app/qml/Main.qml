@@ -854,8 +854,14 @@ ApplicationWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.CrossCursor
+                                // Snapped to the step under Darstellung, rounded to the
+                                // nearer one; "Aus" tunes to the whole Hz as before.
+                                function snapped(x) {
+                                    const step = Math.max(1, Theme.store.pointerStep)
+                                    return Math.round(waterfall.hzAt(x) / step) * step
+                                }
                                 onClicked: function (mouse) {
-                                    const hz = waterfall.hzAt(mouse.x)
+                                    const hz = snapped(mouse.x)
                                     if (hz > 0)
                                         window.radio.setFrequency(hz)
                                 }
@@ -868,8 +874,8 @@ ApplicationWindow {
                                 // never sits under it. Can be switched off under Darstellung.
                                 ToolTip {
                                     objectName: "pointerFrequency"
-                                    readonly property real hz: pointer.containsMouse ? Math.round(waterfall.hzAt(pointer.mouseX)) : 0
-                                    visible: Theme.store.pointerFrequency && pointer.containsMouse && hz > 0
+                                    readonly property real hz: pointer.containsMouse ? pointer.snapped(pointer.mouseX) : 0
+                                    visible: Theme.store.pointerStep > 0 && pointer.containsMouse && hz > 0
                                     x: Math.max(0, Math.min(pointer.mouseX + 14, pointer.width - width))
                                     y: pointer.mouseY - height - 6 >= 0 ? pointer.mouseY - height - 6 : pointer.mouseY + 20
                                     text: window.khz(hz) + " kHz"

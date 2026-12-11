@@ -660,7 +660,7 @@ Section { title: qsTr("Memory"); showHeader: false; showTitle: true
 
 **ToolTip**: Fusion default, padding 6, no colors of its own (3.3, 11.1). Multi-line with `\n`.
 
-**Pointer frequency** over the large band scope: a plain ToolTip as above (no delay, no colors of its own), text the frequency a click tunes to, "10.489.750,000 kHz" (kHz with three decimals in the language's number format). It sits 14 px right of the pointer and 6 px above it, below it (20 px) at the top edge, never under the pointer. Switched under Settings > Darstellung, „Frequenz am Mauszeiger“, on by default (requested by the author, 10 Dec 2026).
+**Pointer frequency** over the large band scope: a plain ToolTip as above (no delay, no colors of its own), text the frequency a click tunes to, "10.489.750,000 kHz" (kHz with three decimals in the language's number format). It sits 14 px right of the pointer and 6 px above it, below it (20 px) at the top edge, never under the pointer. Set under Settings > Darstellung, „Frequenz am Mauszeiger“, a ComboBox (200 px) with „Aus“ and „Ein, 1 Hz genau“ up to „Ein, 100 kHz genau“ in decades; default „Ein, 1 Hz genau“. The step also snaps the click: it tunes to the nearest multiple, the ToolTip shows that value. „Aus“ hides the ToolTip, the click tunes to the whole Hz (requested by the author, 10 Dec 2026; step list 11 Dec 2026).
 
 ### K15 Spot strip (SpotStrip / SgSpotStrip)
 

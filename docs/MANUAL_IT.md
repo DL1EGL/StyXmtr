@@ -1498,8 +1498,12 @@ disponibili. Il modo attuale resta sempre nell'elenco.
 Lì sceglie anche il layout (paragrafo 4.5).
 
 Quando il puntatore del mouse è sopra il bandscope grande, StyXmtr mostra
-accanto la frequenza su cui un clic sintonizzerebbe. **Frequenza al puntatore
-del mouse** la disattiva.
+accanto la frequenza su cui un clic sintonizzerebbe. In **Frequenza al
+puntatore del mouse** scegliete la precisione: 1 Hz, 10 Hz, 100 Hz, 1 kHz,
+10 kHz o 100 kHz. Un clic si aggancia poi a quel passo e arrotonda per eccesso
+o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
+10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
+all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 

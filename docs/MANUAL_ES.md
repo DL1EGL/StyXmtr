@@ -1504,8 +1504,12 @@ disponibles. El modo actual siempre permanece en la lista.
 Ahí elige también el diseño (apartado 4.5).
 
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
-su lado la frecuencia a la que sintonizaría un clic. **Frecuencia en el puntero
-del ratón** lo desactiva.
+su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el
+puntero del ratón** elige la precisión: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz o
+100 kHz. Un clic encaja entonces en ese paso y redondea hacia arriba o hacia
+abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
+10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
+hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

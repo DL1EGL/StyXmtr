@@ -580,11 +580,23 @@ ApplicationWindow {
                         Label { text: Theme.store.scopeHeight + " px"; color: Theme.text }
                     }
                     Label { text: qsTr("Frequenz am Mauszeiger"); color: Theme.dim }
-                    CheckBox {
-                        objectName: "pointerFrequencyBox"
-                        text: qsTr("Im großen Bandscope anzeigen, worauf ein Klick abstimmt")
-                        checked: Theme.store.pointerFrequency
-                        onToggled: Theme.store.pointerFrequency = checked
+                    // Off, or the step a click in the large band scope snaps to.
+                    ComboBox {
+                        objectName: "pointerStepBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Aus"), value: 0 },
+                            { text: qsTr("Ein, 1 Hz genau"), value: 1 },
+                            { text: qsTr("Ein, 10 Hz genau"), value: 10 },
+                            { text: qsTr("Ein, 100 Hz genau"), value: 100 },
+                            { text: qsTr("Ein, 1 kHz genau"), value: 1000 },
+                            { text: qsTr("Ein, 10 kHz genau"), value: 10000 },
+                            { text: qsTr("Ein, 100 kHz genau"), value: 100000 }
+                        ]
+                        currentIndex: Math.max(0, indexOfValue(Theme.store.pointerStep))
+                        onActivated: Theme.store.pointerStep = currentValue
                     }
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.

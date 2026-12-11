@@ -1559,7 +1559,11 @@ C'est aussi là que vous choisissez la disposition (paragraphe 4.5).
 
 Quand le pointeur de la souris survole le grand bandscope, StyXmtr affiche à
 côté la fréquence sur laquelle un clic accorderait. **Fréquence au pointeur de
-la souris** désactive cet affichage.
+la souris** fixe la précision : 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz ou 100 kHz.
+Un clic se cale alors sur ce pas et arrondit à la valeur la plus proche, vers
+le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
+10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
+près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

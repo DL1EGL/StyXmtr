@@ -1459,7 +1459,10 @@ This is also where you choose the layout (section 4.5).
 
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**
-switches that off.
+sets how fine that is: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz or 100 kHz. A click
+then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
+10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
+click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

@@ -28,9 +28,10 @@ QtObject {
         // waterfall and height of the waterfall display.
         property int spotRows: 2
         property int scopeHeight: 420
-        // Beside the mouse pointer over the large band scope: the frequency a
-        // click would tune to (Settings > Darstellung).
-        property bool pointerFrequency: true
+        // Frequency at the mouse pointer over the large band scope (Settings >
+        // Darstellung): 0 = off, otherwise the step in Hz a click snaps to and
+        // the pointer shows (1, 10, 100, 1000, 10000 or 100000).
+        property int pointerStep: 1
         // Spectrum smoothing as in PlutoTRX: off, low, mid (default), high.
         property string smoothing: "mid"
         // Colour scheme of all band scope displays (Bandscope > Colors):
