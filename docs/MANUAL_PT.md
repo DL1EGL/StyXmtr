@@ -1506,6 +1506,12 @@ hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 Por baixo vêm **Instrumentos**, **Indicadores de nível** e **Inércia dos
 indicadores**. A secção 4.2 explica o que fazem.
 
+**Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
+liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. Como no ecrã
+inteiro falta o botão de fechar, aparece em cima à direita, junto a
+**Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
+(Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
+
 ![Definições, página Aparência.](images/pt/settings_display.png)
 
 Em **Áudio** escolhe um altifalante e um microfone para **Conjunto AF 1** e

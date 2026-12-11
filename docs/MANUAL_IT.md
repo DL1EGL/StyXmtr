@@ -1531,6 +1531,13 @@ all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 Sotto seguono **Strumenti**, **Indicatori di livello** e **Inerzia degli
 indicatori**. La sezione 4.2 spiega cosa fanno.
 
+**Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
+**F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue.
+Poiché a schermo intero manca il pulsante di chiusura, compare in alto a
+destra, accanto a **Settings**, il pulsante **Exit**. Chiede conferma prima di
+uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
+cade il PTT.
+
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 
 In **Audio** sceglie un altoparlante e un microfono per **Set AF 1** e **Set AF

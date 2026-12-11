@@ -1536,6 +1536,12 @@ Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 Darunter folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der
 Pegelanzeigen**. Was sie bewirken, steht in Abschnitt 4.2.
 
+**Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
+schaltet es jederzeit ein und aus, der Haken folgt ihr. Weil im Vollbild das
+Schließen-Kreuz fehlt, steht dann oben rechts neben **Settings** der Knopf
+**Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
+Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
+
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 
 Unter **Audio** wählen Sie für **AF-Set 1** und **AF-Set 2** je einen

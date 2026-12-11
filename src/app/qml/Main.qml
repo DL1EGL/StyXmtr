@@ -318,6 +318,71 @@ ApplicationWindow {
         }
     }
 
+    // -- Quit and full screen ------------------------------------------------
+    // In full screen there is no title bar and no close button: Exit in the
+    // header and Ctrl+Q (Cmd+Q on the Mac) ask first, so that a stray click in
+    // the corner does not end the program. While transmitting the PTT drops
+    // first. F11 switches full screen like the check box under Darstellung.
+    function askQuit() {
+        quitPopup.open()
+    }
+    function quitNow() {
+        const tx = window.radio.transmit
+        if (tx && tx.ptt)
+            tx.setPtt(false)
+        window.close()
+    }
+    Shortcut {
+        sequences: ["F11"]
+        context: Qt.ApplicationShortcut
+        onActivated: Theme.store.fullScreen = !Theme.store.fullScreen
+    }
+    Shortcut {
+        sequences: ["Ctrl+Q"]
+        context: Qt.ApplicationShortcut
+        onActivated: window.askQuit()
+    }
+    Popup {
+        id: quitPopup
+        objectName: "quitPopup"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        modal: true
+        padding: 16
+        background: Rectangle { color: Theme.popup; border.color: Theme.border; radius: 4 }
+        ColumnLayout {
+            spacing: 8
+            Label {
+                text: qsTr("StyXmtr beenden?")
+                color: Theme.text
+                font.bold: true
+            }
+            Label {
+                objectName: "quitWhileTransmitting"
+                visible: !!window.radio.transmit && window.radio.transmit.ptt
+                text: qsTr("StyXmtr sendet gerade. Die PTT fällt zuerst ab.")
+                color: Theme.warn
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 8
+                Button {
+                    objectName: "quitCancel"
+                    text: qsTr("Abbrechen")
+                    onClicked: quitPopup.close()
+                }
+                Button {
+                    objectName: "quitConfirm"
+                    text: qsTr("Beenden")
+                    onClicked: {
+                        quitPopup.close()
+                        window.quitNow()
+                    }
+                }
+            }
+        }
+    }
+
     // Which areas are open and which tab is active, remembered as in LogRunner.
     Settings {
         id: uiState
@@ -2188,6 +2253,15 @@ ApplicationWindow {
                     implicitHeight: 22
                     text: "Settings"
                     onClicked: { window.radio.refreshDevices(); settingsDialog.open() }
+                }
+                // Only in full screen: there the window has no close button.
+                ToolButton {
+                    objectName: "exitButton"
+                    visible: Theme.store.fullScreen
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    text: "Exit"
+                    onClicked: window.askQuit()
                 }
             }
         }

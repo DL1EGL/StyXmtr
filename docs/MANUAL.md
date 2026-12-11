@@ -1490,6 +1490,12 @@ click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 Below it come **Meters**, **Level meters** and **Level meter inertia**.
 Section 4.2 explains what they do.
 
+**Full screen** fills the whole screen, without a title bar. The **F11** key
+switches it on and off at any time, and the check box follows it. Since full
+screen has no close button, an **Exit** button then appears at the top right
+next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
+the Mac). If StyXmtr is transmitting, the PTT drops first.
+
 ![Settings, Appearance page.](images/en/settings_display.png)
 
 Under **Audio** you choose a speaker and a microphone for **AF set 1** and **AF

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Exit im Vollbild, F11 und Strg+Q
+
+- **Was**: Im Vollbild steht rechts neben „Settings“ der Knopf „Exit“. Er und Strg+Q (Mac Cmd+Q) fragen vor dem Beenden nach, beim Senden mit dem Hinweis, dass die PTT zuerst abfällt. F11 schaltet das Vollbild um; der Haken unter Darstellung nennt beides.
+- **Warum**: Wunsch des Nutzers: Im Vollbild fehlte ein Weg, das Programm zu beenden. Vorhandene Bausteine (ToolButton wie Settings, Popup wie die Bakentextanzeige), kein neues Token.
+
 ## 11.12.2026: Instrumente in Gruppen, Pegelanzeigen fein oder durchgehend, Trägheit
 
 - **Was**: Die Instrumente stehen in den Gruppen RX (AF, Pegel, S, S/N), TX (ALC, MIC, PO, PTT) und Status (Bake, FPGA, RF). Unter Einstellungen > Darstellung: „Instrumente“ (Gruppenname aus/an, Gruppenwechsel RX/TX), „Pegelanzeigen“ (Segmente fein = doppelt so viele Kästchen, Durchgehend = pixelgenau mit Skalenstrichen) und „Trägheit der Pegelanzeigen“ (Ohne, Mittel, Stark). Beides gilt auch für das VU-Meter im Bereich Audio (MeterBar.qml). Die Überschrift „Instrumente“ steht auf Höhe der untersten Reihe der Speichermarker.

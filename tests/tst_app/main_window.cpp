@@ -1813,6 +1813,42 @@ void TstApp::mainWindowInstrumentGroups() {
     QVERIFY2(std::abs(sceneY(heading) - (top - 21.0)) <= 2.0, qPrintable(QString::number(sceneY(heading) - top)));
 }
 
+// Full screen: F11 switches, Exit appears in the header and, like Ctrl+Q, asks first.
+void TstApp::mainWindowQuitAndFullScreen() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    auto* exit = findItem(window->contentItem(), QStringLiteral("exitButton"));
+    auto* popup = window->findChild<QObject*>(QStringLiteral("quitPopup"));
+    QVERIFY(exit && popup);
+    QVERIFY(!store->property("fullScreen").toBool());
+    QVERIFY(!exit->isVisible());
+    window->requestActivate();
+    QTest::keyClick(window, Qt::Key_F11);
+    QTRY_VERIFY(store->property("fullScreen").toBool());
+    QTRY_VERIFY(exit->isVisible());
+    QVERIFY(QMetaObject::invokeMethod(exit, "clicked"));
+    QTRY_VERIFY(popup->property("opened").toBool());
+    auto* cancel = window->findChild<QObject*>(QStringLiteral("quitCancel"));
+    QVERIFY(cancel);
+    QVERIFY(QMetaObject::invokeMethod(cancel, "clicked"));
+    QTRY_VERIFY(!popup->property("visible").toBool());
+    QVERIFY(window->isVisible()); // nothing ended
+    QTest::keyClick(window, Qt::Key_Q, Qt::ControlModifier);
+    QTRY_VERIFY(popup->property("opened").toBool());
+    QVERIFY(QMetaObject::invokeMethod(cancel, "clicked"));
+    QTRY_VERIFY(!popup->property("visible").toBool());
+    QTest::keyClick(window, Qt::Key_F11);
+    QTRY_VERIFY(!store->property("fullScreen").toBool());
+    QTRY_VERIFY(!exit->isVisible());
+    QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
+}
+
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons
 // under AF Mute / Mic Mute. Locked without transmitting.
 void TstApp::mainWindowAudioMixer() {

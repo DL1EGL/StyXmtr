@@ -396,6 +396,7 @@ private Q_SLOTS:
     void mainWindowFrequencyEntryFormats();
     void mainWindowInstruments();
     void mainWindowInstrumentGroups();
+    void mainWindowQuitAndFullScreen();
     void mainWindowAudioMixer();
     void mainWindowEqWheel();
     void mainWindowTuneButtons();

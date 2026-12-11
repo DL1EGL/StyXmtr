@@ -1536,6 +1536,13 @@ hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 Debajo vienen **Medidores**, **Medidores de nivel** e **Inercia de los
 medidores**. La sección 4.2 explica qué hacen.
 
+**Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
+**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. Como
+en pantalla completa falta el botón de cerrar, aparece arriba a la derecha,
+junto a **Settings**, el botón **Exit**. Pregunta antes de salir, igual que
+**Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
+el PTT.
+
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 
 En **Audio** elige un altavoz y un micrófono para **Juego AF 1** y **Juego AF
