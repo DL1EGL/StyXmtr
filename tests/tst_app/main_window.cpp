@@ -1878,14 +1878,25 @@ void TstApp::mainWindowFooterError() {
     auto* settings = findItem(window->contentItem(), QStringLiteral("settingsButton"));
     QVERIFY(error && settings);
     const QString before = error->property("text").toString();
-    // At the smallest window width, where the status bar is fullest.
+    // At the smallest window width, where the status bar is fullest. Whatever
+    // happens below, the window gets its size and texts back: otherwise the
+    // following tests ran at 900 px.
     const QSize size = window->size();
+    QStringList fieldTexts;
+    QList<QPair<QString, QString>> fields;
+    const auto restore = qScopeGuard([&] {
+        error->setProperty("text", before);
+        for (int i = 0; i < fieldTexts.size(); ++i) {
+            findItem(window->contentItem(), fields[i].first)->setProperty("text", fieldTexts[i]);
+        }
+        window->resize(size);
+        (void)QTest::qWaitFor([&] { return window->size() == size; }, 5000);
+    });
     window->resize(window->minimumWidth(), size.height());
     QTRY_COMPARE(window->width(), window->minimumWidth());
     QTRY_COMPARE(window->contentItem()->width(), qreal(window->minimumWidth()));
     // The other fields as they stand at the device.
-    QStringList fieldTexts;
-    const QList<QPair<QString, QString>> fields = {
+    fields = {
         {QStringLiteral("connectionButton"), QStringLiteral("ip:192.168.2.1  ·  offen  ·  Dienst 0.8.0b35")},
         {QStringLiteral("streamText"), QStringLiteral("1,344 MS/s  ·  verloren: DSP 0, Ton 0, Aussetzer 0")},
         {QStringLiteral("beaconText"), QStringLiteral("Bake eingerastet  ·  Korrektur +312 Hz")}};
@@ -1896,7 +1907,10 @@ void TstApp::mainWindowFooterError() {
         QVERIFY(field->setProperty("text", text));
     }
     QVERIFY(error->setProperty("text", QStringLiteral("Pluto antwortet nicht: ").repeated(20)));
-    QTRY_VERIFY(error->property("truncated").toBool());
+    QTRY_VERIFY2(error->property("truncated").toBool(),
+                 qPrintable(QStringLiteral("visible %1 width %2 implicit %3 window %4")
+                                .arg(error->isVisible()).arg(error->width()).arg(error->implicitWidth())
+                                .arg(window->contentItem()->width())));
     const QRectF e = error->mapRectToScene(QRectF(0, 0, error->width(), error->height()));
     const QRectF s = settings->mapRectToScene(QRectF(0, 0, settings->width(), settings->height()));
     QVERIFY2(s.right() <= window->width(), qPrintable(QStringLiteral("%1 %2").arg(s.right()).arg(window->width())));
@@ -1906,12 +1920,6 @@ void TstApp::mainWindowFooterError() {
     QVERIFY(readings->clip());
     QVERIFY2(r.right() <= s.left(), qPrintable(QStringLiteral("%1 %2").arg(r.right()).arg(s.left())));
     QVERIFY(e.width() <= r.width());
-    QVERIFY(error->setProperty("text", before));
-    for (int i = 0; i < fields.size(); ++i) {
-        findItem(window->contentItem(), fields[i].first)->setProperty("text", fieldTexts[i]);
-    }
-    window->resize(size);
-    QTRY_COMPARE(window->size(), size);
 }
 
 // Right column: "Klassisch" as before, "Gruppen" with headers that fold.
