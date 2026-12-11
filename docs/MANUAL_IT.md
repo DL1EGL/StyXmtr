@@ -375,6 +375,14 @@ Nel layout 2 i pulsanti non stanno sotto PTT, ma come barra subito sopra la
 loro parte. Così cascata e visualizzazione restano ferme mentre scorre i
 comandi.
 
+Se la finestra è troppo bassa, cresce da sola. Quando aprite in alto una
+visualizzazione, StyXmtr allunga la finestra verso il basso finché ci stanno
+la visualizzazione, la barra dei pulsanti da Audio a Voice-Keyer e una parte
+dei comandi sotto. Quando aprite in basso un'area, la finestra diventa alta
+abbastanza da mostrarla per intero. Non supera mai l'altezza dello schermo e
+non si rimpicciolisce quando chiudete qualcosa. Ingrandita o a schermo intero
+la dimensione resta com'è.
+
 
 ## 5. Ricevere
 

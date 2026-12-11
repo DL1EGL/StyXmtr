@@ -359,6 +359,14 @@ itself, as many at once as you like.
 In layout 2 the buttons do not sit below PTT but as a bar right above their
 part. So the waterfall and the display stay put while you browse the controls.
 
+If the window is too short for this, it grows by itself. When you open a
+display at the top, StyXmtr stretches the window downwards until the display,
+the button bar Audio to Voice-Keyer and a part of the controls below it fit.
+When you open an area at the bottom, the window gets tall enough to show it
+in full. It never takes more than the screen height, and it does not shrink
+again when you close something. Maximized or in full screen the size stays as
+it is.
+
 
 ## 5. Receiving
 

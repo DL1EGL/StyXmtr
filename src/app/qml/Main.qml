@@ -401,6 +401,61 @@ ApplicationWindow {
         property bool transmit: true
     }
 
+    // -- Layout 2: the window grows when an area does not fit ------------------
+    // A display in area 1 opens: it and the button bar of area 2 (with the 150 px
+    // of area 2 below it) must fit. An area in area 2 opens: it must fit below
+    // that button bar. If not, the window grows by what is missing, at most to
+    // the screen; only as a normal window, not maximized or in full screen.
+    property string pendingFit: ""
+    readonly property real maxFitHeight: Screen.desktopAvailableHeight - 40
+    function requestFit(what) {
+        if (!layout2 || visibility !== Window.Windowed)
+            return
+        pendingFit = what
+        fitTimer.restart()
+    }
+    function fitNow() {
+        const what = pendingFit
+        pendingFit = ""
+        if (!layout2 || visibility !== Window.Windowed || what === "")
+            return
+        const barBottom = area2Buttons.mapToItem(lowerColumn, 0, area2Buttons.height).y
+        let needed = barBottom + area2.Layout.minimumHeight
+        if (what !== "area1") {
+            const section = findSection(what)
+            if (!section)
+                return
+            needed = Math.max(needed, barBottom + section.height)
+        }
+        const missing = Math.ceil(needed - lower.availableHeight)
+        if (missing <= 0)
+            return
+        const wanted = Math.min(height + missing, Math.max(height, maxFitHeight))
+        if (wanted <= height)
+            return
+        // Grow downwards; if the screen ends, move the window up.
+        const bottom = Screen.virtualY + Screen.desktopAvailableHeight
+        if (y + wanted > bottom - 8)
+            y = Math.max(Screen.virtualY + 32, bottom - 8 - wanted)
+        height = wanted
+    }
+    function findSection(key) {
+        for (const child of area2Content.children)
+            if (child.objectName === "area2_" + key)
+                return child
+        return null
+    }
+    Timer {
+        id: fitTimer
+        // After the opened area has been loaded and laid out.
+        interval: 60
+        onTriggered: window.fitNow()
+    }
+    Connections {
+        target: uiState
+        function onArea1Changed() { if (uiState.area1 !== "") window.requestFit("area1") }
+    }
+
     // Which areas are open and which tab is active, remembered as in LogRunner.
     Settings {
         id: uiState
@@ -677,8 +732,11 @@ ApplicationWindow {
                     onClicked: {
                         if (areaButtons.exclusive)
                             uiState.area1 = uiState.area1 === modelData.key ? "" : modelData.key
-                        else
+                        else {
                             uiState[modelData.key] = !uiState[modelData.key]
+                            if (uiState[modelData.key])
+                                window.requestFit(modelData.key)
+                        }
                     }
                 }
             }
@@ -1596,6 +1654,7 @@ ApplicationWindow {
                 // -- Layout 2, area 2: the controls, scrolls by itself ----------------
                 // The button bar is fixed above it and does not scroll.
                 AreaButtons {
+                    id: area2Buttons
                     objectName: "area2Buttons"
                     visible: window.layout2
                     Layout.topMargin: 6
@@ -1629,6 +1688,7 @@ ApplicationWindow {
                         Component.onCompleted: implicitWidth = 2 * implicitWidth
                     }
                     ColumnLayout {
+                        id: area2Content
                         width: area2.availableWidth
                         spacing: 0
                         Repeater {

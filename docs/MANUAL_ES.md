@@ -373,6 +373,13 @@ En el diseño 2 los botones no están bajo PTT, sino como barra justo encima de
 su parte. Así la cascada y el indicador se quedan quietos mientras recorre los
 controles.
 
+Si la ventana es demasiado baja para ello, crece sola. Al abrir arriba una
+vista, StyXmtr alarga la ventana hacia abajo hasta que caben la vista, la barra
+de botones de Audio a Voice-Keyer y una parte de los controles de debajo. Al
+abrir abajo un área, la ventana se hace lo bastante alta para mostrarla
+entera. Nunca toma más que la altura de la pantalla, y no vuelve a encogerse
+al cerrar algo. Maximizada o a pantalla completa, el tamaño no cambia.
+
 
 ## 5. Recibir
 

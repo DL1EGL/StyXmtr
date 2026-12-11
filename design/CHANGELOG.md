@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Layout 2: Fenster wächst, wenn ein Bereich nicht passt
+
+- **Was**: In Layout 2 wird das Hauptfenster höher, wenn eine geöffnete Anzeige oben samt Knopfleiste Audio bis Voice-Keyer (und 150 px Bedienung) oder ein geöffneter Bereich unten nicht hineinpasst. Höchstens bis zur Bildschirmhöhe, nur als normales Fenster, nie kleiner.
+- **Warum**: Wunsch des Nutzers: Bei niedrigem Fenster war der geöffnete Bereich nicht ganz zu sehen. Kein neues Token.
+
 ## 11.12.2026: Pegelanzeigen einheitlich, „Durchgehend“ als Strich
 
 - **Was**: „Segmente fein“ teilt jeden Balken gleich: 4 px Kästchen, 1 px Lücke. „Durchgehend“ zeigt die Farbzonen gedimmt als Hintergrund ohne jede Teilung, darauf läuft ein einzelner 2-px-Strich mit dem Pegel; der Spitzenwert ist ein dünnerer, halb heller Strich.

@@ -480,6 +480,7 @@ private Q_SLOTS:
     void sharedRigTakesGuests();
     void localDeviceOnlyWhenChosen();
     void layoutTwo();
+    void layoutTwoGrowsToFit();
     void recorderRecordsAndPlays();
     void recorderMixesTheMicrophone();
     void iqRecorderRecordsAndPlays();

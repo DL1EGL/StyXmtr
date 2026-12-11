@@ -365,6 +365,13 @@ Na disposição 2 os botões não ficam por baixo do PTT, mas como barra logo po
 cima da sua parte. Assim a cascata e a visualização ficam paradas enquanto
 percorre os comandos.
 
+Se a janela for baixa demais para isso, cresce sozinha. Ao abrir em cima uma
+vista, o StyXmtr estica a janela para baixo até caberem a vista, a barra de
+botões de Audio a Voice-Keyer e uma parte dos comandos por baixo. Ao abrir em
+baixo uma área, a janela fica alta o suficiente para a mostrar inteira. Nunca
+ocupa mais do que a altura do ecrã e não volta a encolher quando fecha algo.
+Maximizada ou em ecrã inteiro, o tamanho fica como está.
+
 
 ## 5. Receber
 

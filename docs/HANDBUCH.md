@@ -372,6 +372,14 @@ In Layout 2 sitzen die Knöpfe nicht unter PTT, sondern als Leiste direkt über
 dem jeweiligen Teil. So bleiben Wasserfall und Anzeige stehen, während Sie in
 der Bedienung blättern.
 
+Ist das Fenster dafür zu niedrig, wächst es von selbst. Öffnen Sie oben eine
+Anzeige, zieht StyXmtr das Fenster so weit nach unten, dass die Anzeige, die
+Knopfleiste Audio bis Voice-Keyer und ein Stück der Bedienung darunter
+hineinpassen. Öffnen Sie unten einen Bereich, wird das Fenster so hoch, dass
+er ganz zu sehen ist. Mehr als die Bildschirmhöhe nimmt es sich nicht, und
+beim Schließen wird es nicht wieder kleiner. Maximiert oder im Vollbild
+bleibt die Größe, wie sie ist.
+
 
 ## 5. Empfangen
 

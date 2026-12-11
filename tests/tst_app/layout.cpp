@@ -481,6 +481,64 @@ void TstApp::layoutTwo() {
     QSettings().remove(QStringLiteral("ui"));
 }
 
+// Layout 2: when an opened area does not fit, the window grows (at most to the screen).
+void TstApp::layoutTwoGrowsToFit() {
+    QSettings().remove(QStringLiteral("ui"));
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    store->setProperty("layout", 2);
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    QTRY_VERIFY(item("area2") != nullptr && item("area2")->isVisible());
+    const int cap = window->property("maxFitHeight").toInt();
+    const auto bottomOf = [&](const char* name) {
+        QQuickItem* i = item(name);
+        return i->mapToScene(QPointF(0, i->height())).y();
+    };
+    // Smallest height: S-Plot in area 1 with the button bar and 150 px of area 2 below.
+    window->resize(1600, window->minimumHeight());
+    QTRY_COMPARE(window->height(), window->minimumHeight());
+    const int small = window->height();
+    QVERIFY(QMetaObject::invokeMethod(item("area1Button_sMeter"), "clicked"));
+    QTRY_VERIFY(item("area1_sMeter")->isVisible() && item("area1_sMeter")->height() > 0);
+    QTRY_VERIFY2(window->height() >= cap || bottomOf("area2Buttons") + 150 <= window->height() + 1,
+                 qPrintable(QStringLiteral("height %1 cap %2 bar %3").arg(window->height()).arg(cap).arg(bottomOf("area2Buttons"))));
+    QVERIFY2(window->height() > small, qPrintable(QStringLiteral("height %1 bar %2 area1 %3").arg(window->height()).arg(bottomOf("area2Buttons")).arg(item("area1_sMeter")->height())));
+    // Already fits: opening another display does not grow it further.
+    const int fitted = window->height();
+    QVERIFY(QMetaObject::invokeMethod(item("area1Button_sMeter"), "clicked"));
+    QTest::qWait(200);
+    QCOMPARE(window->height(), fitted);
+
+    // Area 2: an area opened for the first time must fit below the button bar.
+    window->resize(1600, window->minimumHeight());
+    QTRY_COMPARE(window->height(), window->minimumHeight());
+    QVERIFY(QMetaObject::invokeMethod(item("area2Button_audioPanel"), "clicked"));
+    QTRY_VERIFY(item("area2_audioPanel")->isVisible());
+    QTRY_VERIFY2(window->height() >= cap
+                     || bottomOf("area2Buttons") + item("area2_audioPanel")->height() <= window->height() + 1,
+                 qPrintable(QStringLiteral("height %1 cap %2 bar %3 area %4").arg(window->height()).arg(cap)
+                                .arg(bottomOf("area2Buttons")).arg(item("area2_audioPanel")->height())));
+    QVERIFY(window->height() > window->minimumHeight());
+    // Closing it does not shrink the window.
+    const int opened = window->height();
+    QVERIFY(QMetaObject::invokeMethod(item("area2Button_audioPanel"), "clicked"));
+    QTest::qWait(200);
+    QCOMPARE(window->height(), opened);
+    QSettings().remove(QStringLiteral("ui"));
+}
+
 // The S-meter did not stay steady: with only noise in the channel it delivered no value
 // every few hundred milliseconds although the beacon was locked. Now it shows S1 then
 // and disappears only without a reference.

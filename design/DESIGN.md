@@ -446,7 +446,7 @@ Grid: there is no column grid. The window is one row of two columns (main column
 
 ### 4.2 Layout 2
 
-Selectable under Settings > Darstellung (`ui/layout = 2`). At the top **area 1** with a button bar (at most one display: Baken-Sync., Detail, MM beacon, S-Plot), below it **area 2** with its own button bar and its own scroll area (at least 150 high, Main.qml:1382). Button bars: 1 px line at the top, buttons 120 wide, spacing 6. The section buttons of the sidebar are left out. Picture: [screenshots/layout2_dark.png](screenshots/layout2_dark.png).
+Selectable under Settings > Darstellung (`ui/layout = 2`). When a display opens in area 1 and it, the button bar of area 2 and the 150 px of area 2 do not fit, or an area opens in area 2 and does not fit below its button bar, the window grows by what is missing, at most to the available screen height − 40, moving up if the screen ends; only as a normal window, never shrinking (requested by the author, 11 Dec 2026; Main.qml, `requestFit`/`fitNow`). At the top **area 1** with a button bar (at most one display: Baken-Sync., Detail, MM beacon, S-Plot), below it **area 2** with its own button bar and its own scroll area (at least 150 high, Main.qml:1382). Button bars: 1 px line at the top, buttons 120 wide, spacing 6. The section buttons of the sidebar are left out. Picture: [screenshots/layout2_dark.png](screenshots/layout2_dark.png).
 
 ### 4.3 Sections, docking, windows
 

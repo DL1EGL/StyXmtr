@@ -385,6 +385,14 @@ Dans la disposition 2, les boutons ne sont pas sous PTT mais en barre juste
 au-dessus de leur partie. La cascade et l'affichage restent ainsi en place
 pendant que vous parcourez les commandes.
 
+Si la fenêtre est trop basse pour cela, elle s'agrandit d'elle-même. Quand
+vous ouvrez un affichage en haut, StyXmtr étire la fenêtre vers le bas jusqu'à
+ce que l'affichage, la barre de boutons Audio à Voice-Keyer et une partie des
+commandes en dessous y tiennent. Quand vous ouvrez une zone en bas, la fenêtre
+devient assez haute pour la montrer en entier. Elle ne dépasse jamais la
+hauteur de l'écran et ne rapetisse pas quand vous fermez quelque chose.
+Agrandie ou en plein écran, la taille reste telle quelle.
+
 
 ## 5. Recevoir
 
