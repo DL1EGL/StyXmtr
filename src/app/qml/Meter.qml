@@ -13,12 +13,15 @@ RowLayout {
     property color barColor: Theme.meter
     // Colour per segment (index 0..segments-1); null = barColor everywhere. For the VU meters.
     property var colorAt: null
-    // As in LogRunner's meterScale.js: the S-meter and the VU meters have 15
-    // segments, all other instruments twelve of equal size.
+    // Scale steps as in LogRunner's meterScale.js: the S-meter and the VU meters
+    // have 15, all other instruments twelve of equal size. MeterBar draws twice
+    // as many boxes, or the steps as continuous zones (Settings > Darstellung).
     property int segments: 12
-    // How many segments are lit: the n-th one as soon as the deflection reaches
-    // its share (as in LogRunner, not rounded).
-    readonly property int litCount: fraction >= 0 ? Math.min(segments, Math.floor(fraction * segments + 1e-9)) : 0
+    // Lit boxes (or pixels when continuous) and how many there are.
+    readonly property int litCount: bar.litCount
+    readonly property int boxes: bar.boxes
+    // Inertia from the settings; off for values that do not swing (PTT, temperatures).
+    property bool inertia: true
     property string tip: ""
     // The bright segment of the highest recent deflection (off for the PTT timer).
     property bool peakHold: true
@@ -32,37 +35,23 @@ RowLayout {
     // Without a value semi-transparent, as in LogRunner.
     opacity: fraction >= 0 ? 1 : 0.5
 
-    PeakHold { id: peak; objectName: "peakHold"; count: root.litCount }
-
     Label {
         text: root.label
         color: Theme.dim
         Layout.preferredWidth: 44
     }
-    // As in OBS (LogRunner): the whole scale is always shown in its colours,
-    // dimmed; the deflection runs bright over it, and the highest recently
-    // lit segment stays bright for 20 s (PeakHold).
-    Item {
+    MeterBar {
         id: bar
         objectName: "meterBar"
         Layout.fillWidth: true
         Layout.preferredWidth: 80
         Layout.preferredHeight: 10
-        Repeater {
-            model: root.segments
-            delegate: Rectangle {
-                required property int index
-                readonly property bool lit: index < root.litCount || (root.peakHold && index === peak.held - 1)
-                // On whole pixels, so that every 1 px gap stays visible (fractional
-                // widths would otherwise make segments run into each other).
-                x: Math.round(index * (bar.width + 1) / root.segments)
-                width: Math.round((index + 1) * (bar.width + 1) / root.segments) - x - 1
-                height: bar.height
-                radius: 1
-                color: root.colorAt ? root.colorAt(index) : root.barColor
-                opacity: lit ? 1 : 0.25
-            }
-        }
+        fraction: root.fraction
+        segments: root.segments
+        colorAt: root.colorAt
+        barColor: root.barColor
+        peakHold: root.peakHold
+        inertia: root.inertia
     }
     HoverHandler { id: meterHover }
     ToolTip.visible: root.tip !== "" && meterHover.hovered

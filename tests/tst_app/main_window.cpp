@@ -1682,18 +1682,20 @@ void TstApp::mainWindowInstruments() {
         QVERIFY(std::abs(po->property("fraction").toDouble() - 12.48 / 37.0) < 0.001);
         // As in LogRunner/OBS: twelve boxes, the fourth reached; when the reading drops, the
         // mark stays until the hold time is over.
+        // "Segmente fein" (default): twice as many boxes as scale steps.
         QCOMPARE(po->property("segments").toInt(), 12);
-        QCOMPARE(po->property("litCount").toInt(), 4);
+        QCOMPARE(po->property("boxes").toInt(), 24);
+        QCOMPARE(po->property("litCount").toInt(), 8);
         auto* peak = po->findChild<QObject*>(QStringLiteral("peakHold"));
         QVERIFY(peak != nullptr);
-        QCOMPARE(peak->property("held").toInt(), 4);
+        QCOMPARE(peak->property("held").toInt(), 8);
         sent.insert(QStringLiteral("peak"), 0.9);
         QVERIFY(po->setProperty("m", sent));
         const int top = po->property("litCount").toInt();
-        QVERIFY(top > 4);
+        QVERIFY(top > 8);
         sent.insert(QStringLiteral("peak"), 0.5);
         QVERIFY(po->setProperty("m", sent));
-        QCOMPARE(po->property("litCount").toInt(), 4);
+        QCOMPARE(po->property("litCount").toInt(), 8);
         QCOMPARE(peak->property("held").toInt(), top);
         if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
             auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));
@@ -1721,6 +1723,94 @@ void TstApp::mainWindowInstruments() {
         sent.remove(QStringLiteral("peak"));
         QVERIFY(po->setProperty("m", sent));
     }
+}
+
+// Instruments in the groups RX, TX and Status; group names, RX/TX alternating, boxes or
+// continuous, inertia (Settings > Darstellung); the heading on the level of the memory markers.
+void TstApp::mainWindowInstrumentGroups() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    QCOMPARE(store->property("instrumentGroups").toString(), QStringLiteral("off"));
+    QCOMPARE(store->property("meterStyle").toString(), QStringLiteral("fine"));
+    QCOMPARE(store->property("meterInertia").toString(), QStringLiteral("off"));
+    const auto sceneY = [](QQuickItem* item) { return item->mapToScene(QPointF(0, 0)).y(); };
+    auto* rx = findItem(window->contentItem(), QStringLiteral("rxGroup"));
+    auto* tx = findItem(window->contentItem(), QStringLiteral("txGroup"));
+    auto* both = findItem(window->contentItem(), QStringLiteral("rxTxGroups"));
+    auto* beacon = findItem(window->contentItem(), QStringLiteral("beaconRow"));
+    QVERIFY(rx && tx && both && beacon);
+    // Order: RX (AF, Pegel, S, S/N), then TX (ALC, MIC, PO, PTT), then Status (Bake, FPGA, RF).
+    const auto y = [&](const char* name) {
+        auto* item = findItem(window->contentItem(), QString::fromLatin1(name));
+        return item ? sceneY(item) : -1.0;
+    };
+    QTRY_VERIFY(y("afMeter") < y("meterText") && y("meterText") < y("sMeter"));
+    QVERIFY(y("sMeter") < y("micMeter") && y("micMeter") < y("poMeter"));
+    QVERIFY(y("poMeter") < sceneY(beacon));
+    QVERIFY(sceneY(rx) < sceneY(tx));
+    // Switching: RX and TX share one place as high as the taller group; receiving shows RX.
+    store->setProperty("instrumentGroups", QStringLiteral("switch"));
+    QTRY_COMPARE(sceneY(tx), sceneY(rx));
+    QTRY_COMPARE(both->height(), std::max(rx->implicitHeight(), tx->implicitHeight()));
+    QCOMPARE(rx->opacity(), 1.0);
+    QCOMPARE(tx->opacity(), 0.0);
+    store->setProperty("instrumentGroups", QStringLiteral("on"));
+    QTRY_VERIFY(sceneY(tx) > sceneY(rx) + rx->implicitHeight() - 1);
+    QCOMPARE(tx->opacity(), 1.0);
+    store->setProperty("instrumentGroups", QStringLiteral("off"));
+
+    // Continuous: counted in pixels of the bar.
+    auto* po = window->findChild<QObject*>(QStringLiteral("poMeter"));
+    auto* bar = po ? po->findChild<QQuickItem*>(QStringLiteral("meterBar")) : nullptr;
+    QVERIFY(po && bar);
+    QVariantMap sent;
+    sent.insert(QStringLiteral("peak"), 0.5);
+    sent.insert(QStringLiteral("power_dbm"), -18.5);
+    sent.insert(QStringLiteral("power_min_dbm"), -37.0);
+    sent.insert(QStringLiteral("power_max_dbm"), 0.0);
+    QVERIFY(po->setProperty("m", sent));
+    store->setProperty("meterStyle", QStringLiteral("continuous"));
+    QTRY_COMPARE(po->property("boxes").toInt(), qRound(bar->width()));
+    const double share = po->property("fraction").toDouble();
+    QVERIFY(std::abs(po->property("litCount").toInt() - share * bar->width()) <= 1.0);
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+        auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));
+        QVERIFY(column != nullptr);
+        QVERIFY(po->setProperty("m", sent));
+        const QSharedPointer<QQuickItemGrabResult> grab = column->grabToImage();
+        QVERIFY(grab);
+        QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+        QVERIFY(ready.wait(3000));
+        grab->image().save(qEnvironmentVariable("STYXMTR_SHOT") + QStringLiteral("/instruments_continuous.png"));
+    }
+    // Inertia: strong falls slowly, the raw reading drops at once.
+    store->setProperty("meterInertia", QStringLiteral("strong"));
+    sent.insert(QStringLiteral("peak"), 0.9);
+    QVERIFY(po->setProperty("m", sent));
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(bar->property("shown").toDouble() - po->property("fraction").toDouble()) < 0.01, 2000);
+    const double high = bar->property("shown").toDouble();
+    sent.insert(QStringLiteral("peak"), 0.5);
+    QVERIFY(po->setProperty("m", sent));
+    QVERIFY(bar->property("shown").toDouble() > high - 0.01); // not yet fallen
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(bar->property("shown").toDouble() - po->property("fraction").toDouble()) < 0.01, 4000);
+    store->setProperty("meterInertia", QStringLiteral("off"));
+    store->setProperty("meterStyle", QStringLiteral("fine"));
+    sent.remove(QStringLiteral("peak"));
+    QVERIFY(po->setProperty("m", sent));
+
+    // Heading on the level of the lowest marker row, the instruments at the top of the spectrum.
+    auto* heading = findItem(window->contentItem(), QStringLiteral("instrumentsHeading"));
+    auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));
+    QVERIFY(heading && column);
+    const double top = sceneY(mainWindow_->waterfall);
+    QTRY_VERIFY2(std::abs(sceneY(column) - top) <= 2.0, qPrintable(QStringLiteral("%1 %2").arg(sceneY(column)).arg(top)));
+    QVERIFY2(std::abs(sceneY(heading) - (top - 21.0)) <= 2.0, qPrintable(QString::number(sceneY(heading) - top)));
 }
 
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons

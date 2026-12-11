@@ -270,6 +270,11 @@ da cascata. Assim tudo cabe num ecrã com 1280 píxeis de largura.
 
 ### 4.2 Instrumentos
 
+Os instrumentos formam três grupos. **RX** para a receção: AF, Nível, S e
+S/N. **TX** para a emissão: ALC, MIC, PO e PTT. **Estado** para o Pluto:
+Farol, FPGA e RF. O título **Instrumentos** fica por cima do bandscope grande,
+à altura da primeira fila de marcadores de memória.
+
 **S** mostra a intensidade do sinal. No QO-100 o StyXmtr calibra-a pelo
 farol: o farol conta como S9. Em 2 m, 70 cm, 23 cm e 13 cm vale S9 = −93 dBm
 segundo a IARU Região 1. Aí o StyXmtr estima o nível a partir do ganho de RF,
@@ -289,6 +294,20 @@ receção na placa de som. Em ambos, 0 dB = −18 dBFS. dBFS significa
 consegue representar, e tudo o que está abaixo é negativo. **Nível** mostra o
 nível de receção no filtro de canal, antes de a regulação atuar. **Farol**
 indica com um ponto colorido se a correção pelo farol está a funcionar.
+
+Em Definições > Aparência escolhe o aspeto dos instrumentos. **Instrumentos**
+define os grupos. *Nomes de grupo desligados* mostra todos os grupos sem
+título; é a definição de fábrica. *Nomes de grupo ligados* coloca RX, TX e
+Estado por cima, à esquerda. Com *Alternar grupo RX/TX* vê só RX na receção e
+só TX na emissão; Estado fica sempre. O espaço tem a altura do maior dos dois
+grupos, para que nada salte por baixo. **Indicadores de nível** vale para
+todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* mostra o
+dobro das casas de antes, *Contínua* desenha a leitura ao píxel sobre as zonas
+de cor, com traços finos para a escala. **Inércia dos indicadores** acalma as
+barras. *Sem* mostra cada leitura de imediato; é a definição de fábrica.
+*Média* sobe de imediato e desce em cerca de 300 ms, mais ou menos como um VU
+meter. *Forte* sobe em cerca de 100 ms e desce em cerca de 1,5 s. A marca de
+pico segue sempre o valor real. PTT, RF e FPGA não têm inércia.
 
 ### 4.3 A barra de estado
 
@@ -1483,6 +1502,9 @@ ponteiro do rato** escolhe a precisão: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz ou
 baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
+
+Por baixo vêm **Instrumentos**, **Indicadores de nível** e **Inércia dos
+indicadores**. A secção 4.2 explica o que fazem.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

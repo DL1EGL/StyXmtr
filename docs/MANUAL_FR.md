@@ -285,6 +285,11 @@ large.
 
 ### 4.2 Instruments
 
+Les instruments forment trois groupes. **RX** pour la réception : AF, Niveau,
+S et S/N. **TX** pour l'émission : ALC, MIC, PO et PTT. **État** pour le
+Pluto : Balise, FPGA et RF. Le titre **Instruments** se trouve au-dessus du
+grand bandscope, à la hauteur de la première rangée de repères de mémoire.
+
 **S** indique la force du signal. Sur QO-100, StyXmtr l'étalonne sur la
 balise : la balise vaut S9. Sur 2 m, 70 cm, 23 cm et 13 cm, S9 = −93 dBm
 selon l'IARU Région 1. StyXmtr y estime le niveau à partir du gain RF, voir le
@@ -306,6 +311,22 @@ le système peut représenter, et tout ce qui est en dessous est négatif.
 **Niveau** indique le niveau de réception dans le filtre de canal, avant
 l'intervention de la régulation. **Balise** indique par un point de couleur
 si la correction par balise fonctionne.
+
+Sous Paramètres > Apparence, vous choisissez l'aspect des instruments.
+**Instruments** règle les groupes. *Noms de groupe masqués* montre tous les
+groupes sans titre ; c'est le réglage d'usine. *Noms de groupe affichés* place
+RX, TX et État au-dessus, alignés à gauche. Avec *Alternance RX/TX*, vous ne
+voyez que RX en réception et que TX en émission ; État reste toujours.
+L'emplacement a la hauteur du plus grand des deux groupes, pour que rien ne
+saute en dessous. **Indicateurs de niveau** vaut pour toutes les barres, le
+vumètre d'Audio compris. *Segments fins* affiche deux fois plus de cases
+qu'avant, *Continue* trace la mesure au pixel près sur les zones de couleur,
+avec de fins traits pour l'échelle. **Inertie des indicateurs** calme les
+barres. *Aucune* affiche chaque mesure aussitôt ; c'est le réglage d'usine.
+*Moyenne* monte aussitôt et redescend en 300 ms environ, à peu près comme un
+vumètre. *Forte* monte en 100 ms environ et redescend en 1,5 s environ. Le
+repère de crête suit toujours la vraie valeur. PTT, RF et FPGA n'ont pas
+d'inertie.
 
 ### 4.3 La barre d'état
 
@@ -1567,6 +1588,9 @@ Un clic se cale alors sur ce pas et arrondit à la valeur la plus proche, vers
 le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
+
+Viennent ensuite **Instruments**, **Indicateurs de niveau** et **Inertie des
+indicateurs**. La section 4.2 explique leur effet.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

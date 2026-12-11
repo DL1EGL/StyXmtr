@@ -14,88 +14,10 @@ ColumnLayout {
     readonly property var health: (radio.status || ({})).health || ({})
     readonly property var m: tx ? tx.meter : ({})
     spacing: 4
-    // On Air sits next to the large frequency display (Main.qml): here it made the column jump.
-    Label { text: qsTr("Instrumente"); color: Theme.dim; font.bold: true }
-    // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
-    // up to S9+60, 15 in total; the six above S9 red as on the front panel.
-    Meter {
-        objectName: "sMeter"
-        label: "S"
-        readonly property var sm: root.radio.sMeter || ({})
-        segments: 15
-        colorAt: index => index >= 9 ? Theme.bad : Theme.meter
-        fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
-        valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
-    }
-    Meter {
-        label: "S/N"
-        fraction: isNaN(root.radio.snrDb) ? -1 : Math.max(0, Math.min(1, root.radio.snrDb / 40))
-        valueText: isNaN(root.radio.snrDb) ? "–" : Theme.num(root.radio.snrDb, 1)
-        unit: "dB"
-    }
-    // PO in dBm instead of percent: peak power at the Pluto output = set power
-    // (it applies at full drive) + 20*log10(peak after the limiter). The bar
-    // covers the same range as the power control (power_min_dbm to
-    // power_max_dbm).
-    Meter {
-        objectName: "poMeter"
-        label: "PO"
-        // Not readonly: tst_app feeds measured values in here (as with Tune-PWR).
-        property var m: parent.m
-        readonly property bool known: m.peak !== undefined && m.power_dbm !== undefined && m.peak > 0
-        readonly property real dbm: known ? m.power_dbm + 20 * Math.log10(m.peak) : NaN
-        readonly property real low: m.power_min_dbm !== undefined ? m.power_min_dbm : -40
-        readonly property real high: m.power_max_dbm !== undefined ? m.power_max_dbm : 0
-        fraction: m.peak === undefined ? -1
-                  : (!known || high <= low ? 0 : Math.max(0, Math.min(1, (dbm - low) / (high - low))))
-        valueText: known ? Theme.num(dbm, 1) : "–"
-        unit: "dBm"
-        tip: qsTr("Spitzenleistung am Pluto-Ausgang")
-    }
-    Meter {
-        label: "ALC"
-        readonly property var m: parent.m
-        fraction: m.alc_db === undefined ? -1 : Math.max(0, Math.min(1, m.alc_db / 10))
-        valueText: m.alc_db === undefined ? "–" : Theme.num(m.alc_db, 1)
-        unit: "dB"
-    }
-    // PTT timer: the time left of this transmission, only when the timer is on.
-    // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
-    Meter {
-        id: pttMeter
-        objectName: "pttMeter"
-        label: "PTT"
-        visible: limitS > 0
-        readonly property int limitS: root.radio.pttMaxMinutes * 60
-        readonly property bool keyed: root.tx ? root.tx.ptt : false
-        property double keyedAt: 0
-        property int leftS: limitS
-        function update() {
-            leftS = keyed ? Math.max(0, Math.ceil(limitS - (Date.now() - keyedAt) / 1000)) : limitS
-        }
-        onKeyedChanged: { keyedAt = keyed ? Date.now() : 0; update() }
-        onLimitSChanged: update()
-        Timer { interval: 250; repeat: true; running: pttMeter.keyed; onTriggered: pttMeter.update() }
-        segments: 20
-        peakHold: false
-        colorAt: index => index < 1 ? Theme.bad : index < 10 ? Theme.warn : Theme.good
-        fraction: limitS > 0 ? leftS / limitS : -1
-        valueText: Math.floor(leftS / 60) + ":" + String(leftS % 60).padStart(2, "0")
-        unit: "min"
-        tip: qsTr("Verbleibende Sendezeit bis zum PTT-Timer")
-    }
-    Meter {
-        label: "RF"
-        fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))
-        valueText: root.health.rf_temp_c === undefined ? "–" : Theme.num(root.health.rf_temp_c, 1)
-        unit: "°C"
-    }
-    Meter {
-        label: "FPGA"
-        fraction: root.health.fpga_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.fpga_temp_c / 100))
-        valueText: root.health.fpga_temp_c === undefined ? "–" : Theme.num(root.health.fpga_temp_c, 1)
-        unit: "°C"
-    }
+    // Settings > Darstellung: "off" groups without names, "on" with names, "switch"
+    // shows the RX group while receiving and the TX group while transmitting.
+    readonly property string groups: Theme.store.instrumentGroups
+    readonly property bool keyed: tx ? tx.ptt : false
     // VU meters: MIC for microphone or TX audio, AF for the receive audio.
     // 0 dB corresponds to -18 dBFS (reference level per EBU R68); 15
     // segments of 3 dB from -27 to +18 dB: green up to 0 dB, then yellow, the
@@ -113,39 +35,146 @@ ColumnLayout {
         const edge = -27 + (index + 1) * 3
         return edge <= 0 ? Theme.good : edge <= 12 ? Theme.warn : Theme.bad
     }
-    Meter {
-        objectName: "micMeter"
-        label: "MIC"
-        readonly property real dbfs: root.tx ? root.tx.micLevelDbfs : -120
-        fraction: root.vuFraction(dbfs)
-        valueText: root.vuText(dbfs)
-        colorAt: root.vuColor
-        segments: 15
-        unit: "dB"
-        tip: qsTr("Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS")
+
+    // RX: AF, Pegel, S, S/N - TX: ALC, MIC, PO, PTT (only with the PTT timer on) -
+    // Status: Bake, FPGA, RF. With "switch" RX and TX share one place, as high as
+    // the taller of the two, so nothing below jumps when the PTT switches.
+    component GroupName: Label {
+        color: Theme.dim
+        font.bold: true
+        topPadding: 4
     }
-    Meter {
-        objectName: "afMeter"
-        label: "AF"
-        readonly property real dbfs: root.radio.afLevelDbfs
-        fraction: root.vuFraction(dbfs)
-        valueText: root.vuText(dbfs)
-        colorAt: root.vuColor
-        segments: 15
-        unit: "dB"
-        tip: qsTr("Empfangston an der Soundkarte; 0 dB = −18 dBFS")
+    Item {
+        objectName: "rxTxGroups"
+        Layout.fillWidth: true
+        readonly property bool switching: root.groups === "switch"
+        implicitHeight: switching ? Math.max(rxGroup.implicitHeight, txGroup.implicitHeight)
+                                  : rxGroup.implicitHeight + root.spacing + txGroup.implicitHeight
+        ColumnLayout {
+            id: rxGroup
+            objectName: "rxGroup"
+            width: parent.width
+            spacing: root.spacing
+            // Hidden by opacity, not visible: the layout keeps its height.
+            opacity: !parent.switching || !root.keyed ? 1 : 0
+            enabled: opacity > 0
+            GroupName { visible: root.groups === "on"; text: "RX" }
+        Meter {
+            objectName: "afMeter"
+            label: "AF"
+            readonly property real dbfs: root.radio.afLevelDbfs
+            fraction: root.vuFraction(dbfs)
+            valueText: root.vuText(dbfs)
+            colorAt: root.vuColor
+            segments: 15
+            unit: "dB"
+            tip: qsTr("Empfangston an der Soundkarte; 0 dB = −18 dBFS")
+        }
+        // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
+        // from -120 to 0 dBFS.
+        Meter {
+            objectName: "meterText"
+            label: qsTr("Pegel")
+            fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
+            valueText: root.radio.levelDbfs > -299 ? Theme.num(root.radio.levelDbfs, 1) : "–"
+            unit: "dBFS"
+            tip: qsTr("Empfangspegel im Kanalfilter, vor der AGC")
+        }
+        // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
+        // up to S9+60, 15 in total; the six above S9 red as on the front panel.
+        Meter {
+            objectName: "sMeter"
+            label: "S"
+            readonly property var sm: root.radio.sMeter || ({})
+            segments: 15
+            colorAt: index => index >= 9 ? Theme.bad : Theme.meter
+            fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
+            valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
+        }
+        Meter {
+            label: "S/N"
+            fraction: isNaN(root.radio.snrDb) ? -1 : Math.max(0, Math.min(1, root.radio.snrDb / 40))
+            valueText: isNaN(root.radio.snrDb) ? "–" : Theme.num(root.radio.snrDb, 1)
+            unit: "dB"
+        }
+        }
+        ColumnLayout {
+            id: txGroup
+            objectName: "txGroup"
+            width: parent.width
+            y: parent.switching ? 0 : rxGroup.implicitHeight + root.spacing
+            spacing: root.spacing
+            opacity: !parent.switching || root.keyed ? 1 : 0
+            enabled: opacity > 0
+            GroupName { visible: root.groups === "on"; text: "TX" }
+        Meter {
+            label: "ALC"
+            readonly property var m: root.m
+            fraction: m.alc_db === undefined ? -1 : Math.max(0, Math.min(1, m.alc_db / 10))
+            valueText: m.alc_db === undefined ? "–" : Theme.num(m.alc_db, 1)
+            unit: "dB"
+        }
+        Meter {
+            objectName: "micMeter"
+            label: "MIC"
+            readonly property real dbfs: root.tx ? root.tx.micLevelDbfs : -120
+            fraction: root.vuFraction(dbfs)
+            valueText: root.vuText(dbfs)
+            colorAt: root.vuColor
+            segments: 15
+            unit: "dB"
+            tip: qsTr("Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS")
+        }
+        // PO in dBm instead of percent: peak power at the Pluto output = set power
+        // (it applies at full drive) + 20*log10(peak after the limiter). The bar
+        // covers the same range as the power control (power_min_dbm to
+        // power_max_dbm).
+        Meter {
+            objectName: "poMeter"
+            label: "PO"
+            // Not readonly: tst_app feeds measured values in here (as with Tune-PWR).
+            property var m: root.m
+            readonly property bool known: m.peak !== undefined && m.power_dbm !== undefined && m.peak > 0
+            readonly property real dbm: known ? m.power_dbm + 20 * Math.log10(m.peak) : NaN
+            readonly property real low: m.power_min_dbm !== undefined ? m.power_min_dbm : -40
+            readonly property real high: m.power_max_dbm !== undefined ? m.power_max_dbm : 0
+            fraction: m.peak === undefined ? -1
+                      : (!known || high <= low ? 0 : Math.max(0, Math.min(1, (dbm - low) / (high - low))))
+            valueText: known ? Theme.num(dbm, 1) : "–"
+            unit: "dBm"
+            tip: qsTr("Spitzenleistung am Pluto-Ausgang")
+        }
+        // PTT timer: the time left of this transmission, only when the timer is on.
+        // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
+        Meter {
+            id: pttMeter
+            objectName: "pttMeter"
+            label: "PTT"
+            visible: limitS > 0
+            readonly property int limitS: root.radio.pttMaxMinutes * 60
+            readonly property bool keyed: root.tx ? root.tx.ptt : false
+            property double keyedAt: 0
+            property int leftS: limitS
+            function update() {
+                leftS = keyed ? Math.max(0, Math.ceil(limitS - (Date.now() - keyedAt) / 1000)) : limitS
+            }
+            onKeyedChanged: { keyedAt = keyed ? Date.now() : 0; update() }
+            onLimitSChanged: update()
+            Timer { interval: 250; repeat: true; running: pttMeter.keyed; onTriggered: pttMeter.update() }
+            segments: 20
+            peakHold: false
+            inertia: false
+            colorAt: index => index < 1 ? Theme.bad : index < 10 ? Theme.warn : Theme.good
+            fraction: limitS > 0 ? leftS / limitS : -1
+            valueText: Math.floor(leftS / 60) + ":" + String(leftS % 60).padStart(2, "0")
+            unit: "min"
+            tip: qsTr("Verbleibende Sendezeit bis zum PTT-Timer")
+        }
+        }
     }
-    // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
-    // from -120 to 0 dBFS.
-    Meter {
-        objectName: "meterText"
-        label: qsTr("Pegel")
-        fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
-        valueText: root.radio.levelDbfs > -299 ? Theme.num(root.radio.levelDbfs, 1) : "–"
-        unit: "dBFS"
-        tip: qsTr("Empfangspegel im Kanalfilter, vor der AGC")
-    }
+    GroupName { visible: root.groups === "on"; text: qsTr("Status") }
     RowLayout {
+        objectName: "beaconRow"
         spacing: 6
         Label { text: qsTr("Bake"); color: Theme.dim; Layout.preferredWidth: 44 }
         Rectangle {
@@ -158,5 +187,19 @@ ColumnLayout {
             text: root.bc.lock === undefined ? "–"
                 : root.bc.correction === false ? qsTr("Korrektur deaktiviert") : Choices.beaconState(root.bc.lock)
         }
+    }
+    Meter {
+        label: "FPGA"
+        inertia: false
+        fraction: root.health.fpga_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.fpga_temp_c / 100))
+        valueText: root.health.fpga_temp_c === undefined ? "–" : Theme.num(root.health.fpga_temp_c, 1)
+        unit: "°C"
+    }
+    Meter {
+        label: "RF"
+        inertia: false
+        fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))
+        valueText: root.health.rf_temp_c === undefined ? "–" : Theme.num(root.health.rf_temp_c, 1)
+        unit: "°C"
     }
 }

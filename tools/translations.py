@@ -1506,6 +1506,17 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     # Spot lines and height of the waterfall display, from LogRunner.
     # Settings > Darstellung: frequency beside the pointer over the large band scope.
     "Frequenz am Mauszeiger": ("Frequency at the mouse pointer", "Frecuencia en el puntero del ratón", "Fréquence au pointeur de la souris", "Frequenza al puntatore del mouse", "Frequência no ponteiro do rato"),
+    "Status": ("Status", "Estado", "État", "Stato", "Estado"),
+    "Ohne": ("None", "Sin", "Aucune", "Nessuna", "Sem"),
+    "Mittel": ("Medium", "Media", "Moyenne", "Media", "Média"),
+    "Stark": ("Strong", "Fuerte", "Forte", "Forte", "Forte"),
+    "Durchgehend": ("Continuous", "Continua", "Continue", "Continua", "Contínua"),
+    "Segmente fein": ("Fine segments", "Segmentos finos", "Segments fins", "Segmenti fini", "Segmentos finos"),
+    "Pegelanzeigen": ("Level meters", "Medidores de nivel", "Indicateurs de niveau", "Indicatori di livello", "Indicadores de nível"),
+    "Trägheit der Pegelanzeigen": ("Level meter inertia", "Inercia de los medidores", "Inertie des indicateurs", "Inerzia degli indicatori", "Inércia dos indicadores"),
+    "Gruppenname an": ("Group names on", "Nombres de grupo activados", "Noms de groupe affichés", "Nomi dei gruppi attivi", "Nomes de grupo ligados"),
+    "Gruppenname aus": ("Group names off", "Nombres de grupo desactivados", "Noms de groupe masqués", "Nomi dei gruppi spenti", "Nomes de grupo desligados"),
+    "Gruppenwechsel RX/TX": ("Switch groups RX/TX", "Cambio de grupo RX/TX", "Alternance RX/TX", "Cambio gruppo RX/TX", "Alternar grupo RX/TX"),
     "Ein, 1 Hz genau": ("On, 1 Hz steps", "Activado, pasos de 1 Hz", "Activé, pas de 1 Hz", "Attivo, passi di 1 Hz", "Ligado, passos de 1 Hz"),
     "Ein, 10 Hz genau": ("On, 10 Hz steps", "Activado, pasos de 10 Hz", "Activé, pas de 10 Hz", "Attivo, passi di 10 Hz", "Ligado, passos de 10 Hz"),
     "Ein, 100 Hz genau": ("On, 100 Hz steps", "Activado, pasos de 100 Hz", "Activé, pas de 100 Hz", "Attivo, passi di 100 Hz", "Ligado, passos de 100 Hz"),

@@ -598,6 +598,49 @@ ApplicationWindow {
                         currentIndex: Math.max(0, indexOfValue(Theme.store.pointerStep))
                         onActivated: Theme.store.pointerStep = currentValue
                     }
+                    // Instruments: group names, or RX/TX alternating with the PTT.
+                    Label { text: qsTr("Instrumente"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "instrumentGroupsBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Gruppenname an"), value: "on" },
+                            { text: qsTr("Gruppenname aus"), value: "off" },
+                            { text: qsTr("Gruppenwechsel RX/TX"), value: "switch" }
+                        ]
+                        currentIndex: Math.max(0, indexOfValue(Theme.store.instrumentGroups))
+                        onActivated: Theme.store.instrumentGroups = currentValue
+                    }
+                    // All level displays: instruments and the VU meter in Audio.
+                    Label { text: qsTr("Pegelanzeigen"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "meterStyleBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Segmente fein"), value: "fine" },
+                            { text: qsTr("Durchgehend"), value: "continuous" }
+                        ]
+                        currentIndex: Math.max(0, indexOfValue(Theme.store.meterStyle))
+                        onActivated: Theme.store.meterStyle = currentValue
+                    }
+                    Label { text: qsTr("Trägheit der Pegelanzeigen"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "meterInertiaBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Ohne"), value: "off" },
+                            { text: qsTr("Mittel"), value: "mid" },
+                            { text: qsTr("Stark"), value: "strong" }
+                        ]
+                        currentIndex: Math.max(0, indexOfValue(Theme.store.meterInertia))
+                        onActivated: Theme.store.meterInertia = currentValue
+                    }
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.
                 HintRow {

@@ -1568,17 +1568,33 @@ ApplicationWindow {
                     objectName: "sidebar"
                     Layout.alignment: Qt.AlignTop
                     Layout.rightMargin: 16
-                    // Aligned with the top edge of the spectrum.
-                    Layout.topMargin: waterfallSection.open ? waterfallSection.headerHeight + spotStrip.height : 8
+                    // The heading "Instrumente" on the level of the first (lowest) row of
+                    // the memory markers in the spot strip; the instruments themselves
+                    // start at the top edge of the spectrum.
+                    Layout.topMargin: waterfallSection.open
+                                      ? waterfallSection.headerHeight + (spotStrip.rows - 1) * spotStrip.rowHeight : 8
                     // Fixed: a column inherits "fills the width" from its children
                     // and otherwise took the space away from the waterfall.
                     Layout.fillWidth: false
                     Layout.preferredWidth: 250
                     Layout.maximumWidth: 250
                     spacing: 10
-                    Instruments {
+                    ColumnLayout {
                         Layout.fillWidth: true
-                        radio: window.radio
+                        spacing: 0
+                        Label {
+                            id: instrumentsHeading
+                            objectName: "instrumentsHeading"
+                            text: qsTr("Instrumente")
+                            color: Theme.dim
+                            font.bold: true
+                        }
+                        Instruments {
+                            Layout.fillWidth: true
+                            // Down to the top edge of the spectrum (row plus gap of the strip).
+                            Layout.topMargin: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap - instrumentsHeading.height)
+                            radio: window.radio
+                        }
                     }
                     // Half a button height of spacing.
                     Item { implicitHeight: window.halfGap }

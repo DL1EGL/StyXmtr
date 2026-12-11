@@ -266,6 +266,11 @@ controls. That way everything fits on a screen 1280 pixels wide.
 
 ### 4.2 Meters
 
+The meters come in three groups. **RX** for receiving: AF, Level, S and S/N.
+**TX** for transmitting: ALC, MIC, PO and PTT. **Status** for the Pluto:
+Beacon, FPGA and RF. The heading **Meters** sits above the large band scope,
+level with the first row of memory markers.
+
 **S** shows the signal strength. On QO-100 StyXmtr calibrates it against the
 beacon: the beacon counts as S9. On 2 m, 70 cm, 23 cm and 13 cm S9 = −93 dBm
 according to IARU Region 1. There StyXmtr estimates the level from the RF
@@ -286,6 +291,20 @@ receive audio at the sound card. For both, 0 dB = −18 dBFS. dBFS means
 represent, and everything below it is negative. **Level** shows the receive
 level in the channel filter, before the gain control steps in. **Beacon**
 shows with a coloured dot whether the beacon correction is working.
+
+Under Settings > Appearance you choose how the meters look. **Meters** sets
+the groups. *Group names off* shows all groups without a heading; that is the
+default. *Group names on* puts RX, TX and Status above them as headings on the
+left. With *Switch groups RX/TX* you see only RX while receiving and only TX
+while transmitting, and Status always stays. The space is as tall as the
+larger of the two groups, so nothing below jumps. **Level meters** applies to
+every bar, the VU meter in Audio included. *Fine segments* shows twice as many
+boxes as before, *Continuous* draws the reading to the pixel across the colour
+zones, with thin marks for the scale. **Level meter inertia** calms the bars.
+*None* shows every reading at once; that is the default. *Medium* rises at
+once and falls in about 300 ms, much like a VU meter. *Strong* rises in about
+100 ms and falls in about 1.5 s. The peak mark always follows the real value.
+PTT, RF and FPGA have no inertia.
 
 ### 4.3 The status bar
 
@@ -1467,6 +1486,9 @@ sets how fine that is: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz or 100 kHz. A click
 then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
+
+Below it come **Meters**, **Level meters** and **Level meter inertia**.
+Section 4.2 explains what they do.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

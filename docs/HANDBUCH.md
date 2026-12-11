@@ -276,6 +276,11 @@ Breite.
 
 ### 4.2 Instrumente
 
+Die Instrumente stehen in drei Gruppen. **RX** für den Empfang: AF, Pegel, S
+und S/N. **TX** für das Senden: ALC, MIC, PO und PTT. **Status** für den Pluto:
+Bake, FPGA und RF. Die Überschrift **Instrumente** steht über dem großen
+Bandscope, auf der Höhe der ersten Reihe der Speichermarker.
+
 **S** zeigt die Signalstärke. Auf QO-100 eicht StyXmtr sie an der Bake: Die
 Bake gilt als S9. Auf 2 m, 70 cm, 23 cm und 13 cm gilt S9 = −93 dBm nach
 IARU Region 1. Den Pegel schätzt StyXmtr dort aus der HF-Verstärkung, mehr dazu
@@ -295,6 +300,21 @@ Vollaussteuerung“: 0 dBFS ist der lauteste Wert, den die Technik darstellen
 kann, alles darunter ist negativ. **Pegel** zeigt den Empfangspegel im
 Kanalfilter, bevor die Regelung eingreift. **Bake** zeigt mit einem farbigen
 Punkt, ob die Bakenkorrektur arbeitet.
+
+Unter Einstellungen > Darstellung wählen Sie, wie die Instrumente erscheinen.
+**Instrumente** bestimmt die Gruppen. *Gruppenname aus* zeigt alle Gruppen
+ohne Überschrift, das ist ab Werk eingestellt. *Gruppenname an* setzt RX, TX
+und Status links als Überschrift darüber. Bei *Gruppenwechsel RX/TX* sehen Sie
+beim Empfang nur RX und beim Senden nur TX, Status bleibt immer stehen. Der
+Platz ist dabei so hoch wie die größere der beiden Gruppen, damit darunter
+nichts springt. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
+im Bereich Audio. *Segmente fein* zeigt doppelt so viele Kästchen wie früher,
+*Durchgehend* zeichnet den Ausschlag pixelgenau über die Farbzonen, dünne
+Striche markieren die Skala. **Trägheit der Pegelanzeigen** beruhigt die
+Balken. *Ohne* zeigt jeden Messwert sofort, das ist ab Werk eingestellt.
+*Mittel* steigt sofort und fällt in etwa 300 ms, ungefähr wie ein VU-Meter.
+*Stark* steigt in etwa 100 ms und fällt in etwa 1,5 s. Die Spitzenanzeige
+folgt immer dem echten Wert. PTT, RF und FPGA bleiben ohne Trägheit.
 
 ### 4.3 Die Statuszeile
 
@@ -1512,6 +1532,9 @@ Klick rastet dann auf diesen Schritt ein, StyXmtr rundet auf den näheren Wert
 auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
+
+Darunter folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der
+Pegelanzeigen**. Was sie bewirken, steht in Abschnitt 4.2.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

@@ -258,32 +258,23 @@ RowLayout {
                     font.pixelSize: 10
                     text: root.tx && root.tx.micLevelDbfs > -120 ? Theme.num(root.tx.micLevelDbfs, 0) : "–"
                 }
-                Column {
+                // As in OBS (LogRunner): whole scale dimmed, deflection bright, the
+                // highest recent deflection stays bright for 20 s (PeakHold). Boxes or
+                // continuous and the inertia as for the instruments (MeterBar).
+                MeterBar {
                     id: vu
                     objectName: "micVu"
                     Layout.alignment: Qt.AlignHCenter
-                    spacing: 1
+                    implicitWidth: 14
+                    implicitHeight: root.stripHeight
+                    vertical: true
                     readonly property real db: root.tx ? root.tx.micLevelDbfs : -120
-                    // As in OBS (LogRunner): whole scale dimmed, deflection bright,
-                    // the highest recently lit segment stays bright for 20 s (PeakHold).
-                    readonly property int litCount: Math.max(0, Math.min(root.vuSegments,
-                        Math.floor((db - root.vuFloorDb) / (-root.vuFloorDb / root.vuSegments) + 1e-9)))
-                    PeakHold { id: vuPeak; count: vu.litCount }
-                    Repeater {
-                        model: root.vuSegments
-                        delegate: Rectangle {
-                            required property int index
-                            // The loudest segment at the top.
-                            readonly property int fromBottom: root.vuSegments - 1 - index
-                            readonly property real edgeDb: root.vuFloorDb + (fromBottom + 1) * (-root.vuFloorDb / root.vuSegments)
-                            readonly property bool hot: edgeDb > -6
-                            readonly property bool warm: !hot && edgeDb > -18
-                            width: 14
-                            height: 8
-                            radius: 1
-                            color: hot ? Theme.bad : warm ? Theme.warn : Theme.good
-                            opacity: fromBottom < vu.litCount || fromBottom === vuPeak.held - 1 ? 1 : 0.25
-                        }
+                    segments: root.vuSegments
+                    fraction: Math.max(0, Math.min(1, (db - root.vuFloorDb) / -root.vuFloorDb))
+                    // Upper edge of step i (from the bottom): red above -6, yellow above -18 dBFS.
+                    colorAt: function (step) {
+                        const edgeDb = root.vuFloorDb + (step + 1) * (-root.vuFloorDb / root.vuSegments)
+                        return edgeDb > -6 ? Theme.bad : edgeDb > -18 ? Theme.warn : Theme.good
                     }
                 }
                 Label { Layout.alignment: Qt.AlignHCenter; font.pixelSize: 10; color: Theme.text; text: "dBFS" }

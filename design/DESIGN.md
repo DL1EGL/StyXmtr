@@ -611,6 +611,8 @@ Fusion CheckBox, RadioButton, Switch (settings, FreeDV mark, QTOC-Decode): box 1
 
 A row with spacing 6: name `dim` 44 wide, bar (stretching, preferred 80, height 10), number right-aligned `text` (width of "−120.0"), unit `text` (width of "dBFS", 2 px closer to the number).
 
+The bar is MeterBar.qml, shared with the VU meter in Audio (vertical, filling from the bottom, 14 × 134). Settings > Darstellung, „Pegelanzeigen“: „Segmente fein“ (default) draws `n = 2 × steps` boxes, the colour of box `i` is that of step `floor(i · steps / n)`; „Durchgehend“ draws the steps as contiguous zones (dimmed 0.25), above them the same zones bright up to `round(share · W)` px, 1 px marks in `window` at the step edges, peak hold as a bright 2 px mark. „Trägheit der Pegelanzeigen“: „Ohne“ (default), „Mittel“ (rises at once, falls with τ = 0.1 s), „Stark“ (rises τ = 0.033 s, falls τ = 0.5 s); peak hold follows the raw reading; PTT, RF and FPGA have no inertia (requested by the author, 11 Dec 2026).
+
 Drawing rule for a bar with `n` boxes and width `W`:
 
 ```
@@ -622,6 +624,8 @@ opacity: lit 1, otherwise 0.25;  whole row 0.5 if there is no value (text "–")
 ```
 
 Peak hold: the highest box that was last lit stays bright for 20 s (PeakHold.qml). Not for the PTT bar (`peakHold: false`).
+
+Groups (Instruments.qml, 11 Dec 2026): RX = AF, Pegel, S, S/N; TX = ALC, MIC, PO, PTT; Status = Bake, FPGA, RF. Settings > Darstellung, „Instrumente“: „Gruppenname aus“ (default, no headings), „Gruppenname an“ (RX, TX, Status as headings, `dim` bold, left, 4 px above), „Gruppenwechsel RX/TX“ (RX while receiving, TX while transmitting, Status always; RX and TX share one place as high as the taller group, hidden by opacity, so nothing below jumps). The heading „Instrumente“ (`dim` bold) stands above the instruments in the side bar, on the level of the lowest row of the spot strip (memory markers); the instruments start at the top edge of the spectrum.
 
 Scales (Instruments.qml): S-meter 15 boxes, from index 9 `bad`; S/N 0 to 40 dB; PO from minimum to maximum power (default −40 to 0 dBm); ALC 0 to 10 dB; RF and FPGA 0 to 100 °C; level −120 to 0 dBFS (12 boxes). VU (MIC, AF): 15 boxes of 3 dB from −27 to +18 dB (0 dB = −18 dBFS); upper edge ≤ 0 `good`, ≤ +12 `warn`, above that `bad` (9 green, 4 yellow, 2 red).
 

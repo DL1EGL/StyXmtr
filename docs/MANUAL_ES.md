@@ -276,6 +276,11 @@ ancho.
 
 ### 4.2 Medidores
 
+Los medidores forman tres grupos. **RX** para recibir: AF, Nivel, S y S/N.
+**TX** para transmitir: ALC, MIC, PO y PTT. **Estado** para el Pluto: Baliza,
+FPGA y RF. El título **Medidores** está sobre el bandscope grande, a la altura
+de la primera fila de marcas de memoria.
+
 **S** muestra la intensidad de la señal. En QO-100, StyXmtr la calibra con la
 baliza: la baliza cuenta como S9. En 2 m, 70 cm, 23 cm y 13 cm rige S9 =
 −93 dBm según la IARU Región 1. Allí StyXmtr estima el nivel a partir de la
@@ -297,6 +302,21 @@ alto que el sistema puede representar, y todo lo que está por debajo es
 negativo. **Nivel** muestra el nivel de recepción en el filtro de canal,
 antes de que actúe el control de ganancia. **Baliza** indica con un punto de
 color si la corrección por baliza está funcionando.
+
+En Ajustes > Apariencia elige cómo se ven los medidores. **Medidores** fija
+los grupos. *Nombres de grupo desactivados* muestra todos los grupos sin
+título; es el ajuste de fábrica. *Nombres de grupo activados* pone RX, TX y
+Estado encima, alineados a la izquierda. Con *Cambio de grupo RX/TX* ve solo
+RX al recibir y solo TX al transmitir; Estado se queda siempre. El espacio es
+tan alto como el mayor de los dos grupos, para que nada salte debajo.
+**Medidores de nivel** vale para todas las barras, también para el vúmetro de
+Audio. *Segmentos finos* muestra el doble de casillas que antes, *Continua*
+dibuja la lectura al píxel sobre las zonas de color, con rayas finas para la
+escala. **Inercia de los medidores** calma las barras. *Sin* muestra cada
+lectura al instante; es el ajuste de fábrica. *Media* sube al instante y baja
+en unos 300 ms, más o menos como un vúmetro. *Fuerte* sube en unos 100 ms y
+baja en unos 1,5 s. La marca de pico sigue siempre el valor real. PTT, RF y
+FPGA no tienen inercia.
 
 ### 4.3 La barra de estado
 
@@ -1512,6 +1532,9 @@ puntero del ratón** elige la precisión: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz o
 abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
+
+Debajo vienen **Medidores**, **Medidores de nivel** e **Inercia de los
+medidores**. La sección 4.2 explica qué hacen.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

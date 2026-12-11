@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 11.12.2026: Instrumente in Gruppen, Pegelanzeigen fein oder durchgehend, Trägheit
+
+- **Was**: Die Instrumente stehen in den Gruppen RX (AF, Pegel, S, S/N), TX (ALC, MIC, PO, PTT) und Status (Bake, FPGA, RF). Unter Einstellungen > Darstellung: „Instrumente“ (Gruppenname aus/an, Gruppenwechsel RX/TX), „Pegelanzeigen“ (Segmente fein = doppelt so viele Kästchen, Durchgehend = pixelgenau mit Skalenstrichen) und „Trägheit der Pegelanzeigen“ (Ohne, Mittel, Stark). Beides gilt auch für das VU-Meter im Bereich Audio (MeterBar.qml). Die Überschrift „Instrumente“ steht auf Höhe der untersten Reihe der Speichermarker.
+- **Warum**: Wunsch des Nutzers. Pegel kam nach Rückfrage zu RX, weil er den Empfangspegel misst. Vorhandene Rollen (good, warn, bad, meter, window, dim), Abstände 1/2/4 px, kein neues Token.
+
 ## 11.12.2026: PTT-Timer mit Balken unter den Instrumenten
 
 - **Was**: „Maximale Sendezeit“ unter Einstellungen > TRX-Steuerung heißt jetzt „PTT-Timer“ (0 bis 15 min, ab Werk 5) und gilt für jede Sendung; 0 schaltet die Überwachung ganz ab. Unter den Instrumenten steht nach ALC der Balken „PTT“ mit der verbleibenden Zeit: 20 Kästchen, grün ab 50 %, gelb darunter, rot die letzten 5 %, ohne Spitzenhalten. Der PTT-Knopf zeigt nur noch „PTT“, die Restzeit ist von dort weg.

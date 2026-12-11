@@ -279,6 +279,11 @@ pixel.
 
 ### 4.2 Strumenti
 
+Gli strumenti formano tre gruppi. **RX** per la ricezione: AF, Livello, S e
+S/N. **TX** per la trasmissione: ALC, MIC, PO e PTT. **Stato** per il Pluto:
+Faro, FPGA e RF. Il titolo **Strumenti** sta sopra il bandscope grande,
+all'altezza della prima fila di marcatori di memoria.
+
 **S** mostra l'intensità del segnale. Su QO-100 StyXmtr la tara sul faro: il
 faro vale S9. Su 2 m, 70 cm, 23 cm e 13 cm vale S9 = −93 dBm secondo la IARU
 Regione 1. Lì StyXmtr stima il livello dal guadagno RF, vedi il capitolo 10. **S/N** è il rapporto segnale/rumore nel filtro. Durante la
@@ -299,6 +304,21 @@ che il sistema può rappresentare, e tutto ciò che sta sotto è negativo.
 **Livello** mostra il livello di ricezione nel filtro di canale, prima che
 intervenga la regolazione. **Faro** indica con un punto colorato se la
 correzione con il faro funziona.
+
+In Impostazioni > Aspetto scegliete come appaiono gli strumenti.
+**Strumenti** stabilisce i gruppi. *Nomi dei gruppi spenti* mostra tutti i
+gruppi senza titolo; è l'impostazione di fabbrica. *Nomi dei gruppi attivi*
+mette RX, TX e Stato sopra come titoli a sinistra. Con *Cambio gruppo RX/TX*
+vedete solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo
+spazio è alto quanto il maggiore dei due gruppi, così sotto non salta niente.
+**Indicatori di livello** vale per tutte le barre, compreso il VU meter in
+Audio. *Segmenti fini* mostra il doppio delle caselle di prima, *Continua*
+disegna la lettura al pixel sopra le zone di colore, con sottili tacche per la
+scala. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
+ogni lettura; è l'impostazione di fabbrica. *Media* sale subito e scende in
+circa 300 ms, più o meno come un VU meter. *Forte* sale in circa 100 ms e
+scende in circa 1,5 s. Il segno di picco segue sempre il valore reale. PTT, RF
+e FPGA non hanno inerzia.
 
 ### 4.3 La barra di stato
 
@@ -1507,6 +1527,9 @@ puntatore del mouse** scegliete la precisione: 1 Hz, 10 Hz, 100 Hz, 1 kHz,
 o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
 10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
 all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
+
+Sotto seguono **Strumenti**, **Indicatori di livello** e **Inerzia degli
+indicatori**. La sezione 4.2 spiega cosa fanno.
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 
