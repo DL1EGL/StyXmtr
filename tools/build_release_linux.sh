@@ -7,7 +7,10 @@
 #                                       [--qt <Qt prefix, e.g. /opt/Qt/6.8.3/gcc_64>]
 #
 # Result: dist/StyXmtr-<version>-linux-arm64.tar.gz or -linux-x64.tar.gz with
-# the three programs, rade_speech.so, install.sh, notices and licenses. On the
+# the three programs, rade_speech.so, install.sh, notices and licenses. RADE
+# comes with the archive, so it works without LogRunner: without --rade the
+# script takes build/rade/rade_speech.so and builds it with native/rade/build.sh
+# if it is missing (needs autoconf, automake, libtool). On the
 # target Qt comes from the system packages (install.sh fetches them). The
 # archive runs on systems whose glibc is at least as new as the build machine's.
 #
@@ -59,13 +62,20 @@ if [[ -n $QT_DIR ]]; then
     BUILD="$ROOT/build/release-linux-qt"
 fi
 
+# RADE: our own build from native/rade, made here if it is missing or built
+# for another platform. A release without RADE is not acceptable.
 if [[ -z $RADE ]]; then
-    for candidate in "$ROOT/build/rade/rade_speech.so" \
-                     "$HOME/Programme/LogRunner/_internal/plutotrx/native/rade_speech.so" \
-                     "$ROOT/../AdalmPluto/plutotrx/native/rade_speech.so"; do
-        [[ -f $candidate ]] && matches_platform "$candidate" && RADE=$candidate && break
-    done
+    RADE="$ROOT/build/rade/rade_speech.so"
+    if [[ ! -f $RADE ]] || ! matches_platform "$RADE"; then
+        echo "== RADE bauen (native/rade/build.sh)"
+        rm -f "$RADE"
+        bash "$ROOT/native/rade/build.sh" >/dev/null || {
+            echo "RADE liess sich nicht bauen: sudo apt install build-essential cmake autoconf automake libtool" >&2
+            exit 1
+        }
+    fi
 fi
+[[ -f $RADE ]] && matches_platform "$RADE" || { echo "rade_speech.so fehlt oder passt nicht zu $PLATFORM: $RADE" >&2; exit 1; }
 
 echo "== $PLATFORM: konfigurieren und bauen"
 cd "$ROOT"
@@ -78,10 +88,6 @@ if ! pkg-config --exists libudev; then
 fi
 # ONNX Runtime for Mic NR; StyXmtr looks for it next to the program.
 ORT="${STYXMTR_ORT_LIB:-$ROOT/../deps/onnxruntime-1.32.0/$PLATFORM/libonnxruntime.so}"
-if [[ -n $RADE && -f $RADE ]] && ! matches_platform "$RADE"; then
-    echo "Hinweis: $RADE ist nicht fuer $PLATFORM gebaut - weggelassen." >&2
-    RADE=""
-fi
 if [[ -f $ORT ]] && ! matches_platform "$ORT"; then
     echo "Hinweis: $ORT ist nicht fuer $PLATFORM gebaut - weggelassen." >&2
     ORT=""
@@ -104,11 +110,7 @@ for program in styxmtr styxmtr-service styxmtr-calibrate; do
     install -m 755 "$BUILD/$program" "$BUNDLE/$program"
 done
 strip "$BUNDLE"/styxmtr* || true
-if [[ -n $RADE && -f $RADE ]]; then
-    install -m 755 "$RADE" "$BUNDLE/rade_speech.so"
-else
-    echo "Hinweis: rade_speech.so nicht gefunden - RADE geht dann nur mit installiertem LogRunner." >&2
-fi
+install -m 755 "$RADE" "$BUNDLE/rade_speech.so"
 if [[ -n $ORT && -f $ORT ]]; then
     install -m 755 "$ORT" "$BUNDLE/libonnxruntime.so"
 else

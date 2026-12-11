@@ -109,10 +109,10 @@ def main() -> int:
             entry.unlink()
     for name in PROGRAMS:
         shutil.copy2(BUILD / name, BUNDLE / name)
-    if RADE.is_file():
-        shutil.copy2(RADE, BUNDLE / RADE.name)
-    else:
-        print(f"Hinweis: {RADE} fehlt - RADE geht dann nur, wenn LogRunner installiert ist.")
+    # RADE comes with StyXmtr, so it works without LogRunner.
+    if not RADE.is_file():
+        sys.exit(f"{RADE} fehlt: erst native/rade/build.sh in der MSYS2-Shell MINGW64 bauen.")
+    shutil.copy2(RADE, BUNDLE / RADE.name)
     for dll in vc_runtime():
         shutil.copy2(dll, BUNDLE / dll.name)
     missing = [name for name in LIBIIO_DLLS if not (LIBIIO_DIR / name).is_file()]

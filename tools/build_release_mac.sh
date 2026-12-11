@@ -93,10 +93,12 @@ macdeployqt "$APP" -qmldir="$ROOT/src/app/qml" \
 rm -rf "$APP/Contents/PlugIns/sqldrivers"
 
 mkdir -p "$APP/Contents/Frameworks"
+# RADE comes with StyXmtr, so it works without LogRunner.
 if [[ -n $RADE && -f $RADE ]]; then
     install -m 755 "$RADE" "$APP/Contents/Frameworks/rade_speech.dylib"
 else
-    echo "Hinweis: rade_speech.dylib nicht gefunden - RADE fehlt dann." >&2
+    echo "rade_speech.dylib fehlt: erst bash native/rade/build.sh" >&2
+    exit 1
 fi
 if [[ -n $LIBIIO && -d $LIBIIO ]]; then
     ditto "$LIBIIO" "$APP/Contents/Frameworks/iio.framework"
