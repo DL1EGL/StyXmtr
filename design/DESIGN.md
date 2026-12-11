@@ -555,7 +555,7 @@ Button { text: "VOX"; palette.button: on ? Theme.buttonOn : Theme.button
 
 ### K4 PTT
 
-Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779).
+Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779). While transmitting the text carries the transmit time left, "PTT 4:59" (minutes:seconds, same font), until the first limit that applies: the TX guard (15 min), or the maximum transmit time if foot switch, MIDI or console keyed (requested by the author, 10 Dec 2026).
 
 | State | Appearance |
 |---|---|
@@ -659,6 +659,8 @@ Section { title: qsTr("Memory"); showHeader: false; showTitle: true
 **Subheadings in the settings dialog**: 12 px bold `text`, 6 or 8 space above (SettingsDialog.qml:388-390, 613).
 
 **ToolTip**: Fusion default, padding 6, no colors of its own (3.3, 11.1). Multi-line with `\n`.
+
+**Pointer frequency** over the large band scope: a plain ToolTip as above (no delay, no colors of its own), text the frequency a click tunes to, "10.489.750,000 kHz" (kHz with three decimals in the language's number format). It sits 14 px right of the pointer and 6 px above it, below it (20 px) at the top edge, never under the pointer. Switched under Settings > Darstellung, „Frequenz am Mauszeiger“, on by default (requested by the author, 10 Dec 2026).
 
 ### K15 Spot strip (SpotStrip / SgSpotStrip)
 

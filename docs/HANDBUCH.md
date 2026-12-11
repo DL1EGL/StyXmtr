@@ -708,6 +708,12 @@ kein Relais klappert. Auf QO-100 gibt es in CW nur die Abstimmhilfe. Auch
 Schmalbandtransponder erlaubt höchstens 2,7 kHz Bandbreite. **WFM** können Sie
 nur empfangen.
 
+Während Sie senden, zählt der PTT-Knopf die verbleibende Sendezeit herunter,
+etwa „PTT 4:59“. Er zeigt die Zeit bis zur ersten Grenze, die greift. Beim
+Knopf selbst und bei der Taste **^** ist das der Wächter nach 15 Minuten. Haben
+Fußschalter, MIDI oder Konsole die PTT gedrückt, gilt die maximale Sendezeit
+aus den Einstellungen, ab Werk 5 Minuten.
+
 CW auf QO-100 geht trotzdem, und zwar mit einem CW-Programm in den
 Betriebsarten **CW-D** und **CW-R-D** (Abschnitt 9.6). StyXmtr sendet dann den
 Ton des Programms wie in USB-D.
@@ -1495,6 +1501,10 @@ Seitenleiste anbietet. Abgewählte fehlen nur dort, über MIDI und rigctld
 bleiben sie erreichbar. Die gerade eingestellte Betriebsart bleibt immer in
 der Liste.
 Dort wählen Sie auch das Layout (Abschnitt 4.5).
+
+Steht der Mauszeiger über dem großen Bandscope, zeigt StyXmtr neben ihm die
+Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** schalten
+Sie das ab.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

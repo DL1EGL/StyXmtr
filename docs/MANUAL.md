@@ -687,6 +687,12 @@ characters. On QO-100 there is only the tuning aid in CW. **AM** and **N-FM**
 also work only on the direct bands, because the narrowband transponder allows
 no more than 2.7 kHz bandwidth. **WFM** is receive only.
 
+While you transmit, the PTT button counts down the transmit time left, for
+example "PTT 4:59". It shows the time until the first limit that applies. For
+the button itself and the key **^** that is the guard after 15 minutes. If the
+foot switch, MIDI or the console keyed the PTT, the maximum transmit time from
+the settings applies, 5 minutes by default.
+
 CW on QO-100 still works with a CW program in the modes **CW-D** and
 **CW-R-D** (section 9.6). StyXmtr then transmits the program's tone as in
 USB-D.
@@ -1450,6 +1456,10 @@ You also decide which modes the **Mode** list in the side bar offers.
 Unchecked modes only disappear there; they stay available via MIDI and
 rigctld. The current mode always stays in the list.
 This is also where you choose the layout (section 4.5).
+
+When the mouse pointer is over the large band scope, StyXmtr shows the
+frequency a click would tune to beside it. **Frequency at the mouse pointer**
+switches that off.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

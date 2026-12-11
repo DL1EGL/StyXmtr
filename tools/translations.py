@@ -1509,6 +1509,9 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Wellenform": ("Waveform", "Forma de onda", "Forme d'onde", "Forma d'onda", "Forma de onda"),
     "Zeit": ("Time", "Tiempo", "Durée", "Tempo", "Tempo"),
     # Spot lines and height of the waterfall display, from LogRunner.
+    # Settings > Darstellung: frequency beside the pointer over the large band scope.
+    "Frequenz am Mauszeiger": ("Frequency at the mouse pointer", "Frecuencia en el puntero del ratón", "Fréquence au pointeur de la souris", "Frequenza al puntatore del mouse", "Frequência no ponteiro do rato"),
+    "Im großen Bandscope anzeigen, worauf ein Klick abstimmt": ("Show in the large band scope where a click tunes to", "Mostrar en el bandscope grande dónde sintoniza un clic", "Afficher dans le grand bandscope où un clic accorde", "Mostrare nel bandscope grande dove sintonizza un clic", "Mostrar no bandscope grande onde um clique sintoniza"),
     "Höhe der Wasserfallanzeige": ("Height of the waterfall display", "Altura de la cascada", "Hauteur de l'affichage cascade", "Altezza della cascata", "Altura da cascata"),
     "Zeilen für DX-Spots über dem Wasserfall": ("Rows for DX spots above the waterfall", "Filas para anuncios DX sobre la cascada", "Lignes pour les annonces DX au-dessus de la cascade", "Righe per le segnalazioni DX sopra la cascata", "Linhas para spots DX por cima da cascata"),
     # Finer steps of the waterfall resolution; matching "fein" from LogRunner.

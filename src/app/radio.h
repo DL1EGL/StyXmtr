@@ -313,6 +313,10 @@ public:
     bool mode2r2t() const;
     void setMode2r2t(bool on);
     int pttMaxMinutes() const;
+    // The longest the current transmission may last, in s: the TX guard
+    // (watchdog_s), or the maximum transmit time if foot switch, MIDI or
+    // console keyed the PTT and that is shorter. For the count on the PTT button.
+    Q_INVOKABLE int pttLimitS() const;
     void setPttMaxMinutes(int minutes);
     static constexpr int kPttMaxMinutesLimit = 15;
     static constexpr int kPttMaxMinutesDefault = 5;

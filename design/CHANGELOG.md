@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 10.12.2026: Restsendezeit auf dem PTT-Knopf, Frequenz am Mauszeiger
+
+- **Was**: Beim Senden steht auf dem PTT-Knopf die verbleibende Sendezeit, „PTT 4:59“, bis zur ersten Grenze (Wächter 15 min oder maximale Sendezeit bei Fußschalter, MIDI, Konsole). Über dem großen Bandscope zeigt ein ToolTip neben dem Mauszeiger die Frequenz, auf die ein Klick abstimmt; abschaltbar unter Einstellungen > Darstellung („Frequenz am Mauszeiger“, ab Werk an).
+- **Warum**: Wunsch des Nutzers. Beides nutzt vorhandene Bausteine (K4-Text, K14-ToolTip, Fusion-CheckBox), kein neues Token.
+
 ## 10.12.2026: Maximale Sendezeit unter TRX-Steuerung
 
 - **Was**: Unter Einstellungen > TRX-Steuerung steht nach „Höchstleistung“ der Abschnitt „Maximale Sendezeit“: eine SpinBox von 0 bis 15 (ab Werk 5) mit der Einheit „min“ in `dim`, rechts die Erklärung (HintRow). Auf der PTT-Steuerung heißt die Live-Zeile des Fußschalters jetzt „nach der maximalen Sendezeit zurückgenommen“ statt „nach 120 s zurückgenommen“; die Konsolentaste zeigt nach Ablauf die eingestellte Zeit („5 min“) statt fest „120 s“.

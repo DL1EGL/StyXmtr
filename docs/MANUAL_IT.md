@@ -711,6 +711,12 @@ Anche **AM** e **N-FM** funzionano solo sulle bande dirette, perché il
 transponder a banda stretta consente al massimo 2,7 kHz di larghezza di
 banda. La **WFM** è solo in ricezione.
 
+Mentre trasmette, il pulsante PTT conta alla rovescia il tempo di trasmissione
+che resta, per esempio "PTT 4:59". Mostra il tempo fino al primo limite che
+vale. Per il pulsante stesso e il tasto **^** è il controllo dopo 15 minuti. Se
+il pedale, il MIDI o la console hanno attivato il PTT, vale il tempo massimo di
+trasmissione delle impostazioni, 5 minuti di fabbrica.
+
 Il CW su QO-100 funziona comunque con un programma CW, nei modi **CW-D** e
 **CW-R-D** (paragrafo 9.6). StyXmtr trasmette allora il tono del programma
 come in USB-D.
@@ -1490,6 +1496,10 @@ Stabilisce anche quali modi offre l'elenco **Modo** nella barra laterale.
 I modi deselezionati spariscono solo lì; via MIDI e rigctld restano
 disponibili. Il modo attuale resta sempre nell'elenco.
 Lì sceglie anche il layout (paragrafo 4.5).
+
+Quando il puntatore del mouse è sopra il bandscope grande, StyXmtr mostra
+accanto la frequenza su cui un clic sintonizzerebbe. **Frequenza al puntatore
+del mouse** la disattiva.
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 

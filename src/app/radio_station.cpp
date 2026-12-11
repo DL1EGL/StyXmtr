@@ -249,6 +249,22 @@ void Radio::setPttMaxMinutes(int minutes) {
                                  : "Maximale Sendezeit: " + std::to_string(minutes) + " min");
 }
 
+int Radio::pttLimitS() const {
+    double watchdog = 900.0;
+    try {
+        watchdog = core::Config::fromDict(config_).number("watchdog_s");
+    } catch (const std::exception&) {
+    }
+    int limit = int(std::lround(watchdog));
+    const int own = pttMaxMinutes() * 60;
+    const bool byDevice = (footSwitch_ && footSwitch_->keyed()) || (midi_ && midi_->engine().pttActive()) ||
+                          (console_ && console_->engine().pttActive());
+    if (own > 0 && byDevice) {
+        limit = std::min(limit, own);
+    }
+    return limit;
+}
+
 void Radio::applyPttMax() {
     const std::chrono::seconds max(std::int64_t(pttMaxMinutes()) * 60);
     if (midi_) {

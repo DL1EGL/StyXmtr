@@ -692,6 +692,12 @@ caracteres. No QO-100, em CW só existe a ajuda de sintonia. Também **AM** e
 estreita permite no máximo 2,7 kHz de largura de banda. **WFM** é só de
 receção.
 
+Enquanto emite, o botão PTT conta para trás o tempo de emissão que falta, por
+exemplo «PTT 4:59». Mostra o tempo até ao primeiro limite que se aplica. Para o
+próprio botão e a tecla **^** é o vigilante ao fim de 15 minutos. Se o pedal, o
+MIDI ou a consola acionaram o PTT, vale o tempo máximo de emissão das
+definições, 5 minutos de origem.
+
 Mesmo assim, CW no QO-100 funciona com um programa de CW, nos modos **CW-D**
 e **CW-R-D** (ponto 9.6). O StyXmtr emite então o tom do programa como em
 USB-D.
@@ -1466,6 +1472,10 @@ Escolhe também que modos oferece a lista **Modo** na barra lateral. Os
 modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
 disponíveis. O modo atual fica sempre na lista.
 É também aí que escolhe a disposição (ponto 4.5).
+
+Quando o ponteiro do rato está sobre o bandscope grande, o StyXmtr mostra ao
+lado a frequência para a qual um clique sintonizaria. **Frequência no ponteiro
+do rato** desliga isto.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

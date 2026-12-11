@@ -579,6 +579,13 @@ ApplicationWindow {
                         }
                         Label { text: Theme.store.scopeHeight + " px"; color: Theme.text }
                     }
+                    Label { text: qsTr("Frequenz am Mauszeiger"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "pointerFrequencyBox"
+                        text: qsTr("Im großen Bandscope anzeigen, worauf ein Klick abstimmt")
+                        checked: Theme.store.pointerFrequency
+                        onToggled: Theme.store.pointerFrequency = checked
+                    }
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.
                 HintRow {

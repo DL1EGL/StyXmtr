@@ -1457,6 +1457,37 @@ void TstApp::mainWindowDetailClickTunes() {
 }
 
 // Frequency entry with unit: kHz selected, 10489800 entered.
+// Over the large band scope the pointer shows the frequency a click tunes to;
+// Settings > Darstellung switches it off.
+void TstApp::mainWindowPointerFrequency() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    auto* tip = window->findChild<QObject*>(QStringLiteral("pointerFrequency"));
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(tip);
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    store->setProperty("pointerFrequency", true);
+    const QPointF local(waterfall->width() * 0.3, waterfall->height() * 0.5);
+    QTest::mouseMove(window, waterfall->mapToScene(local).toPoint());
+    QTRY_VERIFY_WITH_TIMEOUT(tip->property("visible").toBool(), 2000);
+    // The frequency under the pointer in whole Hz (the pointer sits on a whole pixel).
+    const double hz = tip->property("hz").toDouble();
+    const double perPixel = std::abs(waterfall->hzAt(1) - waterfall->hzAt(0));
+    QVERIFY(std::abs(hz - waterfall->hzAt(local.x())) <= 2 * perPixel + 1);
+    QCOMPARE(hz, std::round(hz));
+    QCOMPARE(tip->property("text").toString(), QLocale().toString(hz / 1000, 'f', 3) + QStringLiteral(" kHz"));
+    store->setProperty("pointerFrequency", false);
+    QTRY_VERIFY(!tip->property("visible").toBool());
+    store->setProperty("pointerFrequency", true);
+    QTest::mouseMove(window, QPoint(2, 2)); // away again
+    QTRY_VERIFY(!tip->property("visible").toBool());
+}
+
 void TstApp::mainWindowFrequencyEntryUnit() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2610,6 +2641,9 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(radio.midi()->engine().pttMax(), std::chrono::seconds(720));
             QCOMPARE(radio.console()->engine().pttMax(), std::chrono::seconds(720));
             QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(720));
+            // The count on the PTT button: keyed on screen only the TX guard applies
+            // (15 minutes), the maximum transmit time only for foot switch, MIDI, console.
+            QCOMPARE(radio.pttLimitS(), 900);
             radio.setPttMaxMinutes(0); // none of their own
             QCOMPARE(radio.footSwitch()->maxKeyed(), std::chrono::seconds(0));
             radio.setPttMaxMinutes(25); // clamped

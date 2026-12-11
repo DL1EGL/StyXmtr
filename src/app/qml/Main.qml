@@ -863,6 +863,17 @@ ApplicationWindow {
                                 StepWheel {
                                     onSteps: count => window.radio.tuneSteps(count)
                                 }
+                                // The frequency under the pointer, the one a click tunes to;
+                                // beside the pointer, above it (below at the top edge), so it
+                                // never sits under it. Can be switched off under Darstellung.
+                                ToolTip {
+                                    objectName: "pointerFrequency"
+                                    readonly property real hz: pointer.containsMouse ? Math.round(waterfall.hzAt(pointer.mouseX)) : 0
+                                    visible: Theme.store.pointerFrequency && pointer.containsMouse && hz > 0
+                                    x: Math.max(0, Math.min(pointer.mouseX + 14, pointer.width - width))
+                                    y: pointer.mouseY - height - 6 >= 0 ? pointer.mouseY - height - 6 : pointer.mouseY + 20
+                                    text: window.khz(hz) + " kHz"
+                                }
                             }
                             // Divider between spectrum and waterfall, like the detail view: 15 to 85 %.
                             SplitHandle {
@@ -1948,8 +1959,31 @@ ApplicationWindow {
                         objectName: "rxTxButton"
                         readonly property var tx: window.radio.transmit
                         Layout.fillWidth: true
-                        // PTT: red background while transmitting.
-                        text: "PTT"
+                        // PTT: red background while transmitting, and the time left
+                        // until the first limit ends the transmission (TX guard,
+                        // or the maximum transmit time of foot switch, MIDI, console).
+                        property double keyedAt: 0
+                        property int remainingS: -1
+                        function updateRemaining() {
+                            remainingS = tx.ptt ? Math.max(0, Math.ceil(window.radio.pttLimitS()
+                                                                        - (Date.now() - keyedAt) / 1000)) : -1
+                        }
+                        Connections {
+                            target: rxTxButton.tx
+                            function onPttChanged() {
+                                rxTxButton.keyedAt = rxTxButton.tx.ptt ? Date.now() : 0
+                                rxTxButton.updateRemaining()
+                            }
+                        }
+                        Timer {
+                            interval: 250
+                            repeat: true
+                            running: rxTxButton.tx.ptt
+                            onTriggered: rxTxButton.updateRemaining()
+                        }
+                        text: remainingS < 0 ? "PTT"
+                                             : "PTT " + Math.floor(remainingS / 60) + ":"
+                                               + String(remainingS % 60).padStart(2, "0")
                         font.bold: true
                         checkable: true
                         checked: tx.ptt

@@ -158,6 +158,8 @@ public:
     // back. For: device gone, input changed, bindings changed.
     void releaseAll();
     bool pttHeld() const { return ptt_; }
+    // This engine keyed the PTT, holding or latching (pttMax() applies).
+    bool pttActive() const { return ptt_ || pttLatched_; }
     // The PTT ran for pttMax() in one go and was released.
     bool pttTimedOut() const { return pttTimedOut_; }
     // Maximum transmit time of the PTT functions (hold and latch), set in the

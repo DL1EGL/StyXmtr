@@ -73,6 +73,8 @@ public:
     bool timedOut() const { return logic_.timedOut(); }
     // Maximum transmit time, set by Radio for foot switch, MIDI and console together.
     void setMaxKeyed(std::chrono::seconds max) { logic_.setMaxKeyed(max); }
+    // The foot switch keyed the PTT (the maximum transmit time applies).
+    bool keyed() const { return logic_.keyed(); }
     std::chrono::seconds maxKeyed() const { return logic_.maxKeyed(); }
     QString problem() const { return problem_; }
 

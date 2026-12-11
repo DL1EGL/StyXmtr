@@ -699,10 +699,12 @@ void TstApp::midiHoldsAndTunes() {
     engine.feed(*parse({0x90, 71, 127}), t);
     engine.feed(*parse({0x80, 71, 0}), t + milliseconds(100));
     QVERIFY(rig.tx && !engine.pttTimedOut());
+    QVERIFY(engine.pttActive() && !engine.pttHeld()); // latched counts for the PTT button's count
     engine.tick(t + std::chrono::seconds(299));
     QVERIFY(rig.tx);
     engine.tick(t + std::chrono::seconds(300));
     QVERIFY(!rig.tx && engine.pttTimedOut());
+    QVERIFY(!engine.pttActive());
     t += std::chrono::seconds(310);
     engine.setPttMax(std::chrono::seconds(0));
     engine.feed(*parse({0x90, 71, 127}), t);
