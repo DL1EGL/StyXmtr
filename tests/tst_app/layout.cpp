@@ -226,13 +226,19 @@ void TstApp::layoutTwo() {
     QVERIFY(findItem(sidebar, QStringLiteral("area1Button_detail")) == nullptr);
     QVERIFY(findItem(sidebar, QStringLiteral("area2Button_rxPanel")) == nullptr);
     QVERIFY(item("area1Buttons")->isVisible() && item("area2Buttons")->isVisible());
-    // Vertical line left of the sidebar: 1 px, 8 to the sidebar, as tall as the page.
+    // Vertical line left of the sidebar: 1 px, 8 to the sidebar, 8 from the top edge
+    // of the window and from the status bar (the visible area, which the vertical
+    // scroll bar spans).
     {
         QQuickItem* line = item("sidebarLine");
         QVERIFY(line && line->isVisible());
         QCOMPARE(qRound(line->width()), 1);
         QCOMPARE(qRound(sidebar->mapToScene(QPointF(0, 0)).x() - line->mapToScene(QPointF(1, 0)).x()), 8);
-        QCOMPARE(qRound(line->height()), qRound(line->parentItem()->height()));
+        QQuickItem* bar = item("verticalBar");
+        const QRectF area = bar->mapRectToScene(QRectF(0, 0, bar->width(), bar->height()));
+        const QRectF drawn = line->mapRectToScene(QRectF(0, 0, line->width(), line->height()));
+        QCOMPARE(qRound(drawn.top() - area.top()), 8);
+        QCOMPARE(qRound(area.bottom() - drawn.bottom()), 8);
     }
     // The button bar of area 2 does not scroll: it lies above the scroll area.
     QTRY_VERIFY(item("area2Buttons")->mapToScene(QPointF(0, 0)).y() < item("area2")->mapToScene(QPointF(0, 0)).y());

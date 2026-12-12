@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Senkrechte Linie mit 8 px oben und unten
+
+- **Was**: Die senkrechte Linie links der Bedienspalte beginnt 8 px unter dem oberen Fensterrand und endet 8 px über der Statusleiste. Sie liegt fest über dem sichtbaren Bereich und rollt nicht mehr mit der Seite.
+- **Warum**: Wunsch des Nutzers, denselben Abstand wie zur Seite auch oben und unten einzuhalten. Kein neues Token.
+
 ## 12.12.2026: Panel-Reihen ohne Beschriftung
 
 - **Was**: Die Überschriften „Panel-Reihe 1“ und „Panel-Reihe 2“ in der Bedienspalte (Layout 1) und die Namen vor den Knopfleisten (Layout 2) entfallen. Die beiden Gruppen in der Bedienspalte bleiben getrennt, mit 10 px Abstand dazwischen. Die Begriffe stehen weiter im Handbuch und an der Option „Panel-Reihe 2: Nur ein Panel zugleich“.

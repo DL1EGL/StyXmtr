@@ -1816,14 +1816,11 @@ ApplicationWindow {
                     }
                 }
             }
-                // Vertical line left of the sidebar, like the horizontal lines
-                // (1 px `border`), over the full height of the page (requested by
-                // the author, 12 Dec 2026).
-                Rectangle {
-                    objectName: "sidebarLine"
-                    Layout.fillHeight: true
+                // Room for the vertical line left of the sidebar (sidebarLine): it is
+                // drawn over the visible area, not on the scrolling page.
+                Item {
+                    id: sidebarLineSlot
                     implicitWidth: 1
-                    color: Theme.border
                 }
                 // Sidebar to the right of the whole page: instruments, band and
                 // mode, VFO, RX/TX and the buttons for the areas. Top-aligned
@@ -2609,5 +2606,19 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    // Vertical line left of the sidebar, like the horizontal lines (1 px `border`).
+    // 8 from the line to either column and 8 from the top edge of the window and
+    // from the status bar, the distance of the horizontal lines from the left edge
+    // (requested by the author, 12 Dec 2026). Fixed to the visible area, so it does
+    // not scroll with the page.
+    Rectangle {
+        objectName: "sidebarLine"
+        x: lower.x + lower.leftPadding + page.x + sidebarLineSlot.x
+        y: lower.y + lower.topPadding + 8
+        width: 1
+        height: Math.max(0, lower.availableHeight - 16)
+        color: Theme.border
     }
 }
