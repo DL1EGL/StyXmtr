@@ -799,6 +799,21 @@ private Q_SLOTS:
         guard.keyOff();
     }
 
+    // A frequency goes to the TX LO only while it runs; afterwards it is off again.
+    void sende_lo_laeuft_beim_frequenzwechsel() {
+        testing::MemoryBackend backend;
+        const std::string pd = testing::MemoryBackend::key(device::kPhy, "powerdown", "altvoltage1", true);
+        const std::string freq = testing::MemoryBackend::key(device::kPhy, "frequency", "altvoltage1", true);
+        backend.setTxLoPowerdown(true);
+        backend.writes.clear();
+        backend.setLoHz(2'400'515'000.0, true);
+        QCOMPARE(backend.writes, std::vector<std::string>({pd + "=0", freq + "=2400515000", pd + "=1"}));
+        backend.setTxLoPowerdown(false);
+        backend.writes.clear();
+        backend.setLoHz(2'400'600'000.0, true);
+        QCOMPARE(backend.writes, std::vector<std::string>({freq + "=2400600000"}));
+    }
+
     void auf_der_bake_wird_nicht_gesendet() {
         testing::MemoryBackend backend;
         Value data = Value::map();

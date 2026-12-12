@@ -49,7 +49,32 @@ double Backend::loHz(bool output) {
 }
 
 void Backend::setLoHz(double hz, bool output) {
-    writeAttr(kPhy, "frequency", std::to_string(std::llround(hz)), output ? kTxLoChannel : kRxLoChannel, true);
+    const std::string value = std::to_string(std::llround(hz));
+    if (!output) {
+        writeAttr(kPhy, "frequency", value, kRxLoChannel, true);
+        return;
+    }
+    // The TX LO is powered down while not transmitting. A frequency written to a
+    // powered-down synthesizer may not lock once it is powered up again (suspected
+    // after a restart of StyXmtr: TX silent until the Pluto lost power). So it is
+    // switched on for the change and returns to its previous state afterwards.
+    bool wasDown = false;
+    try {
+        wasDown = txLoPowerdown();
+    } catch (const DeviceError&) {
+    }
+    if (!wasDown) {
+        writeAttr(kPhy, "frequency", value, kTxLoChannel, true);
+        return;
+    }
+    setTxLoPowerdown(false);
+    try {
+        writeAttr(kPhy, "frequency", value, kTxLoChannel, true);
+    } catch (...) {
+        setTxLoPowerdown(true);
+        throw;
+    }
+    setTxLoPowerdown(true);
 }
 
 void Backend::setTxLoPowerdown(bool down) {

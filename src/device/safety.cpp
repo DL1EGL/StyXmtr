@@ -579,6 +579,12 @@ std::map<std::string, std::string> snapshotTxState(Backend& backend) {
         state["ensm_mode"] = trim(backend.readAttr(kPhy, "ensm_mode"));
     } catch (const DeviceError&) {
     }
+    // A previous run leaves the TX LO powered down; worth seeing when TX stays silent.
+    order.push_back("tx_lo_powerdown");
+    try {
+        state["tx_lo_powerdown"] = backend.txLoPowerdown() ? "1" : "0";
+    } catch (const DeviceError&) {
+    }
     if (state["ptt_laut_schwelle"] == "EIN") {
         log::warning(log::kRig, "TX war beim Verbinden ÜBER der PTT-Schwelle: " + joined(state, order) +
                                     ". Die Endstufe war nach der Hypothese aus 8.1 damit eingeschaltet.");
