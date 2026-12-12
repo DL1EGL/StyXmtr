@@ -33,7 +33,7 @@ void TstApp::layoutTwo() {
         return section != nullptr && section->isVisible();
     };
 
-    QVERIFY(item("sectionButtons")->isVisible());
+    QVERIFY(item("panelRow2")->isVisible());
     QVERIFY(!item("area2")->isVisible());
     // Memory buttons: a long press stores frequency and mode like Set, without tuning
     // afterwards; Set stays.
@@ -218,7 +218,7 @@ void TstApp::layoutTwo() {
     }
     store->setProperty("layout", 2);
     QTRY_VERIFY(item("area2")->isVisible());
-    QVERIFY(!item("sectionButtons")->isVisible());
+    QVERIFY(!item("panelRow2")->isVisible());
     QVERIFY(!item("rigControlsSection")->isVisible());
     QTRY_VERIFY(item("area1Button_beacon") != nullptr); // on QO-100 with beacon
     // The buttons stand above the areas, no longer in the side bar under PTT.
@@ -494,7 +494,7 @@ void TstApp::layoutTwo() {
 
     // Back to layout 1: the usual buttons and areas.
     store->setProperty("layout", 1);
-    QTRY_VERIFY(item("sectionButtons")->isVisible());
+    QTRY_VERIFY(item("panelRow2")->isVisible());
     QVERIFY(!item("area2")->isVisible());
     radio.close();
     QSettings().remove(QStringLiteral("ui"));

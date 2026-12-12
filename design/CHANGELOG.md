@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Reihenfolge unter Hauptfenster, je Layout, Panel-Reihen als eigene Gruppen
+
+- **Was**: Die Zeile „Reihenfolge“ steht jetzt unter der Überschrift „Hauptfenster“ direkt unter „Layout“, nicht mehr unter „Bedienspalte“. Reihenfolge, Vollbild, Panel-Reihe 2 („Nur ein Panel zugleich“) und die Betriebsarten im Menü Mode gelten je Layout: Layout 1 und Layout 2 merken sich ihre eigenen Werte, die Einstellungsseite zeigt die des gewählten Layouts (Hinweis neben „Vollbild“). In Layout 1 sind Panel-Reihe 1 und Panel-Reihe 2 zwei eigene Gruppen der Reihenfolge, also acht Plätze (Auswahl 1 bis 8); in Layout 2 bleiben es sechs, weil die Panel-Reihen dort über den Bereichen stehen. Abstände: Panel-Reihe 2 direkt unter Panel-Reihe 1 10 px wie bisher, sonst über und unter einer Panel-Reihe halbe Lücke plus 2 × 10 in beiden Aufteilungen, so wie bisher unter Transmit.
+- **Warum**: Wunsch des Nutzers, jedes Layout für sich einzurichten und die Panel-Tasten frei in die Spalte zu setzen. Vorhandene Komponenten und Abstände, kein neues Token. Ab Werk sieht die Spalte aus wie vorher.
+
 ## 12.12.2026: Instrumente als zwei Haken, Sprache vor Farbdesign
 
 - **Was**: Unter Einstellungen > Darstellung > Instrumente stehen statt der Auswahl „Gruppenname aus/an“, „Gruppenwechsel RX/TX“ zwei CheckBoxes: „Gruppenname“ und „Gruppenwechsel RX/TX“, beide ab Werk aus. Sind beide gesetzt, behält die gerade sichtbare Gruppe (RX oder TX) ihre Überschrift, Status auch; vorher blendete der Gruppenwechsel die Namen aus. Oben auf der Seite steht jetzt „Sprache“ vor „Farbdesign“; der Hinweis zum dunklen Wasserfall bleibt beim Farbdesign.

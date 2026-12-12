@@ -1546,10 +1546,12 @@ alguna desde que abrió la ventana, StyXmtr también pregunta al cerrar:
 
 En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
 diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
-Además decide qué modos ofrece la lista **Modo** de la barra lateral. Los
-modos desmarcados solo desaparecen ahí; por MIDI y rigctld siguen
-disponibles. El modo actual siempre permanece en la lista.
+
 En **Ventana principal** elige **Layout 1** o **Layout 2**. Layout 1 pone todas las áreas una debajo de otra. Layout 2 muestra arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5.
+Debajo vienen **Orden**, **Pantalla completa**, **Fila de paneles 2** y
+**Modos en el menú Modo**. Cada layout guarda estos cuatro por separado. Lo
+que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
+layout, cambian también estos ajustes.
 
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
 su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el
@@ -1559,7 +1561,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel**, **Inercia de los medidores** y **Orden**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
+Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
 **F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Como
@@ -1570,10 +1572,13 @@ el PTT.
 Con **Fila de paneles 2: Solo un panel a la vez** los botones de Audio a
 Voice-Keyer se comportan como las teclas de emisora de una radio antigua: al
 pulsar uno, salta el anterior. Así solo hay un panel de esta fila abierto, y un
-segundo clic en el mismo botón lo cierra. Vale en los dos diseños y también
-para MIDI y la consola. De fábrica la casilla está desmarcada, y entonces se
-pueden abrir tantos como quiera. Si la marca con varios abiertos, se queda
-abierto el de más arriba. La fila de paneles 1 no se ve afectada.
+segundo clic en el mismo botón lo cierra. Vale también para MIDI y la consola. De fábrica la casilla está desmarcada, y
+entonces se pueden abrir tantos como quiera. Si la marca con varios abiertos,
+se queda abierto el de más arriba. La fila de paneles 1 no se ve afectada.
+
+En **Modos en el menú Modo** decide qué modos ofrece la lista **Modo** de la
+barra lateral. Los modos desmarcados solo desaparecen ahí; por MIDI y rigctld
+siguen disponibles. El modo actual siempre permanece en la lista.
 
 **Disposición** decide el aspecto de la columna a la derecha de la
 cascada. *Clásica* lo muestra todo apilado, como hasta ahora; es el valor de
@@ -1581,15 +1586,17 @@ fábrica. Con *Grupos* cada parte recibe un título con ▾ o ▸: Medidores,
 Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta
 Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
-en ese momento. StyXmtr recuerda qué grupos están abiertos. Las dos filas de
-paneles de debajo siguen siempre visibles.
+en ese momento. StyXmtr recuerda qué grupos están abiertos. Las dos filas de paneles no tienen título y siguen siempre visibles.
 
-**Orden** fija en qué secuencia aparecen los seis grupos en la columna. Cada
-grupo recibe un número del 1 al 6, y el 1 va arriba. Cada número existe una
-sola vez: si da a un grupo un número que ya está ocupado, los dos grupos
-intercambian su lugar. De fábrica vale 1 Medidores, 2 Band/Mode, 3 Recepción,
-4 VFO, 5 Audio y 6 Transmit. El orden vale para Clásica y para Grupos. Las
-filas de paneles quedan debajo de todos los grupos.
+En **Ventana principal**, **Orden** fija en qué secuencia aparecen los grupos
+en la columna. En Layout 1 son ocho: los seis grupos y las dos filas de
+paneles, cada una por su cuenta. En Layout 2 son seis, porque allí las filas
+de paneles están encima de las áreas. Cada grupo recibe un número, y el 1 va
+arriba. Cada número existe una sola vez: si da a un grupo un número que ya
+está ocupado, los dos grupos intercambian su lugar. De fábrica vale 1
+Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio y 6 Transmit, y en Layout
+1 además 7 Fila de paneles 1 y 8 Fila de paneles 2. El orden vale para Clásica
+y para Grupos.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

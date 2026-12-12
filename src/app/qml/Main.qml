@@ -45,26 +45,27 @@ ApplicationWindow {
             x = windowStore.x
             y = windowStore.y
         }
-        if (Theme.store.fullScreen)
+        if (Theme.fullScreen)
             visibility = Window.FullScreen
         else if (windowStore.maximized)
             visibility = Window.Maximized
         geometryReady = true
     }
-    // Full screen on and off (Settings > Display > Layout): back as before.
+    // Full screen on and off (Settings > Darstellung > Hauptfenster, each layout its
+    // own): back as before. Changing the layout can switch it as well.
     Connections {
-        target: Theme.store
+        target: Theme
         function onFullScreenChanged() {
             // While the window changes, its sizes are the screen's, not the
             // window's: remember nothing until it has settled.
             fullScreenSettle.restart()
-            if (Theme.store.fullScreen && window.visibility === Window.Windowed)
+            if (Theme.fullScreen && window.visibility === Window.Windowed)
                 window.beforeFullScreen = Qt.rect(window.x, window.y, window.width, window.height)
-            window.visibility = Theme.store.fullScreen ? Window.FullScreen
+            window.visibility = Theme.fullScreen ? Window.FullScreen
                               : windowStore.maximized ? Window.Maximized : Window.Windowed
             // Back to exactly the window of before, not to the screen's size.
             const r = window.beforeFullScreen
-            if (!Theme.store.fullScreen && !windowStore.maximized && r.width > 0) {
+            if (!Theme.fullScreen && !windowStore.maximized && r.width > 0) {
                 window.x = r.x
                 window.y = r.y
                 window.width = r.width
@@ -82,7 +83,7 @@ ApplicationWindow {
         interval: 600
     }
     function rememberGeometry() {
-        if (!geometryReady || visibility === Window.FullScreen || Theme.store.fullScreen
+        if (!geometryReady || visibility === Window.FullScreen || Theme.fullScreen
                 || fullScreenSettle.running)
             return
         windowStore.maximized = visibility === Window.Maximized
@@ -375,12 +376,12 @@ ApplicationWindow {
     Shortcut {
         sequences: ["F11"]
         context: Qt.ApplicationShortcut
-        onActivated: Theme.store.fullScreen = !Theme.store.fullScreen
+        onActivated: Theme.setFullScreen(!Theme.fullScreen)
     }
     Shortcut {
         sequences: ["Esc"]
-        enabled: Theme.store.fullScreen && !quitPopup.opened
-        onActivated: Theme.store.fullScreen = false
+        enabled: Theme.fullScreen && !quitPopup.opened
+        onActivated: Theme.setFullScreen(false)
     }
     Shortcut {
         sequences: ["Ctrl+Q"]
@@ -434,7 +435,11 @@ ApplicationWindow {
     function groupShown(open) { return !grouped || open }
     // Order of the six groups (Settings > Darstellung > Reihenfolge, requested by the
     // author, 12 Dec 2026): the row of each block in sidebarGroupGrid.
-    function groupRow(key) { return Theme.sidebarOrder.indexOf(key) }
+    // The panel rows in layout 2 (hidden, not in the order) go last.
+    function groupRow(key) {
+        const at = Theme.sidebarOrder.indexOf(key)
+        return at >= 0 ? at : Theme.sidebarOrder.length
+    }
     // Gap above a group block. With groups: 6 px above every header except the first,
     // the gap between two button rows, open or closed alike (requested by the author,
     // 11 Dec 2026; before half gap + 10). In "Klassisch" half a gap plus the column
@@ -446,6 +451,13 @@ ApplicationWindow {
         if (at <= 0)
             return 0
         const before = order[at - 1]
+        // The panel rows have no header. Row 2 right below row 1: 10 px, as before;
+        // otherwise half a gap plus the spacing on both sides in both styles, as
+        // below Transmit before.
+        if (before === "panelRow1" && key === "panelRow2")
+            return 10
+        if (before.startsWith("panelRow") || key.startsWith("panelRow"))
+            return 2 * rightColumn.spacing + halfGap
         if (grouped || (before === "bandMode" && key === "receive"))
             return 6
         if (before === "audio" && key === "transmit")
@@ -605,8 +617,7 @@ ApplicationWindow {
     // -- Layout 2 --------------------------------------------------------------------
     // Exactly one display on top, as high as its content; below it the control areas,
     // any number, in an area that fills the rest and scrolls by itself.
-    // A stored layout 3 (Zoom, removed) counts as 2.
-    readonly property bool layout2: Theme.store.layout >= 2
+    readonly property bool layout2: Theme.layout === 2
     // Arrow keys for the frequency: free as long as nothing with focus needs them itself.
     // Blocked only for text fields (cursorPosition), lists (currentIndex), sliders
     // and spin boxes (stepSize) and the divider above the waterfall (fraction).
@@ -762,6 +773,18 @@ ApplicationWindow {
     // The two panel rows (requested by the author, 12 Dec 2026): row 1 the
     // displays (area 1 of layout 2), row 2 the controls (area 2). In layout 1
     // under their headings in the sidebar, in layout 2 at the start of each bar.
+    // The buttons of both panel rows in layout 1, alphabetical from left to right and
+    // then downwards; the buttons are English in all languages.
+    readonly property var layout1PanelItems: [
+        { key: "detail", button: "Detail" },
+        { key: "tune", button: "Tune" },
+        { key: "audioPanel", button: "Audio" },
+        { key: "memories", button: "Memory" },
+        { key: "voiceKeyer", button: "Voice-Keyer" },
+        { key: "recordingPanel", button: "Recording" },
+        { key: "sMeter", button: "S-Plot" }
+    ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
+        .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
     readonly property var panelRow1Keys: ["beacon", "beaconPanel", "detail", "mmbeacon", "mmPanel", "sMeter"]
     // The buttons of one panel row in the sidebar (layout 1): two equal columns.
     component SectionButtonGrid: GridLayout {
@@ -889,7 +912,7 @@ ApplicationWindow {
         } else {
             // Panel-Reihe 2 like radio buttons (Settings > Darstellung): opening one
             // closes the others, whether by button, MIDI or console.
-            if (on && Theme.store.panelRow2Exclusive && sectionKeys.indexOf(key) >= 0) {
+            if (on && Theme.panelRow2Exclusive && sectionKeys.indexOf(key) >= 0) {
                 for (const k of sectionKeys) {
                     if (k !== key && uiState[k])
                         uiState[k] = false
@@ -900,9 +923,9 @@ ApplicationWindow {
     }
     // Switched on with several open: the topmost one stays.
     Connections {
-        target: Theme.store
+        target: Theme
         function onPanelRow2ExclusiveChanged() {
-            if (!Theme.store.panelRow2Exclusive)
+            if (!Theme.panelRow2Exclusive)
                 return
             const open = window.sectionKeys.filter(k => !!uiState[k])
             for (const k of open.slice(1))
@@ -1869,8 +1892,9 @@ ApplicationWindow {
                     Layout.preferredWidth: 250
                     Layout.maximumWidth: 250
                     spacing: 10
-                    // The six groups, each a block of its own, in the order of Settings >
-                    // Darstellung > Reihenfolge (requested by the author, 12 Dec 2026; Theme.sidebarOrder).
+                    // The groups, each a block of its own (in layout 1 with the two panel rows),
+                    // in the order of Settings > Darstellung > Hauptfenster > Reihenfolge, each
+                    // layout its own (requested by the author, 12 Dec 2026; Theme.sidebarOrder).
                     // The gaps between them come from groupTop, so the default order looks as before.
                     GridLayout {
                         objectName: "sidebarGroupGrid"
@@ -2482,41 +2506,29 @@ ApplicationWindow {
                                                            : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
                             }
                         }
-                    }
-                    // In layout 2 the buttons are above the areas, nothing here.
-                    Item { visible: !window.layout2; implicitHeight: window.halfGap }
-                    // Areas and tabs as buttons: one click expands, a second one
-                    // collapses. Two groups like the two button bars of layout 2
-                    // (requested by the author, 12 Dec 2026): Panel-Reihe 1 the
-                    // displays, Panel-Reihe 2 the controls, each under its heading.
-                    ColumnLayout {
-                        id: sectionButtonsColumn
-                        objectName: "sectionButtons"
-                        visible: !window.layout2
-                        Layout.fillWidth: true
-                        spacing: 6 // like the buttons above
-                        readonly property var allItems: [
-                            { key: "detail", button: "Detail" },
-                            { key: "tune", button: "Tune" },
-                            { key: "audioPanel", button: "Audio" },
-                            { key: "memories", button: "Memory" },
-                            { key: "voiceKeyer", button: "Voice-Keyer" },
-                            { key: "recordingPanel", button: "Recording" },
-                            { key: "sMeter", button: "S-Plot" }
-                        ].concat(window.layout1TabItems.map(i => ({ key: i.key, button: i.button })))
-                            // Alphabetical, from left to right and then downwards;
-                            // the buttons are English in all languages.
-                            .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
+                        // Areas and tabs as buttons: one click expands, a second one
+                        // collapses. Two groups like the two button bars of layout 2
+                        // (requested by the author, 12 Dec 2026): Panel-Reihe 1 the
+                        // displays, Panel-Reihe 2 the controls. In layout 2 the buttons are
+                        // above the areas, nothing here. In layout 1 each row is a group of
+                        // the order of its own (requested by the author, 12 Dec 2026).
                         SectionButtonGrid {
                             objectName: "panelRow1"
-                            items: sectionButtonsColumn.allItems.filter(i => window.panelRow1Keys.includes(i.key))
+                            visible: !window.layout2
+                            Layout.row: window.groupRow("panelRow1")
+                            Layout.column: 0
+                            Layout.fillHeight: false
+                            Layout.topMargin: window.groupTop("panelRow1")
+                            items: window.layout1PanelItems.filter(i => window.panelRow1Keys.includes(i.key))
                         }
-                        // Panel-Reihe 2 starts in a row of its own, 10 below row 1
-                        // (the names are not shown, requested by the author, 12 Dec 2026).
                         SectionButtonGrid {
                             objectName: "panelRow2"
-                            Layout.topMargin: 4
-                            items: sectionButtonsColumn.allItems.filter(i => !window.panelRow1Keys.includes(i.key))
+                            visible: !window.layout2
+                            Layout.row: window.groupRow("panelRow2")
+                            Layout.column: 0
+                            Layout.fillHeight: false
+                            Layout.topMargin: window.groupTop("panelRow2")
+                            items: window.layout1PanelItems.filter(i => !window.panelRow1Keys.includes(i.key))
                         }
                     }
                 }
@@ -2673,7 +2685,7 @@ ApplicationWindow {
                 // Only in full screen: there the window has no close button.
                 ToolButton {
                     objectName: "exitButton"
-                    visible: Theme.store.fullScreen
+                    visible: Theme.fullScreen
                     font.pixelSize: 12
                     implicitHeight: 22
                     text: "Exit"

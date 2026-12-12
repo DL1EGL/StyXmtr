@@ -1545,11 +1545,11 @@ Unter **Darstellung** wählen Sie oben die Sprache, die sofort wechselt, und
 darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache richten sich auch alle
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
 die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
-Außerdem legen Sie fest, welche Betriebsarten die Liste **Mode** in der
-Seitenleiste anbietet. Abgewählte fehlen nur dort, über MIDI und rigctld
-bleiben sie erreichbar. Die gerade eingestellte Betriebsart bleibt immer in
-der Liste.
 Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 stehen alle Bereiche untereinander. Layout 2 zeigt oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5.
+Darunter folgen **Reihenfolge**, **Vollbild**, **Panel-Reihe 2** und
+**Betriebsarten im Menü Mode**. Diese vier merkt sich jedes Layout für sich.
+Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das
+Layout, wechseln auch diese Einstellungen.
 
 Steht der Mauszeiger über dem großen Bandscope, zeigt StyXmtr neben ihm die
 Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** legen
@@ -1559,7 +1559,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen**, **Trägheit der Pegelanzeigen** und **Reihenfolge**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
+Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
 schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Weil im Vollbild das
@@ -1569,10 +1569,15 @@ Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 Mit **Panel-Reihe 2: Nur ein Panel zugleich** verhalten sich die Knöpfe von
 Audio bis Voice-Keyer wie die Stationstasten eines alten Radios: Drücken Sie
 einen, springt der vorige heraus. Es ist also immer nur ein Panel dieser Reihe
-offen, ein zweiter Klick auf denselben Knopf schließt es. Das gilt in beiden
-Layouts und auch für MIDI und die Konsole. Ab Werk ist der Haken aus, dann
+offen, ein zweiter Klick auf denselben Knopf schließt es. Das gilt auch für
+MIDI und die Konsole. Ab Werk ist der Haken aus, dann
 lassen sich beliebig viele zugleich öffnen. Setzen Sie ihn, während mehrere
 offen sind, bleibt das oberste offen. Panel-Reihe 1 ist davon nicht betroffen.
+
+Unter **Betriebsarten im Menü Mode** legen Sie fest, welche Betriebsarten die
+Liste **Mode** in der Seitenleiste anbietet. Abgewählte fehlen nur dort, über
+MIDI und rigctld bleiben sie erreichbar. Die gerade eingestellte Betriebsart
+bleibt immer in der Liste.
 
 **Aufteilung** legt fest, wie die Spalte rechts neben dem Wasserfall
 aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk
@@ -1581,15 +1586,17 @@ Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis
 Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
 auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
-Die beiden Panel-Reihen darunter bleiben immer sichtbar.
+Die beiden Panel-Reihen haben keine Überschrift und bleiben immer sichtbar.
 
-Unter **Reihenfolge** legen Sie fest, in welcher Folge die sechs Gruppen in
-der Spalte stehen. Jede Gruppe bekommt eine Zahl von 1 bis 6, die 1 steht
-oben. Jede Zahl gibt es nur einmal: Geben Sie einer Gruppe eine Zahl, die schon
-vergeben ist, tauschen die beiden Gruppen ihre Plätze. Ab Werk gilt 1
-Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit. Die
-Reihenfolge gilt für Klassisch und für Gruppen. Die Panel-Reihen bleiben
-unter allen Gruppen.
+Unter **Hauptfenster** legen Sie mit **Reihenfolge** fest, in welcher Folge
+die Gruppen in der Spalte stehen. In Layout 1 sind es acht: die sechs Gruppen
+und die beiden Panel-Reihen, jede für sich. In Layout 2 sind es sechs, denn
+dort stehen die Panel-Reihen über den Bereichen. Jede Gruppe bekommt eine Zahl,
+die 1 steht oben. Jede Zahl gibt es nur einmal: Geben Sie einer Gruppe eine
+Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Ab Werk
+gilt 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit, in
+Layout 1 dazu 7 Panel-Reihe 1 und 8 Panel-Reihe 2. Die Reihenfolge gilt für
+Klassisch und für Gruppen.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

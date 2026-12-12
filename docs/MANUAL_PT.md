@@ -1516,10 +1516,12 @@ alguma desde que abriu a janela, o StyXmtr também pergunta ao fechar:
 
 Em **Aparência** escolhe em cima o idioma, que muda de imediato, e por baixo o
 tema (escuro, claro ou como o sistema). Todos os números seguem também o idioma, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
-Escolhe também que modos oferece a lista **Modo** na barra lateral. Os
-modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
-disponíveis. O modo atual fica sempre na lista.
+
 Em **Janela principal** escolhe **Layout 1** ou **Layout 2**. O Layout 1 põe todas as áreas umas por baixo das outras. O Layout 2 mostra em cima, por baixo da cascata, uma vista e por baixo os comandos; mais no ponto 4.5.
+Seguem-se **Ordem**, **Ecrã inteiro**, **Fila de painéis 2** e **Modos no menu
+Modo**. Cada layout guarda estas quatro definições à parte. O que ajustar aí
+vale para o layout escolhido nesse momento; se mudar de layout, estas
+definições mudam com ele.
 
 Quando o ponteiro do rato está sobre o bandscope grande, o StyXmtr mostra ao
 lado a frequência para a qual um clique sintonizaria. Em **Frequência no
@@ -1529,7 +1531,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível**, **Inércia dos indicadores** e **Ordem**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
+Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
 liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Como no ecrã
@@ -1539,10 +1541,13 @@ inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado
 Com **Fila de painéis 2: Só um painel de cada vez** os botões de Audio a
 Voice-Keyer comportam-se como as teclas de estação de um rádio antigo: ao
 carregar num, o anterior salta. Assim só fica aberto um painel desta fila de
-cada vez, e um segundo clique no mesmo botão fecha-o. Vale nas duas
-disposições e também para MIDI e a consola. De fábrica a caixa está
-desmarcada, e então pode abrir quantos quiser. Se a marcar com vários abertos,
-fica aberto o de cima. A fila de painéis 1 não é afetada.
+cada vez, e um segundo clique no mesmo botão fecha-o. Vale também para MIDI e a consola. De fábrica a caixa está desmarcada, e então
+pode abrir quantos quiser. Se a marcar com vários abertos, fica aberto o de
+cima. A fila de painéis 1 não é afetada.
+
+Em **Modos no menu Modo** escolhe que modos oferece a lista **Modo** na barra
+lateral. Os modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
+disponíveis. O modo atual fica sempre na lista.
 
 **Disposição** define o aspeto da coluna à direita da cascata.
 *Clássica* mostra tudo empilhado, como até agora; é o valor de fábrica. Com
@@ -1550,15 +1555,16 @@ fica aberto o de cima. A fila de painéis 1 não é afetada.
 Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de
 AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o grupo
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
-lembra-se de quais grupos estão abertos. As duas filas de painéis por baixo
-ficam sempre visíveis.
+lembra-se de quais grupos estão abertos. As duas filas de painéis não têm título e ficam sempre visíveis.
 
-**Ordem** define em que sequência os seis grupos ficam na coluna. Cada grupo
-recebe um número de 1 a 6, e o 1 fica em cima. Cada número existe uma só vez:
-se der a um grupo um número já ocupado, os dois grupos trocam de lugar. De
-fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio e 6
-Transmit. A ordem vale para Clássica e para Grupos. As filas de painéis ficam
-por baixo de todos os grupos.
+Em **Janela principal**, **Ordem** define em que sequência os grupos ficam na
+coluna. No Layout 1 são oito: os seis grupos e as duas filas de painéis, cada
+uma por si. No Layout 2 são seis, porque aí as filas de painéis ficam por cima
+das áreas. Cada grupo recebe um número, e o 1 fica em cima. Cada número existe
+uma só vez: se der a um grupo um número já ocupado, os dois grupos trocam de
+lugar. De fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio
+e 6 Transmit, e no Layout 1 ainda 7 Fila de painéis 1 e 8 Fila de painéis 2. A
+ordem vale para Clássica e para Grupos.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

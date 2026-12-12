@@ -1603,11 +1603,12 @@ rétablit l'état de l'ouverture.
 
 Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
 en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
-Vous y décidez aussi quels modes propose la liste **Mode** de la barre
-latérale. Les modes décochés disparaissent seulement de là ; ils restent
-accessibles par MIDI et rigctld. Le mode en cours reste toujours dans la
-liste.
+
 Sous **Fenêtre principale**, vous choisissez **Layout 1** ou **Layout 2**. Layout 1 empile toutes les zones les unes sous les autres. Layout 2 montre en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5.
+Suivent **Ordre**, **Plein écran**, **Rangée de panneaux 2** et **Modes dans
+le menu Mode**. Chaque layout garde ces quatre réglages pour lui. Ce que vous
+y réglez vaut pour le layout choisi à ce moment ; si vous changez de layout,
+ces réglages changent avec lui.
 
 Quand le pointeur de la souris survole le grand bandscope, StyXmtr affiche à
 côté la fréquence sur laquelle un clic accorderait. **Fréquence au pointeur de
@@ -1617,7 +1618,7 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau**, **Inertie des indicateurs** et **Ordre**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie.
+Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. La touche **F11**
 l'active et le désactive à tout moment, et la case suit. **Échap** quitte aussi le plein écran. Comme le plein écran
@@ -1628,10 +1629,15 @@ Avec **Rangée de panneaux 2 : Un seul panneau à la fois**, les boutons d'Audio
 à Voice-Keyer se comportent comme les touches de station d'un vieux poste de
 radio : en enfonçant l'une, la précédente ressort. Un seul panneau de cette
 rangée est donc ouvert à la fois, et un second clic sur le même bouton le
-ferme. Cela vaut dans les deux dispositions, ainsi que pour le MIDI et la
-console. D'usine, la case est décochée, et l'on peut alors en ouvrir autant
-qu'on veut. Si vous la cochez alors que plusieurs sont ouverts, celui du haut
-reste ouvert. La rangée de panneaux 1 n'est pas concernée.
+ferme. Cela vaut aussi pour le MIDI et la console. D'usine, la case est décochée, et
+l'on peut alors en ouvrir autant qu'on veut. Si vous la cochez alors que
+plusieurs sont ouverts, celui du haut reste ouvert. La rangée de panneaux 1
+n'est pas concernée.
+
+Sous **Modes dans le menu Mode**, vous décidez quels modes propose la liste
+**Mode** de la barre latérale. Les modes décochés disparaissent seulement de
+là ; ils restent accessibles par MIDI et rigctld. Le mode en cours reste
+toujours dans la liste.
 
 **Disposition** détermine l'aspect de la colonne à droite de la
 cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage
@@ -1640,14 +1646,17 @@ Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréque
 jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à
 PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
 dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
-ouverts. Les deux rangées de panneaux en dessous restent toujours visibles.
+ouverts. Les deux rangées de panneaux n'ont pas de titre et restent toujours visibles.
 
-**Ordre** fixe dans quelle suite les six groupes se placent dans la colonne.
-Chaque groupe reçoit un nombre de 1 à 6, le 1 se trouve en haut. Chaque nombre
-n'existe qu'une fois : si vous donnez à un groupe un nombre déjà pris, les deux
-groupes échangent leur place. En sortie d'usine : 1 Instruments, 2 Band/Mode,
-3 Réception, 4 VFO, 5 Audio et 6 Transmit. L'ordre vaut pour Classique et pour
-Groupes. Les rangées de panneaux restent sous tous les groupes.
+Sous **Fenêtre principale**, **Ordre** fixe dans quelle suite les groupes se
+placent dans la colonne. Layout 1 en compte huit : les six groupes et les deux
+rangées de panneaux, chacune pour elle. Layout 2 en compte six, car les
+rangées de panneaux s'y trouvent au-dessus des zones. Chaque groupe reçoit un
+nombre, le 1 se trouve en haut. Chaque nombre n'existe qu'une fois : si vous
+donnez à un groupe un nombre déjà pris, les deux groupes échangent leur place.
+En sortie d'usine : 1 Instruments, 2 Band/Mode, 3 Réception, 4 VFO, 5 Audio et
+6 Transmit, et dans Layout 1 en plus 7 Rangée de panneaux 1 et 8 Rangée de
+panneaux 2. L'ordre vaut pour Classique et pour Groupes.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

@@ -585,7 +585,7 @@ void TstApp::mainWindowBandAndModeSideBySide() {
         // (requested by a user).
         auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
         QVERIFY(theme != nullptr);
-        const QString hiddenBefore = theme->property("store").value<QObject*>()->property("hiddenModes").toString();
+        const QString hiddenBefore = theme->property("store").value<QObject*>()->property("hiddenModes1").toString();
         const auto offered = [&] { return mode->property("modes").toStringList(); };
         QVERIFY(offered().contains(QStringLiteral("CW-D")));
         QVERIFY(offered().contains(QStringLiteral("CW-R-D")));
@@ -618,7 +618,7 @@ void TstApp::mainWindowBandAndModeSideBySide() {
                                               Q_ARG(QVariant, QVariant(false))));
             QVERIFY(!freedvShown());
         }
-        theme->property("store").value<QObject*>()->setProperty("hiddenModes", hiddenBefore);
+        theme->property("store").value<QObject*>()->setProperty("hiddenModes1", hiddenBefore);
     }
 }
 
@@ -685,7 +685,7 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
         QVERIFY(theme);
         auto* store = theme->property("store").value<QObject*>();
         QVERIFY(store);
-        QCOMPARE(store->property("panelRow2Exclusive").toBool(), false);
+        QCOMPARE(store->property("panelRow2Exclusive1").toBool(), false);
         const auto button = [&](const char* text) -> QQuickItem* {
             for (const char* row : {"panelRow1", "panelRow2"}) {
                 for (QQuickItem* b : buttonsOf(row)) {
@@ -709,7 +709,7 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
         click("Audio");
         click("Memory");
         QTRY_VERIFY(on("Audio") && on("Memory"));
-        QVERIFY(store->setProperty("panelRow2Exclusive", true));
+        QVERIFY(store->setProperty("panelRow2Exclusive1", true));
         QTRY_VERIFY(on("Audio") && !on("Memory")); // Audio stands above Memory
         click("Detail");
         click("Tune");
@@ -717,7 +717,7 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
         QVERIFY(on("Detail")); // row 1 is not affected
         click("Tune");
         QTRY_VERIFY(!on("Tune")); // a second click still closes it
-        QVERIFY(store->setProperty("panelRow2Exclusive", false));
+        QVERIFY(store->setProperty("panelRow2Exclusive1", false));
         click("Audio");
         click("Memory");
         QTRY_VERIFY(on("Audio") && on("Memory"));
@@ -1966,12 +1966,12 @@ void TstApp::mainWindowQuitAndFullScreen() {
     auto* exit = findItem(window->contentItem(), QStringLiteral("exitButton"));
     auto* popup = window->findChild<QObject*>(QStringLiteral("quitPopup"));
     QVERIFY(exit && popup);
-    QVERIFY(!store->property("fullScreen").toBool());
+    QVERIFY(!theme->property("fullScreen").toBool());
     QVERIFY(!exit->isVisible());
     window->requestActivate();
     const QSize windowed = window->size();
     QTest::keyClick(window, Qt::Key_F11);
-    QTRY_VERIFY(store->property("fullScreen").toBool());
+    QTRY_VERIFY(theme->property("fullScreen").toBool());
     QTRY_VERIFY(exit->isVisible());
     // Exit must lie inside the window, not below its lower edge.
     const auto sceneRect = [](QQuickItem* i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
@@ -1990,16 +1990,16 @@ void TstApp::mainWindowQuitAndFullScreen() {
     QVERIFY(QMetaObject::invokeMethod(cancel, "clicked"));
     QTRY_VERIFY(!popup->property("visible").toBool());
     QTest::keyClick(window, Qt::Key_F11);
-    QTRY_VERIFY(!store->property("fullScreen").toBool());
+    QTRY_VERIFY(!theme->property("fullScreen").toBool());
     QTRY_VERIFY(!exit->isVisible());
     QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
     // Back in the window size of before, not the screen's.
     QTRY_COMPARE(window->size(), windowed);
     // Esc leaves full screen too.
     QTest::keyClick(window, Qt::Key_F11);
-    QTRY_VERIFY(store->property("fullScreen").toBool());
+    QTRY_VERIFY(theme->property("fullScreen").toBool());
     QTest::keyClick(window, Qt::Key_Escape);
-    QTRY_VERIFY(!store->property("fullScreen").toBool());
+    QTRY_VERIFY(!theme->property("fullScreen").toBool());
     QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
 }
 
@@ -2206,13 +2206,18 @@ void TstApp::mainWindowSidebarOrder() {
         QVERIFY(QMetaObject::invokeMethod(theme, "setSidebarPosition", Q_ARG(QVariant, QString::fromLatin1(key)),
                                           Q_ARG(QVariant, position)));
     };
-    const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"), QStringLiteral("receive"),
-                           QStringLiteral("vfo"),         QStringLiteral("audio"),    QStringLiteral("transmit")};
+    // Layout 1: the six groups and the two panel rows.
+    const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),  QStringLiteral("receive"),
+                           QStringLiteral("vfo"),         QStringLiteral("audio"),     QStringLiteral("transmit"),
+                           QStringLiteral("panelRow1"),   QStringLiteral("panelRow2")};
+    const auto block = [](const QString& key) {
+        return key.startsWith(QLatin1String("panelRow")) ? key : QStringLiteral("sidebarGroup_") + key;
+    };
     // Blocks top to bottom in the given order, each below the one before.
     const auto stacked = [&](const QStringList& wanted, QString& why) {
         for (int i = 1; i < wanted.size(); ++i) {
-            const QString a = QStringLiteral("sidebarGroup_") + wanted[i - 1];
-            const QString b = QStringLiteral("sidebarGroup_") + wanted[i];
+            const QString a = block(wanted[i - 1]);
+            const QString b = block(wanted[i]);
             if (!(top(b) >= bottom(a) - 0.5)) {
                 why = QStringLiteral("%1 %2 below %3 %4").arg(b).arg(top(b)).arg(a).arg(bottom(a));
                 return false;
@@ -2221,7 +2226,8 @@ void TstApp::mainWindowSidebarOrder() {
         return true;
     };
     QCOMPARE(store->property("sidebarStyle").toString(), QStringLiteral("classic"));
-    QCOMPARE(store->property("sidebarOrder").toString(), QString());
+    QCOMPARE(theme->property("layout").toInt(), 1);
+    QCOMPARE(store->property("sidebarOrder1").toString(), QString());
     QCOMPARE(order(), keys);
     QString why;
     QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
@@ -2238,16 +2244,20 @@ void TstApp::mainWindowSidebarOrder() {
     QCOMPARE(qRound(top(QStringLiteral("sidebarGroup_bandMode")) - bottom(QStringLiteral("sidebarGroup_instruments"))),
              groupGap);
     QCOMPARE(qRound(top(QStringLiteral("rfPowerSlider")) - bottom(QStringLiteral("muteRow"))), 10);
+    // The panel rows below Transmit as before: half a gap, row 2 10 px below row 1.
+    QCOMPARE(qRound(top(QStringLiteral("panelRow1")) - bottom(QStringLiteral("rxTxButton"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("panelRow2")) - bottom(QStringLiteral("panelRow1"))), 10);
     const qreal instrumentsTop = top(QStringLiteral("instruments"));
     const qreal headingTop = top(QStringLiteral("instrumentsHeading"));
     const qreal pttBottom = bottom(QStringLiteral("rxTxButton"));
 
     // Transmit gets 1: Instrumente takes its old 6.
     setPosition("transmit", 0);
-    const QStringList moved{QStringLiteral("transmit"), QStringLiteral("bandMode"), QStringLiteral("receive"),
-                            QStringLiteral("vfo"),      QStringLiteral("audio"),    QStringLiteral("instruments")};
+    const QStringList moved{QStringLiteral("transmit"),  QStringLiteral("bandMode"), QStringLiteral("receive"),
+                            QStringLiteral("vfo"),       QStringLiteral("audio"),    QStringLiteral("instruments"),
+                            QStringLiteral("panelRow1"), QStringLiteral("panelRow2")};
     QCOMPARE(order(), moved);
-    QCOMPARE(store->property("sidebarOrder").toString(), moved.join(QLatin1Char(',')));
+    QCOMPARE(store->property("sidebarOrder1").toString(), moved.join(QLatin1Char(',')));
     QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
     // The first group starts where the instruments did; the heading stays above them.
     QTRY_VERIFY2(std::abs(top(QStringLiteral("rfPowerSlider")) - instrumentsTop) <= 1.0,
@@ -2257,8 +2267,6 @@ void TstApp::mainWindowSidebarOrder() {
     QCOMPARE(qRound(top(QStringLiteral("instrumentsHeading")) - bottom(QStringLiteral("muteRow"))), groupGap);
     // Empfang still right after Band/Mode: 6 px.
     QCOMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("bandModeRow"))), 6);
-    // The section buttons stay below all groups.
-    QVERIFY(top(QStringLiteral("sectionButtons")) > bottom(QStringLiteral("instruments")));
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         QTest::qWait(200);
         QQuickItem* s = item(QStringLiteral("sidebar"));
@@ -2284,14 +2292,67 @@ void TstApp::mainWindowSidebarOrder() {
     }
     QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
 
+    // Panel-Reihe 2 on top, Panel-Reihe 1 apart from it (requested by the author, 12 Dec
+    // 2026): both rows are groups of their own, eight places in layout 1.
+    setPosition("panelRow2", 0);
+    setPosition("panelRow1", 3);
+    const QStringList panels{QStringLiteral("panelRow2"), QStringLiteral("bandMode"),  QStringLiteral("receive"),
+                             QStringLiteral("panelRow1"), QStringLiteral("audio"),     QStringLiteral("instruments"),
+                             QStringLiteral("vfo"),       QStringLiteral("transmit")};
+    QCOMPARE(order(), panels);
+    QTRY_VERIFY2(stacked(panels, why), qPrintable(why));
+    QTRY_VERIFY(std::abs(top(QStringLiteral("panelRow2")) - instrumentsTop) <= 1.0);
+    QCOMPARE(qRound(top(QStringLiteral("panelRow1")) - bottom(QStringLiteral("squelchRow"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("afSetRow")) - bottom(QStringLiteral("panelRow1"))), groupGap);
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+        QTest::qWait(200);
+        QQuickItem* s = item(QStringLiteral("sidebar"));
+        window->grabWindow()
+            .copy(s->mapRectToScene(QRectF(0, 0, s->width(), s->height())).toAlignedRect().adjusted(-4, -24, 4, 4))
+            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_order_panels.png")));
+    }
+
+    // Each layout its own: layout 2 has six groups and an order of its own; layout 1
+    // keeps its one. The same for full screen, Panel-Reihe 2 and the modes.
+    const QString layout1Order = store->property("sidebarOrder1").toString();
+    QVERIFY(store->setProperty("layout", 2));
+    QTRY_COMPARE(theme->property("layout").toInt(), 2);
+    QCOMPARE(order(), keys.mid(0, 6));
+    setPosition("audio", 0);
+    QCOMPARE(store->property("sidebarOrder2").toString(),
+             QStringLiteral("audio,bandMode,receive,vfo,instruments,transmit"));
+    QCOMPARE(store->property("sidebarOrder1").toString(), layout1Order);
+    QTRY_VERIFY(top(QStringLiteral("sidebarGroup_audio")) < top(QStringLiteral("sidebarGroup_bandMode")));
+    QVERIFY(!item(QStringLiteral("panelRow1"))->isVisible());
+    QVERIFY(store->setProperty("panelRow2Exclusive2", true));
+    QVERIFY(theme->property("panelRow2Exclusive").toBool());
+    QVERIFY(QMetaObject::invokeMethod(theme, "setModeShown", Q_ARG(QVariant, QVariant(QStringLiteral("AM"))),
+                                      Q_ARG(QVariant, QVariant(false))));
+    QCOMPARE(store->property("hiddenModes2").toString(), QStringLiteral("AM"));
+    QCOMPARE(store->property("hiddenModes1").toString(), QString());
+    QVERIFY(store->setProperty("fullScreen1", true)); // not the current layout: no full screen
+    QVERIFY(!theme->property("fullScreen").toBool());
+    QVERIFY(store->setProperty("fullScreen1", false));
+    setPosition("audio", 4);
+    QCOMPARE(store->property("sidebarOrder2").toString(), QString());
+    QVERIFY(store->setProperty("panelRow2Exclusive2", false));
+    QVERIFY(store->setProperty("hiddenModes2", QString()));
+    QVERIFY(store->setProperty("layout", 1));
+    QTRY_COMPARE(theme->property("layout").toInt(), 1);
+    QCOMPARE(order(), panels);
+    QVERIFY(!theme->property("panelRow2Exclusive").toBool());
+    QTRY_VERIFY(item(QStringLiteral("panelRow1"))->isVisible());
+
     // Unknown and repeated keys are dropped, missing ones appended.
-    QVERIFY(store->setProperty("sidebarOrder", QStringLiteral("vfo,xyz,vfo,audio")));
+    QVERIFY(store->setProperty("sidebarOrder1", QStringLiteral("vfo,xyz,vfo,audio")));
     QCOMPARE(order(), (QStringList{QStringLiteral("vfo"), QStringLiteral("audio"), QStringLiteral("instruments"),
-                                   QStringLiteral("bandMode"), QStringLiteral("receive"), QStringLiteral("transmit")}));
+                                   QStringLiteral("bandMode"), QStringLiteral("receive"), QStringLiteral("transmit"),
+                                   QStringLiteral("panelRow1"), QStringLiteral("panelRow2")}));
     // Back to the default: stored as empty, everything where it was.
-    QVERIFY(store->setProperty("sidebarOrder", QStringLiteral("transmit,bandMode,receive,vfo,audio,instruments")));
+    QVERIFY(store->setProperty("sidebarOrder1",
+                               QStringLiteral("transmit,bandMode,receive,vfo,audio,instruments,panelRow1,panelRow2")));
     setPosition("instruments", 0);
-    QCOMPARE(store->property("sidebarOrder").toString(), QString());
+    QCOMPARE(store->property("sidebarOrder1").toString(), QString());
     QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
     QTRY_VERIFY(std::abs(top(QStringLiteral("instruments")) - instrumentsTop) <= 0.5);
     QTRY_VERIFY(std::abs(bottom(QStringLiteral("rxTxButton")) - pttBottom) <= 0.5);
@@ -3389,15 +3450,25 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
                 }
             }
-            // Reihenfolge: one box per group, 1 to 6, half as wide as Zeilen für DX-Spots;
-            // a taken number swaps the two groups (requested by the author, 12 Dec 2026).
+            // Reihenfolge under Hauptfenster, right below Layout: one box per group, in layout
+            // 1 with both panel rows 1 to 8, half as wide as Zeilen für DX-Spots; a taken
+            // number swaps the two groups (requested by the author, 12 Dec 2026).
             {
                 auto* store = theme->property("store").value<QObject*>();
                 QVERIFY(store);
-                QCOMPARE(store->property("sidebarOrder").toString(), QString());
+                QCOMPARE(store->property("sidebarOrder1").toString(), QString());
+                const auto yOf = [&](const char* name) {
+                    return findItem(page, QString::fromLatin1(name))->mapToScene(QPointF(0, 0)).y();
+                };
+                QVERIFY(yOf("mainWindowHeading") < yOf("layoutBox"));
+                QVERIFY(yOf("layoutBox") < yOf("sidebarOrder_instruments"));
+                QVERIFY(yOf("sidebarOrder_panelRow2") < yOf("fullScreenBox"));
+                QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
+                QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("modeShownFlow"));
                 const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
-                                       QStringLiteral("audio"),       QStringLiteral("transmit")};
+                                       QStringLiteral("audio"),       QStringLiteral("transmit"),
+                                       QStringLiteral("panelRow1"),   QStringLiteral("panelRow2")};
                 const auto box = [&](const QString& key) {
                     return findItem(page, QStringLiteral("sidebarOrder_") + key);
                 };
@@ -3405,7 +3476,7 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QQuickItem* b = box(keys[i]);
                     QVERIFY2(b != nullptr && b->isVisible(), qPrintable(keys[i]));
                     QCOMPARE(qRound(b->width()), 60); // half of Zeilen für DX-Spots
-                    QCOMPARE(b->property("count").toInt(), 6);
+                    QCOMPARE(b->property("count").toInt(), 8);
                     QCOMPARE(b->property("currentIndex").toInt(), i);
                 }
                 // The name left of its box, all boxes one below the other (12 Dec 2026).
@@ -3420,13 +3491,13 @@ void TstApp::mainWindowSettingsTrxControl() {
                 }
                 // VFO gets 1: Instrumente takes its 4.
                 QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("vfo")), "activated", Q_ARG(int, 0)));
-                QCOMPARE(store->property("sidebarOrder").toString(),
-                         QStringLiteral("vfo,bandMode,receive,instruments,audio,transmit"));
+                QCOMPARE(store->property("sidebarOrder1").toString(),
+                         QStringLiteral("vfo,bandMode,receive,instruments,audio,transmit,panelRow1,panelRow2"));
                 QTRY_COMPARE(box(QStringLiteral("vfo"))->property("currentIndex").toInt(), 0);
                 QTRY_COMPARE(box(QStringLiteral("instruments"))->property("currentIndex").toInt(), 3);
                 // And back through the other box: the default is stored as empty.
                 QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("instruments")), "activated", Q_ARG(int, 0)));
-                QCOMPARE(store->property("sidebarOrder").toString(), QString());
+                QCOMPARE(store->property("sidebarOrder1").toString(), QString());
                 for (int i = 0; i < keys.size(); ++i) {
                     QTRY_COMPARE(box(keys[i])->property("currentIndex").toInt(), i);
                 }

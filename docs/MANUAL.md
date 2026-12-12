@@ -1502,10 +1502,12 @@ change, *Discard* restores the state from when you opened the window.
 
 Under **Appearance** you first choose the language, which changes immediately,
 and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
-You also decide which modes the **Mode** list in the side bar offers.
-Unchecked modes only disappear there; they stay available via MIDI and
-rigctld. The current mode always stays in the list.
+
 Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks all areas one below the other. Layout 2 shows one display at the top below the waterfall and the controls below it; section 4.5 has more.
+Below it come **Order**, **Full screen**, **Panel row 2** and **Modes in the
+Mode menu**. Each layout keeps these four for itself. What you set there
+applies to the layout currently selected, and when you change the layout,
+these settings change with it.
 
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**
@@ -1514,7 +1516,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters**, **Level meter inertia** and **Order**. Section 4.2 explains what Meters, Level meters and the inertia do.
+Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
 switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Since full
@@ -1524,10 +1526,13 @@ the Mac). If StyXmtr is transmitting, the PTT drops first.
 With **Panel row 2: Only one panel at a time** the buttons from Audio to
 Voice-Keyer behave like the station buttons of an old radio: press one and the
 previous one pops out. So only one panel of this row is open at a time, and a
-second click on the same button closes it. This applies in both layouts and to
-MIDI and the console as well. The tick is off by default, then any number can
-be open at once. If you set it while several are open, the topmost one stays
-open. Panel row 1 is not affected.
+second click on the same button closes it. This applies to MIDI and the console as well. The tick is off by default, then
+any number can be open at once. If you set it while several are open, the
+topmost one stays open. Panel row 1 is not affected.
+
+**Modes in the Mode menu** decides which modes the **Mode** list in the side
+bar offers. Unchecked modes only disappear there; they stay available via MIDI
+and rigctld. The current mode always stays in the list.
 
 **Arrangement** decides how the column to the right of the waterfall looks.
 *Classic* shows everything stacked, as before; that is the default. With
@@ -1535,14 +1540,16 @@ open. Panel row 1 is not affected.
 (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic
 Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
-which groups are open. The two panel rows below always stay visible.
+which groups are open. The two panel rows have no heading and always stay visible.
 
-**Order** sets the sequence of the six groups in the column. Each group gets a
-number from 1 to 6, and 1 is at the top. Every number exists only once: if you
-give a group a number that is already taken, the two groups swap places. The
-default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6 Transmit.
-The order applies to Classic and to Groups. The panel rows stay below all
-groups.
+Under **Main window**, **Order** sets the sequence of the groups in the
+column. Layout 1 has eight: the six groups and the two panel rows, each on its
+own. Layout 2 has six, since there the panel rows sit above the areas. Each
+group gets a number, and 1 is at the top. Every number exists only once: if
+you give a group a number that is already taken, the two groups swap places.
+The default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6
+Transmit, and in Layout 1 also 7 Panel row 1 and 8 Panel row 2. The order
+applies to Classic and to Groups.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

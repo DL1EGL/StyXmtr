@@ -51,29 +51,47 @@ QtObject {
         // Colour map of the large waterfall (Bandscope > Levels): "auto" follows
         // noise and signals, "fixed" spans ref. level and range like the spectrum.
         property string waterfallLevels: "auto"
-        // Modes that the Mode menu does not offer, comma-separated. The omitted
-        // ones are stored, so that a new mode appears by itself.
-        property string hiddenModes: ""
         // Arrangement of the areas below the waterfall: 1 = all stacked,
         // 2 = displays on top, controls scrolling below.
         property int layout: 1
+        // Since 12 Dec 2026 each layout has its own (requested by the author): full
+        // screen, Panel-Reihe 2 alone, order of the right column and the modes of the
+        // Mode menu. The suffix is the layout; Theme below reads the current one.
         // Full screen: without frame and taskbar.
-        property bool fullScreen: false
+        property bool fullScreen1: false
+        property bool fullScreen2: false
         // Panel-Reihe 2 like radio buttons: opening one closes the others
-        // (requested by the author, 12 Dec 2026; off = any number at once).
-        property bool panelRow2Exclusive: false
-        // Order of the groups of the right column, comma-separated keys (Settings >
-        // Darstellung > Reihenfolge, requested by the author, 12 Dec 2026). Empty or
+        // (off = any number at once).
+        property bool panelRow2Exclusive1: false
+        property bool panelRow2Exclusive2: false
+        // Order of the groups of the right column, comma-separated keys. Empty or
         // incomplete: the rest in the default order (sidebarOrder below).
-        property string sidebarOrder: ""
+        property string sidebarOrder1: ""
+        property string sidebarOrder2: ""
+        // Modes that the Mode menu does not offer, comma-separated. The omitted
+        // ones are stored, so that a new mode appears by itself.
+        property string hiddenModes1: ""
+        property string hiddenModes2: ""
     }
-    // The six groups of the right column in the default order.
-    readonly property var sidebarGroupKeys: ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
+    // The current layout; a stored layout 3 (Zoom, removed) counts as 2.
+    readonly property int layout: store.layout >= 2 ? 2 : 1
+    readonly property bool fullScreen: layout === 2 ? store.fullScreen2 : store.fullScreen1
+    function setFullScreen(on) { store["fullScreen" + layout] = on }
+    readonly property bool panelRow2Exclusive: layout === 2 ? store.panelRow2Exclusive2 : store.panelRow2Exclusive1
+    function setPanelRow2Exclusive(on) { store["panelRow2Exclusive" + layout] = on }
+    // The groups of the right column in the default order: in layout 1 the buttons of
+    // the two panel rows as two more, in layout 2 they stand above the areas.
+    function sidebarKeysOf(lay) {
+        const keys = ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
+        return lay === 2 ? keys : keys.concat(["panelRow1", "panelRow2"])
+    }
+    readonly property var sidebarGroupKeys: sidebarKeysOf(layout)
     // The stored order as a complete list: unknown and repeated keys dropped,
     // missing ones appended in the default order.
     readonly property var sidebarOrder: {
+        const stored = layout === 2 ? store.sidebarOrder2 : store.sidebarOrder1
         const out = []
-        for (const key of (store.sidebarOrder || "").split(","))
+        for (const key of (stored || "").split(","))
             if (sidebarGroupKeys.indexOf(key) >= 0 && out.indexOf(key) < 0)
                 out.push(key)
         for (const key of sidebarGroupKeys)
@@ -81,8 +99,8 @@ QtObject {
                 out.push(key)
         return out
     }
-    // Gives a group the position (0 to 5). Every number exists once: the group that
-    // had it takes the old position of this one.
+    // Gives a group the position (0 to 5, in layout 1 to 7). Every number exists once:
+    // the group that had it takes the old position of this one.
     function setSidebarPosition(key, position) {
         const order = sidebarOrder.slice()
         const from = order.indexOf(key)
@@ -91,14 +109,17 @@ QtObject {
         order[from] = order[position]
         order[position] = key
         const joined = order.join(",")
-        store.sidebarOrder = joined === sidebarGroupKeys.join(",") ? "" : joined
+        store["sidebarOrder" + layout] = joined === sidebarGroupKeys.join(",") ? "" : joined
     }
-    readonly property var hiddenModes: store.hiddenModes === "" ? [] : store.hiddenModes.split(",")
+    readonly property var hiddenModes: {
+        const stored = layout === 2 ? store.hiddenModes2 : store.hiddenModes1
+        return stored === "" ? [] : stored.split(",")
+    }
     function setModeShown(mode, shown) {
         const rest = hiddenModes.filter(m => m !== mode)
         if (!shown)
             rest.push(mode)
-        store.hiddenModes = rest.join(",")
+        store["hiddenModes" + layout] = rest.join(",")
     }
     // Mixing factor per level (PlutoTRX SMOOTHING); 1 = off. Applies to all spectra.
     readonly property real smoothing: ({ off: 1, low: 0.5, mid: 0.3, high: 0.15 })[store.smoothing] || 0.3

@@ -32,12 +32,19 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "1 Gast": ("1 guest", "1 invitado", "1 invité", "1 ospite", "1 convidado"),
     "%1 MHz · %2 (QO-100)": ("%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)"),
     "Reihenfolge": ("Order", "Orden", "Ordre", "Ordine", "Ordem"),
-    "Jede Zahl von 1 bis 6 gehört genau einer Gruppe. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.": (
-        "Each number from 1 to 6 belongs to exactly one group. If you give a group a number that is already taken, the two groups swap places. The order applies to Classic and to Groups.",
-        "Cada número del 1 al 6 pertenece a un solo grupo. Si asigna a un grupo un número que ya está ocupado, los dos grupos intercambian su lugar. El orden vale para Clásica y para Grupos.",
-        "Chaque nombre de 1 à 6 appartient à un seul groupe. Si vous donnez à un groupe un nombre déjà pris, les deux groupes échangent leur place. L'ordre vaut pour Classique et pour Groupes.",
-        "Ogni numero da 1 a 6 appartiene a un solo gruppo. Se si assegna a un gruppo un numero già occupato, i due gruppi si scambiano di posto. L'ordine vale per Classica e per Gruppi.",
-        "Cada número de 1 a 6 pertence a um só grupo. Se der a um grupo um número já ocupado, os dois grupos trocam de lugar. A ordem vale para Clássica e para Grupos."),
+    "Jede Zahl gehört genau einer Gruppe, in Layout 1 von 1 bis 8 mit den beiden Panel-Reihen, in Layout 2 von 1 bis 6. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.": (
+        "Each number belongs to exactly one group: in Layout 1 from 1 to 8 including the two panel rows, in Layout 2 from 1 to 6. If you give a group a number that is already taken, the two groups swap places. The order applies to Classic and to Groups.",
+        "Cada número pertenece a un solo grupo: en Layout 1 del 1 al 8 con las dos filas de paneles, en Layout 2 del 1 al 6. Si asigna a un grupo un número que ya está ocupado, los dos grupos intercambian su lugar. El orden vale para Clásica y para Grupos.",
+        "Chaque nombre appartient à un seul groupe : dans Layout 1 de 1 à 8 avec les deux rangées de panneaux, dans Layout 2 de 1 à 6. Si vous donnez à un groupe un nombre déjà pris, les deux groupes échangent leur place. L'ordre vaut pour Classique et pour Groupes.",
+        "Ogni numero appartiene a un solo gruppo: nel Layout 1 da 1 a 8 con le due file di pannelli, nel Layout 2 da 1 a 6. Se si assegna a un gruppo un numero già occupato, i due gruppi si scambiano di posto. L'ordine vale per Classica e per Gruppi.",
+        "Cada número pertence a um só grupo: no Layout 1 de 1 a 8 com as duas filas de painéis, no Layout 2 de 1 a 6. Se der a um grupo um número já ocupado, os dois grupos trocam de lugar. A ordem vale para Clássica e para Grupos."),
+    "Panel-Reihe 1": ("Panel row 1", "Fila de paneles 1", "Rangée de panneaux 1", "Fila di pannelli 1", "Fila de painéis 1"),
+    "Vollbild, Panel-Reihe 2, Reihenfolge und die Betriebsarten im Menü Mode merkt sich jedes Layout für sich. Was hier steht, gilt für das gewählte Layout.": (
+        "Each layout keeps its own full screen, panel row 2, order and modes in the Mode menu. What you see here applies to the selected layout.",
+        "Cada layout guarda por separado la pantalla completa, la fila de paneles 2, el orden y los modos del menú Modo. Lo que ve aquí vale para el layout elegido.",
+        "Chaque layout garde pour lui le plein écran, la rangée de panneaux 2, l'ordre et les modes du menu Mode. Ce qui figure ici vaut pour le layout choisi.",
+        "Ogni layout ricorda per conto suo schermo intero, fila di pannelli 2, ordine e modi del menu Modo. Ciò che vedete qui vale per il layout scelto.",
+        "Cada layout guarda à parte o ecrã inteiro, a fila de painéis 2, a ordem e os modos do menu Modo. O que vê aqui vale para o layout escolhido."),
     "Panel-Reihe 2": ("Panel row 2", "Fila de paneles 2", "Rangée de panneaux 2", "Fila di pannelli 2", "Fila de painéis 2"),
     "Nur ein Panel zugleich": ("Only one panel at a time", "Solo un panel a la vez", "Un seul panneau à la fois", "Un solo pannello alla volta", "Só um painel de cada vez"),
     "Ist der Haken gesetzt, zeigt Panel-Reihe 2 (Audio bis Voice-Keyer) immer nur ein Panel: Ein Klick auf einen anderen Knopf schließt das offene. Ohne Haken lassen sich beliebig viele zugleich öffnen.": (
