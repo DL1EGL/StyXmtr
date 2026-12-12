@@ -415,11 +415,11 @@ Files: audio, beacon_sync, detail, freedv, memory, mm_beacon, receive, recording
 Picture: [screenshots/main_dark.png](screenshots/main_dark.png), with all sections open [screenshots/all_dark.png](screenshots/all_dark.png).
 
 ```
-x=0  8   16                                     974  982 994                   1244 1260 1280
+x=0  8   16                                     969  977 994                   1244 1260 1280
 ┌────────────────────────────────────────────────────────────────────────────────────────────┐
 │    │ Spot strip 36 (2 rows × 15 + 6)             │       │ Sidebar 250, y 36        │ 16 │▲ │
 │    ├─────────────────────────────────────────────┤       │ Instruments (spacing 4)   │    │█ │
-│    │ Spectrum  (share 0.2, splitter 8 px)        │  12   │   S S/N PO ALC RF FPGA    │    │█ │
+│    │ Spectrum  (share 0.2, splitter 8 px)        │ 8│1│8 │   S S/N PO ALC RF FPGA    │    │█ │
 │    │ Waterfall            height 420             │       │   MIC AF Pegel Bake       │    │█ │
 │    │ Band plan strip 14 at the bottom            │       │ halfGap                   │    │  │
 │    ├─────────────────────────────────────────────┤       │ Band: | Mode: (6 / 6)     │    │  │
@@ -441,7 +441,7 @@ x=0  8   16                                     974  982 994                   1
 └────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-At a width of 1280 px: the page starts at x 8 (Main.qml:723), the section content at 16 (8 page + 8 section). The sidebar stands at x = 1280 − 20 (ScrollBar) − 16 − 250 = **994** and at the top at y = 36, flush with the top edge of the spectrum. Measured and confirmed in a pixel comparison.
+At a width of 1280 px: the page starts at x 8 (Main.qml:723), the section content at 16 (8 page + 8 section). The sidebar stands at x = 1280 − 20 (ScrollBar) − 16 − 250 = **994** and at the top at y = 36, flush with the top edge of the spectrum. Left of it a vertical line 1 px `border` over the full height of the page, like the horizontal lines, with 8 on either side, the distance of the horizontal lines from the left edge of the window (page spacing 8, before 12 without a line; requested by the author, 12 Dec 2026). The main column ends at 977. Measured and confirmed in a pixel comparison.
 
 Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar. In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
 

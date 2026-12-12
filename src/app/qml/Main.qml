@@ -1019,7 +1019,9 @@ ApplicationWindow {
                 // Always, not only when it is visible - this way nothing jumps when it appears.
                 x: 8
                 width: lower.availableWidth - 8 - verticalBar.width
-                spacing: 12
+                // 8 on either side of the vertical line before the sidebar, as far as
+                // the horizontal lines are from the left edge of the window (12 Dec 2026).
+                spacing: 8
             ColumnLayout {
                 id: lowerColumn
                 Layout.fillWidth: true
@@ -1434,7 +1436,7 @@ ApplicationWindow {
                         // Space of the left column only from fixed sizes (page minus
                         // sidebar minus 2 x 8 px margin of the Section): a calculation using
                         // its own width oscillated while the layout was rebuilt.
-                        readonly property real room: page.width - page.spacing - rightColumn.Layout.preferredWidth
+                        readonly property real room: page.width - 2 * page.spacing - 1 - rightColumn.Layout.preferredWidth
                                                      - rightColumn.Layout.rightMargin - 16
                         readonly property bool narrow: scopeLeft.implicitWidth + frequencyDisplay.implicitWidth
                                                        + scopeRight.implicitWidth + 4 * columnSpacing > room
@@ -1830,6 +1832,15 @@ ApplicationWindow {
                     }
                 }
             }
+                // Vertical line left of the sidebar, like the horizontal lines
+                // (1 px `border`), over the full height of the page (requested by
+                // the author, 12 Dec 2026).
+                Rectangle {
+                    objectName: "sidebarLine"
+                    Layout.fillHeight: true
+                    implicitWidth: 1
+                    color: Theme.border
+                }
                 // Sidebar to the right of the whole page: instruments, band and
                 // mode, VFO, RX/TX and the buttons for the areas. Top-aligned
                 // with the spectrum, i.e. below the header row and the spot strip.

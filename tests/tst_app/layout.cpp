@@ -226,6 +226,15 @@ void TstApp::layoutTwo() {
     QVERIFY(findItem(sidebar, QStringLiteral("area1Button_detail")) == nullptr);
     QVERIFY(findItem(sidebar, QStringLiteral("area2Button_rxPanel")) == nullptr);
     QVERIFY(item("area1Buttons")->isVisible() && item("area2Buttons")->isVisible());
+    // Vertical line left of the sidebar: 1 px, 8 to the sidebar, as tall as the page.
+    {
+        QQuickItem* line = item("sidebarLine");
+        QQuickItem* sidebar = item("sidebar");
+        QVERIFY(line && line->isVisible());
+        QCOMPARE(qRound(line->width()), 1);
+        QCOMPARE(qRound(sidebar->mapToScene(QPointF(0, 0)).x() - line->mapToScene(QPointF(1, 0)).x()), 8);
+        QCOMPARE(qRound(line->height()), qRound(line->parentItem()->height()));
+    }
     // Each bar starts with the name of its panel row, left of the first button.
     for (const auto& [title, first] : {std::pair{"area1ButtonsTitle", "area1Button_beacon"},
                                       std::pair{"area2ButtonsTitle", "area2Button_audioPanel"}}) {

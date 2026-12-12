@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Senkrechte Linie links der Bedienspalte
+
+- **Was**: Zwischen Hauptspalte und Bedienspalte steht eine senkrechte Linie, 1 px `border` wie die horizontalen Linien, über die ganze Höhe der Seite. Links und rechts davon je 8 px, so weit wie die horizontalen Linien vom linken Fensterrand (vorher 12 px Lücke ohne Linie). Die Bedienspalte bleibt bei x 994, die Hauptspalte wird 5 px schmaler.
+- **Warum**: Wunsch des Nutzers, die Bedienspalte klar abzugrenzen. Vorhandene Tokens (`border`, Abstand 8), kein neues Token.
+
 ## 12.12.2026: Panel-Reihe 1 und 2, „Nur ein Panel zugleich“
 
 - **Was**: Die Bereichsknöpfe heißen jetzt Panel-Reihe 1 (Anzeigen: Beacon sync, Detail, MM beacon, S-Plot) und Panel-Reihe 2 (Audio bis Voice-Keyer). In Layout 1 stehen sie in der rechten Spalte als zwei Gruppen mit je einer Überschrift (12 px fett `dim`), jede für sich alphabetisch; in Layout 2 beginnt jede Leiste mit dem Namen ihrer Reihe, so hoch wie ein Knopf. Neue Checkbox unter Einstellungen > Darstellung: „Panel-Reihe 2: Nur ein Panel zugleich“ (ab Werk aus). Gesetzt, schließt das Öffnen eines Panels der Reihe 2 das offene, wie bei Optionsknöpfen. In DESIGN.md stand der Zeilenabstand der Bereichsknöpfe noch als 4, er ist seit dem 04.12. 6.
