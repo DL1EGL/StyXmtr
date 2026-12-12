@@ -653,9 +653,9 @@ daneben die **Schwelle**:
 * **SQL-Level&Voice**: Sie öffnet nur, wenn das Signal über der Schwelle liegt
   und jemand spricht. Ein Träger oder Rauschen bleibt stumm.
 
-Ist die Rauschsperre an, ist die Auswahl farbig hinterlegt. Die Schwelle reicht
-von 0 bis 100 % und legt fest, wie deutlich das Signal sein muss. Sie wirkt bei
-SQL-Level und bei SQL-Level&Voice. Bei SQL-Level&Voice heißt 0 %: Nur die Spracherkennung entscheidet.
+Ist die Rauschsperre an, ist die Auswahl farbig hinterlegt. Die Schwelle (0 bis
+100 %) sagt bei beiden, wie deutlich das Signal sein muss. Bei SQL-Level&Voice
+heißt 0 %: Nur die Spracherkennung zählt.
 
 
 ## 6. VFO, Bänder und Speicher
