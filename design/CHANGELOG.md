@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Panel-Reihe 1 und 2, „Nur ein Panel zugleich“
+
+- **Was**: Die Bereichsknöpfe heißen jetzt Panel-Reihe 1 (Anzeigen: Beacon sync, Detail, MM beacon, S-Plot) und Panel-Reihe 2 (Audio bis Voice-Keyer). In Layout 1 stehen sie in der rechten Spalte als zwei Gruppen mit je einer Überschrift (12 px fett `dim`), jede für sich alphabetisch; in Layout 2 beginnt jede Leiste mit dem Namen ihrer Reihe, so hoch wie ein Knopf. Neue Checkbox unter Einstellungen > Darstellung: „Panel-Reihe 2: Nur ein Panel zugleich“ (ab Werk aus). Gesetzt, schließt das Öffnen eines Panels der Reihe 2 das offene, wie bei Optionsknöpfen. In DESIGN.md stand der Zeilenabstand der Bereichsknöpfe noch als 4, er ist seit dem 04.12. 6.
+- **Warum**: Wunsch des Nutzers, die beiden Knopfleisten eindeutig benennen zu können und Reihe 2 auf ein Panel zu begrenzen. Vorhandene Tokens (`dim`, 12 px, Abstand 6/4), kein neues Token.
+
 ## 12.12.2026: Kein Hinweis zur Höchstleistung unter PWR
 
 - **Was**: Der Hinweis „Höchstleistung: 100 % = … dBm“ unter dem Regler PWR in der rechten Spalte entfällt; VOX folgt 6 px unter PWR. „Neu ab dem nächsten Verbinden“ steht weiter in den Einstellungen am Feld Höchstleistung.

@@ -620,22 +620,53 @@ void TstApp::mainWindowBandAndModeSideBySide() {
     }
 }
 
-// Area buttons alphabetical, from left to right and then downwards.
+// Area buttons in two panel rows under their headings (row 1 the displays, row 2
+// the controls), each alphabetical, from left to right and then downwards.
 void TstApp::mainWindowAreaButtonsAlphabetical() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
     }
     QQuickWindow* window = mainWindow_->window;
-    {
-        QQuickItem* grid = window->findChild<QQuickItem*>(QStringLiteral("sectionButtons"));
-        QVERIFY(grid != nullptr);
+    const auto buttonsOf = [&](const char* row) {
         QList<QQuickItem*> buttons;
-        for (QQuickItem* child : grid->childItems()) {
-            if (child->objectName() == QLatin1String("sectionButton")) {
-                buttons << child;
+        QQuickItem* grid = findItem(window->contentItem(), QString::fromLatin1(row));
+        if (grid) {
+            for (QQuickItem* child : grid->childItems()) {
+                if (child->objectName() == QLatin1String("sectionButton")) {
+                    buttons << child;
+                }
             }
         }
-        QVERIFY(buttons.size() >= 6);
+        return buttons;
+    };
+    const auto texts = [](const QList<QQuickItem*>& buttons) {
+        QStringList out;
+        for (QQuickItem* b : buttons) {
+            out << b->property("text").toString();
+        }
+        return out;
+    };
+    // Row 1 holds only displays, row 2 never one; together they hold every button.
+    const QStringList row1 = texts(buttonsOf("panelRow1"));
+    const QStringList row2 = texts(buttonsOf("panelRow2"));
+    QVERIFY2(row1.contains(QStringLiteral("Detail")) && row1.contains(QStringLiteral("S-Plot")),
+             qPrintable(row1.join(QLatin1Char(','))));
+    for (const QString& text : row1) {
+        QVERIFY2(QStringList({"Beacon sync", "Detail", "MM beacon", "S-Plot"}).contains(text), qPrintable(text));
+    }
+    for (const char* text : {"Audio", "Memory", "Recording", "Tune", "Voice-Keyer"}) {
+        QVERIFY2(row2.contains(QString::fromLatin1(text)), text);
+    }
+    for (const char* heading : {"panelRow1Heading", "panelRow2Heading"}) {
+        QQuickItem* label = findItem(window->contentItem(), QString::fromLatin1(heading));
+        QVERIFY2(label != nullptr, heading);
+    }
+    // Translated ("Panel-Reihe 1", "Panel row 1" …), the number stays.
+    QVERIFY(findItem(window->contentItem(), QStringLiteral("panelRow1Heading"))->property("text").toString().endsWith(u'1'));
+    QVERIFY(findItem(window->contentItem(), QStringLiteral("panelRow2Heading"))->property("text").toString().endsWith(u'2'));
+    for (const char* row : {"panelRow1", "panelRow2"}) {
+        QList<QQuickItem*> buttons = buttonsOf(row);
+        QVERIFY2(!buttons.isEmpty(), row);
         std::sort(buttons.begin(), buttons.end(),
                   [](QQuickItem* a, QQuickItem* b) { return a->y() != b->y() ? a->y() < b->y() : a->x() < b->x(); });
         QStringList labels;
@@ -646,6 +677,58 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
         std::sort(sorted.begin(), sorted.end(),
                   [](const QString& a, const QString& b) { return QString::localeAwareCompare(a, b) < 0; });
         QCOMPARE(labels, sorted);
+    }
+    // Settings > Darstellung, "Nur ein Panel zugleich": off (default) any number of
+    // row 2 panels stay open; on, opening one closes the other, and switching it on
+    // with two open keeps the topmost. Row 1 is not affected.
+    {
+        auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+        QVERIFY(theme);
+        auto* store = theme->property("store").value<QObject*>();
+        QVERIFY(store);
+        QCOMPARE(store->property("panelRow2Exclusive").toBool(), false);
+        const auto button = [&](const char* text) -> QQuickItem* {
+            for (const char* row : {"panelRow1", "panelRow2"}) {
+                for (QQuickItem* b : buttonsOf(row)) {
+                    if (b->property("text").toString() == QLatin1String(text)) {
+                        return b;
+                    }
+                }
+            }
+            return nullptr;
+        };
+        const auto on = [&](const char* text) { return button(text)->property("checked").toBool(); };
+        const auto click = [&](const char* text) { QVERIFY(QMetaObject::invokeMethod(button(text), "clicked")); };
+        QVERIFY(button("Audio") && button("Memory") && button("Tune") && button("Detail"));
+        const bool audioWas = on("Audio"), memoryWas = on("Memory"), tuneWas = on("Tune"), detailWas = on("Detail");
+        // Start with all closed.
+        for (const char* text : {"Audio", "Memory", "Tune", "Detail"}) {
+            if (on(text)) {
+                click(text);
+            }
+        }
+        click("Audio");
+        click("Memory");
+        QTRY_VERIFY(on("Audio") && on("Memory"));
+        QVERIFY(store->setProperty("panelRow2Exclusive", true));
+        QTRY_VERIFY(on("Audio") && !on("Memory")); // Audio stands above Memory
+        click("Detail");
+        click("Tune");
+        QTRY_VERIFY(on("Tune") && !on("Audio") && !on("Memory"));
+        QVERIFY(on("Detail")); // row 1 is not affected
+        click("Tune");
+        QTRY_VERIFY(!on("Tune")); // a second click still closes it
+        QVERIFY(store->setProperty("panelRow2Exclusive", false));
+        click("Audio");
+        click("Memory");
+        QTRY_VERIFY(on("Audio") && on("Memory"));
+        // As before.
+        for (const auto& [text, was] : {std::pair{"Audio", audioWas}, std::pair{"Memory", memoryWas},
+                                        std::pair{"Tune", tuneWas}, std::pair{"Detail", detailWas}}) {
+            if (on(text) != was) {
+                click(text);
+            }
+        }
     }
 }
 

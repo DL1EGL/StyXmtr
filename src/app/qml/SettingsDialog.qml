@@ -680,6 +680,17 @@ ApplicationWindow {
                         onToggled: Theme.store.fullScreen = checked
                     }
                 }
+                // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).
+                HintRow {
+                    hint: qsTr("Ist der Haken gesetzt, zeigt Panel-Reihe 2 (Audio bis Voice-Keyer) immer nur ein Panel: Ein Klick auf einen anderen Knopf schließt das offene. Ohne Haken lassen sich beliebig viele zugleich öffnen.")
+                    Label { text: qsTr("Panel-Reihe 2"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "panelRow2ExclusiveBox"
+                        text: qsTr("Nur ein Panel zugleich")
+                        checked: Theme.store.panelRow2Exclusive
+                        onToggled: Theme.store.panelRow2Exclusive = checked
+                    }
+                }
                 // Which modes the Mode menu offers.
                     HintRow {
                         hint: qsTr("Abgewählte Betriebsarten fehlen nur im Menü Mode über dem VFO. Im Reiter Mode unter Gerät bedienen, über MIDI und über rigctld bleiben sie erreichbar.")

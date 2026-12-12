@@ -56,6 +56,9 @@ QtObject {
         property int layout: 1
         // Full screen: without frame and taskbar.
         property bool fullScreen: false
+        // Panel-Reihe 2 like radio buttons: opening one closes the others
+        // (requested by the author, 12 Dec 2026; off = any number at once).
+        property bool panelRow2Exclusive: false
     }
     readonly property var hiddenModes: store.hiddenModes === "" ? [] : store.hiddenModes.split(",")
     function setModeShown(mode, shown) {

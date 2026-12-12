@@ -263,9 +263,12 @@ alterar a potência máxima durante uma emissão, o StyXmtr volta a ligar-se ass
 que a emissão termina.
 
 O botão grande **PTT** alterna entre receção e emissão e fica vermelho
-enquanto emite. Por baixo estão os botões das secções, por ordem alfabética.
-Um clique abre uma secção, um segundo clique fecha-a.
-Na disposição 2 ficam antes como barra por cima das secções (ponto 4.5).
+enquanto emite. Por baixo estão os botões das secções, em dois grupos com
+título próprio e, dentro de cada um, por ordem alfabética. A **fila de painéis
+1** reúne as visualizações Beacon sync, Detail, MM beacon e S-Plot, a **fila de
+painéis 2** tudo o que vai de Audio a Voice-Keyer. Um clique abre uma secção,
+um segundo clique fecha-a. Na disposição 2 as duas filas ficam antes como
+barras por cima das secções (ponto 4.5).
 
 Todos os botões e os valores das listas da janela principal são iguais em
 todas as línguas, em inglês. Um colega com o StyXmtr em francês vê os mesmos
@@ -344,7 +347,9 @@ extremidade direita, o botão *Settings* abre as definições.
 | Tune | Tune | ajuda de sintonia | 7.1 |
 | Voice-Keyer | Voice-Keyer | oito memórias de voz | 7.5 |
 
-Sinc. farol e Farol MM só aparecem enquanto o StyXmtr trabalha no QO-100, e
+Sinc. farol, Detalhe, Farol MM e Gráfico do S-meter formam a **fila de painéis
+1**, todas as outras a **fila de painéis 2**. Sinc. farol e Farol MM só
+aparecem enquanto o StyXmtr trabalha no QO-100, e
 FreeDV só com a biblioteca RADE. O StyXmtr lembra-se de que secções estavam
 abertas.
 
@@ -359,22 +364,24 @@ a sua secção sozinho, quantas quiser ao mesmo tempo.
 
 **Disposição 2** divide a zona por baixo da cascata em duas partes:
 
-* **Em cima as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do
+* **Em cima a fila de painéis 1, as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do
   S-meter. Só se vê uma de cada vez. Um clique noutro botão muda a
   visualização, um segundo clique no mesmo fecha-a. As quatro têm a mesma
   altura, por isso nada salta ao mudar.
-* **Por baixo os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
-  Transmissão, Tune e Voice-Keyer, quantos quiser ao mesmo tempo. Esta parte
+* **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
+  Transmissão, Tune e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
+  **Só um painel de cada vez** no capítulo 10). Esta parte
   preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
   parada. Cada secção tem só a altura de que o seu conteúdo precisa.
 
 Na disposição 2 os botões não ficam por baixo do PTT, mas como barra logo por
-cima da sua parte. Assim a cascata e a visualização ficam paradas enquanto
+cima da sua parte. Cada barra começa com o nome da sua fila. Assim a cascata e
+a visualização ficam paradas enquanto
 percorre os comandos.
 
 Se a janela for baixa demais para isso, cresce sozinha. Ao abrir em cima uma
 vista, o StyXmtr estica a janela para baixo até caberem a vista, a barra de
-botões de Audio a Voice-Keyer e uma parte dos comandos por baixo. Ao abrir em
+botões da fila de painéis 2 e uma parte dos comandos por baixo. Ao abrir em
 baixo uma área, a janela fica alta o suficiente para a mostrar inteira. Nunca
 ocupa mais do que a altura do ecrã e não volta a encolher quando fecha algo.
 Maximizada ou em ecrã inteiro, o tamanho fica como está.
@@ -1528,14 +1535,22 @@ liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sa
 inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado, junto a **Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
 
+Com **Fila de painéis 2: Só um painel de cada vez** os botões de Audio a
+Voice-Keyer comportam-se como as teclas de estação de um rádio antigo: ao
+carregar num, o anterior salta. Assim só fica aberto um painel desta fila de
+cada vez, e um segundo clique no mesmo botão fecha-o. Vale nas duas
+disposições e também para MIDI e a consola. De fábrica a caixa está
+desmarcada, e então pode abrir quantos quiser. Se a marcar com vários abertos,
+fica aberto o de cima. A fila de painéis 1 não é afetada.
+
 **Disposição** define o aspeto da coluna à direita da cascata.
 *Clássica* mostra tudo empilhado, como até agora; é o valor de fábrica. Com
 *Grupos* cada parte recebe um título com ▾ ou ▸: Instrumentos, Band/Mode,
 Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de
 AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o grupo
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
-lembra-se de quais grupos estão abertos. Os botões das áreas por baixo ficam
-sempre visíveis.
+lembra-se de quais grupos estão abertos. As duas filas de painéis por baixo
+ficam sempre visíveis.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

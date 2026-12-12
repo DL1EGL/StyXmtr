@@ -276,9 +276,12 @@ y lisez la puissance maximale en dBm. Si vous modifiez la puissance maximale
 pendant une émission, StyXmtr se reconnecte dès que l'émission est terminée.
 
 Le grand bouton **PTT** bascule entre réception et émission et devient rouge
-pendant l'émission. En dessous se trouvent les boutons des sections, triés
-par ordre alphabétique. Un clic ouvre une section, un second la referme.
-Dans la disposition 2, ils se trouvent à la place en barre au-dessus des sections (paragraphe 4.5).
+pendant l'émission. En dessous se trouvent les boutons des sections, en deux
+groupes avec chacun son titre, triés par ordre alphabétique à l'intérieur. La
+**rangée de panneaux 1** regroupe les affichages Beacon sync, Detail, MM beacon
+et S-Plot, la **rangée de panneaux 2** tout ce qui va d'Audio à Voice-Keyer. Un
+clic ouvre une section, un second la referme. Dans la disposition 2, les deux
+rangées se trouvent à la place en barres au-dessus des sections (paragraphe 4.5).
 
 Tous les boutons et les valeurs des listes de la fenêtre principale sont les
 mêmes dans toutes les langues, en anglais. Un ami qui utilise StyXmtr en
@@ -363,8 +366,9 @@ messages d'erreur. Tout à droite, le bouton *Settings* ouvre les paramètres.
 | Tune | Tune | aide au réglage | 7.1 |
 | Voice-Keyer | Voice-Keyer | huit mémoires vocales | 7.5 |
 
-Synchro balise et Balise MM n'apparaissent que lorsque StyXmtr travaille sur
-QO-100, FreeDV seulement avec la bibliothèque RADE. StyXmtr retient quelles
+Synchro balise, Détail, Balise MM et Courbe du S-mètre forment la **rangée de
+panneaux 1**, toutes les autres la **rangée de panneaux 2**. Synchro balise et
+Balise MM n'apparaissent que lorsque StyXmtr travaille sur QO-100, FreeDV seulement avec la bibliothèque RADE. StyXmtr retient quelles
 sections étaient ouvertes.
 
 ### 4.5 Deux dispositions
@@ -378,23 +382,25 @@ sous les autres, et toute la fenêtre défile. Chaque bouton sous PTT allume et
 
 **Disposition 2** partage la zone sous la cascade en deux parties :
 
-* **En haut les affichages :** Synchro balise, Détail, Balise MM et Courbe du
+* **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du
   S-mètre. Un seul est visible à la fois. Un clic sur un autre bouton change
   d'affichage, un second clic sur le même le ferme. Les quatre ont la même
   hauteur, rien ne saute quand vous changez.
-* **En dessous les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
-  Émission, Tune et Voice-Keyer, autant à la fois que vous voulez. Cette
+* **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
+  Émission, Tune et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
+  voir **Un seul panneau à la fois** au chapitre 10). Cette
   partie remplit le reste de la fenêtre et défile seule. Sa barre de boutons
   reste en place. Chaque section n'est haute que de ce dont son contenu a
   besoin.
 
 Dans la disposition 2, les boutons ne sont pas sous PTT mais en barre juste
-au-dessus de leur partie. La cascade et l'affichage restent ainsi en place
+au-dessus de leur partie. Chaque barre commence par le nom de sa rangée. La
+cascade et l'affichage restent ainsi en place
 pendant que vous parcourez les commandes.
 
 Si la fenêtre est trop basse pour cela, elle s'agrandit d'elle-même. Quand
 vous ouvrez un affichage en haut, StyXmtr étire la fenêtre vers le bas jusqu'à
-ce que l'affichage, la barre de boutons Audio à Voice-Keyer et une partie des
+ce que l'affichage, la barre de boutons de la rangée de panneaux 2 et une partie des
 commandes en dessous y tiennent. Quand vous ouvrez une zone en bas, la fenêtre
 devient assez haute pour la montrer en entier. Elle ne dépasse jamais la
 hauteur de l'écran et ne rapetisse pas quand vous fermez quelque chose.
@@ -1617,6 +1623,15 @@ l'active et le désactive à tout moment, et la case suit. **Échap** quitte aus
 n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état, à côté de **Settings**. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.
 
+Avec **Rangée de panneaux 2 : Un seul panneau à la fois**, les boutons d'Audio
+à Voice-Keyer se comportent comme les touches de station d'un vieux poste de
+radio : en enfonçant l'une, la précédente ressort. Un seul panneau de cette
+rangée est donc ouvert à la fois, et un second clic sur le même bouton le
+ferme. Cela vaut dans les deux dispositions, ainsi que pour le MIDI et la
+console. D'usine, la case est décochée, et l'on peut alors en ouvrir autant
+qu'on veut. Si vous la cochez alors que plusieurs sont ouverts, celui du haut
+reste ouvert. La rangée de panneaux 1 n'est pas concernée.
+
 **Disposition** détermine l'aspect de la colonne à droite de la
 cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage
 d'usine. Avec *Groupes*, chaque partie reçoit un titre avec ▾ ou ▸ :
@@ -1624,7 +1639,7 @@ Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréque
 jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à
 PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
 dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
-ouverts. Les boutons des zones en dessous restent toujours visibles.
+ouverts. Les deux rangées de panneaux en dessous restent toujours visibles.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

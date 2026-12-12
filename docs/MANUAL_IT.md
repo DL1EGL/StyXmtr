@@ -270,9 +270,12 @@ destra si legge lì la potenza massima in dBm. Se cambia la potenza massima
 durante una trasmissione, StyXmtr si ricollega appena la trasmissione è finita.
 
 Il grande pulsante **PTT** commuta tra ricezione e trasmissione e diventa
-rosso mentre trasmette. Sotto si trovano i pulsanti delle sezioni, in ordine
-alfabetico. Un clic apre una sezione, un secondo clic la chiude.
-Nel layout 2 stanno invece come barra sopra le sezioni (paragrafo 4.5).
+rosso mentre trasmette. Sotto si trovano i pulsanti delle sezioni, in due
+gruppi con un proprio titolo e all'interno in ordine alfabetico. La **fila di
+pannelli 1** raccoglie le visualizzazioni Beacon sync, Detail, MM beacon e
+S-Plot, la **fila di pannelli 2** tutto ciò che va da Audio a Voice-Keyer. Un
+clic apre una sezione, un secondo clic la chiude. Nel layout 2 le due file
+stanno invece come barre sopra le sezioni (paragrafo 4.5).
 
 Tutti i pulsanti e i valori degli elenchi della finestra principale sono
 uguali in ogni lingua, in inglese. Un amico che usa StyXmtr in francese vede
@@ -355,7 +358,9 @@ All'estremità destra il pulsante *Settings* apre le impostazioni.
 | Tune | Tune | aiuto all'accordo | 7.1 |
 | Voice-Keyer | Voice-Keyer | otto memorie vocali | 7.5 |
 
-Sinc. faro e Beacon MM compaiono solo mentre StyXmtr lavora su QO-100,
+Sinc. faro, Dettaglio, Beacon MM e Grafico S-meter formano la **fila di
+pannelli 1**, tutte le altre la **fila di pannelli 2**. Sinc. faro e Beacon MM
+compaiono solo mentre StyXmtr lavora su QO-100,
 FreeDV solo con la libreria RADE. StyXmtr ricorda quali sezioni erano aperte.
 
 ### 4.5 Due layout
@@ -369,22 +374,23 @@ sezione da solo, quante ne vuole insieme.
 
 **Layout 2** divide l'area sotto la cascata in due parti:
 
-* **In alto le visualizzazioni:** Sinc. faro, Dettaglio, Beacon MM e Grafico
+* **In alto la fila di pannelli 1, le visualizzazioni:** Sinc. faro, Dettaglio, Beacon MM e Grafico
   S-meter. Se ne vede sempre una sola. Un clic su un altro pulsante cambia
   visualizzazione, un secondo clic sullo stesso la chiude. Tutte e quattro
   hanno la stessa altezza, così nulla salta quando cambia.
-* **Sotto i comandi:** Audio, Bandscope, Ricezione, FreeDV, Memory, Recording,
-  Trasmissione, Tune e Voice-Keyer, quanti ne vuole insieme. Questa parte
+* **Sotto la fila di pannelli 2, i comandi:** Audio, Bandscope, Ricezione, FreeDV, Memory, Recording,
+  Trasmissione, Tune e Voice-Keyer, quanti ne vuole insieme (o uno solo, vedi
+  **Un solo pannello alla volta** nel capitolo 10). Questa parte
   riempie il resto della finestra e scorre da sola. La sua barra di pulsanti
   resta ferma. Ogni sezione è alta solo quanto serve al suo contenuto.
 
 Nel layout 2 i pulsanti non stanno sotto PTT, ma come barra subito sopra la
-loro parte. Così cascata e visualizzazione restano ferme mentre scorre i
-comandi.
+loro parte. Ogni barra inizia con il nome della sua fila. Così cascata e
+visualizzazione restano ferme mentre scorre i comandi.
 
 Se la finestra è troppo bassa, cresce da sola. Quando aprite in alto una
 visualizzazione, StyXmtr allunga la finestra verso il basso finché ci stanno
-la visualizzazione, la barra dei pulsanti da Audio a Voice-Keyer e una parte
+la visualizzazione, la barra dei pulsanti della fila di pannelli 2 e una parte
 dei comandi sotto. Quando aprite in basso un'area, la finestra diventa alta
 abbastanza da mostrarla per intero. Non supera mai l'altezza dello schermo e
 non si rimpicciolisce quando chiudete qualcosa. Ingrandita o a schermo intero
@@ -1555,13 +1561,22 @@ Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destr
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
 cade il PTT.
 
+Con **Fila di pannelli 2: Un solo pannello alla volta** i pulsanti da Audio a
+Voice-Keyer si comportano come i tasti delle stazioni di una vecchia radio:
+premendone uno, il precedente salta fuori. Di questa fila è quindi aperto un
+solo pannello alla volta, e un secondo clic sullo stesso pulsante lo chiude.
+Vale in entrambi i layout e anche per MIDI e la console. Di fabbrica la casella
+non è spuntata, e allora se ne possono aprire quanti si vuole. Se la spunta con
+più pannelli aperti, resta aperto quello più in alto. La fila di pannelli 1 non
+ne è toccata.
+
 **Disposizione** stabilisce l'aspetto della colonna a destra della
 cascata. *Classica* mostra tutto impilato, come prima; è l'impostazione di
 fabbrica. Con *Gruppi* ogni parte riceve un titolo con ▾ o ▸: Strumenti,
 Band/Mode, Ricezione (da Filter a SQL), VFO (dall'inserimento della frequenza ad
 Auto-RIT), Audio (da AF-Set 1 a Mic Mute) e Transmit (da VOX a PTT). Un clic sul
 titolo chiude il gruppo o lo riapre, così nascondete ciò che al momento non vi
-serve. StyXmtr ricorda quali gruppi sono aperti. I pulsanti delle aree sotto
+serve. StyXmtr ricorda quali gruppi sono aperti. Le due file di pannelli sotto
 restano sempre visibili.
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)

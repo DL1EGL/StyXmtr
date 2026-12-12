@@ -267,9 +267,12 @@ rechts, sehen Sie dort die Höchstleistung in dBm. Ändern Sie die Höchstleistu
 während einer Sendung, verbindet StyXmtr neu, sobald die Sendung vorbei ist.
 
 Der große Knopf **PTT** schaltet zwischen Empfang und Senden um und leuchtet
-beim Senden rot. Unter ihm sitzen die Knöpfe für die Bereiche, alphabetisch
-sortiert. Ein Klick klappt einen Bereich auf, ein zweiter wieder zu.
-In Layout 2 stehen sie stattdessen als Leiste über den Bereichen (Abschnitt 4.5).
+beim Senden rot. Unter ihm sitzen die Knöpfe für die Bereiche, in zwei Gruppen
+mit eigener Überschrift und darin alphabetisch sortiert. **Panel-Reihe 1**
+enthält die Anzeigen Beacon sync, Detail, MM beacon und S-Plot,
+**Panel-Reihe 2** alles von Audio bis Voice-Keyer. Ein Klick klappt einen
+Bereich auf, ein zweiter wieder zu. In Layout 2 stehen die beiden Reihen
+stattdessen als Leisten über den Bereichen (Abschnitt 4.5).
 
 Alle Knöpfe und die Werte in den Auswahllisten des Hauptfensters heißen in
 jeder Sprache gleich, auf Englisch. Ein Funkfreund mit französischem StyXmtr
@@ -351,9 +354,10 @@ der Zustand der Bake und Fehlermeldungen. Ganz rechts öffnet der Knopf
 | Tune | Tune | Abstimmhilfe | 7.1 |
 | Voice-Keyer | Voice-Keyer | acht Sprachspeicher | 7.5 |
 
-Baken-Sync. und MM-Bake erscheinen nur, wenn StyXmtr auf QO-100 arbeitet,
-FreeDV nur mit der RADE-Bibliothek. StyXmtr merkt sich, welche Bereiche offen
-waren.
+Baken-Sync., Detail, MM-Bake und S-Plot bilden die **Panel-Reihe 1**, alle
+anderen die **Panel-Reihe 2**. Baken-Sync. und MM-Bake erscheinen nur, wenn
+StyXmtr auf QO-100 arbeitet, FreeDV nur mit der RADE-Bibliothek. StyXmtr merkt
+sich, welche Bereiche offen waren.
 
 ### 4.5 Zwei Layouts
 
@@ -366,22 +370,23 @@ ein und aus, beliebig viele zugleich.
 
 **Layout 2** teilt die Fläche unter dem Wasserfall in zwei Teile:
 
-* **Oben die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Davon ist
+* **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Davon ist
   immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die
   Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind gleich
   hoch, damit beim Wechseln nichts springt.
-* **Darunter die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
-  Senden, Tune und Voice-Keyer, beliebig viele zugleich. Dieser Teil füllt
+* **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
+  Senden, Tune und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
+  **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
   den Rest des Fensters und rollt für sich. Seine Knopfleiste bleibt dabei
   stehen. Jeder Bereich darin ist nur so hoch, wie sein Inhalt es braucht.
 
 In Layout 2 sitzen die Knöpfe nicht unter PTT, sondern als Leiste direkt über
-dem jeweiligen Teil. So bleiben Wasserfall und Anzeige stehen, während Sie in
-der Bedienung blättern.
+dem jeweiligen Teil. Jede Leiste beginnt mit dem Namen ihrer Reihe. So bleiben
+Wasserfall und Anzeige stehen, während Sie in der Bedienung blättern.
 
 Ist das Fenster dafür zu niedrig, wächst es von selbst. Öffnen Sie oben eine
 Anzeige, zieht StyXmtr das Fenster so weit nach unten, dass die Anzeige, die
-Knopfleiste Audio bis Voice-Keyer und ein Stück der Bedienung darunter
+Knopfleiste der Panel-Reihe 2 und ein Stück der Bedienung darunter
 hineinpassen. Öffnen Sie unten einen Bereich, wird das Fenster so hoch, dass
 er ganz zu sehen ist. Mehr als die Bildschirmhöhe nimmt es sich nicht, und
 beim Schließen wird es nicht wieder kleiner. Maximiert oder im Vollbild
@@ -1560,6 +1565,14 @@ schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vo
 Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
+Mit **Panel-Reihe 2: Nur ein Panel zugleich** verhalten sich die Knöpfe von
+Audio bis Voice-Keyer wie die Stationstasten eines alten Radios: Drücken Sie
+einen, springt der vorige heraus. Es ist also immer nur ein Panel dieser Reihe
+offen, ein zweiter Klick auf denselben Knopf schließt es. Das gilt in beiden
+Layouts und auch für MIDI und die Konsole. Ab Werk ist der Haken aus, dann
+lassen sich beliebig viele zugleich öffnen. Setzen Sie ihn, während mehrere
+offen sind, bleibt das oberste offen. Panel-Reihe 1 ist davon nicht betroffen.
+
 **Aufteilung** legt fest, wie die Spalte rechts neben dem Wasserfall
 aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk
 eingestellt. Bei *Gruppen* bekommt jeder Teil eine Überschrift mit ▾ oder ▸:
@@ -1567,7 +1580,7 @@ Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis
 Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
 auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
-Die Knöpfe für die Bereiche darunter bleiben immer sichtbar.
+Die beiden Panel-Reihen darunter bleiben immer sichtbar.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

@@ -140,10 +140,12 @@ void TstApp::layoutTwo() {
     // each other.
     {
         const auto layout1Button = [&](const QString& text) -> QQuickItem* {
-            for (QQuickItem* child : item("sectionButtons")->childItems()) {
-                if (child->objectName() == QLatin1String("sectionButton") &&
-                    child->property("text").toString() == text) {
-                    return child;
+            for (const char* row : {"panelRow1", "panelRow2"}) {
+                for (QQuickItem* child : item(row)->childItems()) {
+                    if (child->objectName() == QLatin1String("sectionButton") &&
+                        child->property("text").toString() == text) {
+                        return child;
+                    }
                 }
             }
             return nullptr;
@@ -224,6 +226,14 @@ void TstApp::layoutTwo() {
     QVERIFY(findItem(sidebar, QStringLiteral("area1Button_detail")) == nullptr);
     QVERIFY(findItem(sidebar, QStringLiteral("area2Button_rxPanel")) == nullptr);
     QVERIFY(item("area1Buttons")->isVisible() && item("area2Buttons")->isVisible());
+    // Each bar starts with the name of its panel row, left of the first button.
+    for (const auto& [title, first] : {std::pair{"area1ButtonsTitle", "area1Button_beacon"},
+                                      std::pair{"area2ButtonsTitle", "area2Button_audioPanel"}}) {
+        QQuickItem* label = item(title);
+        QVERIFY2(label && label->isVisible(), title);
+        QVERIFY2(label->mapToScene(QPointF(0, 0)).x() < item(first)->mapToScene(QPointF(0, 0)).x(), title);
+        QCOMPARE(qRound(label->height()), qRound(item(first)->height()));
+    }
     // The button bar of area 2 does not scroll: it lies above the scroll area.
     QTRY_VERIFY(item("area2Buttons")->mapToScene(QPointF(0, 0)).y() < item("area2")->mapToScene(QPointF(0, 0)).y());
 

@@ -738,12 +738,61 @@ ApplicationWindow {
             onNaturalHeightChanged: if (areaSection.equalHeight) window.noteArea1Height(areaSection.item.key, naturalHeight)
         }
     }
-    // The button bar above an area in layout 2: divider, then the buttons side
-    // by side; in a narrow window the row wraps.
+    // The two panel rows (requested by the author, 12 Dec 2026): row 1 the
+    // displays (area 1 of layout 2), row 2 the controls (area 2). In layout 1
+    // under their headings in the sidebar, in layout 2 at the start of each bar.
+    readonly property var panelRow1Keys: ["beacon", "beaconPanel", "detail", "mmbeacon", "mmPanel", "sMeter"]
+    readonly property string panelRow1Title: qsTr("Panel-Reihe 1")
+    readonly property string panelRow2Title: qsTr("Panel-Reihe 2")
+    // The buttons of one panel row in the sidebar (layout 1): two equal columns.
+    component SectionButtonGrid: GridLayout {
+        id: sectionGrid
+        required property var items
+        Layout.fillWidth: true
+        columns: 2
+        columnSpacing: 6
+        rowSpacing: 6 // like the buttons above
+        Repeater {
+            model: sectionGrid.items
+            delegate: Button {
+                required property var modelData
+                readonly property bool isTab: modelData.key.startsWith("tab:")
+                readonly property string tabKey: isTab ? modelData.key.substring(4) : ""
+                objectName: "sectionButton"
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+                text: modelData.button
+                font.pixelSize: 12
+                icon.source: window.sectionIcon(modelData.key)
+                icon.width: 16
+                icon.height: 16
+                icon.color: palette.buttonText
+                checkable: true
+                checked: isTab ? (uiState.rigControls && rigControls.shown === tabKey)
+                               : !!uiState[modelData.key]
+                highlighted: checked
+                onClicked: {
+                    if (isTab) {
+                        if (uiState.rigControls && rigControls.shown === tabKey) {
+                            uiState.rigControls = false
+                        } else {
+                            uiState.tab = tabKey
+                            uiState.rigControls = true
+                        }
+                    } else {
+                        window.setPanelShown(modelData.key, !uiState[modelData.key])
+                    }
+                }
+            }
+        }
+    }
+    // The button bar above an area in layout 2: divider, then the title of the
+    // panel row and the buttons side by side; in a narrow window the row wraps.
     component AreaButtons: ColumnLayout {
         id: areaButtons
         required property var items
         required property string prefix
+        required property string title
         // Area 1: at most one on; area 2: each independent.
         required property bool exclusive
         // A line below the buttons too (area 2).
@@ -760,7 +809,18 @@ ApplicationWindow {
             Layout.topMargin: 6
             Layout.bottomMargin: 2
             spacing: 6
+            // The name of the panel row, as high as the buttons and centred on them.
+            Label {
+                objectName: areaButtons.objectName + "Title"
+                height: barRepeater.count > 0 && barRepeater.itemAt(0) ? barRepeater.itemAt(0).height : implicitHeight
+                verticalAlignment: Text.AlignVCenter
+                rightPadding: 6
+                text: areaButtons.title
+                color: Theme.dim
+                font.bold: true
+            }
             Repeater {
+                id: barRepeater
                 model: areaButtons.items
                 delegate: Button {
                     required property var modelData
@@ -779,7 +839,7 @@ ApplicationWindow {
                         if (areaButtons.exclusive)
                             uiState.area1 = uiState.area1 === modelData.key ? "" : modelData.key
                         else {
-                            uiState[modelData.key] = !uiState[modelData.key]
+                            window.setPanelShown(modelData.key, !uiState[modelData.key])
                             if (uiState[modelData.key])
                                 window.requestFit(modelData.key)
                         }
@@ -820,7 +880,26 @@ ApplicationWindow {
             else if (uiState.area1 === key)
                 uiState.area1 = ""
         } else {
+            // Panel-Reihe 2 like radio buttons (Settings > Darstellung): opening one
+            // closes the others, whether by button, MIDI or console.
+            if (on && Theme.store.panelRow2Exclusive && sectionKeys.indexOf(key) >= 0) {
+                for (const k of sectionKeys) {
+                    if (k !== key && uiState[k])
+                        uiState[k] = false
+                }
+            }
             uiState[layout1Panels[key] !== undefined ? layout1Panels[key] : key] = on
+        }
+    }
+    // Switched on with several open: the topmost one stays.
+    Connections {
+        target: Theme.store
+        function onPanelRow2ExclusiveChanged() {
+            if (!Theme.store.panelRow2Exclusive)
+                return
+            const open = window.sectionKeys.filter(k => !!uiState[k])
+            for (const k of open.slice(1))
+                uiState[k] = false
         }
     }
     function cyclePanels(keys) {
@@ -1683,6 +1762,7 @@ ApplicationWindow {
                         objectName: "area1Buttons"
                         items: window.area1Items
                         prefix: "area1Button_"
+                        title: window.panelRow1Title
                         exclusive: true
                     }
                     Repeater {
@@ -1706,6 +1786,7 @@ ApplicationWindow {
                     Layout.topMargin: 6
                     items: window.area2Items
                     prefix: "area2Button_"
+                    title: window.panelRow2Title
                     exclusive: false
                     bottomLine: true
                 }
@@ -2338,57 +2419,47 @@ ApplicationWindow {
                     // In layout 2 the buttons are above the areas, nothing here.
                     Item { visible: !window.layout2; implicitHeight: window.halfGap }
                     // Areas and tabs as buttons: one click expands, a second one
-                    // collapses. A tab opens Gerät bedienen.
-                    GridLayout {
+                    // collapses. Two groups like the two button bars of layout 2
+                    // (requested by the author, 12 Dec 2026): Panel-Reihe 1 the
+                    // displays, Panel-Reihe 2 the controls, each under its heading.
+                    ColumnLayout {
+                        id: sectionButtonsColumn
                         objectName: "sectionButtons"
                         visible: !window.layout2
                         Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 6
-                        rowSpacing: 6 // like the buttons above
-                        Repeater {
-                            model: [
-                                { key: "detail", button: "Detail" },
-                                { key: "tune", button: "Tune" },
-                                { key: "audioPanel", button: "Audio" },
-                                { key: "memories", button: "Memory" },
-                                { key: "voiceKeyer", button: "Voice-Keyer" },
-                                { key: "recordingPanel", button: "Recording" },
-                                { key: "sMeter", button: "S-Plot" }
-                            ].concat(window.layout1TabItems.map(i => ({ key: i.key, button: i.button })))
-                                // Alphabetical, from left to right and then downwards;
-                                // the buttons are English in all languages.
-                                .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
-                            delegate: Button {
-                                required property var modelData
-                                readonly property bool isTab: modelData.key.startsWith("tab:")
-                                readonly property string tabKey: isTab ? modelData.key.substring(4) : ""
-                                objectName: "sectionButton"
-                                Layout.fillWidth: true
-                                Layout.preferredWidth: 1
-                                text: modelData.button
-                                font.pixelSize: 12
-                                icon.source: window.sectionIcon(modelData.key)
-                                icon.width: 16
-                                icon.height: 16
-                                icon.color: palette.buttonText
-                                checkable: true
-                                checked: isTab ? (uiState.rigControls && rigControls.shown === tabKey)
-                                               : !!uiState[modelData.key]
-                                highlighted: checked
-                                onClicked: {
-                                    if (isTab) {
-                                        if (uiState.rigControls && rigControls.shown === tabKey) {
-                                            uiState.rigControls = false
-                                        } else {
-                                            uiState.tab = tabKey
-                                            uiState.rigControls = true
-                                        }
-                                    } else {
-                                        uiState[modelData.key] = !uiState[modelData.key]
-                                    }
-                                }
-                            }
+                        spacing: 6 // like the buttons above
+                        readonly property var allItems: [
+                            { key: "detail", button: "Detail" },
+                            { key: "tune", button: "Tune" },
+                            { key: "audioPanel", button: "Audio" },
+                            { key: "memories", button: "Memory" },
+                            { key: "voiceKeyer", button: "Voice-Keyer" },
+                            { key: "recordingPanel", button: "Recording" },
+                            { key: "sMeter", button: "S-Plot" }
+                        ].concat(window.layout1TabItems.map(i => ({ key: i.key, button: i.button })))
+                            // Alphabetical, from left to right and then downwards;
+                            // the buttons are English in all languages.
+                            .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
+                        Label {
+                            objectName: "panelRow1Heading"
+                            text: window.panelRow1Title
+                            color: Theme.dim
+                            font.bold: true
+                        }
+                        SectionButtonGrid {
+                            objectName: "panelRow1"
+                            items: sectionButtonsColumn.allItems.filter(i => window.panelRow1Keys.includes(i.key))
+                        }
+                        Label {
+                            objectName: "panelRow2Heading"
+                            Layout.topMargin: 4 // 10 above a heading, as between the instrument groups
+                            text: window.panelRow2Title
+                            color: Theme.dim
+                            font.bold: true
+                        }
+                        SectionButtonGrid {
+                            objectName: "panelRow2"
+                            items: sectionButtonsColumn.allItems.filter(i => !window.panelRow1Keys.includes(i.key))
                         }
                     }
                 }

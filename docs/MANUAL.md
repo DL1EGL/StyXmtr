@@ -259,9 +259,12 @@ shows the maximum power in dBm. If you change the maximum power during a
 transmission, StyXmtr reconnects as soon as the transmission is over.
 
 The large **PTT** button switches between receive and transmit and turns red
-while you transmit. Below it sit the buttons for the sections, sorted
-alphabetically. One click opens a section, a second click closes it.
-In layout 2 they sit as a bar above the sections instead (section 4.5).
+while you transmit. Below it sit the buttons for the sections, in two groups
+with a heading each and sorted alphabetically within them. **Panel row 1**
+holds the displays Beacon sync, Detail, MM beacon and S-Plot, **panel row 2**
+everything from Audio to Voice-Keyer. One click opens a section, a second
+click closes it. In layout 2 the two rows sit as bars above the sections
+instead (section 4.5).
 
 All buttons and the values in the lists of the main window are the same in
 every language, in English. A friend running StyXmtr in French sees the same
@@ -340,8 +343,10 @@ far right you open the *Settings*.
 | Tune | tuning aid | 7.1 |
 | Voice-Keyer | eight voice memories | 7.5 |
 
-Beacon sync and MM beacon only appear while StyXmtr works on QO-100, FreeDV
-only with the RADE library. StyXmtr remembers which sections were open.
+Beacon sync, Detail, MM beacon and S-Plot form **panel row 1**, all others
+**panel row 2**. Beacon sync and MM beacon only appear while StyXmtr works on
+QO-100, FreeDV only with the RADE library. StyXmtr remembers which sections
+were open.
 
 ### 4.5 Two layouts
 
@@ -354,21 +359,23 @@ itself, as many at once as you like.
 
 **Layout 2** splits the area below the waterfall into two parts:
 
-* **The displays on top:** Beacon sync, Detail, MM beacon and S-Plot. Only
+* **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. Only
   one of them shows at a time. A click on another button switches the
   display, a second click on the same one closes it. All four are the same
   height, so nothing jumps when you switch.
-* **The controls below:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
-  Transmit, Tune and Voice-Keyer, as many at once as you like. This part fills
+* **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
+  Transmit, Tune and Voice-Keyer, as many at once as you like (or only one,
+  see **Only one panel at a time** in chapter 10). This part fills
   the rest of the window and scrolls on its own. Its button bar stays in
   place. Each section in it is only as tall as its content needs.
 
 In layout 2 the buttons do not sit below PTT but as a bar right above their
-part. So the waterfall and the display stay put while you browse the controls.
+part. Each bar starts with the name of its row. So the waterfall and the
+display stay put while you browse the controls.
 
 If the window is too short for this, it grows by itself. When you open a
 display at the top, StyXmtr stretches the window downwards until the display,
-the button bar Audio to Voice-Keyer and a part of the controls below it fit.
+the button bar of panel row 2 and a part of the controls below it fit.
 When you open an area at the bottom, the window gets tall enough to show it
 in full. It never takes more than the screen height, and it does not shrink
 again when you close something. Maximized or in full screen the size stays as
@@ -1513,13 +1520,21 @@ switches it on and off at any time, and the check box follows it. **Esc** leaves
 screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
+With **Panel row 2: Only one panel at a time** the buttons from Audio to
+Voice-Keyer behave like the station buttons of an old radio: press one and the
+previous one pops out. So only one panel of this row is open at a time, and a
+second click on the same button closes it. This applies in both layouts and to
+MIDI and the console as well. The tick is off by default, then any number can
+be open at once. If you set it while several are open, the topmost one stays
+open. Panel row 1 is not affected.
+
 **Arrangement** decides how the column to the right of the waterfall looks.
 *Classic* shows everything stacked, as before; that is the default. With
 *Groups* each part gets a heading with ▾ or ▸: Meters, Band/Mode, Receive
 (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic
 Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
-which groups are open. The buttons for the areas below always stay visible.
+which groups are open. The two panel rows below always stay visible.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

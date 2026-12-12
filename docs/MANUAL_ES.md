@@ -267,9 +267,12 @@ potencia máxima en dBm. Si cambia la potencia máxima durante una transmisión,
 StyXmtr se reconecta en cuanto termina la transmisión.
 
 El botón grande **PTT** cambia entre recepción y transmisión y se pone rojo
-mientras transmite. Debajo están los botones de las secciones, ordenados
-alfabéticamente. Un clic abre una sección y un segundo clic la cierra.
-En el diseño 2 están en cambio como barra encima de las secciones (apartado 4.5).
+mientras transmite. Debajo están los botones de las secciones, en dos grupos
+con su propio título y ordenados alfabéticamente dentro de cada uno. La **fila
+de paneles 1** reúne los indicadores Beacon sync, Detail, MM beacon y S-Plot;
+la **fila de paneles 2**, todo lo que va de Audio a Voice-Keyer. Un clic abre
+una sección y un segundo clic la cierra. En el diseño 2 las dos filas están en
+cambio como barras encima de las secciones (apartado 4.5).
 
 Todos los botones y los valores de las listas de la ventana principal son
 iguales en todos los idiomas, en inglés. Un colega con StyXmtr en francés ve
@@ -353,8 +356,10 @@ En el extremo derecho, el botón *Settings* abre los ajustes.
 | Tune | Tune | ayuda de sintonía | 7.1 |
 | Voice-Keyer | Voice-Keyer | ocho memorias de voz | 7.5 |
 
-Sinc. baliza y Baliza MM solo aparecen mientras StyXmtr trabaja en QO-100,
-FreeDV solo con la biblioteca RADE. StyXmtr recuerda qué secciones estaban
+Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter forman la **fila de
+paneles 1**; todas las demás, la **fila de paneles 2**. Sinc. baliza y Baliza MM
+solo aparecen mientras StyXmtr trabaja en QO-100, FreeDV solo con la biblioteca
+RADE. StyXmtr recuerda qué secciones estaban
 abiertas.
 
 ### 4.5 Dos diseños
@@ -367,22 +372,23 @@ sección por separado, tantas a la vez como quiera.
 
 **Diseño 2** divide la zona bajo la cascada en dos partes:
 
-* **Arriba los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del
+* **Arriba la fila de paneles 1, los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del
   S-meter. Solo se ve uno a la vez. Un clic en otro botón cambia el
   indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen la misma
   altura, así nada salta al cambiar.
-* **Debajo los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
-  Transmisión, Tune y Voice-Keyer, tantos a la vez como quiera. Esta parte
+* **Debajo la fila de paneles 2, los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
+  Transmisión, Tune y Voice-Keyer, tantos a la vez como quiera (o solo uno, vea
+  **Solo un panel a la vez** en el capítulo 10). Esta parte
   llena el resto de la ventana y se desplaza por sí sola. Su barra de botones
   se queda fija. Cada sección ocupa solo la altura que necesita su contenido.
 
 En el diseño 2 los botones no están bajo PTT, sino como barra justo encima de
-su parte. Así la cascada y el indicador se quedan quietos mientras recorre los
-controles.
+su parte. Cada barra empieza con el nombre de su fila. Así la cascada y el
+indicador se quedan quietos mientras recorre los controles.
 
 Si la ventana es demasiado baja para ello, crece sola. Al abrir arriba una
 vista, StyXmtr alarga la ventana hacia abajo hasta que caben la vista, la barra
-de botones de Audio a Voice-Keyer y una parte de los controles de debajo. Al
+de botones de la fila de paneles 2 y una parte de los controles de debajo. Al
 abrir abajo un área, la ventana se hace lo bastante alta para mostrarla
 entera. Nunca toma más que la altura de la pantalla, y no vuelve a encogerse
 al cerrar algo. Maximizada o a pantalla completa, el tamaño no cambia.
@@ -1560,14 +1566,22 @@ en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
 el PTT.
 
+Con **Fila de paneles 2: Solo un panel a la vez** los botones de Audio a
+Voice-Keyer se comportan como las teclas de emisora de una radio antigua: al
+pulsar uno, salta el anterior. Así solo hay un panel de esta fila abierto, y un
+segundo clic en el mismo botón lo cierra. Vale en los dos diseños y también
+para MIDI y la consola. De fábrica la casilla está desmarcada, y entonces se
+pueden abrir tantos como quiera. Si la marca con varios abiertos, se queda
+abierto el de más arriba. La fila de paneles 1 no se ve afectada.
+
 **Disposición** decide el aspecto de la columna a la derecha de la
 cascada. *Clásica* lo muestra todo apilado, como hasta ahora; es el valor de
 fábrica. Con *Grupos* cada parte recibe un título con ▾ o ▸: Medidores,
 Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta
 Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
-en ese momento. StyXmtr recuerda qué grupos están abiertos. Los botones de las
-áreas de debajo siguen siempre visibles.
+en ese momento. StyXmtr recuerda qué grupos están abiertos. Las dos filas de
+paneles de debajo siguen siempre visibles.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 
