@@ -14,9 +14,11 @@ ColumnLayout {
     readonly property var health: (radio.status || ({})).health || ({})
     readonly property var m: tx ? tx.meter : ({})
     spacing: 4
-    // Settings > Darstellung: "off" groups without names, "on" with names, "switch"
-    // shows the RX group while receiving and the TX group while transmitting.
-    readonly property string groups: Theme.store.instrumentGroups
+    // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
+    // group while receiving, the TX group while transmitting). Both apply together:
+    // when switching, the shown group keeps its name (requested by the author, 12 Dec 2026).
+    readonly property bool names: Theme.store.instrumentNames
+    readonly property bool switching: Theme.store.instrumentSwitch
     readonly property bool keyed: tx ? tx.ptt : false
     // VU meters: MIC for microphone or TX audio, AF for the receive audio.
     // 0 dB corresponds to -18 dBFS (reference level per EBU R68); 15
@@ -37,7 +39,7 @@ ColumnLayout {
     }
 
     // RX: AF, Pegel, S, S/N - TX: ALC, MIC, PO, PTT (only with the PTT timer on) -
-    // Status: Bake, FPGA, RF. With "switch" RX and TX share one place, as high as
+    // Status: Bake, FPGA, RF. When switching RX and TX share one place, as high as
     // the taller of the two, so nothing below jumps when the PTT switches.
     component GroupName: Label {
         color: Theme.dim
@@ -47,7 +49,7 @@ ColumnLayout {
     Item {
         objectName: "rxTxGroups"
         Layout.fillWidth: true
-        readonly property bool switching: root.groups === "switch"
+        readonly property bool switching: root.switching
         implicitHeight: switching ? Math.max(rxGroup.implicitHeight, txGroup.implicitHeight)
                                   : rxGroup.implicitHeight + root.spacing + txGroup.implicitHeight
         ColumnLayout {
@@ -58,7 +60,7 @@ ColumnLayout {
             // Hidden by opacity, not visible: the layout keeps its height.
             opacity: !parent.switching || !root.keyed ? 1 : 0
             enabled: opacity > 0
-            GroupName { visible: root.groups === "on"; text: "RX" }
+            GroupName { objectName: "groupNameRx"; visible: root.names; text: "RX" }
         Meter {
             objectName: "afMeter"
             label: "AF"
@@ -106,7 +108,7 @@ ColumnLayout {
             spacing: root.spacing
             opacity: !parent.switching || root.keyed ? 1 : 0
             enabled: opacity > 0
-            GroupName { visible: root.groups === "on"; text: "TX" }
+            GroupName { objectName: "groupNameTx"; visible: root.names; text: "TX" }
         Meter {
             label: "ALC"
             readonly property var m: root.m
@@ -172,7 +174,7 @@ ColumnLayout {
         }
         }
     }
-    GroupName { visible: root.groups === "on"; text: qsTr("Status") }
+    GroupName { objectName: "groupNameStatus"; visible: root.names; text: qsTr("Status") }
     RowLayout {
         objectName: "beaconRow"
         spacing: 6

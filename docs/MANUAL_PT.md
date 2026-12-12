@@ -306,11 +306,12 @@ nível de receção no filtro de canal, antes de a regulação atuar. **Farol**
 indica com um ponto colorido se a correção pelo farol está a funcionar.
 
 Em Definições > Aparência escolhe o aspeto dos instrumentos. **Instrumentos**
-define os grupos. *Nomes de grupo desligados* mostra todos os grupos sem
-título; é a definição de fábrica. *Nomes de grupo ligados* coloca RX, TX e
-Estado por cima, à esquerda. Com *Alternar grupo RX/TX* vê só RX na receção e
+tem duas caixas que pode marcar sozinhas ou juntas. De fábrica ambas estão
+desmarcadas e todos os grupos ficam sem título. *Nomes de grupo* coloca RX, TX
+e Estado por cima, à esquerda. Com *Alternar grupo RX/TX* vê só RX na receção e
 só TX na emissão; Estado fica sempre. O espaço tem a altura do maior dos dois
-grupos, para que nada salte por baixo. **Indicadores de nível** vale para
+grupos, para que nada salte por baixo. Com as duas caixas marcadas, o grupo
+visível mantém o seu nome. **Indicadores de nível** vale para
 todas as barras, incluindo o VU meter de Áudio. *Segmentos finos* divide todas as barras da mesma forma, em casas estreitas de 4 px. *Contínua* mostra as zonas de cor sem divisão como fundo, e um único traço acompanha o nível. **Inércia dos indicadores** acalma as
 barras. *Sem* mostra cada leitura de imediato; é a definição de fábrica.
 *Média* sobe de imediato e desce em cerca de 300 ms, mais ou menos como um VU
@@ -1513,8 +1514,8 @@ As caixas de seleção e as listas pendentes aplicam-se de imediato. Se alterou
 alguma desde que abriu a janela, o StyXmtr também pergunta ao fechar:
 *Aplicar* mantém a alteração, *Descartar* repõe o estado da abertura.
 
-Em **Aparência** escolhe o tema (escuro, claro ou como o sistema) e o idioma,
-que muda de imediato. Todos os números o seguem também, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
+Em **Aparência** escolhe em cima o idioma, que muda de imediato, e por baixo o
+tema (escuro, claro ou como o sistema). Todos os números seguem também o idioma, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
 Escolhe também que modos oferece a lista **Modo** na barra lateral. Os
 modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
 disponíveis. O modo atual fica sempre na lista.

@@ -302,12 +302,13 @@ represent, and everything below it is negative. **Level** shows the receive
 level in the channel filter, before the gain control steps in. **Beacon**
 shows with a coloured dot whether the beacon correction is working.
 
-Under Settings > Appearance you choose how the meters look. **Meters** sets
-the groups. *Group names off* shows all groups without a heading; that is the
-default. *Group names on* puts RX, TX and Status above them as headings on the
-left. With *Switch groups RX/TX* you see only RX while receiving and only TX
-while transmitting, and Status always stays. The space is as tall as the
-larger of the two groups, so nothing below jumps. **Level meters** applies to
+Under Settings > Appearance you choose how the meters look. **Meters** has
+two ticks that you can set alone or together. Both are off by default, and all
+groups stand without a heading. *Group names* puts RX, TX and Status above them
+as headings on the left. With *Switch groups RX/TX* you see only RX while
+receiving and only TX while transmitting, and Status always stays. The space is
+as tall as the larger of the two groups, so nothing below jumps. With both
+ticks set, the group on show keeps its name. **Level meters** applies to
 every bar, the VU meter in Audio included. *Fine segments* divides every bar alike, into narrow 4 px boxes. *Continuous* shows the colour zones undivided as a background, and a single line runs along with the level. **Level meter inertia** calms the bars.
 *None* shows every reading at once; that is the default. *Medium* rises at
 once and falls in about 300 ms, much like a VU meter. *Strong* rises in about
@@ -1499,8 +1500,8 @@ Checkboxes and drop-down lists take effect at once. If you changed one since
 opening the window, StyXmtr asks as well when you close it: *Apply* keeps the
 change, *Discard* restores the state from when you opened the window.
 
-Under **Appearance** you choose the design (dark, light or like the system)
-and the language, which changes immediately. All numbers follow it as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
+Under **Appearance** you first choose the language, which changes immediately,
+and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 You also decide which modes the **Mode** list in the side bar offers.
 Unchecked modes only disappear there; they stay available via MIDI and
 rigctld. The current mode always stays in the list.

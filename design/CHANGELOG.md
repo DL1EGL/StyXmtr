@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Instrumente als zwei Haken, Sprache vor Farbdesign
+
+- **Was**: Unter Einstellungen > Darstellung > Instrumente stehen statt der Auswahl „Gruppenname aus/an“, „Gruppenwechsel RX/TX“ zwei CheckBoxes: „Gruppenname“ und „Gruppenwechsel RX/TX“, beide ab Werk aus. Sind beide gesetzt, behält die gerade sichtbare Gruppe (RX oder TX) ihre Überschrift, Status auch; vorher blendete der Gruppenwechsel die Namen aus. Oben auf der Seite steht jetzt „Sprache“ vor „Farbdesign“; der Hinweis zum dunklen Wasserfall bleibt beim Farbdesign.
+- **Warum**: Wunsch des Nutzers, Namen und Gruppenwechsel zusammen nutzen zu können und die Sprache zuerst zu sehen. Vorhandene Komponenten (CheckBox wie „Vollbild“), kein neues Token.
+
 ## 12.12.2026: Auswahlfelder der Reihenfolge halb so breit
 
 - **Was**: Die sechs Auswahlfelder 1 bis 6 unter „Reihenfolge“ sind 60 px breit statt 120 px. Darin steht nur eine Ziffer und der Pfeil.

@@ -32,9 +32,12 @@ QtObject {
         // Darstellung): 0 = off, otherwise the step in Hz a click snaps to and
         // the pointer shows (1, 10, 100, 1000, 10000 or 100000).
         property int pointerStep: 1
-        // Instruments (Settings > Darstellung): group names "off", "on", or
-        // "switch" (RX group while receiving, TX group while transmitting).
-        property string instrumentGroups: "off"
+        // Instruments (Settings > Darstellung), two independent ticks (since 12 Dec
+        // 2026, before one choice off/on/switch, where switching hid the names):
+        // the group names RX, TX and Status as headings, and the RX group while
+        // receiving, the TX group while transmitting.
+        property bool instrumentNames: false
+        property bool instrumentSwitch: false
         // Right column: "classic" as before, or "groups" with headers to fold.
         property string sidebarStyle: "classic"
         // All level displays: "fine" boxes or "continuous"; inertia "off", "mid", "strong".

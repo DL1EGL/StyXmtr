@@ -515,23 +515,7 @@ ApplicationWindow {
                 ColumnLayout {
                     width: appearancePage.availableWidth
                     spacing: 8
-                    HintRow {
-                        hint: qsTr("Der Wasserfall bleibt in beiden Designs dunkel: Auf hellem Grund verschwinden schwache Signale.")
-                        Label { text: qsTr("Farbdesign"); color: Theme.text }
-                        ComboBox {
-                            objectName: "themeBox"
-                            implicitWidth: 200
-                            textRole: "text"
-                            valueRole: "value"
-                            model: [
-                                { value: "dunkel", text: qsTr("Dunkel") },
-                                { value: "hell", text: qsTr("Hell") },
-                                { value: "system", text: qsTr("Wie das System") }
-                            ]
-                            currentIndex: dialog.indexIn(model, Theme.choice)
-                            onActivated: Theme.choice = currentValue
-                        }
-                    }
+                    // Sprache first, then Farbdesign (requested by the author, 12 Dec 2026).
                     Label { text: qsTr("Sprache"); color: Theme.text }
                     ComboBox {
                         objectName: "languageBox"
@@ -548,6 +532,23 @@ ApplicationWindow {
                         valueRole: "value"
                         currentIndex: Math.max(0, Translations.languages.indexOf(Translations.language))
                         onActivated: Translations.language = currentValue
+                    }
+                    HintRow {
+                        hint: qsTr("Der Wasserfall bleibt in beiden Designs dunkel: Auf hellem Grund verschwinden schwache Signale.")
+                        Label { text: qsTr("Farbdesign"); color: Theme.text }
+                        ComboBox {
+                            objectName: "themeBox"
+                            implicitWidth: 200
+                            textRole: "text"
+                            valueRole: "value"
+                            model: [
+                                { value: "dunkel", text: qsTr("Dunkel") },
+                                { value: "hell", text: qsTr("Hell") },
+                                { value: "system", text: qsTr("Wie das System") }
+                            ]
+                            currentIndex: dialog.indexIn(model, Theme.choice)
+                            onActivated: Theme.choice = currentValue
+                        }
                     }
                     Label { text: qsTr("Bandscope"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "bandscopeHeading" }
                     Label { text: qsTr("Zeilen für DX-Spots"); color: Theme.dim }
@@ -622,21 +623,21 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.sidebarStyle)
                         onActivated: Theme.store.sidebarStyle = currentValue
                     }
-                    // Instruments: group names, or RX/TX alternating with the PTT.
+                    // Instruments: group names and RX/TX alternating with the PTT, each on
+                    // its own, both together too (requested by the author, 12 Dec 2026;
+                    // before one selection, where alternating hid the names).
                     Label { text: qsTr("Instrumente"); color: Theme.dim }
-                    ComboBox {
-                        objectName: "instrumentGroupsBox"
-                        implicitWidth: 200
-                        textRole: "text"
-                        valueRole: "value"
-                        model: [
-                            // "Aus" always first in a selection (requested by the author, 11 Dec 2026).
-                            { text: qsTr("Gruppenname aus"), value: "off" },
-                            { text: qsTr("Gruppenname an"), value: "on" },
-                            { text: qsTr("Gruppenwechsel RX/TX"), value: "switch" }
-                        ]
-                        currentIndex: dialog.indexIn(model, Theme.store.instrumentGroups)
-                        onActivated: Theme.store.instrumentGroups = currentValue
+                    CheckBox {
+                        objectName: "instrumentNamesBox"
+                        text: qsTr("Gruppenname")
+                        checked: Theme.store.instrumentNames
+                        onToggled: Theme.store.instrumentNames = checked
+                    }
+                    CheckBox {
+                        objectName: "instrumentSwitchBox"
+                        text: qsTr("Gruppenwechsel RX/TX")
+                        checked: Theme.store.instrumentSwitch
+                        onToggled: Theme.store.instrumentSwitch = checked
                     }
                     // All level displays: instruments and the VU meter in Audio.
                     Label { text: qsTr("Pegelanzeigen"); color: Theme.dim }

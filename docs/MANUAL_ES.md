@@ -313,12 +313,13 @@ negativo. **Nivel** muestra el nivel de recepción en el filtro de canal,
 antes de que actúe el control de ganancia. **Baliza** indica con un punto de
 color si la corrección por baliza está funcionando.
 
-En Ajustes > Apariencia elige cómo se ven los medidores. **Medidores** fija
-los grupos. *Nombres de grupo desactivados* muestra todos los grupos sin
-título; es el ajuste de fábrica. *Nombres de grupo activados* pone RX, TX y
-Estado encima, alineados a la izquierda. Con *Cambio de grupo RX/TX* ve solo
-RX al recibir y solo TX al transmitir; Estado se queda siempre. El espacio es
-tan alto como el mayor de los dos grupos, para que nada salte debajo.
+En Ajustes > Apariencia elige cómo se ven los medidores. **Medidores** tiene
+dos casillas que puede marcar por separado o juntas. De fábrica ambas están
+desmarcadas y todos los grupos aparecen sin título. *Nombres de grupo* pone RX,
+TX y Estado encima, alineados a la izquierda. Con *Cambio de grupo RX/TX* ve
+solo RX al recibir y solo TX al transmitir; Estado se queda siempre. El espacio
+es tan alto como el mayor de los dos grupos, para que nada salte debajo. Con
+las dos casillas marcadas, el grupo visible conserva su nombre.
 **Medidores de nivel** vale para todas las barras, también para el vúmetro de
 Audio. *Segmentos finos* divide todas las barras por igual, en casillas estrechas de 4 px. *Continua* muestra las zonas de color sin división como fondo, y sobre ellas una sola raya sigue al nivel. **Inercia de los medidores** calma las barras. *Sin* muestra cada
 lectura al instante; es el ajuste de fábrica. *Media* sube al instante y baja
@@ -1543,8 +1544,8 @@ Las casillas y las listas desplegables se aplican al instante. Si ha cambiado
 alguna desde que abrió la ventana, StyXmtr también pregunta al cerrar:
 *Aplicar* conserva el cambio, *Descartar* restablece el estado de la apertura.
 
-En **Apariencia** elige el diseño (oscuro, claro o como el sistema) y el
-idioma, que cambia al instante. Todos los números se rigen por él, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
+En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
+diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 Además decide qué modos ofrece la lista **Modo** de la barra lateral. Los
 modos desmarcados solo desaparecen ahí; por MIDI y rigctld siguen
 disponibles. El modo actual siempre permanece en la lista.

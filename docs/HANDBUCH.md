@@ -312,12 +312,13 @@ Kanalfilter, bevor die Regelung eingreift. **Bake** zeigt mit einem farbigen
 Punkt, ob die Bakenkorrektur arbeitet.
 
 Unter Einstellungen > Darstellung wählen Sie, wie die Instrumente erscheinen.
-**Instrumente** bestimmt die Gruppen. *Gruppenname aus* zeigt alle Gruppen
-ohne Überschrift, das ist ab Werk eingestellt. *Gruppenname an* setzt RX, TX
-und Status links als Überschrift darüber. Bei *Gruppenwechsel RX/TX* sehen Sie
-beim Empfang nur RX und beim Senden nur TX, Status bleibt immer stehen. Der
-Platz ist dabei so hoch wie die größere der beiden Gruppen, damit darunter
-nichts springt. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
+Unter **Instrumente** stehen zwei Haken, die Sie einzeln oder zusammen setzen
+können. Ab Werk sind beide aus, dann stehen alle Gruppen ohne Überschrift da.
+*Gruppenname* setzt RX, TX und Status links als Überschrift darüber. Bei
+*Gruppenwechsel RX/TX* sehen Sie beim Empfang nur RX und beim Senden nur TX,
+Status bleibt immer stehen. Der Platz ist dabei so hoch wie die größere der
+beiden Gruppen, damit darunter nichts springt. Sind beide Haken gesetzt,
+behält die gerade sichtbare Gruppe ihren Namen. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
 im Bereich Audio. *Segmente fein* teilt jeden Balken gleich, in schmale Kästchen von 4 px. *Durchgehend* zeigt die Farbzonen ohne Teilung als Hintergrund, darauf läuft ein einzelner Strich mit dem Pegel mit. **Trägheit der Pegelanzeigen** beruhigt die
 Balken. *Ohne* zeigt jeden Messwert sofort, das ist ab Werk eingestellt.
 *Mittel* steigt sofort und fällt in etwa 300 ms, ungefähr wie ein VU-Meter.
@@ -1540,8 +1541,8 @@ Haken und Auswahlen gelten sofort. Haben Sie seit dem Öffnen einen davon
 geändert, fragt StyXmtr beim Schließen ebenso nach: *Übernehmen* behält die
 Änderung, *Verwerfen* stellt den Stand vom Öffnen wieder her.
 
-Unter **Darstellung** wählen Sie das Farbdesign (dunkel, hell oder wie das
-System) und die Sprache, die sofort wechselt. Nach ihr richten sich auch alle
+Unter **Darstellung** wählen Sie oben die Sprache, die sofort wechselt, und
+darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache richten sich auch alle
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
 die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Außerdem legen Sie fest, welche Betriebsarten die Liste **Mode** in der

@@ -316,11 +316,12 @@ intervenga la regolazione. **Faro** indica con un punto colorato se la
 correzione con il faro funziona.
 
 In Impostazioni > Aspetto scegliete come appaiono gli strumenti.
-**Strumenti** stabilisce i gruppi. *Nomi dei gruppi spenti* mostra tutti i
-gruppi senza titolo; è l'impostazione di fabbrica. *Nomi dei gruppi attivi*
-mette RX, TX e Stato sopra come titoli a sinistra. Con *Cambio gruppo RX/TX*
-vedete solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo
-spazio è alto quanto il maggiore dei due gruppi, così sotto non salta niente.
+**Strumenti** ha due caselle da spuntare da sole o insieme. Di fabbrica sono
+entrambe vuote e tutti i gruppi restano senza titolo. *Nomi dei gruppi* mette
+RX, TX e Stato sopra come titoli a sinistra. Con *Cambio gruppo RX/TX* vedete
+solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo spazio è
+alto quanto il maggiore dei due gruppi, così sotto non salta niente. Con
+entrambe le caselle spuntate, il gruppo visibile mantiene il suo nome.
 **Indicatori di livello** vale per tutte le barre, compreso il VU meter in
 Audio. *Segmenti fini* divide tutte le barre allo stesso modo, in caselle strette di 4 px. *Continua* mostra le zone di colore senza divisione come sfondo, e un solo tratto segue il livello. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
 ogni lettura; è l'impostazione di fabbrica. *Media* sale subito e scende in
@@ -1538,8 +1539,8 @@ dall'apertura della finestra, StyXmtr chiede anche in questo caso alla
 chiusura: *Applica* mantiene la modifica, *Scarta* ripristina lo stato
 dell'apertura.
 
-In **Aspetto** sceglie il tema (scuro, chiaro o come il sistema) e la lingua,
-che cambia subito. Tutti i numeri la seguono, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
+In **Aspetto** sceglie in alto la lingua, che cambia subito, e sotto il tema
+(scuro, chiaro o come il sistema). Tutti i numeri seguono la lingua, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
 Stabilisce anche quali modi offre l'elenco **Modo** nella barra laterale.
 I modi deselezionati spariscono solo lì; via MIDI e rigctld restano
 disponibili. Il modo attuale resta sempre nell'elenco.

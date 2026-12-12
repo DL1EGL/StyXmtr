@@ -1843,7 +1843,8 @@ void TstApp::mainWindowInstrumentGroups() {
     QVERIFY(theme);
     auto* store = theme->property("store").value<QObject*>();
     QVERIFY(store);
-    QCOMPARE(store->property("instrumentGroups").toString(), QStringLiteral("off"));
+    QCOMPARE(store->property("instrumentNames").toBool(), false);
+    QCOMPARE(store->property("instrumentSwitch").toBool(), false);
     QCOMPARE(store->property("meterStyle").toString(), QStringLiteral("fine"));
     QCOMPARE(store->property("meterInertia").toString(), QStringLiteral("off"));
     const auto sceneY = [](QQuickItem* item) { return item->mapToScene(QPointF(0, 0)).y(); };
@@ -1861,16 +1862,31 @@ void TstApp::mainWindowInstrumentGroups() {
     QVERIFY(y("sMeter") < y("micMeter") && y("micMeter") < y("poMeter"));
     QVERIFY(y("poMeter") < sceneY(beacon));
     QVERIFY(sceneY(rx) < sceneY(tx));
+    const auto nameShown = [&](const char* name) {
+        auto* item = findItem(window->contentItem(), QString::fromLatin1(name));
+        return item && item->isVisible();
+    };
+    QVERIFY(!nameShown("groupNameRx") && !nameShown("groupNameTx") && !nameShown("groupNameStatus"));
     // Switching: RX and TX share one place as high as the taller group; receiving shows RX.
-    store->setProperty("instrumentGroups", QStringLiteral("switch"));
+    store->setProperty("instrumentSwitch", true);
     QTRY_COMPARE(sceneY(tx), sceneY(rx));
     QTRY_COMPARE(both->height(), std::max(rx->implicitHeight(), tx->implicitHeight()));
     QCOMPARE(rx->opacity(), 1.0);
     QCOMPARE(tx->opacity(), 0.0);
-    store->setProperty("instrumentGroups", QStringLiteral("on"));
+    QVERIFY(!nameShown("groupNameRx"));
+    // Names and switching together (since 12 Dec 2026): the shown group keeps its name,
+    // Status too; before, switching hid the names.
+    store->setProperty("instrumentNames", true);
+    QTRY_VERIFY(nameShown("groupNameRx") && nameShown("groupNameStatus"));
+    QCOMPARE(sceneY(tx), sceneY(rx));
+    QTRY_COMPARE(both->height(), std::max(rx->implicitHeight(), tx->implicitHeight()));
+    // Names alone: RX above TX, both named.
+    store->setProperty("instrumentSwitch", false);
     QTRY_VERIFY(sceneY(tx) > sceneY(rx) + rx->implicitHeight() - 1);
     QCOMPARE(tx->opacity(), 1.0);
-    store->setProperty("instrumentGroups", QStringLiteral("off"));
+    QVERIFY(nameShown("groupNameRx") && nameShown("groupNameTx"));
+    store->setProperty("instrumentNames", false);
+    QTRY_VERIFY(!nameShown("groupNameRx") && !nameShown("groupNameStatus"));
 
     // Continuous: counted in pixels of the bar.
     auto* po = window->findChild<QObject*>(QStringLiteral("poMeter"));
@@ -3365,7 +3381,7 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(findItem(page, QStringLiteral("bandscopeHeading"))->property("text").toString(),
                      QStringLiteral("Bandscope"));
             for (const char* name : {"themeBox", "languageBox", "spotRowsBox", "pointerStepBox", "sidebarStyleBox",
-                                     "instrumentGroupsBox", "meterStyleBox", "meterInertiaBox", "layoutBox"}) {
+                                     "meterStyleBox", "meterInertiaBox", "layoutBox"}) {
                 QQuickItem* box = findItem(page, QString::fromLatin1(name));
                 QVERIFY2(box != nullptr, name);
                 if (QByteArray(name) != "spotRowsBox") {
@@ -3415,6 +3431,24 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QTRY_COMPARE(box(keys[i])->property("currentIndex").toInt(), i);
                 }
             }
+            // Sprache above Farbdesign (requested by the author, 12 Dec 2026).
+            QVERIFY(findItem(page, QStringLiteral("languageBox"))->mapToScene(QPointF(0, 0)).y() <
+                    findItem(page, QStringLiteral("themeBox"))->mapToScene(QPointF(0, 0)).y());
+            // Instrumente: two ticks, each bound to its value, both off by default.
+            {
+                auto* store = theme->property("store").value<QObject*>();
+                for (const auto& [box, key] : {std::pair{"instrumentNamesBox", "instrumentNames"},
+                                               std::pair{"instrumentSwitchBox", "instrumentSwitch"}}) {
+                    QQuickItem* b = findItem(page, QString::fromLatin1(box));
+                    QVERIFY2(b != nullptr && b->isVisible(), box);
+                    QCOMPARE(b->property("checked").toBool(), false);
+                    QVERIFY(QMetaObject::invokeMethod(b, "toggle"));
+                    QVERIFY(QMetaObject::invokeMethod(b, "toggled"));
+                    QCOMPARE(store->property(key).toBool(), true);
+                    QVERIFY(store->setProperty(key, false));
+                    QTRY_COMPARE(b->property("checked").toBool(), false);
+                }
+            }
             QQuickItem* layoutBox = findItem(page, QStringLiteral("layoutBox"));
             QCOMPARE(layoutBox->property("model").toStringList(),
                      (QStringList{QStringLiteral("Layout 1"), QStringLiteral("Layout 2")}));
@@ -3428,7 +3462,6 @@ void TstApp::mainWindowSettingsTrxControl() {
                 auto* store = theme->property("store").value<QObject*>();
                 QVERIFY(store);
                 for (const auto& [box, key] : {std::pair{"sidebarStyleBox", "sidebarStyle"},
-                                               std::pair{"instrumentGroupsBox", "instrumentGroups"},
                                                std::pair{"meterStyleBox", "meterStyle"},
                                                std::pair{"meterInertiaBox", "meterInertia"},
                                                std::pair{"pointerStepBox", "pointerStep"}}) {

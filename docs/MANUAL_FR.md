@@ -323,12 +323,13 @@ l'intervention de la régulation. **Balise** indique par un point de couleur
 si la correction par balise fonctionne.
 
 Sous Paramètres > Apparence, vous choisissez l'aspect des instruments.
-**Instruments** règle les groupes. *Noms de groupe masqués* montre tous les
-groupes sans titre ; c'est le réglage d'usine. *Noms de groupe affichés* place
-RX, TX et État au-dessus, alignés à gauche. Avec *Alternance RX/TX*, vous ne
-voyez que RX en réception et que TX en émission ; État reste toujours.
-L'emplacement a la hauteur du plus grand des deux groupes, pour que rien ne
-saute en dessous. **Indicateurs de niveau** vaut pour toutes les barres, le
+**Instruments** offre deux cases, à cocher seules ou ensemble. En sortie
+d'usine, les deux sont décochées et tous les groupes restent sans titre. *Noms
+de groupe* place RX, TX et État au-dessus, alignés à gauche. Avec *Alternance
+RX/TX*, vous ne voyez que RX en réception et que TX en émission ; État reste
+toujours. L'emplacement a la hauteur du plus grand des deux groupes, pour que
+rien ne saute en dessous. Avec les deux cases cochées, le groupe affiché garde
+son nom. **Indicateurs de niveau** vaut pour toutes les barres, le
 vumètre d'Audio compris. *Segments fins* divise toutes les barres de la même façon, en cases étroites de 4 px. *Continue* montre les zones de couleur sans division comme fond, et un seul trait y suit le niveau. **Inertie des indicateurs** calme les
 barres. *Aucune* affiche chaque mesure aussitôt ; c'est le réglage d'usine.
 *Moyenne* monte aussitôt et redescend en 300 ms environ, à peu près comme un
@@ -1600,8 +1601,8 @@ avez modifié une depuis l'ouverture de la fenêtre, StyXmtr pose aussi la
 question à la fermeture : *Appliquer* conserve la modification, *Abandonner*
 rétablit l'état de l'ouverture.
 
-Dans **Apparence**, vous choisissez le thème (sombre, clair ou comme le
-système) et la langue, qui change aussitôt. Tous les nombres la suivent aussi, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
+Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
+en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 Vous y décidez aussi quels modes propose la liste **Mode** de la barre
 latérale. Les modes décochés disparaissent seulement de là ; ils restent
 accessibles par MIDI et rigctld. Le mode en cours reste toujours dans la
