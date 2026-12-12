@@ -1063,8 +1063,8 @@ void TstApp::mainWindowSideBarValues() {
                          qPrintable(box->property("displayText").toString()));
             QCOMPARE(choice->property("label").toString(), QString());
         }
-        // Colors: after Default and Heat the own schemes by name; the choice reaches
-        // the waterfall. If the scheme is deleted, the box shows Default.
+        // Colors: after Def#1 to Def#3 and Spectravue the own schemes by name; the choice
+        // reaches the waterfall. If the scheme is deleted, the box shows Def#1.
         {
             auto* colors = window->findChild<QQuickItem*>(QStringLiteral("scopeColorsChoice"));
             auto* box = colors->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
@@ -1081,12 +1081,14 @@ void TstApp::mainWindowSideBarValues() {
                 }
                 return out;
             };
-            QCOMPARE(values(),
-                     (QStringList{QStringLiteral("default"), QStringLiteral("heat"), QStringLiteral("spectravue")}));
+            QCOMPARE(values(), (QStringList{QStringLiteral("def1"), QStringLiteral("def2"), QStringLiteral("def3"),
+                                            QStringLiteral("spectravue")}));
             QCOMPARE(colors->property("options").toList().value(0).toList().value(1).toString(),
-                     QStringLiteral("StyXmtr Default"));
-            QCOMPARE(colors->property("options").toList().value(1).toList().value(1).toString(),
-                     QStringLiteral("StyXmtr Heat"));
+                     QStringLiteral("StyXmtr Def#1"));
+            QCOMPARE(colors->property("options").toList().value(2).toList().value(1).toString(),
+                     QStringLiteral("StyXmtr Def#3"));
+            // Def#1 on a first start (requested by the author, 12 Dec 2026).
+            QCOMPARE(before, QStringLiteral("def1"));
             const QVariantMap night{
                 {QStringLiteral("name"), QStringLiteral("Nacht")},
                 {QStringLiteral("map"),
@@ -1097,19 +1099,19 @@ void TstApp::mainWindowSideBarValues() {
             QCOMPARE(schemes->save(amber), QString());
             QTRY_COMPARE_WITH_TIMEOUT(
                 values(),
-                (QStringList{QStringLiteral("default"), QStringLiteral("heat"), QStringLiteral("spectravue"),
-                             QStringLiteral("user:Bernstein"), QStringLiteral("user:Nacht")}),
+                (QStringList{QStringLiteral("def1"), QStringLiteral("def2"), QStringLiteral("def3"),
+                             QStringLiteral("spectravue"), QStringLiteral("user:Bernstein"), QStringLiteral("user:Nacht")}),
                 2000);
-            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 4)));
+            QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 5)));
             QTRY_COMPARE_WITH_TIMEOUT(store->property("scopeColors").toString(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors Nacht"), 2000);
             QCOMPARE(schemes->remove(QStringLiteral("Nacht")), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors StyXmtr Default"),
+            QTRY_COMPARE_WITH_TIMEOUT(box->property("displayText").toString(), QStringLiteral("Colors StyXmtr Def#1"),
                                       2000);
-            QCOMPARE(colors->property("value").toString(), QStringLiteral("default"));
+            QCOMPARE(colors->property("value").toString(), QStringLiteral("def1"));
             QCOMPARE(schemes->remove(QStringLiteral("Bernstein")), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(values().size(), 3, 2000);
+            QTRY_COMPARE_WITH_TIMEOUT(values().size(), 4, 2000);
             store->setProperty("scopeColors", before);
         }
         // Window not wider than Resolution and Speed: long names shortened.
@@ -3768,7 +3770,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     auto* waterfall = mainWindow_->waterfall;
     auto* schemes = app::ScopeSchemes::instance();
     const QString before = store->property("scopeColors").toString();
-    store->setProperty("scopeColors", QStringLiteral("default"));
+    store->setProperty("scopeColors", QStringLiteral("def3"));
     QObject* popup = settings->findChild<QObject*>(QStringLiteral("settingsCloseQuestion"));
     QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
     QVERIFY(popup && tabs);
@@ -3804,7 +3806,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     openPage();
     QVERIFY(item("colorSchemesTab") != nullptr);
     QCOMPARE(item("settingsTitle")->property("text").toString(), item("colorSchemesTab")->property("text").toString());
-    QCOMPARE(editor->property("choice").toString(), QStringLiteral("default"));
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("def3"));
     QVERIFY(editor->property("builtin").toBool());
     QVERIFY(!item("schemeName")->isEnabled());
     QVERIFY(!item("schemeSave")->isEnabled());
@@ -3813,19 +3815,20 @@ void TstApp::mainWindowColorSchemeEditor() {
     QCOMPARE(colorsOf().first(), QStringLiteral("#060a1a"));
     QVERIFY(item("schemeColor4") != nullptr);
 
-    // The area under the spectrum trace belongs to the scheme: gradient for the
-    // built-in ones, and the box stays locked there like the colours.
+    // The area under the spectrum trace belongs to the scheme: a gradient for Def#3,
+    // and the box stays locked there like the colours.
     QQuickItem* fill = item("schemeFill");
     QVERIFY(fill != nullptr);
     QVERIFY(!fill->isEnabled());
     QCOMPARE(fill->property("currentIndex").toInt(), 0);
-    QCOMPARE(schemes->palette(QStringLiteral("default")).fill, QStringLiteral("gradient"));
+    QCOMPARE(schemes->palette(QStringLiteral("def3")).fill, QStringLiteral("gradient"));
+    QCOMPARE(schemes->palette(QStringLiteral("def1")).fill, QStringLiteral("line"));
 
     // "Neu": an unsaved copy, shown at once in all displays.
     click("schemeNew");
     QVERIFY(editor->property("dirty").toBool());
     const QString copyName = editor->property("name").toString();
-    QVERIFY(copyName.startsWith(QStringLiteral("StyXmtr Default ")));
+    QVERIFY(copyName.startsWith(QStringLiteral("StyXmtr Def#3 ")));
     QVERIFY(schemes->previewing());
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("preview"), 2000);
     QVERIFY(!item("schemeChoice")->isEnabled());
@@ -3863,7 +3866,7 @@ void TstApp::mainWindowColorSchemeEditor() {
     QTRY_VERIFY(!settingsWindow->isVisible());
     QVERIFY(!schemes->previewing());
     QVERIFY(schemes->names().isEmpty());
-    QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("default"), 2000);
+    QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("def3"), 2000);
 
     // Apply saves the copy, and it becomes the scheme of Bandscope > Colors.
     openPage();
@@ -3911,7 +3914,7 @@ void TstApp::mainWindowColorSchemeEditor() {
 
     // A taken name is refused, the page shows why; Verwerfen goes back.
     click("schemeNew");
-    setName(QStringLiteral("StyXmtr Heat"));
+    setName(QStringLiteral("StyXmtr Def#2"));
     click("schemeSave");
     QVERIFY(editor->property("messageIsError").toBool());
     QVERIFY(item("schemeMessage")->isVisible());
@@ -3946,8 +3949,8 @@ void TstApp::mainWindowColorSchemeEditor() {
     click("schemeDelete");
     click("schemeDeleteYes");
     QVERIFY(schemes->names().isEmpty());
-    QCOMPARE(store->property("scopeColors").toString(), QStringLiteral("default"));
-    QCOMPARE(editor->property("choice").toString(), QStringLiteral("default"));
+    QCOMPARE(store->property("scopeColors").toString(), QStringLiteral("def1"));
+    QCOMPARE(editor->property("choice").toString(), QStringLiteral("def1"));
     QVERIFY(settingsWindow->close());
     QTRY_VERIFY(!settingsWindow->isVisible());
     store->setProperty("scopeColors", before);

@@ -527,13 +527,13 @@ RowLayout {
                         // Colour scheme for band scope, detail, AF, MM beacon and S-Plot.
                         // Applies to the screen, not to the rig: always selectable.
                         // The built-in schemes, then the own ones by name (scope_schemes.h).
-                        // A choice whose scheme is gone shows StyXmtr Default, which then applies.
+                        // A choice whose scheme is gone shows StyXmtr Def#1, which then applies.
                         CtlChoice {
                             uniform: true
                             objectName: "scopeColorsChoice"; prefix: "Colors "
                             options: ScopeSchemes.builtins.map(b => [b.value, b.text]).concat(
                                 ScopeSchemes.names.map(n => ["user:" + n, n]))
-                            value: indexOfValue(Theme.store.scopeColors) >= 0 ? Theme.store.scopeColors : "default"
+                            value: indexOfValue(Theme.store.scopeColors) >= 0 ? Theme.store.scopeColors : "def1"
                             onChosen: v => Theme.store.scopeColors = v
                         }
                     }

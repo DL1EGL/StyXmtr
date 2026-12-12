@@ -53,7 +53,7 @@ class TraceItem : public QQuickPaintedItem {
     // changes (centre of the IF after tuning), it starts over.
     Q_PROPERTY(double smoothing MEMBER smoothing_ NOTIFY styleChanged)
     Q_PROPERTY(double smoothKey MEMBER smoothKey_ NOTIFY styleChanged)
-    // Colour scheme (Bandscope > Colors): "default", "heat", "user:<name>" or
+    // Colour scheme (Bandscope > Colors): "def1" to "def3", "spectravue", "user:<name>" or
     // "preview" (scope_schemes.h).
     Q_PROPERTY(QString colors READ colors WRITE setColors NOTIFY styleChanged)
     // Shown section as fractions of the delivered width (span slider of the
@@ -112,7 +112,7 @@ private:
     QImage history_; // ring: row next_ is the next one to be written
     std::vector<unsigned char> stages_; // level 0..255 per pixel of the ring
     std::array<QRgb, 256> palette_{};
-    QString colors_ = QStringLiteral("default");
+    QString colors_ = QStringLiteral("def1");
     QColor curveColor_;
     QString curveFill_; // of the scheme: gradient, solid or line
     int next_ = 0;

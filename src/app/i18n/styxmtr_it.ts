@@ -190,11 +190,6 @@
         <translation>Schema</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
-        <source>StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
-        <translation>StyXmtr Default, StyXmtr Heat e Spectravue sono integrati e non si possono modificare. «Nuovo» crea una copia dello schema mostrato che puoi modificare. Ogni schema personale è un file nella cartella %1. «Importa…» legge le mappe di colori di SDR++ (JSON) e le palette di WSJT-X e JS8Call (.pal).</translation>
-    </message>
-    <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="186" />
         <source>Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.</source>
         <translation>Prima salva o scarta, poi scegli un altro schema di colori.</translation>
@@ -259,6 +254,11 @@
         <location filename="../qml/ColorSchemeEditor.qml" line="259" />
         <source>Bearbeiten</source>
         <translation>Modifica</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
+        <source>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
+        <translation>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 e Spectravue sono integrati e non si possono modificare. «Nuovo» crea una copia dello schema mostrato che puoi modificare. Ogni schema personale è un file nella cartella %1. «Importa…» legge le mappe di colori di SDR++ (JSON) e le palette di WSJT-X e JS8Call (.pal).</translation>
     </message>
     <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="265" />

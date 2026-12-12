@@ -494,15 +494,16 @@ diverse. Una mostra i segnali più nitidi, un'altra fa debordare meno i
 segnali forti sui vicini. Hann va bene quasi sempre.
 
 **Colors** sceglie lo schema di colori per tutte le visualizzazioni insieme:
-Bandscope, Dettaglio, BF, beacon MM e S-Plot. *StyXmtr Default* va dal blu notte al
-turchese e al giallo, fin quasi al bianco. *StyXmtr Heat* forse lo conosce dagli
-spettrogrammi audio: va dal nero al viola, al rosso e all'arancione, fino al
-bianco, e le curve diventano arancioni. *Spectravue* viene dal programma SDR omonimo e va dal nero al blu, al turchese e al verde, fino al giallo, al rosso e al rosa; anche qui le curve sono arancioni. Il cambio ricolora anche ciò che è già
+Bandscope, Dettaglio, BF, beacon MM e S-Plot. *StyXmtr Def#1*, *StyXmtr Def#2* e *StyXmtr Def#3* vanno dal blu notte al
+turchese e al giallo, fin quasi al bianco, con la curva gialla. Si distinguono
+solo per l'area sotto la curva dello spettro: Def#1 disegna solo la linea, Def#2
+la riempie in modo uniforme, Def#3 con una sfumatura. Di fabbrica è impostato
+Def#1. *Spectravue* viene dal programma SDR omonimo e va dal nero al blu, al turchese e al verde, fino al giallo, al rosso e al rosa; anche qui le curve sono arancioni. Il cambio ricolora anche ciò che è già
 nella cascata.
 
-In più StyXmtr porta con sé undici schemi di colore come file: le nove palette
-per il waterfall che Alexandru Csete ha raccolto per SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 e SDR#), e
-StyXmtr #1 e #2. Al primo avvio StyXmtr li crea nella cartella degli schemi
+In più StyXmtr porta con sé nove schemi di colore come file: le palette per il
+waterfall che Alexandru Csete ha raccolto per SatNOGS (Black-white, Blue-white,
+Current, Glow, Linrad, Nature, RGB1, RGB2 e SDR#). Al primo avvio StyXmtr li crea nella cartella degli schemi
 propri. Lì li modifica, rinomina o cancella come i suoi. Ciò che cancella non
 ritorna. Se uno dei suoi schemi ha già lo stesso nome, il suo resta intatto.
 
@@ -510,7 +511,7 @@ Ogni schema di colori stabilisce anche come StyXmtr disegna l'area sotto la
 curva dello spettro. Per uno schema proprio lo sceglie in *Impostazioni > Schemi
 di colori* alla voce **Area** e lo salva con *Salva*, come i colori. *Sfumatura*
 disegna nel colore della curva, intensa al livello del rumore, pallida verso il
-bordo inferiore. Così disegnano anche gli schemi integrati. *Uniforme* riempie
+bordo inferiore. Così disegnano anche StyXmtr Def#3 e Spectravue. *Uniforme* riempie
 l'area ovunque con la stessa intensità. *Solo linea* toglie l'area e disegna
 solo la curva. Vale per il bandscope e per la vista di dettaglio. Se vuole uno
 schema integrato con un'altra area, crei una copia con *Nuovo*. Nel file dello

@@ -1,5 +1,5 @@
 // The page "Farbschemata" of the settings: own colour schemes for all band
-// scope displays (scope_schemes.h). Default and Heat are built in and serve as
+// scope displays (scope_schemes.h). Def#1 to Def#3 and Spectravue are built in and serve as
 // templates. As long as the page holds unsaved changes, every display shows
 // them (choice "preview"); the settings window asks before closing (K21).
 import QtQuick
@@ -13,8 +13,8 @@ ColumnLayout {
     objectName: "colorSchemeEditor"
     spacing: 8
 
-    // The scheme shown in the choice box: "default", "heat", "spectravue" or "user:<name>".
-    property string choice: "default"
+    // The scheme shown in the choice box: "def1" to "def3", "spectravue" or "user:<name>".
+    property string choice: "def1"
     readonly property bool builtin: !isNew && !choice.startsWith("user:")
     // A copy made with "Neu" that is not saved yet.
     property bool isNew: false
@@ -153,7 +153,7 @@ ColumnLayout {
             return
         }
         if (Theme.store.scopeColors === "user:" + gone)
-            Theme.store.scopeColors = "default"
+            Theme.store.scopeColors = "def1"
         load(Theme.store.scopeColors)
         message = qsTr("„%1“ gelöscht.").arg(gone)
         messageIsError = false
@@ -181,7 +181,7 @@ ColumnLayout {
     Label { text: qsTr("Schema"); color: Theme.text; font.bold: true }
     HintRow {
         objectName: "schemeChoiceRow"
-        hint: qsTr("StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).")
+        hint: qsTr("StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).")
               .arg(ScopeSchemes.folder)
         warning: editor.dirty ? qsTr("Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.") : ""
         RowLayout {

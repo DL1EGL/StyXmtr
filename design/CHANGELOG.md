@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Farbschemata StyXmtr Def#1 bis Def#3 statt Default und Heat
+
+- **Was**: Eingebaut sind jetzt „StyXmtr Def#1“, „StyXmtr Def#2“, „StyXmtr Def#3“ und „Spectravue“. Die drei Def#-Schemata haben die Farbkarte von PlutoTRX (wie bisher Default) und die Kurve in deren Gelb bei 0,75 (`#e8c83c`, neue Tokens `scopeCurveDef`, `plotCurveDef`, `plotAreaDef`). Sie unterscheiden sich nur in der Fläche unter dem Spektrum: Def#1 nur Linie, Def#2 gleichmäßig, Def#3 Verlauf. Def#1 gilt ab Werk und für jede unbekannte Wahl. „StyXmtr Default“ und „StyXmtr Heat“ sind entfernt, ebenso die Heat-Tokens (`scopeCurveHeat`, `plotCurveHeat`, `plotAreaHeat`, `waterfallStopsHeat`, `waterfallLutHeat161`) und die mitgelieferten Dateien „StyXmtr #1“ und „StyXmtr #2“, Kopien der beiden. `scopeCurve`, `plotCurve` und `plotArea` bleiben als Tokens: LogRunner zeichnet sein Spektrum in `scopeCurve`.
+- **Warum**: Wunsch des Nutzers; er hat die drei Schemata selbst angelegt und will sie als Standard verteilen, Default und Heat nicht mehr.
+
 ## 12.12.2026: Reihenfolge mit festen Plätzen, Panel-Reihen klappbar
 
 - **Was**: Unter „Reihenfolge“ stehen links fest die Plätze 1 bis 8 (Layout 2: 1 bis 6) in `text`, daneben je ein Auswahlfeld mit den Gruppen, 200 px breit wie die übrigen Felder der Seite. Wer eine Gruppe wählt, die schon auf einem anderen Platz steht, tauscht die beiden. Vorher stand je Gruppe der Name mit einem 60 px schmalen Zahlenfeld. In „Gruppen“ bekommen Panel-Reihe 1 und Panel-Reihe 2 in Layout 1 eine Kopfzeile zum Zuklappen wie die anderen Gruppen, 6 px Abstand wie zwischen allen Kopfzeilen; in „Klassisch“ bleiben sie ohne Überschrift.

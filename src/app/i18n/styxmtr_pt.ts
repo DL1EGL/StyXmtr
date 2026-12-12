@@ -190,11 +190,6 @@
         <translation>Esquema</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
-        <source>StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
-        <translation>StyXmtr Default, StyXmtr Heat e Spectravue vêm incluídos e não podem ser alterados. «Novo» cria uma cópia do esquema mostrado que podes editar. Cada esquema próprio é um ficheiro na pasta %1. «Importar…» lê mapas de cores do SDR++ (JSON) e paletas do WSJT-X e do JS8Call (.pal).</translation>
-    </message>
-    <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="186" />
         <source>Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.</source>
         <translation>Primeiro guarda ou descarta, depois escolhe outro esquema de cores.</translation>
@@ -259,6 +254,11 @@
         <location filename="../qml/ColorSchemeEditor.qml" line="259" />
         <source>Bearbeiten</source>
         <translation>Editar</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
+        <source>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
+        <translation>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 e Spectravue vêm incluídos e não podem ser alterados. «Novo» cria uma cópia do esquema mostrado que podes editar. Cada esquema próprio é um ficheiro na pasta %1. «Importar…» lê mapas de cores do SDR++ (JSON) e paletas do WSJT-X e do JS8Call (.pal).</translation>
     </message>
     <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="265" />

@@ -190,11 +190,6 @@
         <translation>Palette</translation>
     </message>
     <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
-        <source>StyXmtr Default, StyXmtr Heat und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
-        <translation>StyXmtr Default, StyXmtr Heat et Spectravue sont intégrées et ne peuvent pas être modifiées. « Nouveau » crée une copie de la palette affichée que tu peux modifier. Chaque palette personnelle est un fichier dans le dossier %1. « Importer… » lit les cartes de couleurs de SDR++ (JSON) et les palettes de WSJT-X et JS8Call (.pal).</translation>
-    </message>
-    <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="186" />
         <source>Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.</source>
         <translation>Enregistre ou abandonne d'abord, puis choisis une autre palette.</translation>
@@ -259,6 +254,11 @@
         <location filename="../qml/ColorSchemeEditor.qml" line="259" />
         <source>Bearbeiten</source>
         <translation>Modifier</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
+        <source>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).</source>
+        <translation>StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 et Spectravue sont intégrées et ne peuvent pas être modifiées. « Nouveau » crée une copie de la palette affichée que tu peux modifier. Chaque palette personnelle est un fichier dans le dossier %1. « Importer… » lit les cartes de couleurs de SDR++ (JSON) et les palettes de WSJT-X et JS8Call (.pal).</translation>
     </message>
     <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="265" />

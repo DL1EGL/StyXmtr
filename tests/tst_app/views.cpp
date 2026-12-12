@@ -82,8 +82,9 @@ void TstApp::traceLevels() {
     QCOMPARE(trace.historyStage(0, 4), int(std::lround((40 * 0.5) / 60.0 * 255.0)));
 }
 
-// Colour scheme Bandscope > Colors: Heat also recolours the rows already in the
-// waterfall; back to Default as before.
+// Colour scheme Bandscope > Colors: Spectravue also recolours the rows already in
+// the waterfall; back to Def#1 as before. Def#1 to Def#3 share the map and differ
+// in the fill (since 12 Dec 2026, before StyXmtr Default and Heat).
 void TstApp::scopeColorsRecolor() {
     app::TraceItem trace;
     trace.setProperty("split", 0.5);
@@ -100,28 +101,38 @@ void TstApp::scopeColorsRecolor() {
         return canvas.pixel(100, 190);
     };
     const QRgb before = pixel();
-    const app::ScopePalette heatPalette = app::builtinPalette(QStringLiteral("heat"));
-    const app::ScopePalette defaultPalette = app::builtinPalette(QStringLiteral("default"));
+    const app::ScopePalette defaultPalette = app::builtinPalette(QStringLiteral("def1"));
+    for (const auto& [id, fill] : {std::pair{"def1", "line"}, std::pair{"def2", "solid"}, std::pair{"def3", "gradient"}}) {
+        const app::ScopePalette def = app::builtinPalette(QString::fromLatin1(id));
+        QCOMPARE(def.map, defaultPalette.map);
+        QCOMPARE(def.curve, QColor(232, 200, 60));
+        QCOMPARE(def.plotCurve, QColor(232, 200, 60));
+        QCOMPARE(def.plotArea, QColor(232, 200, 60, 69));
+        QCOMPARE(def.fill, QString::fromLatin1(fill));
+    }
+    QStringList ids;
+    for (const app::BuiltinScheme& b : app::builtinSchemes()) {
+        ids << b.id + QLatin1Char('=') + b.name;
+    }
+    QCOMPARE(ids, (QStringList{QStringLiteral("def1=StyXmtr Def#1"), QStringLiteral("def2=StyXmtr Def#2"),
+                               QStringLiteral("def3=StyXmtr Def#3"), QStringLiteral("spectravue=Spectravue")}));
     const app::ScopePalette spectravuePalette = app::builtinPalette(QStringLiteral("spectravue"));
     QCOMPARE(spectravuePalette.map.size(), std::size_t(9));
     QCOMPARE(spectravuePalette.curve, QColor(255, 136, 0));
     QCOMPARE(app::paletteAt(spectravuePalette, 0.75), qRgb(255, 136, 0));
     QCOMPARE(before, app::paletteAt(defaultPalette, 128.0 / 255.0));
-    trace.setProperty("colors", QStringLiteral("heat"));
-    const QRgb heat = pixel();
-    QCOMPARE(heat, app::paletteAt(heatPalette, 128.0 / 255.0));
-    QVERIFY(qRed(heat) > 200 && qGreen(heat) < 20);
-    trace.setProperty("colors", QStringLiteral("default"));
+    trace.setProperty("colors", QStringLiteral("spectravue"));
+    const QRgb other = pixel();
+    QCOMPARE(other, app::paletteAt(spectravuePalette, 128.0 / 255.0));
+    QVERIFY(other != before);
+    trace.setProperty("colors", QStringLiteral("def1"));
     QCOMPARE(pixel(), before);
 
     app::WaterfallItem waterfall;
     QSignalSpy changed(&waterfall, &app::WaterfallItem::colorsChanged);
-    waterfall.setProperty("colors", QStringLiteral("heat"));
+    waterfall.setProperty("colors", QStringLiteral("spectravue"));
     QCOMPARE(changed.count(), 1);
-    QCOMPARE(app::paletteAt(heatPalette, 0.0), qRgb(0, 0, 0));
-    QCOMPARE(app::paletteAt(heatPalette, 1.0), qRgb(255, 255, 255));
     // The colours at the old support points stay exactly the same.
-    QCOMPARE(app::paletteAt(heatPalette, 0.7), qRgb(254, 124, 0));
     QCOMPARE(app::paletteAt(defaultPalette, 0.75), qRgb(232, 200, 60));
     QCOMPARE(app::paletteAt(defaultPalette, 0.125), qRgb(10, 28, 73));
     // The built-in schemes give exactly the colour tables of design/tokens.json.
@@ -131,7 +142,6 @@ void TstApp::scopeColorsRecolor() {
         const QJsonObject color =
             QJsonDocument::fromJson(file.readAll()).object().value(QStringLiteral("color")).toObject();
         for (const auto& [table, palette] : {std::pair{QStringLiteral("waterfallLut161"), defaultPalette},
-                                             std::pair{QStringLiteral("waterfallLutHeat161"), heatPalette},
                                              std::pair{QStringLiteral("waterfallLutSpectravue161"), spectravuePalette}}) {
             const QJsonArray lut = color.value(table).toArray();
             QCOMPARE(lut.size(), 161);
@@ -160,9 +170,9 @@ void TstApp::shippedColorSchemes() {
     QCOMPARE(schemes->save({{QStringLiteral("name"), QStringLiteral("Glow")}, {QStringLiteral("map"), own}}), QString());
 
     const QStringList copied = schemes->installShipped();
-    QCOMPARE(copied.size(), 10); // eleven come with StyXmtr, Glow is already an own one
+    QCOMPARE(copied.size(), 8); // nine come with StyXmtr, Glow is already an own one
     QVERIFY(!copied.contains(QStringLiteral("Glow")));
-    for (const QString& name : {QStringLiteral("SDR#"), QStringLiteral("StyXmtr #1"), QStringLiteral("Linrad")}) {
+    for (const QString& name : {QStringLiteral("SDR#"), QStringLiteral("Linrad")}) {
         QVERIFY2(schemes->names().contains(name), qPrintable(name));
     }
     QCOMPARE(schemes->scheme(QStringLiteral("Glow")).value(QStringLiteral("map")).toStringList(), own);
@@ -220,7 +230,8 @@ void TstApp::ownColorSchemes() {
     QCOMPARE(schemes->names(), (QStringList{QStringLiteral("Grau"), QStringLiteral("Nacht")}));
 
     // Refused: built-in names, no name, one colour, seventeen colours, no colour, duplicate.
-    QVERIFY(!schemes->save(scheme(QStringLiteral("styxmtr heat"), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("styxmtr def#1"), night)).isEmpty());
+    QVERIFY(!schemes->save(scheme(QStringLiteral("StyXmtr Def#3"), night)).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("Spectravue"), night)).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("  "), night)).isEmpty());
     QVERIFY(!schemes->save(scheme(QStringLiteral("Eins"), {QStringLiteral("#000000")})).isEmpty());
@@ -255,7 +266,7 @@ void TstApp::ownColorSchemes() {
     QCOMPARE(schemes->rename(QStringLiteral("Nacht"), QStringLiteral("Mitternacht")), QString());
     QVERIFY(!QFileInfo::exists(folder.filePath(QStringLiteral("Nacht.json"))));
     QVERIFY(QFileInfo::exists(folder.filePath(QStringLiteral("Mitternacht.json"))));
-    QCOMPARE(pixel(), app::paletteAt(app::builtinPalette(QStringLiteral("default")), 128.0 / 255.0));
+    QCOMPARE(pixel(), app::paletteAt(app::builtinPalette(QStringLiteral("def1")), 128.0 / 255.0));
     QCOMPARE(schemes->names(), (QStringList{QStringLiteral("Grau"), QStringLiteral("Mitternacht")}));
 
     // The waterfall follows a saved scheme as well.
@@ -343,13 +354,13 @@ void TstApp::ownColorSchemes() {
     QQmlComponent component(&engine);
     component.setData("import QtQuick\nimport StyxMTR\nQtObject {"
                       " property color curve: ScopeSchemes.plotCurve('user:Mitternacht');"
-                      " property color heat: ScopeSchemes.plotCurve('heat');"
+                      " property color def2: ScopeSchemes.plotCurve('def2');"
                       " property int count: ScopeSchemes.names.length }",
                       QUrl());
     std::unique_ptr<QObject> object(component.create());
     QVERIFY2(object, qPrintable(component.errorString()));
     QCOMPARE(object->property("curve").value<QColor>(), schemes->plotCurve(QStringLiteral("user:Mitternacht")));
-    QCOMPARE(object->property("heat").value<QColor>(), QColor(254, 124, 0));
+    QCOMPARE(object->property("def2").value<QColor>(), QColor(232, 200, 60));
     QCOMPARE(object->property("count").toInt(), schemes->names().size());
 
     // Deleted: file gone, choice falls back to Default.
@@ -357,7 +368,7 @@ void TstApp::ownColorSchemes() {
     QVERIFY(!QFileInfo::exists(folder.filePath(QStringLiteral("Mitternacht.json"))));
     QVERIFY(!schemes->remove(QStringLiteral("Mitternacht")).isEmpty());
     QCOMPARE(schemes->palette(QStringLiteral("user:Mitternacht")).map,
-             app::builtinPalette(QStringLiteral("default")).map);
+             app::builtinPalette(QStringLiteral("def1")).map);
 
     // Leave the folder empty for the following tests.
     for (const QString& name : schemes->names()) {
@@ -384,7 +395,7 @@ void TstApp::spectrogramRunsRight() {
         QPainter painter(&canvas);
         trace.paint(&painter);
     }
-    const QRgb loud = app::paletteAt(app::builtinPalette(QStringLiteral("default")), 1.0);
+    const QRgb loud = app::paletteAt(app::builtinPalette(QStringLiteral("def1")), 1.0);
     QCOMPARE(canvas.pixel(0, 50), loud);
     QVERIFY(canvas.pixel(99, 50) != loud);
 }

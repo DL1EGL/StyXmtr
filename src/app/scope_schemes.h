@@ -11,8 +11,8 @@
 // SDR++ colormaps (JSON) and WSJT-X/JS8Call palettes (.pal, "R;G;B" per line)
 // can be imported.
 //
-// The choice in Bandscope > Colors is "default", "heat", "spectravue" or "user:<name>";
-// palette() turns it into colours and falls back to "default". While the page
+// The choice in Bandscope > Colors is "def1", "def2", "def3", "spectravue" or
+// "user:<name>"; palette() turns it into colours and falls back to "def1". While the page
 // "Farbschemata" of the settings edits a scheme, the displays show the choice
 // "preview": the edited colours, not stored.
 #pragma once

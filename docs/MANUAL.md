@@ -474,15 +474,15 @@ lenses. One shows signals more sharply, another lets strong signals spill
 less into their neighbourhood. Hann fits almost always.
 
 **Colors** picks the colour scheme for every display at once: Bandscope,
-Detail, AF, MM beacon and S-Plot. *StyXmtr Default* runs from night blue through
-turquoise and yellow to almost white. *StyXmtr Heat* may look familiar from audio
-spectrograms: it runs from black through violet, red and orange to white, and
-the curves turn orange. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
+Detail, AF, MM beacon and S-Plot. *StyXmtr Def#1*, *StyXmtr Def#2* and *StyXmtr Def#3* run from night blue
+through turquoise and yellow to almost white, with a yellow trace. They differ
+only in the area below the spectrum trace: Def#1 draws just the line, Def#2
+fills it evenly, Def#3 with a gradient. Def#1 is the default. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
-StyXmtr also comes with eleven colour schemes as files: the nine waterfall
-palettes Alexandru Csete put together for SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 and SDR#), and
-StyXmtr #1 and #2. On the first start StyXmtr puts them into the folder for own
+StyXmtr also comes with nine colour schemes as files: the waterfall palettes
+Alexandru Csete put together for SatNOGS (Black-white, Blue-white, Current,
+Glow, Linrad, Nature, RGB1, RGB2 and SDR#). On the first start StyXmtr puts them into the folder for own
 colour schemes. There you change, rename or delete them like your own. What you
 delete does not come back. If one of your schemes already has the same name,
 yours stays untouched.
@@ -491,7 +491,7 @@ Each colour scheme also sets how StyXmtr draws the area below the spectrum
 trace. For an own scheme you pick it under *Settings > Colour schemes* at
 **Area** and keep it with *Save*, like the colours. *Gradient* draws in the
 colour of the trace, strong at the noise floor, pale towards the bottom edge.
-The built-in schemes draw it that way too. *Even* fills the area equally strong
+StyXmtr Def#3 and Spectravue draw it that way too. *Even* fills the area equally strong
 everywhere. *Line only* leaves the area out and draws the trace alone. This
 applies to the band scope and the detail view. If you want a built-in scheme
 with a different area, make a copy with *New*. In the scheme's file the choice

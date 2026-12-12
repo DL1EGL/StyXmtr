@@ -46,8 +46,9 @@ QtObject {
         // Spectrum smoothing as in PlutoTRX: off, low, mid (default), high.
         property string smoothing: "mid"
         // Colour scheme of all band scope displays (Bandscope > Colors):
-        // "default" (PlutoTRX), "heat", "spectravue" or "user:<name>" (scope_schemes.h).
-        property string scopeColors: "default"
+        // "def1" (StyXmtr Def#1, the default since 12 Dec 2026), "def2", "def3",
+        // "spectravue" or "user:<name>" (scope_schemes.h).
+        property string scopeColors: "def1"
         // Colour map of the large waterfall (Bandscope > Levels): "auto" follows
         // noise and signals, "fixed" spans ref. level and range like the spectrum.
         property string waterfallLevels: "auto"

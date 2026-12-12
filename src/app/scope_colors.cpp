@@ -9,17 +9,10 @@ namespace styxmtr::app {
 namespace {
 
 // The PlutoTRX palette (LogRunner scopePalette.js): night blue - blue -
-// turquoise - yellow - almost white, five colours 0.25 apart.
+// turquoise - yellow - almost white, five colours 0.25 apart. The map of the
+// three schemes StyXmtr Def#1 to Def#3.
 const std::vector<QRgb> kDefaultMap = {
     qRgb(6, 10, 26), qRgb(14, 46, 120), qRgb(26, 140, 170), qRgb(232, 200, 60), qRgb(255, 255, 235),
-};
-
-// Heat: measured from the colour bar of a reference image, eleven colours
-// 0.1 apart (deviation at most 19 per channel).
-const std::vector<QRgb> kHeatMap = {
-    qRgb(0, 0, 0),      qRgb(0, 0, 66),      qRgb(46, 0, 110),    qRgb(110, 0, 128),
-    qRgb(166, 0, 110),  qRgb(210, 0, 64),    qRgb(240, 0, 0),     qRgb(254, 124, 0),
-    qRgb(255, 216, 23), qRgb(255, 254, 134), qRgb(255, 255, 255),
 };
 
 // Spectravue: the SpectraVue palette as posted in the SatNOGS thread
@@ -37,8 +30,9 @@ int mix(int a, int b, double f) {
 
 const std::vector<BuiltinScheme>& builtinSchemes() {
     static const std::vector<BuiltinScheme> schemes = {
-        {QStringLiteral("default"), QStringLiteral("StyXmtr Default")},
-        {QStringLiteral("heat"), QStringLiteral("StyXmtr Heat")},
+        {QStringLiteral("def1"), QStringLiteral("StyXmtr Def#1")},
+        {QStringLiteral("def2"), QStringLiteral("StyXmtr Def#2")},
+        {QStringLiteral("def3"), QStringLiteral("StyXmtr Def#3")},
         {QStringLiteral("spectravue"), QStringLiteral("Spectravue")},
     };
     return schemes;
@@ -49,12 +43,15 @@ ScopePalette builtinPalette(const QString& id) {
         // Trace: the orange at 0.75.
         return {kSpectravueMap, QColor(255, 136, 0), QColor(255, 136, 0), QColor(255, 136, 0, 69)};
     }
-    if (id == QStringLiteral("heat")) {
-        // Trace: the orange at 0.7.
-        return {kHeatMap, QColor(254, 124, 0), QColor(254, 124, 0), QColor(254, 124, 0, 69)};
-    }
-    // Trace of PlutoTRX (--scope-curve); the time plots keep their blue.
-    return {kDefaultMap, QColor(120, 210, 235), QColor(120, 210, 255), QColor(40, 140, 220, 69)};
+    // StyXmtr Def#1 to Def#3 (since 12 Dec 2026, made by the author, before StyXmtr
+    // Default and Heat): the PlutoTRX map, trace and time plots in its yellow at
+    // 0.75; the area under the spectrum a line (Def#1, the default), solid (Def#2)
+    // or a gradient (Def#3). Any other id counts as Def#1.
+    const QColor yellow(232, 200, 60);
+    const QString fill = id == QStringLiteral("def2")   ? QStringLiteral("solid")
+                         : id == QStringLiteral("def3") ? QStringLiteral("gradient")
+                                                        : QStringLiteral("line");
+    return {kDefaultMap, yellow, yellow, QColor(232, 200, 60, 69), fill};
 }
 
 ScopePalette userPalette(std::vector<QRgb> map, QColor curve) {

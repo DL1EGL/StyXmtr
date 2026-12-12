@@ -493,14 +493,14 @@ andere lässt starke Signale weniger in die Nachbarschaft ausstrahlen. Hann
 passt fast immer.
 
 **Colors** wählt das Farbschema für alle Anzeigen auf einmal: Bandscope,
-Detail, NF, MM-Bake und S-Plot. *StyXmtr Default* geht von Nachtblau über Türkis und
-Gelb zu fast Weiß. *StyXmtr Heat* kennen Sie vielleicht aus Audio-Spektrogrammen: Es
-geht von Schwarz über Violett, Rot und Orange zu Weiß, die Kurven sind dann
-orange. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
+Detail, NF, MM-Bake und S-Plot. *StyXmtr Def#1*, *StyXmtr Def#2* und *StyXmtr Def#3* gehen von Nachtblau über
+Türkis und Gelb zu fast Weiß, die Kurve ist gelb. Sie unterscheiden sich nur in
+der Fläche unter der Spektrumkurve: Def#1 zeichnet nur die Linie, Def#2 füllt
+gleichmäßig, Def#3 mit Verlauf. Ab Werk ist Def#1 eingestellt. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
-Dazu bringt StyXmtr elf Farbschemata als Dateien mit: die neun
-Wasserfall-Paletten, die Alexandru Csete für SatNOGS zusammengestellt hat
-(Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#), und StyXmtr #1 und #2. Beim ersten Start legt StyXmtr sie im
+Dazu bringt StyXmtr neun Farbschemata als Dateien mit: die Wasserfall-Paletten,
+die Alexandru Csete für SatNOGS zusammengestellt hat (Black-white, Blue-white,
+Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#). Beim ersten Start legt StyXmtr sie im
 Ordner für eigene Farbschemata an. Dort ändern, benennen oder löschen Sie sie wie
 Ihre eigenen. Was Sie löschen, kommt nicht wieder. Heißt eines Ihrer Schemata
 schon genauso, bleibt Ihres unangetastet.
@@ -509,7 +509,7 @@ Jedes Farbschema legt auch fest, wie StyXmtr die Fläche unter der Spektrumkurve
 zeichnet. Bei einem eigenen Schema wählen Sie das unter *Einstellungen >
 Farbschemata* bei **Fläche** und sichern es mit *Speichern*, wie die Farben.
 *Verlauf* zeichnet in der Farbe der Kurve, am Rauschboden kräftig, zum unteren
-Rand hin blass. So zeichnen auch die eingebauten Schemata. *Gleichmäßig* füllt
+Rand hin blass. So zeichnen auch StyXmtr Def#3 und Spectravue. *Gleichmäßig* füllt
 die Fläche überall gleich kräftig. *Nur Linie* lässt die Fläche weg und zeichnet
 nur die Kurve. Das gilt für das Bandscope und die Detailansicht. Wollen Sie ein
 eingebautes Schema mit einer anderen Fläche, legen Sie mit *Neu* eine Kopie an.

@@ -506,15 +506,15 @@ l'autre fait moins baver les signaux forts sur leurs voisins. Hann convient
 presque toujours.
 
 **Colors** choisit le jeu de couleurs de tous les affichages à la fois :
-Bandscope, Détail, BF, balise MM et S-Plot. *StyXmtr Default* va du bleu nuit au
-turquoise et au jaune, presque jusqu'au blanc. *StyXmtr Heat* vous rappellera peut-être
-les spectrogrammes audio : du noir au violet, au rouge et à l'orange, jusqu'au
-blanc, et les courbes deviennent orange. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
+Bandscope, Détail, BF, balise MM et S-Plot. *StyXmtr Def#1*, *StyXmtr Def#2* et *StyXmtr Def#3* vont du bleu nuit au
+turquoise et au jaune, presque jusqu'au blanc, avec une courbe jaune. Elles ne
+diffèrent que par la surface sous la courbe du spectre : Def#1 ne dessine que la
+ligne, Def#2 la remplit uniformément, Def#3 en dégradé. D'usine, c'est Def#1. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
 est déjà dans la cascade.
 
-StyXmtr fournit en outre onze palettes sous forme de fichiers : les neuf
-palettes de cascade qu'Alexandru Csete a réunies pour SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 et SDR#),
-ainsi que StyXmtr #1 et #2. Au premier démarrage, StyXmtr les place dans le
+StyXmtr fournit en outre neuf palettes sous forme de fichiers : les palettes de
+cascade qu'Alexandru Csete a réunies pour SatNOGS (Black-white, Blue-white,
+Current, Glow, Linrad, Nature, RGB1, RGB2 et SDR#). Au premier démarrage, StyXmtr les place dans le
 dossier des palettes personnelles. Vous les y modifiez, renommez ou supprimez
 comme les vôtres. Ce que vous supprimez ne revient pas. Si l'une de vos palettes
 porte déjà le même nom, la vôtre reste intacte.
@@ -523,8 +523,7 @@ Chaque palette fixe aussi comment StyXmtr dessine la surface sous la courbe du
 spectre. Pour une palette personnelle, vous le choisissez dans *Paramètres >
 Palettes de couleurs* à **Surface** et l'enregistrez avec *Enregistrer*, comme
 les couleurs. *Dégradé* dessine dans la couleur de la courbe, soutenu au niveau
-du bruit, pâle vers le bord inférieur. Les palettes intégrées dessinent ainsi
-aussi. *Uniforme* remplit la surface partout avec la même intensité. *Ligne
+du bruit, pâle vers le bord inférieur. StyXmtr Def#3 et Spectravue dessinent ainsi aussi. *Uniforme* remplit la surface partout avec la même intensité. *Ligne
 seule* omet la surface et ne dessine que la courbe. Cela vaut pour le bandscope
 et la vue détaillée. Pour une palette intégrée avec une autre surface, créez une
 copie avec *Nouveau*. Dans le fichier de la palette, le choix figure sous

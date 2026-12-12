@@ -479,15 +479,15 @@ diferentes. Uma mostra os sinais com mais nitidez, outra faz com que os sinais
 fortes se espalhem menos sobre os vizinhos. Hann serve quase sempre.
 
 **Colors** escolhe o esquema de cores para todos os ecrãs de uma vez:
-Bandscope, Detalhe, BF, baliza MM e S-Plot. *StyXmtr Default* vai do azul-noite ao
-turquesa e ao amarelo, quase até ao branco. *StyXmtr Heat* talvez lhe seja familiar dos
-espetrogramas de áudio: vai do preto ao violeta, vermelho e laranja, até ao
-branco, e as curvas ficam laranja. *Spectravue* vem do programa SDR com o mesmo nome e vai do preto ao azul, turquesa e verde, até ao amarelo, vermelho e rosa; também aqui as curvas ficam laranja. Ao mudar, também é recolorido o que já está
+Bandscope, Detalhe, BF, baliza MM e S-Plot. *StyXmtr Def#1*, *StyXmtr Def#2* e *StyXmtr Def#3* vão do azul-noite ao
+turquesa e ao amarelo, quase até ao branco, com a curva amarela. Só diferem na
+área sob a curva do espetro: o Def#1 desenha só a linha, o Def#2 preenche-a de
+forma uniforme e o Def#3 com gradiente. De fábrica está o Def#1. *Spectravue* vem do programa SDR com o mesmo nome e vai do preto ao azul, turquesa e verde, até ao amarelo, vermelho e rosa; também aqui as curvas ficam laranja. Ao mudar, também é recolorido o que já está
 na cascata.
 
-Além disso, o StyXmtr traz onze esquemas de cores como ficheiros: as nove
-paletas de cascata que Alexandru Csete reuniu para o SatNOGS (Black-white, Blue-white, Current, Glow, Linrad, Nature, RGB1, RGB2 e SDR#), e
-StyXmtr #1 e #2. No primeiro arranque o StyXmtr cria-os na pasta dos esquemas
+Além disso, o StyXmtr traz nove esquemas de cores como ficheiros: as paletas de
+cascata que Alexandru Csete reuniu para o SatNOGS (Black-white, Blue-white,
+Current, Glow, Linrad, Nature, RGB1, RGB2 e SDR#). No primeiro arranque o StyXmtr cria-os na pasta dos esquemas
 próprios. Aí altera-os, muda-lhes o nome ou apaga-os como os seus. O que apagar
 não volta. Se um dos seus esquemas já tiver o mesmo nome, o seu fica intacto.
 
@@ -495,7 +495,7 @@ Cada esquema de cores define também como o StyXmtr desenha a área sob a curva
 do espetro. Num esquema próprio escolhe isso em *Definições > Esquemas de
 cores*, em **Área**, e guarda com *Guardar*, como as cores. *Gradiente*
 desenha na cor da curva, intenso no nível de ruído, pálido em direção à margem
-inferior. Os esquemas integrados também desenham assim. *Uniforme* preenche a
+inferior. O StyXmtr Def#3 e o Spectravue também desenham assim. *Uniforme* preenche a
 área com a mesma intensidade em todo o lado. *Só linha* omite a área e desenha
 apenas a curva. Vale para o bandscope e para a vista de detalhe. Se quiser um
 esquema integrado com outra área, crie uma cópia com *Novo*. No ficheiro do
