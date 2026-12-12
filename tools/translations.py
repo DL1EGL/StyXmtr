@@ -31,7 +31,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "%1/%2 Stücke": ("%1/%2 pieces", "%1/%2 partes", "%1/%2 morceaux", "%1/%2 parti", "%1/%2 partes"),
     "1 Gast": ("1 guest", "1 invitado", "1 invité", "1 ospite", "1 convidado"),
     "%1 MHz · %2 (QO-100)": ("%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)"),
-    "Panel-Reihe 1": ("Panel row 1", "Fila de paneles 1", "Rangée de panneaux 1", "Fila di pannelli 1", "Fila de painéis 1"),
     "Panel-Reihe 2": ("Panel row 2", "Fila de paneles 2", "Rangée de panneaux 2", "Fila di pannelli 2", "Fila de painéis 2"),
     "Nur ein Panel zugleich": ("Only one panel at a time", "Solo un panel a la vez", "Un seul panneau à la fois", "Un solo pannello alla volta", "Só um painel de cada vez"),
     "Ist der Haken gesetzt, zeigt Panel-Reihe 2 (Audio bis Voice-Keyer) immer nur ein Panel: Ein Klick auf einen anderen Knopf schließt das offene. Ohne Haken lassen sich beliebig viele zugleich öffnen.": (

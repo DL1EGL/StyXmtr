@@ -271,7 +271,7 @@ durante una trasmissione, StyXmtr si ricollega appena la trasmissione è finita.
 
 Il grande pulsante **PTT** commuta tra ricezione e trasmissione e diventa
 rosso mentre trasmette. Sotto si trovano i pulsanti delle sezioni, in due
-gruppi con un proprio titolo e all'interno in ordine alfabetico. La **fila di
+gruppi uno sotto l'altro, ciascuno in ordine alfabetico. La **fila di
 pannelli 1** raccoglie le visualizzazioni Beacon sync, Detail, MM beacon e
 S-Plot, la **fila di pannelli 2** tutto ciò che va da Audio a Voice-Keyer. Un
 clic apre una sezione, un secondo clic la chiude. Nel layout 2 le due file
@@ -385,7 +385,7 @@ sezione da solo, quante ne vuole insieme.
   resta ferma. Ogni sezione è alta solo quanto serve al suo contenuto.
 
 Nel layout 2 i pulsanti non stanno sotto PTT, ma come barra subito sopra la
-loro parte. Ogni barra inizia con il nome della sua fila. Così cascata e
+loro parte. Così cascata e
 visualizzazione restano ferme mentre scorre i comandi.
 
 Se la finestra è troppo bassa, cresce da sola. Quando aprite in alto una

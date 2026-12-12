@@ -234,14 +234,6 @@ void TstApp::layoutTwo() {
         QCOMPARE(qRound(sidebar->mapToScene(QPointF(0, 0)).x() - line->mapToScene(QPointF(1, 0)).x()), 8);
         QCOMPARE(qRound(line->height()), qRound(line->parentItem()->height()));
     }
-    // Each bar starts with the name of its panel row, left of the first button.
-    for (const auto& [title, first] : {std::pair{"area1ButtonsTitle", "area1Button_beacon"},
-                                      std::pair{"area2ButtonsTitle", "area2Button_audioPanel"}}) {
-        QQuickItem* label = item(title);
-        QVERIFY2(label && label->isVisible(), title);
-        QVERIFY2(label->mapToScene(QPointF(0, 0)).x() < item(first)->mapToScene(QPointF(0, 0)).x(), title);
-        QCOMPARE(qRound(label->height()), qRound(item(first)->height()));
-    }
     // The button bar of area 2 does not scroll: it lies above the scroll area.
     QTRY_VERIFY(item("area2Buttons")->mapToScene(QPointF(0, 0)).y() < item("area2")->mapToScene(QPointF(0, 0)).y());
 

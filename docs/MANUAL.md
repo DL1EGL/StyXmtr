@@ -260,7 +260,7 @@ transmission, StyXmtr reconnects as soon as the transmission is over.
 
 The large **PTT** button switches between receive and transmit and turns red
 while you transmit. Below it sit the buttons for the sections, in two groups
-with a heading each and sorted alphabetically within them. **Panel row 1**
+one below the other, each sorted alphabetically. **Panel row 1**
 holds the displays Beacon sync, Detail, MM beacon and S-Plot, **panel row 2**
 everything from Audio to Voice-Keyer. One click opens a section, a second
 click closes it. In layout 2 the two rows sit as bars above the sections
@@ -370,7 +370,7 @@ itself, as many at once as you like.
   place. Each section in it is only as tall as its content needs.
 
 In layout 2 the buttons do not sit below PTT but as a bar right above their
-part. Each bar starts with the name of its row. So the waterfall and the
+part. So the waterfall and the
 display stay put while you browse the controls.
 
 If the window is too short for this, it grows by itself. When you open a

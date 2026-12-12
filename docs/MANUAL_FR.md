@@ -277,7 +277,7 @@ pendant une émission, StyXmtr se reconnecte dès que l'émission est terminée.
 
 Le grand bouton **PTT** bascule entre réception et émission et devient rouge
 pendant l'émission. En dessous se trouvent les boutons des sections, en deux
-groupes avec chacun son titre, triés par ordre alphabétique à l'intérieur. La
+groupes l'un sous l'autre, chacun trié par ordre alphabétique. La
 **rangée de panneaux 1** regroupe les affichages Beacon sync, Detail, MM beacon
 et S-Plot, la **rangée de panneaux 2** tout ce qui va d'Audio à Voice-Keyer. Un
 clic ouvre une section, un second la referme. Dans la disposition 2, les deux
@@ -394,7 +394,7 @@ sous les autres, et toute la fenêtre défile. Chaque bouton sous PTT allume et
   besoin.
 
 Dans la disposition 2, les boutons ne sont pas sous PTT mais en barre juste
-au-dessus de leur partie. Chaque barre commence par le nom de sa rangée. La
+au-dessus de leur partie. La
 cascade et l'affichage restent ainsi en place
 pendant que vous parcourez les commandes.
 

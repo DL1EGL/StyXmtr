@@ -268,7 +268,7 @@ StyXmtr se reconecta en cuanto termina la transmisión.
 
 El botón grande **PTT** cambia entre recepción y transmisión y se pone rojo
 mientras transmite. Debajo están los botones de las secciones, en dos grupos
-con su propio título y ordenados alfabéticamente dentro de cada uno. La **fila
+uno debajo del otro, cada uno ordenado alfabéticamente. La **fila
 de paneles 1** reúne los indicadores Beacon sync, Detail, MM beacon y S-Plot;
 la **fila de paneles 2**, todo lo que va de Audio a Voice-Keyer. Un clic abre
 una sección y un segundo clic la cierra. En el diseño 2 las dos filas están en
@@ -383,7 +383,7 @@ sección por separado, tantas a la vez como quiera.
   se queda fija. Cada sección ocupa solo la altura que necesita su contenido.
 
 En el diseño 2 los botones no están bajo PTT, sino como barra justo encima de
-su parte. Cada barra empieza con el nombre de su fila. Así la cascada y el
+su parte. Así la cascada y el
 indicador se quedan quietos mientras recorre los controles.
 
 Si la ventana es demasiado baja para ello, crece sola. Al abrir arriba una

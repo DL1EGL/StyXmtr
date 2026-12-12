@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Panel-Reihen ohne Beschriftung
+
+- **Was**: Die Überschriften „Panel-Reihe 1“ und „Panel-Reihe 2“ in der Bedienspalte (Layout 1) und die Namen vor den Knopfleisten (Layout 2) entfallen. Die beiden Gruppen in der Bedienspalte bleiben getrennt, mit 10 px Abstand dazwischen. Die Begriffe stehen weiter im Handbuch und an der Option „Panel-Reihe 2: Nur ein Panel zugleich“.
+- **Warum**: Wunsch des Nutzers, die Beschriftung nicht in der Oberfläche zu zeigen. Kein neues Token.
+
 ## 12.12.2026: Senkrechte Linie links der Bedienspalte
 
 - **Was**: Zwischen Hauptspalte und Bedienspalte steht eine senkrechte Linie, 1 px `border` wie die horizontalen Linien, über die ganze Höhe der Seite. Links und rechts davon je 8 px, so weit wie die horizontalen Linien vom linken Fensterrand (vorher 12 px Lücke ohne Linie). Die Bedienspalte bleibt bei x 994, die Hauptspalte wird 5 px schmaler.

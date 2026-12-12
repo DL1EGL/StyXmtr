@@ -268,7 +268,7 @@ während einer Sendung, verbindet StyXmtr neu, sobald die Sendung vorbei ist.
 
 Der große Knopf **PTT** schaltet zwischen Empfang und Senden um und leuchtet
 beim Senden rot. Unter ihm sitzen die Knöpfe für die Bereiche, in zwei Gruppen
-mit eigener Überschrift und darin alphabetisch sortiert. **Panel-Reihe 1**
+untereinander, jede für sich alphabetisch sortiert. **Panel-Reihe 1**
 enthält die Anzeigen Beacon sync, Detail, MM beacon und S-Plot,
 **Panel-Reihe 2** alles von Audio bis Voice-Keyer. Ein Klick klappt einen
 Bereich auf, ein zweiter wieder zu. In Layout 2 stehen die beiden Reihen
@@ -381,7 +381,7 @@ ein und aus, beliebig viele zugleich.
   stehen. Jeder Bereich darin ist nur so hoch, wie sein Inhalt es braucht.
 
 In Layout 2 sitzen die Knöpfe nicht unter PTT, sondern als Leiste direkt über
-dem jeweiligen Teil. Jede Leiste beginnt mit dem Namen ihrer Reihe. So bleiben
+dem jeweiligen Teil. So bleiben
 Wasserfall und Anzeige stehen, während Sie in der Bedienung blättern.
 
 Ist das Fenster dafür zu niedrig, wächst es von selbst. Öffnen Sie oben eine

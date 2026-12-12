@@ -657,13 +657,10 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
     for (const char* text : {"Audio", "Memory", "Recording", "Tune", "Voice-Keyer"}) {
         QVERIFY2(row2.contains(QString::fromLatin1(text)), text);
     }
+    // The names of the rows are not shown (requested by the author, 12 Dec 2026).
     for (const char* heading : {"panelRow1Heading", "panelRow2Heading"}) {
-        QQuickItem* label = findItem(window->contentItem(), QString::fromLatin1(heading));
-        QVERIFY2(label != nullptr, heading);
+        QVERIFY2(findItem(window->contentItem(), QString::fromLatin1(heading)) == nullptr, heading);
     }
-    // Translated ("Panel-Reihe 1", "Panel row 1" …), the number stays.
-    QVERIFY(findItem(window->contentItem(), QStringLiteral("panelRow1Heading"))->property("text").toString().endsWith(u'1'));
-    QVERIFY(findItem(window->contentItem(), QStringLiteral("panelRow2Heading"))->property("text").toString().endsWith(u'2'));
     for (const char* row : {"panelRow1", "panelRow2"}) {
         QList<QQuickItem*> buttons = buttonsOf(row);
         QVERIFY2(!buttons.isEmpty(), row);

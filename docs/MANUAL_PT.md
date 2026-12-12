@@ -263,8 +263,8 @@ alterar a potência máxima durante uma emissão, o StyXmtr volta a ligar-se ass
 que a emissão termina.
 
 O botão grande **PTT** alterna entre receção e emissão e fica vermelho
-enquanto emite. Por baixo estão os botões das secções, em dois grupos com
-título próprio e, dentro de cada um, por ordem alfabética. A **fila de painéis
+enquanto emite. Por baixo estão os botões das secções, em dois grupos um
+por baixo do outro, cada um por ordem alfabética. A **fila de painéis
 1** reúne as visualizações Beacon sync, Detail, MM beacon e S-Plot, a **fila de
 painéis 2** tudo o que vai de Audio a Voice-Keyer. Um clique abre uma secção,
 um segundo clique fecha-a. Na disposição 2 as duas filas ficam antes como
@@ -375,7 +375,7 @@ a sua secção sozinho, quantas quiser ao mesmo tempo.
   parada. Cada secção tem só a altura de que o seu conteúdo precisa.
 
 Na disposição 2 os botões não ficam por baixo do PTT, mas como barra logo por
-cima da sua parte. Cada barra começa com o nome da sua fila. Assim a cascata e
+cima da sua parte. Assim a cascata e
 a visualização ficam paradas enquanto
 percorre os comandos.
 

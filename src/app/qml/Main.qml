@@ -742,8 +742,6 @@ ApplicationWindow {
     // displays (area 1 of layout 2), row 2 the controls (area 2). In layout 1
     // under their headings in the sidebar, in layout 2 at the start of each bar.
     readonly property var panelRow1Keys: ["beacon", "beaconPanel", "detail", "mmbeacon", "mmPanel", "sMeter"]
-    readonly property string panelRow1Title: qsTr("Panel-Reihe 1")
-    readonly property string panelRow2Title: qsTr("Panel-Reihe 2")
     // The buttons of one panel row in the sidebar (layout 1): two equal columns.
     component SectionButtonGrid: GridLayout {
         id: sectionGrid
@@ -792,7 +790,6 @@ ApplicationWindow {
         id: areaButtons
         required property var items
         required property string prefix
-        required property string title
         // Area 1: at most one on; area 2: each independent.
         required property bool exclusive
         // A line below the buttons too (area 2).
@@ -809,18 +806,7 @@ ApplicationWindow {
             Layout.topMargin: 6
             Layout.bottomMargin: 2
             spacing: 6
-            // The name of the panel row, as high as the buttons and centred on them.
-            Label {
-                objectName: areaButtons.objectName + "Title"
-                height: barRepeater.count > 0 && barRepeater.itemAt(0) ? barRepeater.itemAt(0).height : implicitHeight
-                verticalAlignment: Text.AlignVCenter
-                rightPadding: 6
-                text: areaButtons.title
-                color: Theme.dim
-                font.bold: true
-            }
             Repeater {
-                id: barRepeater
                 model: areaButtons.items
                 delegate: Button {
                     required property var modelData
@@ -1764,7 +1750,6 @@ ApplicationWindow {
                         objectName: "area1Buttons"
                         items: window.area1Items
                         prefix: "area1Button_"
-                        title: window.panelRow1Title
                         exclusive: true
                     }
                     Repeater {
@@ -1788,7 +1773,6 @@ ApplicationWindow {
                     Layout.topMargin: 6
                     items: window.area2Items
                     prefix: "area2Button_"
-                    title: window.panelRow2Title
                     exclusive: false
                     bottomLine: true
                 }
@@ -2451,25 +2435,15 @@ ApplicationWindow {
                             // Alphabetical, from left to right and then downwards;
                             // the buttons are English in all languages.
                             .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
-                        Label {
-                            objectName: "panelRow1Heading"
-                            text: window.panelRow1Title
-                            color: Theme.dim
-                            font.bold: true
-                        }
                         SectionButtonGrid {
                             objectName: "panelRow1"
                             items: sectionButtonsColumn.allItems.filter(i => window.panelRow1Keys.includes(i.key))
                         }
-                        Label {
-                            objectName: "panelRow2Heading"
-                            Layout.topMargin: 4 // 10 above a heading, as between the instrument groups
-                            text: window.panelRow2Title
-                            color: Theme.dim
-                            font.bold: true
-                        }
+                        // Panel-Reihe 2 starts in a row of its own, 10 below row 1
+                        // (the names are not shown, requested by the author, 12 Dec 2026).
                         SectionButtonGrid {
                             objectName: "panelRow2"
+                            Layout.topMargin: 4
                             items: sectionButtonsColumn.allItems.filter(i => !window.panelRow1Keys.includes(i.key))
                         }
                     }
