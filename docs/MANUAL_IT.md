@@ -1583,14 +1583,12 @@ fabbrica. Con *Gruppi* ogni parte riceve un titolo con ▾ o ▸: Strumenti,
 Band/Mode, Ricezione (da Filter a SQL), VFO (dall'inserimento della frequenza ad
 Auto-RIT), Audio (da AF-Set 1 a Mic Mute) e Transmit (da VOX a PTT). Un clic sul
 titolo chiude il gruppo o lo riapre, così nascondete ciò che al momento non vi
-serve. StyXmtr ricorda quali gruppi sono aperti. Le due file di pannelli non hanno titolo e restano sempre visibili.
+serve. StyXmtr ricorda quali gruppi sono aperti. Nel Layout 1 anche la Fila di pannelli 1 e la Fila di pannelli 2 ricevono ciascuna un titolo e si possono chiudere.
 
 In **Finestra principale**, **Ordine** stabilisce in quale sequenza i gruppi
 stanno nella colonna. Nel Layout 1 sono otto: i sei gruppi e le due file di
 pannelli, ciascuna per conto suo. Nel Layout 2 sono sei, perché lì le file di
-pannelli stanno sopra le aree. Ogni gruppo riceve un numero, e l'1 sta in
-alto. Ogni numero esiste una sola volta: se date a un gruppo un numero già
-occupato, i due gruppi si scambiano di posto. Di fabbrica vale 1 Strumenti, 2
+pannelli stanno sopra le aree. I posti stanno fissi a sinistra, l'1 in alto. Accanto scegliete per ogni posto il gruppo da un elenco. Ogni gruppo compare una sola volta nella colonna: se scegliete un gruppo che sta già in un altro posto, i due gruppi si scambiano di posto. Di fabbrica vale 1 Strumenti, 2
 Band/Mode, 3 Ricezione, 4 VFO, 5 Audio e 6 Transmit, e nel Layout 1 in più 7
 Fila di pannelli 1 e 8 Fila di pannelli 2. L'ordine vale per Classica e per
 Gruppi.

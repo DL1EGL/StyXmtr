@@ -2072,10 +2072,12 @@ void TstApp::mainWindowSidebarGroups() {
     QVERIFY(store);
     const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
     const auto sceneRect = [](QQuickItem* i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
-    const QList<const char*> toggles{"groupInstruments", "groupBandMode", "groupReceive",
-                                     "groupVfo",         "groupAudio",    "groupTransmit"};
-    const QList<const char*> parts{"instruments", "bandModeRow", "receiveRow", "squelchRow", "vfoBlock",  "afSetRow",
-                                   "afGain",      "micGain",     "muteRow",    "voxRow",     "rxTxButton"};
+    // Panel-Reihe 1 and 2 fold like the others (requested by the author, 12 Dec 2026).
+    const QList<const char*> toggles{"groupInstruments", "groupBandMode", "groupReceive",   "groupVfo",
+                                     "groupAudio",       "groupTransmit", "groupPanelRow1", "groupPanelRow2"};
+    const QList<const char*> parts{"instruments", "bandModeRow", "receiveRow", "squelchRow", "vfoBlock",
+                                   "afSetRow",    "afGain",      "micGain",    "muteRow",    "voxRow",
+                                   "rxTxButton",  "panelRow1",   "panelRow2"};
     for (const char* name : toggles) {
         QVERIFY2(item(name), name);
     }
@@ -2120,7 +2122,9 @@ void TstApp::mainWindowSidebarGroups() {
                                                         {"groupReceive", {"receiveRow", "squelchRow"}},
                                                         {"groupVfo", {"vfoBlock"}},
                                                         {"groupAudio", {"afSetRow", "afGain", "micGain", "muteRow"}},
-                                                        {"groupTransmit", {"rfPowerSlider", "voxRow", "rxTxButton"}}};
+                                                        {"groupTransmit", {"rfPowerSlider", "voxRow", "rxTxButton"}},
+                                                        {"groupPanelRow1", {"panelRow1"}},
+                                                        {"groupPanelRow2", {"panelRow2"}}};
     for (const auto& [toggle, members] : groups) {
         QVERIFY(QMetaObject::invokeMethod(item(toggle), "clicked"));
         for (const QString& m : members) {
@@ -2161,12 +2165,15 @@ void TstApp::mainWindowSidebarGroups() {
         }
     }
     // Every header as high as a button, Instrumente too (since 11 Dec 2026).
-    for (const char* name :
-         {"groupInstruments", "groupBandMode", "groupReceive", "groupVfo", "groupAudio", "groupTransmit"}) {
+    for (const char* name : toggles) {
         QVERIFY2(qRound(item(name)->height()) == qRound(item("rxTxButton")->implicitHeight()), name);
     }
     // Open: 6 px from the area before to the next header as well.
     QTRY_COMPARE(qRound(sceneRect(item("groupTransmit")).top() - sceneRect(item("muteRow")).bottom()), 6);
+    QCOMPARE(qRound(sceneRect(item("groupPanelRow1")).top() - sceneRect(item("rxTxButton")).bottom()), 6);
+    QCOMPARE(qRound(sceneRect(item("panelRow1")).top() - sceneRect(item("groupPanelRow1")).bottom()), 6);
+    QCOMPARE(qRound(sceneRect(item("groupPanelRow2")).top() - sceneRect(item("panelRow1")).bottom()), 6);
+    QCOMPARE(item("groupPanelRow1")->property("text").toString(), QStringLiteral("▾  Panel-Reihe 1"));
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         QVERIFY(QMetaObject::invokeMethod(item("groupVfo"), "clicked"));
         QTest::qWait(200);
@@ -3450,9 +3457,9 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
                 }
             }
-            // Reihenfolge under Hauptfenster, right below Layout: one box per group, in layout
-            // 1 with both panel rows 1 to 8, half as wide as Zeilen für DX-Spots; a taken
-            // number swaps the two groups (requested by the author, 12 Dec 2026).
+            // Reihenfolge under Hauptfenster, right below Layout: the places fixed on the left,
+            // each with a box of the groups, in layout 1 eight with both panel rows; a group
+            // that stands elsewhere swaps places (requested by the author, 12 Dec 2026).
             {
                 auto* store = theme->property("store").value<QObject*>();
                 QVERIFY(store);
@@ -3461,45 +3468,45 @@ void TstApp::mainWindowSettingsTrxControl() {
                     return findItem(page, QString::fromLatin1(name))->mapToScene(QPointF(0, 0)).y();
                 };
                 QVERIFY(yOf("mainWindowHeading") < yOf("layoutBox"));
-                QVERIFY(yOf("layoutBox") < yOf("sidebarOrder_instruments"));
-                QVERIFY(yOf("sidebarOrder_panelRow2") < yOf("fullScreenBox"));
+                QVERIFY(yOf("layoutBox") < yOf("sidebarOrder_1"));
+                QVERIFY(yOf("sidebarOrder_8") < yOf("fullScreenBox"));
+                QVERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
                 QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
                 QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("modeShownFlow"));
                 const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
                                        QStringLiteral("audio"),       QStringLiteral("transmit"),
                                        QStringLiteral("panelRow1"),   QStringLiteral("panelRow2")};
-                const auto box = [&](const QString& key) {
-                    return findItem(page, QStringLiteral("sidebarOrder_") + key);
+                const auto box = [&](int place) {
+                    return findItem(page, QStringLiteral("sidebarOrder_%1").arg(place));
                 };
+                const qreal boxX = box(1)->mapToScene(QPointF(0, 0)).x();
                 for (int i = 0; i < keys.size(); ++i) {
-                    QQuickItem* b = box(keys[i]);
+                    QQuickItem* b = box(i + 1);
                     QVERIFY2(b != nullptr && b->isVisible(), qPrintable(keys[i]));
-                    QCOMPARE(qRound(b->width()), 60); // half of Zeilen für DX-Spots
+                    QCOMPARE(qRound(b->width()), 200); // like the other boxes of the page
                     QCOMPARE(b->property("count").toInt(), 8);
-                    QCOMPARE(b->property("currentIndex").toInt(), i);
-                }
-                // The name left of its box, all boxes one below the other (12 Dec 2026).
-                const qreal boxX = box(keys[0])->mapToScene(QPointF(0, 0)).x();
-                for (const QString& key : keys) {
-                    QQuickItem* name = findItem(page, QStringLiteral("sidebarOrderName_") + key);
-                    QVERIFY2(name != nullptr, qPrintable(key));
-                    const qreal x = box(key)->mapToScene(QPointF(0, 0)).x();
+                    QCOMPARE(b->property("currentValue").toString(), keys[i]);
+                    // The number left of its box, all boxes one below the other.
+                    QQuickItem* number = findItem(page, QStringLiteral("sidebarOrderPos_%1").arg(i + 1));
+                    QVERIFY(number != nullptr);
+                    QCOMPARE(number->property("text").toString(), QString::number(i + 1));
+                    const qreal x = b->mapToScene(QPointF(0, 0)).x();
                     QCOMPARE(qRound(x), qRound(boxX));
-                    QVERIFY2(name->mapToScene(QPointF(name->width(), 0)).x() <= x, qPrintable(key));
-                    QVERIFY(name->property("implicitWidth").toReal() <= name->width() + 0.5); // not cut
+                    QVERIFY(number->mapToScene(QPointF(number->width(), 0)).x() <= x);
+                    QVERIFY(b->property("displayText").toString() != QString()); // a name, not empty
                 }
-                // VFO gets 1: Instrumente takes its 4.
-                QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("vfo")), "activated", Q_ARG(int, 0)));
+                // Place 1 gets VFO: Instrumente takes its place 4.
+                QVERIFY(QMetaObject::invokeMethod(box(1), "activated", Q_ARG(int, 3)));
                 QCOMPARE(store->property("sidebarOrder1").toString(),
                          QStringLiteral("vfo,bandMode,receive,instruments,audio,transmit,panelRow1,panelRow2"));
-                QTRY_COMPARE(box(QStringLiteral("vfo"))->property("currentIndex").toInt(), 0);
-                QTRY_COMPARE(box(QStringLiteral("instruments"))->property("currentIndex").toInt(), 3);
-                // And back through the other box: the default is stored as empty.
-                QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("instruments")), "activated", Q_ARG(int, 0)));
+                QTRY_COMPARE(box(1)->property("currentValue").toString(), QStringLiteral("vfo"));
+                QTRY_COMPARE(box(4)->property("currentValue").toString(), QStringLiteral("instruments"));
+                // And back through place 4: the default is stored as empty.
+                QVERIFY(QMetaObject::invokeMethod(box(4), "activated", Q_ARG(int, 3)));
                 QCOMPARE(store->property("sidebarOrder1").toString(), QString());
                 for (int i = 0; i < keys.size(); ++i) {
-                    QTRY_COMPARE(box(keys[i])->property("currentIndex").toInt(), i);
+                    QTRY_COMPARE(box(i + 1)->property("currentValue").toString(), keys[i]);
                 }
             }
             // Sprache above Farbdesign (requested by the author, 12 Dec 2026).

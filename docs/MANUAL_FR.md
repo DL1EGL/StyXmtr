@@ -1646,14 +1646,12 @@ Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréque
 jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à
 PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
 dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
-ouverts. Les deux rangées de panneaux n'ont pas de titre et restent toujours visibles.
+ouverts. Dans Layout 1, la Rangée de panneaux 1 et la Rangée de panneaux 2 reçoivent aussi chacune un titre et se replient.
 
 Sous **Fenêtre principale**, **Ordre** fixe dans quelle suite les groupes se
 placent dans la colonne. Layout 1 en compte huit : les six groupes et les deux
 rangées de panneaux, chacune pour elle. Layout 2 en compte six, car les
-rangées de panneaux s'y trouvent au-dessus des zones. Chaque groupe reçoit un
-nombre, le 1 se trouve en haut. Chaque nombre n'existe qu'une fois : si vous
-donnez à un groupe un nombre déjà pris, les deux groupes échangent leur place.
+rangées de panneaux s'y trouvent au-dessus des zones. Les places sont fixes à gauche, le 1 en haut. À côté, vous choisissez pour chaque place le groupe dans une liste. Chaque groupe n'apparaît qu'une fois dans la colonne : si vous choisissez un groupe qui se trouve déjà à une autre place, les deux groupes échangent leur place.
 En sortie d'usine : 1 Instruments, 2 Band/Mode, 3 Réception, 4 VFO, 5 Audio et
 6 Transmit, et dans Layout 1 en plus 7 Rangée de panneaux 1 et 8 Rangée de
 panneaux 2. L'ordre vaut pour Classique et pour Groupes.

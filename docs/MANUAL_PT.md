@@ -1555,14 +1555,12 @@ disponíveis. O modo atual fica sempre na lista.
 Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de
 AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o grupo
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
-lembra-se de quais grupos estão abertos. As duas filas de painéis não têm título e ficam sempre visíveis.
+lembra-se de quais grupos estão abertos. No Layout 1 também a Fila de painéis 1 e a Fila de painéis 2 recebem cada uma um título e podem ser fechadas.
 
 Em **Janela principal**, **Ordem** define em que sequência os grupos ficam na
 coluna. No Layout 1 são oito: os seis grupos e as duas filas de painéis, cada
 uma por si. No Layout 2 são seis, porque aí as filas de painéis ficam por cima
-das áreas. Cada grupo recebe um número, e o 1 fica em cima. Cada número existe
-uma só vez: se der a um grupo um número já ocupado, os dois grupos trocam de
-lugar. De fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio
+das áreas. Os lugares ficam fixos à esquerda, o 1 em cima. Ao lado escolhe para cada lugar o grupo numa lista. Cada grupo aparece uma só vez na coluna: se escolher um grupo que já está noutro lugar, os dois grupos trocam de lugar. De fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio
 e 6 Transmit, e no Layout 1 ainda 7 Fila de painéis 1 e 8 Fila de painéis 2. A
 ordem vale para Clássica e para Grupos.
 

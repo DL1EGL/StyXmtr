@@ -684,14 +684,15 @@ ApplicationWindow {
                 }
                 // Order of the groups of the right column, for Klassisch and Gruppen
                 // alike, each layout its own (requested by the author, 12 Dec 2026):
-                // in layout 1 eight with the two panel rows, in layout 2 six. Each number
-                // once: choosing a taken one swaps the two groups (Theme.setSidebarPosition).
+                // in layout 1 eight places with the two panel rows, in layout 2 six. The
+                // positions stand fixed on the left, each with a box of the groups
+                // (requested by the author, 12 Dec 2026; before one box of numbers per
+                // group). Choosing a group that stands elsewhere swaps the two
+                // (Theme.setSidebarPosition).
                 HintRow {
                     objectName: "sidebarOrderRow"
-                    hint: qsTr("Jede Zahl gehört genau einer Gruppe, in Layout 1 von 1 bis 8 mit den beiden Panel-Reihen, in Layout 2 von 1 bis 6. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
+                    hint: qsTr("Jeder Platz bekommt genau eine Gruppe, in Layout 1 acht Plätze mit den beiden Panel-Reihen, in Layout 2 sechs. Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
                     Label { text: qsTr("Reihenfolge"); color: Theme.dim }
-                    // Group name first, then its position (requested by the author,
-                    // 12 Dec 2026); the names as wide as the widest, so the boxes line up.
                     FontMetrics { id: orderMetrics }
                     Repeater {
                         id: orderRepeater
@@ -700,30 +701,31 @@ ApplicationWindow {
                             vfo: "VFO", audio: "Audio", transmit: "Transmit",
                             panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2")
                         })
-                        model: Theme.sidebarGroupKeys.map(key => ({ key: key, text: names[key] }))
-                        // Over both layouts, so the boxes stay put when the layout changes.
-                        readonly property real nameWidth: Math.ceil(Math.max(...Theme.sidebarKeysOf(1).map(
-                                                              key => orderMetrics.advanceWidth(names[key]))))
+                        readonly property var groups: Theme.sidebarGroupKeys.map(key => ({ key: key, text: names[key] }))
+                        model: Theme.sidebarGroupKeys.length
+                        // The numbers as wide as the widest, so the boxes line up.
+                        readonly property real numberWidth: Math.ceil(orderMetrics.advanceWidth("8"))
                         delegate: RowLayout {
                             id: orderRow
-                            required property var modelData
+                            required property int index
                             spacing: 8
                             Label {
-                                objectName: "sidebarOrderName_" + orderRow.modelData.key
-                                Layout.preferredWidth: orderRepeater.nameWidth
-                                text: orderRow.modelData.text
+                                objectName: "sidebarOrderPos_" + (orderRow.index + 1)
+                                Layout.preferredWidth: orderRepeater.numberWidth
+                                horizontalAlignment: Text.AlignRight
+                                text: orderRow.index + 1
                                 color: Theme.text
                             }
                             ComboBox {
-                                objectName: "sidebarOrder_" + orderRow.modelData.key
-                                // Half as wide as Zeilen für DX-Spots (requested by the
-                                // author, 12 Dec 2026): one digit and the arrow.
-                                implicitWidth: 60
-                                model: Theme.sidebarGroupKeys.map((key, i) => i + 1)
-                                onActivated: index => Theme.setSidebarPosition(orderRow.modelData.key, index)
+                                objectName: "sidebarOrder_" + (orderRow.index + 1)
+                                implicitWidth: 200 // as wide as the other boxes of the page
+                                textRole: "text"
+                                valueRole: "key"
+                                model: orderRepeater.groups
+                                onActivated: index => Theme.setSidebarPosition(orderRepeater.groups[index].key, orderRow.index)
                                 // Follows a swap started by another box as well.
                                 Binding on currentIndex {
-                                    value: Math.max(0, Theme.sidebarOrder.indexOf(orderRow.modelData.key))
+                                    value: Math.max(0, Theme.sidebarGroupKeys.indexOf(Theme.sidebarOrder[orderRow.index]))
                                     restoreMode: Binding.RestoreNone
                                 }
                             }

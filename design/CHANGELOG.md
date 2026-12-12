@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Reihenfolge mit festen Plätzen, Panel-Reihen klappbar
+
+- **Was**: Unter „Reihenfolge“ stehen links fest die Plätze 1 bis 8 (Layout 2: 1 bis 6) in `text`, daneben je ein Auswahlfeld mit den Gruppen, 200 px breit wie die übrigen Felder der Seite. Wer eine Gruppe wählt, die schon auf einem anderen Platz steht, tauscht die beiden. Vorher stand je Gruppe der Name mit einem 60 px schmalen Zahlenfeld. In „Gruppen“ bekommen Panel-Reihe 1 und Panel-Reihe 2 in Layout 1 eine Kopfzeile zum Zuklappen wie die anderen Gruppen, 6 px Abstand wie zwischen allen Kopfzeilen; in „Klassisch“ bleiben sie ohne Überschrift.
+- **Warum**: Wunsch des Nutzers: Die Plätze fest anzuzeigen und die Gruppe zu wählen ist logischer; die Panel-Reihen sollen sich wie die übrigen Gruppen zuklappen lassen. Vorhandene Komponenten (GroupToggle, ComboBox 200), kein neues Token.
+
 ## 12.12.2026: Reihenfolge unter Hauptfenster, je Layout, Panel-Reihen als eigene Gruppen
 
 - **Was**: Die Zeile „Reihenfolge“ steht jetzt unter der Überschrift „Hauptfenster“ direkt unter „Layout“, nicht mehr unter „Bedienspalte“. Reihenfolge, Vollbild, Panel-Reihe 2 („Nur ein Panel zugleich“) und die Betriebsarten im Menü Mode gelten je Layout: Layout 1 und Layout 2 merken sich ihre eigenen Werte, die Einstellungsseite zeigt die des gewählten Layouts (Hinweis neben „Vollbild“). In Layout 1 sind Panel-Reihe 1 und Panel-Reihe 2 zwei eigene Gruppen der Reihenfolge, also acht Plätze (Auswahl 1 bis 8); in Layout 2 bleiben es sechs, weil die Panel-Reihen dort über den Bereichen stehen. Abstände: Panel-Reihe 2 direkt unter Panel-Reihe 1 10 px wie bisher, sonst über und unter einer Panel-Reihe halbe Lücke plus 2 × 10 in beiden Aufteilungen, so wie bisher unter Transmit.

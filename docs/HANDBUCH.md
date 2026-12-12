@@ -1586,14 +1586,12 @@ Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis
 Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
 auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
-Die beiden Panel-Reihen haben keine Überschrift und bleiben immer sichtbar.
+In Layout 1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
 
 Unter **Hauptfenster** legen Sie mit **Reihenfolge** fest, in welcher Folge
 die Gruppen in der Spalte stehen. In Layout 1 sind es acht: die sechs Gruppen
 und die beiden Panel-Reihen, jede für sich. In Layout 2 sind es sechs, denn
-dort stehen die Panel-Reihen über den Bereichen. Jede Gruppe bekommt eine Zahl,
-die 1 steht oben. Jede Zahl gibt es nur einmal: Geben Sie einer Gruppe eine
-Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Ab Werk
+dort stehen die Panel-Reihen über den Bereichen. Links stehen fest die Plätze, die 1 oben. Daneben wählen Sie für jeden Platz die Gruppe aus einer Liste. Jede Gruppe steht nur einmal in der Spalte: Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Ab Werk
 gilt 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit, in
 Layout 1 dazu 7 Panel-Reihe 1 und 8 Panel-Reihe 2. Die Reihenfolge gilt für
 Klassisch und für Gruppen.

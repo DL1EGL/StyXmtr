@@ -1540,13 +1540,11 @@ and rigctld. The current mode always stays in the list.
 (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic
 Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
-which groups are open. The two panel rows have no heading and always stay visible.
+which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
 Under **Main window**, **Order** sets the sequence of the groups in the
 column. Layout 1 has eight: the six groups and the two panel rows, each on its
-own. Layout 2 has six, since there the panel rows sit above the areas. Each
-group gets a number, and 1 is at the top. Every number exists only once: if
-you give a group a number that is already taken, the two groups swap places.
+own. Layout 2 has six, since there the panel rows sit above the areas. The places stand fixed on the left, 1 at the top. Next to each you choose its group from a list. Each group appears only once in the column: if you choose a group that already stands in another place, the two groups swap places.
 The default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6
 Transmit, and in Layout 1 also 7 Panel row 1 and 8 Panel row 2. The order
 applies to Classic and to Groups.

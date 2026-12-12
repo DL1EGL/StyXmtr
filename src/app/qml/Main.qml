@@ -451,14 +451,16 @@ ApplicationWindow {
         if (at <= 0)
             return 0
         const before = order[at - 1]
-        // The panel rows have no header. Row 2 right below row 1: 10 px, as before;
-        // otherwise half a gap plus the spacing on both sides in both styles, as
-        // below Transmit before.
+        // With groups the panel rows have headers like the others: 6 px. In "Klassisch"
+        // they have none: row 2 right below row 1 10 px, as before; otherwise half a gap
+        // plus the spacing on both sides, as below Transmit before.
+        if (grouped)
+            return 6
         if (before === "panelRow1" && key === "panelRow2")
             return 10
         if (before.startsWith("panelRow") || key.startsWith("panelRow"))
             return 2 * rightColumn.spacing + halfGap
-        if (grouped || (before === "bandMode" && key === "receive"))
+        if (before === "bandMode" && key === "receive")
             return 6
         if (before === "audio" && key === "transmit")
             return rightColumn.spacing
@@ -478,6 +480,8 @@ ApplicationWindow {
         property bool vfo: true
         property bool audio: true
         property bool transmit: true
+        property bool panelRow1: true
+        property bool panelRow2: true
     }
 
     // -- Layout 2: the window grows when an area does not fit ------------------
@@ -2511,24 +2515,42 @@ ApplicationWindow {
                         // (requested by the author, 12 Dec 2026): Panel-Reihe 1 the
                         // displays, Panel-Reihe 2 the controls. In layout 2 the buttons are
                         // above the areas, nothing here. In layout 1 each row is a group of
-                        // the order of its own (requested by the author, 12 Dec 2026).
-                        SectionButtonGrid {
-                            objectName: "panelRow1"
-                            visible: !window.layout2
-                            Layout.row: window.groupRow("panelRow1")
-                            Layout.column: 0
-                            Layout.fillHeight: false
-                            Layout.topMargin: window.groupTop("panelRow1")
-                            items: window.layout1PanelItems.filter(i => window.panelRow1Keys.includes(i.key))
-                        }
-                        SectionButtonGrid {
-                            objectName: "panelRow2"
-                            visible: !window.layout2
-                            Layout.row: window.groupRow("panelRow2")
-                            Layout.column: 0
-                            Layout.fillHeight: false
-                            Layout.topMargin: window.groupTop("panelRow2")
-                            items: window.layout1PanelItems.filter(i => !window.panelRow1Keys.includes(i.key))
+                        // the order of its own, with groups with a header to fold like the
+                        // others (requested by the author, 12 Dec 2026).
+                        Repeater {
+                            model: [
+                                { key: "panelRow1", title: qsTr("Panel-Reihe 1"), toggle: "groupPanelRow1" },
+                                { key: "panelRow2", title: qsTr("Panel-Reihe 2"), toggle: "groupPanelRow2" }
+                            ]
+                            delegate: ColumnLayout {
+                                id: panelGroup
+                                required property var modelData
+                                readonly property string key: modelData.key
+                                objectName: "sidebarGroup_" + key
+                                visible: !window.layout2
+                                Layout.row: window.groupRow(key)
+                                Layout.column: 0
+                                Layout.fillHeight: false // only as high as its content
+                                Layout.fillWidth: true
+                                Layout.topMargin: window.groupTop(key)
+                                spacing: rightColumn.spacing
+                                GroupToggle {
+                                    objectName: panelGroup.modelData.toggle
+                                    buttonHeight: rxTxButton.implicitHeight
+                                    visible: window.grouped
+                                    // 6 px to its open group, like the button rows.
+                                    Layout.bottomMargin: open ? -4 : 0
+                                    title: panelGroup.modelData.title
+                                    open: sidebarGroups[panelGroup.key]
+                                    onOpenToggled: o => sidebarGroups[panelGroup.key] = o
+                                }
+                                SectionButtonGrid {
+                                    objectName: panelGroup.key
+                                    visible: window.groupShown(sidebarGroups[panelGroup.key])
+                                    items: window.layout1PanelItems.filter(i => window.panelRow1Keys.includes(i.key)
+                                                                               === (panelGroup.key === "panelRow1"))
+                                }
+                            }
                         }
                     }
                 }

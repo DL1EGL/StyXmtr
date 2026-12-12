@@ -1586,14 +1586,12 @@ fábrica. Con *Grupos* cada parte recibe un título con ▾ o ▸: Medidores,
 Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta
 Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
-en ese momento. StyXmtr recuerda qué grupos están abiertos. Las dos filas de paneles no tienen título y siguen siempre visibles.
+en ese momento. StyXmtr recuerda qué grupos están abiertos. En Layout 1 también la Fila de paneles 1 y la Fila de paneles 2 reciben su propio título y se pueden plegar.
 
 En **Ventana principal**, **Orden** fija en qué secuencia aparecen los grupos
 en la columna. En Layout 1 son ocho: los seis grupos y las dos filas de
 paneles, cada una por su cuenta. En Layout 2 son seis, porque allí las filas
-de paneles están encima de las áreas. Cada grupo recibe un número, y el 1 va
-arriba. Cada número existe una sola vez: si da a un grupo un número que ya
-está ocupado, los dos grupos intercambian su lugar. De fábrica vale 1
+de paneles están encima de las áreas. Los puestos están fijos a la izquierda, el 1 arriba. Al lado elige para cada puesto el grupo en una lista. Cada grupo aparece una sola vez en la columna: si elige un grupo que ya está en otro puesto, los dos grupos intercambian su lugar. De fábrica vale 1
 Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio y 6 Transmit, y en Layout
 1 además 7 Fila de paneles 1 y 8 Fila de paneles 2. El orden vale para Clásica
 y para Grupos.
