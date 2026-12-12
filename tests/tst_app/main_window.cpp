@@ -1,9 +1,11 @@
 // tst_app: The main window: loads without warnings, and its controls work.
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFont>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include "tst_app.h"
 #include "app/console.h"
 #include "app/foot_switch.h"
@@ -3234,6 +3236,45 @@ void TstApp::mainWindowSettingsTrxControl() {
                      (QStringList{QStringLiteral("Layout 1"), QStringLiteral("Layout 2")}));
             QQuickItem* themeBox = findItem(page, QStringLiteral("themeBox"));
             QCOMPARE(themeBox->property("count").toInt(), 3);
+            // After a restart every box shows the stored value, not its first entry
+            // (reported by the author, 12 Dec 2026). ComboBox.indexOfValue() in the
+            // currentIndex binding ran while the box was built, before its model was
+            // set, returned -1 and never ran again. Since then dialog.indexIn().
+            {
+                auto* store = theme->property("store").value<QObject*>();
+                QVERIFY(store);
+                for (const auto& [box, key] : {std::pair{"sidebarStyleBox", "sidebarStyle"},
+                                               std::pair{"instrumentGroupsBox", "instrumentGroups"},
+                                               std::pair{"meterStyleBox", "meterStyle"},
+                                               std::pair{"meterInertiaBox", "meterInertia"},
+                                               std::pair{"pointerStepBox", "pointerStep"}}) {
+                    QCOMPARE(findItem(page, QString::fromLatin1(box))->property("currentValue"), store->property(key));
+                }
+                QCOMPARE(themeBox->property("currentValue"), theme->property("choice"));
+                const QVariantList list{QVariantMap{{QStringLiteral("value"), QStringLiteral("classic")}},
+                                        QVariantMap{{QStringLiteral("value"), QStringLiteral("groups")}}};
+                QVariant found;
+                QVERIFY(QMetaObject::invokeMethod(settings, "indexIn", Q_RETURN_ARG(QVariant, found),
+                                                  Q_ARG(QVariant, QVariant(list)),
+                                                  Q_ARG(QVariant, QStringLiteral("groups"))));
+                QCOMPARE(found.toInt(), 1);
+                QVERIFY(QMetaObject::invokeMethod(settings, "indexIn", Q_RETURN_ARG(QVariant, found),
+                                                  Q_ARG(QVariant, QVariant(list)),
+                                                  Q_ARG(QVariant, QStringLiteral("unknown"))));
+                QCOMPARE(found.toInt(), 0);
+                // No QML file binds currentIndex to indexOfValue() again.
+                const QRegularExpression wrong(QStringLiteral(R"(currentIndex:[^\n]*\bindexOfValue\()"));
+                QDirIterator files(QStringLiteral(":/qt/qml/StyxMTR"), {QStringLiteral("*.qml")},
+                                   QDir::Files, QDirIterator::Subdirectories);
+                int scanned = 0;
+                while (files.hasNext()) {
+                    QFile file(files.next());
+                    QVERIFY(file.open(QIODevice::ReadOnly));
+                    QVERIFY2(!wrong.match(QString::fromUtf8(file.readAll())).hasMatch(), qPrintable(file.fileName()));
+                    ++scanned;
+                }
+                QVERIFY(scanned > 10);
+            }
             QVERIFY(findItem(page, QStringLiteral("theme_dunkel")) == nullptr); // no radio buttons any more
             if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
                 QTest::qWait(200);

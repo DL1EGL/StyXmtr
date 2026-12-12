@@ -144,6 +144,14 @@ ApplicationWindow {
         property var changes: []            // { item, check, before }
         property bool reverting: false
     }
+    // Index of a value in a list of { value, text } for a combo box, at least 0.
+    // Not ComboBox.indexOfValue(): it is evaluated while the box is built, before
+    // the model is set, returns -1 and the binding never runs again, so after a
+    // restart the box showed its first entry instead of the stored one (reported
+    // by the author, 12 Dec 2026). Reading `model` here makes it run again.
+    function indexIn(list, v) {
+        return Math.max(0, (list || []).findIndex(o => o.value === v))
+    }
     function isCheck(item) {
         return item.tristate !== undefined && item.checkState !== undefined
                && typeof item.toggled === "function" && item.autoExclusive === false
@@ -520,7 +528,7 @@ ApplicationWindow {
                                 { value: "hell", text: qsTr("Hell") },
                                 { value: "system", text: qsTr("Wie das System") }
                             ]
-                            currentIndex: Math.max(0, indexOfValue(Theme.choice))
+                            currentIndex: dialog.indexIn(model, Theme.choice)
                             onActivated: Theme.choice = currentValue
                         }
                     }
@@ -596,7 +604,7 @@ ApplicationWindow {
                             { text: qsTr("Ein, 10 kHz genau"), value: 10000 },
                             { text: qsTr("Ein, 100 kHz genau"), value: 100000 }
                         ]
-                        currentIndex: Math.max(0, indexOfValue(Theme.store.pointerStep))
+                        currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
                     // Right column: as before, or in groups with headers to fold.
@@ -611,7 +619,7 @@ ApplicationWindow {
                             { text: qsTr("Klassisch"), value: "classic" },
                             { text: qsTr("Gruppen"), value: "groups" }
                         ]
-                        currentIndex: Math.max(0, indexOfValue(Theme.store.sidebarStyle))
+                        currentIndex: dialog.indexIn(model, Theme.store.sidebarStyle)
                         onActivated: Theme.store.sidebarStyle = currentValue
                     }
                     // Instruments: group names, or RX/TX alternating with the PTT.
@@ -627,7 +635,7 @@ ApplicationWindow {
                             { text: qsTr("Gruppenname an"), value: "on" },
                             { text: qsTr("Gruppenwechsel RX/TX"), value: "switch" }
                         ]
-                        currentIndex: Math.max(0, indexOfValue(Theme.store.instrumentGroups))
+                        currentIndex: dialog.indexIn(model, Theme.store.instrumentGroups)
                         onActivated: Theme.store.instrumentGroups = currentValue
                     }
                     // All level displays: instruments and the VU meter in Audio.
@@ -641,7 +649,7 @@ ApplicationWindow {
                             { text: qsTr("Segmente fein"), value: "fine" },
                             { text: qsTr("Durchgehend"), value: "continuous" }
                         ]
-                        currentIndex: Math.max(0, indexOfValue(Theme.store.meterStyle))
+                        currentIndex: dialog.indexIn(model, Theme.store.meterStyle)
                         onActivated: Theme.store.meterStyle = currentValue
                     }
                     Label { text: qsTr("Trägheit der Pegelanzeigen"); color: Theme.dim }
@@ -655,7 +663,7 @@ ApplicationWindow {
                             { text: qsTr("Mittel"), value: "mid" },
                             { text: qsTr("Stark"), value: "strong" }
                         ]
-                        currentIndex: Math.max(0, indexOfValue(Theme.store.meterInertia))
+                        currentIndex: dialog.indexIn(model, Theme.store.meterInertia)
                         onActivated: Theme.store.meterInertia = currentValue
                     }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
@@ -1471,7 +1479,7 @@ ApplicationWindow {
                                         { value: "dcd", text: "DCD" }]
                                 textRole: "text"
                                 valueRole: "value"
-                                currentIndex: Math.max(0, indexOfValue(footRow.foot.line))
+                                currentIndex: dialog.indexIn(model, footRow.foot.line)
                                 onActivated: footRow.foot.line = currentValue
                             }
                             Item { width: 1; height: 1 }
@@ -1482,7 +1490,7 @@ ApplicationWindow {
                                 model: [{ value: "hold", text: qsTr("Halten") }, { value: "toggle", text: qsTr("Rastend") }]
                                 textRole: "text"
                                 valueRole: "value"
-                                currentIndex: Math.max(0, indexOfValue(footRow.foot.mode))
+                                currentIndex: dialog.indexIn(model, footRow.foot.mode)
                                 onActivated: footRow.foot.mode = currentValue
                             }
                             Item { width: 1; height: 1 }
@@ -2945,7 +2953,7 @@ ApplicationWindow {
                                         { value: "straight", text: qsTr("Handtaste") }, { value: "bug", text: qsTr("Bug") }]
                                 textRole: "text"
                                 valueRole: "value"
-                                currentIndex: Math.max(0, indexOfValue(cwPage.keyer.mode))
+                                currentIndex: dialog.indexIn(model, cwPage.keyer.mode)
                                 onActivated: cwPage.keyer.mode = currentValue
                             }
                         }
