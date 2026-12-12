@@ -843,11 +843,18 @@ línea de al lado. Si se desactiva durante una pasada, StyXmtr deja de emitir. E
 canal debe estar libre; para ello StyXmtr escucha 2 segundos. StyXmtr no vigila
 con qué fuerza llega su eco; la potencia depende de usted. Se transmite con la
 potencia TX-Tune. Mejor empiece bajo: el eco puede quedar por debajo del ruido.
-Al empezar, StyXmtr apaga RIT, XIT, Auto-RIT y NR para que no falseen la medida.
+Al empezar, StyXmtr apaga RIT, Auto-RIT y NR para que no falseen la medida.
 La compensación de offset se queda como está: se mide lo que aún falta por
 encima de ella. USB pasa a USB-D y LSB a LSB-D, para que la señal de medida
-salga sin ALC. Al terminar la pasada, StyXmtr deja el modo, RIT, XIT, Auto-RIT y
-NR como estaban.
+salga sin ALC. Al terminar la pasada, StyXmtr deja el modo, RIT, Auto-RIT y NR
+como estaban.
+
+XIT sigue encendido durante la medida. Con él puede traer un error de emisión
+grande al margen de búsqueda: StyXmtr busca el eco alrededor de la frecuencia
+del VFO, pero la señal de medida sale desplazada por el valor de XIT. Si su eco
+queda, por ejemplo, 7 kHz demasiado alto, ponga XIT en −2500 Hz. Así cae a
+4,5 kHz de la frecuencia del VFO, dentro del margen de búsqueda. La propuesta
+ya incluye el desplazamiento de XIT.
 
 Durante la pasada, la línea de al lado dice qué está ocurriendo. Una segunda
 pulsación en **QTOC** cancela, y el transmisor queda libre al
@@ -861,7 +868,9 @@ TRX), y se aplica al instante. Justo después, StyXmtr inicia por sí solo una
 pasada de control con el nuevo offset. Si la desviación se queda en 5 Hz o
 menos, la línea se pone verde y el transmisor queda calibrado. Como RIT y XIT se
 ajustaron contra el error de emisión anterior, StyXmtr pone ambos
-desplazamientos a 0 y deja RIT y XIT apagados después de la pasada de control.
+desplazamientos a 0. Solo ahora, antes de la pasada de control, apaga XIT,
+porque su desplazamiento ya forma parte del nuevo offset TX. RIT y XIT quedan
+apagados después de la pasada de control.
 
 Si StyXmtr no encuentra eco, la línea da el motivo y no hay propuesta. Lo
 habitual es que la potencia TX-Tune sea demasiado baja, que el canal esté

@@ -95,8 +95,11 @@ Outcome runCalibration(Port& port, const Request& request) {
     if (dsp::pskcal::normalizeCallsign(request.callsign).empty()) {
         return refuse(out, "Ohne Rufzeichen kein Abgleich: Das Messsignal trägt das eigene Rufzeichen");
     }
+    // With XIT the frame goes out elsewhere than the search looks: both must lie
+    // in the permitted range.
     for (const auto& reason :
-         {checkFrequency(request.centreDownlinkHz, s.uncertaintyHz), checkDuration(keyedS, s.maxTxS)}) {
+         {checkFrequency(request.centreDownlinkHz, s.uncertaintyHz),
+          checkFrequency(request.centreDownlinkHz + request.xitHz, s.uncertaintyHz), checkDuration(keyedS, s.maxTxS)}) {
         if (reason) {
             return refuse(out, *reason);
         }
@@ -185,7 +188,9 @@ Outcome runCalibration(Port& port, const Request& request) {
     if (!out.echo.found) {
         return refuse(out, out.echo.reason);
     }
-    out.suggestedOffsetHz = request.currentOffsetHz - out.echo.offsetHz;
+    // The echo lies offsetHz from the VFO frequency, XIT included. The new
+    // offset brings it there without XIT: XIT goes into the offset.
+    out.suggestedOffsetHz = request.currentOffsetHz + request.xitHz - out.echo.offsetHz;
     if (std::abs(out.suggestedOffsetHz) > kOffsetLimitHz) {
         return refuse(out, "Der neue TX-Offset wäre " + numtext::fixed(out.suggestedOffsetHz, 0) +
                                " Hz und liegt außerhalb von ±" + numtext::fixed(kOffsetLimitHz, 0) + " Hz");

@@ -846,11 +846,18 @@ non accetta la pressione e lo dice nella riga accanto. Se viene spenta durante
 un giro, StyXmtr smette di trasmettere. Il canale deve essere libero; StyXmtr lo
 ascolta per 2 secondi. StyXmtr non controlla quanto forte arriva il suo eco; la
 potenza dipende da lei. Si trasmette con la potenza TX-Tune. Meglio partire
-basso: l'eco può stare sotto il rumore. All'avvio StyXmtr spegne RIT, XIT,
+basso: l'eco può stare sotto il rumore. All'avvio StyXmtr spegne RIT,
 Auto-RIT e NR, così non falsano la misura. La compensazione offset resta com'è:
 si misura ciò che manca ancora in aggiunta. USB diventa USB-D e LSB diventa
 LSB-D, così il segnale di misura esce senza ALC. Finito il passaggio, StyXmtr
-rimette modo, RIT, XIT, Auto-RIT e NR come prima.
+rimette modo, RIT, Auto-RIT e NR come prima.
+
+XIT resta acceso durante la misura. Con XIT può portare un grosso errore di
+trasmissione dentro il campo di ricerca: StyXmtr cerca l'eco intorno alla
+frequenza del VFO, ma il segnale di misura esce spostato del valore XIT. Se il
+suo eco arriva per esempio 7 kHz troppo in alto, imposti XIT a −2500 Hz. Così
+cade a 4,5 kHz dalla frequenza del VFO, dentro il campo di ricerca. La proposta
+tiene già conto dello scostamento XIT.
 
 Durante la passata la riga accanto dice che cosa sta succedendo. Una seconda
 pressione su **QTOC** interrompe, e il trasmettitore è subito libero.
@@ -862,8 +869,9 @@ C/N0 e l'offset TX proposto. StyXmtr non applica nulla da solo. Solo
 TRX), e vale subito. Subito dopo StyXmtr avvia da solo una passata di controllo
 con il nuovo offset. Se lo scostamento resta entro 5 Hz, la riga diventa verde e
 il trasmettitore è calibrato. Poiché RIT e XIT erano impostati sul vecchio
-errore di trasmissione, StyXmtr porta entrambi gli scostamenti a 0 e lascia RIT
-e XIT spenti dopo il giro di controllo.
+errore di trasmissione, StyXmtr porta entrambi gli scostamenti a 0. Solo ora,
+prima del giro di controllo, spegne XIT, perché il suo scostamento fa ormai
+parte del nuovo offset TX. RIT e XIT restano spenti dopo il giro di controllo.
 
 Se StyXmtr non trova l'eco, la riga ne dà il motivo e non c'è proposta. Di
 solito la potenza TX-Tune è troppo bassa, il canale è occupato oppure lo

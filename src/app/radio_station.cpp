@@ -390,13 +390,20 @@ void Radio::startTxCalibrationRun(bool control) {
             {QStringLiteral("xit"), vfo_.value(QStringLiteral("xit")).toBool()},
         };
     }
-    // RIT, XIT and Auto-RIT (which drives RIT) off, so the run measures the
-    // plain transmit and receive frequency, and NR off. The offset
-    // compensation stays as it is: the run measures what remains on top of it.
+    // RIT and Auto-RIT (which drives RIT) off, so the run listens on the plain
+    // receive frequency, and NR off. XIT stays: with it an operator moves the
+    // frame towards the search window, the run takes it into the suggested
+    // offset (txcal::Request::xitHz). The offset compensation stays as it is:
+    // the run measures what remains on top of it.
     // USB-D or LSB-D: the measuring frame goes out without ALC, as in the
-    // digital modes. Switching there also clears RIT and XIT (setMode).
+    // digital modes. Switching there also clears RIT and XIT (setMode), so XIT
+    // is switched on again afterwards.
+    const bool xitOn = vfo_.value(QStringLiteral("xit")).toBool();
     if (mode_ == QLatin1String("USB") || mode_ == QLatin1String("LSB")) {
         setMode(mode_ + QStringLiteral("-D"));
+    }
+    if (xitOn && !vfo_.value(QStringLiteral("xit")).toBool()) {
+        setVfo(QStringLiteral("xit"), true);
     }
     const QString nr = rx_.value(QStringLiteral("nr_mode")).toString();
     if (!nr.isEmpty() && nr != QStringLiteral("off")) {
@@ -405,10 +412,8 @@ void Radio::startTxCalibrationRun(bool control) {
     if (autoRit_.value(QStringLiteral("active")).toBool()) {
         setAutoRit(false);
     }
-    for (const QString& key : {QStringLiteral("rit"), QStringLiteral("xit")}) {
-        if (vfo_.value(key).toBool()) {
-            setVfo(key, false);
-        }
+    if (vfo_.value(QStringLiteral("rit")).toBool()) {
+        setVfo(QStringLiteral("rit"), false);
     }
     Value options = Value::map();
     options.set("callsign", Value::string(txCallsign().toStdString()));
@@ -493,12 +498,16 @@ void Radio::applyTxCalibration() {
         return;
     }
     setOffset(false, true, int(std::lround(suggested.toDouble())));
-    // RIT and XIT were set against the old transmit error and no longer fit:
-    // both offsets to 0, and after the control run both stay off.
+    // RIT and XIT were set against the old transmit error and no longer fit;
+    // XIT is now inside the new offset. Both offsets to 0, XIT off before the
+    // control run, and after it both stay off.
     for (const QString& key : {QStringLiteral("rit_offset"), QStringLiteral("xit_offset")}) {
         if (vfo_.value(key).toDouble() != 0.0) {
             setVfo(key, 0);
         }
+    }
+    if (vfo_.value(QStringLiteral("xit")).toBool()) {
+        setVfo(QStringLiteral("xit"), false);
     }
     // The control run: the same measurement with the new offset, straight away.
     startTxCalibrationRun(true);

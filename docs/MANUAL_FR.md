@@ -869,11 +869,18 @@ ligne voisine. Si elle est coupée pendant une passe, StyXmtr arrête d'émettre
 Le canal doit être libre ; StyXmtr l'écoute pendant 2 secondes. StyXmtr ne
 surveille pas la force de votre écho ; la puissance dépend de vous. L'émission
 se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sous
-le bruit. Au démarrage, StyXmtr coupe RIT, XIT, Auto-RIT et NR pour qu'ils ne
+le bruit. Au démarrage, StyXmtr coupe RIT, Auto-RIT et NR pour qu'ils ne
 faussent pas la mesure. La compensation d'offset reste telle quelle : on mesure
 ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D, pour que
 le signal de mesure sorte sans ALC. Une fois le passage terminé, StyXmtr remet
-le mode, RIT, XIT, Auto-RIT et NR comme avant.
+le mode, RIT, Auto-RIT et NR comme avant.
+
+XIT reste allumé pendant la mesure. Il vous permet d'amener une grosse erreur
+d'émission dans la plage de recherche : StyXmtr cherche l'écho autour de la
+fréquence du VFO, mais le signal de mesure part décalé de la valeur XIT. Si
+votre écho arrive par exemple 7 kHz trop haut, réglez XIT sur −2500 Hz. Il
+tombe alors à 4,5 kHz de la fréquence du VFO, dans la plage de recherche. La
+proposition tient déjà compte du décalage XIT.
 
 Pendant le passage, la ligne d'à côté indique ce qui se passe. Un second appui
 sur **QTOC** interrompt, et l'émetteur est libéré aussitôt. PTT, Tune
@@ -885,8 +892,10 @@ inscrit la proposition comme offset TX (Paramètres, Contrôle TRX), et elle
 s'applique aussitôt. Juste après, StyXmtr lance de lui-même un passage de
 contrôle avec le nouvel offset. Si l'écart reste à 5 Hz ou moins, la ligne passe
 au vert et l'émetteur est étalonné. Comme RIT et XIT étaient réglés contre
-l'ancienne erreur d'émission, StyXmtr remet les deux décalages à 0 et laisse RIT
-et XIT coupés après la passe de contrôle.
+l'ancienne erreur d'émission, StyXmtr remet les deux décalages à 0. C'est
+seulement maintenant, avant la passe de contrôle, qu'il coupe XIT, car son
+décalage fait désormais partie du nouvel offset TX. RIT et XIT restent coupés
+après la passe de contrôle.
 
 Si StyXmtr ne trouve pas d'écho, la ligne donne la raison et il n'y a pas de
 proposition. Le plus souvent, la puissance TX-Tune est trop faible, le canal est

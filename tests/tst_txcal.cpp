@@ -753,6 +753,31 @@ private Q_SLOTS:
         QCOMPARE(port.phases, expected);
     }
 
+    // XIT moves the frame, the search stays on the VFO: the echo lies XIT plus
+    // the error away, and the suggestion is the same as without XIT, because
+    // XIT goes into the offset (and is set to 0 on apply).
+    void xitGoesIntoTheOffset() {
+        FakePort port;
+        port.errorHz = 437.0 + 300.0;
+        Request r = request(-100.0);
+        r.xitHz = 300.0;
+        const Outcome out = runCalibration(port, r);
+        QVERIFY2(out.ok, out.reason.c_str());
+        QVERIFY2(std::abs(out.echo.offsetHz - 737.0) < 0.5, qPrintable(QString::number(out.echo.offsetHz)));
+        QVERIFY2(std::abs(out.suggestedOffsetHz - (-537.0)) < 0.5, qPrintable(QString::number(out.suggestedOffsetHz)));
+    }
+
+    // Where the frame goes out with XIT must be permitted as well.
+    void xitIntoForbiddenRangeIsRefused() {
+        FakePort port;
+        Request r = request();
+        r.xitHz = 50'000.0; // the frame would land on the beacon
+        const Outcome out = runCalibration(port, r);
+        QVERIFY(!out.ok);
+        QVERIFY(!out.transmitted);
+        QCOMPARE(port.snapshotsDuringListen, 0);
+    }
+
     void withoutCallsignNothingIsSent() {
         FakePort port;
         Request r = request();

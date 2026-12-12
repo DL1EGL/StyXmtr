@@ -2358,7 +2358,8 @@ void TstApp::mainWindowTuneButtons() {
         QQuickItem* calHeading = findItem(window->contentItem(), QStringLiteral("txCalibrationHeading"));
         QVERIFY(calHeading);
         const qreal calHeadingX = calHeading->mapToScene({0, 0}).x();
-        // QTOC switches RIT and XIT off; the offset compensation stays on.
+        // QTOC switches RIT off, XIT stays on (also across USB-D); the offset
+        // compensation stays on.
         const bool offsetWas = radio.txOffsetOn();
         const int offsetHzWas = radio.txOffsetHz();
         radio.setTxOffsetHz(123);
@@ -2379,7 +2380,7 @@ void TstApp::mainWindowTuneButtons() {
         // waits for the end); a run refused at once sets back straight away.
         if (radio.txCalibration().value(QStringLiteral("running")).toBool()) {
             QVERIFY(!radio.vfo().value(QStringLiteral("rit")).toBool());
-            QVERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
+            QVERIFY(radio.vfo().value(QStringLiteral("xit")).toBool());
             QCOMPARE(radio.mode(), QStringLiteral("USB-D"));
             if (radio.rx().contains(QStringLiteral("nr_mode"))) {
                 QCOMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("off"));

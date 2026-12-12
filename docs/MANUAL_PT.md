@@ -825,10 +825,17 @@ passagem, o StyXmtr deixa de emitir. O canal tem de estar livre; o StyXmtr
 escuta-o durante 2 segundos. O StyXmtr não vigia a força com que o seu eco
 chega; a potência depende de si. Emite-se com a potência TX-Tune. Mais vale
 começar baixo: o eco pode ficar abaixo do ruído. Ao arrancar, o StyXmtr desliga
-RIT, XIT, Auto-RIT e NR para não falsearem a medição. A compensação de offset
+RIT, Auto-RIT e NR para não falsearem a medição. A compensação de offset
 fica como está: mede-se o que ainda falta além dela. USB passa a USB-D e LSB a
 LSB-D, para o sinal de medida sair sem ALC. No fim da passagem, o StyXmtr repõe
-o modo, RIT, XIT, Auto-RIT e NR como estavam.
+o modo, RIT, Auto-RIT e NR como estavam.
+
+O XIT fica ligado durante a medição. Com ele pode trazer um erro de emissão
+grande para dentro da janela de procura: o StyXmtr procura o eco à volta da
+frequência do VFO, mas o sinal de medida sai deslocado pelo valor do XIT. Se o
+seu eco chegar, por exemplo, 7 kHz alto demais, ponha o XIT em −2500 Hz. Assim
+cai a 4,5 kHz da frequência do VFO, dentro da janela de procura. A proposta já
+inclui o desvio do XIT.
 
 Durante a passagem, a linha ao lado diz o que está a acontecer. Um segundo
 toque em **QTOC** interrompe, e o emissor fica livre de imediato. PTT,
@@ -840,8 +847,9 @@ proposta como offset TX (Definições, Controlo do TRX), e aplica-se de imediato
 Logo a seguir, o StyXmtr inicia sozinho uma passagem de controlo com o novo
 offset. Se o desvio ficar em 5 Hz ou menos, a linha fica verde e o emissor está
 calibrado. Como o RIT e o XIT foram ajustados contra o erro de emissão antigo, o
-StyXmtr põe ambos os desvios a 0 e deixa o RIT e o XIT desligados depois da
-passagem de controlo.
+StyXmtr põe ambos os desvios a 0. Só agora, antes da passagem de controlo,
+desliga o XIT, porque o seu desvio já faz parte do novo offset TX. O RIT e o XIT
+ficam desligados depois da passagem de controlo.
 
 Se o StyXmtr não encontrar eco, a linha dá o motivo e não há proposta. O mais
 comum é a potência TX-Tune ser demasiado baixa, o canal estar ocupado ou o

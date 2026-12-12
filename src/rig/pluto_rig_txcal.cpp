@@ -261,6 +261,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     }
     double centre = 0.0;
     double currentOffset = 0.0;
+    double xit = 0.0;
     {
         std::lock_guard lock(mutex_);
         if (!open_ || !txchain_) {
@@ -282,12 +283,15 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             throw refused("Während gesendet wird, beginnt kein TX-Abgleich.");
         }
         const double subcarrier = dsp::pskcal::kSubcarrierHz;
-        centre = double(txFrequencyHz()) + (usb ? subcarrier : -subcarrier);
+        // The search stays on the VFO frequency; XIT moves only the frame (session.h).
+        xit = vfo_.xit ? double(pyRoundInt(vfo_.xitOffset)) : 0.0;
+        centre = double(txFrequencyHz()) - xit + (usb ? subcarrier : -subcarrier);
         currentOffset = txOffsetHz_.value_or(config_.number("tx_offset_hz"));
     }
     txcal::Request request;
     request.centreDownlinkHz = centre;
     request.currentOffsetHz = currentOffset;
+    request.xitHz = xit;
     request.callsign = callsign;
     request.settings.uncertaintyHz = uncertainty;
     int run = 0;
@@ -303,6 +307,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
         txCalStatus_.set("phase", Value::string("start"));
         txCalStatus_.set("centre_hz", Value::number(centre));
         txCalStatus_.set("current_offset_hz", Value::number(currentOffset));
+        txCalStatus_.set("xit_hz", Value::number(xit));
         txCalStatus_.set("uncertainty_hz", Value::number(uncertainty));
         txCalStatus_.set("run", Value::integer(run));
     }
@@ -310,6 +315,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     txCalRunning_ = true;
     log::info(log::kRig, std::string(control ? "TX-Abgleich (Kontrolle)" : "TX-Abgleich") + " beginnt: Mitte " +
                              numtext::fixed(centre / 1e6, 6) + " MHz, ±" + numtext::fixed(uncertainty, 0) + " Hz, " +
+                             (xit != 0.0 ? "XIT " + numtext::fixed(xit, 0) + " Hz, " : std::string()) +
                              callsign + ", Lauf " + std::to_string(run));
     txCalThread_ = std::thread([this, request, centre, callsign, run, captureDir] {
         threads::nameCurrentThread("styxmtr-txcal");

@@ -65,8 +65,12 @@ public:
 };
 
 struct Request {
-    double centreDownlinkHz = 0.0; // where the centre of the measuring signal should land
+    double centreDownlinkHz = 0.0; // where the centre of the measuring signal should land without XIT
     double currentOffsetHz = 0.0;  // the TX offset it is transmitted with
+    // XIT on top: the frame goes out this much higher, the search stays on
+    // centreDownlinkHz. So XIT can pull a large error into the search window;
+    // the suggested offset takes it over, XIT is then set to 0.
+    double xitHz = 0.0;
     std::string callsign;
     int run = 0;
     Settings settings;

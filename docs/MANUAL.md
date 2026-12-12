@@ -822,11 +822,18 @@ next to it. If it is switched off during a run, StyXmtr stops sending. The
 channel must be free; StyXmtr listens to it for 2 seconds. StyXmtr does not
 watch how strong your echo comes back; the power is up to you. It transmits at
 TX tune power. Start low rather than high: the echo may lie below the noise. At
-the start StyXmtr switches RIT, XIT, auto RIT and NR off so they do not distort
+the start StyXmtr switches RIT, auto RIT and NR off so they do not distort
 the measurement. The offset compensation stays as it is: the run measures what
 is still missing on top of it. USB becomes USB-D and LSB becomes LSB-D, so the
 measuring signal goes out without ALC. When the run is over, StyXmtr sets the
-mode, RIT, XIT, auto RIT and NR back to what they were.
+mode, RIT, auto RIT and NR back to what they were.
+
+XIT stays on during the measurement. With it you can pull a large transmit
+error into the search window: StyXmtr looks for the echo around the VFO
+frequency, but the measuring signal goes out shifted by the XIT offset. If your
+echo lies 7 kHz too high, for example, set XIT to −2500 Hz. It then lands
+4.5 kHz from the VFO frequency, inside the search window. The suggestion
+already includes the XIT offset.
 
 While it runs, the line next to the buttons says what is happening. A second
 press on **QTOC** aborts, and the transmitter is free at once. PTT,
@@ -838,8 +845,9 @@ C/N0 and the suggested TX offset. StyXmtr applies nothing by itself. Only
 and it applies at once. Right after that StyXmtr starts a check run with the new
 offset by itself. If the deviation stays at 5 Hz or less, the line turns green
 and the transmitter is calibrated. RIT and XIT were set against the old transmit
-error, so StyXmtr sets both offsets to 0 and leaves RIT and XIT off after the
-control run.
+error, so StyXmtr sets both offsets to 0. Only now, before the control run,
+does StyXmtr switch XIT off, because its offset is part of the new TX offset.
+RIT and XIT stay off after the control run.
 
 If StyXmtr finds no echo, the line gives the reason and there is no suggestion.
 Usually the tune power is too low, the channel is busy or the deviation is more

@@ -843,12 +843,19 @@ in der Zeile daneben. Wird sie während eines Laufs abgeschaltet, bricht StyXmtr
 das Senden ab. Der Kanal muss frei sein, dazu hört StyXmtr 2 Sekunden lang
 hinein. Wie stark Ihr Echo ankommt, überwacht StyXmtr nicht, die Leistung liegt
 bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig an: Das Echo
-darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT, XIT, Auto-RIT
-und NR aus, damit sie die Messung nicht verfälschen. Die Offset-Kompensation
+darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT, Auto-RIT und
+NR aus, damit sie die Messung nicht verfälschen. Die Offset-Kompensation
 bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch fehlt. Aus USB wird
 USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC hinausgeht. Ist der
-Lauf zu Ende, stellt StyXmtr Betriebsart, RIT, XIT, Auto-RIT und NR wieder so
-ein wie vorher.
+Lauf zu Ende, stellt StyXmtr Betriebsart, RIT, Auto-RIT und NR wieder so ein
+wie vorher.
+
+XIT bleibt während der Messung eingeschaltet. Damit holen Sie einen großen
+Sendefehler in den Suchbereich: StyXmtr sucht das Echo um die VFO-Frequenz
+herum, das Messsignal geht aber um die XIT-Ablage verschoben hinaus. Liegt Ihr
+Echo zum Beispiel 7 kHz zu hoch, stellen Sie XIT auf −2500 Hz. Dann landet es
+4,5 kHz neben der VFO-Frequenz und damit im Suchbereich. Der Vorschlag rechnet
+die XIT-Ablage gleich mit ein.
 
 Während des Laufs steht in der Zeile daneben, was gerade passiert. Ein zweiter
 Druck auf **QTOC** bricht ab, und der Sender ist sofort frei. PTT,
@@ -861,7 +868,9 @@ TRX-Steuerung), und er gilt sofort. Gleich danach startet StyXmtr von selbst
 einen Kontrolllauf mit dem neuen Offset. Bleibt dabei eine Ablage von höchstens
 5 Hz, wird die Zeile grün, und der Sender ist abgeglichen. Weil RIT und XIT
 gegen den alten Sendefehler eingestellt waren, setzt StyXmtr dabei beide Ablagen
-auf 0 und lässt RIT und XIT nach dem Kontrolllauf aus.
+auf 0. XIT schaltet StyXmtr erst jetzt aus, vor dem Kontrolllauf, denn seine
+Ablage steckt nun im neuen TX-Offset. RIT und XIT bleiben nach dem Kontrolllauf
+aus.
 
 Findet StyXmtr kein Echo, steht der Grund in der Zeile, und es gibt keinen
 Vorschlag. Meist ist Tune-PWR zu klein, der Kanal belegt oder die Ablage größer
