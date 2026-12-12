@@ -229,7 +229,6 @@ void TstApp::layoutTwo() {
     // Vertical line left of the sidebar: 1 px, 8 to the sidebar, as tall as the page.
     {
         QQuickItem* line = item("sidebarLine");
-        QQuickItem* sidebar = item("sidebar");
         QVERIFY(line && line->isVisible());
         QCOMPARE(qRound(line->width()), 1);
         QCOMPARE(qRound(sidebar->mapToScene(QPointF(0, 0)).x() - line->mapToScene(QPointF(1, 0)).x()), 8);
