@@ -1558,7 +1558,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was die letzten drei bewirken, steht in Abschnitt 4.2.
+Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen**, **Trägheit der Pegelanzeigen** und **Reihenfolge**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
 schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Weil im Vollbild das
@@ -1581,6 +1581,14 @@ Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
 auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
 Die beiden Panel-Reihen darunter bleiben immer sichtbar.
+
+Unter **Reihenfolge** legen Sie fest, in welcher Folge die sechs Gruppen in
+der Spalte stehen. Jede Gruppe bekommt eine Zahl von 1 bis 6, die 1 steht
+oben. Jede Zahl gibt es nur einmal: Geben Sie einer Gruppe eine Zahl, die schon
+vergeben ist, tauschen die beiden Gruppen ihre Plätze. Ab Werk gilt 1
+Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit. Die
+Reihenfolge gilt für Klassisch und für Gruppen. Die Panel-Reihen bleiben
+unter allen Gruppen.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

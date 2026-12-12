@@ -31,6 +31,13 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "%1/%2 Stücke": ("%1/%2 pieces", "%1/%2 partes", "%1/%2 morceaux", "%1/%2 parti", "%1/%2 partes"),
     "1 Gast": ("1 guest", "1 invitado", "1 invité", "1 ospite", "1 convidado"),
     "%1 MHz · %2 (QO-100)": ("%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)"),
+    "Reihenfolge": ("Order", "Orden", "Ordre", "Ordine", "Ordem"),
+    "Jede Zahl von 1 bis 6 gehört genau einer Gruppe. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.": (
+        "Each number from 1 to 6 belongs to exactly one group. If you give a group a number that is already taken, the two groups swap places. The order applies to Classic and to Groups.",
+        "Cada número del 1 al 6 pertenece a un solo grupo. Si asigna a un grupo un número que ya está ocupado, los dos grupos intercambian su lugar. El orden vale para Clásica y para Grupos.",
+        "Chaque nombre de 1 à 6 appartient à un seul groupe. Si vous donnez à un groupe un nombre déjà pris, les deux groupes échangent leur place. L'ordre vaut pour Classique et pour Groupes.",
+        "Ogni numero da 1 a 6 appartiene a un solo gruppo. Se si assegna a un gruppo un numero già occupato, i due gruppi si scambiano di posto. L'ordine vale per Classica e per Gruppi.",
+        "Cada número de 1 a 6 pertence a um só grupo. Se der a um grupo um número já ocupado, os dois grupos trocam de lugar. A ordem vale para Clássica e para Grupos."),
     "Panel-Reihe 2": ("Panel row 2", "Fila de paneles 2", "Rangée de panneaux 2", "Fila di pannelli 2", "Fila de painéis 2"),
     "Nur ein Panel zugleich": ("Only one panel at a time", "Solo un panel a la vez", "Un seul panneau à la fois", "Un solo pannello alla volta", "Só um painel de cada vez"),
     "Ist der Haken gesetzt, zeigt Panel-Reihe 2 (Audio bis Voice-Keyer) immer nur ein Panel: Ein Klick auf einen anderen Knopf schließt das offene. Ohne Haken lassen sich beliebig viele zugleich öffnen.": (

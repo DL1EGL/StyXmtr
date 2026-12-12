@@ -432,10 +432,31 @@ ApplicationWindow {
     // In "Klassisch" everything is visible as before; the states stay remembered.
     readonly property bool grouped: Theme.store.sidebarStyle === "groups"
     function groupShown(open) { return !grouped || open }
-    // Above each group header (except Instrumente): the gap between two button rows
-    // (6 px) to the area before it, the same for closed groups (requested by the
-    // author, 11 Dec 2026; before half gap + 10).
-    readonly property real groupGap: 6 - rightColumn.spacing
+    // Order of the six groups (Settings > Darstellung > Reihenfolge, requested by the
+    // author, 12 Dec 2026): the row of each block in sidebarGroupGrid.
+    function groupRow(key) { return Theme.sidebarOrder.indexOf(key) }
+    // Gap above a group block. With groups: 6 px above every header except the first,
+    // the gap between two button rows, open or closed alike (requested by the author,
+    // 11 Dec 2026; before half gap + 10). In "Klassisch" half a gap plus the column
+    // spacing on both sides, as the spacers did; Empfang right after Band/Mode 6 px
+    // and Transmit right after Audio 10 px, as in the fixed order before.
+    function groupTop(key) {
+        const order = Theme.sidebarOrder
+        const at = order.indexOf(key)
+        if (at <= 0)
+            return 0
+        const before = order[at - 1]
+        if (grouped || (before === "bandMode" && key === "receive"))
+            return 6
+        if (before === "audio" && key === "transmit")
+            return rightColumn.spacing
+        return 2 * rightColumn.spacing + halfGap
+    }
+    // Below the heading "Instrumente" down to the top edge of the spectrum, when the
+    // group comes first (row plus gap of the strip); further down like any group.
+    readonly property bool instrumentsFirst: Theme.sidebarOrder[0] === "instruments"
+    readonly property real instrumentsFirstTop: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap
+                                                            - instrumentsHeading.implicitHeight)
     Settings {
         id: sidebarGroups
         category: "ui/sidebarGroups"
@@ -1837,576 +1858,630 @@ ApplicationWindow {
                     // grows upwards by the difference, so the instruments keep their place.
                     Layout.topMargin: Math.max(0, (waterfallSection.open
                                       ? waterfallSection.headerHeight + (spotStrip.rows - 1) * spotStrip.rowHeight : 8)
-                                      - (window.grouped ? instrumentsToggle.height - instrumentsHeading.implicitHeight : 0))
+                                      - (window.grouped ? instrumentsToggle.height - instrumentsHeading.implicitHeight : 0)
+                                      // In "Klassisch" with another group first: that one starts at the
+                                      // top edge of the spectrum, where the instruments would.
+                                      + (!window.grouped && !window.instrumentsFirst
+                                         ? instrumentsHeading.implicitHeight + window.instrumentsFirstTop : 0))
                     // Fixed: a column inherits "fills the width" from its children
                     // and otherwise took the space away from the waterfall.
                     Layout.fillWidth: false
                     Layout.preferredWidth: 250
                     Layout.maximumWidth: 250
                     spacing: 10
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-                        Label {
-                            id: instrumentsHeading
-                            objectName: "instrumentsHeading"
-                            visible: !window.grouped
-                            text: qsTr("Instrumente")
-                            color: Theme.dim
-                            font.bold: true
-                        }
-                        // With groups the heading folds the instruments.
-                        GroupToggle {
-                            id: instrumentsToggle
-                            objectName: "groupInstruments"
-                            visible: window.grouped
-                            title: qsTr("Instrumente")
-                            // As high as the other headers (requested by the author, 11 Dec 2026).
-                            buttonHeight: rxTxButton.implicitHeight
-                            open: sidebarGroups.instruments
-                            onOpenToggled: o => sidebarGroups.instruments = o
-                        }
-                        Instruments {
-                            visible: window.groupShown(sidebarGroups.instruments)
-                            Layout.fillWidth: true
-                            // Down to the top edge of the spectrum (row plus gap of the strip).
-                            // The header's extra height went upwards (see the column's topMargin).
-                            Layout.topMargin: Math.max(4, spotStrip.rowHeight + spotStrip.bottomGap
-                                                          - instrumentsHeading.implicitHeight)
-                            radio: window.radio
-                        }
-                    }
-                    // Half a button height of spacing.
-                    // With groups each header brings its own spacing (groupGap).
-                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
-                    // Band and mode, below them one button height of spacing to the VFO block.
-                    // Side by side in two equally wide columns like VFO A / A = B, the
-                    // label above.
-                    GroupToggle {
-                        objectName: "groupBandMode"
-                        buttonHeight: rxTxButton.implicitHeight
-                        visible: window.grouped
-                        // The same spacing above every header, open or closed groups alike;
-                        // 6 px to its open group, like the button rows.
-                        Layout.topMargin: window.groupGap
-                        Layout.bottomMargin: open ? -4 : 0
-                        title: "Band/Mode"
-                        open: sidebarGroups.bandMode
-                        onOpenToggled: o => sidebarGroups.bandMode = o
-                    }
+                    // The six groups, each a block of its own, in the order of Settings >
+                    // Darstellung > Reihenfolge (requested by the author, 12 Dec 2026; Theme.sidebarOrder).
+                    // The gaps between them come from groupTop, so the default order looks as before.
                     GridLayout {
-                        objectName: "bandModeRow"
-                        visible: window.groupShown(sidebarGroups.bandMode)
+                        objectName: "sidebarGroupGrid"
+                        Layout.fillHeight: false
                         Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 6
-                        rowSpacing: 6 // all rows equally spaced, like Filter to Auto notch
-                        // Antenna selection above band and mode: ANT RX above Band,
-                        // ANT TX above Mode. Only with RX2 or TX2 (firmware 2r2t),
-                        // applies per band. The selection always follows the value like
-                        // CtlChoice (Binding instead of a plain binding, which the first choice broke).
-                        ComboBox {
-                            id: rxAntennaChoice
-                            objectName: "rxAntennaChoice"
-                            popup.onClosed: focus = false // arrow keys tune again
-                            Layout.row: 0
+                        columns: 1
+                        rowSpacing: 0
+                        columnSpacing: 0
+                        ColumnLayout {
+                            objectName: "sidebarGroup_instruments"
+                            Layout.row: window.groupRow("instruments")
                             Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.topMargin: window.groupTop("instruments")
                             Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property var keys: [1, 2]
-                            visible: window.radio.rx.antenna !== undefined
-                            model: ["ANT RX1", "ANT RX2"]
-                            enabled: window.radio.connected && visible
-                            onActivated: function (index) { window.radio.setRx("antenna", keys[index]) }
-                            Binding on currentIndex {
-                                value: rxAntennaChoice.keys.indexOf(Number(window.rxValue("antenna", 1)))
-                                restoreMode: Binding.RestoreNone
+                            spacing: 0
+                            Label {
+                                id: instrumentsHeading
+                                objectName: "instrumentsHeading"
+                                visible: !window.grouped
+                                text: qsTr("Instrumente")
+                                color: Theme.dim
+                                font.bold: true
                             }
-                        }
-                        ComboBox {
-                            id: txAntennaChoice
-                            objectName: "txAntennaChoice"
-                            popup.onClosed: focus = false
-                            Layout.row: 0
-                            Layout.column: 1
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property var keys: [1, 2]
-                            readonly property var tx: window.radio.transmit
-                            readonly property var s: tx ? tx.settings : ({})
-                            visible: s.antenna !== undefined
-                            model: ["ANT TX1", "ANT TX2"]
-                            enabled: !!tx && tx.available && visible
-                            onActivated: function (index) { tx.setTx("antenna", keys[index]) }
-                            Binding on currentIndex {
-                                value: txAntennaChoice.keys.indexOf(Number(txAntennaChoice.s.antenna === undefined ? 1 : txAntennaChoice.s.antenna))
-                                restoreMode: Binding.RestoreNone
+                            // With groups the heading folds the instruments.
+                            GroupToggle {
+                                id: instrumentsToggle
+                                objectName: "groupInstruments"
+                                visible: window.grouped
+                                title: qsTr("Instrumente")
+                                // As high as the other headers (requested by the author, 11 Dec 2026).
+                                buttonHeight: rxTxButton.implicitHeight
+                                open: sidebarGroups.instruments
+                                onOpenToggled: o => sidebarGroups.instruments = o
                             }
-                        }
-                        ComboBox {
-                            id: bandChoice
-                            objectName: "bandChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            Layout.row: 1
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property var list: Choices.bands(window.radio.band || {}, window.lastQo100Hz)
-                            readonly property var options: list.map(b => [b.key, b.label])
-                                .concat((window.radio.band || {}).band === "general" ? [["general", "receive only"]] : [])
-                            model: options.map(o => "Band " + o[1])
-                            currentIndex: options.findIndex(o => o[0] === (window.radio.band || {}).band)
-                            enabled: window.vfoUsable
-                            onActivated: function (index) {
-                                const found = list.find(b => b.key === options[index][0])
-                                if (found)
-                                    window.radio.setFrequency(found.start_hz)
-                            }
-                        }
-                        ComboBox {
-                            objectName: "modeChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            Layout.row: 1
-                            Layout.column: 1
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            // What is deselected under Settings / Display is missing; the
-                            // current mode always stays visible.
-                            readonly property var modes: ["LSB", "USB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
-                                .filter(m => window.radio.modes.indexOf(m) >= 0)
-                                .filter(m => Theme.hiddenModes.indexOf(m) < 0 || m === window.radio.mode).sort()
-                            model: modes.map(m => "Mode " + m)
-                            currentIndex: modes.indexOf(window.radio.mode)
-                            enabled: window.radio.connected
-                            onActivated: function (index) { window.radio.setMode(modes[index]) }
-                        }
-                    }
-                    GroupToggle {
-                        objectName: "groupReceive"
-                        buttonHeight: rxTxButton.implicitHeight
-                        visible: window.grouped
-                        // The same spacing above every header, open or closed groups alike;
-                        // 6 px to its open group, like the button rows.
-                        Layout.topMargin: window.groupGap
-                        Layout.bottomMargin: open ? -4 : 0
-                        title: qsTr("Empfang")
-                        open: sidebarGroups.receive
-                        onOpenToggled: o => sidebarGroups.receive = o
-                    }
-                    // Filter, NR, Auto notch and AGC: own grid, so that the group
-                    // "Empfang" folds them; in "Klassisch" 6 px below Band/Mode as before.
-                    GridLayout {
-                        objectName: "receiveRow"
-                        visible: window.groupShown(sidebarGroups.receive)
-                        Layout.fillWidth: true
-                        Layout.topMargin: window.grouped ? 0 : -4
-                        columns: 2
-                        columnSpacing: 6
-                        rowSpacing: 6
-                        // Below them Filter and NR, in addition to the Receive tab;
-                        // both places show the same value.
-                        ComboBox {
-                            objectName: "filterChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            Layout.row: 0
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property var keys: ["fil0", "fil1", "fil2", "fil3"]
-                            model: ["Filter FIL 0", "Filter FIL 1", "Filter FIL 2", "Filter FIL 3"]
-                            currentIndex: keys.indexOf(window.rxValue("filter", ""))
-                            enabled: window.radio.connected && window.radio.rx.filter !== undefined
-                            onActivated: function (index) { window.radio.setRx("filter", keys[index]) }
-                        }
-                        ComboBox {
-                            objectName: "nrChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            Layout.row: 0
-                            Layout.column: 1
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property var keys: ["off", "omlsa"]
-                            model: ["NR Off", "NR OM-LSA"]
-                            currentIndex: keys.indexOf(window.rxValue("nr_mode", ""))
-                            enabled: window.radio.connected && window.radio.rx.nr_mode !== undefined
-                            onActivated: function (index) { window.radio.setRx("nr_mode", keys[index]) }
-                        }
-                        // Below Filter the Auto-Notch as a button, AGC next to it. Not a
-                        // toggle button: the colour shows the state.
-                        Button {
-                            id: autoNotchButton
-                            objectName: "autoNotchButton"
-                            readonly property bool on: !!window.rxValue("auto_notch", false)
-                            Layout.row: 1
-                            Layout.column: 0
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            // Spacing comes from rowSpacing
-                            text: "Auto notch"
-                            enabled: window.radio.connected && window.radio.rx.auto_notch !== undefined
-                            palette.button: on ? Theme.buttonOn : Theme.button
-                            palette.buttonText: on ? "white" : Theme.text
-                            onClicked: window.radio.setRx("auto_notch", !on)
-                        }
-                        ComboBox {
-                            objectName: "agcChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            Layout.row: 1
-                            Layout.column: 1
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            // Spacing comes from rowSpacing
-                            readonly property var keys: ["off", "slow", "fast"]
-                            model: ["Off", "Slow", "Fast"]
-                            displayText: "AGC " + currentText
-                            currentIndex: keys.indexOf(window.rxValue("agc", ""))
-                            enabled: window.radio.connected && window.radio.rx.agc !== undefined
-                            onActivated: function (index) { window.radio.setRx("agc", keys[index]) }
-                        }
-                    }
-                    // Squelch below Auto-Notch and AGC: the selection
-                    // SQL-Aus/SQL-Pegel/SQL-Pegel&Voice (off/level/level & voice) as wide
-                    // as VFO A (Voice only works together with the level), the threshold to
-                    // its right without a label. The colour shows whether it is
-                    // on. The threshold applies in both kinds (dsp/channel.cpp: level AND
-                    // speech); with Voice, 0 % means: only the speech detection decides.
-                    // No "Squelch" label: the values say "SQL-".
-                    GridLayout {
-                        objectName: "squelchRow"
-                        visible: window.groupShown(sidebarGroups.receive)
-                        Layout.fillWidth: true; Layout.topMargin: -4 // the column has 10, here 6 like Band/Filter/Auto notch
-                        columns: 2
-                        columnSpacing: 6
-                        ComboBox {
-                            id: squelchChoice
-                            objectName: "squelchChoice"
-                            // Release the focus after choosing, so that the arrow keys tune again
-                            // (same as CtlChoice).
-                            popup.onClosed: focus = false
-                            // As wide as the VFO A button: half a row
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            readonly property bool on: !!window.rxValue("squelch_on", false)
-                            readonly property var modes: ["level", "voice"]
-                            model: ["SQL-Off", "SQL-Level", "SQL-Level&Voice"]
-                            // Like the Fusion style's row, only with "&" as a character: MenuItem
-                            // otherwise reads it as a shortcut and shows "SQL-Pegel_Voice".
-                            delegate: MenuItem {
-                                required property var modelData
-                                required property int index
-                                width: ListView.view.width
-                                text: String(modelData).replace(/&/g, "&&")
-                                font.weight: squelchChoice.currentIndex === index ? Font.DemiBold : Font.Normal
-                                highlighted: squelchChoice.highlightedIndex === index
-                                hoverEnabled: squelchChoice.hoverEnabled
-                            }
-                            currentIndex: !on ? 0 : Math.max(0, modes.indexOf(window.rxValue("squelch_mode", "level"))) + 1
-                            enabled: window.radio.connected && window.radio.rx.squelch_on !== undefined
-                            palette.button: on ? Theme.buttonOn : Theme.button
-                            palette.buttonText: on ? "white" : Theme.text
-                            onActivated: function (index) {
-                                if (index === 0) {
-                                    window.radio.setRx("squelch_on", false)
-                                    return
-                                }
-                                if (window.radio.rx.squelch_mode !== undefined)
-                                    window.radio.setRx("squelch_mode", modes[index - 1])
-                                window.radio.setRx("squelch_on", true)
-                            }
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: qsTr("SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.")
-                        }
-                        CtlSlider {
-                            objectName: "squelchThreshold"
-                            // To the right of the selection, without a label
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            label: ""
-                            sliderWidth: 60; valueWidth: 40
-                            stretch: true; valueAlign: Text.AlignRight
-                            from: 0; to: 100; unit: "%"
-                            value: window.rxValue("squelch", 0)
-                            available: window.radio.connected && window.radio.rx.squelch !== undefined
-                            onMoved: v => window.radio.setRx("squelch", Math.round(v))
-                        }
-                    }
-                    // With groups each header brings its own spacing (groupGap).
-                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
-                    GroupToggle {
-                        objectName: "groupVfo"
-                        buttonHeight: rxTxButton.implicitHeight
-                        visible: window.grouped
-                        // The same spacing above every header, open or closed groups alike;
-                        // 6 px to its open group, like the button rows.
-                        Layout.topMargin: window.groupGap
-                        Layout.bottomMargin: open ? -4 : 0
-                        title: "VFO"
-                        open: sidebarGroups.vfo
-                        onOpenToggled: o => sidebarGroups.vfo = o
-                    }
-                    VfoBlock {
-                        id: vfoBlock
-                        visible: window.groupShown(sidebarGroups.vfo)
-                        Layout.fillWidth: true
-                        radio: window.radio
-                        autoVfoText: window.autoVfoText()
-                    }
-                    // With groups each header brings its own spacing (groupGap).
-                    Item { visible: !window.grouped; implicitHeight: window.halfGap }
-                    // Switch AF set, above AF and MIC: the devices of the sets are
-                    // under Settings > Audio. The selected set is highlighted like
-                    // VFO A; not checkable, so that a second click on the active set
-                    // does not deselect anything.
-                    GroupToggle {
-                        objectName: "groupAudio"
-                        buttonHeight: rxTxButton.implicitHeight
-                        visible: window.grouped
-                        // The same spacing above every header, open or closed groups alike;
-                        // 6 px to its open group, like the button rows.
-                        Layout.topMargin: window.groupGap
-                        Layout.bottomMargin: open ? -4 : 0
-                        title: "Audio"
-                        open: sidebarGroups.audio
-                        onOpenToggled: o => sidebarGroups.audio = o
-                    }
-                    GridLayout {
-                        objectName: "afSetRow"
-                        visible: window.groupShown(sidebarGroups.audio)
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 6
-                        Repeater {
-                            model: [1, 2]
-                            delegate: Button {
-                                required property int modelData
-                                objectName: "afSet" + modelData + "Button"
-                                text: "AF-Set " + modelData
+                            Instruments {
+                                visible: window.groupShown(sidebarGroups.instruments)
                                 Layout.fillWidth: true
-                                Layout.preferredWidth: 1 // both the same width
-                                checked: window.radio.afSet === modelData
-                                highlighted: checked
+                                // Down to the top edge of the spectrum (row plus gap of the strip).
+                                // The header's extra height went upwards (see the column's topMargin).
+                                // Further down: 6 px below the header like the other groups,
+                                // 4 px below the heading in "Klassisch".
+                                Layout.topMargin: window.instrumentsFirst ? window.instrumentsFirstTop
+                                                                          : (window.grouped ? 6 : 4)
+                                radio: window.radio
+                            }
+                        }
+                        // Band/Mode
+                        ColumnLayout {
+                            objectName: "sidebarGroup_bandMode"
+                            Layout.row: window.groupRow("bandMode")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("bandMode")
+                            spacing: rightColumn.spacing
+                            // Band and mode, below them one button height of spacing to the VFO block.
+                            // Side by side in two equally wide columns like VFO A / A = B, the
+                            // label above.
+                            GroupToggle {
+                                objectName: "groupBandMode"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: "Band/Mode"
+                                open: sidebarGroups.bandMode
+                                onOpenToggled: o => sidebarGroups.bandMode = o
+                            }
+                            GridLayout {
+                                objectName: "bandModeRow"
+                                visible: window.groupShown(sidebarGroups.bandMode)
+                                Layout.fillWidth: true
+                                columns: 2
+                                columnSpacing: 6
+                                rowSpacing: 6 // all rows equally spaced, like Filter to Auto notch
+                                // Antenna selection above band and mode: ANT RX above Band,
+                                // ANT TX above Mode. Only with RX2 or TX2 (firmware 2r2t),
+                                // applies per band. The selection always follows the value like
+                                // CtlChoice (Binding instead of a plain binding, which the first choice broke).
+                                ComboBox {
+                                    id: rxAntennaChoice
+                                    objectName: "rxAntennaChoice"
+                                    popup.onClosed: focus = false // arrow keys tune again
+                                    Layout.row: 0
+                                    Layout.column: 0
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property var keys: [1, 2]
+                                    visible: window.radio.rx.antenna !== undefined
+                                    model: ["ANT RX1", "ANT RX2"]
+                                    enabled: window.radio.connected && visible
+                                    onActivated: function (index) { window.radio.setRx("antenna", keys[index]) }
+                                    Binding on currentIndex {
+                                        value: rxAntennaChoice.keys.indexOf(Number(window.rxValue("antenna", 1)))
+                                        restoreMode: Binding.RestoreNone
+                                    }
+                                }
+                                ComboBox {
+                                    id: txAntennaChoice
+                                    objectName: "txAntennaChoice"
+                                    popup.onClosed: focus = false
+                                    Layout.row: 0
+                                    Layout.column: 1
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property var keys: [1, 2]
+                                    readonly property var tx: window.radio.transmit
+                                    readonly property var s: tx ? tx.settings : ({})
+                                    visible: s.antenna !== undefined
+                                    model: ["ANT TX1", "ANT TX2"]
+                                    enabled: !!tx && tx.available && visible
+                                    onActivated: function (index) { tx.setTx("antenna", keys[index]) }
+                                    Binding on currentIndex {
+                                        value: txAntennaChoice.keys.indexOf(Number(txAntennaChoice.s.antenna === undefined ? 1 : txAntennaChoice.s.antenna))
+                                        restoreMode: Binding.RestoreNone
+                                    }
+                                }
+                                ComboBox {
+                                    id: bandChoice
+                                    objectName: "bandChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    Layout.row: 1
+                                    Layout.column: 0
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property var list: Choices.bands(window.radio.band || {}, window.lastQo100Hz)
+                                    readonly property var options: list.map(b => [b.key, b.label])
+                                        .concat((window.radio.band || {}).band === "general" ? [["general", "receive only"]] : [])
+                                    model: options.map(o => "Band " + o[1])
+                                    currentIndex: options.findIndex(o => o[0] === (window.radio.band || {}).band)
+                                    enabled: window.vfoUsable
+                                    onActivated: function (index) {
+                                        const found = list.find(b => b.key === options[index][0])
+                                        if (found)
+                                            window.radio.setFrequency(found.start_hz)
+                                    }
+                                }
+                                ComboBox {
+                                    objectName: "modeChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    Layout.row: 1
+                                    Layout.column: 1
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    // What is deselected under Settings / Display is missing; the
+                                    // current mode always stays visible.
+                                    readonly property var modes: ["LSB", "USB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
+                                        .filter(m => window.radio.modes.indexOf(m) >= 0)
+                                        .filter(m => Theme.hiddenModes.indexOf(m) < 0 || m === window.radio.mode).sort()
+                                    model: modes.map(m => "Mode " + m)
+                                    currentIndex: modes.indexOf(window.radio.mode)
+                                    enabled: window.radio.connected
+                                    onActivated: function (index) { window.radio.setMode(modes[index]) }
+                                }
+                            }
+                        }
+                        // Empfang
+                        ColumnLayout {
+                            objectName: "sidebarGroup_receive"
+                            Layout.row: window.groupRow("receive")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("receive")
+                            spacing: rightColumn.spacing
+                            GroupToggle {
+                                objectName: "groupReceive"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: qsTr("Empfang")
+                                open: sidebarGroups.receive
+                                onOpenToggled: o => sidebarGroups.receive = o
+                            }
+                            // Filter, NR, Auto notch and AGC: own grid, so that the group
+                            // "Empfang" folds them; in "Klassisch" 6 px below Band/Mode as before.
+                            GridLayout {
+                                objectName: "receiveRow"
+                                visible: window.groupShown(sidebarGroups.receive)
+                                Layout.fillWidth: true
+                                columns: 2
+                                columnSpacing: 6
+                                rowSpacing: 6
+                                // Below them Filter and NR, in addition to the Receive tab;
+                                // both places show the same value.
+                                ComboBox {
+                                    objectName: "filterChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    Layout.row: 0
+                                    Layout.column: 0
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property var keys: ["fil0", "fil1", "fil2", "fil3"]
+                                    model: ["Filter FIL 0", "Filter FIL 1", "Filter FIL 2", "Filter FIL 3"]
+                                    currentIndex: keys.indexOf(window.rxValue("filter", ""))
+                                    enabled: window.radio.connected && window.radio.rx.filter !== undefined
+                                    onActivated: function (index) { window.radio.setRx("filter", keys[index]) }
+                                }
+                                ComboBox {
+                                    objectName: "nrChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    Layout.row: 0
+                                    Layout.column: 1
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property var keys: ["off", "omlsa"]
+                                    model: ["NR Off", "NR OM-LSA"]
+                                    currentIndex: keys.indexOf(window.rxValue("nr_mode", ""))
+                                    enabled: window.radio.connected && window.radio.rx.nr_mode !== undefined
+                                    onActivated: function (index) { window.radio.setRx("nr_mode", keys[index]) }
+                                }
+                                // Below Filter the Auto-Notch as a button, AGC next to it. Not a
+                                // toggle button: the colour shows the state.
+                                Button {
+                                    id: autoNotchButton
+                                    objectName: "autoNotchButton"
+                                    readonly property bool on: !!window.rxValue("auto_notch", false)
+                                    Layout.row: 1
+                                    Layout.column: 0
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    // Spacing comes from rowSpacing
+                                    text: "Auto notch"
+                                    enabled: window.radio.connected && window.radio.rx.auto_notch !== undefined
+                                    palette.button: on ? Theme.buttonOn : Theme.button
+                                    palette.buttonText: on ? "white" : Theme.text
+                                    onClicked: window.radio.setRx("auto_notch", !on)
+                                }
+                                ComboBox {
+                                    objectName: "agcChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    Layout.row: 1
+                                    Layout.column: 1
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    // Spacing comes from rowSpacing
+                                    readonly property var keys: ["off", "slow", "fast"]
+                                    model: ["Off", "Slow", "Fast"]
+                                    displayText: "AGC " + currentText
+                                    currentIndex: keys.indexOf(window.rxValue("agc", ""))
+                                    enabled: window.radio.connected && window.radio.rx.agc !== undefined
+                                    onActivated: function (index) { window.radio.setRx("agc", keys[index]) }
+                                }
+                            }
+                            // Squelch below Auto-Notch and AGC: the selection
+                            // SQL-Aus/SQL-Pegel/SQL-Pegel&Voice (off/level/level & voice) as wide
+                            // as VFO A (Voice only works together with the level), the threshold to
+                            // its right without a label. The colour shows whether it is
+                            // on. The threshold applies in both kinds (dsp/channel.cpp: level AND
+                            // speech); with Voice, 0 % means: only the speech detection decides.
+                            // No "Squelch" label: the values say "SQL-".
+                            GridLayout {
+                                objectName: "squelchRow"
+                                visible: window.groupShown(sidebarGroups.receive)
+                                Layout.fillWidth: true; Layout.topMargin: -4 // the column has 10, here 6 like Band/Filter/Auto notch
+                                columns: 2
+                                columnSpacing: 6
+                                ComboBox {
+                                    id: squelchChoice
+                                    objectName: "squelchChoice"
+                                    // Release the focus after choosing, so that the arrow keys tune again
+                                    // (same as CtlChoice).
+                                    popup.onClosed: focus = false
+                                    // As wide as the VFO A button: half a row
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    readonly property bool on: !!window.rxValue("squelch_on", false)
+                                    readonly property var modes: ["level", "voice"]
+                                    model: ["SQL-Off", "SQL-Level", "SQL-Level&Voice"]
+                                    // Like the Fusion style's row, only with "&" as a character: MenuItem
+                                    // otherwise reads it as a shortcut and shows "SQL-Pegel_Voice".
+                                    delegate: MenuItem {
+                                        required property var modelData
+                                        required property int index
+                                        width: ListView.view.width
+                                        text: String(modelData).replace(/&/g, "&&")
+                                        font.weight: squelchChoice.currentIndex === index ? Font.DemiBold : Font.Normal
+                                        highlighted: squelchChoice.highlightedIndex === index
+                                        hoverEnabled: squelchChoice.hoverEnabled
+                                    }
+                                    currentIndex: !on ? 0 : Math.max(0, modes.indexOf(window.rxValue("squelch_mode", "level"))) + 1
+                                    enabled: window.radio.connected && window.radio.rx.squelch_on !== undefined
+                                    palette.button: on ? Theme.buttonOn : Theme.button
+                                    palette.buttonText: on ? "white" : Theme.text
+                                    onActivated: function (index) {
+                                        if (index === 0) {
+                                            window.radio.setRx("squelch_on", false)
+                                            return
+                                        }
+                                        if (window.radio.rx.squelch_mode !== undefined)
+                                            window.radio.setRx("squelch_mode", modes[index - 1])
+                                        window.radio.setRx("squelch_on", true)
+                                    }
+                                    ToolTip.visible: hovered
+                                    ToolTip.delay: 600
+                                    ToolTip.text: qsTr("SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.")
+                                }
+                                CtlSlider {
+                                    objectName: "squelchThreshold"
+                                    // To the right of the selection, without a label
+                                    Layout.fillWidth: true
+                                    Layout.preferredWidth: 1
+                                    label: ""
+                                    sliderWidth: 60; valueWidth: 40
+                                    stretch: true; valueAlign: Text.AlignRight
+                                    from: 0; to: 100; unit: "%"
+                                    value: window.rxValue("squelch", 0)
+                                    available: window.radio.connected && window.radio.rx.squelch !== undefined
+                                    onMoved: v => window.radio.setRx("squelch", Math.round(v))
+                                }
+                            }
+                        }
+                        // VFO
+                        ColumnLayout {
+                            objectName: "sidebarGroup_vfo"
+                            Layout.row: window.groupRow("vfo")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("vfo")
+                            spacing: rightColumn.spacing
+                            GroupToggle {
+                                objectName: "groupVfo"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: "VFO"
+                                open: sidebarGroups.vfo
+                                onOpenToggled: o => sidebarGroups.vfo = o
+                            }
+                            VfoBlock {
+                                id: vfoBlock
+                                visible: window.groupShown(sidebarGroups.vfo)
+                                Layout.fillWidth: true
+                                radio: window.radio
+                                autoVfoText: window.autoVfoText()
+                            }
+                        }
+                        // Audio
+                        ColumnLayout {
+                            objectName: "sidebarGroup_audio"
+                            Layout.row: window.groupRow("audio")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("audio")
+                            spacing: rightColumn.spacing
+                            // Switch AF set, above AF and MIC: the devices of the sets are
+                            // under Settings > Audio. The selected set is highlighted like
+                            // VFO A; not checkable, so that a second click on the active set
+                            // does not deselect anything.
+                            GroupToggle {
+                                objectName: "groupAudio"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: "Audio"
+                                open: sidebarGroups.audio
+                                onOpenToggled: o => sidebarGroups.audio = o
+                            }
+                            GridLayout {
+                                objectName: "afSetRow"
+                                visible: window.groupShown(sidebarGroups.audio)
+                                Layout.fillWidth: true
+                                columns: 2
+                                columnSpacing: 6
+                                Repeater {
+                                    model: [1, 2]
+                                    delegate: Button {
+                                        required property int modelData
+                                        objectName: "afSet" + modelData + "Button"
+                                        text: "AF-Set " + modelData
+                                        Layout.fillWidth: true
+                                        Layout.preferredWidth: 1 // both the same width
+                                        checked: window.radio.afSet === modelData
+                                        highlighted: checked
+                                        ToolTip.visible: hovered
+                                        ToolTip.delay: 600
+                                        ToolTip.text: qsTr("Lautsprecher: %1\nMikrofon: %2")
+                                            .arg(window.radio["outputDevice" + modelData] || qsTr("Vorgabe des Systems"))
+                                            .arg(window.radio["inputDevice" + modelData] || qsTr("Vorgabe des Systems"))
+                                        onClicked: window.radio.afSet = modelData
+                                    }
+                                }
+                            }
+                            // The items of the Audio tab, stacked above RX/TX.
+                            // The volume directly above AF Mute and Mic-Mute.
+                            CtlSlider {
+                                objectName: "afGain"
+                                visible: window.groupShown(sidebarGroups.audio)
+                                Layout.fillWidth: true
+                                // "AF" in all languages; the slider starts like the one of RIT and XIT:
+                                // button 56 px + 6 px spacing.
+                                label: "AF"
+                                // Value as wide as for RIT and XIT: the sliders end flush.
+                                labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
+                                // Value right-aligned as for RIT and XIT.
+                                stretch: true; valueAlign: Text.AlignRight
+                                from: 0; to: 200; unit: "%"
+                                value: window.rxValue("af_gain", 100)
+                                available: window.radio.connected && window.radio.rx.af_gain !== undefined
+                                onMoved: v => window.radio.setRx("af_gain", Math.round(v))
+                            }
+                            // The microphone gain from the Audio area a second time, directly
+                            // reachable like AF. It belongs to the selected AF set and switches
+                            // with it; "MIC" in all languages.
+                            CtlSlider {
+                                objectName: "micGain"
+                                visible: window.groupShown(sidebarGroups.audio)
+                                Layout.fillWidth: true
+                                label: "MIC"
+                                labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
+                                stretch: true; valueAlign: Text.AlignRight
+                                from: -20; to: 30; stepSize: 1; unit: " dB"
+                                value: window.radio.transmit.micGainDb
+                                onMoved: v => window.radio.transmit.micGainDb = Math.round(v)
+                            }
+                            // Mute as buttons side by side, half as wide as VFO A and
+                            // A = B; pressed = muted.
+                            GridLayout {
+                            objectName: "muteRow"
+                            visible: window.groupShown(sidebarGroups.audio)
+                            Layout.fillWidth: true
+                            columns: 2
+                            columnSpacing: 6; rowSpacing: 6 // like the buttons above
+                            Button {
+                                id: afMuteButton
+                                objectName: "afMuteButton"
+                                // In the data modes (USB-D, LSB-D, CW-D, CW-R-D) the program always
+                                // gets the receive audio, AF Mute has no effect there - the button is
+                                // then disabled and shows nothing (otherwise it latched).
+                                readonly property bool dataMode: !!window.radio.dataAudio
+                                readonly property bool muted: !dataMode && !!window.rxValue("af_mute", false)
+                                Layout.fillWidth: true
+                                text: "AF Mute"
+                                // Not a toggle button: the colour shows the actual state.
+                                enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
+                                ToolTip.visible: hovered && dataMode
+                                ToolTip.delay: 300
+                                ToolTip.text: qsTr("In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht")
+                                palette.button: muted ? Theme.buttonOn : Theme.button
+                                palette.buttonText: muted ? "white" : Theme.text
+                                onClicked: window.radio.setRx("af_mute", !muted)
+                            }
+                            // Mic-Mute: microphone or TX audio muted.
+                            Button {
+                                id: micMuteButton
+                                objectName: "micMuteButton"
+                                readonly property var tx: window.radio.transmit
+                                readonly property bool muted: !!tx && tx.micMuted
+                                Layout.fillWidth: true
+                                text: "Mic Mute"
+                                // Not a toggle button: the colour shows the actual state.
+                                palette.button: muted ? Theme.buttonOn : Theme.button
+                                palette.buttonText: muted ? "white" : Theme.text
+                                onClicked: tx.micMuted = !muted
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 600
-                                ToolTip.text: qsTr("Lautsprecher: %1\nMikrofon: %2")
-                                    .arg(window.radio["outputDevice" + modelData] || qsTr("Vorgabe des Systems"))
-                                    .arg(window.radio["inputDevice" + modelData] || qsTr("Vorgabe des Systems"))
-                                onClicked: window.radio.afSet = modelData
+                                ToolTip.text: qsTr("Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht")
+                            }
                             }
                         }
-                    }
-                    // The items of the Audio tab, stacked above RX/TX.
-                    // The volume directly above AF Mute and Mic-Mute.
-                    CtlSlider {
-                        objectName: "afGain"
-                        visible: window.groupShown(sidebarGroups.audio)
-                        Layout.fillWidth: true
-                        // "AF" in all languages; the slider starts like the one of RIT and XIT:
-                        // button 56 px + 6 px spacing.
-                        label: "AF"
-                        // Value as wide as for RIT and XIT: the sliders end flush.
-                        labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
-                        // Value right-aligned as for RIT and XIT.
-                        stretch: true; valueAlign: Text.AlignRight
-                        from: 0; to: 200; unit: "%"
-                        value: window.rxValue("af_gain", 100)
-                        available: window.radio.connected && window.radio.rx.af_gain !== undefined
-                        onMoved: v => window.radio.setRx("af_gain", Math.round(v))
-                    }
-                    // The microphone gain from the Audio area a second time, directly
-                    // reachable like AF. It belongs to the selected AF set and switches
-                    // with it; "MIC" in all languages.
-                    CtlSlider {
-                        objectName: "micGain"
-                        visible: window.groupShown(sidebarGroups.audio)
-                        Layout.fillWidth: true
-                        label: "MIC"
-                        labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
-                        stretch: true; valueAlign: Text.AlignRight
-                        from: -20; to: 30; stepSize: 1; unit: " dB"
-                        value: window.radio.transmit.micGainDb
-                        onMoved: v => window.radio.transmit.micGainDb = Math.round(v)
-                    }
-                    // Mute as buttons side by side, half as wide as VFO A and
-                    // A = B; pressed = muted.
-                    GridLayout {
-                    objectName: "muteRow"
-                    visible: window.groupShown(sidebarGroups.audio)
-                    Layout.fillWidth: true
-                    columns: 2
-                    columnSpacing: 6; rowSpacing: 6 // like the buttons above
-                    Button {
-                        id: afMuteButton
-                        objectName: "afMuteButton"
-                        // In the data modes (USB-D, LSB-D, CW-D, CW-R-D) the program always
-                        // gets the receive audio, AF Mute has no effect there - the button is
-                        // then disabled and shows nothing (otherwise it latched).
-                        readonly property bool dataMode: !!window.radio.dataAudio
-                        readonly property bool muted: !dataMode && !!window.rxValue("af_mute", false)
-                        Layout.fillWidth: true
-                        text: "AF Mute"
-                        // Not a toggle button: the colour shows the actual state.
-                        enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
-                        ToolTip.visible: hovered && dataMode
-                        ToolTip.delay: 300
-                        ToolTip.text: qsTr("In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht")
-                        palette.button: muted ? Theme.buttonOn : Theme.button
-                        palette.buttonText: muted ? "white" : Theme.text
-                        onClicked: window.radio.setRx("af_mute", !muted)
-                    }
-                    // Mic-Mute: microphone or TX audio muted.
-                    Button {
-                        id: micMuteButton
-                        objectName: "micMuteButton"
-                        readonly property var tx: window.radio.transmit
-                        readonly property bool muted: !!tx && tx.micMuted
-                        Layout.fillWidth: true
-                        text: "Mic Mute"
-                        // Not a toggle button: the colour shows the actual state.
-                        palette.button: muted ? Theme.buttonOn : Theme.button
-                        palette.buttonText: muted ? "white" : Theme.text
-                        onClicked: tx.micMuted = !muted
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: qsTr("Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht")
-                    }
-                    }
-                    GroupToggle {
-                        objectName: "groupTransmit"
-                        buttonHeight: rxTxButton.implicitHeight
-                        visible: window.grouped
-                        // The same spacing above every header, open or closed groups alike;
-                        // 6 px to its open group, like the button rows.
-                        Layout.topMargin: window.groupGap
-                        Layout.bottomMargin: open ? -4 : 0
-                        title: "Transmit"
-                        open: sidebarGroups.transmit
-                        onOpenToggled: o => sidebarGroups.transmit = o
-                    }
-                    // Transmit power, until 11 Dec 2026 the first row of the Transmit area
-                    // (requested by the author). "PWR" in all languages, like AF and MIC.
-                    // In dBm, linear in dB between power_min_dbm (0 %) and the maximum
-                    // power (100 %) as in the rig; without a scale (no transmit) percent.
-                    // The maximum power itself is set in Settings > TRX control.
-                    CtlSlider {
-                        id: rfPowerSlider
-                        objectName: "rfPowerSlider"
-                        visible: window.groupShown(sidebarGroups.transmit)
-                        Layout.fillWidth: true
-                        readonly property var tx: window.radio.transmit
-                        readonly property var settings: tx ? tx.settings : ({})
-                        label: "PWR"
-                        // A dBm value needs more room than "+2500 Hz".
-                        labelWidth: 56; sliderWidth: 100
-                        valueWidth: Math.max(vfoBlock.offsetValueWidth, Math.ceil(powerMetrics.advanceWidth("-40.0 dBm")) + 2)
-                        stretch: true; valueAlign: Text.AlignRight
-                        from: 0; to: 100; unit: "%"
-                        property var meter: tx ? tx.meter : undefined
-                        valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
-                                   ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
-                                               + " dBm")
-                                   : null
-                        value: settings.rf_power !== undefined ? settings.rf_power : 100
-                        available: !!tx && tx.available && settings.rf_power !== undefined
-                        onMoved: v => tx.setTx("rf_power", Math.round(v))
-                        FontMetrics { id: powerMetrics }
-                    }
-                    // No note on the maximum power below PWR (12 Dec 2026, requested by
-                    // the author): the slider at 100 % shows it in dBm already; whether a
-                    // new value waits for the next connection says Settings > TRX control.
-                    // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
-                    // the Audio area. Own grid, so that the group "Transmit" folds it;
-                    // in "Klassisch" 6 px below the mute buttons as before.
-                    GridLayout {
-                    objectName: "voxRow"
-                    visible: window.groupShown(sidebarGroups.transmit)
-                    Layout.fillWidth: true
-                    // 6 px below PWR, like the button rows.
-                    Layout.topMargin: -4
-                    columns: 2
-                    columnSpacing: 6; rowSpacing: 6
-                    Button {
-                        id: voxButton
-                        objectName: "voxButton"
-                        readonly property var tx: window.radio.transmit
-                        readonly property bool on: !!tx && tx.vox
-                        Layout.fillWidth: true
-                        text: "VOX"
-                        // Not a toggle button: the colour shows the actual state.
-                        enabled: !!tx && tx.available
-                        palette.button: on ? Theme.buttonOn : Theme.button
-                        palette.buttonText: on ? "white" : Theme.text
-                        onClicked: tx.vox = !on
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: qsTr("VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio")
-                    }
-                    Button {
-                        id: rogerButton
-                        objectName: "rogerButton"
-                        readonly property var tx: window.radio.transmit
-                        readonly property var peep: tx ? tx.settings.roger_peep : undefined
-                        readonly property bool on: peep !== undefined && peep !== "off"
-                        // The most recently chosen kind (under Transmit), otherwise Quindar.
-                        property string lastPeep: "quindar"
-                        // Check the value itself, not on: on is still the old state here,
-                        // and lastPeep would remember "off" when switching off.
-                        onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
-                        Layout.fillWidth: true
-                        text: "Roger beep"
-                        // Not a toggle button: the colour shows the actual state.
-                        // Disabled with VOX: then there is no Roger-Peep.
-                        enabled: !!tx && tx.available && peep !== undefined && !tx.vox
-                        palette.button: on ? Theme.buttonOn : Theme.button
-                        palette.buttonText: on ? "white" : Theme.text
-                        onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 600
-                        ToolTip.text: tx && tx.vox ? qsTr("Mit VOX gibt es keinen Roger-Peep")
-                                                   : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
-                    }
-                    }
-                    Item { visible: window.groupShown(sidebarGroups.transmit); implicitHeight: window.halfGap }
-                    // Switching between receive and transmit. Disabled with --no-tx.
-                    Button {
-                        id: rxTxButton
-                        visible: window.groupShown(sidebarGroups.transmit)
-                        objectName: "rxTxButton"
-                        readonly property var tx: window.radio.transmit
-                        Layout.fillWidth: true
-                        // PTT: red background while transmitting. The time left stands
-                        // in the instruments (PTT timer).
-                        text: "PTT"
-                        font.bold: true
-                        checkable: true
-                        checked: tx.ptt
-                        enabled: tx.available
-                        palette.button: tx.ptt ? Theme.tx : Theme.button
-                        palette.buttonText: tx.ptt ? "white" : Theme.text
-                        onClicked: tx.setPtt(!tx.ptt)
-                        // Above the style's background (z -1), below the text: otherwise
-                        // Fusion draws a pressed button in its own colour.
-                        Rectangle {
-                            objectName: "pttLit"
-                            anchors.fill: parent
-                            z: -0.5
-                            radius: 2
-                            visible: rxTxButton.tx.ptt
-                            color: Theme.tx
+                        // Transmit, with the PTT button
+                        ColumnLayout {
+                            objectName: "sidebarGroup_transmit"
+                            Layout.row: window.groupRow("transmit")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("transmit")
+                            spacing: rightColumn.spacing
+                            GroupToggle {
+                                objectName: "groupTransmit"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: "Transmit"
+                                open: sidebarGroups.transmit
+                                onOpenToggled: o => sidebarGroups.transmit = o
+                            }
+                            // Transmit power, until 11 Dec 2026 the first row of the Transmit area
+                            // (requested by the author). "PWR" in all languages, like AF and MIC.
+                            // In dBm, linear in dB between power_min_dbm (0 %) and the maximum
+                            // power (100 %) as in the rig; without a scale (no transmit) percent.
+                            // The maximum power itself is set in Settings > TRX control.
+                            CtlSlider {
+                                id: rfPowerSlider
+                                objectName: "rfPowerSlider"
+                                visible: window.groupShown(sidebarGroups.transmit)
+                                Layout.fillWidth: true
+                                readonly property var tx: window.radio.transmit
+                                readonly property var settings: tx ? tx.settings : ({})
+                                label: "PWR"
+                                // A dBm value needs more room than "+2500 Hz".
+                                labelWidth: 56; sliderWidth: 100
+                                valueWidth: Math.max(vfoBlock.offsetValueWidth, Math.ceil(powerMetrics.advanceWidth("-40.0 dBm")) + 2)
+                                stretch: true; valueAlign: Text.AlignRight
+                                from: 0; to: 100; unit: "%"
+                                property var meter: tx ? tx.meter : undefined
+                                valueText: meter && meter.power_min_dbm !== undefined && meter.power_max_dbm !== undefined
+                                           ? (v => Theme.num(meter.power_min_dbm + (meter.power_max_dbm - meter.power_min_dbm) * v / 100, 1)
+                                                       + " dBm")
+                                           : null
+                                value: settings.rf_power !== undefined ? settings.rf_power : 100
+                                available: !!tx && tx.available && settings.rf_power !== undefined
+                                onMoved: v => tx.setTx("rf_power", Math.round(v))
+                                FontMetrics { id: powerMetrics }
+                            }
+                            // No note on the maximum power below PWR (12 Dec 2026, requested by
+                            // the author): the slider at 100 % shows it in dBm already; whether a
+                            // new value waits for the next connection says Settings > TRX control.
+                            // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
+                            // the Audio area. Own grid, so that the group "Transmit" folds it;
+                            // in "Klassisch" 6 px below the mute buttons as before.
+                            GridLayout {
+                            objectName: "voxRow"
+                            visible: window.groupShown(sidebarGroups.transmit)
+                            Layout.fillWidth: true
+                            // 6 px below PWR, like the button rows.
+                            Layout.topMargin: -4
+                            columns: 2
+                            columnSpacing: 6; rowSpacing: 6
+                            Button {
+                                id: voxButton
+                                objectName: "voxButton"
+                                readonly property var tx: window.radio.transmit
+                                readonly property bool on: !!tx && tx.vox
+                                Layout.fillWidth: true
+                                text: "VOX"
+                                // Not a toggle button: the colour shows the actual state.
+                                enabled: !!tx && tx.available
+                                palette.button: on ? Theme.buttonOn : Theme.button
+                                palette.buttonText: on ? "white" : Theme.text
+                                onClicked: tx.vox = !on
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 600
+                                ToolTip.text: qsTr("VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio")
+                            }
+                            Button {
+                                id: rogerButton
+                                objectName: "rogerButton"
+                                readonly property var tx: window.radio.transmit
+                                readonly property var peep: tx ? tx.settings.roger_peep : undefined
+                                readonly property bool on: peep !== undefined && peep !== "off"
+                                // The most recently chosen kind (under Transmit), otherwise Quindar.
+                                property string lastPeep: "quindar"
+                                // Check the value itself, not on: on is still the old state here,
+                                // and lastPeep would remember "off" when switching off.
+                                onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
+                                Layout.fillWidth: true
+                                text: "Roger beep"
+                                // Not a toggle button: the colour shows the actual state.
+                                // Disabled with VOX: then there is no Roger-Peep.
+                                enabled: !!tx && tx.available && peep !== undefined && !tx.vox
+                                palette.button: on ? Theme.buttonOn : Theme.button
+                                palette.buttonText: on ? "white" : Theme.text
+                                onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 600
+                                ToolTip.text: tx && tx.vox ? qsTr("Mit VOX gibt es keinen Roger-Peep")
+                                                           : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
+                            }
+                            }
+                            Item { visible: window.groupShown(sidebarGroups.transmit); implicitHeight: window.halfGap }
+                            // Switching between receive and transmit. Disabled with --no-tx.
+                            Button {
+                                id: rxTxButton
+                                visible: window.groupShown(sidebarGroups.transmit)
+                                objectName: "rxTxButton"
+                                readonly property var tx: window.radio.transmit
+                                Layout.fillWidth: true
+                                // PTT: red background while transmitting. The time left stands
+                                // in the instruments (PTT timer).
+                                text: "PTT"
+                                font.bold: true
+                                checkable: true
+                                checked: tx.ptt
+                                enabled: tx.available
+                                palette.button: tx.ptt ? Theme.tx : Theme.button
+                                palette.buttonText: tx.ptt ? "white" : Theme.text
+                                onClicked: tx.setPtt(!tx.ptt)
+                                // Above the style's background (z -1), below the text: otherwise
+                                // Fusion draws a pressed button in its own colour.
+                                Rectangle {
+                                    objectName: "pttLit"
+                                    anchors.fill: parent
+                                    z: -0.5
+                                    radius: 2
+                                    visible: rxTxButton.tx.ptt
+                                    color: Theme.tx
+                                }
+                                ToolTip.visible: hovered
+                                ToolTip.text: tx.available ? qsTr("Umschalten zwischen Empfang und Senden (Taste ^)")
+                                                           : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
+                            }
                         }
-                        ToolTip.visible: hovered
-                        ToolTip.text: tx.available ? qsTr("Umschalten zwischen Empfang und Senden (Taste ^)")
-                                                   : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
                     }
                     // In layout 2 the buttons are above the areas, nothing here.
                     Item { visible: !window.layout2; implicitHeight: window.halfGap }

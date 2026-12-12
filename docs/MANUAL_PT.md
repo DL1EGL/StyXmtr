@@ -1528,7 +1528,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem os três últimos.
+Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível**, **Inércia dos indicadores** e **Ordem**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
 liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Como no ecrã
@@ -1551,6 +1551,13 @@ AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o gru
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
 lembra-se de quais grupos estão abertos. As duas filas de painéis por baixo
 ficam sempre visíveis.
+
+**Ordem** define em que sequência os seis grupos ficam na coluna. Cada grupo
+recebe um número de 1 a 6, e o 1 fica em cima. Cada número existe uma só vez:
+se der a um grupo um número já ocupado, os dois grupos trocam de lugar. De
+fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio e 6
+Transmit. A ordem vale para Clássica e para Grupos. As filas de painéis ficam
+por baixo de todos os grupos.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

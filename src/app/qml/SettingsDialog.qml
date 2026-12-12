@@ -666,6 +666,42 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.meterInertia)
                         onActivated: Theme.store.meterInertia = currentValue
                     }
+                    // Order of the six groups of the right column, for Klassisch and
+                    // Gruppen alike (requested by the author, 12 Dec 2026). Each number
+                    // once: choosing a taken one swaps the two groups (Theme.setSidebarPosition).
+                    HintRow {
+                        objectName: "sidebarOrderRow"
+                        hint: qsTr("Jede Zahl von 1 bis 6 gehört genau einer Gruppe. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
+                        Label { text: qsTr("Reihenfolge"); color: Theme.dim }
+                        Repeater {
+                            model: [
+                                { key: "instruments", text: qsTr("Instrumente") },
+                                { key: "bandMode", text: "Band/Mode" },
+                                { key: "receive", text: qsTr("Empfang") },
+                                { key: "vfo", text: "VFO" },
+                                { key: "audio", text: "Audio" },
+                                { key: "transmit", text: "Transmit" }
+                            ]
+                            delegate: RowLayout {
+                                id: orderRow
+                                required property var modelData
+                                spacing: 8
+                                ComboBox {
+                                    id: orderBox
+                                    objectName: "sidebarOrder_" + orderRow.modelData.key
+                                    implicitWidth: 120 // as wide as Zeilen für DX-Spots
+                                    model: [1, 2, 3, 4, 5, 6]
+                                    onActivated: index => Theme.setSidebarPosition(orderRow.modelData.key, index)
+                                    // Follows a swap started by another box as well.
+                                    Binding on currentIndex {
+                                        value: Math.max(0, Theme.sidebarOrder.indexOf(orderRow.modelData.key))
+                                        restoreMode: Binding.RestoreNone
+                                    }
+                                }
+                                Label { text: orderRow.modelData.text; color: Theme.text }
+                            }
+                        }
+                    }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.

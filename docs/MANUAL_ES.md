@@ -1558,7 +1558,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen los tres últimos.
+Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel**, **Inercia de los medidores** y **Orden**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
 **F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Como
@@ -1582,6 +1582,13 @@ Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
 en ese momento. StyXmtr recuerda qué grupos están abiertos. Las dos filas de
 paneles de debajo siguen siempre visibles.
+
+**Orden** fija en qué secuencia aparecen los seis grupos en la columna. Cada
+grupo recibe un número del 1 al 6, y el 1 va arriba. Cada número existe una
+sola vez: si da a un grupo un número que ya está ocupado, los dos grupos
+intercambian su lugar. De fábrica vale 1 Medidores, 2 Band/Mode, 3 Recepción,
+4 VFO, 5 Audio y 6 Transmit. El orden vale para Clásica y para Grupos. Las
+filas de paneles quedan debajo de todos los grupos.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

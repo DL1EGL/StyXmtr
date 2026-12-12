@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Reihenfolge der Gruppen in der Bedienspalte
+
+- **Was**: Unter Einstellungen > Darstellung steht am Ende des Blocks „Bedienspalte“ die Zeile **Reihenfolge**: sechs Auswahlfelder mit 1 bis 6 (120 px breit wie „Zeilen für DX-Spots“), rechts daneben der Name der Gruppe in `text`, 8 px Abstand, Erklärung im Hinweis rechts. Jede Zahl gibt es einmal; wer eine vergebene wählt, tauscht die beiden Gruppen. Die Bedienspalte stellt Instrumente, Band/Mode, Empfang, VFO, Audio und Transmit (mit PTT) als eigene Blöcke in diese Folge, in „Klassisch“ und „Gruppen“. Abstände wie bisher: mit Gruppen 6 px über jeder Überschrift außer der ersten; in „Klassisch“ halbe Lücke plus 2 × 10, Empfang direkt nach Band/Mode 6 px, Transmit direkt nach Audio 10 px. Steht in „Klassisch“ eine andere Gruppe oben, beginnt sie an der Oberkante des Spektrums; die Überschrift „Instrumente“ wandert mit ihrer Gruppe, 4 px über den Instrumenten. Die Panel-Reihen bleiben unter allen Gruppen.
+- **Warum**: Wunsch des Nutzers, die Gruppen selbst anzuordnen. Vorhandene Tokens (`text`, `dim`, Breite 120, Abstände 4/6/8/10), kein neues Token. Ab Werk sieht die Spalte aus wie vorher.
+
 ## 12.12.2026: Senkrechte Linie mit 8 px oben und unten
 
 - **Was**: Die senkrechte Linie links der Bedienspalte beginnt 8 px unter dem oberen Fensterrand und endet 8 px über der Statusleiste. Sie liegt fest über dem sichtbaren Bereich und rollt nicht mehr mit der Seite.

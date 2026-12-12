@@ -2164,6 +2164,123 @@ void TstApp::mainWindowSidebarGroups() {
     QTRY_VERIFY(item("instrumentsHeading")->isVisible());
 }
 
+// Order of the six groups (Settings > Darstellung > Reihenfolge, requested by the author,
+// 12 Dec 2026): the default looks as before, another order moves the blocks, in
+// Klassisch and Gruppen alike; each position once, a taken one swaps.
+void TstApp::mainWindowSidebarOrder() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    const auto item = [&](const QString& name) { return findItem(window->contentItem(), name); };
+    const auto top = [&](const QString& name) {
+        QQuickItem* i = item(name);
+        return i ? i->mapToScene(QPointF(0, 0)).y() : -1.0;
+    };
+    const auto bottom = [&](const QString& name) {
+        QQuickItem* i = item(name);
+        return i ? i->mapToScene(QPointF(0, i->height())).y() : -1.0;
+    };
+    const auto order = [&] { return theme->property("sidebarOrder").toStringList(); };
+    const auto setPosition = [&](const char* key, int position) {
+        QVERIFY(QMetaObject::invokeMethod(theme, "setSidebarPosition", Q_ARG(QVariant, QString::fromLatin1(key)),
+                                          Q_ARG(QVariant, position)));
+    };
+    const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                           QStringLiteral("vfo"),         QStringLiteral("audio"),    QStringLiteral("transmit")};
+    // Blocks top to bottom in the given order, each below the one before.
+    const auto stacked = [&](const QStringList& wanted, QString& why) {
+        for (int i = 1; i < wanted.size(); ++i) {
+            const QString a = QStringLiteral("sidebarGroup_") + wanted[i - 1];
+            const QString b = QStringLiteral("sidebarGroup_") + wanted[i];
+            if (!(top(b) >= bottom(a) - 0.5)) {
+                why = QStringLiteral("%1 %2 below %3 %4").arg(b).arg(top(b)).arg(a).arg(bottom(a));
+                return false;
+            }
+        }
+        return true;
+    };
+    QCOMPARE(store->property("sidebarStyle").toString(), QStringLiteral("classic"));
+    QCOMPARE(store->property("sidebarOrder").toString(), QString());
+    QCOMPARE(order(), keys);
+    QString why;
+    QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
+    // Default in Klassisch as before: half a gap between the groups, Empfang 6 px below
+    // Band/Mode, Transmit 10 px below Audio, the instruments at the top of the spectrum.
+    // (Checked against the manual photo of the column taken before the change: pixel
+    // for pixel the same.) Wait until the column is laid out again after the previous
+    // test switched back from Gruppen.
+    QTRY_COMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("bandModeRow"))), 6);
+    const qreal halfGap = window->property("halfGap").toReal();
+    const int groupGap = qRound(top(QStringLiteral("vfoBlock")) - bottom(QStringLiteral("squelchRow")));
+    QCOMPARE(groupGap, qRound(20 + halfGap));
+    QCOMPARE(qRound(top(QStringLiteral("afSetRow")) - bottom(QStringLiteral("vfoBlock"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("sidebarGroup_bandMode")) - bottom(QStringLiteral("sidebarGroup_instruments"))),
+             groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("rfPowerSlider")) - bottom(QStringLiteral("muteRow"))), 10);
+    const qreal instrumentsTop = top(QStringLiteral("instruments"));
+    const qreal headingTop = top(QStringLiteral("instrumentsHeading"));
+    const qreal pttBottom = bottom(QStringLiteral("rxTxButton"));
+
+    // Transmit gets 1: Instrumente takes its old 6.
+    setPosition("transmit", 0);
+    const QStringList moved{QStringLiteral("transmit"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                            QStringLiteral("vfo"),      QStringLiteral("audio"),    QStringLiteral("instruments")};
+    QCOMPARE(order(), moved);
+    QCOMPARE(store->property("sidebarOrder").toString(), moved.join(QLatin1Char(',')));
+    QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
+    // The first group starts where the instruments did; the heading stays above them.
+    QTRY_VERIFY2(std::abs(top(QStringLiteral("rfPowerSlider")) - instrumentsTop) <= 1.0,
+                 qPrintable(QStringLiteral("%1 %2").arg(top(QStringLiteral("rfPowerSlider"))).arg(instrumentsTop)));
+    QVERIFY(item(QStringLiteral("instrumentsHeading"))->isVisible());
+    QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("instrumentsHeading"))), 4);
+    QCOMPARE(qRound(top(QStringLiteral("instrumentsHeading")) - bottom(QStringLiteral("muteRow"))), groupGap);
+    // Empfang still right after Band/Mode: 6 px.
+    QCOMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("bandModeRow"))), 6);
+    // The section buttons stay below all groups.
+    QVERIFY(top(QStringLiteral("sectionButtons")) > bottom(QStringLiteral("instruments")));
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+        QTest::qWait(200);
+        QQuickItem* s = item(QStringLiteral("sidebar"));
+        window->grabWindow()
+            .copy(s->mapRectToScene(QRectF(0, 0, s->width(), s->height())).toAlignedRect().adjusted(-4, -24, 4, 4))
+            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_order_classic.png")));
+    }
+
+    // Gruppen: the same order, the first header where Instrumente was, 6 px between all.
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+    QTRY_VERIFY(item(QStringLiteral("groupTransmit"))->isVisible());
+    QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
+    QTRY_VERIFY(std::abs(bottom(QStringLiteral("groupTransmit")) - (headingTop + item(QStringLiteral("instrumentsHeading"))->height())) <= 1.0);
+    QCOMPARE(qRound(top(QStringLiteral("groupBandMode")) - bottom(QStringLiteral("rxTxButton"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("groupInstruments")) - bottom(QStringLiteral("muteRow"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("groupInstruments"))), 6);
+    if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
+        QTest::qWait(200);
+        QQuickItem* s = item(QStringLiteral("sidebar"));
+        window->grabWindow()
+            .copy(s->mapRectToScene(QRectF(0, 0, s->width(), s->height())).toAlignedRect().adjusted(-4, -24, 4, 4))
+            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_order_groups.png")));
+    }
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
+
+    // Unknown and repeated keys are dropped, missing ones appended.
+    QVERIFY(store->setProperty("sidebarOrder", QStringLiteral("vfo,xyz,vfo,audio")));
+    QCOMPARE(order(), (QStringList{QStringLiteral("vfo"), QStringLiteral("audio"), QStringLiteral("instruments"),
+                                   QStringLiteral("bandMode"), QStringLiteral("receive"), QStringLiteral("transmit")}));
+    // Back to the default: stored as empty, everything where it was.
+    QVERIFY(store->setProperty("sidebarOrder", QStringLiteral("transmit,bandMode,receive,vfo,audio,instruments")));
+    setPosition("instruments", 0);
+    QCOMPARE(store->property("sidebarOrder").toString(), QString());
+    QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
+    QTRY_VERIFY(std::abs(top(QStringLiteral("instruments")) - instrumentsTop) <= 0.5);
+    QTRY_VERIFY(std::abs(bottom(QStringLiteral("rxTxButton")) - pttBottom) <= 0.5);
+}
+
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons
 // under AF Mute / Mic Mute. Locked without transmitting.
 void TstApp::mainWindowAudioMixer() {
@@ -3256,6 +3373,38 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
                 }
             }
+            // Reihenfolge: one box per group, 1 to 6, as wide as Zeilen für DX-Spots;
+            // a taken number swaps the two groups (requested by the author, 12 Dec 2026).
+            {
+                auto* store = theme->property("store").value<QObject*>();
+                QVERIFY(store);
+                QCOMPARE(store->property("sidebarOrder").toString(), QString());
+                const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
+                                       QStringLiteral("receive"),     QStringLiteral("vfo"),
+                                       QStringLiteral("audio"),       QStringLiteral("transmit")};
+                const auto box = [&](const QString& key) {
+                    return findItem(page, QStringLiteral("sidebarOrder_") + key);
+                };
+                for (int i = 0; i < keys.size(); ++i) {
+                    QQuickItem* b = box(keys[i]);
+                    QVERIFY2(b != nullptr && b->isVisible(), qPrintable(keys[i]));
+                    QCOMPARE(qRound(b->width()), 120);
+                    QCOMPARE(b->property("count").toInt(), 6);
+                    QCOMPARE(b->property("currentIndex").toInt(), i);
+                }
+                // VFO gets 1: Instrumente takes its 4.
+                QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("vfo")), "activated", Q_ARG(int, 0)));
+                QCOMPARE(store->property("sidebarOrder").toString(),
+                         QStringLiteral("vfo,bandMode,receive,instruments,audio,transmit"));
+                QTRY_COMPARE(box(QStringLiteral("vfo"))->property("currentIndex").toInt(), 0);
+                QTRY_COMPARE(box(QStringLiteral("instruments"))->property("currentIndex").toInt(), 3);
+                // And back through the other box: the default is stored as empty.
+                QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("instruments")), "activated", Q_ARG(int, 0)));
+                QCOMPARE(store->property("sidebarOrder").toString(), QString());
+                for (int i = 0; i < keys.size(); ++i) {
+                    QTRY_COMPARE(box(keys[i])->property("currentIndex").toInt(), i);
+                }
+            }
             QQuickItem* layoutBox = findItem(page, QStringLiteral("layoutBox"));
             QCOMPARE(layoutBox->property("model").toStringList(),
                      (QStringList{QStringLiteral("Layout 1"), QStringLiteral("Layout 2")}));
@@ -3305,6 +3454,17 @@ void TstApp::mainWindowSettingsTrxControl() {
                 QTest::qWait(200);
                 page->window()->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT") +
                                                   QStringLiteral("/settings_display.png"));
+                // And scrolled down to Reihenfolge.
+                QQuickItem* orderRow = findItem(page, QStringLiteral("sidebarOrderRow"));
+                auto* flick = page->property("contentItem").value<QQuickItem*>();
+                if (orderRow && flick) {
+                    auto* content = flick->property("contentItem").value<QQuickItem*>();
+                    flick->setProperty("contentY", orderRow->mapToItem(content, QPointF(0, 0)).y() - 120);
+                    QTest::qWait(200);
+                    page->window()->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT") +
+                                                      QStringLiteral("/settings_display_order.png"));
+                    flick->setProperty("contentY", 0);
+                }
             }
         }
         // Audio: every page scrolls, with the wide bar of the main window.

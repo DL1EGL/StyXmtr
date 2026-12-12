@@ -1513,7 +1513,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what the last three do.
+Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters**, **Level meter inertia** and **Order**. Section 4.2 explains what Meters, Level meters and the inertia do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
 switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Since full
@@ -1535,6 +1535,13 @@ open. Panel row 1 is not affected.
 Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
 which groups are open. The two panel rows below always stay visible.
+
+**Order** sets the sequence of the six groups in the column. Each group gets a
+number from 1 to 6, and 1 is at the top. Every number exists only once: if you
+give a group a number that is already taken, the two groups swap places. The
+default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6 Transmit.
+The order applies to Classic and to Groups. The panel rows stay below all
+groups.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

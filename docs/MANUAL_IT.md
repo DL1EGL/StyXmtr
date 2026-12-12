@@ -1553,7 +1553,7 @@ o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
 10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
 all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
-Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno gli ultimi tre.
+Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello**, **Inerzia degli indicatori** e **Ordine**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia.
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
 **F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue. Anche **Esc** esce dallo schermo intero.
@@ -1578,6 +1578,13 @@ Auto-RIT), Audio (da AF-Set 1 a Mic Mute) e Transmit (da VOX a PTT). Un clic sul
 titolo chiude il gruppo o lo riapre, così nascondete ciò che al momento non vi
 serve. StyXmtr ricorda quali gruppi sono aperti. Le due file di pannelli sotto
 restano sempre visibili.
+
+**Ordine** stabilisce in quale sequenza i sei gruppi stanno nella colonna. Ogni
+gruppo riceve un numero da 1 a 6, e l'1 sta in alto. Ogni numero esiste una
+sola volta: se date a un gruppo un numero già occupato, i due gruppi si
+scambiano di posto. Di fabbrica vale 1 Strumenti, 2 Band/Mode, 3 Ricezione,
+4 VFO, 5 Audio e 6 Transmit. L'ordine vale per Classica e per Gruppi. Le file
+di pannelli restano sotto tutti i gruppi.
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 

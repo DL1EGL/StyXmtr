@@ -59,6 +59,36 @@ QtObject {
         // Panel-Reihe 2 like radio buttons: opening one closes the others
         // (requested by the author, 12 Dec 2026; off = any number at once).
         property bool panelRow2Exclusive: false
+        // Order of the groups of the right column, comma-separated keys (Settings >
+        // Darstellung > Reihenfolge, requested by the author, 12 Dec 2026). Empty or
+        // incomplete: the rest in the default order (sidebarOrder below).
+        property string sidebarOrder: ""
+    }
+    // The six groups of the right column in the default order.
+    readonly property var sidebarGroupKeys: ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
+    // The stored order as a complete list: unknown and repeated keys dropped,
+    // missing ones appended in the default order.
+    readonly property var sidebarOrder: {
+        const out = []
+        for (const key of (store.sidebarOrder || "").split(","))
+            if (sidebarGroupKeys.indexOf(key) >= 0 && out.indexOf(key) < 0)
+                out.push(key)
+        for (const key of sidebarGroupKeys)
+            if (out.indexOf(key) < 0)
+                out.push(key)
+        return out
+    }
+    // Gives a group the position (0 to 5). Every number exists once: the group that
+    // had it takes the old position of this one.
+    function setSidebarPosition(key, position) {
+        const order = sidebarOrder.slice()
+        const from = order.indexOf(key)
+        if (from < 0 || position < 0 || position >= order.length || from === position)
+            return
+        order[from] = order[position]
+        order[position] = key
+        const joined = order.join(",")
+        store.sidebarOrder = joined === sidebarGroupKeys.join(",") ? "" : joined
     }
     readonly property var hiddenModes: store.hiddenModes === "" ? [] : store.hiddenModes.split(",")
     function setModeShown(mode, shown) {
