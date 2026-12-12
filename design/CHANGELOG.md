@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Auswahlfelder der Reihenfolge halb so breit
+
+- **Was**: Die sechs Auswahlfelder 1 bis 6 unter „Reihenfolge“ sind 60 px breit statt 120 px. Darin steht nur eine Ziffer und der Pfeil.
+- **Warum**: Wunsch des Nutzers, die Felder um 50 % schmaler zu machen. Kein neues Token.
+
 ## 12.12.2026: Reihenfolge: erst der Name, dann die Zahl
 
 - **Was**: In der Zeile „Reihenfolge“ steht jetzt links der Name der Gruppe, rechts das Auswahlfeld 1 bis 6. Die Namen sind so breit wie der breiteste, damit die Auswahlfelder untereinander stehen.

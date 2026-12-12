@@ -3373,7 +3373,7 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
                 }
             }
-            // Reihenfolge: one box per group, 1 to 6, as wide as Zeilen für DX-Spots;
+            // Reihenfolge: one box per group, 1 to 6, half as wide as Zeilen für DX-Spots;
             // a taken number swaps the two groups (requested by the author, 12 Dec 2026).
             {
                 auto* store = theme->property("store").value<QObject*>();
@@ -3388,7 +3388,7 @@ void TstApp::mainWindowSettingsTrxControl() {
                 for (int i = 0; i < keys.size(); ++i) {
                     QQuickItem* b = box(keys[i]);
                     QVERIFY2(b != nullptr && b->isVisible(), qPrintable(keys[i]));
-                    QCOMPARE(qRound(b->width()), 120);
+                    QCOMPARE(qRound(b->width()), 60); // half of Zeilen für DX-Spots
                     QCOMPARE(b->property("count").toInt(), 6);
                     QCOMPARE(b->property("currentIndex").toInt(), i);
                 }

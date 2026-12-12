@@ -699,7 +699,9 @@ ApplicationWindow {
                                 }
                                 ComboBox {
                                     objectName: "sidebarOrder_" + orderRow.modelData.key
-                                    implicitWidth: 120 // as wide as Zeilen für DX-Spots
+                                    // Half as wide as Zeilen für DX-Spots (requested by the
+                                    // author, 12 Dec 2026): one digit and the arrow.
+                                    implicitWidth: 60
                                     model: [1, 2, 3, 4, 5, 6]
                                     onActivated: index => Theme.setSidebarPosition(orderRow.modelData.key, index)
                                     // Follows a swap started by another box as well.
