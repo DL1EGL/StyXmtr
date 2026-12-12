@@ -2680,6 +2680,31 @@ void TstApp::mainWindowVfoRow() {
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("splitHz").toDouble(), 0.0, 3000);
     radio.setFrequency(144'300'000.0);
     QTRY_COMPARE_WITH_TIMEOUT(radio.band().value(QStringLiteral("band")).toString(), QStringLiteral("2m"), 3000);
+    // Beacon sync and MM beacon only on QO-100. What the MM receiver has read stays in
+    // multimedia_beacon after leaving the band; that alone kept the MM beacon button
+    // on 2 m (reported 12 Dec 2026).
+    QTRY_VERIFY_WITH_TIMEOUT(radio.multimedia().contains(QStringLiteral("qo100")) &&
+                                 !radio.multimedia().value(QStringLiteral("qo100")).toBool(),
+                             10000);
+    {
+        const auto shown = [&] {
+            QStringList out;
+            for (const char* row : {"panelRow1", "panelRow2"}) {
+                if (QQuickItem* grid = findItem(window->contentItem(), QString::fromLatin1(row))) {
+                    for (QQuickItem* child : grid->childItems()) {
+                        if (child->objectName() == QLatin1String("sectionButton")) {
+                            out << child->property("text").toString();
+                        }
+                    }
+                }
+            }
+            return out;
+        };
+        QTRY_VERIFY2_WITH_TIMEOUT(!shown().contains(QStringLiteral("MM beacon")) &&
+                                      !shown().contains(QStringLiteral("Beacon sync")),
+                                  qPrintable(shown().join(QLatin1Char(','))), 3000);
+        QVERIFY(shown().contains(QStringLiteral("Detail")));
+    }
 }
 
 // Band plans of the direct bands: without gaps, ascending, within the band limits, only

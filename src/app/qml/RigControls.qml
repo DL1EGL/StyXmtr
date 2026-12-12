@@ -119,7 +119,10 @@ RowLayout {
             { key: "freedv", label: qsTr("FreeDV"), button: "FreeDV",
               show: ["RADE", "RADE2"].some(m => root.radio.modes.indexOf(m) >= 0
                                               && (Theme.hiddenModes.indexOf(m) < 0 || root.radio.mode === m)) },
-            { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", show: root.mm.frames !== undefined },
+            // Only on QO-100, like Baken-Sync.: what the receiver has read ("frames" and
+            // more) stays after leaving the band, so that alone kept the button on 2 m
+            // (reported 12 Dec 2026). The rig sets "qo100" only on QO-100 with the device open.
+            { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", show: root.mm.qo100 === true },
             { key: "mode", label: qsTr("Mode"), button: "Mode", show: true },
             { key: "tx", label: qsTr("Senden"), button: "Transmit", show: true },
             { key: "audio", label: qsTr("Ton"), button: "Audio", show: true },
