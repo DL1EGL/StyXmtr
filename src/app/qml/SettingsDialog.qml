@@ -673,7 +673,11 @@ ApplicationWindow {
                         objectName: "sidebarOrderRow"
                         hint: qsTr("Jede Zahl von 1 bis 6 gehört genau einer Gruppe. Bekommt eine Gruppe eine Zahl, die schon vergeben ist, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
                         Label { text: qsTr("Reihenfolge"); color: Theme.dim }
+                        // Group name first, then its position (requested by the author,
+                        // 12 Dec 2026); the names as wide as the widest, so the boxes line up.
+                        FontMetrics { id: orderMetrics }
                         Repeater {
+                            id: orderRepeater
                             model: [
                                 { key: "instruments", text: qsTr("Instrumente") },
                                 { key: "bandMode", text: "Band/Mode" },
@@ -682,12 +686,18 @@ ApplicationWindow {
                                 { key: "audio", text: "Audio" },
                                 { key: "transmit", text: "Transmit" }
                             ]
+                            readonly property real nameWidth: Math.ceil(Math.max(...model.map(m => orderMetrics.advanceWidth(m.text))))
                             delegate: RowLayout {
                                 id: orderRow
                                 required property var modelData
                                 spacing: 8
+                                Label {
+                                    objectName: "sidebarOrderName_" + orderRow.modelData.key
+                                    Layout.preferredWidth: orderRepeater.nameWidth
+                                    text: orderRow.modelData.text
+                                    color: Theme.text
+                                }
                                 ComboBox {
-                                    id: orderBox
                                     objectName: "sidebarOrder_" + orderRow.modelData.key
                                     implicitWidth: 120 // as wide as Zeilen für DX-Spots
                                     model: [1, 2, 3, 4, 5, 6]
@@ -698,7 +708,6 @@ ApplicationWindow {
                                         restoreMode: Binding.RestoreNone
                                     }
                                 }
-                                Label { text: orderRow.modelData.text; color: Theme.text }
                             }
                         }
                     }

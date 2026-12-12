@@ -3392,6 +3392,16 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QCOMPARE(b->property("count").toInt(), 6);
                     QCOMPARE(b->property("currentIndex").toInt(), i);
                 }
+                // The name left of its box, all boxes one below the other (12 Dec 2026).
+                const qreal boxX = box(keys[0])->mapToScene(QPointF(0, 0)).x();
+                for (const QString& key : keys) {
+                    QQuickItem* name = findItem(page, QStringLiteral("sidebarOrderName_") + key);
+                    QVERIFY2(name != nullptr, qPrintable(key));
+                    const qreal x = box(key)->mapToScene(QPointF(0, 0)).x();
+                    QCOMPARE(qRound(x), qRound(boxX));
+                    QVERIFY2(name->mapToScene(QPointF(name->width(), 0)).x() <= x, qPrintable(key));
+                    QVERIFY(name->property("implicitWidth").toReal() <= name->width() + 0.5); // not cut
+                }
                 // VFO gets 1: Instrumente takes its 4.
                 QVERIFY(QMetaObject::invokeMethod(box(QStringLiteral("vfo")), "activated", Q_ARG(int, 0)));
                 QCOMPARE(store->property("sidebarOrder").toString(),

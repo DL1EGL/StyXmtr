@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Reihenfolge: erst der Name, dann die Zahl
+
+- **Was**: In der Zeile „Reihenfolge“ steht jetzt links der Name der Gruppe, rechts das Auswahlfeld 1 bis 6. Die Namen sind so breit wie der breiteste, damit die Auswahlfelder untereinander stehen.
+- **Warum**: Wunsch des Nutzers, die Spalten zu tauschen. Kein neues Token.
+
 ## 12.12.2026: Reihenfolge der Gruppen in der Bedienspalte
 
 - **Was**: Unter Einstellungen > Darstellung steht am Ende des Blocks „Bedienspalte“ die Zeile **Reihenfolge**: sechs Auswahlfelder mit 1 bis 6 (120 px breit wie „Zeilen für DX-Spots“), rechts daneben der Name der Gruppe in `text`, 8 px Abstand, Erklärung im Hinweis rechts. Jede Zahl gibt es einmal; wer eine vergebene wählt, tauscht die beiden Gruppen. Die Bedienspalte stellt Instrumente, Band/Mode, Empfang, VFO, Audio und Transmit (mit PTT) als eigene Blöcke in diese Folge, in „Klassisch“ und „Gruppen“. Abstände wie bisher: mit Gruppen 6 px über jeder Überschrift außer der ersten; in „Klassisch“ halbe Lücke plus 2 × 10, Empfang direkt nach Band/Mode 6 px, Transmit direkt nach Audio 10 px. Steht in „Klassisch“ eine andere Gruppe oben, beginnt sie an der Oberkante des Spektrums; die Überschrift „Instrumente“ wandert mit ihrer Gruppe, 4 px über den Instrumenten. Die Panel-Reihen bleiben unter allen Gruppen.
