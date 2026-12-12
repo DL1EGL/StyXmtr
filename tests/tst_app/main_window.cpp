@@ -2011,7 +2011,7 @@ void TstApp::mainWindowSidebarGroups() {
     QTRY_VERIFY(std::abs(sceneRect(item("groupInstruments")).bottom() - headingBottom) <= 1.0);
     // PWR is the first of the group Transmit, 6 px below its header.
     QTRY_COMPARE(qRound(sceneRect(item("rfPowerSlider")).top() - sceneRect(item("groupTransmit")).bottom()), 6);
-    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(aboveVox()).bottom()), 6);
+    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(item("rfPowerSlider")).bottom()), 6);
     QTRY_VERIFY(std::abs(sceneRect(item("instruments")).top() - instrumentsY) <= 2.0);
     QCOMPARE(item("groupVfo")->property("text").toString(), QStringLiteral("▾  VFO"));
     // Header and its group 6 px apart.
