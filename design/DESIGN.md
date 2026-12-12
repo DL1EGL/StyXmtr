@@ -591,7 +591,7 @@ CtlChoice { label: qsTr("Einheit"); options: [["s", "S"], ["dbm", "dBm"]]
 
 ### K8 Slider (CtlSlider / SgSlider)
 
-A row with spacing 6: label `dim` 128, slider 112, value `text` 64 (left- or right-aligned, unit appended). With `stretch` the slider takes the free space and shrinks down to 36. Mouse wheel: one step per notch, with Shift ten. Compact version in the sidebar: 56 / 100 / value width of "+2500 Hz". PWR in the sidebar (group Transmit, since 11 Dec 2026, before in the Transmit section) has the same 56 / 100, its value as wide as "-40.0 dBm" (at least that of "+2500 Hz"); below it, 4 px down, the note „Höchstleistung: 100 % = … dBm“ 11 px `dim`, wrapping (Main.qml, `rfPowerSlider`, `powerMaxNote`).
+A row with spacing 6: label `dim` 128, slider 112, value `text` 64 (left- or right-aligned, unit appended). With `stretch` the slider takes the free space and shrinks down to 36. Mouse wheel: one step per notch, with Shift ten. Compact version in the sidebar: 56 / 100 / value width of "+2500 Hz". PWR in the sidebar (group Transmit, since 11 Dec 2026, before in the Transmit section) has the same 56 / 100, its value as wide as "-40.0 dBm" (at least that of "+2500 Hz"); no note below it, since at 100 % the value already shows the maximum power (Main.qml, `rfPowerSlider`).
 
 Fusion slider: 13 high; groove 5 high, radius 2, gradient `groove_top` → `groove_bottom`; filled part on the left up to the handle `groove_fill_top` → `groove_fill_bottom`, border `groove_fill_border`. Handle 13 × 13, radius 2, gradient `handle_top` → `handle_bottom`, border `outline`; hovered `handle_hover_top`; dragged `handle_pressed_*`; focus `handle_focus_*` with border `highlightedOutline`. Not available (`available: false`): value "–", slider disabled.
 

@@ -2248,24 +2248,9 @@ ApplicationWindow {
                         onMoved: v => tx.setTx("rf_power", Math.round(v))
                         FontMetrics { id: powerMetrics }
                     }
-                    // What 100 % power means, directly below PWR.
-                    Label {
-                        objectName: "powerMaxNote"
-                        visible: window.groupShown(sidebarGroups.transmit) && text !== ""
-                        Layout.fillWidth: true
-                        Layout.topMargin: -6
-                        wrapMode: Text.WordWrap
-                        color: Theme.dim
-                        font.pixelSize: 11
-                        readonly property var applied: rfPowerSlider.meter ? rfPowerSlider.meter.power_max_dbm : undefined
-                        readonly property var wanted: window.radio.powerMaxDbm
-                        readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
-                                                        && Math.abs(wanted - applied) > 0.05
-                        text: applied === undefined ? ""
-                              : qsTr("Höchstleistung") + ": "
-                                + qsTr("100 % = %1 dBm").arg(Theme.num(applied, 1))
-                                + (pending ? "  ·  " + qsTr("neu ab dem nächsten Verbinden") : "")
-                    }
+                    // No note on the maximum power below PWR (12 Dec 2026, requested by
+                    // the author): the slider at 100 % shows it in dBm already; whether a
+                    // new value waits for the next connection says Settings > TRX control.
                     // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
                     // the Audio area. Own grid, so that the group "Transmit" folds it;
                     // in "Klassisch" 6 px below the mute buttons as before.
@@ -2273,7 +2258,7 @@ ApplicationWindow {
                     objectName: "voxRow"
                     visible: window.groupShown(sidebarGroups.transmit)
                     Layout.fillWidth: true
-                    // 6 px below PWR and its note, like the button rows.
+                    // 6 px below PWR, like the button rows.
                     Layout.topMargin: -4
                     columns: 2
                     columnSpacing: 6; rowSpacing: 6

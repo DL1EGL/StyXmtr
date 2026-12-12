@@ -262,10 +262,9 @@ estas dos funciones. Con VOX no hay roger beep.
 Encima, bajo el título Transmit, **PWR** fija la potencia de transmisión, con la
 misma escala que la potencia TX-Tune (apartado 7.1). Al lado se ve enseguida
 cuántos dBm resultan. Qué significa 100 % lo fija la potencia máxima en *Ajustes
-> Control del TRX* (capítulo 10). Justo debajo de PWR se ve cuántos dBm
-significa 100 % en este momento. Si cambia la potencia máxima durante una
-transmisión, ahí pone «nuevo desde la próxima conexión». StyXmtr se reconecta en
-cuanto termina la transmisión.
+> Control del TRX* (capítulo 10). Con PWR del todo a la derecha se ve la
+potencia máxima en dBm. Si cambia la potencia máxima durante una transmisión,
+StyXmtr se reconecta en cuanto termina la transmisión.
 
 El botón grande **PTT** cambia entre recepción y transmisión y se pone rojo
 mientras transmite. Debajo están los botones de las secciones, ordenados

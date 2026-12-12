@@ -271,10 +271,9 @@ fonctions. Avec la VOX, il n'y a pas de roger beep.
 Au-dessus, sous le titre Transmit, **PWR** règle la puissance d'émission, sur la
 même échelle que la puissance TX-Tune (paragraphe 7.1). Juste à côté, vous voyez
 combien de dBm cela donne. Ce que vaut 100 % est fixé par la puissance maximale
-dans *Paramètres > Contrôle TRX* (chapitre 10). Juste sous PWR, vous voyez
-combien de dBm représente 100 % en ce moment. Si vous modifiez la puissance
-maximale pendant une émission, on y lit « nouveau à la prochaine connexion ».
-StyXmtr se reconnecte dès que l'émission est terminée.
+dans *Paramètres > Contrôle TRX* (chapitre 10). PWR poussé tout à droite, vous
+y lisez la puissance maximale en dBm. Si vous modifiez la puissance maximale
+pendant une émission, StyXmtr se reconnecte dès que l'émission est terminée.
 
 Le grand bouton **PTT** bascule entre réception et émission et devient rouge
 pendant l'émission. En dessous se trouvent les boutons des sections, triés

@@ -262,10 +262,9 @@ ein und aus. Mit VOX gibt es keinen Roger-Peep.
 Darüber, unter der Überschrift Transmit, stellt **PWR** die Sendeleistung ein,
 auf derselben Skala wie Tune-PWR (Abschnitt 7.1). Daneben steht gleich, wie
 viel dBm das ergibt. Was 100 % bedeuten, legt die Höchstleistung unter
-*Einstellungen > TRX-Steuerung* fest (Kapitel 10). Direkt unter PWR steht, wie
-viel dBm 100 % gerade bedeuten. Ändern Sie die Höchstleistung während einer
-Sendung, steht dort „neu ab dem nächsten Verbinden“. StyXmtr verbindet dann
-neu, sobald die Sendung vorbei ist.
+*Einstellungen > TRX-Steuerung* fest (Kapitel 10). Schieben Sie PWR ganz nach
+rechts, sehen Sie dort die Höchstleistung in dBm. Ändern Sie die Höchstleistung
+während einer Sendung, verbindet StyXmtr neu, sobald die Sendung vorbei ist.
 
 Der große Knopf **PTT** schaltet zwischen Empfang und Senden um und leuchtet
 beim Senden rot. Unter ihm sitzen die Knöpfe für die Bereiche, alphabetisch

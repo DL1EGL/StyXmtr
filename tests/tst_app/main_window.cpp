@@ -1994,12 +1994,10 @@ void TstApp::mainWindowSidebarGroups() {
     }
     QVERIFY(item("instrumentsHeading")->isVisible());
     QTRY_COMPARE(qRound(sceneRect(item("receiveRow")).top() - sceneRect(item("bandModeRow")).bottom()), 6);
-    // PWR below the mute buttons, VOX 6 px below PWR or its note.
+    // PWR below the mute buttons, VOX 6 px below PWR; no note in between.
     QCOMPARE(qRound(sceneRect(item("rfPowerSlider")).top() - sceneRect(item("muteRow")).bottom()), 10);
-    const auto aboveVox = [&] {
-        return item("powerMaxNote")->isVisible() ? item("powerMaxNote") : item("rfPowerSlider");
-    };
-    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(aboveVox()).bottom()), 6);
+    QVERIFY(findItem(window->contentItem(), QStringLiteral("powerMaxNote")) == nullptr);
+    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(item("rfPowerSlider")).bottom()), 6);
     const qreal headingBottom = sceneRect(item("instrumentsHeading")).bottom();
     const qreal instrumentsY = sceneRect(item("instruments")).top();
 

@@ -258,10 +258,9 @@ funções. Com VOX não há roger beep.
 Por cima, sob o título Transmit, **PWR** define a potência de emissão, na mesma
 escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
 O que significa 100 % define-o a potência máxima em *Definições > Controlo do
-TRX* (capítulo 10). Logo abaixo de PWR vê quantos dBm correspondem a 100 %
-nesse momento. Se alterar a potência máxima durante uma emissão, aparece aí
-«novo a partir da próxima ligação». O StyXmtr volta a ligar-se assim que a
-emissão termina.
+TRX* (capítulo 10). Com PWR todo à direita, vê aí a potência máxima em dBm. Se
+alterar a potência máxima durante uma emissão, o StyXmtr volta a ligar-se assim
+que a emissão termina.
 
 O botão grande **PTT** alterna entre receção e emissão e fica vermelho
 enquanto emite. Por baixo estão os botões das secções, por ordem alfabética.

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 12.12.2026: Kein Hinweis zur Höchstleistung unter PWR
+
+- **Was**: Der Hinweis „Höchstleistung: 100 % = … dBm“ unter dem Regler PWR in der rechten Spalte entfällt; VOX folgt 6 px unter PWR. „Neu ab dem nächsten Verbinden“ steht weiter in den Einstellungen am Feld Höchstleistung.
+- **Warum**: Wunsch des Nutzers. Ganz nach rechts geschoben zeigt PWR die Höchstleistung schon in dBm, der Hinweis sagte dasselbe noch einmal. Kein neues Token.
+
 ## 11.12.2026: Darstellung: Höhe des Bandscope und Vollbild
 
 - **Was**: Der Regler „Höhe des Bandscope“ ist 200 breit wie die Auswahlfelder der Seite (vorher 260), der Wert in px steht rechts daneben. „Vollbild“ steht als Beschriftung darüber, die Checkbox heißt „F11 zum Umschalten“; der Hinweis auf Exit entfällt. Esc verlässt das Vollbild.

@@ -265,10 +265,9 @@ disattivano queste due funzioni. Con il VOX non c'è roger beep.
 Sopra, sotto il titolo Transmit, **PWR** imposta la potenza di trasmissione,
 sulla stessa scala della potenza TX-Tune (paragrafo 7.1). Accanto si legge
 subito quanti dBm ne risultano. Che cosa significa 100 % lo stabilisce la
-potenza massima in *Impostazioni > Controllo TRX* (capitolo 10). Subito sotto
-PWR si legge quanti dBm corrispondono in quel momento al 100 %. Se cambia la
-potenza massima durante una trasmissione, lì compare «nuovo dal prossimo
-collegamento». StyXmtr si ricollega appena la trasmissione è finita.
+potenza massima in *Impostazioni > Controllo TRX* (capitolo 10). Con PWR tutto a
+destra si legge lì la potenza massima in dBm. Se cambia la potenza massima
+durante una trasmissione, StyXmtr si ricollega appena la trasmissione è finita.
 
 Il grande pulsante **PTT** commuta tra ricezione e trasmissione e diventa
 rosso mentre trasmette. Sotto si trovano i pulsanti delle sezioni, in ordine
