@@ -18,25 +18,284 @@
 // power up the TX LO for a moment. The program switches it off again at once
 // and reports what it found; that is why way b needs the extra argument
 // "init-ok". Use a dummy load or no antenna on the TX connectors for way b.
-// StyXmtr must not be connected to the Pluto.
+//
+// Safeguards (after 09.12.2026: a run while StyXmtr was connected left the
+// GPO register 0x027 at 0x67, and QTOC no longer got through until the Pluto
+// was unplugged):
+//   - The program refuses to start while another StyXmtr program runs on this
+//     computer or this computer holds a connection to port 30431 (iiod).
+//     Connections from other computers cannot be seen from here.
+//   - At the start it reads every register it will touch, plus 0x027, the
+//     receive gain of voltage0, the TX LO and the two debug attributes. At the
+//     end it writes them back: after a normal run, after an error and after
+//     Ctrl+C or closing the console window.
+//   - It then reads everything again and reports whether 0x027 and the TX
+//     attenuation are as they were at the start (exit code 5 if not).
 //
 // Usage: styxmtr-port-1r1t <uri> <rx|tx> <a|b> [init-ok] [rate_hz] [lo_hz] [gain_db] [seconds] [switches]
 //   Default: 768000 S/s, LO 739.75 MHz (QO-100 IF), gain 40 dB manual, 5 s per step, 10 switches.
 #include "device/iio_backend.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <chrono>
 #include <clocale>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <stdexcept>
 #include <string>
+#include <thread>
 #include <vector>
+
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#include <iphlpapi.h>
+#include <tlhelp32.h>
+#else
+#include <csignal>
+#include <unistd.h>
+#endif
 
 using namespace styxmtr;
 using Clock = std::chrono::steady_clock;
 
 namespace {
+
+// -- Stop on Ctrl+C -----------------------------------------------------------
+// The handler only raises a flag; the measurement checks it between blocks and
+// leaves through an exception, so the registers are put back from the main
+// thread and never while a stream is still running on the context.
+std::atomic<bool> gStop{false};
+std::atomic<bool> gRestored{false};
+
+struct Interrupted : std::runtime_error {
+    Interrupted() : std::runtime_error("abgebrochen (Strg+C oder Fenster geschlossen)") {}
+};
+
+void checkStop() {
+    if (gStop.load()) {
+        throw Interrupted();
+    }
+}
+
+#if defined(_WIN32)
+BOOL WINAPI onConsoleEvent(DWORD event) {
+    gStop.store(true);
+    if (event == CTRL_C_EVENT || event == CTRL_BREAK_EVENT) {
+        return TRUE;
+    }
+    // Closing the window: Windows ends the process once this handler returns
+    // (at the latest after about 5 s). Wait for the restore until then.
+    const auto t0 = Clock::now();
+    while (!gRestored.load() && Clock::now() - t0 < std::chrono::milliseconds(4500)) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    return TRUE;
+}
+
+void installStopHandler() {
+    SetConsoleCtrlHandler(onConsoleEvent, TRUE);
+}
+#else
+void onSignal(int) {
+    gStop.store(true);
+}
+
+void installStopHandler() {
+    std::signal(SIGINT, onSignal);
+    std::signal(SIGTERM, onSignal);
+    std::signal(SIGHUP, onSignal);
+}
+#endif
+
+// -- Nobody else on the Pluto -------------------------------------------------
+constexpr unsigned kIiodPort = 30431;
+
+std::string lower(std::string s) {
+    for (char& c : s) {
+        c = char(std::tolower(static_cast<unsigned char>(c)));
+    }
+    return s;
+}
+
+// Any StyXmtr program except this one: the application, the service and the
+// other measuring tools all open the Pluto.
+bool isStyxmtrName(const std::string& name) {
+    const std::string n = lower(name);
+    return n.rfind("styxmtr", 0) == 0 && n.rfind("styxmtr-port-1r1t", 0) != 0;
+}
+
+#if defined(_WIN32)
+std::string processName(DWORD pid) {
+    std::string result = "?";
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        return result;
+    }
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof entry;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more; more = Process32NextW(snapshot, &entry)) {
+        if (entry.th32ProcessID == pid) {
+            char text[MAX_PATH * 3] = {};
+            WideCharToMultiByte(CP_UTF8, 0, entry.szExeFile, -1, text, int(sizeof text), nullptr, nullptr);
+            result = text;
+            break;
+        }
+    }
+    CloseHandle(snapshot);
+    return result;
+}
+
+void findProcesses(std::vector<std::string>& found) {
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        found.push_back("Prozessliste nicht lesbar");
+        return;
+    }
+    PROCESSENTRY32W entry{};
+    entry.dwSize = sizeof entry;
+    for (BOOL more = Process32FirstW(snapshot, &entry); more; more = Process32NextW(snapshot, &entry)) {
+        char text[MAX_PATH * 3] = {};
+        WideCharToMultiByte(CP_UTF8, 0, entry.szExeFile, -1, text, int(sizeof text), nullptr, nullptr);
+        if (isStyxmtrName(text)) {
+            found.push_back(std::string("laufendes Programm ") + text + " (PID " +
+                            std::to_string(entry.th32ProcessID) + ")");
+        }
+    }
+    CloseHandle(snapshot);
+}
+
+bool openState(DWORD state) {
+    return state == MIB_TCP_STATE_ESTAB || state == MIB_TCP_STATE_SYN_SENT;
+}
+
+void findConnections(std::vector<std::string>& found) {
+    ULONG size = 0;
+    GetExtendedTcpTable(nullptr, &size, FALSE, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0);
+    std::vector<unsigned char> buffer(size + 4096);
+    size = ULONG(buffer.size());
+    if (GetExtendedTcpTable(buffer.data(), &size, FALSE, AF_INET, TCP_TABLE_OWNER_PID_ALL, 0) != NO_ERROR) {
+        found.push_back("TCP-Tabelle (IPv4) nicht lesbar");
+    } else {
+        const auto* table = reinterpret_cast<const MIB_TCPTABLE_OWNER_PID*>(buffer.data());
+        for (DWORD i = 0; i < table->dwNumEntries; ++i) {
+            const MIB_TCPROW_OWNER_PID& row = table->table[i];
+            if (ntohs(u_short(row.dwRemotePort)) == kIiodPort && openState(row.dwState)) {
+                char address[INET_ADDRSTRLEN] = {};
+                in_addr remote{};
+                remote.s_addr = row.dwRemoteAddr;
+                inet_ntop(AF_INET, &remote, address, sizeof address);
+                found.push_back(std::string("Verbindung zu ") + address + ":" + std::to_string(kIiodPort) +
+                                " von " + processName(row.dwOwningPid) + " (PID " +
+                                std::to_string(row.dwOwningPid) + ")");
+            }
+        }
+    }
+    size = 0;
+    GetExtendedTcpTable(nullptr, &size, FALSE, AF_INET6, TCP_TABLE_OWNER_PID_ALL, 0);
+    buffer.assign(size + 4096, 0);
+    size = ULONG(buffer.size());
+    if (GetExtendedTcpTable(buffer.data(), &size, FALSE, AF_INET6, TCP_TABLE_OWNER_PID_ALL, 0) != NO_ERROR) {
+        return; // no IPv6 stack: nothing to find there
+    }
+    const auto* table6 = reinterpret_cast<const MIB_TCP6TABLE_OWNER_PID*>(buffer.data());
+    for (DWORD i = 0; i < table6->dwNumEntries; ++i) {
+        const MIB_TCP6ROW_OWNER_PID& row = table6->table[i];
+        if (ntohs(u_short(row.dwRemotePort)) == kIiodPort && openState(row.dwState)) {
+            found.push_back("IPv6-Verbindung zu Port " + std::to_string(kIiodPort) + " von " +
+                            processName(row.dwOwningPid) + " (PID " + std::to_string(row.dwOwningPid) + ")");
+        }
+    }
+}
+#else
+std::string runCommand(const char* command, bool& ok) {
+    std::string out;
+    FILE* pipe = popen(command, "r");
+    ok = pipe != nullptr;
+    if (!pipe) {
+        return out;
+    }
+    char line[512];
+    while (std::fgets(line, sizeof line, pipe)) {
+        out += line;
+    }
+    pclose(pipe);
+    return out;
+}
+
+void findProcesses(std::vector<std::string>& found) {
+    bool ok = false;
+    std::istringstream lines(runCommand("ps -axo pid=,comm=", ok));
+    if (!ok) {
+        found.push_back("Prozessliste nicht lesbar");
+        return;
+    }
+    std::string line;
+    while (std::getline(lines, line)) {
+        std::istringstream fields(line);
+        long pid = 0;
+        std::string command;
+        fields >> pid;
+        std::getline(fields >> std::ws, command);
+        const std::string base = command.substr(command.find_last_of('/') + 1);
+        if (pid != long(getpid()) && isStyxmtrName(base)) {
+            found.push_back("laufendes Programm " + base + " (PID " + std::to_string(pid) + ")");
+        }
+    }
+}
+
+void findConnections(std::vector<std::string>& found) {
+#if defined(__linux__)
+    // Remote address column "ADDR:PORT" in hex, state 01 = established, 02 = SYN sent.
+    char port[8];
+    std::snprintf(port, sizeof port, ":%04X", kIiodPort);
+    for (const char* path : {"/proc/net/tcp", "/proc/net/tcp6"}) {
+        std::ifstream file(path);
+        std::string line;
+        std::getline(file, line); // header
+        while (std::getline(file, line)) {
+            std::istringstream fields(line);
+            std::string slot, local, remote, state;
+            fields >> slot >> local >> remote >> state;
+            if (remote.size() > 5 && remote.compare(remote.size() - 5, 5, port) == 0 &&
+                (state == "01" || state == "02")) {
+                found.push_back(std::string("Verbindung zu Port ") + std::to_string(kIiodPort) + " (" + path + ")");
+            }
+        }
+    }
+#else
+    bool ok = false;
+    const std::string out = runCommand("lsof -nP -iTCP:30431 -sTCP:ESTABLISHED 2>/dev/null", ok);
+    if (!ok) {
+        found.push_back("lsof nicht ausfuehrbar, Verbindungen nicht pruefbar");
+        return;
+    }
+    std::istringstream lines(out);
+    std::string line;
+    std::getline(lines, line); // header
+    while (std::getline(lines, line)) {
+        found.push_back("Verbindung: " + line);
+    }
+#endif
+}
+#endif
+
+// Empty when nothing on this computer uses the Pluto.
+std::vector<std::string> otherUsers() {
+    std::vector<std::string> found;
+    findProcesses(found);
+    findConnections(found);
+    return found;
+}
 
 // AD9361 registers (data sheet / register map UG-671).
 constexpr int kTxEnable = 0x002; // bit 6 TX1, bit 7 TX2
@@ -150,6 +409,114 @@ bool txQuiet(device::IioBackend& b, const char* step) {
     return true;
 }
 
+// -- Snapshot and restore -----------------------------------------------------
+constexpr int kGpo = 0x027; // GPO outputs; found at 0x67 instead of 0x00 after the run of 09.12.
+
+// Every register the program writes, plus 0x027. In the order they are written
+// back: gain first, then attenuation, then the channel enables, 0x027 last.
+// 0x109 (RX1 gain) is not among them: it follows hardwaregain of voltage0,
+// which is restored through the driver.
+constexpr int kSavedRegisters[] = {kAgcConfig1, kRx2ManualGain, kTx1Atten0, kTx1Atten1, kTx2Atten0,
+                                   kTx2Atten1,  kTxEnable,      kRxEnable,  kGpo};
+
+struct Snapshot {
+    std::vector<std::pair<int, int>> registers;
+    bool txLoPowerdown = true;
+    std::string rxGainMode;
+    std::string rxGain;
+    std::string useRxNum;
+    std::string useTxNum;
+};
+
+std::string trimmed(std::string v) {
+    while (!v.empty() && (v.back() == '\n' || v.back() == ' ')) {
+        v.pop_back();
+    }
+    return v;
+}
+
+Snapshot takeSnapshot(device::IioBackend& b) {
+    Snapshot s;
+    for (const int address : kSavedRegisters) {
+        s.registers.emplace_back(address, reg(b, address));
+    }
+    s.txLoPowerdown = b.txLoPowerdown();
+    s.rxGainMode = trimmed(b.readAttr(device::kPhy, "gain_control_mode", "voltage0", false));
+    s.rxGain = trimmed(b.readAttr(device::kPhy, "hardwaregain", "voltage0", false));
+    s.useRxNum = debugAttr(b, "adi,1rx-1tx-mode-use-rx-num");
+    s.useTxNum = debugAttr(b, "adi,1rx-1tx-mode-use-tx-num");
+    std::printf("Gesichert:");
+    for (const auto& [address, value] : s.registers) {
+        std::printf(" 0x%03x=0x%02x", address, value);
+    }
+    std::printf("\n  TX-LO %s, RX voltage0 %s %s, use-rx-num %s, use-tx-num %s\n", s.txLoPowerdown ? "aus" : "AN",
+                s.rxGainMode.c_str(), s.rxGain.c_str(), s.useRxNum.c_str(), s.useTxNum.c_str());
+    return s;
+}
+
+// hardwaregain answers "40.000000 dB"; only the number goes back.
+std::string gainNumber(const std::string& text) {
+    const auto end = text.find(' ');
+    return end == std::string::npos ? text : text.substr(0, end);
+}
+
+// Writes the snapshot back and reads it again. Returns false if a value
+// differs afterwards; then only unplugging the Pluto helps reliably.
+bool restoreSnapshot(device::IioBackend& b, const Snapshot& s) {
+    std::printf("Stelle den Ausgangszustand wieder her ...\n");
+    // Safety first: TX LO off, both transmitters closed, whatever happened before.
+    closeTx(b);
+    // The debug attributes only take effect with "initialize", which is not
+    // repeated here; they are put back so that a later initialize does no harm.
+    if (s.useRxNum != "?") {
+        b.writeDebugAttr(device::kPhy, "adi,1rx-1tx-mode-use-rx-num", s.useRxNum);
+    }
+    if (s.useTxNum != "?") {
+        b.writeDebugAttr(device::kPhy, "adi,1rx-1tx-mode-use-tx-num", s.useTxNum);
+    }
+    if (!s.rxGainMode.empty()) {
+        b.writeAttr(device::kPhy, "gain_control_mode", s.rxGainMode, "voltage0", false);
+    }
+    if (s.rxGainMode == "manual" && !s.rxGain.empty()) {
+        b.writeAttr(device::kPhy, "hardwaregain", gainNumber(s.rxGain), "voltage0", false);
+    }
+    for (const auto& [address, value] : s.registers) {
+        writeReg(b, address, value);
+    }
+    b.setTxLoPowerdown(s.txLoPowerdown);
+
+    bool same = true;
+    for (const auto& [address, value] : s.registers) {
+        const int now = reg(b, address);
+        if (now != value) {
+            std::fprintf(stderr, "  ABWEICHUNG 0x%03x: Anfang 0x%02x, jetzt 0x%02x\n", address, value, now);
+            same = false;
+        }
+    }
+    if (b.txLoPowerdown() != s.txLoPowerdown) {
+        std::fprintf(stderr, "  ABWEICHUNG TX-LO: Anfang %s, jetzt %s\n", s.txLoPowerdown ? "aus" : "AN",
+                     b.txLoPowerdown() ? "aus" : "AN");
+        same = false;
+    }
+    const auto at = [&](int address) {
+        for (const auto& [a, v] : s.registers) {
+            if (a == address) {
+                return v;
+            }
+        }
+        return -1;
+    };
+    const double atten1 = double(((at(kTx1Atten1) & 1) << 8) | at(kTx1Atten0)) * 0.25;
+    const double atten2 = double(((at(kTx2Atten1) & 1) << 8) | at(kTx2Atten0)) * 0.25;
+    std::printf("Ende: 0x027 Anfang 0x%02x, jetzt 0x%02x; TX1 Anfang -%.2f dB, jetzt -%.2f dB; "
+                "TX2 Anfang -%.2f dB, jetzt -%.2f dB; TX-LO %s\n",
+                at(kGpo), reg(b, kGpo), atten1, txAttenDb(b, kTx1Atten0, kTx1Atten1), atten2,
+                txAttenDb(b, kTx2Atten0, kTx2Atten1), b.txLoPowerdown() ? "aus" : "AN");
+    std::printf(same ? "Alles wie am Anfang.\n"
+                     : "NICHT wie am Anfang: Pluto vom Strom trennen, bevor StyXmtr wieder verbindet.\n");
+    return same;
+}
+
 void printState(device::IioBackend& b, const char* label) {
     const int rx = reg(b, kRxEnable);
     const int tx = reg(b, kTxEnable);
@@ -170,6 +537,7 @@ double measureRx(device::IioBackend& b, double seconds) {
     std::vector<double> levels;
     const auto t0 = Clock::now();
     while (msBetween(t0, Clock::now()) < seconds * 1e3) {
+        checkStop();
         levels.push_back(levelDbfs(b.readRx()));
     }
     return median(levels);
@@ -185,6 +553,7 @@ void reportRx(device::IioBackend& b, const char* label, double seconds) {
 void rxGainSweep(device::IioBackend& b, const Options& o) {
     std::printf("Verstaerkung an voltage0 (je %.0f s):\n", std::min(o.seconds, 2.0));
     for (const double g : {o.gain, o.gain - 10.0, o.gain - 20.0}) {
+        checkStop();
         b.writeAttr(device::kPhy, "hardwaregain", device::fixed(g, 2), "voltage0", false);
         char label[40];
         std::snprintf(label, sizeof label, "  %.0f dB", g);
@@ -237,6 +606,7 @@ int runRxA(device::IioBackend& b, const Options& o) {
     // RX2 to manual gain (bits 2-3 = 0), as the driver would for voltage1.
     writeReg(b, kAgcConfig1, agc & ~0x0c);
     for (const int index : {rx2Index, rx2Index - 10, rx2Index - 20}) {
+        checkStop();
         writeReg(b, kRx2ManualGain, (reg(b, kRx2ManualGain) & 0x80) | std::max(index, 0));
         char label[40];
         std::snprintf(label, sizeof label, "  Index %d", index);
@@ -264,6 +634,7 @@ int runRxA(device::IioBackend& b, const Options& o) {
     int port = (reg(b, kRxEnable) & kChannel2) != 0 ? 1 : 0;
     b.readRx();
     for (int i = 0; i < o.switches; ++i) {
+        checkStop();
         b.readRx();
         const auto last = Clock::now();
         port = 1 - port;
@@ -294,6 +665,7 @@ int runRxB(device::IioBackend& b, const Options& o) {
     std::vector<double> switchMs;
     for (int cycle = 0; cycle < 2; ++cycle) {
         for (const int num : {2, 1}) {
+            checkStop();
             const auto t0 = Clock::now();
             reinitialise(b, num, 1);
             b.startRx(plan);
@@ -318,6 +690,7 @@ int runRxB(device::IioBackend& b, const Options& o) {
 // attenuation registers; the LO stays off, no stream.
 bool txGainCheck(device::IioBackend& b) {
     for (const double g : {-80.0, device::kTxClosedDb}) {
+        checkStop();
         b.writeAttr(device::kPhy, "hardwaregain", device::fixed(g, 2), "voltage0", true);
         std::printf("  voltage0 auf %.2f dB: TX1 -%.2f dB, TX2 -%.2f dB, LO %s\n", g,
                     txAttenDb(b, kTx1Atten0, kTx1Atten1), txAttenDb(b, kTx2Atten0, kTx2Atten1),
@@ -403,9 +776,33 @@ int main(int argc, char** argv) {
                              "Kunstlast oder keine Antenne an den TX-Buchsen, dann mit init-ok aufrufen.\n");
         return 2;
     }
+    installStopHandler();
+    const std::vector<std::string> others = otherUsers();
+    if (!others.empty()) {
+        std::fprintf(stderr, "Abbruch, auf diesem Rechner greift noch etwas auf den Pluto zu:\n");
+        for (const auto& line : others) {
+            std::fprintf(stderr, "  %s\n", line.c_str());
+        }
+        std::fprintf(stderr, "StyXmtr und alle anderen Programme am Pluto beenden, dann erneut.\n");
+        gRestored.store(true);
+        return 6;
+    }
+    std::printf("Kein anderes StyXmtr-Programm, keine Verbindung zu Port %u auf diesem Rechner. "
+                "Andere Rechner sieht diese Pruefung nicht.\n",
+                kIiodPort);
+    std::unique_ptr<device::IioBackend> backend;
     try {
-        auto backend = device::IioBackend::open(o.uri);
-        device::IioBackend& b = *backend;
+        backend = device::IioBackend::open(o.uri);
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "Fehler beim Verbinden: %s\n", e.what());
+        gRestored.store(true);
+        return 1;
+    }
+    device::IioBackend& b = *backend;
+    Snapshot snapshot;
+    bool haveSnapshot = false;
+    int rc = 0;
+    try {
         for (const auto& [key, value] : b.contextAttrs()) {
             if (key == "hw_model" || key == "fw_version" || key == "hw_model_variant" || key == "ad9361-phy,model") {
                 std::printf("%s = %s\n", key.c_str(), value.c_str());
@@ -413,21 +810,52 @@ int main(int argc, char** argv) {
         }
         if (b.hasRx2() || b.hasTx2()) {
             std::printf("Firmware steht auf 2r2t: dieser Test gilt fuer 1r1t (fw_setenv mode 1r1t, dann Neustart).\n");
+            b.close();
+            gRestored.store(true);
             return 4;
         }
         if (!b.txLoPowerdown()) {
             std::fprintf(stderr, "TX-LO laeuft - Abbruch. StyXmtr beenden, dann erneut.\n");
+            b.close();
+            gRestored.store(true);
             return 3;
         }
+        snapshot = takeSnapshot(b);
+        haveSnapshot = true;
+        if (snapshot.registers.back().second != 0x00) {
+            std::printf("Hinweis: 0x027 steht schon am Anfang auf 0x%02x statt 0x00. Der Pluto war wohl seit dem "
+                        "letzten Lauf nicht stromlos.\n",
+                        snapshot.registers.back().second);
+        }
+        checkStop();
         std::printf("Teil %s, Weg %s, Rate %.0f S/s, LO %.3f MHz, Verstaerkung %.1f dB\n", part.c_str(), way.c_str(),
                     o.rate, o.lo / 1e6, o.gain);
         printState(b, "Ausgang");
-        const int rc = o.tx ? runTx(b, o, way == "b") : (way == "a" ? runRxA(b, o) : runRxB(b, o));
-        closeTx(b);
-        b.close();
-        return rc;
+        rc = o.tx ? runTx(b, o, way == "b") : (way == "a" ? runRxA(b, o) : runRxB(b, o));
+    } catch (const Interrupted& e) {
+        std::fprintf(stderr, "Messung %s.\n", e.what());
+        rc = 130;
     } catch (const std::exception& e) {
         std::fprintf(stderr, "Fehler: %s\n", e.what());
-        return 1;
+        rc = 1;
     }
+    // From here on Ctrl+C no longer interrupts: the restore runs to the end.
+    try {
+        b.stopRx();
+        if (haveSnapshot) {
+            if (!restoreSnapshot(b, snapshot)) {
+                rc = 5;
+            }
+        } else {
+            closeTx(b);
+        }
+        b.close();
+    } catch (const std::exception& e) {
+        std::fprintf(stderr, "Zurueckstellen fehlgeschlagen: %s\nPluto vom Strom trennen, bevor StyXmtr wieder "
+                             "verbindet.\n",
+                     e.what());
+        rc = 5;
+    }
+    gRestored.store(true);
+    return rc;
 }
