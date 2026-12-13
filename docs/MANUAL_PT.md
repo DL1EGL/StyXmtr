@@ -968,6 +968,18 @@ estação com Pluto e parábola, o StyXmtr leu o eco sem falhas entre −12 dBm 
 gravação de receção na pasta StyXmtr/qtoc; ficam as dez últimas. Ajudam a
 perceber uma falha.
 
+Às vezes o QTOC avisa, por exemplo: «Die vier Viertel der Präambel liegen
+5,8 Hz auseinander, erlaubt sind 5,0 Hz» (os quatro quartos do preâmbulo
+distam 5,8 Hz, são permitidos 5,0 Hz). O preâmbulo é o início do sinal de
+medida, pouco mais de um segundo de portadora pura. O StyXmtr mede a sua
+frequência em cada um dos quatro quartos. Se os quartos distarem mais de 5 Hz,
+o emissor deslocou-se durante a medida. O StyXmtr não confia então no
+resultado e não propõe offset. A causa habitual: um Pluto sem relógio externo
+aquece ao emitir e deriva alguns hertz. Numa estação que de resto media
+corretamente foram uma vez 2,9 Hz. Prima simplesmente **QTOC** mais uma vez;
+um Pluto já quente deriva menos. Com uma referência estável, um GPSDO ou um
+relógio externo, a deriva nem chega a aparecer.
+
 Por baixo de **Apply offset** está **QTOC-Decode**. Com a caixa marcada, o
 StyXmtr lê também os sinais de medida QTOC de outras estações na frequência
 ajustada. Procura onde ficaria um sinal emitido a partir dessa frequência,

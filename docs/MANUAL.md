@@ -967,6 +967,18 @@ a Pluto and a dish, StyXmtr read the echo reliably between −12 dBm and 0 dBm
 output. If a run ends without a result, StyXmtr keeps the received capture in
 the folder StyXmtr/qtoc; the last ten stay. They help to trace a fault.
 
+Sometimes QTOC reports, for example: “Die vier Viertel der Präambel liegen
+5,8 Hz auseinander, erlaubt sind 5,0 Hz” (the four quarters of the preamble lie
+5.8 Hz apart, 5.0 Hz are allowed). The preamble is the start of the measuring
+signal, a pure carrier for a little over a second. StyXmtr measures its
+frequency in each of its four quarters. If the quarters lie more than 5 Hz
+apart, the transmitter wandered during the measurement. StyXmtr then does not
+trust the result and suggests no offset. The usual cause: a Pluto without an
+external clock warms up while transmitting and drifts by a few hertz. At one
+station that otherwise measured correctly it was 2.9 Hz. Simply press **QTOC**
+once more; a Pluto that is already warm drifts less. With a stable reference,
+a GPSDO or an external clock, the drift does not occur at all.
+
 Below **Apply offset** sits **QTOC-Decode**. With the tick set, StyXmtr also
 reads the QTOC measuring signals of other stations on the set frequency. It
 looks where a signal sent from that frequency would lie, 1500 Hz above (below in

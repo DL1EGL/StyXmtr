@@ -991,6 +991,18 @@ An einer Station mit Pluto und Spiegel las StyXmtr das Echo zwischen −12 dBm u
 Empfangsaufnahme im Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen
 Dateien lässt sich ein Fehler nachvollziehen.
 
+Manchmal meldet QTOC zum Beispiel: „Die vier Viertel der Präambel liegen
+5,8 Hz auseinander, erlaubt sind 5,0 Hz“. Die Präambel ist der Anfang des
+Messsignals, gut eine Sekunde lang ein reiner Träger. StyXmtr misst seine
+Frequenz in jedem ihrer vier Viertel. Liegen die Viertel mehr als 5 Hz
+auseinander, ist der Sender während der Messung gewandert. Dann traut StyXmtr
+dem Ergebnis nicht und schlägt keinen Offset vor. Die übliche Ursache: Ein
+Pluto ohne externen Takt erwärmt sich beim Senden und driftet dabei um einige
+Hertz. An einer Station mit sonst korrekter Messung waren es einmal 2,9 Hz.
+Drücken Sie **QTOC** einfach noch einmal, ein schon warmer Pluto driftet
+weniger. Mit einer stabilen Referenz, also GPSDO oder externem Takt, tritt die
+Drift gar nicht erst auf.
+
 Unter **Apply offset** liegt **QTOC-Decode**. Mit Haken liest StyXmtr die
 QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz mit. Gesucht
 wird dort, wo ein Signal von dieser Frequenz aus läge, also 1500 Hz darüber (bei
