@@ -967,9 +967,9 @@ a Pluto and a dish, StyXmtr read the echo reliably between −12 dBm and 0 dBm
 output. If a run ends without a result, StyXmtr keeps the received capture in
 the folder StyXmtr/qtoc; the last ten stay. They help to trace a fault.
 
-Sometimes QTOC reports, for example: “Die vier Viertel der Präambel liegen
-5,8 Hz auseinander, erlaubt sind 5,0 Hz” (the four quarters of the preamble lie
-5.8 Hz apart, 5.0 Hz are allowed). The preamble is the start of the measuring
+Sometimes QTOC reports, for example: “The transmit frequency wandered during
+the measurement (5.8 Hz, 5.0 Hz allowed). Reading discarded, please repeat
+QTOC.” The measurement behind it uses the preamble. The preamble is the start of the measuring
 signal, a pure carrier for a little over a second. StyXmtr measures its
 frequency in each of its four quarters. If the quarters lie more than 5 Hz
 apart, the transmitter wandered during the measurement. StyXmtr then does not

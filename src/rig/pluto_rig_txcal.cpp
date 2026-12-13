@@ -315,8 +315,8 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
     txCalRunning_ = true;
     log::info(log::kRig, std::string(control ? "TX-Abgleich (Kontrolle)" : "TX-Abgleich") + " beginnt: Mitte " +
                              numtext::fixed(centre / 1e6, 6) + " MHz, ±" + numtext::fixed(uncertainty, 0) + " Hz, " +
-                             (xit != 0.0 ? "XIT " + numtext::fixed(xit, 0) + " Hz, " : std::string()) +
-                             callsign + ", Lauf " + std::to_string(run));
+                             (xit != 0.0 ? "XIT " + numtext::fixed(xit, 0) + " Hz, " : std::string()) + callsign +
+                             ", Lauf " + std::to_string(run));
     txCalThread_ = std::thread([this, request, centre, callsign, run, captureDir] {
         threads::nameCurrentThread("styxmtr-txcal");
         TxCalPort port(*this, centre, callsign, run);
@@ -349,6 +349,7 @@ Value PlutoRig::txCalibrateStart(const Value& options) {
             s.set("offset_hz", measured ? Value::number(out.echo.offsetHz) : Value::null());
             s.set("prominence_db", Value::number(std::isfinite(out.echo.prominenceDb) ? out.echo.prominenceDb : -99.0));
             s.set("spread_hz", Value::number(out.echo.spreadHz));
+            s.set("drift_limit_hz", Value::number(out.echo.driftLimitHz));
             s.set("delay_s", Value::number(out.echo.delayS));
             s.set("cn0_db_hz", Value::number(out.echo.cn0DbHz));
             s.set("callsign_heard", Value::string(out.echo.callsign));

@@ -106,6 +106,12 @@ RowLayout {
         if (!cal.done) {
             return qsTr("Vor QTOC die Tune-PWR stark zurücknehmen, sonst verzerrt das Messsignal.")
         }
+        // The transmitter wandered during the frame (requested by the author,
+        // 13 Dec 2026): what happened and what to do, in the user's language.
+        if (!cal.ok && cal.drift_limit_hz > 0) {
+            return qsTr("Sendefrequenz wanderte während der Messung (%1 Hz, erlaubt %2 Hz). Messwert verworfen, bitte QTOC wiederholen.")
+                .arg(Theme.num(cal.spread_hz, 1)).arg(Theme.num(cal.drift_limit_hz, 1))
+        }
         if (!cal.ok) {
             return String(cal.reason || "")
         }

@@ -381,6 +381,19 @@ private Q_SLOTS:
         QCOMPARE(int(r.quarterHz.size()), 4);
     }
 
+    // Quarters further apart than allowed: refused with the limit, so the panel
+    // can say in the user's language that the transmitter wandered.
+    void refusesWanderingTransmitter() {
+        Scene scene;
+        scene.echoes.push_back({1.3, 137.4, 30.0});
+        auto o = options(scene);
+        o.maxSpreadHz = 1e-6;
+        const auto r = dsp::findPskEcho(render(scene), kRate, o);
+        QVERIFY(!r.found);
+        QCOMPARE(r.driftLimitHz, 1e-6);
+        QVERIFY2(r.reason.find("Messwert verworfen, bitte QTOC wiederholen") != std::string::npos, r.reason.c_str());
+    }
+
     // A loud echo is spread, not narrow: the excision of carriers leaves it alone.
     // Very loud as well: shifted by the chip rate (1000 Hz) the code still
     // correlates, the detector must not take that neighbour.

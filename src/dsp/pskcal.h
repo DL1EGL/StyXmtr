@@ -118,6 +118,9 @@ struct PskEchoResult {
     double prominenceDb = 0.0;
     double spreadHz = 0.0;
     std::vector<double> quarterHz;
+    // Refused because the quarters lay further apart than this (the transmitter
+    // wandered during the frame); 0 if not refused for that.
+    double driftLimitHz = 0.0;
     double cn0DbHz = 0.0;     // carrier to noise density of the echo
     std::string callsign;     // as read from the echo
     int run = -1;

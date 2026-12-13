@@ -990,9 +990,9 @@ con sicurezza tra −12 dBm e 0 dBm di uscita. Se un passaggio finisce senza
 risultato, StyXmtr conserva la registrazione di ricezione nella cartella
 StyXmtr/qtoc; restano le ultime dieci. Servono a ricostruire un guasto.
 
-A volte QTOC segnala per esempio: «Die vier Viertel der Präambel liegen 5,8 Hz
-auseinander, erlaubt sind 5,0 Hz» (i quattro quarti del preambolo distano
-5,8 Hz, ne sono ammessi 5,0). Il preambolo è l'inizio del segnale di misura,
+A volte QTOC segnala per esempio: «La frequenza di trasmissione si è spostata
+durante la misura (5,8 Hz, ammessi 5,0 Hz). Misura scartata, ripeta QTOC.»
+Questa misura riguarda il preambolo. Il preambolo è l'inizio del segnale di misura,
 poco più di un secondo di portante pura. StyXmtr ne misura la frequenza in
 ciascuno dei suoi quattro quarti. Se i quarti distano più di 5 Hz, il
 trasmettitore si è spostato durante la misura. StyXmtr allora non si fida del

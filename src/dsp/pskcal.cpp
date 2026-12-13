@@ -804,8 +804,9 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
                              " bis " + numtext::fixed(o.delayMaxS, 1) + " s");
     }
     if (r.spreadHz > o.maxSpreadHz) {
-        return refuse(r, "Die vier Viertel der Präambel liegen " + hz(r.spreadHz) + " auseinander, erlaubt sind " +
-                             hz(o.maxSpreadHz));
+        r.driftLimitHz = o.maxSpreadHz;
+        return refuse(r, "Sendefrequenz wanderte während der Messung (" + hz(r.spreadHz) + ", erlaubt " +
+                             hz(o.maxSpreadHz) + "). Messwert verworfen, bitte QTOC wiederholen.");
     }
     r.found = true;
     return r;

@@ -991,8 +991,9 @@ An einer Station mit Pluto und Spiegel las StyXmtr das Echo zwischen −12 dBm u
 Empfangsaufnahme im Ordner StyXmtr/qtoc ab, die letzten zehn bleiben. Mit diesen
 Dateien lässt sich ein Fehler nachvollziehen.
 
-Manchmal meldet QTOC zum Beispiel: „Die vier Viertel der Präambel liegen
-5,8 Hz auseinander, erlaubt sind 5,0 Hz“. Die Präambel ist der Anfang des
+Manchmal meldet QTOC zum Beispiel: „Sendefrequenz wanderte während der
+Messung (5,8 Hz, erlaubt 5,0 Hz). Messwert verworfen, bitte QTOC
+wiederholen.“ Gemessen wird dabei an der Präambel. Die Präambel ist der Anfang des
 Messsignals, gut eine Sekunde lang ein reiner Träger. StyXmtr misst seine
 Frequenz in jedem ihrer vier Viertel. Liegen die Viertel mehr als 5 Hz
 auseinander, ist der Sender während der Messung gewandert. Dann traut StyXmtr

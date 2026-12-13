@@ -1018,9 +1018,9 @@ se termine sans résultat, StyXmtr garde l'enregistrement de réception dans le
 dossier StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un
 défaut.
 
-Parfois QTOC signale par exemple : « Die vier Viertel der Präambel liegen 5,8 Hz
-auseinander, erlaubt sind 5,0 Hz » (les quatre quarts du préambule sont écartés
-de 5,8 Hz, 5,0 Hz sont admis). Le préambule est le début du signal de mesure,
+Parfois QTOC signale par exemple : « La fréquence d'émission a dérivé pendant
+la mesure (5,8 Hz, 5,0 Hz admis). Mesure rejetée, veuillez relancer QTOC. »
+Cette mesure porte sur le préambule. Le préambule est le début du signal de mesure,
 une porteuse pure d'un peu plus d'une seconde. StyXmtr mesure sa fréquence dans
 chacun de ses quatre quarts. Si les quarts s'écartent de plus de 5 Hz,
 l'émetteur a dérivé pendant la mesure. StyXmtr ne se fie alors pas au résultat

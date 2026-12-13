@@ -968,9 +968,9 @@ estação com Pluto e parábola, o StyXmtr leu o eco sem falhas entre −12 dBm 
 gravação de receção na pasta StyXmtr/qtoc; ficam as dez últimas. Ajudam a
 perceber uma falha.
 
-Às vezes o QTOC avisa, por exemplo: «Die vier Viertel der Präambel liegen
-5,8 Hz auseinander, erlaubt sind 5,0 Hz» (os quatro quartos do preâmbulo
-distam 5,8 Hz, são permitidos 5,0 Hz). O preâmbulo é o início do sinal de
+Às vezes o QTOC avisa, por exemplo: «A frequência de emissão deslocou-se
+durante a medida (5,8 Hz, permitidos 5,0 Hz). Medida descartada, repita o
+QTOC.» Essa medida é feita no preâmbulo. O preâmbulo é o início do sinal de
 medida, pouco mais de um segundo de portadora pura. O StyXmtr mede a sua
 frequência em cada um dos quatro quartos. Se os quartos distarem mais de 5 Hz,
 o emissor deslocou-se durante a medida. O StyXmtr não confia então no

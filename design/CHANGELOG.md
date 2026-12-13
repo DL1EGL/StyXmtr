@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: QTOC-Meldung bei wandernder Sendefrequenz
+
+- **Was**: Statt „Die vier Viertel der Präambel liegen … auseinander, erlaubt sind …“ steht neben QTOC „Sendefrequenz wanderte während der Messung (%1 Hz, erlaubt %2 Hz). Messwert verworfen, bitte QTOC wiederholen.“, jetzt übersetzt (Status `drift_limit_hz`).
+- **Warum**: Wunsch des Nutzers. Die alte Meldung sagte nicht, was passiert war und was zu tun ist.
+
 ## 13.12.2026: Klapptaste ganz zu sehen bei einer Zeile DX-Spots
 
 - **Was**: Der Spot-Streifen ist mindestens so hoch wie Abstand oben (8) plus Höhe der Klapptaste (`SpotStrip.minimumHeight`). Bei einer Zeile DX-Spots wächst er dadurch, die Klapptaste steht ganz da; die Zeile bleibt unten über dem Wasserfall, der zusätzliche Platz liegt darüber. Bei zwei und mehr Zeilen ändert sich nichts. DESIGN.md K11c.
