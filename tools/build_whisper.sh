@@ -31,7 +31,7 @@ cmake -S "$SRC" -B "$SRC/build-$PLATFORM" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHA
     -DGGML_NATIVE=OFF -DGGML_METAL=OFF -DGGML_BLAS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF \
     -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF \
     -DCMAKE_INSTALL_PREFIX="$OUT" -DCMAKE_INSTALL_RPATH="$RPATH" -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
-    "${EXTRA[@]}" >/dev/null
+    ${EXTRA[@]+"${EXTRA[@]}"} >/dev/null # bash 3.2 (macOS): empty array under set -u
 cmake --build "$SRC/build-$PLATFORM" -j"$(getconf _NPROCESSORS_ONLN)"
 cmake --install "$SRC/build-$PLATFORM" >/dev/null
 echo "whisper.cpp in $OUT/lib:"
