@@ -871,7 +871,12 @@ void TstApp::transcriptionWindowShowsLines() {
     transcriber->addLine(line("09:27", 10'489'850'100.0, "fr", "Tu sais, en mars j'avais fait la main droite.", {}));
     transcriber->addLine(line("09:37", 10'489'728'000.0, "de", "Und dann Mikrofon, zurück zu dir, DL5DAJ, DG2DBT.",
                               {"DL5DAJ", "DG2DBT"}));
-    transcriber->addLine(line("10:02", 10'489'970'000.0, "en", "CQ satellite, this is DL1EGL calling CQ.", {"DL1EGL"}));
+    // The own transmission (Own TX) with a locator.
+    QVariantMap own = line("10:02", 10'489'970'000.0, "en", "CQ satellite, this is DL1EGL in JO31 calling CQ.",
+                           {"DL1EGL"});
+    own[QStringLiteral("locators")] = QStringList{QStringLiteral("JO31")};
+    own[QStringLiteral("own")] = true;
+    transcriber->addLine(own);
 
     QMetaObject::invokeMethod(textWindow, "open");
     QTRY_VERIFY(textWindow->isVisible());
@@ -902,6 +907,8 @@ void TstApp::transcriptionWindowShowsLines() {
     QCOMPARE(translations.first(), QStringLiteral("Ok, ich gehe rein. Hier <b>F5DMD</b>, zu dir."));
     QVERIFY2(texts.join(QLatin1Char('\n')).contains(QStringLiteral("<b>DL5DAJ</b>, <b>DG2DBT</b>")),
              qPrintable(texts.join(QLatin1Char('\n'))));
+    QVERIFY2(texts.join(QLatin1Char('\n')).contains(QStringLiteral("<b>DL1EGL</b> in <b>JO31</b>")),
+             qPrintable(texts.join(QLatin1Char('\n'))));
     QVERIFY(texts.join(QLatin1Char('\n')).contains(QStringLiteral("j&apos;entre")) ||
             texts.join(QLatin1Char('\n')).contains(QStringLiteral("j'entre")));
 
@@ -919,6 +926,7 @@ void TstApp::transcriptionWindowShowsLines() {
     QVERIFY2(copied.contains(expected), qPrintable(copied));
     QVERIFY2(copied.contains(QStringLiteral("à toi.\n    DE  Ok, ich gehe rein. Hier F5DMD, zu dir.\n")),
              qPrintable(copied));
+    QVERIFY2(copied.contains(QStringLiteral(" kHz  TX EN  CQ satellite")), qPrintable(copied));
     // Clear empties the window.
     QMetaObject::invokeMethod(findItem(textWindow->contentItem(), QStringLiteral("transcriptionClear")), "clicked");
     QTRY_COMPARE(list->property("count").toInt(), 0);
@@ -936,6 +944,19 @@ void TstApp::transcriptionWindowShowsLines() {
     QCOMPARE(QSettings().value(QStringLiteral("ui/transcription/translate")).toString(), QStringLiteral("de"));
     transcriber->setTranslate(QStringLiteral("xx")); // unknown: off
     QCOMPARE(transcriber->translate(), QStringLiteral("off"));
+    // Own TX: off from the start, the button in the panel switches it, remembered.
+    QQuickItem* panel = findItem(window->contentItem(), QStringLiteral("transcriptionPanel"));
+    QVERIFY(panel != nullptr);
+    QQuickItem* ownTx = findItem(panel, QStringLiteral("ownTxButton"));
+    QVERIFY(ownTx != nullptr);
+    QVERIFY(!transcriber->ownTx());
+    QVERIFY(!ownTx->property("highlighted").toBool());
+    QMetaObject::invokeMethod(ownTx, "clicked");
+    QTRY_VERIFY(transcriber->ownTx());
+    QVERIFY(ownTx->property("highlighted").toBool());
+    QTRY_VERIFY(QSettings().value(QStringLiteral("ui/transcription/ownTx")).toBool());
+    QMetaObject::invokeMethod(ownTx, "clicked");
+    QTRY_VERIFY(!transcriber->ownTx());
 }
 
 // Without the model the button asks first: size, source and folder, Download and

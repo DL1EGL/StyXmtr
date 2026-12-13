@@ -676,7 +676,7 @@ tem a tecla e três escolhas:
 * **Traduzir**: *Off*, *German* ou *English*. Se o texto já estiver no idioma
   de destino, não há tradução.
 
-Por baixo segue **Save text**. Com a tecla ligada, o StyXmtr escreve cada linha
+Por baixo seguem **Save text** e **Own TX** (ver abaixo). Com Save text ligado, o StyXmtr escreve cada linha
 de imediato num ficheiro de texto na pasta das gravações. Tem o nome de uma
 gravação, mas termina em `.txt`, por exemplo
 `20261213_092600UTC_10489850kHz.txt`. Ao lado, a secção diz o que está a
@@ -690,13 +690,17 @@ StyXmtr precisa para um segundo de som. Se passar de 1 ou a linha disser
 **A janela** mostra uma linha por passagem: hora em UTC, frequência em kHz, o
 idioma reconhecido e o texto. A linha mais recente fica em baixo. Os indicativos
 ficam a negrito, mesmo quando soletrados: «Delta Lima One Echo Golf Lima» passa
-a DL1EGL. A tradução fica na linha de baixo, um pouco mais clara. Se mudar a
+a DL1EGL. Os locators também: «Juliet Oscar 31 India Echo» passa a JO31IE. A tradução fica na linha de baixo, um pouco mais clara. Se mudar a
 frequência mais de 1 kHz, um traço com a nova frequência separa as linhas.
 **Copy** copia tudo como texto para a área de transferência, **Clear** esvazia
 a janela.
 
-A sua própria emissão o StyXmtr não transcreve. Enquanto o PTT está premido, o
-reconhecimento descansa.
+De fábrica o StyXmtr não transcreve a sua própria emissão. Enquanto o PTT está
+premido, o reconhecimento descansa. Mas no QO-100 ouve-se a si próprio de
+volta do satélite. Ligue **Own TX** e o StyXmtr transcreve também a sua
+passagem, tal como volta do satélite. Essas linhas levam *TX* antes da língua,
+por exemplo *TX PT*. Assim vê se o entendem bem. Nas outras bandas nada volta
+enquanto transmite, aí a tecla não tem efeito.
 
 **Descarregar os modelos.** Os modelos são grandes demais para o instalador. Por
 isso, da primeira vez que liga, a secção pergunta antes. Diz quantos MB faltam,

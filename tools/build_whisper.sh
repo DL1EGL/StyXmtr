@@ -9,7 +9,9 @@
 # argument it is cloned into ../deps/whisper.cpp-1.9.6-src. Built without
 # GGML_NATIVE, so that the libraries run on every machine of the platform, not
 # only on the one that built them; on the Pi with the dot product of the
-# Cortex-A76. The libraries find each other next to themselves (rpath).
+# Cortex-A76. Without OpenMP, as on Windows: it brought no speed and would
+# need libgomp next to the program. The libraries find each other next to
+# themselves (rpath).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,7 +28,7 @@ if [[ ! -d $SRC ]]; then
 fi
 OUT="$DEPS/whisper.cpp-1.9.6/$PLATFORM"
 cmake -S "$SRC" -B "$SRC/build-$PLATFORM" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
-    -DGGML_NATIVE=OFF -DGGML_METAL=OFF -DGGML_BLAS=OFF -DWHISPER_BUILD_TESTS=OFF \
+    -DGGML_NATIVE=OFF -DGGML_METAL=OFF -DGGML_BLAS=OFF -DGGML_OPENMP=OFF -DWHISPER_BUILD_TESTS=OFF \
     -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF \
     -DCMAKE_INSTALL_PREFIX="$OUT" -DCMAKE_INSTALL_RPATH="$RPATH" -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
     "${EXTRA[@]}" >/dev/null

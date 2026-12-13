@@ -51,6 +51,7 @@ SideWindow {
         property string language: "auto"
         property bool saveText: false
         property string translate: "off"
+        property bool ownTx: false
     }
     Component.onCompleted: {
         width = place.width
@@ -64,6 +65,7 @@ SideWindow {
         root.transcriber.language = saved.language
         root.transcriber.saveText = saved.saveText
         root.transcriber.translate = saved.translate
+        root.transcriber.ownTx = saved.ownTx
     }
     onVisibleChanged: {
         if (visible)
@@ -80,10 +82,11 @@ SideWindow {
             saved.language = root.transcriber.language
             saved.saveText = root.transcriber.saveText
             saved.translate = root.transcriber.translate
+            saved.ownTx = root.transcriber.ownTx
         }
     }
 
-    // The text with the callsigns in bold.
+    // The text with the callsigns and locators in bold.
     function styled(text, calls) {
         let out = String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
         for (const call of (calls || []))
@@ -156,7 +159,8 @@ SideWindow {
                         horizontalAlignment: Text.AlignRight
                     }
                     Label {
-                        text: row.modelData.language ? String(row.modelData.language).toUpperCase() : "–"
+                        text: (row.modelData.own ? "TX " : "")
+                              + (row.modelData.language ? String(row.modelData.language).toUpperCase() : "–")
                         color: Theme.dim
                         Layout.preferredWidth: 50; Layout.alignment: Qt.AlignTop
                     }
@@ -166,7 +170,7 @@ SideWindow {
                         wrapMode: Text.WordWrap
                         textFormat: Text.StyledText
                         color: Theme.text
-                        text: root.styled(row.modelData.text, row.modelData.callsigns)
+                        text: root.styled(row.modelData.text, (row.modelData.callsigns || []).concat(row.modelData.locators || []))
                     }
                 }
                 // The translation under the text, in dim, with its language where
@@ -187,7 +191,7 @@ SideWindow {
                         wrapMode: Text.WordWrap
                         textFormat: Text.StyledText
                         color: Theme.dim
-                        text: root.styled(row.modelData.translation || "", row.modelData.callsigns)
+                        text: root.styled(row.modelData.translation || "", (row.modelData.callsigns || []).concat(row.modelData.locators || []))
                     }
                 }
             }

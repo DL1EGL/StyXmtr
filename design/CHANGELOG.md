@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Transkription mit Own TX und QTH-Kennern
+
+- **Was**: Im Panel Transkription neben `Save text` die Taste `Own TX` (120 breit, `highlighted` wenn an, Tooltip nach 600 ms), ab Werk aus. Ist sie an, schreibt die Erkennung auch die eigene Sendung mit, wie sie vom Satelliten zurückkommt; diese Zeilen tragen „TX“ vor dem Sprachcode („TX DE“), im Fenster, in der Textdatei und in der Zwischenablage. Buchstabierte QTH-Kenner werden wie Rufzeichen zusammengesetzt und fett gezeigt. DESIGN.md 4.7 und Einstellungstabelle.
+- **Warum**: Wunsch des Nutzers. Auf QO-100 hört man sich selbst vom Satelliten, und mitzulesen zeigt, wie gut man verstanden wird. Der QTH-Kenner gehört wie das Rufzeichen zu dem, was man aus einem QSO mitschreiben will.
+
 ## 13.12.2026: Clock mit kleinerem Datum
 
 - **Was**: In der Gruppe Clock steht das Datum jetzt in 12 px, halb so hoch wie die Uhrzeit darunter, die bei 24 px bleibt. Zwei Labels `clockDate` und `clockTime` statt eines Labels mit Zeilenumbruch. DESIGN.md 3.6 und K11b.

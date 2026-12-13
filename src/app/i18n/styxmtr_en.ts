@@ -3332,12 +3332,17 @@ Microphone: %2</translation>
         <translation>Translate</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="204" />
+        <location filename="../qml/TranscriptionPanel.qml" line="158" />
+        <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
+        <translation>Also write down your own transmission as it comes back from the satellite. QO-100 only.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptionPanel.qml" line="215" />
         <source>%1 von %2 MB</source>
         <translation>%1 of %2 MB</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="219" />
+        <location filename="../qml/TranscriptionPanel.qml" line="230" />
         <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
         <translation>Experimental feature. The text can be wrong, especially with weak signals and with callsigns. Everything is computed on this computer, nothing goes to the internet except the one-time download of the models. Setting the language to a fixed one gives a hidden, poor translation when another language is spoken, so it is set to Auto by default. Your own transmission is not written down. The translation is done by machine and can miss the meaning.</translation>
     </message>
@@ -3350,22 +3355,22 @@ Microphone: %2</translation>
         <translation>Transcription</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionWindow.qml" line="106" />
+        <location filename="../qml/TranscriptionWindow.qml" line="109" />
         <source>Sprache</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionWindow.qml" line="107" />
+        <location filename="../qml/TranscriptionWindow.qml" line="110" />
         <source>Text</source>
         <translation>Text</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionWindow.qml" line="198" />
+        <location filename="../qml/TranscriptionWindow.qml" line="202" />
         <source>Noch nichts erkannt.</source>
         <translation>Nothing recognised yet.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionWindow.qml" line="209" />
+        <location filename="../qml/TranscriptionWindow.qml" line="213" />
         <source>%1 Durchgänge</source>
         <translation>%1 overs</translation>
     </message>

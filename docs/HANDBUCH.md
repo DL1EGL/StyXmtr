@@ -691,7 +691,7 @@ hat oben die Taste und drei Auswahlen:
 * **Übersetzen**: *Off*, *German* oder *English*. Steht der Text schon in der
   Zielsprache, bleibt die Übersetzung weg.
 
-Darunter folgt **Save text**. Ist die Taste an, schreibt StyXmtr jede Zeile
+Darunter folgen **Save text** und **Own TX** (siehe unten). Ist Save text an, schreibt StyXmtr jede Zeile
 sofort in eine Textdatei im Ordner der Aufnahmen. Sie heißt wie eine Aufnahme,
 endet aber auf `.txt`, etwa `20261213_092600UTC_10489850kHz.txt`. Daneben
 steht, was gerade passiert: *Modell wird geladen …*, später etwa
@@ -704,13 +704,19 @@ StyXmtr für eine Sekunde Ton braucht. Steht sie über 1 oder meldet die Zeile
 **Das Fenster** zeigt je Durchgang eine Zeile: Uhrzeit in UTC, Frequenz in kHz,
 die erkannte Sprache und den Text. Die neueste Zeile steht unten. Rufzeichen
 sind fett, auch wenn sie buchstabiert wurden: Aus „Delta Lima eins Echo Golf
-Lima“ wird DL1EGL. Die Übersetzung steht in der Zeile darunter, etwas heller.
+Lima“ wird DL1EGL. QTH-Kenner ebenso:
+„Juliet Oscar 31 India Echo“ wird JO31IE. Die Übersetzung steht in der Zeile darunter, etwas heller.
 Wechseln Sie die Frequenz um mehr als 1 kHz, trennt eine Linie mit der neuen
 Frequenz die Zeilen. **Copy** legt alles als Text in die Zwischenablage,
 **Clear** leert das Fenster.
 
-Ihre eigene Sendung schreibt StyXmtr nicht mit. Solange die PTT gedrückt ist,
-ruht die Erkennung.
+Ihre eigene Sendung schreibt StyXmtr ab Werk nicht mit. Solange die PTT
+gedrückt ist, ruht die Erkennung. Auf QO-100 hören Sie sich aber selbst vom
+Satelliten zurück. Schalten Sie **Own TX** ein, schreibt StyXmtr auch Ihren
+Durchgang mit, so wie er vom Satelliten kommt. Diese Zeilen tragen *TX* vor
+der Sprache, etwa *TX DE*. So sehen Sie, wie gut man Sie versteht. Auf den
+anderen Bändern kommt beim Senden nichts zurück, dort bleibt die Taste ohne
+Wirkung.
 
 **Die Modelle laden.** Die Modelle sind zu groß für den Installer. Beim ersten
 Einschalten fragt der Bereich deshalb nach. Er nennt, wie viele MB fehlen,

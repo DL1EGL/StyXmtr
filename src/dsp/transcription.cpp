@@ -168,7 +168,11 @@ void Pipeline::push(const float* samples, std::size_t count) {
     std::size_t used = 0;
     if (!pending_.empty()) {
         const std::size_t take = std::min(count, kFrame - pending_.size());
-        pending_.insert(pending_.end(), samples, samples + take);
+        // resize and copy instead of insert: GCC 14 (Pi) sees a false overflow in
+        // the inlined insert at -O3 (-Wstringop-overflow).
+        const std::size_t had = pending_.size();
+        pending_.resize(had + take);
+        std::copy_n(samples, take, pending_.data() + had);
         used = take;
         if (pending_.size() < kFrame) {
             return;
@@ -250,6 +254,7 @@ void Pipeline::finish() {
     out.language = result.language;
     CallsignResult calls = spokenCallsigns(result.text);
     out.callsigns = std::move(calls.callsigns);
+    out.locators = std::move(calls.locators);
     out.text = collapseRepeats(calls.text, &out.repeatsCut);
     if (!out.text.empty() && sink_) {
         sink_(out);

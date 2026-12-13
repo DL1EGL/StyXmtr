@@ -14,6 +14,13 @@
 // To keep ordinary speech untouched, a callsign needs at least two alphabet words
 // and at least three words in all, and two letters after the digit; "F5 Delta"
 // alone and "Delta Fox 6 India" stay text.
+//
+// Locators (QTH locators, Maidenhead) are spelled the same way: "Juliet Oscar 31
+// India Echo" becomes JO31IE, "Juliet Oscar three one" JO31. Full locators are
+// looked for before callsigns, because "Oscar 31 India Echo" has the shape of a
+// callsign too; short ones only in the words no callsign took, so "Delta Lima One
+// Echo Golf Lima 73" stays DL1EGL 73 and gives no locator GL73. A locator needs
+// two alphabet words and three words in all, like a callsign.
 #pragma once
 
 #include <string>
@@ -24,6 +31,7 @@ namespace styxmtr::dsp::transcription {
 struct CallsignResult {
     std::string text;                   // with the callsigns written as such
     std::vector<std::string> callsigns; // all in the text, in order, without repeats
+    std::vector<std::string> locators;  // likewise
 };
 
 CallsignResult spokenCallsigns(const std::string& text);
@@ -31,5 +39,8 @@ CallsignResult spokenCallsigns(const std::string& text);
 // Prefix of one or two letters, or letter and digit, or digit and letter; then a
 // digit and one to four letters. Portable and other additions are not covered.
 bool looksLikeCallsign(const std::string& s);
+
+// Field A-R twice, square two digits, optionally subsquare A-X twice: JO31, JO31IE.
+bool looksLikeLocator(const std::string& s);
 
 } // namespace styxmtr::dsp::transcription

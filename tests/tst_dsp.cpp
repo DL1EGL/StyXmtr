@@ -198,6 +198,27 @@ private Q_SLOTS:
             QCOMPARE(r.text, std::string(stays));
         }
         using dsp::transcription::looksLikeCallsign;
+        using dsp::transcription::looksLikeLocator;
+        // Locators the same way, in the words no callsign took.
+        r = spokenCallsigns("My locator is Juliet Oscar 31 India Echo.");
+        QCOMPARE(r.text, std::string("My locator is JO31IE."));
+        QCOMPARE(r.locators, Calls{"JO31IE"});
+        QVERIFY(r.callsigns.empty());
+        r = spokenCallsigns("Locator Juliet Oscar drei eins, India Echo, here is Delta Lima One Echo Golf Lima 73");
+        QCOMPARE(r.text, std::string("Locator JO31IE, here is DL1EGL 73"));
+        QCOMPARE(r.locators, Calls{"JO31IE"});
+        QCOMPARE(r.callsigns, Calls{"DL1EGL"});
+        r = spokenCallsigns("Delta Lima One Echo Golf Lima, Juliet Oscar 31, 73");
+        QCOMPARE(r.text, std::string("DL1EGL, JO31, 73"));
+        QCOMPARE(r.locators, Calls{"JO31"});
+        r = spokenCallsigns("QTH JN58TD");
+        QCOMPARE(r.locators, Calls{"JN58TD"});
+        for (const char* yes : {"JO31", "JO31IE", "RR99XX", "AA00AA"}) {
+            QVERIFY2(looksLikeLocator(yes), yes);
+        }
+        for (const char* no : {"SO31", "JO3", "JO31I", "JO31IY", "DL1EGL", "J031IE"}) {
+            QVERIFY2(!looksLikeLocator(no), no);
+        }
         for (const char* yes : {"DL1EGL", "F5ABC", "9A1XYZ", "OE7XW", "K1A", "DL2ABCD"}) {
             QVERIFY2(looksLikeCallsign(yes), yes);
         }

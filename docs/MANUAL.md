@@ -674,7 +674,7 @@ section has the button and three choices:
 * **Translate**: *Off*, *German* or *English*. If the text is already in the
   target language, there is no translation.
 
-Below comes **Save text**. While it is on, StyXmtr writes every line at once
+Below come **Save text** and **Own TX** (see below). While Save text is on, StyXmtr writes every line at once
 into a text file in the recordings folder. It is named like a recording but
 ends in `.txt`, for example `20261213_092600UTC_10489850kHz.txt`. Next to it
 the section says what is going on: *Loading model …*, later for example
@@ -687,13 +687,19 @@ StyXmtr needs for one second of sound. If it is above 1 or the line says
 **The window** shows one line per over: time in UTC, frequency in kHz, the
 recognized language and the text. The newest line is at the bottom. Callsigns
 are bold, even when they were spelled out: "Delta Lima One Echo Golf Lima"
-becomes DL1EGL. The translation stands in the line below, a little lighter. If
+becomes DL1EGL. Locators too:
+"Juliet Oscar 31 India Echo" becomes JO31IE. The translation stands in the line below, a little lighter. If
 you change the frequency by more than 1 kHz, a line with the new frequency
 separates the rows. **Copy** puts everything into the clipboard as text,
 **Clear** empties the window.
 
-StyXmtr does not write down your own transmission. While PTT is pressed, the
-recognition rests.
+Out of the box StyXmtr does not write down your own transmission. While PTT is
+pressed, the recognition rests. On QO-100, though, you hear yourself back from
+the satellite. Switch on **Own TX** and StyXmtr writes down your own over as
+well, the way it comes back from the satellite. These lines carry *TX* before
+the language, for example *TX EN*. That shows you how well others understand
+you. On the other bands nothing comes back while you transmit, so there the
+button has no effect.
 
 **Downloading the models.** The models are too big for the installer. So the
 first time you switch on, the section asks first. It says how many MB are

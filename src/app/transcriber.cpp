@@ -232,6 +232,19 @@ QStringList Transcriber::translationFolders() const {
     return folders;
 }
 
+void Transcriber::setOwnTx(bool on) {
+    if (on == ownTx_) {
+        return;
+    }
+    ownTx_ = on; // the worker takes it with the next block
+    Q_EMIT settingsChanged();
+}
+
+QString Transcriber::languageLabel(const QVariantMap& line) {
+    const QString code = line.value(QStringLiteral("language")).toString().toUpper();
+    return line.value(QStringLiteral("own")).toBool() ? QStringLiteral("TX ") + code : code;
+}
+
 void Transcriber::setSaveText(bool on) {
     if (on == saveText_) {
         return;
@@ -250,12 +263,14 @@ void Transcriber::feed(const std::string& pcm) {
     }
     {
         std::lock_guard lock(mutex_);
-        queue_.push_back(pcm);
+        // Tagged on arrival, not when the worker gets to it: it may lag behind.
+        const bool own = transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000);
+        queue_.push_back({pcm, own});
         queuedBytes_ += pcm.size();
         const auto limit = std::size_t(kMaxBacklogS * kFeedRateHz * 2);
         while (queuedBytes_ > limit && queue_.size() > 1) {
-            queuedBytes_ -= queue_.front().size();
-            droppedS_ = droppedS_ + double(queue_.front().size()) / 2.0 / kFeedRateHz;
+            queuedBytes_ -= queue_.front().pcm.size();
+            droppedS_ = droppedS_ + double(queue_.front().pcm.size()) / 2.0 / kFeedRateHz;
             queue_.pop_front();
         }
     }
@@ -335,8 +350,7 @@ void Transcriber::copyToClipboard() const {
         all += QStringLiteral("%1  %2 kHz  %3  %4\n")
                    .arg(line.value(QStringLiteral("utc")).toString(),
                         QLocale().toString(line.value(QStringLiteral("frequencyHz")).toDouble() / 1000.0, 'f', 1),
-                        line.value(QStringLiteral("language")).toString().toUpper(),
-                        line.value(QStringLiteral("text")).toString());
+                        languageLabel(line), line.value(QStringLiteral("text")).toString());
         const QString translation = line.value(QStringLiteral("translation")).toString();
         if (!translation.isEmpty()) {
             all += QStringLiteral("    %1  %2\n")
@@ -388,11 +402,11 @@ void Transcriber::addLine(const QVariantMap& line) {
         lines_.removeFirst();
     }
     if (saveText_) {
-        const QString why = text_.write(
-            folder_ ? folder_() : QString(), QDateTime::currentDateTimeUtc(),
-            line.value(QStringLiteral("frequencyHz")).toDouble(), line.value(QStringLiteral("language")).toString(),
-            line.value(QStringLiteral("text")).toString(), line.value(QStringLiteral("translationLanguage")).toString(),
-            line.value(QStringLiteral("translation")).toString());
+        const QString why = text_.write(folder_ ? folder_() : QString(), QDateTime::currentDateTimeUtc(),
+                                        line.value(QStringLiteral("frequencyHz")).toDouble(), languageLabel(line),
+                                        line.value(QStringLiteral("text")).toString(),
+                                        line.value(QStringLiteral("translationLanguage")).toString(),
+                                        line.value(QStringLiteral("translation")).toString());
         if (!why.isEmpty()) {
             setSaveText(false);
             setFailed(why);
@@ -432,7 +446,8 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
     }
     dsp::translation::Translator translator(folders, dsp::whisper::defaultThreads());
 
-    auto sink = [this, &translator](const dsp::transcription::Section& section) {
+    bool ownSection = false; // the section being collected is the own transmission
+    auto sink = [this, &translator, &ownSection](const dsp::transcription::Section& section) {
         std::string target;
         {
             std::lock_guard lock(mutex_);
@@ -461,11 +476,17 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
         line[QStringLiteral("language")] = QString::fromStdString(section.language);
         line[QStringLiteral("text")] = QString::fromStdString(section.text);
         line[QStringLiteral("cut")] = section.repeatsCut;
+        line[QStringLiteral("own")] = ownSection;
         QStringList calls;
         for (const std::string& call : section.callsigns) {
             calls << QString::fromStdString(call);
         }
         line[QStringLiteral("callsigns")] = calls;
+        QStringList locators;
+        for (const std::string& locator : section.locators) {
+            locators << QString::fromStdString(locator);
+        }
+        line[QStringLiteral("locators")] = locators;
         line[QStringLiteral("translation")] = translation;
         line[QStringLiteral("translationLanguage")] = translation.isEmpty() ? QString()
                                                                             : QString::fromStdString(target);
@@ -486,25 +507,33 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
 
     for (;;) {
         std::string pcm;
+        bool own = false;
         {
             std::unique_lock lock(mutex_);
             wake_.wait(lock, [this] { return stopWanted_ || !queue_.empty(); });
             if (stopWanted_) {
                 break;
             }
-            pcm = std::move(queue_.front());
+            pcm = std::move(queue_.front().pcm);
+            own = queue_.front().own;
             queue_.pop_front();
             queuedBytes_ -= pcm.size();
         }
-        // The own transmission and its echo from the satellite stay out.
-        const bool txNow = transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000);
-        if (txNow) {
+        // The own transmission and its echo from the satellite stay out, unless
+        // ownTx is on. Where it starts or ends, the running section ends, so own
+        // and foreign speech never share a line.
+        if (own && !ownTx_) {
             if (!blocked) {
                 pipeline.interrupt();
                 down.reset();
                 blocked = true;
             }
             continue;
+        }
+        if (blocked || own != ownSection) {
+            pipeline.interrupt(); // the section so far still counts as the old kind
+            down.reset();
+            ownSection = own;
         }
         blocked = false;
         pipeline.setFrequency(frequencyHz_);

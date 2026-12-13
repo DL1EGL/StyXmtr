@@ -146,6 +146,17 @@ ColumnLayout {
             highlighted: root.transcriber.saveText
             onClicked: root.transcriber.saveText = !root.transcriber.saveText
         }
+        // The own transmission as well, from the downlink (QO-100); lines with "TX".
+        Button {
+            objectName: "ownTxButton"
+            implicitWidth: 120
+            text: "Own TX"
+            highlighted: root.transcriber.ownTx
+            onClicked: root.transcriber.ownTx = !root.transcriber.ownTx
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.")
+        }
         Label {
             objectName: "transcriptionStatus"
             Layout.fillWidth: true
