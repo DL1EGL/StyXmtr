@@ -84,7 +84,16 @@ public:
     const std::string& mode() const { return mode_; }
     double downlinkHz() const { return downlinkHz_; }
     double levelDbfs() const { return levelDbfs_; }
+    // S/N in the channel: (S+N)/N, the total channel power against the noise
+    // reference. With calibration the reference follows the receive gain.
     std::optional<double> snrDb() const;
+    // The receive gain now (RF gain slider, or what the Pluto's AGC set). With a
+    // calibrated noise floor it shifts that floor by the difference to the
+    // calibration gain; without calibration it changes nothing.
+    void setRxGainDb(double gainDb);
+    // Read before every block, so the noise reference follows the gain live.
+    using GainSource = std::function<double()>;
+    void setGainSource(GainSource source) { gainSource_ = std::move(source); }
     ChannelFilter& channel() { return channel_; }
     // Start and end of the filter in Hz around the VFO, as the detail view shows it
     // (USB +200..+2600, LSB -2600..-200, CW and AM/FM symmetric).
@@ -145,6 +154,11 @@ private:
     double beaconOffsetHz_ = 0.0;
     double shiftHz_ = 0.0;
     double levelDbfs_ = -300.0;
+    // Calibrated noise floor (dBFS/Hz, two-sided) and the gain it was measured at.
+    std::optional<double> calibratedFloor_;
+    std::optional<double> calibrationGainDb_;
+    double rxGainDb_;
+    GainSource gainSource_;
 };
 
 } // namespace styxmtr::dsp

@@ -298,7 +298,7 @@ all'altezza della prima fila di marcatori di memoria.
 
 **S** mostra l'intensità del segnale. Su QO-100 StyXmtr la tara sul faro: il
 faro vale S9. Su 2 m, 70 cm, 23 cm e 13 cm vale S9 = −93 dBm secondo la IARU
-Regione 1. Lì StyXmtr stima il livello dal guadagno RF, vedi il capitolo 10. **S/N** è il rapporto segnale/rumore nel filtro. Durante la
+Regione 1. Lì StyXmtr stima il livello dal guadagno RF, vedi il capitolo 10. **S/N** è il rapporto segnale/rumore nel filtro. A rigore è (S+N)/N, segnale e rumore insieme rispetto al solo rumore, quindi un punto libero mostra circa 0 dB. Dopo la calibrazione il riferimento di rumore segue il guadagno RF, perciò potete cambiarlo anche dopo. Durante la
 trasmissione, **PO** mostra la potenza di picco all'uscita del Pluto in dBm e **ALC** la regolazione che protegge
 il trasmettitore dalla sovramodulazione. **RF** e **FPGA** sono temperature
 all'interno del Pluto in °C. Se d'estate si scalda vicino alla parabola, lo

@@ -2361,6 +2361,72 @@ private Q_SLOTS:
         }
     }
 
+    // S/N with calibration and noise only: about 0 dB, (S+N)/N. If the gain rises by
+    // 10 dB after calibrating, the noise in the channel rises with it; the reference
+    // must follow (Hans, 13.12.2026: 10 to 12 dB shown without a signal).
+    void snrOhneSignalFolgtDerVerstaerkung() {
+        const double rate = 768'000.0;
+        const double densityDb = -100.0; // dBFS/Hz, complex, as measureNoiseFloor reports it
+        Value dict = Value::map();
+        dict.set("lnb_lo_hz", Value::number(qo100::kLnbLoNominal));
+        dict.set("rx_gain_db", Value::number(40.0));
+        dict.set("noise_floor_dbfs_per_hz", Value::number(densityDb));
+        dict.set("noise_floor_gain_db", Value::number(40.0));
+        const core::Config config = core::Config::fromDict(dict);
+        const double downlink = 10'489'650'000.0; // a quiet spot in the transponder
+        const double lo = qo100::downlinkToIf(downlink, qo100::kLnbLoNominal, 0.0) - 50'000.0;
+        std::mt19937 random(7);
+        const auto measure = [&](dsp::RxChain& chain, double liftDb) -> double {
+            const double sigma = std::sqrt(std::pow(10.0, (densityDb + liftDb) / 10.0) * rate / 2.0);
+            std::normal_distribution<float> normal(0.0f, float(sigma));
+            double sum = 0.0;
+            int count = 0;
+            for (int k = 0; k < 120; ++k) {
+                dsp::CVec block(8192);
+                for (auto& v : block) {
+                    v = {normal(random), normal(random)};
+                }
+                chain(block);
+                if (k >= 40) {
+                    const auto snr = chain.snrDb();
+                    if (!snr) {
+                        return -300.0; // no reference: fails below
+                    }
+                    sum += std::pow(10.0, *snr / 10.0);
+                    ++count;
+                }
+            }
+            return 10.0 * std::log10(sum / count);
+        };
+        try {
+            dsp::RxChain chain(rate, lo, config, "USB");
+            chain.tune(downlink);
+            const double snr = measure(chain, 0.0);
+            QVERIFY2(std::abs(snr) < 1.0, qPrintable(QStringLiteral("S/N bei Kalibrierverstaerkung %1 dB").arg(snr)));
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+        try {
+            dsp::RxChain chain(rate, lo, config, "USB");
+            chain.tune(downlink);
+            double gain = 50.0;
+            chain.setGainSource([&] { return gain; });
+            const double snr = measure(chain, 10.0);
+            QVERIFY2(std::abs(snr) < 1.0, qPrintable(QStringLiteral("S/N bei +10 dB Verstaerkung %1 dB").arg(snr)));
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+        // Without the gain source (the state before): the 10 dB show up as S/N.
+        try {
+            dsp::RxChain chain(rate, lo, config, "USB");
+            chain.tune(downlink);
+            const double snr = measure(chain, 10.0);
+            QVERIFY2(std::abs(snr - 10.0) < 1.0, qPrintable(QStringLiteral("S/N ohne Nachfuehrung %1 dB").arg(snr)));
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+    }
+
     // If the delay is shorter than one block, edges arrive too late - they
     // then take effect immediately and are counted, instead of silently stretching the character shape.
     void cwKetteZaehltVerspaeteteFlanken() {

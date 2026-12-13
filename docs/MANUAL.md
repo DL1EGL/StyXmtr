@@ -287,7 +287,7 @@ level with the first row of memory markers.
 beacon: the beacon counts as S9. On 2 m, 70 cm, 23 cm and 13 cm S9 = −93 dBm
 according to IARU Region 1. There StyXmtr estimates the level from the RF
 gain, see chapter 10. **S/N** is the signal-to-noise ratio in the
-filter. While you transmit, **PO** shows the peak power at the Pluto output in dBm and **ALC** the control
+filter. Strictly it is (S+N)/N, signal and noise together against the noise alone, so a free spot shows about 0 dB. After calibration the noise reference follows the RF gain, so you can still change the gain afterwards. While you transmit, **PO** shows the peak power at the Pluto output in dBm and **ALC** the control
 loop that protects the transmitter from overdrive. **RF** and **FPGA** are
 temperatures inside the Pluto in °C. If it gets hot at the dish in summer,
 you see it here first.

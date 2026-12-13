@@ -297,7 +297,7 @@ de la primera fila de marcas de memoria.
 baliza: la baliza cuenta como S9. En 2 m, 70 cm, 23 cm y 13 cm rige S9 =
 −93 dBm según la IARU Región 1. Allí StyXmtr estima el nivel a partir de la
 ganancia de RF, véase el capítulo 10. **S/N** es la relación señal/ruido en el
-filtro. Mientras transmite, **PO** muestra la potencia de pico en la salida del Pluto en dBm y **ALC** el control
+filtro. En rigor es (S+N)/N, señal y ruido juntos frente al ruido solo, así que un punto libre muestra unos 0 dB. Tras calibrar, la referencia de ruido sigue a la ganancia de RF, de modo que puede cambiarla después. Mientras transmite, **PO** muestra la potencia de pico en la salida del Pluto en dBm y **ALC** el control
 que protege al transmisor de la sobremodulación. **RF** y **FPGA** son
 temperaturas dentro del Pluto en °C. Si en verano se calienta junto a la
 parábola, lo verá aquí primero.

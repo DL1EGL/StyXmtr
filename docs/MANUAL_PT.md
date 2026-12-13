@@ -290,7 +290,7 @@ Farol, FPGA e RF. O título **Instrumentos** fica por cima do bandscope grande,
 **S** mostra a intensidade do sinal. No QO-100 o StyXmtr calibra-a pelo
 farol: o farol conta como S9. Em 2 m, 70 cm, 23 cm e 13 cm vale S9 = −93 dBm
 segundo a IARU Região 1. Aí o StyXmtr estima o nível a partir do ganho de RF,
-veja o capítulo 10. **S/N** é a relação sinal/ruído no filtro.
+veja o capítulo 10. **S/N** é a relação sinal/ruído no filtro. Mais exatamente é (S+N)/N, sinal e ruído juntos contra o ruído sozinho, por isso um ponto livre mostra cerca de 0 dB. Depois da calibração a referência de ruído segue o ganho de RF, portanto pode alterá-lo depois.
 Durante a emissão, **PO** mostra a potência de pico na saída do Pluto em dBm e **ALC** a regulação que protege
 o emissor da sobremodulação. **RF** e **FPGA** são temperaturas no interior do
 Pluto em °C. Se aquecer no verão junto à parabólica, vê-o primeiro aqui.

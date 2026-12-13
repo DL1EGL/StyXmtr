@@ -33,17 +33,28 @@ bool contains(const std::vector<std::string>& list, const std::string& value) {
     return std::find(list.begin(), list.end(), value) != list.end();
 }
 
-std::optional<double> noiseFloorFor(const core::Config& config) {
+// The calibrated noise floor at the calibration gain, without any gain offset.
+std::optional<double> calibratedFloor(const core::Config& config) {
     const double floor = config.number("noise_floor_dbfs_per_hz");
     if (floor == 0.0) {
         return std::nullopt; // not calibrated
     }
     // Measured one-sided, computed two-sided: +6 dB (EINSEITIG_DB).
-    double offset = 0.0;
-    if (config.number("noise_floor_gain_db") != 0.0) {
-        offset = config.number("rx_gain_db") - config.number("noise_floor_gain_db");
+    return floor + 20.0 * std::log10(2.0);
+}
+
+std::optional<double> calibrationGain(const core::Config& config) {
+    const double gain = config.number("noise_floor_gain_db");
+    return gain != 0.0 ? std::optional<double>(gain) : std::nullopt;
+}
+
+std::optional<double> noiseFloorFor(const core::Config& config) {
+    const auto floor = calibratedFloor(config);
+    if (!floor) {
+        return std::nullopt;
     }
-    return floor + 20.0 * std::log10(2.0) + offset;
+    const auto gain = calibrationGain(config);
+    return *floor + (gain ? config.number("rx_gain_db") - *gain : 0.0);
 }
 
 } // namespace
@@ -84,7 +95,9 @@ RxChain::RxChain(double rateHz, double loHz, const core::Config& config, const s
       nr_(audioRateHz, 32.0, 0.75, -15.0, 0.96, std::nullopt), output_(audioRateHz),
       fm_(audioRateHz, 5000.0, std::pow(10.0, config.number("agc_target_dbfs") / 20.0)), notch_(audioRateHz),
       channel_(audioRateHz, "ssb_standard", config.number("cw_pitch_hz"), "USB", std::nullopt,
-               config.number("filter_fade_s")) {
+               config.number("filter_fade_s")),
+      calibratedFloor_(calibratedFloor(config)), calibrationGainDb_(calibrationGain(config)),
+      rxGainDb_(config.number("rx_gain_db")) {
     agc_.setMode(agcModeFor(mode));
     if (std::abs(decimator_.rateOut() - audioRate_) > 1e-6) {
         resampler_ = std::make_unique<FractionalResampler>(decimator_.rateOut(), audioRate_);
@@ -223,6 +236,18 @@ double RxChain::tune(double downlinkHz, std::optional<double> beaconOffsetHz) {
     return shift;
 }
 
+void RxChain::setRxGainDb(double gainDb) {
+    if (gainDb == rxGainDb_) {
+        return;
+    }
+    rxGainDb_ = gainDb;
+    // The calibrated floor was measured at the calibration gain: every dB more
+    // gain lifts the noise in the channel by one dB as well.
+    if (calibratedFloor_ && calibrationGainDb_) {
+        agc_.setNoiseFloor(*calibratedFloor_ + gainDb - *calibrationGainDb_);
+    }
+}
+
 std::optional<double> RxChain::snrDb() const {
     // None in WFM: the AGC's noise floor applies to the narrow channel and still
     // holds the value from the previous mode (chain.py snr_db).
@@ -342,6 +367,9 @@ FVec RxChain::wfmAudio(const CVec& iq) {
 }
 
 FVec RxChain::narrowAudio(const CVec& iq, std::optional<std::int64_t> index) {
+    if (gainSource_) {
+        setRxGainDb(gainSource_());
+    }
     const CVec audioIq = baseband(iq);
     if (audioIq.empty()) {
         return {};

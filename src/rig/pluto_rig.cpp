@@ -382,6 +382,9 @@ void PlutoRig::open() {
 
         chain_ = std::make_unique<dsp::RxChain>(rateHz_, lo, config_, mode_);
         chain_->retarget(lo, rxLnbHz()); // on a direct band without LNB
+        // The calibrated noise reference of the S/N follows the gain set now
+        // (slider, or what deviceHealth() reads from the Pluto's AGC).
+        chain_->setGainSource([this] { return levelGainDb_.load(); });
         chainLoHz_ = lo;
         spectrum_ = std::make_unique<dsp::Spectrum>(rateHz_, lo, rxLnbHz());
         sweep_.reset();
@@ -1852,8 +1855,8 @@ Value PlutoRig::deviceHealth() {
         return health;
     }
     // With AGC in the Pluto the gain wanders: read it along here for the level reference
-    // without beacon (the instruments ask regularly).
-    if (direct_.has_value()) {
+    // without beacon and for the calibrated S/N reference (the instruments ask regularly).
+    if (direct_.has_value() || rx_.agc != "off") {
         gainNow();
     }
     try {
