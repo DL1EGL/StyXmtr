@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Fenster der MM-Bake mit der Palette des Programms
+
+- **Was**: Neue Komponente `SideWindow` (SideWindow.qml), ein `ApplicationWindow` mit der Palette des Programms und dem Grund `window`. Die vier Fenster der MM-Bake (DX-Spots, Historie, Betrachter, QO-100 Info) und das Fenster der Transkription bauen darauf auf. DESIGN.md 4.3 und 11.16 angepasst.
+- **Warum**: Wunsch des Nutzers. Die Fenster der MM-Bake waren schlichte `Window`s und zeigten im dunklen Design helle Tasten (DESIGN.md 11.16, beim Bau der Transkription gefunden).
+
+## 13.12.2026: Hauptfenster mindestens 1140 px breit
+
+- **Was**: Das Hauptfenster lässt sich nicht mehr schmaler als 1140 px ziehen, bisher 900 px. Die Mindesthöhe bleibt 560 px. Token `size.windowMinWidth` auf 1140.
+- **Warum**: Wunsch des Nutzers. Unter dieser Breite schoben sich die Detail-Wasserfälle unter die Bedienspalte.
+
 ## 13.12.2026: Transkription mit Panel und eigenem Fenster
 
 - **Was**: Neues Panel `Transcription` in Panel-Reihe 2 (zwischen Recording und Transmit) und ein eigenes Fenster „Transkription“ für den mitgeschriebenen Text, beschrieben in DESIGN.md 4.7. Neues Section-Icon `transcription` (Schallwelle und drei Textzeilen), damit 14 Icons. DESIGN.md 4.3 neu gefasst: Eigene Fenster gibt es für die Einstellungen und für Listen, die neben dem Hauptfenster mitlaufen (MM-Bake, Transkription), sonst nicht. Eigene Fenster sind `ApplicationWindow` mit der Palette des Programms. Die Fenster der MM-Bake haben die Palette noch nicht und zeigen helle Tasten im dunklen Design, eingetragen als 11.16.

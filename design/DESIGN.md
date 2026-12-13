@@ -59,7 +59,7 @@ Impression: technical, calm, tool-like. No branding in the controls; the logo on
 | Platforms | Windows 11 (main platform, all measurements), macOS (Apple silicon), Raspberry Pi 5 (Linux, X11/Wayland). The code makes no difference in appearance between the platforms. |
 | Dependencies for the look | only Qt (QtQuick, QtQuick.Controls, QtCore `Settings`, QtQuick.Dialogs for choosing files/folders). No icon library, no embedded fonts. |
 | Themes | dark (the default), light, "system" (follows `Qt.styleHints.colorScheme`, Theme.qml:13-22) |
-| Window | start 1280 × 800, minimum 900 × 560 (Main.qml:14-17) |
+| Window | start 1280 × 800, minimum 1140 × 560 (Main.qml:14-18) |
 | DPI, scaling | Qt 6 default: high DPI always on, factor not rounded. StyXmtr sets no factor of its own. macOS: `NSHighResolutionCapable` (packaging, Info.plist.in:29). All sizes here are logical pixels at 100 %. The waterfall draws one line per **device pixel** (twice as many lines at 200 %). Icons come in 1×, 2×, 3×. |
 | Touch | No touch variant (see 6.8). |
 
@@ -322,7 +322,7 @@ StyXmtr sizes (a selection; complete with sources in `size`):
 
 | Token | px | Source |
 |---|---|---|
-| Window start / minimum | 1280 × 800 / 900 × 560 | Main.qml:14-17 |
+| Window start / minimum | 1280 × 800 / 1140 × 560 | Main.qml:14-18 |
 | Sidebar | 250, right 16 | Main.qml:1420-1428 |
 | Status bar | 26 high | Main.qml:1843 |
 | controlRow | 24 (uniform control row, as high as button and combo box) | Theme.qml:53 |
@@ -437,7 +437,7 @@ Selectable under Settings > Darstellung (`ui/layout = 2`). When a display opens 
 
 - No docking, no detachable windows. Sections lie below each other in the main column and are opened and closed with the section buttons. When collapsed, their content stays and is only invisible.
 - Windows of their own exist for the settings (since 5 Dec 2026, 4.6) and for **lists that run alongside the main window**: the DX spots, the history and the viewer of the MM beacon, and the text of the transcription (since 13 Dec 2026, 4.7). Nothing else gets a window of its own. The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
-- A window of its own is an `ApplicationWindow` with the palette of the program, like the settings window (SettingsDialog.qml:32-44). A plain `Window` gets the light Fusion palette, its buttons come out light in the dark theme. The windows of the MM beacon still are plain `Window`s (11.16).
+- A window of its own is a `SideWindow` (SideWindow.qml): an `ApplicationWindow` with the palette of the program, like the settings window (SettingsDialog.qml:32-44), background `window`. A plain `Window` gets the light Fusion palette, its buttons come out light in the dark theme.
 
 ### 4.4 Sizing behavior
 
@@ -447,11 +447,11 @@ Selectable under Settings > Darstellung (`ui/layout = 2`). When a display opens 
 - The frequency row has five columns (controls on the left, frequency in the middle, controls on the right). If it gets too narrow, the frequency stands alone in a row above (Main.qml:1037-1041). At 1280 px that is already the case.
 - With `shrinkLabel` a label is shortened ("…"), never the value. Compact controls from a label width of 104 px (RigControls.qml:76-82).
 - Spectrum and waterfall: the width follows the window; when the width changes, the waterfall recomputes its image once from the stored levels.
-- Full screen (a setting): the same content, without a frame. Minimum size 900 × 560.
+- Full screen (a setting): the same content, without a frame. Minimum size 1140 × 560.
 
 ### 4.5 Responsive rules
 
-Apart from the wrapping of the frequency row (4.4) and the shortening of labels there are no width breakpoints. The window cannot be dragged smaller than 900 × 560.
+Apart from the wrapping of the frequency row (4.4) and the shortening of labels there are no width breakpoints. The window cannot be dragged smaller than 1140 × 560. Narrower than 1140 px the detail waterfalls slid under the control column (requested by the author, 13 Dec 2026; until then 900).
 
 ### 4.6 Settings window
 
@@ -1110,7 +1110,7 @@ python -I design/check_tokens.py             # code against tokens.json
 | 11.13 | **Detail marker**: DetailView and the beacon waterfall set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
 | 11.14 | **Confirmation in the settings window** (K21, 7 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.15 | **Color swatch and gradient bar** (K22, K23, 8 Dec 2026) exist only in the program, on the page „Farbschemata“; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
-| 11.16 | **Windows of the MM beacon** (DX spots, history) are plain `Window`s without the palette of the program; their buttons come out light in the dark theme (4.3). The transcription window is an `ApplicationWindow` with the palette. | to be fixed |
+| 11.16 | **Windows of the MM beacon** (DX spots, history, viewer, QO-100 Info) were plain `Window`s without the palette of the program until 13 Dec 2026; their buttons came out light in the dark theme. Since then all windows of their own are `SideWindow`s (4.3). | fixed 13 Dec 2026 |
 
 ---
 

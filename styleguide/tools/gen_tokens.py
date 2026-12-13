@@ -232,7 +232,7 @@ FONT = {
 
 SIZE = {
     "windowStartWidth": (1280, "Main.qml:14"), "windowStartHeight": (800, "Main.qml:15"),
-    "windowMinWidth": (900, "Main.qml:16"), "windowMinHeight": (560, "Main.qml:17"),
+    "windowMinWidth": (1140, "Main.qml:17"), "windowMinHeight": (560, "Main.qml:17"),
     "sidebarWidth": (250, "Main.qml:1426-1428"), "sidebarRightMargin": (16, "Main.qml:1420"),
     "pageX": (8, "Main.qml:723"), "pageSpacing": (12, "Main.qml:725"),
     "statusBarHeight": (26, "Main.qml:1843"), "statusBarMargin": (10, "Main.qml:1849-1850"),

@@ -9,24 +9,9 @@ import QtQuick.Layouts
 import QtCore
 import StyxMTR
 
-ApplicationWindow {
+SideWindow {
     id: root
     objectName: "transcriptionWindow"
-    // A window of its own needs the palette of the program like the settings
-    // window, otherwise the buttons come out light in the dark theme.
-    palette.window: Theme.window
-    palette.windowText: Theme.text
-    palette.base: Theme.field
-    palette.alternateBase: Theme.pane
-    palette.text: Theme.text
-    palette.button: Theme.button
-    palette.buttonText: Theme.text
-    palette.highlight: Theme.highlight
-    palette.highlightedText: Theme.highlightText
-    palette.mid: Theme.border
-    palette.dark: Theme.shadow
-    palette.light: Theme.light
-    palette.placeholderText: Theme.placeholder
     required property var transcriber
     readonly property var lines: transcriber ? transcriber.lines : []
     title: qsTr("Transkription")
@@ -34,7 +19,6 @@ ApplicationWindow {
     height: 560
     minimumWidth: 480
     minimumHeight: 240
-    color: Theme.window
 
     // On: start the recognition and show the window; off: both end.
     function open() {

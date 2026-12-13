@@ -268,7 +268,7 @@ ColumnLayout {
     // section 8.3.
 
     // -- Window: DX spots ------------------------------------------------------
-    Window {
+    SideWindow {
         id: spotsWindow
         objectName: "mmSpotsWindow"
         title: qsTr("DX-Spots aus der Bake")
@@ -322,7 +322,7 @@ ColumnLayout {
     }
 
     // -- Window: history -------------------------------------------------------
-    Window {
+    SideWindow {
         id: historyWindow
         objectName: "mmHistoryWindow"
         title: qsTr("Historie der Multimedia-Bake")
@@ -377,7 +377,7 @@ ColumnLayout {
     }
 
     // -- Window: a single file -------------------------------------------------
-    Window {
+    SideWindow {
         id: viewer
         objectName: "mmViewer"
         property var file: ({})
@@ -424,7 +424,7 @@ ColumnLayout {
     // -- Window: qo100info.html live (as in PlutoTRX) ----------------------------
     // The page comes from the HSModem counterpart on 127.0.0.1 and gets spots,
     // skimmer, spectra and bulletins from there. Only it may run scripts.
-    Window {
+    SideWindow {
         id: liveWindow
         objectName: "mmLiveWindow"
         property string url: ""

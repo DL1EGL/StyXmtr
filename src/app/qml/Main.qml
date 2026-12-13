@@ -13,7 +13,8 @@ ApplicationWindow {
 
     width: 1280
     height: 800
-    minimumWidth: 900
+    // Narrower, the detail waterfalls slide under the control column.
+    minimumWidth: 1140
     minimumHeight: 560
     visible: true
 

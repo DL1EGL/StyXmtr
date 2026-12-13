@@ -252,7 +252,7 @@ inline constexpr std::uint32_t pageText = 0xFFC8C8C8; // Seitenzahl 12 px
 namespace Size {
 inline constexpr int windowStartWidth = 1280; // Main.qml:14
 inline constexpr int windowStartHeight = 800; // Main.qml:15
-inline constexpr int windowMinWidth = 900; // Main.qml:16
+inline constexpr int windowMinWidth = 1140; // Main.qml:17
 inline constexpr int windowMinHeight = 560; // Main.qml:17
 inline constexpr int sidebarWidth = 250; // Main.qml:1426-1428
 inline constexpr int sidebarRightMargin = 16; // Main.qml:1420

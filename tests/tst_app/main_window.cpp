@@ -2042,7 +2042,7 @@ void TstApp::mainWindowFooterError() {
     const QString before = error->property("text").toString();
     // At the smallest window width, where the status bar is fullest. Whatever
     // happens below, the window gets its size and texts back: otherwise the
-    // following tests ran at 900 px.
+    // following tests ran at the smallest width.
     const QSize size = window->size();
     QStringList fieldTexts;
     QList<QPair<QString, QString>> fields;
@@ -2069,7 +2069,7 @@ void TstApp::mainWindowFooterError() {
     }
     QVERIFY(error->setProperty("text", QStringLiteral("Pluto antwortet nicht: ").repeated(20)));
     // Shortened with "…", or - when the other readings already fill the row (Linux
-    // fonts at 900 px) - no room left at all; never wider than the room.
+    // fonts at the smallest width) - no room left at all; never wider than the room.
     QTRY_VERIFY2(error->property("truncated").toBool() || error->width() < 1.0,
                  qPrintable(QStringLiteral("visible %1 width %2 implicit %3 window %4")
                                 .arg(error->isVisible())

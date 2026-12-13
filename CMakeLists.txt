@@ -443,6 +443,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/RecordingPanel.qml
         src/app/qml/TranscriptionPanel.qml
         src/app/qml/TranscriptionWindow.qml
+        src/app/qml/SideWindow.qml
         src/app/qml/AudioPanel.qml
         src/app/qml/Theme.qml
         src/app/qml/SettingsDialog.qml
@@ -499,6 +500,7 @@ set_source_files_properties(src/app/qml/TunePanel.qml PROPERTIES QT_RESOURCE_ALI
 set_source_files_properties(src/app/qml/RecordingPanel.qml PROPERTIES QT_RESOURCE_ALIAS RecordingPanel.qml)
 set_source_files_properties(src/app/qml/TranscriptionPanel.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionPanel.qml)
 set_source_files_properties(src/app/qml/TranscriptionWindow.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionWindow.qml)
+set_source_files_properties(src/app/qml/SideWindow.qml PROPERTIES QT_RESOURCE_ALIAS SideWindow.qml)
 set_source_files_properties(src/app/qml/AudioPanel.qml PROPERTIES QT_RESOURCE_ALIAS AudioPanel.qml)
 set_source_files_properties(src/app/qml/FrequencyDisplay.qml PROPERTIES QT_RESOURCE_ALIAS FrequencyDisplay.qml)
 set_source_files_properties(src/app/qml/ConnectionPanel.qml PROPERTIES QT_RESOURCE_ALIAS ConnectionPanel.qml)
