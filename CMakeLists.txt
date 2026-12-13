@@ -406,7 +406,7 @@ qt_add_resources(styxmtr_ui "images" PREFIX "/images" BASE src/app/images FILES
 # Icons of the section buttons as resource :/icons. The source is the SVGs
 # next to them, rendered with tools/render_icons.qml - PNG, so the Pi needs no Qt SVG.
 qt_add_resources(styxmtr_ui "icons" PREFIX "/icons" BASE src/app/icons FILES
-    src/app/icons/audio.png src/app/icons/audio@2x.png src/app/icons/audio@3x.png src/app/icons/beacon_sync.png src/app/icons/beacon_sync@2x.png src/app/icons/beacon_sync@3x.png src/app/icons/detail.png src/app/icons/detail@2x.png src/app/icons/detail@3x.png src/app/icons/freedv.png src/app/icons/freedv@2x.png src/app/icons/freedv@3x.png src/app/icons/memory.png src/app/icons/memory@2x.png src/app/icons/memory@3x.png src/app/icons/mm_beacon.png src/app/icons/mm_beacon@2x.png src/app/icons/mm_beacon@3x.png src/app/icons/receive.png src/app/icons/receive@2x.png src/app/icons/receive@3x.png src/app/icons/s_plot.png src/app/icons/s_plot@2x.png src/app/icons/s_plot@3x.png src/app/icons/transmit.png src/app/icons/transmit@2x.png src/app/icons/transmit@3x.png src/app/icons/tune.png src/app/icons/tune@2x.png src/app/icons/tune@3x.png src/app/icons/voice_keyer.png src/app/icons/voice_keyer@2x.png src/app/icons/voice_keyer@3x.png src/app/icons/waterfall.png src/app/icons/waterfall@2x.png src/app/icons/waterfall@3x.png src/app/icons/recording.png src/app/icons/recording@2x.png src/app/icons/recording@3x.png)
+    src/app/icons/audio.png src/app/icons/audio@2x.png src/app/icons/audio@3x.png src/app/icons/beacon_sync.png src/app/icons/beacon_sync@2x.png src/app/icons/beacon_sync@3x.png src/app/icons/detail.png src/app/icons/detail@2x.png src/app/icons/detail@3x.png src/app/icons/freedv.png src/app/icons/freedv@2x.png src/app/icons/freedv@3x.png src/app/icons/memory.png src/app/icons/memory@2x.png src/app/icons/memory@3x.png src/app/icons/mm_beacon.png src/app/icons/mm_beacon@2x.png src/app/icons/mm_beacon@3x.png src/app/icons/receive.png src/app/icons/receive@2x.png src/app/icons/receive@3x.png src/app/icons/s_plot.png src/app/icons/s_plot@2x.png src/app/icons/s_plot@3x.png src/app/icons/transmit.png src/app/icons/transmit@2x.png src/app/icons/transmit@3x.png src/app/icons/tune.png src/app/icons/tune@2x.png src/app/icons/tune@3x.png src/app/icons/voice_keyer.png src/app/icons/voice_keyer@2x.png src/app/icons/voice_keyer@3x.png src/app/icons/waterfall.png src/app/icons/waterfall@2x.png src/app/icons/waterfall@3x.png src/app/icons/recording.png src/app/icons/recording@2x.png src/app/icons/recording@3x.png src/app/icons/transcription.png src/app/icons/transcription@2x.png src/app/icons/transcription@3x.png)
 # Before qt_add_qml_module: only then does Theme count as a singleton.
 set_source_files_properties(src/app/qml/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(src/app/qml/Choices.qml PROPERTIES QT_RESOURCE_ALIAS Choices.qml QT_QML_SINGLETON_TYPE TRUE)
@@ -441,6 +441,8 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/DetailView.qml
         src/app/qml/TunePanel.qml
         src/app/qml/RecordingPanel.qml
+        src/app/qml/TranscriptionPanel.qml
+        src/app/qml/TranscriptionWindow.qml
         src/app/qml/AudioPanel.qml
         src/app/qml/Theme.qml
         src/app/qml/SettingsDialog.qml
@@ -495,6 +497,8 @@ qt_add_qml_module(styxmtr_ui
 set_source_files_properties(src/app/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(src/app/qml/TunePanel.qml PROPERTIES QT_RESOURCE_ALIAS TunePanel.qml)
 set_source_files_properties(src/app/qml/RecordingPanel.qml PROPERTIES QT_RESOURCE_ALIAS RecordingPanel.qml)
+set_source_files_properties(src/app/qml/TranscriptionPanel.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionPanel.qml)
+set_source_files_properties(src/app/qml/TranscriptionWindow.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionWindow.qml)
 set_source_files_properties(src/app/qml/AudioPanel.qml PROPERTIES QT_RESOURCE_ALIAS AudioPanel.qml)
 set_source_files_properties(src/app/qml/FrequencyDisplay.qml PROPERTIES QT_RESOURCE_ALIAS FrequencyDisplay.qml)
 set_source_files_properties(src/app/qml/ConnectionPanel.qml PROPERTIES QT_RESOURCE_ALIAS ConnectionPanel.qml)

@@ -40,6 +40,7 @@
 #include <QElapsedTimer>
 #include <QScopeGuard>
 #include <QTimeZone>
+#include <QClipboard>
 #include <QtQml/QQmlExtensionPlugin>
 #include <atomic>
 #include <memory>
@@ -356,6 +357,7 @@ private Q_SLOTS:
     void init();
     void voiceKeyerRecordsAndSends();
     void transcriptFileNamedLikeARecording();
+    void transcriptionWindowShowsLines();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void rogerPeepKeyKeepsQuindar();

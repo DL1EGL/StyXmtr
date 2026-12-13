@@ -373,14 +373,14 @@ Lines: separators 1 px `border`; focus frame 1 px `highlightedOutline`; frame of
 
 ### 3.10 Icons (`icon`)
 
-13 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
+14 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
 
 - Grid 24 × 24, `fill="none"`, `stroke="#000"`, `stroke-width="2"`, round caps and joins. Line icons in the style of Feather/Lucide, but drawn for this project.
 - Exceptions: `recording.svg` with a filled inner circle, `waterfall.svg` with three lines at `stroke-opacity` 0.9 / 0.6 / 0.35.
 - Rendered as PNG 16, 32 (@2x), 48 (@3x), black with alpha only (that way the Pi needs no Qt SVG, CMakeLists.txt:248-249; tool tools/render_icons.qml).
 - Shown at **16 × 16**, tinted through `icon.color: palette.buttonText`.
 
-Files: audio, beacon_sync, detail, freedv, memory, mm_beacon, receive, recording, s_plot, transmit, tune, voice_keyer, waterfall.
+Files: audio, beacon_sync, detail, freedv, memory, mm_beacon, receive, recording, s_plot, transcription, transmit, tune, voice_keyer, waterfall. `transcription.svg` (13 Dec 2026): a short sound wave on the left, three lines of text on the right.
 
 ### 3.11 Motion and timing (`motion`, `tooltipDelayMs`)
 
@@ -436,7 +436,8 @@ Selectable under Settings > Darstellung (`ui/layout = 2`). When a display opens 
 ### 4.3 Sections, docking, windows
 
 - No docking, no detachable windows. Sections lie below each other in the main column and are opened and closed with the section buttons. When collapsed, their content stays and is only invisible.
-- The only second window is the settings window (since 5 Dec 2026, 4.6). The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
+- Windows of their own exist for the settings (since 5 Dec 2026, 4.6) and for **lists that run alongside the main window**: the DX spots, the history and the viewer of the MM beacon, and the text of the transcription (since 13 Dec 2026, 4.7). Nothing else gets a window of its own. The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
+- A window of its own is an `ApplicationWindow` with the palette of the program, like the settings window (SettingsDialog.qml:32-44). A plain `Window` gets the light Fusion palette, its buttons come out light in the dark theme. The windows of the MM beacon still are plain `Window`s (11.16).
 
 ### 4.4 Sizing behavior
 
@@ -482,6 +483,18 @@ x=0  8   16                                           W-36  W-20  W
 - **Confirmation for an open input** (7 Dec 2026): if the field with the focus holds a typed, valid input that neither Enter nor a change of focus has applied, the window does not close but shows the confirmation (K21). Without an open input it closes as before, without asking. This is recognized for every field in general through the focus (`textEdited` since the focus, text different from when the focus arrived, `acceptableInput`); excluded are fields that a button of their own applies (`appliedByButton`: addresses and keys of the connection, template names, registration key). SettingsDialog.qml:96-134.
 - **Page „Farbschemata“** (color schemes, requested by the author, 8 Dec 2026; concept KONZEPT_StyXmtr_Farbschemata.md, F3): page 11, sorted into the bar like the others. Built like the other pages: bold subheadings, controls on the left, explanation on the right (HintRow). At the top „Schema“: a combo box 220 wide with the built-in and the own schemes (as in „Colors“, 3.4), next to it the buttons „Neu“ (new, a copy of the shown scheme), „Löschen“ (delete), „Importieren…“ and „Exportieren…“ (system file dialog). Deleting asks inside the page: a row in `warn` with the question and the buttons „Löschen“ and „Abbrechen“. Below that „Bearbeiten“ (edit): fields „Name“ and „Autor“ (author, 220 wide), the gradient bar (K23) as wide as the left column, under it the color swatches (K22) in a row, spacing 6, wrapping; a click chooses a swatch and opens the system color dialog (`ColorDialog`, QtQuick.Dialogs). „Farbe einfügen“ (insert color) adds a color behind the chosen one (the middle between it and the next), „Farbe entfernen“ (remove color) takes the chosen one away; 2 to 16 colors. „Spektrum“ (spectrum): one swatch for the spectrum trace (until 9 Dec 2026 labelled „Kurve“). Under it „Fläche“ (area): a combo box 220 wide with „Verlauf“ (gradient, the built-in schemes), „Gleichmäßig“ (even, alpha 0.45) and „Nur Linie“ (line only); part of the scheme like the colours (`"fill"` in the file, missing means gradient), shown at once in the preview, locked for built-in schemes; applies to band scope and detail view. At the bottom „Speichern“ (save, `highlighted` while there are changes) and „Verwerfen“ (discard). Errors (name empty, taken, file not written) stand under the buttons in `warn`, „Gespeichert.“ (saved) in `dim`. The built-in schemes cannot be changed: name, author, swatches and „Speichern“ are disabled, the hint says to make a copy with „Neu“. A new name with „Speichern“ renames the scheme. As long as the page has unsaved changes, all displays show them (live preview, 3.4), and closing the window asks (K21) with the sentence that the scheme is not saved yet; „Übernehmen“ saves it, „Verwerfen“ goes back to the saved state. If saving fails, the window stays open and the page shows the error. Leaving the page keeps the changes and the preview until saving, discarding or closing the window. SettingsDialog.qml, ColorSchemeEditor.qml.
 - **Confirmation for changed check boxes and combo boxes** (requested by the author, 7 Dec 2026): check boxes (CheckBox) and combo boxes (ComboBox) still take effect at once. If one of them has changed since the window was opened and is not back at its old value, the window also asks when closing (K21). This is recognized in general: when it opens, the window remembers the state of every choice and connects to `toggled` or `activated` of every check box and combo box; excluded are combo boxes that only a button next to them applies (`appliedByButton`: templates of MIDI and console, MIDI function). Radio buttons (RadioButton) do not count. SettingsDialog.qml:136-221.
+
+### 4.7 Transcription (panel and window)
+
+Experimental, only for QO-100 (KONZEPT_StyXmtr_Transkription.md in the LogRunner folder of the author).
+
+**Panel** in panel row 2, button `Transcription`, title „Transkription“; sorted by the button text between `Recording` and `Transmit`; in layout 1 a section with a title like Recording (TranscriptionPanel.qml). Three rows, 6 apart:
+
+- `Transcription` (120 wide, K1): on starts the recognition and opens the window, off ends both. Selected while it runs (`highlighted`, R4); the text stays the same so the width does not change. Then the choices „Modell“ (`Small`, `Turbo`; 100 wide, label as wide as its text) and „Sprache“ (`Auto`, `German`, `English` … ; 120 wide), values in English (7.2). Default Turbo, on the Raspberry Pi Small; language Auto.
+- `Save text` (120 wide, selected while on), next to it the state in `dim`: „Aus“, „Modell wird geladen …“, „läuft  ·  0,65 × Echtzeit  ·  Sprache: German  ·  file name“. Errors (model missing, library missing) and „kommt nicht nach“ in `warn`, in the panel instead of the status bar, because only this panel can act on them.
+- The hint „Experimentelle Funktion …“ in `dim`, always there, wrapping over the full width.
+
+**Window** „Transkription“, 820 × 560, at least 480 × 240, margin 10, spacing 6 (TranscriptionWindow.qml). One window for the whole program, whichever panel opens it; closing it switches the transcription off. Columns UTC (mono, 40), kHz (mono, right-aligned, as wide as „10.489.999,9“), „Sprache“ (code in capitals, `dim`, 50), „Text“ (`text`, wrapping, callsigns bold). The newest line at the bottom; the list follows it unless scrolled up. A change of frequency by more than 1 kHz gets a line of its own: 1 px `border`, the new frequency in `dim`, 6 above. Empty: „Noch nichts erkannt.“ centred in `dim`. At the bottom „%1 Durchgänge“ in `dim`, `Copy` (shows `Copied` for 2 s, 6.6) and `Clear`, 90 wide, 8 apart. ScrollBar 20 wide, always visible on overflow (R15). Size and place in `ui/transcriptionWindow`.
 
 ---
 
@@ -927,6 +940,7 @@ Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~
 | `ui/window` | width, height, x, y, maximized. If the position is no longer on a screen, the system decides | Main.qml:23-48 |
 | `ui/sections` | open sections, division spectrum/waterfall | Main.qml:293 |
 | `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
+| `ui/transcription`, `ui/transcriptionWindow` | model, language, Save text; size and place of the window. Whether the transcription ran is not remembered: after a start it is off, so that no large model loads unasked | TranscriptionWindow.qml |
 
 ### 6.8 Touch
 
@@ -946,7 +960,7 @@ No touch variant: no layout of its own, no finger sizes. The mouse wheel handlin
 ### 7.2 Labels
 
 - Buttons: a noun or a technical abbreviation, not a verb in the infinitive ("Auto notch", "Roger beep", "AF Mute", "Set", "Clr").
-- **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Tune, MM beacon, Detail, status bar ("Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
+- **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Transcription (also `Copy` and `Clear` in its window), Tune, MM beacon, Detail, status bar ("Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
 - Technical abbreviations and device terms are the same in all languages: "MIC", "AF", "PTT", "VFO A", "S/N", "PO", "ALC".
 - A state in the title in parentheses: "Audio (AF-Set 1)".
 - Hyphenated compounds: "AF-Set", "Voice-Keyer", "S-Plot", "Baken-Sync.".
@@ -1096,6 +1110,7 @@ python -I design/check_tokens.py             # code against tokens.json
 | 11.13 | **Detail marker**: DetailView and the beacon waterfall set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
 | 11.14 | **Confirmation in the settings window** (K21, 7 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.15 | **Color swatch and gradient bar** (K22, K23, 8 Dec 2026) exist only in the program, on the page „Farbschemata“; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
+| 11.16 | **Windows of the MM beacon** (DX spots, history) are plain `Window`s without the palette of the program; their buttons come out light in the dark theme (4.3). The transcription window is an `ApplicationWindow` with the palette. | to be fixed |
 
 ---
 

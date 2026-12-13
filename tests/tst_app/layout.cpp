@@ -296,11 +296,12 @@ void TstApp::layoutTwo() {
     QTRY_VERIFY(shown("area1_detail"));
 
     // Area 2: each button on its own; with many open the area scrolls.
-    for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "scopePanel"}) {
+    for (const char* key :
+         {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel", "scopePanel"}) {
         click(QByteArray("area2Button_").append(key).constData());
     }
-    for (const char* key :
-         {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "scopePanel", "memories", "voiceKeyer"}) {
+    for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel",
+                            "scopePanel", "memories", "voiceKeyer"}) {
         QTRY_VERIFY2(shown(QByteArray("area2_").append(key).constData()), key);
     }
     // Area 2 has headings per sub-area, area 1 does not.
@@ -325,8 +326,8 @@ void TstApp::layoutTwo() {
     // px tall each, their content ended at 100, 150 and 133 px.
     // Measured is the bottom edge of the lowest visible control.
     QTest::qWait(800);
-    for (const char* key :
-         {"audioPanel", "rxPanel", "memories", "txPanel", "tune", "voiceKeyer", "recordingPanel", "scopePanel"}) {
+    for (const char* key : {"audioPanel", "rxPanel", "memories", "txPanel", "tune", "voiceKeyer", "recordingPanel",
+                            "transcriptionPanel", "scopePanel"}) {
         QQuickItem* sec = item(QByteArray("area2_").append(key).constData());
         double lowest = 0;
         std::function<void(QQuickItem*)> walk = [&](QQuickItem* it) {
@@ -375,6 +376,11 @@ void TstApp::layoutTwo() {
         QSignalSpy tuneReady(tuneGrab.data(), &QQuickItemGrabResult::ready);
         QVERIFY(tuneReady.wait(3000));
         tuneGrab->image().save(shots + QStringLiteral("/tune.png"));
+        const QSharedPointer<QQuickItemGrabResult> textGrab = item("area2_transcriptionPanel")->grabToImage();
+        QVERIFY(textGrab);
+        QSignalSpy textReady(textGrab.data(), &QQuickItemGrabResult::ready);
+        QVERIFY(textReady.wait(3000));
+        textGrab->image().save(shots + QStringLiteral("/transcription.png"));
     }
     // Tune: the signal buttons keep one fixed width in the full-width area 2, like the
     // combo boxes of the Bandscope section; they do not grow with the window.
@@ -531,9 +537,14 @@ void TstApp::layoutTwoGrowsToFit() {
     const int small = window->height();
     QVERIFY(QMetaObject::invokeMethod(item("area1Button_sMeter"), "clicked"));
     QTRY_VERIFY(item("area1_sMeter")->isVisible() && item("area1_sMeter")->height() > 0);
-    QTRY_VERIFY2(window->height() >= cap || bottomOf("area2Buttons") + 150 <= window->height() + 1,
-                 qPrintable(QStringLiteral("height %1 cap %2 bar %3").arg(window->height()).arg(cap).arg(bottomOf("area2Buttons"))));
-    QVERIFY2(window->height() > small, qPrintable(QStringLiteral("height %1 bar %2 area1 %3").arg(window->height()).arg(bottomOf("area2Buttons")).arg(item("area1_sMeter")->height())));
+    QTRY_VERIFY2(
+        window->height() >= cap || bottomOf("area2Buttons") + 150 <= window->height() + 1,
+        qPrintable(
+            QStringLiteral("height %1 cap %2 bar %3").arg(window->height()).arg(cap).arg(bottomOf("area2Buttons"))));
+    QVERIFY2(window->height() > small, qPrintable(QStringLiteral("height %1 bar %2 area1 %3")
+                                                      .arg(window->height())
+                                                      .arg(bottomOf("area2Buttons"))
+                                                      .arg(item("area1_sMeter")->height())));
     // Already fits: opening another display does not grow it further.
     const int fitted = window->height();
     QVERIFY(QMetaObject::invokeMethod(item("area1Button_sMeter"), "clicked"));
@@ -545,10 +556,13 @@ void TstApp::layoutTwoGrowsToFit() {
     QTRY_COMPARE(window->height(), window->minimumHeight());
     QVERIFY(QMetaObject::invokeMethod(item("area2Button_audioPanel"), "clicked"));
     QTRY_VERIFY(item("area2_audioPanel")->isVisible());
-    QTRY_VERIFY2(window->height() >= cap
-                     || bottomOf("area2Buttons") + item("area2_audioPanel")->height() <= window->height() + 1,
-                 qPrintable(QStringLiteral("height %1 cap %2 bar %3 area %4").arg(window->height()).arg(cap)
-                                .arg(bottomOf("area2Buttons")).arg(item("area2_audioPanel")->height())));
+    QTRY_VERIFY2(window->height() >= cap ||
+                     bottomOf("area2Buttons") + item("area2_audioPanel")->height() <= window->height() + 1,
+                 qPrintable(QStringLiteral("height %1 cap %2 bar %3 area %4")
+                                .arg(window->height())
+                                .arg(cap)
+                                .arg(bottomOf("area2Buttons"))
+                                .arg(item("area2_audioPanel")->height())));
     QVERIFY(window->height() > window->minimumHeight());
     // Closing it does not shrink the window.
     const int opened = window->height();
@@ -756,4 +770,92 @@ void TstApp::manualShots() {
         shootItem(section, QStringLiteral("rig_%1").arg(QLatin1String(tab)));
     }
     radio.close();
+}
+
+// Transcription: the button in the panel opens the one window, the window shows
+// the lines with the newest at the bottom, callsigns in bold and a line of its
+// own where the frequency changes; Clear empties it, closing switches it off.
+// Without a model the recognition reports why and the window still opens.
+void TstApp::transcriptionWindowShowsLines() {
+    QSettings().remove(QStringLiteral("ui"));
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* textWindow = window->findChild<QQuickWindow*>(QStringLiteral("transcriptionWindow"));
+    QVERIFY(textWindow != nullptr);
+    QVERIFY(!textWindow->isVisible());
+    app::Transcriber* transcriber = radio.transcriber();
+    // No models here: the start fails with a reason instead of loading anything.
+    transcriber->setModelFolders({}, false);
+    QCOMPARE(transcriber->model(), app::Transcriber::defaultModel());
+    QCOMPARE(transcriber->language(), QStringLiteral("auto"));
+
+    const auto line = [](const char* utc, double hz, const char* lang, const char* text, QStringList calls) {
+        return QVariantMap{{QStringLiteral("utc"), QString::fromLatin1(utc)},
+                           {QStringLiteral("frequencyHz"), hz},
+                           {QStringLiteral("language"), QString::fromLatin1(lang)},
+                           {QStringLiteral("text"), QString::fromUtf8(text)},
+                           {QStringLiteral("callsigns"), calls},
+                           {QStringLiteral("cut"), false}};
+    };
+    transcriber->addLine(line("09:26", 10'489'850'000.0, "fr", "Ok, j'entre. Ici F5DMD, à toi.", {"F5DMD"}));
+    transcriber->addLine(line("09:27", 10'489'850'100.0, "fr", "Tu sais, en mars j'avais fait la main droite.", {}));
+    transcriber->addLine(line("09:37", 10'489'728'000.0, "de", "Und dann Mikrofon, zurück zu dir, DL5DAJ, DG2DBT.",
+                              {"DL5DAJ", "DG2DBT"}));
+    transcriber->addLine(line("10:02", 10'489'970'000.0, "en", "CQ satellite, this is DL1EGL calling CQ.", {"DL1EGL"}));
+
+    QMetaObject::invokeMethod(textWindow, "open");
+    QTRY_VERIFY(textWindow->isVisible());
+    QVERIFY(!transcriber->running());
+    QVERIFY(!transcriber->state().value(QStringLiteral("error")).toString().isEmpty());
+    textWindow->resize(820, 420);
+    QQuickItem* list = findItem(textWindow->contentItem(), QStringLiteral("transcriptionList"));
+    QVERIFY(list != nullptr);
+    QTRY_COMPARE(list->property("count").toInt(), 4);
+    QCOMPARE(findItem(textWindow->contentItem(), QStringLiteral("transcriptionCount"))->property("text").toString(),
+             QStringLiteral("4 Durchgänge"));
+    QStringList texts;
+    std::function<void(QQuickItem*)> collect = [&](QQuickItem* it) {
+        for (QQuickItem* c : it->childItems()) {
+            if (c->objectName() == QLatin1String("transcriptionText")) {
+                texts << c->property("text").toString();
+            }
+            collect(c);
+        }
+    };
+    QTRY_VERIFY((texts.clear(), collect(list), texts.size() == 4));
+    QVERIFY2(texts.join(QLatin1Char('\n')).contains(QStringLiteral("<b>DL5DAJ</b>, <b>DG2DBT</b>")),
+             qPrintable(texts.join(QLatin1Char('\n'))));
+    QVERIFY(texts.join(QLatin1Char('\n')).contains(QStringLiteral("j&apos;entre")) ||
+            texts.join(QLatin1Char('\n')).contains(QStringLiteral("j'entre")));
+
+    const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        QTest::qWait(400);
+        textWindow->grabWindow().save(shots + QStringLiteral("/transcription_window.png"));
+    }
+
+    // Copy puts every line into the clipboard.
+    transcriber->copyToClipboard();
+    const QString copied = QGuiApplication::clipboard()->text();
+    const QString expected =
+        QStringLiteral("09:37  %1 kHz  DE  Und dann Mikrofon").arg(QLocale().toString(10'489'728.0, 'f', 1));
+    QVERIFY2(copied.contains(expected), qPrintable(copied));
+    // Clear empties the window.
+    QMetaObject::invokeMethod(findItem(textWindow->contentItem(), QStringLiteral("transcriptionClear")), "clicked");
+    QTRY_COMPARE(list->property("count").toInt(), 0);
+    // Closing the window: hidden, and nothing runs.
+    textWindow->close();
+    QTRY_VERIFY(!textWindow->isVisible());
+    QVERIFY(!transcriber->running());
+
+    // The settings are remembered.
+    transcriber->setModel(QStringLiteral("small"));
+    transcriber->setLanguage(QStringLiteral("fr"));
+    QTRY_COMPARE(QSettings().value(QStringLiteral("ui/transcription/model")).toString(), QStringLiteral("small"));
+    QCOMPARE(QSettings().value(QStringLiteral("ui/transcription/language")).toString(), QStringLiteral("fr"));
 }

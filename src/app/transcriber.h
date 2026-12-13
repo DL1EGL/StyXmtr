@@ -87,8 +87,12 @@ public:
 
     void setFrequencySource(FrequencyHz source) { frequency_ = std::move(source); }
     void setFolderSource(Folder source) { folder_ = std::move(source); }
-    // Folders searched for the model files, in this order.
-    void setModelFolders(QStringList folders) { modelFolders_ = std::move(folders); }
+    // Folders searched for the model files, in this order; after them the
+    // development folders compiled in (dsp/whisper_runtime.h) unless switched off.
+    void setModelFolders(QStringList folders, bool withDevelopment = true) {
+        modelFolders_ = std::move(folders);
+        withDevelopment_ = withDevelopment;
+    }
 
     // Receive audio (16 bit little endian, 48 kHz) - from the audio thread.
     void feed(const std::string& pcm);
@@ -104,10 +108,15 @@ public:
     bool saveText() const { return saveText_; }
     void setSaveText(bool on);
     bool running() const { return running_; }
+    // A recognised section into the list (and the text file); the worker thread
+    // delivers through this, tests too. Same keys as in lines.
+    void addLine(const QVariantMap& line);
 
     // File names of the models.
     static QString modelFile(const QString& model);
     static QString detectorFile();
+    // Turbo, on the Raspberry Pi Small (Turbo does not keep up there).
+    static QString defaultModel();
     // Full path of a model file in the folders, empty if not found.
     QString findModel(const QString& fileName) const;
 
@@ -115,6 +124,8 @@ public Q_SLOTS:
     void start();
     void stop();
     void clear();
+    // All lines as text into the clipboard: "UTC  kHz  LANG  text" per line.
+    void copyToClipboard() const;
 
 Q_SIGNALS:
     void stateChanged();
@@ -125,12 +136,12 @@ private:
     void work(QString modelPath, QString detectorPath, std::string language);
     void setFailed(const QString& reason);
     void poll();
-    void addLine(const QVariantMap& line);
 
     FrequencyHz frequency_;
     Folder folder_;
     QStringList modelFolders_;
-    QString model_ = QStringLiteral("turbo");
+    bool withDevelopment_ = true;
+    QString model_ = defaultModel();
     QString language_ = QStringLiteral("auto");
     bool saveText_ = false;
 

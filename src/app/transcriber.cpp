@@ -1,8 +1,11 @@
 #include "app/transcriber.h"
 
 #include <QDateTime>
+#include <QClipboard>
 #include <QDir>
 #include <QFileInfo>
+#include <QGuiApplication>
+#include <QLocale>
 #include <QMetaObject>
 #include <QStringList>
 
@@ -79,10 +82,20 @@ QString Transcriber::detectorFile() {
     return QStringLiteral("ggml-silero-v6.2.0.bin");
 }
 
+QString Transcriber::defaultModel() {
+#if defined(__linux__) && defined(__aarch64__)
+    return QStringLiteral("small");
+#else
+    return QStringLiteral("turbo");
+#endif
+}
+
 QString Transcriber::findModel(const QString& fileName) const {
     QStringList folders = modelFolders_;
-    for (const std::string& dir : dsp::whisper::developmentModelDirs()) {
-        folders << QString::fromStdString(dir);
+    if (withDevelopment_) {
+        for (const std::string& dir : dsp::whisper::developmentModelDirs()) {
+            folders << QString::fromStdString(dir);
+        }
     }
     for (const QString& folder : folders) {
         const QFileInfo file(QDir(folder).filePath(fileName));
@@ -213,6 +226,19 @@ void Transcriber::clear() {
     Q_EMIT linesChanged();
 }
 
+void Transcriber::copyToClipboard() const {
+    QString all;
+    for (const QVariant& v : lines_) {
+        const QVariantMap line = v.toMap();
+        all += QStringLiteral("%1  %2 kHz  %3  %4\n")
+                   .arg(line.value(QStringLiteral("utc")).toString(),
+                        QLocale().toString(line.value(QStringLiteral("frequencyHz")).toDouble() / 1000.0, 'f', 1),
+                        line.value(QStringLiteral("language")).toString().toUpper(),
+                        line.value(QStringLiteral("text")).toString());
+    }
+    QGuiApplication::clipboard()->setText(all);
+}
+
 void Transcriber::setFailed(const QString& reason) {
     error_ = reason;
     log::warning(kLog, reason.toStdString());
@@ -249,9 +275,6 @@ QVariantMap Transcriber::state() const {
 }
 
 void Transcriber::addLine(const QVariantMap& line) {
-    if (!running_) {
-        return; // arrived after the stop
-    }
     lines_.append(line);
     while (lines_.size() > kMaxLines) {
         lines_.removeFirst();
@@ -311,7 +334,14 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
             calls << QString::fromStdString(call);
         }
         line[QStringLiteral("callsigns")] = calls;
-        QMetaObject::invokeMethod(this, [this, line] { addLine(line); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+            this,
+            [this, line] {
+                if (running_) { // not what arrives after the stop
+                    addLine(line);
+                }
+            },
+            Qt::QueuedConnection);
     };
     dsp::transcription::Pipeline pipeline(*detector, *engine, sink);
     pipeline.setLanguage(language);

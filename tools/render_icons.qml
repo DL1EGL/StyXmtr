@@ -11,7 +11,7 @@ Window {
     visible: true
     color: "transparent"
     readonly property var names: ["audio", "beacon_sync", "detail", "freedv", "memory", "mm_beacon",
-        "receive", "s_plot", "transmit", "tune", "voice_keyer", "waterfall", "recording"]
+        "receive", "s_plot", "transmit", "tune", "voice_keyer", "waterfall", "recording", "transcription"]
     readonly property var scales: [1, 2, 3]
     readonly property url dir: Qt.resolvedUrl("../src/app/icons/")
     property int job: 0

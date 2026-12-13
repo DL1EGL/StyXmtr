@@ -68,10 +68,20 @@ const std::map<std::string, std::string> kOps = {
 // What the cycle keys show below their name: the open display or the open
 // section, in English like all key images.
 const std::map<std::string, std::string> kPanelNames = {
-    {"beacon", "Beacon sync"},       {"detail", "Detail"},    {"mmbeacon", "MM beacon"}, {"sMeter", "S-plot"},
-    {"audioPanel", "Audio"},         {"rxPanel", "Receive"},  {"freedvPanel", "FreeDV"}, {"memories", "Memory"},
-    {"recordingPanel", "Recording"}, {"txPanel", "Transmit"}, {"tune", "Tune"},          {"voiceKeyer", "Voice Keyer"},
+    {"beacon", "Beacon sync"},
+    {"detail", "Detail"},
+    {"mmbeacon", "MM beacon"},
+    {"sMeter", "S-plot"},
+    {"audioPanel", "Audio"},
+    {"rxPanel", "Receive"},
+    {"freedvPanel", "FreeDV"},
+    {"memories", "Memory"},
+    {"recordingPanel", "Recording"},
+    {"txPanel", "Transmit"},
+    {"tune", "Tune"},
+    {"voiceKeyer", "Voice Keyer"},
     {"scopePanel", "Bandscope"},
+    {"transcriptionPanel", "Transcription"},
 };
 
 const std::map<std::string, std::string> kSwitches = {

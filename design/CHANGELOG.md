@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Transkription mit Panel und eigenem Fenster
+
+- **Was**: Neues Panel `Transcription` in Panel-Reihe 2 (zwischen Recording und Transmit) und ein eigenes Fenster „Transkription“ für den mitgeschriebenen Text, beschrieben in DESIGN.md 4.7. Neues Section-Icon `transcription` (Schallwelle und drei Textzeilen), damit 14 Icons. DESIGN.md 4.3 neu gefasst: Eigene Fenster gibt es für die Einstellungen und für Listen, die neben dem Hauptfenster mitlaufen (MM-Bake, Transkription), sonst nicht. Eigene Fenster sind `ApplicationWindow` mit der Palette des Programms. Die Fenster der MM-Bake haben die Palette noch nicht und zeigen helle Tasten im dunklen Design, eingetragen als 11.16.
+- **Warum**: Wunsch des Nutzers (Konzept Transkription, Entscheidungen 3 bis 5 und 7). Der alte Satz „The only second window is the settings window“ stimmte schon mit den Fenstern der MM-Bake nicht mehr.
+
 ## 13.12.2026: Klapptaste rechts bündig mit dem Bandscope
 
 - **Was**: Die Taste „<“ / „>“ steht mit ihrem rechten Rand am rechten Rand des Bandscope, auch bei eingeklappter Bedienspalte. Bisher stand sie eingeklappt 8 px vor dem rechten Fensterrand, über dem Platz für die Bildlaufleiste.

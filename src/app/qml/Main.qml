@@ -192,6 +192,11 @@ ApplicationWindow {
         id: settingsDialog
         radio: window.radio
     }
+    // The text of the transcription: one window, whichever panel opens it.
+    TranscriptionWindow {
+        id: transcriptionWindow
+        transcriber: window.radio.transcriber
+    }
 
     // -- Start window: registration and beta ---------------------------------
     // Only appears when there is something to say: trial period, reminder before
@@ -578,6 +583,7 @@ ApplicationWindow {
         property bool freedvPanel: false
         property bool scopePanel: false
         property bool recordingPanel: false
+        property bool transcriptionPanel: false
         // Layout 1: beacon sync and MM beacon as areas of their own (in layout 2 they
         // belong to area 1, uiState.area1).
         property bool beaconPanel: false
@@ -672,7 +678,7 @@ ApplicationWindow {
         audioPanel: "audio", rxPanel: "receive", freedvPanel: "freedv",
         memories: "memory", txPanel: "transmit", tune: "tune",
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
-        recordingPanel: "recording"
+        recordingPanel: "recording", transcriptionPanel: "transcription"
     })
     function sectionIcon(key) {
         const name = sectionIcons[key]
@@ -709,6 +715,7 @@ ApplicationWindow {
         { key: "tune", label: qsTr("Tune"), button: "Tune", comp: tuneComp },
         { key: "voiceKeyer", label: qsTr("Voice-Keyer"), button: "Voice-Keyer", comp: voiceKeyerComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
+        { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
     ].filter(i => !i.tab || tabAvailable(i.tab)))
@@ -719,6 +726,7 @@ ApplicationWindow {
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
+    Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     // A tab of Gerät bedienen as an area of its own.
     Component {
         id: rigTabComp
@@ -790,6 +798,7 @@ ApplicationWindow {
         { key: "memories", button: "Memory" },
         { key: "voiceKeyer", button: "Voice-Keyer" },
         { key: "recordingPanel", button: "Recording" },
+        { key: "transcriptionPanel", button: "Transcription" },
         { key: "sMeter", button: "S-Plot" }
     ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
@@ -1792,6 +1801,23 @@ ApplicationWindow {
                         recorder: window.radio.recorder
                         iqRecorder: window.radio.iqRecorder
                         tx: window.radio.transmit
+                    }
+                }
+
+                // -- Transcription (layout 1) --------------------------------
+                Section {
+                    objectName: "transcriptionSection"
+                    Layout.fillWidth: true
+                    title: qsTr("Transkription")
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.transcriptionPanel
+                    onToggled: o => uiState.transcriptionPanel = o
+                    TranscriptionPanel {
+                        Layout.fillWidth: true
+                        transcriber: window.radio.transcriber
+                        textWindow: transcriptionWindow
                     }
                 }
 
