@@ -9,6 +9,10 @@
 // same thread right after the recognition. With saveText every line also goes
 // into a text file in the recording folder, one file per start.
 //
+// The models are downloaded on request (app/model_download.h): models tells what
+// is missing for the chosen model and translation, download() fetches it into
+// the first model folder.
+//
 // The own transmission is not transcribed: while PTT is pressed and for
 // kAfterTxS afterwards nothing goes in, so that the echo from the satellite stays
 // out as well. A section that was running is ended at PTT.
@@ -39,6 +43,8 @@
 #include <mutex>
 #include <string>
 #include <thread>
+
+#include "app/model_download.h"
 
 namespace styxmtr::app {
 
@@ -78,6 +84,9 @@ class Transcriber : public QObject {
     Q_PROPERTY(bool saveText READ saveText WRITE setSaveText NOTIFY settingsChanged)
     // "off", "de" or "en": the language the text is translated into
     Q_PROPERTY(QString translate READ translate WRITE setTranslate NOTIFY settingsChanged)
+    // folder (where downloads go), model and translate (each: bytes missing, hosts),
+    // running, doneBytes, totalBytes, file, error, what ("model" or "translate")
+    Q_PROPERTY(QVariantMap models READ models NOTIFY modelsChanged)
 
 public:
     static constexpr int kFeedRateHz = 48'000;
@@ -130,6 +139,9 @@ public:
     // Where the translation models are looked for: opus-mt/ in each model folder,
     // then the development folder.
     QStringList translationFolders() const;
+    QVariantMap models() const;
+    // The catalog pack for "model" (the chosen speech model) or "translate".
+    ModelDownload::Pack packFor(const QString& what) const;
 
 public Q_SLOTS:
     void start();
@@ -137,16 +149,23 @@ public Q_SLOTS:
     void clear();
     // All lines as text into the clipboard: "UTC  kHz  LANG  text" per line.
     void copyToClipboard() const;
+    // Fetches what is missing for "model" or "translate" into the first model folder.
+    void download(const QString& what);
+    void cancelDownload();
 
 Q_SIGNALS:
     void stateChanged();
     void linesChanged();
     void settingsChanged();
+    void modelsChanged();
+    void downloadFinished(bool ok, const QString& what);
 
 private:
     void work(QString modelPath, QString detectorPath, std::string language, QStringList translationFolders);
     void setFailed(const QString& reason);
     void poll();
+    // Model folders as bases for the catalog paths, with the development folders.
+    QStringList modelBases() const;
 
     FrequencyHz frequency_;
     Folder folder_;
@@ -178,6 +197,8 @@ private:
     std::thread worker_;
 
     QVariantList lines_;
+    ModelDownload download_;
+    QString downloadWhat_;
     TranscriptFile text_; // open while saveText and running
     QTimer timer_;
 };

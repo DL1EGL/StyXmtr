@@ -404,7 +404,7 @@ qt_add_resources(styxmtr_ui "midi_templates" PREFIX "/midi" BASE src/app/midi_te
     src/app/midi_templates/behringer_xtouch_mini.json src/app/midi_templates/korg_nanokontrol2.json)
 # The model for Mic NR (GTCRN, MIT, 535 KB) as resource :/models.
 qt_add_resources(styxmtr_ui "models" PREFIX "/models" BASE src/app/models FILES
-    src/app/models/gtcrn_simple.onnx)
+    src/app/models/gtcrn_simple.onnx src/app/models/catalog.json)
 # Colour schemes that come with StyXmtr as resource :/colorschemes; copied once
 # into ~/StyXmtr/ColorSchemes (ScopeSchemes::installShipped). Nine are the
 # waterfall palettes by Alexandru Csete (SatNOGS), see THIRD-PARTY-NOTICES.
@@ -481,6 +481,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp
         src/app/transcriber.h src/app/transcriber.cpp
+        src/app/model_download.h src/app/model_download.cpp
         src/app/iq_recorder.h src/app/iq_recorder.cpp
         src/app/update_check.h src/app/update_check.cpp
         src/app/transmit.h src/app/transmit.cpp

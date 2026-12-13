@@ -1,6 +1,8 @@
 // tst_app: Voice keyer, microphone, transmit panel and the audio output.
 #include "tst_app.h"
 
+#include <map>
+
 // Save text of the transcription: the file is made at the first line, in the
 // folder, named like a recording, and every line follows at once.
 void TstApp::transcriptFileNamedLikeARecording() {
@@ -31,6 +33,124 @@ void TstApp::transcriptFileNamedLikeARecording() {
     app::TranscriptFile bad;
     QVERIFY(!bad.write(QString(), utc, 0.0, QStringLiteral("de"), QStringLiteral("x")).isEmpty());
     QVERIFY(!bad.open());
+}
+
+namespace {
+
+// A small HTTP server for the downloads: path -> (status, body).
+class FileServer : public QTcpServer {
+public:
+    std::map<QString, std::pair<int, QByteArray>> files;
+    FileServer() {
+        connect(this, &QTcpServer::newConnection, this, [this] {
+            while (QTcpSocket* s = nextPendingConnection()) {
+                connect(s, &QTcpSocket::readyRead, s, [this, s] {
+                    const QByteArray head = s->readAll();
+                    const QString path = QString::fromLatin1(head.split(' ').value(1));
+                    const auto it = files.find(path);
+                    const int status = it == files.end() ? 404 : it->second.first;
+                    const QByteArray body = it == files.end() ? QByteArray("nope") : it->second.second;
+                    s->write("HTTP/1.1 " + QByteArray::number(status) + " X\r\nContent-Length: " +
+                             QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+                    s->disconnectFromHost();
+                });
+            }
+        });
+    }
+    QUrl url(const QString& path) const {
+        return QUrl(QStringLiteral("http://127.0.0.1:%1%2").arg(serverPort()).arg(path));
+    }
+};
+
+app::ModelDownload::File fileFor(const FileServer& server, const QString& path, const QByteArray& content) {
+    return {path, server.url(QLatin1Char('/') + path), content.size(),
+            QCryptographicHash::hash(content, QCryptographicHash::Sha256).toHex()};
+}
+
+} // namespace
+
+// The catalog names every model with size and checksum; a download writes a file
+// only when both are right, and a broken or missing one leaves nothing behind.
+void TstApp::modelDownloadChecksEveryFile() {
+    const QList<app::ModelDownload::Pack> packs = app::ModelDownload::catalog();
+    QStringList ids;
+    for (const auto& p : packs) {
+        ids << p.id;
+        QVERIFY(!p.files.isEmpty());
+        for (const auto& f : p.files) {
+            QVERIFY2(f.size > 0 && f.sha256.size() == 64 && f.url.scheme() == QLatin1String("https"),
+                     qPrintable(f.path));
+        }
+    }
+    QCOMPARE(ids, (QStringList{"turbo", "small", "translate-de", "translate-en"}));
+    QCOMPARE(app::ModelDownload::hosts(app::ModelDownload::pack(QStringLiteral("turbo")).files),
+             QStringLiteral("huggingface.co"));
+    QCOMPARE(app::ModelDownload::hosts(app::ModelDownload::pack(QStringLiteral("translate-de")).files),
+             QStringLiteral("github.com"));
+
+    FileServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost));
+    const QByteArray good = QByteArray("model ").repeated(5000);
+    server.files[QStringLiteral("/opus-mt/xx-yy/a.onnx")] = {200, good};
+    server.files[QStringLiteral("/b.bin")] = {200, good};
+    QTemporaryDir dir;
+    app::ModelDownload download;
+    QSignalSpy finished(&download, &app::ModelDownload::finished);
+
+    // Right: the file is there under its name, the folders are made.
+    app::ModelDownload::Pack pack{QStringLiteral("t"), {fileFor(server, QStringLiteral("opus-mt/xx-yy/a.onnx"), good)}};
+    QCOMPARE(app::ModelDownload::missing(pack, {dir.path()}).size(), 1);
+    download.start(dir.path(), pack.files);
+    QTRY_COMPARE(finished.size(), 1);
+    QCOMPARE(finished.last().first().toBool(), true);
+    QFile saved(dir.filePath(QStringLiteral("opus-mt/xx-yy/a.onnx")));
+    QVERIFY(saved.open(QIODevice::ReadOnly));
+    QCOMPARE(saved.readAll(), good);
+    QCOMPARE(app::ModelDownload::missing(pack, {dir.path()}).size(), 0);
+    QCOMPARE(download.doneBytes(), qint64(good.size()));
+
+    // Wrong checksum: an error, and neither the file nor a .part.
+    app::ModelDownload::File bad = fileFor(server, QStringLiteral("b.bin"), good);
+    bad.sha256 = QByteArray(64, 'a');
+    download.start(dir.path(), {bad});
+    QTRY_COMPARE(finished.size(), 2);
+    QCOMPARE(finished.last().first().toBool(), false);
+    QVERIFY2(download.error().contains(QStringLiteral("beschädigt")), qPrintable(download.error()));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("b.bin"))));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("b.bin.part"))));
+
+    // Not on the server: the HTTP status as the reason.
+    download.start(dir.path(), {fileFor(server, QStringLiteral("c.bin"), good)});
+    QTRY_COMPARE(finished.size(), 3);
+    QVERIFY2(download.error().contains(QStringLiteral("404")), qPrintable(download.error()));
+    QVERIFY(!QFileInfo::exists(dir.filePath(QStringLiteral("c.bin.part"))));
+}
+
+// Against the real sources, only with STYXMTR_LIVE_DOWNLOAD=1: one small file
+// from Hugging Face and one from the GitHub release, both behind redirects.
+void TstApp::modelDownloadLive() {
+    if (qgetenv("STYXMTR_LIVE_DOWNLOAD") != "1") {
+        QSKIP("nur mit STYXMTR_LIVE_DOWNLOAD=1 (geht ins Netz)");
+    }
+    QList<app::ModelDownload::File> files;
+    for (const auto& f : app::ModelDownload::pack(QStringLiteral("small")).files) {
+        if (f.path.contains(QStringLiteral("silero"))) {
+            files << f;
+        }
+    }
+    for (const auto& f : app::ModelDownload::pack(QStringLiteral("translate-de")).files) {
+        if (f.path == QLatin1String("opus-mt/fr-de/model.json")) {
+            files << f;
+        }
+    }
+    QCOMPARE(files.size(), 2);
+    QTemporaryDir dir;
+    app::ModelDownload download;
+    QSignalSpy finished(&download, &app::ModelDownload::finished);
+    download.start(dir.path(), files);
+    QTRY_COMPARE_WITH_TIMEOUT(finished.size(), 1, 120000);
+    QVERIFY2(finished.last().first().toBool(), qPrintable(download.error()));
+    QCOMPARE(app::ModelDownload::missing({QStringLiteral("x"), files}, {dir.path()}).size(), 0);
 }
 
 // Recording, transmitting, tail and repeat with pause - in the rhythm of the

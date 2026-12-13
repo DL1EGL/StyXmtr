@@ -72,6 +72,12 @@ void TranscriptFile::close() {
 }
 
 Transcriber::Transcriber(QObject* parent) : QObject(parent) {
+    connect(&download_, &ModelDownload::progress, this, &Transcriber::modelsChanged);
+    connect(&download_, &ModelDownload::finished, this, [this](bool ok) {
+        Q_EMIT modelsChanged();
+        Q_EMIT downloadFinished(ok, downloadWhat_);
+    });
+    connect(this, &Transcriber::settingsChanged, this, &Transcriber::modelsChanged);
     timer_.setInterval(250);
     connect(&timer_, &QTimer::timeout, this, &Transcriber::poll);
     timer_.start();
@@ -138,6 +144,63 @@ void Transcriber::setLanguage(const QString& language) {
         stop();
         start();
     }
+}
+
+QStringList Transcriber::modelBases() const {
+    QStringList bases = modelFolders_;
+    if (withDevelopment_) {
+        for (const std::string& dir : dsp::whisper::developmentModelDirs()) {
+            bases << QString::fromStdString(dir);
+        }
+        for (const std::string& dir : dsp::translation::developmentModelDirs()) {
+            bases << QFileInfo(QString::fromStdString(dir)).absolutePath(); // the catalog says opus-mt/<pair>
+        }
+    }
+    return bases;
+}
+
+ModelDownload::Pack Transcriber::packFor(const QString& what) const {
+    if (what == QLatin1String("translate")) {
+        return translate_ == QLatin1String("off") ? ModelDownload::Pack{}
+                                                  : ModelDownload::pack(QStringLiteral("translate-") + translate_);
+    }
+    return ModelDownload::pack(model_);
+}
+
+QVariantMap Transcriber::models() const {
+    QVariantMap out;
+    out[QStringLiteral("folder")] = modelFolders_.isEmpty() ? QString()
+                                                            : QDir::toNativeSeparators(modelFolders_.first());
+    const QStringList bases = modelBases();
+    for (const QString& what : {QStringLiteral("model"), QStringLiteral("translate")}) {
+        const QList<ModelDownload::File> missing = ModelDownload::missing(packFor(what), bases);
+        out[what] = QVariantMap{{QStringLiteral("bytes"), double(ModelDownload::bytes(missing))},
+                                {QStringLiteral("hosts"), ModelDownload::hosts(missing)}};
+    }
+    out[QStringLiteral("running")] = download_.running();
+    out[QStringLiteral("doneBytes")] = double(download_.doneBytes());
+    out[QStringLiteral("totalBytes")] = double(download_.totalBytes());
+    out[QStringLiteral("file")] = QFileInfo(download_.currentFile()).fileName();
+    out[QStringLiteral("error")] = download_.error();
+    out[QStringLiteral("what")] = downloadWhat_;
+    return out;
+}
+
+void Transcriber::download(const QString& what) {
+    if (download_.running() || modelFolders_.isEmpty()) {
+        return;
+    }
+    const QList<ModelDownload::File> missing = ModelDownload::missing(packFor(what), modelBases());
+    if (missing.isEmpty()) {
+        Q_EMIT downloadFinished(true, what);
+        return;
+    }
+    downloadWhat_ = what;
+    download_.start(modelFolders_.first(), missing);
+}
+
+void Transcriber::cancelDownload() {
+    download_.cancel();
 }
 
 void Transcriber::setTranslate(const QString& target) {

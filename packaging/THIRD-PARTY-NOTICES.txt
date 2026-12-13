@@ -130,6 +130,26 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     NuGet-Paket Microsoft.ML.OnnxRuntime. StyXmtr lädt die Bibliothek erst,
     wenn Mic NR eingeschaltet wird.
 
+    whisper.cpp 1.9.6 mit ggml (whisper.dll, ggml*.dll / libwhisper, libggml)
+    Copyright © 2023-2026 The ggml authors
+    Lizenz: MIT – Wortlaut in licenses/whisper.cpp-LICENSE.txt,
+    https://github.com/ggml-org/whisper.cpp. Unverändert, aus Tag v1.9.6
+    gebaut. StyXmtr lädt die Bibliothek erst, wenn Transcription eingeschaltet
+    wird.
+
+    Modelle der Transcription (nicht im Paket, auf Rückfrage geladen)
+    StyXmtr legt sie in ~/StyXmtr/Modelle ab, erst wenn man im Panel
+    Transcription zustimmt:
+    - Whisper large-v3-turbo und small (OpenAI, Lizenz MIT), umgewandelt von
+      den whisper.cpp-Autoren, von huggingface.co/ggerganov/whisper.cpp.
+    - Silero VAD v6.2.0 (Silero Team, Lizenz MIT), von
+      huggingface.co/ggml-org/whisper-vad.
+    - Opus-MT (Helsinki-NLP, Universität Helsinki), Paare de-en, fr-de, fr-en,
+      it-de, it-en, es-de, es-en und nl-en unter Apache 2.0, en-de unter
+      CC BY 4.0. Für StyXmtr nach ONNX umgewandelt und auf 8 Bit verkleinert
+      (tools/export_opus_mt.py), geladen von github.com/DL1EGL/StyXmtr,
+      Release models-1; dort liegen auch die Lizenztexte.
+
     GTCRN (Modell gtcrn_simple.onnx, im Programm eingebettet)
     Copyright © 2024 Rong Xiaobin
     Lizenz: MIT – Wortlaut in licenses/GTCRN-LICENSE.txt,

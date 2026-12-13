@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Transkription lädt ihre Modelle nach Rückfrage
+
+- **Was**: Fehlt das Modell, startet `Transcription` nicht, sondern das Panel fragt in einer eigenen Zeile nach: Größe in MB, Quelle, Zielordner und der Satz, dass danach alles ohne Internet läuft. Daneben `Download` (`highlighted`) und `Cancel`, 90 breit. Dasselbe gilt beim Wählen einer Übersetzung. Während des Ladens zeigt die Zeile einen `ProgressBar`, „%1 von %2 MB“ in `dim` und `Cancel`. Ein Fehler steht als „Laden fehlgeschlagen: …“ in `warn` in der Statuszeile. Der Hinweis nennt das einmalige Laden. DESIGN.md 4.7.
+- **Warum**: Stufe T5 des Konzepts (Entscheidung 7, offener Punkt 1). Die Modelle sind zu groß für den Installer, und das Programm soll nur mit Zustimmung ins Netz gehen.
+
 ## 13.12.2026: Transkription übersetzt ins Deutsche oder Englische
 
 - **Was**: Im Panel Transkription die Auswahl „Übersetzen“ (`Off`, `German`, `English`, 100 breit) nach „Sprache“. Im Fenster steht die Übersetzung unter dem Text in `dim`, ihr Sprachcode in der Spalte „Sprache“, Rufzeichen fett. Scheitert eine Übersetzung, nennt die Statuszeile den Grund. Der Hinweis sagt, dass die Übersetzung maschinell ist. DESIGN.md 4.7.

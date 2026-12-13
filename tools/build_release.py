@@ -42,6 +42,10 @@ LIBIIO_DLLS = ("libiio.dll", "libxml2.dll", "libusb-1.0.dll", "libserialport-0.d
 LAME_DLL = Path(os.environ.get("STYXMTR_LAME_DLL") or "C:/vcpkg/installed/x64-windows/bin/libmp3lame.dll")
 # ONNX Runtime for Mic NR, from the NuGet package Microsoft.ML.OnnxRuntime.
 ORT_DLL = Path(os.environ.get("STYXMTR_ORT_DLL") or (ROOT.parent / "deps" / "onnxruntime-1.32.0" / "win-x64" / "onnxruntime.dll"))
+# whisper.cpp for the transcription (portable build, AVX2, no GGML_NATIVE); the
+# models are not shipped but downloaded on request (app/model_download.h).
+WHISPER_BIN = Path(os.environ.get("STYXMTR_WHISPER_BIN") or (ROOT.parent / "deps" / "whisper.cpp-1.9.6" / "win-x64" / "bin"))
+WHISPER_DLLS = ("whisper.dll", "ggml.dll", "ggml-base.dll", "ggml-cpu.dll")
 # Another Visual Studio: set STYXMTR_VCVARS to its vcvars64.bat, as for check_windows.cmd.
 VCVARS = Path(os.environ.get("STYXMTR_VCVARS")
               or "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Auxiliary/Build/vcvars64.bat")
@@ -87,7 +91,7 @@ def main() -> int:
     # Ninja goes into the PATH here, not with "set" in the command line: cmd expands
     # %PATH% when it reads the whole line, before vcvars64.bat has added the compiler.
     steps = [f'call "{VCVARS}" >nul',
-             f"cmake --preset windows -B {build} -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR=",
+             f"cmake --preset windows -B {build} -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR=",
              f"cmake --build {build}"]
     if not args.skip_tests:
         steps.append(f"ctest --test-dir {build} --output-on-failure")
@@ -129,6 +133,12 @@ def main() -> int:
         raise SystemExit(f"{ORT_DLL} fehlt - ONNX Runtime 1.32 (third_party/onnxruntime/VERSION.txt), "
                          "oder den Pfad mit STYXMTR_ORT_DLL nennen")
     shutil.copy2(ORT_DLL, BUNDLE / "onnxruntime.dll")
+    missing = [name for name in WHISPER_DLLS if not (WHISPER_BIN / name).is_file()]
+    if missing:
+        raise SystemExit(f"whisper.cpp fehlt in {WHISPER_BIN}: {', '.join(missing)} - "
+                         "third_party/whisper/VERSION.txt, oder den Ordner mit STYXMTR_WHISPER_BIN nennen")
+    for name in WHISPER_DLLS:
+        shutil.copy2(WHISPER_BIN / name, BUNDLE / name)
     shutil.copy2(ROOT / "packaging" / "LIESMICH.txt", BUNDLE / "LIESMICH.txt")
     shutil.copy2(ROOT / "packaging" / "THIRD-PARTY-NOTICES.txt", BUNDLE / "THIRD-PARTY-NOTICES.txt")
     shutil.copytree(ROOT / "packaging" / "licenses", BUNDLE / "licenses")

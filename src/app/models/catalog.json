@@ -1,0 +1,409 @@
+{
+ "version": 1,
+ "packs": [
+  {
+   "id": "turbo",
+   "files": [
+    {
+     "path": "ggml-large-v3-turbo-q5_0.bin",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin",
+     "size": 574041195,
+     "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2"
+    },
+    {
+     "path": "ggml-silero-v6.2.0.bin",
+     "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin",
+     "size": 885098,
+     "sha256": "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"
+    }
+   ]
+  },
+  {
+   "id": "small",
+   "files": [
+    {
+     "path": "ggml-small-q5_1.bin",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
+     "size": 190085487,
+     "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
+    },
+    {
+     "path": "ggml-silero-v6.2.0.bin",
+     "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v6.2.0.bin",
+     "size": 885098,
+     "sha256": "2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987"
+    }
+   ]
+  },
+  {
+   "id": "translate-de",
+   "files": [
+    {
+     "path": "opus-mt/en-de/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-encoder.onnx",
+     "size": 49232424,
+     "sha256": "1687f39df1118386f842ce3ba8cb3cab0ae50bb75cf2f513fd03eba4b37779f8"
+    },
+    {
+     "path": "opus-mt/en-de/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-decoder.onnx",
+     "size": 85751667,
+     "sha256": "da6ab49f060438f4eedebccef292a19c68a11c236078c2c6427f0ee0ef18f2d7"
+    },
+    {
+     "path": "opus-mt/en-de/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-source.spm",
+     "size": 768489,
+     "sha256": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce"
+    },
+    {
+     "path": "opus-mt/en-de/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-target.spm",
+     "size": 796845,
+     "sha256": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b"
+    },
+    {
+     "path": "opus-mt/en-de/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-vocab.json",
+     "size": 1447538,
+     "sha256": "ea442816fd11e6e95c1f4a7d76b2e5856f654915e0964bb537d4b1bdbb2c0e42"
+    },
+    {
+     "path": "opus-mt/en-de/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-en-de-model.json",
+     "size": 158,
+     "sha256": "942ca42f57e7dec5b77ef1751d8e8fd300162d5af62fcf1ed49e579073c9ad99"
+    },
+    {
+     "path": "opus-mt/fr-de/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-encoder.onnx",
+     "size": 50795049,
+     "sha256": "7720fa5e7b00aa0d2295b6e68041ae3a0a6bad3eaa589faae97777aaa1e9d3c0"
+    },
+    {
+     "path": "opus-mt/fr-de/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-decoder.onnx",
+     "size": 88889124,
+     "sha256": "24d5c7effe057a1b0924dd4bcd7ceb6dddf35b559fd9ffe51fe24eac54ad05ae"
+    },
+    {
+     "path": "opus-mt/fr-de/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-source.spm",
+     "size": 812399,
+     "sha256": "e9a9acb44b4f88235ca6cc9f0b4546f942ba34fb1b27937b11386cc8db63ee83"
+    },
+    {
+     "path": "opus-mt/fr-de/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-target.spm",
+     "size": 827737,
+     "sha256": "965802053f4a59f81d48283bd1160ed49950124891f8f532d98945de4f5e58eb"
+    },
+    {
+     "path": "opus-mt/fr-de/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-vocab.json",
+     "size": 1647598,
+     "sha256": "c95f5330a75a88cf041f62adbf6b8cd247da6459b4a4ca9982f34393f1f05de0"
+    },
+    {
+     "path": "opus-mt/fr-de/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-de-model.json",
+     "size": 158,
+     "sha256": "6b7af2d3891d50ae7e7c179d6f43dbd1e4105e0b480c5e3fed7a3fc29d0d4f22"
+    },
+    {
+     "path": "opus-mt/it-de/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-encoder.onnx",
+     "size": 50136616,
+     "sha256": "b5a19e0cecaf6b31ba30abc6167876bb07cf3f7a31cdcfd89bc96fb3ac8fe502"
+    },
+    {
+     "path": "opus-mt/it-de/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-decoder.onnx",
+     "size": 87567115,
+     "sha256": "1c563af3d6fb30be9c9b7062fb14ff2974e4bab768a357cb25f421338d348cda"
+    },
+    {
+     "path": "opus-mt/it-de/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-source.spm",
+     "size": 814042,
+     "sha256": "96766b8865772f73f02de781eac203a2f5206f2461b4603061ab7c6aa2aa73d7"
+    },
+    {
+     "path": "opus-mt/it-de/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-target.spm",
+     "size": 829341,
+     "sha256": "32960f04ff0fdd9c51446dabd675948b92074547cb7275551c2f2595d68b2bb0"
+    },
+    {
+     "path": "opus-mt/it-de/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-vocab.json",
+     "size": 1567626,
+     "sha256": "ec170b958a57d9ca6c3e01d71401c6c5305ec1522370d2f0ee7664df7d31a7dd"
+    },
+    {
+     "path": "opus-mt/it-de/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-de-model.json",
+     "size": 158,
+     "sha256": "4f9ee80fd32ce03481cf8d6f2dfe30c045773952d04e5787ce2f0aed7ebddc7b"
+    },
+    {
+     "path": "opus-mt/es-de/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-encoder.onnx",
+     "size": 50870825,
+     "sha256": "07cbcccff9617fb043e7b3fd3bbc3f742025bd8c0ca80e509fb12fc0d425bdfc"
+    },
+    {
+     "path": "opus-mt/es-de/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-decoder.onnx",
+     "size": 89041268,
+     "sha256": "576fa79439ad571f9e60cab299983ed2d66bff9392413e2f0d1ee94da5a084a8"
+    },
+    {
+     "path": "opus-mt/es-de/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-source.spm",
+     "size": 818345,
+     "sha256": "d15fb47311fe1d385213350041a25dcb2f2b0ceb7d7102b7853b1405b33fd794"
+    },
+    {
+     "path": "opus-mt/es-de/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-target.spm",
+     "size": 828663,
+     "sha256": "4c6cf9cacbfbf82db361e3e07df76172cce7d1ef683d4e7d090349c84246caf0"
+    },
+    {
+     "path": "opus-mt/es-de/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-vocab.json",
+     "size": 1649678,
+     "sha256": "f4cad3dea4c1d027a8d4d6458a6a7e24481d6033fa4245e26deb3801eb15abfc"
+    },
+    {
+     "path": "opus-mt/es-de/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-de-model.json",
+     "size": 158,
+     "sha256": "02413dc39eaff1e32de711d2fd5d420ef27f05301ff8497953b2c4fff8bbffb7"
+    },
+    {
+     "path": "opus-mt/nl-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-encoder.onnx",
+     "size": 53803048,
+     "sha256": "eff155c79d5ed99c2c5de0aefea05757ccf5733f0ba132b6310488c20f15feba"
+    },
+    {
+     "path": "opus-mt/nl-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-decoder.onnx",
+     "size": 94928623,
+     "sha256": "fed747958d182b651fd4b1af16d0d40ad8300ad7e8dad9f1ba9c24af4cea2d9c"
+    },
+    {
+     "path": "opus-mt/nl-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-source.spm",
+     "size": 813866,
+     "sha256": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94"
+    },
+    {
+     "path": "opus-mt/nl-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-target.spm",
+     "size": 789525,
+     "sha256": "d05781fde84b8793191528a7a176e1b17f96265388f602379ee6ae3139f59141"
+    },
+    {
+     "path": "opus-mt/nl-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-vocab.json",
+     "size": 1861303,
+     "sha256": "0ad323f2754cdd84f07a3b7dbb746bb3dc516b403b2ed36c8d1d2b3e180f6439"
+    },
+    {
+     "path": "opus-mt/nl-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-model.json",
+     "size": 158,
+     "sha256": "20198189b744b26b10511aa2a5ed2f3d5faadcf5714625271f2ec6437e100b0f"
+    }
+   ]
+  },
+  {
+   "id": "translate-en",
+   "files": [
+    {
+     "path": "opus-mt/de-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-encoder.onnx",
+     "size": 49232425,
+     "sha256": "5bfb0716819504da4460f54bfd57a8859de9f594e5360b397f32d18d2fec11a3"
+    },
+    {
+     "path": "opus-mt/de-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-decoder.onnx",
+     "size": 85751668,
+     "sha256": "ea6f6a68fdc8e030dc3478918796641b272f1888218ac102b92b40d94771bb2b"
+    },
+    {
+     "path": "opus-mt/de-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-source.spm",
+     "size": 796845,
+     "sha256": "bbd1f495eea99c8e21ae086d9146e0fa7b096c3dfdd9ba07ab8b631889df5c9b"
+    },
+    {
+     "path": "opus-mt/de-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-target.spm",
+     "size": 768489,
+     "sha256": "678f2a1177d8389f67b66299762dcc4fc567e89b07e212ba91b0c56daecf47ce"
+    },
+    {
+     "path": "opus-mt/de-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-vocab.json",
+     "size": 1447538,
+     "sha256": "ea442816fd11e6e95c1f4a7d76b2e5856f654915e0964bb537d4b1bdbb2c0e42"
+    },
+    {
+     "path": "opus-mt/de-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-de-en-model.json",
+     "size": 158,
+     "sha256": "bb3bc011fce00c5408eeec247c126f6be600f043ac9f8dd6679693ce5df2e7a4"
+    },
+    {
+     "path": "opus-mt/fr-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-encoder.onnx",
+     "size": 49955881,
+     "sha256": "07dba59549b87c9508392b3fe157c807fbc6caa8e57bba1253f8cc79bceb1f39"
+    },
+    {
+     "path": "opus-mt/fr-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-decoder.onnx",
+     "size": 87204232,
+     "sha256": "1d5404fd5d2c31b7da598821d23615f4a059523fa65b356a98896e84ea9f3a4d"
+    },
+    {
+     "path": "opus-mt/fr-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-source.spm",
+     "size": 802397,
+     "sha256": "78d0e717c77053f1c4b856d8661d9cb87c64f083a35418c087b9146300e4f585"
+    },
+    {
+     "path": "opus-mt/fr-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-target.spm",
+     "size": 778395,
+     "sha256": "173e9f493a668fe396d599e28d414a201193094e6ffd7a4678e5aab0f6d3d838"
+    },
+    {
+     "path": "opus-mt/fr-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-vocab.json",
+     "size": 1517711,
+     "sha256": "a69f5dfc7e08449976df59e51e233ff1c40b0b840a45318d6dd5f59a7bdfd6e0"
+    },
+    {
+     "path": "opus-mt/fr-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-fr-en-model.json",
+     "size": 158,
+     "sha256": "8faa3f577e2b2cc8b95d1cec83ca63f0f7dea94b6d6caf76ec80945cab0b80ca"
+    },
+    {
+     "path": "opus-mt/it-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-encoder.onnx",
+     "size": 60638761,
+     "sha256": "7be4c5bcef24dfee15dc72d2d6f89e8bce5b532174605039986d427796e2d8c1"
+    },
+    {
+     "path": "opus-mt/it-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-decoder.onnx",
+     "size": 108653452,
+     "sha256": "25e0a9433b3e19035d360486bb30350353fdc5335b4d2aa873e2d20ccd69dfa6"
+    },
+    {
+     "path": "opus-mt/it-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-source.spm",
+     "size": 813709,
+     "sha256": "1bd307e2756991d470e4b40172147f7889b46a323b1a9a2150e66274825b1f21"
+    },
+    {
+     "path": "opus-mt/it-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-target.spm",
+     "size": 789549,
+     "sha256": "5d0ea845f1daa59c379e797de366607b75594935f7c6d476c933e527bf25e0a8"
+    },
+    {
+     "path": "opus-mt/it-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-vocab.json",
+     "size": 2610973,
+     "sha256": "3388641d906dd83a72f4887033c6d95c5bfd60ec5a88754dd06c9916de65e8b7"
+    },
+    {
+     "path": "opus-mt/it-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-it-en-model.json",
+     "size": 158,
+     "sha256": "6153ab9b96a05332b9f4298a941e45be58c0ba95fc9346342fe11d09e3ee2248"
+    },
+    {
+     "path": "opus-mt/es-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-encoder.onnx",
+     "size": 52765224,
+     "sha256": "fbbc7904a485ef288e711a7dbce2cc15a3ec8defc7f63f7157468e35f1d26f1e"
+    },
+    {
+     "path": "opus-mt/es-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-decoder.onnx",
+     "size": 92844867,
+     "sha256": "d0eab44d362b40c155e4a5874daac049ac679aeb4b3570fde53079429be1c0b2"
+    },
+    {
+     "path": "opus-mt/es-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-source.spm",
+     "size": 825924,
+     "sha256": "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3"
+    },
+    {
+     "path": "opus-mt/es-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-target.spm",
+     "size": 801636,
+     "sha256": "4dd547c24816a335e7b0b2e63376a8f1b3cbfc671eda5ab808dd44fdadaa8791"
+    },
+    {
+     "path": "opus-mt/es-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-vocab.json",
+     "size": 1785046,
+     "sha256": "fd930041713bd413ccd23c628b62f927323cf1c5573bfed24035a95f12c5b7b6"
+    },
+    {
+     "path": "opus-mt/es-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-es-en-model.json",
+     "size": 158,
+     "sha256": "f8854c860f7e101b676f45cbd5bc343b8fea568fc4a52167604f43d3fe551e0c"
+    },
+    {
+     "path": "opus-mt/nl-en/encoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-encoder.onnx",
+     "size": 53803048,
+     "sha256": "eff155c79d5ed99c2c5de0aefea05757ccf5733f0ba132b6310488c20f15feba"
+    },
+    {
+     "path": "opus-mt/nl-en/decoder.onnx",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-decoder.onnx",
+     "size": 94928623,
+     "sha256": "fed747958d182b651fd4b1af16d0d40ad8300ad7e8dad9f1ba9c24af4cea2d9c"
+    },
+    {
+     "path": "opus-mt/nl-en/source.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-source.spm",
+     "size": 813866,
+     "sha256": "f538d23d4b30641cd97c608d2a83890d503aa1286a5560f19ef949404a786e94"
+    },
+    {
+     "path": "opus-mt/nl-en/target.spm",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-target.spm",
+     "size": 789525,
+     "sha256": "d05781fde84b8793191528a7a176e1b17f96265388f602379ee6ae3139f59141"
+    },
+    {
+     "path": "opus-mt/nl-en/vocab.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-vocab.json",
+     "size": 1861303,
+     "sha256": "0ad323f2754cdd84f07a3b7dbb746bb3dc516b403b2ed36c8d1d2b3e180f6439"
+    },
+    {
+     "path": "opus-mt/nl-en/model.json",
+     "url": "https://github.com/DL1EGL/StyXmtr/releases/download/models-1/opus-mt-nl-en-model.json",
+     "size": 158,
+     "sha256": "20198189b744b26b10511aa2a5ed2f3d5faadcf5714625271f2ec6437e100b0f"
+    }
+   ]
+  }
+ ]
+}

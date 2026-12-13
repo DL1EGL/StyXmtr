@@ -53,7 +53,9 @@ echo "== Konfigurieren und bauen"
 cd "$ROOT"
 # ONNX Runtime for Mic NR, from the NuGet package Microsoft.ML.OnnxRuntime.
 ORT="${STYXMTR_ORT_LIB:-$ROOT/../deps/onnxruntime-1.32.0/osx-arm64/libonnxruntime.dylib}"
-cmake --preset macos -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= \
+# whisper.cpp for the transcription (tools/build_whisper.sh); models are downloaded on request.
+WHISPER_LIB="${STYXMTR_WHISPER_LIBDIR:-$ROOT/../deps/whisper.cpp-1.9.6/osx-arm64/lib}"
+cmake --preset macos -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR= \
     ${STYXMTR_PRERELEASE:+-DSTYXMTR_PRERELEASE=$STYXMTR_PRERELEASE} >/dev/null
 cmake --build "$BUILD" -j8
 if [[ $SKIP_TESTS -eq 0 ]]; then
@@ -122,6 +124,11 @@ if [[ -f $ORT ]]; then
     install -m 755 "$ORT" "$APP/Contents/Frameworks/libonnxruntime.dylib"
 else
     echo "Hinweis: $ORT nicht gefunden - Mic NR geht dann nicht." >&2
+fi
+if [[ -f $WHISPER_LIB/libwhisper.dylib ]]; then
+    cp -a "$WHISPER_LIB"/libwhisper*.dylib "$WHISPER_LIB"/libggml*.dylib "$APP/Contents/Frameworks/"
+else
+    echo "Hinweis: whisper.cpp nicht in $WHISPER_LIB (tools/build_whisper.sh) - Transcription geht dann nicht." >&2
 fi
 cp "$ROOT/packaging/LIESMICH.txt" "$ROOT/packaging/THIRD-PARTY-NOTICES.txt" "$BUNDLE/"
 cp -R "$ROOT/packaging/licenses" "$BUNDLE/licenses"

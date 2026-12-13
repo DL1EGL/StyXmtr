@@ -92,7 +92,10 @@ if [[ -f $ORT ]] && ! matches_platform "$ORT"; then
     echo "Hinweis: $ORT ist nicht fuer $PLATFORM gebaut - weggelassen." >&2
     ORT=""
 fi
-cmake --preset linux -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= "${CONFIGURE_QT[@]}" >/dev/null
+# whisper.cpp for the transcription (tools/build_whisper.sh); models are downloaded on request.
+WHISPER_LIB="${STYXMTR_WHISPER_LIBDIR:-$ROOT/../deps/whisper.cpp-1.9.6/$PLATFORM/lib}"
+cmake --preset linux -B "$BUILD" -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR= \
+    "${CONFIGURE_QT[@]}" >/dev/null
 cmake --build "$BUILD" -j"$(nproc)"
 if [[ $SKIP_TESTS -eq 0 ]]; then
     echo "== Testen"
@@ -116,6 +119,11 @@ if [[ -n $ORT && -f $ORT ]]; then
     install -m 755 "$ORT" "$BUNDLE/libonnxruntime.so"
 else
     echo "Hinweis: ONNX Runtime fuer $PLATFORM nicht gefunden - Mic NR geht dann nicht." >&2
+fi
+if [[ -f $WHISPER_LIB/libwhisper.so ]] && matches_platform "$(readlink -f "$WHISPER_LIB/libwhisper.so")"; then
+    cp -a "$WHISPER_LIB"/libwhisper.so* "$WHISPER_LIB"/libggml*.so* "$BUNDLE/"
+else
+    echo "Hinweis: whisper.cpp fuer $PLATFORM nicht in $WHISPER_LIB (tools/build_whisper.sh) - Transcription geht dann nicht." >&2
 fi
 install -m 755 "$ROOT/packaging/linux/install.sh" "$BUNDLE/install.sh"
 # Icon for the start menu entry and the desktop launcher (install.sh).

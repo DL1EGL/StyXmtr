@@ -3,6 +3,8 @@
 // the whole program, textWindow); Save text writes every line into a text file in
 // the recording folder. Model and language apply at once, a running recognition
 // starts anew with them; Translate applies from the next section on.
+// A missing model is fetched only after a question in the panel that names size,
+// source and folder (Download, Cancel); the progress stays in the panel.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -14,6 +16,35 @@ ColumnLayout {
     required property var transcriber
     property var textWindow
     readonly property var st: transcriber ? transcriber.state : ({})
+    readonly property var models: transcriber ? transcriber.models : ({})
+    // "model" or "translate" while the question is open, else empty.
+    property string ask: ""
+    function mb(bytes) { return Theme.num(bytes / 1e6, 0) }
+    // Transcription on: first the model, if it is missing.
+    function switchOn() {
+        if (root.models.model && root.models.model.bytes > 0 && root.models.folder)
+            root.ask = "model"
+        else
+            root.textWindow.open()
+    }
+    readonly property string question: {
+        const m = ask ? (models[ask] || {}) : {}
+        if (ask === "model")
+            return qsTr("Für die Transkription mit %1 fehlen noch %2 MB. StyXmtr lädt sie einmal von %3 in den Ordner %4. Danach läuft alles ohne Internet.")
+                .arg(transcriber.model === "small" ? "Small" : "Turbo").arg(mb(m.bytes || 0)).arg(m.hosts || "").arg(models.folder || "")
+        if (ask === "translate")
+            return qsTr("Für die Übersetzung (%1) fehlen noch %2 MB. StyXmtr lädt sie einmal von %3 in den Ordner %4. Danach läuft alles ohne Internet.")
+                .arg(transcriber.translate === "de" ? "German" : "English").arg(mb(m.bytes || 0)).arg(m.hosts || "").arg(models.folder || "")
+        return ""
+    }
+    Connections {
+        target: root.transcriber
+        function onDownloadFinished(ok, what) {
+            root.ask = ""
+            if (ok && what === "model" && root.textWindow)
+                root.textWindow.open()
+        }
+    }
     spacing: 6 // like the buttons on the right
 
     // Values in English as everywhere in the main window (DESIGN.md 7.2).
@@ -32,6 +63,8 @@ ColumnLayout {
     readonly property string status: {
         if (st.error)
             return st.error
+        if (models.error && !models.running)
+            return qsTr("Laden fehlgeschlagen: %1").arg(models.error)
         if (st.available === false)
             return st.reason || ""
         if (st.loading)
@@ -65,7 +98,7 @@ ColumnLayout {
             // button does not change its width.
             highlighted: !!root.st.running
             enabled: !!root.textWindow
-            onClicked: root.st.running ? root.textWindow.shut() : root.textWindow.open()
+            onClicked: root.st.running ? root.textWindow.shut() : root.switchOn()
         }
         CtlChoice {
             objectName: "transcriptionModel"
@@ -92,7 +125,13 @@ ColumnLayout {
             boxWidth: 100
             options: [["off", "Off"], ["de", "German"], ["en", "English"]]
             value: root.transcriber.translate
-            onChosen: v => root.transcriber.translate = v
+            onChosen: v => {
+                root.transcriber.translate = v
+                if (v !== "off" && root.models.translate && root.models.translate.bytes > 0 && root.models.folder)
+                    root.ask = "translate"
+                else if (root.ask === "translate")
+                    root.ask = ""
+            }
         }
         Item { Layout.fillWidth: true }
     }
@@ -112,8 +151,63 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             wrapMode: Text.WordWrap
-            color: root.st.error || root.behind ? Theme.warn : Theme.dim
+            color: root.st.error || root.behind || (root.models.error && !root.models.running) ? Theme.warn : Theme.dim
             text: root.status
+        }
+    }
+
+    // The question before a download: size, source, folder.
+    RowLayout {
+        objectName: "modelQuestion"
+        visible: root.ask !== "" && !root.models.running
+        Layout.fillWidth: true
+        spacing: 12
+        Label {
+            objectName: "modelQuestionText"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: Theme.text
+            text: root.question
+        }
+        Button {
+            objectName: "modelDownloadButton"
+            implicitWidth: 90
+            Layout.alignment: Qt.AlignTop
+            text: "Download"
+            highlighted: true
+            onClicked: root.transcriber.download(root.ask)
+        }
+        Button {
+            objectName: "modelQuestionCancel"
+            implicitWidth: 90
+            Layout.alignment: Qt.AlignTop
+            text: "Cancel"
+            onClicked: root.ask = ""
+        }
+    }
+
+    // While downloading: how far, and Cancel.
+    RowLayout {
+        objectName: "modelProgressRow"
+        visible: !!root.models.running
+        Layout.fillWidth: true
+        spacing: 12
+        ProgressBar {
+            objectName: "modelProgress"
+            Layout.fillWidth: true
+            from: 0
+            to: Math.max(1, root.models.totalBytes || 0)
+            value: root.models.doneBytes || 0
+        }
+        Label {
+            color: Theme.dim
+            text: qsTr("%1 von %2 MB").arg(root.mb(root.models.doneBytes || 0)).arg(root.mb(root.models.totalBytes || 0))
+        }
+        Button {
+            objectName: "modelDownloadCancel"
+            implicitWidth: 90
+            text: "Cancel"
+            onClicked: root.transcriber.cancelDownload()
         }
     }
 
@@ -122,6 +216,6 @@ ColumnLayout {
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         color: Theme.dim
-        text: qsTr("Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.")
+        text: qsTr("Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.")
     }
 }

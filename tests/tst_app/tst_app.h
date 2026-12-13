@@ -50,6 +50,7 @@
 #include <numbers>
 #include <thread>
 #include "app/audio_in.h"
+#include "app/model_download.h"
 #include "app/audio_out.h"
 #include "app/diagnostics.h"
 #include "app/machine_info.h"
@@ -358,6 +359,9 @@ private Q_SLOTS:
     void voiceKeyerRecordsAndSends();
     void transcriptFileNamedLikeARecording();
     void transcriptionWindowShowsLines();
+    void modelDownloadChecksEveryFile();
+    void modelDownloadLive();
+    void transcriptionAsksBeforeDownloading();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void rogerPeepKeyKeepsQuindar();

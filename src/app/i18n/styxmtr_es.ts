@@ -3262,64 +3262,84 @@ Micrófono: %2</translation>
 <context>
     <name>TranscriptionPanel</name>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="38" />
+        <location filename="../qml/TranscriptionPanel.qml" line="33" />
+        <source>Für die Transkription mit %1 fehlen noch %2 MB. StyXmtr lädt sie einmal von %3 in den Ordner %4. Danach läuft alles ohne Internet.</source>
+        <translation>Para la transcripción con %1 faltan todavía %2 MB. StyXmtr los descarga una vez de %3 a la carpeta %4. Después todo funciona sin internet.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptionPanel.qml" line="36" />
+        <source>Für die Übersetzung (%1) fehlen noch %2 MB. StyXmtr lädt sie einmal von %3 in den Ordner %4. Danach läuft alles ohne Internet.</source>
+        <translation>Para la traducción (%1) faltan todavía %2 MB. StyXmtr los descarga una vez de %3 a la carpeta %4. Después todo funciona sin internet.</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptionPanel.qml" line="67" />
+        <source>Laden fehlgeschlagen: %1</source>
+        <translation>Descarga fallida: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptionPanel.qml" line="71" />
         <source>Modell wird geladen …</source>
         <translation>Cargando el modelo …</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="40" />
+        <location filename="../qml/TranscriptionPanel.qml" line="73" />
         <source>Aus</source>
         <translation>Apagado</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="41" />
+        <location filename="../qml/TranscriptionPanel.qml" line="74" />
         <source>läuft</source>
         <translation>en marcha</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="43" />
+        <location filename="../qml/TranscriptionPanel.qml" line="76" />
         <source>%1 × Echtzeit</source>
         <translation>%1 × tiempo real</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="45" />
+        <location filename="../qml/TranscriptionPanel.qml" line="78" />
         <source>Sprache: %1</source>
         <translation>Idioma: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="47" />
+        <location filename="../qml/TranscriptionPanel.qml" line="80" />
         <source>Übersetzung: %1</source>
         <translation>Traducción: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="51" />
+        <location filename="../qml/TranscriptionPanel.qml" line="84" />
         <source>%1 s verloren, Model Small rechnet schneller</source>
         <translation>%1 s perdidos, el modelo Small es más rápido</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="53" />
+        <location filename="../qml/TranscriptionPanel.qml" line="86" />
         <source>kommt nicht nach, Model Small rechnet schneller</source>
         <translation>no da abasto, el modelo Small es más rápido</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="72" />
+        <location filename="../qml/TranscriptionPanel.qml" line="105" />
         <source>Modell</source>
         <translation>Modelo</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="81" />
+        <location filename="../qml/TranscriptionPanel.qml" line="114" />
         <source>Sprache</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="90" />
+        <location filename="../qml/TranscriptionPanel.qml" line="123" />
         <source>Übersetzen</source>
         <translation>Traducir</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="125" />
-        <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
-        <translation>Función experimental. El texto puede ser erróneo, sobre todo con señales débiles y con indicativos. Todo se calcula en este ordenador, nada sale a internet. Quien fija el idioma obtiene una traducción oculta y mala cuando se habla otro idioma; por eso viene en Auto de fábrica. La propia transmisión no se transcribe. La traducción es automática y puede errar el sentido.</translation>
+        <location filename="../qml/TranscriptionPanel.qml" line="204" />
+        <source>%1 von %2 MB</source>
+        <translation>%1 de %2 MB</translation>
+    </message>
+    <message>
+        <location filename="../qml/TranscriptionPanel.qml" line="219" />
+        <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
+        <translation>Función experimental. El texto puede ser erróneo, sobre todo con señales débiles y con indicativos. Todo se calcula en este ordenador, nada sale a internet salvo la descarga única de los modelos. Quien fija el idioma obtiene una traducción oculta y mala cuando se habla otro idioma; por eso viene en Auto de fábrica. La propia transmisión no se transcribe. La traducción es automática y puede errar el sentido.</translation>
     </message>
 </context>
 <context>

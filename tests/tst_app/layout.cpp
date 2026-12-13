@@ -875,3 +875,69 @@ void TstApp::transcriptionWindowShowsLines() {
     transcriber->setTranslate(QStringLiteral("xx")); // unknown: off
     QCOMPARE(transcriber->translate(), QStringLiteral("off"));
 }
+
+// Without the model the button asks first: size, source and folder, Download and
+// Cancel; nothing starts and nothing loads. With the files there it opens at once.
+// Choosing a translation asks the same way.
+void TstApp::transcriptionAsksBeforeDownloading() {
+    QSettings().remove(QStringLiteral("ui"));
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* textWindow = window->findChild<QQuickWindow*>(QStringLiteral("transcriptionWindow"));
+    QVERIFY(textWindow != nullptr);
+    app::Transcriber* transcriber = radio.transcriber();
+    QTemporaryDir dir;
+    transcriber->setModelFolders({dir.path()}, false);
+    transcriber->setModel(QStringLiteral("small"));
+    transcriber->setTranslate(QStringLiteral("off"));
+    const QVariantMap models = transcriber->models();
+    QCOMPARE(models.value(QStringLiteral("folder")).toString(), QDir::toNativeSeparators(dir.path()));
+    const double small = models.value(QStringLiteral("model")).toMap().value(QStringLiteral("bytes")).toDouble();
+    QVERIFY2(small > 190e6 && small < 192e6, qPrintable(QString::number(small)));
+    QCOMPARE(models.value(QStringLiteral("translate")).toMap().value(QStringLiteral("bytes")).toDouble(), 0.0);
+
+    QQuickItem* panel = findItem(window->contentItem(), QStringLiteral("transcriptionPanel"));
+    QVERIFY(panel != nullptr);
+    QMetaObject::invokeMethod(findItem(panel, QStringLiteral("transcriptionButton")), "clicked");
+    QTRY_COMPARE(panel->property("ask").toString(), QStringLiteral("model"));
+    const QString question = panel->property("question").toString();
+    for (const QString& part : {QStringLiteral("Small"), QStringLiteral("191 MB"), QStringLiteral("huggingface.co"),
+                                QDir::toNativeSeparators(dir.path())}) {
+        QVERIFY2(question.contains(part), qPrintable(question));
+    }
+    QVERIFY(!textWindow->isVisible());
+    QVERIFY(!transcriber->running());
+    QVERIFY(!transcriber->models().value(QStringLiteral("running")).toBool());
+    QMetaObject::invokeMethod(findItem(panel, QStringLiteral("modelQuestionCancel")), "clicked");
+    QTRY_COMPARE(panel->property("ask").toString(), QString());
+
+    // A translation asks for its models in the same way.
+    QMetaObject::invokeMethod(findItem(panel, QStringLiteral("transcriptionTranslate")), "chosen",
+                              Q_ARG(QVariant, QStringLiteral("de")));
+    QTRY_COMPARE(panel->property("ask").toString(), QStringLiteral("translate"));
+    QVERIFY2(panel->property("question").toString().contains(QStringLiteral("github.com")),
+             qPrintable(panel->property("question").toString()));
+    QMetaObject::invokeMethod(findItem(panel, QStringLiteral("transcriptionTranslate")), "chosen",
+                              Q_ARG(QVariant, QStringLiteral("off")));
+    QTRY_COMPARE(panel->property("ask").toString(), QString());
+
+    // The files there (only the size counts): no question, the window opens.
+    for (const auto& f : app::ModelDownload::pack(QStringLiteral("small")).files) {
+        QFile file(dir.filePath(f.path));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        QVERIFY(file.resize(f.size));
+    }
+    QTRY_COMPARE(transcriber->models().value(QStringLiteral("model")).toMap().value(QStringLiteral("bytes")).toDouble(),
+                 0.0);
+    Q_EMIT transcriber->modelsChanged();
+    QMetaObject::invokeMethod(findItem(panel, QStringLiteral("transcriptionButton")), "clicked");
+    QTRY_VERIFY(textWindow->isVisible());
+    QCOMPARE(panel->property("ask").toString(), QString());
+    textWindow->close();
+    QTRY_VERIFY(!transcriber->running());
+}
