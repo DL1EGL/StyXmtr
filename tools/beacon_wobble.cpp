@@ -103,6 +103,14 @@ int run(int argc, char** argv) {
     double lastAccepted = 0.0;
     double longestHold = 0.0;
     int lastMeasurements = 0;
+    // LNB error every kEvery samples, to compare the loop's track point by point.
+    constexpr std::int64_t kEvery = 64;
+    std::vector<float> history;
+    history.reserve(static_cast<std::size_t>(seconds * rate / double(kEvery)) + 16);
+    std::vector<double> pllErrors;
+    std::vector<double> trackerErrors; // tracker offset at the same points, for comparison
+    double lastTrackPos = -1.0;
+    int pllLockedBlocks = 0;
     std::printf("    t    LNB-Fehler  langsam  Tracker   Abstand  Zustand   PLL  gemessen\n");
     for (std::int64_t b = 0; b < blocks; ++b) {
         const std::int64_t start = b * std::int64_t(block);
@@ -113,6 +121,9 @@ int run(int argc, char** argv) {
             noise += -noise * ouA + ouB * gauss(rng);
             const double e = driftHzS * t + wobbleHz * std::sin(2.0 * kPi * t / wobblePeriodS) + noise;
             eSum += e;
+            if ((start + std::int64_t(i)) % kEvery == 0) {
+                history.push_back(float(lnbStatic + e));
+            }
             // A higher LNB LO lowers the IF: everything moves by -e.
             phase -= 2.0 * kPi * e * dt;
             if (phase < -kPi) {
@@ -125,6 +136,23 @@ int run(int argc, char** argv) {
         const double tEnd = double(start + std::int64_t(block)) * dt;
         const double truth = lnbStatic + eSum / double(block);
         const dsp::BeaconState s = tracker.state();
+        {
+            const dsp::PllStatus ps = tracker.pllStatus(true);
+            if (ps.locked) {
+                ++pllLockedBlocks;
+            }
+            for (const auto& [pos, value] : ps.track) {
+                if (pos <= lastTrackPos) {
+                    continue;
+                }
+                lastTrackPos = pos;
+                const auto k = static_cast<std::size_t>(std::llround(pos / double(kEvery)));
+                if (ps.locked && k < history.size()) {
+                    pllErrors.push_back(std::abs(value - double(history[k])));
+                    trackerErrors.push_back(std::abs(s.offsetHz - double(history[k])));
+                }
+            }
+        }
         if (s.measurements != lastMeasurements) {
             lastMeasurements = s.measurements;
             lastAccepted = tEnd;
@@ -164,6 +192,10 @@ int run(int argc, char** argv) {
                 lockedSeconds, secondsAfterLock, longestHold);
     std::printf("  |Tracker - LNB| alle Sekunden: p50 %.1f  p95 %.1f  max %.1f Hz\n", percentile(errorsAll, 50),
                 percentile(errorsAll, 95), percentile(errorsAll, 100));
+    std::printf("  PLL eingerastet %.0f %% der Zeit; an ihren Punkten |PLL - LNB jetzt|: p50 %.1f  p95 %.1f Hz, "
+                "|Tracker - LNB jetzt|: p50 %.1f  p95 %.1f Hz\n",
+                100.0 * pllLockedBlocks / double(std::max<std::int64_t>(1, blocks)), percentile(pllErrors, 50),
+                percentile(pllErrors, 95), percentile(trackerErrors, 50), percentile(trackerErrors, 95));
     std::vector<double> slowAbs;
     double slowSum = 0.0;
     for (double v : slowErrors) {
