@@ -12,6 +12,7 @@
 #include <cmath>
 #include <filesystem>
 #include <map>
+#include <memory>
 #include <random>
 
 #include "core/config.h"
@@ -2254,6 +2255,66 @@ private Q_SLOTS:
             QVERIFY2(std::abs(got - want[i]) < 3e-5,
                      ("Abschnitt " + std::to_string(i) + ": " + std::to_string(got * 1e3) + " ms").c_str());
         }
+    }
+
+    // The loop's cross-check: a measurement smeared by an LNB that moves within the
+    // block must not restart a loop that follows the beacon; a loop that sits on
+    // another line hundreds of hertz away must still restart.
+    void pllPruefungDuldetWackelnNichtFalscheLinie() {
+        const double rate = 4'000.0;
+        const auto toneTrack = [&](double wobbleHz) {
+            auto pll = std::make_unique<dsp::BeaconPll>(rate, 1);
+            pll->start();
+            double phase = 0.0;
+            const std::size_t chunk = 400;
+            for (std::size_t first = 0; first < std::size_t(4.5 * rate); first += chunk) {
+                dsp::CVec x(chunk);
+                for (std::size_t i = 0; i < chunk; ++i) {
+                    const double t = double(first + i) / rate;
+                    const double f = 100.0 + wobbleHz * std::sin(std::numbers::pi * t);
+                    phase += 2.0 * std::numbers::pi * f / rate;
+                    x[i] = dsp::cf(std::polar(1.0, phase));
+                }
+                pll->feed(x, double(first), 0.0);
+            }
+            return pll;
+        };
+        // One measuring block of 1 s around 3 s: there the wobble swings from +70 to -70 Hz.
+        const double center = 3.0 * rate;
+        const double halfWidth = 0.5 * rate;
+        const auto blockMean = [&](const dsp::BeaconPll& pll) {
+            double sum = 0.0;
+            int n = 0;
+            for (const auto& [pos, value] : pll.track()) {
+                if (std::abs(pos - center) <= halfWidth) {
+                    sum += value;
+                    ++n;
+                }
+            }
+            return n > 0 ? sum / n : 0.0;
+        };
+
+        auto steady = toneTrack(0.0);
+        QVERIFY(steady->locked());
+        QVERIFY(std::abs(blockMean(*steady) + 100.0) < 1.0);
+        QVERIFY(steady->check(center, halfWidth, -100.0 + 10.0));
+        QVERIFY(steady->check(center, halfWidth, -100.0 + 10.0));
+        QCOMPARE(steady->restarts(), 0);
+        // Steady beacon: 30 Hz off is already too much, as before.
+        QVERIFY(steady->check(center, halfWidth, -100.0 + 30.0));
+        QVERIFY(!steady->check(center, halfWidth, -100.0 + 30.0));
+        QCOMPARE(steady->restarts(), 1);
+
+        auto wobbly = toneTrack(70.0);
+        QVERIFY(wobbly->locked());
+        const double mean = blockMean(*wobbly);
+        QVERIFY(wobbly->check(center, halfWidth, mean + 60.0));
+        QVERIFY(wobbly->check(center, halfWidth, mean - 60.0));
+        QCOMPARE(wobbly->restarts(), 0);
+        // A line 400 Hz away is caught even while the LNB wobbles.
+        QVERIFY(wobbly->check(center, halfWidth, mean + 400.0));
+        QVERIFY(!wobbly->check(center, halfWidth, mean + 400.0));
+        QCOMPARE(wobbly->restarts(), 1);
     }
 };
 

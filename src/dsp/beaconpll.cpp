@@ -1,5 +1,6 @@
 #include "dsp/beaconpll.h"
 
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -151,7 +152,14 @@ bool BeaconPll::check(double center, double halfWidth, double measuredHz) {
     if (values.size() < 4) {
         return true;
     }
-    if (std::abs(npy::mean(values) - measuredHz) <= kPllAgreeHz) {
+    const double mean = npy::mean(values);
+    double sumSq = 0.0;
+    for (double v : values) {
+        sumSq += (v - mean) * (v - mean);
+    }
+    const double spread = std::sqrt(sumSq / double(values.size()));
+    const double tolerance = std::min(kPllAgreeHz + kPllAgreeSpread * spread, kPllAgreeMaxHz);
+    if (std::abs(mean - measuredHz) <= tolerance) {
         disagree_ = 0;
         return true;
     }

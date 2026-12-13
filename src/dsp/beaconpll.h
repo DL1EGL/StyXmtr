@@ -27,6 +27,14 @@ inline constexpr double kPllLockOff = 0.20;
 inline constexpr int kPllEmitEvery = 16;
 inline constexpr std::size_t kPllTrackLen = 1024;
 inline constexpr double kPllAgreeHz = 15.0;
+// The cross-check compares the loop's mean over a measuring block with the block's
+// single measurement. When the LNB moves within the block, that measurement is
+// smeared and lands tens of hertz away from the mean although the loop follows the
+// beacon closely. The tolerance therefore grows with the spread of the loop's own
+// track points in the block, but never beyond kPllAgreeMaxHz: a loop on a wrong
+// line (an image 800 Hz away, a tone next to the beacon) is still caught.
+inline constexpr double kPllAgreeSpread = 2.0;
+inline constexpr double kPllAgreeMaxHz = 150.0;
 inline constexpr int kPllDisagreeLimit = 2;
 
 // Proportional and integral gain for a loop with this noise bandwidth.
