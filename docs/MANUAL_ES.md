@@ -675,14 +675,16 @@ con señales débiles y con indicativos. La traducción la hace una máquina, y 
 veces se le escapa el sentido. Cuente también con que el comportamiento y el
 manejo cambien en próximas versiones.
 
-La función está pensada para QO-100. Existe en los dos layouts. Arriba la
+La función está pensada para QO-100. Existe en los dos layouts, pero no en la
+Raspberry Pi. Allí falta potencia de cálculo: incluso el modelo pequeño apenas
+da abasto y la Pi se frena por el calor. Por eso, en la Pi la sección solo
+muestra un aviso. Arriba la
 sección tiene la tecla y tres selectores:
 
 * **Transcription** enciende el reconocimiento y abre la ventana. Un segundo
   clic apaga ambos, igual que cerrar la ventana.
 * **Modelo**: *Turbo* reconoce mejor, también dialectos. *Small* es más pequeño
-  y calcula más rápido, pero comete más errores. De fábrica viene Turbo; en la
-  Raspberry Pi, Small.
+  y calcula más rápido, pero comete más errores. De fábrica viene Turbo.
 * **Idioma**: deje aquí *Auto*. Así StyXmtr reconoce en cada pasada qué idioma
   se habla. Si fija un idioma y llega otro, el modelo lo traduce a escondidas,
   y mal.

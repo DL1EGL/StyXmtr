@@ -676,14 +676,16 @@ besonders bei schwachen Signalen und bei Rufzeichen. Die Übersetzung macht eine
 Maschine, und die verfehlt manchmal den Sinn. Rechnen Sie außerdem damit, dass
 sich Verhalten und Bedienung in kommenden Versionen ändern.
 
-Gedacht ist die Funktion für QO-100. Sie gibt es in beiden Layouts. Der Bereich
+Gedacht ist die Funktion für QO-100. Sie gibt es in beiden Layouts, aber
+nicht auf dem Raspberry Pi. Dort reicht die Rechenleistung nicht: Selbst das
+kleine Modell kommt kaum mit, und der Pi drosselt sich dabei vor Wärme. Der
+Bereich zeigt auf dem Pi deshalb nur einen Hinweis. Der Bereich
 hat oben die Taste und drei Auswahlen:
 
 * **Transcription** schaltet die Erkennung ein und öffnet das Fenster. Ein
   zweiter Klick schaltet beides aus, ebenso das Schließen des Fensters.
 * **Modell**: *Turbo* erkennt am besten, auch Dialekt. *Small* ist kleiner und
-  rechnet schneller, macht aber mehr Fehler. Ab Werk steht Turbo, auf dem
-  Raspberry Pi Small.
+  rechnet schneller, macht aber mehr Fehler. Ab Werk steht Turbo.
 * **Sprache**: Lassen Sie hier *Auto* stehen. Dann erkennt StyXmtr bei jedem
   Durchgang selbst, welche Sprache gesprochen wird. Stellen Sie eine Sprache
   fest ein und es kommt eine andere, übersetzt das Modell heimlich, und zwar

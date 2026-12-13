@@ -94,6 +94,10 @@ class Transcriber : public QObject {
     // folder (where downloads go), model and translate (each: bytes missing, hosts),
     // running, doneBytes, totalBytes, file, error, what ("model" or "translate")
     Q_PROPERTY(QVariantMap models READ models NOTIFY modelsChanged)
+    // False on the Raspberry Pi: there the panel shows only a note (decided by
+    // the author, 13 Dec 2026, after Small reached RTF 0.8 to 1.2 there and the
+    // Pi throttled; Turbo 4.3).
+    Q_PROPERTY(bool supported READ supported CONSTANT)
 
 public:
     static constexpr int kFeedRateHz = 48'000;
@@ -143,8 +147,11 @@ public:
     // File names of the models.
     static QString modelFile(const QString& model);
     static QString detectorFile();
-    // Turbo, on the Raspberry Pi Small (Turbo does not keep up there).
     static QString defaultModel();
+    // Whether this machine is fast enough: not on Linux ARM64 (Raspberry Pi).
+    static bool supportedHere();
+    bool supported() const { return supported_; }
+    void setSupported(bool on) { supported_ = on; } // for tests
     // Full path of a model file in the folders, empty if not found.
     QString findModel(const QString& fileName) const;
     // Where the translation models are looked for: opus-mt/ in each model folder,
@@ -185,6 +192,7 @@ private:
     QString model_ = defaultModel();
     QString language_ = QStringLiteral("auto");
     bool saveText_ = false;
+    bool supported_ = supportedHere();
     QString translate_ = QStringLiteral("off");
 
     std::atomic<bool> running_{false};

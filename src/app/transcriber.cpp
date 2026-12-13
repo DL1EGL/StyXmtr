@@ -97,10 +97,14 @@ QString Transcriber::detectorFile() {
 }
 
 QString Transcriber::defaultModel() {
-#if defined(__linux__) && defined(__aarch64__)
-    return QStringLiteral("small");
-#else
     return QStringLiteral("turbo");
+}
+
+bool Transcriber::supportedHere() {
+#if defined(__linux__) && defined(__aarch64__)
+    return false;
+#else
+    return true;
 #endif
 }
 
@@ -289,6 +293,9 @@ void Transcriber::start() {
         return;
     }
     error_.clear();
+    if (!supported_) {
+        return; // the panel offers nothing to start it with
+    }
     if (!dsp::whisper::available()) {
         setFailed(QString::fromStdString(dsp::whisper::unavailableReason()));
         return;

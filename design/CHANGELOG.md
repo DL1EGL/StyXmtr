@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Keine Transkription auf dem Raspberry Pi
+
+- **Was**: Auf dem Raspberry Pi zeigt das Panel Transkription nur noch einen Hinweis in `dim` (`transcriptionUnsupported`): Die Funktion gibt es dort aus Leistungsgründen nicht. Tasten, Auswahlen, Status und Hinweis sind ausgeblendet, `start()` tut nichts. Das Standardmodell ist überall Turbo. DESIGN.md 4.7.
+- **Warum**: Entscheidung des Nutzers nach der Messung T7: Small kam am Pi 5 nur auf RTF 0,8 bis 1,2, der Pi drosselte vor Wärme, Turbo brauchte das 4,3-Fache der Echtzeit.
+
 ## 13.12.2026: Transkription mit Own TX und QTH-Kennern
 
 - **Was**: Im Panel Transkription neben `Save text` die Taste `Own TX` (120 breit, `highlighted` wenn an, Tooltip nach 600 ms), ab Werk aus. Ist sie an, schreibt die Erkennung auch die eigene Sendung mit, wie sie vom Satelliten zurückkommt; diese Zeilen tragen „TX“ vor dem Sprachcode („TX DE“), im Fenster, in der Textdatei und in der Zwischenablage. Buchstabierte QTH-Kenner werden wie Rufzeichen zusammengesetzt und fett gezeigt. DESIGN.md 4.7 und Einstellungstabelle.

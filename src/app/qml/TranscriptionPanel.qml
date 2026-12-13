@@ -46,6 +46,17 @@ ColumnLayout {
         }
     }
     spacing: 6 // like the buttons on the right
+    // On the Raspberry Pi only the note: too slow there.
+    readonly property bool supported: !transcriber || transcriber.supported
+
+    Label {
+        objectName: "transcriptionUnsupported"
+        visible: !root.supported
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        color: Theme.dim
+        text: qsTr("Auf dem Raspberry Pi gibt es Transcription nicht. Für die Spracherkennung reicht dort die Rechenleistung nicht: Selbst das kleine Modell kommt kaum mit, und der Pi drosselt sich dabei vor Wärme.")
+    }
 
     // Values in English as everywhere in the main window (DESIGN.md 7.2).
     readonly property var languages: [
@@ -88,6 +99,7 @@ ColumnLayout {
     }
 
     RowLayout {
+        visible: root.supported
         Layout.fillWidth: true
         spacing: 12
         Button {
@@ -137,6 +149,7 @@ ColumnLayout {
     }
 
     RowLayout {
+        visible: root.supported
         Layout.fillWidth: true
         spacing: 12
         Button {
@@ -224,9 +237,10 @@ ColumnLayout {
 
     Label {
         objectName: "transcriptionNote"
+        visible: root.supported
         Layout.fillWidth: true
         wrapMode: Text.WordWrap
         color: Theme.dim
-        text: qsTr("Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nicht mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.")
+        text: qsTr("Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nur mit Own TX mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.")
     }
 }

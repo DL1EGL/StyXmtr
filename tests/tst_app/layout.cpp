@@ -1024,3 +1024,41 @@ void TstApp::transcriptionAsksBeforeDownloading() {
     textWindow->close();
     QTRY_VERIFY(!transcriber->running());
 }
+
+// On the Raspberry Pi the panel offers nothing but the note why; start does
+// nothing there.
+void TstApp::transcriptionNotOnThePi() {
+    QSettings().remove(QStringLiteral("ui"));
+    app::Radio radio(synthConfig(), {true, false, true});
+    app::Transcriber* transcriber = radio.transcriber();
+    QCOMPARE(transcriber->supported(), app::Transcriber::supportedHere());
+    transcriber->setSupported(false); // before the QML reads the constant
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    QQuickItem* panel = findItem(window->contentItem(), QStringLiteral("transcriptionPanel"));
+    QVERIFY(panel != nullptr);
+    // Open the section the panel sits in, so that visibility means something.
+    for (QQuickItem* up = panel; up; up = up->parentItem()) {
+        if (QString::fromLatin1(up->metaObject()->className()).startsWith(QStringLiteral("Section"))) {
+            up->setProperty("open", true);
+        }
+    }
+    QTRY_VERIFY(panel->isVisible());
+    QQuickItem* note = findItem(panel, QStringLiteral("transcriptionUnsupported"));
+    QVERIFY(note != nullptr);
+    QVERIFY(note->isVisible());
+    QVERIFY(note->property("text").toString().contains(QStringLiteral("Raspberry Pi")));
+    for (const char* name :
+         {"transcriptionButton", "transcriptionModel", "saveTextButton", "ownTxButton", "transcriptionNote"}) {
+        QQuickItem* item = findItem(panel, QString::fromLatin1(name));
+        QVERIFY2(item != nullptr, name);
+        QVERIFY2(!item->isVisible(), name);
+    }
+    transcriber->start();
+    QVERIFY(!transcriber->running());
+    QVERIFY(transcriber->state().value(QStringLiteral("error")).toString().isEmpty());
+}

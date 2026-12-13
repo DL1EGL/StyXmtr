@@ -660,14 +660,16 @@ weak signals and with callsigns. The translation is done by a machine, and it
 sometimes misses the meaning. Also expect behaviour and controls to change in
 coming versions.
 
-The feature is meant for QO-100. It exists in both layouts. At the top the
+The feature is meant for QO-100. It exists in both layouts, but not on the
+Raspberry Pi. The Pi lacks the computing power: even the small model barely
+keeps up, and the Pi throttles itself from the heat. On the Pi the section
+therefore shows only a note. At the top the
 section has the button and three choices:
 
 * **Transcription** switches the recognition on and opens the window. A second
   click switches both off, and so does closing the window.
 * **Model**: *Turbo* recognizes best, dialect included. *Small* is smaller and
-  faster but makes more mistakes. The default is Turbo, on the Raspberry Pi
-  Small.
+  faster but makes more mistakes. The default is Turbo.
 * **Language**: leave this at *Auto*. StyXmtr then works out for every over
   which language is spoken. If you set a fixed language and another one comes,
   the model quietly translates it, and badly.

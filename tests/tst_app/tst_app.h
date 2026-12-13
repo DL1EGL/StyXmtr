@@ -362,6 +362,7 @@ private Q_SLOTS:
     void modelDownloadChecksEveryFile();
     void modelDownloadLive();
     void transcriptionAsksBeforeDownloading();
+    void transcriptionNotOnThePi();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void rogerPeepKeyKeepsQuindar();
