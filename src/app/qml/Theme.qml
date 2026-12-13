@@ -73,6 +73,12 @@ QtObject {
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
         property string hiddenModes2: ""
+        // Date and time as the group "Clock" in the right column (Settings >
+        // Darstellung > Hauptfenster, requested by the author, 13 Dec 2026): on or
+        // off per layout, off by default; "utc" or "local" for both layouts.
+        property bool clockShown1: false
+        property bool clockShown2: false
+        property string clockZone: "utc"
     }
     // The current layout; a stored layout 3 (Zoom, removed) counts as 2.
     readonly property int layout: store.layout >= 2 ? 2 : 1
@@ -80,28 +86,39 @@ QtObject {
     function setFullScreen(on) { store["fullScreen" + layout] = on }
     readonly property bool panelRow2Exclusive: layout === 2 ? store.panelRow2Exclusive2 : store.panelRow2Exclusive1
     function setPanelRow2Exclusive(on) { store["panelRow2Exclusive" + layout] = on }
+    // Clock in the right column, the tick each layout its own.
+    readonly property bool clockShown: layout === 2 ? store.clockShown2 : store.clockShown1
+    function setClockShown(on) { store["clockShown" + layout] = on }
     // The groups of the right column in the default order: in layout 1 the buttons of
-    // the two panel rows as two more, in layout 2 they stand above the areas.
-    function sidebarKeysOf(lay) {
+    // the two panel rows as two more, in layout 2 they stand above the areas. The
+    // clock always last; it is a group of the order only while it is shown.
+    function allSidebarKeysOf(lay) {
         const keys = ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
-        return lay === 2 ? keys : keys.concat(["panelRow1", "panelRow2"])
+        return (lay === 2 ? keys : keys.concat(["panelRow1", "panelRow2"])).concat(["clock"])
     }
-    readonly property var sidebarGroupKeys: sidebarKeysOf(layout)
-    // The stored order as a complete list: unknown and repeated keys dropped,
-    // missing ones appended in the default order.
-    readonly property var sidebarOrder: {
+    function sidebarKeysOf(lay, clock) {
+        return allSidebarKeysOf(lay).filter(key => key !== "clock" || clock)
+    }
+    readonly property var sidebarGroupKeys: sidebarKeysOf(layout, clockShown)
+    // The stored order over all groups, the hidden clock included: unknown and
+    // repeated keys dropped, missing ones appended in the default order.
+    readonly property var sidebarFullOrder: {
         const stored = layout === 2 ? store.sidebarOrder2 : store.sidebarOrder1
+        const all = allSidebarKeysOf(layout)
         const out = []
         for (const key of (stored || "").split(","))
-            if (sidebarGroupKeys.indexOf(key) >= 0 && out.indexOf(key) < 0)
+            if (all.indexOf(key) >= 0 && out.indexOf(key) < 0)
                 out.push(key)
-        for (const key of sidebarGroupKeys)
+        for (const key of all)
             if (out.indexOf(key) < 0)
                 out.push(key)
         return out
     }
-    // Gives a group the position (0 to 5, in layout 1 to 7). Every number exists once:
-    // the group that had it takes the old position of this one.
+    // The order of the groups shown.
+    readonly property var sidebarOrder: sidebarFullOrder.filter(key => sidebarGroupKeys.indexOf(key) >= 0)
+    // Gives a group the position (0 to 5, in layout 1 to 7, one more with the clock).
+    // Every number exists once: the group that had it takes the old position of this
+    // one. A hidden clock keeps its place among the others, so it comes back there.
     function setSidebarPosition(key, position) {
         const order = sidebarOrder.slice()
         const from = order.indexOf(key)
@@ -109,8 +126,13 @@ QtObject {
             return
         order[from] = order[position]
         order[position] = key
-        const joined = order.join(",")
-        store["sidebarOrder" + layout] = joined === sidebarGroupKeys.join(",") ? "" : joined
+        let next = 0
+        const full = sidebarFullOrder.map(k => sidebarGroupKeys.indexOf(k) >= 0 ? order[next++] : k)
+        // The clock last is its default place: not stored, so the order reads as before.
+        if (full[full.length - 1] === "clock")
+            full.pop()
+        const joined = full.join(",")
+        store["sidebarOrder" + layout] = joined === sidebarKeysOf(layout, false).join(",") ? "" : joined
     }
     readonly property var hiddenModes: {
         const stored = layout === 2 ? store.hiddenModes2 : store.hiddenModes1

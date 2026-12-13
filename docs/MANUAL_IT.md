@@ -1544,8 +1544,8 @@ In **Aspetto** sceglie in alto la lingua, che cambia subito, e sotto il tema
 (scuro, chiaro o come il sistema). Tutti i numeri seguono la lingua, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
 
 In **Finestra principale** sceglie **Layout 1** o **Layout 2**. Layout 1 mette tutte le aree una sotto l'altra. Layout 2 mostra in alto, sotto la cascata, una visualizzazione e sotto i comandi; altro al paragrafo 4.5.
-Seguono **Ordine**, **Schermo intero**, **Fila di pannelli 2** e **Modi nel
-menu Modo**. Ogni layout ricorda queste quattro impostazioni per conto suo.
+Seguono **Data e ora**, **Ordine**, **Schermo intero**, **Fila di pannelli 2** e **Modi nel
+menu Modo**. Ogni layout ricorda queste impostazioni per conto suo; solo la scelta tra UTC e ora locale vale per entrambi.
 Ciò che impostate lì vale per il layout scelto in quel momento; se cambiate
 layout, cambiano anche queste impostazioni.
 
@@ -1593,6 +1593,8 @@ pannelli stanno sopra le aree. I posti stanno fissi a sinistra, l'1 in alto. Acc
 Band/Mode, 3 Ricezione, 4 VFO, 5 Audio e 6 Transmit, e nel Layout 1 in più 7
 Fila di pannelli 1 e 8 Fila di pannelli 2. L'ordine vale per Classica e per
 Gruppi.
+
+Con **Data e ora: Mostra nella colonna dei comandi** la colonna riceve un gruppo in più, **Clock**. Mostra data e ora al minuto, per esempio «2026-12-13  21:47  UTC». Sotto scegliete **UTC** o **Ora locale**. L'ora locale indica anche la differenza da UTC, per esempio «13/12/2026  22:47  UTC+1». Così nel log non finisce mai un orario sbagliato. Di fabbrica la casella non è spuntata. Se la spuntate, Clock prende prima l'ultimo posto: il 9 nel Layout 1, il 7 nel Layout 2. In Ordine portate il gruppo dove lo volete. Con *Gruppi*, Clock ha un titolo per chiuderlo come gli altri. Se togliete la spunta, StyXmtr ricorda il posto e Clock vi torna la prossima volta che lo attivate.
 
 ![Impostazioni, pagina Aspetto.](images/it/settings_display.png)
 

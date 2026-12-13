@@ -400,6 +400,7 @@ private Q_SLOTS:
     void mainWindowFooterError();
     void mainWindowSidebarGroups();
     void mainWindowSidebarOrder();
+    void mainWindowClock();
     void mainWindowAudioMixer();
     void mainWindowEqWheel();
     void mainWindowTuneButtons();

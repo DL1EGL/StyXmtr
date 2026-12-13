@@ -682,6 +682,34 @@ ApplicationWindow {
                         onActivated: index => Theme.store.layout = index + 1
                     }
                 }
+                // Date and time as the group "Clock" in the right column, between Layout
+                // and Reihenfolge (requested by the author, 13 Dec 2026): the tick per
+                // layout, the time for both. Switched on, the clock is one more place
+                // in the order, at first the last one.
+                HintRow {
+                    objectName: "clockRow"
+                    hint: qsTr("Zeigt Datum und Uhrzeit als Gruppe Clock in der Bedienspalte, auf die Minute genau. Ihren Platz wählen Sie unter Reihenfolge. UTC passt zum Logbuch, die lokale Zeit nennt den Abstand zu UTC mit, zum Beispiel UTC+1.")
+                    Label { text: qsTr("Datum und Uhrzeit"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "clockShownBox"
+                        text: qsTr("In der Bedienspalte zeigen")
+                        checked: Theme.clockShown
+                        onToggled: Theme.setClockShown(checked)
+                    }
+                    ComboBox {
+                        objectName: "clockZoneBox"
+                        implicitWidth: 200 // as wide as the other boxes of the page
+                        enabled: Theme.clockShown
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: "UTC", value: "utc" },
+                            { text: qsTr("Lokale Zeit"), value: "local" }
+                        ]
+                        currentIndex: dialog.indexIn(model, Theme.store.clockZone)
+                        onActivated: index => Theme.store.clockZone = model[index].value
+                    }
+                }
                 // Order of the groups of the right column, for Klassisch and Gruppen
                 // alike, each layout its own (requested by the author, 12 Dec 2026):
                 // in layout 1 eight places with the two panel rows, in layout 2 six. The
@@ -691,7 +719,7 @@ ApplicationWindow {
                 // (Theme.setSidebarPosition).
                 HintRow {
                     objectName: "sidebarOrderRow"
-                    hint: qsTr("Jeder Platz bekommt genau eine Gruppe, in Layout 1 acht Plätze mit den beiden Panel-Reihen, in Layout 2 sechs. Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
+                    hint: qsTr("Jeder Platz bekommt genau eine Gruppe, in Layout 1 acht Plätze mit den beiden Panel-Reihen, in Layout 2 sechs, mit Clock jeweils einer mehr. Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.")
                     Label { text: qsTr("Reihenfolge"); color: Theme.dim }
                     FontMetrics { id: orderMetrics }
                     Repeater {
@@ -699,7 +727,8 @@ ApplicationWindow {
                         readonly property var names: ({
                             instruments: qsTr("Instrumente"), bandMode: "Band/Mode", receive: qsTr("Empfang"),
                             vfo: "VFO", audio: "Audio", transmit: "Transmit",
-                            panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2")
+                            panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
+                            clock: "Clock"
                         })
                         readonly property var groups: Theme.sidebarGroupKeys.map(key => ({ key: key, text: names[key] }))
                         model: Theme.sidebarGroupKeys.length
@@ -734,7 +763,7 @@ ApplicationWindow {
                 }
                 // Full screen, each layout its own.
                 HintRow {
-                    hint: qsTr("Vollbild, Panel-Reihe 2, Reihenfolge und die Betriebsarten im Menü Mode merkt sich jedes Layout für sich. Was hier steht, gilt für das gewählte Layout.")
+                    hint: qsTr("Vollbild, Panel-Reihe 2, Reihenfolge, Clock und die Betriebsarten im Menü Mode merkt sich jedes Layout für sich. Was hier steht, gilt für das gewählte Layout.")
                     Label { text: qsTr("Vollbild"); color: Theme.dim }
                     CheckBox {
                         objectName: "fullScreenBox"

@@ -1549,8 +1549,8 @@ En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
 diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 
 En **Ventana principal** elige **Layout 1** o **Layout 2**. Layout 1 pone todas las áreas una debajo de otra. Layout 2 muestra arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5.
-Debajo vienen **Orden**, **Pantalla completa**, **Fila de paneles 2** y
-**Modos en el menú Modo**. Cada layout guarda estos cuatro por separado. Lo
+Debajo vienen **Fecha y hora**, **Orden**, **Pantalla completa**, **Fila de paneles 2** y
+**Modos en el menú Modo**. Cada layout los guarda por separado; solo la elección entre UTC y hora local vale para ambos. Lo
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
@@ -1596,6 +1596,8 @@ de paneles están encima de las áreas. Los puestos están fijos a la izquierda,
 Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio y 6 Transmit, y en Layout
 1 además 7 Fila de paneles 1 y 8 Fila de paneles 2. El orden vale para Clásica
 y para Grupos.
+
+Con **Fecha y hora: Mostrar en la columna de mando** la columna recibe un grupo más, **Clock**. Muestra la fecha y la hora al minuto, por ejemplo «2026-12-13  21:47  UTC». Debajo elige **UTC** o **Hora local**. La hora local indica además la diferencia con UTC, por ejemplo «13/12/2026  22:47  UTC+1». Así nunca llega una hora equivocada al libro de guardia. De fábrica la casilla está desmarcada. Al marcarla, Clock ocupa primero el último puesto: el 9 en Layout 1 y el 7 en Layout 2. En Orden lleva el grupo adonde lo quiera. Con *Grupos*, Clock tiene un título para plegarlo como los demás. Si quita la marca, StyXmtr recuerda el puesto y Clock vuelve allí la próxima vez que lo active.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

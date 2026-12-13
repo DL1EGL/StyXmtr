@@ -482,6 +482,7 @@ ApplicationWindow {
         property bool transmit: true
         property bool panelRow1: true
         property bool panelRow2: true
+        property bool clock: true
     }
 
     // -- Layout 2: the window grows when an area does not fit ------------------
@@ -2508,6 +2509,35 @@ ApplicationWindow {
                                 ToolTip.visible: hovered
                                 ToolTip.text: tx.available ? qsTr("Umschalten zwischen Empfang und Senden (Taste ^)")
                                                            : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
+                            }
+                        }
+                        // Clock: date and time, HH:MM in UTC or local time (Settings >
+                        // Darstellung > Hauptfenster, requested by the author, 13 Dec 2026).
+                        // Only while switched on; then a group of the order like the others.
+                        ColumnLayout {
+                            objectName: "sidebarGroup_clock"
+                            visible: Theme.clockShown
+                            Layout.row: window.groupRow("clock")
+                            Layout.column: 0
+                            Layout.fillHeight: false // only as high as its content
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop("clock")
+                            spacing: rightColumn.spacing
+                            GroupToggle {
+                                objectName: "groupClock"
+                                buttonHeight: rxTxButton.implicitHeight
+                                visible: window.grouped
+                                // 6 px to its open group, like the button rows.
+                                Layout.bottomMargin: open ? -4 : 0
+                                title: "Clock"
+                                open: sidebarGroups.clock
+                                onOpenToggled: o => sidebarGroups.clock = o
+                            }
+                            ClockDisplay {
+                                objectName: "clockDisplay"
+                                visible: window.groupShown(sidebarGroups.clock)
+                                Layout.fillWidth: true
+                                zone: Theme.store.clockZone
                             }
                         }
                         // Areas and tabs as buttons: one click expands, a second one

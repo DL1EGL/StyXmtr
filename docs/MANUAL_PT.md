@@ -1518,8 +1518,8 @@ Em **Aparência** escolhe em cima o idioma, que muda de imediato, e por baixo o
 tema (escuro, claro ou como o sistema). Todos os números seguem também o idioma, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
 
 Em **Janela principal** escolhe **Layout 1** ou **Layout 2**. O Layout 1 põe todas as áreas umas por baixo das outras. O Layout 2 mostra em cima, por baixo da cascata, uma vista e por baixo os comandos; mais no ponto 4.5.
-Seguem-se **Ordem**, **Ecrã inteiro**, **Fila de painéis 2** e **Modos no menu
-Modo**. Cada layout guarda estas quatro definições à parte. O que ajustar aí
+Seguem-se **Data e hora**, **Ordem**, **Ecrã inteiro**, **Fila de painéis 2** e **Modos no menu
+Modo**. Cada layout guarda estas definições à parte; só a escolha entre UTC e hora local vale para ambos. O que ajustar aí
 vale para o layout escolhido nesse momento; se mudar de layout, estas
 definições mudam com ele.
 
@@ -1563,6 +1563,8 @@ uma por si. No Layout 2 são seis, porque aí as filas de painéis ficam por cim
 das áreas. Os lugares ficam fixos à esquerda, o 1 em cima. Ao lado escolhe para cada lugar o grupo numa lista. Cada grupo aparece uma só vez na coluna: se escolher um grupo que já está noutro lugar, os dois grupos trocam de lugar. De fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio
 e 6 Transmit, e no Layout 1 ainda 7 Fila de painéis 1 e 8 Fila de painéis 2. A
 ordem vale para Clássica e para Grupos.
+
+Com **Data e hora: Mostrar na coluna de comando** a coluna recebe mais um grupo, **Clock**. Mostra a data e a hora ao minuto, por exemplo «2026-12-13  21:47  UTC». Por baixo escolhe **UTC** ou **Hora local**. A hora local indica também a diferença para UTC, por exemplo «13/12/2026  22:47  UTC+1». Assim nunca entra uma hora errada no logbook. De fábrica a caixa está desmarcada. Ao marcá-la, Clock fica primeiro no último lugar: o 9 no Layout 1 e o 7 no Layout 2. Em Ordem leva o grupo para onde quiser. Com *Grupos*, Clock tem um título para o fechar como os outros. Se tirar a marca, o StyXmtr lembra-se do lugar e Clock volta para lá da próxima vez que o ligar.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

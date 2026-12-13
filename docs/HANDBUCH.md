@@ -1546,8 +1546,8 @@ darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache ric
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
 die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 stehen alle Bereiche untereinander. Layout 2 zeigt oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5.
-Darunter folgen **Reihenfolge**, **Vollbild**, **Panel-Reihe 2** und
-**Betriebsarten im Menü Mode**. Diese vier merkt sich jedes Layout für sich.
+Darunter folgen **Datum und Uhrzeit**, **Reihenfolge**, **Vollbild**, **Panel-Reihe 2** und
+**Betriebsarten im Menü Mode**. Diese merkt sich jedes Layout für sich, nur die Wahl zwischen UTC und lokaler Zeit gilt für beide.
 Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das
 Layout, wechseln auch diese Einstellungen.
 
@@ -1595,6 +1595,8 @@ dort stehen die Panel-Reihen über den Bereichen. Links stehen fest die Plätze,
 gilt 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit, in
 Layout 1 dazu 7 Panel-Reihe 1 und 8 Panel-Reihe 2. Die Reihenfolge gilt für
 Klassisch und für Gruppen.
+
+Mit **Datum und Uhrzeit: In der Bedienspalte zeigen** bekommt die Spalte eine weitere Gruppe, **Clock**. Sie zeigt Datum und Uhrzeit auf die Minute genau, etwa „2026-12-13  21:47  UTC“. Darunter wählen Sie **UTC** oder **Lokale Zeit**. Die lokale Zeit nennt den Abstand zu UTC mit, zum Beispiel „13.12.2026  22:47  UTC+1“. So landet im Log keine falsche Zeit. Ab Werk ist der Haken aus. Setzen Sie ihn, steht Clock zuerst auf dem letzten Platz, in Layout 1 auf Platz 9, in Layout 2 auf Platz 7. Unter Reihenfolge holen Sie die Gruppe dahin, wo Sie sie haben wollen. Bei *Gruppen* hat Clock wie die anderen eine Überschrift zum Zuklappen. Nehmen Sie den Haken wieder weg, merkt sich StyXmtr den Platz, und Clock kehrt beim nächsten Einschalten dorthin zurück.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

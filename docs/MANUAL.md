@@ -1504,8 +1504,8 @@ Under **Appearance** you first choose the language, which changes immediately,
 and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 
 Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks all areas one below the other. Layout 2 shows one display at the top below the waterfall and the controls below it; section 4.5 has more.
-Below it come **Order**, **Full screen**, **Panel row 2** and **Modes in the
-Mode menu**. Each layout keeps these four for itself. What you set there
+Below it come **Date and time**, **Order**, **Full screen**, **Panel row 2** and **Modes in the
+Mode menu**. Each layout keeps these for itself; only the choice between UTC and local time applies to both. What you set there
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
@@ -1548,6 +1548,8 @@ own. Layout 2 has six, since there the panel rows sit above the areas. The place
 The default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6
 Transmit, and in Layout 1 also 7 Panel row 1 and 8 Panel row 2. The order
 applies to Classic and to Groups.
+
+**Date and time: Show in the control column** adds one more group to the column, **Clock**. It shows date and time to the minute, for example "2026-12-13  21:47  UTC". Below it you choose **UTC** or **Local time**. Local time also shows the offset to UTC, for example "12/13/2026  22:47  UTC+1", so the wrong time never ends up in your log. The tick is off by default. When you set it, Clock first takes the last place, place 9 in Layout 1 and place 7 in Layout 2. Under Order you move the group to where you want it. With *Groups*, Clock gets a heading to fold it away like the others. If you clear the tick, StyXmtr remembers the place, and Clock returns there the next time you switch it on.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

@@ -1604,8 +1604,8 @@ Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
 en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 
 Sous **Fenêtre principale**, vous choisissez **Layout 1** ou **Layout 2**. Layout 1 empile toutes les zones les unes sous les autres. Layout 2 montre en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5.
-Suivent **Ordre**, **Plein écran**, **Rangée de panneaux 2** et **Modes dans
-le menu Mode**. Chaque layout garde ces quatre réglages pour lui. Ce que vous
+Suivent **Date et heure**, **Ordre**, **Plein écran**, **Rangée de panneaux 2** et **Modes dans
+le menu Mode**. Chaque layout garde ces réglages pour lui ; seul le choix entre UTC et heure locale vaut pour les deux. Ce que vous
 y réglez vaut pour le layout choisi à ce moment ; si vous changez de layout,
 ces réglages changent avec lui.
 
@@ -1654,6 +1654,8 @@ rangées de panneaux s'y trouvent au-dessus des zones. Les places sont fixes à 
 En sortie d'usine : 1 Instruments, 2 Band/Mode, 3 Réception, 4 VFO, 5 Audio et
 6 Transmit, et dans Layout 1 en plus 7 Rangée de panneaux 1 et 8 Rangée de
 panneaux 2. L'ordre vaut pour Classique et pour Groupes.
+
+Avec **Date et heure : Afficher dans la colonne de commande**, la colonne reçoit un groupe de plus, **Clock**. Il affiche la date et l'heure à la minute près, par exemple « 2026-12-13  21:47  UTC ». En dessous, vous choisissez **UTC** ou **Heure locale**. L'heure locale indique aussi l'écart avec UTC, par exemple « 13/12/2026  22:47  UTC+1 ». Ainsi, aucune heure fausse n'arrive dans le carnet de trafic. En sortie d'usine, la case est décochée. Si vous la cochez, Clock prend d'abord la dernière place : la 9 dans Layout 1, la 7 dans Layout 2. Sous Ordre, vous placez le groupe où vous le voulez. Avec *Groupes*, Clock a un titre pour le replier comme les autres. Si vous décochez la case, StyXmtr retient la place, et Clock y revient la prochaine fois que vous l'activez.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

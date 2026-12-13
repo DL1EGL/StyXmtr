@@ -1,4 +1,5 @@
 // tst_app: The main window: loads without warnings, and its controls work.
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -6,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
+#include <QTimeZone>
 #include "tst_app.h"
 #include "app/console.h"
 #include "app/foot_switch.h"
@@ -2367,6 +2369,126 @@ void TstApp::mainWindowSidebarOrder() {
     QTRY_VERIFY(std::abs(bottom(QStringLiteral("rxTxButton")) - pttBottom) <= 0.5);
 }
 
+// Date and time as the group "Clock" (requested by the author, 13 Dec 2026): off by
+// default, then one more place in the order, at first the last; the tick per layout;
+// a hidden clock comes back to its place; HH:MM in UTC or local time.
+void TstApp::mainWindowClock() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    const auto item = [&](const QString& name) { return findItem(window->contentItem(), name); };
+    const auto order = [&] { return theme->property("sidebarOrder").toStringList(); };
+    const auto setPosition = [&](const char* key, int position) {
+        QVERIFY(QMetaObject::invokeMethod(theme, "setSidebarPosition", Q_ARG(QVariant, QString::fromLatin1(key)),
+                                          Q_ARG(QVariant, position)));
+    };
+    const auto top = [&](const QString& name) { return item(name)->mapToScene(QPointF(0, 0)).y(); };
+    const auto bottom = [&](const QString& name) {
+        QQuickItem* i = item(name);
+        return i->mapToScene(QPointF(0, i->height())).y();
+    };
+    QCOMPARE(theme->property("layout").toInt(), 1);
+    QCOMPARE(store->property("sidebarOrder1").toString(), QString());
+    QCOMPARE(store->property("clockShown1").toBool(), false);
+    QCOMPARE(store->property("clockZone").toString(), QStringLiteral("utc"));
+    QQuickItem* group = item(QStringLiteral("sidebarGroup_clock"));
+    QVERIFY(group != nullptr);
+    QVERIFY(!group->isVisible());
+    QCOMPARE(order().size(), 8);
+    QVERIFY(!order().contains(QStringLiteral("clock")));
+
+    // On: the last of nine places, below Panel-Reihe 2; nothing stored for that.
+    QVERIFY(QMetaObject::invokeMethod(theme, "setClockShown", Q_ARG(QVariant, true)));
+    QVERIFY(store->property("clockShown1").toBool());
+    QCOMPARE(order().size(), 9);
+    QCOMPARE(order().last(), QStringLiteral("clock"));
+    QTRY_VERIFY(group->isVisible());
+    QTRY_VERIFY(top(QStringLiteral("sidebarGroup_clock")) >= bottom(QStringLiteral("panelRow2")) - 0.5);
+    QCOMPARE(store->property("sidebarOrder1").toString(), QString());
+
+    // HH:MM, in UTC as ISO date, locally with the offset to UTC.
+    QQuickItem* display = item(QStringLiteral("clockDisplay"));
+    QVERIFY(display != nullptr);
+    QTRY_VERIFY(display->isVisible());
+    const QRegularExpression utc(QStringLiteral(R"(^\d{4}-\d{2}-\d{2}  \d{2}:\d{2}  UTC$)"));
+    QVERIFY2(utc.match(display->property("text").toString()).hasMatch(),
+             qPrintable(display->property("text").toString()));
+    const QDateTime fixed(QDate(2026, 12, 13), QTime(21, 47, 5), QTimeZone::UTC);
+    QVERIFY(display->setProperty("fixedTime", QVariant::fromValue(fixed)));
+    QCOMPARE(display->property("text").toString(), QStringLiteral("2026-12-13  21:47  UTC"));
+    QVERIFY(store->setProperty("clockZone", QStringLiteral("local")));
+    {
+        const QDateTime local = fixed.toLocalTime();
+        const QString text = display->property("text").toString();
+        QVERIFY2(text.contains(local.toString(QStringLiteral("HH:mm"))), qPrintable(text));
+        QVERIFY2(text.contains(QString::number(local.date().year())), qPrintable(text));
+        const int offset = local.offsetFromUtc();
+        QString zone = QStringLiteral("UTC");
+        if (offset != 0) {
+            const int abs = std::abs(offset) / 60;
+            zone += (offset < 0 ? QStringLiteral("-") : QStringLiteral("+")) + QString::number(abs / 60);
+            if (abs % 60)
+                zone += QStringLiteral(":%1").arg(abs % 60, 2, 10, QLatin1Char('0'));
+        }
+        QVERIFY2(text.endsWith(QStringLiteral("  ") + zone), qPrintable(text));
+    }
+    QVERIFY(store->setProperty("clockZone", QStringLiteral("utc")));
+    QVERIFY(display->setProperty("fixedTime", QVariant()));
+    QTRY_VERIFY(utc.match(display->property("text").toString()).hasMatch());
+
+    // Clock on place 1: it starts where the instruments did, Instrumente takes place 9.
+    const qreal instrumentsTop = top(QStringLiteral("instruments"));
+    setPosition("clock", 0);
+    QCOMPARE(order().first(), QStringLiteral("clock"));
+    QCOMPARE(order().last(), QStringLiteral("instruments"));
+    QCOMPARE(store->property("sidebarOrder1").toString(),
+             QStringLiteral("clock,bandMode,receive,vfo,audio,transmit,panelRow1,panelRow2,instruments"));
+    QTRY_VERIFY2(std::abs(top(QStringLiteral("clockDisplay")) - instrumentsTop) <= 1.0,
+                 qPrintable(QStringLiteral("%1 %2").arg(top(QStringLiteral("clockDisplay"))).arg(instrumentsTop)));
+    // Gruppen: a header "Clock" that folds the display.
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+    QQuickItem* toggle = item(QStringLiteral("groupClock"));
+    QTRY_VERIFY(toggle->isVisible());
+    QVERIFY(toggle->property("text").toString().endsWith(QStringLiteral("Clock")));
+    QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+    QTRY_VERIFY(!display->isVisible());
+    QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+    QTRY_VERIFY(display->isVisible());
+    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
+
+    // Off: eight places again, a swap meanwhile keeps the clock's place 1.
+    QVERIFY(QMetaObject::invokeMethod(theme, "setClockShown", Q_ARG(QVariant, false)));
+    QTRY_VERIFY(!group->isVisible());
+    QCOMPARE(order().size(), 8);
+    setPosition("audio", 0);
+    QCOMPARE(store->property("sidebarOrder1").toString(),
+             QStringLiteral("clock,audio,receive,vfo,bandMode,transmit,panelRow1,panelRow2,instruments"));
+    QVERIFY(QMetaObject::invokeMethod(theme, "setClockShown", Q_ARG(QVariant, true)));
+    QCOMPARE(order().first(), QStringLiteral("clock"));
+    QCOMPARE(order().at(1), QStringLiteral("audio"));
+
+    // The tick is the layout's own: layout 2 shows no clock.
+    QVERIFY(store->setProperty("layout", 2));
+    QTRY_COMPARE(theme->property("layout").toInt(), 2);
+    QVERIFY(!theme->property("clockShown").toBool());
+    QCOMPARE(order().size(), 6);
+    QTRY_VERIFY(!group->isVisible());
+    QVERIFY(store->setProperty("layout", 1));
+    QTRY_COMPARE(theme->property("layout").toInt(), 1);
+    QTRY_VERIFY(group->isVisible());
+
+    // Back to the default.
+    QVERIFY(QMetaObject::invokeMethod(theme, "setClockShown", Q_ARG(QVariant, false)));
+    QVERIFY(store->setProperty("sidebarOrder1", QString()));
+    QTRY_VERIFY(!group->isVisible());
+    QCOMPARE(order().size(), 8);
+}
+
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons
 // under AF Mute / Mic Mute. Locked without transmitting.
 void TstApp::mainWindowAudioMixer() {
@@ -3470,7 +3592,31 @@ void TstApp::mainWindowSettingsTrxControl() {
                     return findItem(page, QString::fromLatin1(name))->mapToScene(QPointF(0, 0)).y();
                 };
                 QVERIFY(yOf("mainWindowHeading") < yOf("layoutBox"));
-                QVERIFY(yOf("layoutBox") < yOf("sidebarOrder_1"));
+                QVERIFY(yOf("layoutBox") < yOf("clockShownBox"));
+                QVERIFY(yOf("clockShownBox") < yOf("clockZoneBox"));
+                QVERIFY(yOf("clockZoneBox") < yOf("sidebarOrder_1"));
+                // Datum und Uhrzeit: off by default, the time only to choose when on.
+                {
+                    QQuickItem* shown = findItem(page, QStringLiteral("clockShownBox"));
+                    QQuickItem* zone = findItem(page, QStringLiteral("clockZoneBox"));
+                    QCOMPARE(shown->property("checked").toBool(), false);
+                    QCOMPARE(zone->property("enabled").toBool(), false);
+                    QCOMPARE(qRound(zone->width()), 200);
+                    QCOMPARE(zone->property("currentValue").toString(), QStringLiteral("utc"));
+                    QVERIFY(QMetaObject::invokeMethod(shown, "toggle"));
+                    QVERIFY(QMetaObject::invokeMethod(shown, "toggled"));
+                    QVERIFY(store->property("clockShown1").toBool());
+                    QTRY_VERIFY(zone->property("enabled").toBool());
+                    QTRY_VERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) != nullptr);
+                    QCOMPARE(findItem(page, QStringLiteral("sidebarOrder_9"))->property("currentValue").toString(),
+                             QStringLiteral("clock"));
+                    QVERIFY(QMetaObject::invokeMethod(zone, "activated", Q_ARG(int, 1)));
+                    QCOMPARE(store->property("clockZone").toString(), QStringLiteral("local"));
+                    QVERIFY(store->setProperty("clockZone", QStringLiteral("utc")));
+                    QVERIFY(store->setProperty("clockShown1", false));
+                    QTRY_VERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
+                    QCOMPARE(store->property("sidebarOrder1").toString(), QString());
+                }
                 QVERIFY(yOf("sidebarOrder_8") < yOf("fullScreenBox"));
                 QVERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
                 QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));

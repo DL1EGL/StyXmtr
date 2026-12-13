@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Gruppe „Clock“ in der Bedienspalte
+
+- **Was**: Neue Gruppe „Clock“ mit Datum und Uhrzeit auf die Minute, eine Zeile in `text`, 12 px, `Fonts.mono` (Ziffern fester Breite). UTC als ISO-Datum mit „UTC“, lokale Zeit im Datumsformat der Sprache mit dem Abstand zu UTC („UTC+1“). Unter Settings > Darstellung > Hauptfenster neue Zeile „Datum und Uhrzeit“ zwischen „Layout“ und „Reihenfolge“: Haken „In der Bedienspalte zeigen“ (je Layout, ab Werk aus) und Auswahl UTC / Lokale Zeit (200 px, für beide Layouts, nur bei gesetztem Haken wählbar). Eingeschaltet ist Clock ein weiterer Platz der Reihenfolge (Layout 1 neun, Layout 2 sieben), zuerst der letzte; in „Gruppen“ mit GroupToggle, in „Klassisch“ ohne Überschrift, Abstände aus `groupTop` wie bei den anderen Gruppen. Ausgeschaltet behält die gespeicherte Reihenfolge ihren Platz. Neue Komponente K11b ClockDisplay.
+- **Warum**: Wunsch des Nutzers: Uhrzeit fürs Logbuch im Blick, frei platzierbar, wahlweise UTC oder lokal. Name „Clock“ englisch wie Band/Mode und Transmit, nur HH:MM, kein Umschalten per Klick (Entscheidung des Nutzers). Vorhandene Größen und Farben, kein neues Token.
+
 ## 12.12.2026: Farbschemata StyXmtr Def#1 bis Def#3 statt Default und Heat
 
 - **Was**: Eingebaut sind jetzt „StyXmtr Def#1“, „StyXmtr Def#2“, „StyXmtr Def#3“ und „Spectravue“. Die drei Def#-Schemata haben die Farbkarte von PlutoTRX (wie bisher Default) und die Kurve in deren Gelb bei 0,75 (`#e8c83c`, neue Tokens `scopeCurveDef`, `plotCurveDef`, `plotAreaDef`). Sie unterscheiden sich nur in der Fläche unter dem Spektrum: Def#1 nur Linie, Def#2 gleichmäßig, Def#3 Verlauf. Def#1 gilt ab Werk und für jede unbekannte Wahl. „StyXmtr Default“ und „StyXmtr Heat“ sind entfernt, ebenso die Heat-Tokens (`scopeCurveHeat`, `plotCurveHeat`, `plotAreaHeat`, `waterfallStopsHeat`, `waterfallLutHeat161`) und die mitgelieferten Dateien „StyXmtr #1“ und „StyXmtr #2“, Kopien der beiden. `scopeCurve`, `plotCurve` und `plotArea` bleiben als Tokens: LogRunner zeichnet sein Spektrum in `scopeCurve`.
