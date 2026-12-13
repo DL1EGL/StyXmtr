@@ -2569,7 +2569,22 @@ void TstApp::mainWindowSidebarToggle() {
         QQuickItem* vfoA = item("vfoA");
         QVERIFY(vfoA != nullptr);
         QCOMPARE(qRound(toggle->width()), 31);
-        QCOMPARE(qRound(toggle->height()), qRound(std::min(vfoA->height(), strip->height() - 8)));
+        QCOMPARE(qRound(toggle->height()), qRound(vfoA->height()));
+        // Whole also with one row of spots: the strip grows to fit it.
+        QObject* store =
+            mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")->property("store").value<QObject*>();
+        QVERIFY(store != nullptr);
+        const int rowsWas = store->property("spotRows").toInt();
+        for (const int rows : {1, 2}) {
+            store->setProperty("spotRows", rows);
+            QTRY_VERIFY2(strip->height() >= 8 + toggle->height(),
+                         qPrintable(QStringLiteral("%1 rows: strip %2, button %3")
+                                        .arg(rows)
+                                        .arg(strip->height())
+                                        .arg(toggle->height())));
+            QCOMPARE(qRound(toggle->height()), qRound(vfoA->height()));
+        }
+        store->setProperty("spotRows", rowsWas);
         const QFont toggleFont = toggle->property("font").value<QFont>();
         const QFont buttonFont = vfoA->property("font").value<QFont>();
         QCOMPARE(toggleFont.family(), buttonFont.family());

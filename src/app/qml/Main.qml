@@ -1102,12 +1102,13 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             rightReserve: sidebarToggle.width + 4
                             rightReserveHeight: sidebarToggle.anchors.topMargin + sidebarToggle.height
+                            minimumHeight: sidebarToggle.anchors.topMargin + sidebarToggle.implicitHeight
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
                             // At the top right above the band scope, in the top row of the strip.
                             // A normal button like those of the column (requested by the author,
                             // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
-                            // at most as high as the strip.
+                            // always whole: with one row of spots the strip grows to fit it.
                             Button {
                                 id: sidebarToggle
                                 objectName: "sidebarToggle"
@@ -1119,7 +1120,7 @@ ApplicationWindow {
                                 // Folded and shown: its right edge on the right edge of the band
                                 // scope, which is the right end of the strip (same column, same width).
                                 width: 31
-                                height: Math.min(implicitHeight, spotStrip.height - anchors.topMargin)
+                                height: implicitHeight
                                 padding: 0
                                 leftPadding: 0
                                 rightPadding: 0

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Klapptaste ganz zu sehen bei einer Zeile DX-Spots
+
+- **Was**: Der Spot-Streifen ist mindestens so hoch wie Abstand oben (8) plus Höhe der Klapptaste (`SpotStrip.minimumHeight`). Bei einer Zeile DX-Spots wächst er dadurch, die Klapptaste steht ganz da; die Zeile bleibt unten über dem Wasserfall, der zusätzliche Platz liegt darüber. Bei zwei und mehr Zeilen ändert sich nichts. DESIGN.md K11c.
+- **Warum**: Meldung des Nutzers. Mit einer Zeile war die Taste auf die Höhe des Streifens gekürzt und zum Teil verdeckt.
+
 ## 13.12.2026: Hinweis auf Tune-PWR neben QTOC
 
 - **Was**: Vor einem Lauf steht in der Zeile neben QTOC in `dim` „Vor QTOC die Tune-PWR stark zurücknehmen, sonst verzerrt das Messsignal.“ (`txCalibrationStatus`). Eine zweizeilige Zeile steht jetzt mittig zur Taste: bis 3 px nach oben versetzt (die Hälfte des Abstands zur Überschrift), mehr Zeilen wachsen nach unten.

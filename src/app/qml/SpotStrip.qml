@@ -28,10 +28,14 @@ Item {
     // column covers (Main.qml sidebarToggle, 13 Dec 2026): width and height from the top.
     property real rightReserve: 0
     property real rightReserveHeight: rowHeight
+    // At least this high, so that the fold button stands whole even with one
+    // row (requested by the author, 13 Dec 2026); the rows stay at the bottom,
+    // above the waterfall, the extra room goes above them.
+    property real minimumHeight: 0
     signal tune(real hz)
     signal markChosen(string key, real hz)
 
-    implicitHeight: rows * rowHeight + bottomGap
+    implicitHeight: Math.max(rows * rowHeight + bottomGap, minimumHeight)
 
     // FontMetrics only computes (TextMetrics would have written inside the binding: loop).
     FontMetrics {
@@ -101,7 +105,7 @@ Item {
             x: Math.max(0, Math.min(root.width - width - (y < root.rightReserveHeight ? root.rightReserve : 0),
                                     modelData.labelAt - width / 2))
             // The lowest row fills first.
-            y: (root.rows - 1 - modelData.row) * root.rowHeight
+            y: root.height - root.bottomGap - (modelData.row + 1) * root.rowHeight
             objectName: modelData.memory ? "memoryLabel" : modelData.mark ? "markLabel" : "spotLabel"
             text: modelData.text
             color: modelData.memory ? Theme.accent : modelData.mark ? Theme.good : Theme.text
