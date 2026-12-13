@@ -206,13 +206,13 @@ fs::path fromUtf8(const std::string& s) {
     return fs::path(std::u8string(reinterpret_cast<const char8_t*>(s.data()), s.size()));
 }
 
+} // namespace
+
 int defaultThreads() {
     const unsigned cores = std::thread::hardware_concurrency();
     // Leave one core to the receive chain and the user interface.
     return std::clamp(int(cores) - 1, 1, 8);
 }
-
-} // namespace
 
 bool available() {
     return loaded().ok;

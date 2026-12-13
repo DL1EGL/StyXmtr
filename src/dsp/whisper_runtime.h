@@ -35,6 +35,9 @@ std::string version();
 // Folders with models during development (empty if none was compiled in).
 std::vector<std::string> developmentModelDirs();
 
+// Threads when none are given: the cores less one, at most 8.
+int defaultThreads();
+
 struct EngineOptions {
     std::string modelPath;
     int threads = 0;   // 0 = chosen from the number of cores

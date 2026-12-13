@@ -4,8 +4,10 @@
 // speaker, after the receive chain with OM-LSA), brought from 48 to 16 kHz and
 // cut at speech pauses (dsp/transcription.h). Each section goes through Whisper
 // (dsp/whisper_runtime.h) and arrives as a line with time, frequency and language.
-// Spelled callsigns are written as such (dsp/spoken_calls.h). With saveText every
-// line also goes into a text file in the recording folder, one file per start.
+// Spelled callsigns are written as such (dsp/spoken_calls.h). With translate each
+// section is also translated into German or English (dsp/translation.h), in the
+// same thread right after the recognition. With saveText every line also goes
+// into a text file in the recording folder, one file per start.
 //
 // The own transmission is not transcribed: while PTT is pressed and for
 // kAfterTxS afterwards nothing goes in, so that the echo from the satellite stays
@@ -42,12 +44,13 @@ namespace styxmtr::app {
 
 // The text file of Save text: created at the first line, in the given folder,
 // named like a recording (yyyyMMdd_HHmmssUTC_<kHz>kHz.txt). One line per section:
-// UTC, frequency in kHz, language, text.
+// UTC, frequency in kHz, language, text; a translation in the line below, under
+// the text, with its language.
 class TranscriptFile {
 public:
     // Empty on success, else why not.
     QString write(const QString& folder, const QDateTime& utc, double frequencyHz, const QString& language,
-                  const QString& text);
+                  const QString& text, const QString& translationLanguage = {}, const QString& translation = {});
     void close();
     bool open() const { return file_ != nullptr; }
     QString path() const { return file_ ? file_->fileName() : QString(); }
@@ -64,7 +67,8 @@ class Transcriber : public QObject {
     // running, loading, error, model, language (detected or fixed), rtf, droppedS,
     // available, reason, textFile (name of the file being written, or empty)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
-    // Each line: utc ("HH:mm"), frequencyHz, language, text, callsigns, cut (repeats shortened)
+    // Each line: utc ("HH:mm"), frequencyHz, language, text, callsigns, cut (repeats
+    // shortened), translation and translationLanguage (empty when not translated)
     Q_PROPERTY(QVariantList lines READ lines NOTIFY linesChanged)
     // "turbo" or "small"
     Q_PROPERTY(QString model READ model WRITE setModel NOTIFY settingsChanged)
@@ -72,6 +76,8 @@ class Transcriber : public QObject {
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY settingsChanged)
     // Every line also into <recording folder>/yyyyMMdd_HHmmssUTC_<kHz>kHz.txt
     Q_PROPERTY(bool saveText READ saveText WRITE setSaveText NOTIFY settingsChanged)
+    // "off", "de" or "en": the language the text is translated into
+    Q_PROPERTY(QString translate READ translate WRITE setTranslate NOTIFY settingsChanged)
 
 public:
     static constexpr int kFeedRateHz = 48'000;
@@ -107,6 +113,8 @@ public:
     void setLanguage(const QString& language);
     bool saveText() const { return saveText_; }
     void setSaveText(bool on);
+    QString translate() const { return translate_; }
+    void setTranslate(const QString& target);
     bool running() const { return running_; }
     // A recognised section into the list (and the text file); the worker thread
     // delivers through this, tests too. Same keys as in lines.
@@ -119,6 +127,9 @@ public:
     static QString defaultModel();
     // Full path of a model file in the folders, empty if not found.
     QString findModel(const QString& fileName) const;
+    // Where the translation models are looked for: opus-mt/ in each model folder,
+    // then the development folder.
+    QStringList translationFolders() const;
 
 public Q_SLOTS:
     void start();
@@ -133,7 +144,7 @@ Q_SIGNALS:
     void settingsChanged();
 
 private:
-    void work(QString modelPath, QString detectorPath, std::string language);
+    void work(QString modelPath, QString detectorPath, std::string language, QStringList translationFolders);
     void setFailed(const QString& reason);
     void poll();
 
@@ -144,6 +155,7 @@ private:
     QString model_ = defaultModel();
     QString language_ = QStringLiteral("auto");
     bool saveText_ = false;
+    QString translate_ = QStringLiteral("off");
 
     std::atomic<bool> running_{false};
     std::atomic<bool> loading_{false};
@@ -160,6 +172,8 @@ private:
     std::size_t queuedBytes_ = 0;   // under mutex_
     bool stopWanted_ = false;       // under mutex_
     std::string detected_;          // under mutex_: language of the last section
+    std::string target_;            // under mutex_: translate into, empty = off
+    std::string translationNote_;   // under mutex_: why the last translation failed
     QString error_;                 // event loop
     std::thread worker_;
 

@@ -18,6 +18,7 @@
 #include "base/threads.h"
 #include "dsp/resample.h"
 #include "dsp/transcription.h"
+#include "dsp/translation.h"
 #include "dsp/whisper_runtime.h"
 
 namespace styxmtr::app {
@@ -34,7 +35,7 @@ std::int64_t nowMs() {
 } // namespace
 
 QString TranscriptFile::write(const QString& folder, const QDateTime& utc, double frequencyHz, const QString& language,
-                              const QString& text) {
+                              const QString& text, const QString& translationLanguage, const QString& translation) {
     if (!file_) {
         if (folder.isEmpty() || !QDir().mkpath(folder)) {
             return QStringLiteral("Ordner für die Textdatei nicht anzulegen: %1").arg(folder);
@@ -47,10 +48,17 @@ QString TranscriptFile::write(const QString& folder, const QDateTime& utc, doubl
         file_ = std::move(file);
         log::info(kLog, "Text in " + file_->fileName().toStdString());
     }
-    const QString row = QStringLiteral("%1  %2 kHz  %3  %4\n")
-                            .arg(utc.toUTC().toString(QStringLiteral("HH:mm:ss")))
-                            .arg(frequencyHz / 1000.0, 0, 'f', 2)
-                            .arg(language.toUpper(), text);
+    const QString head = QStringLiteral("%1  %2 kHz  %3  ")
+                             .arg(utc.toUTC().toString(QStringLiteral("HH:mm:ss")))
+                             .arg(frequencyHz / 1000.0, 0, 'f', 2)
+                             .arg(language.toUpper());
+    QString row = head + text + QLatin1Char('\n');
+    if (!translation.isEmpty()) {
+        // Under the text, with the language where the language of the text stands.
+        const QString lead = head.left(head.size() - language.size() - 2);
+        row += QString(lead.size(), QLatin1Char(' ')) + translationLanguage.toUpper() + QStringLiteral("  ") +
+               translation + QLatin1Char('\n');
+    }
     file_->write(row.toUtf8());
     file_->flush(); // a crash must not cost what was written
     return {};
@@ -132,6 +140,35 @@ void Transcriber::setLanguage(const QString& language) {
     }
 }
 
+void Transcriber::setTranslate(const QString& target) {
+    const QString wanted = target == QLatin1String("de") || target == QLatin1String("en") ? target
+                                                                                          : QStringLiteral("off");
+    if (wanted == translate_) {
+        return;
+    }
+    translate_ = wanted;
+    {
+        std::lock_guard lock(mutex_); // the worker takes it from the next section on
+        target_ = wanted == QLatin1String("off") ? std::string() : wanted.toStdString();
+        translationNote_.clear();
+    }
+    Q_EMIT settingsChanged();
+    Q_EMIT stateChanged();
+}
+
+QStringList Transcriber::translationFolders() const {
+    QStringList folders;
+    for (const QString& folder : modelFolders_) {
+        folders << QDir(folder).filePath(QStringLiteral("opus-mt"));
+    }
+    if (withDevelopment_) {
+        for (const std::string& dir : dsp::translation::developmentModelDirs()) {
+            folders << QString::fromStdString(dir);
+        }
+    }
+    return folders;
+}
+
 void Transcriber::setSaveText(bool on) {
     if (on == saveText_) {
         return;
@@ -191,6 +228,7 @@ void Transcriber::start() {
         queuedBytes_ = 0;
         stopWanted_ = false;
         detected_.clear();
+        translationNote_.clear();
     }
     computeS_ = 0.0;
     audioS_ = 0.0;
@@ -200,7 +238,8 @@ void Transcriber::start() {
     }
     running_ = true;
     loading_ = true;
-    worker_ = std::thread(&Transcriber::work, this, modelPath, detectorPath, language_.toStdString());
+    worker_ = std::thread(&Transcriber::work, this, modelPath, detectorPath, language_.toStdString(),
+                          translationFolders());
     Q_EMIT stateChanged();
 }
 
@@ -235,6 +274,11 @@ void Transcriber::copyToClipboard() const {
                         QLocale().toString(line.value(QStringLiteral("frequencyHz")).toDouble() / 1000.0, 'f', 1),
                         line.value(QStringLiteral("language")).toString().toUpper(),
                         line.value(QStringLiteral("text")).toString());
+        const QString translation = line.value(QStringLiteral("translation")).toString();
+        if (!translation.isEmpty()) {
+            all += QStringLiteral("    %1  %2\n")
+                       .arg(line.value(QStringLiteral("translationLanguage")).toString().toUpper(), translation);
+        }
     }
     QGuiApplication::clipboard()->setText(all);
 }
@@ -264,6 +308,7 @@ QVariantMap Transcriber::state() const {
         std::lock_guard lock(mutex_);
         out[QStringLiteral("language")] = language_ == QLatin1String("auto") ? QString::fromStdString(detected_)
                                                                              : language_;
+        out[QStringLiteral("translationNote")] = QString::fromStdString(translationNote_);
     }
     const double audio = audioS_;
     out[QStringLiteral("rtf")] = audio > 0.0 ? double(computeS_) / audio : 0.0;
@@ -280,10 +325,11 @@ void Transcriber::addLine(const QVariantMap& line) {
         lines_.removeFirst();
     }
     if (saveText_) {
-        const QString why = text_.write(folder_ ? folder_() : QString(), QDateTime::currentDateTimeUtc(),
-                                        line.value(QStringLiteral("frequencyHz")).toDouble(),
-                                        line.value(QStringLiteral("language")).toString(),
-                                        line.value(QStringLiteral("text")).toString());
+        const QString why = text_.write(
+            folder_ ? folder_() : QString(), QDateTime::currentDateTimeUtc(),
+            line.value(QStringLiteral("frequencyHz")).toDouble(), line.value(QStringLiteral("language")).toString(),
+            line.value(QStringLiteral("text")).toString(), line.value(QStringLiteral("translationLanguage")).toString(),
+            line.value(QStringLiteral("translation")).toString());
         if (!why.isEmpty()) {
             setSaveText(false);
             setFailed(why);
@@ -293,7 +339,7 @@ void Transcriber::addLine(const QVariantMap& line) {
     Q_EMIT stateChanged();
 }
 
-void Transcriber::work(QString modelPath, QString detectorPath, std::string language) {
+void Transcriber::work(QString modelPath, QString detectorPath, std::string language, QStringList translationFolders) {
     threads::nameCurrentThread("plutotrx-transcribe");
     std::unique_ptr<dsp::whisper::WhisperEngine> engine;
     std::unique_ptr<dsp::whisper::SileroDetector> detector;
@@ -316,13 +362,36 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
     loading_ = false;
     log::info(kLog, "Transkription läuft mit " + modelPath.toStdString());
 
-    auto sink = [this](const dsp::transcription::Section& section) {
-        computeS_ = computeS_ + section.computeS;
-        audioS_ = audioS_ + section.lengthS;
+    // The translation models load when a pair is first needed and stay.
+    std::vector<std::string> folders;
+    for (const QString& folder : translationFolders) {
+        folders.push_back(folder.toStdString());
+    }
+    dsp::translation::Translator translator(folders, dsp::whisper::defaultThreads());
+
+    auto sink = [this, &translator](const dsp::transcription::Section& section) {
+        std::string target;
         {
             std::lock_guard lock(mutex_);
             detected_ = section.language;
+            target = target_;
         }
+        QString translation;
+        double translateS = 0.0;
+        if (!target.empty() && !section.language.empty() && section.language != target) {
+            const auto t0 = std::chrono::steady_clock::now();
+            std::string why;
+            // NFKC as the tokenizer of the models expects it ("½", full-width letters).
+            const std::string source =
+                QString::fromStdString(section.text).normalized(QString::NormalizationForm_KC).toStdString();
+            translation = QString::fromStdString(translator.translate(source, section.language, target, &why));
+            translateS = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+            std::lock_guard lock(mutex_);
+            translationNote_ = why;
+        }
+        // The speed counts the translation in: it runs in the same thread.
+        computeS_ = computeS_ + section.computeS + translateS;
+        audioS_ = audioS_ + section.lengthS;
         QVariantMap line;
         line[QStringLiteral("utc")] = QDateTime::currentDateTimeUtc().toString(QStringLiteral("HH:mm"));
         line[QStringLiteral("frequencyHz")] = section.frequencyHz;
@@ -334,6 +403,9 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
             calls << QString::fromStdString(call);
         }
         line[QStringLiteral("callsigns")] = calls;
+        line[QStringLiteral("translation")] = translation;
+        line[QStringLiteral("translationLanguage")] = translation.isEmpty() ? QString()
+                                                                            : QString::fromStdString(target);
         QMetaObject::invokeMethod(
             this,
             [this, line] {

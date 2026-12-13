@@ -114,6 +114,8 @@ add_library(styxmtr_dsp STATIC
     src/dsp/transcription.cpp
     src/dsp/spoken_calls.cpp
     src/dsp/whisper_runtime.cpp
+    src/dsp/onnx_runtime.cpp
+    src/dsp/translation.cpp
     src/dsp/channel.cpp
     src/dsp/omlsa.cpp
     src/dsp/rx_chain.cpp
@@ -168,6 +170,17 @@ set(STYXMTR_WHISPER_DIR "${_styxmtr_whisper_default}" CACHE PATH
     "whisper.cpp and models for the transcription for development (empty = none)")
 if(STYXMTR_WHISPER_DIR)
     target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_WHISPER_DEV_DIR="${STYXMTR_WHISPER_DIR}")
+endif()
+# Opus-MT for the translation of the transcription, exported by
+# tools/export_opus_mt.py: one subfolder per language pair (fr-de, en-de ...).
+set(_styxmtr_opusmt_default "")
+if(EXISTS "${CMAKE_SOURCE_DIR}/../deps/opus-mt")
+    set(_styxmtr_opusmt_default "${CMAKE_SOURCE_DIR}/../deps/opus-mt")
+endif()
+set(STYXMTR_OPUSMT_DIR "${_styxmtr_opusmt_default}" CACHE PATH
+    "Opus-MT models for the translation for development (empty = none)")
+if(STYXMTR_OPUSMT_DIR)
+    target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_OPUSMT_DEV_DIR="${STYXMTR_OPUSMT_DIR}")
 endif()
 
 add_library(styxmtr_iq STATIC
@@ -558,6 +571,13 @@ target_link_libraries(styxmtr-transcribe-file PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-transcribe-file PRIVATE src)
 target_compile_options(styxmtr-transcribe-file PRIVATE ${STYXMTR_WARNINGS})
 
+# Translates lines of text as the transcription does, for comparing with the
+# reference (tools/export_opus_mt.py) and for timing.
+add_executable(styxmtr-translate-text tools/translate_text.cpp)
+target_link_libraries(styxmtr-translate-text PRIVATE styxmtr_dsp)
+target_include_directories(styxmtr-translate-text PRIVATE src)
+target_compile_options(styxmtr-translate-text PRIVATE ${STYXMTR_WARNINGS})
+
 # Program icon of the .exe (logo).
 if(WIN32)
     set(STYXMTR_RC src/app/styxmtr.rc)
@@ -597,7 +617,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name})
 endforeach()
 
-foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal)
+foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})

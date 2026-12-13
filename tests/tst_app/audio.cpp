@@ -15,12 +15,18 @@ void TstApp::transcriptFileNamedLikeARecording() {
     QCOMPARE(QFileInfo(file.path()).fileName(), QStringLiteral("20261213_092608UTC_10489850kHz.txt"));
     QCOMPARE(file.write(folder, utc.addSecs(65), 10'489'850'000.0, QStringLiteral("de"), QStringLiteral("Grüße")),
              QString());
+    // A translation in the line below, under the text, with its language.
+    QCOMPARE(file.write(folder, utc.addSecs(70), 10'489'850'000.0, QStringLiteral("fr"), QStringLiteral("Merci."),
+                        QStringLiteral("de"), QStringLiteral("Danke.")),
+             QString());
     const QString path = file.path();
     file.close();
     QFile written(path);
     QVERIFY(written.open(QIODevice::ReadOnly | QIODevice::Text));
     QCOMPARE(QString::fromUtf8(written.readAll()),
-             QStringLiteral("09:26:08  10489850.00 kHz  FR  Ok, ici F5DMD.\n09:27:13  10489850.00 kHz  DE  Grüße\n"));
+             QStringLiteral("09:26:08  10489850.00 kHz  FR  Ok, ici F5DMD.\n09:27:13  10489850.00 kHz  DE  Grüße\n"
+                            "09:27:18  10489850.00 kHz  FR  Merci.\n"
+                            "                           DE  Danke.\n"));
     // A folder that cannot be made gives a reason and no file.
     app::TranscriptFile bad;
     QVERIFY(!bad.write(QString(), utc, 0.0, QStringLiteral("de"), QStringLiteral("x")).isEmpty());

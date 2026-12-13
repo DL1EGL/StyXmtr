@@ -50,6 +50,7 @@ SideWindow {
         property string model: ""
         property string language: "auto"
         property bool saveText: false
+        property string translate: "off"
     }
     Component.onCompleted: {
         width = place.width
@@ -62,6 +63,7 @@ SideWindow {
             root.transcriber.model = saved.model
         root.transcriber.language = saved.language
         root.transcriber.saveText = saved.saveText
+        root.transcriber.translate = saved.translate
     }
     onVisibleChanged: {
         if (visible)
@@ -77,6 +79,7 @@ SideWindow {
             saved.model = root.transcriber.model
             saved.language = root.transcriber.language
             saved.saveText = root.transcriber.saveText
+            saved.translate = root.transcriber.translate
         }
     }
 
@@ -164,6 +167,27 @@ SideWindow {
                         textFormat: Text.StyledText
                         color: Theme.text
                         text: root.styled(row.modelData.text, row.modelData.callsigns)
+                    }
+                }
+                // The translation under the text, in dim, with its language where
+                // the language of the text stands.
+                RowLayout {
+                    visible: !!row.modelData.translation
+                    spacing: 10
+                    Item { Layout.preferredWidth: 40 }
+                    Item { Layout.preferredWidth: kHzMetrics.width }
+                    Label {
+                        text: String(row.modelData.translationLanguage || "").toUpperCase()
+                        color: Theme.dim
+                        Layout.preferredWidth: 50; Layout.alignment: Qt.AlignTop
+                    }
+                    Label {
+                        objectName: "transcriptionTranslation"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        textFormat: Text.StyledText
+                        color: Theme.dim
+                        text: root.styled(row.modelData.translation || "", row.modelData.callsigns)
                     }
                 }
             }

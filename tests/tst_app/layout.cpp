@@ -802,7 +802,10 @@ void TstApp::transcriptionWindowShowsLines() {
                            {QStringLiteral("callsigns"), calls},
                            {QStringLiteral("cut"), false}};
     };
-    transcriber->addLine(line("09:26", 10'489'850'000.0, "fr", "Ok, j'entre. Ici F5DMD, à toi.", {"F5DMD"}));
+    QVariantMap translated = line("09:26", 10'489'850'000.0, "fr", "Ok, j'entre. Ici F5DMD, à toi.", {"F5DMD"});
+    translated[QStringLiteral("translation")] = QStringLiteral("Ok, ich gehe rein. Hier F5DMD, zu dir.");
+    translated[QStringLiteral("translationLanguage")] = QStringLiteral("de");
+    transcriber->addLine(translated);
     transcriber->addLine(line("09:27", 10'489'850'100.0, "fr", "Tu sais, en mars j'avais fait la main droite.", {}));
     transcriber->addLine(line("09:37", 10'489'728'000.0, "de", "Und dann Mikrofon, zurück zu dir, DL5DAJ, DG2DBT.",
                               {"DL5DAJ", "DG2DBT"}));
@@ -819,15 +822,22 @@ void TstApp::transcriptionWindowShowsLines() {
     QCOMPARE(findItem(textWindow->contentItem(), QStringLiteral("transcriptionCount"))->property("text").toString(),
              QStringLiteral("4 Durchgänge"));
     QStringList texts;
+    QStringList translations;
     std::function<void(QQuickItem*)> collect = [&](QQuickItem* it) {
         for (QQuickItem* c : it->childItems()) {
             if (c->objectName() == QLatin1String("transcriptionText")) {
                 texts << c->property("text").toString();
             }
+            if (c->objectName() == QLatin1String("transcriptionTranslation") && c->isVisible()) {
+                translations << c->property("text").toString();
+            }
             collect(c);
         }
     };
-    QTRY_VERIFY((texts.clear(), collect(list), texts.size() == 4));
+    QTRY_VERIFY((texts.clear(), translations.clear(), collect(list), texts.size() == 4));
+    // The translation under its text, the callsign in bold there too; only there.
+    QCOMPARE(translations.size(), 1);
+    QCOMPARE(translations.first(), QStringLiteral("Ok, ich gehe rein. Hier <b>F5DMD</b>, zu dir."));
     QVERIFY2(texts.join(QLatin1Char('\n')).contains(QStringLiteral("<b>DL5DAJ</b>, <b>DG2DBT</b>")),
              qPrintable(texts.join(QLatin1Char('\n'))));
     QVERIFY(texts.join(QLatin1Char('\n')).contains(QStringLiteral("j&apos;entre")) ||
@@ -845,6 +855,8 @@ void TstApp::transcriptionWindowShowsLines() {
     const QString expected =
         QStringLiteral("09:37  %1 kHz  DE  Und dann Mikrofon").arg(QLocale().toString(10'489'728.0, 'f', 1));
     QVERIFY2(copied.contains(expected), qPrintable(copied));
+    QVERIFY2(copied.contains(QStringLiteral("à toi.\n    DE  Ok, ich gehe rein. Hier F5DMD, zu dir.\n")),
+             qPrintable(copied));
     // Clear empties the window.
     QMetaObject::invokeMethod(findItem(textWindow->contentItem(), QStringLiteral("transcriptionClear")), "clicked");
     QTRY_COMPARE(list->property("count").toInt(), 0);
@@ -856,6 +868,10 @@ void TstApp::transcriptionWindowShowsLines() {
     // The settings are remembered.
     transcriber->setModel(QStringLiteral("small"));
     transcriber->setLanguage(QStringLiteral("fr"));
+    transcriber->setTranslate(QStringLiteral("de"));
     QTRY_COMPARE(QSettings().value(QStringLiteral("ui/transcription/model")).toString(), QStringLiteral("small"));
     QCOMPARE(QSettings().value(QStringLiteral("ui/transcription/language")).toString(), QStringLiteral("fr"));
+    QCOMPARE(QSettings().value(QStringLiteral("ui/transcription/translate")).toString(), QStringLiteral("de"));
+    transcriber->setTranslate(QStringLiteral("xx")); // unknown: off
+    QCOMPARE(transcriber->translate(), QStringLiteral("off"));
 }

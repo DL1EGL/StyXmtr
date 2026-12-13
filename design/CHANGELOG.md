@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Transkription übersetzt ins Deutsche oder Englische
+
+- **Was**: Im Panel Transkription die Auswahl „Übersetzen“ (`Off`, `German`, `English`, 100 breit) nach „Sprache“. Im Fenster steht die Übersetzung unter dem Text in `dim`, ihr Sprachcode in der Spalte „Sprache“, Rufzeichen fett. Scheitert eine Übersetzung, nennt die Statuszeile den Grund. Der Hinweis sagt, dass die Übersetzung maschinell ist. DESIGN.md 4.7.
+- **Warum**: Stufe T4 des Konzepts (Entscheidung 2: Deutsch und Englisch). Die Auswahl war in T3 bewusst weggelassen, solange sie nichts bewirkt hätte.
+
 ## 13.12.2026: Clock in zwei Zeilen mit 24 px
 
 - **Was**: Datum und Uhrzeit in der Gruppe Clock stehen in doppelter Schrifthöhe, 24 px statt 12 px, in zwei Zeilen: oben das Datum, darunter Uhrzeit und Zone („21:47  UTC“, lokal „22:47  UTC+1“). Neue Schriftgröße 24 px als Token `font.clockPx`.

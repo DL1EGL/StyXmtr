@@ -3,9 +3,10 @@
 // language lock, repeat guard. Prints one line per section and the speed.
 //
 //   styxmtr-transcribe-file <file> [--model turbo|small|<path>] [--language auto|de|...]
-//                           [--beam N] [--threads N] [--pause S] [--runs N]
+//                           [--beam N] [--threads N] [--pause S] [--runs N] [--translate de|en]
 //
 // --runs repeats the whole file and reports whether every run gave the same text.
+// --translate adds the translation under each section, as in the window.
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
@@ -18,6 +19,7 @@
 #include <vector>
 
 #include "app/audio_file.h"
+#include "dsp/translation.h"
 #include "app/transcriber.h"
 #include "core/numtext.h"
 #include "dsp/transcription.h"
@@ -55,6 +57,7 @@ int main(int argc, char** argv) {
     int runs = 1;
     dsp::transcription::PipelineOptions cut;
     bool fit = false;
+    std::string translateTo;
     for (int i = 1; i < args.size(); ++i) {
         const QString& a = args[i];
         const QString next = i + 1 < args.size() ? args[i + 1] : QString();
@@ -74,6 +77,9 @@ int main(int argc, char** argv) {
             fit = true;
         } else if (a == QLatin1String("--pause")) {
             cut.pauseS = next.toDouble();
+            ++i;
+        } else if (a == QLatin1String("--translate")) {
+            translateTo = next.toStdString();
             ++i;
         } else if (a == QLatin1String("--runs")) {
             runs = std::max(1, next.toInt());
@@ -124,10 +130,17 @@ int main(int argc, char** argv) {
                     QFileInfo(modelPath).fileName().toUtf8().constData(), f(loadS, 1).c_str(),
                     dsp::whisper::version().c_str(), beam);
 
+        std::vector<std::string> folders;
+        for (const QString& folder : finder.translationFolders()) {
+            folders.push_back(folder.toStdString());
+        }
+        dsp::translation::Translator translator(folders,
+                                                options.threads > 0 ? options.threads : dsp::whisper::defaultThreads());
         std::vector<std::string> texts;
         for (int run = 0; run < runs; ++run) {
             std::string all;
             double compute = 0.0;
+            double translateS = 0.0;
             dsp::transcription::Pipeline pipeline(
                 detector, engine,
                 [&](const dsp::transcription::Section& s) {
@@ -140,6 +153,18 @@ int main(int argc, char** argv) {
                     calls += calls.empty() ? "" : "}";
                     std::printf("%s-%s (%s)%s %s%s\n", clock(s.startS).c_str(), clock(s.startS + s.lengthS).c_str(),
                                 s.language.c_str(), s.repeatsCut ? " [cut]" : "", s.text.c_str(), calls.c_str());
+                    if (!translateTo.empty() && s.language != translateTo) {
+                        const auto t0 = std::chrono::steady_clock::now();
+                        std::string why;
+                        const std::string text = translator.translate(
+                            QString::fromStdString(s.text).normalized(QString::NormalizationForm_KC).toStdString(),
+                            s.language, translateTo, &why);
+                        const double took =
+                            std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+                        translateS += took;
+                        std::printf("            %s  %s%s (%s s)\n", translateTo.c_str(), text.c_str(),
+                                    why.empty() ? "" : (" [" + why + "]").c_str(), f(took, 2).c_str());
+                    }
                     std::fflush(stdout);
                 },
                 cut);
@@ -152,8 +177,9 @@ int main(int argc, char** argv) {
             }
             pipeline.flush();
             const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - r0).count();
-            std::printf("# run %d: RTF %s (whisper %s s, all %s s for %s s)\n", run + 1, f(wall / lengthS, 2).c_str(),
-                        f(compute, 1).c_str(), f(wall, 1).c_str(), f(lengthS, 0).c_str());
+            std::printf("# run %d: RTF %s (whisper %s s, translation %s s, all %s s for %s s)\n", run + 1,
+                        f(wall / lengthS, 2).c_str(), f(compute, 1).c_str(), f(translateS, 1).c_str(),
+                        f(wall, 1).c_str(), f(lengthS, 0).c_str());
             texts.push_back(all);
         }
         if (runs > 1) {
