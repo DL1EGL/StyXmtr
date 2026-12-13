@@ -1,6 +1,6 @@
 # StyXmtr: Bedienelement-Matrix
 
-Stand: 04.12.2026, Code von StyXmtr 0.7.1b16 (Commit `f786fe9`). Zugehörige Diagramme: [Signalablaufplan.md](Signalablaufplan.md). Englische Fassung: [Control-Matrix.md](Control-Matrix.md).
+Stand: 04.12.2026, Code von StyXmtr 0.7.1b16 (Commit `f786fe9`). Zugehörige Diagramme: [Signalablaufplan.md](Signalablaufplan.md). Englische Fassung: [Control-Matrix.md](Control-Matrix.md). Transcription nachgetragen am 13.12.2026 (0.8.0b51, Commit `901d589`); die übrigen Zeilennummern sind vom 04.12.
 
 Die Tabelle folgt dem Signalweg, nicht dem Alphabet: zuerst Empfang von der Antenne bis zum Lautsprecher, dann der Anzeige-Zweig, dann Senden vom Mikrofon bis zur Antenne, am Ende die externen Steuerwege.
 
@@ -10,7 +10,7 @@ Die Tabelle folgt dem Signalweg, nicht dem Alphabet: zuerst Empfang von der Ante
 
 **UI-Variante:**
 - *Seitenleiste* gibt es in Layout 1 und Layout 2 gleich.
-- *Bereich X* ist in Layout 1 ein eigener Bereich über die Seitenleisten-Knöpfe (M:1735-1786). In Layout 2 sitzt er in Bereich 1, nur einer zugleich (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), oder in Bereich 2, rollend (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Waterfall; M:445-456).
+- *Bereich X* ist in Layout 1 ein eigener Bereich über die Seitenleisten-Knöpfe (M:1735-1786). In Layout 2 sitzt er in Bereich 1, nur einer zugleich (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), oder in Bereich 2, rollend (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Transcription, Waterfall; M:445-456).
 - *Wasserfall* bezeichnet die Zeile direkt unter dem Spektrum, in beiden Layouts.
 - *Einstellungen* bezeichnet einen Reiter im Einstellungsdialog.
 
@@ -83,6 +83,13 @@ Eine eigene Touch-Oberfläche gibt es nicht (siehe [Signalablaufplan.md](Signala
 | Buttons `afSet1Button` / `afSet2Button`, Seitenleiste | „AF-Set 1/2“ | `radio.afSet` → `switchAudioSet`, `applyAudioRoute` | aktives Set: Geräte, AF-Gain, Mic-EQ, VOX, Gain | Soundkarten öffnen neu; RX-Mute/Roger ans Rig | RX/TX | M:1569-1583; R:1472-1517; T:589, 650-664 | sofort, Soundkarten neu |
 | Button „● Record“, Bereich Recording | „● Record“ | `recorder.toggleRecord` | Aufnahme an/aus | Abgriff hinter der Kette, vor AF-Gain; beim Senden plus Mikrofon (`Recorder::feedMic`, nach der Mikrofonkette) | RX/TX | RecordingPanel.qml:36; R:1650 | sofort |
 | TextField, ComboBox, Einstellungen „Ton“ | „Ordner“, „Format“ | `recorder.folder` / `format` | Zielordner, WAV/MP3 | Recorder | RX | SD:309-329; `recorder.cpp:69-93` | ab der nächsten Aufnahme |
+| Button `transcriptionButton`, Bereich Transcription | „Transcription“ | `switchOn` → Rückfrage oder `TranscriptionWindow.open` → `transcriber.start`; aus: `shut` oder Fenster schließen → `stop` | Erkennung an/aus | eigener Abgriff neben Recording (`Transcriber::feed`, 48 kHz, höchstens 10 s Rückstau), whisper.cpp im eigenen Faden; ruht bei PTT (`setTransmitting`) | RX | TranscriptionPanel.qml:24-28, 94-101; TranscriptionWindow.qml:24-35; R:188-191, 1014-1018; `transcriber.cpp`:247-309 | sofort; fehlt das Modell, erst die Rückfrage |
+| CtlChoice `transcriptionModel`, Bereich Transcription | „Modell“: Small, Turbo | `transcriber.model` | Sprachmodell (`ui/transcription`) | Laden des whisper.cpp-Modells | RX | TranscriptionPanel.qml:104-110; `transcriber.cpp`:123-134 | startet die laufende Erkennung neu |
+| CtlChoice `transcriptionLanguage`, Bereich Transcription | „Sprache“: Auto, German … | `transcriber.language` | Auto oder feste Sprache | Sprachfestlegung je Abschnitt | RX | TranscriptionPanel.qml:113-119; `transcriber.cpp`:136-147 | startet die laufende Erkennung neu |
+| CtlChoice `transcriptionTranslate`, Bereich Transcription | „Übersetzen“: Off, German, English | `transcriber.translate`; fehlt das Modell, Rückfrage | Zielsprache | Opus-MT über ONNX Runtime im Faden der Erkennung | RX | TranscriptionPanel.qml:122-136; `transcriber.cpp`:206-220 | ab dem nächsten Abschnitt |
+| Button `saveTextButton`, Bereich Transcription | „Save text“ | `transcriber.saveText` | Textdatei an/aus | `TranscriptFile` im Ordner der Aufnahmen | RX | TranscriptionPanel.qml:143-147; `transcriber.cpp`:235-245 | ab der nächsten Zeile |
+| Buttons `modelDownloadButton`, `modelQuestionCancel`, `modelDownloadCancel`, Bereich Transcription | „Download“, „Cancel“ | `transcriber.download(what)` / `cancelDownload` | Modelle nach `~/StyXmtr/Modelle` | `ModelDownload` (Katalog `:/models/catalog.json`, SHA-256) | – | TranscriptionPanel.qml:160-212; `transcriber.cpp`:170-204; `model_download.cpp` | einmalig, geht ins Netz |
+| Buttons `transcriptionCopy` / `transcriptionClear`, Fenster Transkription | „Copy“, „Clear“ | `transcriber.copyToClipboard` / `clear` | alle Zeilen | Zwischenablage, Liste | – | TranscriptionWindow.qml:213-230; `transcriber.cpp`:326-347 | sofort |
 | CtlSlider `afGain`, Seitenleiste | „AF“ | `setRx("af_gain")`; lokal `Radio::applyAfMute` → `AudioOut::setVolume` | AF-Gain 0-200 % | `VolumeStage` im `audio-feed`-Thread | RX | M:1588-1602; R:1409-1416, 2309; P:1167-1175, 1288 | sofort, gleitet über einen Block |
 | Button `afMuteButton`, Seitenleiste | „AF Mute“ | `setRx("af_mute")`; wirksam `audio_->setAfMuted` | Ausgang stumm | `AudioOut::render`, hinter Recording und VU | RX | M:1623-1641; R:1411; `audio_out.cpp:268`; P:1185-1188 | sofort; in Datenarten gesperrt |
 
@@ -211,6 +218,7 @@ Alle Wege außer dem Netzdienst laufen über den Adapter `RigctldPort` (R:172ff.
 7. **Auto notch** außerhalb von USB/LSB: Der Wert wird gesetzt, der Notch bleibt aus (`rx_chain.cpp:191`).
 8. **USB-Relais** wirkt im Netzbetrieb nicht (R:1719 nur lokal, R:1268).
 9. **In Datenarten** werden Filter, NR, Squelch, Notch, AGC und AF-Gain zwar gesetzt, aber nicht gemerkt (R:1963-1969).
+10. **Transcription** ist nur über das Panel erreichbar. rigctld, MIDI und die MX-Konsole kennen keine Funktion dafür (kein `SHOW_TRANSCRIPTION`).
 
 ### Parameter im DSP ohne zugehöriges Bedienelement
 
