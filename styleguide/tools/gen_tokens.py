@@ -212,7 +212,7 @@ FONT = {
     "lineHeightBasePx": {"value": 16, "note": "QFontMetrics Segoe UI 9 pt: height 16, ascent 13, xHeight 6"},
     "frequencyPx": {"value": 40, "weight": "bold", "family": "mono", "source": "FrequencyDisplay.qml:10,36-38"},
     "frequencyDotPx": {"value": 32, "weight": "normal", "family": "mono", "opacity": 0.6, "source": "FrequencyDisplay.qml:40-50"},
-    "clockPx": {"value": 24, "source": "ClockDisplay.qml", "note": "Datum und Uhrzeit in Clock, zwei Zeilen, Schrift der Tastenbeschriftung"},
+    "clockPx": {"value": 24, "source": "ClockDisplay.qml", "note": "Uhrzeit in Clock, Schrift der Tastenbeschriftung; das Datum darüber hat die halbe Höhe (12 px)"},
     "titleStartPx": {"value": 20, "source": "Main.qml:160"},
     "emptyHintPx": {"value": 16, "source": "Main.qml:981"},
     "sectionTitlePx": {"value": 13, "weight": "bold", "source": "Section.qml:55-56"},

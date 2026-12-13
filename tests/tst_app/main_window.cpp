@@ -1099,11 +1099,11 @@ void TstApp::mainWindowSideBarValues() {
             QVariantMap amber = night;
             amber.insert(QStringLiteral("name"), QStringLiteral("Bernstein"));
             QCOMPARE(schemes->save(amber), QString());
-            QTRY_COMPARE_WITH_TIMEOUT(
-                values(),
-                (QStringList{QStringLiteral("def1"), QStringLiteral("def2"), QStringLiteral("def3"),
-                             QStringLiteral("spectravue"), QStringLiteral("user:Bernstein"), QStringLiteral("user:Nacht")}),
-                2000);
+            QTRY_COMPARE_WITH_TIMEOUT(values(),
+                                      (QStringList{QStringLiteral("def1"), QStringLiteral("def2"),
+                                                   QStringLiteral("def3"), QStringLiteral("spectravue"),
+                                                   QStringLiteral("user:Bernstein"), QStringLiteral("user:Nacht")}),
+                                      2000);
             QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 5)));
             QTRY_COMPARE_WITH_TIMEOUT(store->property("scopeColors").toString(), QStringLiteral("user:Nacht"), 2000);
             QTRY_COMPARE_WITH_TIMEOUT(waterfall->colors(), QStringLiteral("user:Nacht"), 2000);
@@ -2241,8 +2241,8 @@ void TstApp::mainWindowSidebarOrder() {
                                           Q_ARG(QVariant, position)));
     };
     // Layout 1: the six groups and the two panel rows.
-    const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),  QStringLiteral("receive"),
-                           QStringLiteral("vfo"),         QStringLiteral("audio"),     QStringLiteral("transmit"),
+    const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                           QStringLiteral("vfo"),         QStringLiteral("audio"),    QStringLiteral("transmit"),
                            QStringLiteral("panelRow1"),   QStringLiteral("panelRow2")};
     const auto block = [](const QString& key) {
         return key.startsWith(QLatin1String("panelRow")) ? key : QStringLiteral("sidebarGroup_") + key;
@@ -2313,7 +2313,8 @@ void TstApp::mainWindowSidebarOrder() {
     QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
     QTRY_VERIFY(item(QStringLiteral("groupTransmit"))->isVisible());
     QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
-    QTRY_VERIFY(std::abs(bottom(QStringLiteral("groupTransmit")) - (headingTop + item(QStringLiteral("instrumentsHeading"))->height())) <= 1.0);
+    QTRY_VERIFY(std::abs(bottom(QStringLiteral("groupTransmit")) -
+                         (headingTop + item(QStringLiteral("instrumentsHeading"))->height())) <= 1.0);
     QCOMPARE(qRound(top(QStringLiteral("groupBandMode")) - bottom(QStringLiteral("rxTxButton"))), 6);
     QCOMPARE(qRound(top(QStringLiteral("groupInstruments")) - bottom(QStringLiteral("muteRow"))), 6);
     QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("groupInstruments"))), 6);
@@ -2330,8 +2331,8 @@ void TstApp::mainWindowSidebarOrder() {
     // 2026): both rows are groups of their own, eight places in layout 1.
     setPosition("panelRow2", 0);
     setPosition("panelRow1", 3);
-    const QStringList panels{QStringLiteral("panelRow2"), QStringLiteral("bandMode"),  QStringLiteral("receive"),
-                             QStringLiteral("panelRow1"), QStringLiteral("audio"),     QStringLiteral("instruments"),
+    const QStringList panels{QStringLiteral("panelRow2"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                             QStringLiteral("panelRow1"), QStringLiteral("audio"),    QStringLiteral("instruments"),
                              QStringLiteral("vfo"),       QStringLiteral("transmit")};
     QCOMPARE(order(), panels);
     QTRY_VERIFY2(stacked(panels, why), qPrintable(why));
@@ -2441,21 +2442,36 @@ void TstApp::mainWindowClock() {
     const QRegularExpression utc(QStringLiteral(R"(^\d{4}-\d{2}-\d{2}\n\d{2}:\d{2}  UTC$)"));
     QVERIFY2(utc.match(display->property("text").toString()).hasMatch(),
              qPrintable(display->property("text").toString()));
-    // The font of the button labels at twice its size, in two lines, centred over the
-    // width of the column (requested by the author, 13 Dec 2026).
+    // The font of the button labels in two lines, centred over the width of the
+    // column: the date at the base size, half the height of the time at 24 px
+    // (requested by the author, 13 Dec 2026).
+    QQuickItem* clockDate = item(QStringLiteral("clockDate"));
+    QQuickItem* clockTime = item(QStringLiteral("clockTime"));
+    QVERIFY(clockDate && clockTime);
+    const auto linesFit = [&] {
+        for (QQuickItem* line : {clockDate, clockTime}) {
+            QVERIFY2(line->implicitWidth() <= line->width(),
+                     qPrintable(QStringLiteral("%1 > %2").arg(line->implicitWidth()).arg(line->width())));
+        }
+    };
     {
         QQuickItem* button = item(QStringLiteral("vfoA"));
         QVERIFY(button != nullptr);
-        const QFont clockFont = display->property("font").value<QFont>();
         const QFont buttonFont = button->property("font").value<QFont>();
-        QCOMPARE(clockFont.family(), buttonFont.family());
-        QCOMPARE(clockFont.pixelSize(), 24);
-        QCOMPARE(clockFont.bold(), buttonFont.bold());
-        QCOMPARE(display->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
+        const QFont dateFont = clockDate->property("font").value<QFont>();
+        const QFont timeFont = clockTime->property("font").value<QFont>();
+        QCOMPARE(dateFont.family(), buttonFont.family());
+        QCOMPARE(timeFont.family(), buttonFont.family());
+        QCOMPARE(dateFont.pixelSize(), 12);
+        QCOMPARE(timeFont.pixelSize(), 24);
+        QCOMPARE(timeFont.bold(), buttonFont.bold());
+        QVERIFY(clockDate->y() + clockDate->height() <= clockTime->y() + 0.5);
         QCOMPARE(qRound(display->width()), qRound(group->width()));
-        // Both lines fit into the column, also the longer local time.
-        QVERIFY2(display->implicitWidth() <= display->width(),
-                 qPrintable(QStringLiteral("%1 > %2").arg(display->implicitWidth()).arg(display->width())));
+        for (QQuickItem* line : {clockDate, clockTime}) {
+            QCOMPARE(line->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
+            QCOMPARE(qRound(line->width()), qRound(display->width()));
+        }
+        linesFit();
     }
     const QDateTime fixed(QDate(2026, 12, 13), QTime(21, 47, 5), QTimeZone::UTC);
     QVERIFY(display->setProperty("fixedTime", QVariant::fromValue(fixed)));
@@ -2476,8 +2492,7 @@ void TstApp::mainWindowClock() {
         }
         QVERIFY2(text.endsWith(QStringLiteral("  ") + zone), qPrintable(text));
         QVERIFY2(text.contains(QLatin1Char('\n')), qPrintable(text));
-        QVERIFY2(display->implicitWidth() <= display->width(),
-                 qPrintable(QStringLiteral("%1 > %2").arg(display->implicitWidth()).arg(display->width())));
+        linesFit();
     }
     QVERIFY(store->setProperty("clockZone", QStringLiteral("utc")));
     QVERIFY(display->setProperty("fixedTime", QVariant()));
@@ -3896,10 +3911,9 @@ void TstApp::mainWindowSettingsTrxControl() {
             {
                 auto* store = theme->property("store").value<QObject*>();
                 QVERIFY(store);
-                for (const auto& [box, key] : {std::pair{"sidebarStyleBox", "sidebarStyle"},
-                                               std::pair{"meterStyleBox", "meterStyle"},
-                                               std::pair{"meterInertiaBox", "meterInertia"},
-                                               std::pair{"pointerStepBox", "pointerStep"}}) {
+                for (const auto& [box, key] :
+                     {std::pair{"sidebarStyleBox", "sidebarStyle"}, std::pair{"meterStyleBox", "meterStyle"},
+                      std::pair{"meterInertiaBox", "meterInertia"}, std::pair{"pointerStepBox", "pointerStep"}}) {
                     QCOMPARE(findItem(page, QString::fromLatin1(box))->property("currentValue"), store->property(key));
                 }
                 QCOMPARE(themeBox->property("currentValue"), theme->property("choice"));
@@ -3916,8 +3930,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 QCOMPARE(found.toInt(), 0);
                 // No QML file binds currentIndex to indexOfValue() again.
                 const QRegularExpression wrong(QStringLiteral(R"(currentIndex:[^\n]*\bindexOfValue\()"));
-                QDirIterator files(QStringLiteral(":/qt/qml/StyxMTR"), {QStringLiteral("*.qml")},
-                                   QDir::Files, QDirIterator::Subdirectories);
+                QDirIterator files(QStringLiteral(":/qt/qml/StyxMTR"), {QStringLiteral("*.qml")}, QDir::Files,
+                                   QDirIterator::Subdirectories);
                 int scanned = 0;
                 while (files.hasNext()) {
                     QFile file(files.next());

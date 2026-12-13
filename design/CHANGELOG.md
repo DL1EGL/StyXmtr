@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Clock mit kleinerem Datum
+
+- **Was**: In der Gruppe Clock steht das Datum jetzt in 12 px, halb so hoch wie die Uhrzeit darunter, die bei 24 px bleibt. Zwei Labels `clockDate` und `clockTime` statt eines Labels mit Zeilenumbruch. DESIGN.md 3.6 und K11b.
+- **Warum**: Wunsch des Nutzers. Die Uhrzeit ist das, was man im Betrieb ablesen will, das Datum braucht weniger Platz.
+
 ## 13.12.2026: Transkription lädt ihre Modelle nach Rückfrage
 
 - **Was**: Fehlt das Modell, startet `Transcription` nicht, sondern das Panel fragt in einer eigenen Zeile nach: Größe in MB, Quelle, Zielordner und der Satz, dass danach alles ohne Internet läuft. Daneben `Download` (`highlighted`) und `Cancel`, 90 breit. Dasselbe gilt beim Wählen einer Übersetzung. Während des Ladens zeigt die Zeile einen `ProgressBar`, „%1 von %2 MB“ in `dim` und `Cancel`. Ein Fehler steht als „Laden fehlgeschlagen: …“ in `warn` in der Statuszeile. Der Hinweis nennt das einmalige Laden. DESIGN.md 4.7.

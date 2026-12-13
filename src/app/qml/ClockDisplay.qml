@@ -1,6 +1,7 @@
 // Date and time in the group "Clock" of the right column (requested by the
-// author, 13 Dec 2026). Two lines at twice the base size, date above, time
-// below, centred, HH:MM, in UTC or the local time of the computer
+// author, 13 Dec 2026). Two lines, centred: the date above at the base size,
+// the time below at twice that (the date half the height of the time, requested
+// by the author, 13 Dec 2026), HH:MM, in UTC or the local time of the computer
 // (Settings > Darstellung > Hauptfenster). One line at 24 px would not fit
 // into the column. UTC as ISO date with "UTC",
 // local time with the date format of the language and the offset, e.g. "UTC+1",
@@ -9,7 +10,7 @@ import QtQuick
 import QtQuick.Controls
 import StyxMTR
 
-Label {
+Column {
     id: root
     // "utc" or "local".
     property string zone: "utc"
@@ -26,25 +27,43 @@ Label {
         const rest = abs % 60
         return "UTC" + (minutes === 0 ? "" : sign + Math.floor(abs / 60) + (rest ? ":" + pad(rest) : ""))
     }
-    function format(d) {
+    function dateOf(d) {
         if (zone === "local") {
             let date = Theme.locale.dateFormat(Locale.ShortFormat)
             if (date.indexOf("yyyy") < 0)
                 date = date.replace("yy", "yyyy")
-            return Qt.formatDate(d, date) + "\n" + pad(d.getHours()) + ":" + pad(d.getMinutes())
-                   + "  " + offsetText(d)
+            return Qt.formatDate(d, date)
         }
         return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate())
-               + "\n" + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + "  UTC"
     }
+    function timeOf(d) {
+        if (zone === "local")
+            return pad(d.getHours()) + ":" + pad(d.getMinutes()) + "  " + offsetText(d)
+        return pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + "  UTC"
+    }
+    // Both lines as one text (tests): date, line break, time.
+    readonly property string text: dateLabel.text + "\n" + timeLabel.text
 
-    text: format(shown)
-    color: Theme.text
     // The font of the button labels (requested by the author, 13 Dec 2026; before
-    // Consolas, which looked smaller at the same size) at twice its size,
-    // centred in the column.
-    font.pixelSize: 24
-    horizontalAlignment: Text.AlignHCenter
+    // Consolas, which looked smaller at the same size), centred in the column.
+    Label {
+        id: dateLabel
+        objectName: "clockDate"
+        width: root.width
+        text: root.dateOf(root.shown)
+        color: Theme.text
+        font.pixelSize: 12
+        horizontalAlignment: Text.AlignHCenter
+    }
+    Label {
+        id: timeLabel
+        objectName: "clockTime"
+        width: root.width
+        text: root.timeOf(root.shown)
+        color: Theme.text
+        font.pixelSize: 24
+        horizontalAlignment: Text.AlignHCenter
+    }
 
     // Wakes up right after the next full minute, not once a second; sleeps while
     // the clock is hidden or a test set the time.
