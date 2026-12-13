@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Klapptaste der Bedienspalte als normaler Button
+
+- **Was**: Die Taste „<“ / „>“ rechts oberhalb des Bandscope ist jetzt ein normaler Button (K1) statt einer flachen ToolButton-Fläche: 31 px breit (1/8 der Bedienspalte), so hoch wie ein Button, höchstens so hoch wie der Spot-Streifen. Der Streifen hält rechts in allen Zeilen Platz frei, die der Button überdeckt.
+- **Warum**: Wunsch des Nutzers: gleicher Stil wie die übrigen Buttons. Er hat aus einer Vorschau mit 31, 16, 120 und 60 px die 31 px gewählt.
+
+## 13.12.2026: S-Meter im Spektrum bei eingeklappter Bedienspalte
+
+- **Was**: Ist die Bedienspalte eingeklappt, steht oben links im Spektrum die Zeile S-Meter der Instrumente (Meter, 15 Stufen, ab S9 rot) auf einer Fläche `pane` mit 1 px `border`, Radius 2, Innenabstand 6, 220 px breit; x 34 rechts neben der Pegelskala, y 18 unter den Zahlen der Frequenzskala. Der Balken folgt „Pegelanzeigen“ und der Trägheit wie jede MeterBar.
+- **Warum**: Wunsch des Nutzers: Bei eingeklappter Spalte fehlt sonst das S-Meter. Eigene Fläche, weil das Spektrum in beiden Designs dunkel bleibt und die Texte der Instrumente auf der Fläche der Panels lesbar sind. Vorhandene Komponenten und Werte, kein neues Token.
+
 ## 13.12.2026: Clock in der Schrift der Buttons, zentriert
 
 - **Was**: Datum und Uhrzeit in der Gruppe „Clock“ stehen jetzt in der Grundschrift wie die Buttonbeschriftung (12 px, Segoe UI unter Windows) statt in `Fonts.mono`, und horizontal zentriert in der Spalte.

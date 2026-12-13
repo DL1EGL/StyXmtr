@@ -222,7 +222,7 @@ VFO, Lautstärke und der PTT. Ganz unten sitzt die Statuszeile.
 
 ![Die Seitenleiste mit Instrumenten, Band, VFO, Lautstärke und PTT.](images/de/sidebar.png)
 
-Die Taste **<** rechts oberhalb des Bandscope klappt die Seitenleiste ein. Der Wasserfall nimmt dann die ganze Breite des Fensters ein, und die Taste zeigt **>**. Ein Klick darauf holt die Seitenleiste zurück. StyXmtr merkt sich, ob sie offen ist. Fehlt die Seitenleiste, fehlt auch der PTT-Knopf. Senden können Sie dann weiter mit der Taste ^ und über die übrigen PTT-Wege.
+Die Taste **<** rechts oberhalb des Bandscope klappt die Seitenleiste ein. Der Wasserfall nimmt dann die ganze Breite des Fensters ein, und die Taste zeigt **>**. Ein Klick darauf holt die Seitenleiste zurück. StyXmtr merkt sich, ob sie offen ist. Fehlt die Seitenleiste, fehlt auch der PTT-Knopf. Senden können Sie dann weiter mit der Taste ^ und über die übrigen PTT-Wege. Solange die Seitenleiste eingeklappt ist, zeigt StyXmtr oben links im Spektrum das S-Meter, so wie Sie die Pegelanzeigen eingestellt haben (Abschnitt 4.2).
 
 Ganz oben stehen die **Instrumente** (Abschnitt 4.2). Darunter wählen Sie in
 vier Listen für Band, Mode, Filter und NR. Sie haben keine Überschrift, jeder

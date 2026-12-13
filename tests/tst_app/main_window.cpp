@@ -2542,6 +2542,21 @@ void TstApp::mainWindowSidebarToggle() {
     QTRY_VERIFY(sidebar->isVisible());
     QVERIFY(line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
+    // A normal button like those of the column, 1/8 of its width (31 px), at most as
+    // high as the strip (requested by the author, 13 Dec 2026).
+    {
+        QQuickItem* vfoA = item("vfoA");
+        QVERIFY(vfoA != nullptr);
+        QCOMPARE(qRound(toggle->width()), 31);
+        QCOMPARE(qRound(toggle->height()), qRound(std::min(vfoA->height(), strip->height())));
+        const QFont toggleFont = toggle->property("font").value<QFont>();
+        const QFont buttonFont = vfoA->property("font").value<QFont>();
+        QCOMPARE(toggleFont.family(), buttonFont.family());
+        QCOMPARE(toggleFont.pointSizeF(), buttonFont.pointSizeF());
+        QCOMPARE(toggleFont.bold(), buttonFont.bold());
+        QVERIFY(QByteArray(toggle->metaObject()->className()).contains("Button"));
+        QVERIFY(!QByteArray(toggle->metaObject()->className()).contains("ToolButton"));
+    }
     // Top right in the strip, above the spectrum, left of the column.
     const QPointF toggleTopRight = toggle->mapToScene(QPointF(toggle->width(), 0));
     const QPointF stripTopRight = strip->mapToScene(QPointF(strip->width(), 0));
@@ -2557,13 +2572,44 @@ void TstApp::mainWindowSidebarToggle() {
     QVERIFY(!line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral(">"));
     QTRY_VERIFY2(strip->width() >= wide + 250, qPrintable(QStringLiteral("%1 %2").arg(strip->width()).arg(wide)));
+    // Folded: the S-meter in the top left corner of the spectrum (requested by the
+    // author, 13 Dec 2026), right of the level scale, below the frequency numbers,
+    // with the same reading as under Instrumente and the style of Pegelanzeigen.
+    {
+        QQuickItem* waterfall = item("waterfall");
+        QQuickItem* box = item("scopeSMeter");
+        QQuickItem* row = item("scopeSMeterRow");
+        QQuickItem* sMeter = item("sMeter");
+        QVERIFY(waterfall && box && row && sMeter);
+        QTRY_VERIFY(box->isVisible());
+        QCOMPARE(box->parentItem(), waterfall);
+        QCOMPARE(qRound(box->x()), 34);
+        QCOMPARE(qRound(box->y()), 18);
+        const qreal spectrumBottom = waterfall->height() * waterfall->property("spectrumFraction").toDouble();
+        QVERIFY2(box->y() + box->height() <= spectrumBottom,
+                 qPrintable(QStringLiteral("%1 %2").arg(box->y() + box->height()).arg(spectrumBottom)));
+        QCOMPARE(row->property("fraction"), sMeter->property("fraction"));
+        QCOMPARE(row->property("valueText"), sMeter->property("valueText"));
+        QCOMPARE(row->property("segments").toInt(), 15);
+        auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+        auto* store = theme->property("store").value<QObject*>();
+        const QString style = store->property("meterStyle").toString();
+        QQuickItem* bar = row->findChild<QQuickItem*>(QStringLiteral("meterBar"));
+        QVERIFY(bar != nullptr);
+        for (const char* each : {"fine", "continuous", "band"}) {
+            QVERIFY(store->setProperty("meterStyle", QString::fromLatin1(each)));
+            QTRY_COMPARE(bar->property("undivided").toBool(), QByteArray(each) != "fine");
+        }
+        QVERIFY(store->setProperty("meterStyle", style));
+    }
     QQuickItem* toggleNow = item("sidebarToggle");
     QCOMPARE(qRound(toggleNow->mapToScene(QPointF(toggleNow->width(), 0)).x()),
              qRound(strip->mapToScene(QPointF(strip->width(), 0)).x()));
 
-    // And back.
+    // And back: the S-meter leaves the spectrum.
     QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
     QTRY_VERIFY(sidebar->isVisible());
+    QTRY_VERIFY(!item("scopeSMeter")->isVisible());
     QVERIFY(line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
     QTRY_COMPARE(strip->width(), wide);

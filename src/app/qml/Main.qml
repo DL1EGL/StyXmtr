@@ -1091,27 +1091,24 @@ ApplicationWindow {
                             id: spotStrip
                             Layout.fillWidth: true
                             rightReserve: sidebarToggle.width + 4
+                            rightReserveHeight: sidebarToggle.height
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
                             // At the top right above the band scope, in the top row of the strip.
-                            ToolButton {
+                            // A normal button like those of the column (requested by the author,
+                            // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
+                            // at most as high as the strip.
+                            Button {
                                 id: sidebarToggle
                                 objectName: "sidebarToggle"
                                 anchors.right: parent.right
                                 anchors.top: parent.top
-                                width: 20
-                                height: spotStrip.rowHeight
+                                width: 31
+                                height: Math.min(implicitHeight, spotStrip.height)
                                 padding: 0
-                                font.pixelSize: 12
-                                font.bold: true
+                                leftPadding: 0
+                                rightPadding: 0
                                 text: uiState.sidebar ? "<" : ">"
-                                contentItem: Label {
-                                    text: sidebarToggle.text
-                                    font: sidebarToggle.font
-                                    color: Theme.dim
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
                                 focusPolicy: Qt.NoFocus // arrow keys keep tuning
                                 onClicked: uiState.sidebar = !uiState.sidebar
                                 ToolTip.visible: hovered
@@ -1161,6 +1158,37 @@ ApplicationWindow {
                             vfoHz: window.radio.frequencyHz
                             mode: window.radio.mode
                             spectrumFraction: uiState.split
+                            // S-meter in the top left corner of the spectrum while the right
+                            // column is folded away (requested by the author, 13 Dec 2026):
+                            // the same row as under Instrumente, so it follows Pegelanzeigen
+                            // and their inertia. Right of the level scale (field up to left
+                            // + 30) and below the numbers of the frequency scale (top + 12).
+                            Rectangle {
+                                objectName: "scopeSMeter"
+                                visible: !uiState.sidebar
+                                x: 34
+                                y: 18
+                                z: 2
+                                width: 220
+                                height: scopeSMeterRow.implicitHeight + 2 * 6
+                                color: Theme.pane
+                                border.color: Theme.border
+                                radius: 2
+                                Meter {
+                                    id: scopeSMeterRow
+                                    objectName: "scopeSMeterRow"
+                                    x: 6
+                                    y: 6
+                                    width: parent.width - 2 * 6
+                                    label: "S"
+                                    // As the S-meter in Instruments.qml.
+                                    readonly property var sm: window.radio.sMeter || ({})
+                                    segments: 15
+                                    colorAt: index => index >= 9 ? Theme.bad : Theme.meter
+                                    fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
+                                    valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
+                                }
+                            }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})
                             vfoName: vfoState.vfo ? String(vfoState.vfo).toUpperCase() : ""
