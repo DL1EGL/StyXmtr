@@ -112,6 +112,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/rade.cpp
     src/dsp/mic_denoiser.cpp
     src/dsp/transcription.cpp
+    src/dsp/spoken_calls.cpp
     src/dsp/whisper_runtime.cpp
     src/dsp/channel.cpp
     src/dsp/omlsa.cpp

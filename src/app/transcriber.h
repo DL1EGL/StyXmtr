@@ -4,6 +4,8 @@
 // speaker, after the receive chain with OM-LSA), brought from 48 to 16 kHz and
 // cut at speech pauses (dsp/transcription.h). Each section goes through Whisper
 // (dsp/whisper_runtime.h) and arrives as a line with time, frequency and language.
+// Spelled callsigns are written as such (dsp/spoken_calls.h). With saveText every
+// line also goes into a text file in the recording folder, one file per start.
 //
 // The own transmission is not transcribed: while PTT is pressed and for
 // kAfterTxS afterwards nothing goes in, so that the echo from the satellite stays
@@ -15,6 +17,8 @@
 // dropped and counted.
 #pragma once
 
+#include <QDateTime>
+#include <QFile>
 #include <QObject>
 #include <QString>
 #include <QStringList>
@@ -29,11 +33,28 @@
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
 
 namespace styxmtr::app {
+
+// The text file of Save text: created at the first line, in the given folder,
+// named like a recording (yyyyMMdd_HHmmssUTC_<kHz>kHz.txt). One line per section:
+// UTC, frequency in kHz, language, text.
+class TranscriptFile {
+public:
+    // Empty on success, else why not.
+    QString write(const QString& folder, const QDateTime& utc, double frequencyHz, const QString& language,
+                  const QString& text);
+    void close();
+    bool open() const { return file_ != nullptr; }
+    QString path() const { return file_ ? file_->fileName() : QString(); }
+
+private:
+    std::unique_ptr<QFile> file_;
+};
 
 class Transcriber : public QObject {
     Q_OBJECT
@@ -41,14 +62,16 @@ class Transcriber : public QObject {
     QML_UNCREATABLE("Transcriber kommt aus Radio")
 
     // running, loading, error, model, language (detected or fixed), rtf, droppedS,
-    // available, reason
+    // available, reason, textFile (name of the file being written, or empty)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
-    // Each line: utc ("HH:mm"), frequencyHz, language, text, cut (repeats shortened)
+    // Each line: utc ("HH:mm"), frequencyHz, language, text, callsigns, cut (repeats shortened)
     Q_PROPERTY(QVariantList lines READ lines NOTIFY linesChanged)
     // "turbo" or "small"
     Q_PROPERTY(QString model READ model WRITE setModel NOTIFY settingsChanged)
     // "auto" or an ISO code ("de", "en", "fr" ...)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY settingsChanged)
+    // Every line also into <recording folder>/yyyyMMdd_HHmmssUTC_<kHz>kHz.txt
+    Q_PROPERTY(bool saveText READ saveText WRITE setSaveText NOTIFY settingsChanged)
 
 public:
     static constexpr int kFeedRateHz = 48'000;
@@ -57,11 +80,13 @@ public:
     static constexpr int kMaxLines = 500;
 
     using FrequencyHz = std::function<double()>;
+    using Folder = std::function<QString()>;
 
     explicit Transcriber(QObject* parent = nullptr);
     ~Transcriber() override;
 
     void setFrequencySource(FrequencyHz source) { frequency_ = std::move(source); }
+    void setFolderSource(Folder source) { folder_ = std::move(source); }
     // Folders searched for the model files, in this order.
     void setModelFolders(QStringList folders) { modelFolders_ = std::move(folders); }
 
@@ -76,6 +101,8 @@ public:
     void setModel(const QString& model);
     QString language() const { return language_; }
     void setLanguage(const QString& language);
+    bool saveText() const { return saveText_; }
+    void setSaveText(bool on);
     bool running() const { return running_; }
 
     // File names of the models.
@@ -98,11 +125,14 @@ private:
     void work(QString modelPath, QString detectorPath, std::string language);
     void setFailed(const QString& reason);
     void poll();
+    void addLine(const QVariantMap& line);
 
     FrequencyHz frequency_;
+    Folder folder_;
     QStringList modelFolders_;
     QString model_ = QStringLiteral("turbo");
     QString language_ = QStringLiteral("auto");
+    bool saveText_ = false;
 
     std::atomic<bool> running_{false};
     std::atomic<bool> loading_{false};
@@ -123,6 +153,7 @@ private:
     std::thread worker_;
 
     QVariantList lines_;
+    TranscriptFile text_; // open while saveText and running
     QTimer timer_;
 };
 

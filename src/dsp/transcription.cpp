@@ -1,5 +1,7 @@
 #include "dsp/transcription.h"
 
+#include "dsp/spoken_calls.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -150,7 +152,9 @@ void LanguageLock::release() {
 Pipeline::Pipeline(VoiceDetector& detector, SpeechEngine& engine, Sink sink, PipelineOptions options)
     : detector_(detector), engine_(engine), sink_(std::move(sink)), options_(options) {}
 
-void Pipeline::setLanguage(const std::string& language) { lock_.setWanted(language); }
+void Pipeline::setLanguage(const std::string& language) {
+    lock_.setWanted(language);
+}
 
 void Pipeline::setFrequency(double hz) {
     if (std::abs(hz - lockedAtHz_) > kUnlockShiftHz) {
@@ -244,7 +248,9 @@ void Pipeline::finish() {
     }
     lock_.observe(result.language);
     out.language = result.language;
-    out.text = collapseRepeats(result.text, &out.repeatsCut);
+    CallsignResult calls = spokenCallsigns(result.text);
+    out.callsigns = std::move(calls.callsigns);
+    out.text = collapseRepeats(calls.text, &out.repeatsCut);
     if (!out.text.empty() && sink_) {
         sink_(out);
     }

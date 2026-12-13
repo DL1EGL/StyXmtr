@@ -1,6 +1,32 @@
 // tst_app: Voice keyer, microphone, transmit panel and the audio output.
 #include "tst_app.h"
 
+// Save text of the transcription: the file is made at the first line, in the
+// folder, named like a recording, and every line follows at once.
+void TstApp::transcriptFileNamedLikeARecording() {
+    QTemporaryDir dir;
+    const QString folder = dir.filePath(QStringLiteral("Aufnahmen"));
+    const QDateTime utc(QDate(2026, 12, 13), QTime(9, 26, 8), QTimeZone::UTC);
+    app::TranscriptFile file;
+    QVERIFY(!file.open());
+    QCOMPARE(file.write(folder, utc, 10'489'850'000.0, QStringLiteral("fr"), QStringLiteral("Ok, ici F5DMD.")),
+             QString());
+    QVERIFY(file.open());
+    QCOMPARE(QFileInfo(file.path()).fileName(), QStringLiteral("20261213_092608UTC_10489850kHz.txt"));
+    QCOMPARE(file.write(folder, utc.addSecs(65), 10'489'850'000.0, QStringLiteral("de"), QStringLiteral("Grüße")),
+             QString());
+    const QString path = file.path();
+    file.close();
+    QFile written(path);
+    QVERIFY(written.open(QIODevice::ReadOnly | QIODevice::Text));
+    QCOMPARE(QString::fromUtf8(written.readAll()),
+             QStringLiteral("09:26:08  10489850.00 kHz  FR  Ok, ici F5DMD.\n09:27:13  10489850.00 kHz  DE  Grüße\n"));
+    // A folder that cannot be made gives a reason and no file.
+    app::TranscriptFile bad;
+    QVERIFY(!bad.write(QString(), utc, 0.0, QStringLiteral("de"), QStringLiteral("x")).isEmpty());
+    QVERIFY(!bad.open());
+}
+
 // Recording, transmitting, tail and repeat with pause - in the rhythm of the
 // microphone chunks.
 void TstApp::voiceKeyerRecordsAndSends() {

@@ -57,6 +57,7 @@
 #include "app/audio_file.h"
 #include "app/radio.h"
 #include "app/recorder.h"
+#include "app/transcriber.h"
 #include "app/settings_file.h"
 #include "app/single_instance.h"
 #include "app/link_check.h"
@@ -354,6 +355,7 @@ private Q_SLOTS:
     void initTestCase();
     void init();
     void voiceKeyerRecordsAndSends();
+    void transcriptFileNamedLikeARecording();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void rogerPeepKeyKeepsQuindar();

@@ -214,10 +214,18 @@ int defaultThreads() {
 
 } // namespace
 
-bool available() { return loaded().ok; }
-std::string unavailableReason() { return loaded().error; }
-std::string libraryPath() { return loaded().path; }
-std::string version() { return loaded().ok ? std::string(loaded().api.version()) : std::string(); }
+bool available() {
+    return loaded().ok;
+}
+std::string unavailableReason() {
+    return loaded().error;
+}
+std::string libraryPath() {
+    return loaded().path;
+}
+std::string version() {
+    return loaded().ok ? std::string(loaded().api.version()) : std::string();
+}
 
 std::vector<std::string> developmentModelDirs() {
 #ifdef STYXMTR_WHISPER_DEV_DIR
@@ -345,6 +353,8 @@ float SileroDetector::speech(const float* frame) {
     return n > 0 && p != nullptr ? p[n - 1] : 0.0f;
 }
 
-void SileroDetector::reset() { impl_->api->vadReset(impl_->ctx); }
+void SileroDetector::reset() {
+    impl_->api->vadReset(impl_->ctx);
+}
 
 } // namespace styxmtr::dsp::whisper

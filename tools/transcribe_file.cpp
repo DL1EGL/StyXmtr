@@ -33,7 +33,9 @@ std::string clock(double s) {
     return (minutes < 10 ? "0" : "") + std::to_string(minutes) + ":" + (sec.size() < 4 ? "0" : "") + sec;
 }
 
-std::string f(double v, int digits) { return numtext::fixed(v, digits); }
+std::string f(double v, int digits) {
+    return numtext::fixed(v, digits);
+}
 
 } // namespace
 
@@ -126,13 +128,21 @@ int main(int argc, char** argv) {
         for (int run = 0; run < runs; ++run) {
             std::string all;
             double compute = 0.0;
-            dsp::transcription::Pipeline pipeline(detector, engine, [&](const dsp::transcription::Section& s) {
-                compute += s.computeS;
-                all += s.text + "\n";
-                std::printf("%s-%s (%s)%s %s\n", clock(s.startS).c_str(), clock(s.startS + s.lengthS).c_str(),
-                            s.language.c_str(), s.repeatsCut ? " [cut]" : "", s.text.c_str());
-                std::fflush(stdout);
-            }, cut);
+            dsp::transcription::Pipeline pipeline(
+                detector, engine,
+                [&](const dsp::transcription::Section& s) {
+                    compute += s.computeS;
+                    all += s.text + "\n";
+                    std::string calls;
+                    for (const std::string& c : s.callsigns) {
+                        calls += (calls.empty() ? " {" : ", ") + c;
+                    }
+                    calls += calls.empty() ? "" : "}";
+                    std::printf("%s-%s (%s)%s %s%s\n", clock(s.startS).c_str(), clock(s.startS + s.lengthS).c_str(),
+                                s.language.c_str(), s.repeatsCut ? " [cut]" : "", s.text.c_str(), calls.c_str());
+                    std::fflush(stdout);
+                },
+                cut);
             pipeline.setLanguage(language);
             const auto r0 = std::chrono::steady_clock::now();
             // In pieces of 20 ms, like the audio thread delivers.

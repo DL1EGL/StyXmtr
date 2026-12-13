@@ -186,6 +186,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     });
     // Transcription: the models in ~/StyXmtr/Modelle; the own transmission stays out.
     transcriber_->setFrequencySource([this] { return frequencyHz_; });
+    transcriber_->setFolderSource([this] { return recorder_->folder(); });
     transcriber_->setModelFolders({QDir(settingsFolder()).filePath(QStringLiteral("Modelle"))});
     connect(transmit_.get(), &Transmit::pttChanged, this, [this] { transcriber_->setTransmitting(transmit_->ptt()); });
     // I/Q recording: in the rig; here only whether it is possible and where to.

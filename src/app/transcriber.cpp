@@ -4,11 +4,13 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QMetaObject>
+#include <QStringList>
 
 #include <cstring>
 #include <exception>
 #include <memory>
 
+#include "app/recorder.h"
 #include "base/log.h"
 #include "base/threads.h"
 #include "dsp/resample.h"
@@ -22,12 +24,41 @@ namespace {
 const std::string kLog = "styxmtr.transcription";
 
 std::int64_t nowMs() {
-    return std::chrono::duration_cast<std::chrono::milliseconds>(
-               std::chrono::steady_clock::now().time_since_epoch())
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
         .count();
 }
 
 } // namespace
+
+QString TranscriptFile::write(const QString& folder, const QDateTime& utc, double frequencyHz, const QString& language,
+                              const QString& text) {
+    if (!file_) {
+        if (folder.isEmpty() || !QDir().mkpath(folder)) {
+            return QStringLiteral("Ordner für die Textdatei nicht anzulegen: %1").arg(folder);
+        }
+        auto file = std::make_unique<QFile>(
+            QDir(folder).filePath(Recorder::baseName(utc, frequencyHz) + QStringLiteral(".txt")));
+        if (!file->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+            return QStringLiteral("Textdatei nicht zu schreiben: %1").arg(file->fileName());
+        }
+        file_ = std::move(file);
+        log::info(kLog, "Text in " + file_->fileName().toStdString());
+    }
+    const QString row = QStringLiteral("%1  %2 kHz  %3  %4\n")
+                            .arg(utc.toUTC().toString(QStringLiteral("HH:mm:ss")))
+                            .arg(frequencyHz / 1000.0, 0, 'f', 2)
+                            .arg(language.toUpper(), text);
+    file_->write(row.toUtf8());
+    file_->flush(); // a crash must not cost what was written
+    return {};
+}
+
+void TranscriptFile::close() {
+    if (file_) {
+        file_->close();
+        file_.reset();
+    }
+}
 
 Transcriber::Transcriber(QObject* parent) : QObject(parent) {
     timer_.setInterval(250);
@@ -35,14 +66,18 @@ Transcriber::Transcriber(QObject* parent) : QObject(parent) {
     timer_.start();
 }
 
-Transcriber::~Transcriber() { stop(); }
+Transcriber::~Transcriber() {
+    stop();
+}
 
 QString Transcriber::modelFile(const QString& model) {
     return model == QLatin1String("small") ? QStringLiteral("ggml-small-q5_1.bin")
                                            : QStringLiteral("ggml-large-v3-turbo-q5_0.bin");
 }
 
-QString Transcriber::detectorFile() { return QStringLiteral("ggml-silero-v6.2.0.bin"); }
+QString Transcriber::detectorFile() {
+    return QStringLiteral("ggml-silero-v6.2.0.bin");
+}
 
 QString Transcriber::findModel(const QString& fileName) const {
     QStringList folders = modelFolders_;
@@ -84,6 +119,18 @@ void Transcriber::setLanguage(const QString& language) {
     }
 }
 
+void Transcriber::setSaveText(bool on) {
+    if (on == saveText_) {
+        return;
+    }
+    saveText_ = on;
+    if (!on) {
+        text_.close();
+    }
+    Q_EMIT settingsChanged();
+    Q_EMIT stateChanged();
+}
+
 void Transcriber::feed(const std::string& pcm) {
     if (!running_ || pcm.empty()) {
         return;
@@ -121,8 +168,8 @@ void Transcriber::start() {
     const QString modelPath = findModel(modelFile(model_));
     const QString detectorPath = findModel(detectorFile());
     if (modelPath.isEmpty() || detectorPath.isEmpty()) {
-        setFailed(QStringLiteral("Modell nicht gefunden: %1")
-                      .arg(modelPath.isEmpty() ? modelFile(model_) : detectorFile()));
+        setFailed(
+            QStringLiteral("Modell nicht gefunden: %1").arg(modelPath.isEmpty() ? modelFile(model_) : detectorFile()));
         return;
     }
     {
@@ -155,6 +202,7 @@ void Transcriber::stop() {
     }
     const bool was = running_.exchange(false);
     loading_ = false;
+    text_.close();
     if (was) {
         Q_EMIT stateChanged();
     }
@@ -188,15 +236,38 @@ QVariantMap Transcriber::state() const {
     out[QStringLiteral("model")] = model_;
     {
         std::lock_guard lock(mutex_);
-        out[QStringLiteral("language")] =
-            language_ == QLatin1String("auto") ? QString::fromStdString(detected_) : language_;
+        out[QStringLiteral("language")] = language_ == QLatin1String("auto") ? QString::fromStdString(detected_)
+                                                                             : language_;
     }
     const double audio = audioS_;
     out[QStringLiteral("rtf")] = audio > 0.0 ? double(computeS_) / audio : 0.0;
     out[QStringLiteral("droppedS")] = double(droppedS_);
     out[QStringLiteral("available")] = dsp::whisper::available();
     out[QStringLiteral("reason")] = QString::fromStdString(dsp::whisper::unavailableReason());
+    out[QStringLiteral("textFile")] = QFileInfo(text_.path()).fileName();
     return out;
+}
+
+void Transcriber::addLine(const QVariantMap& line) {
+    if (!running_) {
+        return; // arrived after the stop
+    }
+    lines_.append(line);
+    while (lines_.size() > kMaxLines) {
+        lines_.removeFirst();
+    }
+    if (saveText_) {
+        const QString why = text_.write(folder_ ? folder_() : QString(), QDateTime::currentDateTimeUtc(),
+                                        line.value(QStringLiteral("frequencyHz")).toDouble(),
+                                        line.value(QStringLiteral("language")).toString(),
+                                        line.value(QStringLiteral("text")).toString());
+        if (!why.isEmpty()) {
+            setSaveText(false);
+            setFailed(why);
+        }
+    }
+    Q_EMIT linesChanged();
+    Q_EMIT stateChanged();
 }
 
 void Transcriber::work(QString modelPath, QString detectorPath, std::string language) {
@@ -210,10 +281,13 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
         detector = std::make_unique<dsp::whisper::SileroDetector>(detectorPath.toStdString());
     } catch (const std::exception& failure) {
         const QString reason = QString::fromStdString(failure.what());
-        QMetaObject::invokeMethod(this, [this, reason] {
-            stop();
-            setFailed(reason);
-        }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+            this,
+            [this, reason] {
+                stop();
+                setFailed(reason);
+            },
+            Qt::QueuedConnection);
         return;
     }
     loading_ = false;
@@ -232,14 +306,12 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
         line[QStringLiteral("language")] = QString::fromStdString(section.language);
         line[QStringLiteral("text")] = QString::fromStdString(section.text);
         line[QStringLiteral("cut")] = section.repeatsCut;
-        QMetaObject::invokeMethod(this, [this, line] {
-            lines_.append(line);
-            while (lines_.size() > kMaxLines) {
-                lines_.removeFirst();
-            }
-            Q_EMIT linesChanged();
-            Q_EMIT stateChanged();
-        }, Qt::QueuedConnection);
+        QStringList calls;
+        for (const std::string& call : section.callsigns) {
+            calls << QString::fromStdString(call);
+        }
+        line[QStringLiteral("callsigns")] = calls;
+        QMetaObject::invokeMethod(this, [this, line] { addLine(line); }, Qt::QueuedConnection);
     };
     dsp::transcription::Pipeline pipeline(*detector, *engine, sink);
     pipeline.setLanguage(language);

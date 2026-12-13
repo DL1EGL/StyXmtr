@@ -38,6 +38,7 @@
 #include "dsp/txchain.h"
 #include "dsp/rade.h"
 #include "dsp/roger.h"
+#include "dsp/spoken_calls.h"
 #include "dsp/transcription.h"
 #include "dsp/vox.h"
 #include <numbers>
@@ -163,6 +164,48 @@ class TestDsp : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    // Spelled callsigns become callsigns, also across the commas the model puts
+    // at every breath; ordinary speech stays as it was.
+    void transkriptionRufzeichen() {
+        using dsp::transcription::spokenCallsigns;
+        using Calls = std::vector<std::string>;
+        auto r = spokenCallsigns("CQ satellite, this is Delta Lima One Echo Golf Lima calling CQ.");
+        QCOMPARE(r.text, std::string("CQ satellite, this is DL1EGL calling CQ."));
+        QCOMPARE(r.callsigns, Calls{"DL1EGL"});
+        r = spokenCallsigns("Und dann Mikrofon, zurück zu dir, Delta Lima 5, Delta Alpha Juliet, Delta Golf 2, "
+                            "Delta Bravo Tango.");
+        QCOMPARE(r.text, std::string("Und dann Mikrofon, zurück zu dir, DL5DAJ, DG2DBT."));
+        QCOMPARE(r.callsigns, (Calls{"DL5DAJ", "DG2DBT"}));
+        r = spokenCallsigns("this is Delta Lima One Echo, Golf Lima, Delta Lima One Echo, Golf Lima calling");
+        QCOMPARE(r.text, std::string("this is DL1EGL, DL1EGL calling"));
+        QCOMPARE(r.callsigns, Calls{"DL1EGL"});
+        r = spokenCallsigns("Delta Lima One Echo Golf Lima Delta Lima One Echo Golf Lima");
+        QCOMPARE(r.text, std::string("DL1EGL DL1EGL"));
+        r = spokenCallsigns("Ok, j'entre. F5 Delta Mike Delta, il serait autour.");
+        QCOMPARE(r.text, std::string("Ok, j'entre. F5DMD, il serait autour."));
+        r = spokenCallsigns("Oscar Echo Seven X-ray Whiskey, gell?");
+        QCOMPARE(r.text, std::string("OE7XW, gell?"));
+        r = spokenCallsigns("Delta Lima Fünf Delta Alpha Juliet");
+        QCOMPARE(r.text, std::string("DL5DAJ"));
+        // What the model already wrote as a callsign counts for the display.
+        r = spokenCallsigns("Hier ist DL1EGL.");
+        QCOMPARE(r.text, std::string("Hier ist DL1EGL."));
+        QCOMPARE(r.callsigns, Calls{"DL1EGL"});
+        for (const char* stays : {"secret satellite, and this name", "Ich habe eins, zwei, drei Bier getrunken.",
+                                  "Mike und Oscar waren da.", "F5 Delta", "Hotel Bravo Nine", "Ontario 28",
+                                  "Delta Lima. One Echo", "Mach Delta, Fox 6, India"}) {
+            r = spokenCallsigns(stays);
+            QCOMPARE(r.text, std::string(stays));
+        }
+        using dsp::transcription::looksLikeCallsign;
+        for (const char* yes : {"DL1EGL", "F5ABC", "9A1XYZ", "OE7XW", "K1A", "DL2ABCD"}) {
+            QVERIFY2(looksLikeCallsign(yes), yes);
+        }
+        for (const char* no : {"O28", "CQ", "ABC", "DL1", "12AB", "DLA1BC", "DL1ABCDE"}) {
+            QVERIFY2(!looksLikeCallsign(no), no);
+        }
+    }
+
     // Transcription: a loop of the model is cut to three repetitions, ordinary
     // text stays as it is.
     void transkriptionKuerztSchleifen() {

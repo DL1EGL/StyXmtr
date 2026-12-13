@@ -71,6 +71,7 @@ struct Section {
     double frequencyHz = 0.0;
     std::string language;
     std::string text;
+    std::vector<std::string> callsigns; // found by spokenCallsigns, for the display
     bool repeatsCut = false; // collapseRepeats shortened the text
     double computeS = 0.0;   // time the engine needed
 };
