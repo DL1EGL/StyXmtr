@@ -1179,11 +1179,12 @@ ApplicationWindow {
                                 z: 2
                                 width: 220
                                 height: scopeInstruments.implicitHeight + 2 * 6
-                                // Background 25 % transparent (requested by the author, 13 Dec
-                                // 2026, opacity.scopeInstruments): only the fill, the rows, the
-                                // labels and the border stay opaque.
-                                color: Qt.rgba(Theme.pane.r, Theme.pane.g, Theme.pane.b, 0.75)
-                                border.color: Theme.border
+                                // Background 25 % transparent (opacity.scopeInstruments): only
+                                // the fill, the rows, the labels and the border stay opaque.
+                                // Dark in both themes, like the band scope under it.
+                                readonly property color surface: Theme.onScope.pane
+                                color: Qt.rgba(surface.r, surface.g, surface.b, 0.75)
+                                border.color: Theme.onScope.border
                                 radius: 2
                                 Instruments {
                                     id: scopeInstruments

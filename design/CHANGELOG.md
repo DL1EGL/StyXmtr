@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Instrumente im Spektrum auch im hellen Modus dunkel
+
+- **Was**: Der Instrumentenkasten oben links im Spektrum nimmt in beiden Farbdesigns die dunklen Werte der Farbrollen: Grund `pane` (weiter mit Alpha 0,75), Rahmen `border`, Beschriftung `dim`, Werte `text`, Balken `meter`, `good`, `warn`, `bad`. Die Werte stehen in `Theme.onScope`; `check_tokens.py` vergleicht sie mit `color.theme` in tokens.json. Die Instrumente in der Bedienspalte folgen weiter dem gewählten Design.
+- **Warum**: Wunsch des Nutzers. Das Spektrum bleibt immer dunkel, ein heller Kasten darauf störte im hellen Modus.
+
 ## 13.12.2026: Klapptaste auch oben 8 px vom Fensterrand
 
 - **Was**: Die Taste „<“ / „>“ steht jetzt auch 8 px unter dem oberen Fensterrand, eingeklappt und ausgeklappt. Bisher lag sie bündig am oberen Rand. Sie bleibt 24 px hoch und damit innerhalb des 36 px hohen Spot-Streifens. Der Streifen hält rechts Platz frei bis zu ihrer Unterkante.

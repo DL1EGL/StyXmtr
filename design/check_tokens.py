@@ -69,6 +69,19 @@ def check_theme(tokens: dict) -> None:
     print(f"  {seen} roles compared" + ("" if seen else " (none found?)"))
     if seen == 0:
         fail("no color roles recognized in Theme.qml")
+    # Theme.onScope: the dark values of some roles, for what stands on the band scope.
+    block = re.search(r"property var onScope:\s*\(\{(.*?)\}\)", text, re.S)
+    if block is None:
+        fail("Theme.qml: onScope not found")
+        return
+    pairs = re.findall(r'(\w+):\s*"(#[0-9a-fA-F]+)"', block.group(1))
+    for name, value in pairs:
+        tok = roles.get(name)
+        if tok is None:
+            fail(f"Theme.qml onScope '{name}' is not a role in tokens.json")
+        elif tok["dark"].lower() != value.lower():
+            fail(f"onScope '{name}': Theme.qml {value}, tokens.json dark {tok['dark']}")
+    print(f"  onScope: {len(pairs)} dark values compared")
 
 
 def check_literals() -> None:

@@ -191,4 +191,12 @@ QtObject {
     readonly property color popup: dark ? "#24242c" : "#ffffff"
     readonly property color highlight: dark ? "#5b8cff" : "#2f6fed"   // accent
     readonly property color highlightText: "#ffffff"                 // accent-contrast
+
+    // The band scope stays dark in both themes, so whatever stands on it (the
+    // instruments while the right column is folded away) keeps the dark values
+    // of these roles. design/check_tokens.py compares them with color.theme.
+    readonly property var onScope: ({
+        pane: "#24242c", border: "#34343f", text: "#e8e8f0", dim: "#9696a5",
+        meter: "#5b8cff", good: "#3ba55d", warn: "#c98a1e", bad: "#e5484d"
+    })
 }

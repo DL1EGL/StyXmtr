@@ -2590,16 +2590,33 @@ void TstApp::mainWindowSidebarToggle() {
         QCOMPARE(box->parentItem(), waterfall);
         QCOMPARE(qRound(box->x()), 34);
         QCOMPARE(qRound(box->y()), 18);
-        // Background 25 % transparent, everything on it opaque (13 Dec 2026).
+        // Background 25 % transparent, everything on it opaque. Dark in both themes like
+        // the band scope: fill, border, bars and labels keep the dark roles, while the
+        // instruments in the column follow the theme.
         {
             auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
-            const QColor pane = theme->property("pane").value<QColor>();
-            const QColor fill = box->property("color").value<QColor>();
-            QCOMPARE(fill.rgb(), pane.rgb());
-            QVERIFY(std::abs(fill.alphaF() - 0.75) < 0.01);
-            QCOMPARE(box->opacity(), 1.0);
-            QCOMPARE(inst->opacity(), 1.0);
-            QCOMPARE(box->property("border").value<QObject*>()->property("color").value<QColor>().alphaF(), 1.0);
+            const QString before = theme->property("choice").toString();
+            for (const char* choice : {"dunkel", "hell"}) {
+                theme->setProperty("choice", QString::fromLatin1(choice));
+                const QString where = QString::fromLatin1(choice);
+                const QColor fill = box->property("color").value<QColor>();
+                QCOMPARE(fill.rgb(), QColor(QStringLiteral("#24242c")).rgb());
+                QVERIFY(std::abs(fill.alphaF() - 0.75) < 0.01);
+                const QColor border = box->property("border").value<QObject*>()->property("color").value<QColor>();
+                QCOMPARE(border.rgba(), QColor(QStringLiteral("#34343f")).rgba());
+                QCOMPARE(box->opacity(), 1.0);
+                QCOMPARE(inst->opacity(), 1.0);
+                QVERIFY2(row->property("barColor").value<QColor>() == QColor(QStringLiteral("#5b8cff")),
+                         qPrintable(where));
+                const QVariantMap roles = row->property("roles").toMap();
+                QVERIFY2(QColor(roles.value(QStringLiteral("dim")).toString()) == QColor(QStringLiteral("#9696a5")),
+                         qPrintable(where));
+                QVERIFY2(QColor(roles.value(QStringLiteral("text")).toString()) == QColor(QStringLiteral("#e8e8f0")),
+                         qPrintable(where));
+                QVERIFY2(sMeter->property("barColor").value<QColor>() == theme->property("meter").value<QColor>(),
+                         qPrintable(where));
+            }
+            theme->setProperty("choice", before);
         }
         const qreal spectrumBottom = waterfall->height() * waterfall->property("spectrumFraction").toDouble();
         QVERIFY2(box->y() + box->height() <= spectrumBottom,

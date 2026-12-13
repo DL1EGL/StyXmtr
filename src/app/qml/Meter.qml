@@ -10,7 +10,9 @@ RowLayout {
     // Fraction 0..1; below 0 means: no value.
     property real fraction: -1
     property string valueText: "–"
-    property color barColor: Theme.meter
+    // Colour roles: Theme, or Theme.onScope on the band scope.
+    property var roles: Theme
+    property color barColor: roles.meter
     // Colour per segment (index 0..segments-1); null = barColor everywhere. For the VU meters.
     property var colorAt: null
     // Scale steps as in LogRunner's meterScale.js: the S-meter and the VU meters
@@ -37,7 +39,7 @@ RowLayout {
 
     Label {
         text: root.label
-        color: Theme.dim
+        color: root.roles.dim
         Layout.preferredWidth: 44
     }
     MeterBar {
@@ -63,14 +65,14 @@ RowLayout {
     Label {
         id: numberLabel
         text: root.valueText
-        color: Theme.text
+        color: root.roles.text
         Layout.preferredWidth: Math.ceil(numberMetrics.advanceWidth)
         horizontalAlignment: Text.AlignRight
     }
     Label {
         id: unitLabel
         text: root.unit
-        color: Theme.text
+        color: root.roles.text
         Layout.leftMargin: -2
         Layout.preferredWidth: Math.ceil(unitMetrics.advanceWidth)
     }

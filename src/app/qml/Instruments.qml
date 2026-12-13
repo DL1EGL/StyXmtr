@@ -18,6 +18,8 @@ ColumnLayout {
     // 13 Dec 2026): always switching (RX while receiving, TX while transmitting), without
     // the Status group. namePrefix keeps the object names apart from the column's.
     property bool overlay: false
+    // Colour roles: on the band scope always the dark ones (Theme.onScope).
+    readonly property var roles: overlay ? Theme.onScope : Theme
     property string namePrefix: ""
     // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
     // group while receiving, the TX group while transmitting). Both apply together:
@@ -40,14 +42,14 @@ ColumnLayout {
     }
     function vuColor(index) {
         const edge = -27 + (index + 1) * 3
-        return edge <= 0 ? Theme.good : edge <= 12 ? Theme.warn : Theme.bad
+        return edge <= 0 ? root.roles.good : edge <= 12 ? root.roles.warn : root.roles.bad
     }
 
     // RX: AF, Pegel, S, S/N - TX: ALC, MIC, PO, PTT (only with the PTT timer on) -
     // Status: Bake, FPGA, RF. When switching RX and TX share one place, as high as
     // the taller of the two, so nothing below jumps when the PTT switches.
     component GroupName: Label {
-        color: Theme.dim
+        color: root.roles.dim
         font.bold: true
         // In the spectrum the box has its own 6 px padding: without the extra 4 px
         // the name sits 6 px below the edge like the rows left, right and below.
@@ -69,6 +71,7 @@ ColumnLayout {
             enabled: opacity > 0
             GroupName { objectName: root.namePrefix + "groupNameRx"; visible: root.names; text: "RX" }
         Meter {
+            roles: root.roles
             objectName: root.namePrefix + "afMeter"
             label: "AF"
             readonly property real dbfs: root.radio.afLevelDbfs
@@ -82,6 +85,7 @@ ColumnLayout {
         // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
         // from -120 to 0 dBFS.
         Meter {
+            roles: root.roles
             objectName: root.namePrefix + "meterText"
             label: qsTr("Pegel")
             fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
@@ -92,15 +96,17 @@ ColumnLayout {
         // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
         // up to S9+60, 15 in total; the six above S9 red as on the front panel.
         Meter {
+            roles: root.roles
             objectName: root.namePrefix + "sMeter"
             label: "S"
             readonly property var sm: root.radio.sMeter || ({})
             segments: 15
-            colorAt: index => index >= 9 ? Theme.bad : Theme.meter
+            colorAt: index => index >= 9 ? root.roles.bad : root.roles.meter
             fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
             valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
         }
         Meter {
+            roles: root.roles
             label: "S/N"
             fraction: isNaN(root.radio.snrDb) ? -1 : Math.max(0, Math.min(1, root.radio.snrDb / 40))
             valueText: isNaN(root.radio.snrDb) ? "–" : Theme.num(root.radio.snrDb, 1)
@@ -117,6 +123,7 @@ ColumnLayout {
             enabled: opacity > 0
             GroupName { objectName: root.namePrefix + "groupNameTx"; visible: root.names; text: "TX" }
         Meter {
+            roles: root.roles
             label: "ALC"
             readonly property var m: root.m
             fraction: m.alc_db === undefined ? -1 : Math.max(0, Math.min(1, m.alc_db / 10))
@@ -124,6 +131,7 @@ ColumnLayout {
             unit: "dB"
         }
         Meter {
+            roles: root.roles
             objectName: root.namePrefix + "micMeter"
             label: "MIC"
             readonly property real dbfs: root.tx ? root.tx.micLevelDbfs : -120
@@ -139,6 +147,7 @@ ColumnLayout {
         // covers the same range as the power control (power_min_dbm to
         // power_max_dbm).
         Meter {
+            roles: root.roles
             objectName: root.namePrefix + "poMeter"
             label: "PO"
             // Not readonly: tst_app feeds measured values in here (as with Tune-PWR).
@@ -156,6 +165,7 @@ ColumnLayout {
         // PTT timer: the time left of this transmission, only when the timer is on.
         // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
         Meter {
+            roles: root.roles
             id: pttMeter
             objectName: root.namePrefix + "pttMeter"
             label: "PTT"
@@ -173,7 +183,7 @@ ColumnLayout {
             segments: 20
             peakHold: false
             inertia: false
-            colorAt: index => index < 1 ? Theme.bad : index < 10 ? Theme.warn : Theme.good
+            colorAt: index => index < 1 ? root.roles.bad : index < 10 ? root.roles.warn : root.roles.good
             fraction: limitS > 0 ? leftS / limitS : -1
             valueText: Math.floor(leftS / 60) + ":" + String(leftS % 60).padStart(2, "0")
             unit: "min"
@@ -186,19 +196,20 @@ ColumnLayout {
         objectName: root.namePrefix + "beaconRow"
         visible: !root.overlay
         spacing: 6
-        Label { text: qsTr("Bake"); color: Theme.dim; Layout.preferredWidth: 44 }
+        Label { text: qsTr("Bake"); color: root.roles.dim; Layout.preferredWidth: 44 }
         Rectangle {
             implicitWidth: 10; implicitHeight: 10; radius: 5
-            color: root.bc.correction === false ? Theme.dim
-                 : root.bc.locked ? Theme.good : root.bc.lock === undefined ? Theme.border : Theme.warn
+            color: root.bc.correction === false ? root.roles.dim
+                 : root.bc.locked ? root.roles.good : root.bc.lock === undefined ? root.roles.border : root.roles.warn
         }
         Label {
-            color: Theme.text
+            color: root.roles.text
             text: root.bc.lock === undefined ? "–"
                 : root.bc.correction === false ? qsTr("Korrektur deaktiviert") : Choices.beaconState(root.bc.lock)
         }
     }
     Meter {
+        roles: root.roles
         label: "FPGA"
         visible: !root.overlay
         inertia: false
@@ -207,6 +218,7 @@ ColumnLayout {
         unit: "°C"
     }
     Meter {
+        roles: root.roles
         label: "RF"
         visible: !root.overlay
         inertia: false
