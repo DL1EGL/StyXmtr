@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Clock in zwei Zeilen mit 24 px
+
+- **Was**: Datum und Uhrzeit in der Gruppe Clock stehen in doppelter Schrifthöhe, 24 px statt 12 px, in zwei Zeilen: oben das Datum, darunter Uhrzeit und Zone („21:47  UTC“, lokal „22:47  UTC+1“). Neue Schriftgröße 24 px als Token `font.clockPx`.
+- **Warum**: Wunsch des Nutzers. In einer Zeile wäre der Text bei 24 px rund 255 px breit gewesen, mit Ortszeit rund 285 px, die Bedienspalte ist 250 px breit. Der Nutzer hat zwei Zeilen gewählt.
+
 ## 13.12.2026: Fenster der MM-Bake mit der Palette des Programms
 
 - **Was**: Neue Komponente `SideWindow` (SideWindow.qml), ein `ApplicationWindow` mit der Palette des Programms und dem Grund `window`. Die vier Fenster der MM-Bake (DX-Spots, Historie, Betrachter, QO-100 Info) und das Fenster der Transkription bauen darauf auf. DESIGN.md 4.3 und 11.16 angepasst.

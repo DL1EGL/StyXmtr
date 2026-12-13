@@ -352,6 +352,7 @@ inline constexpr int basePx = 12;
 inline constexpr int lineHeightBasePx = 16;
 inline constexpr int frequencyPx = 40;
 inline constexpr int frequencyDotPx = 32;
+inline constexpr int clockPx = 24;
 inline constexpr int titleStartPx = 20;
 inline constexpr int emptyHintPx = 16;
 inline constexpr int sectionTitlePx = 13;

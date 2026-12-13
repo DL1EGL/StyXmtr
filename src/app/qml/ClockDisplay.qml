@@ -1,6 +1,8 @@
 // Date and time in the group "Clock" of the right column (requested by the
-// author, 13 Dec 2026). One line, centred, HH:MM, in UTC or the local time of the
-// computer (Settings > Darstellung > Hauptfenster). UTC as ISO date with "UTC",
+// author, 13 Dec 2026). Two lines at twice the base size, date above, time
+// below, centred, HH:MM, in UTC or the local time of the computer
+// (Settings > Darstellung > Hauptfenster). One line at 24 px would not fit
+// into the column. UTC as ISO date with "UTC",
 // local time with the date format of the language and the offset, e.g. "UTC+1",
 // so no one logs the wrong time. The text changes exactly on the full minute.
 import QtQuick
@@ -29,17 +31,19 @@ Label {
             let date = Theme.locale.dateFormat(Locale.ShortFormat)
             if (date.indexOf("yyyy") < 0)
                 date = date.replace("yy", "yyyy")
-            return Qt.formatDate(d, date) + "  " + pad(d.getHours()) + ":" + pad(d.getMinutes())
+            return Qt.formatDate(d, date) + "\n" + pad(d.getHours()) + ":" + pad(d.getMinutes())
                    + "  " + offsetText(d)
         }
         return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate())
-               + "  " + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + "  UTC"
+               + "\n" + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + "  UTC"
     }
 
     text: format(shown)
     color: Theme.text
     // The font of the button labels (requested by the author, 13 Dec 2026; before
-    // Consolas, which looked smaller at the same size), centred in the column.
+    // Consolas, which looked smaller at the same size) at twice its size,
+    // centred in the column.
+    font.pixelSize: 24
     horizontalAlignment: Text.AlignHCenter
 
     // Wakes up right after the next full minute, not once a second; sleeps while
