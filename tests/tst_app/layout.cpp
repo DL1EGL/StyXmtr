@@ -881,7 +881,11 @@ void TstApp::transcriptionWindowShowsLines() {
     QMetaObject::invokeMethod(textWindow, "open");
     QTRY_VERIFY(textWindow->isVisible());
     QVERIFY(!transcriber->running());
-    QVERIFY(!transcriber->state().value(QStringLiteral("error")).toString().isEmpty());
+    // Without a model the start fails with a reason; where the transcription is not
+    // offered (Raspberry Pi) the start does nothing and there is no reason.
+    if (transcriber->supported()) {
+        QVERIFY(!transcriber->state().value(QStringLiteral("error")).toString().isEmpty());
+    }
     textWindow->resize(820, 420);
     QQuickItem* list = findItem(textWindow->contentItem(), QStringLiteral("transcriptionList"));
     QVERIFY(list != nullptr);
