@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Klapptaste rechts bündig mit dem Bandscope
+
+- **Was**: Die Taste „<“ / „>“ steht mit ihrem rechten Rand am rechten Rand des Bandscope, auch bei eingeklappter Bedienspalte. Bisher stand sie eingeklappt 8 px vor dem rechten Fensterrand, über dem Platz für die Bildlaufleiste.
+- **Warum**: Wunsch des Nutzers. Taste und Bandscope enden so an derselben Kante.
+
 ## 13.12.2026: Instrumente im Spektrum auch im hellen Modus dunkel
 
 - **Was**: Der Instrumentenkasten oben links im Spektrum nimmt in beiden Farbdesigns die dunklen Werte der Farbrollen: Grund `pane` (weiter mit Alpha 0,75), Rahmen `border`, Beschriftung `dim`, Werte `text`, Balken `meter`, `good`, `warn`, `bad`. Die Werte stehen in `Theme.onScope`; `check_tokens.py` vergleicht sie mit `color.theme` in tokens.json. Die Instrumente in der Bedienspalte folgen weiter dem gewählten Design.

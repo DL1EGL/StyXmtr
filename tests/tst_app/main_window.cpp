@@ -2668,8 +2668,15 @@ void TstApp::mainWindowSidebarToggle() {
         }
         QVERIFY(store->setProperty("meterStyle", style));
     }
-    // Folded: 8 px from the right edge of the window (requested by the author, 13 Dec 2026).
-    QTRY_COMPARE(qRound(window->width() - toggle->mapToScene(QPointF(toggle->width(), 0)).x()), 8);
+    // Folded too: its right edge on the right edge of the band scope.
+    {
+        QQuickItem* waterfall = item("waterfall");
+        QVERIFY(waterfall != nullptr);
+        QTRY_COMPARE(qRound(toggle->mapToScene(QPointF(toggle->width(), 0)).x()),
+                     qRound(waterfall->mapToScene(QPointF(waterfall->width(), 0)).x()));
+        QCOMPARE(qRound(strip->mapToScene(QPointF(strip->width(), 0)).x()),
+                 qRound(waterfall->mapToScene(QPointF(waterfall->width(), 0)).x()));
+    }
     // 8 px below the top edge of the window, folded and shown (13 Dec 2026).
     QCOMPARE(qRound(toggle->mapToScene(QPointF(0, 0)).y()), 8);
 

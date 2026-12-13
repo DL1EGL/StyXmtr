@@ -1090,7 +1090,7 @@ ApplicationWindow {
                         SpotStrip {
                             id: spotStrip
                             Layout.fillWidth: true
-                            rightReserve: Math.max(0, sidebarToggle.width + 4 + sidebarToggle.anchors.rightMargin)
+                            rightReserve: sidebarToggle.width + 4
                             rightReserveHeight: sidebarToggle.anchors.topMargin + sidebarToggle.height
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
@@ -1106,10 +1106,8 @@ ApplicationWindow {
                                 // 8 px below the top edge of the window as well (requested by the
                                 // author, 13 Dec 2026; before flush with it).
                                 anchors.topMargin: 8
-                                // Folded: 8 px from the right edge of the window (requested by the
-                                // author, 13 Dec 2026), over the room kept for the scroll bar; the
-                                // strip ends 8 px (Section margin) before it. Shown: at the right end of the strip.
-                                anchors.rightMargin: uiState.sidebar ? 0 : -(verticalBar.width + lower.rightPadding)
+                                // Folded and shown: its right edge on the right edge of the band
+                                // scope, which is the right end of the strip (same column, same width).
                                 width: 31
                                 height: Math.min(implicitHeight, spotStrip.height - anchors.topMargin)
                                 padding: 0
