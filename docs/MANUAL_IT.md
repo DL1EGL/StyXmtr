@@ -947,6 +947,18 @@ si misura ciò che manca ancora in aggiunta. USB diventa USB-D e LSB diventa
 LSB-D, così il segnale di misura esce senza ALC. Finito il passaggio, StyXmtr
 rimette modo, RIT, Auto-RIT e NR come prima.
 
+Quanto vicino al beacon centrale (10489,750 MHz) si può usare QTOC? Intorno a
+esso sono liberi da 10489,655 a 10489,740 MHz e da 10489,765 a 10489,845 MHz.
+Tutta la finestra in cui può cadere l'eco deve stare dentro uno di questi
+intervalli. Si estende 6 kHz per lato dal centro del segnale: 5 kHz di campo di
+ricerca e 1 kHz per metà della larghezza del segnale con un po' di margine. In
+USB il centro del segnale sta 1,5 kHz sopra il VFO. Sotto il beacon il VFO può
+quindi stare al massimo su 10489,7325 MHz, 17,5 kHz sotto. Sopra, QTOC funziona
+da 10489,7695 MHz in su, 19,5 kHz sopra. In LSB il centro del segnale sta
+1,5 kHz sotto il VFO; allora valgono al massimo 10489,7355 MHz e almeno
+10489,7725 MHz. Se il VFO è più vicino al beacon, QTOC non trasmette e la riga
+accanto dice da dove a dove arriverebbe il segnale.
+
 XIT resta acceso durante la misura. Con XIT può portare un grosso errore di
 trasmissione dentro il campo di ricerca: StyXmtr cerca l'eco intorno alla
 frequenza del VFO, ma il segnale di misura esce spostato del valore XIT. Se il

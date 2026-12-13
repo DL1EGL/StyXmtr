@@ -972,6 +972,19 @@ ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D, pour que
 le signal de mesure sorte sans ALC. Une fois le passage terminé, StyXmtr remet
 le mode, RIT, Auto-RIT et NR comme avant.
 
+À quelle distance de la balise centrale (10489,750 MHz) peut-on utiliser QTOC ?
+Autour d'elle, 10489,655 à 10489,740 MHz et 10489,765 à 10489,845 MHz sont
+libres. Toute la fenêtre où l'écho peut tomber doit se trouver dans l'une de ces
+plages. Elle s'étend de 6 kHz de chaque côté du centre du signal : 5 kHz de plage
+de recherche et 1 kHz pour la moitié de la largeur du signal avec un peu de
+marge. En USB, le centre du signal se trouve 1,5 kHz au-dessus du VFO. Sous la
+balise, le VFO peut donc être au plus sur 10489,7325 MHz, 17,5 kHz en dessous.
+Au-dessus, QTOC fonctionne à partir de 10489,7695 MHz, 19,5 kHz au-dessus. En
+LSB, le centre du signal se trouve 1,5 kHz sous le VFO ; les limites sont alors
+au plus 10489,7355 MHz et au moins 10489,7725 MHz. Si le VFO est plus près de la
+balise, QTOC n'émet pas, et la ligne à côté indique de où à où le signal
+s'étendrait.
+
 XIT reste allumé pendant la mesure. Il vous permet d'amener une grosse erreur
 d'émission dans la plage de recherche : StyXmtr cherche l'écho autour de la
 fréquence du VFO, mais le signal de mesure part décalé de la valeur XIT. Si

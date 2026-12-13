@@ -925,6 +925,18 @@ is still missing on top of it. USB becomes USB-D and LSB becomes LSB-D, so the
 measuring signal goes out without ALC. When the run is over, StyXmtr sets the
 mode, RIT, auto RIT and NR back to what they were.
 
+How close may QTOC get to the middle beacon (10489.750 MHz)? Around it,
+10489.655 to 10489.740 MHz and 10489.765 to 10489.845 MHz are free. The whole
+window in which the echo can land must lie inside one of them. It reaches 6 kHz
+to either side of the signal centre: 5 kHz search range and 1 kHz for half the
+signal width with some air. In USB the signal centre lies 1.5 kHz above the VFO.
+Below the beacon the VFO may therefore stand at most on 10489.7325 MHz, 17.5 kHz
+below it. Above it, QTOC works from 10489.7695 MHz on, 19.5 kHz above. In LSB
+the signal centre lies 1.5 kHz below the VFO; then the limits are at most
+10489.7355 MHz and at least 10489.7725 MHz. If the VFO is closer to the beacon,
+QTOC does not transmit, and the line next to it says where the signal would
+reach from and to.
+
 XIT stays on during the measurement. With it you can pull a large transmit
 error into the search window: StyXmtr looks for the echo around the VFO
 frequency, but the measuring signal goes out shifted by the XIT offset. If your

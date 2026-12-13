@@ -925,6 +925,18 @@ fica como está: mede-se o que ainda falta além dela. USB passa a USB-D e LSB a
 LSB-D, para o sinal de medida sair sem ALC. No fim da passagem, o StyXmtr repõe
 o modo, RIT, Auto-RIT e NR como estavam.
 
+A que distância do farol central (10489,750 MHz) se pode usar o QTOC? À volta
+dele estão livres de 10489,655 a 10489,740 MHz e de 10489,765 a 10489,845 MHz.
+Toda a janela onde o eco pode cair tem de ficar dentro de um deles. Vai 6 kHz
+para cada lado do centro do sinal: 5 kHz de margem de procura e 1 kHz para
+metade da largura do sinal com alguma folga. Em USB o centro do sinal fica
+1,5 kHz acima do VFO. Abaixo do farol, o VFO pode estar no máximo em
+10489,7325 MHz, 17,5 kHz abaixo. Acima, o QTOC funciona a partir de
+10489,7695 MHz, 19,5 kHz acima. Em LSB o centro do sinal fica 1,5 kHz abaixo do
+VFO; então valem no máximo 10489,7355 MHz e no mínimo 10489,7725 MHz. Se o VFO
+estiver mais perto do farol, o QTOC não emite, e a linha ao lado diz de onde a
+onde o sinal chegaria.
+
 O XIT fica ligado durante a medição. Com ele pode trazer um erro de emissão
 grande para dentro da janela de procura: o StyXmtr procura o eco à volta da
 frequência do VFO, mas o sinal de medida sai deslocado pelo valor do XIT. Se o

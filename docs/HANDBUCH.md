@@ -947,6 +947,18 @@ USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC hinausgeht. Ist der
 Lauf zu Ende, stellt StyXmtr Betriebsart, RIT, Auto-RIT und NR wieder so ein
 wie vorher.
 
+Wie nah darf QTOC an die Mittelbake (10489,750 MHz)? Frei sind um sie herum
+10489,655 bis 10489,740 MHz und 10489,765 bis 10489,845 MHz. Darin muss das
+ganze Fenster liegen, in dem das Echo landen kann. Es reicht von der
+Signalmitte aus 6 kHz nach jeder Seite: 5 kHz Suchbereich und 1 kHz für die
+halbe Signalbreite mit etwas Luft. In USB liegt die Signalmitte 1,5 kHz über
+dem VFO. Unterhalb der Bake darf der VFO also höchstens auf 10489,7325 MHz
+stehen, 17,5 kHz darunter. Oberhalb geht es erst ab 10489,7695 MHz, 19,5 kHz
+darüber. In LSB liegt die Signalmitte 1,5 kHz unter dem VFO; dann gelten
+höchstens 10489,7355 MHz und mindestens 10489,7725 MHz. Steht der VFO näher an
+der Bake, sendet QTOC nicht, und die Zeile daneben sagt, von wo bis wo das
+Signal reichen würde.
+
 XIT bleibt während der Messung eingeschaltet. Damit holen Sie einen großen
 Sendefehler in den Suchbereich: StyXmtr sucht das Echo um die VFO-Frequenz
 herum, das Messsignal geht aber um die XIT-Ablage verschoben hinaus. Liegt Ihr
