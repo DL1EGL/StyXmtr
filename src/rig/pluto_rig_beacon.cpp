@@ -242,6 +242,7 @@ void PlutoRig::beaconLoop() {
     const dsp::RxChain* served = nullptr;
     std::int64_t dropped = tracker->dropped();
     int restarts = tracker->pllStatus(false).restarts;
+    int limited = tracker->state().limited;
     bool wasLocked = tracker->pllStatus(false).locked;
     int lostLocks = 0;
     double lastReport = 0.0;
@@ -303,13 +304,17 @@ void PlutoRig::beaconLoop() {
             const std::int64_t droppedNow = tracker->dropped();
             const std::int64_t newDrops = droppedNow - dropped;
             const int newRestarts = pll.restarts - restarts;
-            if (newDrops != 0 || newRestarts != 0 || lostLocks != 0) {
+            const int limitedNow = tracker->state().limited;
+            const int newLimited = limitedNow - limited;
+            if (newDrops != 0 || newRestarts != 0 || lostLocks != 0 || newLimited != 0) {
                 log::info(log::kRig, "Bake: " + std::to_string(newDrops) + " Blöcke entgangen, Feinnachführung " +
                                          std::to_string(lostLocks) + "-mal ausgesetzt, " + std::to_string(newRestarts) +
-                                         "-mal neu angelaufen");
+                                         "-mal neu angelaufen, " + std::to_string(newLimited) +
+                                         " Messungen nur begrenzt gewertet");
             }
             dropped = droppedNow;
             restarts = pll.restarts;
+            limited = limitedNow;
             lostLocks = 0;
             lastReport = now;
         }

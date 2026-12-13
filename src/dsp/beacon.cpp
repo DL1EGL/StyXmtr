@@ -525,14 +525,25 @@ BeaconState BeaconTracker::measure(const CVec& piece) {
         const double prediction = state_.offsetHz + state_.driftHzS * dt;
         const double deviation = gemessen - prediction;
         if (std::abs(deviation) > options_.jumpLimitHz) {
-            state_.rejected += 1;
             if (!confirmed(gemessen)) {
-                log::info(log::kRig, "Messung " + hz(deviation, 1) + " Hz neben der Vorhersage verworfen (" +
-                                         std::to_string(jumpCount_) + "/" + std::to_string(options_.confirmations) +
-                                         ")");
-                beaconMissing(now);
+                // Count it, but only up to the limit. Discarding it would let only
+                // the measurements on the tracker's own side through: with an LNB
+                // that wobbles faster than a measurement lasts, the values alternate
+                // from second to second, and the tracker would stay 40 to 100 Hz off
+                // to one side. Limited, both sides cancel out;
+                // a single outlier moves the offset by at most alpha * limit.
+                // jumpCandidate_ stays: a real jump is still confirmed below.
+                state_.limited += 1;
+                track(std::clamp(deviation, -options_.jumpLimitHz, options_.jumpLimitHz), prediction, dt);
+                state_.measurements += 1;
+                state_.lastSeen = now;
+                if (pinned_) {
+                    anchor_ = state_.offsetHz;
+                }
+                retune();
                 return state_;
             }
+            state_.rejected += 1;
             log::warning(log::kRig,
                          "Messung weicht wiederholt um " + hz(deviation, 1) + " Hz ab - zurück zur Grobsuche");
             // "verloren" (lost), not "suchend" (searching): the last value is held.

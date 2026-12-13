@@ -5,7 +5,8 @@
 // 1. Coarse: search the pattern of all beacons, then the verified beacon in the window.
 // 2. Fine: tune to the beacon, decimate to a narrow rate, remove the modulation by
 //    raising to a power (BPSK: squaring) and measure the carrier.
-// 3. Smooth: track offset and drift rate; accept jumps only after confirmation.
+// 3. Smooth: track offset and drift rate. A measurement beyond the jump limit
+//    counts only up to the limit; a jump is taken only after confirmation.
 // 4. Apply: only to the RX NCO; the caller does that with state().offsetHz.
 #pragma once
 
@@ -59,6 +60,7 @@ struct BeaconState {
     std::optional<double> snrDb;
     int measurements = 0;
     int rejected = 0;
+    int limited = 0; // measurements beyond the jump limit, counted only up to it
     double lastSeen = 0.0; // signal time of the last usable measurement, s
     std::string beaconKey = "middle";
     double confidence = 0.0; // beacon score (beaconcheck), middle beacon only
