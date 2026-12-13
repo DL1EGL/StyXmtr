@@ -1,0 +1,129 @@
+// Transcription of the receive audio, live and on this computer.
+//
+// The receive audio is tapped where the recorder gets it (as it goes to the
+// speaker, after the receive chain with OM-LSA), brought from 48 to 16 kHz and
+// cut at speech pauses (dsp/transcription.h). Each section goes through Whisper
+// (dsp/whisper_runtime.h) and arrives as a line with time, frequency and language.
+//
+// The own transmission is not transcribed: while PTT is pressed and for
+// kAfterTxS afterwards nothing goes in, so that the echo from the satellite stays
+// out as well. A section that was running is ended at PTT.
+//
+// Threads: feed() from the audio thread (plutotrx-audio-feed), the model runs in a
+// thread of its own (plutotrx-transcribe), everything else from the event loop.
+// The audio thread never waits: if the model falls behind, the oldest audio is
+// dropped and counted.
+#pragma once
+
+#include <QObject>
+#include <QString>
+#include <QStringList>
+#include <QTimer>
+#include <QVariantList>
+#include <QVariantMap>
+#include <QtQml/qqmlregistration.h>
+
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <mutex>
+#include <string>
+#include <thread>
+
+namespace styxmtr::app {
+
+class Transcriber : public QObject {
+    Q_OBJECT
+    QML_ELEMENT
+    QML_UNCREATABLE("Transcriber kommt aus Radio")
+
+    // running, loading, error, model, language (detected or fixed), rtf, droppedS,
+    // available, reason
+    Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
+    // Each line: utc ("HH:mm"), frequencyHz, language, text, cut (repeats shortened)
+    Q_PROPERTY(QVariantList lines READ lines NOTIFY linesChanged)
+    // "turbo" or "small"
+    Q_PROPERTY(QString model READ model WRITE setModel NOTIFY settingsChanged)
+    // "auto" or an ISO code ("de", "en", "fr" ...)
+    Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY settingsChanged)
+
+public:
+    static constexpr int kFeedRateHz = 48'000;
+    static constexpr double kAfterTxS = 1.0;
+    static constexpr double kMaxBacklogS = 10.0;
+    static constexpr int kMaxLines = 500;
+
+    using FrequencyHz = std::function<double()>;
+
+    explicit Transcriber(QObject* parent = nullptr);
+    ~Transcriber() override;
+
+    void setFrequencySource(FrequencyHz source) { frequency_ = std::move(source); }
+    // Folders searched for the model files, in this order.
+    void setModelFolders(QStringList folders) { modelFolders_ = std::move(folders); }
+
+    // Receive audio (16 bit little endian, 48 kHz) - from the audio thread.
+    void feed(const std::string& pcm);
+    // PTT of the own station - from the event loop.
+    void setTransmitting(bool on);
+
+    QVariantMap state() const;
+    QVariantList lines() const { return lines_; }
+    QString model() const { return model_; }
+    void setModel(const QString& model);
+    QString language() const { return language_; }
+    void setLanguage(const QString& language);
+    bool running() const { return running_; }
+
+    // File names of the models.
+    static QString modelFile(const QString& model);
+    static QString detectorFile();
+    // Full path of a model file in the folders, empty if not found.
+    QString findModel(const QString& fileName) const;
+
+public Q_SLOTS:
+    void start();
+    void stop();
+    void clear();
+
+Q_SIGNALS:
+    void stateChanged();
+    void linesChanged();
+    void settingsChanged();
+
+private:
+    void work(QString modelPath, QString detectorPath, std::string language);
+    void setFailed(const QString& reason);
+    void poll();
+
+    FrequencyHz frequency_;
+    QStringList modelFolders_;
+    QString model_ = QStringLiteral("turbo");
+    QString language_ = QStringLiteral("auto");
+
+    std::atomic<bool> running_{false};
+    std::atomic<bool> loading_{false};
+    std::atomic<bool> transmitting_{false};
+    std::atomic<std::int64_t> txEndMs_{0};     // steady clock, end of the last PTT
+    std::atomic<double> frequencyHz_{0.0};
+    std::atomic<double> computeS_{0.0};        // sums for the speed
+    std::atomic<double> audioS_{0.0};
+    std::atomic<double> droppedS_{0.0};
+
+    mutable std::mutex mutex_;
+    std::condition_variable wake_;
+    std::deque<std::string> queue_; // under mutex_
+    std::size_t queuedBytes_ = 0;   // under mutex_
+    bool stopWanted_ = false;       // under mutex_
+    std::string detected_;          // under mutex_: language of the last section
+    QString error_;                 // event loop
+    std::thread worker_;
+
+    QVariantList lines_;
+    QTimer timer_;
+};
+
+} // namespace styxmtr::app

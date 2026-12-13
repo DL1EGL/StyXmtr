@@ -1,0 +1,7 @@
+whisper.cpp 1.9.6 (ggml-org), only the headers of the C API
+Source: https://github.com/ggml-org/whisper.cpp, tag v1.9.6 (commit 96ec4d9)
+License: MIT, see LICENSE
+The libraries themselves (whisper.dll, ggml*.dll / .so / .dylib) are not in the
+repository but in ../deps/whisper.cpp-1.9.6/<platform>; StyXmtr loads them at run
+time (dsp/whisper_runtime.cpp). The headers must match the library version,
+because whisper_full_params is passed by value.

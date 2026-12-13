@@ -41,6 +41,7 @@ class Server;
 }
 #include "app/transmit.h"
 #include "app/iq_recorder.h"
+#include "app/transcriber.h"
 #include "app/update_check.h"
 #include "app/link_check.h"
 #include <QElapsedTimer>
@@ -179,6 +180,7 @@ class Radio : public QObject {
     // Recording: record receive audio, transmit recordings.
     Q_PROPERTY(styxmtr::app::Recorder* recorder READ recorder CONSTANT)
     Q_PROPERTY(styxmtr::app::IqRecorder* iqRecorder READ iqRecorder CONSTANT)
+    Q_PROPERTY(styxmtr::app::Transcriber* transcriber READ transcriber CONSTANT)
     // New version on GitHub: check, notice, download.
     Q_PROPERTY(styxmtr::app::UpdateCheck* updates READ updates CONSTANT)
     // MIDI controller: input, learning, assignments.
@@ -423,6 +425,7 @@ public:
     Transmit* transmit() const { return transmit_.get(); }
     Recorder* recorder() const { return recorder_.get(); }
     IqRecorder* iqRecorder() const { return iqRecorder_.get(); }
+    Transcriber* transcriber() const { return transcriber_.get(); }
     UpdateCheck* updates() const { return updates_.get(); }
     Midi* midi() const { return midi_.get(); }
     Console* console() const { return console_.get(); }
@@ -566,6 +569,7 @@ private:
     std::unique_ptr<Recorder> recorder_;
     QVariantMap panelsShown_;
     std::unique_ptr<IqRecorder> iqRecorder_;
+    std::unique_ptr<Transcriber> transcriber_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();
     bool iqPlaying_ = false;
     std::unique_ptr<AudioOut> audio_;

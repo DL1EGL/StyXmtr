@@ -111,6 +111,8 @@ add_library(styxmtr_dsp STATIC
     src/dsp/roger.cpp
     src/dsp/rade.cpp
     src/dsp/mic_denoiser.cpp
+    src/dsp/transcription.cpp
+    src/dsp/whisper_runtime.cpp
     src/dsp/channel.cpp
     src/dsp/omlsa.cpp
     src/dsp/rx_chain.cpp
@@ -124,7 +126,7 @@ target_compile_options(styxmtr_dsp PRIVATE ${STYXMTR_WARNINGS})
 if(WIN32)
     target_compile_definitions(styxmtr_dsp PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
-target_include_directories(styxmtr_dsp SYSTEM PRIVATE third_party/pocketfft third_party/onnxruntime)
+target_include_directories(styxmtr_dsp SYSTEM PRIVATE third_party/pocketfft third_party/onnxruntime third_party/whisper)
 # RADE (FreeDV) and ONNX Runtime (Mic NR) are optional and are loaded only at
 # run time, first from next to the program. During development these two folders
 # are added as a further search location; empty means: none. The default is the
@@ -153,6 +155,18 @@ set(STYXMTR_ORT_DIR "${_styxmtr_ort_default}" CACHE PATH
     "ONNX Runtime for Mic NR for development (empty = none)")
 if(STYXMTR_ORT_DIR)
     target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_ORT_DEV_DIR="${STYXMTR_ORT_DIR}")
+endif()
+# whisper.cpp for the transcription, built from the tag in
+# third_party/whisper/VERSION.txt and installed with one subfolder per platform,
+# plus a folder models/ with the speech and VAD models.
+set(_styxmtr_whisper_default "")
+if(EXISTS "${CMAKE_SOURCE_DIR}/../deps/whisper.cpp-1.9.6")
+    set(_styxmtr_whisper_default "${CMAKE_SOURCE_DIR}/../deps/whisper.cpp-1.9.6")
+endif()
+set(STYXMTR_WHISPER_DIR "${_styxmtr_whisper_default}" CACHE PATH
+    "whisper.cpp and models for the transcription for development (empty = none)")
+if(STYXMTR_WHISPER_DIR)
+    target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_WHISPER_DEV_DIR="${STYXMTR_WHISPER_DIR}")
 endif()
 
 add_library(styxmtr_iq STATIC
@@ -449,6 +463,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/voice_keyer.h src/app/voice_keyer.cpp
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp
+        src/app/transcriber.h src/app/transcriber.cpp
         src/app/iq_recorder.h src/app/iq_recorder.cpp
         src/app/update_check.h src/app/update_check.cpp
         src/app/transmit.h src/app/transmit.cpp
@@ -528,6 +543,13 @@ add_executable(styxmtr-rx-audio-live tools/rx_audio_live.cpp)
 target_link_libraries(styxmtr-rx-audio-live PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-rx-audio-live PRIVATE src)
 target_compile_options(styxmtr-rx-audio-live PRIVATE ${STYXMTR_WARNINGS})
+
+# Runs a recording through the transcription as the live path does, for
+# comparing models and settings without a device.
+add_executable(styxmtr-transcribe-file tools/transcribe_file.cpp)
+target_link_libraries(styxmtr-transcribe-file PRIVATE styxmtr_ui)
+target_include_directories(styxmtr-transcribe-file PRIVATE src)
+target_compile_options(styxmtr-transcribe-file PRIVATE ${STYXMTR_WARNINGS})
 
 # Program icon of the .exe (logo).
 if(WIN32)

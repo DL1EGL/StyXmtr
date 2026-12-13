@@ -38,6 +38,7 @@
 #include "dsp/txchain.h"
 #include "dsp/rade.h"
 #include "dsp/roger.h"
+#include "dsp/transcription.h"
 #include "dsp/vox.h"
 #include <numbers>
 #include "wire/json.h"
@@ -117,12 +118,156 @@ bool sameJson(const Value& a, const Value& b) {
     return a == b;
 }
 
+// Transcription without a model: "speech" is every frame with a level above
+// 0.1, and the engine only notes what it gets.
+class LevelDetector : public dsp::transcription::VoiceDetector {
+public:
+    float speech(const float* frame) override {
+        float peak = 0.0f;
+        for (std::size_t i = 0; i < dsp::transcription::kFrame; ++i) {
+            peak = std::max(peak, std::abs(frame[i]));
+        }
+        return peak > 0.1f ? 1.0f : 0.0f;
+    }
+    void reset() override { ++resets; }
+    int resets = 0;
+};
+
+class NotingEngine : public dsp::transcription::SpeechEngine {
+public:
+    dsp::transcription::EngineResult transcribe(const dsp::FVec& audio, const std::string& language) override {
+        lengthsS.push_back(double(audio.size()) / dsp::transcription::kRateHz);
+        requested.push_back(language);
+        return {"Text " + std::to_string(lengthsS.size()), "fr"};
+    }
+    std::vector<double> lengthsS;
+    std::vector<std::string> requested;
+};
+
+void pushSeconds(dsp::transcription::Pipeline& pipeline, double seconds, float level) {
+    // In pieces of 20 ms like the audio thread, so frames straddle the pieces.
+    const auto total = std::size_t(seconds * dsp::transcription::kRateHz);
+    dsp::FVec piece(320);
+    for (std::size_t done = 0; done < total; done += piece.size()) {
+        const std::size_t n = std::min(piece.size(), total - done);
+        for (std::size_t i = 0; i < n; ++i) {
+            piece[i] = (i % 2 == 0 ? level : -level);
+        }
+        pipeline.push(piece.data(), n);
+    }
+}
+
 } // namespace
 
 class TestDsp : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    // Transcription: a loop of the model is cut to three repetitions, ordinary
+    // text stays as it is.
+    void transkriptionKuerztSchleifen() {
+        using dsp::transcription::collapseRepeats;
+        bool cut = true;
+        QCOMPARE(collapseRepeats("Bonjour, ici F5ABC, à toi.", &cut), std::string("Bonjour, ici F5ABC, à toi."));
+        QVERIFY(!cut);
+        const std::string loop = collapseRepeats("Alors, gut, gut, gut, gut, gut, gut, gut.", &cut);
+        QVERIFY(cut);
+        QCOMPARE(loop, std::string("Alors, gut, gut, gut …"));
+        // A group of two clauses repeated counts as one loop.
+        const std::string pair = collapseRepeats("c'est parti, pour moi, c'est parti, pour moi, c'est parti, pour moi, "
+                                                 "c'est parti, pour moi, c'est parti, pour moi.",
+                                                 &cut);
+        QVERIFY(cut);
+        QCOMPARE(pair, std::string("c'est parti, pour moi, c'est parti, pour moi, c'est parti, pour moi …"));
+    }
+
+    // The language is detected until three sections in a row agree, then fixed;
+    // a language set by hand always wins.
+    void transkriptionSpracheRastetEin() {
+        dsp::transcription::LanguageLock lock;
+        QCOMPARE(lock.request(), std::string("auto"));
+        lock.observe("fr");
+        lock.observe("en");
+        lock.observe("fr");
+        lock.observe("fr");
+        QVERIFY(!lock.locked()); // en, fr, fr: not yet three alike
+        lock.observe("fr");
+        QVERIFY(lock.locked());
+        QCOMPARE(lock.request(), std::string("fr"));
+        lock.release();
+        QCOMPARE(lock.request(), std::string("auto"));
+        lock.setWanted("de");
+        lock.observe("fr");
+        lock.observe("fr");
+        lock.observe("fr");
+        QCOMPARE(lock.request(), std::string("de"));
+    }
+
+    // Sections end at a pause, short clicks are no speech, a long talk is cut at
+    // the latest after kMaxSectionS, and a PTT ends the running section at once.
+    void transkriptionSchneidetAnPausen() {
+        using namespace dsp::transcription;
+        LevelDetector detector;
+        NotingEngine engine;
+        std::vector<Section> sections;
+        Pipeline pipeline(detector, engine, [&](const Section& s) { sections.push_back(s); });
+        pipeline.setFrequency(10'489'750'000.0);
+
+        pushSeconds(pipeline, 1.0, 0.0f);
+        pushSeconds(pipeline, 4.0, 0.5f);
+        pushSeconds(pipeline, 2.0, 0.0f); // longer than kPauseS
+        QCOMPARE(sections.size(), std::size_t(1));
+        // Starts a little before the speech (pre-roll) and ends after the pause.
+        QVERIFY(std::abs(sections[0].startS - (1.0 - kPreRollS)) < 0.05);
+        QVERIFY(sections[0].lengthS > 4.0 && sections[0].lengthS < 4.0 + kPreRollS + kPauseS + 0.1);
+        QCOMPARE(sections[0].text, std::string("Text 1"));
+        QCOMPARE(sections[0].language, std::string("fr"));
+        QCOMPARE(sections[0].frequencyHz, 10'489'750'000.0);
+
+        pushSeconds(pipeline, 0.1, 0.5f); // a click
+        pushSeconds(pipeline, 2.0, 0.0f);
+        QCOMPARE(sections.size(), std::size_t(1));
+
+        pushSeconds(pipeline, 60.0, 0.5f); // talks without a pause
+        QVERIFY(sections.size() >= 3);
+        for (std::size_t i = 1; i < sections.size(); ++i) {
+            QVERIFY(sections[i].lengthS <= kMaxSectionS + 0.05);
+        }
+
+        const std::size_t before = sections.size();
+        QVERIFY(pipeline.inSection());
+        pipeline.interrupt(); // PTT
+        QCOMPARE(sections.size(), before + 1);
+        QVERIFY(!pipeline.inSection());
+        pushSeconds(pipeline, 3.0, 0.0f);
+        QCOMPARE(sections.size(), before + 1);
+    }
+
+    // After three sections in the same language the next ones ask for it; a
+    // jump of more than kUnlockShiftHz starts the detection again.
+    void transkriptionFrequenzLoestSprache() {
+        using namespace dsp::transcription;
+        LevelDetector detector;
+        NotingEngine engine;
+        Pipeline pipeline(detector, engine, [](const Section&) {});
+        pipeline.setFrequency(10'489'750'000.0);
+        for (int i = 0; i < 4; ++i) {
+            pushSeconds(pipeline, 2.0, 0.5f);
+            pushSeconds(pipeline, 2.0, 0.0f);
+        }
+        QCOMPARE(engine.requested.size(), std::size_t(4));
+        QCOMPARE(engine.requested[2], std::string("auto"));
+        QCOMPARE(engine.requested[3], std::string("fr"));
+        pipeline.setFrequency(10'489'750'000.0 + 500.0); // a little tuning
+        pushSeconds(pipeline, 2.0, 0.5f);
+        pushSeconds(pipeline, 2.0, 0.0f);
+        QCOMPARE(engine.requested.back(), std::string("fr"));
+        pipeline.setFrequency(10'489'760'000.0); // another station
+        pushSeconds(pipeline, 2.0, 0.5f);
+        pushSeconds(pipeline, 2.0, 0.0f);
+        QCOMPARE(engine.requested.back(), std::string("auto"));
+    }
+
     // Mic NR: keyboard clatter without speech disappears almost completely,
     // speech without interference stays almost as loud. As much in as out,
     // also in 20 ms blocks that do not divide evenly into the 16 ms step.

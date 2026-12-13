@@ -1,4 +1,5 @@
 #include "app/radio.h"
+#include "app/settings_file.h"
 #include "app/rigctld_port.h"
 #include "app/machine_info.h"
 #include "dsp/rade.h"
@@ -165,7 +166,7 @@ wire::Value fromStored(const QVariant& value) {
 
 Radio::Radio(Value config, Options options, QObject* parent)
     : QObject(parent), config_(std::move(config)), options_(options), recorder_(std::make_unique<Recorder>()),
-      iqRecorder_(std::make_unique<IqRecorder>()),
+      iqRecorder_(std::make_unique<IqRecorder>()), transcriber_(std::make_unique<Transcriber>()),
       transmit_(std::make_unique<Transmit>(options.allowTx, options.nullAudio, options.noAudio)),
       snrDb_(std::numeric_limits<double>::quiet_NaN()) {
     applyFirstRunDefaults();
@@ -183,6 +184,10 @@ Radio::Radio(Value config, Options options, QObject* parent)
         }
         return {};
     });
+    // Transcription: the models in ~/StyXmtr/Modelle; the own transmission stays out.
+    transcriber_->setFrequencySource([this] { return frequencyHz_; });
+    transcriber_->setModelFolders({QDir(settingsFolder()).filePath(QStringLiteral("Modelle"))});
+    connect(transmit_.get(), &Transmit::pttChanged, this, [this] { transcriber_->setTransmitting(transmit_->ptt()); });
     // I/Q recording: in the rig; here only whether it is possible and where to.
     iqRecorder_->setFolderSource([this] { return recorder_->folder(); });
     iqRecorder_->setCall([this](const std::string& name, std::vector<Value> args) {
@@ -1005,9 +1010,10 @@ void Radio::startAudio() {
     // On the network a larger reserve, like LogRunner (NET_PLAYOUT_PREFILL_S = 0.3 s).
     const bool net = dynamic_cast<RemoteRig*>(client_.get()) != nullptr;
     audio_ = std::make_unique<AudioOut>(
-        [client = client_.get(), recorder = recorder_.get()](double timeoutS) {
+        [client = client_.get(), recorder = recorder_.get(), transcriber = transcriber_.get()](double timeoutS) {
             std::string pcm = client->readAudio(timeoutS);
             recorder->feed(pcm); // Recording: the receive audio as it goes to the speaker
+            transcriber->feed(pcm);
             return pcm;
         },
         options_.nullAudio, net ? 300 : 120, net ? 1500 : 500, wantedOutput().toStdString());
