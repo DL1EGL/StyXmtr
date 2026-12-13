@@ -776,6 +776,68 @@ void TstApp::manualShots() {
 // the lines with the newest at the bottom, callsigns in bold and a line of its
 // own where the frequency changes; Clear empties it, closing switches it off.
 // Without a model the recognition reports why and the window still opens.
+// Photo of the transcription window for the manual (5.8), like manualShots: only
+// with STYXMTR_MANUAL_SHOTS, language from STYXMTR_SHOT_LANG, light design.
+// The lines are set, not recognized; the translation goes into German for the
+// German manual, into English for the others (only these two exist).
+void TstApp::manualShotTranscription() {
+    const QString dir = qEnvironmentVariable("STYXMTR_MANUAL_SHOTS");
+    if (dir.isEmpty()) {
+        QSKIP("nur mit STYXMTR_MANUAL_SHOTS");
+    }
+    QDir().mkpath(dir);
+    const QString language = qEnvironmentVariable("STYXMTR_SHOT_LANG", QStringLiteral("de"));
+    const bool german = language == QLatin1String("de");
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    QSettings().remove(QStringLiteral("ui"));
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+    QVERIFY(theme && translations);
+    theme->setProperty("choice", QStringLiteral("hell"));
+    translations->setProperty("language", language);
+    auto* textWindow = window->findChild<QQuickWindow*>(QStringLiteral("transcriptionWindow"));
+    QVERIFY(textWindow != nullptr);
+    app::Transcriber* transcriber = radio.transcriber();
+    transcriber->setModelFolders({}, false);
+
+    const auto line = [&](const char* utc, double hz, const char* lang, const char* text, QStringList calls,
+                          const char* toGerman, const char* toEnglish) {
+        QVariantMap l{{QStringLiteral("utc"), QString::fromLatin1(utc)},
+                      {QStringLiteral("frequencyHz"), hz},
+                      {QStringLiteral("language"), QString::fromLatin1(lang)},
+                      {QStringLiteral("text"), QString::fromUtf8(text)},
+                      {QStringLiteral("callsigns"), calls},
+                      {QStringLiteral("cut"), false}};
+        const char* translation = german ? toGerman : toEnglish;
+        if (translation != nullptr) {
+            l[QStringLiteral("translation")] = QString::fromUtf8(translation);
+            l[QStringLiteral("translationLanguage")] = german ? QStringLiteral("de") : QStringLiteral("en");
+        }
+        transcriber->addLine(l);
+    };
+    line("09:26", 10'489'850'000.0, "fr", "Bonjour à tous, ici F4XYZ, je reçois DL1EGL 59 sur le satellite.",
+         {"F4XYZ", "DL1EGL"}, "Hallo zusammen, hier F4XYZ, ich empfange DL1EGL 59 über den Satelliten.",
+         "Hello everyone, this is F4XYZ, I receive DL1EGL 59 via the satellite.");
+    line("09:27", 10'489'850'000.0, "fr", "Merci pour le contact, 73 et à bientôt.", {},
+         "Danke für die Verbindung, 73 und bis bald.", "Thanks for the contact, 73 and see you soon.");
+    line("09:31", 10'489'728'000.0, "de", "Hier ist DL1EGL, ich höre dich gut, Rapport 59, zurück zu dir.", {"DL1EGL"},
+         nullptr, "This is DL1EGL, I hear you well, report 59, back to you.");
+    line("10:02", 10'489'970'000.0, "en", "CQ satellite, this is DL1EGL calling CQ.", {"DL1EGL"},
+         "CQ Satellit, hier ist DL1EGL und ruft CQ.", nullptr);
+    QMetaObject::invokeMethod(textWindow, "open");
+    QTRY_VERIFY(textWindow->isVisible());
+    textWindow->resize(820, 360);
+    QTest::qWait(800);
+    QVERIFY(textWindow->grabWindow().save(dir + QStringLiteral("/transcription.png")));
+    textWindow->close();
+}
+
 void TstApp::transcriptionWindowShowsLines() {
     QSettings().remove(QStringLiteral("ui"));
     app::Radio radio(synthConfig(), {true, false, true});

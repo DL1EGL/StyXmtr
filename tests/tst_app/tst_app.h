@@ -497,4 +497,5 @@ private Q_SLOTS:
     void iqRecorderRecordsAndPlays();
     void sMeterStaysWhileLocked();
     void manualShots();
+    void manualShotTranscription();
 };

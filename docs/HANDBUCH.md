@@ -34,6 +34,9 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **VFO A und B**, Split, RIT und XIT, Speichertasten, Auto-VFO und Auto-RIT.
 * **Instrumente** für Signal, Rauschabstand, Sendeleistung und Temperaturen,
   dazu ein S-Meter-Verlauf über bis zu einer Stunde.
+* **Transcription** (experimentell): StyXmtr schreibt mit, was auf QO-100
+  gesprochen wird, und übersetzt es auf Wunsch ins Deutsche oder Englische.
+  Gerechnet wird auf Ihrem Rechner.
 * **Multimedia-Bake** von AMSAT-DL: DX-Spots, Bulletins und Dateien.
 * **Ausgang für WSJT-X und FreeDV** im Protokoll von Hamlibs `rigctld`, mit
   eigenem Tonweg für die Datenarten.
@@ -354,6 +357,7 @@ der Zustand der Bake und Fehlermeldungen. Ganz rechts öffnet der Knopf
 | Recording | Recording | Empfang aufnehmen, Aufnahmen senden, I/Q aufnehmen und abspielen | 7.7 |
 | S-Plot | S-Plot | Verlauf der Signalstärke | 5.6 |
 | Senden | Transmit | Leistung, Kompressor, Bandbreite | 7.2 |
+| Transkription | Transcription | Empfang mitschreiben und übersetzen | 5.8 |
 | Tune | Tune | Abstimmhilfe | 7.1 |
 | Voice-Keyer | Voice-Keyer | acht Sprachspeicher | 7.5 |
 
@@ -378,7 +382,7 @@ ein und aus, beliebig viele zugleich.
   Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind gleich
   hoch, damit beim Wechseln nichts springt.
 * **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
-  Senden, Tune und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
+  Senden, Transcription, Tune und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
   **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
   den Rest des Fensters und rollt für sich. Seine Knopfleiste bleibt dabei
   stehen. Jeder Bereich darin ist nur so hoch, wie sein Inhalt es braucht.
@@ -659,6 +663,79 @@ daneben die **Schwelle**:
 Ist die Rauschsperre an, ist die Auswahl farbig hinterlegt. Die Schwelle (0 bis
 100 %) sagt bei beiden, wie deutlich das Signal sein muss. Bei SQL-Level&Voice
 heißt 0 %: Nur die Spracherkennung zählt.
+
+### 5.8 Bereich Transcription
+
+Transcription schreibt mit, was gesprochen wird, und zeigt es in einem eigenen
+Fenster. Auf Wunsch steht unter jeder Zeile die Übersetzung ins Deutsche oder
+Englische. So können Sie einem QSO auf Französisch oder Italienisch folgen,
+ohne die Sprache zu können.
+
+**Hinweis:** Transcription ist experimentell. Der Text kann falsch sein,
+besonders bei schwachen Signalen und bei Rufzeichen. Die Übersetzung macht eine
+Maschine, und die verfehlt manchmal den Sinn. Rechnen Sie außerdem damit, dass
+sich Verhalten und Bedienung in kommenden Versionen ändern.
+
+Gedacht ist die Funktion für QO-100. Sie gibt es in beiden Layouts. Der Bereich
+hat oben die Taste und drei Auswahlen:
+
+* **Transcription** schaltet die Erkennung ein und öffnet das Fenster. Ein
+  zweiter Klick schaltet beides aus, ebenso das Schließen des Fensters.
+* **Modell**: *Turbo* erkennt am besten, auch Dialekt. *Small* ist kleiner und
+  rechnet schneller, macht aber mehr Fehler. Ab Werk steht Turbo, auf dem
+  Raspberry Pi Small.
+* **Sprache**: Lassen Sie hier *Auto* stehen. Dann erkennt StyXmtr bei jedem
+  Durchgang selbst, welche Sprache gesprochen wird. Stellen Sie eine Sprache
+  fest ein und es kommt eine andere, übersetzt das Modell heimlich, und zwar
+  schlecht.
+* **Übersetzen**: *Off*, *German* oder *English*. Steht der Text schon in der
+  Zielsprache, bleibt die Übersetzung weg.
+
+Darunter folgt **Save text**. Ist die Taste an, schreibt StyXmtr jede Zeile
+sofort in eine Textdatei im Ordner der Aufnahmen. Sie heißt wie eine Aufnahme,
+endet aber auf `.txt`, etwa `20261213_092600UTC_10489850kHz.txt`. Daneben
+steht, was gerade passiert: *Modell wird geladen …*, später etwa
+*läuft · 0,65 × Echtzeit · Sprache: German*. Die Zahl sagt, wie viel Zeit
+StyXmtr für eine Sekunde Ton braucht. Steht sie über 1 oder meldet die Zeile
+*kommt nicht nach*, wählen Sie Small.
+
+![Das Fenster Transkription. Unter jeder Zeile steht die Übersetzung, Rufzeichen sind fett.](images/de/transcription.png)
+
+**Das Fenster** zeigt je Durchgang eine Zeile: Uhrzeit in UTC, Frequenz in kHz,
+die erkannte Sprache und den Text. Die neueste Zeile steht unten. Rufzeichen
+sind fett, auch wenn sie buchstabiert wurden: Aus „Delta Lima eins Echo Golf
+Lima“ wird DL1EGL. Die Übersetzung steht in der Zeile darunter, etwas heller.
+Wechseln Sie die Frequenz um mehr als 1 kHz, trennt eine Linie mit der neuen
+Frequenz die Zeilen. **Copy** legt alles als Text in die Zwischenablage,
+**Clear** leert das Fenster.
+
+Ihre eigene Sendung schreibt StyXmtr nicht mit. Solange die PTT gedrückt ist,
+ruht die Erkennung.
+
+**Die Modelle laden.** Die Modelle sind zu groß für den Installer. Beim ersten
+Einschalten fragt der Bereich deshalb nach. Er nennt, wie viele MB fehlen,
+woher sie kommen und in welchen Ordner sie gehen. Mit **Download** lädt
+StyXmtr sie, ein Balken zeigt den Fortschritt, und **Cancel** bricht ab. Danach
+öffnet sich das Fenster. Wählen Sie zum ersten Mal eine Übersetzung, fragt der
+Bereich genauso. Die Größen:
+
+| Was | Größe | Quelle |
+|---|---|---|
+| Modell Turbo | 575 MB | huggingface.co |
+| Modell Small | 191 MB | huggingface.co |
+| Übersetzung ins Deutsche | 717 MB | github.com |
+| Übersetzung ins Englische | 753 MB | github.com |
+
+Die Modelle liegen danach im Ordner `StyXmtr/Modelle` in Ihrem Benutzerordner.
+StyXmtr prüft jede Datei mit einer Prüfsumme, bevor es sie benutzt. Das Laden
+ist das einzige Mal, dass Transcription ins Internet geht. Erkennung und
+Übersetzung rechnet Ihr Rechner selbst, nichts davon verlässt ihn.
+
+Übersetzen kann StyXmtr aus dem Deutschen, Englischen, Französischen,
+Italienischen, Spanischen und Niederländischen. Ins Deutsche geht es bei
+Niederländisch über das Englische, das kostet etwas Genauigkeit. Erkennen kann
+Transcription mehr Sprachen, als es übersetzt. Eine Zeile in einer anderen
+Sprache steht dann ohne Übersetzung da, und die Statuszeile nennt den Grund.
 
 
 ## 6. VFO, Bänder und Speicher

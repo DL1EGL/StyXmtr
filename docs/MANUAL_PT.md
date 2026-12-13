@@ -34,6 +34,9 @@ juntar-se ao StyXmtr e partilhar o equipamento.
 * **VFO A e B**, split, RIT e XIT, teclas de memória, Auto-VFO e Auto-RIT.
 * **Instrumentos** para sinal, relação sinal/ruído, potência de saída e
   temperaturas, e ainda um histórico do S-meter até uma hora.
+* **Transcription** (experimental): o StyXmtr escreve o que se diz no QO-100
+  e, se quiser, traduz para alemão ou inglês. Tudo é calculado no seu
+  computador.
 * **Farol multimédia** da AMSAT-DL: spots DX, boletins e ficheiros.
 * **Saída para WSJT-X e FreeDV** no protocolo do `rigctld` do Hamlib, com via
   de áudio própria para os modos de dados.
@@ -347,6 +350,7 @@ extremidade direita, o botão *Settings* abre as definições.
 | S-Plot | S-Plot | evolução da intensidade do sinal | 5.6 |
 | Sinc. farol | Beacon sync | farol central, desvio, estado | 8.1 |
 | Transmissão | Transmit | potência, compressor, largura de banda | 7.2 |
+| Transcrição | Transcription | transcrever e traduzir a receção | 5.8 |
 | Tune | Tune | ajuda de sintonia | 7.1 |
 | Voice-Keyer | Voice-Keyer | oito memórias de voz | 7.5 |
 
@@ -372,7 +376,7 @@ a sua secção sozinho, quantas quiser ao mesmo tempo.
   visualização, um segundo clique no mesmo fecha-a. As quatro têm a mesma
   altura, por isso nada salta ao mudar.
 * **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
-  Transmissão, Tune e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
+  Transmissão, Transcription, Tune e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
   **Só um painel de cada vez** no capítulo 10). Esta parte
   preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
   parada. Cada secção tem só a altura de que o seu conteúdo precisa.
@@ -646,6 +650,77 @@ enquanto só chega ruído. À esquerda está a lista e à sua direita o
 Enquanto o squelch está ligado, a lista aparece realçada a cor. O limiar vai de
 0 a 100 % e define quão nítido o sinal tem de ser. Atua com SQL-Level e com SQL-Level&Voice.
 Com SQL-Level&Voice, 0 % significa que só a deteção de voz decide.
+
+### 5.8 Secção Transcription
+
+O Transcription escreve o que é dito e mostra-o numa janela própria. Se quiser,
+por baixo de cada linha aparece a tradução para alemão ou inglês. Assim pode
+acompanhar um QSO em francês ou italiano sem saber a língua.
+
+**Nota:** o Transcription é experimental. O texto pode estar errado, sobretudo
+com sinais fracos e com indicativos. A tradução é feita por uma máquina, que às
+vezes falha o sentido. Conte também com que o comportamento e os comandos mudem
+em próximas versões.
+
+A função foi pensada para o QO-100. Existe nos dois layouts. Em cima, a secção
+tem a tecla e três escolhas:
+
+* **Transcription** liga o reconhecimento e abre a janela. Um segundo clique
+  desliga ambos, tal como fechar a janela.
+* **Modelo**: o *Turbo* reconhece melhor, também dialetos. O *Small* é mais
+  pequeno e calcula mais depressa, mas erra mais. De fábrica vem o Turbo, no
+  Raspberry Pi o Small.
+* **Idioma**: deixe aqui *Auto*. Assim o StyXmtr reconhece em cada passagem
+  que idioma se fala. Se fixar um idioma e chegar outro, o modelo traduz às
+  escondidas, e mal.
+* **Traduzir**: *Off*, *German* ou *English*. Se o texto já estiver no idioma
+  de destino, não há tradução.
+
+Por baixo segue **Save text**. Com a tecla ligada, o StyXmtr escreve cada linha
+de imediato num ficheiro de texto na pasta das gravações. Tem o nome de uma
+gravação, mas termina em `.txt`, por exemplo
+`20261213_092600UTC_10489850kHz.txt`. Ao lado, a secção diz o que está a
+acontecer: *A carregar o modelo …*, depois por exemplo
+*em curso · 0,65 × tempo real · Idioma: German*. O número diz quanto tempo o
+StyXmtr precisa para um segundo de som. Se passar de 1 ou a linha disser
+*não acompanha*, escolha o Small.
+
+![A janela Transcrição. Por baixo de cada linha está a tradução, os indicativos estão a negrito.](images/pt/transcription.png)
+
+**A janela** mostra uma linha por passagem: hora em UTC, frequência em kHz, o
+idioma reconhecido e o texto. A linha mais recente fica em baixo. Os indicativos
+ficam a negrito, mesmo quando soletrados: «Delta Lima One Echo Golf Lima» passa
+a DL1EGL. A tradução fica na linha de baixo, um pouco mais clara. Se mudar a
+frequência mais de 1 kHz, um traço com a nova frequência separa as linhas.
+**Copy** copia tudo como texto para a área de transferência, **Clear** esvazia
+a janela.
+
+A sua própria emissão o StyXmtr não transcreve. Enquanto o PTT está premido, o
+reconhecimento descansa.
+
+**Descarregar os modelos.** Os modelos são grandes demais para o instalador. Por
+isso, da primeira vez que liga, a secção pergunta antes. Diz quantos MB faltam,
+de onde vêm e para que pasta vão. Com **Download** o StyXmtr descarrega-os, uma
+barra mostra o progresso e **Cancel** interrompe. Depois abre-se a janela. Da
+primeira vez que escolher uma tradução, a secção pergunta da mesma forma. Os
+tamanhos:
+
+| O quê | Tamanho | Origem |
+|---|---|---|
+| Modelo Turbo | 575 MB | huggingface.co |
+| Modelo Small | 191 MB | huggingface.co |
+| Tradução para alemão | 717 MB | github.com |
+| Tradução para inglês | 753 MB | github.com |
+
+Depois, os modelos ficam na pasta `StyXmtr/Modelle` da sua pasta pessoal. O
+StyXmtr verifica cada ficheiro com uma soma de controlo antes de o usar. A
+descarga é a única vez que o Transcription vai à internet. O reconhecimento e a
+tradução são calculados pelo seu próprio computador, e nada disso sai dele.
+
+O StyXmtr traduz de alemão, inglês, francês, italiano, espanhol e neerlandês.
+Para alemão, o neerlandês passa pelo inglês, o que custa alguma precisão. O
+Transcription reconhece mais idiomas do que traduz. Uma linha noutro idioma
+fica então sem tradução, e a linha de estado diz porquê.
 
 
 ## 6. VFO, bandas e memórias
