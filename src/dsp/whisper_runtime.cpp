@@ -254,7 +254,14 @@ WhisperEngine::WhisperEngine(const EngineOptions& options) : impl_(std::make_uni
         throw Unavailable("Sprachmodell nicht gefunden: " + options.modelPath);
     }
     whisper_context_params* cparams = a.contextDefaults();
+    // The graphics unit only on the Mac, where whisper.cpp is built with Metal
+    // (tools/build_whisper.sh): five to six times faster there, same text in
+    // substance. Elsewhere the libraries have no GPU backend.
+#ifdef __APPLE__
+    cparams->use_gpu = true;
+#else
     cparams->use_gpu = false;
+#endif
     impl_->ctx = a.initFromFile(options.modelPath.c_str(), *cparams);
     a.freeContextParams(cparams);
     if (impl_->ctx == nullptr) {
