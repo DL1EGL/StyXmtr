@@ -233,7 +233,7 @@ trouve la barre d'état.
 
 ![Le panneau latéral avec instruments, bande, VFO, volume et PTT.](images/fr/sidebar.png)
 
-Le bouton **<** en haut à droite, au-dessus du bandscope, replie la barre latérale. La cascade prend alors toute la largeur de la fenêtre et le bouton affiche **>**. Un clic dessus fait revenir la barre latérale. StyXmtr retient si elle est ouverte. Sans la barre latérale, le bouton PTT disparaît aussi ; vous pouvez toujours émettre avec la touche ^ et par les autres voies de PTT. Tant que la barre latérale est repliée, StyXmtr affiche le S-mètre en haut à gauche du spectre, dans le style d'indicateurs que vous avez choisi (paragraphe 4.2).
+Le bouton **<** en haut à droite, au-dessus du bandscope, replie la barre latérale. La cascade prend alors toute la largeur de la fenêtre et le bouton affiche **>**. Un clic dessus fait revenir la barre latérale. StyXmtr retient si elle est ouverte. Sans la barre latérale, le bouton PTT disparaît aussi ; vous pouvez toujours émettre avec la touche ^ et par les autres voies de PTT. Tant que la barre latérale est repliée, StyXmtr affiche les instruments en haut à gauche du spectre : le groupe RX en réception, le groupe TX en émission, sans le groupe État. Les barres suivent le style d'indicateurs que vous avez choisi (paragraphe 4.2).
 
 Tout en haut se trouvent les **Instruments** (paragraphe 4.2). En dessous,
 quatre listes servent pour la bande, le mode, le filtre et le NR. Elles n'ont

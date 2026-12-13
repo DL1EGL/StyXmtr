@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: RX- bzw. TX-Instrumente im Spektrum
+
+- **Was**: Bei eingeklappter Bedienspalte steht oben links im Spektrum nicht mehr nur die S-Zeile, sondern die Instrumentengruppe: beim Empfang RX (AF, Pegel, S, S/N), beim Senden TX (ALC, MIC, PO, PTT). Die Statusgruppe bleibt weg. Gleicher Kasten wie bisher, die Höhe richtet sich nach der höheren der beiden Gruppen.
+- **Warum**: Wunsch des Nutzers.
+
+## 13.12.2026: Klapptaste 8 px vom Fensterrand
+
+- **Was**: Bei eingeklappter Bedienspalte steht die Taste „>“ 8 px vom rechten Fensterrand, über dem für die Bildlaufleiste freigehaltenen Platz. Bisher endete sie mit dem Spot-Streifen, also 8 px Rand plus Bildlaufleiste weiter innen. Bei offener Spalte bleibt sie am rechten Ende des Spot-Streifens.
+- **Warum**: Wunsch des Nutzers; 8 px ist der Abstand der Linien vom Fensterrand.
+
 ## 13.12.2026: Klapptaste der Bedienspalte als normaler Button
 
 - **Was**: Die Taste „<“ / „>“ rechts oberhalb des Bandscope ist jetzt ein normaler Button (K1) statt einer flachen ToolButton-Fläche: 31 px breit (1/8 der Bedienspalte), so hoch wie ein Button, höchstens so hoch wie der Spot-Streifen. Der Streifen hält rechts in allen Zeilen Platz frei, die der Button überdeckt.

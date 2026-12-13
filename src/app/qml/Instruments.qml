@@ -7,19 +7,24 @@ import StyxMTR
 
 ColumnLayout {
     id: root
-    objectName: "instruments"
+    objectName: root.namePrefix + "instruments"
     required property var radio
     readonly property var tx: radio.transmit
     readonly property var bc: radio.beacon || ({})
     readonly property var health: (radio.status || ({})).health || ({})
     readonly property var m: tx ? tx.meter : ({})
     spacing: 4
+    // In the spectrum while the right column is folded away (requested by the author,
+    // 13 Dec 2026): always switching (RX while receiving, TX while transmitting), without
+    // the Status group. namePrefix keeps the object names apart from the column's.
+    property bool overlay: false
+    property string namePrefix: ""
     // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
     // group while receiving, the TX group while transmitting). Both apply together:
     // when switching, the shown group keeps its name (requested by the author, 12 Dec 2026).
     readonly property bool names: Theme.store.instrumentNames
-    readonly property bool switching: Theme.store.instrumentSwitch
-    readonly property bool keyed: tx ? tx.ptt : false
+    readonly property bool switching: overlay || Theme.store.instrumentSwitch
+    property bool keyed: tx ? tx.ptt : false
     // VU meters: MIC for microphone or TX audio, AF for the receive audio.
     // 0 dB corresponds to -18 dBFS (reference level per EBU R68); 15
     // segments of 3 dB from -27 to +18 dB: green up to 0 dB, then yellow, the
@@ -47,22 +52,22 @@ ColumnLayout {
         topPadding: 4
     }
     Item {
-        objectName: "rxTxGroups"
+        objectName: root.namePrefix + "rxTxGroups"
         Layout.fillWidth: true
         readonly property bool switching: root.switching
         implicitHeight: switching ? Math.max(rxGroup.implicitHeight, txGroup.implicitHeight)
                                   : rxGroup.implicitHeight + root.spacing + txGroup.implicitHeight
         ColumnLayout {
             id: rxGroup
-            objectName: "rxGroup"
+            objectName: root.namePrefix + "rxGroup"
             width: parent.width
             spacing: root.spacing
             // Hidden by opacity, not visible: the layout keeps its height.
             opacity: !parent.switching || !root.keyed ? 1 : 0
             enabled: opacity > 0
-            GroupName { objectName: "groupNameRx"; visible: root.names; text: "RX" }
+            GroupName { objectName: root.namePrefix + "groupNameRx"; visible: root.names; text: "RX" }
         Meter {
-            objectName: "afMeter"
+            objectName: root.namePrefix + "afMeter"
             label: "AF"
             readonly property real dbfs: root.radio.afLevelDbfs
             fraction: root.vuFraction(dbfs)
@@ -75,7 +80,7 @@ ColumnLayout {
         // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
         // from -120 to 0 dBFS.
         Meter {
-            objectName: "meterText"
+            objectName: root.namePrefix + "meterText"
             label: qsTr("Pegel")
             fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
             valueText: root.radio.levelDbfs > -299 ? Theme.num(root.radio.levelDbfs, 1) : "–"
@@ -85,7 +90,7 @@ ColumnLayout {
         // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
         // up to S9+60, 15 in total; the six above S9 red as on the front panel.
         Meter {
-            objectName: "sMeter"
+            objectName: root.namePrefix + "sMeter"
             label: "S"
             readonly property var sm: root.radio.sMeter || ({})
             segments: 15
@@ -102,13 +107,13 @@ ColumnLayout {
         }
         ColumnLayout {
             id: txGroup
-            objectName: "txGroup"
+            objectName: root.namePrefix + "txGroup"
             width: parent.width
             y: parent.switching ? 0 : rxGroup.implicitHeight + root.spacing
             spacing: root.spacing
             opacity: !parent.switching || root.keyed ? 1 : 0
             enabled: opacity > 0
-            GroupName { objectName: "groupNameTx"; visible: root.names; text: "TX" }
+            GroupName { objectName: root.namePrefix + "groupNameTx"; visible: root.names; text: "TX" }
         Meter {
             label: "ALC"
             readonly property var m: root.m
@@ -117,7 +122,7 @@ ColumnLayout {
             unit: "dB"
         }
         Meter {
-            objectName: "micMeter"
+            objectName: root.namePrefix + "micMeter"
             label: "MIC"
             readonly property real dbfs: root.tx ? root.tx.micLevelDbfs : -120
             fraction: root.vuFraction(dbfs)
@@ -132,7 +137,7 @@ ColumnLayout {
         // covers the same range as the power control (power_min_dbm to
         // power_max_dbm).
         Meter {
-            objectName: "poMeter"
+            objectName: root.namePrefix + "poMeter"
             label: "PO"
             // Not readonly: tst_app feeds measured values in here (as with Tune-PWR).
             property var m: root.m
@@ -150,7 +155,7 @@ ColumnLayout {
         // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
         Meter {
             id: pttMeter
-            objectName: "pttMeter"
+            objectName: root.namePrefix + "pttMeter"
             label: "PTT"
             visible: limitS > 0
             readonly property int limitS: root.radio.pttMaxMinutes * 60
@@ -174,9 +179,10 @@ ColumnLayout {
         }
         }
     }
-    GroupName { objectName: "groupNameStatus"; visible: root.names; text: qsTr("Status") }
+    GroupName { objectName: root.namePrefix + "groupNameStatus"; visible: root.names && !root.overlay; text: qsTr("Status") }
     RowLayout {
-        objectName: "beaconRow"
+        objectName: root.namePrefix + "beaconRow"
+        visible: !root.overlay
         spacing: 6
         Label { text: qsTr("Bake"); color: Theme.dim; Layout.preferredWidth: 44 }
         Rectangle {
@@ -192,6 +198,7 @@ ColumnLayout {
     }
     Meter {
         label: "FPGA"
+        visible: !root.overlay
         inertia: false
         fraction: root.health.fpga_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.fpga_temp_c / 100))
         valueText: root.health.fpga_temp_c === undefined ? "–" : Theme.num(root.health.fpga_temp_c, 1)
@@ -199,6 +206,7 @@ ColumnLayout {
     }
     Meter {
         label: "RF"
+        visible: !root.overlay
         inertia: false
         fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))
         valueText: root.health.rf_temp_c === undefined ? "–" : Theme.num(root.health.rf_temp_c, 1)

@@ -2572,15 +2572,19 @@ void TstApp::mainWindowSidebarToggle() {
     QVERIFY(!line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral(">"));
     QTRY_VERIFY2(strip->width() >= wide + 250, qPrintable(QStringLiteral("%1 %2").arg(strip->width()).arg(wide)));
-    // Folded: the S-meter in the top left corner of the spectrum (requested by the
-    // author, 13 Dec 2026), right of the level scale, below the frequency numbers,
-    // with the same reading as under Instrumente and the style of Pegelanzeigen.
+    // Folded: the instruments in the top left corner of the spectrum (requested by the
+    // author, 13 Dec 2026), right of the level scale, below the frequency numbers: RX
+    // while receiving, TX while transmitting, no Status; the same readings as under
+    // Instrumente and the style of Pegelanzeigen.
     {
         QQuickItem* waterfall = item("waterfall");
-        QQuickItem* box = item("scopeSMeter");
-        QQuickItem* row = item("scopeSMeterRow");
+        QQuickItem* box = item("scopeInstrumentsBox");
+        QQuickItem* inst = item("scope_instruments");
+        QQuickItem* row = item("scope_sMeter");
         QQuickItem* sMeter = item("sMeter");
-        QVERIFY(waterfall && box && row && sMeter);
+        QQuickItem* rx = item("scope_rxGroup");
+        QQuickItem* tx = item("scope_txGroup");
+        QVERIFY(waterfall && box && inst && row && sMeter && rx && tx);
         QTRY_VERIFY(box->isVisible());
         QCOMPARE(box->parentItem(), waterfall);
         QCOMPARE(qRound(box->x()), 34);
@@ -2591,6 +2595,22 @@ void TstApp::mainWindowSidebarToggle() {
         QCOMPARE(row->property("fraction"), sMeter->property("fraction"));
         QCOMPARE(row->property("valueText"), sMeter->property("valueText"));
         QCOMPARE(row->property("segments").toInt(), 15);
+        // Receiving: RX shown, TX hidden, whatever the switching setting says.
+        QVERIFY(inst->property("switching").toBool());
+        QCOMPARE(rx->opacity(), 1.0);
+        QCOMPARE(tx->opacity(), 0.0);
+        QCOMPARE(qRound(tx->y()), qRound(rx->y()));
+        // No Status group.
+        for (const char* name : {"scope_beaconRow", "scope_groupNameStatus"}) {
+            QQuickItem* hidden = item(name);
+            QVERIFY2(hidden && !hidden->isVisible(), name);
+        }
+        // Transmitting: TX shown instead.
+        QVERIFY(inst->setProperty("keyed", true));
+        QTRY_COMPARE(tx->opacity(), 1.0);
+        QCOMPARE(rx->opacity(), 0.0);
+        QVERIFY(inst->setProperty("keyed", false));
+        QTRY_COMPARE(rx->opacity(), 1.0);
         auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
         auto* store = theme->property("store").value<QObject*>();
         const QString style = store->property("meterStyle").toString();
@@ -2602,17 +2622,21 @@ void TstApp::mainWindowSidebarToggle() {
         }
         QVERIFY(store->setProperty("meterStyle", style));
     }
-    QQuickItem* toggleNow = item("sidebarToggle");
-    QCOMPARE(qRound(toggleNow->mapToScene(QPointF(toggleNow->width(), 0)).x()),
-             qRound(strip->mapToScene(QPointF(strip->width(), 0)).x()));
+    // Folded: 8 px from the right edge of the window (requested by the author, 13 Dec 2026).
+    QTRY_COMPARE(qRound(window->width() - toggle->mapToScene(QPointF(toggle->width(), 0)).x()), 8);
+    QCOMPARE(qRound(toggle->mapToScene(QPointF(0, 0)).y()), qRound(strip->mapToScene(QPointF(0, 0)).y()));
 
-    // And back: the S-meter leaves the spectrum.
+    // And back: the instruments leave the spectrum.
     QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
     QTRY_VERIFY(sidebar->isVisible());
-    QTRY_VERIFY(!item("scopeSMeter")->isVisible());
+    QTRY_VERIFY(!item("scopeInstrumentsBox")->isVisible());
+    QVERIFY(item("beaconRow")->isVisible()); // Status stays in the column
     QVERIFY(line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
     QTRY_COMPARE(strip->width(), wide);
+    // Shown again: at the right end of the strip, as before.
+    QTRY_COMPARE(qRound(toggle->mapToScene(QPointF(toggle->width(), 0)).x()),
+                 qRound(strip->mapToScene(QPointF(strip->width(), 0)).x()));
 }
 
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons

@@ -230,7 +230,7 @@ volume e PTT. In fondo c'è la barra di stato.
 
 ![La barra laterale con strumenti, banda, VFO, volume e PTT.](images/it/sidebar.png)
 
-Il pulsante **<** in alto a destra, sopra il bandscope, chiude la barra laterale. La cascata occupa allora tutta la larghezza della finestra e il pulsante mostra **>**. Un clic su di esso riporta la barra laterale. StyXmtr ricorda se è aperta. Senza la barra laterale manca anche il pulsante PTT; potete comunque trasmettere con il tasto ^ e con le altre vie di PTT. Finché la barra laterale è chiusa, StyXmtr mostra l'S-meter in alto a sinistra nello spettro, nello stile degli indicatori che avete scelto (paragrafo 4.2).
+Il pulsante **<** in alto a destra, sopra il bandscope, chiude la barra laterale. La cascata occupa allora tutta la larghezza della finestra e il pulsante mostra **>**. Un clic su di esso riporta la barra laterale. StyXmtr ricorda se è aperta. Senza la barra laterale manca anche il pulsante PTT; potete comunque trasmettere con il tasto ^ e con le altre vie di PTT. Finché la barra laterale è chiusa, StyXmtr mostra gli strumenti in alto a sinistra nello spettro: il gruppo RX in ricezione, il gruppo TX in trasmissione, senza il gruppo Stato. Le barre seguono lo stile degli indicatori che avete scelto (paragrafo 4.2).
 
 In cima ci sono gli **Strumenti** (paragrafo 4.2). Sotto ci sono quattro
 elenchi per banda, modo, filtro e NR. Non hanno titolo: ogni valore dice a che

@@ -1090,7 +1090,7 @@ ApplicationWindow {
                         SpotStrip {
                             id: spotStrip
                             Layout.fillWidth: true
-                            rightReserve: sidebarToggle.width + 4
+                            rightReserve: Math.max(0, sidebarToggle.width + 4 + sidebarToggle.anchors.rightMargin)
                             rightReserveHeight: sidebarToggle.height
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
@@ -1103,6 +1103,10 @@ ApplicationWindow {
                                 objectName: "sidebarToggle"
                                 anchors.right: parent.right
                                 anchors.top: parent.top
+                                // Folded: 8 px from the right edge of the window (requested by the
+                                // author, 13 Dec 2026), over the room kept for the scroll bar; the
+                                // strip ends 8 px (Section margin) before it. Shown: at the right end of the strip.
+                                anchors.rightMargin: uiState.sidebar ? 0 : -(verticalBar.width + lower.rightPadding)
                                 width: 31
                                 height: Math.min(implicitHeight, spotStrip.height)
                                 padding: 0
@@ -1158,35 +1162,31 @@ ApplicationWindow {
                             vfoHz: window.radio.frequencyHz
                             mode: window.radio.mode
                             spectrumFraction: uiState.split
-                            // S-meter in the top left corner of the spectrum while the right
-                            // column is folded away (requested by the author, 13 Dec 2026):
-                            // the same row as under Instrumente, so it follows Pegelanzeigen
-                            // and their inertia. Right of the level scale (field up to left
-                            // + 30) and below the numbers of the frequency scale (top + 12).
+                            // The instruments in the top left corner of the spectrum while the
+                            // right column is folded away (requested by the author, 13 Dec 2026):
+                            // the RX group while receiving, the TX group while transmitting, no
+                            // Status; the same rows as under Instrumente, so they follow
+                            // Pegelanzeigen, inertia and group names. Right of the level scale
+                            // (field up to left + 30) and below the frequency numbers (top + 12).
                             Rectangle {
-                                objectName: "scopeSMeter"
+                                objectName: "scopeInstrumentsBox"
                                 visible: !uiState.sidebar
                                 x: 34
                                 y: 18
                                 z: 2
                                 width: 220
-                                height: scopeSMeterRow.implicitHeight + 2 * 6
+                                height: scopeInstruments.implicitHeight + 2 * 6
                                 color: Theme.pane
                                 border.color: Theme.border
                                 radius: 2
-                                Meter {
-                                    id: scopeSMeterRow
-                                    objectName: "scopeSMeterRow"
+                                Instruments {
+                                    id: scopeInstruments
+                                    namePrefix: "scope_"
+                                    overlay: true
+                                    radio: window.radio
                                     x: 6
                                     y: 6
                                     width: parent.width - 2 * 6
-                                    label: "S"
-                                    // As the S-meter in Instruments.qml.
-                                    readonly property var sm: window.radio.sMeter || ({})
-                                    segments: 15
-                                    colorAt: index => index >= 9 ? Theme.bad : Theme.meter
-                                    fraction: sm.s === undefined ? -1 : Math.min(1, (sm.s + (sm.plus_db || 0) / 10) / 15)
-                                    valueText: sm.s === undefined ? "–" : (sm.plus_db > 0 ? "9+" + sm.plus_db : String(Math.round(sm.s)))
                                 }
                             }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.

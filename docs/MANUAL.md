@@ -219,7 +219,7 @@ PTT. The status bar sits at the very bottom.
 
 ![The side panel with instruments, band, VFO, volume and PTT.](images/en/sidebar.png)
 
-The **<** button at the top right above the band scope folds the side bar away. The waterfall then takes the full width of the window, and the button shows **>**. A click on it brings the side bar back. StyXmtr remembers whether it is open. Without the side bar the PTT button is gone too; you can still transmit with the ^ key and the other PTT paths. While the side bar is folded away, StyXmtr shows the S-meter in the top left corner of the spectrum, in the level meter style you have chosen (section 4.2).
+The **<** button at the top right above the band scope folds the side bar away. The waterfall then takes the full width of the window, and the button shows **>**. A click on it brings the side bar back. StyXmtr remembers whether it is open. Without the side bar the PTT button is gone too; you can still transmit with the ^ key and the other PTT paths. While the side bar is folded away, StyXmtr shows the instruments in the top left corner of the spectrum: the RX group while receiving, the TX group while transmitting, without the Status group. The bars follow the level meter style you have chosen (section 4.2).
 
 The **Meters** are at the top (section 4.2). Below them are four lists for
 band, mode, filter and NR. They have no heading; each value says what it
