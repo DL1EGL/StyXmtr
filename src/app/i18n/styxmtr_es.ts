@@ -3287,67 +3287,62 @@ Micrófono: %2</translation>
         <translation>Cargando el modelo …</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="84" />
-        <source>Aus</source>
-        <translation>Apagado</translation>
-    </message>
-    <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="85" />
+        <location filename="../qml/TranscriptionPanel.qml" line="86" />
         <source>läuft</source>
         <translation>en marcha</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="87" />
+        <location filename="../qml/TranscriptionPanel.qml" line="88" />
         <source>%1 × Echtzeit</source>
         <translation>%1 × tiempo real</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="89" />
+        <location filename="../qml/TranscriptionPanel.qml" line="90" />
         <source>Sprache: %1</source>
         <translation>Idioma: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="91" />
+        <location filename="../qml/TranscriptionPanel.qml" line="92" />
         <source>Übersetzung: %1</source>
         <translation>Traducción: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="95" />
+        <location filename="../qml/TranscriptionPanel.qml" line="96" />
         <source>%1 s verloren, Model Small rechnet schneller</source>
         <translation>%1 s perdidos, el modelo Small es más rápido</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="97" />
+        <location filename="../qml/TranscriptionPanel.qml" line="98" />
         <source>kommt nicht nach, Model Small rechnet schneller</source>
         <translation>no da abasto, el modelo Small es más rápido</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="117" />
+        <location filename="../qml/TranscriptionPanel.qml" line="118" />
         <source>Modell</source>
         <translation>Modelo</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="126" />
+        <location filename="../qml/TranscriptionPanel.qml" line="127" />
         <source>Sprache</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="135" />
+        <location filename="../qml/TranscriptionPanel.qml" line="136" />
         <source>Übersetzen</source>
         <translation>Traducir</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="174" />
+        <location filename="../qml/TranscriptionPanel.qml" line="175" />
         <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
         <translation>Transcribir también la propia emisión tal como vuelve del satélite. Solo en QO-100.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="231" />
+        <location filename="../qml/TranscriptionPanel.qml" line="232" />
         <source>%1 von %2 MB</source>
         <translation>%1 de %2 MB</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="247" />
+        <location filename="../qml/TranscriptionPanel.qml" line="248" />
         <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nur mit Own TX mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
         <translation>Función experimental. El texto puede ser erróneo, sobre todo con señales débiles y con indicativos. Todo se calcula en este ordenador, nada sale a internet salvo la descarga única de los modelos. Quien fija el idioma obtiene una traducción oculta y mala cuando se habla otro idioma; por eso viene en Auto de fábrica. La propia transmisión solo se transcribe con Own TX. La traducción es automática y puede errar el sentido.</translation>
     </message>

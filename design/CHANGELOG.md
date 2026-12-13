@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Kein „Aus“ hinter Own TX
+
+- **Was**: Ist die Transkription aus, bleibt die Statuszeile neben Own TX leer; bisher stand dort „Aus“. DESIGN.md 4.7.
+- **Warum**: Wunsch des Nutzers. Dass die Transkription aus ist, zeigt schon die Taste Transcription.
+
 ## 13.12.2026: Own TX als Kontrollkästchen
 
 - **Was**: `Own TX` in der Transcription-Zeile ist jetzt eine CheckBox wie QTOC-Decode statt einer Taste, die eingeschaltet hervorgehoben war (`ownTxBox`). DESIGN.md 4.7.

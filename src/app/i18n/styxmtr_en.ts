@@ -3287,67 +3287,62 @@ Microphone: %2</translation>
         <translation>Loading model …</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="84" />
-        <source>Aus</source>
-        <translation>Off</translation>
-    </message>
-    <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="85" />
+        <location filename="../qml/TranscriptionPanel.qml" line="86" />
         <source>läuft</source>
         <translation>running</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="87" />
+        <location filename="../qml/TranscriptionPanel.qml" line="88" />
         <source>%1 × Echtzeit</source>
         <translation>%1 × real time</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="89" />
+        <location filename="../qml/TranscriptionPanel.qml" line="90" />
         <source>Sprache: %1</source>
         <translation>Language: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="91" />
+        <location filename="../qml/TranscriptionPanel.qml" line="92" />
         <source>Übersetzung: %1</source>
         <translation>Translation: %1</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="95" />
+        <location filename="../qml/TranscriptionPanel.qml" line="96" />
         <source>%1 s verloren, Model Small rechnet schneller</source>
         <translation>%1 s lost, model Small is faster</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="97" />
+        <location filename="../qml/TranscriptionPanel.qml" line="98" />
         <source>kommt nicht nach, Model Small rechnet schneller</source>
         <translation>cannot keep up, model Small is faster</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="117" />
+        <location filename="../qml/TranscriptionPanel.qml" line="118" />
         <source>Modell</source>
         <translation>Model</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="126" />
+        <location filename="../qml/TranscriptionPanel.qml" line="127" />
         <source>Sprache</source>
         <translation>Language</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="135" />
+        <location filename="../qml/TranscriptionPanel.qml" line="136" />
         <source>Übersetzen</source>
         <translation>Translate</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="174" />
+        <location filename="../qml/TranscriptionPanel.qml" line="175" />
         <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
         <translation>Also write down your own transmission as it comes back from the satellite. QO-100 only.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="231" />
+        <location filename="../qml/TranscriptionPanel.qml" line="232" />
         <source>%1 von %2 MB</source>
         <translation>%1 of %2 MB</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="247" />
+        <location filename="../qml/TranscriptionPanel.qml" line="248" />
         <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nur mit Own TX mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
         <translation>Experimental feature. The text can be wrong, especially with weak signals and with callsigns. Everything is computed on this computer, nothing goes to the internet except the one-time download of the models. Setting the language to a fixed one gives a hidden, poor translation when another language is spoken, so it is set to Auto by default. Your own transmission is written down only with Own TX. The translation is done by machine and can miss the meaning.</translation>
     </message>

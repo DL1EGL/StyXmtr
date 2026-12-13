@@ -80,8 +80,9 @@ ColumnLayout {
             return st.reason || ""
         if (st.loading)
             return qsTr("Modell wird geladen …")
+        // Off says nothing: the Transcription button already shows it (requested by the author, 13 Dec 2026).
         if (!st.running)
-            return qsTr("Aus")
+            return ""
         const parts = [qsTr("läuft")]
         if (st.rtf > 0)
             parts.push(qsTr("%1 × Echtzeit").arg(Theme.num(st.rtf, 2)))
