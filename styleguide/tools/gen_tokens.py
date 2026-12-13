@@ -296,6 +296,7 @@ OPACITY = {
     "eqOff": (0.55, "AudioPanel.qml:303"), "frequencyDot": (0.6, "FrequencyDisplay.qml:47"),
     "splitHandleActive": (0.8, "SplitHandle.qml:34"), "onAirLow": (0.45, "Main.qml:1883-1888"),
     "scrollHandle": (0.75, "Fusion ScrollBar"),
+    "scopeInstruments": (0.75, "Main.qml scopeInstrumentsBox (Hintergrund)"),
 }
 
 MOTION = {

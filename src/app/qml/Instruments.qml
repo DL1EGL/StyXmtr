@@ -49,7 +49,9 @@ ColumnLayout {
     component GroupName: Label {
         color: Theme.dim
         font.bold: true
-        topPadding: 4
+        // In the spectrum the box has its own 6 px padding: without the extra 4 px
+        // the name sits 6 px below the edge like the rows left, right and below.
+        topPadding: root.overlay ? 0 : 4
     }
     Item {
         objectName: root.namePrefix + "rxTxGroups"

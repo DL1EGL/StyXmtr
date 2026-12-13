@@ -1091,7 +1091,7 @@ ApplicationWindow {
                             id: spotStrip
                             Layout.fillWidth: true
                             rightReserve: Math.max(0, sidebarToggle.width + 4 + sidebarToggle.anchors.rightMargin)
-                            rightReserveHeight: sidebarToggle.height
+                            rightReserveHeight: sidebarToggle.anchors.topMargin + sidebarToggle.height
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
                             // At the top right above the band scope, in the top row of the strip.
@@ -1103,12 +1103,15 @@ ApplicationWindow {
                                 objectName: "sidebarToggle"
                                 anchors.right: parent.right
                                 anchors.top: parent.top
+                                // 8 px below the top edge of the window as well (requested by the
+                                // author, 13 Dec 2026; before flush with it).
+                                anchors.topMargin: 8
                                 // Folded: 8 px from the right edge of the window (requested by the
                                 // author, 13 Dec 2026), over the room kept for the scroll bar; the
                                 // strip ends 8 px (Section margin) before it. Shown: at the right end of the strip.
                                 anchors.rightMargin: uiState.sidebar ? 0 : -(verticalBar.width + lower.rightPadding)
                                 width: 31
-                                height: Math.min(implicitHeight, spotStrip.height)
+                                height: Math.min(implicitHeight, spotStrip.height - anchors.topMargin)
                                 padding: 0
                                 leftPadding: 0
                                 rightPadding: 0
@@ -1176,7 +1179,10 @@ ApplicationWindow {
                                 z: 2
                                 width: 220
                                 height: scopeInstruments.implicitHeight + 2 * 6
-                                color: Theme.pane
+                                // Background 25 % transparent (requested by the author, 13 Dec
+                                // 2026, opacity.scopeInstruments): only the fill, the rows, the
+                                // labels and the border stay opaque.
+                                color: Qt.rgba(Theme.pane.r, Theme.pane.g, Theme.pane.b, 0.75)
                                 border.color: Theme.border
                                 radius: 2
                                 Instruments {

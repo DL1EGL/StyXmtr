@@ -2542,13 +2542,14 @@ void TstApp::mainWindowSidebarToggle() {
     QTRY_VERIFY(sidebar->isVisible());
     QVERIFY(line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
+    QCOMPARE(qRound(toggle->mapToScene(QPointF(0, 0)).y()), 8);
     // A normal button like those of the column, 1/8 of its width (31 px), at most as
     // high as the strip (requested by the author, 13 Dec 2026).
     {
         QQuickItem* vfoA = item("vfoA");
         QVERIFY(vfoA != nullptr);
         QCOMPARE(qRound(toggle->width()), 31);
-        QCOMPARE(qRound(toggle->height()), qRound(std::min(vfoA->height(), strip->height())));
+        QCOMPARE(qRound(toggle->height()), qRound(std::min(vfoA->height(), strip->height() - 8)));
         const QFont toggleFont = toggle->property("font").value<QFont>();
         const QFont buttonFont = vfoA->property("font").value<QFont>();
         QCOMPARE(toggleFont.family(), buttonFont.family());
@@ -2561,7 +2562,7 @@ void TstApp::mainWindowSidebarToggle() {
     const QPointF toggleTopRight = toggle->mapToScene(QPointF(toggle->width(), 0));
     const QPointF stripTopRight = strip->mapToScene(QPointF(strip->width(), 0));
     QCOMPARE(qRound(toggleTopRight.x()), qRound(stripTopRight.x()));
-    QCOMPARE(qRound(toggleTopRight.y()), qRound(stripTopRight.y()));
+    QCOMPARE(qRound(toggleTopRight.y()), qRound(stripTopRight.y()) + 8); // 8 px below the window edge
     QVERIFY(toggle->mapToScene(QPointF(0, toggle->height())).y() <= strip->mapToScene(QPointF(0, strip->height())).y());
     QVERIFY(toggleTopRight.x() < sidebar->mapToScene(QPointF(0, 0)).x());
     const qreal wide = strip->width();
@@ -2589,6 +2590,17 @@ void TstApp::mainWindowSidebarToggle() {
         QCOMPARE(box->parentItem(), waterfall);
         QCOMPARE(qRound(box->x()), 34);
         QCOMPARE(qRound(box->y()), 18);
+        // Background 25 % transparent, everything on it opaque (13 Dec 2026).
+        {
+            auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+            const QColor pane = theme->property("pane").value<QColor>();
+            const QColor fill = box->property("color").value<QColor>();
+            QCOMPARE(fill.rgb(), pane.rgb());
+            QVERIFY(std::abs(fill.alphaF() - 0.75) < 0.01);
+            QCOMPARE(box->opacity(), 1.0);
+            QCOMPARE(inst->opacity(), 1.0);
+            QCOMPARE(box->property("border").value<QObject*>()->property("color").value<QColor>().alphaF(), 1.0);
+        }
         const qreal spectrumBottom = waterfall->height() * waterfall->property("spectrumFraction").toDouble();
         QVERIFY2(box->y() + box->height() <= spectrumBottom,
                  qPrintable(QStringLiteral("%1 %2").arg(box->y() + box->height()).arg(spectrumBottom)));
@@ -2606,6 +2618,23 @@ void TstApp::mainWindowSidebarToggle() {
             QVERIFY2(hidden && !hidden->isVisible(), name);
         }
         // Transmitting: TX shown instead.
+        // Margins: the group name 6 px below the top edge, like the rows 6 px from the
+        // left, right and bottom edges (before 10 px on top).
+        {
+            auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+            auto* store = theme->property("store").value<QObject*>();
+            const bool names = store->property("instrumentNames").toBool();
+            QVERIFY(store->setProperty("instrumentNames", true));
+            QQuickItem* name = item("scope_groupNameRx");
+            QTRY_VERIFY(name && name->isVisible());
+            QCOMPARE(name->property("topPadding").toDouble(), 0.0);
+            const QPointF nameTop = name->mapToItem(box, QPointF(0, 0));
+            QCOMPARE(qRound(nameTop.y()), 6);
+            QCOMPARE(qRound(nameTop.x()), 6);
+            QTRY_COMPARE(qRound(box->height() - inst->mapToItem(box, QPointF(0, inst->height())).y()), 6);
+            QVERIFY(item("groupNameRx")->property("topPadding").toDouble() == 4.0);
+            QVERIFY(store->setProperty("instrumentNames", names));
+        }
         QVERIFY(inst->setProperty("keyed", true));
         QTRY_COMPARE(tx->opacity(), 1.0);
         QCOMPARE(rx->opacity(), 0.0);
@@ -2624,7 +2653,8 @@ void TstApp::mainWindowSidebarToggle() {
     }
     // Folded: 8 px from the right edge of the window (requested by the author, 13 Dec 2026).
     QTRY_COMPARE(qRound(window->width() - toggle->mapToScene(QPointF(toggle->width(), 0)).x()), 8);
-    QCOMPARE(qRound(toggle->mapToScene(QPointF(0, 0)).y()), qRound(strip->mapToScene(QPointF(0, 0)).y()));
+    // 8 px below the top edge of the window, folded and shown (13 Dec 2026).
+    QCOMPARE(qRound(toggle->mapToScene(QPointF(0, 0)).y()), 8);
 
     // And back: the instruments leave the spectrum.
     QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));

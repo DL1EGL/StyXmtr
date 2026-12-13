@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Klapptaste auch oben 8 px vom Fensterrand
+
+- **Was**: Die Taste „<“ / „>“ steht jetzt auch 8 px unter dem oberen Fensterrand, eingeklappt und ausgeklappt. Bisher lag sie bündig am oberen Rand. Sie bleibt 24 px hoch und damit innerhalb des 36 px hohen Spot-Streifens. Der Streifen hält rechts Platz frei bis zu ihrer Unterkante.
+- **Warum**: Wunsch des Nutzers, wie der Abstand zum rechten Rand.
+
+## 13.12.2026: Instrumente im Spektrum mit durchscheinendem Hintergrund
+
+- **Was**: Der Hintergrund des Instrumentenkastens oben links im Spektrum ist zu 25 % durchsichtig (Fläche `pane` mit Alpha 0,75). Balken, Beschriftungen und Rahmen bleiben voll deckend. Dafür gibt es den neuen Token `opacity.scopeInstruments` (0,75).
+- **Warum**: Wunsch des Nutzers. Das Spektrum bleibt hinter dem Kasten zu ahnen.
+
+## 13.12.2026: Oberer Rand der Instrumente im Spektrum
+
+- **Was**: Über dem Gruppennamen „RX“ bzw. „TX“ im Kasten oben links im Spektrum entfallen die zusätzlichen 4 px über dem Namen. Der Name steht jetzt 6 px unter dem oberen Rand, so weit wie die Zeilen vom linken, rechten und unteren Rand. In der Bedienspalte bleiben die 4 px.
+- **Warum**: Wunsch des Nutzers. Oben waren es 10 px statt 6 px, das wirkte doppelt so groß.
+
 ## 13.12.2026: RX- bzw. TX-Instrumente im Spektrum
 
 - **Was**: Bei eingeklappter Bedienspalte steht oben links im Spektrum nicht mehr nur die S-Zeile, sondern die Instrumentengruppe: beim Empfang RX (AF, Pegel, S, S/N), beim Senden TX (ALC, MIC, PO, PTT). Die Statusgruppe bleibt weg. Gleicher Kasten wie bisher, die Höhe richtet sich nach der höheren der beiden Gruppen.
