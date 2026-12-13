@@ -819,10 +819,25 @@ int main(int argc, char** argv) {
             return 4;
         }
         if (!b.txLoPowerdown()) {
-            std::fprintf(stderr, "TX-LO laeuft - Abbruch. StyXmtr beenden, dann erneut.\n");
-            b.close();
-            gRestored.store(true);
-            return 3;
+            // After power-on the TX LO runs with both transmitters at the
+            // firmware's start value of about -89 dB (lab notes): that is no
+            // transmission, the LO goes off and stays off. With one
+            // transmitter open somebody else may be sending: stop.
+            const double a1 = txAttenDb(b, kTx1Atten0, kTx1Atten1);
+            const double a2 = txAttenDb(b, kTx2Atten0, kTx2Atten1);
+            if (a1 < 89.0 || a2 < 89.0) {
+                std::fprintf(stderr,
+                             "TX-LO laeuft und ein Sender ist offen (TX1 -%.2f dB, TX2 -%.2f dB) - Abbruch. "
+                             "StyXmtr beenden, auch auf anderen Rechnern, dann erneut.\n",
+                             a1, a2);
+                b.close();
+                gRestored.store(true);
+                return 3;
+            }
+            b.setTxLoPowerdown(true);
+            std::printf("TX-LO lief, beide Sender zu (TX1 -%.2f dB, TX2 -%.2f dB): Zustand nach dem Einschalten. "
+                        "LO jetzt aus, er bleibt auch am Ende aus.\n",
+                        a1, a2);
         }
         snapshot = takeSnapshot(b);
         haveSnapshot = true;
