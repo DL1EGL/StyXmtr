@@ -26,7 +26,7 @@ ColumnLayout {
     // when switching, the shown group keeps its name (requested by the author, 12 Dec 2026).
     readonly property bool names: Theme.store.instrumentNames
     readonly property bool switching: overlay || Theme.store.instrumentSwitch
-    property bool keyed: tx ? tx.ptt : false
+    property bool keyed: tx ? tx.onAir : false
     // VU meters: MIC for microphone or TX audio, AF for the receive audio.
     // 0 dB corresponds to -18 dBFS (reference level per EBU R68); 15
     // segments of 3 dB from -27 to +18 dB: green up to 0 dB, then yellow, the

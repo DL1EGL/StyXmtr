@@ -2984,6 +2984,11 @@ void TstApp::mainWindowTuneButtons() {
         QQuickItem* status = findItem(window->contentItem(), QStringLiteral("txCalibrationStatus"));
         QVERIFY(apply && status);
         QVERIFY(!apply->isEnabled());
+        // Before a run the state line asks to turn Tune-PWR down.
+        if (!radio.txCalibration().value(QStringLiteral("done")).toBool()) {
+            QVERIFY2(status->property("text").toString().contains(QStringLiteral("Tune-PWR")),
+                     qPrintable(status->property("text").toString()));
+        }
         QQuickItem* calHeading = findItem(window->contentItem(), QStringLiteral("txCalibrationHeading"));
         QVERIFY(calHeading);
         const qreal calHeadingX = calHeading->mapToScene({0, 0}).x();

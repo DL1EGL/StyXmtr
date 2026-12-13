@@ -890,6 +890,11 @@ farol corrige a receção, mas não o emissor. Quanto se desvia, o StyXmtr mede
 sozinho: **QTOC** emite durante pouco mais de 4 segundos um sinal de
 medição via QO-100 e procura o próprio eco no downlink.
 
+O sinal de medida sai com a potência de **Tune-PWR**. Baixe antes bastante a
+Tune-PWR, senão o sinal distorce. A linha ao lado de **QTOC** também o lembra.
+Enquanto o QTOC emite, *On Air* acende na barra de estado e a tecla PTT fica
+vermelha.
+
 O sinal de medição é um sinal PSK espalhado, com 1500 Hz de largura e o centro
 1500 Hz acima da frequência de emissão (abaixo em LSB). Imagine-o como um ruído
 discreto com impressão digital: na cascata quase não se nota, e mesmo assim o

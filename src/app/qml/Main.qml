@@ -2589,8 +2589,9 @@ ApplicationWindow {
                                 checkable: true
                                 checked: tx.ptt
                                 enabled: tx.available
-                                palette.button: tx.ptt ? Theme.tx : Theme.button
-                                palette.buttonText: tx.ptt ? "white" : Theme.text
+                                // Red also while QTOC or a test signal keys the rig.
+                                palette.button: tx.onAir ? Theme.tx : Theme.button
+                                palette.buttonText: tx.onAir ? "white" : Theme.text
                                 onClicked: tx.setPtt(!tx.ptt)
                                 // Above the style's background (z -1), below the text: otherwise
                                 // Fusion draws a pressed button in its own colour.
@@ -2599,7 +2600,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     z: -0.5
                                     radius: 2
-                                    visible: rxTxButton.tx.ptt
+                                    visible: rxTxButton.tx.onAir
                                     color: Theme.tx
                                 }
                                 ToolTip.visible: hovered
@@ -2728,7 +2729,7 @@ ApplicationWindow {
                         }
                         Label {
                             objectName: "onAir"
-                            visible: window.radio.transmit.ptt
+                            visible: window.radio.transmit.onAir
                             text: qsTr("On Air")
                             color: "white"
                             font.bold: true
@@ -2736,7 +2737,7 @@ ApplicationWindow {
                             padding: 2
                             background: Rectangle { color: Theme.bad; radius: 3 }
                             SequentialAnimation on opacity {
-                                running: window.radio.transmit.ptt
+                                running: window.radio.transmit.onAir
                                 loops: Animation.Infinite
                                 NumberAnimation { to: 0.45; duration: 600 }
                                 NumberAnimation { to: 1.0; duration: 600 }

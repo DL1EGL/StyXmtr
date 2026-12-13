@@ -910,6 +910,11 @@ Empfang korrigiert die Bake, den Sender nicht. Wie weit er danebenliegt, misst
 StyXmtr selbst: **QTOC** sendet gut 4 Sekunden lang ein Messsignal
 über QO-100 und sucht das eigene Echo im Downlink.
 
+Das Messsignal geht mit der Leistung von **Tune-PWR** hinaus. Nehmen Sie
+Tune-PWR vorher stark zurück, sonst verzerrt das Signal. Daran erinnert auch
+die Zeile neben **QTOC**. Solange QTOC sendet, leuchtet *On Air* in der
+Statusleiste und die PTT-Taste ist rot.
+
 Das Messsignal ist ein gespreiztes PSK-Signal, 1500 Hz breit, mit der Mitte
 1500 Hz über der Sendefrequenz (bei LSB darunter). Stellen Sie es sich wie ein
 leises Rauschen mit Fingerabdruck vor: Im Wasserfall fällt es kaum auf, StyXmtr

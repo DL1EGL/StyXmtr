@@ -935,6 +935,11 @@ mesure lui-même : **QTOC** émet pendant un peu plus de 4 secondes un
 signal de mesure via QO-100 et cherche son propre écho dans la liaison
 descendante.
 
+Le signal de mesure part avec la puissance de **Tune-PWR**. Baissez d'abord
+nettement la Tune-PWR, sinon le signal est déformé. La ligne à côté de
+**QTOC** le rappelle aussi. Tant que QTOC émet, *On Air* s'allume dans la barre
+d'état et la touche PTT est rouge.
+
 Le signal de mesure est un signal PSK étalé, large de 1500 Hz, centré 1500 Hz
 au-dessus de la fréquence d'émission (en dessous en LSB). Imaginez un bruit
 discret avec une empreinte digitale : dans la cascade il se remarque à peine, et

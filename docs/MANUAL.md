@@ -890,6 +890,11 @@ beacon corrects reception, but not the transmitter. StyXmtr measures how far
 off it is by itself: **QTOC** transmits a measuring signal over QO-100
 for a little over 4 seconds and looks for its own echo in the downlink.
 
+The measuring signal goes out with the power of **Tune-PWR**. Turn Tune-PWR
+well down beforehand, otherwise the signal distorts. The line next to
+**QTOC** reminds you of this too. While QTOC transmits, *On Air* lights up in
+the status bar and the PTT button is red.
+
 The measuring signal is a spread PSK signal, 1500 Hz wide, centred 1500 Hz above
 the transmit frequency (below it in LSB). Think of it as quiet noise with a
 fingerprint: it hardly shows in the waterfall, yet StyXmtr recognises it

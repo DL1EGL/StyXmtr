@@ -912,6 +912,11 @@ beacon corregge la ricezione, ma non il trasmettitore. Di quanto si sposta lo
 misura StyXmtr da solo: **QTOC** trasmette per poco più di 4 secondi
 un segnale di misura via QO-100 e cerca il proprio eco nel downlink.
 
+Il segnale di misura esce con la potenza di **Tune-PWR**. Prima abbassi molto
+la Tune-PWR, altrimenti il segnale si distorce. Lo ricorda anche la riga
+accanto a **QTOC**. Finché QTOC trasmette, *On Air* si accende nella barra di
+stato e il tasto PTT è rosso.
+
 Il segnale di misura è un segnale PSK a spettro espanso, largo 1500 Hz, con il
 centro 1500 Hz sopra la frequenza di trasmissione (sotto in LSB). Lo immagini
 come un rumore leggero con un'impronta digitale: nel waterfall si nota appena,

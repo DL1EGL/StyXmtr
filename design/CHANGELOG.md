@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Hinweis auf Tune-PWR neben QTOC
+
+- **Was**: Vor einem Lauf steht in der Zeile neben QTOC in `dim` „Vor QTOC die Tune-PWR stark zurücknehmen, sonst verzerrt das Messsignal.“ (`txCalibrationStatus`). Eine zweizeilige Zeile steht jetzt mittig zur Taste: bis 3 px nach oben versetzt (die Hälfte des Abstands zur Überschrift), mehr Zeilen wachsen nach unten.
+- **Warum**: Wunsch des Nutzers. Das Messsignal geht mit Tune-PWR hinaus und verzerrt bei zu viel Leistung.
+
+## 13.12.2026: On Air und rote PTT auch bei QTOC
+
+- **Was**: „On Air“ in der Statusleiste, die rote PTT-Taste und der Wechsel der Instrumente auf die TX-Gruppe folgen jetzt `transmit.onAir` statt `transmit.ptt`: an, solange das Gerät sendet, auch wenn nicht die eigene PTT, sondern QTOC oder ein Testsignal von Tune es tastet. Die PTT-Zeit (PTT-Instrument) zählt weiter nur die eigene PTT. DESIGN.md K14.
+- **Warum**: Meldung des Nutzers. Bei QTOC wurde nur der Schriftzug der Taste rot; dass gesendet wird, war sonst nirgends zu sehen.
+
 ## 13.12.2026: Keine Transkription auf dem Raspberry Pi
 
 - **Was**: Auf dem Raspberry Pi zeigt das Panel Transkription nur noch einen Hinweis in `dim` (`transcriptionUnsupported`): Die Funktion gibt es dort aus Leistungsgründen nicht. Tasten, Auswahlen, Status und Hinweis sind ausgeblendet, `start()` tut nichts. Das Standardmodell ist überall Turbo. DESIGN.md 4.7.

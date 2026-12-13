@@ -743,6 +743,9 @@ void TstApp::sharedRigTakesGuests() {
         guest->call("set_ptt", {wire::Value::boolean(true)});
         QTRY_VERIFY_WITH_TIMEOUT(guest->call("read_state").get("tx").asBool(), 3000);
         QVERIFY(radio.share().value(QStringLiteral("ptt_owner")).toString() != QStringLiteral("StyXmtr"));
+        // Keyed by someone else (like QTOC or a test signal): On Air without the own PTT.
+        QTRY_VERIFY_WITH_TIMEOUT(radio.transmit()->onAir(), 3000);
+        QVERIFY(!radio.transmit()->ptt());
         radio.transmit()->setPtt(true); // the application takes over
         QCOMPARE(radio.share().value(QStringLiteral("ptt_owner")).toString(), QStringLiteral("StyXmtr"));
         guest->call("set_ptt", {wire::Value::boolean(false)}); // no longer belongs to it: stays
@@ -754,6 +757,7 @@ void TstApp::sharedRigTakesGuests() {
         QVERIFY(second->call("read_state").get("tx").asBool());
         radio.transmit()->setPtt(false);
         QTRY_VERIFY_WITH_TIMEOUT(!second->call("read_state").get("tx").asBool(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.transmit()->onAir(), 3000);
         QVERIFY(radio.connected());
 
     // Sharing off: the remaining guest is disconnected, the application keeps running.

@@ -910,6 +910,11 @@ StyXmtr por sí mismo: **QTOC** transmite durante algo más de
 4 segundos una señal de medida por QO-100 y busca su propio eco en el enlace
 descendente.
 
+La señal de medida sale con la potencia de **Tune-PWR**. Baje antes mucho la
+Tune-PWR; si no, la señal se distorsiona. La línea junto a **QTOC** también lo
+recuerda. Mientras QTOC transmite, *On Air* se enciende en la barra de estado
+y la tecla PTT está en rojo.
+
 La señal de medida es una señal PSK ensanchada, de 1500 Hz de ancho, con el
 centro 1500 Hz por encima de la frecuencia de transmisión (por debajo en LSB).
 Imagínela como un ruido suave con huella dactilar: en la cascada apenas se nota,

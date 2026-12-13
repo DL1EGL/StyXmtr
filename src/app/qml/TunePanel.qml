@@ -101,8 +101,10 @@ RowLayout {
         if (calRunning) {
             return (cal.control ? qsTr("Kontrolle: ") : "") + calPhase(cal.phase)
         }
+        // Before a run: the measuring frame goes out with Tune-PWR, and too much of
+        // it distorts the frame (requested by the author, 13 Dec 2026).
         if (!cal.done) {
-            return ""
+            return qsTr("Vor QTOC die Tune-PWR stark zurücknehmen, sonst verzerrt das Messsignal.")
         }
         if (!cal.ok) {
             return String(cal.reason || "")
@@ -337,9 +339,12 @@ RowLayout {
             }
             Label {
                 objectName: "txCalibrationStatus"
-                // Centred on the QTOC button, not on the whole column.
+                // Centred on the QTOC button, not on the whole column; two lines are
+                // taller than the button and stand out equally above and below it,
+                // at most 3 up (half the gap to the heading), more lines go downwards.
                 Layout.alignment: Qt.AlignTop
                 Layout.minimumHeight: calButton.height
+                Layout.topMargin: Math.max(-3, Math.min(0, Math.floor((calButton.height - implicitHeight) / 2)))
                 verticalAlignment: Text.AlignVCenter
                 Layout.fillWidth: true
                 // Takes the free width even while empty, so the three groups
@@ -347,7 +352,7 @@ RowLayout {
                 visible: !root.askCallsign
                 wrapMode: Text.WordWrap
                 color: root.showBeaconHint ? Theme.warn
-                     : root.calRunning ? Theme.dim
+                     : root.calRunning || !root.cal.done ? Theme.dim
                      : !root.cal.ok ? Theme.warn
                      : root.cal.control && Math.abs(root.cal.offset_hz) > 5 ? Theme.warn
                      : root.cal.control ? Theme.good : Theme.text

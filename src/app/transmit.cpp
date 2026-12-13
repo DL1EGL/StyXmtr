@@ -114,6 +114,7 @@ Transmit::Transmit(bool allowed, bool nullAudio, bool noAudio, QObject* parent)
       keyer_(std::make_unique<VoiceKeyer>(keyerFolder())),
       // Speech up to 6 kHz, the transition above up to 8 kHz; 60 dB is enough for the ear.
       monitorUp_(std::make_unique<dsp::Interpolator>(double(AudioIn::kRateHz), 3, 6'000.0, 60.0)) {
+    connect(this, &Transmit::pttChanged, this, &Transmit::onAirChanged);
     // Saved as in LogRunner's console: boost and curve persist across restarts.
     QSettings settings;
     micBoost_ = settings.value(kMicBoost, false).toBool();
@@ -275,6 +276,10 @@ void Transmit::detach() {
     if (ptt_) {
         ptt_ = false;
         Q_EMIT pttChanged();
+    }
+    if (rigKeyed_) {
+        rigKeyed_ = false; // without the rig nothing is on the air
+        Q_EMIT onAirChanged();
     }
     if (available_) {
         available_ = false;
@@ -780,7 +785,10 @@ void Transmit::poll(int count) {
             try {
                 meter_ = toVariant(client_->call("tx_meter")).toMap();
                 const bool keyed = client_->call("read_state").get("tx").asBool();
-                rigKeyed_ = keyed;
+                if (keyed != rigKeyed_) {
+                    rigKeyed_ = keyed;
+                    Q_EMIT onAirChanged();
+                }
                 if (ptt_ && !keyed && !pttWanted_) {
                     ptt_ = false;
                     Q_EMIT pttChanged();

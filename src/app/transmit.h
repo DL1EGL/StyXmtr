@@ -44,6 +44,9 @@ class Transmit : public QObject {
     Q_PROPERTY(bool allowed READ allowed CONSTANT)
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(bool ptt READ ptt NOTIFY pttChanged)
+    // On the air: the own PTT, or the rig keyed by something else (QTOC, a test
+    // signal), as the last poll saw it. On Air and the red PTT button follow this.
+    Q_PROPERTY(bool onAir READ onAir NOTIFY onAirChanged)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap meter READ meter NOTIFY meterChanged)
     Q_PROPERTY(double micLevelDbfs READ micLevelDbfs NOTIFY meterChanged)
@@ -121,6 +124,7 @@ public:
     bool ptt() const { return ptt_; }
     // Whether the rig was transmitting at the last poll - also still during the roger beep.
     bool rigKeyed() const { return rigKeyed_; }
+    bool onAir() const { return ptt_ || rigKeyed_; }
     QVariantMap settings() const { return settings_; }
     QVariantMap meter() const { return meter_; }
     double micLevelDbfs() const { return micLevel_; }
@@ -191,6 +195,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void availableChanged();
     void pttChanged();
+    void onAirChanged();
     void settingsChanged();
     void meterChanged();
     void micChanged();
