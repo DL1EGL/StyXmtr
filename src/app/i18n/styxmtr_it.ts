@@ -3337,17 +3337,17 @@ Microfono: %2</translation>
         <translation>Traduci</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="171" />
+        <location filename="../qml/TranscriptionPanel.qml" line="174" />
         <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
         <translation>Trascrivere anche la propria emissione così come torna dal satellite. Solo su QO-100.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="228" />
+        <location filename="../qml/TranscriptionPanel.qml" line="231" />
         <source>%1 von %2 MB</source>
         <translation>%1 di %2 MB</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="244" />
+        <location filename="../qml/TranscriptionPanel.qml" line="247" />
         <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nur mit Own TX mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
         <translation>Funzione sperimentale. Il testo può essere sbagliato, soprattutto con segnali deboli e con i nominativi. Tutto viene calcolato su questo computer, nulla va in rete tranne il download unico dei modelli. Chi fissa la lingua ottiene una traduzione nascosta e scadente quando si parla un'altra lingua; per questo di fabbrica è su Auto. La propria trasmissione viene trascritta solo con Own TX. La traduzione è automatica e può sbagliare il senso.</translation>
     </message>

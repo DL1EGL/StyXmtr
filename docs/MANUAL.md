@@ -676,7 +676,7 @@ section has the button and three choices:
 * **Translate**: *Off*, *German* or *English*. If the text is already in the
   target language, there is no translation.
 
-Below come **Save text** and **Own TX** (see below). While Save text is on, StyXmtr writes every line at once
+Below come the **Save text** button and the **Own TX** check box (see below). While Save text is on, StyXmtr writes every line at once
 into a text file in the recordings folder. It is named like a recording but
 ends in `.txt`, for example `20261213_092600UTC_10489850kHz.txt`. Next to it
 the section says what is going on: *Loading model …*, later for example
@@ -697,7 +697,7 @@ separates the rows. **Copy** puts everything into the clipboard as text,
 
 Out of the box StyXmtr does not write down your own transmission. While PTT is
 pressed, the recognition rests. On QO-100, though, you hear yourself back from
-the satellite. Switch on **Own TX** and StyXmtr writes down your own over as
+the satellite. Tick **Own TX** and StyXmtr writes down your own over as
 well, the way it comes back from the satellite. These lines carry *TX* before
 the language, for example *TX EN*. That shows you how well others understand
 you. On the other bands nothing comes back while you transmit, so there the

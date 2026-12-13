@@ -3337,17 +3337,17 @@ Microphone : %2</translation>
         <translation>Traduire</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="171" />
+        <location filename="../qml/TranscriptionPanel.qml" line="174" />
         <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
         <translation>Transcrire aussi votre propre émission telle qu'elle revient du satellite. Uniquement sur QO-100.</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="228" />
+        <location filename="../qml/TranscriptionPanel.qml" line="231" />
         <source>%1 von %2 MB</source>
         <translation>%1 sur %2 Mo</translation>
     </message>
     <message>
-        <location filename="../qml/TranscriptionPanel.qml" line="244" />
+        <location filename="../qml/TranscriptionPanel.qml" line="247" />
         <source>Experimentelle Funktion. Der Text kann falsch sein, besonders bei schwachen Signalen und bei Rufzeichen. Gerechnet wird auf diesem Rechner, nichts geht ins Netz außer dem einmaligen Laden der Modelle. Wer die Sprache fest einstellt, bekommt bei einer anderen Sprache eine heimliche, schlechte Übersetzung, deshalb steht sie ab Werk auf Auto. Die eigene Sendung wird nur mit Own TX mitgeschrieben. Die Übersetzung ist maschinell und kann den Sinn verfehlen.</source>
         <translation>Fonction expérimentale. Le texte peut être faux, surtout avec des signaux faibles et pour les indicatifs. Tout est calculé sur cet ordinateur, rien ne part sur internet, sauf le téléchargement unique des modèles. Fixer la langue donne une traduction cachée et mauvaise quand une autre langue est parlée ; c'est pourquoi elle est sur Auto par défaut. Votre propre émission n'est transcrite qu'avec Own TX. La traduction est automatique et peut manquer le sens.</translation>
     </message>

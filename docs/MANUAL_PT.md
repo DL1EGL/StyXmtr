@@ -678,7 +678,7 @@ tem a tecla e três escolhas:
 * **Traduzir**: *Off*, *German* ou *English*. Se o texto já estiver no idioma
   de destino, não há tradução.
 
-Por baixo seguem **Save text** e **Own TX** (ver abaixo). Com Save text ligado, o StyXmtr escreve cada linha
+Por baixo seguem o botão **Save text** e a caixa **Own TX** (ver abaixo). Com Save text ligado, o StyXmtr escreve cada linha
 de imediato num ficheiro de texto na pasta das gravações. Tem o nome de uma
 gravação, mas termina em `.txt`, por exemplo
 `20261213_092600UTC_10489850kHz.txt`. Ao lado, a secção diz o que está a
@@ -699,7 +699,7 @@ a janela.
 
 De fábrica o StyXmtr não transcreve a sua própria emissão. Enquanto o PTT está
 premido, o reconhecimento descansa. Mas no QO-100 ouve-se a si próprio de
-volta do satélite. Ligue **Own TX** e o StyXmtr transcreve também a sua
+volta do satélite. Marque **Own TX** e o StyXmtr transcreve também a sua
 passagem, tal como volta do satélite. Essas linhas levam *TX* antes da língua,
 por exemplo *TX PT*. Assim vê se o entendem bem. Nas outras bandas nada volta
 enquanto transmite, aí a tecla não tem efeito.

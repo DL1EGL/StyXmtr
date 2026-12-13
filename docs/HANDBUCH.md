@@ -693,7 +693,7 @@ hat oben die Taste und drei Auswahlen:
 * **Übersetzen**: *Off*, *German* oder *English*. Steht der Text schon in der
   Zielsprache, bleibt die Übersetzung weg.
 
-Darunter folgen **Save text** und **Own TX** (siehe unten). Ist Save text an, schreibt StyXmtr jede Zeile
+Darunter folgen die Taste **Save text** und das Kästchen **Own TX** (siehe unten). Ist Save text an, schreibt StyXmtr jede Zeile
 sofort in eine Textdatei im Ordner der Aufnahmen. Sie heißt wie eine Aufnahme,
 endet aber auf `.txt`, etwa `20261213_092600UTC_10489850kHz.txt`. Daneben
 steht, was gerade passiert: *Modell wird geladen …*, später etwa
@@ -714,7 +714,7 @@ Frequenz die Zeilen. **Copy** legt alles als Text in die Zwischenablage,
 
 Ihre eigene Sendung schreibt StyXmtr ab Werk nicht mit. Solange die PTT
 gedrückt ist, ruht die Erkennung. Auf QO-100 hören Sie sich aber selbst vom
-Satelliten zurück. Schalten Sie **Own TX** ein, schreibt StyXmtr auch Ihren
+Satelliten zurück. Setzen Sie den Haken bei **Own TX**, schreibt StyXmtr auch Ihren
 Durchgang mit, so wie er vom Satelliten kommt. Diese Zeilen tragen *TX* vor
 der Sprache, etwa *TX DE*. So sehen Sie, wie gut man Sie versteht. Auf den
 anderen Bändern kommt beim Senden nichts zurück, dort bleibt die Taste ohne

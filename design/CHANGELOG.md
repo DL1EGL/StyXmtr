@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Own TX als Kontrollkästchen
+
+- **Was**: `Own TX` in der Transcription-Zeile ist jetzt eine CheckBox wie QTOC-Decode statt einer Taste, die eingeschaltet hervorgehoben war (`ownTxBox`). DESIGN.md 4.7.
+- **Warum**: Wunsch des Nutzers. Ein Ein/Aus-Schalter ist als Haken eindeutiger.
+
 ## 13.12.2026: QTOC-Meldung bei wandernder Sendefrequenz
 
 - **Was**: Statt „Die vier Viertel der Präambel liegen … auseinander, erlaubt sind …“ steht neben QTOC „Sendefrequenz wanderte während der Messung (%1 Hz, erlaubt %2 Hz). Messwert verworfen, bitte QTOC wiederholen.“, jetzt übersetzt (Status `drift_limit_hz`).

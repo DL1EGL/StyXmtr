@@ -714,7 +714,7 @@ la section a la touche et trois choix :
 * **Traduire** : *Off*, *German* ou *English*. Si le texte est déjà dans la
   langue cible, il n'y a pas de traduction.
 
-En dessous viennent **Save text** et **Own TX** (voir plus bas). Save text allumé, StyXmtr écrit chaque ligne
+En dessous viennent le bouton **Save text** et la case **Own TX** (voir plus bas). Save text allumé, StyXmtr écrit chaque ligne
 aussitôt dans un fichier texte du dossier des enregistrements. Il porte le nom
 d'un enregistrement mais se termine par `.txt`, par exemple
 `20261213_092600UTC_10489850kHz.txt`. À côté, la section indique ce qui se
@@ -736,7 +736,7 @@ fenêtre.
 
 D'origine, StyXmtr ne transcrit pas votre propre émission. Tant que le PTT est
 enfoncé, la reconnaissance se repose. Sur QO-100, vous vous entendez pourtant
-revenir du satellite. Allumez **Own TX** et StyXmtr transcrit aussi votre
+revenir du satellite. Cochez **Own TX** et StyXmtr transcrit aussi votre
 passage, tel qu'il revient du satellite. Ces lignes portent *TX* devant la
 langue, par exemple *TX FR*. Vous voyez ainsi si l'on vous comprend bien. Sur
 les autres bandes rien ne revient pendant l'émission, la touche n'y change

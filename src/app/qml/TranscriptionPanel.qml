@@ -160,12 +160,15 @@ ColumnLayout {
             onClicked: root.transcriber.saveText = !root.transcriber.saveText
         }
         // The own transmission as well, from the downlink (QO-100); lines with "TX".
-        Button {
-            objectName: "ownTxButton"
-            implicitWidth: 120
+        // A check box like QTOC-Decode (requested by the author, 13 Dec 2026;
+        // before a button that was selected while on).
+        CheckBox {
+            objectName: "ownTxBox"
+            Layout.alignment: Qt.AlignVCenter
             text: "Own TX"
-            highlighted: root.transcriber.ownTx
-            onClicked: root.transcriber.ownTx = !root.transcriber.ownTx
+            leftPadding: 0
+            checked: root.transcriber.ownTx
+            onToggled: root.transcriber.ownTx = checked
             ToolTip.visible: hovered
             ToolTip.delay: 600
             ToolTip.text: qsTr("Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.")

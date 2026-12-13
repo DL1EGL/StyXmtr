@@ -947,15 +947,19 @@ void TstApp::transcriptionWindowShowsLines() {
     // Own TX: off from the start, the button in the panel switches it, remembered.
     QQuickItem* panel = findItem(window->contentItem(), QStringLiteral("transcriptionPanel"));
     QVERIFY(panel != nullptr);
-    QQuickItem* ownTx = findItem(panel, QStringLiteral("ownTxButton"));
+    QQuickItem* ownTx = findItem(panel, QStringLiteral("ownTxBox"));
     QVERIFY(ownTx != nullptr);
+    QVERIFY(QByteArray(ownTx->metaObject()->className()).contains("CheckBox"));
+    QCOMPARE(ownTx->property("text").toString(), QStringLiteral("Own TX"));
     QVERIFY(!transcriber->ownTx());
-    QVERIFY(!ownTx->property("highlighted").toBool());
-    QMetaObject::invokeMethod(ownTx, "clicked");
+    QVERIFY(!ownTx->property("checked").toBool());
+    QMetaObject::invokeMethod(ownTx, "toggle");
+    QMetaObject::invokeMethod(ownTx, "toggled");
     QTRY_VERIFY(transcriber->ownTx());
-    QVERIFY(ownTx->property("highlighted").toBool());
+    QVERIFY(ownTx->property("checked").toBool());
     QTRY_VERIFY(QSettings().value(QStringLiteral("ui/transcription/ownTx")).toBool());
-    QMetaObject::invokeMethod(ownTx, "clicked");
+    QMetaObject::invokeMethod(ownTx, "toggle");
+    QMetaObject::invokeMethod(ownTx, "toggled");
     QTRY_VERIFY(!transcriber->ownTx());
 }
 
@@ -1053,7 +1057,7 @@ void TstApp::transcriptionNotOnThePi() {
     QVERIFY(note->isVisible());
     QVERIFY(note->property("text").toString().contains(QStringLiteral("Raspberry Pi")));
     for (const char* name :
-         {"transcriptionButton", "transcriptionModel", "saveTextButton", "ownTxButton", "transcriptionNote"}) {
+         {"transcriptionButton", "transcriptionModel", "saveTextButton", "ownTxBox", "transcriptionNote"}) {
         QQuickItem* item = findItem(panel, QString::fromLatin1(name));
         QVERIFY2(item != nullptr, name);
         QVERIFY2(!item->isVisible(), name);
