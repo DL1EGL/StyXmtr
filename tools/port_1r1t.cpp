@@ -584,6 +584,10 @@ double reinitialise(device::IioBackend& b, int rxNum, int txNum) {
     const auto t1 = Clock::now();
     const bool loWasOn = closeTx(b);
     const auto t2 = Clock::now();
+    // initialize drops the FIR (0x003 went from 0x6f to 0x5c on 12.12.), but the
+    // backend still remembers loading it and would not load it again: then
+    // 768 kS/s is refused with EINVAL. Forget it, so startRx loads it anew.
+    b.ownFir.reset();
     std::printf("  initialize (RX%d, TX%d): %.0f ms; TX-LO danach %s, nach %.1f ms wieder zu\n", rxNum, txNum,
                 msBetween(t0, t1), loWasOn ? "LIEF" : "aus", msBetween(t1, t2));
     return msBetween(t0, t1);
