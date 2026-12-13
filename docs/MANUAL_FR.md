@@ -670,7 +670,7 @@ de *Beacon S/N* à une autre unité ou inversement, l'historique repart de zéro
 
 ### 5.7 Volume et squelch
 
-**Volume** (*AF* dans le panneau latéral) va de 0 à 200 %. Le **Squelch** garde le haut-parleur silencieux
+**Volume** (*AF* dans le panneau latéral) va de 0 à 200 %. En USB-D, LSB-D, CW-D et CW-R-D, le réglage s'arrête à 100 %, car au-delà le limiteur mélangerait les signaux de données entre eux. RADE et RADE2 vont jusqu'à 200 %, puisque le limiteur n'y reçoit que la parole déjà décodée. Le **Squelch** garde le haut-parleur silencieux
 tant que seul du bruit arrive. La liste se trouve à gauche et le **seuil** à sa
 droite :
 

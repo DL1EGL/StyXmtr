@@ -181,7 +181,8 @@ RowLayout {
                         CtlSlider {
                             uniform: true
                             label: qsTr("Lautstärke")
-                            from: 0; to: 200; unit: "%"
+                            // 100 % in USB-D, LSB-D, CW-D and CW-R-D (the rig reports it).
+                            from: 0; to: root.rxValue("af_gain_max", 200); unit: "%"
                             value: root.rxValue("af_gain", 100)
                             available: root.usable && root.hasRx("af_gain")
                             onMoved: v => root.radio.setRx("af_gain", Math.round(v))

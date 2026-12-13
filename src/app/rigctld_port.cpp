@@ -466,8 +466,10 @@ public:
             if (!gain.isValid()) {
                 return Outcome::Unavailable;
             }
-            // 5 % per press, 0 to 200 % like the slider in the window.
-            const int next = std::clamp(gain.toInt() + (action == "af_up" ? 5 : -5), 0, 200);
+            // 5 % per press, 0 to the top of the slider in the window (200 %, in
+            // USB-D, LSB-D, CW-D and CW-R-D 100 %).
+            const int top = radio_.rx().value(QStringLiteral("af_gain_max"), 200).toInt();
+            const int next = std::clamp(gain.toInt() + (action == "af_up" ? 5 : -5), 0, top);
             return rigCall([&] { radio_.setRx(QStringLiteral("af_gain"), next); });
         }
         if (action.rfind("tx_tune_", 0) == 0) {

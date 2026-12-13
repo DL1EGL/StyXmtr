@@ -634,7 +634,7 @@ unidades, o histórico recomeça.
 
 ### 5.7 Volume e squelch
 
-**Volume** (na barra lateral *AF*) vai de 0 a 200 %. O **Squelch** mantém o altifalante calado
+**Volume** (na barra lateral *AF*) vai de 0 a 200 %. Em USB-D, LSB-D, CW-D e CW-R-D o regulador pára nos 100 %, porque acima disso o limitador misturaria os sinais de dados entre si. RADE e RADE2 vão até 200 %, porque aí o limitador só recebe a voz já descodificada. O **Squelch** mantém o altifalante calado
 enquanto só chega ruído. À esquerda está a lista e à sua direita o
 **limiar**:
 

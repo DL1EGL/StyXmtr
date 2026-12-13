@@ -101,7 +101,13 @@ constexpr int kAudioRateHz = 48'000;    // AUDIO_RATE_HZ
 constexpr int kHandoverRateHz = 16'000; // HANDOVER_RATE_HZ
 constexpr double kAudioSeconds = 2.0;
 constexpr double kAfGainMax = dsp::kAfGainMax;
+// AF in the data modes at most 100 % (PlutoTRX DATA_AF_GAIN_MAX, 4 Nov 2026): above
+// it the limiter behind the volume works, and it is not linear, it mixed the data
+// signals in the passband. Not for RADE and RADE2 (requested by the author, 13 Dec
+// 2026): there the voice decoder runs before volume and limiter, the limiter gets
+// decoded speech as in SSB, so up to 200 % as there.
 constexpr double kDataAfGainMax = 100.0;
+const std::vector<std::string> kAfCappedModes = {"USB-D", "LSB-D", "CW-D", "CW-R-D"};
 constexpr double kSquelchMaxDb = 30.0;
 constexpr int kScopeBaseNfft = 8192;
 constexpr double kScopeRefMin = -20.0;
@@ -1167,7 +1173,6 @@ void PlutoRig::setRigMode(const std::string& modeIn) {
         rx_.squelchOn = false;
         rx_.autoNotch = false;
         rx_.agc = "off";
-        rx_.afGain = std::min(rx_.afGain, kDataAfGainMax);
     } else if (wasData && !isData && dataMemo_) {
         const RxSettings memo = *dataMemo_;
         rx_.filter = memo.filter;
@@ -1179,6 +1184,10 @@ void PlutoRig::setRigMode(const std::string& modeIn) {
         rx_.agc = memo.agc;
         rx_.afGain = memo.afGain;
         dataMemo_.reset();
+    }
+    // Also from RADE into USB-D: the volume set there may lie above 100 %.
+    if (contains(kAfCappedModes, mode)) {
+        rx_.afGain = std::min(rx_.afGain, kDataAfGainMax);
     }
     const auto dsb = [](const std::string& m) { return m == "AM" || m == "FM"; };
     if (dsb(mode) != dsb(mode_)) {
@@ -1255,6 +1264,9 @@ Value PlutoRig::rxSettings() {
     out.set("rf_gain", Value::integer(pyRoundInt(gainNow())));
     out.set("agc", Value::string(rx_.agc));
     out.set("af_gain", Value::integer(pyRoundInt(rx_.afGain)));
+    // Upper end of the AF slider in the current mode: the slider stops there
+    // instead of jumping back (13 Dec 2026).
+    out.set("af_gain_max", Value::integer(pyRoundInt(contains(kAfCappedModes, mode_) ? kDataAfGainMax : kAfGainMax)));
     out.set("squelch", Value::integer(pyRoundInt(rx_.squelch)));
     out.set("squelch_on", Value::boolean(rx_.squelchOn));
     out.set("squelch_mode", Value::string(rx_.squelchMode));
@@ -1316,7 +1328,7 @@ void PlutoRig::setRx(const std::string& key, const Value& value) {
     } else if (key == "af_gain" || key == "squelch") {
         double top = key == "af_gain" ? kAfGainMax : 100.0;
         std::lock_guard lock(mutex_);
-        if (key == "af_gain" && contains(kDataModes, mode_)) {
+        if (key == "af_gain" && contains(kAfCappedModes, mode_)) {
             top = kDataAfGainMax;
         }
         const double number = std::clamp(finiteNumber(value, key), 0.0, top);

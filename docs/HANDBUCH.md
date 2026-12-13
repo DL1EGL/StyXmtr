@@ -647,7 +647,7 @@ verschiedener Baken lassen sich nicht vergleichen. Wechseln Sie zwischen
 
 ### 5.7 Lautstärke und Rauschsperre
 
-**Lautstärke** (in der Seitenleiste *AF*) reicht von 0 bis 200 %. Die **Rauschsperre** (Squelch) hält den
+**Lautstärke** (in der Seitenleiste *AF*) reicht von 0 bis 200 %. In USB-D, LSB-D, CW-D und CW-R-D endet der Regler bei 100 %, denn darüber würde der Begrenzer die Datensignale untereinander mischen. RADE und RADE2 gehen bis 200 %, weil dort die fertig decodierte Sprache durch den Begrenzer läuft. Die **Rauschsperre** (Squelch) hält den
 Lautsprecher still, solange nur Rauschen kommt. Links steht die Auswahl, rechts
 daneben die **Schwelle**:
 

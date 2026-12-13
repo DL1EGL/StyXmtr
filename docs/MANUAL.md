@@ -632,7 +632,7 @@ the history afresh.
 
 ### 5.7 Volume and squelch
 
-**Volume** (labelled *AF* in the side panel) goes from 0 to 200 %. **Squelch** keeps the speaker quiet as long
+**Volume** (labelled *AF* in the side panel) goes from 0 to 200 %. In USB-D, LSB-D, CW-D and CW-R-D the slider stops at 100 %, because above that the limiter would mix the data signals with each other. RADE and RADE2 go up to 200 %, since there the limiter only sees the decoded speech. **Squelch** keeps the speaker quiet as long
 as only noise comes in. The selection sits on the left, with the **threshold** to
 its right:
 

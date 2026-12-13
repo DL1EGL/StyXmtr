@@ -651,7 +651,7 @@ viceversa, lo storico riparte da capo.
 
 ### 5.7 Volume e squelch
 
-**Volume** (nella barra laterale *AF*) va da 0 a 200 %. Lo **Squelch** tiene muto l'altoparlante finché
+**Volume** (nella barra laterale *AF*) va da 0 a 200 %. In USB-D, LSB-D, CW-D e CW-R-D il regolatore si ferma a 100 %, perché oltre il limitatore mescolerebbe tra loro i segnali dati. RADE e RADE2 arrivano a 200 %, dato che lì il limitatore riceve solo la voce già decodificata. Lo **Squelch** tiene muto l'altoparlante finché
 arriva solo rumore. A sinistra c'è la lista e alla sua destra la **soglia**:
 
 * **SQL-Off**: lo squelch è disattivato, si sente tutto.

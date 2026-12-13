@@ -2375,7 +2375,8 @@ ApplicationWindow {
                                 labelWidth: 56; sliderWidth: 100; valueWidth: vfoBlock.offsetValueWidth
                                 // Value right-aligned as for RIT and XIT.
                                 stretch: true; valueAlign: Text.AlignRight
-                                from: 0; to: 200; unit: "%"
+                                // 100 % in USB-D, LSB-D, CW-D and CW-R-D (the rig reports it).
+                                from: 0; to: window.rxValue("af_gain_max", 200); unit: "%"
                                 value: window.rxValue("af_gain", 100)
                                 available: window.radio.connected && window.radio.rx.af_gain !== undefined
                                 onMoved: v => window.radio.setRx("af_gain", Math.round(v))

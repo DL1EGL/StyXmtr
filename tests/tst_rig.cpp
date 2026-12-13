@@ -2072,6 +2072,41 @@ private Q_SLOTS:
         QCOMPARE(rx.get("filter_width").asInt(), std::int64_t(1200));
         QCOMPARE(rx.get("nr_mode").asString(), std::string("omlsa"));
         QCOMPARE(rx.get("af_gain").asInt(), std::int64_t(200));
+        QCOMPARE(rx.get("af_gain_max").asInt(), std::int64_t(200));
+        // RADE and RADE2 up to 200 % (requested by the author, 13 Dec 2026): the voice
+        // decoder runs before volume and limiter. USB-D, LSB-D, CW-D and CW-R-D stay at
+        // 100 %, also when coming from RADE with more; the slider gets the top.
+        // RADE only where the voice codec is built in; without it the data modes
+        // start from USB at 200 %.
+        const bool rade = dsp::rade::available();
+        for (const char* voice : {"RADE", "RADE2"}) {
+            if (!rade) {
+                break;
+            }
+            call(*f.rig, "set_rig_mode", {Value::string(voice)});
+            rx = call(*f.rig, "rx_settings");
+            QCOMPARE(rx.get("af_gain").asInt(), std::int64_t(200));
+            QCOMPARE(rx.get("af_gain_max").asInt(), std::int64_t(200));
+            call(*f.rig, "set_rx", {Value::string("af_gain"), Value::number(150.0)});
+            QCOMPARE(call(*f.rig, "rx_settings").get("af_gain").asInt(), std::int64_t(150));
+            call(*f.rig, "set_rx", {Value::string("af_gain"), Value::number(200.0)});
+        }
+        if (rade) {
+            call(*f.rig, "set_rig_mode", {Value::string("RADE")});
+            call(*f.rig, "set_rx", {Value::string("af_gain"), Value::number(160.0)});
+        }
+        for (const char* data : {"USB-D", "LSB-D", "CW-D", "CW-R-D"}) {
+            call(*f.rig, "set_rig_mode", {Value::string(data)});
+            rx = call(*f.rig, "rx_settings");
+            QVERIFY2(rx.get("af_gain").asInt() <= 100, data);
+            QCOMPARE(rx.get("af_gain_max").asInt(), std::int64_t(100));
+            call(*f.rig, "set_rx", {Value::string("af_gain"), Value::number(180.0)});
+            QCOMPARE(call(*f.rig, "rx_settings").get("af_gain").asInt(), std::int64_t(100));
+        }
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        rx = call(*f.rig, "rx_settings");
+        QCOMPARE(rx.get("af_gain").asInt(), std::int64_t(200)); // the one from before the data modes
+        QCOMPARE(rx.get("af_gain_max").asInt(), std::int64_t(200));
 
         for (const auto& [key, value] :
              std::vector<std::pair<std::string, Value>>{{"filter", Value::string("fil9")},

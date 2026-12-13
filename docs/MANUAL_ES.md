@@ -647,7 +647,7 @@ unidades, el historial empieza de nuevo.
 
 ### 5.7 Volumen y silenciador
 
-**Volumen** (en la barra lateral *AF*) va de 0 a 200 %. El **Silenciador** (squelch) mantiene callado el
+**Volumen** (en la barra lateral *AF*) va de 0 a 200 %. En USB-D, LSB-D, CW-D y CW-R-D el control se detiene en 100 %, porque por encima el limitador mezclaría las señales de datos entre sí. RADE y RADE2 llegan a 200 %, ya que allí el limitador solo recibe la voz ya decodificada. El **Silenciador** (squelch) mantiene callado el
 altavoz mientras solo llega ruido. A la izquierda está la lista y a su derecha el
 **umbral**:
 
