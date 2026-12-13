@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Clock in der Schrift der Buttons, zentriert
+
+- **Was**: Datum und Uhrzeit in der Gruppe „Clock“ stehen jetzt in der Grundschrift wie die Buttonbeschriftung (12 px, Segoe UI unter Windows) statt in `Fonts.mono`, und horizontal zentriert in der Spalte.
+- **Warum**: Wunsch des Nutzers: Consolas wirkte bei gleicher Pixelgröße kleiner als die Beschriftung der Buttons.
+
 ## 13.12.2026: Taste zum Ein- und Ausklappen der Bedienspalte
 
 - **Was**: Rechts oberhalb des Bandscope, in der obersten Zeile des Spot-Streifens, eine flache Taste (20 × 15, 12 px fett `dim`): „<“ bei offener Bedienspalte, „>“ bei eingeklappter. Eingeklappt verschwinden Spalte und senkrechte Linie, das Bandscope nimmt die Breite. Der Zustand bleibt über Neustarts erhalten. Der Spot-Streifen hält rechts in der obersten Zeile Platz für die Taste frei. Komponente K11c.

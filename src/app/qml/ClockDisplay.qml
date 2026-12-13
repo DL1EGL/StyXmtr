@@ -1,5 +1,5 @@
 // Date and time in the group "Clock" of the right column (requested by the
-// author, 13 Dec 2026). One line, HH:MM, in UTC or the local time of the
+// author, 13 Dec 2026). One line, centred, HH:MM, in UTC or the local time of the
 // computer (Settings > Darstellung > Hauptfenster). UTC as ISO date with "UTC",
 // local time with the date format of the language and the offset, e.g. "UTC+1",
 // so no one logs the wrong time. The text changes exactly on the full minute.
@@ -38,7 +38,9 @@ Label {
 
     text: format(shown)
     color: Theme.text
-    font.family: Fonts.mono
+    // The font of the button labels (requested by the author, 13 Dec 2026; before
+    // Consolas, which looked smaller at the same size), centred in the column.
+    horizontalAlignment: Text.AlignHCenter
 
     // Wakes up right after the next full minute, not once a second; sleeps while
     // the clock is hidden or a test set the time.

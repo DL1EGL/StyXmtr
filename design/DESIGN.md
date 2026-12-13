@@ -267,8 +267,7 @@ Sizes in px, from largest to smallest:
 | 16 | normal, `dim` | hint in the empty waterfall | Main.qml:981 |
 | 13 | bold | section title, collapsible header, page title in the settings window | Section.qml:55-56, 67-68; SettingsDialog.qml:233-234 |
 | 13 | normal | check mark "✓" in CtlCheck | CtlCheck.qml:55 |
-| 12 | normal | base size: labels, values, buttons, status bar, section buttons, hints | Fusion; Main.qml:1858ff, 544, 1749; HintRow.qml:40 |
-| 12 | normal, mono, `text` | date and time in the group „Clock“ | ClockDisplay.qml |
+| 12 | normal | base size: labels, values, buttons, status bar, section buttons, hints, date and time in „Clock“ | Fusion; Main.qml:1858ff, 544, 1749; HintRow.qml:40 |
 | 12 | bold | PTT, „Instrumente“, subheadings in the settings dialog | Main.qml:1761; Instruments.qml:18; SettingsDialog.qml:388-389, 613 |
 | 12 | bold, white | "On Air", „Neue Version“ | Main.qml:1879, 1952 |
 | 11 | normal | spot strip, frequency scale, axes | SpotStrip.qml:35; waterfall_item.cpp:631 |
@@ -633,7 +632,7 @@ Settings > Darstellung, heading „Bedienspalte“, „Aufteilung“ (until 11 D
 
 ### K11b Clock (ClockDisplay)
 
-Group „Clock“ of the right column (since 13 Dec 2026, requested by the author). Settings > Darstellung > Hauptfenster, row „Datum und Uhrzeit“ between „Layout“ and „Reihenfolge“: tick „In der Bedienspalte zeigen“ (`ui/clockShown1`, `ui/clockShown2`, each layout its own, default off) and a combo box UTC / „Lokale Zeit“ (`ui/clockZone` = `utc` | `local`, both layouts, 200 px, disabled without the tick). Switched on, `clock` is one more key of `Theme.sidebarGroupKeys` (layout 1 nine places, layout 2 seven), by default the last; the stored order keeps the place of a hidden clock (`Theme.sidebarFullOrder`), a clock in last place is not stored. Block `sidebarGroup_clock`, header GroupToggle „Clock“ (the same in all languages) with groups, no heading in „Klassisch“; gaps from `groupTop` as for any group. Display: one Label, 12 px, `Fonts.mono`, `text`, HH:MM without seconds: UTC as `yyyy-MM-dd  HH:mm  UTC`, local time as the short date format of the language with a four-digit year, `HH:mm` and the offset `UTC±h[:mm]`. The timer wakes right after each full minute and sleeps while the clock is hidden. No click action (requested by the author).
+Group „Clock“ of the right column (since 13 Dec 2026, requested by the author). Settings > Darstellung > Hauptfenster, row „Datum und Uhrzeit“ between „Layout“ and „Reihenfolge“: tick „In der Bedienspalte zeigen“ (`ui/clockShown1`, `ui/clockShown2`, each layout its own, default off) and a combo box UTC / „Lokale Zeit“ (`ui/clockZone` = `utc` | `local`, both layouts, 200 px, disabled without the tick). Switched on, `clock` is one more key of `Theme.sidebarGroupKeys` (layout 1 nine places, layout 2 seven), by default the last; the stored order keeps the place of a hidden clock (`Theme.sidebarFullOrder`), a clock in last place is not stored. Block `sidebarGroup_clock`, header GroupToggle „Clock“ (the same in all languages) with groups, no heading in „Klassisch“; gaps from `groupTop` as for any group. Display: one Label in the font of the button labels (base font 12 px, not mono, since 13 Dec 2026), `text`, centred in the column, HH:MM without seconds: UTC as `yyyy-MM-dd  HH:mm  UTC`, local time as the short date format of the language with a four-digit year, `HH:mm` and the offset `UTC±h[:mm]`. The timer wakes right after each full minute and sleeps while the clock is hidden. No click action (requested by the author).
 
 ### K11c Fold button of the right column (sidebarToggle)
 

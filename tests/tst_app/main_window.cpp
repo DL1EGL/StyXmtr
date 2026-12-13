@@ -2441,6 +2441,20 @@ void TstApp::mainWindowClock() {
     const QRegularExpression utc(QStringLiteral(R"(^\d{4}-\d{2}-\d{2}  \d{2}:\d{2}  UTC$)"));
     QVERIFY2(utc.match(display->property("text").toString()).hasMatch(),
              qPrintable(display->property("text").toString()));
+    // The font of the button labels, centred over the width of the column (requested
+    // by the author, 13 Dec 2026).
+    {
+        QQuickItem* button = item(QStringLiteral("vfoA"));
+        QVERIFY(button != nullptr);
+        const QFont clockFont = display->property("font").value<QFont>();
+        const QFont buttonFont = button->property("font").value<QFont>();
+        QCOMPARE(clockFont.family(), buttonFont.family());
+        QCOMPARE(clockFont.pixelSize(), buttonFont.pixelSize());
+        QCOMPARE(clockFont.pointSizeF(), buttonFont.pointSizeF());
+        QCOMPARE(clockFont.bold(), buttonFont.bold());
+        QCOMPARE(display->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
+        QCOMPARE(qRound(display->width()), qRound(group->width()));
+    }
     const QDateTime fixed(QDate(2026, 12, 13), QTime(21, 47, 5), QTimeZone::UTC);
     QVERIFY(display->setProperty("fixedTime", QVariant::fromValue(fixed)));
     QCOMPARE(display->property("text").toString(), QStringLiteral("2026-12-13  21:47  UTC"));
