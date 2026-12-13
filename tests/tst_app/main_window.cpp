@@ -3111,7 +3111,15 @@ void TstApp::mainWindowTuneButtons() {
                 QTRY_VERIFY(status->height() > 0);
                 const qreal buttonMid = qtoc->mapToScene({0, qtoc->height() / 2}).y();
                 const qreal statusMid = status->mapToScene({0, status->height() / 2}).y();
-                QVERIFY2(std::abs(buttonMid - statusMid) < 3.0, qPrintable(QString::number(statusMid - buttonMid)));
+                // Two lines stand centred on the button; where the line is narrow and
+                // wraps further (the Mac font in a 1280 px window), it may rise at most
+                // 3 above the button and grows downwards.
+                if (status->property("lineCount").toInt() <= 2) {
+                    QVERIFY2(std::abs(buttonMid - statusMid) < 3.0, qPrintable(QString::number(statusMid - buttonMid)));
+                } else {
+                    const qreal rise = qtoc->mapToScene({0, 0}).y() - status->mapToScene({0, 0}).y();
+                    QVERIFY2(rise >= 0.0 && rise <= 3.0, qPrintable(QString::number(rise)));
+                }
                 if (const QString shot = qEnvironmentVariable("QTOC_SHOT"); !shot.isEmpty()) {
                     window->grabWindow().save(shot);
                 }
