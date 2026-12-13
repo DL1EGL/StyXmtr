@@ -266,6 +266,11 @@ add_executable(styxmtr-calibrate tools/calibrate.cpp)
 target_link_libraries(styxmtr-calibrate PRIVATE styxmtr_service)
 target_compile_options(styxmtr-calibrate PRIVATE ${STYXMTR_WARNINGS})
 
+# Beacon tracking against an unsteady LNB, synthetic, without a device.
+add_executable(styxmtr-beacon-wobble tools/beacon_wobble.cpp)
+target_link_libraries(styxmtr-beacon-wobble PRIVATE styxmtr_device)
+target_compile_options(styxmtr-beacon-wobble PRIVATE ${STYXMTR_WARNINGS})
+
 # Bare RX reader for measurements (RX only, without service and chain).
 add_executable(styxmtr-rx-bare tools/rx_bare.cpp)
 target_link_libraries(styxmtr-rx-bare PRIVATE styxmtr_service)
