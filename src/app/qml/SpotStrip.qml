@@ -24,6 +24,9 @@ Item {
     readonly property real gap: 6
     // Half a font height of spacing to the waterfall.
     readonly property int bottomGap: 6
+    // Kept free at the right end of the top row, for the button that folds the
+    // right column (Main.qml sidebarToggle, 13 Dec 2026).
+    property real rightReserve: 0
     signal tune(real hz)
     signal markChosen(string key, real hz)
 
@@ -94,7 +97,8 @@ Item {
         model: root.entries
         delegate: Label {
             required property var modelData
-            x: Math.max(0, Math.min(root.width - width, modelData.labelAt - width / 2))
+            x: Math.max(0, Math.min(root.width - width - (modelData.row === root.rows - 1 ? root.rightReserve : 0),
+                                    modelData.labelAt - width / 2))
             // The lowest row fills first.
             y: (root.rows - 1 - modelData.row) * root.rowHeight
             objectName: modelData.memory ? "memoryLabel" : modelData.mark ? "markLabel" : "spotLabel"

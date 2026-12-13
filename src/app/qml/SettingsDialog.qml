@@ -647,8 +647,9 @@ ApplicationWindow {
                         textRole: "text"
                         valueRole: "value"
                         model: [
-                            { text: qsTr("Segmente fein"), value: "fine" },
-                            { text: qsTr("Durchgehend"), value: "continuous" }
+                            { text: qsTr("Segmente"), value: "fine" },
+                            { text: qsTr("Durchgehend"), value: "continuous" },
+                            { text: qsTr("Band", "meter style"), value: "band" }
                         ]
                         currentIndex: dialog.indexIn(model, Theme.store.meterStyle)
                         onActivated: Theme.store.meterStyle = currentValue

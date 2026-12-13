@@ -1774,7 +1774,7 @@ void TstApp::mainWindowInstruments() {
         QVERIFY(std::abs(po->property("fraction").toDouble() - 12.48 / 37.0) < 0.001);
         // As in LogRunner/OBS: twelve boxes, the fourth reached; when the reading drops, the
         // mark stays until the hold time is over.
-        // "Segmente fein" (default): about twice as many boxes as scale steps, all
+        // "Segmente" (default): about twice as many boxes as scale steps, all
         // equally wide.
         QCOMPARE(po->property("segments").toInt(), 12);
         auto* poBar = po->findChild<QQuickItem*>(QStringLiteral("meterBar"));
@@ -1929,6 +1929,29 @@ void TstApp::mainWindowInstrumentGroups() {
         QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
         QVERIFY(ready.wait(3000));
         grab->image().save(qEnvironmentVariable("STYXMTR_SHOT") + QStringLiteral("/instruments_continuous.png"));
+    }
+    // Band (requested by the author, 13 Dec 2026): the same undivided background,
+    // bright from 0 up to the reading without gaps, no single line.
+    store->setProperty("meterStyle", QStringLiteral("band"));
+    QTRY_VERIFY(!line->isVisible());
+    QCOMPARE(po->property("boxes").toInt(), qRound(bar->width()));
+    {
+        const int lit = po->property("litCount").toInt();
+        QVERIFY(lit > 2);
+        QList<QQuickItem*> fills;
+        for (QQuickItem* child : bar->childItems()) {
+            if (child->objectName() == QStringLiteral("meterFill") && child->isVisible()) {
+                fills.append(child);
+            }
+        }
+        QVERIFY(!fills.isEmpty());
+        std::sort(fills.begin(), fills.end(), [](QQuickItem* a, QQuickItem* b) { return a->x() < b->x(); });
+        QCOMPARE(fills.first()->x(), 0.0);
+        for (int i = 1; i < fills.size(); ++i) {
+            QCOMPARE(fills[i]->x(), fills[i - 1]->x() + fills[i - 1]->width()); // no gap
+        }
+        QCOMPARE(qRound(fills.last()->x() + fills.last()->width()), lit);
+        QCOMPARE(fills.first()->opacity(), 1.0);
     }
     // Inertia: strong falls slowly, the raw reading drops at once.
     store->setProperty("meterInertia", QStringLiteral("strong"));
@@ -2487,6 +2510,49 @@ void TstApp::mainWindowClock() {
     QVERIFY(store->setProperty("sidebarOrder1", QString()));
     QTRY_VERIFY(!group->isVisible());
     QCOMPARE(order().size(), 8);
+}
+
+// A button at the top right above the band scope folds the right column in and out
+// (requested by the author, 13 Dec 2026): "<" while it is shown, ">" while folded.
+void TstApp::mainWindowSidebarToggle() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    QQuickItem* toggle = item("sidebarToggle");
+    QQuickItem* strip = item("spotStrip");
+    QQuickItem* sidebar = item("sidebar");
+    QQuickItem* line = item("sidebarLine");
+    QVERIFY(toggle && strip && sidebar && line);
+    QTRY_VERIFY(sidebar->isVisible());
+    QVERIFY(line->isVisible());
+    QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
+    // Top right in the strip, above the spectrum, left of the column.
+    const QPointF toggleTopRight = toggle->mapToScene(QPointF(toggle->width(), 0));
+    const QPointF stripTopRight = strip->mapToScene(QPointF(strip->width(), 0));
+    QCOMPARE(qRound(toggleTopRight.x()), qRound(stripTopRight.x()));
+    QCOMPARE(qRound(toggleTopRight.y()), qRound(stripTopRight.y()));
+    QVERIFY(toggle->mapToScene(QPointF(0, toggle->height())).y() <= strip->mapToScene(QPointF(0, strip->height())).y());
+    QVERIFY(toggleTopRight.x() < sidebar->mapToScene(QPointF(0, 0)).x());
+    const qreal wide = strip->width();
+
+    // Folded: the column and its line are gone, the band scope takes the room.
+    QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+    QTRY_VERIFY(!sidebar->isVisible());
+    QVERIFY(!line->isVisible());
+    QCOMPARE(toggle->property("text").toString(), QStringLiteral(">"));
+    QTRY_VERIFY2(strip->width() >= wide + 250, qPrintable(QStringLiteral("%1 %2").arg(strip->width()).arg(wide)));
+    QQuickItem* toggleNow = item("sidebarToggle");
+    QCOMPARE(qRound(toggleNow->mapToScene(QPointF(toggleNow->width(), 0)).x()),
+             qRound(strip->mapToScene(QPointF(strip->width(), 0)).x()));
+
+    // And back.
+    QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+    QTRY_VERIFY(sidebar->isVisible());
+    QVERIFY(line->isVisible());
+    QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
+    QTRY_COMPARE(strip->width(), wide);
 }
 
 // Threshold, delay and anti-VOX in the Audio area; VOX on/off and roger peep as buttons

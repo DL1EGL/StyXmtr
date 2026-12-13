@@ -545,6 +545,9 @@ ApplicationWindow {
         id: uiState
         category: "ui/sections"
         property bool waterfall: true
+        // Right column shown or folded away (button at the top right above the
+        // band scope, requested by the author, 13 Dec 2026).
+        property bool sidebar: true
         property bool voiceKeyer: true
         property bool rigControls: false
         property string tab: "audio"
@@ -1087,6 +1090,34 @@ ApplicationWindow {
                         SpotStrip {
                             id: spotStrip
                             Layout.fillWidth: true
+                            rightReserve: sidebarToggle.width + 4
+                            // Folds the right column in and out (requested by the author,
+                            // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
+                            // At the top right above the band scope, in the top row of the strip.
+                            ToolButton {
+                                id: sidebarToggle
+                                objectName: "sidebarToggle"
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                width: 20
+                                height: spotStrip.rowHeight
+                                padding: 0
+                                font.pixelSize: 12
+                                font.bold: true
+                                text: uiState.sidebar ? "<" : ">"
+                                contentItem: Label {
+                                    text: sidebarToggle.text
+                                    font: sidebarToggle.font
+                                    color: Theme.dim
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                focusPolicy: Qt.NoFocus // arrow keys keep tuning
+                                onClicked: uiState.sidebar = !uiState.sidebar
+                                ToolTip.visible: hovered
+                                ToolTip.text: uiState.sidebar ? qsTr("Bedienspalte einklappen")
+                                                              : qsTr("Bedienspalte ausklappen")
+                            }
                             rows: Theme.store.spotRows
                             lowHz: waterfall.lowHz
                             highHz: waterfall.highHz
@@ -1471,8 +1502,9 @@ ApplicationWindow {
                         // Space of the left column only from fixed sizes (page minus
                         // sidebar minus 2 x 8 px margin of the Section): a calculation using
                         // its own width oscillated while the layout was rebuilt.
-                        readonly property real room: page.width - 2 * page.spacing - 1 - rightColumn.Layout.preferredWidth
-                                                     - rightColumn.Layout.rightMargin - 16
+                        readonly property real room: page.width - 16 - (uiState.sidebar
+                                                     ? 2 * page.spacing + 1 + rightColumn.Layout.preferredWidth
+                                                       + rightColumn.Layout.rightMargin : 0)
                         readonly property bool narrow: scopeLeft.implicitWidth + frequencyDisplay.implicitWidth
                                                        + scopeRight.implicitWidth + 4 * columnSpacing > room
                         columns: narrow ? 3 : 5
@@ -1869,6 +1901,7 @@ ApplicationWindow {
                 // drawn over the visible area, not on the scrolling page.
                 Item {
                     id: sidebarLineSlot
+                    visible: uiState.sidebar
                     implicitWidth: 1
                 }
                 // Sidebar to the right of the whole page: instruments, band and
@@ -1877,6 +1910,8 @@ ApplicationWindow {
                 ColumnLayout {
                     id: rightColumn
                     objectName: "sidebar"
+                    // Folded away with the button above the band scope: the page gets its width.
+                    visible: uiState.sidebar
                     Layout.alignment: Qt.AlignTop
                     Layout.rightMargin: 16
                     // The heading "Instrumente" on the level of the first (lowest) row of
@@ -2754,6 +2789,7 @@ ApplicationWindow {
     // not scroll with the page.
     Rectangle {
         objectName: "sidebarLine"
+        visible: uiState.sidebar
         x: lower.x + lower.leftPadding + page.x + sidebarLineSlot.x
         y: lower.y + lower.topPadding + 8
         width: 1

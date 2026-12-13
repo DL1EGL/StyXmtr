@@ -222,6 +222,8 @@ VFO, Lautstärke und der PTT. Ganz unten sitzt die Statuszeile.
 
 ![Die Seitenleiste mit Instrumenten, Band, VFO, Lautstärke und PTT.](images/de/sidebar.png)
 
+Die Taste **<** rechts oberhalb des Bandscope klappt die Seitenleiste ein. Der Wasserfall nimmt dann die ganze Breite des Fensters ein, und die Taste zeigt **>**. Ein Klick darauf holt die Seitenleiste zurück. StyXmtr merkt sich, ob sie offen ist. Fehlt die Seitenleiste, fehlt auch der PTT-Knopf. Senden können Sie dann weiter mit der Taste ^ und über die übrigen PTT-Wege.
+
 Ganz oben stehen die **Instrumente** (Abschnitt 4.2). Darunter wählen Sie in
 vier Listen für Band, Mode, Filter und NR. Sie haben keine Überschrift, jeder
 Wert nennt selbst, wozu er gehört: *Band 13cm/3cm*, *Mode USB*,
@@ -319,7 +321,7 @@ können. Ab Werk sind beide aus, dann stehen alle Gruppen ohne Überschrift da.
 Status bleibt immer stehen. Der Platz ist dabei so hoch wie die größere der
 beiden Gruppen, damit darunter nichts springt. Sind beide Haken gesetzt,
 behält die gerade sichtbare Gruppe ihren Namen. **Pegelanzeigen** gilt für alle Balken, auch für das VU-Meter
-im Bereich Audio. *Segmente fein* teilt jeden Balken gleich, in schmale Kästchen von 4 px. *Durchgehend* zeigt die Farbzonen ohne Teilung als Hintergrund, darauf läuft ein einzelner Strich mit dem Pegel mit. **Trägheit der Pegelanzeigen** beruhigt die
+im Bereich Audio. *Segmente* teilt jeden Balken gleich, in schmale Kästchen von 4 px. *Durchgehend* zeigt die Farbzonen ohne Teilung als Hintergrund, darauf läuft ein einzelner Strich mit dem Pegel mit. *Band* hat denselben Hintergrund, füllt ihn aber von 0 bis zum Pegel hell aus, ohne Lücken. **Trägheit der Pegelanzeigen** beruhigt die
 Balken. *Ohne* zeigt jeden Messwert sofort, das ist ab Werk eingestellt.
 *Mittel* steigt sofort und fällt in etwa 300 ms, ungefähr wie ein VU-Meter.
 *Stark* steigt in etwa 100 ms und fällt in etwa 1,5 s. Die Spitzenanzeige

@@ -38,6 +38,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         "Chaque place reçoit un seul groupe : huit places dans Layout 1 avec les deux rangées de panneaux, six dans Layout 2, une de plus avec Clock. Si vous choisissez un groupe qui se trouve déjà à une autre place, les deux groupes échangent leur place. L'ordre vaut pour Classique et pour Groupes.",
         "Ogni posto riceve un solo gruppo: otto posti nel Layout 1 con le due file di pannelli, sei nel Layout 2, uno in più con Clock. Se scegliete un gruppo che sta già in un altro posto, i due gruppi si scambiano di posto. L'ordine vale per Classica e per Gruppi.",
         "Cada lugar recebe um só grupo: oito lugares no Layout 1 com as duas filas de painéis, seis no Layout 2, mais um com Clock. Se escolher um grupo que já está noutro lugar, os dois grupos trocam de lugar. A ordem vale para Clássica e para Grupos."),
+    "Bedienspalte einklappen": ("Fold the control column away", "Plegar la columna de mando", "Replier la colonne de commande", "Chiudi la colonna dei comandi", "Recolher a coluna de comando"),
+    "Bedienspalte ausklappen": ("Show the control column", "Desplegar la columna de mando", "Déplier la colonne de commande", "Apri la colonna dei comandi", "Mostrar a coluna de comando"),
     "Datum und Uhrzeit": ("Date and time", "Fecha y hora", "Date et heure", "Data e ora", "Data e hora"),
     "In der Bedienspalte zeigen": ("Show in the control column", "Mostrar en la columna de mando", "Afficher dans la colonne de commande", "Mostra nella colonna dei comandi", "Mostrar na coluna de comando"),
     "Lokale Zeit": ("Local time", "Hora local", "Heure locale", "Ora locale", "Hora local"),
@@ -1530,7 +1532,10 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Mittel": ("Medium", "Media", "Moyenne", "Media", "Média"),
     "Stark": ("Strong", "Fuerte", "Forte", "Forte", "Forte"),
     "Durchgehend": ("Continuous", "Continua", "Continue", "Continua", "Contínua"),
-    "Segmente fein": ("Fine segments", "Segmentos finos", "Segments fins", "Segmenti fini", "Segmentos finos"),
+    "Segmente": ("Segments", "Segmentos", "Segments", "Segmenti", "Segmentos"),
+    # Same source text, other meaning: qsTr("Band", "meter style") is the style of
+    # the level displays, not the frequency band. Key "source|comment".
+    "Band|meter style": ("Bar", "Barra", "Barre", "Barra", "Barra"),
     "Pegelanzeigen": ("Level meters", "Medidores de nivel", "Indicateurs de niveau", "Indicatori di livello", "Indicadores de nível"),
     "Trägheit der Pegelanzeigen": ("Level meter inertia", "Inercia de los medidores", "Inertie des indicateurs", "Inerzia degli indicatori", "Inércia dos indicadores"),
     "Bedienspalte": ("Control column", "Columna de mando", "Colonne de commande", "Colonna dei comandi", "Coluna de comando"),
@@ -2405,6 +2410,9 @@ def fill(ts_path: Path, index: int) -> list[str]:
     for message in tree.iter("message"):
         source = message.find("source").text or ""
         translation = message.find("translation")
+        comment = message.find("comment")
+        if comment is not None and comment.text:
+            source = f"{source}|{comment.text}"
         text = TEXTS.get(source)
         if text is None:
             missing.append(source)

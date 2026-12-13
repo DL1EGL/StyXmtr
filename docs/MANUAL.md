@@ -219,6 +219,8 @@ PTT. The status bar sits at the very bottom.
 
 ![The side panel with instruments, band, VFO, volume and PTT.](images/en/sidebar.png)
 
+The **<** button at the top right above the band scope folds the side bar away. The waterfall then takes the full width of the window, and the button shows **>**. A click on it brings the side bar back. StyXmtr remembers whether it is open. Without the side bar the PTT button is gone too; you can still transmit with the ^ key and the other PTT paths.
+
 The **Meters** are at the top (section 4.2). Below them are four lists for
 band, mode, filter and NR. They have no heading; each value says what it
 belongs to: *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. If your
@@ -309,7 +311,7 @@ as headings on the left. With *Switch groups RX/TX* you see only RX while
 receiving and only TX while transmitting, and Status always stays. The space is
 as tall as the larger of the two groups, so nothing below jumps. With both
 ticks set, the group on show keeps its name. **Level meters** applies to
-every bar, the VU meter in Audio included. *Fine segments* divides every bar alike, into narrow 4 px boxes. *Continuous* shows the colour zones undivided as a background, and a single line runs along with the level. **Level meter inertia** calms the bars.
+every bar, the VU meter in Audio included. *Segments* divides every bar alike, into narrow 4 px boxes. *Continuous* shows the colour zones undivided as a background, and a single line runs along with the level. *Bar* has the same background but fills it brightly from 0 up to the level, without gaps. **Level meter inertia** calms the bars.
 *None* shows every reading at once; that is the default. *Medium* rises at
 once and falls in about 300 ms, much like a VU meter. *Strong* rises in about
 100 ms and falls in about 1.5 s. The peak mark always follows the real value.

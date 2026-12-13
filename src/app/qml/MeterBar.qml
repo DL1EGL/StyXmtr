@@ -2,7 +2,9 @@
 // in Audio. Settings > Darstellung chooses for all of them at once:
 //   meterStyle   "fine": boxes of 4 px with a 1 px gap, the same in every bar;
 //                "continuous": the colour zones dimmed as background without
-//                any division, a single line runs with the reading.
+//                any division, a single line runs with the reading;
+//                "band": the same background, bright from 0 up to the reading
+//                (requested by the author, 13 Dec 2026).
 //   meterInertia "off": every reading as it comes; "mid": rises at once, falls
 //                in about 300 ms; "strong": rises in about 100 ms, falls in
 //                about 1.5 s. Peak hold always follows the raw reading.
@@ -27,6 +29,9 @@ Item {
     property bool inertia: true
 
     readonly property bool continuous: Theme.store.meterStyle === "continuous"
+    readonly property bool band: Theme.store.meterStyle === "band"
+    // Without division: continuous and band count pixels and share the background.
+    readonly property bool undivided: continuous || band
     readonly property string inertiaMode: inertia ? Theme.store.meterInertia : "off"
     readonly property real length: vertical ? height : width
     // Counting unit: a box, or a pixel when continuous. Fine: every bar has the
@@ -34,7 +39,7 @@ Item {
     // (12, 15 or 20 gave 6, 5 and 4 px and looked different); as many as fit,
     // the rest (less than one pitch) stays empty at the end.
     readonly property int pitch: 5
-    readonly property int boxes: continuous ? Math.max(1, Math.round(length))
+    readonly property int boxes: undivided ? Math.max(1, Math.round(length))
                                             : Math.max(segments, Math.floor((length + 1) / pitch))
     property real smoothed: 0
     readonly property real shown: fraction < 0 ? -1 : (inertiaMode === "off" ? fraction : smoothed)
@@ -79,7 +84,7 @@ Item {
     // -- Boxes ("fine") --------------------------------------------------------
     // On whole pixels, all equally wide, so that every 1 px gap stays visible.
     Repeater {
-        model: root.continuous ? 0 : root.boxes
+        model: root.undivided ? 0 : root.boxes
         delegate: Rectangle {
             required property int index
             readonly property bool lit: index < root.litCount || (root.peakHold && index === peak.held - 1)
@@ -96,7 +101,7 @@ Item {
     // The zones dimmed as background, without division; on them a single line of
     // 2 px runs with the reading, in the colour of its zone.
     Repeater {
-        model: root.continuous ? root.segments : 0
+        model: root.undivided ? root.segments : 0
         delegate: Rectangle {
             required property int index
             readonly property real from: root.zoneFrom(index)
@@ -105,6 +110,22 @@ Item {
             width: root.pieceW(size); height: root.pieceH(size)
             color: root.zoneColor(index)
             opacity: 0.25
+        }
+    }
+    // -- Band ------------------------------------------------------------------
+    // Over the dimmed zones each zone bright from its start up to the reading,
+    // without gaps, so the bar fills from 0 like a ribbon.
+    Repeater {
+        model: root.band ? root.segments : 0
+        delegate: Rectangle {
+            required property int index
+            readonly property real from: root.zoneFrom(index)
+            readonly property real size: Math.max(0, Math.min(root.zoneFrom(index + 1), root.litCount) - from)
+            objectName: "meterFill"
+            visible: size > 0 && root.shown >= 0
+            x: root.pieceX(from); y: root.pieceY(from, size)
+            width: root.pieceW(size); height: root.pieceH(size)
+            color: root.zoneColor(index)
         }
     }
     function zoneAt(px) { return Math.min(segments - 1, Math.floor(px * segments / Math.max(1, length))) }
@@ -121,7 +142,7 @@ Item {
     Rectangle {
         objectName: "meterPeakLine"
         readonly property real from: Math.max(0, Math.min(root.length, peak.held) - 1)
-        visible: root.continuous && root.peakHold && peak.held > root.litCount
+        visible: root.undivided && root.peakHold && peak.held > root.litCount
         x: root.pieceX(from); y: root.pieceY(from, 1)
         width: root.pieceW(1); height: root.pieceH(1)
         color: root.zoneColor(root.zoneAt(from))

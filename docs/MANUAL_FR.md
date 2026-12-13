@@ -233,6 +233,8 @@ trouve la barre d'état.
 
 ![Le panneau latéral avec instruments, bande, VFO, volume et PTT.](images/fr/sidebar.png)
 
+Le bouton **<** en haut à droite, au-dessus du bandscope, replie la barre latérale. La cascade prend alors toute la largeur de la fenêtre et le bouton affiche **>**. Un clic dessus fait revenir la barre latérale. StyXmtr retient si elle est ouverte. Sans la barre latérale, le bouton PTT disparaît aussi ; vous pouvez toujours émettre avec la touche ^ et par les autres voies de PTT.
+
 Tout en haut se trouvent les **Instruments** (paragraphe 4.2). En dessous,
 quatre listes servent pour la bande, le mode, le filtre et le NR. Elles n'ont
 pas de titre : chaque valeur dit à quoi elle sert, *Band 13cm/3cm*,
@@ -330,7 +332,7 @@ RX/TX*, vous ne voyez que RX en réception et que TX en émission ; État reste
 toujours. L'emplacement a la hauteur du plus grand des deux groupes, pour que
 rien ne saute en dessous. Avec les deux cases cochées, le groupe affiché garde
 son nom. **Indicateurs de niveau** vaut pour toutes les barres, le
-vumètre d'Audio compris. *Segments fins* divise toutes les barres de la même façon, en cases étroites de 4 px. *Continue* montre les zones de couleur sans division comme fond, et un seul trait y suit le niveau. **Inertie des indicateurs** calme les
+vumètre d'Audio compris. *Segments* divise toutes les barres de la même façon, en cases étroites de 4 px. *Continue* montre les zones de couleur sans division comme fond, et un seul trait y suit le niveau. *Barre* a le même fond, mais le remplit en clair de 0 jusqu'au niveau, sans trous. **Inertie des indicateurs** calme les
 barres. *Aucune* affiche chaque mesure aussitôt ; c'est le réglage d'usine.
 *Moyenne* monte aussitôt et redescend en 300 ms environ, à peu près comme un
 vumètre. *Forte* monte en 100 ms environ et redescend en 1,5 s environ. Le

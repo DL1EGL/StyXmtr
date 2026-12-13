@@ -40,7 +40,7 @@ QtObject {
         property bool instrumentSwitch: false
         // Right column: "classic" as before, or "groups" with headers to fold.
         property string sidebarStyle: "classic"
-        // All level displays: "fine" boxes or "continuous"; inertia "off", "mid", "strong".
+        // All level displays: "fine" boxes ("Segmente"), "continuous" or "band"; inertia "off", "mid", "strong".
         property string meterStyle: "fine"
         property string meterInertia: "off"
         // Spectrum smoothing as in PlutoTRX: off, low, mid (default), high.

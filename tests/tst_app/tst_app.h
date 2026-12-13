@@ -401,6 +401,7 @@ private Q_SLOTS:
     void mainWindowSidebarGroups();
     void mainWindowSidebarOrder();
     void mainWindowClock();
+    void mainWindowSidebarToggle();
     void mainWindowAudioMixer();
     void mainWindowEqWheel();
     void mainWindowTuneButtons();

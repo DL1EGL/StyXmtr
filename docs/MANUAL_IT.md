@@ -230,6 +230,8 @@ volume e PTT. In fondo c'è la barra di stato.
 
 ![La barra laterale con strumenti, banda, VFO, volume e PTT.](images/it/sidebar.png)
 
+Il pulsante **<** in alto a destra, sopra il bandscope, chiude la barra laterale. La cascata occupa allora tutta la larghezza della finestra e il pulsante mostra **>**. Un clic su di esso riporta la barra laterale. StyXmtr ricorda se è aperta. Senza la barra laterale manca anche il pulsante PTT; potete comunque trasmettere con il tasto ^ e con le altre vie di PTT.
+
 In cima ci sono gli **Strumenti** (paragrafo 4.2). Sotto ci sono quattro
 elenchi per banda, modo, filtro e NR. Non hanno titolo: ogni valore dice a che
 cosa serve, *Band 13cm/3cm*, *Mode USB*, *Filter FIL 2*, *NR Off*. Se il
@@ -323,7 +325,7 @@ solo RX in ricezione e solo TX in trasmissione; Stato resta sempre. Lo spazio è
 alto quanto il maggiore dei due gruppi, così sotto non salta niente. Con
 entrambe le caselle spuntate, il gruppo visibile mantiene il suo nome.
 **Indicatori di livello** vale per tutte le barre, compreso il VU meter in
-Audio. *Segmenti fini* divide tutte le barre allo stesso modo, in caselle strette di 4 px. *Continua* mostra le zone di colore senza divisione come sfondo, e un solo tratto segue il livello. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
+Audio. *Segmenti* divide tutte le barre allo stesso modo, in caselle strette di 4 px. *Continua* mostra le zone di colore senza divisione come sfondo, e un solo tratto segue il livello. *Barra* ha lo stesso sfondo, ma lo riempie in chiaro da 0 fino al livello, senza buchi. **Inerzia degli indicatori** calma le barre. *Nessuna* mostra subito
 ogni lettura; è l'impostazione di fabbrica. *Media* sale subito e scende in
 circa 300 ms, più o meno come un VU meter. *Forte* sale in circa 100 ms e
 scende in circa 1,5 s. Il segno di picco segue sempre il valore reale. PTT, RF

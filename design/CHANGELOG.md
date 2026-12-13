@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 13.12.2026: Taste zum Ein- und Ausklappen der Bedienspalte
+
+- **Was**: Rechts oberhalb des Bandscope, in der obersten Zeile des Spot-Streifens, eine flache Taste (20 × 15, 12 px fett `dim`): „<“ bei offener Bedienspalte, „>“ bei eingeklappter. Eingeklappt verschwinden Spalte und senkrechte Linie, das Bandscope nimmt die Breite. Der Zustand bleibt über Neustarts erhalten. Der Spot-Streifen hält rechts in der obersten Zeile Platz für die Taste frei. Komponente K11c.
+- **Warum**: Wunsch des Nutzers, mehr Platz für das Bandscope. Zeichen „<“/„>“ wie vom Nutzer festgelegt. Vorhandene Größen und Farben, kein neues Token.
+
+## 13.12.2026: Pegelanzeigen „Segmente“, „Durchgehend“, „Band“
+
+- **Was**: „Segmente fein“ heißt jetzt „Segmente“ (Wert `fine` unverändert). Neuer dritter Stil „Band“ (`band`): Hintergrund wie „Durchgehend“ (Farbzonen 0,25), darüber jede Zone in voller Deckkraft von ihrem Anfang bis zum Pegel, ohne Lücken; kein 2-px-Strich, Spitzenwert wie bei „Durchgehend“. Gilt für alle Instrumente und das VU-Meter in Audio.
+- **Warum**: Wunsch des Nutzers: ein durchgehender Balken, der von 0 bis zum aktuellen Wert gefüllt ist. Vorhandene Farben und Deckkraft, kein neues Token.
+
 ## 13.12.2026: Gruppe „Clock“ in der Bedienspalte
 
 - **Was**: Neue Gruppe „Clock“ mit Datum und Uhrzeit auf die Minute, eine Zeile in `text`, 12 px, `Fonts.mono` (Ziffern fester Breite). UTC als ISO-Datum mit „UTC“, lokale Zeit im Datumsformat der Sprache mit dem Abstand zu UTC („UTC+1“). Unter Settings > Darstellung > Hauptfenster neue Zeile „Datum und Uhrzeit“ zwischen „Layout“ und „Reihenfolge“: Haken „In der Bedienspalte zeigen“ (je Layout, ab Werk aus) und Auswahl UTC / Lokale Zeit (200 px, für beide Layouts, nur bei gesetztem Haken wählbar). Eingeschaltet ist Clock ein weiterer Platz der Reihenfolge (Layout 1 neun, Layout 2 sieben), zuerst der letzte; in „Gruppen“ mit GroupToggle, in „Klassisch“ ohne Überschrift, Abstände aus `groupTop` wie bei den anderen Gruppen. Ausgeschaltet behält die gespeicherte Reihenfolge ihren Platz. Neue Komponente K11b ClockDisplay.
