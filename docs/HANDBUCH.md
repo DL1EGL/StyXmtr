@@ -1159,8 +1159,7 @@ DIGI-Bereich des Bandplans (10489,580 bis 10489,650 MHz), schaltet die
 Betriebsart zurück auf USB. Unter *Einstellungen → TRX-Steuerung* lässt sich
 FreeDV für den ganzen NB-Transponder freigeben. Über dem Wasserfall steht im Streifen der Spots
 der Marker **FreeDV**. Ein Klick darauf stimmt auf 10489,640 MHz ab und
-schaltet RADE ein. Der Haken *10489,640 MHz (Calling Frequency)* unter den
-beiden Tasten blendet den Marker ein und aus. Haben Sie RADE und RADE V2
+schaltet RADE ein. Der Marker steht immer da. Haben Sie RADE und RADE V2
 unter *Einstellungen > Darstellung* abgewählt, fehlen der Bereich FreeDV,
 sein Knopf und der Marker.
 

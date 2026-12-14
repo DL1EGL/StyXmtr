@@ -826,7 +826,6 @@ void TstApp::radeStartsOnCallingFrequency() {
     radio.open();
     QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
     QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("USB"), 3000);
-    QVERIFY(radio.radeCalling()); // on by default
     radio.setFrequency(10'489'800'000.0);
     radio.setVfo(QStringLiteral("split"), true);
     QVERIFY(radio.vfo().value(QStringLiteral("split")).toBool());
@@ -869,13 +868,11 @@ void TstApp::radeStartsOnCallingFrequency() {
     radio.setRadeWholeNb(false);
     radio.setFrequency(10'489'800'000.0); // back to QO-100
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 10'489'800'000.0, 3000);
-    // Without the check box RADE V2 still jumps: the check box only switches the marker.
-    radio.setRadeCalling(false);
+    // RADE V2 jumps as well.
     radio.setMode(QStringLiteral("RADE2"));
     QCOMPARE(radio.mode(), QStringLiteral("RADE2"));
     QCOMPARE(radio.frequencyHz(), app::Radio::kRadeCallingHz);
     radio.setMode(QStringLiteral("USB"));
-    radio.setRadeCalling(true);
     radio.close();
     QSettings().remove(QStringLiteral("radio"));
     QSettings().remove(QStringLiteral("rade"));

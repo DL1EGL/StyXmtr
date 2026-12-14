@@ -1191,8 +1191,7 @@ DIGI du plan de bande (10489,580 à 10489,650 MHz), le mode repasse en USB.
 Sous *Paramètres → Contrôle TRX*, vous pouvez autoriser FreeDV sur tout le
 transpondeur NB.
 Au-dessus de la cascade, la bande des spots affiche le repère **FreeDV**. Un
-clic dessus règle 10489,640 MHz et active RADE. La case *10489,640 MHz
-(fréquence d'appel)* sous les deux touches affiche ou masque le repère. Si vous
+clic dessus règle 10489,640 MHz et active RADE. Le repère est toujours affiché. Si vous
 avez désélectionné RADE et RADE V2 dans *Paramètres > Apparence*, la section
 FreeDV, son bouton et le repère disparaissent.
 

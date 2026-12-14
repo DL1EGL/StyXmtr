@@ -912,8 +912,6 @@ void TstApp::mainWindowFreedvMarker() {
         auto* strip = window->findChild<QQuickItem*>(QStringLiteral("spotStrip"));
         QVERIFY(strip != nullptr);
         const double start = radio.frequencyHz();
-        const bool calling = radio.radeCalling();
-        radio.setRadeCalling(true);
         radio.setFrequency(radio.radeCallingHz() - 5000.0);
         auto markLabel = [&]() -> QQuickItem* {
             for (QQuickItem* c : strip->childItems()) {
@@ -928,7 +926,6 @@ void TstApp::mainWindowFreedvMarker() {
         if (!radio.modes().contains(QStringLiteral("RADE")) && !radio.modes().contains(QStringLiteral("RADE2"))) {
             QTest::qWait(500);
             QVERIFY(markLabel() == nullptr);
-            radio.setRadeCalling(calling);
             radio.setFrequency(start);
         } else {
             QTRY_VERIFY_WITH_TIMEOUT(markLabel() != nullptr, 3000);
@@ -951,10 +948,9 @@ void TstApp::mainWindowFreedvMarker() {
             if (rade) {
                 QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("RADE"), 3000);
             }
-            radio.setRadeCalling(false);
-            QTRY_VERIFY_WITH_TIMEOUT(markLabel() == nullptr, 3000);
-            QTRY_VERIFY_WITH_TIMEOUT(findItem(window->contentItem(), QStringLiteral("markLine")) == nullptr, 3000);
-            radio.setRadeCalling(calling);
+            // Always shown: there is no check box to hide it any more.
+            QVERIFY(findItem(window->contentItem(), QStringLiteral("radeCalling")) == nullptr);
+            QVERIFY(markLabel() != nullptr);
             if (rade) {
                 radio.setMode(QStringLiteral("USB"));
             }

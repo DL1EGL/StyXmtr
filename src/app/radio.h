@@ -164,8 +164,6 @@ class Radio : public QObject {
     Q_PROPERTY(QVariantMap multimedia READ multimedia NOTIFY beaconChanged)
     // RADE: rade_status of the rig - active, sync, snr_db, freq_offset_hz.
     Q_PROPERTY(QVariantMap rade READ rade NOTIFY meterChanged)
-    // Show the FreeDV marker on the calling frequency 10489.640 MHz, on by default.
-    Q_PROPERTY(bool radeCalling READ radeCalling WRITE setRadeCalling NOTIFY radeCallingChanged)
     // The calling frequency itself, for the FreeDV marker above the waterfall.
     Q_PROPERTY(double radeCallingHz READ radeCallingHz CONSTANT)
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI
@@ -275,9 +273,7 @@ public:
     static constexpr double kNbHighHz = 10'490'000'000.0;
     bool radeWholeNb() const;
     void setRadeWholeNb(bool on);
-    bool radeCalling() const;
     double radeCallingHz() const { return kRadeCallingHz; }
-    void setRadeCalling(bool on);
     static constexpr double kFirstRunSampleRateHz = 768'000.0;
     QVariant txBufferMs() const;
     void setTxBufferMs(const QVariant& ms);
@@ -514,7 +510,6 @@ Q_SIGNALS:
     void sampleRateHzChanged();
     void pttRelayChanged();
     void stationChanged();
-    void radeCallingChanged();
     void radeWholeNbChanged();
     void calibrationChanged();
     void txCalibrationChanged();

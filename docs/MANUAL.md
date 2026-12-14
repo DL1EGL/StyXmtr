@@ -1129,8 +1129,7 @@ MHz, on VFO A and with split off. If you leave the DIGI segment of the band plan
 (10489.580 to 10489.650 MHz) in RADE, the mode goes back to USB. Under
 *Settings → TRX control* you can allow FreeDV on the whole NB transponder. Above the
 waterfall, the spot strip shows the marker **FreeDV**. A click on it tunes to
-10489.640 MHz and switches RADE on. The box *10489.640 MHz (Calling Frequency)*
-below the two keys shows or hides the marker. If you have deselected RADE and
+10489.640 MHz and switches RADE on. The marker is always shown. If you have deselected RADE and
 RADE V2 under *Settings > Appearance*, the FreeDV section, its button and the
 marker are gone.
 

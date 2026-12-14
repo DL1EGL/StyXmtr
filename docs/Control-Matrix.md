@@ -212,7 +212,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 
 1. **Nine converter fields** on the TRX control tab (2 m to 13 cm, QO-100 TX) are `enabled: false` and have no handler (SD:419-437, tooltip SD:426 "coming later").
 2. **"Speed" in the Waterfall panel** only changes the row rate of the UI. The rig stays on "mid" (R:2036-2049, 2070). So rigctld `L SPEED` and MIDI `level:SPEED` only affect the display as well.
-3. **CheckBox `radeCalling`** ("10489,640 MHz (Calling Frequency)", RC:510-511) only switches the marker. Since 3 December `setMode` always jumps to the calling frequency (R:1908-1913).
+3. The marker is always shown while the FreeDV area exists (the check box `radeCalling` was removed on 14 Dec 2026). Since 3 December `setMode` always jumps to the calling frequency (R:1908-1913).
 4. **The Band, Mode and Audio tabs in RigControls** (RC:190-227, 457-482, 631-654) can no longer be reached, because `showTabs: false` (M:470, 1277) and no button opens them (comment M:348-349). Their elements (for example volume RC:197, squelch RC:205, `rigAfMute`) are dead code in the main window.
 5. **The section header button** (`Section.qml:64-72`) is hidden everywhere with `showHeader: false`.
 6. **"RF gain"** only works with AGC Off. With Slow/Fast the value is stored but not sent to the hardware (P:1259-1261). The UI does not show this.

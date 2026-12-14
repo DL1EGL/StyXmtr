@@ -466,14 +466,6 @@ RowLayout {
                                 onClicked: root.radio.setMode(modelData[0])
                             }
                         }
-                        // FreeDV marker above the waterfall; on by default.
-                        // The text is given as specified.
-                        CheckBox {
-                            objectName: "radeCalling"
-                            text: qsTr("10489,640 MHz (Calling Frequency)")
-                            checked: root.radio.radeCalling
-                            onToggled: root.radio.radeCalling = checked
-                        }
                     }
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right

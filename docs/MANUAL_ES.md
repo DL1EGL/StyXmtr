@@ -1158,8 +1158,7 @@ MHz, con el VFO A y sin split. Si en RADE sale del segmento DIGI del plan de
 banda (10489,580 a 10489,650 MHz), el modo vuelve a USB. En *Ajustes → Control
 del TRX* puede permitir FreeDV en todo el transpondedor NB. Sobre la cascada, la
 franja de anuncios muestra la marca **FreeDV**. Un clic en ella sintoniza
-10489,640 MHz y activa RADE. La casilla *10489,640 MHz (frecuencia de llamada)*
-bajo las dos teclas muestra u oculta la marca. Si ha desmarcado RADE y RADE V2
+10489,640 MHz y activa RADE. La marca se muestra siempre. Si ha desmarcado RADE y RADE V2
 en *Ajustes > Apariencia*, desaparecen la sección FreeDV, su botón y la marca.
 
 

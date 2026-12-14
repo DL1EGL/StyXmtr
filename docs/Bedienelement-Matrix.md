@@ -212,7 +212,7 @@ Alle Wege außer dem Netzdienst laufen über den Adapter `RigctldPort` (R:172ff.
 
 1. **Neun Konverterfelder** im Reiter TRX-Steuerung (2 m bis 13 cm, QO-100 TX) sind `enabled: false` und haben keinen Handler (SD:419-437, Tooltip SD:426 „kommt später“).
 2. **„Speed“ im Bereich Waterfall** ändert nur die Zeilenrate der Oberfläche. Das Rig bleibt auf „mid“ (R:2036-2049, 2070). rigctld `L SPEED` und MIDI `level:SPEED` haben damit ebenfalls nur Anzeigewirkung.
-3. **CheckBox `radeCalling`** („10489,640 MHz (Calling Frequency)“, RC:510-511) schaltet nur den Marker. Seit 03.12. springt `setMode` immer auf die Anruffrequenz (R:1908-1913).
+3. Der Marker steht immer da, solange es den Bereich FreeDV gibt (der Haken `radeCalling` ist seit 14.12.2026 entfernt). Seit 03.12. springt `setMode` immer auf die Anruffrequenz (R:1908-1913).
 4. **Reiter Band, Mode und Ton in RigControls** (RC:190-227, 457-482, 631-654) sind nicht mehr erreichbar, weil `showTabs: false` (M:470, 1277) und kein Knopf sie öffnet (Kommentar M:348-349). Ihre Elemente (z. B. Lautstärke RC:197, Squelch RC:205, `rigAfMute`) sind toter Code im Hauptfenster.
 5. **Section-Kopfknopf** (`Section.qml:64-72`) ist überall mit `showHeader: false` versteckt.
 6. **„HF-Verstärkung“** wirkt nur bei AGC Off. Bei Slow/Fast wird der Wert gemerkt, aber nicht an die Hardware geschickt (P:1259-1261). Die Oberfläche zeigt das nicht an.

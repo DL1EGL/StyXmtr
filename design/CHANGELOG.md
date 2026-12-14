@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 14.12.2026: FreeDV-Marker ohne Haken
+
+- **Was**: Der Haken „10489,640 MHz (Calling Frequency)“ unter RADE und RADE V2 im Bereich FreeDV ist entfernt, samt `Radio::radeCalling` und dem Schlüssel `rade/calling`. Der Marker „FreeDV“ im Spot-Streifen steht immer da, solange es den Bereich FreeDV gibt (RADE eingebaut und nicht abgewählt). Handbücher in sechs Sprachen, Bedienelement-Matrix.
+- **Warum**: Wunsch des Nutzers. Der Marker zeigt die Anruffrequenz, ein Haken nur zum Ausblenden war überflüssig.
+
 ## 14.12.2026: Vollbild-Haken ist ein Start-Schalter
 
 - **Was**: Der Haken unter Darstellung > Hauptfenster > Vollbild heißt „StyXmtr startet mit Vollbild“ und legt nur fest, wie StyXmtr startet (je Layout). F11, Esc und Exit schalten das Vollbild für die laufende Sitzung um, ohne den Haken zu ändern oder etwas zu speichern. Bisher hieß er „F11 zum Umschalten“, folgte dem aktuellen Zustand und schaltete beim Anklicken sofort um. Handbücher in sechs Sprachen. DESIGN.md, Seite Darstellung.

@@ -1155,8 +1155,7 @@ Su QO-100, RADE e RADE V2 la portano sulla frequenza di chiamata
 piano di banda (da 10489,580 a 10489,650 MHz), il modo torna in USB. In
 *Impostazioni → Controllo TRX* può consentire FreeDV su tutto il transponder NB. Sopra la
 cascata, la striscia degli spot mostra il segno **FreeDV**. Un clic su di esso
-sintonizza 10489,640 MHz e attiva RADE. La casella *10489,640 MHz (frequenza di
-chiamata)* sotto i due tasti mostra o nasconde il segno. Se ha deselezionato
+sintonizza 10489,640 MHz e attiva RADE. Il segno è sempre visibile. Se ha deselezionato
 RADE e RADE V2 in *Impostazioni > Aspetto*, spariscono la sezione FreeDV, il suo
 pulsante e il segno.
 

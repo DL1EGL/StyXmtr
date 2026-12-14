@@ -1151,11 +1151,11 @@ ApplicationWindow {
                             highHz: waterfall.highHz
                             spots: (window.radio.multimedia || {}).spots || []
                             memories: window.memorySlots
-                            // FreeDV calling frequency, while the check box under RADE V2 is set.
-                            // A click tunes there and selects RADE.
+                            // FreeDV calling frequency, always while the FreeDV area exists (RADE
+                            // built in and not deselected). A click tunes there and selects RADE.
                             // Plus the callsigns QTOC-Decode read in the last 5 s, on the
                             // dial frequency of the station (not the signal centre).
-                            marks: (window.radio.radeCalling && window.tabAvailable("freedv")
+                            marks: (window.tabAvailable("freedv")
                                     ? [{ key: "freedv", text: "FreeDV", hz: window.radio.radeCallingHz,
                                          tip: "FreeDV  " + Theme.num((window.radio.radeCallingHz / 1e6), 3) + " MHz" }]
                                     : []).concat((window.radio.qtocHeard || []).map(h => ({

@@ -1330,17 +1330,6 @@ void Radio::setMode(const QString& mode) {
     }
 }
 
-bool Radio::radeCalling() const {
-    return QSettings().value(QStringLiteral("rade/calling"), true).toBool();
-}
-
-void Radio::setRadeCalling(bool on) {
-    if (on != radeCalling()) {
-        QSettings().setValue(QStringLiteral("rade/calling"), on);
-        Q_EMIT radeCallingChanged();
-    }
-}
-
 bool Radio::radeWholeNb() const {
     return QSettings().value(QStringLiteral("rade/whole_nb"), false).toBool();
 }
