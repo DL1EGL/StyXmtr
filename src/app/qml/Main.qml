@@ -79,9 +79,12 @@ ApplicationWindow {
     }
     property bool geometryReady: false
     property rect beforeFullScreen: Qt.rect(0, 0, 0, 0)
+    // Once settled, remember the state it ended in: a window maximized during
+    // the settle time would otherwise not be remembered as maximized.
     Timer {
         id: fullScreenSettle
         interval: 600
+        onTriggered: window.rememberGeometry()
     }
     function rememberGeometry() {
         if (!geometryReady || visibility === Window.FullScreen || Theme.fullScreen

@@ -406,6 +406,7 @@ private Q_SLOTS:
     void mainWindowInstruments();
     void mainWindowInstrumentGroups();
     void mainWindowQuitAndFullScreen();
+    void mainWindowFullScreenFromMaximized();
     void mainWindowFooterError();
     void mainWindowSidebarGroups();
     void mainWindowSidebarOrder();

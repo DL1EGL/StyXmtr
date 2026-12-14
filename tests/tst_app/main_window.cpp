@@ -2,6 +2,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFont>
 #include <QJsonDocument>
@@ -2028,6 +2029,55 @@ void TstApp::mainWindowQuitAndFullScreen() {
     QTest::keyClick(window, Qt::Key_Escape);
     QTRY_VERIFY(!theme->property("fullScreen").toBool());
     QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
+}
+
+// Maximized with the button in the title bar, then F11: full screen, and F11
+// again back to maximized. Every change of the window state is logged.
+void TstApp::mainWindowFullScreenFromMaximized() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    QVERIFY(!theme->property("fullScreen").toBool());
+    const QSize windowed = window->size();
+    QStringList states;
+    QElapsedTimer clock;
+    clock.start();
+    const auto conn = connect(window, &QWindow::visibilityChanged, this, [&](QWindow::Visibility v) {
+        states << QStringLiteral("%1 ms: %2 %3x%4")
+                      .arg(clock.elapsed())
+                      .arg(int(v))
+                      .arg(window->width())
+                      .arg(window->height());
+    });
+    const auto restore = qScopeGuard([&] {
+        disconnect(conn);
+        theme->metaObject()->invokeMethod(theme, "setFullScreen", Q_ARG(QVariant, false));
+        window->showNormal();
+        window->resize(windowed);
+        (void)QTest::qWaitFor([&] { return window->visibility() == QWindow::Windowed; }, 3000);
+        QTest::qWait(700);
+    });
+    window->showMaximized();
+    QTRY_COMPARE(window->visibility(), QWindow::Maximized);
+    QTest::qWait(700); // the settle time of the full screen switch
+    states.clear();
+    clock.restart();
+    window->requestActivate();
+    QTest::keyClick(window, Qt::Key_F11);
+    QTRY_VERIFY(theme->property("fullScreen").toBool());
+    QTest::qWait(1500);
+    qInfo().noquote() << "maximized -> F11:" << states.join(QStringLiteral(" | "));
+    QCOMPARE(window->visibility(), QWindow::FullScreen);
+    states.clear();
+    clock.restart();
+    QTest::keyClick(window, Qt::Key_F11);
+    QTRY_VERIFY(!theme->property("fullScreen").toBool());
+    QTest::qWait(1500);
+    qInfo().noquote() << "full screen -> F11:" << states.join(QStringLiteral(" | "));
+    QCOMPARE(window->visibility(), QWindow::Maximized);
 }
 
 // A long error in the status bar is shortened with "…" and leaves the buttons in view.
