@@ -2031,6 +2031,7 @@ void TstApp::mainWindowQuitAndFullScreen() {
 }
 
 // A long error in the status bar is shortened with "…" and leaves the buttons in view.
+// A refused transmission is shown there as well.
 void TstApp::mainWindowFooterError() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2039,6 +2040,16 @@ void TstApp::mainWindowFooterError() {
     auto* error = findItem(window->contentItem(), QStringLiteral("errorText"));
     auto* settings = findItem(window->contentItem(), QStringLiteral("settingsButton"));
     QVERIFY(error && settings);
+    // Why a transmission was refused shows here too, unless a connection error
+    // stands there (before the text is overwritten below).
+    {
+        app::Transmit* transmit = mainWindow_->radio->transmit();
+        transmit->keyerPlay(99); // no such memory, or transmitting is locked
+        QTRY_VERIFY(!transmit->note().isEmpty());
+        const QString expected =
+            mainWindow_->radio->errorText().isEmpty() ? transmit->note() : mainWindow_->radio->errorText();
+        QTRY_COMPARE(error->property("text").toString(), expected);
+    }
     const QString before = error->property("text").toString();
     // At the smallest window width, where the status bar is fullest. Whatever
     // happens below, the window gets its size and texts back: otherwise the

@@ -2812,13 +2812,16 @@ ApplicationWindow {
                         }
                         // The error takes only the room left over and is shortened with
                         // "…" there, so it never pushes the buttons aside; the
-                        // whole text in the tooltip.
+                        // whole text in the tooltip. Without a connection error, why the
+                        // last transmission was refused (transmit.note), so that a PTT
+                        // that stays grey is explained even with Transmit closed; it
+                        // goes when transmitting works again.
                         Label {
                             id: errorLabel
                             objectName: "errorText"
                             color: Theme.warnStrong
                             font.pixelSize: 12
-                            text: window.radio.errorText
+                            text: window.radio.errorText !== "" ? window.radio.errorText : window.radio.transmit.note
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignRight
                             Layout.fillWidth: true

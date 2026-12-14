@@ -926,7 +926,7 @@ Almost every control has a tooltip with a whole sentence that says what happens.
 
 ### 6.6 Feedback, errors, empty and loading states
 
-- **Errors** appear in the status bar in `warnStrong`, at most 520 wide, shortened; plus the status dot (`good` connected, `warn` in between, `bad`/`border` disconnected). No error popups during operation.
+- **Errors** appear in the status bar in `warnStrong`, at most 520 wide, shortened; plus the status dot (`good` connected, `warn` in between, `bad`/`border` disconnected). No error popups during operation. Without a connection error the field shows why the last transmission was refused (`transmit.note`, e.g. „… liegt auf der Mittlere Bake“), also with the Transmit section closed; it goes as soon as transmitting works again (requested by the author, 14 Dec 2026).
 - **Warnings** in the settings dialog as the second line of the hint row in `warn`.
 - **Loading**: no spinner. Text in the waterfall „Rig wird geöffnet …“ (5.3), measured values show "–" and the meter row opacity 0.5.
 - **Empty**: measured values "–", memory keys „M1 · leer“, waterfall hint.

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 14.12.2026: Abgelehnte PTT in der Statusleiste
+
+- **Was**: Steht kein Verbindungsfehler in der Statusleiste, zeigt das Fehlerfeld (`errorText`, `warnStrong`) jetzt, warum das letzte Senden abgelehnt wurde (`transmit.note`). Bisher stand das nur im Bereich Transmit. Die Meldung verschwindet, sobald wieder gesendet werden kann. DESIGN.md, Abschnitt Fehler.
+- **Warum**: Meldung von DK1WP: Die PTT blieb grau, und ohne geöffneten Bereich Transmit war nirgends zu sehen, warum.
+
 ## 14.12.2026: Connect/Disconnect und Settings links in der Statusleiste
 
 - **Was**: Ganz links in der Statusleiste steht jetzt die ToolButton „Connect“ (`connectToggle`), verbunden heißt sie „Disconnect“ und trennt die Verbindung zum Pluto; beim Öffnen ist sie gesperrt. Rechts daneben „Settings“, danach die Anzeigen in der bisherigen Reihenfolge; „Neue Version“ und „Exit“ bleiben rechts. Der Knopf „Verbinden“ in Einstellungen > TRX-Steuerung arbeitet genauso: verbunden heißt er „Trennen“ und trennt. Beide Knöpfe sind so breit wie das längere Wort. DESIGN.md K5, K14.
