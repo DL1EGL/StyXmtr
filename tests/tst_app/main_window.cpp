@@ -2032,7 +2032,8 @@ void TstApp::mainWindowQuitAndFullScreen() {
 }
 
 // Maximized with the button in the title bar, then F11: full screen, and F11
-// again back to maximized. Every change of the window state is logged.
+// again to the normal window in the size it had before it was maximized.
+// Every change of the window state is logged.
 void TstApp::mainWindowFullScreenFromMaximized() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2077,7 +2078,10 @@ void TstApp::mainWindowFullScreenFromMaximized() {
     QTRY_VERIFY(!theme->property("fullScreen").toBool());
     QTest::qWait(1500);
     qInfo().noquote() << "full screen -> F11:" << states.join(QStringLiteral(" | "));
-    QCOMPARE(window->visibility(), QWindow::Maximized);
+    QCOMPARE(window->visibility(), QWindow::Windowed);
+    QTRY_COMPARE(window->size(), windowed);
+    // Not maximized either at the next start.
+    QTRY_VERIFY(!QSettings().value(QStringLiteral("ui/window/maximized"), true).toBool());
 }
 
 // A long error in the status bar is shortened with "…" and leaves the buttons in view.
@@ -2641,9 +2645,14 @@ void TstApp::mainWindowSidebarToggle() {
             mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")->property("store").value<QObject*>();
         QVERIFY(store != nullptr);
         const int rowsWas = store->property("spotRows").toInt();
-        for (const int rows : {1, 2}) {
+        for (const int rows : {1, 2, 3}) {
             store->setProperty("spotRows", rows);
-            QTRY_VERIFY2(strip->height() >= 8 + toggle->height(),
+            // 8 px above the band scope, at least 8 below the window edge.
+            QTRY_COMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y()
+                                - toggle->mapToScene(QPointF(0, toggle->height())).y()),
+                         8);
+            QVERIFY(qRound(toggle->mapToScene(QPointF(0, 0)).y() - strip->mapToScene(QPointF(0, 0)).y()) >= 8);
+            QTRY_VERIFY2(strip->height() >= 8 + toggle->height() + 8,
                          qPrintable(QStringLiteral("%1 rows: strip %2, button %3")
                                         .arg(rows)
                                         .arg(strip->height())
@@ -2664,7 +2673,8 @@ void TstApp::mainWindowSidebarToggle() {
     const QPointF stripTopRight = strip->mapToScene(QPointF(strip->width(), 0));
     QCOMPARE(qRound(toggleTopRight.x()), qRound(stripTopRight.x()));
     QCOMPARE(qRound(toggleTopRight.y()), qRound(stripTopRight.y()) + 8); // 8 px below the window edge
-    QVERIFY(toggle->mapToScene(QPointF(0, toggle->height())).y() <= strip->mapToScene(QPointF(0, strip->height())).y());
+    QCOMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y() - toggle->mapToScene(QPointF(0, toggle->height())).y()),
+             8); // 8 px above the band scope
     QVERIFY(toggleTopRight.x() < sidebar->mapToScene(QPointF(0, 0)).x());
     const qreal wide = strip->width();
 

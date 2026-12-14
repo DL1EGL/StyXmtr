@@ -53,22 +53,33 @@ ApplicationWindow {
         geometryReady = true
     }
     // Full screen on and off (Settings > Darstellung > Hauptfenster, each layout its
-    // own): back as before. Changing the layout can switch it as well.
+    // own). Changing the layout can switch it as well. Leaving full screen always
+    // leads to the normal window in its remembered size, also when it was
+    // maximized before: maximized and full screen look almost alike on a wide
+    // screen, and the way back through Qt's normal window flickered.
     Connections {
         target: Theme
         function onFullScreenChanged() {
             // While the window changes, its sizes are the screen's, not the
             // window's: remember nothing until it has settled.
             fullScreenSettle.restart()
-            if (Theme.fullScreen && window.visibility === Window.Windowed)
-                window.beforeFullScreen = Qt.rect(window.x, window.y, window.width, window.height)
-            window.visibility = Theme.fullScreen ? Window.FullScreen
-                              : windowStore.maximized ? Window.Maximized : Window.Windowed
-            // Back to exactly the window of before, not to the screen's size.
+            if (Theme.fullScreen) {
+                if (window.visibility === Window.Windowed)
+                    window.beforeFullScreen = Qt.rect(window.x, window.y, window.width, window.height)
+                else if (windowStore.width >= window.minimumWidth && windowStore.height >= window.minimumHeight)
+                    window.beforeFullScreen = Qt.rect(windowStore.x, windowStore.y, windowStore.width, windowStore.height)
+            }
+            window.visibility = Theme.fullScreen ? Window.FullScreen : Window.Windowed
+            if (!Theme.fullScreen)
+                windowStore.maximized = false
+            // Back to exactly the normal window, not to the screen's size. A
+            // position never stored stays where the system puts it.
             const r = window.beforeFullScreen
-            if (!Theme.fullScreen && !windowStore.maximized && r.width > 0) {
-                window.x = r.x
-                window.y = r.y
+            if (!Theme.fullScreen && r.width > 0) {
+                if (r.x > -100000 && r.y > -100000) {
+                    window.x = r.x
+                    window.y = r.y
+                }
                 window.width = r.width
                 window.height = r.height
             }
@@ -1104,11 +1115,12 @@ ApplicationWindow {
                             id: spotStrip
                             Layout.fillWidth: true
                             rightReserve: sidebarToggle.width + 4
-                            rightReserveHeight: sidebarToggle.anchors.topMargin + sidebarToggle.height
-                            minimumHeight: sidebarToggle.anchors.topMargin + sidebarToggle.implicitHeight
+                            rightReserveHeight: sidebarToggle.anchors.bottomMargin + sidebarToggle.height
+                            // At least 8 above the button as well, the distance of the window edge.
+                            minimumHeight: 8 + sidebarToggle.implicitHeight + sidebarToggle.anchors.bottomMargin
                             // Folds the right column in and out (requested by the author,
                             // 13 Dec 2026): ">" while it is folded away, "<" while it is shown.
-                            // At the top right above the band scope, in the top row of the strip.
+                            // At the right above the band scope, in the strip.
                             // A normal button like those of the column (requested by the author,
                             // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
                             // always whole: with one row of spots the strip grows to fit it.
@@ -1116,10 +1128,10 @@ ApplicationWindow {
                                 id: sidebarToggle
                                 objectName: "sidebarToggle"
                                 anchors.right: parent.right
-                                anchors.top: parent.top
-                                // 8 px below the top edge of the window as well (requested by the
-                                // author, 13 Dec 2026; before flush with it).
-                                anchors.topMargin: 8
+                                anchors.bottom: parent.bottom
+                                // 8 px above the band scope, with any number of spot rows; at
+                                // least 8 below the top edge of the window (minimumHeight).
+                                anchors.bottomMargin: 8
                                 // Folded and shown: its right edge on the right edge of the band
                                 // scope, which is the right end of the strip (same column, same width).
                                 width: 31
@@ -1984,7 +1996,10 @@ ApplicationWindow {
                     // With groups the header "Instrumente" is as high as a button and
                     // grows upwards by the difference, so the instruments keep their place.
                     Layout.topMargin: Math.max(0, (waterfallSection.open
-                                      ? waterfallSection.headerHeight + (spotStrip.rows - 1) * spotStrip.rowHeight : 8)
+                                      // The strip's real height: it can be higher than its rows, so that
+                                      // the fold button keeps 8 px to the window edge and the band scope.
+                                      ? waterfallSection.headerHeight + spotStrip.height - spotStrip.rowHeight
+                                        - spotStrip.bottomGap : 8)
                                       - (window.grouped ? instrumentsToggle.height - instrumentsHeading.implicitHeight : 0)
                                       // In "Klassisch" with another group first: that one starts at the
                                       // top edge of the spectrum, where the instruments would.

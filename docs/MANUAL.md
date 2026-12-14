@@ -166,7 +166,7 @@ way you can try everything in peace.
 ### 3.1 Connecting the Pluto
 
 You choose the connection under *Settings > TRX control*. A click on the
-connection field at the far left of the status bar takes you straight there.
+connection field in the status bar takes you straight there.
 
 * **Simulated transponder**: no device, for trying things out.
 * **Pluto on this PC**: with its address. On USB the Pluto appears as a
@@ -176,8 +176,10 @@ connection field at the far left of the status bar takes you straight there.
   (`plutopi.local` or something like `192.168.1.50:52100`) and the key from
   `pluto-service/schluessel.txt` on the Pi.
 
-*Connect* opens the device. StyXmtr remembers the last connection and
-restores it at the next start.
+*Connect* opens the device. Once connected, the button reads *Disconnect* and
+closes the connection again. Both are quicker with **Connect** at the far left
+of the status bar, which reads **Disconnect** while connected. StyXmtr
+remembers the last connection and restores it at the next start.
 
 ### 3.2 The configuration
 
@@ -322,14 +324,21 @@ PTT, RF and FPGA have no inertia.
 
 ### 4.3 The status bar
 
-At the far left is the connection with a dot: green means open, yellow means
+At the far left are two buttons. **Connect** opens the connection set under
+*TRX control*. Once it is open, the button reads **Disconnect** and closes it
+again; a transmission in progress ends. Next to it, **Settings** opens the
+settings.
+
+Then comes the connection with a dot: green means open, yellow means
 "opening", grey means closed. A click on it opens *TRX control*. Next come
 frequency and mode. While you transmit, a red **On Air** blinks there.
 
 Then comes the data stream: the sample rate, lost blocks and dropouts in the
 audio. If these numbers climb, something is stalling between the Pluto and
-the computer. After that follow the beacon state and error messages. At the
-far right you open the *Settings*.
+the computer. After that follow the beacon state and error messages. If
+StyXmtr refuses to transmit, the reason shows there too, for example that the
+frequency lies on a beacon. At the far right appear *New version*, when there
+is one, and **Exit** in full screen.
 
 ### 4.4 The sections
 
@@ -1602,7 +1611,7 @@ switches to `CW` via rigctld, StyXmtr ends up in plain CW.
 
 ## 10. Settings
 
-*Settings* at the far right of the status bar opens a window of its own. The
+*Settings* at the left of the status bar, right next to *Connect*, opens a window of its own. The
 buttons at the top choose the page. They are sorted alphabetically in the
 language you set. *Problem report*, *Registration* and *About* sit on their own
 at the bottom right of the window. Esc closes the window. StyXmtr remembers its size and position.
@@ -1633,8 +1642,9 @@ click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do.
 
 **Full screen** fills the whole screen, without a title bar. The **F11** key
-switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Since full
-screen has no close button, an **Exit** button then appears at the bottom right of the status bar, next to **Settings**. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
+switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Afterwards
+StyXmtr is always in the normal window at its last size, even if it was maximized before. Since full
+screen has no close button, an **Exit** button then appears at the bottom right of the status bar. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.
 
 With **Panel row 2: Only one panel at a time** the buttons from Audio to

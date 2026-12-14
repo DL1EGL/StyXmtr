@@ -170,7 +170,7 @@ pode experimentar tudo com calma.
 ### 3.1 Ligar o Pluto
 
 A ligação escolhe-se em *Definições > Controlo do TRX*. Um clique no campo da
-ligação, na extremidade esquerda da barra de estado, leva-o diretamente lá.
+ligação, na barra de estado, leva-o diretamente lá.
 
 * **Transponder simulado**: sem equipamento, para experimentar.
 * **Pluto neste PC**: com o seu endereço. Por USB, o Pluto apresenta-se como
@@ -180,8 +180,10 @@ ligação, na extremidade esquerda da barra de estado, leva-o diretamente lá.
   (`plutopi.local` ou, por exemplo, `192.168.1.50:52100`) e a chave de
   `pluto-service/schluessel.txt` no Pi.
 
-*Ligar* abre o equipamento. O StyXmtr lembra-se da última ligação e
-restabelece-a no arranque seguinte.
+*Ligar* abre o equipamento. Com a ligação aberta, o botão passa a
+*Desligar* e fecha-a. Mais rápido é **Connect**, na extremidade esquerda da
+barra de estado, que com a ligação aberta passa a **Disconnect**. O StyXmtr
+lembra-se da última ligação e restabelece-a no arranque seguinte.
 
 ### 3.2 A configuração
 
@@ -325,15 +327,21 @@ pico segue sempre o valor real. PTT, RF e FPGA não têm inércia.
 
 ### 4.3 A barra de estado
 
-Na extremidade esquerda está a ligação com um ponto: verde significa aberta,
+Na extremidade esquerda há dois botões. **Connect** abre a ligação definida
+em *Controlo do TRX*. Com ela aberta, o botão passa a **Disconnect** e fecha-a;
+uma emissão em curso termina. Ao lado, **Settings** abre as definições.
+
+Segue-se a ligação com um ponto: verde significa aberta,
 amarelo «a abrir», cinzento fechada. Um clique nela abre *Controlo do TRX*.
 Seguem-se a frequência e o modo. Enquanto emite, pisca aí um **On Air**
 vermelho.
 
 Depois vem o fluxo de dados: a taxa de amostragem, os blocos perdidos e as
 falhas de áudio. Se estes números subirem, algo está a encravar entre o Pluto
-e o computador. Seguem-se o estado do farol e as mensagens de erro. Na
-extremidade direita, o botão *Settings* abre as definições.
+e o computador. Seguem-se o estado do farol e as mensagens de erro. Se o
+StyXmtr recusar emitir, aparece aí também o motivo, por exemplo que a
+frequência cai sobre um farol. Na extremidade direita aparecem *Nova versão*,
+se houver, e **Exit** em ecrã inteiro.
 
 ### 4.4 As secções
 
@@ -1613,7 +1621,7 @@ programa mudar para `CW` por rigctld, o StyXmtr passa para o CW normal.
 
 ## 10. Definições
 
-*Definições*, na extremidade direita da barra de estado, abre uma janela
+*Settings*, à esquerda na barra de estado junto a *Connect*, abre uma janela
 própria. Com os botões de cima escolhe a página. Estão por ordem alfabética no
 idioma escolhido. *Relatório de erros*, *Registo* e *Sobre* ficam à parte, em
 baixo à direita da janela. Esc
@@ -1646,8 +1654,9 @@ hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
-liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Como no ecrã
-inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado, junto a **Settings**, o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
+liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Depois, o StyXmtr
+fica sempre na janela normal com o último tamanho, mesmo que antes estivesse maximizado. Como no ecrã
+inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.
 
 Com **Fila de painéis 2: Só um painel de cada vez** os botões de Audio a

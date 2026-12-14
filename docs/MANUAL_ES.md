@@ -172,8 +172,7 @@ real. Así puede probarlo todo con calma.
 ### 3.1 Conectar el Pluto
 
 La conexión se elige en *Ajustes > Control del TRX*. Un clic en el campo de
-conexión, en el extremo izquierdo de la barra de estado, le lleva
-directamente allí.
+conexión, en la barra de estado, le lleva directamente allí.
 
 * **Transpondedor simulado**: sin equipo, para probar.
 * **Pluto en este PC**: con su dirección. Por USB, el Pluto aparece como
@@ -183,8 +182,10 @@ directamente allí.
   dirección (`plutopi.local` o algo como `192.168.1.50:52100`) y la clave de
   `pluto-service/schluessel.txt` en la Pi.
 
-*Conectar* abre el equipo. StyXmtr recuerda la última conexión y la
-restablece en el siguiente arranque.
+*Conectar* abre el equipo. Una vez conectado, el botón se llama *Desconectar*
+y cierra la conexión. Más rápido es con **Connect**, en el extremo izquierdo
+de la barra de estado, que con la conexión abierta se llama **Disconnect**.
+StyXmtr recuerda la última conexión y la restablece en el siguiente arranque.
 
 ### 3.2 La configuración
 
@@ -334,7 +335,12 @@ FPGA no tienen inercia.
 
 ### 4.3 La barra de estado
 
-En el extremo izquierdo está la conexión con un punto: verde significa
+En el extremo izquierdo hay dos botones. **Connect** abre la conexión
+elegida en *Control del TRX*. Una vez abierta, el botón se llama
+**Disconnect** y la cierra; una transmisión en curso termina. Al lado,
+**Settings** abre los ajustes.
+
+Después viene la conexión con un punto: verde significa
 abierta, amarillo «abriendo», gris cerrada. Un clic en ella abre *Control del
 TRX*. A continuación vienen la frecuencia y el modo. Mientras transmite,
 parpadea ahí un **On Air** rojo.
@@ -342,7 +348,9 @@ parpadea ahí un **On Air** rojo.
 Luego viene el flujo de datos: la frecuencia de muestreo, los bloques
 perdidos y los cortes de audio. Si estas cifras suben, algo se atasca entre el
 Pluto y el ordenador. Siguen el estado de la baliza y los mensajes de error.
-En el extremo derecho, el botón *Settings* abre los ajustes.
+Si StyXmtr rechaza transmitir, ahí aparece también el motivo, por ejemplo que
+la frecuencia cae sobre una baliza. En el extremo derecho aparecen *Nueva
+versión*, si la hay, y **Exit** en pantalla completa.
 
 ### 4.4 Las secciones
 
@@ -1647,7 +1655,7 @@ cambia a `CW` por rigctld, StyXmtr pasa al CW normal.
 
 ## 10. Ajustes
 
-*Ajustes*, en el extremo derecho de la barra de estado, abre una ventana propia.
+*Settings*, a la izquierda de la barra de estado junto a *Connect*, abre una ventana propia.
 Con los botones de arriba elige la página. Están ordenados alfabéticamente en
 el idioma elegido. *Informe de errores*, *Registro* y *Acerca de* están aparte,
 abajo a la derecha de la ventana. Esc cierra la ventana. StyXmtr recuerda su tamaño y posición.
@@ -1679,8 +1687,9 @@ hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
-**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Como
-en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la barra de estado, junto a **Settings**, el botón **Exit**. Pregunta antes de salir, igual que
+**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Después
+StyXmtr queda siempre en la ventana normal con su último tamaño, aunque antes estuviera maximizada. Como
+en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la barra de estado el botón **Exit**. Pregunta antes de salir, igual que
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta
 el PTT.
 

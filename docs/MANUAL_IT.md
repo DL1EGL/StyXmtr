@@ -175,8 +175,7 @@ può provare tutto con calma.
 ### 3.1 Collegare il Pluto
 
 Il collegamento si sceglie in *Impostazioni > Controllo TRX*. Un clic sul
-campo del collegamento, all'estremità sinistra della barra di stato, porta
-direttamente lì.
+campo del collegamento, nella barra di stato, porta direttamente lì.
 
 * **Transponder simulato**: senza apparato, per provare.
 * **Pluto su questo PC**: con il suo indirizzo. Su USB il Pluto si presenta
@@ -186,8 +185,10 @@ direttamente lì.
   indirizzo (`plutopi.local` o ad esempio `192.168.1.50:52100`) e la chiave
   da `pluto-service/schluessel.txt` sul Pi.
 
-*Connetti* apre l'apparato. StyXmtr ricorda l'ultimo collegamento e lo
-ripristina all'avvio successivo.
+*Connetti* apre l'apparato. A collegamento aperto il pulsante diventa
+*Disconnetti* e lo chiude. Più rapido è **Connect**, all'estremità sinistra
+della barra di stato, che a collegamento aperto diventa **Disconnect**.
+StyXmtr ricorda l'ultimo collegamento e lo ripristina all'avvio successivo.
 
 ### 3.2 La configurazione
 
@@ -336,15 +337,22 @@ e FPGA non hanno inerzia.
 
 ### 4.3 La barra di stato
 
-All'estremità sinistra c'è il collegamento con un punto: verde significa
+All'estremità sinistra ci sono due pulsanti. **Connect** apre il
+collegamento impostato in *Controllo TRX*. Una volta aperto, il pulsante
+diventa **Disconnect** e lo chiude; una trasmissione in corso termina.
+Accanto, **Settings** apre le impostazioni.
+
+Segue il collegamento con un punto: verde significa
 aperto, giallo «in apertura», grigio chiuso. Un clic su di esso apre
 *Controllo TRX*. Seguono frequenza e modo. Mentre trasmette, lì lampeggia un
 **On Air** rosso.
 
 Poi viene il flusso dati: la frequenza di campionamento, i blocchi persi e le
 interruzioni dell'audio. Se questi numeri salgono, qualcosa si inceppa tra il
-Pluto e il computer. Seguono lo stato del faro e i messaggi di errore.
-All'estremità destra il pulsante *Settings* apre le impostazioni.
+Pluto e il computer. Seguono lo stato del faro e i messaggi di errore. Se
+StyXmtr rifiuta di trasmettere, lì compare anche il motivo, per esempio che la
+frequenza cade su un faro. All'estremità destra compaiono *Nuova versione*,
+se c'è, e **Exit** a schermo intero.
 
 ### 4.4 Le sezioni
 
@@ -1640,7 +1648,7 @@ passa a `CW` via rigctld, StyXmtr va nel CW normale.
 
 ## 10. Impostazioni
 
-*Impostazioni*, all'estremità destra della barra di stato, apre una finestra propria.
+*Settings*, a sinistra nella barra di stato accanto a *Connect*, apre una finestra propria.
 Con i pulsanti in alto sceglie la pagina. Sono in ordine alfabetico nella
 lingua impostata. *Segnalazione errori*, *Registrazione* e *Informazioni* stanno
 a parte, in basso a destra nella finestra. Esc chiude la finestra. StyXmtr ricorda dimensioni e posizione.
@@ -1674,7 +1682,8 @@ Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**,
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
 **F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue. Anche **Esc** esce dallo schermo intero.
-Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destra nella barra di stato, accanto a **Settings**, il pulsante **Exit**. Chiede conferma prima di
+Dopo, StyXmtr è sempre nella finestra normale con l'ultima dimensione, anche se prima era ingrandita.
+Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destra nella barra di stato il pulsante **Exit**. Chiede conferma prima di
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima
 cade il PTT.
 

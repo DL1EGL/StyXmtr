@@ -25,7 +25,7 @@ Item {
     // Half a font height of spacing to the waterfall.
     readonly property int bottomGap: 6
     // Kept free at the right end of the rows the button that folds the right
-    // column covers (Main.qml sidebarToggle, 13 Dec 2026): width and height from the top.
+    // column covers (Main.qml sidebarToggle): width, and height from the bottom.
     property real rightReserve: 0
     property real rightReserveHeight: rowHeight
     // At least this high, so that the fold button stands whole even with one
@@ -102,7 +102,7 @@ Item {
         model: root.entries
         delegate: Label {
             required property var modelData
-            x: Math.max(0, Math.min(root.width - width - (y < root.rightReserveHeight ? root.rightReserve : 0),
+            x: Math.max(0, Math.min(root.width - width - (y + root.rowHeight > root.height - root.rightReserveHeight ? root.rightReserve : 0),
                                     modelData.labelAt - width / 2))
             // The lowest row fills first.
             y: root.height - root.bottomGap - (modelData.row + 1) * root.rowHeight

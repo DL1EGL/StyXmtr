@@ -177,7 +177,7 @@ vient d'un vrai appareil. Vous pouvez ainsi tout essayer tranquillement.
 ### 3.1 Connecter le Pluto
 
 Vous choisissez la connexion dans *Paramètres > Contrôle TRX*. Un clic sur le
-champ de connexion, tout à gauche de la barre d'état, y mène directement.
+champ de connexion, dans la barre d'état, y mène directement.
 
 * **Transpondeur simulé** : sans appareil, pour essayer.
 * **Pluto sur ce PC** : avec son adresse. En USB, le Pluto se présente comme
@@ -187,8 +187,10 @@ champ de connexion, tout à gauche de la barre d'état, y mène directement.
   adresse (`plutopi.local` ou par exemple `192.168.1.50:52100`) et la clé du
   fichier `pluto-service/schluessel.txt` sur le Pi.
 
-*Connecter* ouvre l'appareil. StyXmtr retient la dernière connexion et la
-rétablit au démarrage suivant.
+*Connecter* ouvre l'appareil. Une fois connecté, le bouton devient
+*Déconnecter* et ferme la connexion. C'est plus rapide avec **Connect**, tout à
+gauche de la barre d'état, qui devient **Disconnect** une fois connecté.
+StyXmtr retient la dernière connexion et la rétablit au démarrage suivant.
 
 ### 3.2 La configuration
 
@@ -344,7 +346,12 @@ d'inertie.
 
 ### 4.3 La barre d'état
 
-Tout à gauche se trouve la connexion avec un point : vert signifie ouverte,
+Tout à gauche se trouvent deux boutons. **Connect** ouvre la connexion
+réglée dans *Contrôle TRX*. Une fois ouverte, le bouton devient
+**Disconnect** et la ferme ; une émission en cours s'arrête. À côté,
+**Settings** ouvre les paramètres.
+
+Vient ensuite la connexion avec un point : vert signifie ouverte,
 jaune « en cours d'ouverture », gris fermée. Un clic dessus ouvre *Contrôle
 TRX*. Viennent ensuite la fréquence et le mode. Pendant l'émission, un
 **On Air** rouge y clignote.
@@ -352,7 +359,9 @@ TRX*. Viennent ensuite la fréquence et le mode. Pendant l'émission, un
 Vient ensuite le flux de données : la fréquence d'échantillonnage, les blocs
 perdus et les coupures du son. Si ces chiffres augmentent, quelque chose
 coince entre le Pluto et l'ordinateur. Suivent l'état de la balise et les
-messages d'erreur. Tout à droite, le bouton *Settings* ouvre les paramètres.
+messages d'erreur. Si StyXmtr refuse d'émettre, la raison s'y affiche aussi,
+par exemple que la fréquence tombe sur une balise. Tout à droite apparaissent
+*Nouvelle version*, s'il y en a une, et **Exit** en plein écran.
 
 ### 4.4 Les sections
 
@@ -1703,7 +1712,7 @@ programme passe en `CW` par rigctld, StyXmtr se retrouve en CW normale.
 
 ## 10. Paramètres
 
-*Paramètres*, tout à droite de la barre d'état, ouvre une fenêtre à part.
+*Settings*, à gauche de la barre d'état à côté de *Connect*, ouvre une fenêtre à part.
 Les boutons du haut choisissent la page. Ils sont classés par ordre
 alphabétique dans la langue choisie. *Rapport d'erreur*, *Enregistrement* et
 *À propos* se trouvent à part, en bas à droite de la fenêtre. Échap ferme la fenêtre. StyXmtr retient sa taille et
@@ -1737,8 +1746,9 @@ près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. La touche **F11**
-l'active et le désactive à tout moment, et la case suit. **Échap** quitte aussi le plein écran. Comme le plein écran
-n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état, à côté de **Settings**. Il demande confirmation avant de quitter, tout
+l'active et le désactive à tout moment, et la case suit. **Échap** quitte aussi le plein écran. Ensuite, StyXmtr
+se trouve toujours dans la fenêtre normale à sa dernière taille, même s'il était agrandi avant. Comme le plein écran
+n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.
 
 Avec **Rangée de panneaux 2 : Un seul panneau à la fois**, les boutons d'Audio

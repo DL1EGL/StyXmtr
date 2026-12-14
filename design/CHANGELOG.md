@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 14.12.2026: Klapptaste 8 px über dem Bandscope
+
+- **Was**: Die Taste zum Ein- und Ausklappen der Bedienspalte (`sidebarToggle`) hängt jetzt unten im Spot-Streifen, 8 px über der Zeichenfläche des Bandscope, bei jeder Zahl von Spot-Zeilen. Zur Fensterkante bleiben mindestens 8 px; der Streifen ist dafür mindestens 8 + Tastenhöhe + 8 hoch. Die freigehaltene Stelle am rechten Zeilenende zählt von unten. DESIGN.md K11c.
+- **Warum**: Wunsch des Nutzers. Oben verankert blieben bei zwei Spot-Zeilen nur 4 px zum Spektrum.
+
+## 14.12.2026: Vollbild endet im normalen Fenster
+
+- **Was**: F11, Esc oder der Haken „Vollbild“ führen aus dem Vollbild immer ins normale Fenster in seiner gemerkten Größe, auch wenn es vorher maximiert war. Bisher ging es zurück ins maximierte Fenster. Handbücher (Vollbild, Statuszeile, Verbinden) in sechs Sprachen nachgezogen, auch für Connect/Disconnect und Settings links. DESIGN.md K14.
+- **Warum**: Wunsch des Nutzers. Auf einem breiten Bildschirm sehen maximiert und Vollbild fast gleich aus, F11 schien nichts zu tun, und der Rückweg flackerte kurz über das kleine Fenster.
+
 ## 14.12.2026: Abgelehnte PTT in der Statusleiste
 
 - **Was**: Steht kein Verbindungsfehler in der Statusleiste, zeigt das Fehlerfeld (`errorText`, `warnStrong`) jetzt, warum das letzte Senden abgelehnt wurde (`transmit.note`). Bisher stand das nur im Bereich Transmit. Die Meldung verschwindet, sobald wieder gesendet werden kann. DESIGN.md, Abschnitt Fehler.

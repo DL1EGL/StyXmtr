@@ -168,7 +168,7 @@ echten Gerät. So können Sie alles in Ruhe ausprobieren.
 ### 3.1 Den Pluto verbinden
 
 Die Verbindung wählen Sie unter *Einstellungen > TRX-Steuerung*. Ein Klick auf
-das Verbindungsfeld ganz links in der Statuszeile führt direkt dorthin.
+das Verbindungsfeld in der Statuszeile führt direkt dorthin.
 
 * **Nachgebauter Transponder**: ohne Gerät, zum Ausprobieren.
 * **Pluto an diesem PC**: mit seiner Adresse. Am USB meldet sich der Pluto als
@@ -178,8 +178,10 @@ das Verbindungsfeld ganz links in der Statuszeile führt direkt dorthin.
   (`plutopi.local` oder etwa `192.168.1.50:52100`) und dem Schlüssel aus
   `pluto-service/schluessel.txt` auf dem Pi.
 
-Mit *Verbinden* öffnet StyXmtr das Gerät. Es merkt sich die letzte Verbindung
-und baut sie beim nächsten Start wieder auf.
+Mit *Verbinden* öffnet StyXmtr das Gerät. Steht die Verbindung, heißt der Knopf
+*Trennen* und schließt sie wieder. Schneller geht beides mit **Connect** ganz
+links in der Statuszeile, verbunden heißt er **Disconnect**. StyXmtr merkt sich
+die letzte Verbindung und baut sie beim nächsten Start wieder auf.
 
 ### 3.2 Die Konfiguration
 
@@ -332,15 +334,21 @@ folgt immer dem echten Wert. PTT, RF und FPGA bleiben ohne Trägheit.
 
 ### 4.3 Die Statuszeile
 
-Ganz links steht die Verbindung mit einem Punkt: grün heißt offen, gelb heißt
+Ganz links stehen zwei Knöpfe. **Connect** öffnet die Verbindung, die unter
+*TRX-Steuerung* eingestellt ist. Steht sie, heißt der Knopf **Disconnect** und
+trennt sie wieder. Eine laufende Sendung endet dabei. Daneben öffnet
+**Settings** die Einstellungen.
+
+Dann folgt die Verbindung mit einem Punkt: grün heißt offen, gelb heißt
 „öffnet gerade“, grau heißt zu. Ein Klick darauf öffnet *TRX-Steuerung*.
 Daneben folgen Frequenz und Betriebsart. Solange Sie senden, blinkt dort ein
 rotes **On Air**.
 
 Dann kommt der Datenstrom: die Abtastrate, verlorene Blöcke und Aussetzer im
 Ton. Steigen diese Zahlen, stockt etwas zwischen Pluto und Rechner. Es folgen
-der Zustand der Bake und Fehlermeldungen. Ganz rechts öffnet der Knopf
-*Settings* die Einstellungen.
+der Zustand der Bake und Fehlermeldungen. Lehnt StyXmtr das Senden ab, steht
+dort auch der Grund, etwa dass die Frequenz auf einer Bake liegt. Ganz rechts
+erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 
 ### 4.4 Die Bereiche
 
@@ -1645,7 +1653,7 @@ Programm über rigctld auf `CW`, landet StyXmtr im normalen CW.
 
 ## 10. Einstellungen
 
-*Einstellungen* ganz rechts in der Statuszeile öffnet ein eigenes Fenster.
+*Settings* links in der Statuszeile, gleich neben *Connect*, öffnet ein eigenes Fenster.
 Oben wählen Sie mit Knöpfen die Seite. Die Knöpfe stehen alphabetisch in der
 eingestellten Sprache. *Fehlerbericht*, *Registrierung* und *Über* stehen für
 sich rechts unten im Fenster. Esc
@@ -1679,8 +1687,9 @@ Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
-schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Weil im Vollbild das
-Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile neben **Settings** der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
+schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Danach steht
+StyXmtr immer im normalen Fenster in seiner zuletzt benutzten Größe, auch wenn es vorher maximiert war. Weil im Vollbild das
+Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.
 
 Mit **Panel-Reihe 2: Nur ein Panel zugleich** verhalten sich die Knöpfe von
