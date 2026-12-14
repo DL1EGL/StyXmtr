@@ -1680,8 +1680,10 @@ all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
 Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia.
 
-**Schermo intero** occupa tutto lo schermo, senza barra del titolo. Il tasto
-**F11** lo attiva e disattiva in qualsiasi momento, e la casella lo segue. Anche **Esc** esce dallo schermo intero.
+**Schermo intero** occupa tutto lo schermo, senza barra del titolo. Con la
+casella **StyXmtr si avvia a schermo intero** spuntata, StyXmtr parte così. Il
+tasto **F11** lo attiva e disattiva in qualsiasi momento, ma solo per la
+sessione in corso. Non cambia la casella. Anche **Esc** esce dallo schermo intero.
 Dopo, StyXmtr è sempre nella finestra normale con l'ultima dimensione, anche se prima era ingrandita.
 Poiché a schermo intero manca il pulsante di chiusura, compare in basso a destra nella barra di stato il pulsante **Exit**. Chiede conferma prima di
 uscire, come **Ctrl+Q** (Cmd+Q sul Mac). Se StyXmtr sta trasmettendo, prima

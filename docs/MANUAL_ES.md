@@ -1686,8 +1686,10 @@ hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
 Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
 
-**Pantalla completa** ocupa toda la pantalla, sin barra de título. La tecla
-**F11** la activa y desactiva en cualquier momento, y la casilla la sigue. **Esc** también sale de la pantalla completa. Después
+**Pantalla completa** ocupa toda la pantalla, sin barra de título. Con la
+casilla **StyXmtr arranca en pantalla completa** marcada, StyXmtr arranca así.
+La tecla **F11** la activa y desactiva en cualquier momento, pero solo para la
+sesión en curso. No cambia la casilla. **Esc** también sale de la pantalla completa. Después
 StyXmtr queda siempre en la ventana normal con su último tamaño, aunque antes estuviera maximizada. Como
 en pantalla completa falta el botón de cerrar, aparece abajo a la derecha en la barra de estado el botón **Exit**. Pregunta antes de salir, igual que
 **Ctrl+Q** (Cmd+Q en el Mac). Si StyXmtr está transmitiendo, primero se suelta

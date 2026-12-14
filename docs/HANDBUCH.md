@@ -1686,8 +1686,10 @@ Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
 Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
 
-**Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Die Taste **F11**
-schaltet es jederzeit ein und aus, der Haken folgt ihr. **Esc** verlässt das Vollbild ebenfalls. Danach steht
+**Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Mit dem Haken
+**StyXmtr startet mit Vollbild** beginnt StyXmtr gleich so. Die Taste **F11**
+schaltet das Vollbild jederzeit ein und aus, aber nur für die laufende
+Sitzung. Den Haken ändert sie nicht. **Esc** verlässt das Vollbild ebenfalls. Danach steht
 StyXmtr immer im normalen Fenster in seiner zuletzt benutzten Größe, auch wenn es vorher maximiert war. Weil im Vollbild das
 Schließen-Kreuz fehlt, steht dann unten rechts in der Statuszeile der Knopf **Exit**. Er fragt vor dem Beenden nach, ebenso **Strg+Q** (auf dem Mac
 Cmd+Q). Sendet StyXmtr gerade, fällt zuerst die PTT ab.

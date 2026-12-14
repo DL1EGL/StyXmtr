@@ -58,7 +58,8 @@ QtObject {
         // Since 12 Dec 2026 each layout has its own (requested by the author): full
         // screen, Panel-Reihe 2 alone, order of the right column and the modes of the
         // Mode menu. The suffix is the layout; Theme below reads the current one.
-        // Full screen: without frame and taskbar.
+        // Start in full screen (without frame and taskbar). Only the start: F11
+        // and Esc switch for the running session and do not change it.
         property bool fullScreen1: false
         property bool fullScreen2: false
         // Panel-Reihe 2 like radio buttons: opening one closes the others
@@ -82,8 +83,20 @@ QtObject {
     }
     // The current layout; a stored layout 3 (Zoom, removed) counts as 2.
     readonly property int layout: store.layout >= 2 ? 2 : 1
-    readonly property bool fullScreen: layout === 2 ? store.fullScreen2 : store.fullScreen1
-    function setFullScreen(on) { store["fullScreen" + layout] = on }
+    // Full screen now, each layout its own, for this session only: taken from the
+    // start setting once at the start; F11, Esc and Exit change it, the start
+    // setting stays as it is. Settings reads its values before onCompleted.
+    property bool sessionFullScreen1: false
+    property bool sessionFullScreen2: false
+    Component.onCompleted: {
+        sessionFullScreen1 = store.fullScreen1
+        sessionFullScreen2 = store.fullScreen2
+    }
+    readonly property bool fullScreen: layout === 2 ? sessionFullScreen2 : sessionFullScreen1
+    function setFullScreen(on) { this["sessionFullScreen" + layout] = on }
+    // The check box "StyXmtr startet mit Vollbild" (Darstellung > Hauptfenster).
+    readonly property bool startFullScreen: layout === 2 ? store.fullScreen2 : store.fullScreen1
+    function setStartFullScreen(on) { store["fullScreen" + layout] = on }
     readonly property bool panelRow2Exclusive: layout === 2 ? store.panelRow2Exclusive2 : store.panelRow2Exclusive1
     function setPanelRow2Exclusive(on) { store["panelRow2Exclusive" + layout] = on }
     // Clock in the right column, the tick each layout its own.

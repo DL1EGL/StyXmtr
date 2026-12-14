@@ -1745,8 +1745,10 @@ près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
 Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie.
 
-**Plein écran** occupe tout l'écran, sans barre de titre. La touche **F11**
-l'active et le désactive à tout moment, et la case suit. **Échap** quitte aussi le plein écran. Ensuite, StyXmtr
+**Plein écran** occupe tout l'écran, sans barre de titre. Si la case
+**StyXmtr démarre en plein écran** est cochée, StyXmtr démarre ainsi. La touche
+**F11** l'active et le désactive à tout moment, mais seulement pour la session
+en cours. Elle ne change pas la case. **Échap** quitte aussi le plein écran. Ensuite, StyXmtr
 se trouve toujours dans la fenêtre normale à sa dernière taille, même s'il était agrandi avant. Comme le plein écran
 n'a pas de bouton de fermeture, un bouton **Exit** apparaît alors en bas à droite de la barre d'état. Il demande confirmation avant de quitter, tout
 comme **Ctrl+Q** (Cmd+Q sur Mac). Si StyXmtr émet, le PTT retombe d'abord.

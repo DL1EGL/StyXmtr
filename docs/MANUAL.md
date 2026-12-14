@@ -1641,8 +1641,10 @@ click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
 Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do.
 
-**Full screen** fills the whole screen, without a title bar. The **F11** key
-switches it on and off at any time, and the check box follows it. **Esc** leaves full screen as well. Afterwards
+**Full screen** fills the whole screen, without a title bar. With the check box
+**StyXmtr starts in full screen** set, StyXmtr starts that way. The **F11** key
+switches full screen on and off at any time, but only for the running
+session. It does not change the check box. **Esc** leaves full screen as well. Afterwards
 StyXmtr is always in the normal window at its last size, even if it was maximized before. Since full
 screen has no close button, an **Exit** button then appears at the bottom right of the status bar. It asks before quitting, and so does **Ctrl+Q** (Cmd+Q on
 the Mac). If StyXmtr is transmitting, the PTT drops first.

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 14.12.2026: Vollbild-Haken ist ein Start-Schalter
+
+- **Was**: Der Haken unter Darstellung > Hauptfenster > Vollbild heißt „StyXmtr startet mit Vollbild“ und legt nur fest, wie StyXmtr startet (je Layout). F11, Esc und Exit schalten das Vollbild für die laufende Sitzung um, ohne den Haken zu ändern oder etwas zu speichern. Bisher hieß er „F11 zum Umschalten“, folgte dem aktuellen Zustand und schaltete beim Anklicken sofort um. Handbücher in sechs Sprachen. DESIGN.md, Seite Darstellung.
+- **Warum**: Wunsch des Nutzers. Gedacht war der Haken als Startverhalten; die alte Beschriftung beschrieb das nicht.
+
 ## 14.12.2026: Klapptaste 8 px über dem Bandscope
 
 - **Was**: Die Taste zum Ein- und Ausklappen der Bedienspalte (`sidebarToggle`) hängt jetzt unten im Spot-Streifen, 8 px über der Zeichenfläche des Bandscope, bei jeder Zahl von Spot-Zeilen. Zur Fensterkante bleiben mindestens 8 px; der Streifen ist dafür mindestens 8 + Tastenhöhe + 8 hoch. Die freigehaltene Stelle am rechten Zeilenende zählt von unten. DESIGN.md K11c.

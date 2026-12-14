@@ -1653,8 +1653,10 @@ hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
 Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
 
-**Ecrã inteiro** ocupa todo o ecrã, sem barra de título. A tecla **F11**
-liga-o e desliga-o a qualquer momento, e a caixa acompanha-a. **Esc** também sai do ecrã inteiro. Depois, o StyXmtr
+**Ecrã inteiro** ocupa todo o ecrã, sem barra de título. Com a caixa
+**O StyXmtr arranca em ecrã inteiro** marcada, o StyXmtr arranca assim. A tecla
+**F11** liga-o e desliga-o a qualquer momento, mas só para a sessão em curso.
+Não altera a caixa. **Esc** também sai do ecrã inteiro. Depois, o StyXmtr
 fica sempre na janela normal com o último tamanho, mesmo que antes estivesse maximizado. Como no ecrã
 inteiro falta o botão de fechar, aparece em baixo à direita na barra de estado o botão **Exit**. Pergunta antes de sair, tal como **Ctrl+Q**
 (Cmd+Q no Mac). Se o StyXmtr estiver a emitir, primeiro o PTT é largado.

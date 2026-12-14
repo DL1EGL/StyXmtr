@@ -762,15 +762,16 @@ ApplicationWindow {
                         }
                     }
                 }
-                // Full screen, each layout its own.
+                // Start in full screen, each layout its own. Only the start: F11
+                // switches for the running session and leaves the tick alone.
                 HintRow {
                     hint: qsTr("Vollbild, Panel-Reihe 2, Reihenfolge, Clock und die Betriebsarten im Menü Mode merkt sich jedes Layout für sich. Was hier steht, gilt für das gewählte Layout.")
                     Label { text: qsTr("Vollbild"); color: Theme.dim }
                     CheckBox {
                         objectName: "fullScreenBox"
-                        text: qsTr("F11 zum Umschalten")
-                        checked: Theme.fullScreen
-                        onToggled: Theme.setFullScreen(checked)
+                        text: qsTr("StyXmtr startet mit Vollbild")
+                        checked: Theme.startFullScreen
+                        onToggled: Theme.setStartFullScreen(checked)
                     }
                 }
                 // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).

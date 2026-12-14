@@ -2001,6 +2001,9 @@ void TstApp::mainWindowQuitAndFullScreen() {
     QTest::keyClick(window, Qt::Key_F11);
     QTRY_VERIFY(theme->property("fullScreen").toBool());
     QTRY_VERIFY(exit->isVisible());
+    // F11 switches the session only; the start setting stays off.
+    QVERIFY(!theme->property("startFullScreen").toBool());
+    QVERIFY(!store->property("fullScreen1").toBool() && !store->property("fullScreen2").toBool());
     // Exit must lie inside the window, not below its lower edge.
     const auto sceneRect = [](QQuickItem* i) { return i->mapRectToScene(QRectF(0, 0, i->width(), i->height())); };
     QTRY_VERIFY2(
@@ -2435,9 +2438,11 @@ void TstApp::mainWindowSidebarOrder() {
                                       Q_ARG(QVariant, QVariant(false))));
     QCOMPARE(store->property("hiddenModes2").toString(), QStringLiteral("AM"));
     QCOMPARE(store->property("hiddenModes1").toString(), QString());
-    QVERIFY(store->setProperty("fullScreen1", true)); // not the current layout: no full screen
+    // The tick only sets the start of the current layout: no full screen now.
+    QVERIFY(store->setProperty("fullScreen2", true));
+    QVERIFY(theme->property("startFullScreen").toBool());
     QVERIFY(!theme->property("fullScreen").toBool());
-    QVERIFY(store->setProperty("fullScreen1", false));
+    QVERIFY(store->setProperty("fullScreen2", false));
     setPosition("audio", 4);
     QCOMPARE(store->property("sidebarOrder2").toString(), QString());
     QVERIFY(store->setProperty("panelRow2Exclusive2", false));
