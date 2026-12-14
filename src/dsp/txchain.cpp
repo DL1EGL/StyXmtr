@@ -155,15 +155,18 @@ void TxChain::checkModulator() {
     modulator_ = std::make_unique<SsbModulator>(audioRate_, ssbSide(mode_), needed);
 }
 
-double TxChain::tune(double downlinkHz) {
+double TxChain::tune(double downlinkHz, double offsetHz) {
     // On a direct band the displayed frequency is the transmit frequency and the band
     // limits apply; outside the bands tx_veto says why transmitting is not allowed.
+    // Both where the signal lands, without the offset compensation: it only
+    // corrects the Pluto's clock.
     const bool direct = !bands::isQo100(downlinkHz);
     const auto veto = direct ? bands::txVeto(downlinkHz, mode_) : qo100::uplinkVeto(downlinkHz);
     if (veto) {
         throw std::invalid_argument("Senden auf " + numtext::fixed(downlinkHz / 1e6, 6) + " MHz: " + *veto);
     }
-    const double shift = rfHz(downlinkHz) - lo_;
+    const double tunedHz = downlinkHz + offsetHz;
+    const double shift = (direct ? tunedHz : qo100::downlinkToUplink(tunedHz)) - lo_;
     const double limit = deviceRate_ / 2.0 * kNcoUsableFraction;
     if (std::abs(shift) > limit) {
         std::string way;
@@ -172,7 +175,7 @@ double TxChain::tune(double downlinkHz) {
         if (!direct)
             try {
                 const qo100::LoPlan other = qo100::planTxLo(deviceRate_, config_.number("tx_lo_guard_hz"), 0.8, "auto",
-                                                            qo100::downlinkToUplink(downlinkHz));
+                                                            qo100::downlinkToUplink(tunedHz));
                 if (std::abs(other.loHz - lo_) > 0.5) {
                     way = ". Mit dem LO " + other.side + " (" + numtext::fixed(other.loHz / 1e6, 3) +
                           " MHz) waere sie erreichbar; dafuer ist der Sendestrom neu zu starten (set_lo_hz)";
@@ -186,13 +189,14 @@ double TxChain::tune(double downlinkHz) {
     }
     nco_.setShift(shift);
     downlinkHz_ = downlinkHz;
+    offsetHz_ = offsetHz;
     return shift;
 }
 
 double TxChain::setLoHz(double loHz, bool retune) {
     lo_ = loHz;
     if (retune && downlinkHz_ != 0.0) {
-        return tune(downlinkHz_);
+        return tune(downlinkHz_, offsetHz_);
     }
     return nco_.shift();
 }

@@ -2869,6 +2869,33 @@ private Q_SLOTS:
     // and replaces the value from the configuration.
     void txOffsetAppliesWithoutReconnect() { checkTxOffset(300.0, -450.0); }
 
+    // The beacon guard applies where the signal lands, the displayed frequency,
+    // not where the TX offset makes the Pluto tune to: with +10 kHz the Pluto
+    // tunes to 10489.750 for a display of 10489.740, and the signal lands on
+    // 10489.740, next to the middle beacon (DK1WP, b57).
+    void txOffsetBeaconGuardUsesDisplayedFrequency() {
+        Fixture f(45.0, 0.0, true, 0.0, {{"tx_offset_hz", 10'000.0}});
+        call(*f.rig, "open");
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        call(*f.rig, "set_frequency", {Value::integer(10'489'740'000)});
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        call(*f.rig, "set_ptt", {Value::boolean(false)});
+        // And the other way round: on the beacon itself it is refused, even if
+        // the offset tunes the Pluto away from it.
+        call(*f.rig, "set_tx_offset", {Value::number(-10'000.0)});
+        call(*f.rig, "set_frequency", {Value::integer(10'489'750'000)});
+        bool refused = false;
+        try {
+            call(*f.rig, "set_ptt", {Value::boolean(true)});
+        } catch (const std::exception&) {
+            refused = true;
+        }
+        if (!refused) {
+            call(*f.rig, "set_ptt", {Value::boolean(false)});
+        }
+        QVERIFY(refused);
+    }
+
     void txOffsetOutOfRangeIsRefused() {
         Fixture f(45.0, 0.0, true);
         call(*f.rig, "open");

@@ -156,6 +156,7 @@ void PlutoRig::txTune(std::optional<double> hz) {
     // CW-D/CW-R-D: the program delivers the CW tone as audio. Offset by the
     // CW tone, the carrier lies on the displayed frequency, just as the
     // receiver hears the tone there at CW pitch.
+    double offset = 0.0;
     {
         std::lock_guard lock(mutex_);
         if (mode_ == "CW-D") {
@@ -163,17 +164,18 @@ void PlutoRig::txTune(std::optional<double> hz) {
         } else if (mode_ == "CW-R-D") {
             *hz += config_.number("cw_pitch_hz");
         }
-        // Offset compensation: transmission is offset by tx_offset_hz;
-        // set_tx_offset replaces the value without reconnecting.
-        *hz += txOffsetHz_.value_or(config_.number("tx_offset_hz"));
+        // Offset compensation: the Pluto tunes tx_offset_hz away, so that the
+        // signal lands on *hz; set_tx_offset replaces the value without
+        // reconnecting. The beacon guard and the band limits apply at *hz.
+        offset = txOffsetHz_.value_or(config_.number("tx_offset_hz"));
     }
-    txReason_ = txLoCheck(*hz);
+    txReason_ = txLoCheck(*hz + offset);
     if (!txReason_.empty()) {
         return;
     }
     try {
         std::lock_guard stream(txStreamMutex_);
-        txchain_->tune(*hz);
+        txchain_->tune(*hz, offset);
     } catch (const std::invalid_argument& error) {
         txReason_ = error.what();
     }

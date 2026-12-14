@@ -50,8 +50,11 @@ public:
     // One block of audio to I/Q: real in, complex out. In CW only the length
     // matters. bypassSpeech: bypass the speech chain (tuning signals).
     CVec operator()(const FVec& audio, bool bypassSpeech = false);
-    // Tunes to a downlink frequency; returns the NCO shift.
-    double tune(double downlinkHz);
+    // Tunes to a downlink frequency; returns the NCO shift. downlinkHz is where
+    // the signal lands, offsetHz the TX offset compensation: the Pluto tunes to
+    // downlinkHz + offsetHz, the band limits and the beacons are checked at
+    // downlinkHz.
+    double tune(double downlinkHz, double offsetHz = 0.0);
     double setLoHz(double loHz, bool retune = true);
     void setMode(const std::string& mode);
     void setBandwidth(const std::string& bandwidth);
@@ -124,6 +127,7 @@ private:
     double compensation_; // the headroom before the band-pass, given back
     std::string mode_;
     double downlinkHz_ = 0.0;
+    double offsetHz_ = 0.0;
     CVec buffer_;
     std::int64_t underruns_ = 0;
     double peak_ = 0.0;
