@@ -303,6 +303,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Ton": ("Audio", "Audio", "Audio", "Audio", "Áudio"),
     "Ton: %1": ("Audio: %1", "Audio: %1", "Audio : %1", "Audio: %1", "Áudio: %1"),
     "Tune %1 s": ("Tune %1 s", "Tune %1 s", "Tune %1 s", "Tune %1 s", "Tune %1 s"),
+    "Trennen": ("Disconnect", "Desconectar", "Déconnecter", "Disconnetti", "Desligar"),
     "Verbinden": ("Connect", "Conectar", "Connecter", "Connetti", "Ligar"),
     "Verbindung": ("Connection", "Conexión", "Connexion", "Connessione", "Ligação"),
     "Verwendet Qt 6 (LGPL), miniaudio, pocketfft und die RADE-Bibliothek von FreeDV.": (

@@ -95,18 +95,29 @@ ColumnLayout {
         visible: remoteChoice.checked
         text: qsTr("Der Dienst öffnet dabei den Pluto, an dem er hängt.")
     }
-    // Connect on the left, address and state to its right.
+    // Connect on the left, address and state to its right. Like Connect/Disconnect
+    // in the status bar: while connected the button reads "Trennen" and closes the
+    // connection, otherwise it connects with the choice above. As wide as the wider
+    // of the two words, so the state next to it does not move.
     RowLayout {
         Layout.fillWidth: true
         spacing: 12
         Button {
+            id: connectButton
             objectName: "connectButton"
-            text: qsTr("Verbinden")
+            text: panel.radio.connected ? qsTr("Trennen") : qsTr("Verbinden")
             highlighted: true
-            enabled: !panel.radio.busy && (localChoice.checked || (deviceChoice.checked && deviceUri.text.trim() !== "")
-                                          || (remoteChoice.checked && address.text.trim() !== ""))
+            implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                                    Math.ceil(Math.max(connectMetrics.advanceWidth, disconnectMetrics.advanceWidth)) + leftPadding + rightPadding)
+            enabled: !panel.radio.busy && (panel.radio.connected || localChoice.checked
+                                           || (deviceChoice.checked && deviceUri.text.trim() !== "")
+                                           || (remoteChoice.checked && address.text.trim() !== ""))
+            TextMetrics { id: connectMetrics; font: connectButton.font; text: qsTr("Verbinden") }
+            TextMetrics { id: disconnectMetrics; font: connectButton.font; text: qsTr("Trennen") }
             onClicked: {
-                if (remoteChoice.checked) {
+                if (panel.radio.connected) {
+                    panel.radio.close()
+                } else if (remoteChoice.checked) {
                     panel.radio.connectTo(address.text, token.text)
                 } else {
                     panel.radio.connectLocal(deviceChoice.checked ? deviceUri.text : "")

@@ -2695,9 +2695,32 @@ ApplicationWindow {
                 anchors.leftMargin: 10
                 anchors.rightMargin: 10
                 spacing: 18
-                // Readings on the left, buttons on the right: the readings get the
-                // room the buttons leave and are cut off at its edge (the error is
-                // shortened first), so Settings and Exit always stay in view.
+                // Connect/Disconnect far left, then Settings. Connect opens the Pluto (or the network address) as set
+                // in Settings > TRX control, Disconnect closes it; the PTT drops with it.
+                // Disabled while opening. As wide as the wider of the two words, so the
+                // row does not move when the label changes.
+                ToolButton {
+                    id: connectButton
+                    objectName: "connectToggle"
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    implicitWidth: Math.ceil(Math.max(connectMetrics.advanceWidth, disconnectMetrics.advanceWidth)) + leftPadding + rightPadding
+                    enabled: !window.radio.busy
+                    text: window.radio.connected ? "Disconnect" : "Connect"
+                    onClicked: window.radio.connected ? window.radio.close() : window.radio.open()
+                    TextMetrics { id: connectMetrics; font: connectButton.font; text: "Connect" }
+                    TextMetrics { id: disconnectMetrics; font: connectButton.font; text: "Disconnect" }
+                }
+                ToolButton {
+                    objectName: "settingsButton"
+                    font.pixelSize: 12
+                    implicitHeight: 22
+                    text: "Settings"
+                    onClicked: { window.radio.refreshDevices(); settingsDialog.open() }
+                }
+                // Readings after the buttons, buttons "Neue Version" and Exit on the
+                // right: the readings get the room the buttons leave and are cut off at
+                // its edge (the error is shortened first), so all buttons stay in view.
                 Item {
                     objectName: "statusReadings"
                     Layout.fillWidth: true
@@ -2788,7 +2811,7 @@ ApplicationWindow {
                             text: window.beaconText(window.radio.beacon)
                         }
                         // The error takes only the room left over and is shortened with
-                        // "…" there, so it never pushes Settings and Exit aside; the
+                        // "…" there, so it never pushes the buttons aside; the
                         // whole text in the tooltip.
                         Label {
                             id: errorLabel
@@ -2824,13 +2847,6 @@ ApplicationWindow {
                     ToolTip.delay: 300
                     ToolTip.text: qsTr("Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.")
                     onClicked: { window.radio.refreshDevices(); settingsDialog.openAbout() }
-                }
-                ToolButton {
-                    objectName: "settingsButton"
-                    font.pixelSize: 12
-                    implicitHeight: 22
-                    text: "Settings"
-                    onClicked: { window.radio.refreshDevices(); settingsDialog.open() }
                 }
                 // Only in full screen: there the window has no close button.
                 ToolButton {

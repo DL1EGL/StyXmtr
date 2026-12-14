@@ -390,22 +390,29 @@
         <translation>O serviço abre o Pluto a que está ligado.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="122" />
+        <location filename="../qml/ConnectionPanel.qml" line="108" />
+        <location filename="../qml/ConnectionPanel.qml" line="116" />
+        <source>Trennen</source>
+        <translation>Desligar</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="133" />
         <source>offen</source>
         <translation>aberto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="122" />
+        <location filename="../qml/ConnectionPanel.qml" line="133" />
         <source>öffnet</source>
         <translation>a abrir</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="122" />
+        <location filename="../qml/ConnectionPanel.qml" line="133" />
         <source>zu</source>
         <translation>fechado</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="104" />
+        <location filename="../qml/ConnectionPanel.qml" line="108" />
+        <location filename="../qml/ConnectionPanel.qml" line="115" />
         <source>Verbinden</source>
         <translation>Ligar</translation>
     </message>
@@ -961,42 +968,42 @@ Microfone: %2</translation>
         <translation>Fila de painéis 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2717" />
+        <location filename="../qml/Main.qml" line="2740" />
         <source>Netz</source>
         <translation>Rede</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2719" />
+        <location filename="../qml/Main.qml" line="2742" />
         <source>offen</source>
         <translation>aberto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2719" />
+        <location filename="../qml/Main.qml" line="2742" />
         <source>öffnet</source>
         <translation>a abrir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2719" />
+        <location filename="../qml/Main.qml" line="2742" />
         <source>zu</source>
         <translation>fechado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2720" />
+        <location filename="../qml/Main.qml" line="2743" />
         <source>Dienst %1</source>
         <translation>Serviço %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2734" />
+        <location filename="../qml/Main.qml" line="2757" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2753" />
+        <location filename="../qml/Main.qml" line="2776" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>perdidos: DSP %1, áudio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2754" />
+        <location filename="../qml/Main.qml" line="2777" />
         <source>Aussetzer %1</source>
         <translation>falhas %1</translation>
     </message>
@@ -1011,12 +1018,12 @@ Microfone: %2</translation>
         <translation>O fluxo de emissão para o Pluto não aguenta esta taxa de amostragem. Faltam amostras: o sinal emitido falha e alarga, mesmo que a receção funcione bem. Escolha uma taxa de amostragem mais baixa em Definições &gt; Controlo do TRX, ou ligue o Pluto por uma ligação mais rápida.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2821" />
+        <location filename="../qml/Main.qml" line="2844" />
         <source>Neue Version %1</source>
         <translation>Nova versão %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2825" />
+        <location filename="../qml/Main.qml" line="2848" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>Há uma versão mais recente do StyXmtr no GitHub. Um clique abre «Sobre», onde a pode transferir.</translation>
     </message>

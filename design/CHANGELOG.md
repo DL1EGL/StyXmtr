@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 14.12.2026: Connect/Disconnect und Settings links in der Statusleiste
+
+- **Was**: Ganz links in der Statusleiste steht jetzt die ToolButton „Connect“ (`connectToggle`), verbunden heißt sie „Disconnect“ und trennt die Verbindung zum Pluto; beim Öffnen ist sie gesperrt. Rechts daneben „Settings“, danach die Anzeigen in der bisherigen Reihenfolge; „Neue Version“ und „Exit“ bleiben rechts. Der Knopf „Verbinden“ in Einstellungen > TRX-Steuerung arbeitet genauso: verbunden heißt er „Trennen“ und trennt. Beide Knöpfe sind so breit wie das längere Wort. DESIGN.md K5, K14.
+- **Warum**: Wunsch des Nutzers. Verbinden und Trennen ohne Umweg über die Einstellungen.
+
 ## 13.12.2026: Kein „Aus“ hinter Own TX
 
 - **Was**: Ist die Transkription aus, bleibt die Statuszeile neben Own TX leer; bisher stand dort „Aus“. DESIGN.md 4.7.

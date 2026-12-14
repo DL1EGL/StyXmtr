@@ -2030,7 +2030,7 @@ void TstApp::mainWindowQuitAndFullScreen() {
     QTRY_VERIFY(window->visibility() != QWindow::FullScreen);
 }
 
-// A long error in the status bar is shortened with "…" and leaves Settings in view.
+// A long error in the status bar is shortened with "…" and leaves the buttons in view.
 void TstApp::mainWindowFooterError() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2083,7 +2083,12 @@ void TstApp::mainWindowFooterError() {
     QVERIFY(readings);
     const QRectF r = readings->mapRectToScene(QRectF(0, 0, readings->width(), readings->height()));
     QVERIFY(readings->clip());
-    QVERIFY2(r.right() <= s.left(), qPrintable(QStringLiteral("%1 %2").arg(r.right()).arg(s.left())));
+    // Connect/Disconnect far left, Settings right of it, the readings after them.
+    auto* connect = findItem(window->contentItem(), QStringLiteral("connectToggle"));
+    QVERIFY(connect);
+    const QRectF c = connect->mapRectToScene(QRectF(0, 0, connect->width(), connect->height()));
+    QVERIFY2(c.left() >= 0.0 && c.right() <= s.left(), qPrintable(QStringLiteral("%1 %2 %3").arg(c.left()).arg(c.right()).arg(s.left())));
+    QVERIFY2(s.right() <= r.left(), qPrintable(QStringLiteral("%1 %2").arg(s.right()).arg(r.left())));
     QVERIFY(e.width() <= r.width());
 }
 
