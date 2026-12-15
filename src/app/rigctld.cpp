@@ -678,6 +678,16 @@ std::optional<std::string> Session::answer(const std::string& line) {
         deadline_ = Clock::now() + std::chrono::milliseconds(leaseMs_);
         return report(kRigOk);
     }
+    if (command == "\\tuned_step") {
+        // A control surface tells which step its last F came from (a turn of its
+        // VFO knob); at 100 Hz and below StyXmtr shows the fine tuning view.
+        const std::optional<std::int64_t> hz = args.empty() ? std::nullopt : parseInt(args.back());
+        if (!hz || *hz <= 0 || *hz > 1'000'000'000) {
+            return report(kRigEinval);
+        }
+        rig_.tunedByStep(int(*hz));
+        return report(kRigOk);
+    }
     if (command == "\\get_ptt_lease") {
         return std::to_string(leaseMs_) + "\n";
     }

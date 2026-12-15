@@ -294,6 +294,12 @@ void TstApp::rigctldPttLease() {
     QVERIFY(!session.keyed());
     QVERIFY(!session.leaseExpired(Clock::now() + std::chrono::seconds(5)));
     QCOMPARE(say("\\ptt_alive"), QStringLiteral("RPRT 0\n")); // without keying: nothing to do
+    // A control surface reports the step of its last F (fine tuning view).
+    QCOMPARE(say("\\tuned_step 10"), QStringLiteral("RPRT 0\n"));
+    QCOMPARE(rig.tunedSteps.back(), 10);
+    QCOMPARE(say("\\tuned_step 0"), QStringLiteral("RPRT -1\n"));
+    QCOMPARE(say("\\tuned_step"), QStringLiteral("RPRT -1\n"));
+    QCOMPARE(rig.tunedSteps.size(), std::size_t(1));
 
     // On the Radio over TCP: the connection stands, the control surface is silent -
     // receive.

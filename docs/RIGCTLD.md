@@ -39,6 +39,7 @@ on). Names are not case sensitive.
 | `\set_ptt_lease <ms>` | dead-man timer for this connection: 200–10000 ms, 0 = off |
 | `\get_ptt_lease` | the timer of this connection |
 | `\ptt_alive` | "still holding": extends the timer without touching the rig |
+| `\tuned_step <Hz>` | the last `F` was a turn of a VFO knob by this step; at 100 Hz and below StyXmtr shows its fine tuning view |
 | `\dump_controls` | machine-readable list of every level, switch and op |
 | `l ?`, `L ?`, `u ?`, `U ?`, `G ?` | names that can be read or set |
 
