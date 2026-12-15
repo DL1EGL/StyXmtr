@@ -1,8 +1,8 @@
-// Fine tuning view in the band scope: tuned with a step below 100 Hz on the band
-// scope, the IF around the VFO appears in the top left corner, the mirror image of
-// the instruments box at the right, spectrum above and waterfall below, from the
-// same data as the detail view. It goes away by itself
-// 10 s after the last tuning step. The section follows the mode.
+// Fine tuning view in the band scope: tuned with a step of 100 Hz or less (wheel,
+// arrow keys, frequency display, MIDI, console), the IF around the VFO appears in
+// the top left corner, the mirror image of the instruments box at the right,
+// spectrum above and waterfall below, from the same data as the detail view. It
+// goes away by itself 10 s after the last tuning step. The section follows the mode.
 import QtQuick
 import QtQuick.Controls
 import QtCore
@@ -45,7 +45,7 @@ Rectangle {
     border.color: Theme.onScope.border
     radius: 2
 
-    // Called on every tuning step with a step below 100 Hz.
+    // Called on every tuning step of 100 Hz or less (Radio::fineTuning).
     function touch() {
         if (!usable)
             return

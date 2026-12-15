@@ -1545,7 +1545,7 @@ void TstApp::mainWindowDetailClickTunes() {
     }
 }
 
-// Tuned on the band scope with a step below 100 Hz, the fine tuning view opens in the
+// Tuned with a step of 100 Hz or less, the fine tuning view opens in the
 // top left corner, level with and as large as the instruments box at the right
 // (also while that is hidden); the section follows the mode. It goes away by
 // itself after the last step (10 s, shortened here), and with it the polling.
@@ -1575,17 +1575,24 @@ void TstApp::mainWindowFineTuneView() {
                        Qt::NoScrollPhase, false);
         QCoreApplication::sendEvent(window, &up);
     };
-    // A step of 100 Hz and more: no view.
-    radio.setStepHz(100);
+    // A step above 100 Hz: no view.
+    QSignalSpy fine(&radio, &app::Radio::fineTuning);
+    radio.setStepHz(1000);
     wheelUp();
-    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), std::floor(before / 100) * 100 + 100, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), std::floor(before / 1000) * 1000 + 1000, 3000);
     QTest::qWait(200);
     QVERIFY(!view->isVisible());
-    // 10 Hz: the view opens and the detail data arrives without the detail view.
-    radio.setStepHz(10);
+    QCOMPARE(fine.count(), 0);
+    // Whatever tunes reports its step; above 100 Hz nothing, up to 100 Hz the view.
+    radio.noteTuningStep(101);
+    QCOMPARE(fine.count(), 0);
+    // 100 Hz on the band scope: the view opens and the detail data arrives without
+    // the detail view.
+    radio.setStepHz(100);
     const double coarse = radio.frequencyHz();
     wheelUp();
-    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), coarse + 10, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), coarse + 100, 3000);
+    QCOMPARE(fine.count(), 1);
     QTRY_VERIFY(view->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
     QQuickItem* box = findItem(window->contentItem(), QStringLiteral("scopeInstrumentsBox"));
@@ -1617,6 +1624,55 @@ void TstApp::mainWindowFineTuneView() {
     QMetaObject::invokeMethod(view, "touch");
     QTRY_VERIFY_WITH_TIMEOUT(!view->isVisible(), 3000);
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().isEmpty(), 3000);
+    // The large frequency display: the wheel over the 10 Hz digit opens it too.
+    {
+        QQuickItem* display = findItem(window->contentItem(), QStringLiteral("frequency"));
+        QVERIFY(display != nullptr);
+        QList<QQuickItem*> digits;
+        std::function<void(QQuickItem*)> collect = [&](QQuickItem* i) {
+            digits << i;
+            for (QQuickItem* c : i->childItems()) {
+                collect(c);
+            }
+        };
+        collect(display);
+        QQuickItem* tens = nullptr;
+        for (QQuickItem* d : digits) {
+            if (d->property("power").isValid() && d->property("power").toInt() == 1 && d->isVisible()) {
+                tens = d;
+                break;
+            }
+        }
+        QVERIFY(tens != nullptr);
+        const double was = radio.frequencyHz();
+        const QPointF at = tens->mapToScene(QPointF(tens->width() / 2, tens->height() / 2));
+        QWheelEvent up(at, window->mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
+                       Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &up);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), was + 10, 3000);
+        QTRY_VERIFY(view->isVisible());
+        QTRY_VERIFY_WITH_TIMEOUT(!view->isVisible(), 3000);
+        // A digit of 1 kHz does not.
+        QQuickItem* kilo = nullptr;
+        for (QQuickItem* d : digits) {
+            if (d->property("power").isValid() && d->property("power").toInt() == 3 && d->isVisible()) {
+                kilo = d;
+                break;
+            }
+        }
+        QVERIFY(kilo != nullptr);
+        const int before1k = fine.count();
+        const QPointF atK = kilo->mapToScene(QPointF(kilo->width() / 2, kilo->height() / 2));
+        QWheelEvent upK(atK, window->mapToGlobal(atK), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
+                        Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &upK);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), was + 1010, 3000);
+        QCOMPARE(fine.count(), before1k);
+    }
+    // MIDI and the console report their turns as a step (tunedByStep).
+    radio.noteTuningStep(50);
+    QTRY_VERIFY(view->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isVisible(), 3000);
     view->setProperty("hideMs", 10000);
     radio.setStepHz(stepBefore);
     radio.setFrequency(before);

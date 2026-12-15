@@ -1287,6 +1287,13 @@ void Radio::tuneSteps(int steps) {
     // direction of rotation - like a VFO knob.
     const double base = steps > 0 ? std::floor(frequencyHz_ / step) : std::ceil(frequencyHz_ / step);
     setFrequency((base + double(steps)) * step);
+    noteTuningStep(step);
+}
+
+void Radio::noteTuningStep(double stepHz) {
+    if (connected_ && stepHz > 0.0 && stepHz <= 100.0) {
+        Q_EMIT fineTuning();
+    }
 }
 
 void Radio::setMode(const QString& mode) {

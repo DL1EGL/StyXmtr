@@ -441,6 +441,9 @@ public Q_SLOTS:
     void setFrequency(double hz, bool jump = false);
     // Tune by whole steps, rounded to the grid of the step.
     void tuneSteps(int steps);
+    // The operator tuned by this step (wheel, arrow keys, frequency display,
+    // MIDI, console). At 100 Hz and below fineTuning() asks for the fine view.
+    Q_INVOKABLE void noteTuningStep(double stepHz);
     void setMode(const QString& mode);
     void setRx(const QString& key, const QVariant& value);
     void setScope(const QString& key, const QVariant& value);
@@ -526,6 +529,7 @@ Q_SIGNALS:
     void linkChanged();
     void beaconChanged();
     void viewsChanged();
+    void fineTuning();
     void vfoChanged();
     void rigctldChanged();
     void shareChanged();

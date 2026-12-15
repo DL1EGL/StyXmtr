@@ -547,6 +547,8 @@ void TstApp::midiHoldsAndTunes() {
     engine.feed(*parse({0xB0, 3, 1}), t);
     QCOMPARE(rig.freqHz, std::int64_t(145'000'001));
     QCOMPARE(rig.values["radio/step"].toInt(), 1);
+    // Reported as a turn by its step (fine tuning view in StyXmtr).
+    QCOMPARE(rig.tunedSteps.back(), 1);
     QCOMPARE(engine.dynStepHz(), 1);
     // Cranked fast (one notch every 5 ms): via 10 and 100 Hz up to 1 kHz.
     for (int i = 1; i <= 20; ++i) {

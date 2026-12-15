@@ -772,14 +772,15 @@ paso. Funciona mientras ningún campo, control deslizante o lista necesite las
 teclas. Tras Intro en el campo de frecuencia o un clic en una cifra, vuelven a
 ser de la indicación.
 
-Si sintoniza con la rueda del ratón sobre el bandscope en pasos de menos de
-100 Hz, StyXmtr muestra arriba a la izquierda una vista fina, a la misma altura
+Si sintoniza en pasos de 100 Hz o más finos, StyXmtr muestra arriba a la izquierda una vista fina, a la misma altura
 y del mismo tamaño que los instrumentos de la derecha. Enseña la FI alrededor
 del VFO, arriba como espectro y abajo como cascada. La línea roja es el VFO, las líneas discontinuas son
 los bordes del filtro. El ancho del tramo depende del modo: ±0,5 kHz en CW,
 ±6,5 kHz en AM y FM, ±3 kHz en los demás. Un clic en la vista fina sintoniza
 allí con 10 Hz de precisión, y la rueda del ratón encima sigue sintonizando.
-Diez segundos después del último paso de sintonía desaparece sola.
+Diez segundos después del último paso de sintonía desaparece sola. Da igual
+con qué sintonice: rueda del ratón sobre el bandscope, indicación grande de
+frecuencia, flechas, un control MIDI o la consola Logitech.
 
 ### 6.2 VFO A y B, RIT y XIT
 

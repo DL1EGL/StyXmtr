@@ -774,14 +774,15 @@ um genau diesen Schritt. Das klappt, solange kein Eingabefeld, Regler und keine
 Liste die Tasten für sich braucht. Nach der Eingabetaste im Frequenzfeld oder
 einem Klick auf eine Ziffer gehören sie wieder der Anzeige.
 
-Stimmen Sie mit dem Mausrad auf dem Bandscope in Schritten unter 100 Hz ab,
-blendet StyXmtr oben links eine Feinansicht ein, auf gleicher Höhe und so groß
+Stimmen Sie in Schritten von 100 Hz oder feiner ab, blendet StyXmtr oben links eine Feinansicht ein, auf gleicher Höhe und so groß
 wie die Instrumente rechts. Sie zeigt die ZF rund um den VFO, oben als
 Spektrum, unten als Wasserfall. Die rote Linie ist der VFO, die gestrichelten Linien sind die
 Filterkanten. Wie breit der Ausschnitt ist, hängt von der Betriebsart ab: in
 CW ±0,5 kHz, in AM und FM ±6,5 kHz, sonst ±3 kHz. Ein Klick in die Feinansicht
 stimmt auf 10 Hz genau dorthin ab, das Mausrad darüber stimmt weiter. Zehn
 Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
+Dabei ist egal, womit Sie abstimmen: Mausrad auf dem Bandscope, große
+Frequenzanzeige, Pfeiltasten, MIDI-Regler oder Logitech-Konsole.
 
 ### 6.2 VFO A und B, RIT und XIT
 

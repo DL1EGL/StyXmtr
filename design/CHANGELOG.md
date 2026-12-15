@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Feinansicht bei jedem feinen Abstimmen
+
+- **Was**: Die Feinansicht erscheint jetzt bei jedem Abstimmschritt von 100 Hz oder feiner, egal womit abgestimmt wird: Mausrad auf dem Bandscope, große Frequenzanzeige, Pfeiltasten, MIDI-Regler, Logitech-Konsole. Bisher nur beim Mausrad auf dem Bandscope und unter 100 Hz. Handbücher in sechs Sprachen, DESIGN.md K11d.
+- **Warum**: Wunsch des Nutzers.
+
 ## 15.12.2026: Feinansicht bündig mit den Instrumenten
 
 - **Was**: Die Feinansicht steht oben links bei y 18 und ist so groß wie der Instrumentenkasten rechts, ein Spiegelbild. Innen teilt sie Spektrum und Wasserfall wie das Bandscope. Vorher saß sie auf der Trennlinie, ein Viertel ins Spektrum und ein Viertel in den Wasserfall. Handbücher in sechs Sprachen, DESIGN.md K11d.

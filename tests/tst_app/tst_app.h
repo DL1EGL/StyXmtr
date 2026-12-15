@@ -256,6 +256,8 @@ public:
         tx = on;
         return {};
     }
+    std::vector<int> tunedSteps; // steps reported with tunedByStep
+    void tunedByStep(int stepHz) override { tunedSteps.push_back(stepHz); }
     std::vector<std::pair<bool, std::int64_t>> cwKeys; // CW key: edge, age in us
     std::string cwRefusal;
     std::mutex cwMutex; // the keyer thread calls cwKey

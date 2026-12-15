@@ -798,15 +798,16 @@ Cela fonctionne tant qu'aucun champ, curseur ou liste n'a besoin des touches.
 Après Entrée dans le champ de fréquence ou un clic sur un chiffre, elles
 reviennent à l'affichage.
 
-Si vous accordez avec la molette sur le bandscope par pas de moins de 100 Hz,
-StyXmtr affiche en haut à gauche une vue fine, à la même hauteur et de la même
+Si vous accordez par pas de 100 Hz ou plus fins, StyXmtr affiche en haut à gauche une vue fine, à la même hauteur et de la même
 taille que les instruments à droite. Elle montre la FI autour du VFO, en haut
 le spectre et en bas la cascade. La
 ligne rouge est le VFO, les lignes pointillées sont les bords du filtre. La
 largeur dépend du mode : ±0,5 kHz en CW, ±6,5 kHz en AM et FM, ±3 kHz pour les
 autres. Un clic dans la vue fine accorde à cet endroit à 10 Hz près, et la
 molette au-dessus continue d'accorder. Dix secondes après le dernier pas
-d'accord, elle disparaît d'elle-même.
+d'accord, elle disparaît d'elle-même. Peu importe avec quoi vous accordez :
+molette sur le bandscope, grand affichage de fréquence, flèches, commande MIDI
+ou console Logitech.
 
 ### 6.2 VFO A et B, RIT et XIT
 

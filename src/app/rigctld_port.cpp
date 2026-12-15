@@ -49,6 +49,10 @@ public:
         return out;
     }
 
+    void tunedByStep(int stepHz) override {
+        radio_.noteTuningStep(double(stepHz));
+    }
+
     std::string setFrequency(std::int64_t hz) override {
         if (!radio_.connected()) {
             return "Das Rig ist nicht offen.";

@@ -712,6 +712,7 @@ void Engine::tuneBy(int steps, int stepHz) {
         return;
     }
     rig_.setFrequency(tuneTarget(*reading.freqHz, steps, stepHz));
+    rig_.tunedByStep(stepHz);
 }
 
 int Engine::dynNext(int steps, Clock::time_point now) {

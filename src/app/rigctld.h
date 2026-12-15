@@ -70,6 +70,9 @@ public:
     virtual ~RigPort() = default;
     virtual Reading reading() = 0;
     virtual std::string setFrequency(std::int64_t hz) = 0;
+    // The last setFrequency was a turn by this step (VFO encoder of MIDI or
+    // the console), not a frequency set from outside.
+    virtual void tunedByStep(int /*stepHz*/) {}
     virtual std::string setMode(const std::string& hamlibMode) = 0;
     virtual std::string setPtt(bool on) = 0;
     // CW key: edge that happened ageUs microseconds ago.

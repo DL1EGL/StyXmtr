@@ -667,8 +667,10 @@ ApplicationWindow {
         radio.stepHz = next
     }
     function tuneSteps(count) {
-        if (radio.connected && radio.frequencyHz > 0)
+        if (radio.connected && radio.frequencyHz > 0) {
             radio.setFrequency(radio.frequencyHz + count * Math.max(1, radio.stepHz))
+            radio.noteTuningStep(Math.max(1, radio.stepHz))
+        }
     }
     readonly property var area1HeightMap: {
         try {
@@ -1222,13 +1224,18 @@ ApplicationWindow {
                                 }
                             }
                             // Fine tuning: the IF around the VFO in the top left corner, level with
-                            // and as high as the instruments box, while tuning with a step below
-                            // 100 Hz; gone 10 s after the last step.
+                            // and as high as the instruments box, while tuning with a step of
+                            // 100 Hz and below, whatever tunes (Radio::fineTuning); gone 10 s
+                            // after the last step.
                             FineTuneView {
                                 id: fineTuneView
                                 radio: window.radio
                                 boxHeight: scopeInstrumentsBox.height
                                 spectrumFraction: waterfall.spectrumFraction
+                                Connections {
+                                    target: window.radio
+                                    function onFineTuning() { fineTuneView.touch() }
+                                }
                             }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})
@@ -1269,13 +1276,10 @@ ApplicationWindow {
                                         window.radio.setFrequency(hz)
                                 }
                                 // Mouse wheel and Magic Mouse in whole notches (StepWheel).
-                                // With a step below 100 Hz the fine tuning view opens.
+                                // With a step of 100 Hz and below the fine tuning view opens
+                                // (Radio::fineTuning).
                                 StepWheel {
-                                    onSteps: count => {
-                                        window.radio.tuneSteps(count)
-                                        if (window.radio.stepHz < 100)
-                                            fineTuneView.touch()
-                                    }
+                                    onSteps: count => window.radio.tuneSteps(count)
                                 }
                                 // The frequency under the pointer, the one a click tunes to;
                                 // beside the pointer, above it (below at the top edge), so it
@@ -1670,7 +1674,11 @@ ApplicationWindow {
                             hz: window.radio.frequencyHz
                             color: Theme.frequency
                             stepHz: window.radio.stepHz
-                            onDigitTuned: function (newHz) { window.radio.setFrequency(newHz) }
+                            // digitStep comes first, so stepHz is the step of the digit.
+                            onDigitTuned: function (newHz) {
+                                window.radio.setFrequency(newHz)
+                                window.radio.noteTuningStep(window.radio.stepHz)
+                            }
                             onDigitStep: function (hz) {
                                 uiState.step = Math.min(hz, 1000000000)
                                 window.radio.stepHz = uiState.step
