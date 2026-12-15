@@ -401,6 +401,7 @@ private Q_SLOTS:
     void mainWindowScrollBars();
     void mainWindowDetailClickTunes();
     void mainWindowPointerFrequency();
+    void mainWindowFineTuneView();
     void mainWindowFrequencyEntryUnit();
     void mainWindowFrequencyEntryFormats();
     void mainWindowInstruments();

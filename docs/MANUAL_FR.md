@@ -238,7 +238,7 @@ trouve la barre d'état.
 
 ![Le panneau latéral avec instruments, bande, VFO, volume et PTT.](images/fr/sidebar.png)
 
-Le bouton **<** en haut à droite, au-dessus du bandscope, replie la barre latérale. La cascade prend alors toute la largeur de la fenêtre et le bouton affiche **>**. Un clic dessus fait revenir la barre latérale. StyXmtr retient si elle est ouverte. Sans la barre latérale, le bouton PTT disparaît aussi ; vous pouvez toujours émettre avec la touche ^ et par les autres voies de PTT. Tant que la barre latérale est repliée, StyXmtr affiche les instruments en haut à gauche du spectre : le groupe RX en réception, le groupe TX en émission, sans le groupe État. Les barres suivent le style d'indicateurs que vous avez choisi (paragraphe 4.2).
+Le bouton **<** en haut à droite, au-dessus du bandscope, replie la barre latérale. La cascade prend alors toute la largeur de la fenêtre et le bouton affiche **>**. Un clic dessus fait revenir la barre latérale. StyXmtr retient si elle est ouverte. Sans la barre latérale, le bouton PTT disparaît aussi ; vous pouvez toujours émettre avec la touche ^ et par les autres voies de PTT. Tant que la barre latérale est repliée, StyXmtr affiche les instruments en haut à droite du spectre : le groupe RX en réception, le groupe TX en émission, sans le groupe État. Les barres suivent le style d'indicateurs que vous avez choisi (paragraphe 4.2).
 
 Tout en haut se trouvent les **Instruments** (paragraphe 4.2). En dessous,
 quatre listes servent pour la bande, le mode, le filtre et le NR. Elles n'ont
@@ -797,6 +797,15 @@ d'une position, **haut** et **bas** changent la fréquence d'exactement ce pas.
 Cela fonctionne tant qu'aucun champ, curseur ou liste n'a besoin des touches.
 Après Entrée dans le champ de fréquence ou un clic sur un chiffre, elles
 reviennent à l'affichage.
+
+Si vous accordez avec la molette sur le bandscope par pas de moins de 100 Hz,
+StyXmtr affiche à gauche une vue fine. Elle montre la FI autour du VFO, en haut
+le spectre et en bas la cascade, posée juste sur la ligne qui les sépare. La
+ligne rouge est le VFO, les lignes pointillées sont les bords du filtre. La
+largeur dépend du mode : ±0,5 kHz en CW, ±6,5 kHz en AM et FM, ±3 kHz pour les
+autres. Un clic dans la vue fine accorde à cet endroit à 10 Hz près, et la
+molette au-dessus continue d'accorder. Dix secondes après le dernier pas
+d'accord, elle disparaît d'elle-même.
 
 ### 6.2 VFO A et B, RIT et XIT
 

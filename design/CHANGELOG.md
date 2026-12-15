@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Instrumente rechts im Spektrum, Feinansicht beim Abstimmen
+
+- **Was**: Bei eingeklappter Bedienspalte stehen die Instrumente oben rechts im Spektrum, 8 px vom rechten Rand (bisher oben links, x 34). Neu ist die Feinansicht (`FineTuneView`, DESIGN.md K11d): Wer mit dem Mausrad auf dem Bandscope in Schritten unter 100 Hz abstimmt, sieht links die ZF um den VFO, 220 px breit wie der Instrumentenkasten, von der Trennlinie aus ein Viertel des Spektrums nach oben und ein Viertel des Wasserfalls nach unten. Ausschnitt nach Betriebsart (CW ±0,5 kHz, AM/FM ±6,5 kHz, sonst ±3 kHz). Sie verschwindet 10 s nach dem letzten Abstimmschritt. Handbücher in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers. Die Anwender kennen die Instrumente von der rechten Seite. Die Feinansicht erleichtert das Abstimmen auf die genaue Frequenz.
+
 ## 14.12.2026: Handbuchfotos mit neuer Statuszeile
 
 - **Was**: Alle Handbuchfotos in sechs Sprachen neu aufgenommen (tst_app manualShots, helles Design): Statuszeile mit Connect/Disconnect und Settings links, Knopf „Trennen“ unter TRX-Steuerung, Haken „StyXmtr startet mit Vollbild“, Klapptaste 8 px über dem Bandscope, FreeDV ohne Haken.

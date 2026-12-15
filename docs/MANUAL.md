@@ -224,7 +224,7 @@ PTT. The status bar sits at the very bottom.
 
 ![The side panel with instruments, band, VFO, volume and PTT.](images/en/sidebar.png)
 
-The **<** button at the top right above the band scope folds the side bar away. The waterfall then takes the full width of the window, and the button shows **>**. A click on it brings the side bar back. StyXmtr remembers whether it is open. Without the side bar the PTT button is gone too; you can still transmit with the ^ key and the other PTT paths. While the side bar is folded away, StyXmtr shows the instruments in the top left corner of the spectrum: the RX group while receiving, the TX group while transmitting, without the Status group. The bars follow the level meter style you have chosen (section 4.2).
+The **<** button at the top right above the band scope folds the side bar away. The waterfall then takes the full width of the window, and the button shows **>**. A click on it brings the side bar back. StyXmtr remembers whether it is open. Without the side bar the PTT button is gone too; you can still transmit with the ^ key and the other PTT paths. While the side bar is folded away, StyXmtr shows the instruments in the top right corner of the spectrum: the RX group while receiving, the TX group while transmitting, without the Status group. The bars follow the level meter style you have chosen (section 4.2).
 
 The **Meters** are at the top (section 4.2). Below them are four lists for
 band, mode, filter and NR. They have no heading; each value says what it
@@ -756,6 +756,15 @@ position, **up** and **down** change the frequency by exactly that step. This
 works as long as no input field, slider or list needs the keys itself. After
 Enter in the frequency field, or a click on a digit, they belong to the display
 again.
+
+When you tune with the mouse wheel on the band scope in steps below 100 Hz,
+StyXmtr shows a fine view at the left. It shows the IF around the VFO, the
+spectrum above and the waterfall below, and sits right on the line between the
+two. The red line is the VFO, the dashed lines are the filter edges. How wide
+the section is depends on the mode: ±0.5 kHz in CW, ±6.5 kHz in AM and FM,
+±3 kHz otherwise. A click in the fine view tunes there to within 10 Hz, and the
+mouse wheel over it keeps tuning. Ten seconds after the last tuning step it
+goes away by itself.
 
 ### 6.2 VFO A and B, RIT and XIT
 

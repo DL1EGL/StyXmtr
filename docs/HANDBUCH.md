@@ -227,7 +227,7 @@ VFO, Lautstärke und der PTT. Ganz unten sitzt die Statuszeile.
 
 ![Die Seitenleiste mit Instrumenten, Band, VFO, Lautstärke und PTT.](images/de/sidebar.png)
 
-Die Taste **<** rechts oberhalb des Bandscope klappt die Seitenleiste ein. Der Wasserfall nimmt dann die ganze Breite des Fensters ein, und die Taste zeigt **>**. Ein Klick darauf holt die Seitenleiste zurück. StyXmtr merkt sich, ob sie offen ist. Fehlt die Seitenleiste, fehlt auch der PTT-Knopf. Senden können Sie dann weiter mit der Taste ^ und über die übrigen PTT-Wege. Solange die Seitenleiste eingeklappt ist, zeigt StyXmtr oben links im Spektrum die Instrumente: beim Empfang die RX-Gruppe, beim Senden die TX-Gruppe, ohne die Statusgruppe. Die Balken folgen den eingestellten Pegelanzeigen (Abschnitt 4.2).
+Die Taste **<** rechts oberhalb des Bandscope klappt die Seitenleiste ein. Der Wasserfall nimmt dann die ganze Breite des Fensters ein, und die Taste zeigt **>**. Ein Klick darauf holt die Seitenleiste zurück. StyXmtr merkt sich, ob sie offen ist. Fehlt die Seitenleiste, fehlt auch der PTT-Knopf. Senden können Sie dann weiter mit der Taste ^ und über die übrigen PTT-Wege. Solange die Seitenleiste eingeklappt ist, zeigt StyXmtr oben rechts im Spektrum die Instrumente: beim Empfang die RX-Gruppe, beim Senden die TX-Gruppe, ohne die Statusgruppe. Die Balken folgen den eingestellten Pegelanzeigen (Abschnitt 4.2).
 
 Ganz oben stehen die **Instrumente** (Abschnitt 4.2). Darunter wählen Sie in
 vier Listen für Band, Mode, Filter und NR. Sie haben keine Überschrift, jeder
@@ -773,6 +773,15 @@ Unterstrich eine Stelle weiter, **hoch** und **runter** verstellen die Frequenz
 um genau diesen Schritt. Das klappt, solange kein Eingabefeld, Regler und keine
 Liste die Tasten für sich braucht. Nach der Eingabetaste im Frequenzfeld oder
 einem Klick auf eine Ziffer gehören sie wieder der Anzeige.
+
+Stimmen Sie mit dem Mausrad auf dem Bandscope in Schritten unter 100 Hz ab,
+blendet StyXmtr links eine Feinansicht ein. Sie zeigt die ZF rund um den VFO,
+oben als Spektrum, unten als Wasserfall, und sitzt genau auf der Trennlinie
+zwischen beiden. Die rote Linie ist der VFO, die gestrichelten Linien sind die
+Filterkanten. Wie breit der Ausschnitt ist, hängt von der Betriebsart ab: in
+CW ±0,5 kHz, in AM und FM ±6,5 kHz, sonst ±3 kHz. Ein Klick in die Feinansicht
+stimmt auf 10 Hz genau dorthin ab, das Mausrad darüber stimmt weiter. Zehn
+Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
 
 ### 6.2 VFO A und B, RIT und XIT
 

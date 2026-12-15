@@ -234,7 +234,7 @@ volume e PTT. In fondo c'è la barra di stato.
 
 ![La barra laterale con strumenti, banda, VFO, volume e PTT.](images/it/sidebar.png)
 
-Il pulsante **<** in alto a destra, sopra il bandscope, chiude la barra laterale. La cascata occupa allora tutta la larghezza della finestra e il pulsante mostra **>**. Un clic su di esso riporta la barra laterale. StyXmtr ricorda se è aperta. Senza la barra laterale manca anche il pulsante PTT; potete comunque trasmettere con il tasto ^ e con le altre vie di PTT. Finché la barra laterale è chiusa, StyXmtr mostra gli strumenti in alto a sinistra nello spettro: il gruppo RX in ricezione, il gruppo TX in trasmissione, senza il gruppo Stato. Le barre seguono lo stile degli indicatori che avete scelto (paragrafo 4.2).
+Il pulsante **<** in alto a destra, sopra il bandscope, chiude la barra laterale. La cascata occupa allora tutta la larghezza della finestra e il pulsante mostra **>**. Un clic su di esso riporta la barra laterale. StyXmtr ricorda se è aperta. Senza la barra laterale manca anche il pulsante PTT; potete comunque trasmettere con il tasto ^ e con le altre vie di PTT. Finché la barra laterale è chiusa, StyXmtr mostra gli strumenti in alto a destra nello spettro: il gruppo RX in ricezione, il gruppo TX in trasmissione, senza il gruppo Stato. Le barre seguono lo stile degli indicatori che avete scelto (paragrafo 4.2).
 
 In cima ci sono gli **Strumenti** (paragrafo 4.2). Sotto ci sono quattro
 elenchi per banda, modo, filtro e NR. Non hanno titolo: ogni valore dice a che
@@ -773,6 +773,15 @@ sottolineatura di una posizione, **su** e **giù** cambiano la frequenza
 esattamente di quel passo. Funziona finché nessun campo, cursore o elenco ha
 bisogno dei tasti. Dopo Invio nel campo della frequenza o un clic su una cifra
 tornano all'indicazione.
+
+Se sintonizzate con la rotella del mouse sul bandscope a passi inferiori a
+100 Hz, StyXmtr mostra a sinistra una vista fine. Mostra la FI attorno al VFO,
+sopra come spettro e sotto come cascata, e sta proprio sulla linea che li
+separa. La linea rossa è il VFO, le linee tratteggiate sono i bordi del filtro.
+La larghezza dipende dal modo: ±0,5 kHz in CW, ±6,5 kHz in AM e FM, ±3 kHz
+negli altri. Un clic nella vista fine sintonizza lì con 10 Hz di precisione, e
+la rotella sopra continua a sintonizzare. Dieci secondi dopo l'ultimo passo di
+sintonia sparisce da sola.
 
 ### 6.2 VFO A e B, RIT e XIT
 

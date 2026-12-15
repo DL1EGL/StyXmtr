@@ -452,6 +452,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/SMeterPlot.qml
         src/app/qml/MemoryKeys.qml
         src/app/qml/DetailView.qml
+        src/app/qml/FineTuneView.qml
         src/app/qml/TunePanel.qml
         src/app/qml/RecordingPanel.qml
         src/app/qml/TranscriptionPanel.qml
@@ -538,6 +539,7 @@ set_source_files_properties(src/app/qml/LinePlot.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(src/app/qml/SMeterPlot.qml PROPERTIES QT_RESOURCE_ALIAS SMeterPlot.qml)
 set_source_files_properties(src/app/qml/MemoryKeys.qml PROPERTIES QT_RESOURCE_ALIAS MemoryKeys.qml)
 set_source_files_properties(src/app/qml/DetailView.qml PROPERTIES QT_RESOURCE_ALIAS DetailView.qml)
+set_source_files_properties(src/app/qml/FineTuneView.qml PROPERTIES QT_RESOURCE_ALIAS FineTuneView.qml)
 set_source_files_properties(src/app/qml/RigControls.qml PROPERTIES QT_RESOURCE_ALIAS RigControls.qml)
 set_source_files_properties(src/app/qml/SettingsDialog.qml PROPERTIES QT_RESOURCE_ALIAS SettingsDialog.qml)
 set_source_files_properties(src/app/qml/HintRow.qml PROPERTIES QT_RESOURCE_ALIAS HintRow.qml)

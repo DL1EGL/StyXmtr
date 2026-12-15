@@ -1155,9 +1155,7 @@ void Radio::opened(const QString& error) {
     restoreScope();
     refresh(); // sets the data path for the remembered mode
     meterTimer_.start();
-    if (detailWanted_ || beaconViewWanted_) {
-        viewTimer_.start();
-    }
+    updateViewTimer();
 }
 
 void Radio::close() {
@@ -1539,16 +1537,31 @@ void Radio::setPanelsShown(const QVariantMap& shown) {
     panelsShown_ = shown;
 }
 
-void Radio::setViewsWanted(bool detail, bool beacon) {
-    detailWanted_ = detail;
-    beaconViewWanted_ = beacon;
-    if ((detail || beacon) && connected_) {
-        viewTimer_.start();
+void Radio::updateViewTimer() {
+    if ((detailPolled() || beaconViewWanted_) && connected_) {
+        if (!viewTimer_.isActive()) {
+            viewTimer_.start();
+        }
     } else {
         viewTimer_.stop();
     }
-    if (!detail || !beacon) {
-        if (!detail) {
+}
+
+void Radio::setFineView(double ifViewHz) {
+    fineIfViewHz_ = std::isfinite(ifViewHz) ? std::max(0.0, ifViewHz) : 0.0;
+    updateViewTimer();
+    if (!detailPolled() && !detailView_.isEmpty()) {
+        detailView_.clear();
+        Q_EMIT viewsChanged();
+    }
+}
+
+void Radio::setViewsWanted(bool detail, bool beacon) {
+    detailWanted_ = detail;
+    beaconViewWanted_ = beacon;
+    updateViewTimer();
+    if (!detailPolled() || !beacon) {
+        if (!detailPolled()) {
             detailView_.clear();
         }
         if (!beacon) {
@@ -1565,15 +1578,18 @@ void Radio::pollViews() {
         return;
     }
     bool changed = false;
-    if (detailWanted_) {
+    if (detailPolled()) {
+        // An open detail view keeps its span; the fine tuning view alone asks for its own.
+        const double ifView = detailWanted_ ? detailIfViewHz_ : fineIfViewHz_;
         try {
             detailView_ = toVariant(client_->call("read_detail_view",
-                                                  {Value::integer(waveDivMs_), Value::number(detailIfViewHz_),
+                                                  {Value::integer(waveDivMs_), Value::number(ifView),
                                                    Value::number(detailAudioViewHz_)}))
                               .toMap();
             changed = true;
         } catch (const std::exception& error) {
             detailWanted_ = false;
+            fineIfViewHz_ = 0.0;
             detailView_.clear();
             log::info(kLog, std::string("Detailansicht nicht abfragbar: ") + error.what());
         }

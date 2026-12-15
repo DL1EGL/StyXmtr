@@ -1189,16 +1189,17 @@ ApplicationWindow {
                             vfoHz: window.radio.frequencyHz
                             mode: window.radio.mode
                             spectrumFraction: uiState.split
-                            // The instruments in the top left corner of the spectrum while the
-                            // right column is folded away (requested by the author, 13 Dec 2026):
-                            // the RX group while receiving, the TX group while transmitting, no
-                            // Status; the same rows as under Instrumente, so they follow
-                            // Pegelanzeigen, inertia and group names. Right of the level scale
-                            // (field up to left + 30) and below the frequency numbers (top + 12).
+                            // The instruments in the top right corner of the spectrum while the
+                            // right column is folded away: the RX group while receiving, the TX
+                            // group while transmitting, no Status; the same rows as under
+                            // Instrumente, so they follow Pegelanzeigen, inertia and group names.
+                            // On the right, the side where the column has them; 8 from the right
+                            // edge and below the frequency numbers (top + 12).
                             Rectangle {
+                                id: scopeInstrumentsBox
                                 objectName: "scopeInstrumentsBox"
                                 visible: !uiState.sidebar
-                                x: 34
+                                x: parent.width - width - 8
                                 y: 18
                                 z: 2
                                 width: 220
@@ -1219,6 +1220,14 @@ ApplicationWindow {
                                     y: 6
                                     width: parent.width - 2 * 6
                                 }
+                            }
+                            // Fine tuning: the IF around the VFO at the left, across the divider,
+                            // while tuning with a step below 100 Hz; gone 10 s after the last step.
+                            FineTuneView {
+                                id: fineTuneView
+                                radio: window.radio
+                                dividerY: Math.round(waterfall.height * waterfall.spectrumFraction)
+                                scopeHeight: waterfall.height
                             }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})
@@ -1259,8 +1268,13 @@ ApplicationWindow {
                                         window.radio.setFrequency(hz)
                                 }
                                 // Mouse wheel and Magic Mouse in whole notches (StepWheel).
+                                // With a step below 100 Hz the fine tuning view opens.
                                 StepWheel {
-                                    onSteps: count => window.radio.tuneSteps(count)
+                                    onSteps: count => {
+                                        window.radio.tuneSteps(count)
+                                        if (window.radio.stepHz < 100)
+                                            fineTuneView.touch()
+                                    }
                                 }
                                 // The frequency under the pointer, the one a click tunes to;
                                 // beside the pointer, above it (below at the top edge), so it

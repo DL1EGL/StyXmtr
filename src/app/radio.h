@@ -450,6 +450,10 @@ public Q_SLOTS:
     void setAutoRit(bool on);
     // Which views the user interface currently shows; only those are polled.
     void setViewsWanted(bool detail, bool beacon);
+    // The fine tuning view in the band scope: IF half width around the VFO it
+    // shows, 0 = closed. While it is open the detail data is polled as well;
+    // an open detail view keeps its own span.
+    Q_INVOKABLE void setFineView(double ifViewHz);
     // Which displays are open (beacon, detail, mmbeacon, sMeter), so that
     // MIDI and the console can light their buttons.
     void setPanelsShown(const QVariantMap& shown);
@@ -639,6 +643,9 @@ private:
     int viewCount_ = 0;
     int waveDivMs_ = 10;
     double detailIfViewHz_ = 0.0;
+    double fineIfViewHz_ = 0.0;
+    bool detailPolled() const { return detailWanted_ || fineIfViewHz_ > 0.0; }
+    void updateViewTimer();
     double detailAudioViewHz_ = 0.0;
     bool beaconViewWanted_ = false;
     QVariantMap detailView_;

@@ -1545,6 +1545,83 @@ void TstApp::mainWindowDetailClickTunes() {
     }
 }
 
+// Tuned on the band scope with a step below 100 Hz, the fine tuning view opens at the
+// left across the divider: a quarter of the spectrum up, a quarter of the waterfall
+// down, as wide as the instruments; the section follows the mode. It goes away by
+// itself after the last step (10 s, shortened here), and with it the polling.
+void TstApp::mainWindowFineTuneView() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    QQuickWindow* window = mainWindow_->window;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    auto* section = window->findChild<QQuickItem*>(QStringLiteral("detailSection"));
+    QVERIFY(section != nullptr);
+    section->setProperty("open", false);
+    radio.setViewsWanted(false, false);
+    QQuickItem* view = findItem(window->contentItem(), QStringLiteral("fineTuneView"));
+    QQuickItem* trace = findItem(window->contentItem(), QStringLiteral("fineTuneTrace"));
+    QVERIFY(view && trace);
+    QCOMPARE(view->parentItem(), static_cast<QQuickItem*>(waterfall));
+    QVERIFY(!view->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().isEmpty(), 2000);
+    const int stepBefore = radio.stepHz();
+    const double before = radio.frequencyHz();
+    const QPointF local(waterfall->width() * 0.75, waterfall->height() * 0.2);
+    auto wheelUp = [&] {
+        const QPointF at = waterfall->mapToScene(local);
+        QWheelEvent up(at, window->mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton, Qt::NoModifier,
+                       Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(window, &up);
+    };
+    // A step of 100 Hz and more: no view.
+    radio.setStepHz(100);
+    wheelUp();
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), std::floor(before / 100) * 100 + 100, 3000);
+    QTest::qWait(200);
+    QVERIFY(!view->isVisible());
+    // 10 Hz: the view opens and the detail data arrives without the detail view.
+    radio.setStepHz(10);
+    const double coarse = radio.frequencyHz();
+    wheelUp();
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), coarse + 10, 3000);
+    QTRY_VERIFY(view->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
+    const double divider = std::round(waterfall->height() * waterfall->spectrumFraction());
+    QCOMPARE(qRound(view->x()), 34);
+    QCOMPARE(qRound(view->width()), 220);
+    QCOMPARE(qRound(view->y()), qRound(divider * 0.75));
+    QCOMPARE(qRound(view->height()), qRound(divider * 0.25 + (waterfall->height() - divider) * 0.25));
+    // The divider of the view on the divider of the band scope.
+    const double traceDivider = trace->mapToItem(waterfall, QPointF(0, trace->height() * trace->property("split").toDouble())).y();
+    QVERIFY2(std::abs(traceDivider - divider) <= 1.5, qPrintable(QString::number(traceDivider)));
+    // Section by mode: ±3 kHz in SSB, ±0.5 kHz in CW.
+    const QString mode = radio.mode();
+    const double wanted = view->property("wantedHz").toDouble();
+    QCOMPARE(wanted, mode.startsWith(QStringLiteral("CW")) ? 500.0 : 3000.0);
+    const double dataSpan = radio.detailView().value(QStringLiteral("if_span_hz")).toDouble();
+    QVERIFY(dataSpan > 0);
+    QCOMPARE(trace->property("viewFrom").toDouble(), 0.5 - std::min(dataSpan, wanted) / (2 * dataSpan));
+    // A click at three quarters of the width tunes +span/2, to 10 Hz.
+    const double span = view->property("span").toDouble();
+    const double here = radio.frequencyHz();
+    QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                      trace->mapToScene(QPointF(trace->width() * 0.75, trace->height() * 0.3)).toPoint());
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(radio.frequencyHz() - (here + span / 2)) < 20.0, 3000);
+    QCOMPARE(std::fmod(radio.frequencyHz(), 10.0), 0.0);
+    // Gone after the last step, and the data with it.
+    QTest::mouseMove(window, QPoint(2, 2));
+    view->setProperty("hideMs", 300);
+    QMetaObject::invokeMethod(view, "touch");
+    QTRY_VERIFY_WITH_TIMEOUT(!view->isVisible(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().isEmpty(), 3000);
+    view->setProperty("hideMs", 10000);
+    radio.setStepHz(stepBefore);
+    radio.setFrequency(before);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), before, 3000);
+}
+
 // Frequency entry with unit: kHz selected, 10489800 entered.
 // Over the large band scope the pointer shows the frequency a click tunes to;
 // Settings > Darstellung switches it off.
@@ -2685,8 +2762,8 @@ void TstApp::mainWindowSidebarToggle() {
     QVERIFY(!line->isVisible());
     QCOMPARE(toggle->property("text").toString(), QStringLiteral(">"));
     QTRY_VERIFY2(strip->width() >= wide + 250, qPrintable(QStringLiteral("%1 %2").arg(strip->width()).arg(wide)));
-    // Folded: the instruments in the top left corner of the spectrum (requested by the
-    // author, 13 Dec 2026), right of the level scale, below the frequency numbers: RX
+    // Folded: the instruments in the top right corner of the spectrum, below the
+    // frequency numbers: RX
     // while receiving, TX while transmitting, no Status; the same readings as under
     // Instrumente and the style of Pegelanzeigen.
     {
@@ -2700,7 +2777,8 @@ void TstApp::mainWindowSidebarToggle() {
         QVERIFY(waterfall && box && inst && row && sMeter && rx && tx);
         QTRY_VERIFY(box->isVisible());
         QCOMPARE(box->parentItem(), waterfall);
-        QCOMPARE(qRound(box->x()), 34);
+        // At the right, where the column has them: 8 from the right edge.
+        QCOMPARE(qRound(box->x() + box->width()), qRound(waterfall->width()) - 8);
         QCOMPARE(qRound(box->y()), 18);
         // Background 25 % transparent, everything on it opaque. Dark in both themes like
         // the band scope: fill, border, bars and labels keep the dark roles, while the
