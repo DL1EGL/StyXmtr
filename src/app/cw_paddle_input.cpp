@@ -136,6 +136,7 @@ void CwPaddleInput::deliver(const core::PaddleKeyer::Edge& edge, std::int64_t no
 
 void CwPaddleInput::readLoop(std::string wanted) {
     threads::nameCurrentThread("styxmtr-cw-paddle");
+    threads::fineTimer(); // the keyer waits 1 ms between elements
     core::PaddleKeyer keyer;
     std::unique_ptr<Lines> lines;
     std::string lastProblem;

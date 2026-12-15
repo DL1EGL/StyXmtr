@@ -6,6 +6,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <timeapi.h>
 #elif defined(__APPLE__)
 // macOS does not know pthread_getcpuclockid; the time per thread comes from Mach.
 #include <mach/mach.h>
@@ -133,6 +134,22 @@ wire::Value cpuSeconds() {
         out.set(name, wire::Value::number(sums[name]));
     }
     return out;
+}
+
+void fineTimer() {
+#ifdef _WIN32
+    static std::once_flag once;
+    std::call_once(once, [] {
+        // Windows 11 ignores the request of a process whose windows are hidden or
+        // minimised unless it opts out of this throttling.
+        PROCESS_POWER_THROTTLING_STATE state{};
+        state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+        state.ControlMask = PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
+        state.StateMask = 0;
+        SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+        timeBeginPeriod(1); // released by the system when the process ends
+    });
+#endif
 }
 
 } // namespace styxmtr::threads

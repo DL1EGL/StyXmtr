@@ -316,6 +316,7 @@ Names PlutoRig::names() const {
 // -- Open and close ----------------------------------------------------------
 
 void PlutoRig::open() {
+    threads::fineTimer(); // CW edges, TX pacing and key clock need 1 ms waits
     std::lock_guard lock(mutex_);
     std::lock_guard chainLock(chainMutex_);
     if (open_) {

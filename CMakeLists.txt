@@ -48,6 +48,7 @@ target_link_libraries(styxmtr_base PUBLIC styxmtr_wire Qt6::Core ${CMAKE_DL_LIBS
 target_compile_options(styxmtr_base PRIVATE ${STYXMTR_WARNINGS})
 if(WIN32)
     target_compile_definitions(styxmtr_base PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(styxmtr_base PRIVATE winmm) # timeBeginPeriod (threads::fineTimer)
 endif()
 target_include_directories(styxmtr_base PUBLIC src)
 # The version with pre-release tag: a beta runs for 90 days from its build date
