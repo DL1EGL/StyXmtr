@@ -1955,7 +1955,10 @@ sie nur noch mit dem Hinweis auf die neue Version.
 Eine **Vollversion** läuft 30 Tage ohne Registrierung. Danach braucht sie einen
 Schlüssel. Sie registrieren sich mit Rufzeichen und E-Mail-Adresse auf der
 Website und bekommen einen Schlüssel, der mit `PT1-` beginnt. Tragen Sie ihn im
-Startfenster oder unter *Einstellungen > Registrierung* ein. Der Schlüssel gilt
+Startfenster oder unter *Einstellungen > Registrierung* ein.
+Am einfachsten kopieren Sie ihn aus der Mail und fügen ihn mit Strg+V oder
+über die rechte Maustaste (*Einfügen*) ins Feld ein. Leerzeichen und
+Zeilenumbrüche aus der Mail entfernt StyXmtr von selbst. Der Schlüssel gilt
 ohne Ablauf, und StyXmtr prüft ihn ohne Internet. Ein Schlüssel für LogRunner
 (`LR1-`) passt hier nicht, StyXmtr braucht seinen eigenen.
 

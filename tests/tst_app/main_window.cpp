@@ -1,4 +1,5 @@
 // tst_app: The main window: loads without warnings, and its controls work.
+#include <QClipboard>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -4316,6 +4317,17 @@ void TstApp::mainWindowSettingsTrxControl() {
         QQuickItem* why = findItem(window->contentItem(), QStringLiteral("registrationWhy"));
         QVERIFY(why != nullptr);
         QVERIFY(why->property("text").toString().contains(QStringLiteral("komplett kostenlos")));
+        // The key from the e-mail goes in by paste; spaces and line breaks from the mail fall away.
+        QQuickItem* keyField = findItem(window->contentItem(), QStringLiteral("settingsKeyField"));
+        QVERIFY(keyField != nullptr);
+        QVERIFY(keyField->property("selectByMouse").toBool());
+        QObject* keyMenu = keyField->findChild<QObject*>(QStringLiteral("keyFieldMenu"));
+        QVERIFY(keyMenu != nullptr);
+        QGuiApplication::clipboard()->setText(QStringLiteral("  PT1-abc\r\n def \n"));
+        QTRY_VERIFY(keyField->property("canPaste").toBool());
+        QMetaObject::invokeMethod(keyField, "paste");
+        QCOMPARE(keyField->property("text").toString(), QStringLiteral("PT1-abcdef"));
+        keyField->setProperty("text", QString());
         if (!shots.isEmpty()) {
             QTest::qWait(300);
             qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_about.png"));

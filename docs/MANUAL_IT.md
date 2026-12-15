@@ -1947,7 +1947,9 @@ si avvia solo con l'avviso della nuova versione.
 Una **versione completa** funziona 30 giorni senza registrazione. Dopo ha
 bisogno di una chiave. Si registra con il Suo nominativo e indirizzo e-mail
 sul sito web e riceve una chiave che inizia con `PT1-`. La inserisca nella
-finestra iniziale o in *Impostazioni > Registrazione*. La chiave non scade, e
+finestra iniziale o in *Impostazioni > Registrazione*. Il modo più semplice è
+copiarla dalla mail e incollarla nel campo con Ctrl+V o con il tasto destro
+del mouse (*Incolla*). StyXmtr toglie da solo spazi e a capo della mail. La chiave non scade, e
 StyXmtr la verifica senza internet. Una chiave per LogRunner (`LR1-`) qui non
 va bene, StyXmtr ha bisogno della propria.
 

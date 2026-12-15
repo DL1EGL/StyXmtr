@@ -1910,7 +1910,9 @@ só arranca com o aviso da nova versão.
 Uma **versão completa** funciona 30 dias sem registo. Depois precisa de uma
 chave. Regista-se com o seu indicativo e endereço de e-mail no sítio web e
 recebe uma chave que começa por `PT1-`. Introduza-a na janela de arranque ou
-em *Definições > Registo*. A chave não expira, e o StyXmtr verifica-a sem
+em *Definições > Registo*. O mais simples é copiá-la do e-mail e colá-la no
+campo com Ctrl+V ou com o botão direito do rato (*Colar*). O StyXmtr retira
+sozinho os espaços e quebras de linha do e-mail. A chave não expira, e o StyXmtr verifica-a sem
 internet. Uma chave do LogRunner (`LR1-`) não serve aqui, o StyXmtr precisa
 da sua.
 

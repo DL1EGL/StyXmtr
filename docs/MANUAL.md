@@ -1899,7 +1899,10 @@ starts with a note about the new version.
 A **full version** runs for 30 days without registration. After that it
 needs a key. You register with your callsign and e-mail address on the
 website and receive a key that starts with `PT1-`. Enter it in the start
-window or under *Settings > Registration*. The key never expires, and StyXmtr
+window or under *Settings > Registration*. The easiest way is to copy it
+from the e-mail and paste it into the field with Ctrl+V or with the right
+mouse button (*Paste*). StyXmtr removes spaces and line breaks from the
+e-mail by itself. The key never expires, and StyXmtr
 checks it without the internet. A key for LogRunner (`LR1-`) does not fit
 here, StyXmtr needs its own.
 

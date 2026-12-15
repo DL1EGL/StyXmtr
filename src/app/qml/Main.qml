@@ -262,11 +262,10 @@ ApplicationWindow {
             RowLayout {
                 visible: startWindow.reg.mode !== "beta" && startWindow.reg.mode !== "beta_expired"
                 Layout.fillWidth: true
-                TextField {
+                KeyField {
                     id: keyField
                     objectName: "keyField"
                     Layout.fillWidth: true
-                    placeholderText: qsTr("Schlüssel PT1-…")
                 }
                 Button {
                     text: qsTr("Übernehmen")

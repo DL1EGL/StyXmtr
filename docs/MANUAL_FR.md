@@ -2026,7 +2026,9 @@ Une **version complète** fonctionne 30 jours sans enregistrement. Ensuite,
 elle a besoin d'une clé. Vous vous enregistrez avec votre indicatif et votre
 adresse e-mail sur le site web et recevez une clé qui commence par `PT1-`.
 Saisissez-la dans la fenêtre de démarrage ou dans *Paramètres >
-Enregistrement*. La clé n'expire jamais, et StyXmtr la vérifie sans
+Enregistrement*. Le plus simple est de la copier depuis l'e-mail et de la
+coller dans le champ avec Ctrl+V ou avec le bouton droit de la souris
+(*Coller*). StyXmtr retire lui-même les espaces et sauts de ligne de l'e-mail. La clé n'expire jamais, et StyXmtr la vérifie sans
 internet. Une clé pour LogRunner (`LR1-`) ne convient pas ici, StyXmtr a
 besoin de la sienne.
 

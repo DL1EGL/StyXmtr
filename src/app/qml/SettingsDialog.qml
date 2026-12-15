@@ -2454,11 +2454,11 @@ ApplicationWindow {
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        TextField {
+                        KeyField {
                             id: keyField
+                            objectName: "settingsKeyField"
                             readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
                             Layout.fillWidth: true
-                            placeholderText: qsTr("Schlüssel PT1-…")
                         }
                         Button {
                             text: qsTr("Übernehmen")

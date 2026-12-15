@@ -1951,7 +1951,9 @@ arranca con el aviso de la nueva versión.
 Una **versión completa** funciona 30 días sin registro. Después necesita una
 clave. Se registra con su indicativo y su dirección de correo electrónico en
 la web y recibe una clave que empieza por `PT1-`. Introdúzcala en la ventana
-de inicio o en *Ajustes > Registro*. La clave no caduca, y StyXmtr la
+de inicio o en *Ajustes > Registro*. Lo más fácil es copiarla del correo y
+pegarla en el campo con Ctrl+V o con el botón derecho del ratón (*Pegar*).
+StyXmtr quita por sí mismo los espacios y saltos de línea del correo. La clave no caduca, y StyXmtr la
 comprueba sin internet. Una clave de LogRunner (`LR1-`) no sirve aquí, StyXmtr
 necesita la suya.
 

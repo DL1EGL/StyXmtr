@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Schlüsselfeld mit Bearbeiten-Menü
+
+- **Was**: Das Feld für den Registrierungsschlüssel (Startfenster und Einstellungen > Registrierung) ist jetzt die Komponente `KeyField`. Ein Rechtsklick öffnet ein Menü mit Ausschneiden, Kopieren, Einfügen und Alles auswählen, gestaltet wie jedes Menü. Mit der Maus lässt sich markieren. Leerzeichen und Zeilenumbrüche, die beim Einfügen aus der Mail mitkommen, fallen sofort weg. Handbücher in sechs Sprachen, DESIGN.md TextField.
+- **Warum**: Wunsch des Nutzers. Der Schlüssel kommt per Mail und soll sich per Einfügen übernehmen lassen. Qt 6.8 gibt einem TextField kein eigenes Menü.
+
 ## 15.12.2026: Feinansicht bei jedem feinen Abstimmen
 
 - **Was**: Die Feinansicht erscheint jetzt bei jedem Abstimmschritt von 100 Hz oder feiner, egal womit abgestimmt wird: Mausrad auf dem Bandscope, große Frequenzanzeige, Pfeiltasten, MIDI-Regler, Logitech-Konsole. Bisher nur beim Mausrad auf dem Bandscope und unter 100 Hz. Handbücher in sechs Sprachen, DESIGN.md K11d.
