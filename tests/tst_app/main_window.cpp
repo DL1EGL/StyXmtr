@@ -1545,9 +1545,9 @@ void TstApp::mainWindowDetailClickTunes() {
     }
 }
 
-// Tuned on the band scope with a step below 100 Hz, the fine tuning view opens at the
-// left across the divider: a quarter of the spectrum up, a quarter of the waterfall
-// down, as wide as the instruments; the section follows the mode. It goes away by
+// Tuned on the band scope with a step below 100 Hz, the fine tuning view opens in the
+// top left corner, level with and as large as the instruments box at the right
+// (also while that is hidden); the section follows the mode. It goes away by
 // itself after the last step (10 s, shortened here), and with it the polling.
 void TstApp::mainWindowFineTuneView() {
     if (!mainWindow_) {
@@ -1588,14 +1588,15 @@ void TstApp::mainWindowFineTuneView() {
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), coarse + 10, 3000);
     QTRY_VERIFY(view->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
-    const double divider = std::round(waterfall->height() * waterfall->spectrumFraction());
+    QQuickItem* box = findItem(window->contentItem(), QStringLiteral("scopeInstrumentsBox"));
+    QVERIFY(box != nullptr);
+    QVERIFY(box->height() > 40);
     QCOMPARE(qRound(view->x()), 34);
-    QCOMPARE(qRound(view->width()), 220);
-    QCOMPARE(qRound(view->y()), qRound(divider * 0.75));
-    QCOMPARE(qRound(view->height()), qRound(divider * 0.25 + (waterfall->height() - divider) * 0.25));
-    // The divider of the view on the divider of the band scope.
-    const double traceDivider = trace->mapToItem(waterfall, QPointF(0, trace->height() * trace->property("split").toDouble())).y();
-    QVERIFY2(std::abs(traceDivider - divider) <= 1.5, qPrintable(QString::number(traceDivider)));
+    QCOMPARE(qRound(view->width()), qRound(box->width()));
+    QCOMPARE(qRound(view->y()), qRound(box->y()));
+    QCOMPARE(qRound(view->height()), qRound(box->height()));
+    // Spectrum and waterfall split like the band scope.
+    QCOMPARE(trace->property("split").toDouble(), waterfall->spectrumFraction());
     // Section by mode: ±3 kHz in SSB, ±0.5 kHz in CW.
     const QString mode = radio.mode();
     const double wanted = view->property("wantedHz").toDouble();

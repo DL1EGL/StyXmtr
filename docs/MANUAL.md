@@ -758,9 +758,9 @@ Enter in the frequency field, or a click on a digit, they belong to the display
 again.
 
 When you tune with the mouse wheel on the band scope in steps below 100 Hz,
-StyXmtr shows a fine view at the left. It shows the IF around the VFO, the
-spectrum above and the waterfall below, and sits right on the line between the
-two. The red line is the VFO, the dashed lines are the filter edges. How wide
+StyXmtr shows a fine view in the top left corner, level with and as large as
+the instruments on the right. It shows the IF around the VFO, the spectrum
+above and the waterfall below. The red line is the VFO, the dashed lines are the filter edges. How wide
 the section is depends on the mode: ±0.5 kHz in CW, ±6.5 kHz in AM and FM,
 ±3 kHz otherwise. A click in the fine view tunes there to within 10 Hz, and the
 mouse wheel over it keeps tuning. Ten seconds after the last tuning step it

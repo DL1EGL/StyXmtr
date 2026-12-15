@@ -1,6 +1,7 @@
 // Fine tuning view in the band scope: tuned with a step below 100 Hz on the band
-// scope, the IF around the VFO appears at the left, spectrum above and waterfall
-// below the divider, from the same data as the detail view. It goes away by itself
+// scope, the IF around the VFO appears in the top left corner, the mirror image of
+// the instruments box at the right, spectrum above and waterfall below, from the
+// same data as the detail view. It goes away by itself
 // 10 s after the last tuning step. The section follows the mode.
 import QtQuick
 import QtQuick.Controls
@@ -11,9 +12,9 @@ Rectangle {
     id: root
     objectName: "fineTuneView"
     required property var radio
-    // The line between spectrum and waterfall, and the height of the band scope.
-    property real dividerY: 0
-    property real scopeHeight: 0
+    // As high as the instruments box; spectrum and waterfall split like the band scope.
+    property real boxHeight: 0
+    property real spectrumFraction: 0.38
     // How long it stays after the last tuning step.
     property int hideMs: 10000
     property bool active: false
@@ -33,11 +34,11 @@ Rectangle {
     readonly property real dataSpan: detail.if_span_hz || wantedHz
     readonly property real span: Math.min(dataSpan, wantedHz)
 
-    // From the middle: a quarter of the spectrum up, a quarter of the waterfall down.
+    // Level with the instruments box: right of the level scale, below the frequency numbers.
     x: 34
-    y: Math.round(dividerY * 0.75)
+    y: 18
     width: 220
-    height: Math.round(dividerY * 0.25 + (scopeHeight - dividerY) * 0.25)
+    height: Math.round(boxHeight)
     z: 2
     visible: active && usable && height > 20
     color: Theme.onScope.pane
@@ -87,9 +88,8 @@ Rectangle {
         autoLevels: Theme.store.waterfallLevels !== "fixed"
         smoothKey: root.detail.if_center_hz || 0
         frame: root.detail.if_seq ?? -1
-        // The divider on the divider of the band scope.
         view: "all"
-        split: height > 0 ? Math.max(0.05, Math.min(0.95, (root.dividerY - root.y - 1) / height)) : 0.5
+        split: Math.max(0.15, Math.min(0.85, root.spectrumFraction))
         // VFO line red, the filter dashed red with a light area, as in the detail view.
         marker: 0.5
         markerColor: "#ff503c"

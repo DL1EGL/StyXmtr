@@ -1221,13 +1221,14 @@ ApplicationWindow {
                                     width: parent.width - 2 * 6
                                 }
                             }
-                            // Fine tuning: the IF around the VFO at the left, across the divider,
-                            // while tuning with a step below 100 Hz; gone 10 s after the last step.
+                            // Fine tuning: the IF around the VFO in the top left corner, level with
+                            // and as high as the instruments box, while tuning with a step below
+                            // 100 Hz; gone 10 s after the last step.
                             FineTuneView {
                                 id: fineTuneView
                                 radio: window.radio
-                                dividerY: Math.round(waterfall.height * waterfall.spectrumFraction)
-                                scopeHeight: waterfall.height
+                                boxHeight: scopeInstrumentsBox.height
+                                spectrumFraction: waterfall.spectrumFraction
                             }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})

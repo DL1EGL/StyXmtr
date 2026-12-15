@@ -775,9 +775,9 @@ bisogno dei tasti. Dopo Invio nel campo della frequenza o un clic su una cifra
 tornano all'indicazione.
 
 Se sintonizzate con la rotella del mouse sul bandscope a passi inferiori a
-100 Hz, StyXmtr mostra a sinistra una vista fine. Mostra la FI attorno al VFO,
-sopra come spettro e sotto come cascata, e sta proprio sulla linea che li
-separa. La linea rossa è il VFO, le linee tratteggiate sono i bordi del filtro.
+100 Hz, StyXmtr mostra in alto a sinistra una vista fine, alla stessa altezza
+e grande quanto gli strumenti a destra. Mostra la FI attorno al VFO, sopra come
+spettro e sotto come cascata. La linea rossa è il VFO, le linee tratteggiate sono i bordi del filtro.
 La larghezza dipende dal modo: ±0,5 kHz in CW, ±6,5 kHz in AM e FM, ±3 kHz
 negli altri. Un clic nella vista fine sintonizza lì con 10 Hz di precisione, e
 la rotella sopra continua a sintonizzare. Dieci secondi dopo l'ultimo passo di

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Feinansicht bündig mit den Instrumenten
+
+- **Was**: Die Feinansicht steht oben links bei y 18 und ist so groß wie der Instrumentenkasten rechts, ein Spiegelbild. Innen teilt sie Spektrum und Wasserfall wie das Bandscope. Vorher saß sie auf der Trennlinie, ein Viertel ins Spektrum und ein Viertel in den Wasserfall. Handbücher in sechs Sprachen, DESIGN.md K11d.
+- **Warum**: Wunsch des Nutzers, gleiche Höhe wie die Instrumente.
+
 ## 15.12.2026: Instrumente rechts im Spektrum, Feinansicht beim Abstimmen
 
 - **Was**: Bei eingeklappter Bedienspalte stehen die Instrumente oben rechts im Spektrum, 8 px vom rechten Rand (bisher oben links, x 34). Neu ist die Feinansicht (`FineTuneView`, DESIGN.md K11d): Wer mit dem Mausrad auf dem Bandscope in Schritten unter 100 Hz abstimmt, sieht links die ZF um den VFO, 220 px breit wie der Instrumentenkasten, von der Trennlinie aus ein Viertel des Spektrums nach oben und ein Viertel des Wasserfalls nach unten. Ausschnitt nach Betriebsart (CW ±0,5 kHz, AM/FM ±6,5 kHz, sonst ±3 kHz). Sie verschwindet 10 s nach dem letzten Abstimmschritt. Handbücher in sechs Sprachen.
