@@ -1497,6 +1497,8 @@ void TstApp::mainWindowDetailClickTunes() {
             (ifTrace = findItem(window->contentItem(), QStringLiteral("detailIfTrace"))) != nullptr, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(ifTrace->isVisible() && ifTrace->width() > 50, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
+        // The data may already be there (fine tuning view): wait for the layout of the halves.
+        QTRY_VERIFY_WITH_TIMEOUT(findItem(window->contentItem(), QStringLiteral("detailView"))->width() > 300, 3000);
         const double before = radio.frequencyHz();
         // Shown is the span of the span slider (at most what is delivered).
         QQuickItem* spanSlider = findItem(window->contentItem(), QStringLiteral("detailIfSpan"));
@@ -1564,6 +1566,8 @@ void TstApp::mainWindowFineTuneView() {
     QQuickItem* trace = findItem(window->contentItem(), QStringLiteral("fineTuneTrace"));
     QVERIFY(view && trace);
     QCOMPARE(view->parentItem(), static_cast<QQuickItem*>(waterfall));
+    // Earlier tests tuned in fine steps too (frequency display, arrow keys).
+    view->setProperty("active", false);
     QVERIFY(!view->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().isEmpty(), 2000);
     const int stepBefore = radio.stepHz();
