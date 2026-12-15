@@ -41,8 +41,10 @@ QString systemText();
 // The configuration file: where it is, whether it exists, whether it is readable.
 QString configText();
 // libiio: which version is loaded, what is attached via USB, and whether the address
-// probeUri answers (empty: no probe). Can take seconds - do not call from the
-// GUI thread.
+// probeUri answers (empty: no probe). If it answers, the whole device state
+// follows (IioBackend::stateLines), read through a connection of its own, so
+// that --diagnose also captures it while StyXmtr is connected. Can take
+// seconds - do not call from the GUI thread.
 QString deviceText(const std::string& probeUri, const std::string& libiioDir);
 // All keys of the settings, secrets hidden, long values shortened.
 QString settingsText(QSettings& settings);

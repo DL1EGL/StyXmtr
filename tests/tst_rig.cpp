@@ -459,6 +459,19 @@ private Q_SLOTS:
                  std::string("Pluto unter ip:<adresse> nicht erreichbar: Connection timed out"));
     }
 
+    // The device state in the error report: one line per value, tables cut
+    // to their first line, overlong values shortened.
+    void reportValueKeepsOneLine() {
+        using device::IioBackend;
+        QCOMPARE(IioBackend::reportValue("2400515000\n"), std::string("2400515000"));
+        QCOMPARE(IioBackend::reportValue("<gaintable AD9361 type=FULL>\n-3, 0x00\n-2, 0x01\n"),
+                 std::string("<gaintable AD9361 type=FULL> (3 Zeilen)"));
+        const std::string text = IioBackend::reportValue(std::string(250, 'x'));
+        QVERIFY2(text.rfind(std::string(200, 'x') + "…", 0) == 0, text.c_str());
+        QVERIFY2(text.find("(250 Zeichen)") != std::string::npos, text.c_str());
+        QCOMPARE(IioBackend::reportValue(""), std::string());
+    }
+
     void synthBackendPlacesTheCarrier() {
         // Without noise: a carrier 1 kHz above the LO rotates at 1 kHz.
         device::SynthSignal tone;

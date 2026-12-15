@@ -47,6 +47,18 @@ public:
     // network support. That is then added in plain words.
     static std::string openFailureText(const std::string& uri, int error, const std::string& libiioText);
 
+    // A value as one line of the error report: trailing white space removed,
+    // a multi-line table cut to its first line plus the line count, anything
+    // longer than 200 characters shortened.
+    static std::string reportValue(const std::string& raw);
+
+    // The whole device state for the error report, one line per value: every
+    // attribute of every device and channel, the debug attributes of the
+    // transceiver and its key registers (channel enables, GPO, TX attenuation,
+    // synthesizer lock). Only reads; two reports, one with TX silent and one
+    // with TX working, show the difference line by line.
+    std::vector<std::string> stateLines();
+
     std::vector<std::pair<std::string, std::string>> contextAttrs() override;
     std::vector<std::string> listDevices() override;
     std::string readAttr(const std::string& device, const std::string& attr, const std::string& channel = {},

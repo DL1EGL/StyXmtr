@@ -272,6 +272,11 @@ QString deviceText(const std::string& probeUri, const std::string& libiioDir) {
             out += QStringLiteral("  ") + QString::fromStdString(key) + QStringLiteral(" = ") +
                    QString::fromStdString(value) + QLatin1Char('\n');
         }
+        const std::vector<std::string> state = backend->stateLines();
+        out += QStringLiteral("Zustand des Pluto (nur gelesen, %1 Werte):\n").arg(state.size());
+        for (const std::string& entry : state) {
+            out += QStringLiteral("  ") + QString::fromStdString(entry) + QLatin1Char('\n');
+        }
         backend->close();
     } catch (const std::exception& error) {
         out += line(QStringLiteral("Probe"), target + QStringLiteral(": ") + QString::fromUtf8(error.what()));

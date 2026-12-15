@@ -4,6 +4,7 @@
 #include <array>
 #include <cctype>
 #include <cerrno>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -69,6 +70,18 @@ struct IioApi {
     void (*context_info_list_free)(void**) = nullptr;
     const char* (*context_info_get_description)(const void*) = nullptr;
     const char* (*context_info_get_uri)(const void*) = nullptr;
+    // Optional: walking all attributes, for the device state in the error report.
+    unsigned int (*device_get_attrs_count)(const void*) = nullptr;
+    const char* (*device_get_attr)(const void*, unsigned int) = nullptr;
+    unsigned int (*device_get_debug_attrs_count)(const void*) = nullptr;
+    const char* (*device_get_debug_attr)(const void*, unsigned int) = nullptr;
+    unsigned int (*device_get_channels_count)(const void*) = nullptr;
+    void* (*device_get_channel)(const void*, unsigned int) = nullptr;
+    const char* (*channel_get_id)(const void*) = nullptr;
+    const char* (*channel_get_name)(const void*) = nullptr;
+    bool (*channel_is_output)(const void*) = nullptr;
+    unsigned int (*channel_get_attrs_count)(const void*) = nullptr;
+    const char* (*channel_get_attr)(const void*, unsigned int) = nullptr;
 };
 
 namespace {
@@ -215,6 +228,17 @@ const IioApi* api(const std::string& dirHint, std::string* why) {
         bind(handle, table->context_info_list_free, "iio_context_info_list_free", optional);
         bind(handle, table->context_info_get_description, "iio_context_info_get_description", optional);
         bind(handle, table->context_info_get_uri, "iio_context_info_get_uri", optional);
+        bind(handle, table->device_get_attrs_count, "iio_device_get_attrs_count", optional);
+        bind(handle, table->device_get_attr, "iio_device_get_attr", optional);
+        bind(handle, table->device_get_debug_attrs_count, "iio_device_get_debug_attrs_count", optional);
+        bind(handle, table->device_get_debug_attr, "iio_device_get_debug_attr", optional);
+        bind(handle, table->device_get_channels_count, "iio_device_get_channels_count", optional);
+        bind(handle, table->device_get_channel, "iio_device_get_channel", optional);
+        bind(handle, table->channel_get_id, "iio_channel_get_id", optional);
+        bind(handle, table->channel_get_name, "iio_channel_get_name", optional);
+        bind(handle, table->channel_is_output, "iio_channel_is_output", optional);
+        bind(handle, table->channel_get_attrs_count, "iio_channel_get_attrs_count", optional);
+        bind(handle, table->channel_get_attr, "iio_channel_get_attr", optional);
     }
     loaded = std::move(table);
     return loaded.get();
@@ -433,6 +457,103 @@ void IioBackend::writeDebugAttr(const std::string& deviceName, const std::string
     if (got < 0) {
         throw DeviceError(deviceName + " Debug-Attribut '" + attr + "' = '" + value + "' abgelehnt: " + errorText(got));
     }
+}
+
+std::string IioBackend::reportValue(const std::string& raw) {
+    constexpr std::size_t kMaxChars = 200;
+    std::string text = raw;
+    while (!text.empty() && std::isspace(static_cast<unsigned char>(text.back()))) {
+        text.pop_back();
+    }
+    // Tables (gain table, FIR coefficients, calibration data) span many lines;
+    // their first line names them, the rest would bury the values that matter.
+    const std::size_t newline = text.find('\n');
+    std::string suffix;
+    if (newline != std::string::npos) {
+        const auto lines = static_cast<long>(std::count(text.begin(), text.end(), '\n')) + 1;
+        text.resize(newline);
+        suffix = " (" + std::to_string(lines) + " Zeilen)";
+    }
+    if (text.size() > kMaxChars) {
+        suffix = " (" + std::to_string(text.size()) + " Zeichen)" + suffix;
+        text.resize(kMaxChars);
+        text += "…";
+    }
+    return text + suffix;
+}
+
+std::vector<std::string> IioBackend::stateLines() {
+    std::vector<std::string> out;
+    if (context_ == nullptr) {
+        return out;
+    }
+    if (api_->device_get_attrs_count == nullptr || api_->device_get_attr == nullptr ||
+        api_->device_get_channels_count == nullptr || api_->device_get_channel == nullptr ||
+        api_->channel_get_id == nullptr || api_->channel_is_output == nullptr ||
+        api_->channel_get_attrs_count == nullptr || api_->channel_get_attr == nullptr) {
+        out.emplace_back("Diese libiio kann die Attribute nicht aufzählen.");
+        return out;
+    }
+    std::vector<char> buffer(16384);
+    const auto value = [&](long got) {
+        return got < 0 ? "nicht lesbar (" + errorText(got) + ")"
+                       : reportValue(std::string(buffer.data(), strnlen(buffer.data(), buffer.size())));
+    };
+    const unsigned int devices = api_->context_get_devices_count(context_);
+    for (unsigned int d = 0; d < devices; ++d) {
+        const void* dev = api_->context_get_device(context_, d);
+        const char* rawName = api_->device_get_name(dev);
+        const std::string name = rawName != nullptr ? rawName : api_->device_get_id(dev);
+        for (unsigned int a = 0; a < api_->device_get_attrs_count(dev); ++a) {
+            const char* attr = api_->device_get_attr(dev, a);
+            out.push_back(name + ": " + attr + " = " +
+                          value(api_->device_attr_read(dev, attr, buffer.data(), buffer.size())));
+        }
+        for (unsigned int c = 0; c < api_->device_get_channels_count(dev); ++c) {
+            const void* chn = api_->device_get_channel(dev, c);
+            const char* label = api_->channel_get_name != nullptr ? api_->channel_get_name(chn) : nullptr;
+            const std::string where = name + "/" + api_->channel_get_id(chn) + " (" +
+                                      (label != nullptr ? std::string(label) + ", " : std::string()) +
+                                      (api_->channel_is_output(chn) ? "out" : "in") + ")";
+            for (unsigned int a = 0; a < api_->channel_get_attrs_count(chn); ++a) {
+                const char* attr = api_->channel_get_attr(chn, a);
+                out.push_back(where + ": " + attr + " = " +
+                              value(api_->channel_attr_read(chn, attr, buffer.data(), buffer.size())));
+            }
+        }
+        // The debug attributes of the transceiver hold its device-tree setup
+        // (chip mode, 2r2t, ports). direct_reg_access only echoes the last
+        // register asked for; the registers follow below instead.
+        if (name == kPhy && api_->device_get_debug_attrs_count != nullptr && api_->device_get_debug_attr != nullptr) {
+            for (unsigned int a = 0; a < api_->device_get_debug_attrs_count(dev); ++a) {
+                const char* attr = api_->device_get_debug_attr(dev, a);
+                if (std::string_view(attr) == "direct_reg_access") {
+                    continue;
+                }
+                out.push_back(name + " (debug): " + attr + " = " +
+                              value(api_->device_debug_attr_read(dev, attr, buffer.data(), buffer.size())));
+            }
+        }
+    }
+    // Channel enables (0x002 TX, 0x003 RX), GPO (0x027), TX attenuation
+    // (0x073-0x076), synthesizer lock and calibration (RX 0x244/0x247, TX 0x284/0x287).
+    // Reading one register writes its address to direct_reg_access first; a
+    // program connected at the same time only reads registers while connecting.
+    const auto hex = [](int number, std::size_t width) {
+        char digits[16] = {};
+        const auto end = std::to_chars(digits, digits + sizeof digits, number, 16).ptr;
+        std::string text(digits, end);
+        return "0x" + std::string(text.size() < width ? width - text.size() : 0, '0') + text;
+    };
+    for (const int address : {0x002, 0x003, 0x027, 0x057, 0x073, 0x074, 0x075, 0x076, 0x244, 0x247, 0x284, 0x287}) {
+        const std::string label = hex(address, 3);
+        try {
+            out.push_back(kPhy + " Register " + label + " = " + hex(readRegister(address), 2));
+        } catch (const DeviceError& error) {
+            out.push_back(kPhy + " Register " + label + " nicht lesbar: " + error.what());
+        }
+    }
+    return out;
 }
 
 void IioBackend::startRx(const StreamPlan& plan) {
