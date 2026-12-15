@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Feinansicht mit halber Spanne
+
+- **Was**: Die Feinansicht zeigt nur noch die halbe Breite der Betriebsart: in SSB, Daten und RADE ±1,5 statt ±3 kHz, in CW ±0,25 statt ±0,5 kHz, in AM und FM ±3,25 statt ±6,5 kHz. Handbücher in sechs Sprachen, DESIGN.md K11d.
+- **Warum**: Wunsch des Nutzers. Beim Feinabstimmen zählt die Umgebung direkt am VFO, die schmalere Spanne zeigt sie größer.
+
 ## 15.12.2026: Feinansicht und Instrumente 240 px breit
 
 - **Was**: Feinansicht und Instrumentenfenster im Bandscope sind jetzt 240 statt 220 px breit. Beide wachsen nach innen: Die Feinansicht bleibt bei x 34, die Instrumente bleiben 8 px vom rechten Rand. DESIGN.md K11c und K11d.

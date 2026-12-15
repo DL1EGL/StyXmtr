@@ -18,15 +18,15 @@ Rectangle {
     property int hideMs: 10000
     property bool active: false
     readonly property bool usable: radio.connected && radio.mode !== "WFM"
-    // Half width around the VFO per mode: CW ±0.5 kHz, AM and FM ±6.5 kHz, the
-    // others (SSB, data, RADE) ±3 kHz, so that the filter fits.
+    // Half width around the VFO per mode, half the width of the mode: CW ±0.25 kHz,
+    // AM and FM ±3.25 kHz, the others (SSB, data, RADE) ±1.5 kHz.
     readonly property real wantedHz: {
         const mode = radio.mode || ""
         if (mode.startsWith("CW"))
-            return 500
+            return 250
         if (mode === "AM" || mode === "FM" || mode === "NFM")
-            return 6500
-        return 3000
+            return 3250
+        return 1500
     }
     readonly property var detail: radio.detailView || ({})
     // What arrives (an open detail view keeps its own span) and the part shown.

@@ -802,7 +802,7 @@ Si vous accordez par pas de 100 Hz ou plus fins, StyXmtr affiche en haut à gauc
 taille que les instruments à droite. Elle montre la FI autour du VFO, en haut
 le spectre et en bas la cascade, moitié-moitié. La
 ligne rouge est le VFO, les lignes pointillées sont les bords du filtre. La
-largeur dépend du mode : ±0,5 kHz en CW, ±6,5 kHz en AM et FM, ±3 kHz pour les
+largeur dépend du mode : ±0,25 kHz en CW, ±3,25 kHz en AM et FM, ±1,5 kHz pour les
 autres. Un clic dans la vue fine accorde à cet endroit à 10 Hz près, et la
 molette au-dessus continue d'accorder. Dix secondes après le dernier pas
 d'accord, elle disparaît d'elle-même. Peu importe avec quoi vous accordez :

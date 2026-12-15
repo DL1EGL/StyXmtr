@@ -1498,6 +1498,8 @@ void TstApp::mainWindowDetailClickTunes() {
             (ifTrace = findItem(window->contentItem(), QStringLiteral("detailIfTrace"))) != nullptr, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(ifTrace->isVisible() && ifTrace->width() > 50, 3000);
         QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
+        // Data of the fine tuning view (narrower) may still be there: wait for the detail view's own.
+        QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= 6000.0, 5000);
         // The data may already be there (fine tuning view): wait for the layout of the halves.
         QTRY_VERIFY_WITH_TIMEOUT(findItem(window->contentItem(), QStringLiteral("detailView"))->width() > 300, 3000);
         const double before = radio.frequencyHz();
@@ -1613,7 +1615,7 @@ void TstApp::mainWindowFineTuneView() {
     // Section by mode: ±3 kHz in SSB, ±0.5 kHz in CW.
     const QString mode = radio.mode();
     const double wanted = view->property("wantedHz").toDouble();
-    QCOMPARE(wanted, mode.startsWith(QStringLiteral("CW")) ? 500.0 : 3000.0);
+    QCOMPARE(wanted, mode.startsWith(QStringLiteral("CW")) ? 250.0 : 1500.0);
     const double dataSpan = radio.detailView().value(QStringLiteral("if_span_hz")).toDouble();
     QVERIFY(dataSpan > 0);
     QCOMPARE(trace->property("viewFrom").toDouble(), 0.5 - std::min(dataSpan, wanted) / (2 * dataSpan));

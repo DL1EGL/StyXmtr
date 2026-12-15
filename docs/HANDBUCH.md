@@ -778,7 +778,7 @@ Stimmen Sie in Schritten von 100 Hz oder feiner ab, blendet StyXmtr oben links e
 wie die Instrumente rechts. Sie zeigt die ZF rund um den VFO, oben als
 Spektrum, unten als Wasserfall, je zur Hälfte. Die rote Linie ist der VFO, die gestrichelten Linien sind die
 Filterkanten. Wie breit der Ausschnitt ist, hängt von der Betriebsart ab: in
-CW ±0,5 kHz, in AM und FM ±6,5 kHz, sonst ±3 kHz. Ein Klick in die Feinansicht
+CW ±0,25 kHz, in AM und FM ±3,25 kHz, sonst ±1,5 kHz. Ein Klick in die Feinansicht
 stimmt auf 10 Hz genau dorthin ab, das Mausrad darüber stimmt weiter. Zehn
 Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
 Dabei ist egal, womit Sie abstimmen: Mausrad auf dem Bandscope, große
