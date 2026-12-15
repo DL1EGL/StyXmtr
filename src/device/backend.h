@@ -8,6 +8,7 @@
 #include <complex>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -167,6 +168,11 @@ public:
 protected:
     int rxPort_ = 0;
     int txPort_ = 0;
+
+private:
+    // readRegister writes the address and then reads the value through the same
+    // debug attribute; two threads in between would read each other's register.
+    std::mutex registerMutex_;
 };
 
 // How many samples a block should have so that it lasts `seconds`;

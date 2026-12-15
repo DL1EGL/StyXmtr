@@ -191,8 +191,12 @@ std::optional<bool> Backend::externalReference() {
 int Backend::readRegister(int address, const std::string& device) {
     char hex[32];
     std::snprintf(hex, sizeof hex, "0x%x", address);
-    writeDebugAttr(device, "direct_reg_access", hex);
-    std::string raw = readDebugAttr(device, "direct_reg_access");
+    std::string raw;
+    {
+        std::lock_guard lock(registerMutex_);
+        writeDebugAttr(device, "direct_reg_access", hex);
+        raw = readDebugAttr(device, "direct_reg_access");
+    }
     try {
         return static_cast<int>(std::stol(raw, nullptr, 0));
     } catch (const std::exception&) {

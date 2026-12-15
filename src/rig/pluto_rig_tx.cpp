@@ -6,8 +6,11 @@
 // a keyed carrier there with hang time (semi break-in).
 #include "rig/pluto_rig.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <thread>
 
 #include "core/numtext.h"
 #include "core/qo100.h"
@@ -354,6 +357,9 @@ void PlutoRig::txLoop() {
             while (txPushWanted_ > 0 && !stopping_) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
             }
+            if (block) {
+                countTxLevel(*block);
+            }
             std::lock_guard push(txPushMutex_);
             backend_->writeTx(block ? *block : silence);
             ++txWrites_;
@@ -608,6 +614,10 @@ void PlutoRig::pttLoop() {
                     std::lock_guard stream(txStreamMutex_);
                     txchain_->key(false);
                 } else {
+                    {
+                        std::lock_guard level(txLevelMutex_);
+                        txLevel_ = TxLevel();
+                    }
                     txOn_ = true;
                     txMuted_ = true;
                     applyOutput();
@@ -615,6 +625,8 @@ void PlutoRig::pttLoop() {
             }
             if (released) {
                 guard_->keyOff();
+            } else {
+                pttDiagnose();
             }
         } catch (const std::exception& error) {
             // A refused keying is not a broken-off reception.
@@ -643,6 +655,7 @@ void PlutoRig::pttLoop() {
 
 // "Off": always, even without an open transmit branch.
 void PlutoRig::pttOff() {
+    const bool wasOn = txOn_;
     {
         std::lock_guard lock(pttMutex_);
         pttWanted_ = false;
@@ -686,6 +699,82 @@ void PlutoRig::pttOff() {
             throw rigError(std::string("Senden liess sich nicht abschalten: ") + error.what());
         }
     }
+    if (wasOn) {
+        log::info(log::kRig, "PTT-Bilanz: " + txLevelText());
+    }
+}
+
+// -- PTT diagnosis ---------------------------------------------------------------------
+// TX silent after a restart (Hans DL2MDQ, December 2026): the Pluto state and the log
+// look the same whether the carrier goes out or not. These lines show where the
+// signal gets lost: no level in the blocks (program), the DAC core of the FPGA not on
+// DMA or reporting a fault, or neither (behind the DAC).
+
+void PlutoRig::countTxLevel(const dsp::CVec& block) {
+    double sum = 0.0;
+    double peak = 0.0;
+    for (const dsp::cf& value : block) {
+        const double power = double(std::norm(value));
+        sum += power;
+        peak = std::max(peak, power);
+    }
+    std::lock_guard lock(txLevelMutex_);
+    ++txLevel_.blocks;
+    if (peak == 0.0) {
+        ++txLevel_.silent;
+    }
+    txLevel_.samples += block.size();
+    txLevel_.sumSquares += sum;
+    txLevel_.peak = std::max(txLevel_.peak, peak);
+}
+
+std::string PlutoRig::txLevelText() {
+    TxLevel level;
+    {
+        std::lock_guard lock(txLevelMutex_);
+        level = txLevel_;
+    }
+    const auto dbfs = [](double power) {
+        return power > 0.0 ? numtext::fixed(10.0 * std::log10(power), 1) + " dBFS" : std::string("nichts");
+    };
+    const double mean = level.samples > 0 ? level.sumSquares / double(level.samples) : 0.0;
+    return std::to_string(level.blocks) + " Blöcke gesendet, " + std::to_string(level.silent) +
+           " davon ganz still, Pegel im Mittel " + dbfs(mean) + ", Spitze " + dbfs(level.peak);
+}
+
+// Once per over, shortly after keying, from the PTT thread and without any lock held.
+void PlutoRig::pttDiagnose() {
+    constexpr auto kDelay = std::chrono::milliseconds(400);
+    const auto until = std::chrono::steady_clock::now() + kDelay;
+    while (std::chrono::steady_clock::now() < until) {
+        if (!txOn_ || stopping_) {
+            return;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    if (!txOn_ || stopping_ || !backend_) {
+        return;
+    }
+    const auto reg = [this](int address, const std::string& device) {
+        char text[40];
+        try {
+            std::snprintf(text, sizeof text, "0x%04x=0x%02x", address, backend_->readRegister(address, device));
+        } catch (const std::exception&) {
+            std::snprintf(text, sizeof text, "0x%04x=?", address);
+        }
+        return std::string(text);
+    };
+    std::string loDown = "?";
+    try {
+        loDown = backend_->txLoPowerdown() ? "1" : "0";
+    } catch (const std::exception&) {
+    }
+    // DAC core (axi_dac): 0x0418/0x0458 data source of TX1 I/Q (0 = DDS, 2 = DMA),
+    // 0x005c and 0x0088 status. AD9361: 0x0284/0x0287 TX synthesizer.
+    log::info(log::kRig, "PTT-Diagnose nach 0,4 s: DAC " + reg(0x0418, device::kTxDev) + " " +
+                             reg(0x0458, device::kTxDev) + " " + reg(0x005c, device::kTxDev) + " " +
+                             reg(0x0088, device::kTxDev) + ", Synthesizer " + reg(0x0284, device::kPhy) + " " +
+                             reg(0x0287, device::kPhy) + ", TX-LO aus=" + loDown + ", " + txLevelText());
 }
 
 // CW: if the carrier is still on when the PTT drops (TX Tune, a

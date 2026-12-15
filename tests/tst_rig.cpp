@@ -11,6 +11,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
 #include <filesystem>
 #include <functional>
@@ -26,6 +27,7 @@
 #include "dsp/pskcal.h"
 #include "core/config.h"
 #include "core/qo100.h"
+#include "base/log.h"
 #include "device/iio_backend.h"
 #include "device/synth_backend.h"
 #include "iq/measure.h"
@@ -973,6 +975,16 @@ private Q_SLOTS:
         QVERIFY(!f.rig->transmitting());
         QVERIFY(!call(*f.rig, "tx_settings").get("tx_tune").asBool());
 
+        // PTT diagnosis: one line shortly after keying, one balance at release.
+        std::mutex linesMutex;
+        std::vector<std::string> lines;
+        const int sink = log::addSink([&](int, const std::string&, const std::string& text) {
+            if (text.rfind("PTT-", 0) == 0) {
+                std::lock_guard lock(linesMutex);
+                lines.push_back(text);
+            }
+        });
+
         // 20 kHz higher the channel is free: after listening, the tone goes out 1 kHz above the display.
         const double dial = kDial + 20'000.0;
         call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
@@ -1023,6 +1035,18 @@ private Q_SLOTS:
         QVERIFY(f.rig->transmitting());
         call(*f.rig, "set_ptt", {Value::boolean(false)});
         QVERIFY(!f.rig->transmitting());
+        log::removeSink(sink);
+        {
+            std::lock_guard lock(linesMutex);
+            const auto has = [&](const std::string& part) {
+                return std::any_of(lines.begin(), lines.end(),
+                                   [&](const std::string& line) { return line.find(part) != std::string::npos; });
+            };
+            QVERIFY2(has("PTT-Diagnose nach 0,4 s: DAC 0x0418="), lines.empty() ? "" : lines.front().c_str());
+            QVERIFY(has("Synthesizer 0x0284="));
+            QVERIFY(has("PTT-Bilanz: "));
+            QVERIFY(has(" dBFS, Spitze "));
+        }
         // While tune is still listening, the PTT aborts the listening.
         call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kDial))});
         call(*f.rig, "set_tx", {Value::string("tx_tune"), Value::boolean(true)});

@@ -583,6 +583,20 @@ private:
     std::shared_ptr<dsp::RogerTone> roger_;
     std::atomic<bool> txOn_{false};   // _tx_an: keyed, the chain is being fed
     std::atomic<std::uint64_t> txWrites_{0}; // blocks to the Pluto, counted by the TX thread
+    // Level of the keyed blocks of the current over, for the PTT diagnosis
+    // (TX silent after a restart, Hans DL2MDQ, December 2026).
+    struct TxLevel {
+        std::uint64_t blocks = 0;
+        std::uint64_t silent = 0;
+        std::uint64_t samples = 0;
+        double sumSquares = 0.0;
+        double peak = 0.0;
+    };
+    std::mutex txLevelMutex_;
+    TxLevel txLevel_;
+    void countTxLevel(const dsp::CVec& block);
+    std::string txLevelText();
+    void pttDiagnose();
     // Simplex tail: until when reception stays paused after release (under mutex_),
     // and the fraction of an audio sample still missing while paused (DSP thread).
     std::chrono::steady_clock::time_point simplexHoldUntil_{};
