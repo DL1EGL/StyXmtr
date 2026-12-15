@@ -10,6 +10,7 @@
 #include <cmath>
 #include <filesystem>
 
+#include "app/settings_file.h"
 #include "core/config.h"
 #include "base/log.h"
 
@@ -102,9 +103,19 @@ QString presetKey(const QString& name) {
     return key;
 }
 
+// The recordings live next to StyXmtr.ini, in ~/StyXmtr/voicekeyer. Before, they
+// lay next to the rig configuration (~/.plutotrx/voicekeyer/StyxMTR, or
+// ~/LogRunner/plutotrx/voicekeyer/StyxMTR). As long as the new folder does not
+// exist, the old files are copied over; the old folder stays as it is.
 std::filesystem::path keyerFolder() {
-    return std::filesystem::path(QString::fromStdString(core::configDir()).toStdWString()) / "voicekeyer" /
-           "StyxMTR"; // folder name stays: the recordings live there
+    const std::filesystem::path folder(voiceKeyerFolder().toStdWString());
+    const std::filesystem::path old = std::filesystem::path(QString::fromStdString(core::configDir()).toStdWString()) /
+                                      "voicekeyer" / "StyxMTR";
+    if (const int copied = VoiceKeyer::takeOver(old, folder); copied >= 0) {
+        log::info(kLog, "Voice-Keyer: " + std::to_string(copied) + " Dateien aus " +
+                            QString::fromStdWString(old.wstring()).toStdString() + " übernommen");
+    }
+    return folder;
 }
 
 } // namespace

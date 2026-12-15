@@ -32,6 +32,10 @@ QString settingsFolder() {
     return QDir(settingsBase()).filePath(kName);
 }
 
+QString voiceKeyerFolder() {
+    return QDir(settingsFolder()).filePath(QStringLiteral("voicekeyer"));
+}
+
 bool isNewInstall(const QSettings& file) {
     const QStringList keys = file.allKeys();
     return std::all_of(keys.begin(), keys.end(),

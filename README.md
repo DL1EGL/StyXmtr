@@ -111,6 +111,7 @@ The full list of options is at the top of `src/app/main.cpp` and `src/app/servic
 Where things are stored:
 
 - The settings of the user interface: `~/StyXmtr/StyXmtr.ini` on all three systems (`STYXMTR_HOME` points elsewhere).
+- The voice keyer's recordings: `~/StyXmtr/voicekeyer/m1.wav` … `m8.wav` (WAV, PCM, mono, 16 bit, 16 kHz). Recordings from the old place next to the rig configuration (`voicekeyer/StyxMTR`) are copied over once, as long as the new folder does not exist.
 - The rig configuration: `~/.plutotrx/config.json`, or `~/LogRunner/plutotrx/AdalmPluto.json` if only that one exists (`PLUTOTRX_CONFIG` points elsewhere). It is only read.
 - The service: its key (`schluessel.txt`) and log (`dienst.log`) in `~/LogRunner/pluto-service/` (`LOGRUNNER_HOME` points elsewhere). The key is created on the first start; a client needs the same key, for example with `--token-file`.
 

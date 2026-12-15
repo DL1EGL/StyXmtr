@@ -38,8 +38,7 @@ void TstApp::micEqReachesTheRig() {
     };
     // The same tone as a voice keyer recording (memory 3): playback must run through the
     // same chain as the microphone.
-    const auto folder = std::filesystem::path(
-        QDir(configDir_.path()).filePath(QStringLiteral("voicekeyer/StyxMTR")).toStdWString());
+    const auto folder = std::filesystem::path(app::voiceKeyerFolder().toStdWString());
     std::vector<std::int16_t> recording(3 * 16000);
     for (std::size_t i = 0; i < recording.size(); ++i) {
         recording[i] = tone(i);

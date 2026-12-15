@@ -182,6 +182,45 @@ void TstApp::voiceKeyerRecordsAndSends() {
     QVERIFY(stored.has_value());
     QCOMPARE(stored->size(), std::size_t(9600));
     QVERIFY(std::equal(tone.begin(), tone.end(), stored->begin()));
+    // A file in another format (here 48 kHz stereo) is empty in the list and when playing.
+    {
+        std::string foreign = "RIFF";
+        const auto put = [&foreign](std::uint32_t v, int bytes) {
+            for (int i = 0; i < bytes; ++i) {
+                foreign += char((v >> (8 * i)) & 0xff);
+            }
+        };
+        put(36 + 4000, 4);
+        foreign += "WAVEfmt ";
+        put(16, 4);
+        put(1, 2);
+        put(2, 2);
+        put(48'000, 4);
+        put(48'000 * 4, 4);
+        put(4, 2);
+        put(16, 2);
+        foreign += "data";
+        put(4000, 4);
+        foreign.append(4000, '\0');
+        QFile file(dir.filePath(QStringLiteral("m4.wav")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(foreign.data(), qint64(foreign.size()));
+    }
+    QVERIFY(!keyer.state().slots[3].filled);
+    QCOMPARE(keyer.state().slots[3].seconds, 0.0);
+    QVERIFY(!keyer.play(4).empty());
+    // Taking over the old folder: once, only as long as the new one does not exist,
+    // and the old one stays.
+    {
+        QTemporaryDir other;
+        const std::filesystem::path from(dir.path().toStdWString());
+        const std::filesystem::path to = std::filesystem::path(other.path().toStdWString()) / "voicekeyer";
+        QCOMPARE(app::VoiceKeyer::takeOver(from, to), 2); // m1.wav, m4.wav
+        QVERIFY(app::VoiceKeyer::readWav(to / "m1.wav") == stored);
+        QVERIFY(std::filesystem::exists(from / "m1.wav"));
+        QCOMPARE(app::VoiceKeyer::takeOver(from, to), -1);
+        QCOMPARE(app::VoiceKeyer::takeOver(from / "missing", to / "elsewhere"), -1);
+    }
     // An empty memory and another memory while transmitting are rejected.
     QVERIFY(!keyer.play(3).empty());
     QVERIFY(keyer.play(1).empty());
@@ -250,8 +289,7 @@ void TstApp::transmitPanelSendsOnlyWhenAllowed() {
         QVERIFY(radio.transmit()->note().contains(QStringLiteral("--allow-tx")));
         radio.close();
     }
-    const auto folder = std::filesystem::path(
-        QDir(configDir_.path()).filePath(QStringLiteral("voicekeyer/StyxMTR")).toStdWString());
+    const auto folder = std::filesystem::path(app::voiceKeyerFolder().toStdWString());
     std::vector<std::int16_t> speech(16'000); // 1 s of tone as recording
     for (std::size_t i = 0; i < speech.size(); ++i) {
         speech[i] = std::int16_t(12'000.0 * std::sin(2.0 * std::numbers::pi * 1'000.0 * double(i) / 16'000.0));

@@ -1149,6 +1149,17 @@ los mismos ajustes que su voz. Así, si más adelante cambia el ecualizador,
 también las grabaciones guardadas suenan distinto, sin que tenga que volver a
 grabarlas.
 
+Las grabaciones se guardan como `m1.wav` a `m8.wav` en la carpeta
+`voicekeyer` junto a `StyXmtr.ini`, es decir, en `~/StyXmtr/voicekeyer`, en
+Windows `C:\Users\<nombre>\StyXmtr\voicekeyer`. Si ya grabó con una versión
+anterior, StyXmtr copia esas grabaciones allí una vez, en el primer arranque.
+La carpeta antigua queda tal como está.
+
+Cada grabación es un archivo WAV: PCM, mono, 16 bits, 16 kHz. En este formato
+también puede poner en la carpeta anuncios propios, por ejemplo de un editor de
+audio, con el nombre de la memoria, es decir, `m3.wav` para M3. Un archivo en
+otro formato StyXmtr lo muestra como memoria vacía y no lo reproduce.
+
 ### 7.6 Sección FreeDV: RADE
 
 RADE es la voz digital de FreeDV. Una red neuronal empaqueta su voz en una

@@ -1181,6 +1181,18 @@ du microphone et passe par les mêmes réglages que votre voix. Si vous modifiez
 plus tard l'égaliseur, les enregistrements mémorisés sonnent donc aussi
 différemment, sans que vous ayez à les refaire.
 
+Les enregistrements sont stockés sous `m1.wav` à `m8.wav` dans le dossier
+`voicekeyer` à côté de `StyXmtr.ini`, c'est-à-dire `~/StyXmtr/voicekeyer`,
+sous Windows `C:\Users\<nom>\StyXmtr\voicekeyer`. Si vous avez déjà
+enregistré avec une version antérieure, StyXmtr y copie ces enregistrements
+une fois, au premier démarrage. L'ancien dossier reste tel quel.
+
+Chaque enregistrement est un fichier WAV : PCM, mono, 16 bits, 16 kHz. Dans ce
+format, vous pouvez aussi déposer vos propres annonces dans le dossier, par
+exemple depuis un éditeur audio, sous le nom de la mémoire, donc `m3.wav` pour
+M3. StyXmtr affiche un fichier dans un autre format comme une mémoire vide et ne
+le joue pas.
+
 ### 7.6 Section FreeDV : RADE
 
 RADE est la voix numérique de FreeDV. Un réseau de neurones emballe votre voix

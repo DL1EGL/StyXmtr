@@ -34,6 +34,52 @@ std::uint16_t get16(const std::string& s, std::size_t at) {
     return std::uint16_t(static_cast<unsigned char>(s[at]) | (static_cast<unsigned char>(s[at + 1]) << 8));
 }
 
+// Where the samples of a WAV file in the voice keyer's format (PCM, mono, 16 bit,
+// 16 kHz) start and how many bytes they are; nullopt for any other file. Reads
+// only the chunk headers, not the samples.
+struct WavData {
+    std::streamoff offset = 0;
+    std::uint32_t bytes = 0;
+};
+
+std::optional<WavData> findWavData(std::ifstream& file) {
+    std::string head(12, '\0');
+    if (!file.read(head.data(), 12) || head.compare(0, 4, "RIFF") != 0 || head.compare(8, 4, "WAVE") != 0) {
+        return std::nullopt;
+    }
+    file.seekg(0, std::ios::end);
+    const std::streamoff total = file.tellg();
+    std::streamoff at = 12;
+    bool formatOk = false;
+    while (at + 8 <= total) {
+        std::string chunk(8, '\0');
+        file.seekg(at);
+        if (!file.read(chunk.data(), 8)) {
+            return std::nullopt;
+        }
+        const std::uint32_t size = get32(chunk, 4);
+        const std::streamoff body = at + 8;
+        if (body + std::streamoff(size) > total) {
+            return std::nullopt;
+        }
+        if (chunk.compare(0, 4, "fmt ") == 0 && size >= 16) {
+            std::string fmt(16, '\0');
+            if (!file.read(fmt.data(), 16)) {
+                return std::nullopt;
+            }
+            formatOk = get16(fmt, 0) == 1 && get16(fmt, 2) == 1 && get32(fmt, 4) == VoiceKeyer::kRateHz &&
+                       get16(fmt, 14) == 16;
+        } else if (chunk.compare(0, 4, "data") == 0) {
+            if (!formatOk) {
+                return std::nullopt;
+            }
+            return WavData{body, size};
+        }
+        at = body + std::streamoff(size) + std::streamoff(size & 1);
+    }
+    return std::nullopt;
+}
+
 QString qpath(const std::filesystem::path& p) {
     return QString::fromStdWString(p.wstring());
 }
@@ -79,33 +125,46 @@ std::optional<std::vector<std::int16_t>> VoiceKeyer::readWav(const std::filesyst
     if (!file) {
         return std::nullopt;
     }
-    const std::string s((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    if (s.size() < 12 || s.compare(0, 4, "RIFF") != 0 || s.compare(8, 4, "WAVE") != 0) {
+    const auto data = findWavData(file);
+    if (!data) {
         return std::nullopt;
     }
-    std::size_t at = 12;
-    bool formatOk = false;
-    while (at + 8 <= s.size()) {
-        const std::string id = s.substr(at, 4);
-        const std::uint32_t size = get32(s, at + 4);
-        const std::size_t body = at + 8;
-        if (body + size > s.size()) {
-            return std::nullopt;
-        }
-        if (id == "fmt " && size >= 16) {
-            formatOk = get16(s, body) == 1 && get16(s, body + 2) == 1 && get32(s, body + 4) == kRateHz &&
-                       get16(s, body + 14) == 16;
-        } else if (id == "data") {
-            if (!formatOk) {
-                return std::nullopt;
-            }
-            std::vector<std::int16_t> out(size / 2);
-            std::memcpy(out.data(), s.data() + body, out.size() * 2);
-            return out;
-        }
-        at = body + size + (size & 1);
+    std::vector<std::int16_t> out(data->bytes / 2);
+    file.seekg(data->offset);
+    if (!file.read(reinterpret_cast<char*>(out.data()), std::streamsize(out.size() * 2))) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    return out;
+}
+
+std::optional<std::size_t> VoiceKeyer::wavSamples(const std::filesystem::path& path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file) {
+        return std::nullopt;
+    }
+    const auto data = findWavData(file);
+    if (!data) {
+        return std::nullopt;
+    }
+    return std::size_t(data->bytes / 2);
+}
+
+int VoiceKeyer::takeOver(const std::filesystem::path& from, const std::filesystem::path& to) {
+    std::error_code ec;
+    if (std::filesystem::exists(to, ec) || !std::filesystem::is_directory(from, ec)) {
+        return -1;
+    }
+    std::filesystem::create_directories(to, ec);
+    int copied = 0;
+    for (const auto& entry : std::filesystem::directory_iterator(from, ec)) {
+        std::error_code one;
+        if (entry.is_regular_file(one) &&
+            std::filesystem::copy_file(entry.path(), to / entry.path().filename(),
+                                       std::filesystem::copy_options::skip_existing, one)) {
+            ++copied;
+        }
+    }
+    return copied;
 }
 
 void VoiceKeyer::loadOptions() {
@@ -137,10 +196,10 @@ VoiceKeyer::State VoiceKeyer::state() const {
     for (int slot = 1; slot <= kSlots; ++slot) {
         SlotInfo info;
         info.slot = slot;
-        std::error_code ec;
-        const auto size = std::filesystem::file_size(slotPath(slot), ec);
-        info.filled = !ec && size > 44;
-        info.seconds = info.filled ? double(size - 44) / 2.0 / kRateHz : 0.0;
+        // A file in another format counts as empty, as when playing it.
+        const auto samples = wavSamples(slotPath(slot));
+        info.filled = samples && *samples > 0;
+        info.seconds = info.filled ? double(*samples) / kRateHz : 0.0;
         s.slots.push_back(info);
     }
     s.recording = recording_;

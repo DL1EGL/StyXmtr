@@ -13,6 +13,10 @@ namespace styxmtr::app {
 // The folder of the file: ~/StyXmtr, or $STYXMTR_HOME/StyXmtr (tests, test runs).
 QString settingsFolder();
 
+// The voice keyer's recordings m1.wav ... m8.wav and its settings.json:
+// <settingsFolder()>/voicekeyer.
+QString voiceKeyerFolder();
+
 // Before the first QSettings: set names, format and location. After that every
 // QSettings() (also Settings {} in QML) writes to the file.
 void useSettingsFile();

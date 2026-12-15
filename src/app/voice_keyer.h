@@ -10,8 +10,8 @@
 //   pause, the rig receives.
 // * Also aborted by own keying (PTT, VOX) - the transmit section handles that.
 //
-// The files live as with LogRunner: <configuration>/voicekeyer/<device>/
-// m1.wav to m8.wav (16 kHz, 16 bit, mono), plus settings.json.
+// The files live in ~/StyXmtr/voicekeyer: m1.wav to m8.wav (WAV, PCM, mono,
+// 16 bit, 16 kHz), plus settings.json. A file in another format counts as empty.
 #pragma once
 
 #include <cstdint>
@@ -52,7 +52,7 @@ public:
         std::string note;  // last message (e.g. rejected)
     };
 
-    // `folder`: <configuration>/voicekeyer/<device>
+    // `folder`: ~/StyXmtr/voicekeyer
     explicit VoiceKeyer(std::filesystem::path folder);
 
     State state() const;
@@ -72,6 +72,12 @@ public:
 
     static bool writeWav(const std::filesystem::path& path, const std::vector<std::int16_t>& samples);
     static std::optional<std::vector<std::int16_t>> readWav(const std::filesystem::path& path);
+    // The number of samples of a file in the voice keyer's format, without reading
+    // them; nullopt for a missing file or any other format.
+    static std::optional<std::size_t> wavSamples(const std::filesystem::path& path);
+    // Copies the files of an old folder into `to`, as long as `to` does not exist yet.
+    // Returns how many, or -1 if there was nothing to take over. `from` stays as it is.
+    static int takeOver(const std::filesystem::path& from, const std::filesystem::path& to);
 
 private:
     std::filesystem::path slotPath(int slot) const;

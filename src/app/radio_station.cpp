@@ -81,8 +81,7 @@ QVariantMap Radio::aboutFacts() const {
     out.insert(QStringLiteral("data_dir"), QDir::toNativeSeparators(data));
     out.insert(QStringLiteral("mmbeacon_dir"),
                QDir::toNativeSeparators(QString::fromStdString(service::multimediaDir())));
-    out.insert(QStringLiteral("voicekeyer_dir"),
-               QDir::toNativeSeparators(QDir(data).filePath(QStringLiteral("voicekeyer/StyxMTR"))));
+    out.insert(QStringLiteral("voicekeyer_dir"), QDir::toNativeSeparators(voiceKeyerFolder()));
     out.insert(QStringLiteral("settings"), QDir::toNativeSeparators(QSettings().fileName()));
     out.insert(QStringLiteral("uri"), uri());
     out.insert(QStringLiteral("describe"), describe_);

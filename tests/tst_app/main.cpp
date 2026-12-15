@@ -29,10 +29,11 @@ void TstApp::initTestCase() {
     QSettings().setValue(QStringLiteral("setup/first_run_defaults"), true);
     // Do not touch a real MX Console: it may be operating a running StyXmtr right now.
     qputenv("STYXMTR_NO_CONSOLE", "1");
-    // The voice keyer stores next to the configuration - in the test in a folder of its
-    // own, never in the user's.
+    // The voice keyer stores in ~/StyXmtr/voicekeyer and takes over old recordings from
+    // next to the configuration - in the test both in a folder of its own, never in the user's.
     QVERIFY(configDir_.isValid());
     qputenv("PLUTOTRX_CONFIG", QDir(configDir_.path()).filePath(QStringLiteral("config.json")).toLocal8Bit());
+    qputenv("STYXMTR_HOME", configDir_.path().toLocal8Bit());
     // Own colour schemes likewise: never the user's folder.
     app::ScopeSchemes::instance()->setFolder(QDir(configDir_.path()).filePath(QStringLiteral("ColorSchemes")));
 }

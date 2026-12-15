@@ -1148,6 +1148,17 @@ des Mikrofons und läuft durch dieselben Einstellungen wie Ihre Stimme. Ändern
 Sie also später den Equalizer, klingen auch die gespeicherten Aufnahmen
 anders, ohne dass Sie sie neu aufnehmen müssen.
 
+Die Aufnahmen liegen als `m1.wav` bis `m8.wav` im Ordner `voicekeyer` neben
+der `StyXmtr.ini`, also in `~/StyXmtr/voicekeyer`, unter Windows
+`C:\Users\<Name>\StyXmtr\voicekeyer`. Haben Sie schon mit einer älteren
+Fassung aufgenommen, holt StyXmtr diese Aufnahmen beim ersten Start einmal
+dorthin. Der alte Ordner bleibt unverändert.
+
+Jede Aufnahme ist eine WAV-Datei: PCM, Mono, 16 Bit, 16 kHz. In diesem Format
+können Sie auch eigene Ansagen in den Ordner legen, etwa aus einem
+Audioeditor, unter dem Namen des Speichers, also `m3.wav` für M3. Eine Datei in
+einem anderen Format zeigt StyXmtr als leeren Speicher an und spielt sie nicht ab.
+
 ### 7.6 Bereich FreeDV: RADE
 
 RADE ist die digitale Sprache von FreeDV. Ein neuronales Netz verpackt Ihre
