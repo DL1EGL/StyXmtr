@@ -367,6 +367,41 @@ struct Fixture {
     }
 };
 
+// The last TX block that carries the fed tone all through. Under load the thread
+// feeding the audio may lag a moment: the last block is then the residue of
+// silence (power about 1e-12, peak just above the fixture's 1e-6), and the first
+// one after it holds the tone only in part. So a block counts only when an
+// earlier block already had the tone.
+std::vector<std::complex<float>> lastToneBlock(Fixture& f) {
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    std::optional<std::int64_t> loudSince; // block counter when the tone was there
+    while (true) {
+        std::vector<std::complex<float>> block;
+        std::int64_t count = 0;
+        {
+            std::lock_guard lock(f.txMutex);
+            block = f.txLast;
+            count = f.txBlocks;
+        }
+        double power = 0.0;
+        for (const auto& v : block) {
+            power += std::norm(std::complex<double>(v));
+        }
+        const bool tone = !block.empty() && power / double(block.size()) > 1e-6;
+        if (!tone) {
+            loudSince.reset();
+        } else if (!loudSince) {
+            loudSince = count;
+        } else if (count > *loudSince) {
+            return block;
+        }
+        if (std::chrono::steady_clock::now() > until) {
+            return block;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+}
+
 // Plays back an I/Q recording (start_iq_recording: int16 I/Q, .json next to it) at
 // the device's pace instead of computing (RADE test on QO-100). The
 // pace comes from the SynthBackend, the values from the file.
@@ -2978,11 +3013,7 @@ private Q_SLOTS:
         std::this_thread::sleep_for(std::chrono::milliseconds(200));
         call(*f.rig, "set_ptt", {Value::boolean(true)});
         std::this_thread::sleep_for(std::chrono::milliseconds(900));
-        std::vector<std::complex<float>> block;
-        {
-            std::lock_guard lock(f.txMutex);
-            block = f.txLast;
-        }
+        const std::vector<std::complex<float>> block = lastToneBlock(f);
         call(*f.rig, "set_ptt", {Value::boolean(false)});
         feeding = false;
         feeder.join();
@@ -3044,11 +3075,7 @@ private Q_SLOTS:
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
             call(*f.rig, "set_ptt", {Value::boolean(true)});
             std::this_thread::sleep_for(std::chrono::milliseconds(900));
-            std::vector<std::complex<float>> block;
-            {
-                std::lock_guard lock(f.txMutex);
-                block = f.txLast;
-            }
+            const std::vector<std::complex<float>> block = lastToneBlock(f);
             call(*f.rig, "set_ptt", {Value::boolean(false)});
             feeding = false;
             feeder.join();
