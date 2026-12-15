@@ -610,6 +610,9 @@ endif()
 
 # -- Tests ---------------------------------------------------------------------
 enable_testing()
+# Qt Test's plain text log does not reach a pipe on Windows, so ctest would show
+# nothing of a failed test. TAP does, with message, file and line of a failure.
+set(STYXMTR_TEST_ARGS -o -,tap)
 # Golden reference data for tst_dsp (generated in the sister project AdalmPluto).
 # If they are missing, tst_dsp skips these comparisons with a message.
 set(STYXMTR_GOLDEN_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../AdalmPluto/contract/golden" CACHE PATH
@@ -620,7 +623,7 @@ foreach(name tst_json tst_wire_examples)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})
     target_compile_definitions(${name} PRIVATE
         STYXMTR_CONTRACT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/contract")
-    add_test(NAME ${name} COMMAND ${name})
+    add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
 foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation)
@@ -632,7 +635,7 @@ foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_transl
         STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests"
         STYXMTR_CONTRACT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/contract"
         STYXMTR_GOLDEN_DIR="${STYXMTR_GOLDEN_DIR}")
-    add_test(NAME ${name} COMMAND ${name})
+    add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
 # The UI without a screen: offscreen and software rendering.
@@ -647,5 +650,5 @@ target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:st
     STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")
 add_dependencies(tst_app styxmtr-service)
 target_compile_options(tst_app PRIVATE ${STYXMTR_WARNINGS})
-add_test(NAME tst_app COMMAND tst_app)
+add_test(NAME tst_app COMMAND tst_app ${STYXMTR_TEST_ARGS})
 set_tests_properties(tst_app PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
