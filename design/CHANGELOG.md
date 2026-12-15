@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Feinansicht und Instrumente 240 px breit
+
+- **Was**: Feinansicht und Instrumentenfenster im Bandscope sind jetzt 240 statt 220 px breit. Beide wachsen nach innen: Die Feinansicht bleibt bei x 34, die Instrumente bleiben 8 px vom rechten Rand. DESIGN.md K11c und K11d.
+- **Warum**: Wunsch des Nutzers. Mehr Platz in beiden Fenstern, ohne dass sich der Abstand zu den Rändern ändert.
+
 ## 15.12.2026: Feinansicht fest halb und halb
 
 - **Was**: In der Feinansicht teilen sich Spektrum und Wasserfall die Höhe jetzt fest zur Hälfte. Bisher folgte die Teilung dem Trenner des Bandscopes. Handbücher in sechs Sprachen, DESIGN.md K11d.

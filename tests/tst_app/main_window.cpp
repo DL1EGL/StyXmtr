@@ -2843,6 +2843,7 @@ void TstApp::mainWindowSidebarToggle() {
         // At the right, where the column has them: 8 from the right edge.
         QCOMPARE(qRound(box->x() + box->width()), qRound(waterfall->width()) - 8);
         QCOMPARE(qRound(box->y()), 18);
+        QCOMPARE(qRound(box->width()), 240);
         // Background 25 % transparent, everything on it opaque. Dark in both themes like
         // the band scope: fill, border, bars and labels keep the dark roles, while the
         // instruments in the column follow the theme.

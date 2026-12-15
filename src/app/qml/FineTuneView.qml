@@ -36,7 +36,7 @@ Rectangle {
     // Level with the instruments box: right of the level scale, below the frequency numbers.
     x: 34
     y: 18
-    width: 220
+    width: 240
     height: Math.round(boxHeight)
     z: 2
     visible: active && usable && height > 20

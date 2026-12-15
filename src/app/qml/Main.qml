@@ -1203,7 +1203,7 @@ ApplicationWindow {
                                 x: parent.width - width - 8
                                 y: 18
                                 z: 2
-                                width: 220
+                                width: 240
                                 height: scopeInstruments.implicitHeight + 2 * 6
                                 // Background 25 % transparent (opacity.scopeInstruments): only
                                 // the fill, the rows, the labels and the border stay opaque.
