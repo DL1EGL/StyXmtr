@@ -1607,8 +1607,9 @@ void TstApp::mainWindowFineTuneView() {
     QCOMPARE(qRound(view->width()), qRound(box->width()));
     QCOMPARE(qRound(view->y()), qRound(box->y()));
     QCOMPARE(qRound(view->height()), qRound(box->height()));
-    // Spectrum and waterfall split like the band scope.
-    QCOMPARE(trace->property("split").toDouble(), waterfall->spectrumFraction());
+    // Spectrum and waterfall half and half, whatever the band scope's split.
+    QCOMPARE(trace->property("split").toDouble(), 0.5);
+    QVERIFY(waterfall->spectrumFraction() != 0.5);
     // Section by mode: ±3 kHz in SSB, ±0.5 kHz in CW.
     const QString mode = radio.mode();
     const double wanted = view->property("wantedHz").toDouble();

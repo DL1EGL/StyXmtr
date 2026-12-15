@@ -1230,7 +1230,6 @@ ApplicationWindow {
                                 id: fineTuneView
                                 radio: window.radio
                                 boxHeight: scopeInstrumentsBox.height
-                                spectrumFraction: waterfall.spectrumFraction
                                 Connections {
                                     target: window.radio
                                     function onFineTuning() { fineTuneView.touch() }

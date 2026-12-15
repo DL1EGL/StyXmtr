@@ -759,7 +759,7 @@ voltam a ser da indicação.
 
 Se sintonizar em passos de 100 Hz ou mais finos, o StyXmtr mostra em cima à esquerda uma vista fina, à mesma altura e do mesmo
 tamanho que os instrumentos à direita. Mostra a FI à volta do VFO, em cima como
-espectro e em baixo como cascata. A linha vermelha é o VFO, as linhas tracejadas são as margens do
+espectro e em baixo como cascata, metade cada. A linha vermelha é o VFO, as linhas tracejadas são as margens do
 filtro. A largura depende do modo: ±0,5 kHz em CW, ±6,5 kHz em AM e FM, ±3 kHz
 nos restantes. Um clique na vista fina sintoniza ali com 10 Hz de precisão, e a
 roda do rato por cima continua a sintonizar. Dez segundos depois do último

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 15.12.2026: Feinansicht fest halb und halb
+
+- **Was**: In der Feinansicht teilen sich Spektrum und Wasserfall die Höhe jetzt fest zur Hälfte. Bisher folgte die Teilung dem Trenner des Bandscopes. Handbücher in sechs Sprachen, DESIGN.md K11d.
+- **Warum**: Wunsch des Nutzers. Die kleine Ansicht soll immer gleich aussehen, egal wie das Bandscope geteilt ist.
+
 ## 15.12.2026: Schlüsselfeld mit Bearbeiten-Menü
 
 - **Was**: Das Feld für den Registrierungsschlüssel (Startfenster und Einstellungen > Registrierung) ist jetzt die Komponente `KeyField`. Ein Rechtsklick öffnet ein Menü mit Ausschneiden, Kopieren, Einfügen und Alles auswählen, gestaltet wie jedes Menü. Mit der Maus lässt sich markieren. Leerzeichen und Zeilenumbrüche, die beim Einfügen aus der Mail mitkommen, fallen sofort weg. Handbücher in sechs Sprachen, DESIGN.md TextField.

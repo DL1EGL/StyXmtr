@@ -12,9 +12,8 @@ Rectangle {
     id: root
     objectName: "fineTuneView"
     required property var radio
-    // As high as the instruments box; spectrum and waterfall split like the band scope.
+    // As high as the instruments box; spectrum and waterfall half and half, whatever the band scope's split.
     property real boxHeight: 0
-    property real spectrumFraction: 0.38
     // How long it stays after the last tuning step.
     property int hideMs: 10000
     property bool active: false
@@ -89,7 +88,7 @@ Rectangle {
         smoothKey: root.detail.if_center_hz || 0
         frame: root.detail.if_seq ?? -1
         view: "all"
-        split: Math.max(0.15, Math.min(0.85, root.spectrumFraction))
+        split: 0.5
         // VFO line red, the filter dashed red with a light area, as in the detail view.
         marker: 0.5
         markerColor: "#ff503c"
