@@ -1,4 +1,4 @@
-# StyXmtr (Pronunciation: /stɪks//ˈmɪtə/)
+# StyXmtr (Pronunciation: /staɪksmɪtə/
 
 StyXmtr is a transceiver program for the ADALM-Pluto and the Pluto Plus. It is built for the QO-100 satellite and also covers the Pluto's direct bands (2 m to 13 cm). It is written in C++20 with Qt 6 and runs on Windows, macOS (Apple silicon) and the Raspberry Pi 5. It is written by Claude Code in co-operation with Robert Breuer, DL1EGL.
 
