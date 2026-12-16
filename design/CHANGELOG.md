@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Memory-Empfangsfenster
+
+- **Was**: Neue Komponente K24. Ein Rechtsklick auf eine belegte Speichertaste oder auf die Marke „M1“ … über dem Wasserfall öffnet links eine Spalte von 280 px mit einem Fenster für diesen Speicher, ein zweiter schließt es. Bis zu vier Fenster, jedes ein Viertel der Spalte hoch. Jedes zeigt die ZF um die Speicherfrequenz wie die linke Hälfte der Detailansicht, dazu S/N und den Zustand. Ein Klick auf den Titel übernimmt den Speicher in den VFO. Die Spalte steht 8 px vom Rand, rechts davon eine Linie 1 px `border` wie links der Bedienspalte. Neues Größen-Token `memoryRxWidth`, Einstellung `ui/memoryRx`. DESIGN.md 3.8, 4.1, K24, 6.7, 11.13, 11.17; APPLY.md 1.2.
+- **Warum**: Wunsch des Nutzers (Konzept KONZEPT_StyXmtr_Memory_RX.md, Stufe M3). Mehrere Speicherfrequenzen lassen sich so gleichzeitig beobachten. Der Ton folgt in M4.
+
 ## 15.12.2026: Feinansicht mit halber Spanne
 
 - **Was**: Die Feinansicht zeigt nur noch die halbe Breite der Betriebsart: in SSB, Daten und RADE ±1,5 statt ±3 kHz, in CW ±0,25 statt ±0,5 kHz, in AM und FM ±3,25 statt ±6,5 kHz. Handbücher in sechs Sprachen, DESIGN.md K11d.

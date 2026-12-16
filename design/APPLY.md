@@ -44,6 +44,7 @@ Collect for it:
 | status bar, live state, hint | K14 |
 | a splitter between two areas | K17 |
 | spectrum, waterfall, time plot | K19 and DESIGN.md 5.1 to 5.7 |
+| small side views that run alongside the main view | K24 memory receive windows (column at the left edge, a quarter each) |
 
 Whatever has no counterpart (a table, for example; StyXmtr has no data table) you build anew from the tokens: background `field`, row text `text` 12 px, header `dim`, separators 1 px `border`, selection `highlight` with `highlightText`. Record the new component as a deviation in the target project.
 

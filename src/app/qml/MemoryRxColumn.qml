@@ -1,0 +1,270 @@
+// The memory receive windows: a column at the left edge of the main window with
+// up to four windows, each a quarter of the column high. A window listens on the
+// frequency and mode of a memory key through one of the rig's auxiliary receivers
+// (aux_open) and shows the IF around it like the left half of the detail view.
+// A right click on a memory key or a memory tag opens or closes it; when four are
+// open, the one opened first makes room. A click on the title takes the memory
+// over into the VFO.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtCore
+import StyxMTR
+
+ColumnLayout {
+    id: root
+    objectName: "memoryRxColumn"
+    required property var radio
+    // The memory keys as MemoryKeys stores them: per key {hz, mode, ...} or null.
+    required property var memories
+    readonly property int count: 4
+    // Which memory key each window shows (index or -1), and when it was opened.
+    readonly property var assigned: {
+        let list = []
+        try {
+            list = JSON.parse(store.slots || "[]")
+        } catch (e) {
+            list = []
+        }
+        const out = []
+        for (let i = 0; i < count; ++i)
+            out.push(list[i] && list[i].memory >= 0 ? list[i] : null)
+        return out
+    }
+    readonly property bool anyOpen: assigned.some(a => !!a)
+    readonly property real ifViewHz: 3000 // ±3 kHz around the memory frequency
+    spacing: 0
+
+    Settings {
+        id: store
+        category: "ui/memoryRx"
+        // JSON list of four entries: {memory, opened} or null.
+        property string slots: "[]"
+    }
+
+    // What went to the rig per window (JSON of the memory key), so that a change
+    // of the memory key opens the slot again and nothing else does.
+    property var sent: [null, null, null, null]
+
+    function save(list) {
+        store.slots = JSON.stringify(list)
+    }
+    function slotOf(memoryIndex) {
+        return assigned.findIndex(a => !!a && a.memory === memoryIndex)
+    }
+    // Right click on a memory key or tag: open, or close if it is open already.
+    function toggle(memoryIndex) {
+        const list = assigned.slice()
+        const open = slotOf(memoryIndex)
+        if (open >= 0) {
+            list[open] = null
+            save(list)
+            return
+        }
+        if (!memories[memoryIndex])
+            return // an empty key has nothing to listen to
+        let free = list.findIndex(a => !a)
+        if (free < 0) {
+            // All four open: the window opened first makes room.
+            free = 0
+            for (let i = 1; i < count; ++i) {
+                if (list[i].opened < list[free].opened)
+                    free = i
+            }
+        }
+        const stamp = Math.max(0, ...list.filter(a => !!a).map(a => a.opened || 0)) + 1
+        list[free] = { memory: memoryIndex, opened: stamp }
+        save(list)
+    }
+    function close(slot) {
+        const list = assigned.slice()
+        list[slot] = null
+        save(list)
+    }
+    // Bring the rig in line with the windows: open what is new or changed, close
+    // what went away. A cleared memory key closes its window.
+    function sync() {
+        const next = sent.slice()
+        const list = assigned.slice()
+        let pruned = false
+        for (let i = 0; i < count; ++i) {
+            const a = list[i]
+            const memory = a ? memories[a.memory] : null
+            if (a && !memory) {
+                list[i] = null
+                pruned = true
+            }
+            const key = memory ? JSON.stringify(memory) : null
+            if (key === next[i])
+                continue
+            if (!radio.auxAvailable) {
+                next[i] = null
+                continue
+            }
+            if (key)
+                radio.auxOpen(i, memory)
+            else
+                radio.auxClose(i)
+            next[i] = key
+        }
+        sent = next
+        if (pruned)
+            save(list)
+    }
+    onAssignedChanged: sync()
+    onMemoriesChanged: sync()
+    Connections {
+        target: root.radio
+        // A new connection is a new rig: everything goes to it again.
+        function onConnectedChanged() {
+            root.sent = [null, null, null, null]
+            root.sync()
+        }
+    }
+    Component.onCompleted: {
+        radio.setAuxIfView(ifViewHz)
+        sync()
+    }
+
+    // The same as a click on the memory key: frequency and mode, then filter and
+    // NR (not in the data modes, where the rig manages them).
+    readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level"]
+    readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
+    function recall(memory) {
+        radio.setFrequency(memory.hz, true)
+        if (memory.mode && memory.mode !== radio.mode)
+            radio.setMode(memory.mode)
+        if (dataModes.indexOf(memory.mode || radio.mode) >= 0)
+            return
+        for (const key of rxKeys) {
+            if (memory[key] !== undefined && memory[key] !== null)
+                radio.setRx(key, memory[key])
+        }
+    }
+
+    function stateText(entry) {
+        if (!radio.connected)
+            return qsTr("Nicht verbunden")
+        if (!radio.auxAvailable)
+            return qsTr("Der Dienst kennt keine Memory-Fenster")
+        switch (entry ? entry.state : "") {
+        case "receiving": return ""
+        case "out_of_range": return qsTr("Außerhalb des Empfangsbereichs")
+        case "resting": return qsTr("Ruht beim Senden")
+        case "unsupported": return qsTr("WFM gibt es im Memory-Fenster nicht")
+        default: return qsTr("Wartet auf den Empfang …")
+        }
+    }
+
+    Repeater {
+        model: root.count
+        delegate: ColumnLayout {
+            id: win
+            required property int index
+            readonly property var assignment: root.assigned[index]
+            readonly property var memory: assignment ? root.memories[assignment.memory] : null
+            readonly property var entry: (root.radio.auxSlots || [])[index]
+            readonly property var view: entry && entry.view ? entry.view : ({})
+            readonly property real dataSpan: view.if_span_hz || 3000
+            readonly property real span: Math.min(dataSpan, root.ifViewHz)
+            readonly property string note: root.stateText(entry)
+            objectName: "memoryRxWindow"
+            visible: !!memory
+            // A quarter of the column, whether the others are open or not.
+            Layout.preferredHeight: root.height / root.count
+            Layout.maximumHeight: Layout.preferredHeight
+            Layout.fillWidth: true
+            spacing: 4
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                Label {
+                    objectName: "memoryRxTitle"
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    font.bold: true
+                    text: win.memory ? "M" + (win.assignment.memory + 1) + "  " + Theme.num(win.memory.hz / 1e6, 3)
+                                       + " MHz  " + (win.memory.mode || "") : ""
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.radio.connected
+                        hoverEnabled: true
+                        cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: root.recall(win.memory)
+                        ToolTip.visible: enabled && containsMouse
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Klick übernimmt den Speicher in den VFO")
+                    }
+                }
+                Label {
+                    objectName: "memoryRxSnr"
+                    color: Theme.dim
+                    visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
+                    text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
+                }
+                ToolButton {
+                    objectName: "memoryRxClose"
+                    text: "×"
+                    implicitHeight: 22
+                    focusPolicy: Qt.NoFocus // arrow keys keep tuning
+                    onClicked: root.close(win.index)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Memory-Fenster schließen")
+                }
+            }
+            Trace {
+                objectName: "memoryRxTrace"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                readonly property var floorDb: win.view.if_floor_db
+                points: floorDb !== undefined && floorDb !== null ? (win.view.if_points || "") : ""
+                dbBase: win.view.db_base !== undefined ? win.view.db_base : -130
+                dbStep: win.view.db_step !== undefined ? win.view.db_step : 0.5
+                // As in the detail view with its defaults (range 60, ref. level 0).
+                bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - 60 * 16 / 144
+                rangeDb: 60 * 160 / 144
+                smoothing: Theme.smoothing; colors: Theme.scopeColors
+                adaptRate: 0.06
+                autoLevels: Theme.store.waterfallLevels !== "fixed"
+                smoothKey: win.view.if_center_hz || 0
+                frame: win.view.if_seq ?? -1
+                marker: 0.5
+                markerColor: "#ff503c"
+                readonly property bool hasFilter: !!win.entry && win.entry.filter_low !== null
+                                                  && win.entry.filter_low !== undefined
+                                                  && win.entry.filter_high > win.entry.filter_low
+                passFrom: hasFilter ? 0.5 + win.entry.filter_low / (2 * win.dataSpan) : -1
+                passTo: hasFilter ? 0.5 + win.entry.filter_high / (2 * win.dataSpan) : -1
+                view: "all"
+                spanHz: 0
+                split: 0.38
+                viewFrom: 0.5 - win.span / (2 * win.dataSpan)
+                viewTo: 0.5 + win.span / (2 * win.dataSpan)
+
+                Label {
+                    objectName: "memoryRxNote"
+                    anchors.centerIn: parent
+                    width: parent.width - 16
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    visible: text !== ""
+                    color: Theme.dim
+                    text: win.note
+                }
+            }
+            // Between the windows the line of the sections, 6 above and below.
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.topMargin: 2
+                Layout.bottomMargin: 6
+                implicitHeight: 1
+                color: Theme.border
+            }
+        }
+    }
+    Item {
+        Layout.fillHeight: true
+    }
+}

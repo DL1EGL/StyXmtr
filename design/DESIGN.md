@@ -325,6 +325,7 @@ StyXmtr sizes (a selection; complete with sources in `size`):
 |---|---|---|
 | Window start / minimum | 1280 × 800 / 1140 × 560 | Main.qml:14-18 |
 | Sidebar | 250, right 16 | Main.qml:1420-1428 |
+| Memory receive windows (K24) | column 280, 8 on either side | Main.qml:1073-1074 |
 | Status bar | 26 high | Main.qml:1843 |
 | controlRow | 24 (uniform control row, as high as button and combo box) | Theme.qml:53 |
 | Label / slider / value | 128 / 112 / 64 | CtlSlider.qml:21-23 |
@@ -428,7 +429,9 @@ x=0  8   16                                     969  977 994                   1
 
 At a width of 1280 px: the page starts at x 8 (Main.qml:723), the section content at 16 (8 page + 8 section). The sidebar stands at x = 1280 − 20 (ScrollBar) − 16 − 250 = **994** and at the top at y = 40, flush with the top edge of the spectrum (y = 36 until 14 Dec 2026, when the spot strip grew by the 8 px between fold button and band scope; the column follows the real height of the strip, Main.qml `spotStrip.height`). Left of it a vertical line 1 px `border`, like the horizontal lines, with 8 on either side and 8 from the top edge of the window and from the status bar, the distance of the horizontal lines from the left edge of the window (page spacing 8, before 12 without a line; requested by the author, 12 Dec 2026). It is drawn over the visible area and does not scroll with the page; the page keeps a 1 px slot for it (Main.qml `sidebarLine`, `sidebarLineSlot`). The main column ends at 977. Measured and confirmed in a pixel comparison.
 
-Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar. In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
+**Memory receive windows** (K24, since 16 Dec 2026): while at least one is open, a column 280 wide stands at the left edge, at x 8 and 8 from the top edge of the window and from the status bar, then 8, a vertical line 1 px `border` like the one left of the sidebar, 8, and the page. It does not scroll with the page; the page and everything on it move 297 px to the right and become narrower by that (Main.qml, `memoryRxColumn`, `memoryRxLine`). With no window open the column and its line are gone and the page looks as above.
+
+Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar; with memory receive windows open, three (K24 fixed at 280 on the left). In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
 
 ### 4.2 Layout 2
 
@@ -739,6 +742,17 @@ In the code: `Popup` `settingsCloseQuestion` (SettingsDialog.qml:228-312). Only 
 
 In the code: `ColorSwatch.qml`. Only in the program, not in the toolkit (11.15). A square 24 × 24 (as high as `controlRow`), filled with the color it stands for, radius 2, frame 1 px `border`; chosen (`selected`): frame 2 px `highlight`. Hover: the pointer becomes a hand. A click sends `clicked`; the page chooses the swatch and opens the system color dialog. ToolTip: the color as `#RRGGBB`. Disabled: opacity 0.5 like a meter row without a value. The fill is user data (a color of the scheme), not a design color.
 
+### K24 Memory receive windows (MemoryRxColumn)
+
+In the code: `MemoryRxColumn.qml`, placed by Main.qml (4.1). Only in the program, not in the toolkit (11.17). Requested by the author, 16 Dec 2026; concept KONZEPT_StyXmtr_Memory_RX.md, stage M3. A right click on an assigned memory key (MemoryKeys) or on a memory tag „M1“ … above the waterfall (spot strip, 5.6) opens a window for that memory, a second right click closes it. An empty key does nothing. At most four windows; a fifth replaces the one opened first. Each window is a quarter of the column high, whether the others are open or not; open windows keep their place (slot 1 at the top), empty places stay empty.
+
+A window from top to bottom: a title row (spacing 6) with „M3  10 489,750 MHz  USB“ 12 px bold `text`, elided on the right, the S/N „S/N 14 dB“ in `dim` while the rig reports one, and a ToolButton „×“ 22 high that closes the window; below it, filling the rest, a `Trace` like the IF half of the detail view (K19, 5.7): spectrum above, waterfall below, split 0.38, VFO line `#ff503c` in the middle (11.13), the filter of the memory dashed with a light area (`filter_low`/`filter_high` from `aux_status`), range 60 dB and ref. level 0 as the defaults of the detail view, ±3 kHz around the memory frequency, the same colors and color tracking. Under each window a line 1 px `border`, 2 above and 6 below, like the line of a section. A state that is not receiving stands centered over the trace, 12 px `dim`, wrapping: „Wartet auf den Empfang …“, „Außerhalb des Empfangsbereichs“ (the memory lies outside LO ± 0.4 · rate), „Ruht beim Senden“, „WFM gibt es im Memory-Fenster nicht“, „Nicht verbunden“, „Der Dienst kennt keine Memory-Fenster“ (a service without `aux_open`).
+
+- A click on the title takes the memory over into the VFO like a click on the memory key (frequency, mode, then filter and NR outside the data modes). Pointer a hand, ToolTip „Klick übernimmt den Speicher in den VFO“.
+- No hover effect of its own (6.3); stage M3 has no audio yet. Listening while the pointer rests on a window follows in M4.
+- Which memory each window shows is kept in `ui/memoryRx` (6.7) and opened again on the next start and after every new connection. Overwriting a memory key retunes its window, clearing it closes the window.
+- Polled every 200 ms while one is open (`aux_status`, `aux_detail` per receiving window; Radio `auxSlots`).
+
 ### K23 Gradient bar (GradientBar)
 
 In the code: `GradientBar.qml`. Only in the program, not in the toolkit (11.15). A bar 24 high, as wide as its place, radius 2, frame 1 px `border`, that shows the colors of a scheme mixed from left (weak signal) to right (strong signal): one segment per pair of neighboring colors, each a horizontal two-stop gradient, all segments equally wide, exactly as the displays mix the colors (linear in RGB, 3.4). Its colors are user data, not design colors.
@@ -946,6 +960,7 @@ Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~
 | `ui` | theme, spot rows, height of spectrum/waterfall, smoothing, hidden modes, layout 1/2, full screen, language | Theme.qml:21-44; translations.cpp:63 |
 | `ui/window` | width, height, x, y, maximized. If the position is no longer on a screen, the system decides | Main.qml:23-48 |
 | `ui/sections` | open sections, division spectrum/waterfall | Main.qml:293 |
+| `ui/memoryRx` | which memory each memory receive window shows (K24), JSON | MemoryRxColumn.qml |
 | `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
 | `ui/transcription`, `ui/transcriptionWindow` | model, language, Save text, Own TX; size and place of the window. Whether the transcription ran is not remembered: after a start it is off, so that no large model loads unasked | TranscriptionWindow.qml |
 
@@ -1114,9 +1129,10 @@ python -I design/check_tokens.py             # code against tokens.json
 | 11.10 | **SgScope** in the toolkit makes one waterfall row per pass; the speed steps are missing there. | simplification in the toolkit |
 | 11.11 | **Pixel comparison** of toolkit against original only for the sidebar and the status bar (as of 2 Dec); the AF-Set row and the MIC slider (since the evening of 2 Dec) are missing in the StyleGallery. | gap in the toolkit |
 | 11.12 | **Logo colors** are pixel samples from PNG (no vector source). | measured |
-| 11.13 | **Detail marker**: DetailView and the beacon waterfall set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
+| 11.13 | **Detail marker**: DetailView, the beacon waterfall and the memory receive windows (K24, since 16 Dec 2026) set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774; MemoryRxColumn.qml); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
 | 11.14 | **Confirmation in the settings window** (K21, 7 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.15 | **Color swatch and gradient bar** (K22, K23, 8 Dec 2026) exist only in the program, on the page „Farbschemata“; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
+| 11.17 | **Memory receive windows** (K24, 16 Dec 2026) exist only in the program; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.16 | **Windows of the MM beacon** (DX spots, history, viewer, QO-100 Info) were plain `Window`s without the palette of the program until 13 Dec 2026; their buttons came out light in the dark theme. Since then all windows of their own are `SideWindow`s (4.3). | fixed 13 Dec 2026 |
 
 ---

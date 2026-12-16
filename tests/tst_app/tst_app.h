@@ -395,6 +395,7 @@ private Q_SLOTS:
     void mainWindowAfMicRowAndMicMute();
     void mainWindowScaleBesideFrequency();
     void mainWindowMemoryMarkers();
+    void mainWindowMemoryRxWindows();
     void mainWindowFreedvMarker();
     void mainWindowDxSpotLines();
     void mainWindowSideBarValues();

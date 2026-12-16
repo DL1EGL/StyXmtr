@@ -900,6 +900,101 @@ void TstApp::mainWindowMemoryMarkers() {
     }
 }
 
+// Memory receive windows: a right click on a memory key opens one in the column at
+// the left edge; it listens through an auxiliary receiver of the rig (synth:).
+void TstApp::mainWindowMemoryRxWindows() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
+    QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QVERIFY(keys && column);
+    QVERIFY(!column->isVisible());
+    // Five keys: four inside the window of the Pluto, the fifth 2 MHz away.
+    const double center = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
+    QVariantList memories;
+    for (int i = 0; i < 5; ++i) {
+        QVariantMap m;
+        m.insert(QStringLiteral("hz"), i == 4 ? center + 2e6 : center + 5000.0 * (i + 1));
+        m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+        memories << m;
+    }
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(memories))));
+    QQuickItem* first = nullptr;
+    QTRY_VERIFY_WITH_TIMEOUT((first = findItem(keys, QStringLiteral("memoryKey"))) != nullptr, 3000);
+    // Right click on M1: the column opens with one window.
+    QTest::mouseClick(window, Qt::RightButton, {},
+                      first->mapToScene(QPointF(first->width() / 2, first->height() / 2)).toPoint());
+    QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 3000);
+    QCOMPARE(column->x(), 8.0);
+    QCOMPARE(column->width(), 280.0);
+    QQuickItem* line = findItem(window->contentItem(), QStringLiteral("memoryRxLine"));
+    QVERIFY(line && line->isVisible());
+    QCOMPARE(line->x(), 8.0 + 280.0 + 8.0);
+    QList<QQuickItem*> windows;
+    const auto collect = [&] {
+        windows.clear();
+        for (QQuickItem* c : column->childItems()) {
+            if (c->objectName() == QLatin1String("memoryRxWindow") && c->isVisible()) {
+                windows << c;
+            }
+        }
+        return windows.size();
+    };
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 1, 3000);
+    QCOMPARE(windows.first()->height(), column->height() / 4.0); // a quarter of the column
+    // It receives through slot 0 and shows the IF.
+    const auto slot = [&](int i) { return radio.auxSlots().value(i).toMap(); };
+    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
+    QCOMPARE(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0);
+    QTRY_VERIFY_WITH_TIMEOUT(
+        !slot(0).value(QStringLiteral("view")).toMap().value(QStringLiteral("if_points")).toByteArray().isEmpty(),
+        5000);
+    // M5 lies outside the window of the Pluto: the window says so.
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 4)));
+    QTRY_COMPARE_WITH_TIMEOUT(slot(1).value(QStringLiteral("state")).toString(), QStringLiteral("out_of_range"), 5000);
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 2, 3000);
+    QQuickItem* note = findItem(windows.at(1), QStringLiteral("memoryRxNote"));
+    QVERIFY(note && note->isVisible());
+    QVERIFY(note->property("text").toString().contains(QStringLiteral("Empfangsbereich")));
+    // A click on the title takes the memory into the VFO.
+    QQuickItem* title = findItem(windows.first(), QStringLiteral("memoryRxTitle"));
+    QVERIFY(title);
+    QTest::mouseClick(window, Qt::LeftButton, {},
+                      title->mapToScene(QPointF(title->height() / 2, title->height() / 2)).toPoint());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
+    // Four open, a fifth: the window opened first (M1) makes room.
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 2)));
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 3)));
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 4, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0 * 4, 3000);
+    // Right click on M2 again closes its window; the close button closes another.
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 3, 3000);
+    QQuickItem* close = findItem(windows.first(), QStringLiteral("memoryRxClose"));
+    QVERIFY(close);
+    QTest::mouseClick(window, Qt::LeftButton, {},
+                      close->mapToScene(QPointF(close->width() / 2, close->height() / 2)).toPoint());
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 2, 3000);
+    // Clearing the memory keys closes the windows and the column.
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
+    QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(
+        [&] {
+            for (const QVariant& v : radio.auxSlots()) {
+                if (v.toMap().value(QStringLiteral("open")).toBool()) {
+                    return false;
+                }
+            }
+            return true;
+        }(),
+        3000);
+}
+
 // FreeDV marker above the waterfall as long as the check box under RADE V2 is set;
 // a click tunes to the calling frequency and sets RADE.
 void TstApp::mainWindowFreedvMarker() {

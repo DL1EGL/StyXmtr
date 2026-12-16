@@ -79,7 +79,8 @@ public:
     void feed(const dsp::CVec& block, std::int64_t index, const AuxContext& context);
 
     // One entry per slot: open, freq_hz, mode, state (off, waiting, receiving,
-    // out_of_range, resting, unsupported), audio, snr_db, level_dbfs.
+    // out_of_range, resting, unsupported), audio, filter_low, filter_high,
+    // snr_db, level_dbfs.
     wire::Value status() const;
     // The IF half of the detail view around the slot's frequency, or null.
     wire::Value readDetail(int slot, double ifViewHz);

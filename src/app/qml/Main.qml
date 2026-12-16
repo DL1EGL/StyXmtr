@@ -738,7 +738,14 @@ ApplicationWindow {
     Component { id: detailComp; DetailView { radio: window.radio } }
     Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
     Component { id: audioComp; AudioPanel { tx: window.radio.transmit } }
-    Component { id: memoryComp; MemoryKeys { radio: window.radio; store: memoryStore } }
+    Component {
+        id: memoryComp
+        MemoryKeys {
+            radio: window.radio
+            store: memoryStore
+            onReceiveWindowRequested: index => memoryRxColumn.toggle(index)
+        }
+    }
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
@@ -1051,6 +1058,38 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
+        // The memory receive windows on the left, then the scrolling page. The
+        // column does not scroll: its windows are a quarter of its height each.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            spacing: 0
+        MemoryRxColumn {
+            id: memoryRxColumn
+            radio: window.radio
+            memories: window.memorySlots
+            visible: anyOpen
+            Layout.fillHeight: true
+            Layout.preferredWidth: 280
+            Layout.maximumWidth: 280
+            // 8 from the window edge and from the status bar, like the page and the
+            // horizontal lines; 8 from the line on the right.
+            Layout.leftMargin: 8
+            Layout.rightMargin: 8
+            Layout.topMargin: 8
+            Layout.bottomMargin: 8
+        }
+        // The line right of the column, like the one left of the sidebar (1 px `border`).
+        Rectangle {
+            objectName: "memoryRxLine"
+            visible: memoryRxColumn.visible
+            Layout.fillHeight: true
+            Layout.topMargin: 8
+            Layout.bottomMargin: 8
+            implicitWidth: 1
+            color: Theme.border
+        }
+
         // Everything above the status bar scrolls like LogRunner's TRX window; the
         // waterfall display has a fixed height (Settings ▸ Display).
         ScrollView {
@@ -1164,6 +1203,7 @@ ApplicationWindow {
                                         tip: qsTr("%1 · QTOC  %2 MHz, C/N0 %3 dBHz").arg(h.callsign)
                                              .arg(Theme.num(h.dial_hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
                             onTune: hz => window.radio.setFrequency(hz)
+                            onMemoryReceive: index => memoryRxColumn.toggle(index)
                             onMarkChosen: (key, hz) => {
                                 // A QTOC callsign sits on the dial frequency of that station.
                                 if (key.startsWith("qtoc:")) {
@@ -1806,6 +1846,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         radio: window.radio
                         store: memoryStore
+                        onReceiveWindowRequested: index => memoryRxColumn.toggle(index)
                     }
                 }
 
@@ -2723,6 +2764,7 @@ ApplicationWindow {
                 }
             }
         }
+        } // RowLayout: memory receive windows and page
 
         // -- Status bar ---------------------------------------------------------
         Rectangle {

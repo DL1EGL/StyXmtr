@@ -126,7 +126,7 @@
     "aux_status": {
       "params": [],
       "returns": "list[dict[str, object]]",
-      "doc": "Ein Eintrag je Platz: slot, open, freq_hz, mode, state (off, waiting, receiving, out_of_range, resting, unsupported), audio, snr_db, level_dbfs."
+      "doc": "Ein Eintrag je Platz: slot, open, freq_hz, mode, state (off, waiting, receiving, out_of_range, resting, unsupported), audio, filter_low, filter_high (Hz um die Frequenz des Platzes), snr_db, level_dbfs."
     },
     "band_info": {
       "params": [],

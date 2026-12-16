@@ -445,6 +445,8 @@ Value FakeRig::auxEntry(int slot) const {
     entry.set("mode", aux ? Value::string(aux->mode) : Value::null());
     entry.set("state", Value::string(!aux ? "off" : wfm ? "unsupported" : open_ ? "receiving" : "waiting"));
     entry.set("audio", Value::boolean(audio));
+    entry.set("filter_low", Value::null()); // no chain, no filter
+    entry.set("filter_high", Value::null());
     entry.set("snr_db", Value::null());
     entry.set("level_dbfs", Value::number(-300.0));
     return entry;

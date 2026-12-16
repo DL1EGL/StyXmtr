@@ -1188,6 +1188,12 @@ void Radio::close() {
         beaconView_.clear();
         Q_EMIT viewsChanged();
     }
+    // A new connection is a new rig: the windows open their slots again.
+    auxOpen_.fill(false);
+    if (!auxSlots_.isEmpty()) {
+        auxSlots_.clear();
+        Q_EMIT auxChanged();
+    }
     openOutput_.clear();
     openInput_.clear();
     if (dataAudio_) {
@@ -1545,7 +1551,7 @@ void Radio::setPanelsShown(const QVariantMap& shown) {
 }
 
 void Radio::updateViewTimer() {
-    if ((detailPolled() || beaconViewWanted_) && connected_) {
+    if ((detailPolled() || beaconViewWanted_ || auxWanted()) && connected_) {
         if (!viewTimer_.isActive()) {
             viewTimer_.start();
         }
@@ -1614,6 +1620,88 @@ void Radio::pollViews() {
     if (changed) {
         Q_EMIT viewsChanged();
     }
+    // The memory receive windows every second round (200 ms): up to five calls,
+    // over the network each one a round trip.
+    if (auxWanted() && ++auxTick_ % 2 == 0) {
+        pollAux();
+    }
+}
+
+// -- Memory receive windows -----------------------------------------------------
+
+bool Radio::auxAvailable() const {
+    return client_ && connected_ && client_->has("aux_open");
+}
+
+bool Radio::auxWanted() const {
+    return std::find(auxOpen_.begin(), auxOpen_.end(), true) != auxOpen_.end();
+}
+
+void Radio::auxOpen(int slot, const QVariantMap& memory) {
+    if (slot < 0 || slot >= int(auxOpen_.size()) || !auxAvailable()) {
+        return;
+    }
+    const auto value = [&memory](const char* key) {
+        const QVariant v = memory.value(QString::fromLatin1(key));
+        return v.isValid() && !v.isNull() ? fromVariant(v) : Value::null();
+    };
+    const bool done = attempt([&] {
+        client_->call("aux_open",
+                      {Value::integer(slot), fromVariant(memory.value(QStringLiteral("hz"))),
+                       fromVariant(memory.value(QStringLiteral("mode"))), value("filter"), value("filter_width"),
+                       value("nr_mode"),
+                       memory.contains(QStringLiteral("nr_level")) ? value("nr_level") : Value::number(50.0)});
+    });
+    auxOpen_[std::size_t(slot)] = done;
+    updateViewTimer();
+    pollAux();
+}
+
+void Radio::auxClose(int slot) {
+    if (slot < 0 || slot >= int(auxOpen_.size())) {
+        return;
+    }
+    auxOpen_[std::size_t(slot)] = false;
+    if (auxAvailable()) {
+        attempt([&] { client_->call("aux_close", {Value::integer(slot)}); });
+    }
+    updateViewTimer();
+    pollAux();
+}
+
+void Radio::setAuxIfView(double hz) {
+    auxIfViewHz_ = std::isfinite(hz) ? std::clamp(hz, 500.0, 24'000.0) : 3000.0;
+}
+
+void Radio::pollAux() {
+    if (!auxAvailable()) {
+        if (!auxSlots_.isEmpty()) {
+            auxSlots_.clear();
+            Q_EMIT auxChanged();
+        }
+        return;
+    }
+    QVariantList slots;
+    try {
+        slots = toVariant(client_->call("aux_status")).toList();
+        for (int i = 0; i < slots.size(); ++i) {
+            QVariantMap entry = slots[i].toMap();
+            if (i < int(auxOpen_.size()) && auxOpen_[std::size_t(i)] &&
+                entry.value(QStringLiteral("state")).toString() == QLatin1String("receiving")) {
+                entry.insert(
+                    QStringLiteral("view"),
+                    toVariant(client_->call("aux_detail", {Value::integer(i), Value::number(auxIfViewHz_)})).toMap());
+            }
+            slots[i] = entry;
+        }
+    } catch (const std::exception& error) {
+        log::info(kLog, std::string("Memory-Fenster nicht abfragbar: ") + error.what());
+        auxOpen_.fill(false);
+        slots.clear();
+        updateViewTimer();
+    }
+    auxSlots_ = slots;
+    Q_EMIT auxChanged();
 }
 
 void Radio::setWaveDivMs(int ms) {

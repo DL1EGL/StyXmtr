@@ -297,6 +297,16 @@ Value AuxReceivers::status() const {
         entry.set("mode", slot.setup ? Value::string(slot.setup->mode) : Value::null());
         entry.set("state", Value::string(stateName(slot.state)));
         entry.set("audio", Value::boolean(slot.setup && hasAudio(slot.setup->mode)));
+        // The filter in Hz around the slot's frequency, as read_detail_view's caller
+        // gets it from rx_settings (filter_low, filter_high).
+        if (slot.chain && slot.setup && slot.setup->mode != "WFM") {
+            const auto [low, high] = slot.chain->passbandAroundVfoHz();
+            entry.set("filter_low", Value::number(low));
+            entry.set("filter_high", Value::number(high));
+        } else {
+            entry.set("filter_low", Value::null());
+            entry.set("filter_high", Value::null());
+        }
         entry.set("snr_db", slot.snrDb ? Value::number(*slot.snrDb) : Value::null());
         entry.set("level_dbfs", Value::number(slot.levelDbfs));
         out.append(std::move(entry));

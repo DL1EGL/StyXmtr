@@ -235,6 +235,7 @@ SIZE = {
     "windowStartWidth": (1280, "Main.qml:14"), "windowStartHeight": (800, "Main.qml:15"),
     "windowMinWidth": (1140, "Main.qml:17"), "windowMinHeight": (560, "Main.qml:17"),
     "sidebarWidth": (250, "Main.qml:1426-1428"), "sidebarRightMargin": (16, "Main.qml:1420"),
+    "memoryRxWidth": (280, "Main.qml:1073-1074"),
     "pageX": (8, "Main.qml:723"), "pageSpacing": (12, "Main.qml:725"),
     "statusBarHeight": (26, "Main.qml:1843"), "statusBarMargin": (10, "Main.qml:1849-1850"),
     "statusBarSpacing": (18, "Main.qml:1851"), "statusToolButtonHeight": (22, "Main.qml:1865"),

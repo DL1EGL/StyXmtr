@@ -256,6 +256,7 @@ inline constexpr int windowMinWidth = 1140; // Main.qml:17
 inline constexpr int windowMinHeight = 560; // Main.qml:17
 inline constexpr int sidebarWidth = 250; // Main.qml:1426-1428
 inline constexpr int sidebarRightMargin = 16; // Main.qml:1420
+inline constexpr int memoryRxWidth = 280; // Main.qml:1073-1074
 inline constexpr int pageX = 8; // Main.qml:723
 inline constexpr int pageSpacing = 12; // Main.qml:725
 inline constexpr int statusBarHeight = 26; // Main.qml:1843

@@ -14,6 +14,7 @@
 #include <QThread>
 #include <QTimer>
 
+#include <array>
 #include <limits>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -172,6 +173,11 @@ class Radio : public QObject {
     // Detail view (IF around the VFO, AF) and beacon view, only while wanted.
     Q_PROPERTY(QVariantMap detailView READ detailView NOTIFY viewsChanged)
     Q_PROPERTY(QVariantMap beaconView READ beaconView NOTIFY viewsChanged)
+    // The memory receive windows: one entry per auxiliary receiver of the rig
+    // (aux_status), an open one with "view", the IF half of its detail view.
+    // auxAvailable: the rig offers them (not LogRunner's Python service).
+    Q_PROPERTY(QVariantList auxSlots READ auxSlots NOTIFY auxChanged)
+    Q_PROPERTY(bool auxAvailable READ auxAvailable NOTIFY connectedChanged)
 
     // The transmit section: PTT, positions, microphone, VOX, voice keyer.
     Q_PROPERTY(styxmtr::app::Transmit* transmit READ transmit CONSTANT)
@@ -368,6 +374,14 @@ public:
     Q_INVOKABLE QVariantMap mmOpen(const QString& name);
     QVariantMap rade() const { return rade_; }
     QVariantMap detailView() const { return detailView_; }
+    QVariantList auxSlots() const { return auxSlots_; }
+    bool auxAvailable() const;
+    // memory: a memory key as MemoryKeys stores it ({hz, mode, filter,
+    // filter_width, nr_mode, nr_level}). An open slot takes the new values.
+    Q_INVOKABLE void auxOpen(int slot, const QVariantMap& memory);
+    Q_INVOKABLE void auxClose(int slot);
+    // Half width of the IF the windows show, in Hz.
+    Q_INVOKABLE void setAuxIfView(double hz);
     // For the most recently delivered sweep: columns of the peaks, how many dB
     // S9 lies below the top edge (NaN without a locked beacon), range in dB.
     QList<int> sweepPeaks() const { return sweepPeaks_; }
@@ -507,6 +521,7 @@ public Q_SLOTS:
 
 Q_SIGNALS:
     void connectedChanged();
+    void auxChanged();
     void targetChanged();
     void busyChanged();
     void errorTextChanged();
@@ -652,6 +667,13 @@ private:
     void updateViewTimer();
     double detailAudioViewHz_ = 0.0;
     bool beaconViewWanted_ = false;
+    // Which auxiliary receivers this window has opened; polled only while one is.
+    std::array<bool, 4> auxOpen_{};
+    bool auxWanted() const;
+    void pollAux();
+    QVariantList auxSlots_;
+    double auxIfViewHz_ = 3000.0;
+    int auxTick_ = 0;
     QVariantMap detailView_;
     QList<int> sweepPeaks_;
     double sweepS9BelowDb_ = std::numeric_limits<double>::quiet_NaN();

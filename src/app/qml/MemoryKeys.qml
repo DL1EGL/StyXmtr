@@ -4,7 +4,8 @@
 // stores frequency and mode. A long press on any key also stores them, even
 // without Set (like M1-M8 in the Logitech plugin). 10 to 50 keys.
 // Filter (slot and width) and NR (kind and strength) are stored as well;
-// recalling restores them after the mode.
+// recalling restores them after the mode. A right click on an assigned key opens
+// or closes its memory receive window (MemoryRxColumn).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -26,6 +27,8 @@ RowLayout {
     property bool armed: false
     // Clr short press: the next memory key pressed is cleared.
     property bool clearArmed: false
+    // Right click on an assigned key: the window decides (MemoryRxColumn.toggle).
+    signal receiveWindowRequested(int index)
     spacing: 10
 
     function save(list) {
@@ -166,10 +169,18 @@ RowLayout {
                                       + (slot.filter ? "  " + slot.filter.toUpperCase() + " " + slot.filter_width + " Hz" : "")
                                       + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + "\n" : "")
                               + qsTr("Lang drücken: Frequenz, Betriebsart, Filter und NR hier speichern")
+                              + (slot ? "\n" + qsTr("Rechtsklick: Memory-Fenster öffnen oder schließen") : "")
                 onPressed: held = false
                 onPressAndHold: {
                     held = true
                     root.storeAt(index)
+                }
+                // A Button only takes the left button: the right one gets an area of its own.
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.RightButton
+                    enabled: !!parent.slot
+                    onClicked: root.receiveWindowRequested(parent.index)
                 }
                 onClicked: {
                     if (held) {
