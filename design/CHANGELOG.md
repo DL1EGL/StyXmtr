@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Lautsprecher vorn im Titel der Memory-Fenster
+
+- **Was**: Das Symbol `audio` steht jetzt ganz links im Titel, vor „M x“, statt zwischen S/N und „×“. Auf den stummen Fenstern bleibt sein Platz frei (Deckkraft 0). DESIGN.md K24.
+- **Warum**: Wunsch des Nutzers. Vorn fällt sofort auf, welches Fenster spielt. Der freie Platz sorgt dafür, dass die Titel nicht springen, wenn der Ton zu einem anderen Fenster wechselt.
+
 ## 16.12.2026: Soundkarten im laufenden Betrieb
 
 - **Was**: Wird eine Soundkarte an- oder abgesteckt, steht in der Statuszeile 8 s lang „Audiogerät abgezogen: …“ oder „Audiogerät angesteckt: …“, an der Stelle der Fehlermeldung und in deren Farbe `warnStrong`. Gemeldet werden nur die Soundkarten der beiden AF-Sets und die gerade offenen. DESIGN.md K14.

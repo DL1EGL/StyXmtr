@@ -1029,17 +1029,16 @@ void TstApp::mainWindowMemoryRxListens() {
     const QPoint outside = waterfall->mapToScene(QPointF(waterfall->width() / 2, waterfall->height() / 2)).toPoint();
     QTest::mouseMove(window, outside); // the pointer may still rest where the last step left it
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
-    QVERIFY(!heard->isVisible());
+    QCOMPARE(heard->opacity(), 0.0); // the place stays, the title does not move
     // Pointer over it: its audio; away again: the main receiver.
     QTest::mouseMove(window, inside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+    QCOMPARE(heard->opacity(), 1.0);
+    // The note comes first in the row, before "M x".
+    QQuickItem* title = findItem(win, QStringLiteral("memoryRxTitle"));
+    QVERIFY(title);
     QVERIFY(heard->isVisible());
-    // The note sits right of the S/N, next to the close button, so a changing S/N does not move it.
-    QQuickItem* snr = findItem(win, QStringLiteral("memoryRxSnr"));
-    QQuickItem* close = findItem(win, QStringLiteral("memoryRxClose"));
-    QVERIFY(snr && close);
-    QTRY_VERIFY_WITH_TIMEOUT(heard->x() > snr->x(), 2000); // the row lays out after the icon appears
-    QTRY_VERIFY_WITH_TIMEOUT(heard->x() < close->x(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(heard->x() < title->x(), 2000);
     // The audio icon in good, not a character.
     QCOMPARE(heard->property("source").toUrl(), QUrl(QStringLiteral("qrc:/icons/audio.png")));
     QCOMPARE(heard->width(), 16.0);

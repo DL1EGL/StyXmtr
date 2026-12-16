@@ -225,6 +225,18 @@ ColumnLayout {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 6
+                // The window the speaker plays now: the audio section icon, 16 px, in good
+                // (DESIGN.md 3.10), first in the row. The other windows keep the place empty,
+                // so the title does not move when the audio goes to another window.
+                IconImage {
+                    objectName: "memoryRxHeard"
+                    opacity: root.radio.auxListening === win.index ? 1 : 0
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    sourceSize: Qt.size(16, 16)
+                    source: "qrc:/icons/audio.png"
+                    color: Theme.good
+                }
                 Label {
                     objectName: "memoryRxTitle"
                     Layout.fillWidth: true
@@ -243,23 +255,11 @@ ColumnLayout {
                         ToolTip.text: qsTr("Klick übernimmt den Speicher in den VFO")
                     }
                 }
-                // S/N before the note: the note stays in place while the value changes width.
                 Label {
                     objectName: "memoryRxSnr"
                     color: Theme.dim
                     visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
                     text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
-                }
-                // The window the speaker plays now: the audio section icon, 16 px, in good
-                // (DESIGN.md 3.10). The other windows show nothing here.
-                IconImage {
-                    objectName: "memoryRxHeard"
-                    visible: root.radio.auxListening === win.index
-                    Layout.preferredWidth: 16
-                    Layout.preferredHeight: 16
-                    sourceSize: Qt.size(16, 16)
-                    source: "qrc:/icons/audio.png"
-                    color: Theme.good
                 }
                 ToolButton {
                     objectName: "memoryRxClose"
