@@ -104,7 +104,7 @@
         }
       ],
       "returns": "dict[str, object]",
-      "doc": "Nebenempfänger slot (0 bis 3) auf freq_hz und mode setzen, mit Filter und NR wie eine Speichertaste; ein offener Platz wird ersetzt. Gibt den Eintrag aus aux_status zurück."
+      "doc": "Nebenempfänger slot (0 bis 7) auf freq_hz und mode setzen, mit Filter und NR wie eine Speichertaste; ein offener Platz wird ersetzt. Gibt den Eintrag aus aux_status zurück."
     },
     "aux_read_audio": {
       "params": [

@@ -52,7 +52,7 @@ struct AuxContext {
 
 class AuxReceivers {
 public:
-    static constexpr int kSlots = 4;
+    static constexpr int kSlots = 8;
     // Audio kept per slot when nobody reads it (seconds at 48 kHz).
     static constexpr double kAudioSeconds = 2.0;
     // Blocks waiting for the auxiliary thread; beyond that the oldest is dropped.

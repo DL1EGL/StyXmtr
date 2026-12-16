@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Bis zu acht Memory-Fenster, je 150 px hoch
+
+- **Was**: Die Spalte nimmt bis zu acht Memory-Fenster auf statt vier, ein neuntes ersetzt das zuerst geöffnete. Jedes Fenster ist 150 px hoch statt ein Viertel der Spalte. Passen die offenen nicht hinein, teilen sie sich die Spalte zu gleichen Teilen. Rig und Attrappe haben dafür acht Nebenempfänger (`aux_open` slot 0 bis 7). DESIGN.md K24, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers.
+
 ## 16.12.2026: Kürzere Tooltips
 
 - **Was**: 68 Tooltips im Hauptfenster, in den Bereichen und in den Einstellungen sind kürzer, meist ein Stichwort mit Einzelheiten in Klammern („PTT (^)“, „VOX-Schwelle“, „Update verfügbar (Klick)“). Englisch, Spanisch, Französisch, Italienisch und Portugiesisch folgen den neuen deutschen Texten. Die Auswahl SQL nennt in den Übersetzungen die Einträge so, wie sie im Menü stehen (SQL-Level, SQL-Level&Voice). DESIGN.md 6.5 und die drei Stellen, die Tooltips wörtlich zitieren (Own TX, Titel der Memory-Fenster, PTT); Bedienelement-Matrix und Control-Matrix.

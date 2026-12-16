@@ -75,7 +75,7 @@ private:
         std::int64_t freqHz = 0;
         std::string mode;
     };
-    static constexpr int kAuxSlots = 4; // like AuxReceivers::kSlots
+    static constexpr int kAuxSlots = 8; // like AuxReceivers::kSlots
     std::array<std::optional<AuxSlot>, kAuxSlots> aux_;
 
     std::condition_variable stopWake_;

@@ -691,13 +691,13 @@ private Q_SLOTS:
                               {Value::integer(2), Value::integer(std::int64_t(kDial)), Value::string("CW"),
                                Value::string("fil3"), Value::null(), Value::string("omlsa"), Value::number(30.0)});
         QCOMPARE(cw.get("mode").asString(), std::string("CW"));
-        // Only slots 0 to 3, only known modes and filters.
+        // Only slots 0 to 7, only known modes and filters.
         QVERIFY_THROWS_EXCEPTION(
-            rig::RigException, call(*f.rig, "aux_open", {Value::integer(4), Value::integer(1), Value::string("USB")}));
+            rig::RigException, call(*f.rig, "aux_open", {Value::integer(8), Value::integer(1), Value::string("USB")}));
         QVERIFY_THROWS_EXCEPTION(
             rig::RigException, call(*f.rig, "aux_open", {Value::integer(0), Value::integer(1), Value::string("XYZ")}));
         QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "aux_close", {Value::integer(-1)}));
-        QCOMPARE(call(*f.rig, "aux_status").items().size(), std::size_t(4));
+        QCOMPARE(call(*f.rig, "aux_status").items().size(), std::size_t(8));
         // Slots outlive a close of the rig and receive again after opening.
         call(*f.rig, "close");
         QCOMPARE(auxSlot(*f.rig, 3).get("open").asBool(), true);
@@ -720,13 +720,13 @@ private Q_SLOTS:
         QCOMPARE(entry.keys(), keys);
         QCOMPARE(entry.get("state").asString(), std::string("receiving"));
         QCOMPARE(entry.get("mode").asString(), std::string("LSB"));
-        QCOMPARE(call(fake, "aux_status").items().size(), std::size_t(4));
+        QCOMPARE(call(fake, "aux_status").items().size(), std::size_t(8));
         QVERIFY(call(fake, "aux_detail", {Value::integer(1)}).isNull());
         QVERIFY(call(fake, "aux_read_audio", {Value::integer(1)}).asString().empty());
         call(fake, "aux_open", {Value::integer(2), Value::integer(std::int64_t(kDial)), Value::string("WFM")});
         QCOMPARE(auxSlot(fake, 2).get("state").asString(), std::string("unsupported"));
         QVERIFY_THROWS_EXCEPTION(rig::RigException,
-                                 call(fake, "aux_open", {Value::integer(4), Value::integer(1), Value::string("USB")}));
+                                 call(fake, "aux_open", {Value::integer(8), Value::integer(1), Value::string("USB")}));
         QVERIFY_THROWS_EXCEPTION(rig::RigException,
                                  call(fake, "aux_open", {Value::integer(0), Value::integer(1), Value::string("XYZ")}));
         call(fake, "aux_close", {Value::integer(1)});

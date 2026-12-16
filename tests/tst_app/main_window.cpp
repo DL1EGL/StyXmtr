@@ -919,10 +919,10 @@ void TstApp::mainWindowMemoryRxWindows() {
     QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
     QVERIFY(keys && column);
     QVERIFY(!column->isVisible());
-    // Five keys: four inside the window of the Pluto, the fifth 2 MHz away.
+    // Nine keys: eight inside the window of the Pluto, M5 2 MHz away.
     const double center = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
     QVariantList memories;
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 9; ++i) {
         QVariantMap m;
         m.insert(QStringLiteral("hz"), i == 4 ? center + 2e6 : center + 5000.0 * (i + 1));
         m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
@@ -951,7 +951,7 @@ void TstApp::mainWindowMemoryRxWindows() {
         return windows.size();
     };
     QTRY_COMPARE_WITH_TIMEOUT(collect(), 1, 3000);
-    QCOMPARE(windows.first()->height(), column->height() / 4.0); // a quarter of the column
+    QTRY_COMPARE_WITH_TIMEOUT(windows.first()->height(), 150.0, 3000); // the default height
     // It receives through slot 0 and shows the IF.
     const auto slot = [&](int i) { return radio.auxSlots().value(i).toMap(); };
     QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
@@ -972,20 +972,25 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTest::mouseClick(window, Qt::LeftButton, {},
                       title->mapToScene(QPointF(title->height() / 2, title->height() / 2)).toPoint());
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
-    // Four open, a fifth: the window opened first (M1) makes room.
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 2)));
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 3)));
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 4, 3000);
-    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0 * 4, 3000);
+    // Eight open, a ninth: the window opened first (M1) makes room.
+    for (int memory : {1, 2, 3, 5, 6, 7}) {
+        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, memory)));
+    }
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 8, 3000);
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 8)));
+    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0 * 9, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 8, 3000);
+    // Eight do not fit at 150 px: they share the column.
+    QTRY_COMPARE_WITH_TIMEOUT(windows.first()->height(), std::min(150.0, column->height() / 8.0), 3000);
+    QVERIFY(windows.last()->y() + windows.last()->height() <= column->height() + 0.5);
     // Right click on M2 again closes its window; the close button closes another.
     QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 3, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 7, 3000);
     QQuickItem* close = findItem(windows.first(), QStringLiteral("memoryRxClose"));
     QVERIFY(close);
     QTest::mouseClick(window, Qt::LeftButton, {},
                       close->mapToScene(QPointF(close->width() / 2, close->height() / 2)).toPoint());
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 2, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(collect(), 6, 3000);
     // Clearing the memory keys closes the windows and the column.
     QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
     QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);

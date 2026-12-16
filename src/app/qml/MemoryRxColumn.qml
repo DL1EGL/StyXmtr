@@ -1,8 +1,8 @@
 // The memory receive windows: a column at the left edge of the main window with
-// up to four windows, each a quarter of the column high. A window listens on the
+// up to eight windows, each 150 px high (less when that many do not fit). A window listens on the
 // frequency and mode of a memory key through one of the rig's auxiliary receivers
 // (aux_open) and shows the IF around it like the left half of the detail view.
-// A right click on a memory key or a memory tag opens or closes it; when four are
+// A right click on a memory key or a memory tag opens or closes it; when eight are
 // open, the one opened first makes room. A click on the title takes the memory
 // over into the VFO.
 // Audio: while the pointer rests on a window, the speaker plays it instead of
@@ -22,7 +22,10 @@ ColumnLayout {
     required property var radio
     // The memory keys as MemoryKeys stores them: per key {hz, mode, ...} or null.
     required property var memories
-    readonly property int count: 4
+    readonly property int count: 8
+    // Height of one window; when the open ones do not fit, they share the column.
+    readonly property real windowHeight: 150
+    readonly property int openCount: assigned.filter(a => !!a).length
     // Which memory key each window shows (index or -1), and when it was opened.
     readonly property var assigned: {
         let list = []
@@ -65,14 +68,14 @@ ColumnLayout {
     Settings {
         id: store
         category: "ui/memoryRx"
-        // JSON list of four entries: {memory, opened} or null.
+        // JSON list of eight entries: {memory, opened} or null.
         property string slots: "[]"
         property bool shown: true
     }
 
     // What went to the rig per window (JSON of the memory key), so that a change
     // of the memory key opens the slot again and nothing else does.
-    property var sent: [null, null, null, null]
+    property var sent: Array(count).fill(null)
 
     function save(list) {
         store.slots = JSON.stringify(list)
@@ -93,7 +96,7 @@ ColumnLayout {
             return // an empty key has nothing to listen to
         let free = list.findIndex(a => !a)
         if (free < 0) {
-            // All four open: the window opened first makes room.
+            // All eight open: the window opened first makes room.
             free = 0
             for (let i = 1; i < count; ++i) {
                 if (list[i].opened < list[free].opened)
@@ -146,7 +149,7 @@ ColumnLayout {
         target: root.radio
         // A new connection is a new rig: everything goes to it again.
         function onConnectedChanged() {
-            root.sent = [null, null, null, null]
+            root.sent = Array(root.count).fill(null)
             root.sync()
         }
     }
@@ -216,8 +219,8 @@ ColumnLayout {
                         root.hovered = -1
                 }
             }
-            // A quarter of the column, whether the others are open or not.
-            Layout.preferredHeight: root.height / root.count
+            // 150 px, or an equal share of the column when the open ones do not fit.
+            Layout.preferredHeight: Math.min(root.windowHeight, root.height / Math.max(1, root.openCount))
             Layout.maximumHeight: Layout.preferredHeight
             Layout.fillWidth: true
             spacing: 4

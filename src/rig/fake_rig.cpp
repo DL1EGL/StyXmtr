@@ -458,7 +458,7 @@ Value FakeRig::auxCall(const std::string& name, const Args& args) {
         const Value& value = args.at(0, "slot");
         if (!value.isNumber() || value.asDouble() != std::floor(value.asDouble()) || value.asDouble() < 0.0 ||
             value.asDouble() >= double(kAuxSlots)) {
-            throw refused("slot " + value.debugString() + " gibt es nicht (0 bis 3)");
+            throw refused("slot " + value.debugString() + " gibt es nicht (0 bis 7)");
         }
         return static_cast<int>(value.asDouble());
     };

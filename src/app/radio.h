@@ -688,7 +688,7 @@ private:
     double detailAudioViewHz_ = 0.0;
     bool beaconViewWanted_ = false;
     // Which auxiliary receivers this window has opened; polled only while one is.
-    std::array<bool, 4> auxOpen_{};
+    std::array<bool, 8> auxOpen_{};
     bool auxWanted() const;
     void pollAux();
     QVariantList auxSlots_;
