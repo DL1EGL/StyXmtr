@@ -108,7 +108,7 @@ Eine eigene Touch-Oberfläche gibt es nicht (siehe [Signalablaufplan.md](Signala
 | Peak, Bereich Waterfall | „Peak“ | `setScope("scope_peaks")` | Spitzenmarken | `Spectrum` | RX-Anzeige | RC:545-628; P:1387 | sofort |
 | Speed, Bereich Waterfall | „Speed“ | `setScope("scope_speed")` wird in Radio abgefangen | Zeilenrate | **nur Oberfläche** (`rowsPerSweep`), das Rig bleibt auf „mid“ | Anzeige | RC:545-628; R:2036-2049, 2070; M:777 | sofort |
 | Unit, Peak label, Max hold, Bereich Waterfall | dto. | nur `uiState`, Max hold zusätzlich `waterfall.clearHold` | Anzeige | WaterfallItem/TraceItem | Anzeige | M:1280-1285 | sofort |
-| SplitHandle `scopeSplit` (Ziehen, Doppelklick, Hoch/Runter) | Tooltip „Aufteilung zwischen Kurve und Wasserfall“ | `uiState.split` | Anteil Kurve/Wasserfall | nur UI | – | M:812-819; SplitHandle.qml:25-47 | sofort |
+| SplitHandle `scopeSplit` (Ziehen, Doppelklick, Hoch/Runter) | Tooltip „Spektrum | Wasserfall“ | `uiState.split` | Anteil Kurve/Wasserfall | nur UI | – | M:812-819; SplitHandle.qml:25-47 | sofort |
 | CtlChoice, Bereich Bandscope, Spalte Spektrum | „Smoothing“ | `Theme.store.smoothing` | Faktor 1/0,5/0,3/0,15 | Glättung der Kurve (nicht Wasserfall) | Anzeige | RC:594-607; M:780; RC:712; DetailView.qml:99 | sofort |
 | ComboBox, Slider, Einstellungen „Darstellung“ | „Zeilen für DX-Spots“, „Höhe des Bandscope“ | `Theme.store.spotRows` / `scopeHeight` | Zeilen, 200-900 px | nur UI | – | SD:124-140; M:751, 778 | sofort |
 | Bereichsknöpfe Detail / Beacon sync | „Detail“, „Beacon sync“ | `uiState` → `setViewsWanted` | Abfrage an/aus | startet/stoppt Polling `read_detail_view` / `read_beacon_view` | Anzeige | M:633-634; R:2115, 2136-2164 | sofort |

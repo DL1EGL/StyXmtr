@@ -120,7 +120,7 @@ RowLayout {
             property bool held: false
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Kurz: dann eine Speichertaste drücken, um sie zu löschen. Lang drücken: alle Speicher löschen")
+            ToolTip.text: qsTr("Kurz + Speichertaste: einzeln löschen. Lang: alle löschen")
             onPressed: held = false
             onPressAndHold: {
                 held = true
@@ -168,8 +168,8 @@ RowLayout {
                 ToolTip.text: (slot ? root.mhz(slot.hz) + " MHz  " + slot.mode
                                       + (slot.filter ? "  " + slot.filter.toUpperCase() + " " + slot.filter_width + " Hz" : "")
                                       + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + "\n" : "")
-                              + qsTr("Lang drücken: Frequenz, Betriebsart, Filter und NR hier speichern")
-                              + (slot ? "\n" + qsTr("Rechtsklick: Memory-Fenster öffnen oder schließen") : "")
+                              + qsTr("Lang drücken = speichern (Frequenz, Modus, Filter, NR)")
+                              + (slot ? "\n" + qsTr("Rechtsklick: Memory öffnen/schließen") : "")
                 onPressed: held = false
                 onPressAndHold: {
                     held = true

@@ -204,7 +204,7 @@ RowLayout {
                             enabled: root.txUsable && root.hasTx("tx_tune")
                             ToolTip.visible: hovered
                             ToolTip.delay: 600
-                            ToolTip.text: qsTr("Hört 2 s, ob die Frequenz frei ist, und sendet dann. Der zweite Druck schaltet auf Empfang (höchstens 90 s)")
+                            ToolTip.text: qsTr("Nach 2 s Frequenzprüfung senden (max. 90 s)")
                             onClicked: root.tx.toggleTuneSignal(modelData.key)
                         }
                     }
@@ -268,8 +268,8 @@ RowLayout {
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
                     ToolTip.text: root.calRunning
-                                  ? qsTr("Bricht den TX-Abgleich ab, der Sender wird sofort frei")
-                                  : qsTr("Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.")
+                                  ? qsTr("TX-Abgleich abbrechen")
+                                  : qsTr("Misst die TX-Ablage über das Echo und schlägt einen Offset vor. Sendet ca. 4 s. Siehe Handbuch")
                     onClicked: root.calRunning ? root.radio.abortTxCalibration() : root.startCalibration()
                 }
                 Button {
@@ -279,7 +279,7 @@ RowLayout {
                     enabled: root.calApplicable && !root.calRunning
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf")
+                    ToolTip.text: qsTr("Offset übernehmen und erneut prüfen")
                     onClicked: root.radio.applyTxCalibration()
                 }
                 // Main window: the text stays English, like the buttons.
@@ -293,7 +293,7 @@ RowLayout {
                     onToggled: root.radio.setQtocDecode(checked)
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.")
+                    ToolTip.text: qsTr("Decodiert QTOC-Messsignale anderer Stationen, Rufzeichen 5 s über dem Bandscope")
                 }
             }
             // The question for the callsign, inside the area like the delete

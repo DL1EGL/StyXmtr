@@ -252,7 +252,7 @@ ColumnLayout {
                         onClicked: root.recall(win.memory)
                         ToolTip.visible: enabled && containsMouse
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Klick übernimmt den Speicher in den VFO")
+                        ToolTip.text: qsTr("Klick: Speicher → VFO")
                     }
                 }
                 Label {

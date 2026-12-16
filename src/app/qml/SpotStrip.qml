@@ -75,7 +75,7 @@ Item {
                 return
             seen.set("mem|" + index, { key: "mem|" + index, text: "M" + (index + 1), hz: slot.hz, memory: true,
                                        tip: "M" + (index + 1) + "  " + Theme.num((slot.hz / 1e6), 3) + " MHz\n"
-                                            + qsTr("Rechtsklick: Memory-Fenster öffnen oder schließen") })
+                                            + qsTr("Rechtsklick: Memory-Fenster umschalten") })
         })
         for (const mark of marks || []) {
             if (mark.hz >= lowHz && mark.hz <= highHz)

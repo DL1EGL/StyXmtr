@@ -158,7 +158,7 @@ void TstApp::mainWindowLinkWarningAtTheSmallestRate() {
                      {QStringLiteral("tx_lowest_rate"), true}};
     QString text = call("linkText", link, false);
     QVERIFY2(text.contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
-    QVERIFY2(call("linkHint", link, false).contains(QStringLiteral("kleinere Abtastrate")), qPrintable(text));
+    QVERIFY2(call("linkHint", link, false).contains(QStringLiteral("TRX-Steuerung senken")), qPrintable(text));
     // Transmit stream at the smallest rate, load not known yet.
     text = call("linkText", link, true);
     QVERIFY2(text.startsWith(QStringLiteral("Senden: Pluto bekommt nur 0,700 von 0,768 MS/s")), qPrintable(text));
@@ -170,8 +170,8 @@ void TstApp::mainWindowLinkWarningAtTheSmallestRate() {
     text = call("linkText", link, true);
     QVERIFY2(text.contains(QStringLiteral("StyXmtr 25 % des Rechners")), qPrintable(text));
     const QString hint = call("linkHint", link, true);
-    QVERIFY2(hint.contains(QStringLiteral("kleinste Abtastrate")) && hint.contains(QStringLiteral("25 %")) &&
-                 hint.contains(QStringLiteral("60 %")) && !hint.contains(QStringLiteral("kleinere Abtastrate")),
+    QVERIFY2(hint.contains(QStringLiteral("Kleinste Abtastrate")) && hint.contains(QStringLiteral("25 %")) &&
+                 hint.contains(QStringLiteral("60 %")) && !hint.contains(QStringLiteral("senken")),
              qPrintable(hint));
     // The radio reports the fields; the sampler runs only in the real program.
     const QVariantMap real = mainWindow_->radio->link();

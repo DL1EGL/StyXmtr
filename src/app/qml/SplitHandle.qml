@@ -48,5 +48,5 @@ Item {
     }
     ToolTip.visible: mouse.containsMouse && !mouse.pressed
     ToolTip.delay: 800
-    ToolTip.text: qsTr("Aufteilung zwischen Kurve und Wasserfall")
+    ToolTip.text: qsTr("Spektrum | Wasserfall")
 }

@@ -134,7 +134,7 @@ RowLayout {
             onClicked: root.tx.micBoost = checked
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Mikrofonverstärkung +20 dB, vor EQ und Verstärkung, für leise Mikrofone")
+            ToolTip.text: qsTr("+20 dB Mic-Boost (vor EQ)")
         }
         // EQ on/off and the presets to its right.
         // The row is as wide as the faders below it: Monitor ends on the right
@@ -152,7 +152,7 @@ RowLayout {
                 onClicked: root.tx.eqOn = checked
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Equalizer an/aus, zwischen Mikrofon und Sender")
+                ToolTip.text: qsTr("EQ ein/aus, Mikro → Sender")
             }
             // Presets as in LogRunner's desk: recall, save under a name,
             // delete; "Flat" is built in.
@@ -187,7 +187,7 @@ RowLayout {
                 onClicked: root.tx.micMonitor = checked
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Das Mikrofon nach Mic NR, Equalizer und Verstärkung am Audioausgang mithören, ohne zu senden. Mit Kopfhörer, sonst koppelt der Lautsprecher zurück")
+                ToolTip.text: qsTr("Mikro mithören (nach NR, EQ, Gain), ohne zu senden. Kopfhörer nötig, sonst Rückkopplung")
             }
         }
 
@@ -204,7 +204,7 @@ RowLayout {
             onClicked: root.tx.vox = checked
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("VOX an/aus: bei Sprache selbst senden. Schaltet gemeinsam mit dem VOX-Knopf in der Seitenleiste")
+            ToolTip.text: qsTr("VOX an/aus (wie Seitenleiste)")
         }
         // RX-Mute and Roger-Peep on/off like VOX and EQ.
         RowLayout {
@@ -222,7 +222,7 @@ RowLayout {
                 onClicked: root.tx.setTx("tx_rx_mute", checked)
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Empfang beim Senden leiser stellen")
+                ToolTip.text: qsTr("RX beim Senden leiser (Ducking)")
             }
             Button {
                 id: rogerPeepButton
@@ -237,8 +237,8 @@ RowLayout {
                 onClicked: root.tx.setTx("roger_peep", on ? "off" : root.lastPeep)
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: root.tx && root.tx.vox ? qsTr("Mit VOX gibt es keinen Roger-Peep")
-                                                     : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
+                ToolTip.text: root.tx && root.tx.vox ? qsTr("Kein Roger-Peep mit VOX")
+                                                     : qsTr("Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)")
             }
         }
 
@@ -344,7 +344,7 @@ RowLayout {
                 from: -70; to: 0; stepSize: 1
                 value: root.tx ? root.tx.voxThresholdDbfs : -35
                 active: root.txUsable
-                tip: qsTr("Ab diesem Pegel schaltet die VOX auf Senden")
+                tip: qsTr("VOX-Schwelle")
                 onMoved: v => root.tx.voxThresholdDbfs = v
                 onReset: root.tx.voxThresholdDbfs = -35
             }
@@ -355,7 +355,7 @@ RowLayout {
                 from: 0; to: 2; stepSize: 0.1
                 value: root.tx ? root.tx.voxDelayS : 0.6
                 active: root.txUsable
-                tip: qsTr("So lange hält die PTT nach dem letzten Laut")
+                tip: qsTr("PTT-Nachlauf nach letztem Laut")
                 onMoved: v => root.tx.voxDelayS = v
                 onReset: root.tx.voxDelayS = 0.6
             }
@@ -366,7 +366,7 @@ RowLayout {
                 from: 0; to: 100; stepSize: 1
                 value: root.tx ? root.tx.antiVoxLevel : 10
                 active: root.txUsable
-                tip: qsTr("Der Lautsprecher als Vergleich: Die Gegenstation im Mikrofon tastet nicht. Je höher, desto deutlicher muss das Mikrofon den Empfang überstimmen. 0 = aus.")
+                tip: qsTr("Je höher, desto lauter muss das Mikro gegenüber dem Empfang sein (0 = aus)")
                 onMoved: v => root.tx.antiVoxLevel = Math.round(v)
                 onReset: root.tx.antiVoxLevel = 10
             }
@@ -387,7 +387,7 @@ RowLayout {
                 from: 0; to: 100; stepSize: 1
                 value: root.txValue("tx_rx_mute_depth", 100)
                 active: root.txUsable && root.hasTx("tx_rx_mute_depth")
-                tip: qsTr("RX-Mute beim Senden: 100 % = stumm, 0 % = unverändert")
+                tip: qsTr("RX-Dämpfung beim Senden: 0 % = keine, 100 % = stumm")
                 onMoved: v => root.tx.setTx("tx_rx_mute_depth", Math.round(v))
                 onReset: root.tx.setTx("tx_rx_mute_depth", 100)
             }
@@ -401,7 +401,7 @@ RowLayout {
                 from: -60; to: 0; stepSize: 1
                 value: root.txValue("roger_level", -10)
                 active: root.txUsable && root.hasTx("roger_level")
-                tip: qsTr("Lautstärke des Roger-Peeps")
+                tip: qsTr("Roger-Peep-Lautstärke")
                 onMoved: v => root.tx.setTx("roger_level", Math.round(v))
                 onReset: root.tx.setTx("roger_level", -10)
             }
@@ -426,7 +426,7 @@ RowLayout {
             ToolTip.delay: 600
             ToolTip.text: root.tx && root.tx.micNrNote !== ""
                           ? qsTr("Mic NR geht nicht: %1").arg(root.tx.micNrNote)
-                          : qsTr("Störgeräusche am Mikrofon wegrechnen (Tastatur, Lüfter, Raum), vor Pegel und VOX. Verzögert das Mikrofon um 32 ms")
+                          : qsTr("Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)")
         }
         // Name, Save and Delete in one row below the equalizer.
         // Like the row above: Delete ends on the right flush with 3,15k, the

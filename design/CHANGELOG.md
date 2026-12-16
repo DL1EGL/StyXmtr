@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Kürzere Tooltips
+
+- **Was**: 68 Tooltips im Hauptfenster, in den Bereichen und in den Einstellungen sind kürzer, meist ein Stichwort mit Einzelheiten in Klammern („PTT (^)“, „VOX-Schwelle“, „Update verfügbar (Klick)“). Englisch, Spanisch, Französisch, Italienisch und Portugiesisch folgen den neuen deutschen Texten. Die Auswahl SQL nennt in den Übersetzungen die Einträge so, wie sie im Menü stehen (SQL-Level, SQL-Level&Voice). DESIGN.md 6.5 und die drei Stellen, die Tooltips wörtlich zitieren (Own TX, Titel der Memory-Fenster, PTT); Bedienelement-Matrix und Control-Matrix.
+- **Warum**: Wunsch des Nutzers. Er hat alle Tooltips in einer Tabelle durchgesehen und die deutschen Texte selbst gekürzt. Die ausführlichen Erklärungen stehen weiter im Handbuch.
+
 ## 16.12.2026: S-Meter statt S/N in den Memory-Fenstern
 
 - **Was**: Im Titel der Memory-Fenster steht das S-Meter des Fensters („S7“, „S9+10“) in `dim` statt „S/N 14 dB“. Es misst wie das S-Meter des Hauptempfangs, nur im Filter des Fensters, und fehlt ohne S9-Bezug. DESIGN.md K24.

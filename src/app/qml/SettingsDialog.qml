@@ -1023,7 +1023,7 @@ ApplicationWindow {
                                     implicitWidth: 120
                                     enabled: false
                                     ToolTip.visible: hovered
-                                    ToolTip.text: qsTr("Hier empfängt und sendet der Pluto direkt, ohne Konverter. Transverter kommen mit einer späteren Ausbaustufe.")
+                                    ToolTip.text: qsTr("Pluto empfängt und sendet direkt (ohne Konverter). Transverter folgen später")
                                 }
                             }
                             Label { Layout.row: 5; Layout.column: 0; text: qsTr("13cm/3cm (QO-100)"); color: Theme.text }
@@ -1033,7 +1033,7 @@ ApplicationWindow {
                                 implicitWidth: 120
                                 enabled: false
                                 ToolTip.visible: hovered
-                                ToolTip.text: qsTr("Der Pluto sendet direkt auf 2400 MHz. Ein Sende-Konverter ist nicht nötig.")
+                                ToolTip.text: qsTr("Pluto sendet direkt auf 2400 MHz, kein Sende-Konverter nötig")
                             }
                             TextField {
                                 id: lnbField
@@ -1770,7 +1770,7 @@ ApplicationWindow {
                             text: qsTr("Übernehmen")
                             enabled: templateBox.currentIndex > 0
                             ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Ersetzt die ganze Belegung durch die Vorlage.")
+                            ToolTip.text: qsTr("Belegung auf Vorlage zurücksetzen")
                             onClicked: midiPage.midi.applyTemplate(templateBox.currentText)
                         }
                     }
@@ -1790,7 +1790,7 @@ ApplicationWindow {
                             text: qsTr("Speichern")
                             enabled: templateNameField.text.trim() !== "" && midiPage.midi.bindings.length > 0
                             ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Legt die jetzige Belegung als Vorlage in %1 ab.").arg(midiPage.midi.templateFolder)
+                            ToolTip.text: qsTr("Belegung als Vorlage speichern (%1)").arg(midiPage.midi.templateFolder)
                             onClicked: {
                                 templateNote.text = midiPage.midi.saveTemplate(templateNameField.text)
                                 if (templateNote.text === "") {
@@ -2027,7 +2027,7 @@ ApplicationWindow {
                             Layout.preferredWidth: 110
                             text: qsTr("Übernehmen")
                             ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Ersetzt die ganze Belegung durch die Vorlage.")
+                            ToolTip.text: qsTr("Vorlage laden (ersetzt alles)")
                             onClicked: consolePage.con.applyTemplate(consoleTemplateBox.currentText)
                         }
                     }
@@ -2059,7 +2059,7 @@ ApplicationWindow {
                             text: qsTr("Speichern")
                             enabled: consoleTemplateName.text.trim() !== ""
                             ToolTip.visible: hovered
-                            ToolTip.text: qsTr("Legt die jetzige Belegung als Vorlage in %1 ab.").arg(consolePage.con.templateFolder)
+                            ToolTip.text: qsTr("Belegung als Vorlage speichern (%1)").arg(consolePage.con.templateFolder)
                             onClicked: {
                                 consoleTemplateNote.text = consolePage.con.saveTemplate(consoleTemplateName.text)
                             }
@@ -2158,7 +2158,7 @@ ApplicationWindow {
                                         width: 40
                                         height: 30
                                         ToolTip.visible: hovered
-                                        ToolTip.text: qsTr("Blättert die Seite")
+                                        ToolTip.text: qsTr("Nächste Seite")
                                         background: Rectangle {
                                             radius: 8
                                             color: consolePage.flashed === pageKey.modelData.element ? Theme.frequency : "#2c2c33"

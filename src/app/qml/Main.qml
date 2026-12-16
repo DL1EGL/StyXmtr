@@ -177,16 +177,16 @@ ApplicationWindow {
     }
     function linkHint(link, tx) {
         if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
-            return tx ? qsTr("Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
-                      : qsTr("Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen > TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.")
+            return tx ? qsTr("Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen > TRX-Steuerung senken oder Pluto schneller anbinden")
+                      : qsTr("Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > TRX-Steuerung senken oder Anbindung beschleunigen")
         const load = link.cpu_own === undefined ? ""
                    : " " + (link.cpu_all === undefined
-                            ? qsTr("StyXmtr braucht gerade %1 % des Rechners.").arg(Theme.num(link.cpu_own * 100, 0))
-                            : qsTr("StyXmtr braucht gerade %1 % des Rechners, alle Programme zusammen %2 %.")
+                            ? qsTr("CPU-Last StyXmtr: %1 %").arg(Theme.num(link.cpu_own * 100, 0))
+                            : qsTr("CPU-Last: StyXmtr %1 %, gesamt %2 %")
                                   .arg(Theme.num(link.cpu_own * 100, 0)).arg(Theme.num(link.cpu_all * 100, 0)))
-        return qsTr("Schon die kleinste Abtastrate ist eingestellt. Dann kommt entweder der Rechner nicht nach, oder die Verbindung zum Pluto stockt.")
+        return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt")
                + load + " "
-               + qsTr("Ist der Rechner stark ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf Höchstleistung, bei einem Laptop am Netz. Sonst binden Sie den Pluto direkt per USB oder über ein schnelleres Netz an. Ein Fehlerbericht (Einstellungen > Fehlerbericht) nennt Prozessor und Last.")
+               + qsTr("Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen > Fehlerbericht)")
     }
     function beaconText(b) {
         if (b.lock === undefined) {
@@ -2397,7 +2397,7 @@ ApplicationWindow {
                                     }
                                     ToolTip.visible: hovered
                                     ToolTip.delay: 600
-                                    ToolTip.text: qsTr("SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.")
+                                    ToolTip.text: qsTr("SQL-Pegel: Signal über Schwelle. SQL-Pegel&Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache")
                                 }
                                 CtlSlider {
                                     objectName: "squelchThreshold"
@@ -2483,8 +2483,8 @@ ApplicationWindow {
                                         ToolTip.visible: hovered
                                         ToolTip.delay: 600
                                         ToolTip.text: qsTr("Lautsprecher: %1\nMikrofon: %2")
-                                            .arg(window.radio["outputDevice" + modelData] || qsTr("Vorgabe des Systems"))
-                                            .arg(window.radio["inputDevice" + modelData] || qsTr("Vorgabe des Systems"))
+                                            .arg(window.radio["outputDevice" + modelData] || qsTr("Standard (System)"))
+                                            .arg(window.radio["inputDevice" + modelData] || qsTr("Standard (System)"))
                                         onClicked: window.radio.afSet = modelData
                                     }
                                 }
@@ -2544,7 +2544,7 @@ ApplicationWindow {
                                 enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
                                 ToolTip.visible: hovered && dataMode
                                 ToolTip.delay: 300
-                                ToolTip.text: qsTr("In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht")
+                                ToolTip.text: qsTr("Datenmodi: AF Mute wirkungslos")
                                 palette.button: muted ? Theme.buttonOn : Theme.button
                                 palette.buttonText: muted ? "white" : Theme.text
                                 onClicked: window.radio.setRx("af_mute", !muted)
@@ -2563,7 +2563,7 @@ ApplicationWindow {
                                 onClicked: tx.micMuted = !muted
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 600
-                                ToolTip.text: qsTr("Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht")
+                                ToolTip.text: qsTr("Mikro stumm (VOX tastet nicht)")
                             }
                             }
                         }
@@ -2642,7 +2642,7 @@ ApplicationWindow {
                                 onClicked: tx.vox = !on
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 600
-                                ToolTip.text: qsTr("VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio")
+                                ToolTip.text: qsTr("VOX an/aus (Einstellungen unter Audio)")
                             }
                             Button {
                                 id: rogerButton
@@ -2665,8 +2665,8 @@ ApplicationWindow {
                                 onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
                                 ToolTip.visible: hovered
                                 ToolTip.delay: 600
-                                ToolTip.text: tx && tx.vox ? qsTr("Mit VOX gibt es keinen Roger-Peep")
-                                                           : qsTr("Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)")
+                                ToolTip.text: tx && tx.vox ? qsTr("Kein Roger-Peep bei VOX")
+                                                           : qsTr("Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)")
                             }
                             }
                             Item { visible: window.groupShown(sidebarGroups.transmit); implicitHeight: window.halfGap }
@@ -2699,8 +2699,8 @@ ApplicationWindow {
                                     color: Theme.tx
                                 }
                                 ToolTip.visible: hovered
-                                ToolTip.text: tx.available ? qsTr("Umschalten zwischen Empfang und Senden (Taste ^)")
-                                                           : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")
+                                ToolTip.text: tx.available ? qsTr("PTT (^)")
+                                                           : qsTr("TX gesperrt (--no-tx)")
                             }
                         }
                         // Clock: date and time, HH:MM in UTC or local time (Settings >
@@ -2945,7 +2945,7 @@ ApplicationWindow {
                     HoverHandler { id: updateHover }
                     ToolTip.visible: updateHover.hovered
                     ToolTip.delay: 300
-                    ToolTip.text: qsTr("Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.")
+                    ToolTip.text: qsTr("Update verfügbar (Klick)")
                     onClicked: { window.radio.refreshDevices(); settingsDialog.openAbout() }
                 }
                 // Only in full screen: there the window has no close button.

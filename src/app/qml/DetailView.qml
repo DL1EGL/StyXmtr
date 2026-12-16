@@ -166,7 +166,7 @@ RowLayout {
                     }
                     ToolTip.visible: enabled && containsMouse
                     ToolTip.delay: 800
-                    ToolTip.text: qsTr("Klick stimmt den VFO hierhin ab")
+                    ToolTip.text: qsTr("Klick: VFO hierher")
                 }
             }
             // Axis: IF in 0.25 kHz steps, AF in 0.2 kHz steps from 0 to 3.2 kHz.

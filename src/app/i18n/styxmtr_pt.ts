@@ -3,24 +3,9 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="137" />
-        <source>Mikrofonverstärkung +20 dB, vor EQ und Verstärkung, für leise Mikrofone</source>
-        <translation>Amplificação do microfone +20 dB, antes do EQ e do ganho, para microfones fracos</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="155" />
-        <source>Equalizer an/aus, zwischen Mikrofon und Sender</source>
-        <translation>Equalizador sim/não, entre microfone e emissor</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="115" />
         <source>RX-Mute</source>
         <translation>Silenciar RX em TX</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="225" />
-        <source>Empfang beim Senden leiser stellen</source>
-        <translation>Baixar a receção ao transmitir</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="123" />
@@ -28,39 +13,14 @@
         <translation>Roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="240" />
-        <source>Mit VOX gibt es keinen Roger-Peep</source>
-        <translation>Com VOX não há roger beep</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="241" />
-        <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
-        <translation>Roger beep ligado/desligado: um tom curto ao soltar o PTT (USB e LSB)</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="285" />
         <source>Verstärkung</source>
         <translation>Ganho</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="358" />
-        <source>So lange hält die PTT nach dem letzten Laut</source>
-        <translation>Quanto tempo o PTT se mantém após o último som</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="369" />
-        <source>Der Lautsprecher als Vergleich: Die Gegenstation im Mikrofon tastet nicht. Je höher, desto deutlicher muss das Mikrofon den Empfang überstimmen. 0 = aus.</source>
-        <translation>O altifalante como referência: a estação correspondente no microfone não comuta. Quanto mais alto, mais o microfone tem de superar a receção. 0 = desligado.</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="385" />
         <source>Mute-Tiefe</source>
         <translation>Prof. mute</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="390" />
-        <source>RX-Mute beim Senden: 100 % = stumm, 0 % = unverändert</source>
-        <translation>Silenciar RX ao transmitir: 100 % = mudo, 0 % = sem alteração</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="398" />
@@ -79,14 +39,69 @@
         <translation>Microfone</translation>
     </message>
     <message>
+        <location filename="../qml/AudioPanel.qml" line="137" />
+        <source>+20 dB Mic-Boost (vor EQ)</source>
+        <translation>Reforço de micro +20 dB (antes do EQ)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="155" />
+        <source>EQ ein/aus, Mikro → Sender</source>
+        <translation>EQ ligado/desligado, micro → emissor</translation>
+    </message>
+    <message>
         <location filename="../qml/AudioPanel.qml" line="190" />
-        <source>Das Mikrofon nach Mic NR, Equalizer und Verstärkung am Audioausgang mithören, ohne zu senden. Mit Kopfhörer, sonst koppelt der Lautsprecher zurück</source>
-        <translation>Ouvir o microfone após Mic NR, equalizador e ganho na saída de áudio, sem transmitir. Com auscultadores, senão o altifalante realimenta</translation>
+        <source>Mikro mithören (nach NR, EQ, Gain), ohne zu senden. Kopfhörer nötig, sonst Rückkopplung</source>
+        <translation>Ouvir o micro (após NR, EQ, ganho) sem emitir. Auscultadores necessários, senão realimenta</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="207" />
-        <source>VOX an/aus: bei Sprache selbst senden. Schaltet gemeinsam mit dem VOX-Knopf in der Seitenleiste</source>
-        <translation>VOX ligado/desligado: emitir ao falar. Liga e desliga junto com o botão VOX da barra lateral</translation>
+        <source>VOX an/aus (wie Seitenleiste)</source>
+        <translation>VOX ligado/desligado (como a barra lateral)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="225" />
+        <source>RX beim Senden leiser (Ducking)</source>
+        <translation>Baixar RX ao emitir (ducking)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="240" />
+        <source>Kein Roger-Peep mit VOX</source>
+        <translation>Sem roger beep com VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="241" />
+        <source>Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)</source>
+        <translation>Roger beep ligado/desligado (tom ao soltar o PTT, USB/LSB)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="347" />
+        <source>VOX-Schwelle</source>
+        <translation>Limiar VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="358" />
+        <source>PTT-Nachlauf nach letztem Laut</source>
+        <translation>Retenção do PTT após o último som</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="369" />
+        <source>Je höher, desto lauter muss das Mikro gegenüber dem Empfang sein (0 = aus)</source>
+        <translation>Quanto mais alto, mais forte tem de estar o micro face à receção (0 = desligado)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="390" />
+        <source>RX-Dämpfung beim Senden: 0 % = keine, 100 % = stumm</source>
+        <translation>Atenuação de RX ao emitir: 0 % = nenhuma, 100 % = mudo</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="404" />
+        <source>Roger-Peep-Lautstärke</source>
+        <translation>Volume do roger beep</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="429" />
+        <source>Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)</source>
+        <translation>Mic NR: remover ruídos de fundo (+32 ms de atraso)</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="342" />
@@ -94,29 +109,14 @@
         <translation>Limiar</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="347" />
-        <source>Ab diesem Pegel schaltet die VOX auf Senden</source>
-        <translation>A partir deste nível o VOX passa para emissão</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="353" />
         <source>Delay</source>
         <translation>Atraso</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="404" />
-        <source>Lautstärke des Roger-Peeps</source>
-        <translation>Volume do roger beep</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="428" />
         <source>Mic NR geht nicht: %1</source>
         <translation>Mic NR indisponível: %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="429" />
-        <source>Störgeräusche am Mikrofon wegrechnen (Tastatur, Lüfter, Raum), vor Pegel und VOX. Verzögert das Mikrofon um 32 ms</source>
-        <translation>Remover ruídos de fundo do microfone (teclado, ventoinhas, sala), antes do nível e do VOX. Atrasa o microfone 32 ms</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="444" />
@@ -426,8 +426,8 @@
     </message>
     <message>
         <location filename="../qml/DetailView.qml" line="169" />
-        <source>Klick stimmt den VFO hierhin ab</source>
-        <translation>Um clique sintoniza o VFO aqui</translation>
+        <source>Klick: VFO hierher</source>
+        <translation>Clique: VFO aqui</translation>
     </message>
     <message>
         <location filename="../qml/DetailView.qml" line="265" />
@@ -458,34 +458,34 @@
 <context>
     <name>Instruments</name>
     <message>
-        <location filename="../qml/Instruments.qml" line="163" />
-        <source>Spitzenleistung am Pluto-Ausgang</source>
-        <translation>Potência de pico na saída do Pluto</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="190" />
-        <source>Verbleibende Sendezeit bis zum PTT-Timer</source>
-        <translation>Tempo de emissão restante até ao temporizador PTT</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="143" />
-        <source>Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS</source>
-        <translation>Microfone ou áudio TX; 0 dB = −18 dBFS</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="83" />
-        <source>Empfangston an der Soundkarte; 0 dB = −18 dBFS</source>
-        <translation>Áudio de receção na placa de som; 0 dB = −18 dBFS</translation>
-    </message>
-    <message>
         <location filename="../qml/Instruments.qml" line="90" />
         <source>Pegel</source>
         <translation>Nível</translation>
     </message>
     <message>
+        <location filename="../qml/Instruments.qml" line="83" />
+        <source>RX-Pegel (0 dB = −18 dBFS)</source>
+        <translation>Nível RX (0 dB = −18 dBFS)</translation>
+    </message>
+    <message>
         <location filename="../qml/Instruments.qml" line="94" />
-        <source>Empfangspegel im Kanalfilter, vor der AGC</source>
-        <translation>Nível de receção no filtro de canal, antes do AGC</translation>
+        <source>Pegel im Kanalfilter, vor AGC</source>
+        <translation>Nível no filtro de canal, antes do AGC</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="143" />
+        <source>TX-Pegel (0 dB = −18 dBFS)</source>
+        <translation>Nível TX (0 dB = −18 dBFS)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="163" />
+        <source>PEP am Pluto-Ausgang</source>
+        <translation>PEP na saída do Pluto</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="190" />
+        <source>PTT-Restzeit</source>
+        <translation>Tempo de PTT restante</translation>
     </message>
     <message>
         <location filename="../qml/Instruments.qml" line="194" />
@@ -797,9 +797,50 @@
         <translation>Instrumentos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2400" />
-        <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
-        <translation>SQL-Nível: abre assim que o sinal passa o limiar. SQL-Nível&amp;Voz: só abre quando o sinal passa o limiar e alguém fala; uma portadora ou o ruído ficam mudos. A 0 % decide só a deteção de voz.</translation>
+        <location filename="../qml/Main.qml" line="2486" />
+        <location filename="../qml/Main.qml" line="2487" />
+        <source>Standard (System)</source>
+        <translation>Predefinição (sistema)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2547" />
+        <source>Datenmodi: AF Mute wirkungslos</source>
+        <translation>Modos de dados: AF Mute sem efeito</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2566" />
+        <source>Mikro stumm (VOX tastet nicht)</source>
+        <translation>Micro mudo (o VOX não comuta)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2645" />
+        <source>VOX an/aus (Einstellungen unter Audio)</source>
+        <translation>VOX ligado/desligado (definições em Audio)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2668" />
+        <source>Kein Roger-Peep bei VOX</source>
+        <translation>Sem roger beep com VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2669" />
+        <source>Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)</source>
+        <translation>Roger beep: tom curto ao soltar o PTT (USB/LSB)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2702" />
+        <source>PTT (^)</source>
+        <translation>PTT (^)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2703" />
+        <source>TX gesperrt (--no-tx)</source>
+        <translation>TX bloqueado (--no-tx)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2948" />
+        <source>Update verfügbar (Klick)</source>
+        <translation>Atualização disponível (clique)</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1151" />
@@ -826,6 +867,36 @@
         <location filename="../qml/Main.qml" line="1682" />
         <source>Span</source>
         <translation>Span</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="180" />
+        <source>Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen &gt; TRX-Steuerung senken oder Pluto schneller anbinden</source>
+        <translation>Taxa de amostragem demasiado alta para o fluxo de emissão para o Pluto: o sinal falha e alarga. Baixe-a em Definições &gt; Controlo do TRX ou ligue o Pluto mais depressa</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="181" />
+        <source>Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen &gt; TRX-Steuerung senken oder Anbindung beschleunigen</source>
+        <translation>A ligação ao Pluto não aguenta esta taxa de amostragem: o som falha, o farol não trava. Baixe a taxa de amostragem em Definições &gt; Controlo do TRX ou acelere a ligação</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="184" />
+        <source>CPU-Last StyXmtr: %1 %</source>
+        <translation>Carga de CPU StyXmtr: %1 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="185" />
+        <source>CPU-Last: StyXmtr %1 %, gesamt %2 %</source>
+        <translation>Carga de CPU: StyXmtr %1 %, total %2 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="187" />
+        <source>Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt</source>
+        <translation>Taxa de amostragem mínima ativa. Causa: computador demasiado lento ou ligação ao Pluto a falhar</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="189" />
+        <source>Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen &gt; Fehlerbericht)</source>
+        <translation>Com carga alta no computador: feche outros programas, plano de energia em alto desempenho (portátil ligado à corrente). Senão, ligue o Pluto diretamente por USB ou por uma rede mais rápida. Processador e carga constam do relatório de erros (Definições &gt; Relatório de erros)</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1645" />
@@ -908,26 +979,6 @@
         <translation>%1: o computador ou a ligação não acompanha (StyXmtr %2 % do computador)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="184" />
-        <source>StyXmtr braucht gerade %1 % des Rechners.</source>
-        <translation>O StyXmtr usa neste momento %1 % do computador.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="185" />
-        <source>StyXmtr braucht gerade %1 % des Rechners, alle Programme zusammen %2 %.</source>
-        <translation>O StyXmtr usa neste momento %1 % do computador, todos os programas juntos %2 %.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="187" />
-        <source>Schon die kleinste Abtastrate ist eingestellt. Dann kommt entweder der Rechner nicht nach, oder die Verbindung zum Pluto stockt.</source>
-        <translation>Já está definida a taxa de amostragem mais baixa. Então ou o computador não acompanha, ou a ligação ao Pluto encrava.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="189" />
-        <source>Ist der Rechner stark ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf Höchstleistung, bei einem Laptop am Netz. Sonst binden Sie den Pluto direkt per USB oder über ein schnelleres Netz an. Ein Fehlerbericht (Einstellungen &gt; Fehlerbericht) nennt Prozessor und Last.</source>
-        <translation>Se o computador estiver muito carregado, feche outros programas e ponha o plano de energia em alto desempenho, com um portátil ligado à corrente. Caso contrário, ligue o Pluto diretamente por USB ou por uma rede mais rápida. Um relatório de erros (Definições &gt; Relatório de erros) indica processador e carga.</translation>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="199" />
         <source>Korrektur deaktiviert</source>
         <translation>Correção desativada</translation>
@@ -938,52 +989,16 @@
         <translation>Emissão bloqueada</translation>
     </message>
     <message>
+        <location filename="../qml/Main.qml" line="2400" />
+        <source>SQL-Pegel: Signal über Schwelle. SQL-Pegel&amp;Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache</source>
+        <translation>SQL-Level: sinal acima do limiar. SQL-Level&amp;Voice: sinal acima do limiar e voz detetada (portadora/ruído mudos). 0 % = só voz</translation>
+    </message>
+    <message>
         <location filename="../qml/Main.qml" line="2485" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Altifalante: %1
 Microfone: %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2486" />
-        <location filename="../qml/Main.qml" line="2487" />
-        <source>Vorgabe des Systems</source>
-        <translation>Predefinição do sistema</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2547" />
-        <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
-        <translation>Nos modos de dados o programa recebe sempre a receção, o AF Mute não atua aqui</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2566" />
-        <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
-        <translation>Microfone ou áudio TX sem som: é emitido silêncio, o VOX não comuta</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2645" />
-        <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
-        <translation>VOX ligado/desligado: emitir ao falar. Limiar, atraso VOX e anti-VOX na secção Áudio</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2668" />
-        <source>Mit VOX gibt es keinen Roger-Peep</source>
-        <translation>Com VOX não há roger beep</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2669" />
-        <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
-        <translation>Roger beep ligado/desligado: um tom curto ao soltar o PTT (USB e LSB)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2702" />
-        <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
-        <translation>Alternar entre receção e transmissão (tecla à esquerda do 1)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2703" />
-        <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
-        <translation>Emissão bloqueada: inicie o StyXmtr sem --no-tx</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="2744" />
@@ -1036,42 +1051,27 @@ Microfone: %2</translation>
         <translation>falhas %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181" />
-        <source>Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
-        <translation>A ligação ao Pluto não aguenta esta taxa de amostragem. Faltam amostras entre os blocos: o áudio falha e o farol não sincroniza. Escolha uma taxa de amostragem mais baixa em Definições &gt; Controlo do TRX, ou ligue o Pluto por uma via mais rápida.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="180" />
-        <source>Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
-        <translation>O fluxo de emissão para o Pluto não aguenta esta taxa de amostragem. Faltam amostras: o sinal emitido falha e alarga, mesmo que a receção funcione bem. Escolha uma taxa de amostragem mais baixa em Definições &gt; Controlo do TRX, ou ligue o Pluto por uma ligação mais rápida.</translation>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="2944" />
         <source>Neue Version %1</source>
         <translation>Nova versão %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2948" />
-        <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
-        <translation>Há uma versão mais recente do StyXmtr no GitHub. Um clique abre «Sobre», onde a pode transferir.</translation>
     </message>
 </context>
 <context>
     <name>MemoryKeys</name>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="123" />
-        <source>Kurz: dann eine Speichertaste drücken, um sie zu löschen. Lang drücken: alle Speicher löschen</source>
-        <translation>Curto: depois prima uma tecla de memória para a apagar. Manter premido: apagar todas as memórias</translation>
+        <source>Kurz + Speichertaste: einzeln löschen. Lang: alle löschen</source>
+        <translation>Curto + tecla de memória: apagar uma. Longo: apagar todas</translation>
     </message>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="171" />
-        <source>Lang drücken: Frequenz, Betriebsart, Filter und NR hier speichern</source>
-        <translation>Manter premido: guardar aqui frequência, modo, filtro e NR</translation>
+        <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR)</source>
+        <translation>Manter premido = guardar (frequência, modo, filtro, NR)</translation>
     </message>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="172" />
-        <source>Rechtsklick: Memory-Fenster öffnen oder schließen</source>
-        <translation>Clique direito: abrir ou fechar a janela Memory</translation>
+        <source>Rechtsklick: Memory öffnen/schließen</source>
+        <translation>Clique direito: abrir/fechar janela Memory</translation>
     </message>
 </context>
 <context>
@@ -1107,22 +1107,22 @@ Microfone: %2</translation>
         <translation>À espera da receção …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="243" />
-        <source>Klick übernimmt den Speicher in den VFO</source>
-        <translation>Um clique passa a memória para o VFO</translation>
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
+        <source>Klick: Speicher → VFO</source>
+        <translation>Clique: memória → VFO</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="272" />
+        <location filename="../qml/MemoryRxColumn.qml" line="275" />
         <source>Memory-Fenster schließen</source>
         <translation>Fechar janela Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="286" />
+        <location filename="../qml/MemoryRxColumn.qml" line="289" />
         <source>Klick gibt den Ton wieder frei</source>
         <translation>Um clique volta a libertar o áudio</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="287" />
+        <location filename="../qml/MemoryRxColumn.qml" line="290" />
         <source>Klick hält den Ton dieses Fensters</source>
         <translation>Um clique mantém o áudio desta janela</translation>
     </message>
@@ -1170,11 +1170,6 @@ Microfone: %2</translation>
         <translation>Quadros</translation>
     </message>
     <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="114" />
-        <source>Abstand der empfangenen Punkte zu ihrer Sollage. Unter etwa 11 dB kommt nur noch ein Teil der Rahmen durch.</source>
-        <translation>Distância dos pontos recebidos à sua posição ideal. Abaixo de cerca de 11 dB só passa uma parte das tramas.</translation>
-    </message>
-    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="117" />
         <source>Restablage</source>
         <translation>Desvio residual</translation>
@@ -1195,16 +1190,6 @@ Microfone: %2</translation>
         <translation>Período</translation>
     </message>
     <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="190" />
-        <source>Zeigt die DX-Spots aus der Multimedia-Bake in einem eigenen Fenster. Es füllt sich selbst nach, der neueste Spot steht oben.</source>
-        <translation>Mostra os spots DX do farol multimédia numa janela própria. Preenche-se sozinha, o spot mais recente no topo.</translation>
-    </message>
-    <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="201" />
-        <source>Öffnet alle abgelegten Dateien der Bake in einem eigenen Fenster, auch aus früheren Sitzungen. Dort zeigt Anzeigen jede Datei einzeln.</source>
-        <translation>Abre todos os ficheiros guardados do farol numa janela própria, também de sessões anteriores. Aí Mostrar abre cada ficheiro.</translation>
-    </message>
-    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="204" />
         <source>Dateien im Empfang</source>
         <translation>Ficheiros em receção</translation>
@@ -1215,9 +1200,24 @@ Microfone: %2</translation>
         <translation>%1 de %2</translation>
     </message>
     <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="114" />
+        <source>MER (unter ~11 dB gehen Rahmen verloren)</source>
+        <translation>MER (abaixo de ~11 dB perdem-se tramas)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="190" />
+        <source>DX-Spots der Multimedia-Bake (eigenes Fenster)</source>
+        <translation>Spots DX do farol multimédia (janela própria)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="201" />
+        <source>Bake-Archiv öffnen (auch frühere Sitzungen)</source>
+        <translation>Abrir o arquivo do farol (também sessões anteriores)</translation>
+    </message>
+    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="243" />
-        <source>Noch nicht vollständig. Fehlende Stücke kommen beim nächsten Durchlauf der Bake.</source>
-        <translation>Ainda não está completo. As partes em falta chegam na próxima passagem do farol.</translation>
+        <source>Unvollständig (Rest beim nächsten Bake-Durchlauf)</source>
+        <translation>Incompleto (o resto chega na próxima passagem do farol)</translation>
     </message>
     <message>
         <location filename="../qml/MmBeaconPanel.qml" line="251" />
@@ -1519,39 +1519,19 @@ Microfone: %2</translation>
         <translation>Cascata</translation>
     </message>
     <message>
+        <location filename="../qml/RigControls.qml" line="556" />
+        <source>Auto: Skala passt sich an, Rauschen bleibt dunkel, Signale hell. Ref/Range: wie das Spektrum. Auch für Detail und NF</source>
+        <translation>Auto: a escala adapta-se, o ruído fica escuro e os sinais claros. Ref/Range: como o espectro. Também para Detail e AF</translation>
+    </message>
+    <message>
         <location filename="../qml/RigControls.qml" line="565" />
         <source>Spektrum</source>
         <translation>Espetro</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="591" />
-        <source>Mischt jedes Bild gleitend mit den vorigen: Der Rauschboden wird ruhig, ein auftauchendes Signal steht trotzdem sofort da. Nur die Kurve, nicht der Wasserfall. Gilt für alle Spektrumanzeigen.</source>
-        <translation>Mistura cada imagem gradualmente com as anteriores: o ruído de fundo acalma, mas um sinal que aparece surge logo. Só a curva, não a cascata. Vale para todas as vistas de espectro.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="622" />
-        <source>Unter 144 MHz gibt es keinen festgelegten Bezug für S9.</source>
-        <translation>Abaixo de 144 MHz não existe uma referência definida para S9.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="623" />
-        <source>Erst mit eingerasteter Bake: Sie liefert den Bezug für S9.</source>
-        <translation>Só com o farol travado: ele fornece a referência para S9.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="641" />
-        <source>Hält im Spektrum je Frequenz den höchsten Pegel so lange fest. Noch einmal wählen löscht die Linie.</source>
-        <translation>Mantém no espetro o nível mais alto de cada frequência durante este tempo. Escolher de novo apaga a linha.</translation>
-    </message>
-    <message>
         <location filename="../qml/RigControls.qml" line="649" />
         <source>Max Hold geglättet</source>
         <translation>Retenção suavizada</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="655" />
-        <source>Max Hold übernimmt die Glättung des Spektrums. Ohne Haken hält Max Hold die ungeglätteten Spitzen.</source>
-        <translation>A retenção de picos usa a suavização do espetro. Sem a marca, retém os picos não suavizados.</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="684" />
@@ -1626,6 +1606,31 @@ Microfone: %2</translation>
         <translation>Margem da portadora</translation>
     </message>
     <message>
+        <location filename="../qml/RigControls.qml" line="591" />
+        <source>Gleitende Mittelung der Spektrumkurve: Rauschboden ruhig, Signale sofort sichtbar (nicht im Wasserfall, gilt für alle Spektren)</source>
+        <translation>Média móvel da curva do espectro: ruído de fundo calmo, sinais visíveis de imediato (não na cascata, vale para todos os espectros)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="622" />
+        <source>S9 unter 144 MHz undefiniert</source>
+        <translation>S9 indefinido abaixo de 144 MHz</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="623" />
+        <source>Nur bei eingerasteter Bake (S9-Referenz)</source>
+        <translation>Só com o farol travado (referência S9)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="641" />
+        <source>Peak Hold (erneut wählen = löschen)</source>
+        <translation>Retenção de picos (escolher de novo = apagar)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="655" />
+        <source>Max Hold folgt der Spektrumglättung, sonst ungeglättet</source>
+        <translation>A retenção de picos segue a suavização do espectro; senão, sem suavização</translation>
+    </message>
+    <message>
         <location filename="../qml/RigControls.qml" line="884" />
         <source>Güte</source>
         <translation>Qualidade</translation>
@@ -1635,11 +1640,6 @@ Microfone: %2</translation>
         <location filename="../qml/RigControls.qml" line="890" />
         <source>Feinnachführung</source>
         <translation>Seguimento fino</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="556" />
-        <source>Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum. Gilt auch für Detail und NF.</source>
-        <translation>Auto ajusta as cores sozinho: o ruído fica na parte de baixo da escala de cores e os sinais ficam claros. Ref/Range usa o nível ref. e a amplitude como o espetro. Vale também para Detail e AF.</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="851" />
@@ -2003,19 +2003,9 @@ Microfone: %2</translation>
         <translation>Conversor RX (MHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1026" />
-        <source>Hier empfängt und sendet der Pluto direkt, ohne Konverter. Transverter kommen mit einer späteren Ausbaustufe.</source>
-        <translation>Aqui o Pluto recebe e emite diretamente, sem conversor. Os transverters chegam numa fase posterior.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1029" />
         <source>13cm/3cm (QO-100)</source>
         <translation>13cm/3cm (QO-100)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1036" />
-        <source>Der Pluto sendet direkt auf 2400 MHz. Ein Sende-Konverter ist nicht nötig.</source>
-        <translation>O Pluto emite diretamente em 2400 MHz. Não é preciso um conversor de emissão.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1089" />
@@ -2328,12 +2318,6 @@ Microfone: %2</translation>
         <translation>Nenhum</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1773" />
-        <location filename="../qml/SettingsDialog.qml" line="2030" />
-        <source>Ersetzt die ganze Belegung durch die Vorlage.</source>
-        <translation>Substitui toda a atribuição pelo modelo.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1785" />
         <location filename="../qml/SettingsDialog.qml" line="2042" />
         <source>Name der eigenen Vorlage</source>
@@ -2344,12 +2328,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2059" />
         <source>Speichern</source>
         <translation>Guardar</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1793" />
-        <location filename="../qml/SettingsDialog.qml" line="2062" />
-        <source>Legt die jetzige Belegung als Vorlage in %1 ab.</source>
-        <translation>Guarda a atribuição atual como modelo em %1.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1817" />
@@ -2673,6 +2651,16 @@ Microfone: %2</translation>
         <translation>Um campo vazio significa: sem conversor. A exceção é o LNB do QO-100, ou seja, o seu oscilador tal como está indicado nele, normalmente 9750, por vezes 10000 ou 10600. Vazio vale o valor da configuração (%1 MHz). A procura do farol só corrige ±600 kHz; outro tipo de LO tem de ser indicado aqui. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente.</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1026" />
+        <source>Pluto empfängt und sendet direkt (ohne Konverter). Transverter folgen später</source>
+        <translation>O Pluto recebe e emite diretamente (sem conversor). Os transverters chegam mais tarde</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1036" />
+        <source>Pluto sendet direkt auf 2400 MHz, kein Sende-Konverter nötig</source>
+        <translation>O Pluto emite diretamente em 2400 MHz, não é preciso conversor de emissão</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1059" />
         <source>Rufzeichen</source>
         <translation>Indicativo</translation>
@@ -2826,6 +2814,17 @@ Microfone: %2</translation>
         <translation>FTDI: %1</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1773" />
+        <source>Belegung auf Vorlage zurücksetzen</source>
+        <translation>Repor a atribuição a partir do modelo</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1793" />
+        <location filename="../qml/SettingsDialog.qml" line="2062" />
+        <source>Belegung als Vorlage speichern (%1)</source>
+        <translation>Guardar a atribuição como modelo (%1)</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1995" />
         <source>Logi Options+ läuft im Hintergrund weiter, auch wenn sein Fenster zu ist. Solange es läuft, lässt StyXmtr die Konsole in Ruhe. Entweder Options+ anhalten, dann übernimmt StyXmtr, oder den Haken oben abnehmen und weiter mit Options+ arbeiten. Nach einem Neustart des Rechners läuft Options+ wieder.</source>
         <translation>O Logi Options+ continua a funcionar em segundo plano, mesmo com a janela fechada. Enquanto estiver ativo, o StyXmtr deixa a consola em paz. Pare o Options+ e o StyXmtr assume, ou desmarque a caixa acima e continue com o Options+. Depois de reiniciar o computador, o Options+ volta a funcionar.</translation>
@@ -2834,6 +2833,16 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1999" />
         <source>Options+ anhalten</source>
         <translation>Parar Options+</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2030" />
+        <source>Vorlage laden (ersetzt alles)</source>
+        <translation>Carregar modelo (substitui tudo)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2161" />
+        <source>Nächste Seite</source>
+        <translation>Página seguinte</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2381" />
@@ -3269,11 +3278,6 @@ Microfone: %2</translation>
         <translation>Receber e emitir com o ADALM-Pluto via QO-100 e de 2 m a 13 cm.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2161" />
-        <source>Blättert die Seite</source>
-        <translation>Muda de página</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="2183" />
         <source>Seite %1 von %2</source>
         <translation>Página %1 de %2</translation>
@@ -3338,16 +3342,16 @@ Microfone: %2</translation>
     <name>SplitHandle</name>
     <message>
         <location filename="../qml/SplitHandle.qml" line="51" />
-        <source>Aufteilung zwischen Kurve und Wasserfall</source>
-        <translation>Divisão entre curva e cascata</translation>
+        <source>Spektrum | Wasserfall</source>
+        <translation>Espectro | cascata</translation>
     </message>
 </context>
 <context>
     <name>SpotStrip</name>
     <message>
         <location filename="../qml/SpotStrip.qml" line="78" />
-        <source>Rechtsklick: Memory-Fenster öffnen oder schließen</source>
-        <translation>Clique direito: abrir ou fechar a janela Memory</translation>
+        <source>Rechtsklick: Memory-Fenster umschalten</source>
+        <translation>Clique direito: mostrar/ocultar janela Memory</translation>
     </message>
 </context>
 <context>
@@ -3424,8 +3428,8 @@ Microfone: %2</translation>
     </message>
     <message>
         <location filename="../qml/TranscriptionPanel.qml" line="175" />
-        <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
-        <translation>Transcrever também a própria emissão tal como volta do satélite. Só no QO-100.</translation>
+        <source>Eigene Sendung mitschreiben (nur QO-100)</source>
+        <translation>Transcrever a própria emissão (só QO-100)</translation>
     </message>
     <message>
         <location filename="../qml/TranscriptionPanel.qml" line="232" />
@@ -3544,6 +3548,11 @@ Microfone: %2</translation>
         <translation>Sinais de teste</translation>
     </message>
     <message>
+        <location filename="../qml/TunePanel.qml" line="207" />
+        <source>Nach 2 s Frequenzprüfung senden (max. 90 s)</source>
+        <translation>Emitir após 2 s de verificação da frequência (máx. 90 s)</translation>
+    </message>
+    <message>
         <location filename="../qml/TunePanel.qml" line="235" />
         <source>Nicht gesendet: %1</source>
         <translation>Não transmitido: %1</translation>
@@ -3555,33 +3564,28 @@ Microfone: %2</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="271" />
-        <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
-        <translation>Interrompe a calibração TX, o emissor fica livre de imediato</translation>
+        <source>TX-Abgleich abbrechen</source>
+        <translation>Interromper a calibração TX</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="272" />
-        <source>Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.</source>
-        <translation>Mede com o próprio eco quanto o emissor está desviado no QO-100 e propõe um offset TX. Emite pouco mais de 4 s pelo satélite. Mais no manual.</translation>
+        <source>Misst die TX-Ablage über das Echo und schlägt einen Offset vor. Sendet ca. 4 s. Siehe Handbuch</source>
+        <translation>Mede o desvio TX pelo eco e propõe um offset. Emite cerca de 4 s. Ver o manual</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="282" />
+        <source>Offset übernehmen und erneut prüfen</source>
+        <translation>Aplicar o offset e verificar de novo</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="296" />
-        <source>Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.</source>
-        <translation>Lê os sinais de medida QTOC de outras estações na frequência ajustada e mostra o seu indicativo 5 s por cima do bandscope.</translation>
+        <source>Decodiert QTOC-Messsignale anderer Stationen, Rufzeichen 5 s über dem Bandscope</source>
+        <translation>Descodifica os sinais de medida QTOC de outras estações, indicativo 5 s por cima do bandscope</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="312" />
         <source>QTOC sendet dein Rufzeichen mit. Wie lautet es?</source>
         <translation>O QTOC emite o seu indicativo. Qual é?</translation>
-    </message>
-    <message>
-        <location filename="../qml/TunePanel.qml" line="282" />
-        <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
-        <translation>Aplica o offset TX proposto e inicia logo a passagem de controlo</translation>
-    </message>
-    <message>
-        <location filename="../qml/TunePanel.qml" line="207" />
-        <source>Hört 2 s, ob die Frequenz frei ist, und sendet dann. Der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
-        <translation>Escuta 2 s se a frequência está livre e depois transmite. O segundo toque volta à receção (90 s no máximo)</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="234" />
@@ -3603,13 +3607,13 @@ Microfone: %2</translation>
     <name>VfoBlock</name>
     <message>
         <location filename="../qml/VfoBlock.qml" line="102" />
-        <source>Frequenz in der gewählten Einheit, Tausender mit Punkt erlaubt (10.489.750). Eine angehängte Einheit wie kHz oder M gilt vor der Auswahl.</source>
-        <translation>Frequência na unidade escolhida, milhares separados por pontos permitidos (10.489.750). Uma unidade escrita no fim, como kHz ou M, prevalece sobre a lista.</translation>
+        <source>Frequenz mit Tausenderpunkten (10.489.750). Angehängte Einheit (kHz, M) überschreibt die Auswahl</source>
+        <translation>Frequência com pontos de milhares (10.489.750). Uma unidade no fim (kHz, M) prevalece sobre a lista</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="214" />
-        <source>Klick: ein/aus. Lang drücken: Ablage auf 0 Hz.</source>
-        <translation>Clique: ligar/desligar. Premir longo: desvio para 0 Hz.</translation>
+        <source>Klick = ein/aus, lang drücken = Ablage 0 Hz</source>
+        <translation>Clique = ligar/desligar, premir longo = desvio 0 Hz</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="266" />
@@ -3623,19 +3627,19 @@ Microfone: %2</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="282" />
-        <source>Schiebt den VFO einmal auf den Träger der Gegenstation (QO-100).</source>
-        <translation>Move o VFO uma vez para a portadora da outra estação (QO-100).</translation>
+        <source>VFO auf Gegenstation (einmalig)</source>
+        <translation>VFO na outra estação (uma vez)</translation>
+    </message>
+    <message>
+        <location filename="../qml/VfoBlock.qml" line="296" />
+        <source>RX-Ablage folgt der Gegenstation, TX bleibt</source>
+        <translation>O desvio RX acompanha a outra estação, TX fica</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="283" />
         <location filename="../qml/VfoBlock.qml" line="297" />
         <source>Nur in USB und LSB.</source>
         <translation>Só em USB e LSB.</translation>
-    </message>
-    <message>
-        <location filename="../qml/VfoBlock.qml" line="296" />
-        <source>Führt die Empfangsablage der Gegenstation nach; der Sender bleibt auf dem VFO.</source>
-        <translation>Acompanha o desvio de receção do correspondente; o emissor fica no VFO.</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="307" />

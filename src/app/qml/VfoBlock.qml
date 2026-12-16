@@ -99,7 +99,7 @@ ColumnLayout {
             validator: RegularExpressionValidator { regularExpression: /^[\d.,\s]*[kKmMgG]?([hH][zZ]?)?\s*$/ }
             ToolTip.visible: hovered && text === ""
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Frequenz in der gewählten Einheit, Tausender mit Punkt erlaubt (10.489.750). Eine angehängte Einheit wie kHz oder M gilt vor der Auswahl.")
+            ToolTip.text: qsTr("Frequenz mit Tausenderpunkten (10.489.750). Angehängte Einheit (kHz, M) überschreibt die Auswahl")
             onAccepted: {
                 const hz = root.entryHz(text, entryStore.unit)
                 if (isFinite(hz) && hz > 0) {
@@ -211,7 +211,7 @@ ColumnLayout {
             onPressAndHold: root.radio.setVfo(line.offsetKey, 0)
             ToolTip.visible: hovered
             ToolTip.delay: 800
-            ToolTip.text: qsTr("Klick: ein/aus. Lang drücken: Ablage auf 0 Hz.")
+            ToolTip.text: qsTr("Klick = ein/aus, lang drücken = Ablage 0 Hz")
         }
         Slider {
             id: offsetSlider
@@ -279,7 +279,7 @@ ColumnLayout {
             enabled: root.usable && root.qo100 && root.ssb && !root.ar.active
             onClicked: root.av.state === "listening" ? root.radio.autoVfoCancel() : root.radio.autoVfoStart()
             ToolTip.visible: hovered
-            ToolTip.text: root.ssb ? qsTr("Schiebt den VFO einmal auf den Träger der Gegenstation (QO-100).")
+            ToolTip.text: root.ssb ? qsTr("VFO auf Gegenstation (einmalig)")
                                    : qsTr("Nur in USB und LSB.")
         }
         Button {
@@ -293,7 +293,7 @@ ColumnLayout {
             enabled: root.usable && ((root.qo100 && root.ssb) || checked)
             onClicked: root.radio.setAutoRit(checked)
             ToolTip.visible: hovered
-            ToolTip.text: root.ssb ? qsTr("Führt die Empfangsablage der Gegenstation nach; der Sender bleibt auf dem VFO.")
+            ToolTip.text: root.ssb ? qsTr("RX-Ablage folgt der Gegenstation, TX bleibt")
                                    : qsTr("Nur in USB und LSB.")
         }
     }

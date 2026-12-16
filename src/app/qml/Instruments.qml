@@ -80,7 +80,7 @@ ColumnLayout {
             colorAt: root.vuColor
             segments: 15
             unit: "dB"
-            tip: qsTr("Empfangston an der Soundkarte; 0 dB = −18 dBFS")
+            tip: qsTr("RX-Pegel (0 dB = −18 dBFS)")
         }
         // Receive level in the channel filter before the AGC (RxChain::levelDbfs), as a bar
         // from -120 to 0 dBFS.
@@ -91,7 +91,7 @@ ColumnLayout {
             fraction: root.radio.levelDbfs > -299 ? Math.max(0, Math.min(1, (root.radio.levelDbfs + 120) / 120)) : -1
             valueText: root.radio.levelDbfs > -299 ? Theme.num(root.radio.levelDbfs, 1) : "–"
             unit: "dBFS"
-            tip: qsTr("Empfangspegel im Kanalfilter, vor der AGC")
+            tip: qsTr("Pegel im Kanalfilter, vor AGC")
         }
         // S-meter as in LogRunner: one segment per S unit, above that one per 10 dB
         // up to S9+60, 15 in total; the six above S9 red as on the front panel.
@@ -140,7 +140,7 @@ ColumnLayout {
             colorAt: root.vuColor
             segments: 15
             unit: "dB"
-            tip: qsTr("Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS")
+            tip: qsTr("TX-Pegel (0 dB = −18 dBFS)")
         }
         // PO in dBm instead of percent: peak power at the Pluto output = set power
         // (it applies at full drive) + 20*log10(peak after the limiter). The bar
@@ -160,7 +160,7 @@ ColumnLayout {
                       : (!known || high <= low ? 0 : Math.max(0, Math.min(1, (dbm - low) / (high - low))))
             valueText: known ? Theme.num(dbm, 1) : "–"
             unit: "dBm"
-            tip: qsTr("Spitzenleistung am Pluto-Ausgang")
+            tip: qsTr("PEP am Pluto-Ausgang")
         }
         // PTT timer: the time left of this transmission, only when the timer is on.
         // Full while receiving; green from 50 % left, yellow below, red in the last 5 %.
@@ -187,7 +187,7 @@ ColumnLayout {
             fraction: limitS > 0 ? leftS / limitS : -1
             valueText: Math.floor(leftS / 60) + ":" + String(leftS % 60).padStart(2, "0")
             unit: "min"
-            tip: qsTr("Verbleibende Sendezeit bis zum PTT-Timer")
+            tip: qsTr("PTT-Restzeit")
         }
         }
     }

@@ -553,7 +553,7 @@ RowLayout {
                             onChosen: v => Theme.store.waterfallLevels = v
                             ToolTip.visible: levelsHover.hovered
                             ToolTip.delay: 600
-                            ToolTip.text: qsTr("Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum. Gilt auch für Detail und NF.")
+                            ToolTip.text: qsTr("Auto: Skala passt sich an, Rauschen bleibt dunkel, Signale hell. Ref/Range: wie das Spektrum. Auch für Detail und NF")
                             HoverHandler { id: levelsHover }
                         }
                     }
@@ -588,7 +588,7 @@ RowLayout {
                                     onChosen: v => Theme.store.smoothing = v
                                     ToolTip.visible: smoothingHover.hovered
                                     ToolTip.delay: 600
-                                    ToolTip.text: qsTr("Mischt jedes Bild gleitend mit den vorigen: Der Rauschboden wird ruhig, ein auftauchendes Signal steht trotzdem sofort da. Nur die Kurve, nicht der Wasserfall. Gilt für alle Spektrumanzeigen.")
+                                    ToolTip.text: qsTr("Gleitende Mittelung der Spektrumkurve: Rauschboden ruhig, Signale sofort sichtbar (nicht im Wasserfall, gilt für alle Spektren)")
                                     HoverHandler { id: smoothingHover }
                                 }
                             }
@@ -619,8 +619,8 @@ RowLayout {
                                     available: root.levelReference
                                     onChosen: v => root.unitChosen(v)
                                     ToolTip.visible: unitHover.hovered && !root.levelReference
-                                    ToolTip.text: root.b.direct ? qsTr("Unter 144 MHz gibt es keinen festgelegten Bezug für S9.")
-                                                                : qsTr("Erst mit eingerasteter Bake: Sie liefert den Bezug für S9.")
+                                    ToolTip.text: root.b.direct ? qsTr("S9 unter 144 MHz undefiniert")
+                                                                : qsTr("Nur bei eingerasteter Bake (S9-Referenz)")
                                     HoverHandler { id: unitHover }
                                 }
                             }
@@ -638,7 +638,7 @@ RowLayout {
                                     onChosen: v => root.maxHoldChosen(v)
                                     ToolTip.visible: maxHoldHover.hovered
                                     ToolTip.delay: 600
-                                    ToolTip.text: qsTr("Hält im Spektrum je Frequenz den höchsten Pegel so lange fest. Noch einmal wählen löscht die Linie.")
+                                    ToolTip.text: qsTr("Peak Hold (erneut wählen = löschen)")
                                     HoverHandler { id: maxHoldHover }
                                 }
                                 // Below: whether max hold uses the smoothing of the spectrum.
@@ -652,7 +652,7 @@ RowLayout {
                                     onToggled: on => root.maxHoldSmoothedChosen(on)
                                     ToolTip.visible: smoothHover.hovered
                                     ToolTip.delay: 600
-                                    ToolTip.text: qsTr("Max Hold übernimmt die Glättung des Spektrums. Ohne Haken hält Max Hold die ungeglätteten Spitzen.")
+                                    ToolTip.text: qsTr("Max Hold folgt der Spektrumglättung, sonst ungeglättet")
                                     HoverHandler { id: smoothHover }
                                 }
                             }

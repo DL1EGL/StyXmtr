@@ -3,24 +3,9 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="137" />
-        <source>Mikrofonverstärkung +20 dB, vor EQ und Verstärkung, für leise Mikrofone</source>
-        <translation>Microphone boost +20 dB, before EQ and gain, for quiet microphones</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="155" />
-        <source>Equalizer an/aus, zwischen Mikrofon und Sender</source>
-        <translation>Equalizer on/off, between microphone and transmitter</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="115" />
         <source>RX-Mute</source>
         <translation>RX mute on TX</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="225" />
-        <source>Empfang beim Senden leiser stellen</source>
-        <translation>Turn reception down while transmitting</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="123" />
@@ -28,39 +13,14 @@
         <translation>Roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="240" />
-        <source>Mit VOX gibt es keinen Roger-Peep</source>
-        <translation>No roger beep while VOX is on</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="241" />
-        <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
-        <translation>Roger beep on/off: a short tone after releasing the PTT (USB and LSB)</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="285" />
         <source>Verstärkung</source>
         <translation>Gain</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="358" />
-        <source>So lange hält die PTT nach dem letzten Laut</source>
-        <translation>How long the PTT holds after the last sound</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="369" />
-        <source>Der Lautsprecher als Vergleich: Die Gegenstation im Mikrofon tastet nicht. Je höher, desto deutlicher muss das Mikrofon den Empfang überstimmen. 0 = aus.</source>
-        <translation>The speaker as reference: the other station heard in the microphone does not key. The higher, the more the microphone must exceed the received audio. 0 = off.</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="385" />
         <source>Mute-Tiefe</source>
         <translation>Mute depth</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="390" />
-        <source>RX-Mute beim Senden: 100 % = stumm, 0 % = unverändert</source>
-        <translation>RX mute while transmitting: 100 % = silent, 0 % = unchanged</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="398" />
@@ -79,14 +39,69 @@
         <translation>Microphone</translation>
     </message>
     <message>
+        <location filename="../qml/AudioPanel.qml" line="137" />
+        <source>+20 dB Mic-Boost (vor EQ)</source>
+        <translation>+20 dB mic boost (before EQ)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="155" />
+        <source>EQ ein/aus, Mikro → Sender</source>
+        <translation>EQ on/off, mic → transmitter</translation>
+    </message>
+    <message>
         <location filename="../qml/AudioPanel.qml" line="190" />
-        <source>Das Mikrofon nach Mic NR, Equalizer und Verstärkung am Audioausgang mithören, ohne zu senden. Mit Kopfhörer, sonst koppelt der Lautsprecher zurück</source>
-        <translation>Listen to the microphone after Mic NR, equalizer and gain on the audio output, without transmitting. Use headphones, otherwise the speaker feeds back</translation>
+        <source>Mikro mithören (nach NR, EQ, Gain), ohne zu senden. Kopfhörer nötig, sonst Rückkopplung</source>
+        <translation>Listen to the mic (after NR, EQ, gain) without transmitting. Headphones needed, otherwise feedback</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="207" />
-        <source>VOX an/aus: bei Sprache selbst senden. Schaltet gemeinsam mit dem VOX-Knopf in der Seitenleiste</source>
-        <translation>VOX on/off: transmit on speech. Switches together with the VOX button in the sidebar</translation>
+        <source>VOX an/aus (wie Seitenleiste)</source>
+        <translation>VOX on/off (same as the sidebar)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="225" />
+        <source>RX beim Senden leiser (Ducking)</source>
+        <translation>Lower RX while transmitting (ducking)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="240" />
+        <source>Kein Roger-Peep mit VOX</source>
+        <translation>No roger beep with VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="241" />
+        <source>Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)</source>
+        <translation>Roger beep on/off (tone after releasing the PTT, USB/LSB)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="347" />
+        <source>VOX-Schwelle</source>
+        <translation>VOX threshold</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="358" />
+        <source>PTT-Nachlauf nach letztem Laut</source>
+        <translation>PTT hang time after the last sound</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="369" />
+        <source>Je höher, desto lauter muss das Mikro gegenüber dem Empfang sein (0 = aus)</source>
+        <translation>The higher, the louder the mic must be than the reception (0 = off)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="390" />
+        <source>RX-Dämpfung beim Senden: 0 % = keine, 100 % = stumm</source>
+        <translation>RX attenuation while transmitting: 0 % = none, 100 % = muted</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="404" />
+        <source>Roger-Peep-Lautstärke</source>
+        <translation>Roger beep volume</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="429" />
+        <source>Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)</source>
+        <translation>Mic NR: remove background noise (+32 ms delay)</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="342" />
@@ -94,29 +109,14 @@
         <translation>Threshold</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="347" />
-        <source>Ab diesem Pegel schaltet die VOX auf Senden</source>
-        <translation>From this level the VOX switches to transmit</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="353" />
         <source>Delay</source>
         <translation>Delay</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="404" />
-        <source>Lautstärke des Roger-Peeps</source>
-        <translation>Volume of the roger beep</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="428" />
         <source>Mic NR geht nicht: %1</source>
         <translation>Mic NR not available: %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="429" />
-        <source>Störgeräusche am Mikrofon wegrechnen (Tastatur, Lüfter, Raum), vor Pegel und VOX. Verzögert das Mikrofon um 32 ms</source>
-        <translation>Remove background noise from the microphone (keyboard, fans, room), before level and VOX. Delays the microphone by 32 ms</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="444" />
@@ -426,8 +426,8 @@
     </message>
     <message>
         <location filename="../qml/DetailView.qml" line="169" />
-        <source>Klick stimmt den VFO hierhin ab</source>
-        <translation>Click tunes the VFO here</translation>
+        <source>Klick: VFO hierher</source>
+        <translation>Click: VFO here</translation>
     </message>
     <message>
         <location filename="../qml/DetailView.qml" line="265" />
@@ -458,34 +458,34 @@
 <context>
     <name>Instruments</name>
     <message>
-        <location filename="../qml/Instruments.qml" line="163" />
-        <source>Spitzenleistung am Pluto-Ausgang</source>
-        <translation>Peak power at the Pluto output</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="190" />
-        <source>Verbleibende Sendezeit bis zum PTT-Timer</source>
-        <translation>Transmit time left until the PTT timer</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="143" />
-        <source>Mikrofon bzw. TX-Audio; 0 dB = −18 dBFS</source>
-        <translation>Microphone or TX audio; 0 dB = −18 dBFS</translation>
-    </message>
-    <message>
-        <location filename="../qml/Instruments.qml" line="83" />
-        <source>Empfangston an der Soundkarte; 0 dB = −18 dBFS</source>
-        <translation>Receive audio at the sound card; 0 dB = −18 dBFS</translation>
-    </message>
-    <message>
         <location filename="../qml/Instruments.qml" line="90" />
         <source>Pegel</source>
         <translation>Level</translation>
     </message>
     <message>
+        <location filename="../qml/Instruments.qml" line="83" />
+        <source>RX-Pegel (0 dB = −18 dBFS)</source>
+        <translation>RX level (0 dB = −18 dBFS)</translation>
+    </message>
+    <message>
         <location filename="../qml/Instruments.qml" line="94" />
-        <source>Empfangspegel im Kanalfilter, vor der AGC</source>
-        <translation>Receive level in the channel filter, before the AGC</translation>
+        <source>Pegel im Kanalfilter, vor AGC</source>
+        <translation>Level in the channel filter, before AGC</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="143" />
+        <source>TX-Pegel (0 dB = −18 dBFS)</source>
+        <translation>TX level (0 dB = −18 dBFS)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="163" />
+        <source>PEP am Pluto-Ausgang</source>
+        <translation>PEP at the Pluto output</translation>
+    </message>
+    <message>
+        <location filename="../qml/Instruments.qml" line="190" />
+        <source>PTT-Restzeit</source>
+        <translation>PTT time left</translation>
     </message>
     <message>
         <location filename="../qml/Instruments.qml" line="194" />
@@ -797,9 +797,50 @@
         <translation>Meters</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2400" />
-        <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
-        <translation>SQL-Level: opens as soon as the signal is above the threshold. SQL-Level&amp;Voice: opens only when the signal is above the threshold and someone speaks; a carrier or noise stays muted. At 0 % only the speech detection decides.</translation>
+        <location filename="../qml/Main.qml" line="2486" />
+        <location filename="../qml/Main.qml" line="2487" />
+        <source>Standard (System)</source>
+        <translation>Default (system)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2547" />
+        <source>Datenmodi: AF Mute wirkungslos</source>
+        <translation>Data modes: AF Mute has no effect</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2566" />
+        <source>Mikro stumm (VOX tastet nicht)</source>
+        <translation>Mic muted (VOX does not key)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2645" />
+        <source>VOX an/aus (Einstellungen unter Audio)</source>
+        <translation>VOX on/off (settings under Audio)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2668" />
+        <source>Kein Roger-Peep bei VOX</source>
+        <translation>No roger beep with VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2669" />
+        <source>Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)</source>
+        <translation>Roger beep: short tone on releasing the PTT (USB/LSB)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2702" />
+        <source>PTT (^)</source>
+        <translation>PTT (^)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2703" />
+        <source>TX gesperrt (--no-tx)</source>
+        <translation>TX disabled (--no-tx)</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2948" />
+        <source>Update verfügbar (Klick)</source>
+        <translation>Update available (click)</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1151" />
@@ -826,6 +867,36 @@
         <location filename="../qml/Main.qml" line="1682" />
         <source>Span</source>
         <translation>Span</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="180" />
+        <source>Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen &gt; TRX-Steuerung senken oder Pluto schneller anbinden</source>
+        <translation>Sample rate too high for the transmit stream to the Pluto: the signal breaks up and gets wide. Lower it under Settings &gt; TRX control or connect the Pluto faster</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="181" />
+        <source>Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen &gt; TRX-Steuerung senken oder Anbindung beschleunigen</source>
+        <translation>The Pluto link cannot keep up with this sample rate: audio drops out, the beacon does not lock. Lower the sample rate under Settings &gt; TRX control or speed up the link</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="184" />
+        <source>CPU-Last StyXmtr: %1 %</source>
+        <translation>CPU load StyXmtr: %1 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="185" />
+        <source>CPU-Last: StyXmtr %1 %, gesamt %2 %</source>
+        <translation>CPU load: StyXmtr %1 %, total %2 %</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="187" />
+        <source>Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt</source>
+        <translation>Lowest sample rate active. Cause: computer too slow or the Pluto link stalls</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="189" />
+        <source>Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen &gt; Fehlerbericht)</source>
+        <translation>With a high computer load: close other programs, power plan to best performance (laptop on mains power). Otherwise connect the Pluto directly by USB or through a faster network. Processor and load are in the problem report (Settings &gt; Problem report)</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="1645" />
@@ -908,26 +979,6 @@
         <translation>%1: computer or link cannot keep up (StyXmtr %2 % of the computer)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="184" />
-        <source>StyXmtr braucht gerade %1 % des Rechners.</source>
-        <translation>StyXmtr is using %1 % of the computer right now.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="185" />
-        <source>StyXmtr braucht gerade %1 % des Rechners, alle Programme zusammen %2 %.</source>
-        <translation>StyXmtr is using %1 % of the computer right now, all programs together %2 %.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="187" />
-        <source>Schon die kleinste Abtastrate ist eingestellt. Dann kommt entweder der Rechner nicht nach, oder die Verbindung zum Pluto stockt.</source>
-        <translation>The smallest sample rate is already set. Then either the computer cannot keep up, or the link to the Pluto stalls.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="189" />
-        <source>Ist der Rechner stark ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf Höchstleistung, bei einem Laptop am Netz. Sonst binden Sie den Pluto direkt per USB oder über ein schnelleres Netz an. Ein Fehlerbericht (Einstellungen &gt; Fehlerbericht) nennt Prozessor und Last.</source>
-        <translation>If the computer is heavily loaded, close other programs and set the power plan to best performance, with a laptop on mains power. Otherwise connect the Pluto directly by USB or through a faster network. A problem report (Settings &gt; Problem report) names processor and load.</translation>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="199" />
         <source>Korrektur deaktiviert</source>
         <translation>Correction disabled</translation>
@@ -938,52 +989,16 @@
         <translation>Transmit disabled</translation>
     </message>
     <message>
+        <location filename="../qml/Main.qml" line="2400" />
+        <source>SQL-Pegel: Signal über Schwelle. SQL-Pegel&amp;Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache</source>
+        <translation>SQL-Level: signal above the threshold. SQL-Level&amp;Voice: signal above the threshold and speech detected (carrier/noise muted). 0 % = speech only</translation>
+    </message>
+    <message>
         <location filename="../qml/Main.qml" line="2485" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Speaker: %1
 Microphone: %2</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2486" />
-        <location filename="../qml/Main.qml" line="2487" />
-        <source>Vorgabe des Systems</source>
-        <translation>System default</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2547" />
-        <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
-        <translation>In the data modes the program always gets the receiver, AF Mute has no effect here</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2566" />
-        <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
-        <translation>Microphone or TX audio muted: silence is transmitted, VOX does not key</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2645" />
-        <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
-        <translation>VOX on/off: transmit on speech. Threshold, VOX delay and anti-VOX in the Audio section</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2668" />
-        <source>Mit VOX gibt es keinen Roger-Peep</source>
-        <translation>No roger beep while VOX is on</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2669" />
-        <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
-        <translation>Roger beep on/off: a short tone after releasing the PTT (USB and LSB)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2702" />
-        <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
-        <translation>Switch between receive and transmit (key left of 1)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2703" />
-        <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
-        <translation>Transmit disabled - start StyXmtr without --no-tx</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="2744" />
@@ -1036,42 +1051,27 @@ Microphone: %2</translation>
         <translation>dropouts %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181" />
-        <source>Die Verbindung zum Pluto schafft diese Abtastrate nicht. Zwischen den Blöcken fehlen Abtastwerte: Der Ton setzt aus, und die Bake rastet nicht ein. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
-        <translation>The link to the Pluto cannot keep up with this sample rate. Samples are missing between the blocks: the audio drops out and the beacon does not lock. Choose a lower sample rate under Settings &gt; TRX control, or connect the Pluto through a faster link.</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="180" />
-        <source>Der Sendestrom zum Pluto schafft diese Abtastrate nicht. Es fehlen Sendewerte: Das Sendesignal reißt und wird breit, auch wenn der Empfang gut läuft. Wählen Sie unter Einstellungen &gt; TRX-Steuerung eine kleinere Abtastrate, oder binden Sie den Pluto schneller an.</source>
-        <translation>The transmit stream to the Pluto cannot keep up with this sample rate. Samples are missing: the transmit signal breaks up and gets wide, even if reception works well. Choose a lower sample rate under Settings &gt; TRX control, or connect the Pluto through a faster link.</translation>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="2944" />
         <source>Neue Version %1</source>
         <translation>New version %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="2948" />
-        <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
-        <translation>A newer version of StyXmtr is on GitHub. Click to open “About”, where you can download it.</translation>
     </message>
 </context>
 <context>
     <name>MemoryKeys</name>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="123" />
-        <source>Kurz: dann eine Speichertaste drücken, um sie zu löschen. Lang drücken: alle Speicher löschen</source>
-        <translation>Short: then press a memory key to clear it. Hold down: clear all memories</translation>
+        <source>Kurz + Speichertaste: einzeln löschen. Lang: alle löschen</source>
+        <translation>Short + memory key: clear one. Hold: clear all</translation>
     </message>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="171" />
-        <source>Lang drücken: Frequenz, Betriebsart, Filter und NR hier speichern</source>
-        <translation>Hold down: store frequency, mode, filter and NR here</translation>
+        <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR)</source>
+        <translation>Hold = store (frequency, mode, filter, NR)</translation>
     </message>
     <message>
         <location filename="../qml/MemoryKeys.qml" line="172" />
-        <source>Rechtsklick: Memory-Fenster öffnen oder schließen</source>
-        <translation>Right click: open or close the memory window</translation>
+        <source>Rechtsklick: Memory öffnen/schließen</source>
+        <translation>Right click: open/close memory window</translation>
     </message>
 </context>
 <context>
@@ -1107,22 +1107,22 @@ Microphone: %2</translation>
         <translation>Waiting for reception …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="243" />
-        <source>Klick übernimmt den Speicher in den VFO</source>
-        <translation>Click takes the memory over into the VFO</translation>
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
+        <source>Klick: Speicher → VFO</source>
+        <translation>Click: memory → VFO</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="272" />
+        <location filename="../qml/MemoryRxColumn.qml" line="275" />
         <source>Memory-Fenster schließen</source>
         <translation>Close memory window</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="286" />
+        <location filename="../qml/MemoryRxColumn.qml" line="289" />
         <source>Klick gibt den Ton wieder frei</source>
         <translation>Click releases the audio again</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="287" />
+        <location filename="../qml/MemoryRxColumn.qml" line="290" />
         <source>Klick hält den Ton dieses Fensters</source>
         <translation>Click holds the audio of this window</translation>
     </message>
@@ -1170,11 +1170,6 @@ Microphone: %2</translation>
         <translation>Frames</translation>
     </message>
     <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="114" />
-        <source>Abstand der empfangenen Punkte zu ihrer Sollage. Unter etwa 11 dB kommt nur noch ein Teil der Rahmen durch.</source>
-        <translation>Distance of the received points from their ideal position. Below about 11 dB only some of the frames get through.</translation>
-    </message>
-    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="117" />
         <source>Restablage</source>
         <translation>Residual offset</translation>
@@ -1195,16 +1190,6 @@ Microphone: %2</translation>
         <translation>Period</translation>
     </message>
     <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="190" />
-        <source>Zeigt die DX-Spots aus der Multimedia-Bake in einem eigenen Fenster. Es füllt sich selbst nach, der neueste Spot steht oben.</source>
-        <translation>Shows the DX spots from the multimedia beacon in a separate window. It fills itself, the newest spot on top.</translation>
-    </message>
-    <message>
-        <location filename="../qml/MmBeaconPanel.qml" line="201" />
-        <source>Öffnet alle abgelegten Dateien der Bake in einem eigenen Fenster, auch aus früheren Sitzungen. Dort zeigt Anzeigen jede Datei einzeln.</source>
-        <translation>Opens all stored beacon files in a separate window, including earlier sessions. Show there displays each file.</translation>
-    </message>
-    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="204" />
         <source>Dateien im Empfang</source>
         <translation>Files coming in</translation>
@@ -1215,9 +1200,24 @@ Microphone: %2</translation>
         <translation>%1 of %2</translation>
     </message>
     <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="114" />
+        <source>MER (unter ~11 dB gehen Rahmen verloren)</source>
+        <translation>MER (below ~11 dB frames get lost)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="190" />
+        <source>DX-Spots der Multimedia-Bake (eigenes Fenster)</source>
+        <translation>DX spots of the multimedia beacon (separate window)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MmBeaconPanel.qml" line="201" />
+        <source>Bake-Archiv öffnen (auch frühere Sitzungen)</source>
+        <translation>Open the beacon archive (earlier sessions too)</translation>
+    </message>
+    <message>
         <location filename="../qml/MmBeaconPanel.qml" line="243" />
-        <source>Noch nicht vollständig. Fehlende Stücke kommen beim nächsten Durchlauf der Bake.</source>
-        <translation>Not complete yet. Missing pieces arrive with the next beacon cycle.</translation>
+        <source>Unvollständig (Rest beim nächsten Bake-Durchlauf)</source>
+        <translation>Incomplete (the rest comes with the next beacon cycle)</translation>
     </message>
     <message>
         <location filename="../qml/MmBeaconPanel.qml" line="251" />
@@ -1519,39 +1519,19 @@ Microphone: %2</translation>
         <translation>Waterfall</translation>
     </message>
     <message>
+        <location filename="../qml/RigControls.qml" line="556" />
+        <source>Auto: Skala passt sich an, Rauschen bleibt dunkel, Signale hell. Ref/Range: wie das Spektrum. Auch für Detail und NF</source>
+        <translation>Auto: the scale adapts, noise stays dark, signals bright. Ref/Range: like the spectrum. Also for Detail and AF</translation>
+    </message>
+    <message>
         <location filename="../qml/RigControls.qml" line="565" />
         <source>Spektrum</source>
         <translation>Spectrum</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="591" />
-        <source>Mischt jedes Bild gleitend mit den vorigen: Der Rauschboden wird ruhig, ein auftauchendes Signal steht trotzdem sofort da. Nur die Kurve, nicht der Wasserfall. Gilt für alle Spektrumanzeigen.</source>
-        <translation>Blends each frame with the previous ones: the noise floor calms down, yet a signal that appears shows up at once. Only the curve, not the waterfall. Applies to all spectrum displays.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="622" />
-        <source>Unter 144 MHz gibt es keinen festgelegten Bezug für S9.</source>
-        <translation>Below 144 MHz there is no defined S9 reference.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="623" />
-        <source>Erst mit eingerasteter Bake: Sie liefert den Bezug für S9.</source>
-        <translation>Only with the beacon locked: it provides the S9 reference.</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="641" />
-        <source>Hält im Spektrum je Frequenz den höchsten Pegel so lange fest. Noch einmal wählen löscht die Linie.</source>
-        <translation>Holds the highest level of each frequency in the spectrum for this long. Choosing again clears the line.</translation>
-    </message>
-    <message>
         <location filename="../qml/RigControls.qml" line="649" />
         <source>Max Hold geglättet</source>
         <translation>Max hold smoothed</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="655" />
-        <source>Max Hold übernimmt die Glättung des Spektrums. Ohne Haken hält Max Hold die ungeglätteten Spitzen.</source>
-        <translation>Max hold uses the smoothing of the spectrum. Without the tick, max hold keeps the unsmoothed peaks.</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="684" />
@@ -1626,6 +1606,31 @@ Microphone: %2</translation>
         <translation>Carrier margin</translation>
     </message>
     <message>
+        <location filename="../qml/RigControls.qml" line="591" />
+        <source>Gleitende Mittelung der Spektrumkurve: Rauschboden ruhig, Signale sofort sichtbar (nicht im Wasserfall, gilt für alle Spektren)</source>
+        <translation>Moving average of the spectrum curve: calm noise floor, signals visible at once (not in the waterfall, applies to all spectra)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="622" />
+        <source>S9 unter 144 MHz undefiniert</source>
+        <translation>S9 undefined below 144 MHz</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="623" />
+        <source>Nur bei eingerasteter Bake (S9-Referenz)</source>
+        <translation>Only with the beacon locked (S9 reference)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="641" />
+        <source>Peak Hold (erneut wählen = löschen)</source>
+        <translation>Peak hold (choose again = clear)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="655" />
+        <source>Max Hold folgt der Spektrumglättung, sonst ungeglättet</source>
+        <translation>Max hold follows the spectrum smoothing, otherwise unsmoothed</translation>
+    </message>
+    <message>
         <location filename="../qml/RigControls.qml" line="884" />
         <source>Güte</source>
         <translation>Quality</translation>
@@ -1635,11 +1640,6 @@ Microphone: %2</translation>
         <location filename="../qml/RigControls.qml" line="890" />
         <source>Feinnachführung</source>
         <translation>Fine tracking</translation>
-    </message>
-    <message>
-        <location filename="../qml/RigControls.qml" line="556" />
-        <source>Auto legt die Farben selbst: Das Rauschen bleibt im unteren Teil der Farbskala, Signale werden hell. Ref/Range nimmt Ref.-Pegel und Umfang wie das Spektrum. Gilt auch für Detail und NF.</source>
-        <translation>Auto sets the colours by itself: the noise stays in the lower part of the colour map, signals become bright. Ref/Range uses ref. level and range like the spectrum. Also applies to Detail and AF.</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="851" />
@@ -2003,19 +2003,9 @@ Microphone: %2</translation>
         <translation>RX converter (MHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1026" />
-        <source>Hier empfängt und sendet der Pluto direkt, ohne Konverter. Transverter kommen mit einer späteren Ausbaustufe.</source>
-        <translation>Here the Pluto receives and transmits directly, without a converter. Transverters will come in a later stage.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1029" />
         <source>13cm/3cm (QO-100)</source>
         <translation>13cm/3cm (QO-100)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1036" />
-        <source>Der Pluto sendet direkt auf 2400 MHz. Ein Sende-Konverter ist nicht nötig.</source>
-        <translation>The Pluto transmits directly on 2400 MHz. No transmit converter is needed.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1089" />
@@ -2328,12 +2318,6 @@ Microphone: %2</translation>
         <translation>None</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1773" />
-        <location filename="../qml/SettingsDialog.qml" line="2030" />
-        <source>Ersetzt die ganze Belegung durch die Vorlage.</source>
-        <translation>Replaces the whole assignment with the template.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1785" />
         <location filename="../qml/SettingsDialog.qml" line="2042" />
         <source>Name der eigenen Vorlage</source>
@@ -2344,12 +2328,6 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2059" />
         <source>Speichern</source>
         <translation>Save</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1793" />
-        <location filename="../qml/SettingsDialog.qml" line="2062" />
-        <source>Legt die jetzige Belegung als Vorlage in %1 ab.</source>
-        <translation>Saves the current assignment as a template in %1.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1817" />
@@ -2673,6 +2651,16 @@ Microphone: %2</translation>
         <translation>An empty field means: no converter. The exception is the LNB for QO-100, i.e. its oscillator as printed on it, usually 9750, sometimes 10000 or 10600. Empty means the value from the configuration (%1 MHz). The beacon search only corrects ±600 kHz; a different LO type must be entered here. If the Pluto is connected, StyXmtr reconnects briefly for it.</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1026" />
+        <source>Pluto empfängt und sendet direkt (ohne Konverter). Transverter folgen später</source>
+        <translation>The Pluto receives and transmits directly (no converter). Transverters will follow later</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1036" />
+        <source>Pluto sendet direkt auf 2400 MHz, kein Sende-Konverter nötig</source>
+        <translation>The Pluto transmits directly on 2400 MHz, no transmit converter needed</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1059" />
         <source>Rufzeichen</source>
         <translation>Callsign</translation>
@@ -2826,6 +2814,17 @@ Microphone: %2</translation>
         <translation>FTDI: %1</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1773" />
+        <source>Belegung auf Vorlage zurücksetzen</source>
+        <translation>Reset the assignment to the template</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1793" />
+        <location filename="../qml/SettingsDialog.qml" line="2062" />
+        <source>Belegung als Vorlage speichern (%1)</source>
+        <translation>Save the assignment as a template (%1)</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1995" />
         <source>Logi Options+ läuft im Hintergrund weiter, auch wenn sein Fenster zu ist. Solange es läuft, lässt StyXmtr die Konsole in Ruhe. Entweder Options+ anhalten, dann übernimmt StyXmtr, oder den Haken oben abnehmen und weiter mit Options+ arbeiten. Nach einem Neustart des Rechners läuft Options+ wieder.</source>
         <translation>Logi Options+ keeps running in the background even when its window is closed. While it runs, StyXmtr leaves the console alone. Either stop Options+ and StyXmtr takes over, or untick the box above and keep using Options+. Options+ runs again after the computer restarts.</translation>
@@ -2834,6 +2833,16 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1999" />
         <source>Options+ anhalten</source>
         <translation>Stop Options+</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2030" />
+        <source>Vorlage laden (ersetzt alles)</source>
+        <translation>Load template (replaces everything)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2161" />
+        <source>Nächste Seite</source>
+        <translation>Next page</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2381" />
@@ -3269,11 +3278,6 @@ Microphone: %2</translation>
         <translation>Receive and transmit with the ADALM-Pluto via QO-100 and on 2 m to 13 cm.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2161" />
-        <source>Blättert die Seite</source>
-        <translation>Turns the page</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="2183" />
         <source>Seite %1 von %2</source>
         <translation>Page %1 of %2</translation>
@@ -3338,16 +3342,16 @@ Microphone: %2</translation>
     <name>SplitHandle</name>
     <message>
         <location filename="../qml/SplitHandle.qml" line="51" />
-        <source>Aufteilung zwischen Kurve und Wasserfall</source>
-        <translation>Split between curve and waterfall</translation>
+        <source>Spektrum | Wasserfall</source>
+        <translation>Spectrum | waterfall</translation>
     </message>
 </context>
 <context>
     <name>SpotStrip</name>
     <message>
         <location filename="../qml/SpotStrip.qml" line="78" />
-        <source>Rechtsklick: Memory-Fenster öffnen oder schließen</source>
-        <translation>Right click: open or close the memory window</translation>
+        <source>Rechtsklick: Memory-Fenster umschalten</source>
+        <translation>Right click: toggle memory window</translation>
     </message>
 </context>
 <context>
@@ -3424,8 +3428,8 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/TranscriptionPanel.qml" line="175" />
-        <source>Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.</source>
-        <translation>Also write down your own transmission as it comes back from the satellite. QO-100 only.</translation>
+        <source>Eigene Sendung mitschreiben (nur QO-100)</source>
+        <translation>Transcribe your own transmission (QO-100 only)</translation>
     </message>
     <message>
         <location filename="../qml/TranscriptionPanel.qml" line="232" />
@@ -3544,6 +3548,11 @@ Microphone: %2</translation>
         <translation>Test signals</translation>
     </message>
     <message>
+        <location filename="../qml/TunePanel.qml" line="207" />
+        <source>Nach 2 s Frequenzprüfung senden (max. 90 s)</source>
+        <translation>Transmit after a 2 s frequency check (max. 90 s)</translation>
+    </message>
+    <message>
         <location filename="../qml/TunePanel.qml" line="235" />
         <source>Nicht gesendet: %1</source>
         <translation>Not transmitted: %1</translation>
@@ -3555,33 +3564,28 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="271" />
-        <source>Bricht den TX-Abgleich ab, der Sender wird sofort frei</source>
-        <translation>Aborts the TX calibration, the transmitter is released at once</translation>
+        <source>TX-Abgleich abbrechen</source>
+        <translation>Abort TX calibration</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="272" />
-        <source>Misst über das eigene Echo, wie weit der Sender auf QO-100 danebenliegt, und schlägt einen TX-Offset vor. Sendet gut 4 s über den Satelliten. Mehr im Handbuch.</source>
-        <translation>Measures from your own echo how far the transmitter is off on QO-100 and suggests a TX offset. Transmits for just over 4 s via the satellite. More in the manual.</translation>
+        <source>Misst die TX-Ablage über das Echo und schlägt einen Offset vor. Sendet ca. 4 s. Siehe Handbuch</source>
+        <translation>Measures the TX offset via the echo and suggests a correction. Transmits approx. 4 s. See the manual</translation>
+    </message>
+    <message>
+        <location filename="../qml/TunePanel.qml" line="282" />
+        <source>Offset übernehmen und erneut prüfen</source>
+        <translation>Apply the offset and check again</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="296" />
-        <source>Liest QTOC-Messsignale anderer Stationen auf der eingestellten Frequenz und zeigt ihr Rufzeichen 5 s lang über dem Bandscope.</source>
-        <translation>Reads QTOC measuring signals of other stations on the set frequency and shows their callsign above the band scope for 5 s.</translation>
+        <source>Decodiert QTOC-Messsignale anderer Stationen, Rufzeichen 5 s über dem Bandscope</source>
+        <translation>Decodes QTOC measuring signals of other stations, callsign above the band scope for 5 s</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="312" />
         <source>QTOC sendet dein Rufzeichen mit. Wie lautet es?</source>
         <translation>QTOC transmits your callsign. What is it?</translation>
-    </message>
-    <message>
-        <location filename="../qml/TunePanel.qml" line="282" />
-        <source>Übernimmt den vorgeschlagenen TX-Offset und startet gleich den Kontrolllauf</source>
-        <translation>Applies the suggested TX offset and starts the check run right away</translation>
-    </message>
-    <message>
-        <location filename="../qml/TunePanel.qml" line="207" />
-        <source>Hört 2 s, ob die Frequenz frei ist, und sendet dann. Der zweite Druck schaltet auf Empfang (höchstens 90 s)</source>
-        <translation>Listens for 2 s whether the frequency is free, then transmits. The second press goes back to receive (90 s at most)</translation>
     </message>
     <message>
         <location filename="../qml/TunePanel.qml" line="234" />
@@ -3603,13 +3607,13 @@ Microphone: %2</translation>
     <name>VfoBlock</name>
     <message>
         <location filename="../qml/VfoBlock.qml" line="102" />
-        <source>Frequenz in der gewählten Einheit, Tausender mit Punkt erlaubt (10.489.750). Eine angehängte Einheit wie kHz oder M gilt vor der Auswahl.</source>
-        <translation>Frequency in the chosen unit, thousands may be grouped with dots (10.489.750). A unit typed at the end, such as kHz or M, takes precedence over the list.</translation>
+        <source>Frequenz mit Tausenderpunkten (10.489.750). Angehängte Einheit (kHz, M) überschreibt die Auswahl</source>
+        <translation>Frequency, thousands may be grouped with dots (10.489.750). A unit at the end (kHz, M) overrides the list</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="214" />
-        <source>Klick: ein/aus. Lang drücken: Ablage auf 0 Hz.</source>
-        <translation>Click: on/off. Long press: offset to 0 Hz.</translation>
+        <source>Klick = ein/aus, lang drücken = Ablage 0 Hz</source>
+        <translation>Click = on/off, long press = offset 0 Hz</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="266" />
@@ -3623,19 +3627,19 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="282" />
-        <source>Schiebt den VFO einmal auf den Träger der Gegenstation (QO-100).</source>
-        <translation>Moves the VFO once onto the other station's carrier (QO-100).</translation>
+        <source>VFO auf Gegenstation (einmalig)</source>
+        <translation>VFO onto the other station (once)</translation>
+    </message>
+    <message>
+        <location filename="../qml/VfoBlock.qml" line="296" />
+        <source>RX-Ablage folgt der Gegenstation, TX bleibt</source>
+        <translation>RX offset follows the other station, TX stays</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="283" />
         <location filename="../qml/VfoBlock.qml" line="297" />
         <source>Nur in USB und LSB.</source>
         <translation>USB and LSB only.</translation>
-    </message>
-    <message>
-        <location filename="../qml/VfoBlock.qml" line="296" />
-        <source>Führt die Empfangsablage der Gegenstation nach; der Sender bleibt auf dem VFO.</source>
-        <translation>Tracks the other station's receive offset; the transmitter stays on the VFO.</translation>
     </message>
     <message>
         <location filename="../qml/VfoBlock.qml" line="307" />

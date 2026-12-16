@@ -111,7 +111,7 @@ ColumnLayout {
                 font.family: Fonts.mono
                 text: root.mm.mer_db === undefined || root.mm.mer_db === null ? "–" : Theme.num(root.mm.mer_db, 1) + " dB"
                 ToolTip.visible: merHover.hovered
-                ToolTip.text: qsTr("Abstand der empfangenen Punkte zu ihrer Sollage. Unter etwa 11 dB kommt nur noch ein Teil der Rahmen durch.")
+                ToolTip.text: qsTr("MER (unter ~11 dB gehen Rahmen verloren)")
                 HoverHandler { id: merHover }
             }
             Label { text: qsTr("Restablage"); color: Theme.dim }
@@ -187,7 +187,7 @@ ColumnLayout {
                     onClicked: spotsWindow.show()
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Zeigt die DX-Spots aus der Multimedia-Bake in einem eigenen Fenster. Es füllt sich selbst nach, der neueste Spot steht oben.")
+                    ToolTip.text: qsTr("DX-Spots der Multimedia-Bake (eigenes Fenster)")
                 }
                 Button {
                     objectName: "mmHistoryButton"
@@ -198,7 +198,7 @@ ColumnLayout {
                     }
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Öffnet alle abgelegten Dateien der Bake in einem eigenen Fenster, auch aus früheren Sitzungen. Dort zeigt Anzeigen jede Datei einzeln.")
+                    ToolTip.text: qsTr("Bake-Archiv öffnen (auch frühere Sitzungen)")
                 }
             }
             Label { text: qsTr("Dateien im Empfang"); color: Theme.dim; font.pixelSize: 11 }
@@ -240,7 +240,7 @@ ColumnLayout {
                             enabled: ready
                             onClicked: root.openFile(root.baseName(modelData.saved[0]))
                             ToolTip.visible: hovered && !ready
-                            ToolTip.text: qsTr("Noch nicht vollständig. Fehlende Stücke kommen beim nächsten Durchlauf der Bake.")
+                            ToolTip.text: qsTr("Unvollständig (Rest beim nächsten Bake-Durchlauf)")
                         }
                     }
                     Label {

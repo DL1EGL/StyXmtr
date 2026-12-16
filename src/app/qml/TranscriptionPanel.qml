@@ -172,7 +172,7 @@ ColumnLayout {
             onToggled: root.transcriber.ownTx = checked
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Auch die eigene Sendung mitschreiben, so wie sie vom Satelliten zurückkommt. Nur auf QO-100.")
+            ToolTip.text: qsTr("Eigene Sendung mitschreiben (nur QO-100)")
         }
         Label {
             objectName: "transcriptionStatus"
