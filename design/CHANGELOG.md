@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Lautsprechertaste statt AF bei den Memory-Receivern
+
+- **Was**: Die dritte Taste unter jedem Memory-Receiver zeigt nur noch das Lautsprechersymbol (16 × 16, `display: IconOnly`), ohne den Text „AF“. Grün, solange der Empfänger zu hören ist, sonst in der Tastentextfarbe; Tooltip und Verhalten bleiben. DESIGN.md 3.10, K24, 6.3, 6.8, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Das Symbol allein reicht.
+
 ## 16.12.2026: Unterstützung auf der Seite Registrierung
 
 - **Was**: Unter „Registrieren (Website)“ steht der Abschnitt „Unterstützung“: Überschrift fett `text` mit 8 Abstand oben wie die Zwischenüberschriften der Einstellungen, ein Satz in `text`, die Tasten „Kaffee spendieren (Ko-fi)“ und „Über PayPal unterstützen“ (Abstand 6) und darunter beide Adressen im Klartext in `dim`. Die Adressen stehen fest im Dialog (`supportUrls`) und gehen im Browser des Systems auf. DESIGN.md 4.6, die sechs Handbücher (Kapitel 11).

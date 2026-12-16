@@ -844,18 +844,18 @@ fija cuántas teclas hay, de 8 a 50.
 
 Un receptor Memory le permite vigilar y escuchar una frecuencia mientras el VFO está en otro sitio. Los ocho receptores MR1 a MR8 están en la columna del borde izquierdo de la ventana principal, bajo el encabezado «Receptores Memory». Tienen su propia memoria y no tienen nada que ver con las teclas de memoria M1, M2, etc.
 
-![Dos receptores Memory: MR1 en la baliza CW inferior, MR2 en la baliza central. Ahora se oye MR2, por eso el altavoz de su botón AF está en verde.](images/es/memory_rx.png)
+![Dos receptores Memory: MR1 en la baliza CW inferior, MR2 en la baliza central. Ahora se oye MR2, por eso su botón del altavoz está en verde.](images/es/memory_rx.png)
 
 Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del receptor que desee. StyXmtr guarda en él la frecuencia, el modo, el filtro y el NR y lo enciende. De arriba abajo, cada receptor muestra:
 
 - el botón **MR1** a todo lo ancho. Un clic apaga el receptor y lo vuelve a encender, y sus datos se conservan. Si mantiene pulsado el botón cerca de un segundo, el receptor queda vacío.
 - una línea con frecuencia, modo, filtro y valor S.
 - mientras está encendido, un pequeño Bandscope: espectro y cascada ±3 kHz alrededor de su frecuencia, como la mitad izquierda de la sección Detalle, con el filtro. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada.
-- tres botones. **MR > VFO** sintoniza el VFO en el receptor. **VFO > MR** escribe el VFO en él. **AF** fija su audio, más sobre ello en «Escuchar».
+- tres botones. **MR > VFO** sintoniza el VFO en el receptor. **VFO > MR** escribe el VFO en él. El botón del altavoz fija su audio, más sobre ello en «Escuchar».
 
 Si los ocho no caben en la columna, la lista se desplaza. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 
-**Escuchar:** Mientras el puntero está sobre un receptor encendido, lo oye en lugar de la recepción principal, y el altavoz de su botón **AF** se pone verde. Si aparta el ratón, vuelve la recepción principal. Con **AF** fija el audio aunque el ratón siga moviéndose. Un segundo clic en **AF** lo libera, y **AF** en otro receptor toma el relevo. En una pantalla táctil basta con tocar **AF**. El volumen y AF Mute funcionan como en la recepción principal.
+**Escuchar:** Mientras el puntero está sobre un receptor encendido, lo oye en lugar de la recepción principal, y su botón del altavoz se pone verde. Si aparta el ratón, vuelve la recepción principal. Con el botón del altavoz fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera, y el botón del altavoz de otro receptor toma el relevo. En una pantalla táctil basta con tocar el botón del altavoz. El volumen y AF Mute funcionan como en la recepción principal.
 
 En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción principal. Así WSJT-X nunca recibe el audio equivocado. Recording y Transcription también toman siempre la recepción principal.
 

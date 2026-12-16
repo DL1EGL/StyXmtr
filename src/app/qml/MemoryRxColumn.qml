@@ -6,13 +6,13 @@
 // switches the receiver on and off, a long press empties it), a line with
 // frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
 // left half of the detail view, only while it is on) and the row
-// "MR > VFO | VFO > MR | AF". VFO > MR stores the VFO in the receiver and switches
-// it on; AF holds its audio and shows the speaker, in good while it is heard.
+// "MR > VFO | VFO > MR | speaker". VFO > MR stores the VFO in the receiver and switches
+// it on; the speaker button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
 // slot = MR number - 1). The list scrolls when it does not fit.
 // Audio: while the pointer rests on a receiver that is on, the speaker plays it
 // instead of the main receiver (DESIGN.md 6.3, the one hover effect of our own).
-// AF holds it until AF is pressed again there or on another receiver.
+// The speaker button holds it until it is pressed again there or on another receiver.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -56,7 +56,7 @@ ColumnLayout {
         }
     }
     readonly property real ifViewHz: 3000 // ±3 kHz around the receiver's frequency
-    // The receiver under the pointer and the one held by AF, -1 = none.
+    // The receiver under the pointer and the one held by the speaker button, -1 = none.
     property int hovered: -1
     property int held: -1
     function audible(slot) {
@@ -350,7 +350,7 @@ ColumnLayout {
                             text: win.note
                         }
                     }
-                    // MR > VFO | VFO > MR | AF, three of equal width like the pairs of the sidebar.
+                    // MR > VFO | VFO > MR | speaker, three of equal width like the pairs of the sidebar.
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
@@ -378,13 +378,15 @@ ColumnLayout {
                             ToolTip.delay: 600
                             ToolTip.text: qsTr("VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)")
                         }
-                        // Holds the audio of this receiver, a second press lets go; AF on
-                        // another receiver takes it over. The speaker always, in good while
-                        // this receiver is heard (DESIGN.md 3.10).
+                        // Holds the audio of this receiver, a second press lets go; the button
+                        // on another receiver takes it over. Only the speaker, no text
+                        // (requested by the author, 16 Dec 2026; before "AF" beside it), in
+                        // good while this receiver is heard (DESIGN.md 3.10).
                         Button {
                             objectName: "memoryRxAf"
                             readonly property bool heard: root.radio.auxListening === win.index
-                            text: "AF"
+                            display: AbstractButton.IconOnly
+                            Accessible.name: ToolTip.text
                             icon.source: "qrc:/icons/audio.png"
                             icon.width: 16
                             icon.height: 16

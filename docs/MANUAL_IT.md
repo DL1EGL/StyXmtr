@@ -846,18 +846,18 @@ memorie. Con **+** e
 
 Un ricevitore Memory Le permette di tenere d'occhio e d'orecchio una frequenza mentre il VFO è altrove. Gli otto ricevitori da MR1 a MR8 stanno nella colonna sul bordo sinistro della finestra principale, sotto l'intestazione «Ricevitori Memory». Hanno una memoria propria e non hanno nulla a che fare con i tasti memoria M1, M2 e così via.
 
-![Due ricevitori Memory: MR1 sul faro CW inferiore, MR2 sul faro centrale. In questo momento si sente MR2, per questo l'altoparlante sul suo pulsante AF è verde.](images/it/memory_rx.png)
+![Due ricevitori Memory: MR1 sul faro CW inferiore, MR2 sul faro centrale. In questo momento si sente MR2, per questo il suo pulsante dell'altoparlante è verde.](images/it/memory_rx.png)
 
 Per occupare un ricevitore, sintonizzi il VFO e faccia clic su **VFO > MR** sotto il ricevitore desiderato. StyXmtr vi scrive frequenza, modo, filtro e NR e lo accende. Dall'alto in basso ogni ricevitore mostra:
 
 - il pulsante **MR1** su tutta la larghezza. Un clic spegne il ricevitore e lo riaccende, i suoi dati restano. Se tiene premuto il pulsante per circa un secondo, il ricevitore torna vuoto.
 - una riga con frequenza, modo, filtro e valore S.
 - finché è acceso, un piccolo Bandscope: spettro e cascata ±3 kHz attorno alla sua frequenza, come la metà sinistra della sezione Dettaglio, con il filtro. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge.
-- tre pulsanti. **MR > VFO** sintonizza il VFO sul ricevitore. **VFO > MR** vi scrive il VFO. **AF** mantiene il suo audio, ne parliamo in «Ascoltare».
+- tre pulsanti. **MR > VFO** sintonizza il VFO sul ricevitore. **VFO > MR** vi scrive il VFO. Il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare».
 
 Se gli otto non entrano nella colonna, l'elenco scorre. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come con **VFO > MR**. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
 
-**Ascoltare:** Finché il puntatore resta su un ricevitore acceso, lo sente al posto della ricezione principale, e l'altoparlante sul suo pulsante **AF** diventa verde. Se sposta il mouse, torna la ricezione principale. Con **AF** mantiene l'audio anche quando il mouse si sposta. Un secondo clic su **AF** lo rilascia, e **AF** su un altro ricevitore subentra. Su uno schermo touch basta toccare **AF**. Volume e AF Mute valgono come per la ricezione principale.
+**Ascoltare:** Finché il puntatore resta su un ricevitore acceso, lo sente al posto della ricezione principale, e il suo pulsante dell'altoparlante diventa verde. Se sposta il mouse, torna la ricezione principale. Con il pulsante dell'altoparlante mantiene l'audio anche quando il mouse si sposta. Un secondo clic lo rilascia, e il pulsante dell'altoparlante di un altro ricevitore subentra. Su uno schermo touch basta toccare il pulsante dell'altoparlante. Volume e AF Mute valgono come per la ricezione principale.
 
 Nei modi dati (USB-D, LSB-D, CW-D, CW-R-D) sente sempre la ricezione principale. Così WSJT-X non riceve mai l'audio sbagliato. Anche Recording e Transcription prendono sempre la ricezione principale.
 

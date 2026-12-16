@@ -1058,6 +1058,8 @@ void TstApp::mainWindowMemoryRxListens() {
     QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
     QQuickItem* info = findItem(win, QStringLiteral("memoryRxInfo"));
     QVERIFY(trace && af && info);
+    // Only the speaker, no text (display IconOnly).
+    QCOMPARE(af->property("display").toInt(), 0);
     QTRY_VERIFY_WITH_TIMEOUT(trace->isVisible(), 3000);
     const QPoint inside = trace->mapToScene(QPointF(trace->width() / 2, trace->height() / 2)).toPoint();
     const QPoint outside = waterfall->mapToScene(QPointF(waterfall->width() / 2, waterfall->height() / 2)).toPoint();

@@ -828,18 +828,18 @@ set how many keys there are, from 8 to 50.
 
 A memory receiver keeps a frequency in view and in your ear while the VFO is somewhere else. The eight receivers MR1 to MR8 sit in the column at the left edge of the main window, under the header "Memory receivers". They have their own storage and nothing to do with the memory keys M1, M2 and so on.
 
-![Two memory receivers: MR1 on the lower CW beacon, MR2 on the middle beacon. MR2 is being heard right now, which is why the speaker on its AF button is green.](images/en/memory_rx.png)
+![Two memory receivers: MR1 on the lower CW beacon, MR2 on the middle beacon. MR2 is being heard right now, which is why its speaker button is green.](images/en/memory_rx.png)
 
 To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you want. StyXmtr writes frequency, mode, filter and NR into it and switches it on. From top to bottom each receiver shows:
 
 - the button **MR1** across the full width. A click switches the receiver off and on again, and its data stay. Hold the button for about a second and the receiver is empty again.
 - a line with frequency, mode, filter and S value.
 - while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice.
-- three buttons. **MR > VFO** tunes the VFO to the receiver. **VFO > MR** writes the VFO into it. **AF** holds its audio, see "Listening".
+- three buttons. **MR > VFO** tunes the VFO to the receiver. **VFO > MR** writes the VFO into it. The speaker button holds its audio, see "Listening".
 
 If not all eight fit into the column, it scrolls. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
-**Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and the speaker on its **AF** button turns green. Move the mouse away and the main receiver is back. **AF** holds the audio even when the mouse moves on. A second click on **AF** lets it go, and **AF** on another receiver takes over. On a touchscreen, just tap **AF**. Volume and AF Mute work as for the main receiver.
+**Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and its speaker button turns green. Move the mouse away and the main receiver is back. The speaker button holds the audio even when the mouse moves on. A second click lets it go, and the speaker button of another receiver takes over. On a touchscreen, just tap the speaker button. Volume and AF Mute work as for the main receiver.
 
 In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver, so WSJT-X never gets the wrong audio. Recording and Transcription also always record the main receiver.
 

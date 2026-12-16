@@ -828,18 +828,18 @@ memórias. Com **+** e
 
 Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência enquanto o VFO está noutro sítio. Os oito recetores MR1 a MR8 ficam na coluna no bordo esquerdo da janela principal, sob o cabeçalho «Recetores Memory». Têm memória própria e nada têm a ver com as teclas de memória M1, M2 e assim por diante.
 
-![Dois recetores Memory: MR1 no farol CW inferior, MR2 no farol central. Neste momento ouve-se MR2, por isso o altifalante no seu botão AF está verde.](images/pt/memory_rx.png)
+![Dois recetores Memory: MR1 no farol CW inferior, MR2 no farol central. Neste momento ouve-se MR2, por isso o seu botão do altifalante está verde.](images/pt/memory_rx.png)
 
 Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do recetor pretendido. O StyXmtr escreve nele a frequência, o modo, o filtro e o NR e liga-o. De cima para baixo, cada recetor mostra:
 
 - o botão **MR1** a toda a largura. Um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Mantenha o botão premido cerca de um segundo e o recetor fica de novo vazio.
 - uma linha com frequência, modo, filtro e valor S.
 - enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada.
-- três botões. **MR > VFO** sintoniza o VFO no recetor. **VFO > MR** escreve nele o VFO. **AF** mantém o seu áudio, mais sobre isso em «Ouvir».
+- três botões. **MR > VFO** sintoniza o VFO no recetor. **VFO > MR** escreve nele o VFO. O botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir».
 
 Se os oito não couberem na coluna, a lista desliza. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
 
-**Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o altifalante no seu botão **AF** fica verde. Afaste o rato e a receção principal volta. Com **AF** mantém o áudio, mesmo que o rato continue a andar. Um segundo clique em **AF** liberta-o, e **AF** noutro recetor toma o lugar. Num ecrã tátil basta tocar em **AF**. O volume e o AF Mute funcionam como na receção principal.
+**Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o seu botão do altifalante fica verde. Afaste o rato e a receção principal volta. Com o botão do altifalante mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o, e o botão do altifalante de outro recetor toma o lugar. Num ecrã tátil basta tocar no botão do altifalante. O volume e o AF Mute funcionam como na receção principal.
 
 Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principal. Assim o WSJT-X nunca recebe o áudio errado. Recording e Transcription também usam sempre a receção principal.
 

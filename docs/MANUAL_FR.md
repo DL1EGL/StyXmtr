@@ -869,18 +869,18 @@ toutes les mémoires. Avec
 
 Un récepteur Memory vous permet de garder une fréquence à l'œil et à l'oreille pendant que le VFO est ailleurs. Les huit récepteurs MR1 à MR8 se trouvent dans la colonne au bord gauche de la fenêtre principale, sous le titre « Récepteurs Memory ». Ils ont leur propre mémoire et n'ont rien à voir avec les touches mémoire M1, M2 et ainsi de suite.
 
-![Deux récepteurs Memory : MR1 sur la balise CW basse, MR2 sur la balise centrale. On entend MR2 en ce moment, c'est pourquoi le haut-parleur de son bouton AF est vert.](images/fr/memory_rx.png)
+![Deux récepteurs Memory : MR1 sur la balise CW basse, MR2 sur la balise centrale. On entend MR2 en ce moment, c'est pourquoi son bouton haut-parleur est vert.](images/fr/memory_rx.png)
 
 Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le récepteur voulu. StyXmtr y écrit la fréquence, le mode, le filtre et le NR, puis l'allume. De haut en bas, chaque récepteur montre :
 
 - le bouton **MR1** sur toute la largeur. Un clic éteint le récepteur et le rallume, ses données restent. Gardez le bouton enfoncé environ une seconde et le récepteur est de nouveau vide.
 - une ligne avec la fréquence, le mode, le filtre et la valeur S.
 - tant qu'il est allumé, un petit Bandscope : spectre et cascade à ±3 kHz autour de sa fréquence, comme la moitié gauche de la section Détail, avec le filtre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas.
-- trois boutons. **MR > VFO** accorde le VFO sur le récepteur. **VFO > MR** y écrit le VFO. **AF** garde son son, voir « Écouter ».
+- trois boutons. **MR > VFO** accorde le VFO sur le récepteur. **VFO > MR** y écrit le VFO. Le bouton haut-parleur garde son son, voir « Écouter ».
 
 Si les huit ne tiennent pas dans la colonne, la liste défile. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
 
-**Écouter :** Tant que le pointeur reste sur un récepteur allumé, vous l'entendez à la place de la réception principale, et le haut-parleur de son bouton **AF** passe au vert. Éloignez la souris et la réception principale revient. **AF** garde le son, même si la souris continue sa route. Un deuxième clic sur **AF** le libère, et **AF** sur un autre récepteur prend le relais. Sur un écran tactile, touchez simplement **AF**. Le volume et AF Mute agissent comme pour la réception principale.
+**Écouter :** Tant que le pointeur reste sur un récepteur allumé, vous l'entendez à la place de la réception principale, et son bouton haut-parleur passe au vert. Éloignez la souris et la réception principale revient. Le bouton haut-parleur garde le son, même si la souris continue sa route. Un deuxième clic le libère, et le bouton haut-parleur d'un autre récepteur prend le relais. Sur un écran tactile, touchez simplement le bouton haut-parleur. Le volume et AF Mute agissent comme pour la réception principale.
 
 Dans les modes de données (USB-D, LSB-D, CW-D, CW-R-D), vous entendez toujours la réception principale. Ainsi WSJT-X ne reçoit jamais le mauvais son. Recording et Transcription prennent eux aussi toujours la réception principale.
 

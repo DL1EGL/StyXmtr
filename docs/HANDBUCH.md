@@ -846,18 +846,18 @@ und **−** stellen Sie ein, wie viele Tasten es gibt, von 8 bis 50.
 
 Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, während der VFO woanders steht. Die acht Empfänger MR1 bis MR8 stehen in der Spalte am linken Rand des Hauptfensters unter der Überschrift „Memory-Receiver“. Sie haben ihren eigenen Speicher und mit den Memory-Tasten M1, M2 und so weiter nichts zu tun.
 
-![Zwei Memory-Receiver: MR1 auf der unteren CW-Bake, MR2 auf der mittleren Bake. MR2 ist gerade zu hören, deshalb ist der Lautsprecher auf seiner Taste AF grün.](images/de/memory_rx.png)
+![Zwei Memory-Receiver: MR1 auf der unteren CW-Bake, MR2 auf der mittleren Bake. MR2 ist gerade zu hören, deshalb ist seine Lautsprechertaste grün.](images/de/memory_rx.png)
 
 So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter dem gewünschten Empfänger auf **VFO > MR**. StyXmtr schreibt Frequenz, Modus, Filter und NR hinein und schaltet ihn ein. Jeder Empfänger zeigt von oben nach unten:
 
 - die Taste **MR1** über die ganze Breite. Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer.
 - eine Zeile mit Frequenz, Betriebsart, Filter und S-Wert.
 - solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts.
-- drei Tasten. **MR > VFO** stimmt den VFO auf den Empfänger ab. **VFO > MR** schreibt den VFO hinein. **AF** hält den Ton fest, mehr dazu unter „Hören“.
+- drei Tasten. **MR > VFO** stimmt den VFO auf den Empfänger ab. **VFO > MR** schreibt den VFO hinein. Die Taste mit dem Lautsprecher hält den Ton fest, mehr dazu unter „Hören“.
 
 Passen nicht alle acht in die Spalte, scrollt sie. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 
-**Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Taste **AF** wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit **AF** halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick auf **AF** gibt ihn frei, **AF** an einem anderen Empfänger übernimmt. Am Touchscreen tippen Sie einfach auf **AF**. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
+**Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Lautsprechertaste wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit der Lautsprechertaste halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick darauf gibt ihn frei, die Lautsprechertaste eines anderen Empfängers übernimmt. Am Touchscreen tippen Sie einfach auf die Lautsprechertaste. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
 
 In den Datenbetriebsarten (USB-D, LSB-D, CW-D, CW-R-D) hören Sie immer den Hauptempfang. So bekommt WSJT-X nie den falschen Ton. Recording und Transcription nehmen ebenfalls immer den Hauptempfang auf.
 
