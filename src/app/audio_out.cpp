@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <vector>
 
+#include "app/audio_in.h"
 #include "base/log.h"
 #include "base/threads.h"
 
@@ -139,11 +140,17 @@ std::string AudioOut::openDevice() {
         ma_device_info* infos = nullptr;
         ma_uint32 count = 0;
         if (ma_context_get_devices(&device->context, &infos, &count, nullptr, nullptr) == MA_SUCCESS) {
-            for (ma_uint32 i = 0; i < count; ++i) {
-                if (wantedDevice_ == infos[i].name) {
-                    chosen = infos[i].id;
-                    config.playback.pDeviceID = &chosen;
-                    break;
+            // First the exact name, then the same name without the Windows number
+            // (a USB sound card plugged in again, as with the microphone).
+            const std::string wantedBare = withoutWindowsNumber(wantedDevice_);
+            for (int pass = 0; pass < 2 && config.playback.pDeviceID == nullptr; ++pass) {
+                for (ma_uint32 i = 0; i < count; ++i) {
+                    const std::string name = infos[i].name;
+                    if (pass == 0 ? name == wantedDevice_ : withoutWindowsNumber(name) == wantedBare) {
+                        chosen = infos[i].id;
+                        config.playback.pDeviceID = &chosen;
+                        break;
+                    }
                 }
             }
         }

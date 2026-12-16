@@ -1732,6 +1732,16 @@ set.
 Separately, you choose the sound cards and levels for CW-D and CW-R-D there
 (section 9.6).
 
+Plug a sound card in or out while StyXmtr runs, and it notices within
+2 seconds. No restart needed. The selection lists show the new state right
+away, and for 8 seconds the status bar says which of your sound cards was
+unplugged or plugged in. If the chosen speaker disappears, StyXmtr keeps
+playing through the system default and returns to it once it is back. The
+microphone has no stand-in: while it is missing, transmitting stays locked
+until it is plugged in again. Unplug it during a transmission and StyXmtr
+releases the PTT at once. Every other switch waits until the transmission is
+over.
+
 Below that, under **Recordings (Recording)**, you set the folder for the
 recordings and whether they are saved as WAV or MP3 (section 7.7). For I/Q you
 choose 16 or 32 bit there, and whether StyXmtr splits the recording into 1 or

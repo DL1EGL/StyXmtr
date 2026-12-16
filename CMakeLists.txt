@@ -482,6 +482,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/hsmodem_feed.h src/app/hsmodem_feed.cpp
         src/app/audio_in.h src/app/audio_in.cpp
         src/app/audio_devices.h src/app/audio_devices.cpp
+        src/app/audio_watch.h src/app/audio_watch.cpp
         src/app/voice_keyer.h src/app/voice_keyer.cpp
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp

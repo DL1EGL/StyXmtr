@@ -1774,6 +1774,16 @@ In **Audio** sceglie un altoparlante e un microfono per **Set AF 1** e **Set AF
 attivo.
 A parte, lì sceglie le schede audio e i livelli per CW-D e CW-R-D (paragrafo 9.6).
 
+Se collega o scollega una scheda audio mentre StyXmtr è in funzione, se ne
+accorge entro 2 secondi. Non serve riavviare. Gli elenchi di scelta mostrano
+subito la nuova situazione, e la barra di stato indica per 8 secondi quale
+delle sue schede è stata scollegata o collegata. Se l'altoparlante scelto
+scompare, StyXmtr continua sull'uscita predefinita del sistema e ci torna non
+appena è di nuovo presente. Il microfono non ha sostituti: finché manca, la
+trasmissione resta bloccata fino a quando non è di nuovo collegato. Se lo
+scollega durante una trasmissione, StyXmtr rilascia subito il PTT. Tutti gli
+altri cambi aspettano la fine della trasmissione.
+
 Sotto, in **Registrazioni (Recording)**, stabilisce la cartella delle
 registrazioni e se vengono salvate come WAV o MP3 (paragrafo 7.7). Per l'I/Q
 lì sceglie 16 o 32 bit e se StyXmtr divide la registrazione in parti da 1 o

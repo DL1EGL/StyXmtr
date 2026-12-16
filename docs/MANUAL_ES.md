@@ -1779,6 +1779,16 @@ juego AF activo.
 Por separado elige ahí las tarjetas de sonido y los niveles para CW-D y CW-R-D
 (apartado 9.6).
 
+Si conecta o desconecta una tarjeta de sonido con StyXmtr en marcha, lo nota
+en 2 segundos como mucho. No hace falta reiniciar. Las listas de selección
+muestran enseguida la nueva situación, y la barra de estado indica durante
+8 segundos cuál de sus tarjetas se desconectó o se conectó. Si desaparece el
+altavoz elegido, StyXmtr sigue sonando por el predeterminado del sistema y
+vuelve a él en cuanto está de nuevo. El micrófono no tiene sustituto: mientras
+falte, la transmisión queda bloqueada hasta que vuelva a estar conectado. Si
+lo desconecta durante una transmisión, StyXmtr suelta el PTT al instante. Los
+demás cambios esperan a que termine la transmisión.
+
 Debajo, en **Grabaciones (Recording)**, fija la carpeta de las grabaciones y
 si se guardan como WAV o MP3 (apartado 7.7). Para I/Q elige allí 16 o 32 bits
 y si StyXmtr divide la grabación en partes de 1 o 2 GB.

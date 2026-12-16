@@ -50,6 +50,7 @@
 #include <numbers>
 #include <thread>
 #include "app/audio_in.h"
+#include "app/audio_watch.h"
 #include "app/model_download.h"
 #include "app/audio_out.h"
 #include "app/diagnostics.h"
@@ -367,6 +368,7 @@ private Q_SLOTS:
     void transcriptionNotOnThePi();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
+    void audioDevicesFollowPlugging();
     void rogerPeepKeyKeepsQuindar();
     void ringKeepsOrderAndDropsOverflow();
     void audioPlaysWhatComesAndFillsGapsWithSilence();
@@ -398,6 +400,7 @@ private Q_SLOTS:
     void mainWindowMemoryRxWindows();
     void mainWindowMemoryRxListens();
     void mainWindowMemoryRxToggle();
+    void mainWindowShowsDeviceNotice();
     void mainWindowFreedvMarker();
     void mainWindowDxSpotLines();
     void mainWindowSideBarValues();

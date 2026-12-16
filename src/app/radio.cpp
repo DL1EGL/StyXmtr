@@ -256,6 +256,24 @@ Radio::Radio(Value config, Options options, QObject* parent)
     } else if (settings.value(QStringLiteral("rigctld/enabled"), false).toBool()) {
         rigctld_->start(std::uint16_t(settings.value(QStringLiteral("rigctld/port"), 4532).toInt()));
     }
+    // Sound cards plugged in or out while running: no restart needed.
+    deviceNoticeTimer_.setSingleShot(true);
+    deviceNoticeTimer_.setInterval(8000);
+    connect(&deviceNoticeTimer_, &QTimer::timeout, this, [this] {
+        deviceNotice_.clear();
+        Q_EMIT deviceNoticeChanged();
+    });
+    connect(transmit_.get(), &Transmit::onAirChanged, this, [this] {
+        if (audioCheckPending_ && !transmit_->onAir()) {
+            applyAudioDevices();
+        }
+    });
+    if (!options_.noAudio && !options_.nullAudio) {
+        audioWatch_ = std::make_unique<AudioWatch>([this](const AudioDevices& devices) {
+            QMetaObject::invokeMethod(this, [this, devices] { onAudioDevices(devices); }, Qt::QueuedConnection);
+        });
+        audioWatch_->start();
+    }
 }
 
 // Check the registration (the trial period begins at the first start of a
@@ -356,6 +374,7 @@ void Radio::setRigctld(bool on, int port) {
 }
 
 Radio::~Radio() {
+    audioWatch_.reset(); // before anything it reports to goes away
     footSwitch_.reset(); // a pressed pedal releases while the rig is still there
     cwPaddle_.reset();   // likewise a CW key
     cwKeyer_.reset();
@@ -795,16 +814,107 @@ void Radio::refreshDevices() {
     if (options_.noAudio || options_.nullAudio) {
         return;
     }
-    const AudioDevices devices = listAudioDevices();
-    outputDevices_.clear();
-    inputDevices_.clear();
+    setDeviceLists(listAudioDevices());
+}
+
+void Radio::setDeviceLists(const AudioDevices& devices) {
+    QStringList outputs;
+    QStringList inputs;
     for (const std::string& name : devices.playback) {
-        outputDevices_ << QString::fromStdString(name);
+        outputs << QString::fromStdString(name);
     }
     for (const std::string& name : devices.capture) {
-        inputDevices_ << QString::fromStdString(name);
+        inputs << QString::fromStdString(name);
     }
-    Q_EMIT devicesChanged();
+    if (outputs != outputDevices_ || inputs != inputDevices_) {
+        outputDevices_ = outputs;
+        inputDevices_ = inputs;
+        Q_EMIT devicesChanged();
+    }
+}
+
+void Radio::onAudioDevices(const AudioDevices& devices) {
+    const AudioDevices before = lastDevices_;
+    const bool known = haveDevices_;
+    lastDevices_ = devices;
+    haveDevices_ = true;
+    setDeviceLists(devices);
+    if (known) {
+        announceAudioDevices(before, devices);
+    }
+    applyAudioDevices();
+}
+
+void Radio::applyAudioDevices() {
+    audioCheckPending_ = false;
+    if (!haveDevices_ || !connected_ || !client_) {
+        return; // on connecting both paths open afresh anyway
+    }
+    const QString openMic = transmit_->micDevice();
+    const AudioRouteCheck check = checkAudioRoute(
+        lastDevices_, wantedOutput().toStdString(), audio_ != nullptr, audio_ ? audio_->stats().device : std::string(),
+        transmit_->wantedMicName(), !openMic.isEmpty(), openMic.toStdString());
+    if (check.micLost) {
+        transmit_->micLost(); // releases the PTT at once
+    }
+    const bool onAir = transmit_->onAir();
+    if (check.reopenMic) {
+        if (onAir && !check.micLost) {
+            audioCheckPending_ = true;
+        } else {
+            transmit_->reopenMic();
+        }
+    }
+    if (check.restartSpeaker) {
+        if (onAir) {
+            audioCheckPending_ = true; // after the transmission (anti-VOX, monitor)
+        } else {
+            log::info(kLog, "Tonausgabe neu geöffnet, die Liste der Soundkarten hat sich geändert");
+            restartAudio();
+            Q_EMIT statusChanged();
+        }
+    }
+}
+
+// Only the sound cards that matter here: chosen in an AF set or open right now.
+void Radio::announceAudioDevices(const AudioDevices& before, const AudioDevices& now) {
+    std::vector<std::string> names;
+    const auto add = [&names](const std::string& name) {
+        if (!name.empty() && !hasAudioDevice(names, name)) {
+            names.push_back(name);
+        }
+    };
+    for (int set = 1; set <= 2; ++set) {
+        add(setDevice(set, false).toStdString());
+        add(setDevice(set, true).toStdString());
+    }
+    if (audio_) {
+        add(audio_->stats().device);
+    }
+    add(transmit_->micDevice().toStdString());
+    QStringList gone;
+    QStringList back;
+    for (const std::string& name : names) {
+        const bool was = hasAudioDevice(before.playback, name) || hasAudioDevice(before.capture, name);
+        const bool is = hasAudioDevice(now.playback, name) || hasAudioDevice(now.capture, name);
+        if (was && !is) {
+            gone << QString::fromStdString(name);
+        } else if (!was && is) {
+            back << QString::fromStdString(name);
+        }
+    }
+    if (gone.isEmpty() && back.isEmpty()) {
+        return;
+    }
+    if (!gone.isEmpty()) {
+        log::info(kLog, "Audiogerät abgezogen: " + gone.join(QStringLiteral(", ")).toStdString());
+    }
+    if (!back.isEmpty()) {
+        log::info(kLog, "Audiogerät angesteckt: " + back.join(QStringLiteral(", ")).toStdString());
+    }
+    deviceNotice_ = {{QStringLiteral("gone"), gone}, {QStringLiteral("back"), back}};
+    Q_EMIT deviceNoticeChanged();
+    deviceNoticeTimer_.start();
 }
 
 // Two AF sets. Set 1 is stored under the old keys audio/output and

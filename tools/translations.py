@@ -309,6 +309,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         "Usa Qt 6 (LGPL), miniaudio, pocketfft e la libreria RADE di FreeDV.",
         "Usa Qt 6 (LGPL), miniaudio, pocketfft e a biblioteca RADE do FreeDV."),
     "Vorgabe des Systems": ("System default", "Predeterminado del sistema", "Par défaut du système", "Predefinito di sistema", "Predefinição do sistema"),
+    "Audiogerät abgezogen: %1": ("Audio device unplugged: %1", "Dispositivo de audio desconectado: %1", "Périphérique audio débranché : %1", "Dispositivo audio scollegato: %1", "Dispositivo de áudio desligado: %1"),
+    "Audiogerät angesteckt: %1": ("Audio device plugged in: %1", "Dispositivo de audio conectado: %1", "Périphérique audio branché : %1", "Dispositivo audio collegato: %1", "Dispositivo de áudio ligado: %1"),
     "Warte auf den ersten Durchlauf …": ("Waiting for the first sweep …", "Esperando el primer barrido …", "En attente du premier balayage …", "In attesa della prima scansione …", "A aguardar o primeiro varrimento …"),
     "Wartet auf die Bake": ("Waiting for the beacon", "Esperando la baliza", "En attente de la balise", "In attesa del beacon", "A aguardar o farol"),
     "Weiter": ("Continue", "Continuar", "Continuer", "Continua", "Continuar"),

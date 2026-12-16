@@ -100,6 +100,12 @@ public:
     // Change the microphone (empty = system default); if it is running, it is reopened.
     void setMicDeviceName(const std::string& name);
     std::string wantedMicName() const { return micWanted_; }
+    // The open microphone has vanished (unplugged): release the own PTT at once,
+    // otherwise silence would go out (requested by the author, 16 Dec 2026).
+    void micLost();
+    // Open the microphone again after the list of sound cards changed (only while
+    // attached). If the chosen one is still missing, transmitting stays locked.
+    void reopenMic();
     // The speaker is being reopened: detach first, then attach the new one.
     void detachSpeaker() { speaker_ = nullptr; }
     void attachSpeaker(AudioOut* speaker) { speaker_ = speaker; }

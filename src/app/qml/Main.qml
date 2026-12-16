@@ -696,6 +696,15 @@ ApplicationWindow {
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
         recordingPanel: "recording", transcriptionPanel: "transcription"
     })
+    // Radio.deviceNotice in words: which of the sound cards went or came back.
+    function deviceNoticeText(notice) {
+        const parts = []
+        if (notice && notice.gone && notice.gone.length > 0)
+            parts.push(qsTr("Audiogerät abgezogen: %1").arg(notice.gone.join(", ")))
+        if (notice && notice.back && notice.back.length > 0)
+            parts.push(qsTr("Audiogerät angesteckt: %1").arg(notice.back.join(", ")))
+        return parts.join("; ")
+    }
     function sectionIcon(key) {
         const name = sectionIcons[key]
         return name ? "qrc:/icons/" + name + ".png" : ""
@@ -2907,7 +2916,9 @@ ApplicationWindow {
                             objectName: "errorText"
                             color: Theme.warnStrong
                             font.pixelSize: 12
-                            text: window.radio.errorText !== "" ? window.radio.errorText : window.radio.transmit.note
+                            // A sound card plugged in or out shows for 8 s (Radio.deviceNotice).
+                            text: window.radio.errorText !== "" ? window.radio.errorText
+                                : window.deviceNoticeText(window.radio.deviceNotice) || window.radio.transmit.note
                             elide: Text.ElideRight
                             horizontalAlignment: Text.AlignRight
                             Layout.fillWidth: true

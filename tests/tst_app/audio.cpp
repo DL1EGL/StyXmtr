@@ -276,6 +276,95 @@ void TstApp::micNameIgnoresWindowsNumber() {
     QCOMPARE(app::withoutWindowsNumber("USB Audio"), std::string("USB Audio"));
 }
 
+// Sound cards plugged in or out while running (16 Dec 2026): the lists follow,
+// the status bar says so, a lost microphone releases the PTT, and the paths
+// reopen when the chosen device is back.
+void TstApp::audioDevicesFollowPlugging() {
+    {
+        app::AudioDevices now;
+        now.playback = {"Lautsprecher (Realtek)", "Line (3- ZOOM L6max Audio)"};
+        now.capture = {"Mikrofon (Realtek)", "Line (3- ZOOM L6max Audio)"};
+        // The open, chosen card is gone: speaker to the system default, microphone lost.
+        app::AudioRouteCheck check = app::checkAudioRoute(now, "Line (USB CODEC)", true, "Line (USB CODEC)",
+                                                          "Line (USB CODEC)", true, "Line (USB CODEC)");
+        QVERIFY(check.restartSpeaker);
+        QVERIFY(check.micLost);
+        QVERIFY(check.reopenMic);
+        // The chosen card is back, renumbered by Windows: both return to it.
+        check = app::checkAudioRoute(now, "Line (ZOOM L6max Audio)", true, "Lautsprecher (Realtek)",
+                                     "Line (ZOOM L6max Audio)", false, "");
+        QVERIFY(check.restartSpeaker);
+        QVERIFY(check.reopenMic);
+        QVERIFY(!check.micLost);
+        // Nothing open has changed: nothing happens.
+        check = app::checkAudioRoute(now, "", true, "Lautsprecher (Realtek)", "", true, "Mikrofon (Realtek)");
+        QVERIFY(!check.restartSpeaker && !check.reopenMic && !check.micLost);
+        // The chosen microphone is still missing: it stays closed, no fallback.
+        check = app::checkAudioRoute(now, "", true, "Lautsprecher (Realtek)", "Line (USB CODEC)", false, "");
+        QVERIFY(!check.reopenMic);
+    }
+    {
+        // The watch reports the first list and then only real changes.
+        std::mutex mutex;
+        std::vector<app::AudioDevices> seen;
+        std::atomic<int> step{0};
+        app::AudioWatch watch(
+            [&](const app::AudioDevices& devices) {
+                std::lock_guard lock(mutex);
+                seen.push_back(devices);
+            },
+            [&] {
+                app::AudioDevices devices;
+                devices.playback = step == 0   ? std::vector<std::string>{"A", "B"}
+                                   : step == 1 ? std::vector<std::string>{"B", "A"}
+                                               : std::vector<std::string>{"A"};
+                return devices;
+            },
+            20);
+        const auto count = [&] {
+            std::lock_guard lock(mutex);
+            return seen.size();
+        };
+        watch.start();
+        QTRY_COMPARE_WITH_TIMEOUT(count(), std::size_t(1), 2000);
+        step = 1; // only the order changes
+        QTest::qWait(150);
+        QCOMPARE(count(), std::size_t(1));
+        step = 2;
+        QTRY_COMPARE_WITH_TIMEOUT(count(), std::size_t(2), 2000);
+        watch.stop();
+        QCOMPARE(seen.back().playback, std::vector<std::string>{"A"});
+    }
+    // In the radio, with the null devices of miniaudio.
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    app::Transmit* tx = radio.transmit();
+    QTRY_VERIFY_WITH_TIMEOUT(!tx->micDevice().isEmpty(), 3000);
+    const QString mic = tx->micDevice();
+    app::AudioDevices all;
+    all.playback = {radio.audioDevice().toStdString()};
+    all.capture = {mic.toStdString()};
+    radio.onAudioDevices(all);
+    QVERIFY(radio.deviceNotice().isEmpty()); // the first list is no news
+    QCOMPARE(radio.outputDevices(), QStringList{radio.audioDevice()});
+    tx->setPtt(true);
+    QTRY_VERIFY_WITH_TIMEOUT(tx->ptt(), 3000);
+    app::AudioDevices without = all;
+    without.capture.clear();
+    radio.onAudioDevices(without);
+    QVERIFY(!tx->ptt());
+    QVERIFY2(tx->note().contains(QStringLiteral("abgezogen")), qPrintable(tx->note()));
+    QCOMPARE(radio.deviceNotice().value(QStringLiteral("gone")).toStringList(), QStringList{mic});
+    QVERIFY(radio.inputDevices().isEmpty());
+    radio.onAudioDevices(all);
+    QCOMPARE(radio.deviceNotice().value(QStringLiteral("back")).toStringList(), QStringList{mic});
+    QVERIFY(radio.deviceNotice().value(QStringLiteral("gone")).toStringList().isEmpty());
+    QCOMPARE(radio.inputDevices(), QStringList{mic});
+    QVERIFY(!tx->micDevice().isEmpty());
+    radio.close();
+}
+
 // Without --allow-tx the transmit area stays locked; with it the voice keyer transmits
 // via the emulated transponder, and PTT drops by itself.
 void TstApp::transmitPanelSendsOnlyWhenAllowed() {

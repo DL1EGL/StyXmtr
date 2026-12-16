@@ -26,6 +26,7 @@
 #include <thread>
 
 #include "app/audio_out.h"
+#include "app/audio_watch.h"
 #include "app/hsmodem_feed.h"
 #include "app/rig_client.h"
 #include "app/console.h"
@@ -204,6 +205,9 @@ class Radio : public QObject {
     // The sound cards to choose from; empty choice = system default.
     Q_PROPERTY(QStringList outputDevices READ outputDevices NOTIFY devicesChanged)
     Q_PROPERTY(QStringList inputDevices READ inputDevices NOTIFY devicesChanged)
+    // A sound card was plugged in or out (AudioWatch): {gone: [...], back: [...]},
+    // for 8 s, then empty. The status bar words it (Main.qml, deviceNoticeText).
+    Q_PROPERTY(QVariantMap deviceNotice READ deviceNotice NOTIFY deviceNoticeChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY devicesChanged)
     Q_PROPERTY(QString inputDevice READ inputDevice WRITE setInputDevice NOTIFY devicesChanged)
     // Two speaker/microphone sets (AF set 1 and 2).
@@ -247,6 +251,7 @@ public:
     bool connected() const { return connected_; }
     bool busy() const { return busy_; }
     QString errorText() const { return errorText_; }
+    QVariantMap deviceNotice() const { return deviceNotice_; }
     QString describe() const { return describe_; }
     QString uri() const;
     QString remoteAddress() const { return remoteAddress_; }
@@ -528,6 +533,9 @@ public Q_SLOTS:
     bool radeLeftDigi();
     void saveTuning(); // write right away what rememberTuning has queued
     void refreshDevices();
+    // The list of sound cards as AudioWatch read it (event loop; tests call it
+    // directly): updates the lists, reports the change and reopens the audio paths.
+    void onAudioDevices(const AudioDevices& devices);
 
 Q_SIGNALS:
     void connectedChanged();
@@ -568,6 +576,7 @@ Q_SIGNALS:
     void panelToggleRequested(const QString& key);
     void mutedChanged();
     void devicesChanged();
+    void deviceNoticeChanged();
     void dataLevelsChanged();
     // One waterfall line: level 0..160 per column, lower and upper edge.
     void sweep(const QByteArray& points, double lowHz, double highHz);
@@ -755,6 +764,17 @@ private:
     void setSetDevice(int set, bool input, const QString& name);
     QStringList outputDevices_;
     QStringList inputDevices_;
+    void setDeviceLists(const AudioDevices& devices);
+    // Reopen speaker and microphone as checkAudioRoute says; while on the air
+    // only after the transmission, except when the microphone is lost.
+    void applyAudioDevices();
+    void announceAudioDevices(const AudioDevices& before, const AudioDevices& now);
+    std::unique_ptr<AudioWatch> audioWatch_;
+    AudioDevices lastDevices_;
+    bool haveDevices_ = false;
+    bool audioCheckPending_ = false;
+    QVariantMap deviceNotice_;
+    QTimer deviceNoticeTimer_;
     void startAudio();
     void applyAfMute();
     double dataLevelDb(const char* key) const;

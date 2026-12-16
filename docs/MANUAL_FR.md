@@ -1844,6 +1844,16 @@ comme le microphone », elle suit le jeu AF actif.
 Séparément, vous y choisissez les cartes son et les niveaux pour CW-D et CW-R-D
 (paragraphe 9.6).
 
+Si vous branchez ou débranchez une carte son pendant que StyXmtr tourne, il
+le remarque en 2 secondes au plus. Pas besoin de redémarrer. Les listes de
+choix montrent tout de suite le nouvel état, et la barre d'état indique
+pendant 8 secondes laquelle de vos cartes son a été débranchée ou branchée. Si
+le haut-parleur choisi disparaît, StyXmtr continue sur la sortie par défaut du
+système et y revient dès qu'il est de retour. Le microphone n'a pas de
+remplaçant : tant qu'il manque, l'émission reste bloquée jusqu'à ce qu'il soit
+rebranché. Si vous le débranchez pendant une émission, StyXmtr relâche le PTT
+aussitôt. Tous les autres changements attendent la fin de l'émission.
+
 En dessous, sous **Enregistrements (Recording)**, vous fixez le dossier des
 enregistrements et s'ils sont enregistrés en WAV ou en MP3 (paragraphe 7.7).
 Pour l'I/Q, vous y choisissez 16 ou 32 bits et si StyXmtr découpe

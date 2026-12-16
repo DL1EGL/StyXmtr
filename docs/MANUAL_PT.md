@@ -1743,6 +1743,16 @@ Em **Áudio** escolhe um altifalante e um microfone para **Conjunto AF 1** e
 o conjunto AF ativo.
 À parte, escolhe aí as placas de som e os níveis para CW-D e CW-R-D (ponto 9.6).
 
+Se ligar ou desligar uma placa de som com o StyXmtr a correr, ele dá por isso
+em 2 segundos no máximo. Não é preciso reiniciar. As listas de escolha mostram
+logo a nova situação, e a barra de estado indica durante 8 segundos qual das
+suas placas foi desligada ou ligada. Se o altifalante escolhido desaparecer, o
+StyXmtr continua pela predefinição do sistema e volta a ele assim que estiver
+de novo presente. O microfone não tem substituto: enquanto faltar, a emissão
+fica bloqueada até voltar a estar ligado. Se o desligar durante uma emissão, o
+StyXmtr liberta o PTT de imediato. As restantes mudanças esperam pelo fim da
+emissão.
+
 Por baixo, em **Gravações (Recording)**, define a pasta das gravações e se
 são guardadas como WAV ou MP3 (ponto 7.7). Para I/Q escolhe aí 16 ou 32 bits e
 se o StyXmtr divide a gravação em partes de 1 ou 2 GB.

@@ -1072,6 +1072,29 @@ void TstApp::mainWindowMemoryRxListens() {
 // The fold button of the memory receive windows: the mirror image of the one of
 // the right column, at the left above the band scope, only while a window is open.
 // Folded, the receivers keep running without their views, the main receiver is heard.
+// A sound card plugged out and in again: the status bar names it.
+void TstApp::mainWindowShowsDeviceNotice() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    auto* label = mainWindow_->window->findChild<QQuickItem*>(QStringLiteral("errorText"));
+    QVERIFY(label != nullptr);
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.audioDevice().isEmpty(), 5000);
+    const QString speaker = radio.audioDevice();
+    app::AudioDevices all;
+    all.playback = {speaker.toStdString()};
+    all.capture = {radio.transmit()->micDevice().toStdString()};
+    app::AudioDevices without = all;
+    without.playback.clear();
+    radio.onAudioDevices(all);
+    radio.onAudioDevices(without);
+    QTRY_VERIFY_WITH_TIMEOUT(label->property("text").toString().contains(speaker), 2000);
+    QVERIFY(label->property("text").toString().contains(QStringLiteral("abgezogen")));
+    radio.onAudioDevices(all);
+    QTRY_VERIFY_WITH_TIMEOUT(label->property("text").toString().contains(QStringLiteral("angesteckt")), 2000);
+}
+
 void TstApp::mainWindowMemoryRxToggle() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");

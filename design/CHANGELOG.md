@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Soundkarten im laufenden Betrieb
+
+- **Was**: Wird eine Soundkarte an- oder abgesteckt, steht in der Statuszeile 8 s lang „Audiogerät abgezogen: …“ oder „Audiogerät angesteckt: …“, an der Stelle der Fehlermeldung und in deren Farbe `warnStrong`. Gemeldet werden nur die Soundkarten der beiden AF-Sets und die gerade offenen. DESIGN.md K14.
+- **Warum**: Wunsch des Nutzers: StyXmtr soll Ab- und Anstecken ohne Neustart mitbekommen. Die Meldung sagt, warum der Ton gerade woanders herkommt oder Senden gesperrt ist.
+
 ## 16.12.2026: Lautsprecher statt „♪“ in den Memory-Fenstern
 
 - **Was**: Das gehörte Memory-Fenster zeigt im Titel das vorhandene Symbol `audio` (Lautsprecher mit zwei Schallbögen) in 16 × 16 und `good` statt des Zeichens „♪“. Die stummen Fenster zeigen dort nichts. Erste Verwendung eines Symbols außerhalb einer Taste, darum nicht in `palette.buttonText`, sondern in `good`. Kein neues Symbol. DESIGN.md 3.10, K24, 6.3.

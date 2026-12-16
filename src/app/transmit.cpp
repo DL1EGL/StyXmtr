@@ -244,6 +244,38 @@ void Transmit::setMicDeviceName(const std::string& name) {
     }
 }
 
+void Transmit::micLost() {
+    const QString name = micDevice();
+    log::warning(kLog, "Mikrofon '" + name.toStdString() + "' ist weg");
+    if (ptt_ || pttWanted_ || voxKeyed_) {
+        voxKeyed_ = false;
+        applyPtt(false, true);
+        setNote(QStringLiteral("Mikrofon '%1' abgezogen - PTT freigegeben").arg(name));
+    }
+}
+
+void Transmit::reopenMic() {
+    bool attached = false;
+    {
+        std::lock_guard lock(clientMutex_);
+        attached = client_ != nullptr;
+    }
+    const bool wasMissing = !micMissing_.isEmpty();
+    if (mic_) {
+        mic_->stop();
+        mic_.reset();
+    }
+    if (!attached || noAudio_) {
+        Q_EMIT micChanged();
+        return;
+    }
+    startMic();
+    if (mic_ && wasMissing) {
+        log::info(kLog, "Mikrofon '" + mic_->deviceName() + "' ist wieder da");
+        setNote({}); // the lock note is out of date
+    }
+}
+
 void Transmit::setAntiVoxLevel(int percent) {
     antiVoxLevel_ = std::clamp(percent, 0, 100);
     {

@@ -1781,6 +1781,16 @@ Mikrofon“, folgt er dem gültigen AF-Set.
 Getrennt davon wählen Sie dort die Soundkarten und Pegel für CW-D und CW-R-D
 (Abschnitt 9.6).
 
+Stecken Sie eine Soundkarte im laufenden Betrieb an oder ab, merkt StyXmtr das
+nach höchstens 2 Sekunden. Ein Neustart ist nicht nötig. Die Auswahllisten
+zeigen gleich die neue Lage, und die Statuszeile meldet für 8 Sekunden, welche
+Ihrer Soundkarten abgezogen oder angesteckt wurde. Verschwindet der gewählte
+Lautsprecher, spielt StyXmtr über die Vorgabe des Systems weiter und kehrt
+zurück, sobald er wieder da ist. Beim Mikrofon gibt es keinen Ersatz: Fehlt
+es, bleibt Senden gesperrt, bis es wieder steckt. Ziehen Sie es während einer
+Sendung ab, gibt StyXmtr die PTT sofort frei. Alle anderen Wechsel warten, bis
+die Sendung vorbei ist.
+
 Darunter legen Sie unter **Aufnahmen (Recording)** fest, in welchem Ordner
 die Aufnahmen liegen und ob sie als WAV oder MP3 gespeichert werden
 (Abschnitt 7.7). Für I/Q wählen Sie dort 16 oder 32 Bit und ob StyXmtr die
