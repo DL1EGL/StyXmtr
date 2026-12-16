@@ -308,7 +308,7 @@ escala ligada a la baliza, no un nivel medido en la entrada. En 2 m, 70 cm,
 23 cm y 13 cm rige S9 = −93 dBm según la IARU Región 1, y se refiere a una
 portadora sin modular en la entrada. Allí StyXmtr estima el nivel a partir de la
 ganancia de RF, véase el capítulo 10. **S/N** es la relación señal/ruido en el
-filtro. En rigor es (S+N)/N, señal y ruido juntos frente al ruido solo, así que un punto libre muestra unos 0 dB. Tras calibrar, la referencia de ruido sigue a la ganancia de RF, de modo que puede cambiarla después. Mientras transmite, **PO** muestra la potencia de pico en la salida del Pluto en dBm y **ALC** el control
+filtro. En rigor es (S+N)/N, señal y ruido juntos frente al ruido solo, así que un punto libre muestra unos 0 dB. La indicación promedia 0,3 s y nunca baja de 0,0 dB, porque un valor menor solo sería la oscilación del ruido. Tras calibrar, la referencia de ruido sigue a la ganancia de RF, de modo que puede cambiarla después. Mientras transmite, **PO** muestra la potencia de pico en la salida del Pluto en dBm y **ALC** el control
 que protege al transmisor de la sobremodulación. **RF** y **FPGA** son
 temperaturas dentro del Pluto en °C. Si en verano se calienta junto a la
 parábola, lo verá aquí primero.

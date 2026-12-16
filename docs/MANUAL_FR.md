@@ -318,7 +318,7 @@ liée à la balise, pas un niveau mesuré à l'entrée. Sur 2 m, 70 cm, 23 cm et
 13 cm, S9 = −93 dBm selon l'IARU Région 1, il s'agit d'une porteuse non
 modulée à l'entrée. StyXmtr y estime le niveau à partir du gain RF, voir le
 chapitre 10. **S/N** est le rapport signal/bruit dans le
-filtre. Plus exactement c'est (S+N)/N, le signal et le bruit ensemble face au bruit seul : un endroit libre affiche donc environ 0 dB. Après la calibration, la référence de bruit suit le gain RF, vous pouvez donc encore le modifier ensuite. Pendant l'émission, **PO** indique la puissance crête en sortie du Pluto en dBm et **ALC** la
+filtre. Plus exactement c'est (S+N)/N, le signal et le bruit ensemble face au bruit seul : un endroit libre affiche donc environ 0 dB. L'affichage fait la moyenne sur 0,3 s et ne descend jamais sous 0,0 dB, car une valeur plus basse ne serait que la fluctuation du bruit. Après la calibration, la référence de bruit suit le gain RF, vous pouvez donc encore le modifier ensuite. Pendant l'émission, **PO** indique la puissance crête en sortie du Pluto en dBm et **ALC** la
 régulation qui protège l'émetteur de la surmodulation. **RF** et **FPGA**
 sont des températures à l'intérieur du Pluto, en °C. S'il chauffe l'été près
 de la parabole, vous le voyez d'abord ici.

@@ -24,6 +24,8 @@
 
 namespace styxmtr::dsp {
 
+inline constexpr double kSnrShownTauS = 0.3; // averaging of the S/N display
+
 // Modes that are receive-only (RX_ONLY_MODES): WFM, FM broadcast.
 bool receiveOnlyMode(const std::string& mode);
 
@@ -88,6 +90,9 @@ public:
     // S/N in the channel: (S+N)/N, the total channel power against the noise
     // reference. With calibration the reference follows the receive gain.
     std::optional<double> snrDb() const;
+    // What the S/N instrument shows: snrDb() averaged over kSnrShownTauS and
+    // never below 0 dB (see smoothSnr).
+    std::optional<double> snrShownDb() const;
     // The receive gain now (RF gain slider, or what the Pluto's AGC set). With a
     // calibrated noise floor it shifts that floor by the difference to the
     // calibration gain; without calibration it changes nothing.
@@ -111,6 +116,7 @@ public:
 
 private:
     void applyNoiseFloor(); // calibrated floor + gain + profile at downlinkHz_
+    void smoothSnr(double seconds);
     std::string presetFor(const std::string& mode) const;
     std::string agcModeFor(const std::string& mode) const;
     void afterFilterChange();
@@ -156,6 +162,7 @@ private:
     double beaconOffsetHz_ = 0.0;
     double shiftHz_ = 0.0;
     double levelDbfs_ = -300.0;
+    std::optional<double> snrShown_; // power ratio, smoothed
     // Calibrated noise floor (dBFS/Hz, two-sided) and the gain it was measured at.
     std::optional<double> calibratedFloor_;
     std::optional<double> calibrationGainDb_;

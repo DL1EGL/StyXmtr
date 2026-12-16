@@ -2489,6 +2489,59 @@ private Q_SLOTS:
         }
     }
 
+    // The S/N display on a free channel at the reference: the single blocks
+    // scatter around 0 dB and dip below it, the display is calmer and never
+    // below 0 dB.
+    void snrAnzeigeGeglaettetNieUnterNull() {
+        const double rate = 768'000.0;
+        const double densityDb = -100.0;
+        Value dict = Value::map();
+        dict.set("lnb_lo_hz", Value::number(qo100::kLnbLoNominal));
+        dict.set("rx_gain_db", Value::number(40.0));
+        dict.set("noise_floor_dbfs_per_hz", Value::number(densityDb));
+        dict.set("noise_floor_gain_db", Value::number(40.0));
+        const double downlink = 10'489'650'000.0;
+        const double lo = qo100::downlinkToIf(downlink, qo100::kLnbLoNominal, 0.0) - 50'000.0;
+        dsp::RxChain chain(rate, lo, core::Config::fromDict(dict), "USB");
+        chain.tune(downlink);
+        std::mt19937 random(13);
+        const double sigma = std::sqrt(std::pow(10.0, densityDb / 10.0) * rate / 2.0);
+        std::normal_distribution<float> normal(0.0f, float(sigma));
+        std::vector<double> raw;
+        std::vector<double> shown;
+        for (int k = 0; k < 200; ++k) {
+            dsp::CVec block(8192);
+            for (auto& v : block) {
+                v = {normal(random), normal(random)};
+            }
+            chain(block);
+            if (k >= 40) {
+                QVERIFY(chain.snrDb() && chain.snrShownDb());
+                raw.push_back(*chain.snrDb());
+                shown.push_back(*chain.snrShownDb());
+            }
+        }
+        const auto spread = [](const std::vector<double>& v) {
+            double mean = 0.0;
+            for (double x : v) {
+                mean += x / double(v.size());
+            }
+            double sum = 0.0;
+            for (double x : v) {
+                sum += (x - mean) * (x - mean);
+            }
+            return std::sqrt(sum / double(v.size()));
+        };
+        const double lowestRaw = *std::min_element(raw.begin(), raw.end());
+        const double lowestShown = *std::min_element(shown.begin(), shown.end());
+        qInfo("roh: tiefster %.2f dB, Streuung %.2f dB; Anzeige: tiefster %.2f dB, Streuung %.2f dB", lowestRaw,
+              spread(raw), lowestShown, spread(shown));
+        QVERIFY2(lowestRaw < 0.0, "die Bloecke sollten um 0 dB streuen");
+        QVERIFY(lowestShown >= 0.0);
+        QVERIFY(spread(shown) < 0.6 * spread(raw));
+        QVERIFY(*std::max_element(shown.begin(), shown.end()) < 1.0);
+    }
+
     void snrOhneSignalFolgtDerVerstaerkung() {
         const double rate = 768'000.0;
         const double densityDb = -100.0; // dBFS/Hz, complex, as measureNoiseFloor reports it

@@ -308,7 +308,7 @@ setzt StyXmtr die Bake gleich −93 dBm. Diese Werte sind eine Skala, die an der
 Bake hängt, kein gemessener Pegel am Eingang. Auf 2 m, 70 cm, 23 cm und 13 cm
 gilt S9 = −93 dBm nach IARU Region 1, gemeint ist ein unmodulierter Träger am
 Eingang. Den Pegel schätzt StyXmtr dort aus der HF-Verstärkung, mehr dazu
-in Kapitel 10. **S/N** ist der Rauschabstand im Filter. Genauer ist es (S+N)/N, also Signal und Rauschen zusammen gegen das Rauschen allein. Auf einer freien Stelle zeigt es deshalb etwa 0 dB. Nach dem Kalibrieren folgt der Rauschbezug der HF-Verstärkung, Sie dürfen sie also danach noch verstellen. Beim Senden zeigen **PO** die Spitzenleistung am Ausgang des Pluto in dBm und
+in Kapitel 10. **S/N** ist der Rauschabstand im Filter. Genauer ist es (S+N)/N, also Signal und Rauschen zusammen gegen das Rauschen allein. Auf einer freien Stelle zeigt es deshalb etwa 0 dB. Die Anzeige mittelt über 0,3 s und geht nie unter 0,0 dB, denn ein Wert darunter wäre nur das Schwanken des Rauschens. Nach dem Kalibrieren folgt der Rauschbezug der HF-Verstärkung, Sie dürfen sie also danach noch verstellen. Beim Senden zeigen **PO** die Spitzenleistung am Ausgang des Pluto in dBm und
 **ALC** die Regelung, die den Sender vor Übersteuerung schützt. **RF** und
 **FPGA** sind Temperaturen im Pluto in °C. Wird er im Sommer an der Schüssel
 heiß, sehen Sie es hier zuerst.

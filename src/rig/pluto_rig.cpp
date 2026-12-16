@@ -2093,7 +2093,7 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
         // If the chain is busy computing, the last value (asked five times per second).
         std::unique_lock chainLock(chainMutex_, std::try_to_lock);
         if (chainLock.owns_lock()) {
-            snrCache_ = chain_->snrDb();
+            snrCache_ = chain_->snrShownDb(); // the display value
         }
         return snrCache_ ? Value::number(*snrCache_) : Value::null();
     }

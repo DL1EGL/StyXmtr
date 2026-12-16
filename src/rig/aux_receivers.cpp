@@ -270,7 +270,7 @@ void AuxReceivers::compute(Slot& slot, const Job& job) {
         slot.chain->tune(hz, context.beaconOffsetHz);
         audio = (*slot.chain)(job.block, job.index);
         slot.state = State::Receiving;
-        slot.snrDb = slot.chain->snrDb();
+        slot.snrDb = slot.chain->snrShownDb(); // the display value
         slot.levelDbfs = slot.chain->levelDbfs();
         if (!hasAudio(slot.setup->mode)) {
             audio.clear();

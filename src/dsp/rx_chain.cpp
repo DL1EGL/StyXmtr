@@ -272,7 +272,34 @@ std::optional<double> RxChain::snrDb() const {
     return levelDbfs_ - *noise;
 }
 
+// For the display only: (S+N)/N averaged over kSnrShownTauS as a power ratio,
+// and never below 0 dB. On a free channel the single blocks scatter about
+// +-0.3 dB around 0 dB (measured on 16 December 2026), and a value below 0 says
+// nothing but that. Squelch and audio control keep the plain snrDb().
+void RxChain::smoothSnr(double seconds) {
+    const auto snr = snrDb();
+    if (!snr) {
+        snrShown_.reset();
+        return;
+    }
+    const double ratio = std::pow(10.0, *snr / 10.0);
+    if (!snrShown_) {
+        snrShown_ = ratio;
+        return;
+    }
+    const double share = 1.0 - std::exp(-std::max(seconds, 0.0) / kSnrShownTauS);
+    *snrShown_ += share * (ratio - *snrShown_);
+}
+
+std::optional<double> RxChain::snrShownDb() const {
+    if (!snrShown_ || !snrDb()) {
+        return std::nullopt;
+    }
+    return std::max(0.0, 10.0 * std::log10(std::max(*snrShown_, 1e-30)));
+}
+
 void RxChain::reset() {
+    snrShown_.reset();
     nr_.reset();
     output_.reset();
     nco_.reset();
@@ -401,6 +428,7 @@ FVec RxChain::narrowAudio(const CVec& iq, std::optional<std::int64_t> index) {
         }
         const double rms = std::sqrt(power / double(analytic.size()));
         levelDbfs_ = rms > 0 ? 20.0 * std::log10(rms) : -300.0;
+        smoothSnr(double(analytic.size()) / audioRate_);
     }
     // After the level measurement and before the AGC (chain.py).
     analytic = fineApply(analytic, iq.size(), index);
