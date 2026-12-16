@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Lautsprecher auf der Taste AF der Memory-Fenster
+
+- **Was**: Das Lautsprechersymbol in `good` zeigt das gehörte Memory-Fenster jetzt auf seiner Taste AF, vor „AF“. Vorher stand es vorn im Titel vor „M x“, mit freigehaltenem Platz auf den anderen Fenstern. DESIGN.md 3.10, K24, 6.3, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Dort passt es besser, AF ist die Taste für den Ton.
+
 ## 16.12.2026: Mit − bis auf 8 Memory-Tasten
 
 - **Was**: Die Taste − verringert die Zahl der Memory-Tasten bis auf 8 statt bis auf 10, im Bereich Memory wie in der linken Spalte. Die Obergrenze bleibt 50, ab Werk bleiben es 10. DESIGN.md K24, die sechs Handbücher.

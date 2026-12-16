@@ -696,7 +696,7 @@ void TstApp::manualShots() {
         QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("state")).toString() ==
                                      QLatin1String("receiving"),
                                  5000);
-        column->setProperty("held", 1); // the second one heard, as after a click: its title shows the note
+        column->setProperty("held", 1); // the second one heard, as after AF: its AF button shows the speaker
         QTest::qWait(25000); // fill the waterfalls (5 rows a second)
         // Down to the end of the two windows: the header, the windows and their buttons.
         auto* box = column->findChild<QQuickItem*>(QStringLiteral("memoryRxWindows"));

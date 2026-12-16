@@ -10,11 +10,11 @@
 // window: "M > VFO" takes the memory into the VFO, "VFO > M" writes the VFO into
 // the memory, "AF" holds its audio.
 // Audio: while the pointer rests on a window, the speaker plays it instead of
-// the main receiver (DESIGN.md 6.3, the one hover effect of our own). AF holds it
+// the main receiver (DESIGN.md 6.3, the one hover effect of our own); its AF
+// button shows the speaker. AF holds it
 // until AF is pressed again there or on another window.
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Controls.impl
 import QtQuick.Layouts
 import QtCore
 import StyxMTR
@@ -289,18 +289,6 @@ ColumnLayout {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 6
-                    // The window the speaker plays now: the audio section icon, 16 px, in good
-                    // (DESIGN.md 3.10), first in the row. The other windows keep the place empty,
-                    // so the title does not move when the audio goes to another window.
-                    IconImage {
-                        objectName: "memoryRxHeard"
-                        opacity: root.radio.auxListening === win.index ? 1 : 0
-                        Layout.preferredWidth: 16
-                        Layout.preferredHeight: 16
-                        sourceSize: Qt.size(16, 16)
-                        source: "qrc:/icons/audio.png"
-                        color: Theme.good
-                    }
                     Label {
                         objectName: "memoryRxTitle"
                         Layout.fillWidth: true
@@ -401,7 +389,15 @@ ColumnLayout {
                     // window takes it over.
                     Button {
                         objectName: "memoryRxAf"
+                        // The window the speaker plays now: the audio section icon, 16 px, in
+                        // good (DESIGN.md 3.10) before "AF" (requested by the author, 16 Dec
+                        // 2026; before at the front of the title).
+                        readonly property bool heard: root.radio.auxListening === win.index
                         text: "AF"
+                        icon.source: heard ? "qrc:/icons/audio.png" : ""
+                        icon.width: 16
+                        icon.height: 16
+                        icon.color: Theme.good
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
                         checkable: true

@@ -1046,18 +1046,19 @@ void TstApp::mainWindowMemoryRxListens() {
     QQuickItem* win = nullptr;
     QTRY_VERIFY_WITH_TIMEOUT((win = findItem(column, QStringLiteral("memoryRxWindow"))) && win->isVisible(), 3000);
     QQuickItem* trace = findItem(win, QStringLiteral("memoryRxTrace"));
-    QQuickItem* heard = findItem(win, QStringLiteral("memoryRxHeard"));
-    QVERIFY(trace && heard);
+    // The speaker sits on AF, no longer in the title.
+    QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
+    QVERIFY(trace && af);
+    QVERIFY(!findItem(win, QStringLiteral("memoryRxHeard")));
     const QPoint inside = trace->mapToScene(QPointF(trace->width() / 2, trace->height() / 2)).toPoint();
     const QPoint outside = waterfall->mapToScene(QPointF(waterfall->width() / 2, waterfall->height() / 2)).toPoint();
     QTest::mouseMove(window, outside); // the pointer may still rest where the last step left it
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
-    QCOMPARE(heard->opacity(), 0.0); // the place stays, the title does not move
+    QVERIFY(!af->property("heard").toBool());
     // Pointer over it: its audio; away again: the main receiver.
     QTest::mouseMove(window, inside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
-    QCOMPARE(heard->opacity(), 1.0);
-    // The note comes first in the row, before "M x".
+    QTRY_VERIFY_WITH_TIMEOUT(af->property("heard").toBool(), 2000);
     QQuickItem* title = findItem(win, QStringLiteral("memoryRxTitle"));
     QQuickItem* sMeter = findItem(win, QStringLiteral("memoryRxSMeter"));
     QVERIFY(title && sMeter);
@@ -1065,17 +1066,10 @@ void TstApp::mainWindowMemoryRxListens() {
     // Shown only with a reading from the rig, then as "S7" or "S9+10".
     QTRY_VERIFY_WITH_TIMEOUT(!sMeter->isVisible() || sMeter->property("text").toString().startsWith(QLatin1Char('S')),
                              2000);
-    QVERIFY(heard->isVisible());
-    QTRY_VERIFY_WITH_TIMEOUT(heard->x() < title->x(), 2000);
-    // The audio icon in good, not a character.
-    QCOMPARE(heard->property("source").toUrl(), QUrl(QStringLiteral("qrc:/icons/audio.png")));
-    QCOMPARE(heard->width(), 16.0);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     // AF holds it after the pointer leaves, a second press lets go; a click on the
     // spectrum does nothing.
-    QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
-    QVERIFY(af);
     const QPoint afAt = af->mapToScene(QPointF(af->width() / 2, af->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, {}, inside);
     QTest::mouseMove(window, outside);
