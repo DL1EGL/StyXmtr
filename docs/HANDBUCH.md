@@ -840,7 +840,7 @@ Taste etwa eine Sekunde lang gedrückt. War sie schon belegt,
 überschreibt StyXmtr sie. Ein kurzer Druck auf **Clr** und danach auf eine Taste löscht nur diese
 Taste. Halten Sie **Clr** etwa eine Sekunde gedrückt, löscht StyXmtr alle
 Speicher. Mit **+**
-und **−** stellen Sie ein, wie viele Tasten es gibt, von 10 bis 50.
+und **−** stellen Sie ein, wie viele Tasten es gibt, von 8 bis 50.
 
 #### Memory-Fenster
 

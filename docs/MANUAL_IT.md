@@ -840,7 +840,7 @@ per circa un secondo. Se era già occupato, StyXmtr lo
 sovrascrive. Un tocco breve su **Clr** seguito da un tasto cancella solo quel tasto. Se
 tiene premuto **Clr** per circa un secondo, StyXmtr cancella tutte le
 memorie. Con **+** e
-**−** imposta quanti tasti ci sono, da 10 a 50.
+**−** imposta quanti tasti ci sono, da 8 a 50.
 
 #### Finestre Memory
 

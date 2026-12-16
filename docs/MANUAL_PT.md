@@ -822,7 +822,7 @@ cerca de um segundo. Se já estiver ocupada, o
 StyXmtr substitui-a. Um toque curto em **Clr** seguido de uma tecla apaga só essa tecla. Se
 mantiver **Clr** premido cerca de um segundo, o StyXmtr apaga todas as
 memórias. Com **+** e
-**−** define quantas teclas existem, de 10 a 50.
+**−** define quantas teclas existem, de 8 a 50.
 
 #### Janelas Memory
 

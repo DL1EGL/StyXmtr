@@ -103,6 +103,19 @@ void TstApp::layoutTwo() {
         QCOMPARE(slotHz(2), first + 40'000);
         QVERIFY(!keys->property("armed").toBool());
         QVERIFY(findItem(keys, QStringLiteral("memorySet")) != nullptr);
+        // − goes down to 8 keys, not below.
+        {
+            QObject* store = keys->property("store").value<QObject*>();
+            QQuickItem* minus = findItem(keys, QStringLiteral("memoryMinus"));
+            QVERIFY(store && minus);
+            const int count = store->property("count").toInt();
+            store->setProperty("count", 9);
+            QTRY_VERIFY(minus->isEnabled());
+            QMetaObject::invokeMethod(minus, "clicked");
+            QCOMPARE(store->property("count").toInt(), 8);
+            QTRY_VERIFY(!minus->isEnabled());
+            store->setProperty("count", count);
+        }
         // A short click on an empty button does nothing.
         QMetaObject::invokeMethod(mem[4], "pressed");
         QMetaObject::invokeMethod(mem[4], "clicked");

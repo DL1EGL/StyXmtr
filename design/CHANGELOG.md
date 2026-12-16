@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Mit − bis auf 8 Memory-Tasten
+
+- **Was**: Die Taste − verringert die Zahl der Memory-Tasten bis auf 8 statt bis auf 10, im Bereich Memory wie in der linken Spalte. Die Obergrenze bleibt 50, ab Werk bleiben es 10. DESIGN.md K24, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers.
+
 ## 16.12.2026: Memory-Spalte: Klappschalter wie die Gruppen rechts, Set bis − in einer Reihe
 
 - **Was**: Der Kopf „Memory-Receiver“ steht auf der Höhe des ersten Gruppenkopfs der Bedienspalte (mit Gruppen gleiche Höhe und gleiches y; in „Klassisch“ mittig zur Überschrift „Instrumente“), vorher 8 px unter der Fensterkante. DESIGN.md 4.1.

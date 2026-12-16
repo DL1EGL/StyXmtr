@@ -822,7 +822,7 @@ To store, press **Set** and then the key, or hold the key down for about a
 second. If it was already occupied, StyXmtr
 overwrites it. A short press on **Clr** followed by a key clears only that key. Hold
 **Clr** down for about a second, and StyXmtr clears all memories. With **+** and **−** you
-set how many keys there are, from 10 to 50.
+set how many keys there are, from 8 to 50.
 
 #### Memory windows
 

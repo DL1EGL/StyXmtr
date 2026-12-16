@@ -863,7 +863,7 @@ touche enfoncée environ une seconde. Si elle était déjà
 occupée, StyXmtr l'écrase. Un appui court sur **Clr** suivi d'une touche efface seulement cette
 touche. Maintenez **Clr** enfoncé environ une seconde, et StyXmtr efface
 toutes les mémoires. Avec
-**+** et **−**, vous réglez le nombre de touches, de 10 à 50.
+**+** et **−**, vous réglez le nombre de touches, de 8 à 50.
 
 #### Fenêtres Memory
 

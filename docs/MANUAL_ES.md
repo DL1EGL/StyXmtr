@@ -838,7 +838,7 @@ alrededor de un segundo. Si ya estaba ocupada, StyXmtr
 la sobrescribe. Una pulsación corta en **Clr** seguida de una tecla borra solo esa tecla.
 Si mantiene pulsado **Clr** alrededor de un segundo, StyXmtr borra todas las
 memorias. Con **+** y **−**
-fija cuántas teclas hay, de 10 a 50.
+fija cuántas teclas hay, de 8 a 50.
 
 #### Ventanas Memory
 

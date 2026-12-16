@@ -2,7 +2,7 @@
 // keys M1 … Mn, which start at the height of Set. An assigned key shows the
 // frequency to the right of its name. A click tunes there; with Set pressed it
 // stores frequency and mode. A long press on any key also stores them, even
-// without Set (like M1-M8 in the Logitech plugin). 10 to 50 keys.
+// without Set (like M1-M8 in the Logitech plugin). 8 to 50 keys (before 10 to 50).
 // Filter (slot and width) and NR (kind and strength) are stored as well;
 // recalling restores them after the mode. A right click on an assigned key opens
 // or closes its memory receive window (MemoryRxColumn).
@@ -168,14 +168,15 @@ GridLayout {
             }
         }
         Button {
+            objectName: "memoryMinus"
             text: "−"
             implicitWidth: 36
             Layout.row: root.vertical ? 0 : 1
             Layout.column: root.vertical ? 3 : 1
             Layout.fillWidth: root.vertical
             Layout.preferredWidth: root.vertical ? 1 : -1
-            enabled: root.store.count > 10
-            onClicked: root.store.count = Math.max(10, root.store.count - 1)
+            enabled: root.store.count > 8
+            onClicked: root.store.count = Math.max(8, root.store.count - 1)
         }
     }
     // Scrolls only in the column; beside the keys the page scrolls.
