@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Klapptaste der Memory-Empfangsfenster
+
+- **Was**: Links über dem Bandscope steht eine Klapptaste „<“/„>“, das Spiegelbild der Taste der Bedienspalte (K11c), solange mindestens ein Memory-Fenster offen ist. Eingeklappt verschwinden Spalte und Linie, die Nebenempfänger laufen weiter, ihr Spektrum wird nicht mehr abgefragt, und zu hören ist der Hauptempfang. Ein Rechtsklick, der ein Fenster öffnet, klappt die Spalte wieder aus. Die Spot-Leiste hält links Platz für die Taste frei (`leftReserve`). DESIGN.md K24, `ui/memoryRx/shown`.
+- **Warum**: Wunsch des Nutzers: „Auf/Einklappschalter so wie für Instrumente, aber auf der linken Seite.“
+
 ## 16.12.2026: Ton der Memory-Empfangsfenster
 
 - **Was**: Steht die Maus über einem Memory-Fenster, spielt der Lautsprecher dessen Ton statt des Hauptempfangs. Im Titel steht dann „♪“ in `good`. Ein Klick auf das Spektrum hält den Ton fest, ein zweiter gibt ihn frei. In den Datenbetriebsarten bleibt es beim Hauptempfang, Recording und Transkription ebenso. DESIGN.md 6.3 (benannte Ausnahme) und K24.

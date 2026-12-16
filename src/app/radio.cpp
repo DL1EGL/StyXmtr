@@ -1708,7 +1708,7 @@ void Radio::pollAux() {
         slots = toVariant(client_->call("aux_status")).toList();
         for (int i = 0; i < slots.size(); ++i) {
             QVariantMap entry = slots[i].toMap();
-            if (i < int(auxOpen_.size()) && auxOpen_[std::size_t(i)] &&
+            if (auxViewsWanted_ && i < int(auxOpen_.size()) && auxOpen_[std::size_t(i)] &&
                 entry.value(QStringLiteral("state")).toString() == QLatin1String("receiving")) {
                 entry.insert(
                     QStringLiteral("view"),

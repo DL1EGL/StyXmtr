@@ -28,6 +28,10 @@ Item {
     // column covers (Main.qml sidebarToggle): width, and height from the bottom.
     property real rightReserve: 0
     property real rightReserveHeight: rowHeight
+    // The same at the left end for the button that folds the memory receive
+    // windows (Main.qml memoryRxToggle).
+    property real leftReserve: 0
+    property real leftReserveHeight: rowHeight
     // At least this high, so that the fold button stands whole even with one
     // row (requested by the author, 13 Dec 2026); the rows stay at the bottom,
     // above the waterfall, the extra room goes above them.
@@ -105,8 +109,9 @@ Item {
         model: root.entries
         delegate: Label {
             required property var modelData
-            x: Math.max(0, Math.min(root.width - width - (y + root.rowHeight > root.height - root.rightReserveHeight ? root.rightReserve : 0),
-                                    modelData.labelAt - width / 2))
+            x: Math.max(y + root.rowHeight > root.height - root.leftReserveHeight ? root.leftReserve : 0,
+                        Math.min(root.width - width - (y + root.rowHeight > root.height - root.rightReserveHeight ? root.rightReserve : 0),
+                                 modelData.labelAt - width / 2))
             // The lowest row fills first.
             y: root.height - root.bottomGap - (modelData.row + 1) * root.rowHeight
             objectName: modelData.memory ? "memoryLabel" : modelData.mark ? "markLabel" : "spotLabel"

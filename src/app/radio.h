@@ -386,6 +386,8 @@ public:
     Q_INVOKABLE void auxClose(int slot);
     // Half width of the IF the windows show, in Hz.
     Q_INVOKABLE void setAuxIfView(double hz);
+    // false while the column of the windows is folded in: only aux_status is polled.
+    Q_INVOKABLE void setAuxViewsWanted(bool wanted) { auxViewsWanted_ = wanted; }
     // The memory receive window the user listens to (pointer over it or held by
     // a click), -1 = none.
     Q_INVOKABLE void setAuxListen(int slot);
@@ -682,6 +684,7 @@ private:
     void pollAux();
     QVariantList auxSlots_;
     double auxIfViewHz_ = 3000.0;
+    bool auxViewsWanted_ = true;
     int auxListenWanted_ = -1;
     // What the feed thread of the speaker plays: -1 = the main receiver.
     std::atomic<int> auxListen_{-1};

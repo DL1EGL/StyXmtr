@@ -397,6 +397,7 @@ private Q_SLOTS:
     void mainWindowMemoryMarkers();
     void mainWindowMemoryRxWindows();
     void mainWindowMemoryRxListens();
+    void mainWindowMemoryRxToggle();
     void mainWindowFreedvMarker();
     void mainWindowDxSpotLines();
     void mainWindowSideBarValues();

@@ -36,6 +36,17 @@ ColumnLayout {
         return out
     }
     readonly property bool anyOpen: assigned.some(a => !!a)
+    // Folded in with the button at the left above the band scope (Main.qml
+    // memoryRxToggle): the receivers keep running, their views are not fetched,
+    // the main receiver is heard.
+    property alias shown: store.shown
+    onShownChanged: {
+        radio.setAuxViewsWanted(shown)
+        if (!shown) {
+            hovered = -1
+            held = -1
+        }
+    }
     readonly property real ifViewHz: 3000 // ±3 kHz around the memory frequency
     // The window under the pointer and the one held by a click, -1 = none.
     property int hovered: -1
@@ -55,6 +66,7 @@ ColumnLayout {
         category: "ui/memoryRx"
         // JSON list of four entries: {memory, opened} or null.
         property string slots: "[]"
+        property bool shown: true
     }
 
     // What went to the rig per window (JSON of the memory key), so that a change
@@ -90,6 +102,7 @@ ColumnLayout {
         const stamp = Math.max(0, ...list.filter(a => !!a).map(a => a.opened || 0)) + 1
         list[free] = { memory: memoryIndex, opened: stamp }
         save(list)
+        shown = true // a new window is meant to be seen
     }
     function close(slot) {
         const list = assigned.slice()
@@ -138,6 +151,7 @@ ColumnLayout {
     }
     Component.onCompleted: {
         radio.setAuxIfView(ifViewHz)
+        radio.setAuxViewsWanted(shown)
         sync()
     }
 

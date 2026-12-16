@@ -1054,6 +1054,70 @@ void TstApp::mainWindowMemoryRxListens() {
     QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);
 }
 
+// The fold button of the memory receive windows: the mirror image of the one of
+// the right column, at the left above the band scope, only while a window is open.
+// Folded, the receivers keep running without their views, the main receiver is heard.
+void TstApp::mainWindowMemoryRxToggle() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
+    QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QQuickItem* toggle = findItem(window->contentItem(), QStringLiteral("memoryRxToggle"));
+    QQuickItem* line = findItem(window->contentItem(), QStringLiteral("memoryRxLine"));
+    QQuickItem* sidebarToggle = findItem(window->contentItem(), QStringLiteral("sidebarToggle"));
+    QVERIFY(keys && column && toggle && line && sidebarToggle);
+    QVERIFY(!toggle->isVisible()); // no window open
+    QVariantMap m;
+    m.insert(QStringLiteral("hz"), std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0);
+    m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m}))));
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    QTRY_VERIFY_WITH_TIMEOUT(toggle->isVisible(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(0).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
+    // Mirror image of the right one: same size, 8 above the band scope, its left edge on
+    // the left edge of the band scope.
+    QCOMPARE(toggle->width(), 31.0);
+    QCOMPARE(toggle->height(), sidebarToggle->height());
+    QCOMPARE(toggle->mapToScene(QPointF(0, 0)).y(), sidebarToggle->mapToScene(QPointF(0, 0)).y());
+    QCOMPARE(toggle->mapToScene(QPointF(0, 0)).x(), waterfall->mapToScene(QPointF(0, 0)).x());
+    QCOMPARE(toggle->property("text").toString(), QStringLiteral("<"));
+    column->setProperty("held", 0);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 3000);
+    // Folded: column and line gone, the receiver keeps running without its view.
+    // The button moves with the band scope, like the one of the right column.
+    const auto click = [&] {
+        QTest::mouseClick(window, Qt::LeftButton, {},
+                          toggle->mapToScene(QPointF(toggle->width() / 2, toggle->height() / 2)).toPoint());
+    };
+    click();
+    QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 2000);
+    QVERIFY(!line->isVisible());
+    QTRY_COMPARE_WITH_TIMEOUT(toggle->mapToScene(QPointF(0, 0)).x(), waterfall->mapToScene(QPointF(0, 0)).x(), 2000);
+    QCOMPARE(toggle->property("text").toString(), QStringLiteral(">"));
+    QCOMPARE(radio.auxListening(), -1);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(0).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 3000);
+    QCOMPARE(radio.auxSlots().value(0).toMap().value(QStringLiteral("state")).toString(), QStringLiteral("receiving"));
+    // Out again.
+    click();
+    QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(0).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
+    // Folded, a new window unfolds the column.
+    click();
+    QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 2000);
+    QVariantMap second = m;
+    second.insert(QStringLiteral("hz"), m.value(QStringLiteral("hz")).toDouble() + 5000.0);
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m, second}))));
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
+    QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
+    // All closed: the button goes.
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
+    QTRY_VERIFY_WITH_TIMEOUT(!toggle->isVisible(), 3000);
+}
+
 // FreeDV marker above the waterfall as long as the check box under RADE V2 is set;
 // a click tunes to the calling frequency and sets RADE.
 void TstApp::mainWindowFreedvMarker() {

@@ -1068,7 +1068,7 @@ ApplicationWindow {
             id: memoryRxColumn
             radio: window.radio
             memories: window.memorySlots
-            visible: anyOpen
+            visible: anyOpen && shown
             Layout.fillHeight: true
             Layout.preferredWidth: 280
             Layout.maximumWidth: 280
@@ -1156,6 +1156,8 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             rightReserve: sidebarToggle.width + 4
                             rightReserveHeight: sidebarToggle.anchors.bottomMargin + sidebarToggle.height
+                            leftReserve: memoryRxToggle.visible ? memoryRxToggle.width + 4 : 0
+                            leftReserveHeight: memoryRxToggle.anchors.bottomMargin + memoryRxToggle.height
                             // At least 8 above the button as well, the distance of the window edge.
                             minimumHeight: 8 + sidebarToggle.implicitHeight + sidebarToggle.anchors.bottomMargin
                             // Folds the right column in and out (requested by the author,
@@ -1164,6 +1166,29 @@ ApplicationWindow {
                             // A normal button like those of the column (requested by the author,
                             // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
                             // always whole: with one row of spots the strip grows to fit it.
+                            // Folds the memory receive windows in and out (requested by the
+                            // author, 16 Dec 2026): the mirror image of sidebarToggle, at the
+                            // left above the band scope, only while a window is open. "<"
+                            // while the column is shown, ">" while it is folded away.
+                            Button {
+                                id: memoryRxToggle
+                                objectName: "memoryRxToggle"
+                                visible: memoryRxColumn.anyOpen
+                                anchors.left: parent.left
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: 8
+                                width: 31
+                                height: implicitHeight
+                                padding: 0
+                                leftPadding: 0
+                                rightPadding: 0
+                                text: memoryRxColumn.shown ? "<" : ">"
+                                focusPolicy: Qt.NoFocus // arrow keys keep tuning
+                                onClicked: memoryRxColumn.shown = !memoryRxColumn.shown
+                                ToolTip.visible: hovered
+                                ToolTip.text: memoryRxColumn.shown ? qsTr("Memory-Fenster einklappen")
+                                                                   : qsTr("Memory-Fenster ausklappen")
+                            }
                             Button {
                                 id: sidebarToggle
                                 objectName: "sidebarToggle"

@@ -818,6 +818,20 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Un clic rilascia di nuovo l\'audio',
         'Um clique volta a libertar o áudio',
     ),
+    'Memory-Fenster einklappen': (
+        'Fold the memory windows in',
+        'Plegar las ventanas Memory',
+        'Replier les fenêtres Memory',
+        'Chiudi la colonna delle finestre Memory',
+        'Recolher as janelas Memory',
+    ),
+    'Memory-Fenster ausklappen': (
+        'Fold the memory windows out',
+        'Desplegar las ventanas Memory',
+        'Déplier les fenêtres Memory',
+        'Apri la colonna delle finestre Memory',
+        'Expandir as janelas Memory',
+    ),
     'Memory-Fenster schließen': (
         'Close memory window',
         'Cerrar ventana Memory',
