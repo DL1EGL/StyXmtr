@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Tonzeichen der Memory-Fenster rechts vom S/N
+
+- **Was**: In der Titelzeile eines Memory-Fensters steht „♪“ jetzt rechts vom S/N, direkt vor „×“. DESIGN.md K24.
+- **Warum**: Wunsch des Nutzers: Das Tonzeichen soll nicht seitlich springen, wenn sich der S/N-Wert und damit seine Breite ändert.
+
 ## 16.12.2026: Marken BC und EC statt weißer Striche
 
 - **Was**: Broadcast (10489,855 MHz) und Emergency (10489,860 MHz) stehen auf QO-100 als feste Marken „BC“ und „EC“ in `good` über dem Wasserfall, wie „FreeDV“, mit gestrichelter Linie. Der Tooltip zeigt die Frequenz und „Broadcast“ bzw. „Emergency“, ein Klick stimmt dorthin ab. Die beiden weißen Striche (`text`) im Bandplan-Streifen entfallen. DESIGN.md 3.1, 3.4, 3.6, K15, K16, 5.4.

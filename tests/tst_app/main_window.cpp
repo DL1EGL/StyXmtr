@@ -1034,6 +1034,12 @@ void TstApp::mainWindowMemoryRxListens() {
     QTest::mouseMove(window, inside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     QVERIFY(heard->isVisible());
+    // The note sits right of the S/N, next to the close button, so a changing S/N does not move it.
+    QQuickItem* snr = findItem(win, QStringLiteral("memoryRxSnr"));
+    QQuickItem* close = findItem(win, QStringLiteral("memoryRxClose"));
+    QVERIFY(snr && close);
+    QVERIFY(heard->x() > snr->x());
+    QVERIFY(heard->x() < close->x());
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     // A click holds it after the pointer leaves, a second one lets go.

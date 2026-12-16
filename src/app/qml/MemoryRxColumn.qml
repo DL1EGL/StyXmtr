@@ -242,6 +242,13 @@ ColumnLayout {
                         ToolTip.text: qsTr("Klick übernimmt den Speicher in den VFO")
                     }
                 }
+                // S/N before the note: the note stays in place while the value changes width.
+                Label {
+                    objectName: "memoryRxSnr"
+                    color: Theme.dim
+                    visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
+                    text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
+                }
                 // The window the speaker plays now.
                 Label {
                     objectName: "memoryRxHeard"
@@ -249,12 +256,6 @@ ColumnLayout {
                     color: Theme.good
                     font.bold: true
                     text: "♪"
-                }
-                Label {
-                    objectName: "memoryRxSnr"
-                    color: Theme.dim
-                    visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
-                    text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
                 }
                 ToolButton {
                     objectName: "memoryRxClose"
