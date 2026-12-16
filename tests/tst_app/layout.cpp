@@ -103,19 +103,6 @@ void TstApp::layoutTwo() {
         QCOMPARE(slotHz(2), first + 40'000);
         QVERIFY(!keys->property("armed").toBool());
         QVERIFY(findItem(keys, QStringLiteral("memorySet")) != nullptr);
-        // − goes down to 8 keys, not below.
-        {
-            QObject* store = keys->property("store").value<QObject*>();
-            QQuickItem* minus = findItem(keys, QStringLiteral("memoryMinus"));
-            QVERIFY(store && minus);
-            const int count = store->property("count").toInt();
-            store->setProperty("count", 9);
-            QTRY_VERIFY(minus->isEnabled());
-            QMetaObject::invokeMethod(minus, "clicked");
-            QCOMPARE(store->property("count").toInt(), 8);
-            QTRY_VERIFY(!minus->isEnabled());
-            store->setProperty("count", count);
-        }
         // A short click on an empty button does nothing.
         QMetaObject::invokeMethod(mem[4], "pressed");
         QMetaObject::invokeMethod(mem[4], "clicked");
@@ -148,6 +135,19 @@ void TstApp::layoutTwo() {
         QTRY_COMPARE(slotHz(1), 0LL);
         QCOMPARE(slotHz(3), 0LL);
         QVERIFY(!keys->property("clearArmed").toBool());
+        // − goes down to 8 keys, not below (last: it rebuilds the keys).
+        {
+            QObject* keyStore = keys->property("store").value<QObject*>();
+            QQuickItem* minus = findItem(keys, QStringLiteral("memoryMinus"));
+            QVERIFY(keyStore && minus);
+            const int count = keyStore->property("count").toInt();
+            keyStore->setProperty("count", 9);
+            QTRY_VERIFY(minus->isEnabled());
+            QMetaObject::invokeMethod(minus, "clicked");
+            QCOMPARE(keyStore->property("count").toInt(), 8);
+            QTRY_VERIFY(!minus->isEnabled());
+            keyStore->setProperty("count", count);
+        }
         radio.setFrequency(double(first));
     }
     // Layout 1: the tabs of the device controls switch individually instead of replacing
