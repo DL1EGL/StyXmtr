@@ -289,7 +289,8 @@ Bereich gehört, zeigt die Tabelle in Abschnitt 4.4.
 
 Wird das Fenster schmal, rutscht die große Frequenz über die
 Wasserfall-Einsteller. So passt alles auch auf einen Bildschirm mit 1280 Pixel
-Breite.
+Breite, wenn Sie die Memory-Spalte am linken Rand einklappen. Ausgeklappt braucht
+StyXmtr knapp 1600 Pixel.
 
 ### 4.2 Instrumente
 
@@ -839,13 +840,15 @@ und **−** stellen Sie ein, wie viele Tasten es gibt, von 10 bis 50.
 
 #### Memory-Fenster
 
-Mit einem Memory-Fenster behalten Sie eine gespeicherte Frequenz im Blick und im Ohr, während der VFO woanders steht. Klicken Sie mit der rechten Maustaste auf eine belegte Speichertaste oder auf ihre Marke „M1“, „M2“ und so weiter über dem Wasserfall. Am linken Rand des Hauptfensters öffnet sich eine Spalte mit einem Fenster für diesen Speicher. Ein zweiter Rechtsklick schließt es wieder, ebenso das **×** oben rechts im Fenster.
+Mit einem Memory-Fenster behalten Sie eine gespeicherte Frequenz im Blick und im Ohr, während der VFO woanders steht. Klicken Sie mit der rechten Maustaste auf eine belegte Speichertaste oder auf ihre Marke „M1“, „M2“ und so weiter über dem Wasserfall. Das Fenster für diesen Speicher erscheint in der Spalte am linken Rand des Hauptfensters, im oberen Teil „Memory-Receiver“. Ein zweiter Rechtsklick schließt es wieder, ebenso das **×** oben rechts im Fenster.
 
 ![Zwei Memory-Fenster: M1 auf der unteren CW-Bake, M2 auf der mittleren Bake. M2 ist gerade zu hören, deshalb steht im Titel ein grüner Lautsprecher.](images/de/memory_rx.png)
 
-Jedes Fenster zeigt Spektrum und Wasserfall ±3 kHz um die Speicherfrequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter und S-Meter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts. Bis zu acht Fenster stehen untereinander, jedes 150 Pixel hoch. Reicht die Spalte dafür nicht, werden alle gleich viel niedriger. Öffnen Sie ein neuntes, ersetzt es das Fenster, das am längsten offen ist. Ein Klick auf den Titel stimmt den VFO auf den Speicher ab, genau wie ein Klick auf die Taste. Brauchen Sie den Platz, klappen Sie die Spalte mit der Taste **<** links über dem Bandscope ein. Die Empfänger laufen weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie sie wieder aus, ebenso mit jedem Rechtsklick, der ein Fenster öffnet.
+Jedes Fenster zeigt Spektrum und Wasserfall ±3 kHz um die Speicherfrequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter und S-Meter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts. Bis zu acht Fenster stehen untereinander, jedes 150 Pixel hoch. Reicht die Spalte dafür nicht, werden alle gleich viel niedriger. Öffnen Sie ein neuntes, ersetzt es das Fenster, das am längsten offen ist. Unter jedem Fenster stehen drei Tasten. **M > VFO** stimmt den VFO auf den Speicher ab, genau wie ein Klick auf die Speichertaste. **VFO > M** schreibt umgekehrt Frequenz, Modus, Filter und NR des VFO in diesen Speicher, und das Fenster folgt. **AF** hält den Ton des Fensters fest, mehr dazu unter „Hören“. Brauchen Sie den Platz, klappen Sie die Spalte mit der Taste **<** links über dem Bandscope ein. Die Empfänger laufen weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie sie wieder aus, ebenso mit jedem Rechtsklick, der ein Fenster öffnet.
 
-**Hören:** Solange der Mauszeiger über einem Fenster steht, hören Sie dessen Empfänger statt des Hauptempfangs, und vorn im Titel, vor der Speichernummer, erscheint ein grüner Lautsprecher. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Ein Klick auf das Spektrum hält den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick gibt ihn frei. Am Touchscreen tippen Sie dafür einfach auf das Spektrum. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
+Die Spalte hat zwei Teile, die Sie jeden für sich mit einem Klick auf die Überschrift ein- und ausklappen: oben „Memory-Receiver“ mit den Fenstern, darunter „Memory“ mit denselben Speichertasten wie im Bereich Memory. Dort stehen **Set** und **Clr** nebeneinander, darunter **+** und **−**, dann die Tasten M1, M2 und so weiter untereinander. Sie funktionieren genau wie im Bereich Memory, kurz und lang gedrückt, und es sind dieselben Speicher. Bei vielen Tasten scrollt die Liste. Klappen Sie „Memory-Receiver“ ein, laufen die Empfänger weiter und Sie hören den Hauptempfang. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
+
+**Hören:** Solange der Mauszeiger über einem Fenster steht, hören Sie dessen Empfänger statt des Hauptempfangs, und vorn im Titel, vor der Speichernummer, erscheint ein grüner Lautsprecher. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit **AF** unter dem Fenster halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick auf **AF** gibt ihn frei, **AF** an einem anderen Fenster übernimmt. Am Touchscreen tippen Sie einfach auf **AF**. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
 
 In den Datenbetriebsarten (USB-D, LSB-D, CW-D, CW-R-D) hören Sie immer den Hauptempfang. So bekommt WSJT-X nie den falschen Ton. Recording und Transcription nehmen ebenfalls immer den Hauptempfang auf.
 

@@ -279,7 +279,9 @@ buttons as you. Headings, labels, hints and the *Settings* dialog follow the
 language you chose.
 
 If the window gets narrow, the large frequency moves above the waterfall
-controls. That way everything fits on a screen 1280 pixels wide.
+controls. That way everything fits on a screen 1280 pixels wide
+when you fold in the memory column at the left edge. Folded out, StyXmtr
+needs just under 1600 pixels.
 
 ### 4.2 Meters
 
@@ -821,13 +823,15 @@ set how many keys there are, from 10 to 50.
 
 #### Memory windows
 
-A memory window keeps a stored frequency in view and in your ear while the VFO is somewhere else. Right-click an occupied memory key or its marker "M1", "M2" and so on above the waterfall. A column opens at the left edge of the main window with a window for that memory. A second right click closes it again, and so does the **×** at the top right of the window.
+A memory window keeps a stored frequency in view and in your ear while the VFO is somewhere else. Right-click an occupied memory key or its marker "M1", "M2" and so on above the waterfall. The window for that memory appears in the column at the left edge of the main window, in its upper part "Memory-Receiver". A second right click closes it again, and so does the **×** at the top right of the window.
 
 ![Two memory windows: M1 on the lower CW beacon, M2 on the middle beacon. M2 is being heard right now, which is why its title shows a green speaker.](images/en/memory_rx.png)
 
-Each window shows spectrum and waterfall ±3 kHz around the memory frequency, like the left half of the Detail section, with the filter and the S-meter. StyXmtr runs a receiver of its own for it, and the main receiver doesn't notice a thing. Up to eight windows stack in the column, each 150 pixels high. If the column is too short for that, they all shrink by the same amount. If you open a ninth, it replaces the window that has been open longest. A click on the title tunes the VFO to the memory, just like a click on the key. If you need the room, fold the column in with the **<** button at the left above the band scope. The receivers keep running, and you hear the main receiver again. **>** folds it out again, and so does any right click that opens a window.
+Each window shows spectrum and waterfall ±3 kHz around the memory frequency, like the left half of the Detail section, with the filter and the S-meter. StyXmtr runs a receiver of its own for it, and the main receiver doesn't notice a thing. Up to eight windows stack in the column, each 150 pixels high. If the column is too short for that, they all shrink by the same amount. If you open a ninth, it replaces the window that has been open longest. Under each window sit three buttons. **M > VFO** tunes the VFO to the memory, just like a click on the memory key. **VFO > M** works the other way round: it writes the VFO's frequency, mode, filter and NR into this memory, and the window follows. **AF** holds the window's audio, more on that under "Listening". If you need the room, fold the column in with the **<** button at the left above the band scope. The receivers keep running, and you hear the main receiver again. **>** folds it out again, and so does any right click that opens a window.
 
-**Listening:** While the pointer rests on a window, you hear its receiver instead of the main receiver, and a green speaker appears at the front of the title, before the memory number. Move the mouse away and the main receiver is back. A click on the spectrum holds the audio even when the mouse moves on. A second click releases it. On a touch screen, simply tap the spectrum. Volume and AF Mute work as they do for the main receiver.
+The column has two parts, and a click on a heading folds that part in or out on its own: at the top "Memory-Receiver" with the windows, below it "Memory" with the same memory keys as in the Memory section. There **Set** and **Clr** sit side by side, **+** and **−** below them, then the keys M1, M2 and so on one under the other. They work exactly as in the Memory section, short and long press alike, and they are the same memories. With many keys the list scrolls. Fold "Memory-Receiver" in and the receivers keep running while you hear the main receiver. While the column is folded out, the main window is 297 pixels wider, so everything else keeps its usual room.
+
+**Listening:** While the pointer rests on a window, you hear its receiver instead of the main receiver, and a green speaker appears at the front of the title, before the memory number. Move the mouse away and the main receiver is back. **AF** under the window holds the audio even when the mouse moves on. A second click on **AF** releases it, and **AF** on another window takes over. On a touch screen, simply tap **AF**. Volume and AF Mute work as they do for the main receiver.
 
 In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver. That way WSJT-X never gets the wrong audio. Recording and Transcription also always take the main receiver.
 

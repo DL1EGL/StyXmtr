@@ -11,12 +11,28 @@ ApplicationWindow {
     id: window
     required property Radio radio
 
-    width: 1280
+    // The memory column on the left with its line takes 8 + 280 + 8 + 1 px; while it is
+    // shown the window is that much wider (requested by the author, 16 Dec 2026), so
+    // the page keeps its width. Never wider than the free part of the screen.
+    readonly property int memoryColumnWidth: 297
+    readonly property int pageMinimumWidth: 1140
+    width: Math.min(1280 + memoryColumnWidth, Screen.desktopAvailableWidth)
     height: 800
     // Narrower, the detail waterfalls slide under the control column.
-    minimumWidth: 1140
+    minimumWidth: Math.min(pageMinimumWidth + (memoryRxColumn.shown ? memoryColumnWidth : 0),
+                           Math.max(pageMinimumWidth, Screen.desktopAvailableWidth))
     minimumHeight: 560
     visible: true
+    // Unfolding the memory column widens a window that is too narrow for it; past the
+    // right edge of the screen it moves to the left.
+    onMinimumWidthChanged: {
+        if (!geometryReady || visibility !== Window.Windowed || width >= minimumWidth)
+            return
+        width = minimumWidth
+        const right = Screen.virtualX + Screen.desktopAvailableWidth
+        if (x + width > right)
+            x = Math.max(Screen.virtualX, right - width)
+    }
 
     // Size and position for the next start (all settings are remembered). If the
     // remembered position is no longer on a screen (different monitor), the
@@ -1067,8 +1083,8 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
-        // The memory receive windows on the left, then the scrolling page. The
-        // column does not scroll: its windows are a quarter of its height each.
+        // The memory column on the left (receive windows and memory keys), then the
+        // scrolling page. The column does not scroll; only its list of keys does.
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -1077,7 +1093,8 @@ ApplicationWindow {
             id: memoryRxColumn
             radio: window.radio
             memories: window.memorySlots
-            visible: anyOpen && shown
+            keyStore: memoryStore
+            visible: shown
             Layout.fillHeight: true
             Layout.preferredWidth: 280
             Layout.maximumWidth: 280
@@ -1165,7 +1182,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             rightReserve: sidebarToggle.width + 4
                             rightReserveHeight: sidebarToggle.anchors.bottomMargin + sidebarToggle.height
-                            leftReserve: memoryRxToggle.visible ? memoryRxToggle.width + 4 : 0
+                            leftReserve: memoryRxToggle.width + 4
                             leftReserveHeight: memoryRxToggle.anchors.bottomMargin + memoryRxToggle.height
                             // At least 8 above the button as well, the distance of the window edge.
                             minimumHeight: 8 + sidebarToggle.implicitHeight + sidebarToggle.anchors.bottomMargin
@@ -1175,14 +1192,13 @@ ApplicationWindow {
                             // A normal button like those of the column (requested by the author,
                             // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
                             // always whole: with one row of spots the strip grows to fit it.
-                            // Folds the memory receive windows in and out (requested by the
-                            // author, 16 Dec 2026): the mirror image of sidebarToggle, at the
-                            // left above the band scope, only while a window is open. "<"
+                            // Folds the left column (memory receive windows and memory keys)
+                            // in and out (requested by the author, 16 Dec 2026): the mirror
+                            // image of sidebarToggle, at the left above the band scope. "<"
                             // while the column is shown, ">" while it is folded away.
                             Button {
                                 id: memoryRxToggle
                                 objectName: "memoryRxToggle"
-                                visible: memoryRxColumn.anyOpen
                                 anchors.left: parent.left
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: 8
@@ -1195,8 +1211,8 @@ ApplicationWindow {
                                 focusPolicy: Qt.NoFocus // arrow keys keep tuning
                                 onClicked: memoryRxColumn.shown = !memoryRxColumn.shown
                                 ToolTip.visible: hovered
-                                ToolTip.text: memoryRxColumn.shown ? qsTr("Memory-Fenster einklappen")
-                                                                   : qsTr("Memory-Fenster ausklappen")
+                                ToolTip.text: memoryRxColumn.shown ? qsTr("Memory-Spalte einklappen")
+                                                                   : qsTr("Memory-Spalte ausklappen")
                             }
                             Button {
                                 id: sidebarToggle

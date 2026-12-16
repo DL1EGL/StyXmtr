@@ -59,7 +59,7 @@ Impression: technical, calm, tool-like. No branding in the controls; the logo on
 | Platforms | Windows 11 (main platform, all measurements), macOS (Apple silicon), Raspberry Pi 5 (Linux, X11/Wayland). The code makes no difference in appearance between the platforms. |
 | Dependencies for the look | only Qt (QtQuick, QtQuick.Controls, QtCore `Settings`, QtQuick.Dialogs for choosing files/folders). No icon library, no embedded fonts. |
 | Themes | dark (the default), light, "system" (follows `Qt.styleHints.colorScheme`, Theme.qml:13-22) |
-| Window | start 1280 × 800, minimum 1140 × 560 (Main.qml:14-18) |
+| Window | start 1280 × 800, minimum 1140 × 560; with the memory column (K24) shown, 297 px wider each: start 1577, minimum 1437, never wider than the free part of the screen (Main.qml:14-35) |
 | DPI, scaling | Qt 6 default: high DPI always on, factor not rounded. StyXmtr sets no factor of its own. macOS: `NSHighResolutionCapable` (packaging, Info.plist.in:29). All sizes here are logical pixels at 100 %. The waterfall draws one line per **device pixel** (twice as many lines at 200 %). Icons come in 1×, 2×, 3×. |
 | Touch | No touch variant (see 6.8). |
 
@@ -323,9 +323,9 @@ StyXmtr sizes (a selection; complete with sources in `size`):
 
 | Token | px | Source |
 |---|---|---|
-| Window start / minimum | 1280 × 800 / 1140 × 560 | Main.qml:14-18 |
+| Window start / minimum | 1280 × 800 / 1140 × 560, with the memory column + 297 (`memoryColumnWidth`) | Main.qml:14-35 |
 | Sidebar | 250, right 16 | Main.qml:1420-1428 |
-| Memory receive windows (K24) | column 280, 8 on either side | Main.qml:1073-1074 |
+| Memory column (K24) | column 280, 8 on either side | Main.qml `memoryRxColumn` |
 | Status bar | 26 high | Main.qml:1843 |
 | controlRow | 24 (uniform control row, as high as button and combo box) | Theme.qml:53 |
 | Label / slider / value | 128 / 112 / 64 | CtlSlider.qml:21-23 |
@@ -429,9 +429,9 @@ x=0  8   16                                     969  977 994                   1
 
 At a width of 1280 px: the page starts at x 8 (Main.qml:723), the section content at 16 (8 page + 8 section). The sidebar stands at x = 1280 − 20 (ScrollBar) − 16 − 250 = **994** and at the top at y = 40, flush with the top edge of the spectrum (y = 36 until 14 Dec 2026, when the spot strip grew by the 8 px between fold button and band scope; the column follows the real height of the strip, Main.qml `spotStrip.height`). Left of it a vertical line 1 px `border`, like the horizontal lines, with 8 on either side and 8 from the top edge of the window and from the status bar, the distance of the horizontal lines from the left edge of the window (page spacing 8, before 12 without a line; requested by the author, 12 Dec 2026). It is drawn over the visible area and does not scroll with the page; the page keeps a 1 px slot for it (Main.qml `sidebarLine`, `sidebarLineSlot`). The main column ends at 977. Measured and confirmed in a pixel comparison.
 
-**Memory receive windows** (K24, since 16 Dec 2026): while at least one is open, a column 280 wide stands at the left edge, at x 8 and 8 from the top edge of the window and from the status bar, then 8, a vertical line 1 px `border` like the one left of the sidebar, 8, and the page. It does not scroll with the page; the page and everything on it move 297 px to the right and become narrower by that (Main.qml, `memoryRxColumn`, `memoryRxLine`). With no window open the column and its line are gone and the page looks as above.
+**Memory column** (K24, since 16 Dec 2026): a column 280 wide stands at the left edge, at x 8 and 8 from the top edge of the window and from the status bar, then 8, a vertical line 1 px `border` like the one left of the sidebar, 8, and the page. It does not scroll with the page; the page and everything on it move 297 px to the right. So that the page keeps its width, the window is 297 px wider while the column is shown (start 1577, minimum 1437; unfolding the column widens a narrower window and moves it left when it would leave the screen). Since 16 Dec 2026 evening the column is always there (before only while a memory receive window was open); folded with its button (K24), column and line are gone, the minimum is 1140 again and the page looks as above.
 
-Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar; with memory receive windows open, three (K24 fixed at 280 on the left). In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
+Grid: there is no column grid. The window is one row of two columns (main column stretching, sidebar fixed at 250) above a fixed status bar; with the memory column shown, three (K24 fixed at 280 on the left). In the sidebar, pairs sit in a grid of two columns of equal width (spacing 6 horizontally, 4 or 2 vertically).
 
 ### 4.2 Layout 2
 
@@ -455,7 +455,7 @@ Selectable under Settings > Darstellung (`ui/layout = 2`). When a display opens 
 
 ### 4.5 Responsive rules
 
-Apart from the wrapping of the frequency row (4.4) and the shortening of labels there are no width breakpoints. The window cannot be dragged smaller than 1140 × 560. Narrower than 1140 px the detail waterfalls slid under the control column (requested by the author, 13 Dec 2026; until then 900).
+Apart from the wrapping of the frequency row (4.4) and the shortening of labels there are no width breakpoints. The window cannot be dragged smaller than 1140 × 560 (1437 × 560 with the memory column shown, K24). Narrower than 1140 px the detail waterfalls slid under the control column (requested by the author, 13 Dec 2026; until then 900).
 
 ### 4.6 Settings window
 
@@ -743,17 +743,23 @@ In the code: `Popup` `settingsCloseQuestion` (SettingsDialog.qml:228-312). Only 
 
 In the code: `ColorSwatch.qml`. Only in the program, not in the toolkit (11.15). A square 24 × 24 (as high as `controlRow`), filled with the color it stands for, radius 2, frame 1 px `border`; chosen (`selected`): frame 2 px `highlight`. Hover: the pointer becomes a hand. A click sends `clicked`; the page chooses the swatch and opens the system color dialog. ToolTip: the color as `#RRGGBB`. Disabled: opacity 0.5 like a meter row without a value. The fill is user data (a color of the scheme), not a design color.
 
-### K24 Memory receive windows (MemoryRxColumn)
+### K24 Memory column: memory receive windows and memory keys (MemoryRxColumn)
 
-In the code: `MemoryRxColumn.qml`, placed by Main.qml (4.1). Only in the program, not in the toolkit (11.17). Requested by the author, 16 Dec 2026; concept KONZEPT_StyXmtr_Memory_RX.md, stage M3. A right click on an assigned memory key (MemoryKeys) or on a memory tag „M1“ … above the waterfall (spot strip, 5.6) opens a window for that memory, a second right click closes it. An empty key does nothing. At most eight windows (since 16 Dec 2026, requested by the author; before four); a ninth replaces the one opened first. Each window is 150 px high (before a quarter of the column); when the open windows do not fit, each gets an equal share of the column. Open windows keep their order by slot (slot 1 at the top); a closed one leaves no gap.
+In the code: `MemoryRxColumn.qml`, placed by Main.qml (4.1). Only in the program, not in the toolkit (11.17). Requested by the author, 16 Dec 2026; concept KONZEPT_StyXmtr_Memory_RX.md, stage M3.
+
+The column has two parts, each with a header like the one of a section (ToolButton „▾  Memory-Receiver“ / „▸  …“ and „▾  Memory“, 13 px bold, no focus; requested by the author, 16 Dec 2026 evening). A header folds its part alone and is remembered (`ui/memoryRx/receiversOpen`, `keysOpen`). On top „Memory-Receiver“ with the memory receive windows; without an open window a hint below the header, „Rechtsklick auf eine Memory-Taste öffnet ein Fenster“ in `dim`, wrapping, 8 from the left, 6 below. Then a line 1 px `border` (2 above, 6 below; drawn by the last window when one is open) and „Memory“ with the memory keys (MemoryKeys with `vertical`), 6 below the header, filling the rest of the column: Set | Clr in the first row, + | − in the second (sizes as in the area Memory), then the keys M1 … Mn one per row, as wide as the column; the list scrolls (Flickable, ScrollBar on the right, 4 from the keys) when it does not fit, Set to − stay. The keys behave exactly as in the area Memory (short and long press, Set, Clr, right click) and share its storage; + and − change the number in both. The area Memory in the sidebar or layout 1 stays.
+
+Folding „Memory-Receiver“ stops the views of the windows and gives the speaker back to the main receiver, like folding the whole column. Opening a window unfolds both the column and its part.
+
+A right click on an assigned memory key (MemoryKeys) or on a memory tag „M1“ … above the waterfall (spot strip, 5.6) opens a window for that memory, a second right click closes it. An empty key does nothing. At most eight windows (since 16 Dec 2026, requested by the author; before four); a ninth replaces the one opened first. Each window is 150 px high (before a quarter of the column), including its row of buttons; when the open windows do not fit, each gets an equal share of the room the column leaves them (its height less the headers, the line and, while „Memory“ is unfolded, what the keys need at least: Set to − and three keys; `windowShare`). Open windows keep their order by slot (slot 1 at the top); a closed one leaves no gap.
 
 A window from top to bottom: a title row (spacing 6) with first the audio icon (3.10) 16 × 16 in `good` while the speaker plays this window, on the other windows the same place left empty (opacity 0, so the title does not move when the audio changes windows), then „M3  10 489,750 MHz  USB“ 12 px bold `text`, elided on the right, the S-meter of the window „S7“ or „S9+10“ in `dim` (`s_meter` from `aux_status`: the peak in the window's filter against the S9 line of the main S-meter; missing without an S9 line), and a ToolButton „×“ 22 high that closes the window; below it, filling the rest, a `Trace` like the IF half of the detail view (K19, 5.7): spectrum above, waterfall below, split 0.38, VFO line `#ff503c` in the middle (11.13), the filter of the memory dashed with a light area (`filter_low`/`filter_high` from `aux_status`), range 60 dB and ref. level 0 as the defaults of the detail view, ±3 kHz around the memory frequency, the same colors and color tracking. Under each window a line 1 px `border`, 2 above and 6 below, like the line of a section. A state that is not receiving stands centered over the trace, 12 px `dim`, wrapping: „Wartet auf den Empfang …“, „Außerhalb des Empfangsbereichs“ (the memory lies outside LO ± 0.4 · rate), „Ruht beim Senden“, „WFM gibt es im Memory-Fenster nicht“, „Nicht verbunden“, „Der Dienst kennt keine Memory-Fenster“ (a service without `aux_open`).
 
-- A click on the title takes the memory over into the VFO like a click on the memory key (frequency, mode, then filter and NR outside the data modes). Pointer a hand, ToolTip „Klick: Speicher → VFO“.
-- **Audio** (stage M4, since 16 Dec 2026): while the pointer rests on a window, the speaker plays it instead of the main receiver (the exception in 6.3). A click on the spectrum holds it until a second click there; the pointer on another window wins meanwhile. ToolTip on the spectrum „Klick hält den Ton dieses Fensters“, held „Klick gibt den Ton wieder frei“. Only windows that receive with audio (not RADE, not out of range); otherwise the main receiver stays audible. Never in the data modes: the sound card belongs to the data program there. Recording and transcription keep the main receiver. AF gain and AF Mute apply as to the main receiver. The rig's backlog is dropped on switching over; until one and a half audio blocks have arrived it stays silent briefly (Radio `setAuxListen`, `auxListening`; aux_feed.h).
+- Under the trace a row of three Buttons of equal width, spacing 6 (requested by the author, 16 Dec 2026 evening): „M > VFO“ takes the memory over into the VFO like a click on the memory key (frequency, mode, then filter and NR outside the data modes), ToolTip „Speicher auf den VFO übernehmen“; „VFO > M“ writes the VFO into this memory like a long press on its key (frequency, mode, filter, NR; the window follows), ToolTip „VFO in diesen Speicher schreiben (Frequenz, Modus, Filter, NR)“; „AF“ checkable, highlighted while held, holds the audio of this window (see Audio), ToolTip „Ton dieses Fensters halten“ / „Ton wieder freigeben“. The first two only while connected. No focus, so the arrow keys keep tuning. The title is no longer clickable (until then a click on it was M > VFO).
+- **Audio** (stage M4, since 16 Dec 2026): while the pointer rests on a window, the speaker plays it instead of the main receiver (the exception in 6.3). AF under the window holds it until AF is pressed again or AF of another window takes over; the pointer on another window wins meanwhile. (Until 16 Dec 2026 evening a click on the spectrum held it.) Only windows that receive with audio (not RADE, not out of range); otherwise the main receiver stays audible. Never in the data modes: the sound card belongs to the data program there. Recording and transcription keep the main receiver. AF gain and AF Mute apply as to the main receiver. The rig's backlog is dropped on switching over; until one and a half audio blocks have arrived it stays silent briefly (Radio `setAuxListen`, `auxListening`; aux_feed.h).
 - Which memory each window shows is kept in `ui/memoryRx` (6.7) and opened again on the next start and after every new connection. Overwriting a memory key retunes its window, clearing it closes the window.
 - Polled every 200 ms while one is open (`aux_status`, `aux_detail` per receiving window; Radio `auxSlots`).
-- **Fold button** (`memoryRxToggle`, requested by the author, 16 Dec 2026): the mirror image of K11c at the left above the band scope, only while at least one window is open. A normal Button 31 wide, as high as a button, 8 px above the band scope with any number of spot rows, its left edge on the left edge of the band scope (it moves with the band scope when the column folds, as the right one does); text „<“ while the column is shown and „>“ while it is folded away, padding 0, no focus, tooltip „Memory-Fenster einklappen“ / „ausklappen“. The spot strip keeps `leftReserve` (button width + 4) free at the left end of the rows the button covers (`leftReserveHeight`). Folded (`ui/memoryRx/shown = false`), the column and its line are hidden and the page takes the width; the auxiliary receivers keep running, only `aux_status` is polled (Radio `setAuxViewsWanted`), and the main receiver is heard (pointer and held window let go). A right click that opens a window unfolds the column. Remembered across restarts.
+- **Fold button** (`memoryRxToggle`, requested by the author, 16 Dec 2026): the mirror image of K11c at the left above the band scope, always there (until 16 Dec 2026 evening only while at least one window was open). A normal Button 31 wide, as high as a button, 8 px above the band scope with any number of spot rows, its left edge on the left edge of the band scope (it moves with the band scope when the column folds, as the right one does); text „<“ while the column is shown and „>“ while it is folded away, padding 0, no focus, tooltip „Memory-Spalte einklappen“ / „ausklappen“. The spot strip keeps `leftReserve` (button width + 4) free at the left end of the rows the button covers (`leftReserveHeight`). Folded (`ui/memoryRx/shown = false`), the column and its line are hidden and the page takes the width; the auxiliary receivers keep running, only `aux_status` is polled (Radio `setAuxViewsWanted`), and the main receiver is heard (pointer and held window let go). A right click that opens a window unfolds the column. Remembered across restarts.
 
 ### K23 Gradient bar (GradientBar)
 
@@ -935,7 +941,7 @@ Order = order in the QML tree (Qt default, Tab and Shift+Tab). The splitter is r
 - **Double click** on the splitter: default.
 - **Spot strip**: hand cursor, a click tunes or carries out the action of the tag.
 - Only Fusion itself draws hover feedback (3.3). No hover effects of our own. One exception (requested by the author, 16 Dec 2026): a memory receive window (K24) is heard while the pointer rests on it, and its title shows the audio icon in `good` meanwhile.
-- **Memory receive window**: a click (or a tap with the finger) on its spectrum holds its audio, a second one lets go. The same for mouse and finger, so no touch variant (6.8).
+- **Memory receive window**: AF under it (a click or a tap with the finger) holds its audio, a second one lets go. The same for mouse and finger, so no touch variant (6.8).
 
 ### 6.4 Drag and drop
 
@@ -963,7 +969,7 @@ Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~
 | `ui` | theme, spot rows, height of spectrum/waterfall, smoothing, hidden modes, layout 1/2, full screen, language | Theme.qml:21-44; translations.cpp:63 |
 | `ui/window` | width, height, x, y, maximized. If the position is no longer on a screen, the system decides | Main.qml:23-48 |
 | `ui/sections` | open sections, division spectrum/waterfall | Main.qml:293 |
-| `ui/memoryRx` | which memory each memory receive window shows (K24), JSON | MemoryRxColumn.qml |
+| `ui/memoryRx` | which memory each memory receive window shows (K24), JSON; column shown, parts unfolded (`shown`, `receiversOpen`, `keysOpen`) | MemoryRxColumn.qml |
 | `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
 | `ui/transcription`, `ui/transcriptionWindow` | model, language, Save text, Own TX; size and place of the window. Whether the transcription ran is not remembered: after a start it is off, so that no large model loads unasked | TranscriptionWindow.qml |
 
@@ -1135,7 +1141,7 @@ python -I design/check_tokens.py             # code against tokens.json
 | 11.13 | **Detail marker**: DetailView, the beacon waterfall and the memory receive windows (K24, since 16 Dec 2026) set the color `#ff503c` as a literal instead of through a token name (DetailView.qml:109; RigControls.qml:774; MemoryRxColumn.qml); the value is `vfoMarker`. | deviation from R1 (literal), value correct |
 | 11.14 | **Confirmation in the settings window** (K21, 7 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.15 | **Color swatch and gradient bar** (K22, K23, 8 Dec 2026) exist only in the program, on the page „Farbschemata“; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
-| 11.17 | **Memory receive windows** (K24, 16 Dec 2026) exist only in the program; they are missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
+| 11.17 | **Memory column** with the memory receive windows (K24, 16 Dec 2026) exists only in the program; it is missing in the toolkit (`Sg…`, StyleGallery). | gap in the toolkit |
 | 11.16 | **Windows of the MM beacon** (DX spots, history, viewer, QO-100 Info) were plain `Window`s without the palette of the program until 13 Dec 2026; their buttons came out light in the dark theme. Since then all windows of their own are `SideWindow`s (4.3). | fixed 13 Dec 2026 |
 
 ---

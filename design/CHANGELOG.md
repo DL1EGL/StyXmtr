@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Linke Memory-Spalte mit Memory-Receiver und Memory-Tasten
+
+- **Was**: Die linke Spalte ist immer da und hat zwei Teile mit eigenem Klappschalter wie bei einem Abschnitt: „Memory-Receiver“ mit den Memory-Fenstern und darunter „Memory“ mit Set | Clr, + | − und den Tasten M1 … Mn untereinander, die bei vielen Tasten scrollen. Die Tasten verhalten sich wie im Bereich Memory und teilen dessen Speicher, der Bereich Memory bleibt. Unter jedem Fenster stehen M > VFO, VFO > M und AF. AF hält den Ton des Fensters, das ersetzt den Klick ins Spektrum; der Titel ist nicht mehr anklickbar. Ohne offenes Fenster steht ein Hinweis unter „Memory-Receiver“. Solange die Spalte ausgeklappt ist, ist das Fenster 297 px breiter (Start 1577, Mindestbreite 1437), damit die Seite ihre Breite behält; der Klappknopf über dem Bandscope ist immer da. DESIGN.md 2, 3.7, 4.1, 4.5, K24, 6.3, 6.7, 11.17, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers. Ohne die Mindestbreite hätte die Spalte bei 1280 px der Seite nur 983 px gelassen: Bedienspalte aus dem Fenster, Detail-Wasserfälle untereinander. Der Nutzer hat sich für das mitwachsende Fenster entschieden.
+
 ## 16.12.2026: Bis zu acht Memory-Fenster, je 150 px hoch
 
 - **Was**: Die Spalte nimmt bis zu acht Memory-Fenster auf statt vier, ein neuntes ersetzt das zuerst geöffnete. Jedes Fenster ist 150 px hoch statt ein Viertel der Spalte. Passen die offenen nicht hinein, teilen sie sich die Spalte zu gleichen Teilen. Rig und Attrappe haben dafür acht Nebenempfänger (`aux_open` slot 0 bis 7). DESIGN.md K24, die sechs Handbücher.

@@ -6,15 +6,21 @@
 // Filter (slot and width) and NR (kind and strength) are stored as well;
 // recalling restores them after the mode. A right click on an assigned key opens
 // or closes its memory receive window (MemoryRxColumn).
+// vertical: the arrangement of the column at the left edge (MemoryRxColumn):
+// Set | Clr and + | − above, the keys below one per row, scrolling when they
+// do not fit.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import StyxMTR
 
-RowLayout {
+GridLayout {
     id: root
     objectName: "memoryKeys"
     required property var radio
+    property bool vertical: false
+    // Set | Clr and + | − plus three keys: less than that the column does not give it.
+    readonly property real minimumHeight: buttons.implicitHeight + rowSpacing + 3 * (setButton.implicitHeight + 6)
     // The storage belongs to the window: slots (JSON list of {hz, mode} or null) and count.
     required property var store
     readonly property var slots: {
@@ -29,7 +35,9 @@ RowLayout {
     property bool clearArmed: false
     // Right click on an assigned key: the window decides (MemoryRxColumn.toggle).
     signal receiveWindowRequested(int index)
-    spacing: 10
+    columns: vertical ? 1 : 2
+    columnSpacing: 10
+    rowSpacing: 6
 
     function save(list) {
         store.slots = JSON.stringify(list)
@@ -85,11 +93,16 @@ RowLayout {
     }
 
     GridLayout {
+        id: buttons
         Layout.alignment: Qt.AlignTop
         columns: 2
+        rows: 2
+        // Beside the keys Set and Clr stand one above the other, in the column side by side.
+        flow: root.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         columnSpacing: 4
         rowSpacing: 6 // like the buttons on the right
         Button {
+            id: setButton
             objectName: "memorySet"
             text: "Set"
             checkable: true
@@ -146,51 +159,70 @@ RowLayout {
             onClicked: root.store.count = Math.max(10, root.store.count - 1)
         }
     }
-    Flow {
+    // Scrolls only in the column; beside the keys the page scrolls.
+    Flickable {
+        objectName: "memoryKeyList"
         Layout.fillWidth: true
+        Layout.fillHeight: root.vertical
+        Layout.preferredHeight: root.vertical ? -1 : flow.implicitHeight
         Layout.alignment: Qt.AlignTop
-        spacing: 6
-        Repeater {
-            model: root.store.count
-            delegate: Button {
-                required property int index
-                readonly property var slot: root.slots[index]
-                // After a long press, releasing does not tune as well.
-                property bool held: false
-                objectName: "memoryKey"
-                text: "M" + (index + 1) + (slot ? "  " + root.mhz(slot.hz) : "")
-                implicitWidth: slot ? implicitContentWidth + leftPadding + rightPadding : 52
-                highlighted: !!slot
-                // Usable even when empty: a long press stores frequency and mode.
-                enabled: root.radio.connected
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: (slot ? root.mhz(slot.hz) + " MHz  " + slot.mode
-                                      + (slot.filter ? "  " + slot.filter.toUpperCase() + " " + slot.filter_width + " Hz" : "")
-                                      + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + "\n" : "")
-                              + qsTr("Lang drücken = speichern (Frequenz, Modus, Filter, NR)")
-                              + (slot ? "\n" + qsTr("Rechtsklick: Memory öffnen/schließen") : "")
-                onPressed: held = false
-                onPressAndHold: {
-                    held = true
-                    root.storeAt(index)
-                }
-                // A Button only takes the left button: the right one gets an area of its own.
-                MouseArea {
-                    anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    enabled: !!parent.slot
-                    onClicked: root.receiveWindowRequested(parent.index)
-                }
-                onClicked: {
-                    if (held) {
-                        held = false
-                    } else if (root.clearArmed) {
-                        root.clearAt(index)
-                    } else if (root.armed) {
+        interactive: root.vertical
+        clip: root.vertical
+        boundsBehavior: Flickable.StopAtBounds
+        contentWidth: width
+        contentHeight: flow.implicitHeight
+        ScrollBar.vertical: ScrollBar {
+            id: listBar
+            policy: root.vertical && flow.implicitHeight > parent.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+        }
+        Flow {
+            id: flow
+            // The scroll bar beside the keys, not over them.
+            width: parent.width - (listBar.policy === ScrollBar.AlwaysOn ? listBar.width + 4 : 0)
+            spacing: 6
+            Repeater {
+                model: root.store.count
+                delegate: Button {
+                    required property int index
+                    readonly property var slot: root.slots[index]
+                    // After a long press, releasing does not tune as well.
+                    property bool held: false
+                    objectName: "memoryKey"
+                    text: "M" + (index + 1) + (slot ? "  " + root.mhz(slot.hz) : "")
+                    implicitWidth: slot ? implicitContentWidth + leftPadding + rightPadding : 52
+                    width: root.vertical ? flow.width : implicitWidth
+                    highlighted: !!slot
+                    // Usable even when empty: a long press stores frequency and mode.
+                    enabled: root.radio.connected
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: (slot ? root.mhz(slot.hz) + " MHz  " + slot.mode
+                                          + (slot.filter ? "  " + slot.filter.toUpperCase() + " " + slot.filter_width + " Hz" : "")
+                                          + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + "\n" : "")
+                                  + qsTr("Lang drücken = speichern (Frequenz, Modus, Filter, NR)")
+                                  + (slot ? "\n" + qsTr("Rechtsklick: Memory öffnen/schließen") : "")
+                    onPressed: held = false
+                    onPressAndHold: {
+                        held = true
                         root.storeAt(index)
-                    } else if (slot) {
-                        root.recall(slot)
+                    }
+                    // A Button only takes the left button: the right one gets an area of its own.
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        enabled: !!parent.slot
+                        onClicked: root.receiveWindowRequested(parent.index)
+                    }
+                    onClicked: {
+                        if (held) {
+                            held = false
+                        } else if (root.clearArmed) {
+                            root.clearAt(index)
+                        } else if (root.armed) {
+                            root.storeAt(index)
+                        } else if (slot) {
+                            root.recall(slot)
+                        }
                     }
                 }
             }

@@ -288,7 +288,8 @@ abre cada sección.
 
 Si la ventana se estrecha, la frecuencia grande pasa por encima de los
 controles de la cascada. Así todo cabe en una pantalla de 1280 píxeles de
-ancho.
+ancho si pliega la columna Memory del borde izquierdo. Desplegada, StyXmtr
+necesita algo menos de 1600 píxeles.
 
 ### 4.2 Medidores
 
@@ -837,13 +838,15 @@ fija cuántas teclas hay, de 10 a 50.
 
 #### Ventanas Memory
 
-Una ventana Memory le permite vigilar y escuchar una frecuencia guardada mientras el VFO está en otro sitio. Haga clic con el botón derecho en una tecla de memoria ocupada o en su marca «M1», «M2», etc. sobre la cascada. En el borde izquierdo de la ventana principal se abre una columna con una ventana para esa memoria. Un segundo clic derecho la cierra, igual que la **×** arriba a la derecha de la ventana.
+Una ventana Memory le permite vigilar y escuchar una frecuencia guardada mientras el VFO está en otro sitio. Haga clic con el botón derecho en una tecla de memoria ocupada o en su marca «M1», «M2», etc. sobre la cascada. La ventana de esa memoria aparece en la columna del borde izquierdo de la ventana principal, en su parte superior «Memory-Receiver». Un segundo clic derecho la cierra, igual que la **×** arriba a la derecha de la ventana.
 
 ![Dos ventanas Memory: M1 en la baliza CW inferior, M2 en la baliza central. Ahora se oye M2, por eso su título muestra un altavoz verde.](images/es/memory_rx.png)
 
-Cada ventana muestra espectro y cascada ±3 kHz alrededor de la frecuencia guardada, como la mitad izquierda de la sección Detalle, con el filtro y el S-meter. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada. Caben hasta ocho ventanas una debajo de otra, cada una de 150 píxeles de alto. Si la columna no da para tanto, todas se reducen por igual. Si abre una novena, sustituye a la ventana que lleva más tiempo abierta. Un clic en el título sintoniza el VFO en la memoria, igual que un clic en la tecla. Si necesita el espacio, pliegue la columna con el botón **<** a la izquierda sobre el Bandscope. Los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** la despliega de nuevo, igual que con cualquier clic derecho que abra una ventana.
+Cada ventana muestra espectro y cascada ±3 kHz alrededor de la frecuencia guardada, como la mitad izquierda de la sección Detalle, con el filtro y el S-meter. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada. Caben hasta ocho ventanas una debajo de otra, cada una de 150 píxeles de alto. Si la columna no da para tanto, todas se reducen por igual. Si abre una novena, sustituye a la ventana que lleva más tiempo abierta. Debajo de cada ventana hay tres botones. **M > VFO** sintoniza el VFO en la memoria, igual que un clic en la tecla de memoria. **VFO > M** hace lo contrario: escribe la frecuencia, el modo, el filtro y el NR del VFO en esta memoria, y la ventana lo sigue. **AF** fija el audio de la ventana, más sobre ello en «Escuchar». Si necesita el espacio, pliegue la columna con el botón **<** a la izquierda sobre el Bandscope. Los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** la despliega de nuevo, igual que con cualquier clic derecho que abra una ventana.
 
-**Escuchar:** Mientras el puntero está sobre una ventana, oye su receptor en lugar de la recepción principal, y al principio del título, delante del número de memoria, aparece un altavoz verde. Si aparta el ratón, vuelve la recepción principal. Un clic en el espectro fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera. En una pantalla táctil basta con tocar el espectro. El volumen y AF Mute funcionan como en la recepción principal.
+La columna tiene dos partes, y un clic en un encabezado pliega o despliega esa parte por separado: arriba «Memory-Receiver» con las ventanas, debajo «Memory» con las mismas teclas de memoria que en la sección Memory. Allí están **Set** y **Clr** una junto a otra, debajo **+** y **−**, y luego las teclas M1, M2, etc. una debajo de otra. Funcionan exactamente como en la sección Memory, con pulsación corta y larga, y son las mismas memorias. Con muchas teclas la lista se desplaza. Si pliega «Memory-Receiver», los receptores siguen funcionando y oye la recepción principal. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
+
+**Escuchar:** Mientras el puntero está sobre una ventana, oye su receptor en lugar de la recepción principal, y al principio del título, delante del número de memoria, aparece un altavoz verde. Si aparta el ratón, vuelve la recepción principal. Con **AF** debajo de la ventana fija el audio aunque el ratón siga moviéndose. Un segundo clic en **AF** lo libera, y **AF** en otra ventana toma el relevo. En una pantalla táctil basta con tocar **AF**. El volumen y AF Mute funcionan como en la recepción principal.
 
 En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción principal. Así WSJT-X nunca recibe el audio equivocado. Recording y Transcription también toman siempre la recepción principal.
 

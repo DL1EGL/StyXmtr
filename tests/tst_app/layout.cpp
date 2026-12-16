@@ -13,7 +13,8 @@ void TstApp::layoutTwo() {
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
-    window->resize(1600, 1000); // a window of the usual screen height
+    // A window of the usual screen height; the page 1600 wide beside the memory column.
+    window->resize(1600 + window->property("memoryColumnWidth").toInt(), 1000);
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     QVERIFY(theme != nullptr);
     auto* store = theme->property("store").value<QObject*>();
@@ -101,7 +102,7 @@ void TstApp::layoutTwo() {
         QMetaObject::invokeMethod(mem[2], "clicked");
         QCOMPARE(slotHz(2), first + 40'000);
         QVERIFY(!keys->property("armed").toBool());
-        QVERIFY(item("memorySet") != nullptr);
+        QVERIFY(findItem(keys, QStringLiteral("memorySet")) != nullptr);
         // A short click on an empty button does nothing.
         QMetaObject::invokeMethod(mem[4], "pressed");
         QMetaObject::invokeMethod(mem[4], "clicked");
@@ -118,7 +119,7 @@ void TstApp::layoutTwo() {
         const auto centerOf = [](QQuickItem* it) {
             return it->mapToScene(QPointF(it->width() / 2, it->height() / 2)).toPoint();
         };
-        QQuickItem* clear = item("memoryClear");
+        QQuickItem* clear = findItem(keys, QStringLiteral("memoryClear")); // not the one of the left column
         QVERIFY(clear != nullptr);
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, centerOf(clear));
         QTRY_VERIFY(keys->property("clearArmed").toBool());
@@ -399,8 +400,9 @@ void TstApp::layoutTwo() {
         }
         // In a wide window (2000 px) they used to stretch to a third of the row each.
         const QSize keep = window->size();
-        window->resize(1900, keep.height());
-        QTRY_COMPARE(window->width(), 1900);
+        const int wide = 1900 + window->property("memoryColumnWidth").toInt(); // beside the memory column
+        window->resize(wide, keep.height());
+        QTRY_COMPARE(window->width(), wide);
         QTRY_VERIFY(tune->width() > 1500);
         QTest::qWait(300);
         qInfo() << "tune buttons wide" << widthOf("tuneSineButton") << "area" << tune->width();
@@ -414,11 +416,12 @@ void TstApp::layoutTwo() {
     // bar.
     {
         const QSize keep = window->size();
-        window->resize(1260, 1000);
+        const int narrow = 1260 + window->property("memoryColumnWidth").toInt(); // beside the memory column
+        window->resize(narrow, 1000);
         QQuickItem* dv = findItem(item("area1_detail"), QStringLiteral("detailView"));
         QVERIFY(dv != nullptr);
         // Only check once the window has the new width and is laid out again.
-        QTRY_COMPARE(window->width(), 1260);
+        QTRY_COMPARE(window->width(), narrow);
         QTRY_VERIFY(dv->width() < 1000);
         QTest::qWait(300);
         const auto rect = [&](const char* name) {
@@ -682,10 +685,13 @@ void TstApp::manualShots() {
                                  5000);
         column->setProperty("held", 1); // the second one heard, as after a click: its title shows the note
         QTest::qWait(25000); // fill the waterfalls (5 rows a second)
-        shootItem(column, QStringLiteral("memory_rx"), column->height() / 2.0);
+        // Down to the end of the two windows: the header, the windows and their buttons.
+        auto* box = column->findChild<QQuickItem*>(QStringLiteral("memoryRxWindows"));
+        QVERIFY(box);
+        shootItem(column, QStringLiteral("memory_rx"), box->mapToItem(column, QPointF(0, box->height())).y());
         column->setProperty("held", -1);
         QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
-        QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(column->findChild<QQuickItem*>(QStringLiteral("memoryRxHint"))->isVisible(), 3000);
     }
     // The side bar down to below PTT, without the area buttons below it (separate image in
     // 4.4).

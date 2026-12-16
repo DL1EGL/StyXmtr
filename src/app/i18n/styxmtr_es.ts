@@ -766,16 +766,6 @@
         <translation>rechazado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1198" />
-        <source>Memory-Fenster einklappen</source>
-        <translation>Plegar las ventanas Memory</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="1199" />
-        <source>Memory-Fenster ausklappen</source>
-        <translation>Desplegar las ventanas Memory</translation>
-    </message>
-    <message>
         <location filename="../qml/Main.qml" line="1220" />
         <source>Bedienspalte einklappen</source>
         <translation>Plegar la columna de mando</translation>
@@ -843,7 +833,7 @@
         <translation>Actualización disponible (clic)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1151" />
+        <location filename="../qml/Main.qml" line="1152" />
         <source>Wasserfall</source>
         <translation>Cascada</translation>
     </message>
@@ -984,6 +974,16 @@
         <translation>Corrección desactivada</translation>
     </message>
     <message>
+        <location filename="../qml/Main.qml" line="1198" />
+        <source>Memory-Spalte einklappen</source>
+        <translation>Plegar la columna Memory</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="1199" />
+        <source>Memory-Spalte ausklappen</source>
+        <translation>Desplegar la columna Memory</translation>
+    </message>
+    <message>
         <location filename="../qml/Main.qml" line="1610" />
         <source>Senden gesperrt</source>
         <translation>Transmisión bloqueada</translation>
@@ -1059,17 +1059,17 @@ Micrófono: %2</translation>
 <context>
     <name>MemoryKeys</name>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="123" />
+        <location filename="../qml/MemoryKeys.qml" line="136" />
         <source>Kurz + Speichertaste: einzeln löschen. Lang: alle löschen</source>
         <translation>Corto + tecla de memoria: borrar una. Largo: borrar todas</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="171" />
+        <location filename="../qml/MemoryKeys.qml" line="202" />
         <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR)</source>
         <translation>Mantener pulsado = guardar (frecuencia, modo, filtro, NR)</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="172" />
+        <location filename="../qml/MemoryKeys.qml" line="203" />
         <source>Rechtsklick: Memory öffnen/schließen</source>
         <translation>Clic derecho: abrir/cerrar ventana Memory</translation>
     </message>
@@ -1077,54 +1077,74 @@ Micrófono: %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="177" />
+        <location filename="../qml/MemoryRxColumn.qml" line="205" />
         <source>Nicht verbunden</source>
         <translation>No conectado</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="179" />
+        <location filename="../qml/MemoryRxColumn.qml" line="207" />
         <source>Der Dienst kennt keine Memory-Fenster</source>
         <translation>El servicio no admite ventanas Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="182" />
+        <location filename="../qml/MemoryRxColumn.qml" line="210" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Fuera del rango de recepción</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="183" />
+        <location filename="../qml/MemoryRxColumn.qml" line="211" />
         <source>Ruht beim Senden</source>
         <translation>En pausa al transmitir</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="184" />
+        <location filename="../qml/MemoryRxColumn.qml" line="212" />
         <source>WFM gibt es im Memory-Fenster nicht</source>
         <translation>WFM no está disponible en la ventana Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="185" />
+        <location filename="../qml/MemoryRxColumn.qml" line="213" />
         <source>Wartet auf den Empfang …</source>
         <translation>Esperando la recepción …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="255" />
-        <source>Klick: Speicher → VFO</source>
-        <translation>Clic: memoria → VFO</translation>
+        <location filename="../qml/MemoryRxColumn.qml" line="232" />
+        <source>Memory-Receiver</source>
+        <translation>Receptores Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="275" />
+        <location filename="../qml/MemoryRxColumn.qml" line="244" />
+        <source>Rechtsklick auf eine Memory-Taste öffnet ein Fenster</source>
+        <translation>Un clic derecho en una tecla Memory abre una ventana</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="384" />
+        <source>Speicher auf den VFO übernehmen</source>
+        <translation>Pasar la memoria al VFO</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="396" />
+        <source>VFO in diesen Speicher schreiben (Frequenz, Modus, Filter, NR)</source>
+        <translation>Escribir el VFO en esta memoria (frecuencia, modo, filtro, NR)</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="412" />
+        <source>Ton wieder freigeben</source>
+        <translation>Liberar el audio de nuevo</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="412" />
+        <source>Ton dieses Fensters halten</source>
+        <translation>Mantener el audio de esta ventana</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="440" />
+        <source>Memory</source>
+        <translation>Memory</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="327" />
         <source>Memory-Fenster schließen</source>
         <translation>Cerrar ventana Memory</translation>
-    </message>
-    <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="289" />
-        <source>Klick gibt den Ton wieder frei</source>
-        <translation>Un clic vuelve a liberar el audio</translation>
-    </message>
-    <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="290" />
-        <source>Klick hält den Ton dieses Fensters</source>
-        <translation>Un clic mantiene el audio de esta ventana</translation>
     </message>
 </context>
 <context>

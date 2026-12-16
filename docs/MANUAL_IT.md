@@ -291,7 +291,8 @@ quale pulsante apre quale sezione.
 
 Se la finestra diventa stretta, la grande frequenza si sposta sopra i
 comandi della cascata. Così tutto entra anche in uno schermo largo 1280
-pixel.
+pixel, se chiude la colonna Memory sul bordo sinistro. Aperta, StyXmtr
+richiede poco meno di 1600 pixel.
 
 ### 4.2 Strumenti
 
@@ -839,13 +840,15 @@ memorie. Con **+** e
 
 #### Finestre Memory
 
-Una finestra Memory Le permette di tenere d'occhio e d'orecchio una frequenza memorizzata mentre il VFO è altrove. Faccia clic con il tasto destro su un tasto memoria occupato o sul suo indicatore «M1», «M2» e così via sopra la cascata. Sul bordo sinistro della finestra principale si apre una colonna con una finestra per quella memoria. Un secondo clic destro la richiude, così come la **×** in alto a destra nella finestra.
+Una finestra Memory Le permette di tenere d'occhio e d'orecchio una frequenza memorizzata mentre il VFO è altrove. Faccia clic con il tasto destro su un tasto memoria occupato o sul suo indicatore «M1», «M2» e così via sopra la cascata. La finestra di quella memoria compare nella colonna sul bordo sinistro della finestra principale, nella sua parte superiore «Memory-Receiver». Un secondo clic destro la richiude, così come la **×** in alto a destra nella finestra.
 
 ![Due finestre Memory: M1 sul faro CW inferiore, M2 sul faro centrale. In questo momento si sente M2, per questo il titolo mostra un altoparlante verde.](images/it/memory_rx.png)
 
-Ogni finestra mostra spettro e cascata ±3 kHz attorno alla frequenza memorizzata, come la metà sinistra della sezione Dettaglio, con il filtro e l'S-meter. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge. Fino a otto finestre stanno una sotto l'altra, ognuna alta 150 pixel. Se la colonna non basta, diventano tutte più basse in egual misura. Se ne apre una nona, questa sostituisce la finestra aperta da più tempo. Un clic sul titolo sintonizza il VFO sulla memoria, proprio come un clic sul tasto. Se Le serve spazio, chiuda la colonna con il pulsante **<** a sinistra sopra il Bandscope. I ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** la riapre, così come con ogni clic destro che apre una finestra.
+Ogni finestra mostra spettro e cascata ±3 kHz attorno alla frequenza memorizzata, come la metà sinistra della sezione Dettaglio, con il filtro e l'S-meter. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge. Fino a otto finestre stanno una sotto l'altra, ognuna alta 150 pixel. Se la colonna non basta, diventano tutte più basse in egual misura. Se ne apre una nona, questa sostituisce la finestra aperta da più tempo. Sotto ogni finestra ci sono tre pulsanti. **M > VFO** sintonizza il VFO sulla memoria, proprio come un clic sul tasto memoria. **VFO > M** fa il contrario: scrive frequenza, modo, filtro e NR del VFO in questa memoria, e la finestra segue. **AF** mantiene l'audio della finestra, ne parliamo in «Ascoltare». Se Le serve spazio, chiuda la colonna con il pulsante **<** a sinistra sopra il Bandscope. I ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** la riapre, così come con ogni clic destro che apre una finestra.
 
-**Ascoltare:** Finché il puntatore resta su una finestra, sente il suo ricevitore al posto della ricezione principale, e all'inizio del titolo, prima del numero di memoria, compare un altoparlante verde. Se sposta il mouse, torna la ricezione principale. Un clic sullo spettro mantiene l'audio anche quando il mouse si sposta. Un secondo clic lo rilascia. Su uno schermo touch basta toccare lo spettro. Volume e AF Mute valgono come per la ricezione principale.
+La colonna ha due parti, e un clic su un'intestazione chiude o apre solo quella parte: in alto «Memory-Receiver» con le finestre, sotto «Memory» con gli stessi tasti memoria della sezione Memory. Lì **Set** e **Clr** stanno affiancati, sotto **+** e **−**, poi i tasti M1, M2 e così via uno sotto l'altro. Funzionano esattamente come nella sezione Memory, con pressione breve e lunga, e sono le stesse memorie. Con molti tasti l'elenco scorre. Se chiude «Memory-Receiver», i ricevitori continuano a funzionare e Lei sente la ricezione principale. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
+
+**Ascoltare:** Finché il puntatore resta su una finestra, sente il suo ricevitore al posto della ricezione principale, e all'inizio del titolo, prima del numero di memoria, compare un altoparlante verde. Se sposta il mouse, torna la ricezione principale. Con **AF** sotto la finestra mantiene l'audio anche quando il mouse si sposta. Un secondo clic su **AF** lo rilascia, e **AF** su un'altra finestra subentra. Su uno schermo touch basta toccare **AF**. Volume e AF Mute valgono come per la ricezione principale.
 
 Nei modi dati (USB-D, LSB-D, CW-D, CW-R-D) sente sempre la ricezione principale. Così WSJT-X non riceve mai l'audio sbagliato. Anche Recording e Transcription prendono sempre la ricezione principale.
 
