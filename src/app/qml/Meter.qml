@@ -55,8 +55,11 @@ RowLayout {
         peakHold: root.peakHold
         inertia: root.inertia
     }
-    HoverHandler { id: meterHover }
-    ToolTip.visible: root.tip !== "" && meterHover.hovered
+    // A HoverHandler reports hover even on a disabled item. The hidden RX or TX group
+    // (Instruments.qml, switching) lies over the shown one with enabled false: without
+    // this, its tips would appear over the meters that are shown.
+    HoverHandler { id: meterHover; enabled: root.enabled }
+    ToolTip.visible: root.tip !== "" && root.enabled && meterHover.hovered
     ToolTip.delay: 600
     ToolTip.text: root.tip
     // The widest contents determine the columns, not fixed pixels (Mac font).

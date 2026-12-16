@@ -2283,6 +2283,27 @@ void TstApp::mainWindowInstrumentGroups() {
     QCOMPARE(rx->opacity(), 1.0);
     QCOMPARE(tx->opacity(), 0.0);
     QVERIFY(!nameShown("groupNameRx"));
+    // The hidden TX group lies over RX: the pointer on AF hovers AF, not the MIC under it,
+    // so the tip is the one of the meter shown.
+    {
+        const auto hover = [&](const char* name) -> QObject* {
+            auto* meter = findItem(window->contentItem(), QString::fromLatin1(name));
+            for (QObject* child : meter ? meter->children() : QObjectList{}) {
+                if (QByteArray(child->metaObject()->className()).startsWith("QQuickHoverHandler")) {
+                    return child;
+                }
+            }
+            return nullptr;
+        };
+        auto* af = findItem(window->contentItem(), QStringLiteral("afMeter"));
+        QObject* afHover = hover("afMeter");
+        QObject* micHover = hover("micMeter");
+        QVERIFY(af && afHover && micHover);
+        QTest::mouseMove(window, af->mapToScene(QPointF(af->width() / 2, af->height() / 2)).toPoint());
+        QTRY_VERIFY(afHover->property("hovered").toBool());
+        QVERIFY(!micHover->property("hovered").toBool());
+        QVERIFY(!micHover->property("enabled").toBool());
+    }
     // Names and switching together (since 12 Dec 2026): the shown group keeps its name,
     // Status too; before, switching hid the names.
     store->setProperty("instrumentNames", true);
