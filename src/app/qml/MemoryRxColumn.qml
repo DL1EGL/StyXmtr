@@ -6,7 +6,7 @@
 // switches the receiver on and off, a long press empties it), a line with
 // frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
 // left half of the detail view, only while it is on) and the row
-// "MR > VFO | VFO > MR | speaker". VFO > MR stores the VFO in the receiver and switches
+// "VFO > MR | speaker | MR > VFO". VFO > MR stores the VFO in the receiver and switches
 // it on; the speaker button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
 // slot = MR number - 1). The list scrolls when it does not fit.
@@ -350,22 +350,11 @@ ColumnLayout {
                             text: win.note
                         }
                     }
-                    // MR > VFO | VFO > MR | speaker, three of equal width like the pairs of the sidebar.
+                    // VFO > MR | speaker | MR > VFO, three of equal width like the pairs of the
+                    // sidebar (order requested by the author, 16 Dec 2026).
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 6
-                        Button {
-                            objectName: "memoryRxRecall"
-                            text: "MR > VFO"
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            enabled: root.radio.connected && !!win.receiver
-                            focusPolicy: Qt.NoFocus
-                            onClicked: root.recall(win.receiver)
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")
-                        }
                         Button {
                             objectName: "memoryRxStore"
                             text: "VFO > MR"
@@ -402,6 +391,18 @@ ColumnLayout {
                             ToolTip.visible: hovered
                             ToolTip.delay: 600
                             ToolTip.text: checked ? qsTr("Ton wieder freigeben") : qsTr("Ton dieses Empfängers halten")
+                        }
+                        Button {
+                            objectName: "memoryRxRecall"
+                            text: "MR > VFO"
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            enabled: root.radio.connected && !!win.receiver
+                            focusPolicy: Qt.NoFocus
+                            onClicked: root.recall(win.receiver)
+                            ToolTip.visible: hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")
                         }
                     }
                     // Between the receivers the line of the sections, 2 above and 6 below.

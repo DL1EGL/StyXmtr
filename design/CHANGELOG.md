@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Reihenfolge der Tasten unter den Memory-Receivern
+
+- **Was**: Die Reihe unter jedem Memory-Receiver lautet jetzt „VFO > MR | Lautsprecher | MR > VFO“, vorher „MR > VFO | VFO > MR | Lautsprecher“. Breiten und Abstände bleiben. DESIGN.md K24, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers.
+
 ## 16.12.2026: Lautsprechertaste statt AF bei den Memory-Receivern
 
 - **Was**: Die dritte Taste unter jedem Memory-Receiver zeigt nur noch das Lautsprechersymbol (16 × 16, `display: IconOnly`), ohne den Text „AF“. Grün, solange der Empfänger zu hören ist, sonst in der Tastentextfarbe; Tooltip und Verhalten bleiben. DESIGN.md 3.10, K24, 6.3, 6.8, die sechs Handbücher.

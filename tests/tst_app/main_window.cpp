@@ -964,6 +964,14 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTRY_VERIFY_WITH_TIMEOUT(
         !slot(0).value(QStringLiteral("view")).toMap().value(QStringLiteral("if_points")).toByteArray().isEmpty(),
         5000);
+    // VFO > MR at the left, the speaker in the middle, MR > VFO at the right.
+    {
+        const auto left = [&](const char* name) {
+            return findItem(windows.at(0), QString::fromLatin1(name))->mapToItem(windows.at(0), QPointF(0, 0)).x();
+        };
+        QVERIFY(left("memoryRxStore") < left("memoryRxAf"));
+        QVERIFY(left("memoryRxAf") < left("memoryRxRecall"));
+    }
     QQuickItem* info = findItem(windows.at(0), QStringLiteral("memoryRxInfo"));
     QVERIFY(info && info->isVisible());
     QVERIFY(info->property("text").toString().contains(QStringLiteral("MHz")));
