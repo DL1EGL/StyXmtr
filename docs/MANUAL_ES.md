@@ -1712,6 +1712,36 @@ altavoz» e «igual que el micrófono», CW-D usa altavoz y micrófono.
 Por rigctld, StyXmtr informa CW-D como `CW` y CW-R-D como `CWR`. Si un programa
 cambia a `CW` por rigctld, StyXmtr pasa al CW normal.
 
+### 9.7 Libro de guardia con Log4OM
+
+StyXmtr no lleva libro de guardia. De eso se encarga un programa de registro
+como Log4OM 2. Lee la frecuencia y el modo por la misma salida rigctld que
+WSJT-X. Cada QSO que anote en Log4OM recibe así la frecuencia, la banda y el
+modo de StyXmtr, sin teclear nada.
+
+En StyXmtr active la salida rigctld en *Ajustes > Interfaces* (apartado 9.1).
+En Log4OM proceda así:
+
+1. Abra *Settings > Program configuration > CAT Interface*.
+2. Elija **Hamlib** como interfaz y marque **Auto start CAT**.
+3. Guarde con *Save and apply*.
+4. Abra *Connect > CAT > Show CAT interface*. Elija **NET rigctl** como
+   equipo, introduzca `127.0.0.1:4532` como dirección y conecte.
+
+Si abajo en Log4OM se enciende la luz verde de CAT y arriba aparece la
+frecuencia de StyXmtr, la conexión funciona. Gire el VFO en StyXmtr y Log4OM
+le sigue.
+
+Log4OM y WSJT-X pueden usar la salida rigctld a la vez. StyXmtr atiende a cada
+programa por su propia conexión.
+
+Conviene saber dos cosas. La salida solo escucha en este ordenador, así que
+Log4OM tiene que funcionar en el mismo PC que StyXmtr. Además, Log4OM puede
+arrancar su propio rigctld para Hamlib. Si este ya ocupa el puerto 4532,
+StyXmtr indica que el puerto está ocupado, o Log4OM no encuentra ningún
+equipo. En ese caso arranque StyXmtr con `--rigctld-port 4533` e introduzca
+`127.0.0.1:4533` en Log4OM.
+
 
 ## 10. Ajustes
 
