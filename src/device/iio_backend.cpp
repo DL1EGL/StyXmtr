@@ -901,6 +901,11 @@ void IioBackend::startTx(const StreamPlan& plan) {
         throw DeviceError("TX" + std::to_string(2 - txPort_) + " laesst sich nicht auf " + fixed(kTxClosedDb, 2) +
                           " dB setzen - Senden gesperrt");
     }
+    // After every rate and FIR change of this start: do the samples reach the
+    // chosen transmitter? Uses the RX buffer, which nobody reads yet.
+    if (plan.checkTxSlot && rxBuffer_ != nullptr) {
+        checkTxSlot(plan.sampleRateHz);
+    }
     void* dev = device(kTxDev);
     selectTxChannels(plan.txPort);
     if (plan.kernelBuffers > 0) {

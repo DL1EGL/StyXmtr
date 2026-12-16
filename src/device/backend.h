@@ -30,6 +30,7 @@ inline constexpr double kTxFullScale = 32767.0;
 inline constexpr double kLateFactor = 1.8;
 // The maximum attenuation of the AD9361 transmitter: as far closed as possible.
 inline constexpr double kTxClosedDb = -89.75;
+inline constexpr int kTxSlotAttempts = 4;
 
 // Minimum gap between two refills over the network. If the next request
 // comes immediately after the last acknowledgement, the Pluto in the case
@@ -69,7 +70,27 @@ struct StreamPlan {
     int rxPort = 0;
     // Transmit channel: 0 = TX1, 1 = TX2 (also only with 2r2t). TX only.
     int txPort = 0;
+    // TX only: before the TX buffer is created, check with the digital loopback
+    // that the samples reach the chosen transmitter (Backend::checkTxSlot). Only
+    // when opening: the RX buffer must exist and nobody else may read it yet.
+    bool checkTxSlot = false;
     double secondsPerBuffer() const { return double(bufferSamples) / sampleRateHz; }
+};
+
+// Result of Backend::checkTxSlot.
+struct TxSlotCheck {
+    enum class Outcome {
+        NotNeeded,    // no second transmitter: only one slot, nothing to swap
+        Right,        // the samples reached the chosen transmitter at once
+        Repaired,     // they went to the other one; rewriting the rate fixed it
+        StillSwapped, // still the other one after every attempt
+        Unclear,      // neither the test tone nor silence came back
+        Failed,       // the check itself could not run
+    };
+    Outcome outcome = Outcome::NotNeeded;
+    int attempts = 0;
+    double loopbackDbfs = -300.0; // what came back on the last attempt
+    std::string note;
 };
 
 struct StreamStats {
@@ -156,6 +177,15 @@ public:
     // at -10 dB on the same TX LO (read from the device). Without a second
     // transmitter nothing happens. false if it exists but could not be closed.
     bool holdOtherTxClosed();
+    // With 2r2t firmware the FPGA sometimes hands the TX samples to the other
+    // transmitter's slot after rate or FIR changes, so the chosen one stays
+    // silent although everything reads right (Pluto .141, 16.12.2026: 61 of 80
+    // replayed starts; only writing the rate again repaired it). Checks with the
+    // AD9361 digital loopback while the transmitter is closed and its LO off,
+    // and rewrites the rate until the samples come back on the right slot, at
+    // most kTxSlotAttempts times. Reads three blocks through readRx: call it
+    // only while nobody else reads RX. Logs its result in one line.
+    TxSlotCheck checkTxSlot(double rateHz);
     double rfTemperatureC();
     double fpgaTemperatureC();
     std::optional<bool> externalReference();

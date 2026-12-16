@@ -438,7 +438,10 @@ void PlutoRig::open() {
         }
         backend_->startRx(rx);
         if (allowTx_) {
-            backend_->startTx(tx);
+            // Only here, before the threads run: the slot check reads RX itself.
+            device::StreamPlan first = tx;
+            first.checkTxSlot = true;
+            backend_->startTx(first);
         }
     } catch (const std::exception& error) {
         replaceGuard(nullptr);

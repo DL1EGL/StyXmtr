@@ -157,6 +157,151 @@ void Backend::switchRxPort(int port) {
     }
 }
 
+namespace {
+// DDS tones of the TX core: altvoltage0..3 belong to TX1 (I F1, I F2, Q F1,
+// Q F2), altvoltage4..7 to TX2.
+std::string ddsTone(int index) {
+    return "altvoltage" + std::to_string(index);
+}
+
+std::string slotName(int port) {
+    return "TX" + std::to_string(port + 1);
+}
+} // namespace
+
+TxSlotCheck Backend::checkTxSlot(double rateHz) {
+    TxSlotCheck result;
+    if (!hasTx2()) {
+        return result;
+    }
+    const std::string tx = slotName(txPort_);
+    const std::string other = slotName(1 - txPort_);
+    const int toneI = 4 * txPort_;
+    const int toneQ = toneI + 2;
+    // What is changed, as it was; restored whatever happens.
+    std::optional<double> gainBefore;
+    std::optional<bool> loDownBefore;
+    std::vector<std::pair<std::string, std::string>> ddsBefore; // attribute|channel -> value
+    auto remember = [&](const std::string& attr, const std::string& channel) {
+        ddsBefore.emplace_back(attr + "|" + channel, readAttr(kTxDev, attr, channel, true));
+    };
+    try {
+        gainBefore = txHardwaregainDb();
+        loDownBefore = txLoPowerdown();
+        for (int i = 0; i < 8; ++i) {
+            remember("scale", ddsTone(i));
+        }
+        for (int i : {toneI, toneQ}) {
+            remember("frequency", ddsTone(i));
+            remember("phase", ddsTone(i));
+        }
+        remember("raw", ddsTone(0));
+
+        // Nothing leaves the antenna: the loopback is digital, before the DAC.
+        setTxHardwaregainDb(kTxClosedDb);
+        setTxLoPowerdown(true);
+        // In the loopback, slot n of TX comes back as slot n of RX. RX reads
+        // its own slot: the tone belongs there only if both ports are equal.
+        const bool toneExpected = rxPort_ == txPort_;
+        const std::string toneHz = std::to_string(std::llround(rateHz / 8.0));
+        for (int attempt = 1; attempt <= kTxSlotAttempts; ++attempt) {
+            result.attempts = attempt;
+            if (attempt > 1) {
+                setSampleRateHz(rateHz, false);
+            }
+            // The DDS counts in steps of the rate: set the tone after every rate write.
+            for (int i = 0; i < 8; ++i) {
+                writeAttr(kTxDev, "scale", "0", ddsTone(i), true);
+            }
+            writeAttr(kTxDev, "frequency", toneHz, ddsTone(toneI), true);
+            writeAttr(kTxDev, "frequency", toneHz, ddsTone(toneQ), true);
+            writeAttr(kTxDev, "phase", "90000", ddsTone(toneI), true);
+            writeAttr(kTxDev, "phase", "0", ddsTone(toneQ), true);
+            writeAttr(kTxDev, "raw", "1", ddsTone(0), true);
+            writeAttr(kTxDev, "scale", "0.5", ddsTone(toneI), true);
+            writeAttr(kTxDev, "scale", "0.5", ddsTone(toneQ), true);
+            writeDebugAttr(kPhy, "loopback", "1");
+            Samples block;
+            for (int i = 0; i < 3; ++i) { // the first blocks may still predate the loopback
+                block = readRx();
+            }
+            writeDebugAttr(kPhy, "loopback", "0");
+            double power = 0.0;
+            for (const auto& v : block) {
+                power += std::norm(v);
+            }
+            power = block.empty() ? 0.0 : power / double(block.size());
+            result.loopbackDbfs = 10.0 * std::log10(power + 1e-30);
+            const bool tone = result.loopbackDbfs > -30.0;
+            const bool silence = result.loopbackDbfs < -80.0;
+            if (!tone && !silence) {
+                result.outcome = TxSlotCheck::Outcome::Unclear;
+                break;
+            }
+            if (tone == toneExpected) {
+                result.outcome = attempt == 1 ? TxSlotCheck::Outcome::Right : TxSlotCheck::Outcome::Repaired;
+                break;
+            }
+            result.outcome = TxSlotCheck::Outcome::StillSwapped;
+        }
+    } catch (const DeviceError& error) {
+        result.outcome = TxSlotCheck::Outcome::Failed;
+        result.note = error.what();
+    }
+    // Put everything back, each step on its own: one refusal does not keep the rest.
+    auto attempt = [&](const auto& step) {
+        try {
+            step();
+        } catch (const DeviceError& error) {
+            if (result.note.empty()) {
+                result.note = std::string("Rückstellung: ") + error.what();
+            }
+        }
+    };
+    attempt([&] { writeDebugAttr(kPhy, "loopback", "0"); });
+    for (const auto& [where, value] : ddsBefore) {
+        const auto bar = where.find('|');
+        attempt([&] { writeAttr(kTxDev, where.substr(0, bar), value, where.substr(bar + 1), true); });
+    }
+    if (loDownBefore) {
+        attempt([&] { setTxLoPowerdown(*loDownBefore); });
+    }
+    if (gainBefore) {
+        attempt([&] { setTxHardwaregainDb(*gainBefore); });
+    }
+
+    const std::string head = "Kanalprüfung " + tx + " (2r2t): ";
+    const std::string back = "Rückschleife " + fixed(result.loopbackDbfs, 1) + " dBFS";
+    switch (result.outcome) {
+    case TxSlotCheck::Outcome::NotNeeded:
+        break;
+    case TxSlotCheck::Outcome::Right:
+        log::info(log::kRig, head + "Die Sendedaten kommen bei " + tx + " an (" + back + ")");
+        break;
+    case TxSlotCheck::Outcome::Repaired:
+        log::warning(log::kRig, head + "Die Sendedaten lagen auf " + other +
+                                    " (Schnittstelle zum FPGA vertauscht). Rate neu geschrieben, nach " +
+                                    std::to_string(result.attempts) + " Versuchen richtig (" + back + ")");
+        break;
+    case TxSlotCheck::Outcome::StillSwapped:
+        log::error(log::kRig, head + "Die Sendedaten liegen auch nach " + std::to_string(result.attempts) +
+                                  " Versuchen auf " + other + ". " + tx +
+                                  " bleibt so stumm. Bitte neu verbinden (" + back + ")");
+        break;
+    case TxSlotCheck::Outcome::Unclear:
+        log::warning(log::kRig, head + "Die Rückschleife zeigt weder den Prüfton noch Stille, ohne Urteil (" +
+                                    back + ")");
+        break;
+    case TxSlotCheck::Outcome::Failed:
+        log::warning(log::kRig, head + "nicht möglich: " + result.note);
+        break;
+    }
+    if (result.outcome != TxSlotCheck::Outcome::Failed && !result.note.empty()) {
+        log::warning(log::kRig, head + result.note);
+    }
+    return result;
+}
+
 double Backend::txHardwaregainDb() {
     return readFloat(kPhy, "hardwaregain", txGainChannel(), true);
 }

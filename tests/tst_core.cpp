@@ -55,6 +55,46 @@ public:
     }
 };
 
+// 2r2t firmware whose FPGA hands the TX samples to the other slot, as
+// measured on Pluto .141: swapped until the rate has been written `healAfter`
+// times. In the digital loopback RX sees the DDS tone of the TX slot with its
+// own number, or of the other one while swapped.
+class SwappedSlots : public testing::MemoryBackend {
+public:
+    explicit SwappedSlots(int healAfter) : healAfter_(healAfter) {
+        enableTx2();
+        for (int i = 0; i < 8; ++i) {
+            const std::string ch = "altvoltage" + std::to_string(i);
+            set(device::kTxDev, "scale", ch, true, "0.000000");
+            set(device::kTxDev, "frequency", ch, true, "9279985");
+            set(device::kTxDev, "phase", ch, true, i % 4 < 2 ? "90000" : "0");
+            set(device::kTxDev, "raw", ch, true, "1");
+        }
+        debug["loopback"] = "0";
+    }
+    void writeAttr(const std::string& dev, const std::string& attr, const std::string& value, const std::string& ch,
+                   bool out) override {
+        if (dev == device::kPhy && attr == "sampling_frequency") {
+            ++rateWrites;
+        }
+        testing::MemoryBackend::writeAttr(dev, attr, value, ch, out);
+    }
+    device::Samples readRx() override {
+        if (debug["loopback"] != "1") {
+            return device::Samples(4096);
+        }
+        const bool swapped = rateWrites < healAfter_;
+        const int slot = swapped ? 1 - rxPort_ : rxPort_;
+        const double scale =
+            numtext::parseDouble(attrs[key(device::kTxDev, "scale", "altvoltage" + std::to_string(4 * slot), true)]);
+        return device::Samples(4096, {static_cast<float>(scale), 0.0f});
+    }
+    int rateWrites = 0;
+
+private:
+    int healAfter_;
+};
+
 // PTT via GPO1 of the Pluto (visible in MemoryBackend as gpoLevels).
 Value gpoConfig() {
     Value data = Value::map();
@@ -676,6 +716,77 @@ private Q_SLOTS:
         QVERIFY(backend.holdOtherTxClosed());
         testing::MemoryBackend single;
         QVERIFY(single.holdOtherTxClosed()); // no TX2: nothing to do
+    }
+
+    // Measured 16.12.2026 on Pluto .141 (2r2t): after rate and FIR changes the
+    // TX samples sometimes land on the other transmitter; only writing the rate
+    // again repairs it. The slot check finds it with the loopback and repairs it,
+    // closed and with the LO off, and puts everything back.
+    void kanalpruefung_findet_vertauschte_sendedaten() {
+        using Outcome = device::TxSlotCheck::Outcome;
+        const double rate = 3'072'000.0;
+        auto prepared = [](SwappedSlots& backend) {
+            backend.set(device::kPhy, "hardwaregain", "voltage0", true, "-40.000000 dB");
+            backend.set(device::kTxDev, "scale", "altvoltage4", true, "0.250000");
+        };
+        {
+            SwappedSlots backend(0);
+            prepared(backend);
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::Right));
+            QCOMPARE(result.attempts, 1);
+            QCOMPARE(backend.rateWrites, 0); // nothing to repair, rate untouched
+            QVERIFY(result.loopbackDbfs > -30.0);
+            // Everything as before: loopback off, DDS, LO, power.
+            QCOMPARE(backend.debug["loopback"], std::string("0"));
+            QCOMPARE(backend.readAttr(device::kTxDev, "scale", "altvoltage0", true), std::string("0.000000"));
+            QCOMPARE(backend.readAttr(device::kTxDev, "scale", "altvoltage4", true), std::string("0.250000"));
+            QCOMPARE(backend.readAttr(device::kTxDev, "frequency", "altvoltage0", true), std::string("9279985"));
+            QCOMPARE(backend.readAttr(device::kPhy, "powerdown", "altvoltage1", true), std::string("0"));
+            QCOMPARE(backend.txGain(), -40.0);
+            // During the check nothing could leave the antenna.
+            bool closed = false;
+            bool loOff = false;
+            for (const std::string& w : backend.writes) {
+                closed = closed || w == "ad9361-phy|voltage0|out|hardwaregain=-89.75";
+                loOff = loOff || w == "ad9361-phy|altvoltage1|out|powerdown=1";
+            }
+            QVERIFY(closed);
+            QVERIFY(loOff);
+        }
+        {
+            SwappedSlots backend(2);
+            prepared(backend);
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::Repaired));
+            QCOMPARE(result.attempts, 3);
+            QCOMPARE(backend.rateWrites, 2);
+            QCOMPARE(backend.debug["loopback"], std::string("0"));
+        }
+        {
+            SwappedSlots backend(99);
+            prepared(backend);
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::StillSwapped));
+            QCOMPARE(result.attempts, device::kTxSlotAttempts);
+            QCOMPARE(backend.txGain(), -40.0);
+        }
+        {
+            // Receiving on RX2, transmitting on TX1: in the loopback RX2 must stay silent.
+            SwappedSlots right(0);
+            right.enableRx2();
+            right.switchRxPort(1);
+            QCOMPARE(int(right.checkTxSlot(rate).outcome), int(Outcome::Right));
+            SwappedSlots swapped(1);
+            swapped.enableRx2();
+            swapped.switchRxPort(1);
+            QCOMPARE(int(swapped.checkTxSlot(rate).outcome), int(Outcome::Repaired));
+        }
+        {
+            testing::MemoryBackend single; // 1r1t: only one slot
+            QCOMPARE(int(single.checkTxSlot(rate).outcome), int(Outcome::NotNeeded));
+            QVERIFY(single.writes.empty());
+        }
     }
 
     void fremder_fir_wird_bei_hoher_rate_ausgeschaltet() {
