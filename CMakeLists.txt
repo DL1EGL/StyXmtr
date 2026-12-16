@@ -234,6 +234,7 @@ add_library(styxmtr_rig STATIC
     src/rig/pluto_rig_tx.cpp
     src/rig/pluto_rig_txcal.cpp
     src/rig/pluto_rig_qtoc.cpp
+    src/rig/aux_receivers.cpp
     src/txcal/safety.cpp
     src/txcal/session.cpp
     src/rig/pluto_rig_band.cpp

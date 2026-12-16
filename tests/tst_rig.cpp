@@ -441,6 +441,20 @@ std::vector<double> listen(rig::Audio& audio, double seconds) {
     return samplesOf(pcm);
 }
 
+// One slot of aux_status, and what an auxiliary receiver delivers in `seconds` (48 kHz).
+Value auxSlot(rig::Rig& r, int slot) {
+    return call(r, "aux_status").items().at(std::size_t(slot));
+}
+
+std::vector<double> auxListen(rig::Rig& r, int slot, double seconds) {
+    std::string pcm;
+    const auto until = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
+    while (std::chrono::steady_clock::now() < until) {
+        pcm += call(r, "aux_read_audio", {Value::integer(slot), Value::number(0.2)}).asString();
+    }
+    return samplesOf(pcm);
+}
+
 } // namespace
 
 class TestRig : public QObject {
@@ -598,6 +612,93 @@ private Q_SLOTS:
         audio->close();
         const Value status = call(*f.rig, "stream_status");
         QVERIFY(status.get("buffers").asInt() > 10);
+    }
+
+    // Auxiliary receivers (memory receive windows): a second carrier 20 kHz up,
+    // heard in slot 0 while the main reception keeps its own tone.
+    void auxReceiverHearsItsOwnFrequency() {
+        const double kAuxDial = kDial + 20'000.0;
+        constexpr double kAuxToneHz = 1500.0;
+        Fixture f;
+        device::SynthSignal other;
+        other.downlinkHz = kAuxDial + kAuxToneHz;
+        other.snrDb = 45.0;
+        f.extra.push_back(other);
+        call(*f.rig, "open");
+        auto audio = f.rig->openAudio(48'000, true);
+        QCOMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("off"));
+        const Value opened = call(*f.rig, "aux_open",
+                                  {Value::integer(0), Value::integer(std::int64_t(kAuxDial)), Value::string("USB")});
+        QCOMPARE(opened.get("open").asBool(), true);
+        QCOMPARE(opened.get("freq_hz").asInt(), std::int64_t(kAuxDial));
+        auxListen(*f.rig, 0, 1.0); // let the AGC settle
+        listen(*audio, 0.1);
+        const std::vector<double> heard = auxListen(*f.rig, 0, 1.0);
+        const std::vector<double> main = listen(*audio, 0.5);
+        QVERIFY2(heard.size() > 36'000 && heard.size() < 60'000, std::to_string(heard.size()).c_str());
+        const std::vector<double> tail(heard.end() - 24'000, heard.end());
+        QCOMPARE(strongestHz(tail, 48'000.0), kAuxToneHz);
+        QVERIFY(rms(tail) > 0.05);
+        QVERIFY2(main.size() > 12'000, std::to_string(main.size()).c_str());
+        const std::vector<double> mainTail(main.end() - 12'000, main.end());
+        QCOMPARE(strongestHz(mainTail, 48'000.0), kToneHz); // the main reception stays where it was
+        const Value slot = auxSlot(*f.rig, 0);
+        QCOMPARE(slot.get("state").asString(), std::string("receiving"));
+        QCOMPARE(slot.get("audio").asBool(), true);
+        QVERIFY(!slot.get("snr_db").isNull());
+        // The IF view around the slot's frequency.
+        Value view;
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (view.isNull() && std::chrono::steady_clock::now() < until) {
+            view = call(*f.rig, "aux_detail", {Value::integer(0), Value::number(6000.0)});
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        QVERIFY(!view.isNull());
+        // Closed: no state, no audio.
+        call(*f.rig, "aux_close", {Value::integer(0)});
+        QCOMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("off"));
+        QVERIFY(call(*f.rig, "aux_read_audio", {Value::integer(0), Value::number(0.3)}).asString().empty());
+        audio->close();
+    }
+
+    void auxReceiverOutsideTheWindowWaits() {
+        Fixture f;
+        call(*f.rig, "open");
+        // 2 MHz above: far beyond the sampled window.
+        call(*f.rig, "aux_open", {Value::integer(1), Value::integer(std::int64_t(kDial + 2e6)), Value::string("USB")});
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (auxSlot(*f.rig, 1).get("state").asString() == "waiting" && std::chrono::steady_clock::now() < until) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        QCOMPARE(auxSlot(*f.rig, 1).get("state").asString(), std::string("out_of_range"));
+        QVERIFY(call(*f.rig, "aux_read_audio", {Value::integer(1), Value::number(0.3)}).asString().empty());
+        QVERIFY(call(*f.rig, "aux_detail", {Value::integer(1)}).isNull());
+    }
+
+    void auxReceiverModesAndSlots() {
+        Fixture f;
+        call(*f.rig, "open");
+        // WFM has no auxiliary receiver, RADE no audio.
+        call(*f.rig, "aux_open", {Value::integer(2), Value::integer(std::int64_t(kDial)), Value::string("WFM")});
+        QCOMPARE(auxSlot(*f.rig, 2).get("state").asString(), std::string("unsupported"));
+        QCOMPARE(auxSlot(*f.rig, 2).get("audio").asBool(), false);
+        call(*f.rig, "aux_open", {Value::integer(3), Value::integer(std::int64_t(kDial)), Value::string("RADE")});
+        QCOMPARE(auxSlot(*f.rig, 3).get("audio").asBool(), false);
+        // Filter and NR as a memory key stores them.
+        const Value cw = call(*f.rig, "aux_open",
+                              {Value::integer(2), Value::integer(std::int64_t(kDial)), Value::string("CW"),
+                               Value::string("fil3"), Value::null(), Value::string("omlsa"), Value::number(30.0)});
+        QCOMPARE(cw.get("mode").asString(), std::string("CW"));
+        // Only slots 0 to 3, only known modes and filters.
+        QVERIFY_THROWS_EXCEPTION(
+            rig::RigException, call(*f.rig, "aux_open", {Value::integer(4), Value::integer(1), Value::string("USB")}));
+        QVERIFY_THROWS_EXCEPTION(
+            rig::RigException, call(*f.rig, "aux_open", {Value::integer(0), Value::integer(1), Value::string("XYZ")}));
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "aux_close", {Value::integer(-1)}));
+        QCOMPARE(call(*f.rig, "aux_status").items().size(), std::size_t(4));
+        // Slots outlive a close of the rig and receive again after opening.
+        call(*f.rig, "close");
+        QCOMPARE(auxSlot(*f.rig, 3).get("open").asBool(), true);
     }
 
     void sweepShowsTheCarrierWhereItIs() {

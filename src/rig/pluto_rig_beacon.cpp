@@ -94,12 +94,13 @@ void PlutoRig::buildBeacon() {
     // As long as the loop is locked, the chain tunes after it.
     // On a direct band it rests together with the measurement; the check for the
     // band is therefore in the query, not here.
-    chain_->setPllSource([this, tracker = tracker_]() -> std::shared_ptr<const std::vector<std::pair<double, double>>> {
+    pllSource_ = [this, tracker = tracker_]() -> std::shared_ptr<const std::vector<std::pair<double, double>>> {
         if (directNow_ || !beaconCorrection_) {
             return nullptr;
         }
         return tracker->lockedPllTrack();
-    });
+    };
+    chain_->setPllSource(pllSource_);
     attachFineSource();
     iqIndex_ = 0;
     beaconView_ = std::make_unique<dsp::Spectrum>(

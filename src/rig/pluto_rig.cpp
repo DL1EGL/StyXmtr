@@ -86,6 +86,11 @@ const std::vector<std::string> kMethods = {
     "iq_play_start",
     "iq_play_stop",
     "iq_status",
+    "aux_open",
+    "aux_close",
+    "aux_status",
+    "aux_detail",
+    "aux_read_audio",
 };
 const std::vector<std::string> kAttrs = {"allow_tx", "beacon_downlink_hz", "beacon_locked",   "beacon_offset_hz",
                                          "describe", "level_dbfs",         "tx_audio_pending"};
@@ -282,7 +287,8 @@ std::map<std::string, int> parseAntennas(const std::string& text) {
 
 PlutoRig::PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, BackendFactory factory)
     : config_(std::move(config)), allowTx_(allowTx), onSweep_(std::move(onSweep)),
-      factory_(factory ? std::move(factory) : BackendFactory(iioFactory)) {
+      factory_(factory ? std::move(factory) : BackendFactory(iioFactory)),
+      aux_(std::make_unique<AuxReceivers>(config_)) {
     rx_.rfGain = config_.number("rx_gain_db");
     // "qo100:1,2m:2": antenna per band; unknown and broken entries do not count.
     rxAntenna_ = parseAntennas(config_.text("rx_antenna"));
@@ -473,6 +479,7 @@ void PlutoRig::open() {
     }
     rxThread_ = std::thread([this] { rxLoop(); });
     dspThread_ = std::thread([this] { dspLoop(); });
+    aux_->start();
     beaconThread_ = std::thread([this] { beaconLoop(); });
     txOn_ = false;
     txMuted_ = false;
@@ -544,6 +551,7 @@ void PlutoRig::close() {
             worker->join();
         }
     }
+    aux_->stop(); // after the processing thread: nothing feeds it any more
     std::lock_guard lock(mutex_);
     replaceGuard(nullptr);
     if (backend_) {
@@ -673,6 +681,7 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     bool simplexTx = false;
     std::optional<double> calShiftHz; // TX offset calibration: mix the signal centre to 0 Hz
     std::optional<double> qtocShiftHz; // QTOC-Decode: dial plus subcarrier to 0 Hz
+    std::optional<AuxContext> auxContext; // only while an auxiliary receiver is open
     // Computation happens only under chainMutex_: whoever asks under mutex_ thus
     // does not wait for the whole block (see chainMutex_).
     std::unique_lock chainLock(chainMutex_, std::defer_lock);
@@ -703,6 +712,17 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
         chainLock.lock();
         applyPending();
         blockStamp_ = autotuneStamp();
+        if (aux_->anyOpen()) {
+            AuxContext context;
+            context.rateHz = rateHz_;
+            context.loHz = chain_->loHz();
+            context.lnbLoHz = chain_->lnbLoHz();
+            context.beaconOffsetHz = chain_->beaconOffsetHz();
+            context.rxGainDb = levelGainDb_.load();
+            context.resting = simplexTx;
+            context.pll = pllSource_;
+            auxContext = std::move(context);
+        }
         if (txCalCapturing_) {
             std::lock_guard cal(txCalMutex_);
             calShiftHz = -spectrum_->basebandOf(txCalCentreHz_);
@@ -721,6 +741,9 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
         sweeps = spectrum_->feedAll(block);
     }
     chainLock.unlock();
+    if (auxContext) {
+        aux_->feed(block, index, *auxContext);
+    }
     if (calShiftHz) {
         txCalCapture(block, *calShiftHz);
     }
@@ -1487,6 +1510,71 @@ void PlutoRig::applyOutput() {
     chain_->setSquelchVoice(rx_.squelchOn && rx_.squelchMode == "voice");
 }
 
+// -- Auxiliary receivers -------------------------------------------------------
+
+Value PlutoRig::auxCall(const std::string& name, const Args& args) {
+    const auto slotOf = [&args] {
+        const double slot = finiteNumber(args.at(0, "slot"), "slot");
+        if (slot != std::floor(slot) || slot < 0.0 || slot >= double(AuxReceivers::kSlots)) {
+            throw refused("slot " + args.at(0, "slot").debugString() + " gibt es nicht (0 bis " +
+                          std::to_string(AuxReceivers::kSlots - 1) + ")");
+        }
+        return static_cast<int>(slot);
+    };
+    if (name == "aux_status") {
+        return aux_->status();
+    }
+    if (name == "aux_close") {
+        aux_->close(slotOf());
+        return {};
+    }
+    if (name == "aux_open") {
+        const int slot = slotOf();
+        AuxSetup setup;
+        const double hz = finiteNumber(args.at(1, "freq_hz"), "freq_hz");
+        if (hz <= 0.0) {
+            throw refused("freq_hz muss grösser als 0 sein");
+        }
+        setup.freqHz = static_cast<std::int64_t>(hz);
+        setup.mode = oneOf(args.at(2, "mode"), kModes, "mode");
+        const Value filter = args.orDefault(3, "filter", Value::null());
+        if (!filter.isNull()) {
+            const std::string key = oneOf(filter, kFilterKeys, "filter");
+            const auto family = kFilterSlots.find(dsp::modeFamily(setup.mode));
+            if (family != kFilterSlots.end()) {
+                setup.filterPreset = family->second.at(key);
+            }
+            const Value width = args.orDefault(4, "filter_width", Value::null());
+            if (!width.isNull() && finiteNumber(width, "filter_width") > 0.0) {
+                setup.filterWidthHz = finiteNumber(width, "filter_width");
+            }
+        }
+        const Value nrMode = args.orDefault(5, "nr_mode", Value::null());
+        if (!nrMode.isNull() && oneOf(nrMode, kNrModes, "nr_mode") != "off") {
+            const Value level = args.orDefault(6, "nr_level", Value::number(50.0));
+            setup.nrPercent = std::clamp(finiteNumber(level, "nr_level"), 0.0, 100.0);
+        }
+        {
+            std::lock_guard lock(mutex_);
+            setup.fmDeviationHz = rx_.fmDeviation;
+            setup.ifWindow = scope_.window;
+        }
+        aux_->open(slot, setup);
+        return aux_->status().items().at(std::size_t(slot));
+    }
+    if (name == "aux_detail") {
+        const int slot = slotOf();
+        const double view = finiteNumber(args.orDefault(1, "if_view_hz", Value::number(0.0)), "if_view_hz");
+        return aux_->readDetail(slot, view);
+    }
+    if (name == "aux_read_audio") {
+        const int slot = slotOf();
+        const double timeout = finiteNumber(args.orDefault(1, "timeout", Value::number(0.0)), "timeout");
+        return Value::bytes(aux_->readAudio(slot, std::clamp(timeout, 0.0, 5.0)));
+    }
+    throw refused(name + " gibt es nicht");
+}
+
 Value PlutoRig::readDetailView(int waveDivMs, double ifViewHz, double audioViewHz) {
     std::lock_guard lock(mutex_);
     if (!chain_) {
@@ -1891,6 +1979,9 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "read_state") {
         return readState();
+    }
+    if (name.rfind("aux_", 0) == 0) {
+        return auxCall(name, args);
     }
     if (name == "tx_calibrate_start") {
         return txCalibrateStart(args.orDefault(0, "options", Value::map()));

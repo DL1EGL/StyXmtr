@@ -48,6 +48,7 @@
 #include "iq/recording.h"
 #include "iq/wav_iq.h"
 #include "rig/autotune_ring.h"
+#include "rig/aux_receivers.h"
 #include "rig/tx_feed.h"
 #include "rig/rig.h"
 
@@ -413,6 +414,10 @@ private:
     // Under mutex_ and chainMutex_: the S-meter now.
     wire::Value sMeterNow();
 
+    // Auxiliary receivers (memory receive windows): aux_open, aux_close, aux_status,
+    // aux_detail, aux_read_audio.
+    wire::Value auxCall(const std::string& name, const Args& args);
+
     // Beacon (pluto_rig_beacon.cpp)
     void buildBeacon();
     void beaconLoop();
@@ -713,6 +718,10 @@ private:
     int beaconViewCount_ = 0;
     std::chrono::steady_clock::time_point beaconViewAsked_{};
     std::optional<std::pair<double, bool>> pin_; // remembered pinning
+    // The loop's track as the main chain gets it, handed to the auxiliary chains (under mutex_).
+    dsp::RxChain::PllTrackSource pllSource_;
+    // Up to four further chains on the same blocks (aux_receivers.h); has its own locks.
+    std::unique_ptr<AuxReceivers> aux_;
     std::optional<double> rxLoFollowSince_; // since when the LO should move (steady seconds)
     // The multimedia beacon: the receiver per opened device, the content
     // across device changes (like _mm_content in Python).
