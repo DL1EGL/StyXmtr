@@ -3346,6 +3346,25 @@ private Q_SLOTS:
         QCOMPARE(QString::fromStdString(meter.get("reference").asString()), QStringLiteral("iaru_r1_vhf"));
         QVERIFY(std::abs(meter.get("dbm").asDouble() - (-93.0 + meter.get("db_vs_beacon").asDouble())) < 0.11);
         QCOMPARE(call(*f.rig, "rx_settings").get("level_offset_db").asDouble(), 0.0);
+        // A memory receive window on the same frequency receives (before 16 Dec 2026 its chain
+        // threw on a direct band and the slot closed) and reads the same S-meter (its own
+        // filter, the same S9 line); the fake has none.
+        {
+            call(*f.rig, "aux_open",
+                 {Value::integer(0), Value::integer(std::int64_t(145'500'000)), Value::string("USB")});
+            Value aux;
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+            while ((aux = auxSlot(*f.rig, 0).get("s_meter")).isNull() && std::chrono::steady_clock::now() < until) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
+            QVERIFY2(!aux.isNull(), auxSlot(*f.rig, 0).debugString().c_str());
+            QCOMPARE(QString::fromStdString(aux.get("reference").asString()), QStringLiteral("iaru_r1_vhf"));
+            const double main = call(*f.rig, "s_meter").get("db_vs_beacon").asDouble();
+            QVERIFY2(std::abs(aux.get("db_vs_beacon").asDouble() - main) < 6.0,
+                     (std::to_string(aux.get("db_vs_beacon").asDouble()) + " / " + std::to_string(main)).c_str());
+            call(*f.rig, "aux_close", {Value::integer(0)});
+            QVERIFY(auxSlot(*f.rig, 0).get("s_meter").isNull());
+        }
         // The S-meter reads like the S-scale of the waterfall (previously free
         // noise showed S4 in the waterfall and S7 on the meter): the highest
         // column in the passband. Some slack, because measurement and picture do not come

@@ -1512,6 +1512,25 @@ void PlutoRig::applyOutput() {
 
 // -- Auxiliary receivers -------------------------------------------------------
 
+// aux_status with the S-meter of each receiving slot: measured like the main
+// receiver's (peak in the passband against the S9 line), in the slot's filter.
+// The slots are read first, then the spectrum: never a slot lock under chainMutex_.
+Value PlutoRig::auxStatus() {
+    Value out = aux_->status();
+    std::lock_guard lock(mutex_);
+    std::lock_guard chainLock(chainMutex_);
+    for (Value& entry : out.items()) {
+        Value meter;
+        if (entry.get("state").asString() == "receiving" && entry.get("filter_low").isNumber() &&
+            entry.get("filter_high").isNumber()) {
+            const double dial = double(entry.get("freq_hz").asInt());
+            meter = sMeterIn(dial + entry.get("filter_low").asDouble(), dial + entry.get("filter_high").asDouble());
+        }
+        entry.set("s_meter", std::move(meter));
+    }
+    return out;
+}
+
 Value PlutoRig::auxCall(const std::string& name, const Args& args) {
     const auto slotOf = [&args] {
         const double slot = finiteNumber(args.at(0, "slot"), "slot");
@@ -1522,7 +1541,7 @@ Value PlutoRig::auxCall(const std::string& name, const Args& args) {
         return static_cast<int>(slot);
     };
     if (name == "aux_status") {
-        return aux_->status();
+        return auxStatus();
     }
     if (name == "aux_close") {
         aux_->close(slotOf());
@@ -1560,7 +1579,7 @@ Value PlutoRig::auxCall(const std::string& name, const Args& args) {
             setup.ifWindow = scope_.window;
         }
         aux_->open(slot, setup);
-        return aux_->status().items().at(std::size_t(slot));
+        return auxStatus().items().at(std::size_t(slot));
     }
     if (name == "aux_detail") {
         const int slot = slotOf();

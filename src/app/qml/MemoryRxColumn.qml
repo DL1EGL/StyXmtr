@@ -256,10 +256,13 @@ ColumnLayout {
                     }
                 }
                 Label {
-                    objectName: "memoryRxSnr"
+                    // The S-meter of the slot, read like the main one ("S7", "S9+10"); only
+                    // with an S9 line (locked beacon or a direct band from 144 MHz).
+                    objectName: "memoryRxSMeter"
                     color: Theme.dim
-                    visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
-                    text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
+                    readonly property var sm: win.entry ? win.entry.s_meter : null
+                    visible: !!sm && sm.s !== undefined
+                    text: !visible ? "" : sm.plus_db > 0 ? "S9+" + sm.plus_db : "S" + Math.round(sm.s)
                 }
                 ToolButton {
                     objectName: "memoryRxClose"

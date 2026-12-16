@@ -449,6 +449,7 @@ Value FakeRig::auxEntry(int slot) const {
     entry.set("filter_high", Value::null());
     entry.set("snr_db", Value::null());
     entry.set("level_dbfs", Value::number(-300.0));
+    entry.set("s_meter", Value::null()); // no spectrum, no S9 line
     return entry;
 }
 

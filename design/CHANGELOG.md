@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: S-Meter statt S/N in den Memory-Fenstern
+
+- **Was**: Im Titel der Memory-Fenster steht das S-Meter des Fensters („S7“, „S9+10“) in `dim` statt „S/N 14 dB“. Es misst wie das S-Meter des Hauptempfangs, nur im Filter des Fensters, und fehlt ohne S9-Bezug. DESIGN.md K24.
+- **Warum**: Wunsch des Nutzers. Das S/N fand bei breiten Signalen wie der mittleren Bake keinen Rauschbezug und zeigte dann rund 0 dB.
+
 ## 16.12.2026: Lautsprecher vorn im Titel der Memory-Fenster
 
 - **Was**: Das Symbol `audio` steht jetzt ganz links im Titel, vor „M x“, statt zwischen S/N und „×“. Auf den stummen Fenstern bleibt sein Platz frei (Deckkraft 0). DESIGN.md K24.

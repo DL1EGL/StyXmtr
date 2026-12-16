@@ -630,6 +630,24 @@ std::string PlutoRig::sMeterKey() {
 }
 
 Value PlutoRig::sMeterNow() {
+    if (!chain_) {
+        return Value::null();
+    }
+    // The passband in downlink Hz: for USB above the display frequency, for LSB
+    // below it, for CW, AM and FM centered on it.
+    const auto [low, high] = chain_->channel().passband();
+    const std::string& mode = chain_->mode();
+    const double dial = double(freqHz_);
+    const bool upper = mode == "USB" || mode == "USB-D" || mode == "RADE" || mode == "RADE2";
+    const bool lower = mode == "LSB" || mode == "LSB-D";
+    const double middle = upper ? dial + (low + high) / 2.0 : lower ? dial - (low + high) / 2.0 : dial;
+    return sMeterIn(middle - (high - low) / 2.0, middle + (high - low) / 2.0);
+}
+
+Value PlutoRig::sMeterIn(double lowHz, double highHz) {
+    if (!spectrum_ || highHz <= lowHz) {
+        return Value::null();
+    }
     std::optional<double> s9;
     if (direct_) {
         s9 = directS9Dbfs();
@@ -642,15 +660,7 @@ Value PlutoRig::sMeterNow() {
     if (!s9) {
         return Value::null(); // no reference: beacon not locked or below 144 MHz
     }
-    // The passband in downlink Hz: for USB above the display frequency, for LSB
-    // below it, for CW, AM and FM centered on it.
-    const auto [low, high] = chain_->channel().passband();
-    const std::string& mode = chain_->mode();
-    const double dial = double(freqHz_);
-    const bool upper = mode == "USB" || mode == "USB-D" || mode == "RADE" || mode == "RADE2";
-    const bool lower = mode == "LSB" || mode == "LSB-D";
-    const double middle = upper ? dial + (low + high) / 2.0 : lower ? dial - (low + high) / 2.0 : dial;
-    const std::optional<double> peak = spectrum_->peakDbfs(middle, high - low);
+    const std::optional<double> peak = spectrum_->peakDbfs((lowHz + highHz) / 2.0, highHz - lowHz);
     if (!peak) {
         return Value::null();
     }

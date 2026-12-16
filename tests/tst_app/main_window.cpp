@@ -1036,7 +1036,12 @@ void TstApp::mainWindowMemoryRxListens() {
     QCOMPARE(heard->opacity(), 1.0);
     // The note comes first in the row, before "M x".
     QQuickItem* title = findItem(win, QStringLiteral("memoryRxTitle"));
-    QVERIFY(title);
+    QQuickItem* sMeter = findItem(win, QStringLiteral("memoryRxSMeter"));
+    QVERIFY(title && sMeter);
+    QVERIFY(!findItem(win, QStringLiteral("memoryRxSnr"))); // the S-meter replaced the S/N
+    // Shown only with a reading from the rig, then as "S7" or "S9+10".
+    QTRY_VERIFY_WITH_TIMEOUT(!sMeter->isVisible() || sMeter->property("text").toString().startsWith(QLatin1Char('S')),
+                             2000);
     QVERIFY(heard->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(heard->x() < title->x(), 2000);
     // The audio icon in good, not a character.

@@ -413,10 +413,14 @@ private:
     void applyPendingIfFree();
     // Under mutex_ and chainMutex_: the S-meter now.
     wire::Value sMeterNow();
+    // Under mutex_ and chainMutex_: the S-meter for a passband from lowHz to highHz
+    // (downlink), against the same S9 line as the main receiver; null without one.
+    wire::Value sMeterIn(double lowHz, double highHz);
 
     // Auxiliary receivers (memory receive windows): aux_open, aux_close, aux_status,
     // aux_detail, aux_read_audio.
     wire::Value auxCall(const std::string& name, const Args& args);
+    wire::Value auxStatus();
 
     // Beacon (pluto_rig_beacon.cpp)
     void buildBeacon();

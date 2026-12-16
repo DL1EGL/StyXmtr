@@ -210,7 +210,13 @@ void AuxReceivers::build(Slot& slot, const AuxContext& context) {
     // detail view and the S/N.
     const std::string mode = (setup.mode == "RADE" || setup.mode == "RADE2") ? "USB" : setup.mode;
     if (!slot.chain || slot.rateHz != context.rateHz) {
-        slot.chain = std::make_unique<dsp::RxChain>(context.rateHz, context.loHz, config_, mode);
+        // RxChain tunes itself to QO-100 when it is built. On a direct band (2 m, 70 cm) that
+        // lies hundreds of MHz from the LO and throws, which closed the slot at once: build it
+        // on the QO-100 IF of that frequency, the retarget below moves it to the real LO.
+        const double qo100IfHz = qo100::downlinkToIf(qo100::beaconMiddle().downlinkHz + 50'000.0,
+                                                     config_.number("lnb_lo_hz"), 0.0);
+        const double builtLoHz = std::abs(qo100IfHz - context.loHz) < context.rateHz / 2.0 ? context.loHz : qo100IfHz;
+        slot.chain = std::make_unique<dsp::RxChain>(context.rateHz, builtLoHz, config_, mode);
         slot.detail = std::make_shared<dsp::DetailView>(dsp::kAudioRateHz, setup.ifWindow);
         slot.chain->setDetail(slot.detail);
         slot.rateHz = context.rateHz;
