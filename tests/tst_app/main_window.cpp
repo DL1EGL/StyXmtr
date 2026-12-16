@@ -1038,8 +1038,11 @@ void TstApp::mainWindowMemoryRxListens() {
     QQuickItem* snr = findItem(win, QStringLiteral("memoryRxSnr"));
     QQuickItem* close = findItem(win, QStringLiteral("memoryRxClose"));
     QVERIFY(snr && close);
-    QVERIFY(heard->x() > snr->x());
-    QVERIFY(heard->x() < close->x());
+    QTRY_VERIFY_WITH_TIMEOUT(heard->x() > snr->x(), 2000); // the row lays out after the icon appears
+    QTRY_VERIFY_WITH_TIMEOUT(heard->x() < close->x(), 2000);
+    // The audio icon in good, not a character.
+    QCOMPARE(heard->property("source").toUrl(), QUrl(QStringLiteral("qrc:/icons/audio.png")));
+    QCOMPARE(heard->width(), 16.0);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     // A click holds it after the pointer leaves, a second one lets go.

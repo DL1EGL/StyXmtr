@@ -11,6 +11,7 @@
 // works with the mouse and with a finger alike.
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.impl
 import QtQuick.Layouts
 import QtCore
 import StyxMTR
@@ -249,13 +250,16 @@ ColumnLayout {
                     visible: !!win.entry && win.entry.snr_db !== null && win.entry.snr_db !== undefined
                     text: visible ? "S/N " + Theme.num(win.entry.snr_db, 0) + " dB" : ""
                 }
-                // The window the speaker plays now.
-                Label {
+                // The window the speaker plays now: the audio section icon, 16 px, in good
+                // (DESIGN.md 3.10). The other windows show nothing here.
+                IconImage {
                     objectName: "memoryRxHeard"
                     visible: root.radio.auxListening === win.index
+                    Layout.preferredWidth: 16
+                    Layout.preferredHeight: 16
+                    sourceSize: Qt.size(16, 16)
+                    source: "qrc:/icons/audio.png"
                     color: Theme.good
-                    font.bold: true
-                    text: "♪"
                 }
                 ToolButton {
                     objectName: "memoryRxClose"

@@ -837,11 +837,11 @@ fija cuántas teclas hay, de 10 a 50.
 
 Una ventana Memory le permite vigilar y escuchar una frecuencia guardada mientras el VFO está en otro sitio. Haga clic con el botón derecho en una tecla de memoria ocupada o en su marca «M1», «M2», etc. sobre la cascada. En el borde izquierdo de la ventana principal se abre una columna con una ventana para esa memoria. Un segundo clic derecho la cierra, igual que la **×** arriba a la derecha de la ventana.
 
-![Dos ventanas Memory: M1 en la baliza CW inferior, M2 en la baliza central. Ahora se oye M2, por eso su título muestra ♪.](images/es/memory_rx.png)
+![Dos ventanas Memory: M1 en la baliza CW inferior, M2 en la baliza central. Ahora se oye M2, por eso su título muestra un altavoz verde.](images/es/memory_rx.png)
 
 Cada ventana muestra espectro y cascada ±3 kHz alrededor de la frecuencia guardada, como la mitad izquierda de la sección Detalle, con el filtro y la S/N. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada. Caben hasta cuatro ventanas una debajo de otra, cada una con un cuarto de la altura de la columna. Si abre una quinta, sustituye a la ventana que lleva más tiempo abierta. Un clic en el título sintoniza el VFO en la memoria, igual que un clic en la tecla. Si necesita el espacio, pliegue la columna con el botón **<** a la izquierda sobre el Bandscope. Los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** la despliega de nuevo, igual que con cualquier clic derecho que abra una ventana.
 
-**Escuchar:** Mientras el puntero está sobre una ventana, oye su receptor en lugar de la recepción principal, y en el título aparece ♪. Si aparta el ratón, vuelve la recepción principal. Un clic en el espectro fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera. En una pantalla táctil basta con tocar el espectro. El volumen y AF Mute funcionan como en la recepción principal.
+**Escuchar:** Mientras el puntero está sobre una ventana, oye su receptor en lugar de la recepción principal, y en el título aparece un altavoz verde. Si aparta el ratón, vuelve la recepción principal. Un clic en el espectro fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera. En una pantalla táctil basta con tocar el espectro. El volumen y AF Mute funcionan como en la recepción principal.
 
 En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción principal. Así WSJT-X nunca recibe el audio equivocado. Recording y Transcription también toman siempre la recepción principal.
 

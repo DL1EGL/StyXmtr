@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Lautsprecher statt „♪“ in den Memory-Fenstern
+
+- **Was**: Das gehörte Memory-Fenster zeigt im Titel das vorhandene Symbol `audio` (Lautsprecher mit zwei Schallbögen) in 16 × 16 und `good` statt des Zeichens „♪“. Die stummen Fenster zeigen dort nichts. Erste Verwendung eines Symbols außerhalb einer Taste, darum nicht in `palette.buttonText`, sondern in `good`. Kein neues Symbol. DESIGN.md 3.10, K24, 6.3.
+- **Warum**: Wunsch des Nutzers, nach einem Vorbild mit Lautsprecher im Kreis. Den Kreis lassen wir weg, weil der Lautsprecher bei 16 px darin zu klein würde. Ein roter, durchgestrichener Lautsprecher für die stummen Fenster entfällt, denn `bad` steht für Fehler und Senden.
+
 ## 16.12.2026: Tonzeichen der Memory-Fenster rechts vom S/N
 
 - **Was**: In der Titelzeile eines Memory-Fensters steht „♪“ jetzt rechts vom S/N, direkt vor „×“. DESIGN.md K24.

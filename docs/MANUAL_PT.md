@@ -820,11 +820,11 @@ memórias. Com **+** e
 
 Uma janela Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência guardada enquanto o VFO está noutro sítio. Clique com o botão direito numa tecla de memória ocupada ou na sua marca «M1», «M2» e assim por diante por cima da cascata. No bordo esquerdo da janela principal abre-se uma coluna com uma janela para essa memória. Um segundo clique direito fecha-a, tal como o **×** em cima à direita na janela.
 
-![Duas janelas Memory: M1 no farol CW inferior, M2 no farol central. Neste momento ouve-se M2, por isso o título mostra ♪.](images/pt/memory_rx.png)
+![Duas janelas Memory: M1 no farol CW inferior, M2 no farol central. Neste momento ouve-se M2, por isso o título mostra um altifalante verde.](images/pt/memory_rx.png)
 
 Cada janela mostra espetro e cascata ±3 kHz em torno da frequência guardada, como a metade esquerda da secção Detalhe, com o filtro e a S/N. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. Cabem até quatro janelas umas por baixo das outras, cada uma com um quarto da altura da coluna. Se abrir uma quinta, ela substitui a janela que está aberta há mais tempo. Um clique no título sintoniza o VFO na memória, tal como um clique na tecla. Se precisar do espaço, recolha a coluna com o botão **<** à esquerda por cima do Bandscope. Os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande-a de novo, tal como com qualquer clique direito que abra uma janela.
 
-**Ouvir:** Enquanto o ponteiro estiver sobre uma janela, ouve o seu recetor em vez da receção principal, e no título aparece ♪. Afaste o rato e a receção principal volta. Um clique no espetro mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o. Num ecrã tátil basta tocar no espetro. O volume e o AF Mute funcionam como na receção principal.
+**Ouvir:** Enquanto o ponteiro estiver sobre uma janela, ouve o seu recetor em vez da receção principal, e no título aparece um altifalante verde. Afaste o rato e a receção principal volta. Um clique no espetro mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o. Num ecrã tátil basta tocar no espetro. O volume e o AF Mute funcionam como na receção principal.
 
 Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principal. Assim o WSJT-X nunca recebe o áudio errado. Recording e Transcription também usam sempre a receção principal.
 

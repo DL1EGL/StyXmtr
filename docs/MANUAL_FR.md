@@ -862,11 +862,11 @@ toutes les mémoires. Avec
 
 Une fenêtre Memory vous permet de garder une fréquence mémorisée à l'œil et à l'oreille pendant que le VFO est ailleurs. Faites un clic droit sur une touche mémoire occupée ou sur son repère « M1 », « M2 » et ainsi de suite au-dessus de la cascade. Une colonne s'ouvre au bord gauche de la fenêtre principale, avec une fenêtre pour cette mémoire. Un deuxième clic droit la referme, tout comme le **×** en haut à droite de la fenêtre.
 
-![Deux fenêtres Memory : M1 sur la balise CW basse, M2 sur la balise centrale. On entend M2 en ce moment, c'est pourquoi son titre affiche ♪.](images/fr/memory_rx.png)
+![Deux fenêtres Memory : M1 sur la balise CW basse, M2 sur la balise centrale. On entend M2 en ce moment, c'est pourquoi son titre affiche un haut-parleur vert.](images/fr/memory_rx.png)
 
 Chaque fenêtre montre spectre et cascade à ±3 kHz autour de la fréquence mémorisée, comme la moitié gauche de la section Détail, avec le filtre et le S/N. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas. Jusqu'à quatre fenêtres s'empilent dans la colonne, chacune haute d'un quart de celle-ci. Si vous en ouvrez une cinquième, elle remplace la fenêtre ouverte depuis le plus longtemps. Un clic sur le titre accorde le VFO sur la mémoire, exactement comme un clic sur la touche. Si vous avez besoin de place, repliez la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Les récepteurs continuent de tourner, et vous entendez de nouveau la réception principale. **>** la déplie, tout comme chaque clic droit qui ouvre une fenêtre.
 
-**Écouter :** Tant que le pointeur reste sur une fenêtre, vous entendez son récepteur à la place de la réception principale, et ♪ apparaît dans le titre. Éloignez la souris et la réception principale revient. Un clic sur le spectre garde le son, même si la souris continue sa route. Un deuxième clic le libère. Sur un écran tactile, touchez simplement le spectre. Le volume et AF Mute agissent comme pour la réception principale.
+**Écouter :** Tant que le pointeur reste sur une fenêtre, vous entendez son récepteur à la place de la réception principale, et un haut-parleur vert apparaît dans le titre. Éloignez la souris et la réception principale revient. Un clic sur le spectre garde le son, même si la souris continue sa route. Un deuxième clic le libère. Sur un écran tactile, touchez simplement le spectre. Le volume et AF Mute agissent comme pour la réception principale.
 
 Dans les modes de données (USB-D, LSB-D, CW-D, CW-R-D), vous entendez toujours la réception principale. Ainsi WSJT-X ne reçoit jamais le mauvais son. Recording et Transcription prennent eux aussi toujours la réception principale.
 
