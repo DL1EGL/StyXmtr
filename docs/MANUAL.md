@@ -291,10 +291,13 @@ Beacon, FPGA and RF. The heading **Meters** sits above the large band scope,
 level with the first row of memory markers.
 
 **S** shows the signal strength. On QO-100 StyXmtr calibrates it against the
-beacon: the beacon counts as S9. StyXmtr measures its power across its whole
-width, not its strongest point. So S9 stays steady even while the beacon's
-trace pumps with its data. On 2 m, 70 cm, 23 cm and 13 cm S9 = −93 dBm
-according to IARU Region 1. There StyXmtr estimates the level from the RF
+beacon: the beacon counts as S9, measured as its power spread evenly across
+its 800 Hz. So S9 stays steady even while the beacon's trace pumps with its
+data. An SSB signal as strong as the beacon reads about S9, a carrier of the
+same power clearly more. If you set the unit to dBm or dBµV, StyXmtr takes the
+beacon as −93 dBm. These values are a scale tied to the beacon, not a measured
+level at the input. On 2 m, 70 cm, 23 cm and 13 cm S9 = −93 dBm according to
+IARU Region 1, meaning an unmodulated carrier at the input. There StyXmtr estimates the level from the RF
 gain, see chapter 10. **S/N** is the signal-to-noise ratio in the
 filter. Strictly it is (S+N)/N, signal and noise together against the noise alone, so a free spot shows about 0 dB. After calibration the noise reference follows the RF gain, so you can still change the gain afterwards. While you transmit, **PO** shows the peak power at the Pluto output in dBm and **ALC** the control
 loop that protects the transmitter from overdrive. **RF** and **FPGA** are

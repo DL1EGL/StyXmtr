@@ -299,10 +299,14 @@ FPGA y RF. El título **Medidores** está sobre el bandscope grande, a la altura
 de la primera fila de marcas de memoria.
 
 **S** muestra la intensidad de la señal. En QO-100, StyXmtr la calibra con la
-baliza: la baliza cuenta como S9. Se mide su potencia en todo su ancho, no su
-punto más fuerte. Así S9 se mantiene estable aunque la traza de la baliza
-pulse al ritmo de sus datos. En 2 m, 70 cm, 23 cm y 13 cm rige S9 =
-−93 dBm según la IARU Región 1. Allí StyXmtr estima el nivel a partir de la
+baliza: la baliza cuenta como S9, medida como su potencia repartida por igual
+en sus 800 Hz. Así S9 se mantiene estable aunque la traza de la baliza pulse
+al ritmo de sus datos. Una señal SSB tan fuerte como la baliza marca más o
+menos S9, una portadora de la misma potencia bastante más. Si pone la unidad
+en dBm o dBµV, StyXmtr toma la baliza como −93 dBm. Esos valores son una
+escala ligada a la baliza, no un nivel medido en la entrada. En 2 m, 70 cm,
+23 cm y 13 cm rige S9 = −93 dBm según la IARU Región 1, y se refiere a una
+portadora sin modular en la entrada. Allí StyXmtr estima el nivel a partir de la
 ganancia de RF, véase el capítulo 10. **S/N** es la relación señal/ruido en el
 filtro. En rigor es (S+N)/N, señal y ruido juntos frente al ruido solo, así que un punto libre muestra unos 0 dB. Tras calibrar, la referencia de ruido sigue a la ganancia de RF, de modo que puede cambiarla después. Mientras transmite, **PO** muestra la potencia de pico en la salida del Pluto en dBm y **ALC** el control
 que protege al transmisor de la sobremodulación. **RF** y **FPGA** son
