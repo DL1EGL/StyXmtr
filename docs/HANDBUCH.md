@@ -299,7 +299,9 @@ Bake, FPGA und RF. Die Überschrift **Instrumente** steht über dem großen
 Bandscope, auf der Höhe der ersten Reihe der Speichermarker.
 
 **S** zeigt die Signalstärke. Auf QO-100 eicht StyXmtr sie an der Bake: Die
-Bake gilt als S9. Auf 2 m, 70 cm, 23 cm und 13 cm gilt S9 = −93 dBm nach
+Bake gilt als S9. Gemessen wird ihre Leistung über die ganze Breite, nicht
+ihr stärkster Punkt. Deshalb bleibt S9 ruhig, auch wenn das Bild der Bake im
+Takt ihrer Daten pumpt. Auf 2 m, 70 cm, 23 cm und 13 cm gilt S9 = −93 dBm nach
 IARU Region 1. Den Pegel schätzt StyXmtr dort aus der HF-Verstärkung, mehr dazu
 in Kapitel 10. **S/N** ist der Rauschabstand im Filter. Genauer ist es (S+N)/N, also Signal und Rauschen zusammen gegen das Rauschen allein. Auf einer freien Stelle zeigt es deshalb etwa 0 dB. Nach dem Kalibrieren folgt der Rauschbezug der HF-Verstärkung, Sie dürfen sie also danach noch verstellen. Beim Senden zeigen **PO** die Spitzenleistung am Ausgang des Pluto in dBm und
 **ALC** die Regelung, die den Sender vor Übersteuerung schützt. **RF** und

@@ -119,6 +119,11 @@ public:
     // dBFS (divided by the noise bandwidth of the window): a full-scale tone
     // gives 0 dBFS. For the S-meter without beacon.
     std::optional<double> channelDbfs(double downlinkHz, double widthHz) const;
+    // The power in the window spread evenly over it, as the level one bin shows:
+    // the sum of the bins divided by widthHz / binHz. For the S9 reference on the
+    // beacon: unlike the peak bin it does not follow the modulation, because the
+    // channel power of a PSK beacon stays constant while its spectrum changes shape.
+    std::optional<double> channelPerBinDbfs(double downlinkHz, double widthHz) const;
     // Track reference level and range from one pass (beacon image).
     void autoscale(const Sweep& sweep, double headroomDb = 10.0);
     double beaconOffsetHz() const { return beaconOffset_; }

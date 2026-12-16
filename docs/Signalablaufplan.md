@@ -189,7 +189,7 @@ Danach außerhalb der Kette: Recording-Abgriff (`radio.cpp:1650`) → AF-Gain (`
 
 - **Wasserfall/Spektrum:** roher Geräteblock vor dem NCO bei voller Rate (`pluto_rig.cpp:573`), mit DC-Block (`spectrum.cpp:290-305`). FFT 8192 bis 65 536 (`pluto_rig.cpp:77-78`), Hop höchstens 8192, Mittelung über Speed (`applyClock`, `:1422-1432`). Ausgabe 2000 Punkte als Bytes 0..160 (`spectrum.h:18`, `spectrum.cpp:414-438`).
 - **Detailansicht:** ZF-Abgriff nach Resampler und Fein-NCO, vor dem Kanalfilter. NF-Abgriff nach NR/RADE, vor Limiter und Lautstärke (`rx_chain.cpp:354-357, 398-407`). FFT 4096, Hop 2048 (`detail.cpp:14-15`). Die GUI holt sie alle 100 ms (`radio.cpp:854`).
-- **S-Meter:** Spitze im Durchlass aus dem Wasserfall-Spektrum gegen die Bakenspitze als S9, auf direkten Bändern gegen einen festen Bezug (`pluto_rig_beacon.cpp:565-602`). Abfrage alle 200 ms (`radio.cpp:846`).
+- **S-Meter:** Spitze im Durchlass aus dem Wasserfall-Spektrum gegen die Kanalleistung der Bake je Bin als S9, auf direkten Bändern gegen einen festen Bezug (`pluto_rig_beacon.cpp:599-670`). Abfrage alle 200 ms (`radio.cpp:846`).
 
 ---
 

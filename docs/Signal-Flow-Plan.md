@@ -189,7 +189,7 @@ After that, outside the chain: recording tap (`radio.cpp:1650`) → AF gain (`au
 
 - **Waterfall/spectrum:** the raw device block before the NCO at full rate (`pluto_rig.cpp:573`), with a DC block (`spectrum.cpp:290-305`). FFT 8192 to 65 536 (`pluto_rig.cpp:77-78`), hop at most 8192, averaging set by Speed (`applyClock`, `:1422-1432`). Output is 2000 points as bytes 0..160 (`spectrum.h:18`, `spectrum.cpp:414-438`).
 - **Detail view:** IF tap after the resampler and fine NCO, before the channel filter. AF tap after NR/RADE, before limiter and volume (`rx_chain.cpp:354-357, 398-407`). FFT 4096, hop 2048 (`detail.cpp:14-15`). The GUI polls it every 100 ms (`radio.cpp:854`).
-- **S meter:** peak inside the passband taken from the waterfall spectrum, against the beacon peak as S9; on direct bands against a fixed reference (`pluto_rig_beacon.cpp:565-602`). Polled every 200 ms (`radio.cpp:846`).
+- **S meter:** peak inside the passband taken from the waterfall spectrum, against the beacon's channel power per bin as S9; on direct bands against a fixed reference (`pluto_rig_beacon.cpp:599-670`). Polled every 200 ms (`radio.cpp:846`).
 
 ---
 

@@ -678,6 +678,24 @@ std::optional<double> Spectrum::channelDbfs(double downlinkHz, double widthHz) c
     return total > 0.0 ? std::optional<double>(10.0 * std::log10(total)) : std::nullopt;
 }
 
+std::optional<double> Spectrum::channelPerBinDbfs(double downlinkHz, double widthHz) const {
+    if (power_.empty() || widthHz <= 0.0) {
+        return std::nullopt;
+    }
+    const auto range = bins(downlinkHz, widthHz);
+    if (!range) {
+        return std::nullopt;
+    }
+    double total = 0.0;
+    for (int k = range->first; k < range->second; ++k) {
+        total += power_[static_cast<std::size_t>(k)];
+    }
+    // Divided by the nominal width, not by the bin count: that changes by one
+    // as the beacon drifts against the bin grid and would make the value jump.
+    total /= widthHz / binHz();
+    return total > 0.0 ? std::optional<double>(10.0 * std::log10(total)) : std::nullopt;
+}
+
 void Spectrum::autoscale(const Sweep& sweep, double headroomDb) {
     if (sweep.points.empty()) {
         return;

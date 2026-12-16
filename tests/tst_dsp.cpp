@@ -1001,6 +1001,41 @@ private Q_SLOTS:
         QVERIFY(lastSweep(zoomed, one));
     }
 
+    // S9 reference on the BPSK middle beacon: with the same power, a run of equal
+    // bits looks like a carrier, alternating bits split it into two lines 200 Hz
+    // to either side. The strongest bin drops by about 3 dB, the channel power
+    // per bin stays.
+    void s9BezugFolgtNichtDerModulation() {
+        constexpr double rate = 768'000.0;
+        constexpr double lo = 10'489'700'000.0;
+        const double beacon = lo + 537.0 * rate / 8192.0; // on a bin
+        const auto measure = [&](bool alternating) {
+            dsp::Spectrum spectrum(rate, lo, 0.0, dsp::kDefaultPoints, 0.0, {}, 8192, 8, 0.0, dsp::kDefaultRangeDb,
+                                   0.0, "hann", true);
+            std::mt19937 random(5);
+            std::normal_distribution<float> noise(0.0f, 1e-4f);
+            dsp::CVec iq(static_cast<std::size_t>(rate * 0.3));
+            for (std::size_t i = 0; i < iq.size(); ++i) {
+                const double t = double(i) / rate;
+                const double envelope = alternating ? std::sqrt(2.0) * std::cos(2.0 * dsp::kPi * 200.0 * t) : 1.0;
+                const std::complex<double> v =
+                    0.1 * envelope * std::exp(std::complex<double>(0.0, 2.0 * dsp::kPi * (beacon - lo) * t));
+                iq[i] = dsp::cf(float(v.real()) + noise(random), float(v.imag()) + noise(random));
+            }
+            for (std::size_t start = 0; start < iq.size(); start += 16384) {
+                spectrum.feedAll(dsp::CVec(iq.begin() + std::ptrdiff_t(start),
+                                           iq.begin() + std::ptrdiff_t(std::min(start + 16384, iq.size()))));
+            }
+            return std::pair(*spectrum.peakDbfs(beacon, 800.0), *spectrum.channelPerBinDbfs(beacon, 800.0));
+        };
+        const auto [carrierPeak, carrierChannel] = measure(false);
+        const auto [splitPeak, splitChannel] = measure(true);
+        qInfo("Spitzen-Bin %.2f / %.2f dB, Kanal je Bin %.2f / %.2f dB", carrierPeak, splitPeak, carrierChannel,
+              splitChannel);
+        QVERIFY2(carrierPeak - splitPeak > 2.5, qPrintable(QString::number(carrierPeak - splitPeak)));
+        QVERIFY2(std::abs(carrierChannel - splitChannel) < 0.2, qPrintable(QString::number(carrierChannel - splitChannel)));
+    }
+
     void schmales_cw_filter_hebt_das_rauschen_in_der_nf_anzeige_nicht() {
         const double rate = 48'000.0; // like the app (kAudioRateHz)
         auto floorFor = [&](double width) {

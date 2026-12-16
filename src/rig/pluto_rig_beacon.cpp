@@ -34,7 +34,13 @@ constexpr double kBeaconViewFps = 5.0;
 constexpr double kBeaconViewIdleS = 3.0;
 constexpr int kBeaconViewAutoscaleEvery = 10;
 // S-meter: beacon = S9, 6 dB per S unit; the reference in the waterfall glides over 5 s
-// and only jumps from 0.5 dB on.
+// and only jumps from 0.5 dB on. The beacon's level is its channel power spread
+// over its width (Spectrum::channelPerBinDbfs), not its strongest bin: the BPSK
+// beacon keeps its channel power, but its spectrum changes shape with the data,
+// and the strongest bin swung with it. Measured on two recordings of the middle
+// beacon (16.12.2026): in 2-s means the peak bin spread over 1.5 dB, the channel
+// power over 0.5 dB; the new S9 line lies 2 dB (8192 bins) to 4 dB (32768 bins)
+// below the old one.
 constexpr double kSUnitDb = 6.0;
 constexpr double kS9TauS = 5.0;
 constexpr double kS9HoldDb = 0.5;
@@ -374,8 +380,8 @@ void PlutoRig::resetS9() {
     s9Held_.reset();
 }
 
-// Attaches the S9 reference point to the pass: the strongest point of the beacon,
-// smoothed. No reference without a locked beacon.
+// Attaches the S9 reference point to the pass: the beacon's channel power per
+// bin, smoothed. No reference without a locked beacon.
 // S9 in dBFS on a direct band: dBm = dBFS - gain + nominal value +
 // correction, so conversely dBFS = dBm + gain - nominal value - correction.
 std::optional<double> PlutoRig::directS9Dbfs() const {
@@ -399,18 +405,18 @@ dsp::Sweep PlutoRig::withS9(dsp::Sweep sweep) {
     }
     const qo100::Beacon& beacon = tracker_->beacon();
     const double width = beacon.bandwidthHz != 0.0 ? beacon.bandwidthHz : 1'000.0;
-    const std::optional<double> peak = spectrum_->peakDbfs(beacon.downlinkHz, width);
-    if (!peak) {
+    const std::optional<double> level = spectrum_->channelPerBinDbfs(beacon.downlinkHz, width);
+    if (!level) {
         return sweep;
     }
     const auto now = std::chrono::steady_clock::now();
     if (!s9Smooth_ || !s9Held_) {
-        s9Smooth_ = *peak;
-        s9Held_ = *peak;
+        s9Smooth_ = *level;
+        s9Held_ = *level;
     } else {
         const double dt = std::max(0.0, std::chrono::duration<double>(now - s9Time_).count());
         const double share = dt > 0.0 ? 1.0 - std::exp(-dt / kS9TauS) : 0.0;
-        *s9Smooth_ += share * (*peak - *s9Smooth_);
+        *s9Smooth_ += share * (*level - *s9Smooth_);
         if (std::abs(*s9Smooth_ - *s9Held_) > kS9HoldDb) {
             s9Held_ = s9Smooth_;
         }
@@ -592,7 +598,7 @@ std::optional<double> PlutoRig::beaconPinOffset() {
 
 // The S-meter reads the same quantity as the waterfall's S scale: the
 // strongest point in the passband, against the same S9 line (QO-100: the
-// smoothed peak of the beacon; direct bands from 144 MHz: -93 dBm), 6 dB per
+// smoothed channel power per bin of the beacon; direct bands from 144 MHz: -93 dBm), 6 dB per
 // S unit. A carrier reads as before; free noise shows in the meter
 // where it shows in the waterfall. Summing over the whole
 // channel width instead (on 2 m including noise) put a free channel at S7 with a
@@ -630,7 +636,8 @@ Value PlutoRig::sMeterNow() {
     } else if (tracker_ && tracker_->state().locked()) {
         const qo100::Beacon& beacon = tracker_->beacon();
         s9 = s9Held_ ? s9Held_
-                     : spectrum_->peakDbfs(beacon.downlinkHz, beacon.bandwidthHz != 0.0 ? beacon.bandwidthHz : 1'000.0);
+                     : spectrum_->channelPerBinDbfs(beacon.downlinkHz,
+                                                    beacon.bandwidthHz != 0.0 ? beacon.bandwidthHz : 1'000.0);
     }
     if (!s9) {
         return Value::null(); // no reference: beacon not locked or below 144 MHz

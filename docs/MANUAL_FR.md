@@ -308,7 +308,9 @@ Pluto : Balise, FPGA et RF. Le titre **Instruments** se trouve au-dessus du
 grand bandscope, à la hauteur de la première rangée de repères de mémoire.
 
 **S** indique la force du signal. Sur QO-100, StyXmtr l'étalonne sur la
-balise : la balise vaut S9. Sur 2 m, 70 cm, 23 cm et 13 cm, S9 = −93 dBm
+balise : la balise vaut S9. StyXmtr mesure sa puissance sur toute sa largeur,
+pas son point le plus fort. S9 reste donc stable, même quand la trace de la
+balise pulse au rythme de ses données. Sur 2 m, 70 cm, 23 cm et 13 cm, S9 = −93 dBm
 selon l'IARU Région 1. StyXmtr y estime le niveau à partir du gain RF, voir le
 chapitre 10. **S/N** est le rapport signal/bruit dans le
 filtre. Plus exactement c'est (S+N)/N, le signal et le bruit ensemble face au bruit seul : un endroit libre affiche donc environ 0 dB. Après la calibration, la référence de bruit suit le gain RF, vous pouvez donc encore le modifier ensuite. Pendant l'émission, **PO** indique la puissance crête en sortie du Pluto en dBm et **ALC** la
