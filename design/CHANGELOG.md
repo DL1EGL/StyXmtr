@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Memory-Spalte rollt mit dem Hauptfenster
+
+- **Was**: Die Memory-Spalte hat keine eigene Scrollbar mehr. Sie ist jetzt die erste Spalte der Seite und rollt mit der vertikalen Scrollbar des Hauptfensters, wie die Mitte und die rechte Spalte. Sie bleibt 280 breit. Die Frequenzzeile zieht ihren Anteil von ihrem Platz ab und bricht deshalb bei derselben Breite der Mitte um wie bisher; sonst blieb sie einzeilig und schob die rechte Spalte unter die Scrollbar. Die Handbuchfotos des Hauptfensters sind mit 1280 + 297 px Breite neu aufgenommen. DESIGN.md 4.1, K24, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Die linke Seite soll sich verhalten wie Mitte und rechte Seite.
+
 ## 16.12.2026: MR > VFO gibt den Ton an den Hauptempfang
 
 - **Was**: Ein Klick auf „MR > VFO“ schaltet den Lautsprecher zurück auf den Hauptempfang. Ein festgehaltener Empfänger wird freigegeben, und der Mauszeiger, der noch über dem Empfänger steht, zählt erst wieder, wenn er ihn verlassen hat und zurückkommt. DESIGN.md K24, die sechs Handbücher.

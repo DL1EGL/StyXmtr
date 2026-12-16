@@ -1082,42 +1082,13 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
-        // The memory column on the left (the memory receivers MR1 … MR8), then the
-        // scrolling page. The column does not scroll with the page; its list does.
+        // The scrolling page; the memory column (MR1 … MR8) is its first column and
+        // scrolls with it (requested by the author, 16 Dec 2026; before it stood beside
+        // the page with a list of its own that scrolled).
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 0
-        MemoryRxColumn {
-            id: memoryRxColumn
-            radio: window.radio
-            visible: shown
-            Layout.fillHeight: true
-            Layout.preferredWidth: 280
-            Layout.maximumWidth: 280
-            // 8 from the window edge and from the status bar, like the page and the
-            // horizontal lines; 8 from the line on the right.
-            Layout.leftMargin: 8
-            Layout.rightMargin: 8
-            // The header "Memory-Receiver" level with the first header of the right
-            // column (requested by the author, 16 Dec 2026): with groups both are as high
-            // as a button; in "Klassisch" its text centred on the heading "Instrumente".
-            // At least 8, the distance of the window edge.
-            Layout.topMargin: Math.max(8, rightColumn.Layout.topMargin
-                                       - (window.grouped ? 0 : (headerHeight - instrumentsHeading.implicitHeight) / 2))
-            Layout.bottomMargin: 8
-        }
-        // The line right of the column, like the one left of the sidebar (1 px `border`).
-        Rectangle {
-            objectName: "memoryRxLine"
-            visible: memoryRxColumn.visible
-            Layout.fillHeight: true
-            Layout.topMargin: 8
-            Layout.bottomMargin: 8
-            implicitWidth: 1
-            color: Theme.border
-        }
-
         // Everything above the status bar scrolls like LogRunner's TRX window; the
         // waterfall display has a fixed height (Settings ▸ Display).
         ScrollView {
@@ -1152,6 +1123,33 @@ ApplicationWindow {
                 // 8 on either side of the vertical line before the sidebar, as far as
                 // the horizontal lines are from the left edge of the window (12 Dec 2026).
                 spacing: 8
+            MemoryRxColumn {
+                id: memoryRxColumn
+                radio: window.radio
+                visible: shown
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredWidth: 280
+                Layout.minimumWidth: 280
+                Layout.maximumWidth: 280
+                // The header "Memory-Receiver" level with the first header of the right
+                // column (requested by the author, 16 Dec 2026): with groups both are as
+                // high as a button; in "Klassisch" its text centred on the heading
+                // "Instrumente". At least 8, the distance of the window edge.
+                Layout.topMargin: Math.max(8, rightColumn.Layout.topMargin
+                                           - (window.grouped ? 0 : (headerHeight - instrumentsHeading.implicitHeight) / 2))
+                Layout.bottomMargin: 8
+            }
+            // The line right of the column, like the one left of the sidebar (1 px
+            // `border`), 8 on either side through the spacing of the page.
+            Rectangle {
+                objectName: "memoryRxLine"
+                visible: memoryRxColumn.visible
+                Layout.fillHeight: true
+                Layout.topMargin: 8
+                Layout.bottomMargin: 8
+                implicitWidth: 1
+                color: Theme.border
+            }
             ColumnLayout {
                 id: lowerColumn
                 Layout.fillWidth: true
@@ -1649,7 +1647,12 @@ ApplicationWindow {
                         // Space of the left column only from fixed sizes (page minus
                         // sidebar minus 2 x 8 px margin of the Section): a calculation using
                         // its own width oscillated while the layout was rebuilt.
-                        readonly property real room: page.width - 16 - (uiState.sidebar
+                        // The memory column is part of the page: its share (preferred width,
+                        // line and two spacings) does not belong to the middle.
+                        readonly property real room: page.width - 16
+                                                     - (memoryRxColumn.visible ? memoryRxColumn.Layout.preferredWidth
+                                                                                 + 2 * page.spacing + 1 : 0)
+                                                     - (uiState.sidebar
                                                      ? 2 * page.spacing + 1 + rightColumn.Layout.preferredWidth
                                                        + rightColumn.Layout.rightMargin : 0)
                         readonly property bool narrow: scopeLeft.implicitWidth + frequencyDisplay.implicitWidth

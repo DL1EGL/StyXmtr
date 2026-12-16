@@ -920,11 +920,11 @@ void TstApp::mainWindowMemoryRxWindows() {
     QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
     QVERIFY(column);
     QVERIFY(column->isVisible());
-    QCOMPARE(column->x(), 8.0);
+    QCOMPARE(column->mapToScene(QPointF(0, 0)).x(), 8.0);
     QCOMPARE(column->width(), 280.0);
     QQuickItem* line = findItem(window->contentItem(), QStringLiteral("memoryRxLine"));
     QVERIFY(line && line->isVisible());
-    QCOMPARE(line->x(), 8.0 + 280.0 + 8.0);
+    QCOMPARE(line->mapToScene(QPointF(0, 0)).x(), 8.0 + 280.0 + 8.0);
     // No memory keys and no hint in the column any more.
     QVERIFY(!findItem(column, QStringLiteral("memoryKeysColumn")));
     QVERIFY(!findItem(column, QStringLiteral("memoryKeysHeader")));
@@ -1022,9 +1022,23 @@ void TstApp::mainWindowMemoryRxWindows() {
         m.insert(QStringLiteral("on"), true);
         QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, i), Q_ARG(QVariant, QVariant(m))));
     }
-    QQuickItem* list = findItem(column, QStringLiteral("memoryRxList"));
-    QVERIFY(list);
-    QTRY_VERIFY_WITH_TIMEOUT(list->property("contentHeight").toDouble() > list->height(), 3000);
+    // All eight on: the column has no scroll bar of its own, it scrolls with the page.
+    {
+        QQuickItem* bar = findItem(window->contentItem(), QStringLiteral("verticalBar"));
+        QVERIFY(bar);
+        QTRY_VERIFY_WITH_TIMEOUT(bar->property("size").toDouble() < 1.0, 3000);
+        bool ownBar = false;
+        std::function<void(QQuickItem*)> look = [&](QQuickItem* it) {
+            if (QString::fromLatin1(it->metaObject()->className()).startsWith(QLatin1String("QQuickScrollBar"))) {
+                ownBar = true;
+            }
+            for (QQuickItem* c : it->childItems()) {
+                look(c);
+            }
+        };
+        look(column);
+        QVERIFY(!ownBar);
+    }
     // Emptied again for the next tests.
     for (int i = 0; i < 8; ++i) {
         QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, i)));
@@ -1229,7 +1243,7 @@ void TstApp::mainWindowMemoryRxToggle() {
             QTRY_VERIFY_WITH_TIMEOUT(std::abs(middle(receivers) - middle(heading)) <= 1.0, 3000);
         }
     }
-    QQuickItem* list = findItem(column, QStringLiteral("memoryRxList"));
+    QQuickItem* list = findItem(column, QStringLiteral("memoryRxWindows"));
     QVERIFY(list);
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
     const auto clickOn = [&](QQuickItem* item) {
@@ -1784,7 +1798,7 @@ void TstApp::mainWindowScrollBars() {
         QVERIFY(frequencyRow != nullptr);
         QVERIFY(!frequencyRow->property("narrow").toBool());
         window->resize(1280 + columnWidth, 800); // back: the further checks assume the start size
-        QTRY_VERIFY_WITH_TIMEOUT(bar->x() < 1300, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(bar->x() < 1300 + columnWidth, 3000); // the page holds the memory column
         QTest::qWait(50);
         // Even at the start size of 1280 px the side bar stays fully inside the window (on the
         // Mac it was cut off on the right, the SF font is wider).

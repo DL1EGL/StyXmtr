@@ -637,8 +637,9 @@ void TstApp::manualShots() {
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
     // 1000 px tall: the side bar is longer since Squelch and AF were added, at 800 px PTT
-    // and the area buttons were missing.
-    window->resize(1280, 1000);
+    // and the area buttons were missing. The memory column comes on top (297 px), so
+    // that the page keeps its width of 1280.
+    window->resize(1280 + window->property("memoryColumnWidth").toInt(), 1000);
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
     QVERIFY(theme && translations);
@@ -808,8 +809,8 @@ void TstApp::manualShots() {
     }
     section->setProperty("open", true);
     // Wider, so that all columns of the tabs are visible (at 1280 px Transmit cuts off the
-    // right column, Receive the FM deviation).
-    window->resize(1700, 900);
+    // right column, Receive the FM deviation); the memory column comes on top.
+    window->resize(1700 + window->property("memoryColumnWidth").toInt(), 900);
     QTest::qWait(800);
     qInfo() << "Bereiche zu:" << closed << "Geraet bedienen bei"
             << section->mapRectToScene(QRectF(0, 0, section->width(), section->height()));

@@ -9,7 +9,7 @@
 // "VFO > MR | speaker | MR > VFO". VFO > MR stores the VFO in the receiver and switches
 // it on; the speaker button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
-// slot = MR number - 1). The list scrolls when it does not fit.
+// slot = MR number - 1). The column scrolls with the page.
 // Audio: while the pointer rests on a receiver that is on, the speaker plays it
 // instead of the main receiver (DESIGN.md 6.3, the one hover effect of our own).
 // The speaker button holds it until it is pressed again there or on another receiver.
@@ -219,215 +219,196 @@ ColumnLayout {
         onOpenToggled: o => root.receiversOpen = o
     }
 
-    // The receivers; the list scrolls when they do not fit.
-    Flickable {
-        id: list
-        objectName: "memoryRxList"
+    // The receivers; they scroll with the page (Main.qml), no list of their own.
+    ColumnLayout {
+        id: rows
+        objectName: "memoryRxWindows"
         visible: root.receiversOpen
         Layout.fillWidth: true
-        Layout.fillHeight: true
         Layout.topMargin: 6
-        clip: true
-        boundsBehavior: Flickable.StopAtBounds
-        contentWidth: width
-        contentHeight: rows.implicitHeight
-        ScrollBar.vertical: ScrollBar {
-            id: listBar
-            policy: rows.implicitHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-        }
-        ColumnLayout {
-            id: rows
-            objectName: "memoryRxWindows"
-            // The scroll bar beside the receivers, not over them.
-            width: list.width - (listBar.policy === ScrollBar.AlwaysOn ? listBar.width + 4 : 0)
-            spacing: 0
-            Repeater {
-                model: root.count
-                delegate: ColumnLayout {
-                    id: win
-                    required property int index
-                    readonly property var receiver: root.receivers[index]
-                    readonly property bool on: !!receiver && !!receiver.on
-                    readonly property var entry: (root.radio.auxSlots || [])[index]
-                    readonly property var view: entry && entry.view ? entry.view : ({})
-                    readonly property real dataSpan: view.if_span_hz || 3000
-                    readonly property real span: Math.min(dataSpan, root.ifViewHz)
-                    readonly property string note: root.stateText(entry)
-                    objectName: "memoryRxWindow"
-                    Layout.fillWidth: true
-                    spacing: 4
-                    onOnChanged: {
-                        if (on)
-                            return
-                        if (root.hovered === index)
+        spacing: 0
+        Repeater {
+            model: root.count
+            delegate: ColumnLayout {
+                id: win
+                required property int index
+                readonly property var receiver: root.receivers[index]
+                readonly property bool on: !!receiver && !!receiver.on
+                readonly property var entry: (root.radio.auxSlots || [])[index]
+                readonly property var view: entry && entry.view ? entry.view : ({})
+                readonly property real dataSpan: view.if_span_hz || 3000
+                readonly property real span: Math.min(dataSpan, root.ifViewHz)
+                readonly property string note: root.stateText(entry)
+                objectName: "memoryRxWindow"
+                Layout.fillWidth: true
+                spacing: 4
+                onOnChanged: {
+                    if (on)
+                        return
+                    if (root.hovered === index)
+                        root.hovered = -1
+                    if (root.held === index)
+                        root.held = -1
+                }
+                HoverHandler {
+                    onHoveredChanged: {
+                        if (hovered)
+                            root.hovered = win.index
+                        else if (root.hovered === win.index)
                             root.hovered = -1
-                        if (root.held === index)
-                            root.held = -1
                     }
-                    HoverHandler {
-                        onHoveredChanged: {
-                            if (hovered)
-                                root.hovered = win.index
-                            else if (root.hovered === win.index)
-                                root.hovered = -1
-                        }
-                    }
+                }
 
-                    // "MR1" over the whole width: highlighted while the receiver is on.
-                    Button {
-                        objectName: "memoryRxButton"
-                        Layout.fillWidth: true
-                        text: "MR" + (win.index + 1)
-                        checkable: true
-                        checked: win.on
-                        highlighted: checked
-                        enabled: !!win.receiver
-                        focusPolicy: Qt.NoFocus // arrow keys keep tuning
-                        // After a long press, releasing does not switch as well.
-                        property bool held: false
-                        onPressed: held = false
-                        onPressAndHold: {
-                            held = true
-                            root.clear(win.index)
+                // "MR1" over the whole width: highlighted while the receiver is on.
+                Button {
+                    objectName: "memoryRxButton"
+                    Layout.fillWidth: true
+                    text: "MR" + (win.index + 1)
+                    checkable: true
+                    checked: win.on
+                    highlighted: checked
+                    enabled: !!win.receiver
+                    focusPolicy: Qt.NoFocus // arrow keys keep tuning
+                    // After a long press, releasing does not switch as well.
+                    property bool held: false
+                    onPressed: held = false
+                    onPressAndHold: {
+                        held = true
+                        root.clear(win.index)
+                    }
+                    onClicked: {
+                        if (held) {
+                            held = false
+                            return
                         }
+                        root.switchOn(win.index, checked)
+                    }
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
+                }
+                Label {
+                    objectName: "memoryRxInfo"
+                    visible: !!win.receiver
+                    Layout.fillWidth: true
+                    elide: Text.ElideRight
+                    color: win.on ? Theme.text : Theme.dim
+                    text: root.infoText(win.receiver, win.entry)
+                }
+                Trace {
+                    objectName: "memoryRxTrace"
+                    visible: win.on
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: root.traceHeight
+                    readonly property var floorDb: win.view.if_floor_db
+                    points: floorDb !== undefined && floorDb !== null ? (win.view.if_points || "") : ""
+                    dbBase: win.view.db_base !== undefined ? win.view.db_base : -130
+                    dbStep: win.view.db_step !== undefined ? win.view.db_step : 0.5
+                    // As in the detail view with its defaults (range 60, ref. level 0).
+                    bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - 60 * 16 / 144
+                    rangeDb: 60 * 160 / 144
+                    smoothing: Theme.smoothing; colors: Theme.scopeColors
+                    adaptRate: 0.06
+                    autoLevels: Theme.store.waterfallLevels !== "fixed"
+                    smoothKey: win.view.if_center_hz || 0
+                    frame: win.view.if_seq ?? -1
+                    marker: 0.5
+                    markerColor: "#ff503c"
+                    readonly property bool hasFilter: !!win.entry && win.entry.filter_low !== null
+                                                      && win.entry.filter_low !== undefined
+                                                      && win.entry.filter_high > win.entry.filter_low
+                    passFrom: hasFilter ? 0.5 + win.entry.filter_low / (2 * win.dataSpan) : -1
+                    passTo: hasFilter ? 0.5 + win.entry.filter_high / (2 * win.dataSpan) : -1
+                    view: "all"
+                    spanHz: 0
+                    split: 0.38
+                    viewFrom: 0.5 - win.span / (2 * win.dataSpan)
+                    viewTo: 0.5 + win.span / (2 * win.dataSpan)
+
+                    Label {
+                        objectName: "memoryRxNote"
+                        anchors.centerIn: parent
+                        width: parent.width - 16
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        visible: text !== ""
+                        color: Theme.dim
+                        text: win.note
+                    }
+                }
+                // VFO > MR | speaker | MR > VFO, three of equal width like the pairs of the
+                // sidebar (order requested by the author, 16 Dec 2026).
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Button {
+                        objectName: "memoryRxStore"
+                        text: "VFO > MR"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        enabled: root.radio.connected
+                        focusPolicy: Qt.NoFocus
+                        onClicked: root.storeVfo(win.index)
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)")
+                    }
+                    // Holds the audio of this receiver, a second press lets go; the button
+                    // on another receiver takes it over. Only the speaker, no text
+                    // (requested by the author, 16 Dec 2026; before "AF" beside it), in
+                    // good while this receiver is heard (DESIGN.md 3.10).
+                    Button {
+                        objectName: "memoryRxAf"
+                        readonly property bool heard: root.radio.auxListening === win.index
+                        display: AbstractButton.IconOnly
+                        Accessible.name: ToolTip.text
+                        icon.source: "qrc:/icons/audio.png"
+                        icon.width: 16
+                        icon.height: 16
+                        icon.color: heard ? Theme.good : palette.buttonText
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        enabled: win.on
+                        checkable: true
+                        checked: root.held === win.index
+                        highlighted: checked
+                        focusPolicy: Qt.NoFocus
+                        onClicked: root.held = checked ? win.index : -1
+                        ToolTip.visible: hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: checked ? qsTr("Ton wieder freigeben") : qsTr("Ton dieses Empfängers halten")
+                    }
+                    Button {
+                        objectName: "memoryRxRecall"
+                        text: "MR > VFO"
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        enabled: root.radio.connected && !!win.receiver
+                        focusPolicy: Qt.NoFocus
+                        // The VFO now is where the receiver was: the speaker goes back to
+                        // the main receiver (requested by the author, 16 Dec 2026). The
+                        // pointer still rests here; it plays the receiver again only after
+                        // leaving and coming back.
                         onClicked: {
-                            if (held) {
-                                held = false
-                                return
-                            }
-                            root.switchOn(win.index, checked)
+                            root.recall(win.receiver)
+                            root.held = -1
+                            root.hovered = -1
                         }
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
+                        ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")
                     }
-                    Label {
-                        objectName: "memoryRxInfo"
-                        visible: !!win.receiver
-                        Layout.fillWidth: true
-                        elide: Text.ElideRight
-                        color: win.on ? Theme.text : Theme.dim
-                        text: root.infoText(win.receiver, win.entry)
-                    }
-                    Trace {
-                        objectName: "memoryRxTrace"
-                        visible: win.on
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: root.traceHeight
-                        readonly property var floorDb: win.view.if_floor_db
-                        points: floorDb !== undefined && floorDb !== null ? (win.view.if_points || "") : ""
-                        dbBase: win.view.db_base !== undefined ? win.view.db_base : -130
-                        dbStep: win.view.db_step !== undefined ? win.view.db_step : 0.5
-                        // As in the detail view with its defaults (range 60, ref. level 0).
-                        bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - 60 * 16 / 144
-                        rangeDb: 60 * 160 / 144
-                        smoothing: Theme.smoothing; colors: Theme.scopeColors
-                        adaptRate: 0.06
-                        autoLevels: Theme.store.waterfallLevels !== "fixed"
-                        smoothKey: win.view.if_center_hz || 0
-                        frame: win.view.if_seq ?? -1
-                        marker: 0.5
-                        markerColor: "#ff503c"
-                        readonly property bool hasFilter: !!win.entry && win.entry.filter_low !== null
-                                                          && win.entry.filter_low !== undefined
-                                                          && win.entry.filter_high > win.entry.filter_low
-                        passFrom: hasFilter ? 0.5 + win.entry.filter_low / (2 * win.dataSpan) : -1
-                        passTo: hasFilter ? 0.5 + win.entry.filter_high / (2 * win.dataSpan) : -1
-                        view: "all"
-                        spanHz: 0
-                        split: 0.38
-                        viewFrom: 0.5 - win.span / (2 * win.dataSpan)
-                        viewTo: 0.5 + win.span / (2 * win.dataSpan)
-
-                        Label {
-                            objectName: "memoryRxNote"
-                            anchors.centerIn: parent
-                            width: parent.width - 16
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.WordWrap
-                            visible: text !== ""
-                            color: Theme.dim
-                            text: win.note
-                        }
-                    }
-                    // VFO > MR | speaker | MR > VFO, three of equal width like the pairs of the
-                    // sidebar (order requested by the author, 16 Dec 2026).
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        Button {
-                            objectName: "memoryRxStore"
-                            text: "VFO > MR"
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            enabled: root.radio.connected
-                            focusPolicy: Qt.NoFocus
-                            onClicked: root.storeVfo(win.index)
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: qsTr("VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)")
-                        }
-                        // Holds the audio of this receiver, a second press lets go; the button
-                        // on another receiver takes it over. Only the speaker, no text
-                        // (requested by the author, 16 Dec 2026; before "AF" beside it), in
-                        // good while this receiver is heard (DESIGN.md 3.10).
-                        Button {
-                            objectName: "memoryRxAf"
-                            readonly property bool heard: root.radio.auxListening === win.index
-                            display: AbstractButton.IconOnly
-                            Accessible.name: ToolTip.text
-                            icon.source: "qrc:/icons/audio.png"
-                            icon.width: 16
-                            icon.height: 16
-                            icon.color: heard ? Theme.good : palette.buttonText
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            enabled: win.on
-                            checkable: true
-                            checked: root.held === win.index
-                            highlighted: checked
-                            focusPolicy: Qt.NoFocus
-                            onClicked: root.held = checked ? win.index : -1
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: checked ? qsTr("Ton wieder freigeben") : qsTr("Ton dieses Empfängers halten")
-                        }
-                        Button {
-                            objectName: "memoryRxRecall"
-                            text: "MR > VFO"
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            enabled: root.radio.connected && !!win.receiver
-                            focusPolicy: Qt.NoFocus
-                            // The VFO now is where the receiver was: the speaker goes back to
-                            // the main receiver (requested by the author, 16 Dec 2026). The
-                            // pointer still rests here; it plays the receiver again only after
-                            // leaving and coming back.
-                            onClicked: {
-                                root.recall(win.receiver)
-                                root.held = -1
-                                root.hovered = -1
-                            }
-                            ToolTip.visible: hovered
-                            ToolTip.delay: 600
-                            ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")
-                        }
-                    }
-                    // Between the receivers the line of the sections, 2 above and 6 below.
-                    Rectangle {
-                        Layout.fillWidth: true
-                        Layout.topMargin: 2
-                        Layout.bottomMargin: 6
-                        implicitHeight: 1
-                        color: Theme.border
-                    }
+                }
+                // Between the receivers the line of the sections, 2 above and 6 below.
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 2
+                    Layout.bottomMargin: 6
+                    implicitHeight: 1
+                    color: Theme.border
                 }
             }
         }
-    }
-    Item {
-        visible: !root.receiversOpen
-        Layout.fillHeight: true
     }
     // Only measures the height of a button, for the header.
     Button {
