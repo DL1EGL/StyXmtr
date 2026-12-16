@@ -178,6 +178,10 @@ class Radio : public QObject {
     // auxAvailable: the rig offers them (not LogRunner's Python service).
     Q_PROPERTY(QVariantList auxSlots READ auxSlots NOTIFY auxChanged)
     Q_PROPERTY(bool auxAvailable READ auxAvailable NOTIFY connectedChanged)
+    // Which auxiliary receiver the speaker plays instead of the main receiver,
+    // -1 = the main receiver. Never in the data modes (the sound card goes to
+    // the data program there).
+    Q_PROPERTY(int auxListening READ auxListening NOTIFY auxListeningChanged)
 
     // The transmit section: PTT, positions, microphone, VOX, voice keyer.
     Q_PROPERTY(styxmtr::app::Transmit* transmit READ transmit CONSTANT)
@@ -382,6 +386,10 @@ public:
     Q_INVOKABLE void auxClose(int slot);
     // Half width of the IF the windows show, in Hz.
     Q_INVOKABLE void setAuxIfView(double hz);
+    // The memory receive window the user listens to (pointer over it or held by
+    // a click), -1 = none.
+    Q_INVOKABLE void setAuxListen(int slot);
+    int auxListening() const { return auxListen_; }
     // For the most recently delivered sweep: columns of the peaks, how many dB
     // S9 lies below the top edge (NaN without a locked beacon), range in dB.
     QList<int> sweepPeaks() const { return sweepPeaks_; }
@@ -522,6 +530,7 @@ public Q_SLOTS:
 Q_SIGNALS:
     void connectedChanged();
     void auxChanged();
+    void auxListeningChanged();
     void targetChanged();
     void busyChanged();
     void errorTextChanged();
@@ -673,6 +682,10 @@ private:
     void pollAux();
     QVariantList auxSlots_;
     double auxIfViewHz_ = 3000.0;
+    int auxListenWanted_ = -1;
+    // What the feed thread of the speaker plays: -1 = the main receiver.
+    std::atomic<int> auxListen_{-1};
+    void applyAuxListen();
     int auxTick_ = 0;
     QVariantMap detailView_;
     QList<int> sweepPeaks_;

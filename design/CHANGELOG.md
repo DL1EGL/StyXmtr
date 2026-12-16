@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Ton der Memory-Empfangsfenster
+
+- **Was**: Steht die Maus über einem Memory-Fenster, spielt der Lautsprecher dessen Ton statt des Hauptempfangs. Im Titel steht dann „♪“ in `good`. Ein Klick auf das Spektrum hält den Ton fest, ein zweiter gibt ihn frei. In den Datenbetriebsarten bleibt es beim Hauptempfang, Recording und Transkription ebenso. DESIGN.md 6.3 (benannte Ausnahme) und K24.
+- **Warum**: Wunsch des Nutzers (Konzept KONZEPT_StyXmtr_Memory_RX.md, Stufe M4). 6.3 erlaubt eigentlich keine eigenen Hover-Effekte, der Nutzer hat die Ausnahme am 16.12. freigegeben. Der Klick ersetzt die Touch-Bedienung aus dem Konzept: Er wirkt mit Maus und Finger gleich, also braucht es keine Touch-Variante (6.8).
+
 ## 16.12.2026: Memory-Empfangsfenster
 
 - **Was**: Neue Komponente K24. Ein Rechtsklick auf eine belegte Speichertaste oder auf die Marke „M1“ … über dem Wasserfall öffnet links eine Spalte von 280 px mit einem Fenster für diesen Speicher, ein zweiter schließt es. Bis zu vier Fenster, jedes ein Viertel der Spalte hoch. Jedes zeigt die ZF um die Speicherfrequenz wie die linke Hälfte der Detailansicht, dazu S/N und den Zustand. Ein Klick auf den Titel übernimmt den Speicher in den VFO. Die Spalte steht 8 px vom Rand, rechts davon eine Linie 1 px `border` wie links der Bedienspalte. Neues Größen-Token `memoryRxWidth`, Einstellung `ui/memoryRx`. DESIGN.md 3.8, 4.1, K24, 6.7, 11.13, 11.17; APPLY.md 1.2.

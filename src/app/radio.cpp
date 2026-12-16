@@ -1,4 +1,5 @@
 #include "app/radio.h"
+#include "app/aux_feed.h"
 #include "app/settings_file.h"
 #include "app/rigctld_port.h"
 #include "app/machine_info.h"
@@ -985,6 +986,7 @@ void Radio::applyAudioRoute() {
     }
     applyDataInputLevel(); // USB-D <-> CW-D: different fixed level
     applyAfMute();
+    applyAuxListen(); // never into the data program
     if (connected_ && client_) {
         if (wantedOutput() != openOutput_) {
             restartAudio();
@@ -1011,11 +1013,14 @@ void Radio::startAudio() {
     // On the network a larger reserve, like LogRunner (NET_PLAYOUT_PREFILL_S = 0.3 s).
     const bool net = dynamic_cast<RemoteRig*>(client_.get()) != nullptr;
     audio_ = std::make_unique<AudioOut>(
-        [client = client_.get(), recorder = recorder_.get(), transcriber = transcriber_.get()](double timeoutS) {
+        [client = client_.get(), recorder = recorder_.get(), transcriber = transcriber_.get(), listen = &auxListen_,
+         aux = AuxFeed()](double timeoutS) mutable {
             std::string pcm = client->readAudio(timeoutS);
-            recorder->feed(pcm); // Recording: the receive audio as it goes to the speaker
+            // Recording and transcription keep the main receiver, also while a memory
+            // receive window is heard.
+            recorder->feed(pcm);
             transcriber->feed(pcm);
-            return pcm;
+            return aux.replace(*client, listen->load(), std::move(pcm));
         },
         options_.nullAudio, net ? 300 : 120, net ? 1500 : 500, wantedOutput().toStdString());
     openOutput_ = wantedOutput();
@@ -1028,6 +1033,18 @@ void Radio::startAudio() {
         log::warning(kLog, failure.what());
         setError(QString::fromStdString(failure.what()));
         audio_.reset();
+    }
+}
+
+void Radio::setAuxListen(int slot) {
+    auxListenWanted_ = slot >= 0 && slot < int(auxOpen_.size()) && auxOpen_[std::size_t(slot)] ? slot : -1;
+    applyAuxListen();
+}
+
+void Radio::applyAuxListen() {
+    const int slot = dataAudio_ ? -1 : auxListenWanted_;
+    if (auxListen_.exchange(slot) != slot) {
+        Q_EMIT auxListeningChanged();
     }
 }
 
@@ -1190,6 +1207,8 @@ void Radio::close() {
     }
     // A new connection is a new rig: the windows open their slots again.
     auxOpen_.fill(false);
+    auxListenWanted_ = -1;
+    applyAuxListen();
     if (!auxSlots_.isEmpty()) {
         auxSlots_.clear();
         Q_EMIT auxChanged();
@@ -1662,6 +1681,9 @@ void Radio::auxClose(int slot) {
         return;
     }
     auxOpen_[std::size_t(slot)] = false;
+    if (auxListenWanted_ == slot) {
+        setAuxListen(-1);
+    }
     if (auxAvailable()) {
         attempt([&] { client_->call("aux_close", {Value::integer(slot)}); });
     }
@@ -1697,6 +1719,8 @@ void Radio::pollAux() {
     } catch (const std::exception& error) {
         log::info(kLog, std::string("Memory-Fenster nicht abfragbar: ") + error.what());
         auxOpen_.fill(false);
+        auxListenWanted_ = -1;
+        applyAuxListen();
         slots.clear();
         updateViewTimer();
     }

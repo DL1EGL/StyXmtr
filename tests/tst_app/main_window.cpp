@@ -995,6 +995,65 @@ void TstApp::mainWindowMemoryRxWindows() {
         3000);
 }
 
+// Audio of a memory receive window: the pointer over it plays it instead of the
+// main receiver, a click on its spectrum holds it, a second click lets go.
+void TstApp::mainWindowMemoryRxListens() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
+    QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QVERIFY(keys && column);
+    QVariantMap m;
+    m.insert(QStringLiteral("hz"), std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0);
+    m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m}))));
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxSlots().value(0).toMap().value(QStringLiteral("state")).toString(),
+                              QStringLiteral("receiving"), 5000);
+    QQuickItem* win = nullptr;
+    QTRY_VERIFY_WITH_TIMEOUT((win = findItem(column, QStringLiteral("memoryRxWindow"))) && win->isVisible(), 3000);
+    QQuickItem* trace = findItem(win, QStringLiteral("memoryRxTrace"));
+    QQuickItem* heard = findItem(win, QStringLiteral("memoryRxHeard"));
+    QVERIFY(trace && heard);
+    const QPoint inside = trace->mapToScene(QPointF(trace->width() / 2, trace->height() / 2)).toPoint();
+    const QPoint outside = waterfall->mapToScene(QPointF(waterfall->width() / 2, waterfall->height() / 2)).toPoint();
+    QTest::mouseMove(window, outside); // the pointer may still rest where the last step left it
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+    QVERIFY(!heard->isVisible());
+    // Pointer over it: its audio; away again: the main receiver.
+    QTest::mouseMove(window, inside);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+    QVERIFY(heard->isVisible());
+    QTest::mouseMove(window, outside);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+    // A click holds it after the pointer leaves, a second one lets go.
+    QTest::mouseClick(window, Qt::LeftButton, {}, inside);
+    QTest::mouseMove(window, outside);
+    QTest::qWait(200);
+    QCOMPARE(radio.auxListening(), 0);
+    QTest::mouseClick(window, Qt::LeftButton, {}, inside);
+    QTest::mouseMove(window, outside);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+    // Held, then closed: back to the main receiver.
+    QTest::mouseClick(window, Qt::LeftButton, {}, inside);
+    QTest::mouseMove(window, outside);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+    // In a data mode the sound card belongs to the data program: never the window.
+    const QString mode = radio.mode();
+    radio.setMode(QStringLiteral("USB-D"));
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
+    radio.setMode(mode);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 3000);
+    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
+    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
+    QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);
+}
+
 // FreeDV marker above the waterfall as long as the check box under RADE V2 is set;
 // a click tunes to the calling frequency and sets RADE.
 void TstApp::mainWindowFreedvMarker() {

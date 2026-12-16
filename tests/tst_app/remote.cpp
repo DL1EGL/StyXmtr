@@ -1,6 +1,8 @@
 // tst_app: Remote rig over the network and the rigctld output.
 #include "tst_app.h"
 
+#include "app/aux_feed.h"
+
 namespace {
 // A rig that only records the transmit audio that arrives.
 class CaptureRig : public app::RigClient {
@@ -817,4 +819,61 @@ void TstApp::rigctldControlsReachTheRadio() {
 
     radio.setRigctld(false, 4532);
     radio.close();
+}
+
+namespace {
+
+// Answers only aux_read_audio, with what the test queued, and counts the reads.
+class ScriptedAux : public app::RigClient {
+public:
+    std::string queued;
+    int reads = 0;
+    void open() override {}
+    wire::Value call(const std::string& name, std::vector<wire::Value> args) override {
+        if (name != "aux_read_audio") {
+            throw std::runtime_error("unexpected: " + name);
+        }
+        ++reads;
+        lastSlot = int(args.at(0).asInt());
+        return wire::Value::bytes(std::exchange(queued, std::string()));
+    }
+    wire::Value get(const std::string&) override { return {}; }
+    bool has(const std::string&) const override { return true; }
+    std::string readAudio(double) override { return {}; }
+    void writeTx(const std::string&, int) override {}
+    void close() override {}
+    int lastSlot = -1;
+};
+
+} // namespace
+
+// The speaker's share of a memory receive window: the main audio unchanged
+// without a slot; with one, the slot's audio in the same block length, its
+// backlog dropped, playback after one and a half blocks.
+void TstApp::auxFeedSwapsTheSpeakerAudio() {
+    ScriptedAux client;
+    app::AuxFeed feed;
+    const std::string main(960, 'm'); // 10 ms at 48 kHz, 16 bit
+    QCOMPARE(feed.replace(client, -1, main), main);
+    QCOMPARE(client.reads, 0);
+    // Switching over: the backlog goes, the reserve is not there yet: silence.
+    client.queued = std::string(96'000, 'o');
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, '\0'));
+    QCOMPARE(client.lastSlot, 2);
+    client.queued = std::string(1000, 'a');
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, '\0')); // 1000 < 1440
+    client.queued = std::string(1000, 'a');
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, 'a')); // 2000 there, 1040 left
+    client.queued = std::string(960, 'a');
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, 'a'));
+    // Ran dry: the rest, then silence until the reserve is back.
+    const std::string partial = feed.replace(client, 2, main);
+    QCOMPARE(partial, std::string(960, 'a')); // 80 left
+    const std::string dry = feed.replace(client, 2, main);
+    QCOMPARE(dry, std::string(80, 'a') + std::string(880, '\0'));
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, '\0'));
+    // Back to the main receiver: its audio again, nothing read.
+    const int reads = client.reads;
+    QCOMPARE(feed.replace(client, -1, main), main);
+    QCOMPARE(client.reads, reads);
 }

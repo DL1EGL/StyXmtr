@@ -1072,44 +1072,54 @@ Microphone: %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="147" />
+        <location filename="../qml/MemoryRxColumn.qml" line="162" />
         <source>Nicht verbunden</source>
         <translation>Not connected</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="149" />
+        <location filename="../qml/MemoryRxColumn.qml" line="164" />
         <source>Der Dienst kennt keine Memory-Fenster</source>
         <translation>The service has no memory windows</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="152" />
+        <location filename="../qml/MemoryRxColumn.qml" line="167" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Outside the receive range</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="153" />
+        <location filename="../qml/MemoryRxColumn.qml" line="168" />
         <source>Ruht beim Senden</source>
         <translation>Paused while transmitting</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="154" />
+        <location filename="../qml/MemoryRxColumn.qml" line="169" />
         <source>WFM gibt es im Memory-Fenster nicht</source>
         <translation>WFM is not available in the memory window</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="155" />
+        <location filename="../qml/MemoryRxColumn.qml" line="170" />
         <source>Wartet auf den Empfang …</source>
         <translation>Waiting for reception …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="197" />
+        <location filename="../qml/MemoryRxColumn.qml" line="228" />
         <source>Klick übernimmt den Speicher in den VFO</source>
         <translation>Click takes the memory over into the VFO</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="214" />
+        <location filename="../qml/MemoryRxColumn.qml" line="253" />
         <source>Memory-Fenster schließen</source>
         <translation>Close memory window</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="267" />
+        <source>Klick gibt den Ton wieder frei</source>
+        <translation>Click releases the audio again</translation>
+    </message>
+    <message>
+        <location filename="../qml/MemoryRxColumn.qml" line="268" />
+        <source>Klick hält den Ton dieses Fensters</source>
+        <translation>Click holds the audio of this window</translation>
     </message>
 </context>
 <context>

@@ -396,6 +396,7 @@ private Q_SLOTS:
     void mainWindowScaleBesideFrequency();
     void mainWindowMemoryMarkers();
     void mainWindowMemoryRxWindows();
+    void mainWindowMemoryRxListens();
     void mainWindowFreedvMarker();
     void mainWindowDxSpotLines();
     void mainWindowSideBarValues();
@@ -470,6 +471,7 @@ private Q_SLOTS:
     void hostAndPortSplit();
     void remoteRigRunsAgainstTheService();
     void auxReceiversOverTheWire();
+    void auxFeedSwapsTheSpeakerAudio();
     void remoteRigAgainstPythonService();
     void wrongTokenIsRefused();
     void nothingListeningFailsFast();

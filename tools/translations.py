@@ -804,6 +804,20 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Un clic porta la memoria nel VFO',
         'Um clique passa a memória para o VFO',
     ),
+    'Klick hält den Ton dieses Fensters': (
+        'Click holds the audio of this window',
+        'Un clic mantiene el audio de esta ventana',
+        'Un clic garde le son de cette fenêtre',
+        'Un clic mantiene l\'audio di questa finestra',
+        'Um clique mantém o áudio desta janela',
+    ),
+    'Klick gibt den Ton wieder frei': (
+        'Click releases the audio again',
+        'Un clic vuelve a liberar el audio',
+        'Un clic libère à nouveau le son',
+        'Un clic rilascia di nuovo l\'audio',
+        'Um clique volta a libertar o áudio',
+    ),
     'Memory-Fenster schließen': (
         'Close memory window',
         'Cerrar ventana Memory',

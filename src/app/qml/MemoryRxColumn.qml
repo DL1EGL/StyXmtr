@@ -5,6 +5,10 @@
 // A right click on a memory key or a memory tag opens or closes it; when four are
 // open, the one opened first makes room. A click on the title takes the memory
 // over into the VFO.
+// Audio: while the pointer rests on a window, the speaker plays it instead of
+// the main receiver (DESIGN.md 6.3, the one hover effect of our own). A click on
+// the spectrum holds it until the next click there or on another window; that
+// works with the mouse and with a finger alike.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -33,6 +37,17 @@ ColumnLayout {
     }
     readonly property bool anyOpen: assigned.some(a => !!a)
     readonly property real ifViewHz: 3000 // ±3 kHz around the memory frequency
+    // The window under the pointer and the one held by a click, -1 = none.
+    property int hovered: -1
+    property int held: -1
+    function audible(slot) {
+        const entry = slot >= 0 ? (radio.auxSlots || [])[slot] : null
+        return !!entry && entry.open && entry.audio && entry.state === "receiving"
+    }
+    // The pointer wins over the held window; a window without audio (RADE, out of
+    // range) leaves the main receiver audible.
+    readonly property int listening: audible(hovered) ? hovered : audible(held) ? held : -1
+    onListeningChanged: radio.setAuxListen(listening)
     spacing: 0
 
     Settings {
@@ -170,6 +185,22 @@ ColumnLayout {
             readonly property string note: root.stateText(entry)
             objectName: "memoryRxWindow"
             visible: !!memory
+            onVisibleChanged: {
+                if (visible)
+                    return
+                if (root.hovered === index)
+                    root.hovered = -1
+                if (root.held === index)
+                    root.held = -1
+            }
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered)
+                        root.hovered = win.index
+                    else if (root.hovered === win.index)
+                        root.hovered = -1
+                }
+            }
             // A quarter of the column, whether the others are open or not.
             Layout.preferredHeight: root.height / root.count
             Layout.maximumHeight: Layout.preferredHeight
@@ -197,6 +228,14 @@ ColumnLayout {
                         ToolTip.text: qsTr("Klick übernimmt den Speicher in den VFO")
                     }
                 }
+                // The window the speaker plays now.
+                Label {
+                    objectName: "memoryRxHeard"
+                    visible: root.radio.auxListening === win.index
+                    color: Theme.good
+                    font.bold: true
+                    text: "♪"
+                }
                 Label {
                     objectName: "memoryRxSnr"
                     color: Theme.dim
@@ -216,6 +255,17 @@ ColumnLayout {
             }
             Trace {
                 objectName: "memoryRxTrace"
+                // A click or a tap holds the audio of this window, a second one lets go.
+                TapHandler {
+                    onTapped: root.held = root.held === win.index ? -1 : win.index
+                }
+                HoverHandler {
+                    id: traceHover
+                }
+                ToolTip.visible: traceHover.hovered
+                ToolTip.delay: 800
+                ToolTip.text: root.held === win.index ? qsTr("Klick gibt den Ton wieder frei")
+                                                      : qsTr("Klick hält den Ton dieses Fensters")
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 readonly property var floorDb: win.view.if_floor_db
