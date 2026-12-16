@@ -660,6 +660,33 @@ void TstApp::manualShots() {
     QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(radio.sweepS9BelowDb()), 5000);
     QTest::qWait(12000); // fill the waterfall
     shoot(QStringLiteral("main_qo100"));
+    // Memory receive windows (6.4): the lower CW beacon and the middle beacon, each
+    // in a window of the column at the left edge, the beacon 800 or 1500 Hz above the
+    // memory (USB); only the column, as high as the two windows.
+    {
+        auto* keys = window->findChild<QQuickItem*>(QStringLiteral("memoryKeys"));
+        auto* column = window->findChild<QQuickItem*>(QStringLiteral("memoryRxColumn"));
+        QVERIFY(keys && column);
+        QVariantList memories;
+        for (const double hz : {qo100::beacons()[0].downlinkHz - 800.0, qo100::beaconMiddle().downlinkHz - 1500.0}) {
+            QVariantMap m;
+            m.insert(QStringLiteral("hz"), hz);
+            m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+            memories << m;
+        }
+        QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(memories))));
+        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
+        QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("state")).toString() ==
+                                     QLatin1String("receiving"),
+                                 5000);
+        column->setProperty("held", 1); // the second one heard, as after a click: its title shows the note
+        QTest::qWait(25000); // fill the waterfalls (5 rows a second)
+        shootItem(column, QStringLiteral("memory_rx"), column->height() / 2.0);
+        column->setProperty("held", -1);
+        QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
+        QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 3000);
+    }
     // The side bar down to below PTT, without the area buttons below it (separate image in
     // 4.4).
     {

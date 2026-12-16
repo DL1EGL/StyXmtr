@@ -806,6 +806,22 @@ mantiver **Clr** premido cerca de um segundo, o StyXmtr apaga todas as
 memórias. Com **+** e
 **−** define quantas teclas existem, de 10 a 50.
 
+#### Janelas Memory
+
+Uma janela Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência guardada enquanto o VFO está noutro sítio. Clique com o botão direito numa tecla de memória ocupada ou na sua marca «M1», «M2» e assim por diante por cima da cascata. No bordo esquerdo da janela principal abre-se uma coluna com uma janela para essa memória. Um segundo clique direito fecha-a, tal como o **×** em cima à direita na janela.
+
+![Duas janelas Memory: M1 no farol CW inferior, M2 no farol central. Neste momento ouve-se M2, por isso o título mostra ♪.](images/pt/memory_rx.png)
+
+Cada janela mostra espetro e cascata ±3 kHz em torno da frequência guardada, como a metade esquerda da secção Detalhe, com o filtro e a S/N. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. Cabem até quatro janelas umas por baixo das outras, cada uma com um quarto da altura da coluna. Se abrir uma quinta, ela substitui a janela que está aberta há mais tempo. Um clique no título sintoniza o VFO na memória, tal como um clique na tecla.
+
+**Ouvir:** Enquanto o ponteiro estiver sobre uma janela, ouve o seu recetor em vez da receção principal, e no título aparece ♪. Afaste o rato e a receção principal volta. Um clique no espetro mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o. Num ecrã tátil basta tocar no espetro. O volume e o AF Mute funcionam como na receção principal.
+
+Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principal. Assim o WSJT-X nunca recebe o áudio errado. Recording e Transcription também usam sempre a receção principal.
+
+**Limites:** Uma janela só recebe o que o Pluto já recebe de qualquer forma. A 1,344 MS/s são cerca de ±537 kHz em torno do centro da gama de receção, a 0,768 MS/s cerca de ±307 kHz. Todo o transponder de banda estreita cabe lá dentro em ambos os casos. Se a memória ficar de fora, por exemplo noutra banda, a janela mostra «Fora da gama de receção». Quando o VFO volta, continua sozinha. Numa banda direta fica em pausa durante a transmissão, como a receção principal. WFM não existe na janela Memory, e com RADE vê o sinal mas não ouve nada.
+
+O StyXmtr lembra-se das janelas abertas e volta a abri-las no arranque seguinte. Se substituir uma memória, a sua janela acompanha-a. Se a apagar, a janela fecha-se. Tudo isto funciona também quando o Pluto está ligado ao Pi e o StyXmtr se liga pela rede. O áudio da janela que está a ouvir custa então cerca de 96 kB/s a mais.
+
 ### 6.5 Bandas
 
 ![Em 2 m não há farol. A escala usa S9 = −93 dBm segundo a IARU Região 1.](images/pt/main_2m.png)

@@ -823,6 +823,22 @@ Si mantiene pulsado **Clr** alrededor de un segundo, StyXmtr borra todas las
 memorias. Con **+** y **−**
 fija cuántas teclas hay, de 10 a 50.
 
+#### Ventanas Memory
+
+Una ventana Memory le permite vigilar y escuchar una frecuencia guardada mientras el VFO está en otro sitio. Haga clic con el botón derecho en una tecla de memoria ocupada o en su marca «M1», «M2», etc. sobre la cascada. En el borde izquierdo de la ventana principal se abre una columna con una ventana para esa memoria. Un segundo clic derecho la cierra, igual que la **×** arriba a la derecha de la ventana.
+
+![Dos ventanas Memory: M1 en la baliza CW inferior, M2 en la baliza central. Ahora se oye M2, por eso su título muestra ♪.](images/es/memory_rx.png)
+
+Cada ventana muestra espectro y cascada ±3 kHz alrededor de la frecuencia guardada, como la mitad izquierda de la sección Detalle, con el filtro y la S/N. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada. Caben hasta cuatro ventanas una debajo de otra, cada una con un cuarto de la altura de la columna. Si abre una quinta, sustituye a la ventana que lleva más tiempo abierta. Un clic en el título sintoniza el VFO en la memoria, igual que un clic en la tecla.
+
+**Escuchar:** Mientras el puntero está sobre una ventana, oye su receptor en lugar de la recepción principal, y en el título aparece ♪. Si aparta el ratón, vuelve la recepción principal. Un clic en el espectro fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera. En una pantalla táctil basta con tocar el espectro. El volumen y AF Mute funcionan como en la recepción principal.
+
+En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción principal. Así WSJT-X nunca recibe el audio equivocado. Recording y Transcription también toman siempre la recepción principal.
+
+**Límites:** Una ventana solo recibe lo que el Pluto ya recibe de todos modos. A 1,344 MS/s son unos ±537 kHz alrededor del centro del rango de recepción, a 0,768 MS/s unos ±307 kHz. Todo el transpondedor de banda estrecha cabe en ambos casos. Si la memoria queda fuera, por ejemplo en otra banda, la ventana muestra «Fuera del rango de recepción». Cuando el VFO vuelve, sigue funcionando sola. En una banda directa descansa al transmitir, como la recepción principal. WFM no existe en la ventana Memory, y con RADE ve la señal pero no oye nada.
+
+StyXmtr recuerda las ventanas abiertas y las vuelve a abrir en el siguiente inicio. Si sobrescribe una memoria, su ventana la sigue. Si la borra, la ventana se cierra. Todo esto funciona también cuando el Pluto está en la Pi y StyXmtr se conecta por la red. El audio de la ventana que escucha cuesta entonces unos 96 kB/s más.
+
 ### 6.5 Bandas
 
 ![En 2 m no hay baliza. La escala usa S9 = −93 dBm según la IARU Región 1.](images/es/main_2m.png)

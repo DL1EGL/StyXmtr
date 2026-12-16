@@ -807,6 +807,22 @@ overwrites it. A short press on **Clr** followed by a key clears only that key. 
 **Clr** down for about a second, and StyXmtr clears all memories. With **+** and **−** you
 set how many keys there are, from 10 to 50.
 
+#### Memory windows
+
+A memory window keeps a stored frequency in view and in your ear while the VFO is somewhere else. Right-click an occupied memory key or its marker "M1", "M2" and so on above the waterfall. A column opens at the left edge of the main window with a window for that memory. A second right click closes it again, and so does the **×** at the top right of the window.
+
+![Two memory windows: M1 on the lower CW beacon, M2 on the middle beacon. M2 is being heard right now, which is why its title shows ♪.](images/en/memory_rx.png)
+
+Each window shows spectrum and waterfall ±3 kHz around the memory frequency, like the left half of the Detail section, with the filter and the S/N. StyXmtr runs a receiver of its own for it, and the main receiver doesn't notice a thing. Up to four windows stack in the column, each a quarter of its height. If you open a fifth, it replaces the window that has been open longest. A click on the title tunes the VFO to the memory, just like a click on the key.
+
+**Listening:** While the pointer rests on a window, you hear its receiver instead of the main receiver, and ♪ appears in the title. Move the mouse away and the main receiver is back. A click on the spectrum holds the audio even when the mouse moves on. A second click releases it. On a touch screen, simply tap the spectrum. Volume and AF Mute work as they do for the main receiver.
+
+In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver. That way WSJT-X never gets the wrong audio. Recording and Transcription also always take the main receiver.
+
+**Limits:** A window only receives what the Pluto receives anyway. At 1.344 MS/s that is about ±537 kHz around the middle of the receive range, at 0.768 MS/s about ±307 kHz. The whole narrowband transponder fits in either way. If the memory lies outside, on another band for example, the window says "Outside the receive range". When the VFO comes back, it carries on by itself. On a direct band it pauses while you transmit, like the main receiver. WFM isn't available in a memory window, and with RADE you see the signal but hear nothing.
+
+StyXmtr remembers the open windows and opens them again at the next start. If you overwrite a memory, its window follows. If you clear it, the window closes. All of this also works when the Pluto hangs off the Pi and StyXmtr connects over the network. The audio of the window you're listening to then costs about 96 kB/s extra.
+
 ### 6.5 Bands
 
 ![There is no beacon on 2 m. The scale uses S9 = −93 dBm according to IARU Region 1.](images/en/main_2m.png)
