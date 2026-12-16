@@ -31,6 +31,7 @@ inline constexpr double kLateFactor = 1.8;
 // The maximum attenuation of the AD9361 transmitter: as far closed as possible.
 inline constexpr double kTxClosedDb = -89.75;
 inline constexpr int kTxSlotAttempts = 4;
+inline constexpr int kTxSlotBlocks = 8;
 
 // Minimum gap between two refills over the network. If the next request
 // comes immediately after the last acknowledgement, the Pluto in the case
@@ -84,12 +85,13 @@ struct TxSlotCheck {
         Right,        // the samples reached the chosen transmitter at once
         Repaired,     // they went to the other one; rewriting the rate fixed it
         StillSwapped, // still the other one after every attempt
-        Unclear,      // neither the test tone nor silence came back
+        Unclear,      // neither the test tone nor silence came back, on any attempt
         Failed,       // the check itself could not run
     };
     Outcome outcome = Outcome::NotNeeded;
     int attempts = 0;
     double loopbackDbfs = -300.0; // what came back on the last attempt
+    std::string blocks;           // dBFS of each block read on the last attempt
     std::string note;
 };
 
@@ -183,7 +185,7 @@ public:
     // replayed starts; only writing the rate again repaired it). Checks with the
     // AD9361 digital loopback while the transmitter is closed and its LO off,
     // and rewrites the rate until the samples come back on the right slot, at
-    // most kTxSlotAttempts times. Reads three blocks through readRx: call it
+    // most kTxSlotAttempts times. Reads up to kTxSlotBlocks blocks per attempt through readRx: call it
     // only while nobody else reads RX. Logs its result in one line.
     TxSlotCheck checkTxSlot(double rateHz);
     double rfTemperatureC();

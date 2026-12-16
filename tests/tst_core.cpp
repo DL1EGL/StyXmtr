@@ -80,9 +80,19 @@ public:
         }
         testing::MemoryBackend::writeAttr(dev, attr, value, ch, out);
     }
+    void writeDebugAttr(const std::string& dev, const std::string& attr, const std::string& value) override {
+        if (attr == "loopback" && value == "1") {
+            readsSinceLoopback = 0;
+        }
+        testing::MemoryBackend::writeDebugAttr(dev, attr, value);
+    }
     device::Samples readRx() override {
         if (debug["loopback"] != "1") {
             return device::Samples(4096);
+        }
+        // Blocks queued before the loopback: antenna noise, neither tone nor silence.
+        if (readsSinceLoopback++ < staleBlocks || rateWrites < muddledUntilRateWrites) {
+            return device::Samples(4096, {0.016f, 0.0f}); // about -36 dBFS
         }
         const bool swapped = rateWrites < healAfter_;
         const int slot = swapped ? 1 - rxPort_ : rxPort_;
@@ -91,6 +101,9 @@ public:
         return device::Samples(4096, {static_cast<float>(scale), 0.0f});
     }
     int rateWrites = 0;
+    int readsSinceLoopback = 0;
+    int staleBlocks = 0;
+    int muddledUntilRateWrites = 0;
 
 private:
     int healAfter_;
@@ -837,6 +850,30 @@ private Q_SLOTS:
             swapped.enableRx2();
             swapped.switchRxPort(1);
             QCOMPARE(int(swapped.checkTxSlot(rate).outcome), int(Outcome::Repaired));
+        }
+        {
+            // Cold Pluto (.141 after power-up, 16.12.2026): the first blocks
+            // still carry the antenna. The check reads on until two agree.
+            SwappedSlots backend(1);
+            backend.staleBlocks = 3;
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::Repaired));
+            QCOMPARE(result.attempts, 2);
+            QVERIFY2(result.blocks.find("-36") != std::string::npos, result.blocks.c_str());
+        }
+        {
+            // No verdict at all on the first attempt: the rate is written again anyway.
+            SwappedSlots backend(1);
+            backend.muddledUntilRateWrites = 1;
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::Repaired));
+            QCOMPARE(backend.rateWrites, 1);
+            SwappedSlots never(0);
+            never.muddledUntilRateWrites = 99;
+            const auto stuck = never.checkTxSlot(rate);
+            QCOMPARE(int(stuck.outcome), int(Outcome::Unclear));
+            QCOMPARE(stuck.attempts, device::kTxSlotAttempts);
+            QCOMPARE(never.debug["loopback"], std::string("0"));
         }
         {
             testing::MemoryBackend single; // 1r1t: only one slot

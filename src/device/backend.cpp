@@ -1,6 +1,7 @@
 #include "core/numtext.h"
 #include "device/backend.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <sstream>
@@ -221,24 +222,37 @@ TxSlotCheck Backend::checkTxSlot(double rateHz) {
             writeAttr(kTxDev, "scale", "0.5", ddsTone(toneI), true);
             writeAttr(kTxDev, "scale", "0.5", ddsTone(toneQ), true);
             writeDebugAttr(kPhy, "loopback", "1");
-            Samples block;
-            for (int i = 0; i < 3; ++i) { // the first blocks may still predate the loopback
-                block = readRx();
+            // Blocks queued before the loopback came on still carry the antenna
+            // signal: read until two blocks in a row agree, at most kTxSlotBlocks.
+            enum class Seen { Tone, Silence, Neither };
+            Seen last = Seen::Neither;
+            Seen seen = Seen::Neither;
+            result.blocks.clear();
+            for (int i = 0; i < kTxSlotBlocks; ++i) {
+                const Samples block = readRx();
+                double power = 0.0;
+                for (const auto& v : block) {
+                    power += std::norm(v);
+                }
+                power = block.empty() ? 0.0 : power / double(block.size());
+                result.loopbackDbfs = 10.0 * std::log10(power + 1e-30);
+                result.blocks += (result.blocks.empty() ? "" : " / ") + fixed(std::max(result.loopbackDbfs, -199.0), 0);
+                const Seen now = result.loopbackDbfs > -30.0   ? Seen::Tone
+                                 : result.loopbackDbfs < -80.0 ? Seen::Silence
+                                                               : Seen::Neither;
+                if (now != Seen::Neither && now == last) {
+                    seen = now;
+                    break;
+                }
+                last = now;
             }
             writeDebugAttr(kPhy, "loopback", "0");
-            double power = 0.0;
-            for (const auto& v : block) {
-                power += std::norm(v);
-            }
-            power = block.empty() ? 0.0 : power / double(block.size());
-            result.loopbackDbfs = 10.0 * std::log10(power + 1e-30);
-            const bool tone = result.loopbackDbfs > -30.0;
-            const bool silence = result.loopbackDbfs < -80.0;
-            if (!tone && !silence) {
+            if (seen == Seen::Neither) {
+                // No verdict: write the rate again all the same, it does no harm.
                 result.outcome = TxSlotCheck::Outcome::Unclear;
-                break;
+                continue;
             }
-            if (tone == toneExpected) {
+            if ((seen == Seen::Tone) == toneExpected) {
                 result.outcome = attempt == 1 ? TxSlotCheck::Outcome::Right : TxSlotCheck::Outcome::Repaired;
                 break;
             }
@@ -271,7 +285,7 @@ TxSlotCheck Backend::checkTxSlot(double rateHz) {
     }
 
     const std::string head = "Kanalprüfung " + tx + " (2r2t): ";
-    const std::string back = "Rückschleife " + fixed(result.loopbackDbfs, 1) + " dBFS";
+    const std::string back = "Rückschleife " + result.blocks + " dBFS";
     switch (result.outcome) {
     case TxSlotCheck::Outcome::NotNeeded:
         break;
@@ -289,8 +303,9 @@ TxSlotCheck Backend::checkTxSlot(double rateHz) {
                                   " bleibt so stumm. Bitte neu verbinden (" + back + ")");
         break;
     case TxSlotCheck::Outcome::Unclear:
-        log::warning(log::kRig, head + "Die Rückschleife zeigt weder den Prüfton noch Stille, ohne Urteil (" +
-                                    back + ")");
+        log::error(log::kRig, head + "Die Rückschleife zeigt auch nach " + std::to_string(result.attempts) +
+                                  " Versuchen weder den Prüfton noch Stille. " + tx +
+                                  " kann stumm sein. Bitte neu verbinden (" + back + ")");
         break;
     case TxSlotCheck::Outcome::Failed:
         log::warning(log::kRig, head + "nicht möglich: " + result.note);
