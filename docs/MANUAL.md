@@ -835,7 +835,7 @@ To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you w
 - the button **MR1** across the full width. A click switches the receiver off and on again, and its data stay. Hold the button for about a second and the receiver is empty again.
 - a line with frequency, mode, filter and S value.
 - while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice.
-- three buttons. On the left, **VFO > MR** writes the VFO into it. In the middle, the speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver.
+- three buttons. On the left, **VFO > MR** writes the VFO into it. In the middle, the speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
 
 If not all eight fit into the column, it scrolls. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 

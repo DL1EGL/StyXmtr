@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: MR > VFO gibt den Ton an den Hauptempfang
+
+- **Was**: Ein Klick auf „MR > VFO“ schaltet den Lautsprecher zurück auf den Hauptempfang. Ein festgehaltener Empfänger wird freigegeben, und der Mauszeiger, der noch über dem Empfänger steht, zählt erst wieder, wenn er ihn verlassen hat und zurückkommt. DESIGN.md K24, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Nach der Übernahme auf den VFO soll der Ton aus dem Hauptfenster kommen.
+
 ## 16.12.2026: Reihenfolge der Tasten unter den Memory-Receivern
 
 - **Was**: Die Reihe unter jedem Memory-Receiver lautet jetzt „VFO > MR | Lautsprecher | MR > VFO“, vorher „MR > VFO | VFO > MR | Lautsprecher“. Breiten und Abstände bleiben. DESIGN.md K24, die sechs Handbücher.

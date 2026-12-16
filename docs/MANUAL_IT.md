@@ -853,7 +853,7 @@ Per occupare un ricevitore, sintonizzi il VFO e faccia clic su **VFO > MR** sott
 - il pulsante **MR1** su tutta la larghezza. Un clic spegne il ricevitore e lo riaccende, i suoi dati restano. Se tiene premuto il pulsante per circa un secondo, il ricevitore torna vuoto.
 - una riga con frequenza, modo, filtro e valore S.
 - finché è acceso, un piccolo Bandscope: spettro e cascata ±3 kHz attorno alla sua frequenza, come la metà sinistra della sezione Dettaglio, con il filtro. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge.
-- tre pulsanti. A sinistra **VFO > MR** vi scrive il VFO. Al centro il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare». A destra **MR > VFO** sintonizza il VFO sul ricevitore.
+- tre pulsanti. A sinistra **VFO > MR** vi scrive il VFO. Al centro il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare». A destra **MR > VFO** sintonizza il VFO sul ricevitore, e sente di nuovo la ricezione principale.
 
 Se gli otto non entrano nella colonna, l'elenco scorre. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come con **VFO > MR**. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
 

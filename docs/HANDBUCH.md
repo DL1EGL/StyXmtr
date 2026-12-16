@@ -853,7 +853,7 @@ So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter de
 - die Taste **MR1** über die ganze Breite. Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer.
 - eine Zeile mit Frequenz, Betriebsart, Filter und S-Wert.
 - solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts.
-- drei Tasten. Links **VFO > MR** schreibt den VFO hinein. In der Mitte hält die Taste mit dem Lautsprecher den Ton fest, mehr dazu unter „Hören“. Rechts **MR > VFO** stimmt den VFO auf den Empfänger ab.
+- drei Tasten. Links **VFO > MR** schreibt den VFO hinein. In der Mitte hält die Taste mit dem Lautsprecher den Ton fest, mehr dazu unter „Hören“. Rechts **MR > VFO** stimmt den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
 
 Passen nicht alle acht in die Spalte, scrollt sie. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 

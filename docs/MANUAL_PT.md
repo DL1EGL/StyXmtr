@@ -835,7 +835,7 @@ Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do re
 - o botão **MR1** a toda a largura. Um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Mantenha o botão premido cerca de um segundo e o recetor fica de novo vazio.
 - uma linha com frequência, modo, filtro e valor S.
 - enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada.
-- três botões. À esquerda, **VFO > MR** escreve nele o VFO. Ao centro, o botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor.
+- três botões. À esquerda, **VFO > MR** escreve nele o VFO. Ao centro, o botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor, e volta a ouvir a receção principal.
 
 Se os oito não couberem na coluna, a lista desliza. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
 

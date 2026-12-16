@@ -851,7 +851,7 @@ Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del
 - el botón **MR1** a todo lo ancho. Un clic apaga el receptor y lo vuelve a encender, y sus datos se conservan. Si mantiene pulsado el botón cerca de un segundo, el receptor queda vacío.
 - una línea con frecuencia, modo, filtro y valor S.
 - mientras está encendido, un pequeño Bandscope: espectro y cascada ±3 kHz alrededor de su frecuencia, como la mitad izquierda de la sección Detalle, con el filtro. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada.
-- tres botones. A la izquierda, **VFO > MR** escribe el VFO en él. En el centro, el botón del altavoz fija su audio, más sobre ello en «Escuchar». A la derecha, **MR > VFO** sintoniza el VFO en el receptor.
+- tres botones. A la izquierda, **VFO > MR** escribe el VFO en él. En el centro, el botón del altavoz fija su audio, más sobre ello en «Escuchar». A la derecha, **MR > VFO** sintoniza el VFO en el receptor, y vuelve a oír la recepción principal.
 
 Si los ocho no caben en la columna, la lista se desplaza. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 

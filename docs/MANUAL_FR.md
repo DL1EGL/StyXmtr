@@ -876,7 +876,7 @@ Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le 
 - le bouton **MR1** sur toute la largeur. Un clic éteint le récepteur et le rallume, ses données restent. Gardez le bouton enfoncé environ une seconde et le récepteur est de nouveau vide.
 - une ligne avec la fréquence, le mode, le filtre et la valeur S.
 - tant qu'il est allumé, un petit Bandscope : spectre et cascade à ±3 kHz autour de sa fréquence, comme la moitié gauche de la section Détail, avec le filtre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas.
-- trois boutons. À gauche, **VFO > MR** y écrit le VFO. Au milieu, le bouton haut-parleur garde son son, voir « Écouter ». À droite, **MR > VFO** accorde le VFO sur le récepteur.
+- trois boutons. À gauche, **VFO > MR** y écrit le VFO. Au milieu, le bouton haut-parleur garde son son, voir « Écouter ». À droite, **MR > VFO** accorde le VFO sur le récepteur, et vous entendez de nouveau la réception principale.
 
 Si les huit ne tiennent pas dans la colonne, la liste défile. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
 

@@ -1108,6 +1108,28 @@ void TstApp::mainWindowMemoryRxListens() {
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
     radio.setMode(mode);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 3000);
+    // MR > VFO gives the speaker back to the main receiver, held or not, though the
+    // pointer still rests on the receiver; leaving and coming back plays it again.
+    {
+        QQuickItem* recall = findItem(win, QStringLiteral("memoryRxRecall"));
+        QVERIFY(recall && af->property("checked").toBool());
+        QTest::mouseClick(window, Qt::LeftButton, {},
+                          recall->mapToScene(QPointF(recall->width() / 2, recall->height() / 2)).toPoint());
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+        QVERIFY(!af->property("checked").toBool());
+        QTest::qWait(200);
+        QCOMPARE(radio.auxListening(), -1);
+        QTest::mouseMove(window, outside);
+        QTest::mouseMove(window, inside);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+        QTest::mouseMove(window, outside);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+        // Held again for the next step.
+        QTest::mouseClick(window, Qt::LeftButton, {}, afAt);
+        QTest::mouseMove(window, outside);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+    }
+    // Switched off: back to the main receiver.
     QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
     QVERIFY(!af->property("checked").toBool());

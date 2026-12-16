@@ -399,7 +399,15 @@ ColumnLayout {
                             Layout.preferredWidth: 1
                             enabled: root.radio.connected && !!win.receiver
                             focusPolicy: Qt.NoFocus
-                            onClicked: root.recall(win.receiver)
+                            // The VFO now is where the receiver was: the speaker goes back to
+                            // the main receiver (requested by the author, 16 Dec 2026). The
+                            // pointer still rests here; it plays the receiver again only after
+                            // leaving and coming back.
+                            onClicked: {
+                                root.recall(win.receiver)
+                                root.held = -1
+                                root.hovered = -1
+                            }
                             ToolTip.visible: hovered
                             ToolTip.delay: 600
                             ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")
