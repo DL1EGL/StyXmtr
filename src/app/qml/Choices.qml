@@ -33,16 +33,13 @@ QtObject {
         [10489990000, 10490000000, "beacon", ""]
     ]
 
-    // Single frequencies in the QO-100 plan, drawn as vertical lines over the height
-    // of the band plan, as in LogRunner's bandplan_regions.py ("3cm" markers): [Hz, kind].
+    // Single frequencies in the QO-100 plan, as in LogRunner's bandplan_regions.py
+    // ("3cm" markers): [Hz, kind]. Shown as tags BC and EC above the waterfall
+    // (Main.qml, spot strip marks).
     readonly property var qo100Marks: [
         [10489855000, "broadcast"],
         [10489860000, "emergency"]
     ]
-    // The name of such a frequency, as in LogRunner's scope.bandplanNotes.
-    function markNote(kind) {
-        return kind === "broadcast" ? qsTr("Broadcast") : qsTr("Notfunk (Emergency)")
-    }
 
     // The lines for the band, empty if there are none.
     function marksFor(bandKey) {

@@ -433,6 +433,16 @@ quello del transponder a banda stretta, su 2 m, 70 cm, 23 cm e 13 cm il band
 plan del DARC per la Regione 1 IARU. Mostra dove si trovano CW, SSB, digitali,
 fari, FM, ponti ripetitori e satelliti.
 
+Su QO-100 sopra la cascata ci sono anche due marcatori verdi, come *FreeDV*:
+**BC** su 10489,855 MHz per Broadcast ed **EC** su 10489,860 MHz per
+Emergency, cioè le emergenze. Passandoci sopra con il mouse, StyXmtr mostra
+la frequenza e il nome. Un clic sintonizza lì.
+
+Con il faro agganciato, StyXmtr non trasmette in nessun punto tra 10489,745 e
+10489,755 MHz. Quel tratto appartiene al faro centrale. Se sintonizzate lì e
+premete il PTT, StyXmtr rifiuta e indica il motivo nella barra di stato. Prima
+dell'aggancio è bloccato solo il faro stesso.
+
 La cascata resta scura anche nel tema chiaro. Su sfondo chiaro i segnali
 deboli scompaiono.
 

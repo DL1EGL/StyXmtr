@@ -430,6 +430,16 @@ den des Schmalbandtransponders, auf 2 m, 70 cm, 23 cm und 13 cm den
 DARC-Bandplan der IARU Region 1. Er zeigt, wo CW, SSB, Digital, Baken, FM,
 Relais und Satelliten liegen.
 
+Auf QO-100 stehen über dem Wasserfall außerdem zwei grüne Marken wie *FreeDV*:
+**BC** auf 10489,855 MHz für Broadcast und **EC** auf 10489,860 MHz für
+Emergency, also Notfunk. Fahren Sie mit der Maus darüber, zeigt StyXmtr die
+Frequenz und den Namen. Ein Klick stimmt dorthin ab.
+
+Ist die Bake eingerastet, sendet StyXmtr nirgends zwischen 10489,745 und
+10489,755 MHz. Dieser Bereich gehört der mittleren Bake. Stimmen Sie dort hin
+und drücken die PTT, lehnt StyXmtr ab und nennt in der Statuszeile den Grund.
+Vor dem Einrasten ist nur die Bake selbst gesperrt.
+
 Der Wasserfall bleibt auch im hellen Farbdesign dunkel. Auf hellem Grund
 verschwinden schwache Signale.
 

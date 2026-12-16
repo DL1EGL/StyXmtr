@@ -355,6 +355,15 @@ void PlutoRig::beaconViewFollow() {
     }
 }
 
+std::string PlutoRig::beaconRangeVeto(double dialHz) const {
+    if (tracker_ && tracker_->state().locked()) {
+        if (const auto veto = qo100::lockedBeaconVeto(dialHz)) {
+            return *veto;
+        }
+    }
+    return {};
+}
+
 bool PlutoRig::beaconLocked() {
     std::lock_guard lock(mutex_);
     return tracker_ && tracker_->state().locked();

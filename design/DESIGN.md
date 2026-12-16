@@ -91,7 +91,7 @@ Theme.qml:68-95. Default dark. Two values are literals in the code and are inclu
 | accent | `#5b8cff` | `#2f6fed` | memories in the spot strip, separators, learn mode |
 | meter | `#5b8cff` | `#2f6fed` | bar meters |
 | frequency | `#ffc857` | `#9a6a00` | large frequency display |
-| good | `#3ba55d` | `#2f9653` | connected, locked, VU green, FreeDV mark, QTOC-Decode callsigns |
+| good | `#3ba55d` | `#2f9653` | connected, locked, VU green, FreeDV, BC and EC marks, QTOC-Decode callsigns |
 | warn | `#c98a1e` | `#a56a10` | intermediate state, warning text, VU yellow |
 | warnStrong | `#e5484d` | `#d1373c` | errors and rate warning in the status bar |
 | bad | `#e5484d` | `#d1373c` | S-meter above S9, VU red, background of "On Air" |
@@ -236,7 +236,7 @@ The waterfall uses 161 steps (0 to 160, `kMaxLevel`, waterfall_item.cpp:19): ste
 | sat | `#22474b` | `#dcf0f1` |
 | other | `#383b40` | `#e6e7ea` |
 
-Marker lines in the waterfall, each with halved RGB channels, fully opaque (Main.qml:946-950): memories `accent`, FreeDV mark and QTOC-Decode callsigns `good`, DX spots `scaleText` (not `text`, which is almost black in the light theme and would vanish on the waterfall, which is always dark).
+Marker lines in the waterfall, each with halved RGB channels, fully opaque (Main.qml:946-950): memories `accent`, FreeDV, BC and EC marks and QTOC-Decode callsigns `good`, DX spots `scaleText` (not `text`, which is almost black in the light theme and would vanish on the waterfall, which is always dark).
 
 ### 3.5 Other colors
 
@@ -273,7 +273,7 @@ Sizes in px, from largest to smallest:
 | 12 | bold, white | "On Air", „Neue Version“ | Main.qml:1879, 1952 |
 | 11 | normal | spot strip, frequency scale, axes | SpotStrip.qml:35; waterfall_item.cpp:631 |
 | 11 | bold, `accent` | memory tags in the spot strip | SpotStrip.qml:36, 102-104 |
-| 11 | bold, `good` | fixed tag "FreeDV" in the spot strip | SpotStrip.qml:102-104 |
+| 11 | bold, `good` | fixed tags "FreeDV", "BC", "EC" in the spot strip | SpotStrip.qml:102-104 |
 | 11 | mono | paths, error report | SettingsDialog.qml:2175, 2268 |
 | 10 | normal | level scale, peak text, values of the EQ sliders | waterfall_item.cpp:373, 407; AudioPanel.qml:60 |
 | 10 | bold | VFO tag | waterfall_item.cpp:595-596 |
@@ -702,12 +702,13 @@ Above the spectrum, `rows × 15 + 6` high (default 2 rows = 36). Three kinds of 
 | Spot | callsign 11 px `text` | tunes |
 | Memory | "M1" … 11 px bold `accent` | tunes |
 | Fixed tag | for example "FreeDV" 11 px bold `good`, tooltip with the frequency | its own action (FreeDV: frequency + RADE) |
+| Band plan tag (QO-100) | "BC" (10 489,855 MHz) and "EC" (10 489,860 MHz) 11 px bold `good`, tooltip frequency + "Broadcast" or "Emergency" | tunes |
 
 Hand cursor on all entries. Distribution see 5.6.
 
 ### K16 Band plan strip
 
-At the bottom edge of the waterfall, 14 high. One rectangle per segment in the color of its kind (3.4), edge 0.5 px `border`, text 9 px `textSoft` centered, only if the width is larger than the text + 4. Single marks (Broadcast, Emergency): a 1 px line `text` over the full height, a catch area 7 px wide for the tooltip.
+At the bottom edge of the waterfall, 14 high. One rectangle per segment in the color of its kind (3.4), edge 0.5 px `border`, text 9 px `textSoft` centered, only if the width is larger than the text + 4. The single frequencies Broadcast and Emergency are not drawn in the strip; they are tags in the spot strip (5.6, "BC" and "EC").
 
 ### K17 Splitter (SplitHandle / SgSplitHandle)
 
@@ -832,7 +833,7 @@ Empty state: as long as there is no row, a hint 16 px `dim` stands in the middle
 
 **VFO outside the view** (zoom, 5.10, or FIX with a pair of edges that does not contain the VFO): no line, instead at the left or right edge a tag as above (10 px bold, 14 px below the top edge, 1 px from the edge, background `markerLabelBg`) with a filled triangle in `vfoMarker` pointing outward (6 wide, 8 high, 2 from the edge of the tag), next to it the VFO letter. The tag is 10 px wider for this. A click on it does nothing of its own (waterfall_item.cpp, `paintMarkerLabel` with `arrow`).
 
-**Marker lines** (QML above the waterfall): for every label in the spot strip, that is memories, FreeDV mark and DX spots, a line from the bottom edge of the label down to the top edge of the band plan strip. 1 px, dashed with 3 px dashes on a 6 px grid, colors see 3.4 (memories `accent`, FreeDV `good`, spots `scaleText`, each with halved RGB channels).
+**Marker lines** (QML above the waterfall): for every label in the spot strip, that is memories, FreeDV, BC and EC marks and DX spots, a line from the bottom edge of the label down to the top edge of the band plan strip. 1 px, dashed with 3 px dashes on a 6 px grid, colors see 3.4 (memories `accent`, FreeDV, BC and EC `good`, spots `scaleText`, each with halved RGB channels).
 
 ### 5.5 Time plot (LinePlot, S-Plot)
 

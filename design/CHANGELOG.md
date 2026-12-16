@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Marken BC und EC statt weißer Striche
+
+- **Was**: Broadcast (10489,855 MHz) und Emergency (10489,860 MHz) stehen auf QO-100 als feste Marken „BC“ und „EC“ in `good` über dem Wasserfall, wie „FreeDV“, mit gestrichelter Linie. Der Tooltip zeigt die Frequenz und „Broadcast“ bzw. „Emergency“, ein Klick stimmt dorthin ab. Die beiden weißen Striche (`text`) im Bandplan-Streifen entfallen. DESIGN.md 3.1, 3.4, 3.6, K15, K16, 5.4.
+- **Warum**: Wunsch des Nutzers: Marken „wie FreeDV“, „die beiden weißen Striche in der Bandmap können damit entfallen“.
+
 ## 16.12.2026: Klapptaste der Memory-Empfangsfenster
 
 - **Was**: Links über dem Bandscope steht eine Klapptaste „<“/„>“, das Spiegelbild der Taste der Bedienspalte (K11c), solange mindestens ein Memory-Fenster offen ist. Eingeklappt verschwinden Spalte und Linie, die Nebenempfänger laufen weiter, ihr Spektrum wird nicht mehr abgefragt, und zu hören ist der Hauptempfang. Ein Rechtsklick, der ein Fenster öffnet, klappt die Spalte wieder aus. Die Spot-Leiste hält links Platz für die Taste frei (`leftReserve`). DESIGN.md K24, `ui/memoryRx/shown`.

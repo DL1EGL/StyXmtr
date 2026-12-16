@@ -132,27 +132,17 @@
 <context>
     <name>Choices</name>
     <message>
-        <location filename="../qml/Choices.qml" line="44" />
-        <source>Broadcast</source>
-        <translation>Broadcast</translation>
-    </message>
-    <message>
-        <location filename="../qml/Choices.qml" line="44" />
-        <source>Notfunk (Emergency)</source>
-        <translation>Emergenza</translation>
-    </message>
-    <message>
-        <location filename="../qml/Choices.qml" line="115" />
+        <location filename="../qml/Choices.qml" line="112" />
         <source>gerastet</source>
         <translation>agganciato</translation>
     </message>
     <message>
-        <location filename="../qml/Choices.qml" line="116" />
+        <location filename="../qml/Choices.qml" line="113" />
         <source>verloren, gehalten</source>
         <translation>perso, mantenuto</translation>
     </message>
     <message>
-        <location filename="../qml/Choices.qml" line="117" />
+        <location filename="../qml/Choices.qml" line="114" />
         <source>sucht</source>
         <translation>in ricerca</translation>
     </message>
@@ -688,14 +678,14 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="713" />
-        <location filename="../qml/Main.qml" line="1931" />
+        <location filename="../qml/Main.qml" line="1911" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="719" />
         <location filename="../qml/Main.qml" line="727" />
-        <location filename="../qml/Main.qml" line="2280" />
+        <location filename="../qml/Main.qml" line="2260" />
         <source>Empfang</source>
         <translation>Ricezione</translation>
     </message>
@@ -719,13 +709,13 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="733" />
-        <location filename="../qml/Main.qml" line="1897" />
+        <location filename="../qml/Main.qml" line="1877" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="734" />
-        <location filename="../qml/Main.qml" line="1915" />
+        <location filename="../qml/Main.qml" line="1895" />
         <source>Transkription</source>
         <translation>Trascrizione</translation>
     </message>
@@ -791,13 +781,13 @@
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2124" />
-        <location filename="../qml/Main.qml" line="2133" />
+        <location filename="../qml/Main.qml" line="2104" />
+        <location filename="../qml/Main.qml" line="2113" />
         <source>Instrumente</source>
         <translation>Strumenti</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2411" />
+        <location filename="../qml/Main.qml" line="2391" />
         <source>SQL-Pegel: öffnet, sobald das Signal über der Schwelle liegt. SQL-Pegel&amp;Voice: öffnet nur, wenn das Signal über der Schwelle liegt und jemand spricht; ein Träger oder Rauschen bleibt stumm. Bei 0 % entscheidet dann nur die Spracherkennung.</source>
         <translation>SQL-Livello: si apre appena il segnale supera la soglia. SQL-Livello&amp;Voce: si apre solo quando il segnale supera la soglia e qualcuno parla; una portante o il rumore restano muti. A 0 % decide solo il riconoscimento della voce.</translation>
     </message>
@@ -807,50 +797,45 @@
         <translation>Cascata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1432" />
-        <source>%1 MHz · %2 (QO-100)</source>
-        <translation>%1 MHz · %2 (QO-100)</translation>
-    </message>
-    <message>
-        <location filename="../qml/Main.qml" line="1592" />
+        <location filename="../qml/Main.qml" line="1572" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>In attesa della prima scansione del ricetrasmettitore …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1593" />
+        <location filename="../qml/Main.qml" line="1573" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>Nessun collegamento con il ricetrasmettitore.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1671" />
+        <location filename="../qml/Main.qml" line="1651" />
         <source>Modus</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1655" />
-        <location filename="../qml/Main.qml" line="1693" />
+        <location filename="../qml/Main.qml" line="1635" />
+        <location filename="../qml/Main.qml" line="1673" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1656" />
-        <location filename="../qml/Main.qml" line="1714" />
+        <location filename="../qml/Main.qml" line="1636" />
+        <location filename="../qml/Main.qml" line="1694" />
         <source>Kanten</source>
         <translation>Bordi</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1787" />
+        <location filename="../qml/Main.qml" line="1767" />
         <source>Ref.-Pegel</source>
         <translation>Livello rif.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1798" />
+        <location filename="../qml/Main.qml" line="1778" />
         <source>Umfang</source>
         <translation>Ampiezza</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="731" />
-        <location filename="../qml/Main.qml" line="1832" />
+        <location filename="../qml/Main.qml" line="1812" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -861,29 +846,29 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="729" />
-        <location filename="../qml/Main.qml" line="1864" />
+        <location filename="../qml/Main.qml" line="1844" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="711" />
-        <location filename="../qml/Main.qml" line="1817" />
+        <location filename="../qml/Main.qml" line="1797" />
         <source>Detail</source>
         <translation>Dettaglio</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="732" />
-        <location filename="../qml/Main.qml" line="1881" />
+        <location filename="../qml/Main.qml" line="1861" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1962" />
+        <location filename="../qml/Main.qml" line="1942" />
         <source>Gerät bedienen</source>
         <translation>Comandi dell'apparato</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1591" />
+        <location filename="../qml/Main.qml" line="1571" />
         <source>Rig wird geöffnet …</source>
         <translation>Apertura apparato …</translation>
     </message>
@@ -938,105 +923,105 @@
         <translation>Correzione disattivata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1621" />
+        <location filename="../qml/Main.qml" line="1601" />
         <source>Senden gesperrt</source>
         <translation>Trasmissione bloccata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2496" />
+        <location filename="../qml/Main.qml" line="2476" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Altoparlante: %1
 Microfono: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2497" />
-        <location filename="../qml/Main.qml" line="2498" />
+        <location filename="../qml/Main.qml" line="2477" />
+        <location filename="../qml/Main.qml" line="2478" />
         <source>Vorgabe des Systems</source>
         <translation>Predefinito di sistema</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2558" />
+        <location filename="../qml/Main.qml" line="2538" />
         <source>In den Datenarten bekommt das Programm den Empfang immer, AF Mute wirkt hier nicht</source>
         <translation>Nei modi dati il programma riceve sempre la ricezione, AF Mute qui non agisce</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2577" />
+        <location filename="../qml/Main.qml" line="2557" />
         <source>Mikrofon bzw. TX-Audio stumm: gesendet wird Stille, die VOX tastet nicht</source>
         <translation>Microfono o audio TX muto: si trasmette silenzio, il VOX non commuta</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2656" />
+        <location filename="../qml/Main.qml" line="2636" />
         <source>VOX an/aus: bei Sprache selbst senden. Schwelle, VOX-Delay und Anti-VOX im Bereich Audio</source>
         <translation>VOX sì/no: trasmettere parlando. Soglia, ritardo VOX e anti-VOX nella sezione Audio</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2679" />
+        <location filename="../qml/Main.qml" line="2659" />
         <source>Mit VOX gibt es keinen Roger-Peep</source>
         <translation>Con il VOX niente roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2680" />
+        <location filename="../qml/Main.qml" line="2660" />
         <source>Roger-Peep an/aus: ein kurzer Ton nach dem Loslassen der PTT (USB und LSB)</source>
         <translation>Roger beep sì/no: un breve tono dopo il rilascio del PTT (USB e LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2713" />
+        <location filename="../qml/Main.qml" line="2693" />
         <source>Umschalten zwischen Empfang und Senden (Taste ^)</source>
         <translation>Commuta tra ricezione e trasmissione (tasto a sinistra dell'1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2714" />
+        <location filename="../qml/Main.qml" line="2694" />
         <source>Senden gesperrt - StyXmtr ohne --no-tx starten</source>
         <translation>Trasmissione bloccata: avviare StyXmtr senza --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2755" />
+        <location filename="../qml/Main.qml" line="2735" />
         <source>Panel-Reihe 1</source>
         <translation>Fila di pannelli 1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2756" />
+        <location filename="../qml/Main.qml" line="2736" />
         <source>Panel-Reihe 2</source>
         <translation>Fila di pannelli 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2846" />
+        <location filename="../qml/Main.qml" line="2826" />
         <source>Netz</source>
         <translation>Rete</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2848" />
+        <location filename="../qml/Main.qml" line="2828" />
         <source>offen</source>
         <translation>aperto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2848" />
+        <location filename="../qml/Main.qml" line="2828" />
         <source>öffnet</source>
         <translation>in apertura</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2848" />
+        <location filename="../qml/Main.qml" line="2828" />
         <source>zu</source>
         <translation>chiuso</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2849" />
+        <location filename="../qml/Main.qml" line="2829" />
         <source>Dienst %1</source>
         <translation>Servizio %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2863" />
+        <location filename="../qml/Main.qml" line="2843" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2882" />
+        <location filename="../qml/Main.qml" line="2862" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>persi: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2883" />
+        <location filename="../qml/Main.qml" line="2863" />
         <source>Aussetzer %1</source>
         <translation>interruzioni %1</translation>
     </message>
@@ -1051,12 +1036,12 @@ Microfono: %2</translation>
         <translation>Il flusso di trasmissione verso il Pluto non regge questa frequenza di campionamento. Mancano campioni: il segnale trasmesso si interrompe e si allarga, anche se la ricezione funziona bene. Scelga una frequenza di campionamento più bassa in Impostazioni &gt; Controllo TRX, oppure colleghi il Pluto con un collegamento più veloce.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2953" />
+        <location filename="../qml/Main.qml" line="2933" />
         <source>Neue Version %1</source>
         <translation>Nuova versione %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2957" />
+        <location filename="../qml/Main.qml" line="2937" />
         <source>Auf GitHub gibt es eine neuere Version von StyXmtr. Ein Klick öffnet „Über“, dort können Sie sie herunterladen.</source>
         <translation>Su GitHub c'è una versione più recente di StyXmtr. Un clic apre «Informazioni», dove può scaricarla.</translation>
     </message>

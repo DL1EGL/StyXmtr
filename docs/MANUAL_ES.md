@@ -430,6 +430,16 @@ QO-100 el del transpondedor de banda estrecha, en 2 m, 70 cm, 23 cm y 13 cm
 el plan de banda del DARC para la Región 1 de la IARU. Indica dónde están CW,
 SSB, digitales, balizas, FM, repetidores y satélites.
 
+En QO-100 hay además dos marcas verdes sobre la cascada, igual que *FreeDV*:
+**BC** en 10489,855 MHz para Broadcast y **EC** en 10489,860 MHz para
+Emergency, es decir, emergencias. Al pasar el ratón por encima, StyXmtr
+muestra la frecuencia y el nombre. Un clic sintoniza allí.
+
+Con la baliza enganchada, StyXmtr no transmite en ningún punto entre
+10489,745 y 10489,755 MHz. Ese tramo pertenece a la baliza central. Si
+sintoniza allí y pulsa el PTT, StyXmtr se niega y explica el motivo en la
+barra de estado. Antes de enganchar solo está bloqueada la propia baliza.
+
 La cascada sigue oscura también en el diseño claro. Sobre fondo claro, las
 señales débiles desaparecen.
 

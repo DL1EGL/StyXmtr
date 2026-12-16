@@ -444,6 +444,16 @@ celui du transpondeur bande étroite, sur 2 m, 70 cm, 23 cm et 13 cm le plan
 de bande du DARC pour la Région 1 de l'IARU. Il montre où se trouvent la CW,
 la BLU, le numérique, les balises, la FM, les relais et les satellites.
 
+Sur QO-100, deux repères verts s'affichent aussi au-dessus de la cascade, comme
+*FreeDV* : **BC** sur 10489,855 MHz pour Broadcast et **EC** sur
+10489,860 MHz pour Emergency, le trafic d'urgence. Au survol de la souris,
+StyXmtr affiche la fréquence et le nom. Un clic s'y accorde.
+
+Quand la balise est accrochée, StyXmtr n'émet nulle part entre 10489,745 et
+10489,755 MHz. Cette plage appartient à la balise centrale. Si vous vous y
+accordez et appuyez sur le PTT, StyXmtr refuse et donne la raison dans la
+barre d'état. Avant l'accrochage, seule la balise elle-même est bloquée.
+
 La cascade reste sombre même dans le thème clair. Sur fond clair, les
 signaux faibles disparaissent.
 

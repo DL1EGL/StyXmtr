@@ -419,6 +419,16 @@ of the narrowband transponder, on 2 m, 70 cm, 23 cm and 13 cm the DARC band
 plan for IARU Region 1. It shows where CW, SSB, digital, beacons, FM,
 repeaters and satellites are.
 
+On QO-100 two green markers sit above the waterfall as well, just like
+*FreeDV*: **BC** on 10489.855 MHz for Broadcast and **EC** on 10489.860 MHz
+for Emergency. Hover over one and StyXmtr shows the frequency and the name. A
+click tunes there.
+
+While the beacon is locked, StyXmtr does not transmit anywhere between
+10489.745 and 10489.755 MHz. That range belongs to the middle beacon. Tune
+there and press PTT, and StyXmtr refuses and gives the reason in the status
+bar. Before the lock only the beacon itself is blocked.
+
 The waterfall stays dark in the light design, too. On a light background weak
 signals disappear.
 

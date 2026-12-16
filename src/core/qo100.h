@@ -53,6 +53,10 @@ double downlinkToUplink(double downlinkHz);
 bool inNbDownlink(double downlinkHz);
 // Reason why transmitting is not allowed here; empty = allowed.
 std::optional<std::string> uplinkVeto(double downlinkHz);
+// While the beacon is locked: the whole allocation of the middle beacon
+// (10 489,745 to 10 489,755 MHz) is closed to the dial frequency, not only the
+// beacon itself (requested by the author, 16 Dec 2026). Empty = allowed.
+std::optional<std::string> lockedBeaconVeto(double downlinkHz);
 
 struct LoPlan {
     double loHz;

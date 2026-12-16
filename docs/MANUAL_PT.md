@@ -423,6 +423,16 @@ QO-100 o do transponder de banda estreita, em 2 m, 70 cm, 23 cm e 13 cm o
 plano de banda do DARC para a Região 1 da IARU. Mostra onde ficam CW, SSB,
 digitais, faróis, FM, repetidores e satélites.
 
+No QO-100 aparecem ainda duas marcas verdes por cima da cascata, tal como
+*FreeDV*: **BC** em 10489,855 MHz para Broadcast e **EC** em 10489,860 MHz
+para Emergency, ou seja, emergências. Ao passar o rato por cima, o StyXmtr
+mostra a frequência e o nome. Um clique sintoniza lá.
+
+Com o farol sincronizado, o StyXmtr não transmite em ponto nenhum entre
+10489,745 e 10489,755 MHz. Essa faixa pertence ao farol central. Se sintonizar
+lá e premir o PTT, o StyXmtr recusa e indica o motivo na barra de estado.
+Antes da sincronização só o próprio farol fica vedado.
+
 A cascata mantém-se escura também no tema claro. Sobre fundo claro, os sinais
 fracos desaparecem.
 

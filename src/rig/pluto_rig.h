@@ -441,6 +441,8 @@ private:
     // The same raw: bins and median of the surroundings (TX offset calibration).
     std::optional<std::pair<dsp::DVec, double>> bandSnapshotRaw(double downlinkHz, double widthHz, double aroundHz);
     bool beaconLocked();
+    // lockedBeaconVeto while the beacon is locked, otherwise empty. Under mutex_.
+    std::string beaconRangeVeto(double dialHz) const;
 
     // TX offset calibration (pluto_rig_txcal.cpp): a job in its own thread,
     // the application starts it and polls its state.

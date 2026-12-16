@@ -156,6 +156,15 @@ void PlutoRig::txTune(std::optional<double> hz) {
     if (!txchain_ || !hz) {
         return;
     }
+    // Tuned into the middle beacon's allocation while transmitting: the signal
+    // stays where it was instead of following onto the beacon.
+    {
+        std::lock_guard lock(mutex_);
+        txReason_ = beaconRangeVeto(*hz);
+    }
+    if (!txReason_.empty()) {
+        return;
+    }
     // CW-D/CW-R-D: the program delivers the CW tone as audio. Offset by the
     // CW tone, the carrier lies on the displayed frequency, just as the
     // receiver hears the tone there at CW pitch.
@@ -562,6 +571,10 @@ void PlutoRig::pttLoop() {
                 txFollow();
                 refusal = txReason_;
                 txHz = double(txFrequencyHz());
+                // The beacon may have locked after the last tuning step.
+                if (const std::string veto = beaconRangeVeto(txHz); !veto.empty()) {
+                    throw device::SafetyError("Senden abgelehnt: " + veto);
+                }
             }
             if (!refusal.empty()) {
                 throw device::SafetyError("Der Sendezweig erreicht diese Frequenz nicht: " + refusal);
@@ -1008,6 +1021,11 @@ void PlutoRig::checkPttAllowed() {
         throw refused("In CW sendet der Pluto auf QO-100 nicht: Es gibt dort keine CW-Tastung, und die PTT allein "
                       "wäre ein Dauerträger. Zum Abstimmen gibt es TX-Tune. Auf 2 m, 70 cm, 23 cm und 13 cm tastet "
                       "die PTT den Träger.");
+    }
+    if (freqHz_ != 0) {
+        if (const std::string veto = beaconRangeVeto(double(txFrequencyHz())); !veto.empty()) {
+            throw refused(veto);
+        }
     }
     if (!txReason_.empty()) {
         throw refused("Der Sendezweig erreicht diese Frequenz nicht: " + txReason_);

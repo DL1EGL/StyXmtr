@@ -1227,6 +1227,13 @@ ApplicationWindow {
                                         key: "qtoc:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · QTOC  %2 MHz, C/N0 %3 dBHz").arg(h.callsign)
                                              .arg(Theme.num(h.dial_hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
+                                    // Broadcast and Emergency of the QO-100 plan as tags like FreeDV
+                                    // (requested by the author, 16 Dec 2026; until then white strokes in
+                                    // the band plan strip). A click tunes there.
+                                    .concat(Choices.marksFor((window.radio.band || {}).band).map(m => ({
+                                        key: m[1], text: m[1] === "broadcast" ? "BC" : "EC", hz: m[0],
+                                        tip: Theme.num(m[0] / 1e6, 3) + " MHz  "
+                                             + (m[1] === "broadcast" ? "Broadcast" : "Emergency") })))
                             onTune: hz => window.radio.setFrequency(hz)
                             onMemoryReceive: index => memoryRxColumn.toggle(index)
                             onMarkChosen: (key, hz) => {
@@ -1405,33 +1412,6 @@ ApplicationWindow {
                                             font.pixelSize: 9
                                         }
                                     }
-                                }
-                            }
-                            // Single frequencies of the plan (Broadcast, Emergency) as in LogRunner:
-                            // a line in the text colour over the height of the band plan, with a 7 px
-                            // wide hit area for the tooltip.
-                            Repeater {
-                                model: bandplanStripItem.visible ? Choices.marksFor((window.radio.band || {}).band) : []
-                                delegate: Item {
-                                    objectName: "bandplanMark"
-                                    required property var modelData
-                                    readonly property real at: (modelData[0] - waterfall.lowHz) / (waterfall.highHz - waterfall.lowHz) * waterfall.width
-                                    visible: at >= 0 && at < waterfall.width
-                                    x: Math.round(at) - 3
-                                    y: bandplanStripItem.y
-                                    width: 7
-                                    height: bandplanStripItem.height
-                                    Rectangle {
-                                        x: 3
-                                        width: 1
-                                        height: parent.height
-                                        color: Theme.text
-                                    }
-                                    HoverHandler { id: markHover }
-                                    ToolTip.visible: markHover.hovered
-                                    ToolTip.text: qsTr("%1 MHz · %2 (QO-100)")
-                                        .arg(Theme.num((modelData[0] / 1e6), 3))
-                                        .arg(Choices.markNote(modelData[1]))
                                 }
                             }
                             // Memory markers: dashed from the label in the spot strip down to

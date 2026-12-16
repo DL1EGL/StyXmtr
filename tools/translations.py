@@ -52,7 +52,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "%1 verbunden": ("%1 connected", "%1 conectados", "%1 connectés", "%1 connessi", "%1 ligados"),
     "%1/%2 Stücke": ("%1/%2 pieces", "%1/%2 partes", "%1/%2 morceaux", "%1/%2 parti", "%1/%2 partes"),
     "1 Gast": ("1 guest", "1 invitado", "1 invité", "1 ospite", "1 convidado"),
-    "%1 MHz · %2 (QO-100)": ("%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)", "%1 MHz · %2 (QO-100)"),
     "Reihenfolge": ("Order", "Orden", "Ordre", "Ordine", "Ordem"),
     "Jeder Platz bekommt genau eine Gruppe, in Layout 1 acht Plätze mit den beiden Panel-Reihen, in Layout 2 sechs, mit Clock jeweils einer mehr. Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Die Reihenfolge gilt für Klassisch und für Gruppen.": (
         "Each place gets exactly one group: eight places in Layout 1 including the two panel rows, six in Layout 2, one more each with Clock. If you choose a group that already stands in another place, the two groups swap places. The order applies to Classic and to Groups.",
@@ -86,8 +85,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         "Case cochée, la rangée de panneaux 2 (Audio à Voice-Keyer) n'affiche qu'un seul panneau : un clic sur un autre bouton ferme celui qui est ouvert. Sans la coche, on peut en ouvrir autant qu'on veut à la fois.",
         "Con la casella spuntata, la fila di pannelli 2 (da Audio a Voice-Keyer) mostra un solo pannello: un clic su un altro pulsante chiude quello aperto. Senza spunta se ne possono aprire quanti si vuole insieme.",
         "Com a caixa marcada, a fila de painéis 2 (Audio a Voice-Keyer) mostra só um painel: um clique noutro botão fecha o que está aberto. Sem a marca, pode abrir quantos quiser ao mesmo tempo."),
-    "Broadcast": ("Broadcast", "Difusión (broadcast)", "Diffusion (broadcast)", "Broadcast", "Difusão (broadcast)"),
-    "Notfunk (Emergency)": ("Emergency", "Emergencias", "Urgence", "Emergenza", "Emergência"),
     "Audio (AF-Set %1)": ("Audio (AF set %1)", "Audio (juego AF %1)", "Audio (jeu AF %1)", "Audio (set AF %1)", "Áudio (conjunto AF %1)"),
     "AF-Set 1": ("AF set 1", "Juego AF 1", "Jeu AF 1", "Set AF 1", "Conjunto AF 1"),
     "AF-Set 2": ("AF set 2", "Juego AF 2", "Jeu AF 2", "Set AF 2", "Conjunto AF 2"),

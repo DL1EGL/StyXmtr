@@ -850,20 +850,26 @@ void TstApp::mainWindowMemoryMarkers() {
         const double bottom = line->y() + line->height();
         const double planTop = plan->isVisible() ? lines->height() - plan->height() : lines->height();
         QCOMPARE(bottom, planTop);
-        // Broadcast and Emergency as strokes at the height of the band plan.
-        if (plan->isVisible()) {
-            int marks = 0;
-            for (QQuickItem* c : plan->parentItem()->childItems()) {
-                if (c->objectName() != QLatin1String("bandplanMark")) {
-                    continue;
-                }
-                ++marks;
-                QCOMPARE(c->y(), plan->y());
-                QCOMPARE(c->height(), plan->height());
-                QCOMPARE(c->width(), 7.0); // hit area, the stroke inside it 1 px as in LogRunner
-            }
-            QCOMPARE(marks, 2);
+        // Broadcast and Emergency as tags BC and EC like FreeDV (since 16 Dec 2026; the
+        // strokes in the band plan are gone), on QO-100 while they lie in the view.
+        if (waterfall->lowHz() < 10'489'855'000.0 && waterfall->highHz() > 10'489'860'000.0) {
+            auto* strip = window->findChild<QQuickItem*>(QStringLiteral("spotStrip"));
+            QVERIFY(strip != nullptr);
+            QMap<QString, QQuickItem*> tags;
+            QTRY_VERIFY_WITH_TIMEOUT(
+                [&] {
+                    tags.clear();
+                    for (QQuickItem* c : strip->childItems()) {
+                        if (c->objectName() == QLatin1String("markLabel")) {
+                            tags.insert(c->property("text").toString(), c);
+                        }
+                    }
+                    return tags.contains(QStringLiteral("BC")) && tags.contains(QStringLiteral("EC"));
+                }(),
+                3000);
+            QVERIFY(tags.value(QStringLiteral("BC"))->x() < tags.value(QStringLiteral("EC"))->x());
         }
+        QVERIFY(findItem(window->contentItem(), QStringLiteral("bandplanMark")) == nullptr);
         const QColor accent = lines->property("lineColor").value<QColor>();
         QVERIFY(accent.valueF() > 0.0 && accent.valueF() <= 0.51);
         // Three markers 40 px apart each: enough room, so all in one row, and half a font
@@ -1132,9 +1138,11 @@ void TstApp::mainWindowFreedvMarker() {
         QVERIFY(strip != nullptr);
         const double start = radio.frequencyHz();
         radio.setFrequency(radio.radeCallingHz() - 5000.0);
+        // The FreeDV tag; BC and EC are mark tags as well.
         auto markLabel = [&]() -> QQuickItem* {
             for (QQuickItem* c : strip->childItems()) {
-                if (c->objectName() == QLatin1String("markLabel")) {
+                if (c->objectName() == QLatin1String("markLabel") &&
+                    c->property("text").toString() == QLatin1String("FreeDV")) {
                     return c;
                 }
             }
@@ -1152,10 +1160,19 @@ void TstApp::mainWindowFreedvMarker() {
             QCOMPARE(label->property("text").toString(), QStringLiteral("FreeDV"));
             // Vertical line as for the memories, in good with halved channels.
             {
+                // The line under the FreeDV tag (BC and EC have mark lines as well).
                 QQuickItem* line = nullptr;
-                QTRY_VERIFY_WITH_TIMEOUT(
-                    (line = findItem(window->contentItem(), QStringLiteral("markLine"))) != nullptr, 3000);
-                QVERIFY(std::abs(line->x() - waterfall->xOf(radio.radeCallingHz())) <= 1.0);
+                const auto freedvLine = [&]() -> QQuickItem* {
+                    auto* lines = window->findChild<QQuickItem*>(QStringLiteral("memoryLines"));
+                    for (QQuickItem* c : lines ? lines->childItems() : QList<QQuickItem*>()) {
+                        if (c->objectName() == QLatin1String("markLine") &&
+                            std::abs(c->x() - waterfall->xOf(radio.radeCallingHz())) <= 1.0) {
+                            return c;
+                        }
+                    }
+                    return nullptr;
+                };
+                QTRY_VERIFY_WITH_TIMEOUT((line = freedvLine()) != nullptr, 3000);
                 QVERIFY(line->height() > 0);
                 const QColor c = line->property("lineColor").value<QColor>();
                 QVERIFY(c.greenF() > c.redF() && c.valueF() <= 0.51);

@@ -946,6 +946,47 @@ private Q_SLOTS:
               call(*f.rig, "beacon_status").get("offset_hz").asDouble(), meter.get("s").asDouble());
     }
 
+    // With the beacon locked, the dial frequency may not lie anywhere in the
+    // middle beacon's allocation (10 489,745 to 10 489,755 MHz), only outside it.
+    void txRefusedOnTheMiddleBeacon() {
+        Fixture f(45.0, 0.0, true);
+        call(*f.rig, "open");
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        const auto& middle = qo100::beaconMiddle();
+        const auto refusedAt = [&](double hz) {
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(hz))});
+            try {
+                call(*f.rig, "set_ptt", {Value::boolean(true)});
+            } catch (const rig::RigException& error) {
+                return error.type() == "RigRefused" &&
+                       std::string(error.what()).find("mittleren Bake") != std::string::npos;
+            }
+            for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            const bool sent = f.rig->transmitting();
+            call(*f.rig, "set_ptt", {Value::boolean(false)});
+            return !sent;
+        };
+        // Before the lock only the beacon itself (±400 Hz) is closed.
+        QVERIFY(!call(*f.rig, "beacon_status").get("locked").asBool());
+        QVERIFY(qo100::lockedBeaconVeto(middle.downlinkHz - 2000.0).has_value());
+        QVERIFY(!refusedAt(middle.downlinkHz - 2000.0));
+        const auto start = std::chrono::steady_clock::now();
+        while (std::chrono::steady_clock::now() - start < std::chrono::seconds(20) &&
+               !call(*f.rig, "beacon_status").get("locked").asBool()) {
+            QTest::qWait(100);
+        }
+        QVERIFY2(call(*f.rig, "beacon_status").get("locked").asBool(), "Bake rastet nicht ein");
+        // Locked: the edges and everything between them are closed, just outside is open.
+        QVERIFY(refusedAt(middle.allocatedLowHz));
+        QVERIFY(refusedAt(middle.downlinkHz - 2000.0));
+        QVERIFY(refusedAt(middle.allocatedHighHz));
+        QVERIFY(!f.rig->transmitting());
+        QVERIFY(!refusedAt(middle.allocatedLowHz - 1000.0));
+        QVERIFY(!refusedAt(middle.allocatedHighHz + 1000.0));
+    }
+
     // TX offset calibration end to end: the fake sends the frame back through
     // the transponder, 700 Hz off; the job finds it, suggests the offset and
     // releases the transmitter on every path.

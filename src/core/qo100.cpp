@@ -185,6 +185,15 @@ std::optional<std::string> uplinkVeto(double downlinkHz) {
     return std::nullopt;
 }
 
+std::optional<std::string> lockedBeaconVeto(double downlinkHz) {
+    const Beacon& b = beaconMiddle();
+    if (downlinkHz >= b.allocatedLowHz && downlinkHz <= b.allocatedHighHz) {
+        return mhz(downlinkHz, 3) + " MHz liegt im Bereich der mittleren Bake (" + mhz(b.allocatedLowHz, 3) +
+               " bis " + mhz(b.allocatedHighHz, 3) + " MHz). Bei eingerasteter Bake sendet StyXmtr dort nicht.";
+    }
+    return std::nullopt;
+}
+
 LoPlan planRxLo(double sampleRateHz, double lnbLoHz, double beaconOffsetHz, double guardHz, double usableFraction,
                 const std::string& sideIn, double beaconGuardHz) {
     if (sideIn != "auto" && sideIn != "below" && sideIn != "above" && sideIn != "inside") {
