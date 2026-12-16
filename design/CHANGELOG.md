@@ -2,6 +2,13 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Memory-Spalte: Klappschalter wie die Gruppen rechts, Set bis − in einer Reihe
+
+- **Was**: Der Kopf „Memory-Receiver“ steht auf der Höhe des ersten Gruppenkopfs der Bedienspalte (mit Gruppen gleiche Höhe und gleiches y; in „Klassisch“ mittig zur Überschrift „Instrumente“), vorher 8 px unter der Fensterkante. DESIGN.md 4.1.
+- **Was**: Set, Clr, + und − stehen in der linken Spalte in einer Reihe, alle vier gleich breit über die Breite der Spalte, Abstand 6 wie die Tasten unter den Fenstern. Vorher standen Set | Clr über + | −. Der Bereich Memory rechts bleibt, wie er ist.
+- **Was**: „Memory-Receiver“ und „Memory“ in der linken Spalte nutzen jetzt den Gruppenkopf der Bedienspalte (GroupToggle): 12 px fett in `dim`, so hoch wie eine Taste. Vorher waren es Abschnittsköpfe mit 13 px in der Tastenschriftfarbe. Der Hinweis ohne offenes Fenster steht bündig unter dem Kopf. DESIGN.md K24.
+- **Warum**: Wunsch des Nutzers. Die Köpfe sahen außerdem anders und deutlich dunkler aus als rechts.
+
 ## 16.12.2026: Linke Memory-Spalte mit Memory-Receiver und Memory-Tasten
 
 - **Was**: Die linke Spalte ist immer da und hat zwei Teile mit eigenem Klappschalter wie bei einem Abschnitt: „Memory-Receiver“ mit den Memory-Fenstern und darunter „Memory“ mit Set | Clr, + | − und den Tasten M1 … Mn untereinander, die bei vielen Tasten scrollen. Die Tasten verhalten sich wie im Bereich Memory und teilen dessen Speicher, der Bereich Memory bleibt. Unter jedem Fenster stehen M > VFO, VFO > M und AF. AF hält den Ton des Fensters, das ersetzt den Klick ins Spektrum; der Titel ist nicht mehr anklickbar. Ohne offenes Fenster steht ein Hinweis unter „Memory-Receiver“. Solange die Spalte ausgeklappt ist, ist das Fenster 297 px breiter (Start 1577, Mindestbreite 1437), damit die Seite ihre Breite behält; der Klappknopf über dem Bandscope ist immer da. DESIGN.md 2, 3.7, 4.1, 4.5, K24, 6.3, 6.7, 11.17, die sechs Handbücher.

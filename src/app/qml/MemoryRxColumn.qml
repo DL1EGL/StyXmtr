@@ -1,5 +1,5 @@
 // The column at the left edge of the main window, in two parts that fold with a
-// header each (▾/▸ like a section): "Memory-Receiver" with up to eight memory
+// header each (▾/▸ like the groups of the right column): "Memory-Receiver" with up to eight memory
 // receive windows, each 150 px high (less when that many do not fit), and below
 // it "Memory" with the memory keys one per row (MemoryKeys, vertical), filling
 // the rest and scrolling.
@@ -31,6 +31,8 @@ ColumnLayout {
     // Height of one window; when the open ones do not fit, they share the column.
     readonly property real windowHeight: 150
     readonly property int openCount: assigned.filter(a => !!a).length
+    // Height of the header "Memory-Receiver", for placing the column (Main.qml).
+    readonly property real headerHeight: receiversHeader.height
     // The line, its margins (2 above, 6 below) under each window.
     readonly property real windowGap: 9
     // Room for the windows: the column less the headers, the hint, the line above
@@ -214,30 +216,30 @@ ColumnLayout {
         }
     }
 
-    // The header of a part: like the one of a section (Section.qml), ▾ open, ▸ folded.
-    component PartHeader: ToolButton {
-        required property string title
-        required property bool open
+    // The header of a part: the group header of the right column (GroupToggle, K11a),
+    // 12 px bold `dim`, as high as a button.
+    component PartHeader: GroupToggle {
+        required property bool shownOpen
         signal flip
-        text: (open ? "▾  " : "▸  ") + title
-        font.bold: true
-        font.pixelSize: 13
+        open: shownOpen
+        // GroupToggle flips open itself; a window that opens the part sets it from here.
+        onShownOpenChanged: open = shownOpen
+        buttonHeight: keys.buttonHeight
         focusPolicy: Qt.NoFocus // arrow keys keep tuning
-        onClicked: flip()
+        onOpenToggled: flip()
     }
 
     PartHeader {
         id: receiversHeader
         objectName: "memoryRxHeader"
         title: qsTr("Memory-Receiver")
-        open: root.receiversOpen
+        shownOpen: root.receiversOpen
         onFlip: root.receiversOpen = !root.receiversOpen
     }
     Label {
         objectName: "memoryRxHint"
         visible: root.receiversOpen && !root.anyOpen
         Layout.fillWidth: true
-        Layout.leftMargin: 8
         Layout.bottomMargin: 6
         wrapMode: Text.WordWrap
         color: Theme.dim
@@ -438,7 +440,7 @@ ColumnLayout {
         id: keysHeader
         objectName: "memoryKeysHeader"
         title: qsTr("Memory")
-        open: root.keysOpen
+        shownOpen: root.keysOpen
         onFlip: root.keysOpen = !root.keysOpen
     }
     // The same keys as in the area Memory, one per row.

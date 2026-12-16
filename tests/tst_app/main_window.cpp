@@ -1190,6 +1190,16 @@ void TstApp::mainWindowMemoryRxToggle() {
     QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
     // The header "Memory-Receiver" folds the windows alone: their views stop, the keys stay.
     QQuickItem* receivers = findItem(column, QStringLiteral("memoryRxHeader"));
+    // Level with the first heading of the right column ("Instrumente" in "Klassisch"):
+    // the middles of both texts on one line.
+    {
+        QQuickItem* heading = findItem(window->contentItem(), QStringLiteral("instrumentsHeading"));
+        QVERIFY(receivers && heading);
+        if (heading->isVisible()) {
+            const auto middle = [](QQuickItem* it) { return it->mapToScene(QPointF(0, it->height() / 2)).y(); };
+            QTRY_VERIFY_WITH_TIMEOUT(std::abs(middle(receivers) - middle(heading)) <= 1.0, 3000);
+        }
+    }
     QQuickItem* keysHeader = findItem(column, QStringLiteral("memoryKeysHeader"));
     QQuickItem* box = findItem(column, QStringLiteral("memoryRxWindows"));
     QQuickItem* columnKeys = findItem(column, QStringLiteral("memoryKeysColumn"));

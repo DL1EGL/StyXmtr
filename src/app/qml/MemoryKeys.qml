@@ -7,8 +7,8 @@
 // recalling restores them after the mode. A right click on an assigned key opens
 // or closes its memory receive window (MemoryRxColumn).
 // vertical: the arrangement of the column at the left edge (MemoryRxColumn):
-// Set | Clr and + | − above, the keys below one per row, scrolling when they
-// do not fit.
+// Set, Clr, +, − in one row above, the keys below one per row, scrolling when
+// they do not fit.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -19,7 +19,9 @@ GridLayout {
     objectName: "memoryKeys"
     required property var radio
     property bool vertical: false
-    // Set | Clr and + | − plus three keys: less than that the column does not give it.
+    // Set, Clr, +, − plus three keys: less than that the column does not give it.
+    // The height of a button here, for the headers of the memory column.
+    readonly property real buttonHeight: setButton.implicitHeight
     readonly property real minimumHeight: buttons.implicitHeight + rowSpacing + 3 * (setButton.implicitHeight + 6)
     // The storage belongs to the window: slots (JSON list of {hz, mode} or null) and count.
     required property var store
@@ -95,11 +97,12 @@ GridLayout {
     GridLayout {
         id: buttons
         Layout.alignment: Qt.AlignTop
-        columns: 2
-        rows: 2
-        // Beside the keys Set and Clr stand one above the other, in the column side by side.
-        flow: root.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
-        columnSpacing: 4
+        // Beside the keys Set | + over Clr | −; in the column Set, Clr, +, − in one row,
+        // four of equal width over the width of the column, spacing 6 like the buttons
+        // under the windows.
+        Layout.fillWidth: root.vertical
+        columns: root.vertical ? 4 : 2
+        columnSpacing: root.vertical ? 6 : 4
         rowSpacing: 6 // like the buttons on the right
         Button {
             id: setButton
@@ -109,6 +112,10 @@ GridLayout {
             checked: root.armed
             highlighted: checked
             implicitWidth: 52
+            Layout.row: 0
+            Layout.column: 0
+            Layout.fillWidth: root.vertical
+            Layout.preferredWidth: root.vertical ? 1 : -1
             onClicked: {
                 root.armed = checked
                 if (checked)
@@ -118,6 +125,10 @@ GridLayout {
         Button {
             text: "+"
             implicitWidth: 36
+            Layout.row: 0
+            Layout.column: root.vertical ? 2 : 1
+            Layout.fillWidth: root.vertical
+            Layout.preferredWidth: root.vertical ? 1 : -1
             enabled: root.store.count < 50
             onClicked: root.store.count = Math.min(50, root.store.count + 1)
         }
@@ -127,6 +138,10 @@ GridLayout {
             objectName: "memoryClear"
             text: "Clr"
             implicitWidth: 52
+            Layout.row: root.vertical ? 0 : 1
+            Layout.column: root.vertical ? 1 : 0
+            Layout.fillWidth: root.vertical
+            Layout.preferredWidth: root.vertical ? 1 : -1
             checkable: true
             checked: root.clearArmed
             highlighted: checked
@@ -155,6 +170,10 @@ GridLayout {
         Button {
             text: "−"
             implicitWidth: 36
+            Layout.row: root.vertical ? 0 : 1
+            Layout.column: root.vertical ? 3 : 1
+            Layout.fillWidth: root.vertical
+            Layout.preferredWidth: root.vertical ? 1 : -1
             enabled: root.store.count > 10
             onClicked: root.store.count = Math.max(10, root.store.count - 1)
         }

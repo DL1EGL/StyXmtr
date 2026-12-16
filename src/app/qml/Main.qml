@@ -1102,7 +1102,12 @@ ApplicationWindow {
             // horizontal lines; 8 from the line on the right.
             Layout.leftMargin: 8
             Layout.rightMargin: 8
-            Layout.topMargin: 8
+            // The header "Memory-Receiver" level with the first header of the right
+            // column (requested by the author, 16 Dec 2026): with groups both are as high
+            // as a button; in "Klassisch" its text centred on the heading "Instrumente".
+            // At least 8, the distance of the window edge.
+            Layout.topMargin: Math.max(8, rightColumn.Layout.topMargin
+                                       - (window.grouped ? 0 : (headerHeight - instrumentsHeading.implicitHeight) / 2))
             Layout.bottomMargin: 8
         }
         // The line right of the column, like the one left of the sidebar (1 px `border`).
