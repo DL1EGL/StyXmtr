@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 16.12.2026: Unterstützung auf der Seite Registrierung
+
+- **Was**: Unter „Registrieren (Website)“ steht der Abschnitt „Unterstützung“: Überschrift fett `text` mit 8 Abstand oben wie die Zwischenüberschriften der Einstellungen, ein Satz in `text`, die Tasten „Kaffee spendieren (Ko-fi)“ und „Über PayPal unterstützen“ (Abstand 6) und darunter beide Adressen im Klartext in `dim`. Die Adressen stehen fest im Dialog (`supportUrls`) und gehen im Browser des Systems auf. DESIGN.md 4.6, die sechs Handbücher (Kapitel 11).
+- **Warum**: Wunsch des Nutzers: Im Programm fehlte ein Hinweis, wie man das Projekt finanziell unterstützen kann. Vorbild ist der Abschnitt in LogRunner.
+
+## 16.12.2026: Memory-Receiver MR1 bis MR8, getrennt von den Memory-Tasten
+
+- **Was**: Die linke Spalte zeigt unter „Memory-Receiver“ immer alle acht Empfänger MR1 bis MR8 mit eigenem Speicher. Je Empfänger oben eine Taste „MR1“ über die ganze Breite (Klick schaltet an/aus, lang drücken leert), darunter Frequenz, Betriebsart, Filter und S-Wert, das kleine Bandscope (90 px, nur wenn an) und die Reihe „MR > VFO | VFO > MR | AF“. Auf AF steht der Lautsprecher jetzt immer, grün, solange der Empfänger zu hören ist. Die Liste rollt, wenn sie nicht passt. Der Teil „Memory“ in der linken Spalte ist weg, ebenso der Rechtsklick auf Memory-Tasten und Memory-Marken. Der Bereich Memory rechts bleibt, − geht weiter bis 8. DESIGN.md K24, 3.10, 6.3, 6.7, 6.8, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Memory und Memory-Receiver sollen getrennt voneinander arbeiten, die Beschriftung MR statt M.
+
 ## 16.12.2026: Lautsprecher auf der Taste AF der Memory-Fenster
 
 - **Was**: Das Lautsprechersymbol in `good` zeigt das gehörte Memory-Fenster jetzt auf seiner Taste AF, vor „AF“. Vorher stand es vorn im Titel vor „M x“, mit freigehaltenem Platz auf den anderen Fenstern. DESIGN.md 3.10, K24, 6.3, die sechs Handbücher.

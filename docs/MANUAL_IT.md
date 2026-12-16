@@ -842,23 +842,28 @@ tiene premuto **Clr** per circa un secondo, StyXmtr cancella tutte le
 memorie. Con **+** e
 **−** imposta quanti tasti ci sono, da 8 a 50.
 
-#### Finestre Memory
+#### Ricevitori Memory
 
-Una finestra Memory Le permette di tenere d'occhio e d'orecchio una frequenza memorizzata mentre il VFO è altrove. Faccia clic con il tasto destro su un tasto memoria occupato o sul suo indicatore «M1», «M2» e così via sopra la cascata. La finestra di quella memoria compare nella colonna sul bordo sinistro della finestra principale, nella sua parte superiore «Memory-Receiver». Un secondo clic destro la richiude, così come la **×** in alto a destra nella finestra.
+Un ricevitore Memory Le permette di tenere d'occhio e d'orecchio una frequenza mentre il VFO è altrove. Gli otto ricevitori da MR1 a MR8 stanno nella colonna sul bordo sinistro della finestra principale, sotto l'intestazione «Ricevitori Memory». Hanno una memoria propria e non hanno nulla a che fare con i tasti memoria M1, M2 e così via.
 
-![Due finestre Memory: M1 sul faro CW inferiore, M2 sul faro centrale. In questo momento si sente M2, per questo il suo pulsante AF mostra un altoparlante verde.](images/it/memory_rx.png)
+![Due ricevitori Memory: MR1 sul faro CW inferiore, MR2 sul faro centrale. In questo momento si sente MR2, per questo l'altoparlante sul suo pulsante AF è verde.](images/it/memory_rx.png)
 
-Ogni finestra mostra spettro e cascata ±3 kHz attorno alla frequenza memorizzata, come la metà sinistra della sezione Dettaglio, con il filtro e l'S-meter. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge. Fino a otto finestre stanno una sotto l'altra, ognuna alta 150 pixel. Se la colonna non basta, diventano tutte più basse in egual misura. Se ne apre una nona, questa sostituisce la finestra aperta da più tempo. Sotto ogni finestra ci sono tre pulsanti. **M > VFO** sintonizza il VFO sulla memoria, proprio come un clic sul tasto memoria. **VFO > M** fa il contrario: scrive frequenza, modo, filtro e NR del VFO in questa memoria, e la finestra segue. **AF** mantiene l'audio della finestra, ne parliamo in «Ascoltare». Se Le serve spazio, chiuda la colonna con il pulsante **<** a sinistra sopra il Bandscope. I ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** la riapre, così come con ogni clic destro che apre una finestra.
+Per occupare un ricevitore, sintonizzi il VFO e faccia clic su **VFO > MR** sotto il ricevitore desiderato. StyXmtr vi scrive frequenza, modo, filtro e NR e lo accende. Dall'alto in basso ogni ricevitore mostra:
 
-La colonna ha due parti, e un clic su un'intestazione chiude o apre solo quella parte: in alto «Memory-Receiver» con le finestre, sotto «Memory» con gli stessi tasti memoria della sezione Memory. Lì **Set**, **Clr**, **+** e **−** stanno in una riga, sotto i tasti M1, M2 e così via uno sotto l'altro. Funzionano esattamente come nella sezione Memory, con pressione breve e lunga, e sono le stesse memorie. Con molti tasti l'elenco scorre. Se chiude «Memory-Receiver», i ricevitori continuano a funzionare e Lei sente la ricezione principale. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
+- il pulsante **MR1** su tutta la larghezza. Un clic spegne il ricevitore e lo riaccende, i suoi dati restano. Se tiene premuto il pulsante per circa un secondo, il ricevitore torna vuoto.
+- una riga con frequenza, modo, filtro e valore S.
+- finché è acceso, un piccolo Bandscope: spettro e cascata ±3 kHz attorno alla sua frequenza, come la metà sinistra della sezione Dettaglio, con il filtro. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge.
+- tre pulsanti. **MR > VFO** sintonizza il VFO sul ricevitore. **VFO > MR** vi scrive il VFO. **AF** mantiene il suo audio, ne parliamo in «Ascoltare».
 
-**Ascoltare:** Finché il puntatore resta su una finestra, sente il suo ricevitore al posto della ricezione principale, e sul suo pulsante **AF** compare un altoparlante verde. Se sposta il mouse, torna la ricezione principale. Con **AF** sotto la finestra mantiene l'audio anche quando il mouse si sposta. Un secondo clic su **AF** lo rilascia, e **AF** su un'altra finestra subentra. Su uno schermo touch basta toccare **AF**. Volume e AF Mute valgono come per la ricezione principale.
+Se gli otto non entrano nella colonna, l'elenco scorre. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come con **VFO > MR**. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
+
+**Ascoltare:** Finché il puntatore resta su un ricevitore acceso, lo sente al posto della ricezione principale, e l'altoparlante sul suo pulsante **AF** diventa verde. Se sposta il mouse, torna la ricezione principale. Con **AF** mantiene l'audio anche quando il mouse si sposta. Un secondo clic su **AF** lo rilascia, e **AF** su un altro ricevitore subentra. Su uno schermo touch basta toccare **AF**. Volume e AF Mute valgono come per la ricezione principale.
 
 Nei modi dati (USB-D, LSB-D, CW-D, CW-R-D) sente sempre la ricezione principale. Così WSJT-X non riceve mai l'audio sbagliato. Anche Recording e Transcription prendono sempre la ricezione principale.
 
-**Limiti:** Una finestra riceve solo ciò che il Pluto riceve comunque. A 1,344 MS/s sono circa ±537 kHz attorno al centro della gamma di ricezione, a 0,768 MS/s circa ±307 kHz. L'intero transponder a banda stretta ci sta in entrambi i casi. Se la memoria è fuori, per esempio su un'altra banda, la finestra mostra «Fuori dalla gamma di ricezione». Quando il VFO torna, riprende da sola. Su una banda diretta resta in pausa durante la trasmissione, come la ricezione principale. WFM non esiste nella finestra Memory, e con RADE vede il segnale ma non sente nulla.
+**Limiti:** Un ricevitore sente solo ciò che il Pluto riceve comunque. A 1,344 MS/s sono circa ±537 kHz attorno al centro della gamma di ricezione, a 0,768 MS/s circa ±307 kHz. L'intero transponder a banda stretta ci sta in entrambi i casi. Se la frequenza è fuori, per esempio su un'altra banda, il Bandscope mostra «Fuori dalla gamma di ricezione». Quando il VFO torna, riprende da solo. Su una banda diretta il ricevitore resta in pausa durante la trasmissione, come la ricezione principale. WFM non esiste nel ricevitore Memory, e con RADE vede il segnale ma non sente nulla.
 
-StyXmtr ricorda le finestre aperte e le riapre all'avvio successivo. Se sovrascrive una memoria, la sua finestra la segue. Se la cancella, la finestra si chiude. Tutto questo funziona anche quando il Pluto è collegato al Pi e StyXmtr si connette via rete. L'audio della finestra che sta ascoltando costa allora circa 96 kB/s in più.
+StyXmtr ricorda gli otto ricevitori e all'avvio successivo riaccende quelli che erano accesi. Tutto questo funziona anche quando il Pluto è collegato al Pi e StyXmtr si connette via rete. L'audio del ricevitore che sta ascoltando costa allora circa 96 kB/s in più.
 
 ### 6.5 Bande
 
@@ -2017,6 +2022,11 @@ va bene, StyXmtr ha bisogno della propria.
 La registrazione non costa nulla e non La impegna a nulla. La usiamo solo per
 sapere chi usa StyXmtr. Lo dice anche la parte alta della pagina
 *Registrazione*.
+
+Sotto il pulsante *Registrati (sito web)* si trova la sezione **Sostegno**. Se
+StyXmtr Le rende più facile l'attività radio, un caffè virtuale fa sempre
+piacere. I pulsanti *Offrire un caffè (Ko-fi)* e *Sostenere via PayPal* aprono
+la pagina nel browser, e sotto compaiono entrambi gli indirizzi in chiaro.
 
 
 ## 12. Strumenti

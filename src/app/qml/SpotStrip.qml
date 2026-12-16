@@ -28,8 +28,8 @@ Item {
     // column covers (Main.qml sidebarToggle): width, and height from the bottom.
     property real rightReserve: 0
     property real rightReserveHeight: rowHeight
-    // The same at the left end for the button that folds the memory receive
-    // windows (Main.qml memoryRxToggle).
+    // The same at the left end for the button that folds the memory receivers
+    // (Main.qml memoryRxToggle).
     property real leftReserve: 0
     property real leftReserveHeight: rowHeight
     // At least this high, so that the fold button stands whole even with one
@@ -38,8 +38,6 @@ Item {
     property real minimumHeight: 0
     signal tune(real hz)
     signal markChosen(string key, real hz)
-    // Right click on a memory tag: index of the memory key.
-    signal memoryReceive(int index)
 
     implicitHeight: Math.max(rows * rowHeight + bottomGap, minimumHeight)
 
@@ -74,8 +72,7 @@ Item {
             if (!slot || !slot.hz || slot.hz < lowHz || slot.hz > highHz)
                 return
             seen.set("mem|" + index, { key: "mem|" + index, text: "M" + (index + 1), hz: slot.hz, memory: true,
-                                       tip: "M" + (index + 1) + "  " + Theme.num((slot.hz / 1e6), 3) + " MHz\n"
-                                            + qsTr("Rechtsklick: Memory-Fenster umschalten") })
+                                       tip: "M" + (index + 1) + "  " + Theme.num((slot.hz / 1e6), 3) + " MHz" })
         })
         for (const mark of marks || []) {
             if (mark.hz >= lowHz && mark.hz <= highHz)
@@ -123,12 +120,8 @@ Item {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                // The right button only on a memory tag: it opens or closes the memory receive window.
-                acceptedButtons: parent.modelData.memory ? Qt.LeftButton | Qt.RightButton : Qt.LeftButton
-                onClicked: function (mouse) {
-                    if (mouse.button === Qt.RightButton)
-                        root.memoryReceive(Number(parent.modelData.key.slice(4)))
-                    else if (parent.modelData.mark)
+                onClicked: {
+                    if (parent.modelData.mark)
                         root.markChosen(parent.modelData.key.slice(5), parent.modelData.hz)
                     else
                         root.tune(parent.modelData.hz)

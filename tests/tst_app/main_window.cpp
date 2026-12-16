@@ -906,9 +906,10 @@ void TstApp::mainWindowMemoryMarkers() {
     }
 }
 
-// Memory receive windows: a right click on a memory key opens one in the column at
-// the left edge; it listens through an auxiliary receiver of the rig (synth:). Under
-// each window M > VFO, VFO > M and AF.
+// The memory receivers MR1 … MR8 in the column at the left edge: always all eight,
+// with their own storage. VFO > MR fills one and switches it on, the button "MR1"
+// switches it on and off, a long press empties it; each listens through an
+// auxiliary receiver of the rig (synth:).
 void TstApp::mainWindowMemoryRxWindows() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -916,102 +917,110 @@ void TstApp::mainWindowMemoryRxWindows() {
     QQuickWindow* window = mainWindow_->window;
     auto& radio = *mainWindow_->radio;
     app::WaterfallItem* waterfall = mainWindow_->waterfall;
-    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
     QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
-    QVERIFY(keys && column);
-    // The column stands also without a window: a hint, below it the memory keys.
+    QVERIFY(column);
     QVERIFY(column->isVisible());
-    QQuickItem* hint = findItem(column, QStringLiteral("memoryRxHint"));
-    QQuickItem* columnKeys = findItem(column, QStringLiteral("memoryKeysColumn"));
-    QVERIFY(hint && hint->isVisible() && columnKeys && columnKeys->isVisible());
-    // Nine keys: eight inside the window of the Pluto, M5 2 MHz away.
-    const double center = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
-    QVariantList memories;
-    for (int i = 0; i < 9; ++i) {
-        QVariantMap m;
-        m.insert(QStringLiteral("hz"), i == 4 ? center + 2e6 : center + 5000.0 * (i + 1));
-        m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
-        memories << m;
-    }
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(memories))));
-    QQuickItem* first = nullptr;
-    QTRY_VERIFY_WITH_TIMEOUT((first = findItem(keys, QStringLiteral("memoryKey"))) != nullptr, 3000);
-    // Right click on M1: the column opens with one window.
-    QTest::mouseClick(window, Qt::RightButton, {},
-                      first->mapToScene(QPointF(first->width() / 2, first->height() / 2)).toPoint());
-    QTRY_VERIFY_WITH_TIMEOUT(!hint->isVisible(), 3000);
     QCOMPARE(column->x(), 8.0);
     QCOMPARE(column->width(), 280.0);
     QQuickItem* line = findItem(window->contentItem(), QStringLiteral("memoryRxLine"));
     QVERIFY(line && line->isVisible());
     QCOMPARE(line->x(), 8.0 + 280.0 + 8.0);
+    // No memory keys and no hint in the column any more.
+    QVERIFY(!findItem(column, QStringLiteral("memoryKeysColumn")));
+    QVERIFY(!findItem(column, QStringLiteral("memoryKeysHeader")));
     QList<QQuickItem*> windows;
     QQuickItem* box = findItem(column, QStringLiteral("memoryRxWindows"));
     QVERIFY(box);
-    const auto collect = [&] {
-        windows.clear();
-        for (QQuickItem* c : box->childItems()) {
-            if (c->objectName() == QLatin1String("memoryRxWindow") && c->isVisible()) {
-                windows << c;
-            }
+    for (QQuickItem* c : box->childItems()) {
+        if (c->objectName() == QLatin1String("memoryRxWindow")) {
+            windows << c;
         }
-        return windows.size();
+    }
+    QCOMPARE(windows.size(), 8);
+    const auto button = [&](int i) { return findItem(windows.at(i), QStringLiteral("memoryRxButton")); };
+    const auto trace = [&](int i) { return findItem(windows.at(i), QStringLiteral("memoryRxTrace")); };
+    // Empty: the button "MR1" stands, disabled, no band scope.
+    for (int i = 0; i < 8; ++i) {
+        QVERIFY(button(i) && button(i)->isVisible());
+        QCOMPARE(button(i)->property("text").toString(), QStringLiteral("MR%1").arg(i + 1));
+        QVERIFY(!button(i)->isEnabled());
+        QVERIFY(!trace(i)->isVisible());
+    }
+    const auto press = [&](QQuickItem* item) {
+        QVERIFY(item && item->isVisible());
+        QTest::mouseClick(window, Qt::LeftButton, {},
+                          item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 1, 3000);
-    QTRY_COMPARE_WITH_TIMEOUT(windows.first()->height(), 150.0, 3000); // the default height
-    // It receives through slot 0 and shows the IF.
     const auto slot = [&](int i) { return radio.auxSlots().value(i).toMap(); };
+    const double center = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
+    // VFO > MR at MR1: the VFO goes into it, it switches on and shows the IF.
+    radio.setFrequency(center + 5000.0);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
+    press(findItem(windows.at(0), QStringLiteral("memoryRxStore")));
     QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
     QCOMPARE(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0);
+    QTRY_VERIFY_WITH_TIMEOUT(trace(0)->isVisible(), 3000);
+    QVERIFY(button(0)->property("checked").toBool());
     QTRY_VERIFY_WITH_TIMEOUT(
         !slot(0).value(QStringLiteral("view")).toMap().value(QStringLiteral("if_points")).toByteArray().isEmpty(),
         5000);
-    // M5 lies outside the window of the Pluto: the window says so.
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 4)));
+    QQuickItem* info = findItem(windows.at(0), QStringLiteral("memoryRxInfo"));
+    QVERIFY(info && info->isVisible());
+    QVERIFY(info->property("text").toString().contains(QStringLiteral("MHz")));
+    // MR2 outside the window of the Pluto: the band scope says so.
+    QVariantMap far;
+    far.insert(QStringLiteral("hz"), center + 2e6);
+    far.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+    far.insert(QStringLiteral("on"), true);
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant(far))));
     QTRY_COMPARE_WITH_TIMEOUT(slot(1).value(QStringLiteral("state")).toString(), QStringLiteral("out_of_range"), 5000);
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 2, 3000);
     QQuickItem* note = findItem(windows.at(1), QStringLiteral("memoryRxNote"));
-    QVERIFY(note && note->isVisible());
+    QTRY_VERIFY_WITH_TIMEOUT(note && note->isVisible(), 3000);
     QVERIFY(note->property("text").toString().contains(QStringLiteral("Empfangsbereich")));
-    const auto press = [&](QQuickItem* from, const char* name) {
-        QQuickItem* button = findItem(from, QString::fromLatin1(name));
-        QVERIFY(button && button->isVisible());
-        QTest::mouseClick(window, Qt::LeftButton, {},
-                          button->mapToScene(QPointF(button->width() / 2, button->height() / 2)).toPoint());
-    };
-    // M > VFO takes the memory into the VFO.
-    press(windows.first(), "memoryRxRecall");
+    // MR > VFO takes MR1 into the VFO.
+    radio.setFrequency(center + 9000.0);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 9000.0, 3000);
+    press(findItem(windows.at(0), QStringLiteral("memoryRxRecall")));
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
-    // VFO > M writes the VFO into the memory; the window follows it.
-    radio.setFrequency(center + 7000.0);
-    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 7000.0, 3000);
-    press(windows.first(), "memoryRxStore");
-    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 7000.0, 3000);
-    // Eight open, a ninth: the window opened first (M1) makes room.
-    for (int memory : {1, 2, 3, 5, 6, 7}) {
-        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, memory)));
-    }
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 8, 3000);
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 8)));
-    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0 * 9, 3000);
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 8, 3000);
-    // Eight do not fit at 150 px: they share the column and leave room for the keys.
-    QVERIFY(column->property("windowShare").toDouble() < 150.0);
-    QTRY_COMPARE_WITH_TIMEOUT(windows.first()->height(), column->property("windowShare").toDouble(), 3000);
-    QTRY_VERIFY_WITH_TIMEOUT(columnKeys->height() >= columnKeys->property("minimumHeight").toDouble() - 0.5, 3000);
-    QVERIFY(columnKeys->mapToItem(column, QPointF(0, columnKeys->height())).y() <= column->height() + 0.5);
-    // Right click on M2 again closes its window; the close button closes another.
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 7, 3000);
-    QQuickItem* close = findItem(windows.first(), QStringLiteral("memoryRxClose"));
-    QVERIFY(close);
-    QTest::mouseClick(window, Qt::LeftButton, {},
-                      close->mapToScene(QPointF(close->width() / 2, close->height() / 2)).toPoint());
-    QTRY_COMPARE_WITH_TIMEOUT(collect(), 6, 3000);
-    // Clearing the memory keys closes the windows; the column keeps its hint.
+    // The memory keys do not touch the receivers.
+    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
+    QVERIFY(keys);
     QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
-    QTRY_VERIFY_WITH_TIMEOUT(hint->isVisible(), 3000);
-    QVERIFY(column->isVisible());
+    QTest::qWait(200);
+    QCOMPARE(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"));
+    // A click on "MR1": off, the band scope goes, the rig closes the slot; again: on.
+    press(button(0));
+    QTRY_VERIFY_WITH_TIMEOUT(!slot(0).value(QStringLiteral("open")).toBool(), 3000);
+    QVERIFY(!trace(0)->isVisible());
+    QVERIFY(button(0)->isEnabled());
+    QVERIFY(info->isVisible()); // the data stay
+    press(button(0));
+    QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
+    // A long press on "MR2" empties it.
+    {
+        QQuickItem* b = button(1);
+        const QPoint at = b->mapToScene(QPointF(b->width() / 2, b->height() / 2)).toPoint();
+        QTest::mousePress(window, Qt::LeftButton, {}, at);
+        QTest::qWait(1200);
+        QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(!button(1)->isEnabled(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(!slot(1).value(QStringLiteral("open")).toBool(), 3000);
+    // All eight on: the list scrolls.
+    for (int i = 0; i < 8; ++i) {
+        QVariantMap m;
+        m.insert(QStringLiteral("hz"), center + 5000.0 * (i + 1));
+        m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+        m.insert(QStringLiteral("on"), true);
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, i), Q_ARG(QVariant, QVariant(m))));
+    }
+    QQuickItem* list = findItem(column, QStringLiteral("memoryRxList"));
+    QVERIFY(list);
+    QTRY_VERIFY_WITH_TIMEOUT(list->property("contentHeight").toDouble() > list->height(), 3000);
+    // Emptied again for the next tests.
+    for (int i = 0; i < 8; ++i) {
+        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, i)));
+    }
     QTRY_VERIFY_WITH_TIMEOUT(
         [&] {
             for (const QVariant& v : radio.auxSlots()) {
@@ -1024,8 +1033,9 @@ void TstApp::mainWindowMemoryRxWindows() {
         3000);
 }
 
-// Audio of a memory receive window: the pointer over it plays it instead of the
-// main receiver, AF holds it, a second press lets go.
+// Audio of a memory receiver: the pointer over it plays it instead of the main
+// receiver, AF holds it, a second press lets go. The speaker always stands on AF,
+// in good while the receiver is heard.
 void TstApp::mainWindowMemoryRxListens() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -1033,23 +1043,22 @@ void TstApp::mainWindowMemoryRxListens() {
     QQuickWindow* window = mainWindow_->window;
     auto& radio = *mainWindow_->radio;
     app::WaterfallItem* waterfall = mainWindow_->waterfall;
-    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
     QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
-    QVERIFY(keys && column);
+    QVERIFY(column);
     QVariantMap m;
     m.insert(QStringLiteral("hz"), std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0);
     m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m}))));
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    m.insert(QStringLiteral("on"), true);
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant(m))));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxSlots().value(0).toMap().value(QStringLiteral("state")).toString(),
                               QStringLiteral("receiving"), 5000);
-    QQuickItem* win = nullptr;
-    QTRY_VERIFY_WITH_TIMEOUT((win = findItem(column, QStringLiteral("memoryRxWindow"))) && win->isVisible(), 3000);
+    QQuickItem* win = findItem(column, QStringLiteral("memoryRxWindow"));
+    QVERIFY(win);
     QQuickItem* trace = findItem(win, QStringLiteral("memoryRxTrace"));
-    // The speaker sits on AF, no longer in the title.
     QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
-    QVERIFY(trace && af);
-    QVERIFY(!findItem(win, QStringLiteral("memoryRxHeard")));
+    QQuickItem* info = findItem(win, QStringLiteral("memoryRxInfo"));
+    QVERIFY(trace && af && info);
+    QTRY_VERIFY_WITH_TIMEOUT(trace->isVisible(), 3000);
     const QPoint inside = trace->mapToScene(QPointF(trace->width() / 2, trace->height() / 2)).toPoint();
     const QPoint outside = waterfall->mapToScene(QPointF(waterfall->width() / 2, waterfall->height() / 2)).toPoint();
     QTest::mouseMove(window, outside); // the pointer may still rest where the last step left it
@@ -1059,13 +1068,8 @@ void TstApp::mainWindowMemoryRxListens() {
     QTest::mouseMove(window, inside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     QTRY_VERIFY_WITH_TIMEOUT(af->property("heard").toBool(), 2000);
-    QQuickItem* title = findItem(win, QStringLiteral("memoryRxTitle"));
-    QQuickItem* sMeter = findItem(win, QStringLiteral("memoryRxSMeter"));
-    QVERIFY(title && sMeter);
-    QVERIFY(!findItem(win, QStringLiteral("memoryRxSnr"))); // the S-meter replaced the S/N
-    // Shown only with a reading from the rig, then as "S7" or "S9+10".
-    QTRY_VERIFY_WITH_TIMEOUT(!sMeter->isVisible() || sMeter->property("text").toString().startsWith(QLatin1Char('S')),
-                             2000);
+    // The S value only with a reading from the rig, then as "S7" or "S9+10".
+    QTRY_VERIFY_WITH_TIMEOUT(info->property("text").toString().contains(QStringLiteral("MHz")), 2000);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     // AF holds it after the pointer leaves, a second press lets go; a click on the
@@ -1084,26 +1088,27 @@ void TstApp::mainWindowMemoryRxListens() {
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     QVERIFY(!af->property("checked").toBool());
-    // Held, then closed: back to the main receiver.
+    // Held, then switched off: back to the main receiver.
     QTest::mouseClick(window, Qt::LeftButton, {}, afAt);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
-    // In a data mode the sound card belongs to the data program: never the window.
+    // In a data mode the sound card belongs to the data program: never the receiver.
     const QString mode = radio.mode();
     radio.setMode(QStringLiteral("USB-D"));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
     radio.setMode(mode);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 3000);
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
-    QTRY_VERIFY_WITH_TIMEOUT(!win->isVisible(), 3000);
+    QVERIFY(!af->property("checked").toBool());
+    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
+    QTRY_VERIFY_WITH_TIMEOUT(!info->isVisible(), 3000);
 }
 
 // The fold button of the memory column: the mirror image of the one of the right
 // column, at the left above the band scope, always there. Folded, the receivers keep
-// running without their views, the main receiver is heard. The headers of the two
-// parts fold them one by one.
+// running without their views, the main receiver is heard. The header folds the
+// receivers.
 // A sound card plugged out and in again: the status bar names it.
 void TstApp::mainWindowShowsDeviceNotice() {
     if (!mainWindow_) {
@@ -1134,18 +1139,17 @@ void TstApp::mainWindowMemoryRxToggle() {
     QQuickWindow* window = mainWindow_->window;
     auto& radio = *mainWindow_->radio;
     app::WaterfallItem* waterfall = mainWindow_->waterfall;
-    QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
     QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
     QQuickItem* toggle = findItem(window->contentItem(), QStringLiteral("memoryRxToggle"));
     QQuickItem* line = findItem(window->contentItem(), QStringLiteral("memoryRxLine"));
     QQuickItem* sidebarToggle = findItem(window->contentItem(), QStringLiteral("sidebarToggle"));
-    QVERIFY(keys && column && toggle && line && sidebarToggle);
-    QVERIFY(toggle->isVisible()); // also without a window
+    QVERIFY(column && toggle && line && sidebarToggle);
+    QVERIFY(toggle->isVisible()); // also with every receiver empty
     QVariantMap m;
     m.insert(QStringLiteral("hz"), std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0);
     m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m}))));
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
+    m.insert(QStringLiteral("on"), true);
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant(m))));
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(0).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
     // Mirror image of the right one: same size, 8 above the band scope, its left edge on
     // the left edge of the band scope.
@@ -1174,15 +1178,14 @@ void TstApp::mainWindowMemoryRxToggle() {
     click();
     QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(0).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
-    // Folded, a new window unfolds the column.
+    // Folded, storing a receiver unfolds the column.
     click();
     QTRY_VERIFY_WITH_TIMEOUT(!column->isVisible(), 2000);
     QVariantMap second = m;
     second.insert(QStringLiteral("hz"), m.value(QStringLiteral("hz")).toDouble() + 5000.0);
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{m, second}))));
-    QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant(second))));
     QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
-    // The header "Memory-Receiver" folds the windows alone: their views stop, the keys stay.
+    // The header "Memory-Receiver" folds the receivers: their views stop.
     QQuickItem* receivers = findItem(column, QStringLiteral("memoryRxHeader"));
     // Level with the first heading of the right column ("Instrumente" in "Klassisch"):
     // the middles of both texts on one line.
@@ -1194,10 +1197,8 @@ void TstApp::mainWindowMemoryRxToggle() {
             QTRY_VERIFY_WITH_TIMEOUT(std::abs(middle(receivers) - middle(heading)) <= 1.0, 3000);
         }
     }
-    QQuickItem* keysHeader = findItem(column, QStringLiteral("memoryKeysHeader"));
-    QQuickItem* box = findItem(column, QStringLiteral("memoryRxWindows"));
-    QQuickItem* columnKeys = findItem(column, QStringLiteral("memoryKeysColumn"));
-    QVERIFY(receivers && keysHeader && box && columnKeys);
+    QQuickItem* list = findItem(column, QStringLiteral("memoryRxList"));
+    QVERIFY(list);
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
     const auto clickOn = [&](QQuickItem* item) {
         QTest::mouseClick(window, Qt::LeftButton, {},
@@ -1205,21 +1206,15 @@ void TstApp::mainWindowMemoryRxToggle() {
     };
     QVERIFY(receivers->property("text").toString().startsWith(QStringLiteral("▾")));
     clickOn(receivers);
-    QTRY_VERIFY_WITH_TIMEOUT(!box->isVisible(), 2000);
+    QTRY_VERIFY_WITH_TIMEOUT(!list->isVisible(), 2000);
     QVERIFY(receivers->property("text").toString().startsWith(QStringLiteral("▸")));
-    QVERIFY(columnKeys->isVisible());
     QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 3000);
     clickOn(receivers);
-    QTRY_VERIFY_WITH_TIMEOUT(box->isVisible(), 2000);
-    // The header "Memory" folds the keys alone.
-    clickOn(keysHeader);
-    QTRY_VERIFY_WITH_TIMEOUT(!columnKeys->isVisible(), 2000);
-    QVERIFY(box->isVisible());
-    clickOn(keysHeader);
-    QTRY_VERIFY_WITH_TIMEOUT(columnKeys->isVisible(), 2000);
-    // All closed: the button stays.
-    QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
-    QTRY_VERIFY_WITH_TIMEOUT(findItem(column, QStringLiteral("memoryRxHint"))->isVisible(), 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(list->isVisible(), 2000);
+    // All emptied: the button stays.
+    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
+    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1)));
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
     QVERIFY(toggle->isVisible());
 }
 
@@ -4679,6 +4674,15 @@ void TstApp::mainWindowSettingsTrxControl() {
         QQuickItem* why = findItem(window->contentItem(), QStringLiteral("registrationWhy"));
         QVERIFY(why != nullptr);
         QVERIFY(why->property("text").toString().contains(QStringLiteral("komplett kostenlos")));
+        // Below it the support: Ko-fi and PayPal, both addresses in plain text.
+        QQuickItem* supportHint = findItem(window->contentItem(), QStringLiteral("supportHint"));
+        QVERIFY(supportHint && findItem(window->contentItem(), QStringLiteral("supportKofi")) &&
+                findItem(window->contentItem(), QStringLiteral("supportPaypal")));
+        QVERIFY(supportHint->property("text").toString().contains(QStringLiteral("Kaffee")));
+        QObject* settingsDialog = settings;
+        const QVariantMap urls = settingsDialog->property("supportUrls").toMap();
+        QVERIFY(urls.value(QStringLiteral("kofi")).toString().startsWith(QStringLiteral("https://ko-fi.com/")));
+        QVERIFY(urls.value(QStringLiteral("paypal")).toString().startsWith(QStringLiteral("https://www.paypal.com/")));
         // The key from the e-mail goes in by paste; spaces and line breaks from the mail fall away.
         QQuickItem* keyField = findItem(window->contentItem(), QStringLiteral("settingsKeyField"));
         QVERIFY(keyField != nullptr);

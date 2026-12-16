@@ -676,35 +676,37 @@ void TstApp::manualShots() {
     QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(radio.sweepS9BelowDb()), 5000);
     QTest::qWait(12000); // fill the waterfall
     shoot(QStringLiteral("main_qo100"));
-    // Memory receive windows (6.4): the lower CW beacon and the middle beacon, each
-    // in a window of the column at the left edge, the beacon 800 or 1500 Hz above the
-    // memory (USB); only the column, as high as the two windows.
+    // Memory receivers (6.4): MR1 on the lower CW beacon, MR2 on the middle beacon,
+    // the beacon 800 or 1500 Hz above the receiver (USB); only the column, down to
+    // the end of MR2.
     {
-        auto* keys = window->findChild<QQuickItem*>(QStringLiteral("memoryKeys"));
         auto* column = window->findChild<QQuickItem*>(QStringLiteral("memoryRxColumn"));
-        QVERIFY(keys && column);
-        QVariantList memories;
+        QVERIFY(column);
+        int index = 0;
         for (const double hz : {qo100::beacons()[0].downlinkHz - 800.0, qo100::beaconMiddle().downlinkHz - 1500.0}) {
             QVariantMap m;
             m.insert(QStringLiteral("hz"), hz);
             m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
-            memories << m;
+            m.insert(QStringLiteral("on"), true);
+            QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, index++), Q_ARG(QVariant, QVariant(m))));
         }
-        QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(memories))));
-        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 0)));
-        QVERIFY(QMetaObject::invokeMethod(column, "toggle", Q_ARG(QVariant, 1)));
         QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("state")).toString() ==
                                      QLatin1String("receiving"),
                                  5000);
-        column->setProperty("held", 1); // the second one heard, as after AF: its AF button shows the speaker
-        QTest::qWait(25000); // fill the waterfalls (5 rows a second)
-        // Down to the end of the two windows: the header, the windows and their buttons.
-        auto* box = column->findChild<QQuickItem*>(QStringLiteral("memoryRxWindows"));
-        QVERIFY(box);
-        shootItem(column, QStringLiteral("memory_rx"), box->mapToItem(column, QPointF(0, box->height())).y());
+        column->setProperty("held", 1); // MR2 heard, as after AF: its speaker turns green
+        QTest::qWait(25000); // fill the band scopes
+        QList<QQuickItem*> windows;
+        for (QQuickItem* c : column->findChild<QQuickItem*>(QStringLiteral("memoryRxWindows"))->childItems()) {
+            if (c->objectName() == QLatin1String("memoryRxWindow")) {
+                windows << c;
+            }
+        }
+        QVERIFY(windows.size() == 8);
+        shootItem(column, QStringLiteral("memory_rx"),
+                  windows.at(1)->mapToItem(column, QPointF(0, windows.at(1)->height())).y());
         column->setProperty("held", -1);
-        QVERIFY(QMetaObject::invokeMethod(keys, "save", Q_ARG(QVariant, QVariant(QVariantList{}))));
-        QTRY_VERIFY_WITH_TIMEOUT(column->findChild<QQuickItem*>(QStringLiteral("memoryRxHint"))->isVisible(), 3000);
+        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
+        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1)));
     }
     // The side bar down to below PTT, without the area buttons below it (separate image in
     // 4.4).

@@ -44,6 +44,11 @@ ApplicationWindow {
     palette.placeholderText: Theme.placeholder
 
     readonly property var reg: radio.registration || ({})
+    // The two support pages (page Registrierung), fixed here so that no other page can open.
+    readonly property var supportUrls: ({
+        kofi: "https://ko-fi.com/dl1egl",
+        paypal: "https://www.paypal.com/donate/?hosted_button_id=3CPP6CJSENUTG"
+    })
     readonly property var share: radio.share || ({})
     readonly property var cat: radio.rigctld || ({})
 
@@ -2481,6 +2486,42 @@ ApplicationWindow {
                     Button {
                         text: qsTr("Registrieren (Website)")
                         onClicked: Qt.openUrlExternally(dialog.reg.register_url)
+                    }
+                    // Support (requested by the author, 16 Dec 2026): below registering, two
+                    // buttons and both addresses in plain text, so one sees where a click leads.
+                    // They open in the system's browser, where login and payment belong.
+                    Label {
+                        objectName: "supportHeading"
+                        text: qsTr("Unterstützung")
+                        color: Theme.text
+                        font.bold: true
+                        topPadding: 8
+                    }
+                    Label {
+                        objectName: "supportHint"
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: Theme.text
+                        text: qsTr("Wenn Dir StyXmtr den Funkbetrieb erleichtert, freuen wir uns über einen virtuellen Kaffee. Deine Unterstützung fließt direkt in die Weiterentwicklung, neue Funktionen und Prototypen.")
+                    }
+                    RowLayout {
+                        spacing: 6
+                        Button {
+                            objectName: "supportKofi"
+                            text: qsTr("Kaffee spendieren (Ko-fi)")
+                            onClicked: Qt.openUrlExternally(dialog.supportUrls.kofi)
+                        }
+                        Button {
+                            objectName: "supportPaypal"
+                            text: qsTr("Über PayPal unterstützen")
+                            onClicked: Qt.openUrlExternally(dialog.supportUrls.paypal)
+                        }
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WrapAnywhere
+                        color: Theme.dim
+                        text: dialog.supportUrls.kofi + "\n" + dialog.supportUrls.paypal
                     }
                     Item { Layout.fillHeight: true }
                 }

@@ -768,7 +768,6 @@ ApplicationWindow {
         MemoryKeys {
             radio: window.radio
             store: memoryStore
-            onReceiveWindowRequested: index => memoryRxColumn.toggle(index)
         }
     }
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
@@ -1083,8 +1082,8 @@ ApplicationWindow {
         anchors.fill: parent
         spacing: 0
 
-        // The memory column on the left (receive windows and memory keys), then the
-        // scrolling page. The column does not scroll; only its list of keys does.
+        // The memory column on the left (the memory receivers MR1 … MR8), then the
+        // scrolling page. The column does not scroll with the page; its list does.
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -1092,8 +1091,6 @@ ApplicationWindow {
         MemoryRxColumn {
             id: memoryRxColumn
             radio: window.radio
-            memories: window.memorySlots
-            keyStore: memoryStore
             visible: shown
             Layout.fillHeight: true
             Layout.preferredWidth: 280
@@ -1197,7 +1194,7 @@ ApplicationWindow {
                             // A normal button like those of the column (requested by the author,
                             // 13 Dec 2026, chosen from four widths: 1/8 of the column = 31 px),
                             // always whole: with one row of spots the strip grows to fit it.
-                            // Folds the left column (memory receive windows and memory keys)
+                            // Folds the left column (the memory receivers MR1 … MR8)
                             // in and out (requested by the author, 16 Dec 2026): the mirror
                             // image of sidebarToggle, at the left above the band scope. "<"
                             // while the column is shown, ">" while it is folded away.
@@ -1265,7 +1262,6 @@ ApplicationWindow {
                                         tip: Theme.num(m[0] / 1e6, 3) + " MHz  "
                                              + (m[1] === "broadcast" ? "Broadcast" : "Emergency") })))
                             onTune: hz => window.radio.setFrequency(hz)
-                            onMemoryReceive: index => memoryRxColumn.toggle(index)
                             onMarkChosen: (key, hz) => {
                                 // A QTOC callsign sits on the dial frequency of that station.
                                 if (key.startsWith("qtoc:")) {
@@ -1881,7 +1877,6 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         radio: window.radio
                         store: memoryStore
-                        onReceiveWindowRequested: index => memoryRxColumn.toggle(index)
                     }
                 }
 

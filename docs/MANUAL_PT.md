@@ -824,23 +824,28 @@ mantiver **Clr** premido cerca de um segundo, o StyXmtr apaga todas as
 memórias. Com **+** e
 **−** define quantas teclas existem, de 8 a 50.
 
-#### Janelas Memory
+#### Recetores Memory
 
-Uma janela Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência guardada enquanto o VFO está noutro sítio. Clique com o botão direito numa tecla de memória ocupada ou na sua marca «M1», «M2» e assim por diante por cima da cascata. A janela dessa memória aparece na coluna no bordo esquerdo da janela principal, na sua parte de cima «Memory-Receiver». Um segundo clique direito fecha-a, tal como o **×** em cima à direita na janela.
+Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência enquanto o VFO está noutro sítio. Os oito recetores MR1 a MR8 ficam na coluna no bordo esquerdo da janela principal, sob o cabeçalho «Recetores Memory». Têm memória própria e nada têm a ver com as teclas de memória M1, M2 e assim por diante.
 
-![Duas janelas Memory: M1 no farol CW inferior, M2 no farol central. Neste momento ouve-se M2, por isso o seu botão AF mostra um altifalante verde.](images/pt/memory_rx.png)
+![Dois recetores Memory: MR1 no farol CW inferior, MR2 no farol central. Neste momento ouve-se MR2, por isso o altifalante no seu botão AF está verde.](images/pt/memory_rx.png)
 
-Cada janela mostra espetro e cascata ±3 kHz em torno da frequência guardada, como a metade esquerda da secção Detalhe, com o filtro e o S-meter. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. Cabem até oito janelas umas por baixo das outras, cada uma com 150 píxeis de altura. Se a coluna não chegar, todas ficam mais baixas por igual. Se abrir uma nona, ela substitui a janela que está aberta há mais tempo. Por baixo de cada janela há três botões. **M > VFO** sintoniza o VFO na memória, tal como um clique na tecla de memória. **VFO > M** faz o contrário: escreve a frequência, o modo, o filtro e o NR do VFO nesta memória, e a janela acompanha. **AF** mantém o áudio da janela, mais sobre isso em «Ouvir». Se precisar do espaço, recolha a coluna com o botão **<** à esquerda por cima do Bandscope. Os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande-a de novo, tal como com qualquer clique direito que abra uma janela.
+Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do recetor pretendido. O StyXmtr escreve nele a frequência, o modo, o filtro e o NR e liga-o. De cima para baixo, cada recetor mostra:
 
-A coluna tem duas partes, e um clique num cabeçalho recolhe ou expande só essa parte: em cima «Memory-Receiver» com as janelas, por baixo «Memory» com as mesmas teclas de memória da secção Memory. Aí ficam **Set**, **Clr**, **+** e **−** numa linha, por baixo as teclas M1, M2 e assim por diante umas por baixo das outras. Funcionam exatamente como na secção Memory, com toque curto e longo, e são as mesmas memórias. Com muitas teclas a lista desliza. Se recolher «Memory-Receiver», os recetores continuam a funcionar e ouve a receção principal. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
+- o botão **MR1** a toda a largura. Um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Mantenha o botão premido cerca de um segundo e o recetor fica de novo vazio.
+- uma linha com frequência, modo, filtro e valor S.
+- enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada.
+- três botões. **MR > VFO** sintoniza o VFO no recetor. **VFO > MR** escreve nele o VFO. **AF** mantém o seu áudio, mais sobre isso em «Ouvir».
 
-**Ouvir:** Enquanto o ponteiro estiver sobre uma janela, ouve o seu recetor em vez da receção principal, e no seu botão **AF** aparece um altifalante verde. Afaste o rato e a receção principal volta. Com **AF** por baixo da janela mantém o áudio, mesmo que o rato continue a andar. Um segundo clique em **AF** liberta-o, e **AF** noutra janela toma o lugar. Num ecrã tátil basta tocar em **AF**. O volume e o AF Mute funcionam como na receção principal.
+Se os oito não couberem na coluna, a lista desliza. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
+
+**Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o altifalante no seu botão **AF** fica verde. Afaste o rato e a receção principal volta. Com **AF** mantém o áudio, mesmo que o rato continue a andar. Um segundo clique em **AF** liberta-o, e **AF** noutro recetor toma o lugar. Num ecrã tátil basta tocar em **AF**. O volume e o AF Mute funcionam como na receção principal.
 
 Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principal. Assim o WSJT-X nunca recebe o áudio errado. Recording e Transcription também usam sempre a receção principal.
 
-**Limites:** Uma janela só recebe o que o Pluto já recebe de qualquer forma. A 1,344 MS/s são cerca de ±537 kHz em torno do centro da gama de receção, a 0,768 MS/s cerca de ±307 kHz. Todo o transponder de banda estreita cabe lá dentro em ambos os casos. Se a memória ficar de fora, por exemplo noutra banda, a janela mostra «Fora da gama de receção». Quando o VFO volta, continua sozinha. Numa banda direta fica em pausa durante a transmissão, como a receção principal. WFM não existe na janela Memory, e com RADE vê o sinal mas não ouve nada.
+**Limites:** Um recetor só ouve o que o Pluto já recebe de qualquer forma. A 1,344 MS/s são cerca de ±537 kHz em torno do centro da gama de receção, a 0,768 MS/s cerca de ±307 kHz. Todo o transponder de banda estreita cabe lá dentro em ambos os casos. Se a frequência ficar de fora, por exemplo noutra banda, o Bandscope mostra «Fora da gama de receção». Quando o VFO volta, continua sozinho. Numa banda direta o recetor fica em pausa durante a transmissão, como a receção principal. WFM não existe no recetor Memory, e com RADE vê o sinal mas não ouve nada.
 
-O StyXmtr lembra-se das janelas abertas e volta a abri-las no arranque seguinte. Se substituir uma memória, a sua janela acompanha-a. Se a apagar, a janela fecha-se. Tudo isto funciona também quando o Pluto está ligado ao Pi e o StyXmtr se liga pela rede. O áudio da janela que está a ouvir custa então cerca de 96 kB/s a mais.
+O StyXmtr lembra-se dos oito recetores e volta a ligar no arranque seguinte os que estavam ligados. Tudo isto funciona também quando o Pluto está ligado ao Pi e o StyXmtr se liga pela rede. O áudio do recetor que está a ouvir custa então cerca de 96 kB/s a mais.
 
 ### 6.5 Bandas
 
@@ -1979,6 +1984,11 @@ da sua.
 
 O registo não custa nada e não o obriga a nada. Só o usamos para saber quem
 utiliza o StyXmtr. É o que diz também o topo da página *Registo*.
+
+Por baixo do botão *Registar (site)* fica a secção **Apoio**. Se o StyXmtr lhe
+facilita a operação, um café virtual é sempre bem-vindo. Os botões *Oferecer um
+café (Ko-fi)* e *Apoiar via PayPal* abrem a página no navegador, e por baixo
+aparecem os dois endereços por extenso.
 
 
 ## 12. Ferramentas

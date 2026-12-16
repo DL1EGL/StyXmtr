@@ -824,23 +824,28 @@ overwrites it. A short press on **Clr** followed by a key clears only that key. 
 **Clr** down for about a second, and StyXmtr clears all memories. With **+** and **−** you
 set how many keys there are, from 8 to 50.
 
-#### Memory windows
+#### Memory receivers
 
-A memory window keeps a stored frequency in view and in your ear while the VFO is somewhere else. Right-click an occupied memory key or its marker "M1", "M2" and so on above the waterfall. The window for that memory appears in the column at the left edge of the main window, in its upper part "Memory-Receiver". A second right click closes it again, and so does the **×** at the top right of the window.
+A memory receiver keeps a frequency in view and in your ear while the VFO is somewhere else. The eight receivers MR1 to MR8 sit in the column at the left edge of the main window, under the header "Memory receivers". They have their own storage and nothing to do with the memory keys M1, M2 and so on.
 
-![Two memory windows: M1 on the lower CW beacon, M2 on the middle beacon. M2 is being heard right now, which is why its AF button shows a green speaker.](images/en/memory_rx.png)
+![Two memory receivers: MR1 on the lower CW beacon, MR2 on the middle beacon. MR2 is being heard right now, which is why the speaker on its AF button is green.](images/en/memory_rx.png)
 
-Each window shows spectrum and waterfall ±3 kHz around the memory frequency, like the left half of the Detail section, with the filter and the S-meter. StyXmtr runs a receiver of its own for it, and the main receiver doesn't notice a thing. Up to eight windows stack in the column, each 150 pixels high. If the column is too short for that, they all shrink by the same amount. If you open a ninth, it replaces the window that has been open longest. Under each window sit three buttons. **M > VFO** tunes the VFO to the memory, just like a click on the memory key. **VFO > M** works the other way round: it writes the VFO's frequency, mode, filter and NR into this memory, and the window follows. **AF** holds the window's audio, more on that under "Listening". If you need the room, fold the column in with the **<** button at the left above the band scope. The receivers keep running, and you hear the main receiver again. **>** folds it out again, and so does any right click that opens a window.
+To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you want. StyXmtr writes frequency, mode, filter and NR into it and switches it on. From top to bottom each receiver shows:
 
-The column has two parts, and a click on a heading folds that part in or out on its own: at the top "Memory-Receiver" with the windows, below it "Memory" with the same memory keys as in the Memory section. There **Set**, **Clr**, **+** and **−** sit in one row, below them the keys M1, M2 and so on one under the other. They work exactly as in the Memory section, short and long press alike, and they are the same memories. With many keys the list scrolls. Fold "Memory-Receiver" in and the receivers keep running while you hear the main receiver. While the column is folded out, the main window is 297 pixels wider, so everything else keeps its usual room.
+- the button **MR1** across the full width. A click switches the receiver off and on again, and its data stay. Hold the button for about a second and the receiver is empty again.
+- a line with frequency, mode, filter and S value.
+- while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice.
+- three buttons. **MR > VFO** tunes the VFO to the receiver. **VFO > MR** writes the VFO into it. **AF** holds its audio, see "Listening".
 
-**Listening:** While the pointer rests on a window, you hear its receiver instead of the main receiver, and a green speaker appears on its **AF** button. Move the mouse away and the main receiver is back. **AF** under the window holds the audio even when the mouse moves on. A second click on **AF** releases it, and **AF** on another window takes over. On a touch screen, simply tap **AF**. Volume and AF Mute work as they do for the main receiver.
+If not all eight fit into the column, it scrolls. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
-In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver. That way WSJT-X never gets the wrong audio. Recording and Transcription also always take the main receiver.
+**Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and the speaker on its **AF** button turns green. Move the mouse away and the main receiver is back. **AF** holds the audio even when the mouse moves on. A second click on **AF** lets it go, and **AF** on another receiver takes over. On a touchscreen, just tap **AF**. Volume and AF Mute work as for the main receiver.
 
-**Limits:** A window only receives what the Pluto receives anyway. At 1.344 MS/s that is about ±537 kHz around the middle of the receive range, at 0.768 MS/s about ±307 kHz. The whole narrowband transponder fits in either way. If the memory lies outside, on another band for example, the window says "Outside the receive range". When the VFO comes back, it carries on by itself. On a direct band it pauses while you transmit, like the main receiver. WFM isn't available in a memory window, and with RADE you see the signal but hear nothing.
+In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver, so WSJT-X never gets the wrong audio. Recording and Transcription also always record the main receiver.
 
-StyXmtr remembers the open windows and opens them again at the next start. If you overwrite a memory, its window follows. If you clear it, the window closes. All of this also works when the Pluto hangs off the Pi and StyXmtr connects over the network. The audio of the window you're listening to then costs about 96 kB/s extra.
+**Limits:** A receiver only hears what the Pluto receives anyway. At 1.344 MS/s that is about ±537 kHz around the centre of the receive range, at 0.768 MS/s about ±307 kHz. The whole narrowband transponder fits in either way. If the frequency lies outside, on another band for example, the band scope says "Outside the receive range". When the VFO comes back it carries on by itself. On a direct band the receiver rests while you transmit, like the main receiver. WFM is not available in a memory receiver, and with RADE you see the signal but hear nothing.
+
+StyXmtr remembers all eight receivers and switches the ones that were on back on at the next start. All this also works when the Pluto hangs on the Pi and StyXmtr is connected over the network. The audio of the receiver you are listening to then costs about 96 kB/s extra.
 
 ### 6.5 Bands
 
@@ -1968,6 +1973,11 @@ here, StyXmtr needs its own.
 
 Registration costs nothing and puts you under no obligation. We only use it to
 find out who uses StyXmtr. The *Registration* page says so at the top, too.
+
+Below the *Register (website)* button sits the **Support** section. If StyXmtr
+makes operating easier for you, a virtual coffee is always welcome. The buttons
+*Buy a coffee (Ko-fi)* and *Support via PayPal* open the page in your browser,
+and both addresses are shown in plain text below them.
 
 
 ## 12. Tools

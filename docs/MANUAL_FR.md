@@ -865,23 +865,28 @@ touche. Maintenez **Clr** enfoncé environ une seconde, et StyXmtr efface
 toutes les mémoires. Avec
 **+** et **−**, vous réglez le nombre de touches, de 8 à 50.
 
-#### Fenêtres Memory
+#### Récepteurs Memory
 
-Une fenêtre Memory vous permet de garder une fréquence mémorisée à l'œil et à l'oreille pendant que le VFO est ailleurs. Faites un clic droit sur une touche mémoire occupée ou sur son repère « M1 », « M2 » et ainsi de suite au-dessus de la cascade. La fenêtre de cette mémoire apparaît dans la colonne au bord gauche de la fenêtre principale, dans sa partie haute « Memory-Receiver ». Un deuxième clic droit la referme, tout comme le **×** en haut à droite de la fenêtre.
+Un récepteur Memory vous permet de garder une fréquence à l'œil et à l'oreille pendant que le VFO est ailleurs. Les huit récepteurs MR1 à MR8 se trouvent dans la colonne au bord gauche de la fenêtre principale, sous le titre « Récepteurs Memory ». Ils ont leur propre mémoire et n'ont rien à voir avec les touches mémoire M1, M2 et ainsi de suite.
 
-![Deux fenêtres Memory : M1 sur la balise CW basse, M2 sur la balise centrale. On entend M2 en ce moment, c'est pourquoi son bouton AF affiche un haut-parleur vert.](images/fr/memory_rx.png)
+![Deux récepteurs Memory : MR1 sur la balise CW basse, MR2 sur la balise centrale. On entend MR2 en ce moment, c'est pourquoi le haut-parleur de son bouton AF est vert.](images/fr/memory_rx.png)
 
-Chaque fenêtre montre spectre et cascade à ±3 kHz autour de la fréquence mémorisée, comme la moitié gauche de la section Détail, avec le filtre et le S-mètre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas. Jusqu'à huit fenêtres s'empilent dans la colonne, chacune haute de 150 pixels. Si la colonne n'est pas assez haute, elles rapetissent toutes autant. Si vous en ouvrez une neuvième, elle remplace la fenêtre ouverte depuis le plus longtemps. Sous chaque fenêtre se trouvent trois boutons. **M > VFO** accorde le VFO sur la mémoire, exactement comme un clic sur la touche mémoire. **VFO > M** fait l'inverse : il écrit la fréquence, le mode, le filtre et le NR du VFO dans cette mémoire, et la fenêtre suit. **AF** garde le son de la fenêtre, voir « Écouter ». Si vous avez besoin de place, repliez la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Les récepteurs continuent de tourner, et vous entendez de nouveau la réception principale. **>** la déplie, tout comme chaque clic droit qui ouvre une fenêtre.
+Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le récepteur voulu. StyXmtr y écrit la fréquence, le mode, le filtre et le NR, puis l'allume. De haut en bas, chaque récepteur montre :
 
-La colonne a deux parties, et un clic sur un titre replie ou déplie cette partie seule : en haut « Memory-Receiver » avec les fenêtres, en dessous « Memory » avec les mêmes touches mémoire que dans la section Memory. **Set**, **Clr**, **+** et **−** y sont sur une seule ligne, en dessous les touches M1, M2 et ainsi de suite les unes sous les autres. Elles fonctionnent exactement comme dans la section Memory, en appui court comme en appui long, et ce sont les mêmes mémoires. Avec beaucoup de touches, la liste défile. Repliez « Memory-Receiver » et les récepteurs continuent de tourner pendant que vous entendez la réception principale. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
+- le bouton **MR1** sur toute la largeur. Un clic éteint le récepteur et le rallume, ses données restent. Gardez le bouton enfoncé environ une seconde et le récepteur est de nouveau vide.
+- une ligne avec la fréquence, le mode, le filtre et la valeur S.
+- tant qu'il est allumé, un petit Bandscope : spectre et cascade à ±3 kHz autour de sa fréquence, comme la moitié gauche de la section Détail, avec le filtre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas.
+- trois boutons. **MR > VFO** accorde le VFO sur le récepteur. **VFO > MR** y écrit le VFO. **AF** garde son son, voir « Écouter ».
 
-**Écouter :** Tant que le pointeur reste sur une fenêtre, vous entendez son récepteur à la place de la réception principale, et un haut-parleur vert apparaît sur son bouton **AF**. Éloignez la souris et la réception principale revient. **AF** sous la fenêtre garde le son, même si la souris continue sa route. Un deuxième clic sur **AF** le libère, et **AF** sur une autre fenêtre prend le relais. Sur un écran tactile, touchez simplement **AF**. Le volume et AF Mute agissent comme pour la réception principale.
+Si les huit ne tiennent pas dans la colonne, la liste défile. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
+
+**Écouter :** Tant que le pointeur reste sur un récepteur allumé, vous l'entendez à la place de la réception principale, et le haut-parleur de son bouton **AF** passe au vert. Éloignez la souris et la réception principale revient. **AF** garde le son, même si la souris continue sa route. Un deuxième clic sur **AF** le libère, et **AF** sur un autre récepteur prend le relais. Sur un écran tactile, touchez simplement **AF**. Le volume et AF Mute agissent comme pour la réception principale.
 
 Dans les modes de données (USB-D, LSB-D, CW-D, CW-R-D), vous entendez toujours la réception principale. Ainsi WSJT-X ne reçoit jamais le mauvais son. Recording et Transcription prennent eux aussi toujours la réception principale.
 
-**Limites :** Une fenêtre ne reçoit que ce que le Pluto reçoit de toute façon. À 1,344 MS/s, cela fait environ ±537 kHz autour du milieu de la plage de réception, à 0,768 MS/s environ ±307 kHz. Tout le transpondeur bande étroite y tient dans les deux cas. Si la mémoire est en dehors, sur une autre bande par exemple, la fenêtre affiche « Hors de la plage de réception ». Quand le VFO revient, elle reprend toute seule. Sur une bande directe, elle se met en pause pendant l'émission, comme la réception principale. WFM n'existe pas dans la fenêtre Memory, et en RADE vous voyez le signal sans rien entendre.
+**Limites :** Un récepteur n'entend que ce que le Pluto reçoit de toute façon. À 1,344 MS/s, cela fait environ ±537 kHz autour du milieu de la plage de réception, à 0,768 MS/s environ ±307 kHz. Tout le transpondeur bande étroite y tient dans les deux cas. Si la fréquence est en dehors, sur une autre bande par exemple, le Bandscope affiche « Hors de la plage de réception ». Quand le VFO revient, il reprend tout seul. Sur une bande directe, le récepteur se met en pause pendant l'émission, comme la réception principale. WFM n'existe pas dans le récepteur Memory, et en RADE vous voyez le signal sans rien entendre.
 
-StyXmtr retient les fenêtres ouvertes et les rouvre au démarrage suivant. Si vous écrasez une mémoire, sa fenêtre suit. Si vous l'effacez, la fenêtre se ferme. Tout cela fonctionne aussi quand le Pluto est branché sur le Pi et que StyXmtr s'y connecte par le réseau. Le son de la fenêtre écoutée coûte alors environ 96 kB/s de plus.
+StyXmtr retient les huit récepteurs et rallume au démarrage suivant ceux qui étaient allumés. Tout cela fonctionne aussi quand le Pluto est branché sur le Pi et que StyXmtr s'y connecte par le réseau. Le son du récepteur écouté coûte alors environ 96 kB/s de plus.
 
 ### 6.5 Bandes
 
@@ -2096,6 +2101,11 @@ besoin de la sienne.
 L'enregistrement ne coûte rien et ne vous engage à rien. Nous l'utilisons
 uniquement pour savoir qui utilise StyXmtr. Le haut de la page
 *Enregistrement* le rappelle aussi.
+
+Sous le bouton *S'enregistrer (site web)* se trouve la section **Soutien**. Si
+StyXmtr vous facilite le trafic, un café virtuel fait toujours plaisir. Les
+boutons *Offrir un café (Ko-fi)* et *Soutenir via PayPal* ouvrent la page dans
+le navigateur, et les deux adresses figurent en clair en dessous.
 
 
 ## 12. Outils

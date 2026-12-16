@@ -842,23 +842,28 @@ Taste. Halten Sie **Clr** etwa eine Sekunde gedrückt, löscht StyXmtr alle
 Speicher. Mit **+**
 und **−** stellen Sie ein, wie viele Tasten es gibt, von 8 bis 50.
 
-#### Memory-Fenster
+#### Memory-Receiver
 
-Mit einem Memory-Fenster behalten Sie eine gespeicherte Frequenz im Blick und im Ohr, während der VFO woanders steht. Klicken Sie mit der rechten Maustaste auf eine belegte Speichertaste oder auf ihre Marke „M1“, „M2“ und so weiter über dem Wasserfall. Das Fenster für diesen Speicher erscheint in der Spalte am linken Rand des Hauptfensters, im oberen Teil „Memory-Receiver“. Ein zweiter Rechtsklick schließt es wieder, ebenso das **×** oben rechts im Fenster.
+Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, während der VFO woanders steht. Die acht Empfänger MR1 bis MR8 stehen in der Spalte am linken Rand des Hauptfensters unter der Überschrift „Memory-Receiver“. Sie haben ihren eigenen Speicher und mit den Memory-Tasten M1, M2 und so weiter nichts zu tun.
 
-![Zwei Memory-Fenster: M1 auf der unteren CW-Bake, M2 auf der mittleren Bake. M2 ist gerade zu hören, deshalb steht auf seiner Taste AF ein grüner Lautsprecher.](images/de/memory_rx.png)
+![Zwei Memory-Receiver: MR1 auf der unteren CW-Bake, MR2 auf der mittleren Bake. MR2 ist gerade zu hören, deshalb ist der Lautsprecher auf seiner Taste AF grün.](images/de/memory_rx.png)
 
-Jedes Fenster zeigt Spektrum und Wasserfall ±3 kHz um die Speicherfrequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter und S-Meter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts. Bis zu acht Fenster stehen untereinander, jedes 150 Pixel hoch. Reicht die Spalte dafür nicht, werden alle gleich viel niedriger. Öffnen Sie ein neuntes, ersetzt es das Fenster, das am längsten offen ist. Unter jedem Fenster stehen drei Tasten. **M > VFO** stimmt den VFO auf den Speicher ab, genau wie ein Klick auf die Speichertaste. **VFO > M** schreibt umgekehrt Frequenz, Modus, Filter und NR des VFO in diesen Speicher, und das Fenster folgt. **AF** hält den Ton des Fensters fest, mehr dazu unter „Hören“. Brauchen Sie den Platz, klappen Sie die Spalte mit der Taste **<** links über dem Bandscope ein. Die Empfänger laufen weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie sie wieder aus, ebenso mit jedem Rechtsklick, der ein Fenster öffnet.
+So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter dem gewünschten Empfänger auf **VFO > MR**. StyXmtr schreibt Frequenz, Modus, Filter und NR hinein und schaltet ihn ein. Jeder Empfänger zeigt von oben nach unten:
 
-Die Spalte hat zwei Teile, die Sie jeden für sich mit einem Klick auf die Überschrift ein- und ausklappen: oben „Memory-Receiver“ mit den Fenstern, darunter „Memory“ mit denselben Speichertasten wie im Bereich Memory. Dort stehen **Set**, **Clr**, **+** und **−** in einer Reihe, darunter die Tasten M1, M2 und so weiter untereinander. Sie funktionieren genau wie im Bereich Memory, kurz und lang gedrückt, und es sind dieselben Speicher. Bei vielen Tasten scrollt die Liste. Klappen Sie „Memory-Receiver“ ein, laufen die Empfänger weiter und Sie hören den Hauptempfang. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
+- die Taste **MR1** über die ganze Breite. Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer.
+- eine Zeile mit Frequenz, Betriebsart, Filter und S-Wert.
+- solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts.
+- drei Tasten. **MR > VFO** stimmt den VFO auf den Empfänger ab. **VFO > MR** schreibt den VFO hinein. **AF** hält den Ton fest, mehr dazu unter „Hören“.
 
-**Hören:** Solange der Mauszeiger über einem Fenster steht, hören Sie dessen Empfänger statt des Hauptempfangs, und auf seiner Taste **AF** erscheint ein grüner Lautsprecher. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit **AF** unter dem Fenster halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick auf **AF** gibt ihn frei, **AF** an einem anderen Fenster übernimmt. Am Touchscreen tippen Sie einfach auf **AF**. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
+Passen nicht alle acht in die Spalte, scrollt sie. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
+
+**Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Taste **AF** wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit **AF** halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick auf **AF** gibt ihn frei, **AF** an einem anderen Empfänger übernimmt. Am Touchscreen tippen Sie einfach auf **AF**. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
 
 In den Datenbetriebsarten (USB-D, LSB-D, CW-D, CW-R-D) hören Sie immer den Hauptempfang. So bekommt WSJT-X nie den falschen Ton. Recording und Transcription nehmen ebenfalls immer den Hauptempfang auf.
 
-**Grenzen:** Ein Fenster empfängt nur, was der Pluto gerade ohnehin empfängt. Das sind bei 1,344 MS/s rund ±537 kHz um die Mitte des Empfangsbereichs, bei 0,768 MS/s rund ±307 kHz. Der ganze Schmalband-Transponder passt in beiden Fällen hinein. Liegt der Speicher außerhalb, etwa auf einem anderen Band, steht im Fenster „Außerhalb des Empfangsbereichs“. Kommt der VFO zurück, läuft es von selbst weiter. Auf einem Direktband ruht es beim Senden wie der Hauptempfang. WFM gibt es im Memory-Fenster nicht, und bei RADE sehen Sie das Signal, hören aber nichts.
+**Grenzen:** Ein Empfänger hört nur, was der Pluto gerade ohnehin empfängt. Das sind bei 1,344 MS/s rund ±537 kHz um die Mitte des Empfangsbereichs, bei 0,768 MS/s rund ±307 kHz. Der ganze Schmalband-Transponder passt in beiden Fällen hinein. Liegt die Frequenz außerhalb, etwa auf einem anderen Band, steht im Bandscope „Außerhalb des Empfangsbereichs“. Kommt der VFO zurück, läuft es von selbst weiter. Auf einem Direktband ruht der Empfänger beim Senden wie der Hauptempfang. WFM gibt es im Memory-Receiver nicht, und bei RADE sehen Sie das Signal, hören aber nichts.
 
-StyXmtr merkt sich die offenen Fenster und öffnet sie beim nächsten Start wieder. Überschreiben Sie einen Speicher, folgt sein Fenster. Löschen Sie ihn, schließt es sich. Das alles klappt auch, wenn der Pluto am Pi hängt und StyXmtr über das Netz verbunden ist. Dann kostet der Ton des gerade gehörten Fensters rund 96 kB/s zusätzlich.
+StyXmtr merkt sich alle acht Empfänger und schaltet die eingeschalteten beim nächsten Start wieder ein. Das alles klappt auch, wenn der Pluto am Pi hängt und StyXmtr über das Netz verbunden ist. Dann kostet der Ton des gerade gehörten Empfängers rund 96 kB/s zusätzlich.
 
 ### 6.5 Bänder
 
@@ -2026,6 +2031,12 @@ ohne Ablauf, und StyXmtr prüft ihn ohne Internet. Ein Schlüssel für LogRunner
 Die Registrierung kostet nichts und verpflichtet Sie zu nichts. Wir nutzen sie
 nur, um zu erfahren, wer StyXmtr verwendet. Das steht auch oben auf der Seite
 *Registrierung*.
+
+Unter der Taste *Registrieren (Website)* steht der Abschnitt **Unterstützung**.
+Wenn Ihnen StyXmtr den Funkbetrieb erleichtert, freuen wir uns über einen
+virtuellen Kaffee. Die Tasten *Kaffee spendieren (Ko-fi)* und *Über PayPal
+unterstützen* öffnen die Seite im Browser, beide Adressen stehen darunter im
+Klartext.
 
 
 ## 12. Werkzeuge
