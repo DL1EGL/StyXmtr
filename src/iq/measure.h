@@ -5,6 +5,7 @@
 #include <string>
 #include <vector>
 
+#include "core/noise_profile.h"
 #include "dsp/types.h"
 #include "iq/recording.h"
 
@@ -31,7 +32,12 @@ struct NoiseFloor {
     double gainDb = 0.0;
     double seconds = 0.0;
     std::string region = "Transponder";
+    // Only when measured inside the transponder: the noise per 5 kHz along the
+    // downlink, relative to dbfsPerHz (see core/noise_profile.h).
+    core::NoiseProfile profile;
 };
+
+inline constexpr double kNoiseProfileStepHz = 5'000.0;
 
 // Noise floor as power density, with signals removed iteratively;
 // measured inside the transponder if enough of it lies within the window.

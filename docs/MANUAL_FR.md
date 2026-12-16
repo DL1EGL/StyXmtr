@@ -2008,8 +2008,12 @@ occupé. La parabole doit être en place et les balises doivent être visibles.
 StyXmtr coupe brièvement pour cela une connexion existante et la rétablit
 ensuite. Il n'émet jamais pendant ce temps. Avec *Appliquer la mesure*, le
 résultat s'applique dès maintenant. L'affichage S/N, le squelch et la limite
-de la régulation audio en dépendent. La calibration ne fonctionne qu'avec le
-Pluto sur ce PC.
+de la régulation audio en dépendent. La mesure retient aussi comment le bruit
+diminue vers les bords du transpondeur, moins sensible à cet endroit. S/N
+calcule ainsi partout par rapport au bruit de la fréquence réglée, et un canal
+libre affiche environ 0 dB même près du bord. Si vous avez calibré la dernière
+fois avec une version plus ancienne, calibrez une nouvelle fois. La calibration
+ne fonctionne qu'avec le Pluto sur ce PC.
 
 Tout en bas se trouve **FreeDV**. Par défaut, RADE et RADE V2 restent dans le
 segment DIGI du plan de bande, de 10489,580 à 10489,650 MHz. Si le VFO en

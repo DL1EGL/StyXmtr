@@ -13,6 +13,7 @@
 #include <string>
 
 #include "core/config.h"
+#include "core/noise_profile.h"
 #include "dsp/channel.h"
 #include "dsp/detail.h"
 #include "dsp/finebeacon.h"
@@ -109,6 +110,7 @@ public:
     Agc& agc() { return agc_; }
 
 private:
+    void applyNoiseFloor(); // calibrated floor + gain + profile at downlinkHz_
     std::string presetFor(const std::string& mode) const;
     std::string agcModeFor(const std::string& mode) const;
     void afterFilterChange();
@@ -157,6 +159,7 @@ private:
     // Calibrated noise floor (dBFS/Hz, two-sided) and the gain it was measured at.
     std::optional<double> calibratedFloor_;
     std::optional<double> calibrationGainDb_;
+    core::NoiseProfile noiseProfile_;
     double rxGainDb_;
     GainSource gainSource_;
 };

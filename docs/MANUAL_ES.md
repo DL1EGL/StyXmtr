@@ -1936,8 +1936,12 @@ La parábola tiene que estar instalada y las balizas tienen que verse. StyXmtr
 corta para ello brevemente una conexión existente y la restablece después.
 Nunca transmite al hacerlo. Con *Aplicar la medición*, el resultado rige a
 partir de ese momento. De él dependen la indicación S/N, el silenciador y el
-límite del control de audio. La calibración solo funciona con el Pluto en este
-PC.
+límite del control de audio. La medición registra también cómo cae el ruido
+hacia los bordes del transpondedor, que allí es menos sensible. Así S/N calcula
+en todas partes contra el ruido de la frecuencia sintonizada, y un canal libre
+marca unos 0 dB también cerca del borde. Si calibró por última vez con una
+versión anterior, calibre una vez más. La calibración solo funciona con el
+Pluto en este PC.
 
 Al final del todo está **FreeDV**. De fábrica, RADE y RADE V2 se quedan en el
 segmento DIGI del plan de banda, de 10489,580 a 10489,650 MHz. Si el VFO sale

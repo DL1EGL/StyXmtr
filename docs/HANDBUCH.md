@@ -1940,6 +1940,11 @@ Schüssel muss dafür stehen, und die Baken müssen zu sehen sein. Eine stehende
 Verbindung trennt StyXmtr dafür kurz und baut sie danach wieder auf. Es sendet
 dabei nie. Mit *Messung übernehmen* gilt das Ergebnis ab jetzt. Davon
 hängen S/N-Anzeige, Rauschsperre und die Grenze der Tonregelung ab.
+Die Messung hält auch fest, wie das Rauschen zu den Rändern des Transponders
+hin abfällt, denn dort ist er weniger empfindlich. S/N rechnet so überall gegen
+das Rauschen an der eingestellten Frequenz, und ein freier Kanal zeigt auch am
+Rand etwa 0 dB. Haben Sie zuletzt mit einer älteren Version kalibriert,
+kalibrieren Sie einmal neu.
 Kalibrieren geht nur mit dem Pluto an diesem PC.
 
 Ganz unten steht **FreeDV**. Ab Werk bleiben RADE und RADE V2 im

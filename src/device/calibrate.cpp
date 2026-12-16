@@ -61,6 +61,7 @@ Value Calibration::asValue() const {
     out.set("headroom_db", Value::number(roundTo(headroomDb, 1)));
     out.set("scatter_db", Value::number(roundTo(scatterDb, 2)));
     out.set("usable", Value::boolean(usable));
+    out.set("noise_profile", Value::string(profile.text()));
     std::vector<Value> noteList;
     for (const std::string& note : notes) {
         noteList.push_back(Value::string(note));
@@ -140,10 +141,14 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
 
     say("Rauschboden bei " + numtext::fixed(gain, 0) + " dB");
     const int runs = std::max(1, options.runs);
+    std::vector<core::NoiseProfile> profiles;
     for (int run = 1; run <= runs; ++run) {
         try {
             const auto [level, floor] = measureOnce(backend, config, rate, gain, options.seconds);
             result.runs.push_back(floor.dbfsPerHz);
+            if (!floor.profile.empty()) {
+                profiles.push_back(floor.profile);
+            }
             headroom = level.headroomDb();
             say("Lauf " + std::to_string(run) + " von " + std::to_string(options.runs) + ": " +
                 numtext::fixed(floor.dbfsPerHz, 2) + " dBFS/Hz");
@@ -154,6 +159,26 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
     result.gainDb = gain;
     result.headroomDb = headroom;
     result.noiseDbfsPerHz = dsp::npy::mean(result.runs);
+    // The profile only if every run brought one on the same grid.
+    if (!profiles.empty() && profiles.size() == result.runs.size()) {
+        result.profile = profiles.front();
+        bool same = true;
+        for (std::size_t r = 1; r < profiles.size(); ++r) {
+            same = same && profiles[r].db.size() == result.profile.db.size() &&
+                   profiles[r].startHz == result.profile.startHz && profiles[r].stepHz == result.profile.stepHz;
+        }
+        if (same) {
+            for (std::size_t k = 0; k < result.profile.db.size(); ++k) {
+                double sum = 0.0;
+                for (const core::NoiseProfile& p : profiles) {
+                    sum += p.db[k];
+                }
+                result.profile.db[k] = sum / double(profiles.size());
+            }
+        } else {
+            result.profile = {};
+        }
+    }
     if (result.runs.size() > 1) {
         const auto [low, high] = std::minmax_element(result.runs.begin(), result.runs.end());
         result.scatterDb = *high - *low;
@@ -175,6 +200,7 @@ Value applyCalibration(const Value& values, const Calibration& result) {
     out.set("noise_floor_dbfs_per_hz", Value::number(roundTo(result.noiseDbfsPerHz, 2)));
     out.set("noise_floor_gain_db", Value::number(roundTo(result.gainDb, 1)));
     out.set("noise_floor_rate_hz", Value::number(result.rateHz));
+    out.set("noise_floor_profile", Value::string(result.profile.text()));
     return out;
 }
 

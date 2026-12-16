@@ -1886,7 +1886,11 @@ be in place and the beacons have to be visible. StyXmtr briefly drops an
 existing connection for this and restores it afterwards. It never transmits
 while doing so. With *Apply measurement* the result applies from now on. The
 S/N display, the squelch and the limit of the audio gain control depend on
-it. Calibration only works with the Pluto on this PC.
+it. The measurement also records how the noise falls off towards the edges of
+the transponder, which is less sensitive there. So S/N works against the noise
+at the tuned frequency everywhere, and a free channel reads about 0 dB near the
+edge too. If you last calibrated with an older version, calibrate once more.
+Calibration only works with the Pluto on this PC.
 
 At the very bottom is **FreeDV**. By default RADE and RADE V2 stay in the
 DIGI segment of the band plan, 10489.580 to 10489.650 MHz. When the VFO

@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "core/config.h"
+#include "core/noise_profile.h"
 #include "device/backend.h"
 #include "wire/value.h"
 
@@ -48,6 +49,9 @@ struct Calibration {
     double scatterDb = 0.0;
     bool usable = true;
     std::vector<std::string> notes;
+    // Noise along the transponder relative to noiseDbfsPerHz, mean of the runs;
+    // empty if the runs did not measure inside the transponder.
+    core::NoiseProfile profile;
     wire::Value asValue() const; // like Calibration.as_dict()
 };
 

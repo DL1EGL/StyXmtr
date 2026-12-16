@@ -11,6 +11,7 @@
 #include <cstdio>
 #include <atomic>
 #include <memory>
+#include <random>
 #include <thread>
 #include <vector>
 
@@ -333,6 +334,53 @@ private Q_SLOTS:
         QCOMPARE(iq::pathsFor("a/b").first, iq::pathsFor("a/b.iq").first);
     }
 
+    // The profile text: written and read back, looked up between and beyond the
+    // values, and anything broken gives no profile.
+    void rauschprofilText() {
+        core::NoiseProfile profile;
+        profile.startHz = 1000.0;
+        profile.stepHz = 10.0;
+        profile.db = {-1.0, 0.0, 0.5};
+        const std::string text = profile.text();
+        QCOMPARE(text, std::string("1000:10:-1,0,0.5"));
+        const core::NoiseProfile back = core::NoiseProfile::parse(text);
+        QCOMPARE(back.db, profile.db);
+        QCOMPARE(*back.at(1005.0), -0.5);
+        QCOMPARE(*back.at(1000.0), -1.0);
+        QCOMPARE(*back.at(995.0), -1.0);   // within one step before: the end value
+        QCOMPARE(*back.at(1025.0), 0.5);   // within one step after
+        QVERIFY(!back.at(985.0));          // further out: nothing
+        QVERIFY(!back.at(1035.0));
+        QVERIFY(core::NoiseProfile::parse("").empty());
+        QVERIFY(core::NoiseProfile::parse("1000:0:1,2").empty());
+        QVERIFY(core::NoiseProfile::parse("1000:10:1;2").empty());
+        QVERIFY(core::NoiseProfile::parse("Unsinn").empty());
+    }
+
+    // White noise with a strong carrier in the middle of the transponder: the
+    // profile stays flat, the carrier does not lift its section.
+    void rauschprofilIgnoriertSignale() {
+        iq::IqMeta meta;
+        meta.sampleRateHz = 1'344'000.0;
+        meta.lnbLoHz = qo100::kLnbLoNominal;
+        meta.loHz = 10'489'750'000.0 - qo100::kLnbLoNominal;
+        const double carrier = 10'489'702'500.0 - meta.lnbLoHz - meta.loHz; // in a section's middle
+        std::mt19937 random(3);
+        std::normal_distribution<float> noise(0.0f, 1e-3f);
+        dsp::CVec block(static_cast<std::size_t>(meta.sampleRateHz * 1.0));
+        for (std::size_t i = 0; i < block.size(); ++i) {
+            const double phase = 2.0 * dsp::kPi * carrier * double(i) / meta.sampleRateHz;
+            block[i] = dsp::cf(noise(random) + 0.01f * float(std::cos(phase)),
+                               noise(random) + 0.01f * float(std::sin(phase)));
+        }
+        const iq::NoiseFloor floor = iq::measureNoiseFloor(block, meta, 40.0);
+        QCOMPARE(floor.region, std::string("Transponder"));
+        QCOMPARE(floor.profile.db.size(), std::size_t(97));
+        for (const double db : floor.profile.db) {
+            QVERIFY2(std::abs(db) < 0.3, qPrintable(QString::fromStdString(floor.profile.text())));
+        }
+    }
+
     // Calibration on the synthetic device: staggering, selection, runs, verdict.
     void kalibrierungAmSynth() {
         device::SynthBackend backend(device::beaconSignals(), 0.01, false);
@@ -356,6 +404,14 @@ private Q_SLOTS:
         QCOMPARE(written.get("noise_floor_rate_hz").asDouble(), 1'344'000.0);
         QCOMPARE(written.get("rx_sample_rate_hz").asDouble(), 1'344'000.0); // the rest stays
         QCOMPARE(result.asValue().get("steps").items().size(), std::size_t(2));
+        // The noise along the transponder is measured and stored. Its shape is
+        // not checked here: the synthetic beacons have wide skirts
+        // (rauschprofilIgnoriertSignale checks the shape on plain noise).
+        QCOMPARE(result.profile.db.size(), std::size_t(97)); // 10489.505 to 10489.990 in 5 kHz
+        QCOMPARE(result.profile.startHz, qo100::kNbDownlinkLow);
+        const core::NoiseProfile stored = core::NoiseProfile::parse(written.get("noise_floor_profile").asString());
+        QCOMPARE(stored.db.size(), result.profile.db.size());
+        QCOMPARE(result.asValue().get("noise_profile").asString(), written.get("noise_floor_profile").asString());
         // Fixed setting: no staggering.
         options.gainDb = 35.0;
         const device::Calibration fixed = device::calibrate(backend, config, options);

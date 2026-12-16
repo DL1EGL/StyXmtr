@@ -97,6 +97,7 @@ RxChain::RxChain(double rateHz, double loHz, const core::Config& config, const s
       channel_(audioRateHz, "ssb_standard", config.number("cw_pitch_hz"), "USB", std::nullopt,
                config.number("filter_fade_s")),
       calibratedFloor_(calibratedFloor(config)), calibrationGainDb_(calibrationGain(config)),
+      noiseProfile_(core::NoiseProfile::parse(config.text("noise_floor_profile"))),
       rxGainDb_(config.number("rx_gain_db")) {
     agc_.setMode(agcModeFor(mode));
     if (std::abs(decimator_.rateOut() - audioRate_) > 1e-6) {
@@ -219,6 +220,9 @@ double RxChain::tune(double downlinkHz, std::optional<double> beaconOffsetHz) {
     }
     const bool retuned = downlinkHz != downlinkHz_;
     downlinkHz_ = downlinkHz;
+    if (retuned) {
+        applyNoiseFloor();
+    }
     const double offset = qo100::downlinkToIf(downlinkHz_, lnbLo_, beaconOffsetHz_) - lo_;
     double shift = -offset;
     if (upperCw(mode_)) {
@@ -241,11 +245,18 @@ void RxChain::setRxGainDb(double gainDb) {
         return;
     }
     rxGainDb_ = gainDb;
-    // The calibrated floor was measured at the calibration gain: every dB more
-    // gain lifts the noise in the channel by one dB as well.
-    if (calibratedFloor_ && calibrationGainDb_) {
-        agc_.setNoiseFloor(*calibratedFloor_ + gainDb - *calibrationGainDb_);
+    applyNoiseFloor();
+}
+
+// The calibrated floor was measured at the calibration gain: every dB more gain
+// lifts the noise in the channel by one dB as well. On top comes the profile of
+// the transponder at the tuned frequency (core/noise_profile.h).
+void RxChain::applyNoiseFloor() {
+    if (!calibratedFloor_) {
+        return;
     }
+    const double gain = calibrationGainDb_ ? rxGainDb_ - *calibrationGainDb_ : 0.0;
+    agc_.setNoiseFloor(*calibratedFloor_ + gain + noiseProfile_.at(downlinkHz_).value_or(0.0));
 }
 
 std::optional<double> RxChain::snrDb() const {

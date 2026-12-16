@@ -52,6 +52,7 @@ const QString kCalGain = QStringLiteral("calibration/gain_db");
 const QString kCalNoise = QStringLiteral("calibration/noise_dbfs_per_hz");
 const QString kCalRate = QStringLiteral("calibration/rate_hz");
 const QString kCalWhen = QStringLiteral("calibration/when");
+const QString kCalProfile = QStringLiteral("calibration/noise_profile"); // core/noise_profile.h
 
 // Common LNB oscillators lie between 9 and 11 GHz; anything else is a typo.
 constexpr double kLnbLowMhz = 9000.0;
@@ -313,6 +314,9 @@ void Radio::applyStation(Value& config) const {
         if (const double rate = settings.value(kCalRate).toDouble(); rate > 0.0) {
             config.set("noise_floor_rate_hz", Value::number(rate));
         }
+        // Missing after a calibration from before the profile existed: then S/N
+        // keeps the plain mean over the transponder.
+        config.set("noise_floor_profile", Value::string(settings.value(kCalProfile).toString().toStdString()));
     }
 }
 
@@ -711,6 +715,7 @@ void Radio::applyCalibration() {
     settings.setValue(kCalNoise, calibrationReport_.value(QStringLiteral("noise_dbfs_per_hz")).toDouble());
     settings.setValue(kCalRate, calibrationReport_.value(QStringLiteral("rate_hz")).toDouble());
     settings.setValue(kCalWhen, QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
+    settings.setValue(kCalProfile, calibrationReport_.value(QStringLiteral("noise_profile")).toString());
     calibrationApplied_ = true;
     Q_EMIT calibrationChanged();
     // Applies on opening: an open connection is reopened with it right away.

@@ -1898,7 +1898,11 @@ tem de estar montada e os faróis têm de estar visíveis. O StyXmtr corta para
 isso brevemente uma ligação existente e restabelece-a depois. Nunca emite
 durante esse tempo. Com *Aplicar a medição*, o resultado vale a partir desse
 momento. Dele dependem a indicação S/N, o squelch e o limite do controlo de
-áudio. A calibração só funciona com o Pluto neste PC.
+áudio. A medição regista também como o ruído desce para as margens do
+transponder, que aí é menos sensível. Assim o S/N calcula em todo o lado contra
+o ruído da frequência sintonizada, e um canal livre mostra cerca de 0 dB também
+perto da margem. Se calibrou pela última vez com uma versão anterior, calibre
+mais uma vez. A calibração só funciona com o Pluto neste PC.
 
 Mesmo em baixo está **FreeDV**. De fábrica, o RADE e o RADE V2 ficam no
 segmento DIGI do plano de banda, de 10489,580 a 10489,650 MHz. Se o VFO sair

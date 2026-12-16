@@ -22,6 +22,7 @@
  "noise_floor_dbfs_per_hz": 0.0,
  "noise_floor_gain_db": 0.0,
  "noise_floor_rate_hz": 0.0,
+ "noise_floor_profile": "",
  "limiter_dbfs": -1.0,
  "reference_beacon": "middle",
  "beacon_search_span_hz": 1200000.0,

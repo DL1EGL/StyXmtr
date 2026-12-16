@@ -2420,6 +2420,75 @@ private Q_SLOTS:
     // S/N with calibration and noise only: about 0 dB, (S+N)/N. If the gain rises by
     // 10 dB after calibrating, the noise in the channel rises with it; the reference
     // must follow (Hans, 13.12.2026: 10 to 12 dB shown without a signal).
+    // Near the edge of the transponder its noise is weaker. With the profile from
+    // the calibration a free channel there reads about 0 dB, without it about
+    // the difference below 0 dB. Retuning to the middle switches the value.
+    void snrFreierKanalAmTransponderrand() {
+        const double rate = 768'000.0;
+        const double densityDb = -100.0;
+        const double edge = 10'489'982'000.0;
+        const double middle = 10'489'750'000.0;
+        // Profile: -1.5 dB from 10489.960 on, 0 dB before.
+        core::NoiseProfile profile;
+        profile.startHz = qo100::kNbDownlinkLow;
+        profile.stepHz = 5'000.0;
+        for (double f = profile.startHz; f < qo100::kNbDownlinkHigh; f += profile.stepHz) {
+            profile.db.push_back(f >= 10'489'960'000.0 ? -1.5 : 0.0);
+        }
+        const auto configWith = [&](const std::string& text) {
+            Value dict = Value::map();
+            dict.set("lnb_lo_hz", Value::number(qo100::kLnbLoNominal));
+            dict.set("rx_gain_db", Value::number(40.0));
+            dict.set("noise_floor_dbfs_per_hz", Value::number(densityDb));
+            dict.set("noise_floor_gain_db", Value::number(40.0));
+            dict.set("noise_floor_profile", Value::string(text));
+            return core::Config::fromDict(dict);
+        };
+        const double lo = qo100::downlinkToIf(10'489'860'000.0, qo100::kLnbLoNominal, 0.0);
+        std::mt19937 random(9);
+        const auto measure = [&](dsp::RxChain& chain, double liftDb) -> double {
+            const double sigma = std::sqrt(std::pow(10.0, (densityDb + liftDb) / 10.0) * rate / 2.0);
+            std::normal_distribution<float> normal(0.0f, float(sigma));
+            double sum = 0.0;
+            int count = 0;
+            for (int k = 0; k < 120; ++k) {
+                dsp::CVec block(8192);
+                for (auto& v : block) {
+                    v = {normal(random), normal(random)};
+                }
+                chain(block);
+                if (k >= 40) {
+                    const auto snr = chain.snrDb();
+                    if (!snr) {
+                        return -300.0;
+                    }
+                    sum += std::pow(10.0, *snr / 10.0);
+                    ++count;
+                }
+            }
+            return 10.0 * std::log10(sum / count);
+        };
+        try {
+            dsp::RxChain chain(rate, lo, configWith(profile.text()), "USB");
+            chain.tune(edge);
+            const double atEdge = measure(chain, -1.5);
+            QVERIFY2(std::abs(atEdge) < 0.5, qPrintable(QStringLiteral("Rand mit Profil %1 dB").arg(atEdge)));
+            chain.tune(middle);
+            const double inMiddle = measure(chain, 0.0);
+            QVERIFY2(std::abs(inMiddle) < 0.5, qPrintable(QStringLiteral("Mitte mit Profil %1 dB").arg(inMiddle)));
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+        try {
+            dsp::RxChain chain(rate, lo, configWith(""), "USB");
+            chain.tune(edge);
+            const double atEdge = measure(chain, -1.5);
+            QVERIFY2(std::abs(atEdge + 1.5) < 0.5, qPrintable(QStringLiteral("Rand ohne Profil %1 dB").arg(atEdge)));
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+    }
+
     void snrOhneSignalFolgtDerVerstaerkung() {
         const double rate = 768'000.0;
         const double densityDb = -100.0; // dBFS/Hz, complex, as measureNoiseFloor reports it
