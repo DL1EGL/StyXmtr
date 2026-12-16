@@ -244,6 +244,35 @@ void TstApp::remoteRigRunsAgainstTheService() {
     radio.close();
 }
 
+// The auxiliary receivers over the wire protocol: the C++ service with synth: and
+// RemoteRig, as with the Pluto on a Pi.
+void TstApp::auxReceiversOverTheWire() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY2(port > 0, qPrintable(service.log()));
+    app::RemoteRig rig(QStringLiteral("127.0.0.1:%1").arg(port).toStdString(), service.token.toStdString(),
+                       synthConfig(), {});
+    rig.open();
+    QVERIFY(rig.has("aux_open"));
+    const std::int64_t hz = std::int64_t(qo100::beaconMiddle().downlinkHz + 30'000.0);
+    const wire::Value opened = rig.call("aux_open", {wire::Value::integer(0), wire::Value::integer(hz),
+                                                     wire::Value::string("USB")});
+    QCOMPARE(opened.get("freq_hz").asInt(), hz);
+    QTRY_VERIFY_WITH_TIMEOUT(
+        rig.call("aux_status").items().at(0).get("state").asString() == "receiving", 10000);
+    std::string pcm;
+    QTRY_VERIFY_WITH_TIMEOUT(
+        (pcm += rig.call("aux_read_audio", {wire::Value::integer(0), wire::Value::number(0.2)}).asString(),
+         pcm.size() > 48'000),
+        10000);
+    // The IF view comes across as well (its content is checked in tst_rig).
+    QTRY_VERIFY_WITH_TIMEOUT(
+        !rig.call("aux_detail", {wire::Value::integer(0), wire::Value::number(6000.0)}).isNull(), 10000);
+    rig.call("aux_close", {wire::Value::integer(0)});
+    QCOMPARE(rig.call("aux_status").items().at(0).get("state").asString(), std::string("off"));
+    rig.close();
+}
+
 // Against LogRunner's Python service, if STYXMTR_PY_SERVICE names it:
 // "python.exe;-m;logrunner;--pluto-service" (parts separated by ;).
 void TstApp::remoteRigAgainstPythonService() {

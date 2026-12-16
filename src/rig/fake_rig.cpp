@@ -31,6 +31,11 @@ const std::vector<std::string> kMethods = {
     "auto_vfo_cancel",
     "auto_vfo_start",
     "auto_vfo_status",
+    "aux_close",
+    "aux_detail",
+    "aux_open",
+    "aux_read_audio",
+    "aux_status",
     "band_info",
     "band_snapshot",
     "beacon_pin_offset",
@@ -426,6 +431,69 @@ Value FakeRig::get(const std::string& name) {
     throw attributeError("'PlutoRig' object has no attribute '" + name + "'");
 }
 
+// Like PlutoRig: four slots, the same checks and the same entries. The fake
+// computes no chain: an open slot receives as soon as the rig is open, without
+// detail view and with silence.
+Value FakeRig::auxEntry(int slot) const {
+    const std::optional<AuxSlot>& aux = aux_[std::size_t(slot)];
+    const bool wfm = aux && aux->mode == "WFM";
+    const bool audio = aux && !wfm && aux->mode != "RADE" && aux->mode != "RADE2";
+    Value entry = Value::map();
+    entry.set("slot", Value::integer(slot));
+    entry.set("open", Value::boolean(aux.has_value()));
+    entry.set("freq_hz", aux ? Value::integer(aux->freqHz) : Value::null());
+    entry.set("mode", aux ? Value::string(aux->mode) : Value::null());
+    entry.set("state", Value::string(!aux ? "off" : wfm ? "unsupported" : open_ ? "receiving" : "waiting"));
+    entry.set("audio", Value::boolean(audio));
+    entry.set("snr_db", Value::null());
+    entry.set("level_dbfs", Value::number(-300.0));
+    return entry;
+}
+
+Value FakeRig::auxCall(const std::string& name, const Args& args) {
+    const auto slotOf = [&args] {
+        const Value& value = args.at(0, "slot");
+        if (!value.isNumber() || value.asDouble() != std::floor(value.asDouble()) || value.asDouble() < 0.0 ||
+            value.asDouble() >= double(kAuxSlots)) {
+            throw refused("slot " + value.debugString() + " gibt es nicht (0 bis 3)");
+        }
+        return static_cast<int>(value.asDouble());
+    };
+    std::lock_guard lock(mutex_);
+    if (name == "aux_status") {
+        Value out = Value::list();
+        for (int i = 0; i < int(aux_.size()); ++i) {
+            out.append(auxEntry(i));
+        }
+        return out;
+    }
+    const int slot = slotOf();
+    if (name == "aux_open") {
+        const Value& hz = args.at(1, "freq_hz");
+        const Value& mode = args.at(2, "mode");
+        if (!hz.isNumber() || hz.asDouble() <= 0.0) {
+            throw refused("freq_hz muss grösser als 0 sein");
+        }
+        if (mode.kind() != Value::Kind::String ||
+            std::find(kModes.begin(), kModes.end(), mode.asString()) == kModes.end()) {
+            throw refused("unbekannte Betriebsart: " + mode.debugString());
+        }
+        aux_[std::size_t(slot)] = AuxSlot{static_cast<std::int64_t>(hz.asDouble()), mode.asString()};
+        return auxEntry(slot);
+    }
+    if (name == "aux_close") {
+        aux_[std::size_t(slot)].reset();
+        return {};
+    }
+    if (name == "aux_detail") {
+        return {};
+    }
+    if (name == "aux_read_audio") {
+        return Value::bytes({});
+    }
+    throw attributeError("'PlutoRig' object has no attribute '" + name + "'");
+}
+
 Value FakeRig::call(const std::string& name, const Args& args) {
     if (name == "open") {
         open();
@@ -545,6 +613,9 @@ Value FakeRig::call(const std::string& name, const Args& args) {
     }
     if (name == "read_audio") {
         return Value::bytes({});
+    }
+    if (name.rfind("aux_", 0) == 0) {
+        return auxCall(name, args);
     }
     if (name == "submit_tx_audio") {
         return Value::integer(static_cast<std::int64_t>(args.at(0, "pcm").asString().size() / 2));

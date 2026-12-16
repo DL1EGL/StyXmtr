@@ -7,6 +7,7 @@
 // a wandering carrier; audio is a tone with noise.
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -46,6 +47,9 @@ private:
     void setSetting(wire::Value& settings, const char* what, const std::string& key, const wire::Value& value);
     void setVfo(const std::string& key, const wire::Value& value);
     void setFrequency(std::int64_t hz);
+    // Auxiliary receivers (aux_*): the fake keeps frequency and mode per slot.
+    wire::Value auxCall(const std::string& name, const Args& args);
+    wire::Value auxEntry(int slot) const; // under mutex_
 
     const bool allowTx_;
     SweepSink onSweep_;
@@ -67,6 +71,12 @@ private:
     wire::Value lastSweep_;
     std::uint64_t sweepCount_ = 0;
     Clock::time_point openedAt_{};
+    struct AuxSlot {
+        std::int64_t freqHz = 0;
+        std::string mode;
+    };
+    static constexpr int kAuxSlots = 4; // like AuxReceivers::kSlots
+    std::array<std::optional<AuxSlot>, kAuxSlots> aux_;
 
     std::condition_variable stopWake_;
     bool stopping_ = false;

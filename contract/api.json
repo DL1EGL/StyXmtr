@@ -33,6 +33,101 @@
       "returns": "dict[str, object]",
       "doc": "Der Stand fuer die Anzeige (eine Kopie)."
     },
+    "aux_close": {
+      "params": [
+        {
+          "name": "slot",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        }
+      ],
+      "returns": "None",
+      "doc": "Nebenempfänger slot schließen."
+    },
+    "aux_detail": {
+      "params": [
+        {
+          "name": "slot",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "if_view_hz",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 0.0
+        }
+      ],
+      "returns": "dict[str, object] | None",
+      "doc": "ZF-Hälfte der Detail-Ansicht um die Frequenz des Platzes, Felder wie read_detail_view; None, solange der Platz nicht empfängt."
+    },
+    "aux_open": {
+      "params": [
+        {
+          "name": "slot",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "freq_hz",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "mode",
+          "kind": "positional_or_keyword",
+          "type": "str"
+        },
+        {
+          "name": "filter",
+          "kind": "positional_or_keyword",
+          "type": "str | None",
+          "default": null
+        },
+        {
+          "name": "filter_width",
+          "kind": "positional_or_keyword",
+          "type": "float | None",
+          "default": null
+        },
+        {
+          "name": "nr_mode",
+          "kind": "positional_or_keyword",
+          "type": "str | None",
+          "default": null
+        },
+        {
+          "name": "nr_level",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 50.0
+        }
+      ],
+      "returns": "dict[str, object]",
+      "doc": "Nebenempfänger slot (0 bis 3) auf freq_hz und mode setzen, mit Filter und NR wie eine Speichertaste; ein offener Platz wird ersetzt. Gibt den Eintrag aus aux_status zurück."
+    },
+    "aux_read_audio": {
+      "params": [
+        {
+          "name": "slot",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "timeout",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 0.0
+        }
+      ],
+      "returns": "bytes",
+      "doc": "PCM, 16 Bit, mono, little endian, 48 kHz, des Platzes seit dem letzten Aufruf. Wartet höchstens timeout (bis 5 s); leer, wenn nichts da ist."
+    },
+    "aux_status": {
+      "params": [],
+      "returns": "list[dict[str, object]]",
+      "doc": "Ein Eintrag je Platz: slot, open, freq_hz, mode, state (off, waiting, receiving, out_of_range, resting, unsupported), audio, snr_db, level_dbfs."
+    },
     "band_info": {
       "params": [],
       "returns": "dict[str, object]",

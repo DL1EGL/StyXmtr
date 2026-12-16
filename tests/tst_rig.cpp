@@ -37,6 +37,7 @@
 #include "dsp/rade.h"
 #include "dsp/rx_chain.h"
 #include "dsp/txchain.h"
+#include "rig/fake_rig.h"
 #include "rig/pluto_rig.h"
 #include "wire/json.h"
 
@@ -546,6 +547,7 @@ private Q_SLOTS:
 
     void initTestCase() {
         Q_INIT_RESOURCE(core_resources);
+        Q_INIT_RESOURCE(fake_defaults); // FakeRig's answers
         // The multimedia beacon's storage lives next to the configuration - in the
         // test in its own folder, never in the user's.
         QVERIFY(configDir_.isValid());
@@ -699,6 +701,37 @@ private Q_SLOTS:
         // Slots outlive a close of the rig and receive again after opening.
         call(*f.rig, "close");
         QCOMPARE(auxSlot(*f.rig, 3).get("open").asBool(), true);
+    }
+
+    // The fake answers the aux calls like PlutoRig: same names, same entries, same refusals.
+    void fakeRigKeepsAuxSlots() {
+        rig::FakeRig fake(false, {});
+        const rig::Names names = fake.names();
+        for (const char* name : {"aux_open", "aux_close", "aux_status", "aux_detail", "aux_read_audio"}) {
+            QVERIFY2(std::find(names.methods.begin(), names.methods.end(), name) != names.methods.end(), name);
+        }
+        const Value opened = call(fake, "aux_open", {Value::integer(1), Value::integer(std::int64_t(kDial)),
+                                                     Value::string("LSB")});
+        QCOMPARE(opened.get("state").asString(), std::string("waiting")); // not open yet
+        call(fake, "open");
+        Fixture f;
+        const std::vector<std::string> keys = call(*f.rig, "aux_status").items().at(0).keys();
+        const Value entry = auxSlot(fake, 1);
+        QCOMPARE(entry.keys(), keys);
+        QCOMPARE(entry.get("state").asString(), std::string("receiving"));
+        QCOMPARE(entry.get("mode").asString(), std::string("LSB"));
+        QCOMPARE(call(fake, "aux_status").items().size(), std::size_t(4));
+        QVERIFY(call(fake, "aux_detail", {Value::integer(1)}).isNull());
+        QVERIFY(call(fake, "aux_read_audio", {Value::integer(1)}).asString().empty());
+        call(fake, "aux_open", {Value::integer(2), Value::integer(std::int64_t(kDial)), Value::string("WFM")});
+        QCOMPARE(auxSlot(fake, 2).get("state").asString(), std::string("unsupported"));
+        QVERIFY_THROWS_EXCEPTION(rig::RigException,
+                                 call(fake, "aux_open", {Value::integer(4), Value::integer(1), Value::string("USB")}));
+        QVERIFY_THROWS_EXCEPTION(rig::RigException,
+                                 call(fake, "aux_open", {Value::integer(0), Value::integer(1), Value::string("XYZ")}));
+        call(fake, "aux_close", {Value::integer(1)});
+        QCOMPARE(auxSlot(fake, 1).get("state").asString(), std::string("off"));
+        call(fake, "close");
     }
 
     void sweepShowsTheCarrierWhereItIs() {

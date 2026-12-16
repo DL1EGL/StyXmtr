@@ -468,6 +468,7 @@ private Q_SLOTS:
     void pagesRenderInWebEngine();
     void hostAndPortSplit();
     void remoteRigRunsAgainstTheService();
+    void auxReceiversOverTheWire();
     void remoteRigAgainstPythonService();
     void wrongTokenIsRefused();
     void nothingListeningFailsFast();
