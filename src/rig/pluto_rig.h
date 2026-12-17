@@ -216,6 +216,7 @@ private:
     void process(const device::Samples& block);
     void queueAudio(const dsp::FVec& audio);
     void txLoop();
+    void underflowLoop();
     void setPtt(bool on, bool roger = false);
     // Tests the PTT switch via the guard that holds it. false: no
     // guard open, the switch is free and can be tested from outside.
@@ -615,7 +616,11 @@ private:
     bool txMuted_ = false;            // _tx: RX audio mute is active (under mutex_)
     std::string txReason_;            // _tx_grund (under mutex_)
     double txPrefillBaseS_ = 0.0;
-    std::int64_t txDeviceGaps_ = 0;
+    std::atomic<std::int64_t> txDeviceGaps_{0}; // written by the underflow thread
+    // Asks the Pluto once a second for TX underflows. Its own thread: the register
+    // access sometimes waits ~220 ms in the Pluto (measured 17.12.2026), and in the
+    // TX thread that wait ran the stream empty.
+    std::thread underflowThread_;
     std::thread pttThread_;
     std::mutex pttMutex_;
     std::condition_variable pttWake_;

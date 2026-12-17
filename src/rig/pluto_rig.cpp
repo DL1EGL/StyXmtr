@@ -490,6 +490,7 @@ void PlutoRig::open() {
     radeApply();
     if (allowTx_) {
         txThread_ = std::thread([this] { txLoop(); });
+        underflowThread_ = std::thread([this] { underflowLoop(); });
         pttThread_ = std::thread([this] { pttLoop(); });
         cwSessionThread_ = std::thread([this] { cwSessionLoop(); });
     }
@@ -548,7 +549,8 @@ void PlutoRig::close() {
     radeWake_.notify_all();
     cwHangWake_.notify_all();
     cwSessionWake_.notify_all();
-    for (std::thread* worker : {&rxThread_, &dspThread_, &beaconThread_, &txThread_, &pttThread_, &rogerThread_,
+    for (std::thread* worker : {&rxThread_, &dspThread_, &beaconThread_, &txThread_, &underflowThread_, &pttThread_,
+                                &rogerThread_,
                                 &radeEndThread_, &cwHangThread_, &cwSessionThread_}) {
         if (worker->joinable()) {
             worker->join();
@@ -1947,7 +1949,7 @@ Value PlutoRig::streamStatus() {
             std::lock_guard stream(txStreamMutex_);
             status.set("tx_chain_underruns", Value::integer(txchain_ ? txchain_->underruns() : 0));
         }
-        status.set("tx_gaps_device", Value::integer(txDeviceGaps_));
+        status.set("tx_gaps_device", Value::integer(txDeviceGaps_.load()));
         status.set("tx_gaps_feed", Value::integer(txFeed_.gaps()));
     }
     status.set("beacon_dropped", Value::integer(tracker_ ? tracker_->dropped() : 0));

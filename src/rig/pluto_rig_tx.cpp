@@ -277,6 +277,32 @@ std::int64_t PlutoRig::submitTxAudio(const std::string& pcm, int rateHz) {
     }
 }
 
+// -- Underflow thread ----------------------------------------------------------------
+
+// Once a second: did the Pluto run out of TX samples? Kept out of the TX thread,
+// because the register access sometimes waits ~220 ms in the Pluto, and the TX
+// thread must not stop feeding for that long.
+void PlutoRig::underflowLoop() {
+    threads::nameCurrentThread("plutotrx-underflow");
+    using Clock = std::chrono::steady_clock;
+    const auto period = std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(kUnderflowPollS));
+    auto next = Clock::now() + period;
+    while (!stopping_) {
+        // Short naps, so that close() does not wait a whole period.
+        if (Clock::now() < next) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            continue;
+        }
+        next += period;
+        try {
+            if (backend_->pollTxUnderflow() && txOn_) {
+                ++txDeviceGaps_;
+            }
+        } catch (const std::exception&) {
+        }
+    }
+}
+
 // -- TX thread -----------------------------------------------------------------------
 
 // Always push a buffer, keyed or not: if the stream breaks off, the
@@ -313,7 +339,6 @@ void PlutoRig::txLoop() {
                                                        double(txPlan_->kernelBuffers > 0 ? txPlan_->kernelBuffers : 4));
     using Clock = std::chrono::steady_clock;
     auto next = Clock::now();
-    auto nextPoll = next + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(kUnderflowPollS));
     txPrimeLeft_ = txPrimeBlocks(txPlan_->kernelBuffers);
     while (!stopping_) {
         // Fill the kernel buffers right away. Paced at kTxPaceAhead alone they
@@ -347,16 +372,6 @@ void PlutoRig::txLoop() {
         next += std::chrono::duration_cast<Clock::duration>(step);
         try {
             guard_->heartbeat();
-            if (now >= nextPoll) {
-                nextPoll = now +
-                           std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(kUnderflowPollS));
-                try {
-                    if (backend_->pollTxUnderflow() && txOn_) {
-                        ++txDeviceGaps_;
-                    }
-                } catch (const std::exception&) {
-                }
-            }
             tuneCheck();
             // Always pull, even when not keyed; otherwise the source overflows.
             const std::size_t amount = txDemand(buffer, perBuffer, quantum);
