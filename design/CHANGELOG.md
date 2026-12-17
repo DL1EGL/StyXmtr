@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Hinweis im Spektrum, wenn ein Memory-Receiver den Ton hält
+
+- **Was**: Solange die Lautsprechertaste eines Memory-Receivers dessen Ton hält und er zu hören ist, steht in der Mitte des Spektrums „Memory-Receiver MR1 aktiv!“ mit seinem Namen (englisch „… active!“). 24 px normal in `onScope.text`, Deckkraft 0,25 (neues Token `opacity.scopeHeldNote`, 75 % transparent), über der Kurve. Nur mit dem Zeiger auf einem Empfänger erscheint er nicht. DESIGN.md 3.6, 3.9 und K24 (Audio).
+- **Warum**: Wunsch des Nutzers: Man soll sehen, dass der Ton vom Memory-Receiver kommt und nicht von der eingestellten Frequenz auf VFO A oder B.
+
 ## 17.12.2026: Feintuning-Fenster in SSB mit 250 Hz Rand
 
 - **Was**: In USB und USB-D reicht das Feintuning-Fenster jetzt von 250 Hz unter dem Träger bis 1750 Hz darüber (vorher 500 bis 1500 Hz), in LSB und LSB-D spiegelbildlich. Oben links steht „−0,25 … +1,75 kHz“. Die Breite bleibt 2 kHz. DESIGN.md K11d, die sechs Handbücher.

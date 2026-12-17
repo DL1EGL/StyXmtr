@@ -394,6 +394,7 @@ inline constexpr double splitHandleActive = 0.8;
 inline constexpr double onAirLow = 0.45;
 inline constexpr double scrollHandle = 0.75;
 inline constexpr double scopeInstruments = 0.75;
+inline constexpr double scopeHeldNote = 0.25;
 } // namespace Opacity
 namespace TooltipDelayMs {
 inline constexpr int short = 300;

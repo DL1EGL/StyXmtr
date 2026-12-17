@@ -292,6 +292,7 @@
   --sx-opacity-on-air-low: 0.45;
   --sx-opacity-scroll-handle: 0.75;
   --sx-opacity-scope-instruments: 0.75;
+  --sx-opacity-scope-held-note: 0.25;
 }
 
 [data-theme="light"] {

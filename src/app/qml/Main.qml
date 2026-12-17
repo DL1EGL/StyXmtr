@@ -1587,6 +1587,24 @@ ApplicationWindow {
                                     onDoubleTapped: Qt.callLater(zoomBar.aimAtVfo)
                                 }
                             }
+                            // While a memory receiver holds the audio (its speaker button), its
+                            // name in the middle of the spectrum, so nobody takes what is heard
+                            // for VFO A or B (requested by the author, 17 Dec 2026). 24 px in the
+                            // scope's text colour, 75 % transparent (opacity.scopeHeldNote);
+                            // hovering a receiver alone does not show it.
+                            Text {
+                                objectName: "memoryRxHeldNote"
+                                readonly property int slot: memoryRxColumn.held
+                                visible: memoryRxColumn.visible && slot >= 0 && memoryRxColumn.listening === slot
+                                         && waterfall.rows > 0
+                                x: (parent.width - width) / 2
+                                y: (parent.height * waterfall.spectrumFraction - height) / 2
+                                z: 1
+                                color: Theme.onScope.text
+                                opacity: 0.25
+                                font.pixelSize: 24
+                                text: qsTr("Memory-Receiver %1 aktiv!").arg("MR" + (slot + 1))
+                            }
                             Text {
                                 visible: waterfall.rows === 0
                                 anchors.centerIn: parent

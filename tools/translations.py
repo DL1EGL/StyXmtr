@@ -26,6 +26,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     'Transkription': ('Transcription', 'Transcripción', 'Transcription', 'Trascrizione', 'Transcrição'),
     'Text': ('Text', 'Texto', 'Texte', 'Testo', 'Texto'),
     'Modell': ('Model', 'Modelo', 'Modèle', 'Modello', 'Modelo'),
+    'Memory-Receiver %1 aktiv!': ('Memory-Receiver %1 active!', '¡Memory-Receiver %1 activo!', 'Memory-Receiver %1 actif !', 'Memory-Receiver %1 attivo!', 'Memory-Receiver %1 ativo!'),
     'läuft': ('running', 'en marcha', 'en cours', 'in corso', 'em curso'),
     'Noch nichts erkannt.': ('Nothing recognised yet.', 'Aún no se ha reconocido nada.', "Rien de reconnu pour l'instant.", 'Ancora nulla di riconosciuto.', 'Ainda nada reconhecido.'),
     '%1 Durchgänge': ('%1 overs', '%1 pasadas', '%1 passages', '%1 passaggi', '%1 passagens'),

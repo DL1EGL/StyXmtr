@@ -1080,6 +1080,9 @@ void TstApp::mainWindowMemoryRxListens() {
     QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
     QQuickItem* info = findItem(win, QStringLiteral("memoryRxInfo"));
     QVERIFY(trace && af && info);
+    // The note in the spectrum: only while AF holds the receiver (17 Dec 2026).
+    QQuickItem* note = findItem(window->contentItem(), QStringLiteral("memoryRxHeldNote"));
+    QVERIFY(note);
     // Only the speaker, no text (display IconOnly).
     QCOMPARE(af->property("display").toInt(), 0);
     QTRY_VERIFY_WITH_TIMEOUT(trace->isVisible(), 3000);
@@ -1092,6 +1095,7 @@ void TstApp::mainWindowMemoryRxListens() {
     QTest::mouseMove(window, inside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     QTRY_VERIFY_WITH_TIMEOUT(af->property("heard").toBool(), 2000);
+    QVERIFY(!note->isVisible()); // the pointer alone shows no note
     // The S value only with a reading from the rig, then as "S7" or "S9+10".
     QTRY_VERIFY_WITH_TIMEOUT(info->property("text").toString().contains(QStringLiteral("MHz")), 2000);
     QTest::mouseMove(window, outside);
@@ -1108,10 +1112,19 @@ void TstApp::mainWindowMemoryRxListens() {
     QTest::qWait(200);
     QCOMPARE(radio.auxListening(), 0);
     QVERIFY(af->property("checked").toBool());
+    QTRY_VERIFY_WITH_TIMEOUT(note->isVisible(), 2000);
+    QCOMPARE(note->property("text").toString(), QStringLiteral("Memory-Receiver MR1 aktiv!"));
+    QCOMPARE(note->opacity(), 0.25);
+    // In the middle of the spectrum, the part above the waterfall.
+    const QPointF noteMid = note->mapToItem(waterfall, QPointF(note->width() / 2, note->height() / 2));
+    QVERIFY2(std::abs(noteMid.x() - waterfall->width() / 2) < 1.5, qPrintable(QString::number(noteMid.x())));
+    QVERIFY2(noteMid.y() < waterfall->height() * waterfall->property("spectrumFraction").toDouble(),
+             qPrintable(QString::number(noteMid.y())));
     QTest::mouseClick(window, Qt::LeftButton, {}, afAt);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     QVERIFY(!af->property("checked").toBool());
+    QTRY_VERIFY_WITH_TIMEOUT(!note->isVisible(), 2000);
     // Held, then switched off: back to the main receiver.
     QTest::mouseClick(window, Qt::LeftButton, {}, afAt);
     QTest::mouseMove(window, outside);
