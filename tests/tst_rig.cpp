@@ -996,6 +996,10 @@ private Q_SLOTS:
     // the corrected frequency lay outside the sampled window, the NCO refused it in
     // the beacon thread and StyXmtr ended (abort). Here: LNB 224 kHz off, the VFO
     // near the top of the band, so that the correction pushes it out of reach.
+    // 224 kHz off, several beacons of the pattern lie outside the window, and the
+    // pattern search needs two agreeing hits. The synth noise comes from
+    // std::normal_distribution, which differs between MSVC, libstdc++ and libc++:
+    // Windows locked after about 10 s, Linux Mint after 31.8 s, the Mac after more than 20 s.
     void beaconCorrectionOutOfReachKeepsRunning() {
         Fixture f(45.0, -23'882.0, false, 768'000.0, {{"lnb_lo_hz", 9'750'200'000.0}});
         call(*f.rig, "open");
@@ -1004,7 +1008,7 @@ private Q_SLOTS:
         const auto elapsed = [&] {
             return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         };
-        while (elapsed() < 20.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
+        while (elapsed() < 90.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
             QTest::qWait(100);
         }
         const Value status = call(*f.rig, "beacon_status");
@@ -1012,6 +1016,7 @@ private Q_SLOTS:
         QVERIFY(std::abs(status.get("offset_hz").asDouble() + 223'882.0) < 50.0);
         // The correction has to reach the chain: it did, and threw.
         const double lockS = elapsed();
+        qInfo("Bake eingerastet nach %.1f s", lockS);
         while (elapsed() < lockS + 3.0) {
             QTest::qWait(100);
         }
