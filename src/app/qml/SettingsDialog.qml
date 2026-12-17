@@ -1371,7 +1371,7 @@ ApplicationWindow {
                                 placeholderText: String(Math.round(dialog.radio.configLnbMhz))
                                 text: dialog.radio.lnbMhz !== undefined && dialog.radio.lnbMhz !== null
                                       ? String(Number(dialog.radio.lnbMhz)).replace(".", Theme.locale.decimalPoint) : ""
-                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{4,5}([.,]\d{1,3})?$/ }
+                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{4,5}([.,]\d{1,6})?$/ }
                                 onEditingFinished: {
                                     const raw = text.trim().replace(",", ".")
                                     dialog.radio.lnbMhz = raw === "" ? "" : Number(raw)

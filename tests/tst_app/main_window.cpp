@@ -4163,6 +4163,17 @@ void TstApp::mainWindowSettingsTrxControl() {
         QTRY_VERIFY(lnb->isVisible() && calibrate->isVisible());
         QCOMPARE(lnb->property("placeholderText").toString().remove(QRegularExpression(QStringLiteral("\\D"))),
                  QStringLiteral("9750"));
+        // The LNB to the Hz: six decimals of MHz, not seven.
+        {
+            const QVariant before = lnb->property("text");
+            lnb->setProperty("text", QStringLiteral("9749,976118"));
+            QVERIFY(lnb->property("acceptableInput").toBool());
+            lnb->setProperty("text", QStringLiteral("9749.976118"));
+            QVERIFY(lnb->property("acceptableInput").toBool());
+            lnb->setProperty("text", QStringLiteral("9749,9761181"));
+            QVERIFY(!lnb->property("acceptableInput").toBool());
+            lnb->setProperty("text", before);
+        }
         QTest::qWait(300);
         if (!shots.isEmpty()) {
             qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_trx.png"));
