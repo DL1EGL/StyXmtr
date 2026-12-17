@@ -2,7 +2,8 @@
 // arrow keys, frequency display, MIDI, console), the IF around the VFO appears in
 // the top left corner, the mirror image of the instruments box at the right,
 // spectrum above and waterfall below, from the same data as the detail view. It
-// goes away by itself 10 s after the last tuning step. The section follows the mode.
+// goes away by itself 10 s after the last tuning step. The section follows the mode:
+// in USB and LSB the carrier sits near the edge and the passband fills the rest.
 import QtQuick
 import QtQuick.Controls
 import QtCore
@@ -18,20 +19,30 @@ Rectangle {
     property int hideMs: 10000
     property bool active: false
     readonly property bool usable: radio.connected && radio.mode !== "WFM"
-    // Half width around the VFO per mode, half the width of the mode: CW ±0.25 kHz,
-    // AM and FM ±3.25 kHz, the others (SSB, data, RADE) ±1.5 kHz.
-    readonly property real wantedHz: {
+    // The section around the VFO per mode, in Hz from the carrier: USB and USB-D
+    // 500 Hz below to 1500 Hz above, LSB and LSB-D the mirror image (requested by the
+    // author, 17 Dec 2026; before ±1.5 kHz), CW ±0.25 kHz, AM and FM ±3.25 kHz, the
+    // others (RADE) ±1.5 kHz.
+    readonly property var section: {
         const mode = radio.mode || ""
+        if (mode === "USB" || mode === "USB-D")
+            return [-500, 1500]
+        if (mode === "LSB" || mode === "LSB-D")
+            return [-1500, 500]
         if (mode.startsWith("CW"))
-            return 250
+            return [-250, 250]
         if (mode === "AM" || mode === "FM" || mode === "NFM")
-            return 3250
-        return 1500
+            return [-3250, 3250]
+        return [-1500, 1500]
     }
+    // Half width the service delivers around the VFO: enough for the wider side.
+    readonly property real wantedHz: Math.max(-section[0], section[1])
     readonly property var detail: radio.detailView || ({})
-    // What arrives (an open detail view keeps its own span) and the part shown.
+    // What arrives (an open detail view keeps its own span) and the part shown, in Hz
+    // from the carrier.
     readonly property real dataSpan: detail.if_span_hz || wantedHz
-    readonly property real span: Math.min(dataSpan, wantedHz)
+    readonly property real lowHz: Math.max(section[0], -dataSpan)
+    readonly property real highHz: Math.min(section[1], dataSpan)
 
     // Level with the instruments box: right of the level scale, below the frequency numbers.
     x: 34
@@ -98,8 +109,8 @@ Rectangle {
         passFrom: hasFilter ? 0.5 + rx.filter_low / (2 * root.dataSpan) : -1
         passTo: hasFilter ? 0.5 + rx.filter_high / (2 * root.dataSpan) : -1
         spanHz: 0
-        viewFrom: 0.5 - root.span / (2 * root.dataSpan)
-        viewTo: 0.5 + root.span / (2 * root.dataSpan)
+        viewFrom: 0.5 + root.lowHz / (2 * root.dataSpan)
+        viewTo: 0.5 + root.highHz / (2 * root.dataSpan)
 
         // A click tunes to 10 Hz precision, the wheel by the step; both keep it open.
         MouseArea {
@@ -109,7 +120,7 @@ Rectangle {
             hoverEnabled: true
             cursorShape: Qt.CrossCursor
             onClicked: function (mouse) {
-                const hz = root.radio.frequencyHz + (mouse.x / width - 0.5) * 2 * root.span
+                const hz = root.radio.frequencyHz + root.lowHz + mouse.x / width * (root.highHz - root.lowHz)
                 root.radio.setFrequency(Math.round(hz / 10) * 10)
                 root.touch()
             }
@@ -126,7 +137,11 @@ Rectangle {
         anchors.left: parent.left
         anchors.top: parent.top
         anchors.margins: 4
-        text: "±" + Theme.num(root.span / 1000, 2) + " kHz"
+        objectName: "fineTuneSpan"
+        // "±1,50 kHz" around the carrier, "−0,50 … +1,50 kHz" when it is off centre.
+        text: root.lowHz === -root.highHz
+              ? "±" + Theme.num(root.highHz / 1000, 2) + " kHz"
+              : "\u2212" + Theme.num(-root.lowHz / 1000, 2) + " \u2026 +" + Theme.num(root.highHz / 1000, 2) + " kHz"
         color: Theme.onScope.dim
         font.pixelSize: 10
     }

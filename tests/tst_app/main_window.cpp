@@ -2056,19 +2056,63 @@ void TstApp::mainWindowFineTuneView() {
     // Spectrum and waterfall half and half, whatever the band scope's split.
     QCOMPARE(trace->property("split").toDouble(), 0.5);
     QVERIFY(waterfall->spectrumFraction() != 0.5);
-    // Section by mode: ±3 kHz in SSB, ±0.5 kHz in CW.
+    // Section by mode, in Hz from the carrier (requested by the author, 17 Dec 2026):
+    // USB -500 … +1500, LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.
     const QString mode = radio.mode();
-    const double wanted = view->property("wantedHz").toDouble();
-    QCOMPARE(wanted, mode.startsWith(QStringLiteral("CW")) ? 250.0 : 1500.0);
-    const double dataSpan = radio.detailView().value(QStringLiteral("if_span_hz")).toDouble();
-    QVERIFY(dataSpan > 0);
-    QCOMPARE(trace->property("viewFrom").toDouble(), 0.5 - std::min(dataSpan, wanted) / (2 * dataSpan));
-    // A click at three quarters of the width tunes +span/2, to 10 Hz.
-    const double span = view->property("span").toDouble();
+    const auto sectionOf = [](const QString& m) -> std::pair<double, double> {
+        if (m == QLatin1String("USB") || m == QLatin1String("USB-D")) {
+            return {-500.0, 1500.0};
+        }
+        if (m == QLatin1String("LSB") || m == QLatin1String("LSB-D")) {
+            return {-1500.0, 500.0};
+        }
+        if (m.startsWith(QLatin1String("CW"))) {
+            return {-250.0, 250.0};
+        }
+        if (m == QLatin1String("AM") || m == QLatin1String("FM")) {
+            return {-3250.0, 3250.0};
+        }
+        return {-1500.0, 1500.0};
+    };
+    QQuickItem* spanText = findItem(view, QStringLiteral("fineTuneSpan"));
+    QVERIFY(spanText);
+    const auto checkSection = [&](const QString& m) {
+        const auto [low, high] = sectionOf(m);
+        QTRY_COMPARE_WITH_TIMEOUT(view->property("wantedHz").toDouble(), std::max(-low, high), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= std::max(-low, high) - 1,
+                                 5000);
+        const double dataSpan = radio.detailView().value(QStringLiteral("if_span_hz")).toDouble();
+        QTRY_COMPARE(view->property("lowHz").toDouble(), std::max(low, -dataSpan));
+        QCOMPARE(view->property("highHz").toDouble(), std::min(high, dataSpan));
+        QCOMPARE(trace->property("viewFrom").toDouble(), 0.5 + std::max(low, -dataSpan) / (2 * dataSpan));
+        QCOMPARE(trace->property("viewTo").toDouble(), 0.5 + std::min(high, dataSpan) / (2 * dataSpan));
+        // The carrier stays the marker in the middle of the data.
+        QCOMPARE(trace->property("marker").toDouble(), 0.5);
+        const QString text = spanText->property("text").toString();
+        QVERIFY2(low == -high ? text.startsWith(QStringLiteral("±")) : text.contains(QStringLiteral("…")),
+                 qPrintable(m + QStringLiteral(": ") + text));
+    };
+    checkSection(mode);
+    // The mirror image in LSB, centred in CW; back to the mode before.
+    for (const QString& m : {QStringLiteral("USB"), QStringLiteral("LSB"), QStringLiteral("CW")}) {
+        if (radio.modes().contains(m)) {
+            radio.setMode(m);
+            QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), m, 3000);
+            checkSection(m);
+        }
+    }
+    if (radio.mode() != mode) {
+        radio.setMode(mode);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), mode, 3000);
+    }
+    checkSection(mode);
+    // A click at three quarters of the width tunes to that point of the section, to 10 Hz.
+    const double low = view->property("lowHz").toDouble();
+    const double high = view->property("highHz").toDouble();
     const double here = radio.frequencyHz();
     QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
                       trace->mapToScene(QPointF(trace->width() * 0.75, trace->height() * 0.3)).toPoint());
-    QTRY_VERIFY_WITH_TIMEOUT(std::abs(radio.frequencyHz() - (here + span / 2)) < 20.0, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(radio.frequencyHz() - (here + low + 0.75 * (high - low))) < 20.0, 3000);
     QCOMPARE(std::fmod(radio.frequencyHz(), 10.0), 0.0);
     // Gone after the last step, and the data with it.
     QTest::mouseMove(window, QPoint(2, 2));

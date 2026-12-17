@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Feintuning-Fenster folgt dem Seitenband
+
+- **Was**: In USB und USB-D zeigt das Feintuning-Fenster 500 Hz unter dem Träger bis 1500 Hz darüber, in LSB und LSB-D das Spiegelbild. Der Träger steht damit nahe am Rand, den Rest füllt der Durchlassbereich. Oben links steht dann „−0,50 … +1,50 kHz“ statt „±1,50 kHz“. Ein Klick stimmt auf die Stelle unter dem Mauszeiger ab. CW (±0,25 kHz), AM und N-FM (±3,25 kHz) und RADE (±1,5 kHz) bleiben, WFM hat weiter kein Feintuning-Fenster. DESIGN.md K11d, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Bei SSB lag die Hälfte des Fensters auf der falschen Seite des Trägers, wo es nichts zu hören gibt.
+
 ## 17.12.2026: Anzahl und Aufbau der Memory-Receiver einstellbar
 
 - **Was**: Ganz unten auf der Seite Einstellungen > Darstellung stehen zwei neue Auswahlen. „Anzahl der Memory-Receiver“ (1 bis 8, ab Werk 8, 120 breit wie „Zeilen für DX-Spots“) legt fest, wie viele Empfänger die Memory-Spalte zeigt, immer ab MR1. Ausgeblendete Empfänger werden am Gerät geschlossen, behalten aber Frequenz und Einstellungen und öffnen wieder, sobald sie zu sehen sind. „Aufbau der Memory-Receiver“ (200 breit) wählt zwischen „MR oben“ (wie bisher) und „Eine Tastenreihe“: Dort steht MR1 links in der Reihe „MR1 | VFO > MR | Lautsprecher | MR > VFO“, gestreckt 3 : 4 : 2 : 4, darüber Frequenzzeile und Bandscope. Das spart je Empfänger eine Tastenzeile. DESIGN.md 4.6, K24, 6.7, die sechs Handbücher.
