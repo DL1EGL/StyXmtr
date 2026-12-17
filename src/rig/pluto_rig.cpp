@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <stdexcept>
+#include <string>
 #include <tuple>
 
 #include "core/qo100.h"
@@ -1872,20 +1874,40 @@ void PlutoRig::applyScopeView() {
     applyPendingIfFree();
 }
 
+// Runs in the read and in the beacon thread: an exception here ended StyXmtr
+// (17 Dec 2026, LNB entered 324 kHz off: after the beacon locked, the corrected
+// frequency lay 489 kHz from the LO at 768 kS/s, the NCO refused it). What the
+// chain or display refuses stays as it was, the log says why, once.
 void PlutoRig::applyPending() {
+    // last: what was refused before; logged when it is new, cleared when a step works.
+    const auto attempt = [](std::string& last, const std::string& what, const auto& step) {
+        try {
+            step();
+            last.clear();
+        } catch (const std::invalid_argument& error) {
+            if (error.what() != last) {
+                last = error.what();
+                log::warning(log::kRig, what + " folgt nicht: " + last +
+                                            ". Die Frequenz liegt nach der Bakenkorrektur außerhalb des "
+                                            "Empfangsfensters. Meist stimmt der LNB-Wert nicht.");
+            }
+        }
+    };
     if (chain_ && pendingTuneHz_) {
-        chain_->tune(*pendingTuneHz_);
+        attempt(chainRefused_, "Empfang", [&] { chain_->tune(*pendingTuneHz_); });
     }
     if (chain_ && pendingChainBeaconOffset_) {
-        chain_->setBeaconOffset(*pendingChainBeaconOffset_);
+        attempt(chainRefused_, "Empfang", [&] { chain_->setBeaconOffset(*pendingChainBeaconOffset_); });
     }
     if (spectrum_ && pendingEdges_) {
-        spectrum_->setEdges(pendingEdges_->first, pendingEdges_->second, pendingZoom_.value_or(spectrum_->zoom()));
+        attempt(viewRefused_, "Spektrum", [&] {
+            spectrum_->setEdges(pendingEdges_->first, pendingEdges_->second, pendingZoom_.value_or(spectrum_->zoom()));
+        });
     } else if (spectrum_ && pendingZoom_) {
-        spectrum_->setZoom(*pendingZoom_);
+        attempt(viewRefused_, "Spektrum", [&] { spectrum_->setZoom(*pendingZoom_); });
     }
     if (spectrum_ && pendingViewBeaconOffset_) {
-        spectrum_->setBeaconOffset(*pendingViewBeaconOffset_);
+        attempt(viewRefused_, "Spektrum", [&] { spectrum_->setBeaconOffset(*pendingViewBeaconOffset_); });
     }
     pendingTuneHz_.reset();
     pendingChainBeaconOffset_.reset();

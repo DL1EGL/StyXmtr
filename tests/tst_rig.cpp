@@ -946,6 +946,32 @@ private Q_SLOTS:
               call(*f.rig, "beacon_status").get("offset_hz").asDouble(), meter.get("s").asDouble());
     }
 
+    // 17 Dec 2026: LNB entered 324 kHz off at 0.768 MS/s. After the beacon locked,
+    // the corrected frequency lay outside the sampled window, the NCO refused it in
+    // the beacon thread and StyXmtr ended (abort). Here: LNB 224 kHz off, the VFO
+    // near the top of the band, so that the correction pushes it out of reach.
+    void beaconCorrectionOutOfReachKeepsRunning() {
+        Fixture f(45.0, -23'882.0, false, 768'000.0, {{"lnb_lo_hz", 9'750'200'000.0}});
+        call(*f.rig, "open");
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(10'489'990'000))});
+        const auto start = std::chrono::steady_clock::now();
+        const auto elapsed = [&] {
+            return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        };
+        while (elapsed() < 20.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
+            QTest::qWait(100);
+        }
+        const Value status = call(*f.rig, "beacon_status");
+        QVERIFY2(status.get("locked").asBool(), "Bake rastet nicht ein");
+        QVERIFY(std::abs(status.get("offset_hz").asDouble() + 223'882.0) < 50.0);
+        // The correction has to reach the chain: it did, and threw.
+        const double lockS = elapsed();
+        while (elapsed() < lockS + 3.0) {
+            QTest::qWait(100);
+        }
+        QVERIFY(!call(*f.rig, "beacon_status").get("applied_offset_hz").isNull());
+    }
+
     // With the beacon locked, the dial frequency may not lie anywhere in the
     // middle beacon's allocation (10 489,745 to 10 489,755 MHz), only outside it.
     void txRefusedOnTheMiddleBeacon() {

@@ -489,6 +489,10 @@ private:
     std::optional<int> pendingZoom_;
     std::optional<double> pendingChainBeaconOffset_;
     std::optional<double> pendingViewBeaconOffset_;
+    // The last refusal in applyPending, chain and display apart, so that it is
+    // logged once, not per block.
+    std::string chainRefused_;
+    std::string viewRefused_;
     double chainLoHz_ = 0.0; // what chain_->loHz() says, without asking the chain (under mutex_)
     // Last read values, returned while the chain is busy computing (under mutex_).
     double levelCache_ = -300.0;
@@ -693,6 +697,7 @@ private:
     std::unique_ptr<dsp::Nco> qtocNco_;
     std::unique_ptr<dsp::Decimator> qtocDecim_;
     dsp::CVec qtocIq_;
+    std::string qtocRefused_; // the last error of qtocCapture, logged once
     std::vector<QtocHeard> qtocHeard_;
     std::thread rxThread_;
     std::thread dspThread_;

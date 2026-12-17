@@ -114,13 +114,18 @@ void PlutoRig::qtocCapture(const device::Samples& block, double shiftHz) {
         qtocNco_->setShift(shiftHz);
         const dsp::CVec narrow = (*qtocDecim_)((*qtocNco_)(block));
         qtocIq_.insert(qtocIq_.end(), narrow.begin(), narrow.end());
+        qtocRefused_.clear();
         const auto keep = std::size_t(kWindowS * qtocDecim_->rateOut());
         if (qtocIq_.size() > keep + keep / 4) {
             qtocIq_.erase(qtocIq_.begin(), qtocIq_.end() - std::ptrdiff_t(keep));
         }
     } catch (const std::exception& error) {
         qtocIq_.clear();
-        log::error(log::kRig, std::string("QTOC-Decode: Mitschnitt gestört: ") + error.what());
+        // Once, not per block (17 Dec 2026: 600 lines in a minute).
+        if (error.what() != qtocRefused_) {
+            qtocRefused_ = error.what();
+            log::error(log::kRig, std::string("QTOC-Decode: Mitschnitt gestört: ") + error.what());
+        }
     }
 }
 

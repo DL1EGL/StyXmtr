@@ -33,7 +33,10 @@
 #include <QtWebEngineQuick/qtwebenginequickglobal.h>
 
 #include <clocale>
+#include <csignal>
 #include <cstdio>
+#include <cstring>
+#include <exception>
 #include <string>
 #include <vector>
 
@@ -50,6 +53,16 @@
 #include "app/translations.h"
 #include "base/log.h"
 #include "wire/json.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+// windows.h first
+#include <dbghelp.h>
+#pragma comment(lib, "dbghelp.lib")
+#endif
 
 Q_IMPORT_QML_PLUGIN(StyxMTRPlugin)
 
@@ -73,6 +86,70 @@ bool flag(const std::vector<std::string>& args, const std::string& name) {
         }
     }
     return false;
+}
+
+// When StyXmtr ends through abort() (an exception nobody caught, in any
+// thread), Windows only reports "0xc0000409 in ucrtbase". The handler writes
+// the exception and the call chain into the log first (17 Dec 2026: crash after
+// a LNB entered 324 kHz off, otherwise not to be found).
+std::string abortTrace() {
+    std::string text;
+#ifdef _WIN32
+    void* frames[48];
+    const USHORT count = CaptureStackBackTrace(1, 48, frames, nullptr);
+    const HANDLE process = GetCurrentProcess();
+    static bool symbols = SymInitialize(process, nullptr, TRUE) != FALSE;
+    alignas(SYMBOL_INFO) char buffer[sizeof(SYMBOL_INFO) + 256];
+    for (USHORT i = 0; i < count; ++i) {
+        const auto address = reinterpret_cast<DWORD64>(frames[i]);
+        std::string line = "\n  ";
+        HMODULE module = nullptr;
+        char moduleName[MAX_PATH] = "?";
+        if (GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                               static_cast<LPCSTR>(frames[i]), &module)) {
+            GetModuleFileNameA(module, moduleName, MAX_PATH);
+        }
+        const char* base = std::strrchr(moduleName, '\\');
+        char offset[32];
+        std::snprintf(offset, sizeof offset, "+0x%llx",
+                      static_cast<unsigned long long>(address - reinterpret_cast<DWORD64>(module)));
+        line += std::string(base ? base + 1 : moduleName) + offset;
+        if (symbols) {
+            auto* symbol = reinterpret_cast<SYMBOL_INFO*>(buffer);
+            symbol->SizeOfStruct = sizeof(SYMBOL_INFO);
+            symbol->MaxNameLen = 255;
+            DWORD64 displacement = 0;
+            if (SymFromAddr(process, address, &displacement, symbol)) {
+                line += std::string(" ") + symbol->Name;
+            }
+            IMAGEHLP_LINE64 source{};
+            source.SizeOfStruct = sizeof source;
+            DWORD column = 0;
+            if (SymGetLineFromAddr64(process, address, &column, &source)) {
+                const char* file = std::strrchr(source.FileName, '\\');
+                line += std::string(" (") + (file ? file + 1 : source.FileName) + ":" +
+                        std::to_string(source.LineNumber) + ")";
+            }
+        }
+        text += line;
+    }
+#endif
+    return text;
+}
+
+void onAbort(int) {
+    std::string what = "ohne Exception";
+    if (const std::exception_ptr current = std::current_exception()) {
+        try {
+            std::rethrow_exception(current);
+        } catch (const std::exception& error) {
+            what = std::string("Exception: ") + error.what();
+        } catch (...) {
+            what = "unbekannte Exception";
+        }
+    }
+    log::error("styxmtr", "StyXmtr bricht ab (" + what + "). Aufrufkette:" + abortTrace());
+    log::shutdown();
 }
 
 // A message before StyXmtr gives up: into the log (on Windows that is all
@@ -143,6 +220,7 @@ int main(int argc, char* argv[]) {
     // leave a trace. Qt messages (QML) are included.
     log::setup(app::diagnostics::logPath().toStdString(), true, log::Format::Plain);
     app::diagnostics::installQtMessageHandler();
+    std::signal(SIGABRT, onAbort);
     app::machine::startLoadSampling();
     log::info("styxmtr", "StyXmtr " STYXMTR_VERSION " startet, " + QSysInfo::prettyProductName().toStdString() + " (" +
                              QSysInfo::currentCpuArchitecture().toStdString() + "), Qt " + qVersion());
