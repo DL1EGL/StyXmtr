@@ -1813,7 +1813,109 @@ Under **TRX control**, the **Connection** to the Pluto comes first
 
 ![Settings, TRX control page, with the connection at the top.](images/en/settings_trx.png)
 
-Below that follow **Bands and converters**, with a transmit and a receive
+Right below the **Connect** button is the group **Pluto**. It gathers what
+StyXmtr sets in the device itself, in this order: clock correction, sample rate,
+maximum power, 2R2T mode, calibrate reception and TX buffer. Below it is the group
+**StyXmtr**. What it holds works only inside StyXmtr or through the LO frequency
+StyXmtr gives the Pluto.
+
+The **clock correction** adjusts the Pluto's reference clock. The Pluto derives
+reception, transmission and sample rate from this one clock, so if its crystal
+is off, reception and transmission are off together. You enter the correction
+in ppm, from −100 to +100. On QO-100, 1 ppm amounts to about 0.74 kHz in
+reception and 2.4 kHz in transmission. While the Pluto is connected, the field
+shows what is in the Pluto right now, even if another program wrote it. The
+line below shows the same value in hertz. The Pluto keeps a correction until it
+loses power, that is, until you disconnect it from USB and its power supply.
+
+StyXmtr writes a changed value at the next connection. If the Pluto is
+connected, StyXmtr reconnects briefly for it, never in the middle of a
+transmission. With the check box **Beim Verbinden anwenden** (apply when
+connecting), StyXmtr writes your value at every connection, 0 included. That
+way your value always applies, whatever program ran before. If you tick the box
+while the field shows a value from the Pluto, StyXmtr takes over exactly that
+value. The Pluto works in whole hertz, so after writing, the field shows a
+value rounded to about 0.025 ppm.
+
+If the internal clock is more than 100 ppm away from 40 MHz, StyXmtr does not
+transmit, because the transmit frequency would then be far off. If the Pluto is
+locked to an external reference such as a GPSDO, 0 belongs here. A correction
+would detune the accurate reference, and the line below the field points that
+out. The clock correction is not the same as the RX offset. The RX offset
+mainly compensates the LNB offset and only works inside StyXmtr; the clock
+correction works in the Pluto itself. If you use both, correct the clock first
+and then determine the RX offset again.
+
+The **Sample rate** sets how fast the Pluto samples, for receiving and
+transmitting. The waterfall shows about 80 % of it. You can choose 0.768 MS/s
+(economical), 1.344 MS/s (standard), 2.304 MS/s (wide) and 3.072 MS/s (very
+wide). Economical relieves a weak computer or a slow link to the Pluto. On
+QO-100 the waterfall then no longer shows the whole transponder, and the LO sits
+in a gap between the beacons instead of below them. Wide and very wide show more
+of 2 m, 70 cm and the higher bands. They cost clearly more computing power,
+often too much on the Raspberry Pi. Left empty, the value from the configuration
+applies. A new installation enters 0.768 MS/s, because this rate arrives in full
+even over a slow link. If the Pluto is connected, StyXmtr reconnects briefly
+after a change, never in the middle of a transmission. If the link to the Pluto
+cannot keep up with the chosen rate, the status bar shows how much of it
+arrives. The audio then drops out and the beacon does not lock. In that case
+choose a lower rate. In our tests a Pluto with a USB network adapter managed
+only up to 1.344 MS/s, because the transmit stream always runs alongside
+reception.
+
+StyXmtr measures the transmit stream the same way. If too few transmit samples
+reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The
+transmit signal then breaks up and gets wide, even while reception is clean.
+A lower rate helps here too.
+
+If the smallest rate of 0.768 MS/s is already set, there is no smaller one.
+The status bar then says that the computer or the link cannot keep up, and
+shows how much of the computer StyXmtr is using right now. Hover over it to see
+the load of all programs together as well. If the computer is busy, close other
+programs and set the power plan to best performance, and run a laptop on mains
+power. Otherwise the link is the cause: connect the Pluto directly by USB or
+through a faster network. A problem report (chapter 15) names processor, memory
+and load.
+
+Next comes **Maximum power**: this is what the Pluto transmits at 100 % of PWR
+and TX tune power, from −35 to 0 dBm. If empty, the value from the configuration
+applies. It is the limit the transmit path takes over when connecting and then
+holds on to. If the Pluto is connected, StyXmtr reconnects briefly after a
+change, never in the middle of a transmission. Next to the field you see which
+value is in effect right now. A new installation enters 0 dBm. Since 0.7.1b10, StyXmtr transmits stronger than before at the same maximum power, by about 12 dB at 0.768 MS/s and by about 6 dB at 1.344 MS/s and above. If a power amplifier follows the Pluto, check the power before your first over.
+
+**2R2T mode** is meant for a Pluto with two receive and two transmit
+channels and is off by default. The Pluto's firmware has to be set to `2r2t`
+(`fw_setenv mode 2r2t`, then reboot). Ticked, *ANT RX1/RX2* and *ANT TX1/TX2*
+appear in the side bar above Band and Mode, and StyXmtr remembers the choice
+for each band (sections 5.5 and 7.2). Unticked, there is no choice: the Pluto
+always receives on RX1 and transmits on TX1, even if RX2 or TX2 was chosen
+before. The choice remembered per band is kept and applies again as soon as
+you tick the box. If the Pluto is connected, StyXmtr reconnects briefly.
+
+Next comes **Calibrate reception**. StyXmtr measures gain and noise
+floor against the busy transponder for about half a minute. The dish has to
+be in place and the beacons have to be visible. StyXmtr briefly drops an
+existing connection for this and restores it afterwards. It never transmits
+while doing so. With *Apply measurement* the result applies from now on. The
+S/N display, the squelch and the limit of the audio gain control depend on
+it. The measurement also records how the noise falls off towards the edges of
+the transponder, which is less sensitive there. So S/N works against the noise
+at the tuned frequency everywhere, and a free channel reads about 0 dB near the
+edge too. If you last calibrated with an older version, calibrate once more.
+Calibration only works with the Pluto on this PC.
+
+Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,
+from 60 to 500 ms. If the network to the Pluto stalls, for example over Wi-Fi,
+the Pluto runs out of samples while transmitting. Each such gap tears a small
+hole in the signal, and the other station hears you distorted or choppy. The
+error report then shows a rising `tx_underflows`. In that case raise the value,
+say to 300 ms. More reserve means a little more delay when transmitting. If
+empty, the value from the configuration applies. If the Pluto is connected,
+StyXmtr reconnects briefly after a change, never in the middle of a
+transmission. A new installation enters 300 ms.
+
+The StyXmtr group starts with **Bands and converters**, with a transmit and a receive
 converter in MHz per band. An empty field means no converter. For QO-100 this is
 where the LNB oscillator goes, as printed on the LNB, usually 9750, on some
 10000 or 10600. If empty, the value from the configuration applies. If the Pluto
@@ -1848,42 +1950,6 @@ the LO anew, once. You hear a short gap, the beacon stays locked, and the log
 names the old and the new LO. While you transmit, while QTOC runs or while an
 I/Q recording runs, StyXmtr waits. Your RX offset stays as it is.
 
-The **clock correction** adjusts the Pluto's reference clock. The Pluto derives
-reception, transmission and sample rate from this one clock, so if its crystal
-is off, reception and transmission are off together. You enter the correction
-in ppm, from −100 to +100. On QO-100, 1 ppm amounts to about 0.74 kHz in
-reception and 2.4 kHz in transmission. While the Pluto is connected, the field
-shows what is in the Pluto right now, even if another program wrote it. The
-line below shows the same value in hertz. The Pluto keeps a correction until it
-loses power, that is, until you disconnect it from USB and its power supply.
-
-StyXmtr writes a changed value at the next connection. If the Pluto is
-connected, StyXmtr reconnects briefly for it, never in the middle of a
-transmission. With the check box **Beim Verbinden anwenden** (apply when
-connecting), StyXmtr writes your value at every connection, 0 included. That
-way your value always applies, whatever program ran before. If you tick the box
-while the field shows a value from the Pluto, StyXmtr takes over exactly that
-value. The Pluto works in whole hertz, so after writing, the field shows a
-value rounded to about 0.025 ppm.
-
-If the internal clock is more than 100 ppm away from 40 MHz, StyXmtr does not
-transmit, because the transmit frequency would then be far off. If the Pluto is
-locked to an external reference such as a GPSDO, 0 belongs here. A correction
-would detune the accurate reference, and the line below the field points that
-out. The clock correction is not the same as the RX offset. The RX offset
-mainly compensates the LNB offset and only works inside StyXmtr; the clock
-correction works in the Pluto itself. If you use both, correct the clock first
-and then determine the RX offset again.
-
-**2R2T mode** is meant for a Pluto with two receive and two transmit
-channels and is off by default. The Pluto's firmware has to be set to `2r2t`
-(`fw_setenv mode 2r2t`, then reboot). Ticked, *ANT RX1/RX2* and *ANT TX1/TX2*
-appear in the side bar above Band and Mode, and StyXmtr remembers the choice
-for each band (sections 5.5 and 7.2). Unticked, there is no choice: the Pluto
-always receives on RX1 and transmits on TX1, even if RX2 or TX2 was chosen
-before. The choice remembered per band is kept and applies again as soon as
-you tick the box. If the Pluto is connected, StyXmtr reconnects briefly.
-
 Below that is **Beacon correction**, on by default. StyXmtr measures the beacon
 and uses it to cancel the LNB drift in reception and in the waterfall. If your
 Pluto and LNB are locked to a GPS reference, you don't need this. Without the
@@ -1894,13 +1960,6 @@ beacon as its S9 reference, and the MM beacon keeps running. The tick applies at
 once. Instead of "locked" the beacon then shows "Correction disabled", with a
 grey dot.
 
-Next comes **Maximum power**: this is what the Pluto transmits at 100 % of PWR
-and TX tune power, from −35 to 0 dBm. If empty, the value from the configuration
-applies. It is the limit the transmit path takes over when connecting and then
-holds on to. If the Pluto is connected, StyXmtr reconnects briefly after a
-change, never in the middle of a transmission. Next to the field you see which
-value is in effect right now. A new installation enters 0 dBm. Since 0.7.1b10, StyXmtr transmits stronger than before at the same maximum power, by about 12 dB at 0.768 MS/s and by about 6 dB at 1.344 MS/s and above. If a power amplifier follows the Pluto, check the power before your first over.
-
 After that comes the **PTT timer**, from 0 to 15 minutes, 5 from the factory.
 StyXmtr transmits for at most this long in a row, no matter who keys the PTT:
 the button, the key **^**, VOX, foot switch, MIDI, the console, rigctld or tune.
@@ -1908,47 +1967,6 @@ Then it goes back to receive, and the next press or step transmits again. The
 **PTT** bar under the meters shows the time left. With 0 the PTT timer is off.
 StyXmtr then no longer watches the transmit time at all, and the responsibility
 is yours. If the Pluto is connected, StyXmtr reconnects briefly after a change.
-
-Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,
-from 60 to 500 ms. If the network to the Pluto stalls, for example over Wi-Fi,
-the Pluto runs out of samples while transmitting. Each such gap tears a small
-hole in the signal, and the other station hears you distorted or choppy. The
-error report then shows a rising `tx_underflows`. In that case raise the value,
-say to 300 ms. More reserve means a little more delay when transmitting. If
-empty, the value from the configuration applies. If the Pluto is connected,
-StyXmtr reconnects briefly after a change, never in the middle of a
-transmission. A new installation enters 300 ms.
-
-The **Sample rate** sets how fast the Pluto samples, for receiving and
-transmitting. The waterfall shows about 80 % of it. You can choose 0.768 MS/s
-(economical), 1.344 MS/s (standard), 2.304 MS/s (wide) and 3.072 MS/s (very
-wide). Economical relieves a weak computer or a slow link to the Pluto. On
-QO-100 the waterfall then no longer shows the whole transponder, and the LO sits
-in a gap between the beacons instead of below them. Wide and very wide show more
-of 2 m, 70 cm and the higher bands. They cost clearly more computing power,
-often too much on the Raspberry Pi. Left empty, the value from the configuration
-applies. A new installation enters 0.768 MS/s, because this rate arrives in full
-even over a slow link. If the Pluto is connected, StyXmtr reconnects briefly
-after a change, never in the middle of a transmission. If the link to the Pluto
-cannot keep up with the chosen rate, the status bar shows how much of it
-arrives. The audio then drops out and the beacon does not lock. In that case
-choose a lower rate. In our tests a Pluto with a USB network adapter managed
-only up to 1.344 MS/s, because the transmit stream always runs alongside
-reception.
-
-StyXmtr measures the transmit stream the same way. If too few transmit samples
-reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The
-transmit signal then breaks up and gets wide, even while reception is clean.
-A lower rate helps here too.
-
-If the smallest rate of 0.768 MS/s is already set, there is no smaller one.
-The status bar then says that the computer or the link cannot keep up, and
-shows how much of the computer StyXmtr is using right now. Hover over it to see
-the load of all programs together as well. If the computer is busy, close other
-programs and set the power plan to best performance, and run a laptop on mains
-power. Otherwise the link is the cause: connect the Pluto directly by USB or
-through a faster network. A problem report (chapter 15) names processor, memory
-and load.
 
 Below that is **Level without beacon**. On 2 m, 70 cm, 23 cm and 13 cm there
 is no beacon to serve as reference. There S9 = −93 dBm according to
@@ -1958,18 +1976,6 @@ measured, and every Pluto deviates a little. If you have a signal of known
 level, adjust the display here in dB: if StyXmtr shows too little, raise the
 value, otherwise lower it. The correction takes effect immediately, from −30
 to +30 dB.
-
-Next comes **Calibrate reception**. StyXmtr measures gain and noise
-floor against the busy transponder for about half a minute. The dish has to
-be in place and the beacons have to be visible. StyXmtr briefly drops an
-existing connection for this and restores it afterwards. It never transmits
-while doing so. With *Apply measurement* the result applies from now on. The
-S/N display, the squelch and the limit of the audio gain control depend on
-it. The measurement also records how the noise falls off towards the edges of
-the transponder, which is less sensitive there. So S/N works against the noise
-at the tuned frequency everywhere, and a free channel reads about 0 dB near the
-edge too. If you last calibrated with an older version, calibrate once more.
-Calibration only works with the Pluto on this PC.
 
 At the very bottom is **FreeDV**. By default RADE and RADE V2 stay in the
 DIGI segment of the band plan, 10489.580 to 10489.650 MHz. When the VFO

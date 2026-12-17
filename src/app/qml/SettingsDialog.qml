@@ -1025,6 +1025,297 @@ ApplicationWindow {
                         radio: dialog.radio
                     }
 
+                    // Pluto: everything that is set in the device itself, one after the
+                    // other under a heading of its own, right below the connection.
+                    Label {
+                        objectName: "plutoGroupHeading"
+                        text: qsTr("Pluto")
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: 13 // as the page title: above the 12 px subheadings
+                        topPadding: 16
+                    }
+
+                    // Clock correction: the Pluto's reference clock in ppm. While
+                    // connected the field shows what is in the Pluto, also when
+                    // another program wrote it; entered values are written on the
+                    // next open, with the check box on every open.
+                    Label { text: qsTr("Taktkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        id: xoHint
+                        objectName: "xoRow"
+                        hint: qsTr("Korrigiert den Referenztakt des Pluto, aus dem Empfang, Senden und Abtastrate abgeleitet sind. Erlaubt sind −100 bis +100 ppm. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus, beim Senden 2,4 kHz. Bei bestehender Verbindung zeigt das Feld, was im Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Der Pluto behält eine Korrektur, bis er stromlos ist. Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit Haken schreibt StyXmtr den Wert bei jedem Verbinden, auch 0. Der Pluto rechnet in ganzen Hertz, deshalb steht danach ein auf etwa 0,025 ppm gerundeter Wert im Feld. Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht. Hängt der Pluto an einer GPS-Referenz, gehört hier 0 hin. Die Taktkorrektur ist nicht dasselbe wie der RX-Offset: Ein Taktfehler verschiebt Empfang und Senden gemeinsam, der RX-Offset gleicht vor allem die Ablage des LNB aus.")
+                        ColumnLayout {
+                            id: xoRow
+                            spacing: 4
+                            readonly property var xo: dialog.radio.xoState || ({})
+                            readonly property real plutoPpm: xo.plutoPpm !== undefined ? xo.plutoPpm : 0
+                            readonly property bool corrected: !!xo.known && Math.abs(plutoPpm) >= 0.0125
+                            readonly property bool outside: !!xo.known && xo.external === false && Math.abs(plutoPpm) > 100
+                            readonly property bool externalCorrected: corrected && xo.external === true
+                            function ppmText(v) {
+                                return v === undefined || v === null ? "" : (v > 0 ? "+" : "") + Theme.num(v, 3)
+                            }
+                            RowLayout {
+                                spacing: 8
+                                TextField {
+                                    objectName: "xoPpmField"
+                                    implicitWidth: 120
+                                    horizontalAlignment: Text.AlignRight
+                                    placeholderText: "0"
+                                    text: xoRow.ppmText(dialog.radio.xoPpm)
+                                    validator: RegularExpressionValidator { regularExpression: /^$|^[+\-−]?\d{1,3}([.,]\d{0,3})?$/ }
+                                    onEditingFinished: {
+                                        const raw = text.trim().replace("−", "-").replace("+", "").replace(",", ".")
+                                        dialog.radio.xoPpm = raw === "" || raw === "-" ? "" : Number(raw)
+                                        text = Qt.binding(() => xoRow.ppmText(dialog.radio.xoPpm))
+                                    }
+                                }
+                                Label { text: "ppm"; color: Theme.dim }
+                                CheckBox {
+                                    objectName: "xoApply"
+                                    text: qsTr("Beim Verbinden anwenden")
+                                    checked: dialog.radio.xoApply
+                                    onToggled: dialog.radio.xoApply = checked
+                                }
+                            }
+                            Label {
+                                objectName: "xoStateText"
+                                visible: text !== ""
+                                // Wrap within the left column instead of pushing the explanation away.
+                                Layout.preferredWidth: xoHint.leftWidth
+                                Layout.maximumWidth: xoHint.leftWidth
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 12
+                                color: xoRow.xo.pending || xoRow.outside || xoRow.externalCorrected ? Theme.warn : Theme.dim
+                                text: {
+                                    if (xoRow.xo.pending)
+                                        return qsTr("wird beim nächsten Verbinden geschrieben")
+                                    if (!xoRow.xo.known)
+                                        return ""
+                                    let line = qsTr("im Pluto: %1 Hz, %2 ppm gegen %3 MHz")
+                                        .arg(Theme.num(xoRow.xo.plutoHz, 0))
+                                        .arg(xoRow.ppmText(xoRow.plutoPpm))
+                                        .arg(Theme.num(xoRow.xo.nominalMhz, 0))
+                                    if (xoRow.outside)
+                                        line += " · " + qsTr("mehr als 100 ppm daneben, Senden gesperrt")
+                                    else if (xoRow.externalCorrected)
+                                        line += " · " + qsTr("externe Referenz: die Korrektur verstimmt sie")
+                                    else if (xoRow.corrected && !dialog.radio.xoApply)
+                                        line += " · " + qsTr("bleibt, bis der Pluto stromlos ist")
+                                    return line
+                                }
+                            }
+                        }
+                    }
+
+                    // Sample rate: four levels, plus "as in the configuration".
+                    // Takes effect on the next connect.
+                    Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("So schnell tastet der Pluto ab, für Empfang und Senden. Der Wasserfall zeigt rund 80 % davon. Sparsam entlastet einen schwachen Rechner oder eine langsame Verbindung, zeigt auf QO-100 aber nicht mehr den ganzen Transponder. Breit und sehr breit zeigen mehr von 2 m, 70 cm und den höheren Bändern, kosten aber deutlich mehr Rechenleistung, auf dem Raspberry Pi oft zu viel. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        ComboBox {
+                            id: sampleRateBox
+                            objectName: "sampleRateChoice"
+                            implicitWidth: 300
+                            readonly property var rates: dialog.radio.sampleRateChoices
+                            function msps(hz) { return Theme.num(hz / 1e6, 3) }
+                            function nameOf(hz) {
+                                const kind = ({ 768000: qsTr("sparsam"), 1344000: qsTr("Standard"),
+                                                2304000: qsTr("breit"), 3072000: qsTr("sehr breit") })[hz] || ""
+                                return qsTr("%1 MS/s, %2").arg(msps(hz)).arg(kind)
+                            }
+                            model: [qsTr("Wie in der Konfiguration (%1 MS/s)").arg(msps(dialog.radio.configSampleRateHz))]
+                                   .concat(rates.map(hz => nameOf(hz)))
+                            currentIndex: {
+                                const wanted = dialog.radio.sampleRateHz
+                                return wanted === undefined || wanted === null ? 0 : rates.indexOf(Number(wanted)) + 1
+                            }
+                            onActivated: index => dialog.radio.sampleRateHz = index === 0 ? Number.NaN : rates[index - 1]
+                        }
+                    }
+
+                    // Maximum power (moved here from the Transmit area): the limit of
+                    // the TX guard, set when connecting.
+                    Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("So viel sendet der Pluto bei 100 % von Leistung und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        RowLayout {
+                            id: powerMaxRow
+                            spacing: 8
+                            readonly property var applied: dialog.radio.transmit && dialog.radio.transmit.meter
+                                                           ? dialog.radio.transmit.meter.power_max_dbm : undefined
+                            readonly property var wanted: dialog.radio.powerMaxDbm
+                            readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
+                                                            && Math.abs(wanted - applied) > 0.05
+                            function dbmText(v) { return Theme.num(v, 1) }
+                            TextField {
+                                objectName: "powerMaxField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                placeholderText: powerMaxRow.applied !== undefined ? powerMaxRow.dbmText(powerMaxRow.applied) : "–"
+                                text: powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null ? powerMaxRow.dbmText(powerMaxRow.wanted) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^-?\d{1,2}([.,]\d)?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    dialog.radio.powerMaxDbm = raw === "" ? Number.NaN : Number(raw) // NaN = empty
+                                    text = Qt.binding(() => powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null
+                                                            ? powerMaxRow.dbmText(powerMaxRow.wanted) : "")
+                                }
+                            }
+                            Label { text: "dBm"; color: Theme.dim }
+                            Label {
+                                objectName: "powerMaxState"
+                                color: powerMaxRow.pending ? Theme.warn : Theme.dim
+                                font.pixelSize: 12
+                                text: powerMaxRow.applied === undefined ? ""
+                                      : powerMaxRow.pending ? qsTr("neu ab dem nächsten Verbinden")
+                                      : qsTr("gilt jetzt: %1 dBm").arg(powerMaxRow.dbmText(powerMaxRow.applied))
+                            }
+                        }
+                    }
+
+                    // 2R2T mode: only with it is there an antenna selection in the
+                    // sidebar. Off by default, then RX1 and TX1.
+                    Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "mode2r2tRow"
+                        hint: qsTr("Für einen Pluto mit zwei Empfangs- und zwei Sendekanälen. Dazu muss seine Firmware auf 2r2t stehen (fw_setenv mode 2r2t, dann Neustart). Mit Haken stehen ANT RX1/RX2 und ANT TX1/TX2 in der Seitenleiste über Band und Mode, gemerkt je Band. Ohne Haken empfängt der Pluto immer auf RX1 und sendet auf TX1, egal was vorher gewählt war. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                        CheckBox {
+                            objectName: "mode2r2t"
+                            text: qsTr("2R2T-Modus")
+                            checked: dialog.radio.mode2r2t
+                            onToggled: dialog.radio.mode2r2t = checked
+                        }
+                    }
+
+                    Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: trxPage.cal.remote
+                            ? qsTr("Kalibrieren geht nur mit dem Pluto an diesem PC. Beim Dienst im Netz kalibriert der Rechner am Pluto.")
+                            : qsTr("Misst Verstärkung und Rauschboden gegen den belegten Transponder: Die Schüssel muss stehen und die Baken müssen zu sehen sein. Die Messung stellt Abtastrate und Verstärkung selbst. Eine stehende Verbindung trennt sie deshalb für diese halbe Minute und baut sie danach wieder auf. An beiden Zahlen hängen S/N-Anzeige, Rauschsperre und die Verstärkungsgrenze der Tonregelung. Gesendet wird dabei nie.")
+                        hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
+                        RowLayout {
+                            spacing: 8
+                            Button {
+                                objectName: "calibrateButton"
+                                text: qsTr("Empfang kalibrieren")
+                                enabled: !trxPage.cal.running && !trxPage.cal.remote && !dialog.radio.busy
+                                onClicked: dialog.radio.startCalibration()
+                            }
+                            Button {
+                                objectName: "calibrateApplyButton"
+                                visible: trxPage.hasReport && !trxPage.cal.running
+                                enabled: !trxPage.cal.applied
+                                highlighted: true
+                                text: qsTr("Messung übernehmen")
+                                onClicked: dialog.radio.applyCalibration()
+                            }
+                            Label {
+                                visible: !!trxPage.cal.running
+                                color: Theme.dim
+                                font.pixelSize: 12
+                                text: qsTr("läuft, etwa eine halbe Minute")
+                            }
+                        }
+                        Label {
+                            objectName: "calibrationError"
+                            visible: !!trxPage.cal.error
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.warn
+                            font.pixelSize: 12
+                            text: trxPage.cal.error || ""
+                        }
+                        Label {
+                            visible: !!trxPage.cal.running && !!trxPage.cal.progress
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: trxPage.cal.progress || ""
+                        }
+                        GridLayout {
+                            objectName: "calibrationReport"
+                            visible: trxPage.hasReport
+                            columns: 2
+                            columnSpacing: 12
+                            rowSpacing: 2
+                            Label { text: qsTr("Verstärkung"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.gain_db || 0, 1) + " dB"; color: Theme.text; font.pixelSize: 12 }
+                            Label { text: qsTr("Rauschboden"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.noise_dbfs_per_hz || 0, 2) + " dBFS/Hz"; color: Theme.text; font.pixelSize: 12 }
+                            Label { text: qsTr("Streuung"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { text: Theme.num(trxPage.report.scatter_db || 0, 2) + " dB"; color: Theme.text; font.pixelSize: 12 }
+                        }
+                        Repeater {
+                            model: trxPage.report.notes || []
+                            delegate: Label {
+                                required property string modelData
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                color: Theme.warn
+                                font.pixelSize: 12
+                                text: modelData
+                            }
+                        }
+                        Label {
+                            visible: !!trxPage.cal.applied
+                            color: Theme.good
+                            font.pixelSize: 12
+                            text: qsTr("Übernommen. Gilt ab jetzt bei jedem Verbinden.")
+                        }
+                        Label {
+                            objectName: "calibrationSaved"
+                            visible: !!trxPage.cal.saved && !trxPage.cal.applied
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            readonly property var s: trxPage.cal.saved || ({})
+                            text: qsTr("Zuletzt übernommen: %1 dB, %2 dBFS/Hz (%3)")
+                                  .arg(Theme.num(s.gain_db || 0, 1))
+                                  .arg(Theme.num(s.noise_dbfs_per_hz || 0, 2))
+                                  .arg(s.when ? new Date(s.when).toLocaleString(Theme.locale, Locale.ShortFormat) : "–")
+                        }
+                    }
+
+                    // Transmit buffer (against a distorted transmit signal over WLAN,
+                    // tx_underflows in the error report).
+                    Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        hint: qsTr("Vorrat im Sendestrom zum Pluto, von 60 bis 500 ms. Klingt das Sendesignal verzerrt oder abgehackt, weil das Netz zum Pluto stockt, etwa über WLAN, den Wert erhöhen, zum Beispiel auf 300 ms. Mehr Vorrat heißt etwas mehr Verzögerung beim Senden. Leer gilt der Wert aus der Konfiguration (%1 ms). Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
+                            .arg(String(Math.round(dialog.radio.configTxBufferMs)))
+                        RowLayout {
+                            id: txBufferRow
+                            spacing: 8
+                            readonly property var wanted: dialog.radio.txBufferMs
+                            TextField {
+                                objectName: "txBufferField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                placeholderText: String(Math.round(dialog.radio.configTxBufferMs))
+                                text: txBufferRow.wanted !== undefined && txBufferRow.wanted !== null ? String(Math.round(txBufferRow.wanted)) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{1,3}$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim()
+                                    dialog.radio.txBufferMs = raw === "" ? Number.NaN : Number(raw) // NaN = empty
+                                    text = Qt.binding(() => txBufferRow.wanted !== undefined && txBufferRow.wanted !== null
+                                                            ? String(Math.round(txBufferRow.wanted)) : "")
+                                }
+                            }
+                            Label { text: "ms"; color: Theme.dim }
+                        }
+                    }
+
+                    // StyXmtr: what works only in StyXmtr or through the LO frequency it
+                    // gives the Pluto, under a heading of its own like the Pluto group.
+                    Label {
+                        objectName: "styxmtrGroupHeading"
+                        text: qsTr("StyXmtr")
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: 13 // as the page title: above the 12 px subheadings
+                        topPadding: 16
+                    }
                     Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "band"
@@ -1165,90 +1456,6 @@ ApplicationWindow {
                         }
                     }
 
-                    // Clock correction: the Pluto's reference clock in ppm. While
-                    // connected the field shows what is in the Pluto, also when
-                    // another program wrote it; entered values are written on the
-                    // next open, with the check box on every open.
-                    Label { text: qsTr("Taktkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        objectName: "xoRow"
-                        hint: qsTr("Korrigiert den Referenztakt des Pluto, aus dem Empfang, Senden und Abtastrate abgeleitet sind. Erlaubt sind −100 bis +100 ppm. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus, beim Senden 2,4 kHz. Bei bestehender Verbindung zeigt das Feld, was im Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Der Pluto behält eine Korrektur, bis er stromlos ist. Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit Haken schreibt StyXmtr den Wert bei jedem Verbinden, auch 0. Der Pluto rechnet in ganzen Hertz, deshalb steht danach ein auf etwa 0,025 ppm gerundeter Wert im Feld. Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht. Hängt der Pluto an einer GPS-Referenz, gehört hier 0 hin. Die Taktkorrektur ist nicht dasselbe wie der RX-Offset: Ein Taktfehler verschiebt Empfang und Senden gemeinsam, der RX-Offset gleicht vor allem die Ablage des LNB aus.")
-                        ColumnLayout {
-                            id: xoRow
-                            spacing: 4
-                            readonly property var xo: dialog.radio.xoState || ({})
-                            readonly property real plutoPpm: xo.plutoPpm !== undefined ? xo.plutoPpm : 0
-                            readonly property bool corrected: !!xo.known && Math.abs(plutoPpm) >= 0.0125
-                            readonly property bool outside: !!xo.known && xo.external === false && Math.abs(plutoPpm) > 100
-                            readonly property bool externalCorrected: corrected && xo.external === true
-                            function ppmText(v) {
-                                return v === undefined || v === null ? "" : (v > 0 ? "+" : "") + Theme.num(v, 3)
-                            }
-                            RowLayout {
-                                spacing: 8
-                                TextField {
-                                    objectName: "xoPpmField"
-                                    implicitWidth: 120
-                                    horizontalAlignment: Text.AlignRight
-                                    placeholderText: "0"
-                                    text: xoRow.ppmText(dialog.radio.xoPpm)
-                                    validator: RegularExpressionValidator { regularExpression: /^$|^[+\-−]?\d{1,3}([.,]\d{0,3})?$/ }
-                                    onEditingFinished: {
-                                        const raw = text.trim().replace("−", "-").replace("+", "").replace(",", ".")
-                                        dialog.radio.xoPpm = raw === "" || raw === "-" ? "" : Number(raw)
-                                        text = Qt.binding(() => xoRow.ppmText(dialog.radio.xoPpm))
-                                    }
-                                }
-                                Label { text: "ppm"; color: Theme.dim }
-                                CheckBox {
-                                    objectName: "xoApply"
-                                    text: qsTr("Beim Verbinden anwenden")
-                                    checked: dialog.radio.xoApply
-                                    onToggled: dialog.radio.xoApply = checked
-                                }
-                            }
-                            Label {
-                                objectName: "xoStateText"
-                                visible: text !== ""
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                                font.pixelSize: 12
-                                color: xoRow.xo.pending || xoRow.outside || xoRow.externalCorrected ? Theme.warn : Theme.dim
-                                text: {
-                                    if (xoRow.xo.pending)
-                                        return qsTr("wird beim nächsten Verbinden geschrieben")
-                                    if (!xoRow.xo.known)
-                                        return ""
-                                    let line = qsTr("im Pluto: %1 Hz, %2 ppm gegen %3 MHz")
-                                        .arg(Theme.num(xoRow.xo.plutoHz, 0))
-                                        .arg(xoRow.ppmText(xoRow.plutoPpm))
-                                        .arg(Theme.num(xoRow.xo.nominalMhz, 0))
-                                    if (xoRow.outside)
-                                        line += " · " + qsTr("mehr als 100 ppm daneben, Senden gesperrt")
-                                    else if (xoRow.externalCorrected)
-                                        line += " · " + qsTr("externe Referenz: die Korrektur verstimmt sie")
-                                    else if (xoRow.corrected && !dialog.radio.xoApply)
-                                        line += " · " + qsTr("bleibt, bis der Pluto stromlos ist")
-                                    return line
-                                }
-                            }
-                        }
-                    }
-
-                    // 2R2T mode: only with it is there an antenna selection in the
-                    // sidebar. Off by default, then RX1 and TX1.
-                    Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        objectName: "mode2r2tRow"
-                        hint: qsTr("Für einen Pluto mit zwei Empfangs- und zwei Sendekanälen. Dazu muss seine Firmware auf 2r2t stehen (fw_setenv mode 2r2t, dann Neustart). Mit Haken stehen ANT RX1/RX2 und ANT TX1/TX2 in der Seitenleiste über Band und Mode, gemerkt je Band. Ohne Haken empfängt der Pluto immer auf RX1 und sendet auf TX1, egal was vorher gewählt war. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
-                        CheckBox {
-                            objectName: "mode2r2t"
-                            text: qsTr("2R2T-Modus")
-                            checked: dialog.radio.mode2r2t
-                            onToggled: dialog.radio.mode2r2t = checked
-                        }
-                    }
-
                     // Beacon correction: for stations whose Pluto and LNB are locked
                     // to a GPS reference. On by default.
                     Label { text: qsTr("Bakenkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
@@ -1260,46 +1467,6 @@ ApplicationWindow {
                             text: qsTr("Bakenkorrektur")
                             checked: dialog.radio.beaconCorrection
                             onToggled: dialog.radio.beaconCorrection = checked
-                        }
-                    }
-
-                    // Maximum power (moved here from the Transmit area): the limit of
-                    // the TX guard, set when connecting.
-                    Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: qsTr("So viel sendet der Pluto bei 100 % von Leistung und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
-                        RowLayout {
-                            id: powerMaxRow
-                            spacing: 8
-                            readonly property var applied: dialog.radio.transmit && dialog.radio.transmit.meter
-                                                           ? dialog.radio.transmit.meter.power_max_dbm : undefined
-                            readonly property var wanted: dialog.radio.powerMaxDbm
-                            readonly property bool pending: wanted !== undefined && wanted !== null && applied !== undefined
-                                                            && Math.abs(wanted - applied) > 0.05
-                            function dbmText(v) { return Theme.num(v, 1) }
-                            TextField {
-                                objectName: "powerMaxField"
-                                implicitWidth: 120
-                                horizontalAlignment: Text.AlignRight
-                                placeholderText: powerMaxRow.applied !== undefined ? powerMaxRow.dbmText(powerMaxRow.applied) : "–"
-                                text: powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null ? powerMaxRow.dbmText(powerMaxRow.wanted) : ""
-                                validator: RegularExpressionValidator { regularExpression: /^$|^-?\d{1,2}([.,]\d)?$/ }
-                                onEditingFinished: {
-                                    const raw = text.trim().replace(",", ".")
-                                    dialog.radio.powerMaxDbm = raw === "" ? Number.NaN : Number(raw) // NaN = empty
-                                    text = Qt.binding(() => powerMaxRow.wanted !== undefined && powerMaxRow.wanted !== null
-                                                            ? powerMaxRow.dbmText(powerMaxRow.wanted) : "")
-                                }
-                            }
-                            Label { text: "dBm"; color: Theme.dim }
-                            Label {
-                                objectName: "powerMaxState"
-                                color: powerMaxRow.pending ? Theme.warn : Theme.dim
-                                font.pixelSize: 12
-                                text: powerMaxRow.applied === undefined ? ""
-                                      : powerMaxRow.pending ? qsTr("neu ab dem nächsten Verbinden")
-                                      : qsTr("gilt jetzt: %1 dBm").arg(powerMaxRow.dbmText(powerMaxRow.applied))
-                            }
                         }
                     }
 
@@ -1318,60 +1485,6 @@ ApplicationWindow {
                                 onValueModified: dialog.radio.pttMaxMinutes = value
                             }
                             Label { text: "min"; color: Theme.dim }
-                        }
-                    }
-
-                    // Transmit buffer (against a distorted transmit signal over WLAN,
-                    // tx_underflows in the error report).
-                    Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: qsTr("Vorrat im Sendestrom zum Pluto, von 60 bis 500 ms. Klingt das Sendesignal verzerrt oder abgehackt, weil das Netz zum Pluto stockt, etwa über WLAN, den Wert erhöhen, zum Beispiel auf 300 ms. Mehr Vorrat heißt etwas mehr Verzögerung beim Senden. Leer gilt der Wert aus der Konfiguration (%1 ms). Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
-                            .arg(String(Math.round(dialog.radio.configTxBufferMs)))
-                        RowLayout {
-                            id: txBufferRow
-                            spacing: 8
-                            readonly property var wanted: dialog.radio.txBufferMs
-                            TextField {
-                                objectName: "txBufferField"
-                                implicitWidth: 120
-                                horizontalAlignment: Text.AlignRight
-                                placeholderText: String(Math.round(dialog.radio.configTxBufferMs))
-                                text: txBufferRow.wanted !== undefined && txBufferRow.wanted !== null ? String(Math.round(txBufferRow.wanted)) : ""
-                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{1,3}$/ }
-                                onEditingFinished: {
-                                    const raw = text.trim()
-                                    dialog.radio.txBufferMs = raw === "" ? Number.NaN : Number(raw) // NaN = empty
-                                    text = Qt.binding(() => txBufferRow.wanted !== undefined && txBufferRow.wanted !== null
-                                                            ? String(Math.round(txBufferRow.wanted)) : "")
-                                }
-                            }
-                            Label { text: "ms"; color: Theme.dim }
-                        }
-                    }
-
-                    // Sample rate: four levels, plus "as in the configuration".
-                    // Takes effect on the next connect.
-                    Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: qsTr("So schnell tastet der Pluto ab, für Empfang und Senden. Der Wasserfall zeigt rund 80 % davon. Sparsam entlastet einen schwachen Rechner oder eine langsame Verbindung, zeigt auf QO-100 aber nicht mehr den ganzen Transponder. Breit und sehr breit zeigen mehr von 2 m, 70 cm und den höheren Bändern, kosten aber deutlich mehr Rechenleistung, auf dem Raspberry Pi oft zu viel. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu.")
-                        ComboBox {
-                            id: sampleRateBox
-                            objectName: "sampleRateChoice"
-                            implicitWidth: 300
-                            readonly property var rates: dialog.radio.sampleRateChoices
-                            function msps(hz) { return Theme.num(hz / 1e6, 3) }
-                            function nameOf(hz) {
-                                const kind = ({ 768000: qsTr("sparsam"), 1344000: qsTr("Standard"),
-                                                2304000: qsTr("breit"), 3072000: qsTr("sehr breit") })[hz] || ""
-                                return qsTr("%1 MS/s, %2").arg(msps(hz)).arg(kind)
-                            }
-                            model: [qsTr("Wie in der Konfiguration (%1 MS/s)").arg(msps(dialog.radio.configSampleRateHz))]
-                                   .concat(rates.map(hz => nameOf(hz)))
-                            currentIndex: {
-                                const wanted = dialog.radio.sampleRateHz
-                                return wanted === undefined || wanted === null ? 0 : rates.indexOf(Number(wanted)) + 1
-                            }
-                            onActivated: index => dialog.radio.sampleRateHz = index === 0 ? Number.NaN : rates[index - 1]
                         }
                     }
 
@@ -1419,95 +1532,6 @@ ApplicationWindow {
                                 }
                             }
                             Label { text: "dB"; color: Theme.dim }
-                        }
-                    }
-
-                    Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
-                    HintRow {
-                        hint: trxPage.cal.remote
-                            ? qsTr("Kalibrieren geht nur mit dem Pluto an diesem PC. Beim Dienst im Netz kalibriert der Rechner am Pluto.")
-                            : qsTr("Misst Verstärkung und Rauschboden gegen den belegten Transponder: Die Schüssel muss stehen und die Baken müssen zu sehen sein. Die Messung stellt Abtastrate und Verstärkung selbst. Eine stehende Verbindung trennt sie deshalb für diese halbe Minute und baut sie danach wieder auf. An beiden Zahlen hängen S/N-Anzeige, Rauschsperre und die Verstärkungsgrenze der Tonregelung. Gesendet wird dabei nie.")
-                        hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
-                        RowLayout {
-                            spacing: 8
-                            Button {
-                                objectName: "calibrateButton"
-                                text: qsTr("Empfang kalibrieren")
-                                enabled: !trxPage.cal.running && !trxPage.cal.remote && !dialog.radio.busy
-                                onClicked: dialog.radio.startCalibration()
-                            }
-                            Button {
-                                objectName: "calibrateApplyButton"
-                                visible: trxPage.hasReport && !trxPage.cal.running
-                                enabled: !trxPage.cal.applied
-                                highlighted: true
-                                text: qsTr("Messung übernehmen")
-                                onClicked: dialog.radio.applyCalibration()
-                            }
-                            Label {
-                                visible: !!trxPage.cal.running
-                                color: Theme.dim
-                                font.pixelSize: 12
-                                text: qsTr("läuft, etwa eine halbe Minute")
-                            }
-                        }
-                        Label {
-                            objectName: "calibrationError"
-                            visible: !!trxPage.cal.error
-                            Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            color: Theme.warn
-                            font.pixelSize: 12
-                            text: trxPage.cal.error || ""
-                        }
-                        Label {
-                            visible: !!trxPage.cal.running && !!trxPage.cal.progress
-                            color: Theme.dim
-                            font.pixelSize: 12
-                            text: trxPage.cal.progress || ""
-                        }
-                        GridLayout {
-                            objectName: "calibrationReport"
-                            visible: trxPage.hasReport
-                            columns: 2
-                            columnSpacing: 12
-                            rowSpacing: 2
-                            Label { text: qsTr("Verstärkung"); color: Theme.dim; font.pixelSize: 12 }
-                            Label { text: Theme.num(trxPage.report.gain_db || 0, 1) + " dB"; color: Theme.text; font.pixelSize: 12 }
-                            Label { text: qsTr("Rauschboden"); color: Theme.dim; font.pixelSize: 12 }
-                            Label { text: Theme.num(trxPage.report.noise_dbfs_per_hz || 0, 2) + " dBFS/Hz"; color: Theme.text; font.pixelSize: 12 }
-                            Label { text: qsTr("Streuung"); color: Theme.dim; font.pixelSize: 12 }
-                            Label { text: Theme.num(trxPage.report.scatter_db || 0, 2) + " dB"; color: Theme.text; font.pixelSize: 12 }
-                        }
-                        Repeater {
-                            model: trxPage.report.notes || []
-                            delegate: Label {
-                                required property string modelData
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                                color: Theme.warn
-                                font.pixelSize: 12
-                                text: modelData
-                            }
-                        }
-                        Label {
-                            visible: !!trxPage.cal.applied
-                            color: Theme.good
-                            font.pixelSize: 12
-                            text: qsTr("Übernommen. Gilt ab jetzt bei jedem Verbinden.")
-                        }
-                        Label {
-                            objectName: "calibrationSaved"
-                            visible: !!trxPage.cal.saved && !trxPage.cal.applied
-                            Layout.fillWidth: true
-                            wrapMode: Text.WordWrap
-                            color: Theme.dim
-                            font.pixelSize: 12
-                            readonly property var s: trxPage.cal.saved || ({})
-                            text: qsTr("Zuletzt übernommen: %1 dB, %2 dBFS/Hz (%3)")
-                                  .arg(Theme.num(s.gain_db || 0, 1))
-                                  .arg(Theme.num(s.noise_dbfs_per_hz || 0, 2))
-                                  .arg(s.when ? new Date(s.when).toLocaleString(Theme.locale, Locale.ShortFormat) : "–")
                         }
                     }
 
@@ -1741,6 +1765,8 @@ ApplicationWindow {
                         }
                     }
                     HintRow {
+                        id: shareHint
+                        objectName: "shareRow"
                         hintColor: dialog.share.error ? Theme.warn : Theme.dim
                         hint: dialog.share.error ? dialog.share.error
                             : qsTr("In LogRunner: TRX-Steuerung Pluto, „PlutoTRX rechnet“ im Netz, Adresse und Schlüssel von hier. Wer zuletzt tastet, besitzt die PTT.")
@@ -1753,11 +1779,14 @@ ApplicationWindow {
                             columns: 2
                             columnSpacing: 10
                             visible: !!dialog.share.running
+                            // Within the left column, so that the explanation lines up with the others.
+                            Layout.preferredWidth: shareHint.leftWidth
+                            Layout.maximumWidth: shareHint.leftWidth
                             Label { text: qsTr("Adresse"); color: Theme.dim }
                             TextField {
                                 readOnly: true
                                 selectByMouse: true
-                                Layout.preferredWidth: 375 // like the address fields under TRX control
+                                Layout.fillWidth: true
                                 text: (dialog.share.host || "127.0.0.1") + ":" + (dialog.share.port || 52100)
                             }
                             Label { text: qsTr("Schlüssel"); color: Theme.dim }
@@ -1765,7 +1794,7 @@ ApplicationWindow {
                                 objectName: "shareToken"
                                 readOnly: true
                                 selectByMouse: true
-                                Layout.preferredWidth: 375 // like the address fields under TRX control
+                                Layout.fillWidth: true
                                 text: dialog.share.token || ""
                             }
                         }

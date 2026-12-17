@@ -4154,6 +4154,32 @@ void TstApp::mainWindowSettingsTrxControl() {
         if (!shots.isEmpty()) {
             qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_trx.png"));
         }
+        // Clock correction: a long state line wraps in the left column, the
+        // explanation stays where the others are.
+        {
+            QQuickItem* state = findItem(window->contentItem(), QStringLiteral("xoStateText"));
+            QQuickItem* hint = findItem(window->contentItem(), QStringLiteral("xoRowHint"));
+            QQuickItem* other = findItem(window->contentItem(), QStringLiteral("beaconCorrectionRowHint"));
+            QVERIFY(state && hint && other);
+            state->setProperty("text", QStringLiteral("im Pluto: 40.000.080 Hz, +2,000 ppm gegen 40 MHz · externe "
+                                                      "Referenz: die Korrektur verstimmt sie"));
+            QTRY_VERIFY(state->isVisible());
+            QVERIFY2(state->width() <= 380.5, qPrintable(QString::number(state->width())));
+            QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
+        }
+        // Two groups below the connection: "Pluto" with the clock correction,
+        // then "StyXmtr" with the beacon correction.
+        {
+            QQuickItem* pluto = findItem(window->contentItem(), QStringLiteral("plutoGroupHeading"));
+            QQuickItem* styx = findItem(window->contentItem(), QStringLiteral("styxmtrGroupHeading"));
+            QQuickItem* xo = findItem(window->contentItem(), QStringLiteral("xoRowHint"));
+            QQuickItem* beacon = findItem(window->contentItem(), QStringLiteral("beaconCorrectionRowHint"));
+            QVERIFY(pluto && styx && xo && beacon);
+            const auto y = [](QQuickItem* i) { return i->mapToScene(QPointF(0, 0)).y(); };
+            QVERIFY(y(pluto) < y(xo));
+            QVERIFY(y(xo) < y(styx));
+            QVERIFY(y(styx) < y(beacon));
+        }
         // Offset compensation: both check boxes and fields present, off by default.
         {
             QQuickItem* rxOn = findItem(window->contentItem(), QStringLiteral("rxOffsetOn"));
@@ -5171,11 +5197,15 @@ void TstApp::mainWindowFooterOpensTrxControl() {
             QVERIFY(rateBox != nullptr);
             QCOMPARE(rateBox->property("count").toInt(), 5);
             QCOMPARE(rateBox->property("currentIndex").toInt(), 0);
-            // Address fields 25 % narrower than the page (previously 499 px).
+            // Address fields end with the left column of the HintRows below
+            // (380: indent 28, label 80, gap 5); previously 375 px wide.
+            QQuickItem* hintRight = findItem(window->contentItem(), QStringLiteral("xoRowHint"));
+            QVERIFY(hintRight != nullptr);
             for (const char* n : {"deviceUri", "address", "token"}) {
                 QQuickItem* f = findItem(window->contentItem(), QString::fromLatin1(n));
                 QVERIFY2(f != nullptr, n);
-                QCOMPARE(f->width(), 375.0);
+                QCOMPARE(f->width(), 267.0);
+                QVERIFY(f->mapToScene(QPointF(f->width(), 0)).x() < hintRight->mapToScene(QPointF(0, 0)).x());
             }
             // The spacing follows the bar one tick later.
             QTRY_VERIFY2(connect->mapToItem(page, QPointF(connect->width(), 0)).x() <= bar->x(),

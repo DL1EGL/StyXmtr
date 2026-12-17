@@ -11,6 +11,10 @@ ColumnLayout {
     objectName: "connectionPanel"
     required property var radio
     spacing: 6
+    // The fields end where the left column of every HintRow ends (leftWidth):
+    // indent 28, label 80, gap 5 of the row or grid before them.
+    property real columnWidth: 380
+    readonly property real fieldWidth: columnWidth - 28 - 80 - 5
 
     // The fields as they currently are - when the page is shown.
     function load() {
@@ -54,7 +58,7 @@ ColumnLayout {
             id: deviceUri
             objectName: "deviceUri"
             readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
-            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            Layout.preferredWidth: panel.fieldWidth
             placeholderText: "ip:192.168.2.1"
         }
     }
@@ -74,7 +78,7 @@ ColumnLayout {
             id: address
             objectName: "address"
             readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
-            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            Layout.preferredWidth: panel.fieldWidth
             placeholderText: qsTr("plutopi.local oder 192.168.1.50:52100")
         }
         Label { text: qsTr("Schlüssel"); color: Theme.dim }
@@ -82,7 +86,7 @@ ColumnLayout {
             id: token
             objectName: "token"
             readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
-            Layout.preferredWidth: 375 // 25 % narrower than the full page
+            Layout.preferredWidth: panel.fieldWidth
             echoMode: TextInput.Password
             placeholderText: qsTr("aus pluto-service/schluessel.txt auf dem Pi")
         }

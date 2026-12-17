@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: TRX-Steuerung in zwei Gruppen, linke Spalte bleibt in ihrer Breite
+
+- **Was**: Die Seite TRX-Steuerung hat unter der Verbindung zwei Gruppen mit Überschrift in 13 px fett (wie der Seitentitel, topPadding 16). „Pluto“ fasst zusammen, was StyXmtr im Gerät selbst einstellt: Taktkorrektur, Abtastrate, Höchstleistung, 2R2T-Modus, Empfang kalibrieren, Sendepuffer. „StyXmtr“ enthält den Rest in der bisherigen Reihenfolge. Außerdem bleibt die linke Spalte jeder HintRow in ihren 380 px: Die Zustandszeile der Taktkorrektur bricht um, die Adressfelder der Verbindung sind 267 statt 375 breit, und unter Schnittstellen füllen Adresse und Schlüssel nur den Rest der Spalte. Keine neuen Tokens. DESIGN.md (Schriftgrößen, Einstellungsseiten), die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Die Zustandszeile und die langen Felder schoben die Erklärung nach rechts aus der Flucht. Und auf einen Blick soll sichtbar sein, welche Einstellungen den Pluto selbst betreffen.
+
 ## 17.12.2026: Taktkorrektur unter TRX-Steuerung
 
 - **Was**: Unter der Offset-Kompensation steht der neue Block „Taktkorrektur“: ein Zahlenfeld in ppm (120 breit, rechtsbündig wie die Offsets, −100 bis +100, drei Nachkommastellen), daneben „ppm“ in `dim` und der Haken „Beim Verbinden anwenden“. Darunter eine Zustandszeile in 12 px, `dim`: „im Pluto: … Hz, … ppm gegen … MHz“, mit Zusatz „bleibt, bis der Pluto stromlos ist“. In `warn` steht sie, solange ein Wert auf das Schreiben wartet, der interne Takt mehr als 100 ppm daneben liegt (Senden gesperrt) oder eine externe Referenz korrigiert ist. Nur vorhandene Bausteine (TextField, CheckBox, HintRow, Label), keine neuen Tokens. DESIGN.md (TextField, Lage des 2R2T-Modus bei ComboBox), die sechs Handbücher.

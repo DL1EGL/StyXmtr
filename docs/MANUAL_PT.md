@@ -1825,7 +1825,108 @@ Em **Controlo do TRX** está no topo a **Ligação** ao Pluto
 
 ![Definições, página Controlo do TRX, com a ligação no topo.](images/pt/settings_trx.png)
 
-Por baixo seguem-se **Bandas e conversores**, com um conversor de emissão e um
+Logo abaixo do botão **Ligar** está o grupo **Pluto**. Junta o que o StyXmtr
+define no próprio aparelho, por esta ordem: correção do relógio, taxa de
+amostragem, potência máxima, modo 2R2T, calibrar a receção e buffer de
+transmissão. Por baixo está o grupo **StyXmtr**. O que contém atua só dentro do
+StyXmtr ou através da frequência do LO que o StyXmtr dá ao Pluto.
+
+A **correção do relógio** ajusta o relógio de referência do Pluto. Deste único
+relógio o Pluto deriva a receção, a emissão e a taxa de amostragem; se o seu
+cristal se desviar, receção e emissão desviam-se em conjunto. Introduz a
+correção em ppm, de −100 a +100. No QO-100, 1 ppm corresponde a cerca de
+0,74 kHz na receção e 2,4 kHz na emissão. Com o Pluto ligado, o campo mostra o
+que está agora no Pluto, mesmo que outro programa o tenha escrito. A linha por
+baixo mostra o mesmo valor em hertz. O Pluto mantém uma correção até ficar sem
+corrente, ou seja, até o desligar do USB e da fonte de alimentação.
+
+O StyXmtr escreve um valor alterado na próxima ligação. Se o Pluto estiver
+ligado, o StyXmtr volta a ligar-se brevemente para isso, nunca a meio de uma
+emissão. Com a caixa **Beim Verbinden anwenden** (aplicar ao ligar), o StyXmtr
+escreve o seu valor em cada ligação, incluindo 0. Assim vale sempre o seu
+valor, seja qual for o programa usado antes. Se marcar a caixa enquanto o
+campo mostra um valor vindo do Pluto, o StyXmtr adota exatamente esse valor. O
+Pluto trabalha em hertz inteiros, por isso, depois de escrever, o campo mostra
+um valor arredondado a cerca de 0,025 ppm.
+
+Se o relógio interno se afastar mais de 100 ppm de 40 MHz, o StyXmtr não
+emite, porque a frequência de emissão ficaria muito longe. Se o Pluto estiver
+preso a uma referência externa, por exemplo um GPSDO, aqui vai 0. Uma correção
+desajustaria a referência precisa, e a linha por baixo do campo indica-o. A
+correção do relógio não é o mesmo que o offset RX. O offset RX compensa
+sobretudo o desvio do LNB e só atua dentro do StyXmtr; a correção do relógio
+atua no próprio Pluto. Se usar ambos, corrija primeiro o relógio e depois
+determine de novo o offset RX.
+
+A **Taxa de amostragem** define a velocidade a que o Pluto amostra, para receber
+e emitir. A cascata mostra cerca de 80 % dela. Pode escolher 0,768 MS/s
+(económica), 1,344 MS/s (padrão), 2,304 MS/s (larga) e 3,072 MS/s (muito larga).
+Económica alivia um computador fraco ou uma ligação lenta ao Pluto. No QO-100 a
+cascata deixa então de mostrar o transponder inteiro, e o LO fica numa falha
+entre os faróis em vez de por baixo. Larga e muito larga mostram mais de 2 m, 70
+cm e das bandas superiores. Custam bastante mais poder de cálculo, muitas vezes
+demasiado no Raspberry Pi. Se estiver vazio, vale o valor da configuração. Uma
+instalação nova introduz 0,768 MS/s, porque esta taxa chega completa mesmo por
+uma ligação lenta. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se
+brevemente após uma alteração, nunca a meio de uma emissão. Se a ligação ao
+Pluto não aguentar a taxa escolhida, a barra inferior mostra quanto chega de
+facto. O áudio falha então e o farol não sincroniza. Nesse caso escolha uma taxa
+mais baixa. Nos nossos testes, um Pluto com adaptador de rede USB só aguentou
+até 1,344 MS/s, porque além da receção corre sempre também o fluxo de emissão.
+
+O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
+demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
+Pluto só recebe …*. O sinal emitido falha então e alarga, mesmo que a receção
+esteja limpa. Também aqui ajuda uma taxa mais baixa.
+
+Se já estiver definida a taxa mais baixa de 0,768 MS/s, não há outra menor. A
+barra de estado diz então que o computador ou a ligação não acompanha, e indica
+quanto do computador o StyXmtr usa nesse momento. Ao passar o rato por cima
+aparece também a carga de todos os programas juntos. Se o computador estiver
+carregado, feche outros programas e ponha o plano de energia em alto
+desempenho; um portátil, ligado à corrente. Caso contrário, a causa é a
+ligação: ligue o Pluto diretamente por USB ou por uma rede mais rápida. Um
+relatório de erros (capítulo 15) indica processador, memória e carga.
+
+Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % de PWR e da
+potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da
+configuração. É o limite que a via de emissão adota ao ligar e depois mantém. Se
+o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente após uma
+alteração, nunca a meio de uma emissão. Ao lado do campo vê que valor está em
+vigor nesse momento. Uma instalação nova introduz 0 dBm. Desde a 0.7.1b10, o StyXmtr emite mais forte do que antes com a mesma potência máxima, cerca de 12 dB a 0,768 MS/s e cerca de 6 dB a 1,344 MS/s e acima. Se houver um amplificador depois do Pluto, verifique a potência antes da primeira emissão.
+
+O **modo 2R2T** destina-se a um Pluto com dois canais de receção e dois de
+emissão; de fábrica está desligado. O firmware do Pluto tem de estar em `2r2t`
+(`fw_setenv mode 2r2t` e reiniciar). Com visto, *ANT RX1/RX2* e *ANT TX1/TX2*
+aparecem na barra lateral acima de Band e Mode, e o StyXmtr guarda a escolha
+para cada banda (pontos 5.5 e 7.2). Sem visto não há escolha: o Pluto recebe
+sempre em RX1 e emite em TX1, mesmo que antes estivesse escolhido RX2 ou TX2.
+A escolha guardada por banda mantém-se e volta a valer assim que marcar a
+caixa. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se por um instante.
+
+Por baixo está **Calibrar a receção**. O StyXmtr mede durante cerca de meio
+minuto o ganho e o ruído de fundo face ao transponder ocupado. A parabólica
+tem de estar montada e os faróis têm de estar visíveis. O StyXmtr corta para
+isso brevemente uma ligação existente e restabelece-a depois. Nunca emite
+durante esse tempo. Com *Aplicar a medição*, o resultado vale a partir desse
+momento. Dele dependem a indicação S/N, o squelch e o limite do controlo de
+áudio. A medição regista também como o ruído desce para as margens do
+transponder, que aí é menos sensível. Assim o S/N calcula em todo o lado contra
+o ruído da frequência sintonizada, e um canal livre mostra cerca de 0 dB também
+perto da margem. Se calibrou pela última vez com uma versão anterior, calibre
+mais uma vez. A calibração só funciona com o Pluto neste PC.
+
+Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
+para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por
+Wi-Fi, o Pluto fica sem amostras enquanto transmite. Cada falha destas abre um
+pequeno buraco no sinal, e o correspondente ouve-o distorcido ou entrecortado.
+No relatório de erros sobe então `tx_underflows`. Nesse caso aumente o valor,
+por exemplo para 300 ms. Mais reserva significa um pouco mais de atraso ao
+transmitir. Se estiver vazio, vale o valor da configuração. Se o Pluto estiver
+ligado, o StyXmtr volta a ligar-se brevemente após uma alteração, nunca a meio
+de uma emissão. Uma instalação nova introduz 300 ms.
+
+O grupo StyXmtr começa com **Bandas e conversores**, com um conversor de emissão e um
 de receção em MHz por banda. Um campo vazio significa: sem conversor. Para o
 QO-100 é aqui que vai o oscilador do LNB, tal como está escrito no LNB,
 normalmente 9750, em alguns 10000 ou 10600. Se estiver vazio, vale o valor da
@@ -1862,42 +1963,6 @@ farol continua sincronizado e o registo indica o LO antigo e o novo. Enquanto
 emite, enquanto corre o QTOC ou uma gravação I/Q, o StyXmtr espera. O seu offset
 RX fica como está.
 
-A **correção do relógio** ajusta o relógio de referência do Pluto. Deste único
-relógio o Pluto deriva a receção, a emissão e a taxa de amostragem; se o seu
-cristal se desviar, receção e emissão desviam-se em conjunto. Introduz a
-correção em ppm, de −100 a +100. No QO-100, 1 ppm corresponde a cerca de
-0,74 kHz na receção e 2,4 kHz na emissão. Com o Pluto ligado, o campo mostra o
-que está agora no Pluto, mesmo que outro programa o tenha escrito. A linha por
-baixo mostra o mesmo valor em hertz. O Pluto mantém uma correção até ficar sem
-corrente, ou seja, até o desligar do USB e da fonte de alimentação.
-
-O StyXmtr escreve um valor alterado na próxima ligação. Se o Pluto estiver
-ligado, o StyXmtr volta a ligar-se brevemente para isso, nunca a meio de uma
-emissão. Com a caixa **Beim Verbinden anwenden** (aplicar ao ligar), o StyXmtr
-escreve o seu valor em cada ligação, incluindo 0. Assim vale sempre o seu
-valor, seja qual for o programa usado antes. Se marcar a caixa enquanto o
-campo mostra um valor vindo do Pluto, o StyXmtr adota exatamente esse valor. O
-Pluto trabalha em hertz inteiros, por isso, depois de escrever, o campo mostra
-um valor arredondado a cerca de 0,025 ppm.
-
-Se o relógio interno se afastar mais de 100 ppm de 40 MHz, o StyXmtr não
-emite, porque a frequência de emissão ficaria muito longe. Se o Pluto estiver
-preso a uma referência externa, por exemplo um GPSDO, aqui vai 0. Uma correção
-desajustaria a referência precisa, e a linha por baixo do campo indica-o. A
-correção do relógio não é o mesmo que o offset RX. O offset RX compensa
-sobretudo o desvio do LNB e só atua dentro do StyXmtr; a correção do relógio
-atua no próprio Pluto. Se usar ambos, corrija primeiro o relógio e depois
-determine de novo o offset RX.
-
-O **modo 2R2T** destina-se a um Pluto com dois canais de receção e dois de
-emissão; de fábrica está desligado. O firmware do Pluto tem de estar em `2r2t`
-(`fw_setenv mode 2r2t` e reiniciar). Com visto, *ANT RX1/RX2* e *ANT TX1/TX2*
-aparecem na barra lateral acima de Band e Mode, e o StyXmtr guarda a escolha
-para cada banda (pontos 5.5 e 7.2). Sem visto não há escolha: o Pluto recebe
-sempre em RX1 e emite em TX1, mesmo que antes estivesse escolhido RX2 ou TX2.
-A escolha guardada por banda mantém-se e volta a valer assim que marcar a
-caixa. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se por um instante.
-
 Por baixo está a **Correção pela baliza**, ligada de fábrica. O StyXmtr mede a
 baliza e compensa com ela a deriva do LNB na receção e na cascata. Se o Pluto e
 o LNB estiverem sincronizados com uma referência GPS, não precisa dela. Sem a
@@ -1908,13 +1973,6 @@ baliza como referência S9 e a baliza MM continua a funcionar. A marca aplica-se
 de imediato. Em vez de «sincronizado», o farol mostra então «Correção
 desativada», com um ponto cinzento.
 
-Segue-se a **Potência máxima**: é o que o Pluto emite a 100 % de PWR e da
-potência TX-Tune, de −35 a 0 dBm. Se estiver vazio, vale o valor da
-configuração. É o limite que a via de emissão adota ao ligar e depois mantém. Se
-o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente após uma
-alteração, nunca a meio de uma emissão. Ao lado do campo vê que valor está em
-vigor nesse momento. Uma instalação nova introduz 0 dBm. Desde a 0.7.1b10, o StyXmtr emite mais forte do que antes com a mesma potência máxima, cerca de 12 dB a 0,768 MS/s e cerca de 6 dB a 1,344 MS/s e acima. Se houver um amplificador depois do Pluto, verifique a potência antes da primeira emissão.
-
 Segue-se o **temporizador PTT**, de 0 a 15 minutos, 5 de fábrica. É o máximo
 que o StyXmtr emite seguido, seja quem for que acione o PTT: o botão, a tecla
 **^**, VOX, pedal, MIDI, a consola, rigctld ou o Tune. Depois volta à receção,
@@ -1924,46 +1982,6 @@ deixa então de vigiar o tempo de emissão e a responsabilidade é sua. Se o
 Pluto estiver ligado, o StyXmtr volta a ligar-se por breves instantes após uma
 alteração.
 
-Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
-para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por
-Wi-Fi, o Pluto fica sem amostras enquanto transmite. Cada falha destas abre um
-pequeno buraco no sinal, e o correspondente ouve-o distorcido ou entrecortado.
-No relatório de erros sobe então `tx_underflows`. Nesse caso aumente o valor,
-por exemplo para 300 ms. Mais reserva significa um pouco mais de atraso ao
-transmitir. Se estiver vazio, vale o valor da configuração. Se o Pluto estiver
-ligado, o StyXmtr volta a ligar-se brevemente após uma alteração, nunca a meio
-de uma emissão. Uma instalação nova introduz 300 ms.
-
-A **Taxa de amostragem** define a velocidade a que o Pluto amostra, para receber
-e emitir. A cascata mostra cerca de 80 % dela. Pode escolher 0,768 MS/s
-(económica), 1,344 MS/s (padrão), 2,304 MS/s (larga) e 3,072 MS/s (muito larga).
-Económica alivia um computador fraco ou uma ligação lenta ao Pluto. No QO-100 a
-cascata deixa então de mostrar o transponder inteiro, e o LO fica numa falha
-entre os faróis em vez de por baixo. Larga e muito larga mostram mais de 2 m, 70
-cm e das bandas superiores. Custam bastante mais poder de cálculo, muitas vezes
-demasiado no Raspberry Pi. Se estiver vazio, vale o valor da configuração. Uma
-instalação nova introduz 0,768 MS/s, porque esta taxa chega completa mesmo por
-uma ligação lenta. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se
-brevemente após uma alteração, nunca a meio de uma emissão. Se a ligação ao
-Pluto não aguentar a taxa escolhida, a barra inferior mostra quanto chega de
-facto. O áudio falha então e o farol não sincroniza. Nesse caso escolha uma taxa
-mais baixa. Nos nossos testes, um Pluto com adaptador de rede USB só aguentou
-até 1,344 MS/s, porque além da receção corre sempre também o fluxo de emissão.
-
-O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
-demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
-Pluto só recebe …*. O sinal emitido falha então e alarga, mesmo que a receção
-esteja limpa. Também aqui ajuda uma taxa mais baixa.
-
-Se já estiver definida a taxa mais baixa de 0,768 MS/s, não há outra menor. A
-barra de estado diz então que o computador ou a ligação não acompanha, e indica
-quanto do computador o StyXmtr usa nesse momento. Ao passar o rato por cima
-aparece também a carga de todos os programas juntos. Se o computador estiver
-carregado, feche outros programas e ponha o plano de energia em alto
-desempenho; um portátil, ligado à corrente. Caso contrário, a causa é a
-ligação: ligue o Pluto diretamente por USB ou por uma rede mais rápida. Um
-relatório de erros (capítulo 15) indica processador, memória e carga.
-
 Por baixo está **Nível sem farol**. Em 2 m, 70 cm, 23 cm e 13 cm não há farol
 que sirva de referência. Aí vale S9 = −93 dBm segundo a Recomendação R.1 da
 IARU Região 1. O StyXmtr estima o nível de entrada a partir do ganho de RF e
@@ -1971,18 +1989,6 @@ de um valor nominal do Pluto. Esse valor nominal não foi medido, e cada Pluto
 desvia-se um pouco. Se tiver um sinal de nível conhecido, ajuste aqui a
 indicação em dB: se o StyXmtr mostrar pouco demais, aumente o valor; caso
 contrário, diminua-o. A correção aplica-se de imediato, de −30 a +30 dB.
-
-Por baixo está **Calibrar a receção**. O StyXmtr mede durante cerca de meio
-minuto o ganho e o ruído de fundo face ao transponder ocupado. A parabólica
-tem de estar montada e os faróis têm de estar visíveis. O StyXmtr corta para
-isso brevemente uma ligação existente e restabelece-a depois. Nunca emite
-durante esse tempo. Com *Aplicar a medição*, o resultado vale a partir desse
-momento. Dele dependem a indicação S/N, o squelch e o limite do controlo de
-áudio. A medição regista também como o ruído desce para as margens do
-transponder, que aí é menos sensível. Assim o S/N calcula em todo o lado contra
-o ruído da frequência sintonizada, e um canal livre mostra cerca de 0 dB também
-perto da margem. Se calibrou pela última vez com uma versão anterior, calibre
-mais uma vez. A calibração só funciona com o Pluto neste PC.
 
 Mesmo em baixo está **FreeDV**. De fábrica, o RADE e o RADE V2 ficam no
 segmento DIGI do plano de banda, de 10489,580 a 10489,650 MHz. Se o VFO sair

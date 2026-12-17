@@ -1863,7 +1863,113 @@ Unter **TRX-Steuerung** steht ganz oben die **Verbindung** zum Pluto
 
 ![Einstellungen, Seite TRX-Steuerung, oben die Verbindung.](images/de/settings_trx.png)
 
-Darunter folgen **Bänder und Konverter**, je Band ein Sende- und ein
+Direkt unter der Taste **Verbinden** steht die Gruppe **Pluto**. Sie fasst
+zusammen, was StyXmtr im Gerät selbst einstellt, in dieser Reihenfolge:
+Taktkorrektur, Abtastrate, Höchstleistung, 2R2T-Modus, Empfang kalibrieren und
+Sendepuffer. Darunter steht die Gruppe **StyXmtr**. Was dort steht, wirkt nur
+in StyXmtr oder über die LO-Frequenz, die StyXmtr dem Pluto vorgibt.
+
+Die **Taktkorrektur** stellt den Referenztakt des Pluto nach. Aus diesem einen
+Takt leitet der Pluto Empfang, Senden und Abtastrate ab. Weicht sein Quarz ab,
+liegen deshalb Empfang und Senden gemeinsam daneben. Sie tragen die Korrektur in
+ppm ein, von −100 bis +100. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus
+und beim Senden 2,4 kHz. Ist der Pluto verbunden, zeigt das Feld, was gerade im
+Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Darunter steht
+derselbe Wert in Hertz. Der Pluto behält eine Korrektur, bis er stromlos ist,
+also bis Sie ihn von USB und Netzteil trennen.
+
+Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto
+verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit
+dem Haken **Beim Verbinden anwenden** schreibt StyXmtr Ihren Wert bei jedem
+Verbinden, auch 0. So gilt immer Ihr Wert, egal welches Programm vorher lief.
+Setzen Sie den Haken, während das Feld einen Wert aus dem Pluto zeigt,
+übernimmt StyXmtr genau diesen Wert. Der Pluto rechnet in ganzen Hertz. Nach
+dem Schreiben steht deshalb ein Wert im Feld, der auf etwa 0,025 ppm gerundet
+ist.
+
+Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht,
+weil die Sendefrequenz dann weit daneben läge. Hängt der Pluto an einer
+externen Referenz, etwa einem GPSDO, gehört hier 0 hin. Eine Korrektur würde
+die genaue Referenz verstimmen, und die Zeile unter dem Feld weist darauf hin.
+Die Taktkorrektur ist nicht dasselbe wie der RX-Offset. Der RX-Offset gleicht
+vor allem die Ablage des LNB aus und rechnet nur in StyXmtr, die Taktkorrektur
+wirkt im Pluto selbst. Wer beides benutzt, sollte erst den Takt korrigieren und
+dann den RX-Offset neu bestimmen.
+
+Mit der **Abtastrate** legen Sie fest, wie schnell der Pluto abtastet, für
+Empfang und Senden. Der Wasserfall zeigt rund 80 % davon. Zur Wahl stehen 0,768
+MS/s (sparsam), 1,344 MS/s (Standard), 2,304 MS/s (breit) und 3,072 MS/s (sehr
+breit). Sparsam entlastet einen schwachen Rechner oder eine langsame Verbindung
+zum Pluto. Auf QO-100 zeigt der Wasserfall dann aber nicht mehr den ganzen
+Transponder, und der LO sitzt in einer Lücke zwischen den Baken statt darunter.
+Breit und sehr breit zeigen mehr von 2 m, 70 cm und den höheren Bändern. Sie
+kosten deutlich mehr Rechenleistung, auf dem Raspberry Pi oft zu viel. Leer gilt
+der Wert aus der Konfiguration. Eine neue Installation trägt 0,768 MS/s ein,
+weil diese Rate auch über eine langsame Verbindung vollständig ankommt. Ist der
+Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie mitten in
+einer Sendung. Schafft die Verbindung zum Pluto die gewählte Rate nicht, zeigt
+die Fußzeile, wie viel davon ankommt. Dann setzt der Ton aus, und die Bake
+rastet nicht ein. Wählen Sie in diesem Fall eine kleinere Rate. Ein Pluto mit
+USB-Netzwerkadapter schaffte bei uns nur bis 1,344 MS/s, denn neben dem Empfang
+läuft immer auch der Sendestrom.
+
+Den Sendestrom misst StyXmtr genauso. Kommen beim Pluto zu wenige Sendewerte
+an, steht in der Fußzeile *Senden: Pluto bekommt nur …*. Das Sendesignal reißt
+dann und wird breit, auch wenn der Empfang sauber läuft. Auch hier hilft eine
+kleinere Rate.
+
+Steht schon die kleinste Rate von 0,768 MS/s, gibt es keine kleinere mehr. Die
+Fußzeile sagt dann, dass der Rechner oder die Verbindung nicht nachkommt, und
+nennt, wie viel vom Rechner StyXmtr gerade braucht. Fahren Sie mit der Maus
+darauf, steht dort auch die Last aller Programme zusammen. Ist der Rechner
+ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf
+Höchstleistung, einen Laptop betreiben Sie am Netz. Sonst liegt es an der
+Verbindung: Binden Sie den Pluto direkt per USB oder über ein schnelleres Netz
+an. Ein Fehlerbericht (Kapitel 15) nennt Prozessor, Arbeitsspeicher und Last.
+
+Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von PWR
+und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Sie
+ist die Grenze, die der Sendezweig beim Verbinden übernimmt und danach festhält.
+Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie
+mitten in einer Sendung. Neben dem Feld steht, welcher Wert gerade gilt. Eine
+neue Installation trägt 0 dBm ein. Seit 0.7.1b10 sendet StyXmtr bei gleicher
+Höchstleistung stärker als vorher, bei 0,768 MS/s um rund 12 dB, bei 1,344 MS/s
+und darüber um rund 6 dB. Steht eine Endstufe hinter dem Pluto, prüfen Sie die
+Leistung vor dem ersten Durchgang.
+
+Der **2R2T-Modus** ist für einen Pluto mit zwei Empfangs- und zwei
+Sendekanälen gedacht, ab Werk ist er aus. Dazu muss die Firmware des Pluto auf
+`2r2t` stehen (`fw_setenv mode 2r2t`, dann neu starten). Mit Haken stehen
+*ANT RX1/RX2* und *ANT TX1/TX2* in der Seitenleiste über Band und Mode, und
+StyXmtr merkt sich die Wahl für jedes Band (Abschnitte 5.5 und 7.2). Ohne
+Haken gibt es diese Auswahl nicht: Der Pluto empfängt immer auf RX1 und sendet
+auf TX1, auch wenn vorher RX2 oder TX2 gewählt war. Die gemerkte Wahl je Band
+bleibt erhalten und gilt wieder, sobald Sie den Haken setzen. Ist der Pluto
+verbunden, verbindet StyXmtr dafür kurz neu.
+
+Darunter steht **Empfang kalibrieren**. StyXmtr misst dabei rund eine halbe
+Minute lang Verstärkung und Rauschboden gegen den belegten Transponder. Die
+Schüssel muss dafür stehen, und die Baken müssen zu sehen sein. Eine stehende
+Verbindung trennt StyXmtr dafür kurz und baut sie danach wieder auf. Es sendet
+dabei nie. Mit *Messung übernehmen* gilt das Ergebnis ab jetzt. Davon
+hängen S/N-Anzeige, Rauschsperre und die Grenze der Tonregelung ab.
+Die Messung hält auch fest, wie das Rauschen zu den Rändern des Transponders
+hin abfällt, denn dort ist er weniger empfindlich. S/N rechnet so überall gegen
+das Rauschen an der eingestellten Frequenz, und ein freier Kanal zeigt auch am
+Rand etwa 0 dB. Haben Sie zuletzt mit einer älteren Version kalibriert,
+kalibrieren Sie einmal neu.
+Kalibrieren geht nur mit dem Pluto an diesem PC.
+
+Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
+bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim
+Senden der Vorrat aus. Jede solche Lücke reißt ein kleines Loch ins Signal, und
+die Gegenstation hört Sie verzerrt oder abgehackt. Im Fehlerbericht steigt dann
+`tx_underflows`. Erhöhen Sie den Wert in diesem Fall, zum Beispiel auf 300 ms.
+Mehr Vorrat heißt etwas mehr Verzögerung beim Senden. Leer gilt der Wert aus der
+Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung
+kurz neu, nie mitten in einer Sendung. Eine neue Installation trägt 300 ms ein.
+
+Die Gruppe StyXmtr beginnt mit **Bänder und Konverter**, je Band ein Sende- und ein
 Empfangskonverter in MHz. Ein leeres Feld heißt: kein Konverter. Bei QO-100
 steht hier der Oszillator des LNB, wie er auf dem LNB steht, meist 9750, bei
 manchen 10000 oder 10600. Leer gilt der Wert aus der Konfiguration. Ist der
@@ -1901,43 +2007,6 @@ eingerastet, und das Log nennt alten und neuen LO. Solange Sie senden, QTOC
 läuft oder eine I/Q-Aufnahme läuft, wartet StyXmtr damit. Ihr RX-Offset bleibt
 unverändert.
 
-Die **Taktkorrektur** stellt den Referenztakt des Pluto nach. Aus diesem einen
-Takt leitet der Pluto Empfang, Senden und Abtastrate ab. Weicht sein Quarz ab,
-liegen deshalb Empfang und Senden gemeinsam daneben. Sie tragen die Korrektur in
-ppm ein, von −100 bis +100. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus
-und beim Senden 2,4 kHz. Ist der Pluto verbunden, zeigt das Feld, was gerade im
-Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Darunter steht
-derselbe Wert in Hertz. Der Pluto behält eine Korrektur, bis er stromlos ist,
-also bis Sie ihn von USB und Netzteil trennen.
-
-Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto
-verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit
-dem Haken **Beim Verbinden anwenden** schreibt StyXmtr Ihren Wert bei jedem
-Verbinden, auch 0. So gilt immer Ihr Wert, egal welches Programm vorher lief.
-Setzen Sie den Haken, während das Feld einen Wert aus dem Pluto zeigt,
-übernimmt StyXmtr genau diesen Wert. Der Pluto rechnet in ganzen Hertz. Nach
-dem Schreiben steht deshalb ein Wert im Feld, der auf etwa 0,025 ppm gerundet
-ist.
-
-Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht,
-weil die Sendefrequenz dann weit daneben läge. Hängt der Pluto an einer
-externen Referenz, etwa einem GPSDO, gehört hier 0 hin. Eine Korrektur würde
-die genaue Referenz verstimmen, und die Zeile unter dem Feld weist darauf hin.
-Die Taktkorrektur ist nicht dasselbe wie der RX-Offset. Der RX-Offset gleicht
-vor allem die Ablage des LNB aus und rechnet nur in StyXmtr, die Taktkorrektur
-wirkt im Pluto selbst. Wer beides benutzt, sollte erst den Takt korrigieren und
-dann den RX-Offset neu bestimmen.
-
-Der **2R2T-Modus** ist für einen Pluto mit zwei Empfangs- und zwei
-Sendekanälen gedacht, ab Werk ist er aus. Dazu muss die Firmware des Pluto auf
-`2r2t` stehen (`fw_setenv mode 2r2t`, dann neu starten). Mit Haken stehen
-*ANT RX1/RX2* und *ANT TX1/TX2* in der Seitenleiste über Band und Mode, und
-StyXmtr merkt sich die Wahl für jedes Band (Abschnitte 5.5 und 7.2). Ohne
-Haken gibt es diese Auswahl nicht: Der Pluto empfängt immer auf RX1 und sendet
-auf TX1, auch wenn vorher RX2 oder TX2 gewählt war. Die gemerkte Wahl je Band
-bleibt erhalten und gilt wieder, sobald Sie den Haken setzen. Ist der Pluto
-verbunden, verbindet StyXmtr dafür kurz neu.
-
 Darunter steht die **Bakenkorrektur**, ab Werk an. StyXmtr misst die Bake und
 gleicht damit die Drift des LNB im Empfang und im Wasserfall aus. Hängen Pluto
 und LNB an einer GPS-Referenz, brauchen Sie das nicht. Ohne Haken kann eine
@@ -1946,16 +2015,6 @@ Empfangsfrequenz nicht mehr verschieben. Gemessen wird weiter: Baken-Sync. zeigt
 den Versatz mit dem Zusatz „Korrektur aus“, das S-Meter behält die Bake als
 S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort. Statt „eingerastet“
 steht bei der Bake dann „Korrektur deaktiviert“, mit grauem Punkt.
-
-Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von PWR
-und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Sie
-ist die Grenze, die der Sendezweig beim Verbinden übernimmt und danach festhält.
-Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie
-mitten in einer Sendung. Neben dem Feld steht, welcher Wert gerade gilt. Eine
-neue Installation trägt 0 dBm ein. Seit 0.7.1b10 sendet StyXmtr bei gleicher
-Höchstleistung stärker als vorher, bei 0,768 MS/s um rund 12 dB, bei 1,344 MS/s
-und darüber um rund 6 dB. Steht eine Endstufe hinter dem Pluto, prüfen Sie die
-Leistung vor dem ersten Durchgang.
 
 Danach kommt der **PTT-Timer**, von 0 bis 15 Minuten, ab Werk 5. So lange
 sendet StyXmtr höchstens am Stück, ganz gleich, wer die PTT drückt: der Knopf,
@@ -1966,46 +2025,6 @@ der PTT-Timer aus. StyXmtr überwacht die Sendedauer dann gar nicht mehr, die
 Verantwortung liegt bei Ihnen. Ist der Pluto verbunden, verbindet StyXmtr nach
 einer Änderung kurz neu.
 
-Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
-bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim
-Senden der Vorrat aus. Jede solche Lücke reißt ein kleines Loch ins Signal, und
-die Gegenstation hört Sie verzerrt oder abgehackt. Im Fehlerbericht steigt dann
-`tx_underflows`. Erhöhen Sie den Wert in diesem Fall, zum Beispiel auf 300 ms.
-Mehr Vorrat heißt etwas mehr Verzögerung beim Senden. Leer gilt der Wert aus der
-Konfiguration. Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung
-kurz neu, nie mitten in einer Sendung. Eine neue Installation trägt 300 ms ein.
-
-Mit der **Abtastrate** legen Sie fest, wie schnell der Pluto abtastet, für
-Empfang und Senden. Der Wasserfall zeigt rund 80 % davon. Zur Wahl stehen 0,768
-MS/s (sparsam), 1,344 MS/s (Standard), 2,304 MS/s (breit) und 3,072 MS/s (sehr
-breit). Sparsam entlastet einen schwachen Rechner oder eine langsame Verbindung
-zum Pluto. Auf QO-100 zeigt der Wasserfall dann aber nicht mehr den ganzen
-Transponder, und der LO sitzt in einer Lücke zwischen den Baken statt darunter.
-Breit und sehr breit zeigen mehr von 2 m, 70 cm und den höheren Bändern. Sie
-kosten deutlich mehr Rechenleistung, auf dem Raspberry Pi oft zu viel. Leer gilt
-der Wert aus der Konfiguration. Eine neue Installation trägt 0,768 MS/s ein,
-weil diese Rate auch über eine langsame Verbindung vollständig ankommt. Ist der
-Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie mitten in
-einer Sendung. Schafft die Verbindung zum Pluto die gewählte Rate nicht, zeigt
-die Fußzeile, wie viel davon ankommt. Dann setzt der Ton aus, und die Bake
-rastet nicht ein. Wählen Sie in diesem Fall eine kleinere Rate. Ein Pluto mit
-USB-Netzwerkadapter schaffte bei uns nur bis 1,344 MS/s, denn neben dem Empfang
-läuft immer auch der Sendestrom.
-
-Den Sendestrom misst StyXmtr genauso. Kommen beim Pluto zu wenige Sendewerte
-an, steht in der Fußzeile *Senden: Pluto bekommt nur …*. Das Sendesignal reißt
-dann und wird breit, auch wenn der Empfang sauber läuft. Auch hier hilft eine
-kleinere Rate.
-
-Steht schon die kleinste Rate von 0,768 MS/s, gibt es keine kleinere mehr. Die
-Fußzeile sagt dann, dass der Rechner oder die Verbindung nicht nachkommt, und
-nennt, wie viel vom Rechner StyXmtr gerade braucht. Fahren Sie mit der Maus
-darauf, steht dort auch die Last aller Programme zusammen. Ist der Rechner
-ausgelastet, schließen Sie andere Programme und stellen den Energieplan auf
-Höchstleistung, einen Laptop betreiben Sie am Netz. Sonst liegt es an der
-Verbindung: Binden Sie den Pluto direkt per USB oder über ein schnelleres Netz
-an. Ein Fehlerbericht (Kapitel 15) nennt Prozessor, Arbeitsspeicher und Last.
-
 Darunter steht **Pegel ohne Bake**. Auf 2 m, 70 cm, 23 cm und 13 cm fehlt die
 Bake als Bezug. Dort gilt S9 = −93 dBm nach der Empfehlung R.1 der IARU
 Region 1. Den Pegel am Eingang schätzt StyXmtr aus der HF-Verstärkung und
@@ -2013,19 +2032,6 @@ einem Nennwert des Pluto. Dieser Nennwert ist nicht nachgemessen, und jeder
 Pluto weicht etwas ab. Haben Sie ein Signal mit bekanntem Pegel, gleichen Sie
 die Anzeige hier in dB ab: Zeigt StyXmtr zu wenig, erhöhen Sie den Wert, sonst
 senken Sie ihn. Die Korrektur gilt sofort, von −30 bis +30 dB.
-
-Darunter steht **Empfang kalibrieren**. StyXmtr misst dabei rund eine halbe
-Minute lang Verstärkung und Rauschboden gegen den belegten Transponder. Die
-Schüssel muss dafür stehen, und die Baken müssen zu sehen sein. Eine stehende
-Verbindung trennt StyXmtr dafür kurz und baut sie danach wieder auf. Es sendet
-dabei nie. Mit *Messung übernehmen* gilt das Ergebnis ab jetzt. Davon
-hängen S/N-Anzeige, Rauschsperre und die Grenze der Tonregelung ab.
-Die Messung hält auch fest, wie das Rauschen zu den Rändern des Transponders
-hin abfällt, denn dort ist er weniger empfindlich. S/N rechnet so überall gegen
-das Rauschen an der eingestellten Frequenz, und ein freier Kanal zeigt auch am
-Rand etwa 0 dB. Haben Sie zuletzt mit einer älteren Version kalibriert,
-kalibrieren Sie einmal neu.
-Kalibrieren geht nur mit dem Pluto an diesem PC.
 
 Ganz unten steht **FreeDV**. Ab Werk bleiben RADE und RADE V2 im
 DIGI-Bereich des Bandplans, 10489,580 bis 10489,650 MHz. Verlässt der VFO
