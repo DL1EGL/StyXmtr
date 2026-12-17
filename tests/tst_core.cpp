@@ -23,6 +23,7 @@
 #include "core/paddle_keyer.h"
 #include "core/send_clock.h"
 #include "core/qo100.h"
+#include "core/xo_clock.h"
 #include "device/backend.h"
 #include "device/calibrate.h"
 #include "device/synth_backend.h"
@@ -1016,6 +1017,73 @@ private Q_SLOTS:
         backend.writes.clear();
         backend.setLoHz(2'400'600'000.0, true);
         QCOMPARE(backend.writes, std::vector<std::string>({freq + "=2400600000"}));
+    }
+
+    void taktkorrektur_in_ppm() {
+        using namespace core::xo;
+        QCOMPARE(nominalHz(40'000'049.0, false), 40e6);
+        QCOMPARE(nominalHz(40'000'049.0, std::nullopt), 40e6);
+        QCOMPARE(nominalHz(10'000'003.0, true), 10e6); // external 10 MHz reference
+        QCOMPARE(hzFor(1.234, 40e6), 40'000'049.0); // whole Hertz
+        QCOMPARE(hzFor(-99.999, 40e6), 39'996'000.0);
+        QVERIFY(std::abs(ppmOf(40'000'049.0, 40e6) - 1.225) < 1e-9);
+        QVERIFY(ppmAllowed(-100.0) && ppmAllowed(99.999));
+        QVERIFY(!ppmAllowed(100.001) && !ppmAllowed(std::nan("")));
+    }
+
+    void taktkorrektur_beim_verbinden() {
+        testing::MemoryBackend backend;
+        backend.debug["adi,xo-disable-use-ext-refclk-enable"] = "0";
+        backend.set(device::kPhy, "xo_correction", "", false, "40000060"); // left by another program
+        Value data = Value::map();
+        // Without the switch the Pluto keeps what is in it.
+        device::applyClockCorrection(backend, core::Config::fromDict(data));
+        QCOMPARE(backend.readAttr(device::kPhy, "xo_correction", "", false), std::string("40000060"));
+        data.set("xo_correction_write", Value::boolean(true));
+        data.set("xo_correction_ppm", Value::number(-2.5));
+        const std::string line = device::applyClockCorrection(backend, core::Config::fromDict(data));
+        QCOMPARE(backend.readAttr(device::kPhy, "xo_correction", "", false), std::string("39999900"));
+        QVERIFY2(line.find("39999900") != std::string::npos, line.c_str());
+        // 0 is written too: it removes a correction from elsewhere.
+        data.set("xo_correction_ppm", Value::number(0.0));
+        device::applyClockCorrection(backend, core::Config::fromDict(data));
+        QCOMPARE(backend.readAttr(device::kPhy, "xo_correction", "", false), std::string("40000000"));
+        // Outside the range nothing is written.
+        data.set("xo_correction_ppm", Value::number(150.0));
+        device::applyClockCorrection(backend, core::Config::fromDict(data));
+        QCOMPARE(backend.readAttr(device::kPhy, "xo_correction", "", false), std::string("40000000"));
+    }
+
+    void taktkorrektur_bei_externer_referenz() {
+        testing::MemoryBackend backend; // external reference on
+        backend.set(device::kPhy, "xo_correction", "", false, "10000000");
+        Value data = Value::map();
+        data.set("xo_correction_write", Value::boolean(true));
+        data.set("xo_correction_ppm", Value::number(1.0));
+        device::applyClockCorrection(backend, core::Config::fromDict(data));
+        QCOMPARE(backend.readAttr(device::kPhy, "xo_correction", "", false), std::string("10000010"));
+        // An external 10 MHz is no reason to refuse transmitting.
+        data.set("uri", Value::string("ip:192.168.2.1"));
+        device::TxGuard guard(backend, core::Config::fromDict(data));
+        guard.allowTransmit(10'489'620'000.0);
+    }
+
+    void falscher_takt_sperrt_das_senden() {
+        testing::MemoryBackend backend;
+        backend.debug["adi,xo-disable-use-ext-refclk-enable"] = "0";
+        backend.set(device::kPhy, "xo_correction", "", false, "25000000");
+        Value data = Value::map();
+        data.set("uri", Value::string("ip:192.168.2.1"));
+        device::TxGuard guard(backend, core::Config::fromDict(data));
+        guard.mute();
+        QVERIFY_THROWS_EXCEPTION(device::SafetyError, guard.allowTransmit(10'489'620'000.0));
+        // Not allowed means not keyed: the transmitter stays at rest.
+        QVERIFY_THROWS_EXCEPTION(device::SafetyError, guard.keyOn());
+        QVERIFY(!guard.keyed());
+        QVERIFY(guard.isMuted());
+        // 100 ppm is still a correction.
+        backend.set(device::kPhy, "xo_correction", "", false, "40004000");
+        guard.allowTransmit(10'489'620'000.0);
     }
 
     void auf_der_bake_wird_nicht_gesendet() {

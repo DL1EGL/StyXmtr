@@ -110,6 +110,14 @@ class Radio : public QObject {
     Q_PROPERTY(int txOffsetHz READ txOffsetHz WRITE setTxOffsetHz NOTIFY stationChanged)
     // Beacon correction: on by default; off for GPS-locked stations.
     Q_PROPERTY(bool beaconCorrection READ beaconCorrection WRITE setBeaconCorrection NOTIFY stationChanged)
+    // Clock correction in ppm (xo_correction): while connected and nothing is
+    // waiting to be written, the value in the Pluto, else the remembered one.
+    // Setting it writes it on the next open (a standing connection is rebuilt).
+    // xoApply writes the remembered value on every open. xoState: {known,
+    // plutoHz, plutoPpm, nominalMhz, external, pending}.
+    Q_PROPERTY(QVariant xoPpm READ xoPpm WRITE setXoPpm NOTIFY xoChanged)
+    Q_PROPERTY(bool xoApply READ xoApply WRITE setXoApply NOTIFY xoChanged)
+    Q_PROPERTY(QVariantMap xoState READ xoState NOTIFY xoChanged)
     // Maximum transmit time in minutes (0 to 10) for foot switch, MIDI and
     // console, holding and latching; 0 = none of their own, only the TX guard.
     Q_PROPERTY(int pttMaxMinutes READ pttMaxMinutes WRITE setPttMaxMinutes NOTIFY stationChanged)
@@ -323,6 +331,11 @@ public:
     static constexpr int kOffsetLimitHz = 100'000;
     bool beaconCorrection() const;
     void setBeaconCorrection(bool on);
+    QVariant xoPpm() const;
+    void setXoPpm(const QVariant& ppm);
+    bool xoApply() const;
+    void setXoApply(bool on);
+    QVariantMap xoState() const;
     bool mode2r2t() const;
     void setMode2r2t(bool on);
     int pttMaxMinutes() const;
@@ -551,6 +564,7 @@ Q_SIGNALS:
     void sampleRateHzChanged();
     void pttRelayChanged();
     void stationChanged();
+    void xoChanged();
     void radeWholeNbChanged();
     void calibrationChanged();
     void txCalibrationChanged();
@@ -705,6 +719,9 @@ private:
     double sweepRangeDb_ = 60.0;
     QVariantMap beaconView_;
     int pollCount_ = 0;
+    bool healthDue_ = false; // ask device_health on the next status poll, not only every ten seconds
+    bool xoWritePending_ = false; // an entered clock correction waits for the next open
+    double storedXoPpm() const;
 
     bool connected_ = false;
     bool busy_ = false;

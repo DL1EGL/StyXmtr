@@ -500,6 +500,21 @@ void TstApp::lnbAndCalibrationAreKept() {
 
     radio.open();
     QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    // Clock correction: the field shows what is in the Pluto, an entry is
+    // written on the reconnect it causes, too large is rejected.
+    const auto xo = [&radio](const char* key) { return radio.xoState().value(QLatin1String(key)); };
+    QTRY_VERIFY_WITH_TIMEOUT(xo("known").toBool(), 5000);
+    QCOMPARE(xo("plutoHz").toDouble(), 40'000'000.0);
+    QCOMPARE(radio.xoPpm().toDouble(), 0.0);
+    radio.setXoPpm(150.0);
+    QVERIFY(radio.errorText().contains(QStringLiteral("Taktkorrektur")));
+    QVERIFY(!xo("pending").toBool());
+    radio.setXoPpm(1.5);
+    QVERIFY(xo("pending").toBool());
+    QCOMPARE(radio.xoPpm().toDouble(), 1.5);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected() && !xo("pending").toBool() && xo("known").toBool(), 10000);
+    QCOMPARE(xo("plutoHz").toDouble(), 40'000'060.0);
+    QCOMPARE(radio.xoPpm().toDouble(), 1.5);
     radio.setCalibrationTiming(0.25, 2, {30.0, 40.0});
     radio.startCalibration();
     QVERIFY(!radio.connected()); // the measurement disconnects

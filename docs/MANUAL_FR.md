@@ -1964,6 +1964,35 @@ une courte coupure, la balise reste accrochée et le journal indique l'ancien et
 le nouveau LO. Pendant que vous émettez, que QTOC tourne ou qu'un enregistrement
 I/Q tourne, StyXmtr attend. Votre offset RX reste inchangé.
 
+La **correction de l'horloge** règle l'horloge de référence du Pluto. Le Pluto
+tire de cette seule horloge la réception, l'émission et la fréquence
+d'échantillonnage ; si son quartz s'écarte, réception et émission s'écartent
+ensemble. Vous saisissez la correction en ppm, de −100 à +100. Sur QO-100,
+1 ppm représente environ 0,74 kHz en réception et 2,4 kHz en émission. Quand le
+Pluto est connecté, le champ affiche ce qui se trouve en ce moment dans le
+Pluto, même si un autre programme l'a écrit. La ligne en dessous donne la même
+valeur en hertz. Le Pluto garde une correction jusqu'à ce qu'il soit hors
+tension, c'est-à-dire jusqu'à ce que vous le débranchiez de l'USB et de son
+alimentation.
+
+StyXmtr écrit une valeur modifiée à la prochaine connexion. Si le Pluto est
+connecté, StyXmtr se reconnecte brièvement pour cela, jamais au milieu d'une
+émission. Avec la case **Beim Verbinden anwenden** (appliquer à la connexion),
+StyXmtr écrit votre valeur à chaque connexion, 0 compris. Ainsi votre valeur
+s'applique toujours, quel que soit le programme utilisé avant. Si vous cochez
+la case pendant que le champ affiche une valeur venant du Pluto, StyXmtr
+reprend exactement cette valeur. Le Pluto compte en hertz entiers ; après
+l'écriture, le champ affiche donc une valeur arrondie à environ 0,025 ppm.
+
+Si l'horloge interne s'écarte de plus de 100 ppm de 40 MHz, StyXmtr n'émet
+pas, car la fréquence d'émission serait alors très loin. Si le Pluto est
+asservi à une référence externe, par exemple un GPSDO, il faut 0 ici. Une
+correction désaccorderait la référence précise, et la ligne sous le champ le
+signale. La correction de l'horloge n'est pas la même chose que l'offset RX.
+L'offset RX compense surtout l'écart du LNB et n'agit que dans StyXmtr ; la
+correction de l'horloge agit dans le Pluto lui-même. Si vous utilisez les deux,
+corrigez d'abord l'horloge, puis déterminez de nouveau l'offset RX.
+
 Le **mode 2R2T** est prévu pour un Pluto à deux voies de réception et deux
 voies d'émission ; il est désactivé d'usine. Le firmware du Pluto doit être en
 `2r2t` (`fw_setenv mode 2r2t`, puis redémarrer). Avec la coche, *ANT RX1/RX2*

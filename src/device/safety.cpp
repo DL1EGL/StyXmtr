@@ -7,6 +7,7 @@
 
 #include "core/bands.h"
 #include "core/qo100.h"
+#include "core/xo_clock.h"
 #include "device/mio.h"
 #include "device/usb_relay.h"
 #include "base/log.h"
@@ -349,6 +350,17 @@ void TxGuard::allowTransmit(double downlinkHz) {
         log::warning(log::kRig, warning);
     }
     const ClockEvidence clock = readClockEvidence(backend_);
+    // Only for the internal crystal: an external reference may run at another
+    // frequency, and an unreadable flag proves nothing either way.
+    if (clock.external == std::optional<bool>(false) && clock.attrs.count("xo_correction") != 0) {
+        const double ppm = core::xo::ppmOf(clock.expectedHz, core::xo::kPlutoXoHz);
+        if (!core::xo::ppmAllowed(ppm)) {
+            throw SafetyError("Senden abgelehnt: Der Referenztakt im Pluto steht auf " + fixed(clock.expectedHz, 0) +
+                              " Hz, " + fixed(ppm, 1) +
+                              " ppm neben 40 MHz. Damit läge die Sendefrequenz weit daneben, womöglich außerhalb "
+                              "des Bandes. Taktkorrektur unter Einstellungen > TRX-Steuerung prüfen.");
+        }
+    }
     if (!clock.proven()) {
         log::warning(log::kRig, "Takt: " + clock.note);
     }

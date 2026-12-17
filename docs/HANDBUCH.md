@@ -1901,6 +1901,33 @@ eingerastet, und das Log nennt alten und neuen LO. Solange Sie senden, QTOC
 läuft oder eine I/Q-Aufnahme läuft, wartet StyXmtr damit. Ihr RX-Offset bleibt
 unverändert.
 
+Die **Taktkorrektur** stellt den Referenztakt des Pluto nach. Aus diesem einen
+Takt leitet der Pluto Empfang, Senden und Abtastrate ab. Weicht sein Quarz ab,
+liegen deshalb Empfang und Senden gemeinsam daneben. Sie tragen die Korrektur in
+ppm ein, von −100 bis +100. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus
+und beim Senden 2,4 kHz. Ist der Pluto verbunden, zeigt das Feld, was gerade im
+Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Darunter steht
+derselbe Wert in Hertz. Der Pluto behält eine Korrektur, bis er stromlos ist,
+also bis Sie ihn von USB und Netzteil trennen.
+
+Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto
+verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit
+dem Haken **Beim Verbinden anwenden** schreibt StyXmtr Ihren Wert bei jedem
+Verbinden, auch 0. So gilt immer Ihr Wert, egal welches Programm vorher lief.
+Setzen Sie den Haken, während das Feld einen Wert aus dem Pluto zeigt,
+übernimmt StyXmtr genau diesen Wert. Der Pluto rechnet in ganzen Hertz. Nach
+dem Schreiben steht deshalb ein Wert im Feld, der auf etwa 0,025 ppm gerundet
+ist.
+
+Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht,
+weil die Sendefrequenz dann weit daneben läge. Hängt der Pluto an einer
+externen Referenz, etwa einem GPSDO, gehört hier 0 hin. Eine Korrektur würde
+die genaue Referenz verstimmen, und die Zeile unter dem Feld weist darauf hin.
+Die Taktkorrektur ist nicht dasselbe wie der RX-Offset. Der RX-Offset gleicht
+vor allem die Ablage des LNB aus und rechnet nur in StyXmtr, die Taktkorrektur
+wirkt im Pluto selbst. Wer beides benutzt, sollte erst den Takt korrigieren und
+dann den RX-Offset neu bestimmen.
+
 Der **2R2T-Modus** ist für einen Pluto mit zwei Empfangs- und zwei
 Sendekanälen gedacht, ab Werk ist er aus. Dazu muss die Firmware des Pluto auf
 `2r2t` stehen (`fw_setenv mode 2r2t`, dann neu starten). Mit Haken stehen

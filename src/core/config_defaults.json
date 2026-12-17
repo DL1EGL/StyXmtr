@@ -33,6 +33,8 @@
  "beacon_process": false,
  "beacon_correction": true,
  "mode_2r2t": false,
+ "xo_correction_write": false,
+ "xo_correction_ppm": 0.0,
  "rx_antenna": "",
  "tx_antenna": "",
  "filter_preset": "auto",

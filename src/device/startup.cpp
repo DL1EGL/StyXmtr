@@ -5,6 +5,7 @@
 #include <functional>
 #include <sstream>
 
+#include "core/xo_clock.h"
 #include "device/fir.h"
 #include "device/safety.h"
 #include "base/log.h"
@@ -216,6 +217,37 @@ StartupReport bringUp(Backend& backend, const core::Config& config, bool withFir
     }
     log::info(log::kRig, report.summary());
     return report;
+}
+
+std::string applyClockCorrection(Backend& backend, const core::Config& config) {
+    const ClockEvidence clock = readClockEvidence(backend);
+    if (clock.attrs.find("xo_correction") == clock.attrs.end()) {
+        return "Referenztakt: xo_correction nicht lesbar, keine Taktkorrektur";
+    }
+    const double nominal = core::xo::nominalHz(clock.expectedHz, clock.external);
+    const auto describe = [&](double hz) {
+        return numtext::fixed(hz, 0) + " Hz (" + numtext::fixed(core::xo::ppmOf(hz, nominal), 3) + " ppm gegen " +
+               numtext::fixed(nominal / 1e6, 0) + " MHz)";
+    };
+    if (!config.flag("xo_correction_write")) {
+        return "Referenztakt: " + describe(clock.expectedHz) + ", unverändert";
+    }
+    const double ppm = config.number("xo_correction_ppm");
+    if (!core::xo::ppmAllowed(ppm)) {
+        return "Referenztakt: Taktkorrektur " + numtext::fixed(ppm, 3) + " ppm liegt nicht zwischen -100 und +100, " +
+               "nicht geschrieben; es bleibt " + describe(clock.expectedHz);
+    }
+    const double wanted = core::xo::hzFor(ppm, nominal);
+    if (std::abs(wanted - clock.expectedHz) < 0.5) {
+        return "Referenztakt: " + describe(wanted) + ", war schon so";
+    }
+    try {
+        backend.writeAttr(kPhy, "xo_correction", numtext::fixed(wanted, 0));
+        const double now = numtext::parseDouble(trim(backend.readAttr(kPhy, "xo_correction")));
+        return "Referenztakt: " + describe(clock.expectedHz) + " -> " + describe(now);
+    } catch (const std::exception& error) {
+        return std::string("Referenztakt: Taktkorrektur nicht geschrieben: ") + error.what();
+    }
 }
 
 } // namespace styxmtr::device

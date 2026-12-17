@@ -33,4 +33,10 @@ struct StartupReport {
 
 StartupReport bringUp(Backend& backend, const core::Config& config, bool withFir = true);
 
+// The clock correction (Settings > TRX control): with xo_correction_write it
+// writes xo_correction_ppm into the Pluto, before LOs and sample rate are set,
+// so they are computed with the corrected clock. Without it the Pluto keeps
+// what is in it, possibly from another program. Returns the line for the log.
+std::string applyClockCorrection(Backend& backend, const core::Config& config);
+
 } // namespace styxmtr::device

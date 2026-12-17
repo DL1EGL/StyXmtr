@@ -346,6 +346,8 @@ void PlutoRig::open() {
                                             "', jetzt '" + item.wanted + "'");
             }
         }
+        // Before rate and LOs: the driver derives both from the reference clock.
+        log::info(log::kRig, device::applyClockCorrection(*backend_, config_));
         // Ask first, then build: the device snaps to its own steps.
         const double wanted = config_.number("rx_sample_rate_hz");
         try {
@@ -1986,6 +1988,13 @@ Value PlutoRig::deviceHealth() {
             health.set("external_reference", Value::boolean(*external));
         }
     } catch (const device::DeviceError&) {
+    }
+    try {
+        // The clock correction in the Pluto, whoever wrote it (Settings > TRX control).
+        std::string raw = backend_->readAttr(device::kPhy, "xo_correction");
+        raw.erase(raw.find_last_not_of(" \t\r\n") + 1);
+        health.set("xo_correction_hz", Value::number(numtext::parseDouble(raw)));
+    } catch (const std::exception&) {
     }
     return health;
 }

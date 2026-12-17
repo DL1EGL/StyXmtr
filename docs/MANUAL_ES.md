@@ -1899,6 +1899,34 @@ corte breve, la baliza sigue enganchada y el registro indica el LO antiguo y el
 nuevo. Mientras transmite, mientras corre QTOC o una grabación I/Q, StyXmtr
 espera. Su offset RX no cambia.
 
+La **corrección del reloj** ajusta el reloj de referencia del Pluto. De este
+único reloj el Pluto deriva la recepción, la transmisión y la frecuencia de
+muestreo; si su cristal se desvía, recepción y transmisión se desvían juntas.
+Usted introduce la corrección en ppm, de −100 a +100. En QO-100, 1 ppm supone
+unos 0,74 kHz en recepción y 2,4 kHz en transmisión. Con el Pluto conectado, el
+campo muestra lo que hay ahora en el Pluto, aunque lo haya escrito otro
+programa. La línea de debajo muestra el mismo valor en hercios. El Pluto
+conserva una corrección hasta que se queda sin corriente, es decir, hasta que
+usted lo desconecta del USB y de la fuente de alimentación.
+
+StyXmtr escribe un valor cambiado en la próxima conexión. Si el Pluto está
+conectado, StyXmtr se reconecta brevemente para ello, nunca en mitad de una
+transmisión. Con la casilla **Beim Verbinden anwenden** (aplicar al conectar),
+StyXmtr escribe su valor en cada conexión, también 0. Así siempre vale su
+valor, sea cual sea el programa que se usó antes. Si marca la casilla mientras
+el campo muestra un valor del Pluto, StyXmtr adopta exactamente ese valor. El
+Pluto trabaja en hercios enteros; por eso, después de escribir, el campo
+muestra un valor redondeado a unos 0,025 ppm.
+
+Si el reloj interno se aparta más de 100 ppm de 40 MHz, StyXmtr no transmite,
+porque la frecuencia de transmisión quedaría muy lejos. Si el Pluto está
+enganchado a una referencia externa, por ejemplo un GPSDO, aquí va 0. Una
+corrección desajustaría la referencia precisa, y la línea bajo el campo lo
+indica. La corrección del reloj no es lo mismo que el offset RX. El offset RX
+compensa sobre todo el desvío del LNB y solo actúa dentro de StyXmtr; la
+corrección del reloj actúa en el propio Pluto. Si usa ambos, corrija primero
+el reloj y determine después de nuevo el offset RX.
+
 El **modo 2R2T** está pensado para un Pluto con dos canales de recepción y
 dos de transmisión; de fábrica está desactivado. El firmware del Pluto tiene
 que estar en `2r2t` (`fw_setenv mode 2r2t` y reiniciar). Con la marca,

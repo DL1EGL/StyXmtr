@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Taktkorrektur unter TRX-Steuerung
+
+- **Was**: Unter der Offset-Kompensation steht der neue Block „Taktkorrektur“: ein Zahlenfeld in ppm (120 breit, rechtsbündig wie die Offsets, −100 bis +100, drei Nachkommastellen), daneben „ppm“ in `dim` und der Haken „Beim Verbinden anwenden“. Darunter eine Zustandszeile in 12 px, `dim`: „im Pluto: … Hz, … ppm gegen … MHz“, mit Zusatz „bleibt, bis der Pluto stromlos ist“. In `warn` steht sie, solange ein Wert auf das Schreiben wartet, der interne Takt mehr als 100 ppm daneben liegt (Senden gesperrt) oder eine externe Referenz korrigiert ist. Nur vorhandene Bausteine (TextField, CheckBox, HintRow, Label), keine neuen Tokens. DESIGN.md (TextField, Lage des 2R2T-Modus bei ComboBox), die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Der Pluto behält eine Taktkorrektur, die ein anderes Programm geschrieben hat, bis er stromlos ist. StyXmtr soll sie anzeigen, ändern und auf Wunsch bei jedem Verbinden selbst schreiben.
+
 ## 17.12.2026: Feintuning-Fenster folgt dem Seitenband
 
 - **Was**: In USB und USB-D zeigt das Feintuning-Fenster 500 Hz unter dem Träger bis 1500 Hz darüber, in LSB und LSB-D das Spiegelbild. Der Träger steht damit nahe am Rand, den Rest füllt der Durchlassbereich. Oben links steht dann „−0,50 … +1,50 kHz“ statt „±1,50 kHz“. Ein Klick stimmt auf die Stelle unter dem Mauszeiger ab. CW (±0,25 kHz), AM und N-FM (±3,25 kHz) und RADE (±1,5 kHz) bleiben, WFM hat weiter kein Feintuning-Fenster. DESIGN.md K11d, die sechs Handbücher.

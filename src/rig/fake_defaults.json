@@ -89,7 +89,8 @@
    "value": {
     "rf_temp_c": 27.2,
     "fpga_temp_c": 47.5,
-    "external_reference": true
+    "external_reference": true,
+    "xo_correction_hz": 40000000.0
    },
    "blobs": []
   },

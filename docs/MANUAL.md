@@ -1848,6 +1848,33 @@ the LO anew, once. You hear a short gap, the beacon stays locked, and the log
 names the old and the new LO. While you transmit, while QTOC runs or while an
 I/Q recording runs, StyXmtr waits. Your RX offset stays as it is.
 
+The **clock correction** adjusts the Pluto's reference clock. The Pluto derives
+reception, transmission and sample rate from this one clock, so if its crystal
+is off, reception and transmission are off together. You enter the correction
+in ppm, from −100 to +100. On QO-100, 1 ppm amounts to about 0.74 kHz in
+reception and 2.4 kHz in transmission. While the Pluto is connected, the field
+shows what is in the Pluto right now, even if another program wrote it. The
+line below shows the same value in hertz. The Pluto keeps a correction until it
+loses power, that is, until you disconnect it from USB and its power supply.
+
+StyXmtr writes a changed value at the next connection. If the Pluto is
+connected, StyXmtr reconnects briefly for it, never in the middle of a
+transmission. With the check box **Beim Verbinden anwenden** (apply when
+connecting), StyXmtr writes your value at every connection, 0 included. That
+way your value always applies, whatever program ran before. If you tick the box
+while the field shows a value from the Pluto, StyXmtr takes over exactly that
+value. The Pluto works in whole hertz, so after writing, the field shows a
+value rounded to about 0.025 ppm.
+
+If the internal clock is more than 100 ppm away from 40 MHz, StyXmtr does not
+transmit, because the transmit frequency would then be far off. If the Pluto is
+locked to an external reference such as a GPSDO, 0 belongs here. A correction
+would detune the accurate reference, and the line below the field points that
+out. The clock correction is not the same as the RX offset. The RX offset
+mainly compensates the LNB offset and only works inside StyXmtr; the clock
+correction works in the Pluto itself. If you use both, correct the clock first
+and then determine the RX offset again.
+
 **2R2T mode** is meant for a Pluto with two receive and two transmit
 channels and is off by default. The Pluto's firmware has to be set to `2r2t`
 (`fw_setenv mode 2r2t`, then reboot). Ticked, *ANT RX1/RX2* and *ANT TX1/TX2*

@@ -1862,6 +1862,33 @@ farol continua sincronizado e o registo indica o LO antigo e o novo. Enquanto
 emite, enquanto corre o QTOC ou uma gravação I/Q, o StyXmtr espera. O seu offset
 RX fica como está.
 
+A **correção do relógio** ajusta o relógio de referência do Pluto. Deste único
+relógio o Pluto deriva a receção, a emissão e a taxa de amostragem; se o seu
+cristal se desviar, receção e emissão desviam-se em conjunto. Introduz a
+correção em ppm, de −100 a +100. No QO-100, 1 ppm corresponde a cerca de
+0,74 kHz na receção e 2,4 kHz na emissão. Com o Pluto ligado, o campo mostra o
+que está agora no Pluto, mesmo que outro programa o tenha escrito. A linha por
+baixo mostra o mesmo valor em hertz. O Pluto mantém uma correção até ficar sem
+corrente, ou seja, até o desligar do USB e da fonte de alimentação.
+
+O StyXmtr escreve um valor alterado na próxima ligação. Se o Pluto estiver
+ligado, o StyXmtr volta a ligar-se brevemente para isso, nunca a meio de uma
+emissão. Com a caixa **Beim Verbinden anwenden** (aplicar ao ligar), o StyXmtr
+escreve o seu valor em cada ligação, incluindo 0. Assim vale sempre o seu
+valor, seja qual for o programa usado antes. Se marcar a caixa enquanto o
+campo mostra um valor vindo do Pluto, o StyXmtr adota exatamente esse valor. O
+Pluto trabalha em hertz inteiros, por isso, depois de escrever, o campo mostra
+um valor arredondado a cerca de 0,025 ppm.
+
+Se o relógio interno se afastar mais de 100 ppm de 40 MHz, o StyXmtr não
+emite, porque a frequência de emissão ficaria muito longe. Se o Pluto estiver
+preso a uma referência externa, por exemplo um GPSDO, aqui vai 0. Uma correção
+desajustaria a referência precisa, e a linha por baixo do campo indica-o. A
+correção do relógio não é o mesmo que o offset RX. O offset RX compensa
+sobretudo o desvio do LNB e só atua dentro do StyXmtr; a correção do relógio
+atua no próprio Pluto. Se usar ambos, corrija primeiro o relógio e depois
+determine de novo o offset RX.
+
 O **modo 2R2T** destina-se a um Pluto com dois canais de receção e dois de
 emissão; de fábrica está desligado. O firmware do Pluto tem de estar em `2r2t`
 (`fw_setenv mode 2r2t` e reiniciar). Com visto, *ANT RX1/RX2* e *ANT TX1/TX2*

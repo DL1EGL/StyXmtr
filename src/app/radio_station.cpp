@@ -29,6 +29,8 @@
 #include <utility>
 
 #include "core/config.h"
+#include "core/numtext.h"
+#include "core/xo_clock.h"
 #include "device/calibrate.h"
 #include "device/iio_backend.h"
 #include "device/safety.h"
@@ -226,6 +228,88 @@ void Radio::setBeaconCorrection(bool on) {
     }
 }
 
+// -- Clock correction -------------------------------------------------------------
+// The Pluto keeps a written xo_correction until it loses power, whichever
+// program wrote it. The field therefore shows what is in the Pluto, so that a
+// correction from elsewhere is seen and can be changed. What the operator
+// enters is written on the next open; with xoApply on every open.
+
+double Radio::storedXoPpm() const {
+    bool ok = false;
+    const double ppm = QSettings().value(QStringLiteral("station/xo_ppm"), 0.0).toDouble(&ok);
+    return ok && core::xo::ppmAllowed(ppm) ? ppm : 0.0;
+}
+
+bool Radio::xoApply() const {
+    return QSettings().value(QStringLiteral("station/xo_apply"), false).toBool();
+}
+
+QVariantMap Radio::xoState() const {
+    QVariantMap state;
+    state.insert(QStringLiteral("pending"), xoWritePending_);
+    bool ok = false;
+    const double hz = health_.value(QStringLiteral("xo_correction_hz")).toDouble(&ok);
+    const bool known = connected_ && ok && hz > 0.0;
+    state.insert(QStringLiteral("known"), known);
+    std::optional<bool> external;
+    if (health_.contains(QStringLiteral("external_reference"))) {
+        external = health_.value(QStringLiteral("external_reference")).toBool();
+        state.insert(QStringLiteral("external"), *external);
+    }
+    if (known) {
+        const double nominal = core::xo::nominalHz(hz, external);
+        state.insert(QStringLiteral("plutoHz"), hz);
+        // As the field shows it: otherwise 40000060 Hz reads as 1.49999999999 ppm.
+        state.insert(QStringLiteral("plutoPpm"), std::round(core::xo::ppmOf(hz, nominal) * 1000.0) / 1000.0);
+        state.insert(QStringLiteral("nominalMhz"), nominal / 1e6);
+    }
+    return state;
+}
+
+QVariant Radio::xoPpm() const {
+    const QVariantMap state = xoState();
+    if (state.value(QStringLiteral("known")).toBool() && !xoWritePending_ && !xoApply()) {
+        return state.value(QStringLiteral("plutoPpm"));
+    }
+    return storedXoPpm();
+}
+
+void Radio::setXoPpm(const QVariant& ppmIn) {
+    bool ok = false;
+    const QString raw = ppmIn.toString().trimmed();
+    double ppm = raw.isEmpty() ? 0.0 : ppmIn.toDouble(&ok);
+    if (!raw.isEmpty() && (!ok || !core::xo::ppmAllowed(ppm))) {
+        setError(QStringLiteral("Taktkorrektur %1 ppm liegt nicht zwischen -100 und +100 ppm.").arg(raw));
+        Q_EMIT xoChanged(); // the field shows the value before again
+        return;
+    }
+    ppm = std::round(ppm * 1000.0) / 1000.0;
+    if (std::abs(ppm - xoPpm().toDouble()) < 0.0005) {
+        return; // left the field without a change
+    }
+    QSettings().setValue(QStringLiteral("station/xo_ppm"), ppm);
+    xoWritePending_ = true;
+    log::info(kLog, "Taktkorrektur " + numtext::fixed(ppm, 3) + " ppm, wird beim Verbinden geschrieben");
+    Q_EMIT xoChanged();
+    reconnectForSettings();
+}
+
+void Radio::setXoApply(bool on) {
+    if (on == xoApply()) {
+        return;
+    }
+    if (on) {
+        // What the field shows is what gets applied: also a value from the Pluto.
+        const double shown = xoPpm().toDouble();
+        if (std::abs(shown - storedXoPpm()) >= 0.0005) {
+            QSettings().setValue(QStringLiteral("station/xo_ppm"), std::round(shown * 1000.0) / 1000.0);
+        }
+    }
+    QSettings().setValue(QStringLiteral("station/xo_apply"), on);
+    log::info(kLog, on ? "Taktkorrektur beim Verbinden: an" : "Taktkorrektur beim Verbinden: aus");
+    Q_EMIT xoChanged();
+}
+
 // -- PTT timer -----------------------------------------------------------------
 // One limit for every transmission, whoever keys: the rig's TX guard ends it
 // (ptt_timer_s instead of watchdog_s), foot switch, MIDI and console release
@@ -295,6 +379,8 @@ void Radio::applyStation(Value& config) const {
     config.set("tx_offset_hz", Value::number(txOffsetOn() ? txOffsetHz() : 0));
     config.set("beacon_correction", Value::boolean(beaconCorrection()));
     config.set("mode_2r2t", Value::boolean(mode2r2t()));
+    config.set("xo_correction_write", Value::boolean(xoApply() || xoWritePending_));
+    config.set("xo_correction_ppm", Value::number(storedXoPpm()));
     config.set("ptt_timer_s", Value::number(pttMaxMinutes() * 60)); // 0 = off (TxGuard::watch)
     // Antenna per band ("qo100:1,2m:2"), remembered when switching during receive.
     config.set("rx_antenna",

@@ -887,7 +887,8 @@
     "device_health": {
       "external_reference": "bool",
       "fpga_temp_c": "float",
-      "rf_temp_c": "float"
+      "rf_temp_c": "float",
+      "xo_correction_hz": "float"
     },
     "multimedia_beacon": {
       "active": "bool",

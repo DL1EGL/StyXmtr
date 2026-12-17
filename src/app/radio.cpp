@@ -1263,6 +1263,11 @@ void Radio::opened(const QString& error) {
         return;
     }
     connected_ = true;
+    // The clock correction is in the Pluto now; its values from before are stale.
+    xoWritePending_ = false;
+    health_.clear();
+    healthDue_ = true;
+    Q_EMIT xoChanged();
     try {
         describe_ = textOf(client_->get("describe"));
     } catch (const std::exception&) {
@@ -1345,6 +1350,7 @@ void Radio::close() {
     if (connected_) {
         connected_ = false;
         Q_EMIT connectedChanged();
+        Q_EMIT xoChanged(); // the field shows the remembered value again
     }
 }
 
@@ -2082,12 +2088,14 @@ void Radio::poll() {
             }
             status.insert(QStringLiteral("sweeps_lost"), QVariant::fromValue<qlonglong>(sweepsLost_.load()));
             // The temperatures change slowly: about every ten seconds.
-            if (pollCount_ % 50 == 0) {
+            if (healthDue_ || pollCount_ % 50 == 0) {
+                healthDue_ = false;
                 try {
                     health_ = toVariant(client_->call("device_health")).toMap();
                 } catch (const std::exception&) {
                     health_.clear(); // an older service does not know the query
                 }
+                Q_EMIT xoChanged();
             }
             status.insert(QStringLiteral("health"), health_);
             reportLosses(status);

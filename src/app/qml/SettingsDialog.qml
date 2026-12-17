@@ -1165,6 +1165,76 @@ ApplicationWindow {
                         }
                     }
 
+                    // Clock correction: the Pluto's reference clock in ppm. While
+                    // connected the field shows what is in the Pluto, also when
+                    // another program wrote it; entered values are written on the
+                    // next open, with the check box on every open.
+                    Label { text: qsTr("Taktkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    HintRow {
+                        objectName: "xoRow"
+                        hint: qsTr("Korrigiert den Referenztakt des Pluto, aus dem Empfang, Senden und Abtastrate abgeleitet sind. Erlaubt sind −100 bis +100 ppm. Auf QO-100 macht 1 ppm im Empfang rund 0,74 kHz aus, beim Senden 2,4 kHz. Bei bestehender Verbindung zeigt das Feld, was im Pluto steht, auch wenn ein anderes Programm es geschrieben hat. Der Pluto behält eine Korrektur, bis er stromlos ist. Einen geänderten Wert schreibt StyXmtr beim nächsten Verbinden. Ist der Pluto verbunden, verbindet StyXmtr dafür kurz neu, nie mitten in einer Sendung. Mit Haken schreibt StyXmtr den Wert bei jedem Verbinden, auch 0. Der Pluto rechnet in ganzen Hertz, deshalb steht danach ein auf etwa 0,025 ppm gerundeter Wert im Feld. Liegt der interne Takt mehr als 100 ppm neben 40 MHz, sendet StyXmtr nicht. Hängt der Pluto an einer GPS-Referenz, gehört hier 0 hin. Die Taktkorrektur ist nicht dasselbe wie der RX-Offset: Ein Taktfehler verschiebt Empfang und Senden gemeinsam, der RX-Offset gleicht vor allem die Ablage des LNB aus.")
+                        ColumnLayout {
+                            id: xoRow
+                            spacing: 4
+                            readonly property var xo: dialog.radio.xoState || ({})
+                            readonly property real plutoPpm: xo.plutoPpm !== undefined ? xo.plutoPpm : 0
+                            readonly property bool corrected: !!xo.known && Math.abs(plutoPpm) >= 0.0125
+                            readonly property bool outside: !!xo.known && xo.external === false && Math.abs(plutoPpm) > 100
+                            readonly property bool externalCorrected: corrected && xo.external === true
+                            function ppmText(v) {
+                                return v === undefined || v === null ? "" : (v > 0 ? "+" : "") + Theme.num(v, 3)
+                            }
+                            RowLayout {
+                                spacing: 8
+                                TextField {
+                                    objectName: "xoPpmField"
+                                    implicitWidth: 120
+                                    horizontalAlignment: Text.AlignRight
+                                    placeholderText: "0"
+                                    text: xoRow.ppmText(dialog.radio.xoPpm)
+                                    validator: RegularExpressionValidator { regularExpression: /^$|^[+\-−]?\d{1,3}([.,]\d{0,3})?$/ }
+                                    onEditingFinished: {
+                                        const raw = text.trim().replace("−", "-").replace("+", "").replace(",", ".")
+                                        dialog.radio.xoPpm = raw === "" || raw === "-" ? "" : Number(raw)
+                                        text = Qt.binding(() => xoRow.ppmText(dialog.radio.xoPpm))
+                                    }
+                                }
+                                Label { text: "ppm"; color: Theme.dim }
+                                CheckBox {
+                                    objectName: "xoApply"
+                                    text: qsTr("Beim Verbinden anwenden")
+                                    checked: dialog.radio.xoApply
+                                    onToggled: dialog.radio.xoApply = checked
+                                }
+                            }
+                            Label {
+                                objectName: "xoStateText"
+                                visible: text !== ""
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 12
+                                color: xoRow.xo.pending || xoRow.outside || xoRow.externalCorrected ? Theme.warn : Theme.dim
+                                text: {
+                                    if (xoRow.xo.pending)
+                                        return qsTr("wird beim nächsten Verbinden geschrieben")
+                                    if (!xoRow.xo.known)
+                                        return ""
+                                    let line = qsTr("im Pluto: %1 Hz, %2 ppm gegen %3 MHz")
+                                        .arg(Theme.num(xoRow.xo.plutoHz, 0))
+                                        .arg(xoRow.ppmText(xoRow.plutoPpm))
+                                        .arg(Theme.num(xoRow.xo.nominalMhz, 0))
+                                    if (xoRow.outside)
+                                        line += " · " + qsTr("mehr als 100 ppm daneben, Senden gesperrt")
+                                    else if (xoRow.externalCorrected)
+                                        line += " · " + qsTr("externe Referenz: die Korrektur verstimmt sie")
+                                    else if (xoRow.corrected && !dialog.radio.xoApply)
+                                        line += " · " + qsTr("bleibt, bis der Pluto stromlos ist")
+                                    return line
+                                }
+                            }
+                        }
+                    }
+
                     // 2R2T mode: only with it is there an antenna selection in the
                     // sidebar. Off by default, then RX1 and TX1.
                     Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
