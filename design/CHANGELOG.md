@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Feintuning-Fenster in SSB mit 250 Hz Rand
+
+- **Was**: In USB und USB-D reicht das Feintuning-Fenster jetzt von 250 Hz unter dem Träger bis 1750 Hz darüber (vorher 500 bis 1500 Hz), in LSB und LSB-D spiegelbildlich. Oben links steht „−0,25 … +1,75 kHz“. Die Breite bleibt 2 kHz. DESIGN.md K11d, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Unter dem Träger reicht ein schmaler Rand, die gewonnenen 250 Hz gehören auf die Seite des Durchlassbereichs.
+
 ## 17.12.2026: TRX-Steuerung in zwei Gruppen, linke Spalte bleibt in ihrer Breite
 
 - **Was**: Die Seite TRX-Steuerung hat unter der Verbindung zwei Gruppen mit Überschrift in 13 px fett (wie der Seitentitel, topPadding 16). „Pluto“ fasst zusammen, was StyXmtr im Gerät selbst einstellt: Taktkorrektur, Abtastrate, Höchstleistung, 2R2T-Modus, Empfang kalibrieren, Sendepuffer. „StyXmtr“ enthält den Rest in der bisherigen Reihenfolge. Außerdem bleibt die linke Spalte jeder HintRow in ihren 380 px: Die Zustandszeile der Taktkorrektur bricht um, die Adressfelder der Verbindung sind 267 statt 375 breit, und unter Schnittstellen füllen Adresse und Schlüssel nur den Rest der Spalte. Keine neuen Tokens. DESIGN.md (Schriftgrößen, Einstellungsseiten), die sechs Handbücher.

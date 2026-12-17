@@ -2057,14 +2057,14 @@ void TstApp::mainWindowFineTuneView() {
     QCOMPARE(trace->property("split").toDouble(), 0.5);
     QVERIFY(waterfall->spectrumFraction() != 0.5);
     // Section by mode, in Hz from the carrier (requested by the author, 17 Dec 2026):
-    // USB -500 … +1500, LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.
+    // USB -250 … +1750, LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.
     const QString mode = radio.mode();
     const auto sectionOf = [](const QString& m) -> std::pair<double, double> {
         if (m == QLatin1String("USB") || m == QLatin1String("USB-D")) {
-            return {-500.0, 1500.0};
+            return {-250.0, 1750.0};
         }
         if (m == QLatin1String("LSB") || m == QLatin1String("LSB-D")) {
-            return {-1500.0, 500.0};
+            return {-1750.0, 250.0};
         }
         if (m.startsWith(QLatin1String("CW"))) {
             return {-250.0, 250.0};

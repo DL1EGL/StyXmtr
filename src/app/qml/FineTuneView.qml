@@ -20,15 +20,16 @@ Rectangle {
     property bool active: false
     readonly property bool usable: radio.connected && radio.mode !== "WFM"
     // The section around the VFO per mode, in Hz from the carrier: USB and USB-D
-    // 500 Hz below to 1500 Hz above, LSB and LSB-D the mirror image (requested by the
-    // author, 17 Dec 2026; before ±1.5 kHz), CW ±0.25 kHz, AM and FM ±3.25 kHz, the
+    // 250 Hz below to 1750 Hz above, LSB and LSB-D the mirror image (requested by the
+    // author, 17 Dec 2026; before ±1.5 kHz, the same day 500 below to 1500 above),
+    // CW ±0.25 kHz, AM and FM ±3.25 kHz, the
     // others (RADE) ±1.5 kHz.
     readonly property var section: {
         const mode = radio.mode || ""
         if (mode === "USB" || mode === "USB-D")
-            return [-500, 1500]
+            return [-250, 1750]
         if (mode === "LSB" || mode === "LSB-D")
-            return [-1500, 500]
+            return [-1750, 250]
         if (mode.startsWith("CW"))
             return [-250, 250]
         if (mode === "AM" || mode === "FM" || mode === "NFM")
@@ -138,7 +139,7 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: 4
         objectName: "fineTuneSpan"
-        // "±1,50 kHz" around the carrier, "−0,50 … +1,50 kHz" when it is off centre.
+        // "±1,50 kHz" around the carrier, "−0,25 … +1,75 kHz" when it is off centre.
         text: root.lowHz === -root.highHz
               ? "±" + Theme.num(root.highHz / 1000, 2) + " kHz"
               : "\u2212" + Theme.num(-root.lowHz / 1000, 2) + " \u2026 +" + Theme.num(root.highHz / 1000, 2) + " kHz"
