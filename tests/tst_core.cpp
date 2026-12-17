@@ -8,6 +8,8 @@
 
 #include <clocale>
 #include <cmath>
+#include <complex>
+#include <cstdint>
 #include <cstdio>
 #include <atomic>
 #include <memory>
@@ -91,20 +93,40 @@ public:
         if (debug["loopback"] != "1") {
             return device::Samples(4096);
         }
-        // Blocks queued before the loopback: antenna noise, neither tone nor silence.
+        // Blocks queued before the loopback: the antenna, noise of staleLevel.
         if (readsSinceLoopback++ < staleBlocks || rateWrites < muddledUntilRateWrites) {
-            return device::Samples(4096, {0.016f, 0.0f}); // about -36 dBFS
+            return noise(staleLevel);
         }
         const bool swapped = rateWrites < healAfter_;
         const int slot = swapped ? 1 - rxPort_ : rxPort_;
         const double scale =
             numtext::parseDouble(attrs[key(device::kTxDev, "scale", "altvoltage" + std::to_string(4 * slot), true)]);
-        return device::Samples(4096, {static_cast<float>(scale), 0.0f});
+        return tone(scale, 8);
+    }
+    // A tone at rate/divisor, as the DDS sends it.
+    static device::Samples tone(double level, int divisor) {
+        device::Samples out(4096);
+        for (std::size_t n = 0; n < out.size(); ++n) {
+            const double turn = 2.0 * 3.14159265358979 * double(n) / divisor;
+            out[n] = std::polar(static_cast<float>(level), static_cast<float>(turn));
+        }
+        return out;
+    }
+    // Noise of the given rms level, with a fixed seed.
+    static device::Samples noise(double level) {
+        device::Samples out(4096);
+        std::uint32_t state = 12345;
+        for (auto& v : out) {
+            state = state * 1664525u + 1013904223u;
+            v = std::polar(static_cast<float>(level), static_cast<float>(double(state) / 4294967296.0 * 6.283185307));
+        }
+        return out;
     }
     int rateWrites = 0;
     int readsSinceLoopback = 0;
     int staleBlocks = 0;
     int muddledUntilRateWrites = 0;
+    double staleLevel = 0.016; // about -36 dBFS, .141 on 16.12.2026
 
 private:
     int healAfter_;
@@ -861,6 +883,28 @@ private Q_SLOTS:
             QCOMPARE(int(result.outcome), int(Outcome::Repaired));
             QCOMPARE(result.attempts, 2);
             QVERIFY2(result.blocks.find("-36") != std::string::npos, result.blocks.c_str());
+        }
+        {
+            // A strong antenna under slow AGC (DL2MDQ and another tester with b84,
+            // 17.12.2026): the stale blocks lie above -30 dBFS. Two of them in a
+            // row must not count as the test tone, or a swapped TX1 passes as right.
+            SwappedSlots backend(1);
+            backend.staleBlocks = 3;
+            backend.staleLevel = 0.15; // about -16 dBFS
+            const auto result = backend.checkTxSlot(rate);
+            QCOMPARE(int(result.outcome), int(Outcome::Repaired));
+            QCOMPARE(result.attempts, 2);
+            QVERIFY2(result.blocks.find("-16*") != std::string::npos, result.blocks.c_str());
+        }
+        {
+            // What counts as the test tone: loud, pure and at rate/8.
+            QVERIFY(device::lookAtLoopback(SwappedSlots::tone(0.5, 8)).isTone);
+            QVERIFY(device::lookAtLoopback(SwappedSlots::tone(0.5, -8)).isTone); // the other sideband
+            QVERIFY(!device::lookAtLoopback(SwappedSlots::tone(0.5, 4)).isTone);
+            QVERIFY(!device::lookAtLoopback(SwappedSlots::tone(0.01, 8)).isTone);
+            QVERIFY(!device::lookAtLoopback(SwappedSlots::noise(0.3)).isTone);
+            QVERIFY(!device::lookAtLoopback(device::Samples(4096, {0.3f, 0.0f})).isTone); // DC
+            QVERIFY(device::lookAtLoopback(device::Samples(4096)).dbfs < -80.0);
         }
         {
             // No verdict at all on the first attempt: the rate is written again anyway.

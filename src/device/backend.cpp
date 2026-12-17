@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <sstream>
 
@@ -170,6 +171,29 @@ std::string slotName(int port) {
 }
 } // namespace
 
+LoopbackBlock lookAtLoopback(const Samples& block) {
+    LoopbackBlock look;
+    double power = 0.0;
+    std::complex<double> lag1{0.0, 0.0};
+    for (std::size_t n = 0; n < block.size(); ++n) {
+        const std::complex<double> v(block[n].real(), block[n].imag());
+        power += std::norm(v);
+        if (n > 0) {
+            const std::complex<double> before(block[n - 1].real(), block[n - 1].imag());
+            lag1 += v * std::conj(before);
+        }
+    }
+    look.dbfs = 10.0 * std::log10((block.empty() ? 0.0 : power / double(block.size())) + 1e-30);
+    // A pure tone turns by the same angle from sample to sample: |lag1| is then
+    // almost the whole power, and the angle is 2*pi/8 for a tone at rate/8.
+    // Noise, a transponder or a DC offset fail one of the two.
+    look.coherence = power > 0.0 ? std::abs(lag1) / power : 0.0;
+    look.turnDeg = std::abs(std::arg(lag1)) * 180.0 / 3.14159265358979323846;
+    look.isTone = look.dbfs > -30.0 && look.coherence > kToneCoherence &&
+                  std::abs(look.turnDeg - 45.0) < kToneTurnToleranceDeg;
+    return look;
+}
+
 TxSlotCheck Backend::checkTxSlot(double rateHz) {
     TxSlotCheck result;
     if (!hasTx2()) {
@@ -230,16 +254,14 @@ TxSlotCheck Backend::checkTxSlot(double rateHz) {
             result.blocks.clear();
             for (int i = 0; i < kTxSlotBlocks; ++i) {
                 const Samples block = readRx();
-                double power = 0.0;
-                for (const auto& v : block) {
-                    power += std::norm(v);
-                }
-                power = block.empty() ? 0.0 : power / double(block.size());
-                result.loopbackDbfs = 10.0 * std::log10(power + 1e-30);
-                result.blocks += (result.blocks.empty() ? "" : " / ") + fixed(std::max(result.loopbackDbfs, -199.0), 0);
-                const Seen now = result.loopbackDbfs > -30.0   ? Seen::Tone
-                                 : result.loopbackDbfs < -80.0 ? Seen::Silence
-                                                               : Seen::Neither;
+                const LoopbackBlock look = lookAtLoopback(block);
+                result.loopbackDbfs = look.dbfs;
+                result.blocks += (result.blocks.empty() ? "" : " / ") + fixed(std::max(look.dbfs, -199.0), 0) +
+                                 (look.dbfs > -30.0 && !look.isTone ? "*" : "");
+                // A strong antenna signal is no test tone: the tone also has to sit at rate/8.
+                const Seen now = look.isTone          ? Seen::Tone
+                                 : look.dbfs < -80.0 ? Seen::Silence
+                                                     : Seen::Neither;
                 if (now != Seen::Neither && now == last) {
                     seen = now;
                     break;

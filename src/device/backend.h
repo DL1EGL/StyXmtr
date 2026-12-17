@@ -32,6 +32,9 @@ inline constexpr double kLateFactor = 1.8;
 inline constexpr double kTxClosedDb = -89.75;
 inline constexpr int kTxSlotAttempts = 4;
 inline constexpr int kTxSlotBlocks = 8;
+// The loopback test tone at rate/8: how pure and how close to 45 degrees per sample.
+inline constexpr double kToneCoherence = 0.9;
+inline constexpr double kToneTurnToleranceDeg = 10.0;
 
 // Minimum gap between two refills over the network. If the next request
 // comes immediately after the last acknowledgement, the Pluto in the case
@@ -79,6 +82,15 @@ struct StreamPlan {
 };
 
 // Result of Backend::checkTxSlot.
+// One block read during the slot check.
+struct LoopbackBlock {
+    double dbfs = -300.0;
+    double coherence = 0.0; // |sum x[n] conj(x[n-1])| / sum |x[n]|^2, 1 for a pure tone
+    double turnDeg = 0.0;   // phase step per sample, 45 for the test tone at rate/8
+    bool isTone = false;
+};
+LoopbackBlock lookAtLoopback(const Samples& block);
+
 struct TxSlotCheck {
     enum class Outcome {
         NotNeeded,    // no second transmitter: only one slot, nothing to swap
