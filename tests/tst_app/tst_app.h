@@ -137,6 +137,17 @@ inline QQuickItem* findItem(QQuickItem* from, const QString& name) {
     return nullptr;
 }
 
+// findChild, and else the visible tree: since 17 Dec 2026 the groups of the two
+// columns are loaded per place (Loader in a Repeater), which findChild does not see.
+template <typename T>
+inline T* findIn(QObject* window, const QString& name) {
+    if (T* hit = window->findChild<T*>(name)) {
+        return hit;
+    }
+    auto* quick = qobject_cast<QQuickWindow*>(window);
+    return quick != nullptr ? qobject_cast<T*>(findItem(quick->contentItem(), name)) : nullptr;
+}
+
 // Mean level of the columns between two frequencies in the last row.
 inline double meanLevel(const app::WaterfallItem& item, double fromHz, double toHz) {
     const double x0 = item.xOf(fromHz);

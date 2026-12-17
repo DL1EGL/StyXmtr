@@ -855,7 +855,7 @@ und **−** stellen Sie ein, wie viele Tasten es gibt, von 8 bis 50.
 
 #### Memory-Receiver
 
-Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, während der VFO woanders steht. Die acht Empfänger MR1 bis MR8 stehen in der Spalte am linken Rand des Hauptfensters unter der Überschrift „Memory-Receiver“. Sie haben ihren eigenen Speicher und mit den Memory-Tasten M1, M2 und so weiter nichts zu tun.
+Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, während der VFO woanders steht. Die acht Empfänger MR1 bis MR8 stehen ab Werk in der Spalte am linken Rand des Hauptfensters unter der Überschrift „Memory-Receiver“. Unter **Einstellungen > Darstellung** können Sie sie auch in die rechte Spalte stellen (Abschnitt 10, Reihenfolge der Spalten). Sie haben ihren eigenen Speicher und mit den Memory-Tasten M1, M2 und so weiter nichts zu tun.
 
 ![Zwei Memory-Receiver: MR1 auf der unteren CW-Bake, MR2 auf der mittleren Bake. MR2 ist gerade zu hören, deshalb ist seine Lautsprechertaste grün.](images/de/memory_rx.png)
 
@@ -868,7 +868,7 @@ So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter de
 
 Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen. Unter **Aufbau der Memory-Receiver** wählen Sie *Eine Tastenreihe*: Dann steht **MR1** nicht mehr über die ganze Breite oben, sondern links in der Reihe **MR1**, **VFO > MR**, Lautsprecher, **MR > VFO**. Frequenzzeile und Bandscope stehen darüber. Jeder Empfänger wird so eine Tastenzeile niedriger, die Tasten tun dasselbe wie vorher.
 
-Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
+Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. Stehen die Empfänger rechts, ist es die Taste rechts über dem Bandscope. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 
 **Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Lautsprechertaste wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit der Lautsprechertaste halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick darauf gibt ihn frei, die Lautsprechertaste eines anderen Empfängers übernimmt. Am Touchscreen tippen Sie einfach auf die Lautsprechertaste. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
 
@@ -1773,8 +1773,7 @@ darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache ric
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
 die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 stehen alle Bereiche untereinander. Layout 2 zeigt oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5.
-Darunter folgen **Datum und Uhrzeit**, **Reihenfolge**, **Vollbild**, **Panel-Reihe 2** und
-**Betriebsarten im Menü Mode**. Diese merkt sich jedes Layout für sich, nur die Wahl zwischen UTC und lokaler Zeit gilt für beide.
+**Vollbild**, **Panel-Reihe 2**, die beiden Reihenfolgen und **Betriebsarten im Menü Mode** merkt sich jedes Layout für sich, nur die Wahl zwischen UTC und lokaler Zeit gilt für beide.
 Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das
 Layout, wechseln auch diese Einstellungen.
 
@@ -1786,7 +1785,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2.
+Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Datum und Uhrzeit**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Mit dem Haken
 **StyXmtr startet mit Vollbild** beginnt StyXmtr gleich so. Die Taste **F11**
@@ -1824,15 +1823,17 @@ auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
 In Layout 1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
 
-Unter **Hauptfenster** legen Sie mit **Reihenfolge** fest, in welcher Folge
-die Gruppen in der Spalte stehen. In Layout 1 sind es acht: die sechs Gruppen
-und die beiden Panel-Reihen, jede für sich. In Layout 2 sind es sechs, denn
-dort stehen die Panel-Reihen über den Bereichen. Links stehen fest die Plätze, die 1 oben. Daneben wählen Sie für jeden Platz die Gruppe aus einer Liste. Jede Gruppe steht nur einmal in der Spalte: Wählen Sie eine Gruppe, die schon auf einem anderen Platz steht, tauschen die beiden Gruppen ihre Plätze. Ab Werk
-gilt 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio und 6 Transmit, in
-Layout 1 dazu 7 Panel-Reihe 1 und 8 Panel-Reihe 2. Die Reihenfolge gilt für
-Klassisch und für Gruppen.
+Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, in Layout 1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
 
-Mit **Datum und Uhrzeit: In der Bedienspalte zeigen** bekommt die Spalte eine weitere Gruppe, **Clock**. Sie zeigt Datum und Uhrzeit auf die Minute genau, etwa „2026-12-13  21:47  UTC“. Darunter wählen Sie **UTC** oder **Lokale Zeit**. Die lokale Zeit nennt den Abstand zu UTC mit, zum Beispiel „13.12.2026  22:47  UTC+1“. So landet im Log keine falsche Zeit. Ab Werk ist der Haken aus. Setzen Sie ihn, steht Clock zuerst auf dem letzten Platz, in Layout 1 auf Platz 9, in Layout 2 auf Platz 7. Unter Reihenfolge holen Sie die Gruppe dahin, wo Sie sie haben wollen. Bei *Gruppen* hat Clock wie die anderen eine Überschrift zum Zuklappen. Nehmen Sie den Haken wieder weg, merkt sich StyXmtr den Platz, und Clock kehrt beim nächsten Einschalten dorthin zurück.
+In einer Spalte steht jede Gruppe nur einmal. Wählen Sie eine Gruppe, die in derselben Spalte schon auf einem anderen Platz steht, tauschen die beiden ihre Plätze. Links und rechts darf dieselbe Gruppe aber gleichzeitig stehen, etwa VFO auf beiden Seiten. Beide zeigen dann dasselbe, und ein Klick auf die Überschrift klappt die Gruppe auf beiden Seiten zu. Die Memory-Receiver gibt es nur einmal: Wählen Sie sie in einer Spalte, verschwinden sie aus der anderen.
+
+Ab Werk stehen rechts 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio, 6 Transmit und in Layout 1 noch 7 Panel-Reihe 1. Links stehen die Memory-Receiver, in Layout 1 darunter Panel-Reihe 2. Die Reihenfolge gilt für Klassisch und für Gruppen.
+
+**Instrumente RX** zeigt nur AF, Pegel, S und S/N, **Instrumente TX** nur ALC, MIC, PO und PTT. Beide stehen immer da, auch wenn die Instrumente sonst zwischen Empfang und Senden umschalten. **Instrumente Status** zeigt Bake, FPGA und RF. So können Sie zum Beispiel die Sendeinstrumente in die linke Spalte stellen und die Empfangsinstrumente in die rechte.
+
+**Clock** zeigt Datum und Uhrzeit auf die Minute genau, etwa „2026-12-13  21:47  UTC“. Unter **Datum und Uhrzeit** wählen Sie **UTC** oder **Lokale Zeit**. Die lokale Zeit nennt den Abstand zu UTC mit, zum Beispiel „13.12.2026  22:47  UTC+1“. So landet im Log keine falsche Zeit. **Rufzeichen** zeigt Ihr Rufzeichen in derselben Schrift und Größe wie die Uhrzeit, und zwar das unter TRX-Steuerung eingetragene, sonst das der Registrierung. Bei *Gruppen* haben beide wie die anderen eine Überschrift zum Zuklappen.
+
+Die linke Spalte klappen Sie mit der Taste **<** links über dem Bandscope ein und mit **>** wieder aus. Steht in der linken Spalte nichts, verschwinden Spalte und Taste ganz.
 
 ![Einstellungen, Seite Darstellung.](images/de/settings_display.png)
 

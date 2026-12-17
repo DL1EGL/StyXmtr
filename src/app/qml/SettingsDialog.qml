@@ -711,24 +711,16 @@ ApplicationWindow {
                         onToggled: Theme.setPanelRow2Exclusive(checked)
                     }
                 }
-                // Date and time as the group "Clock" in the right column, between Layout
-                // and Reihenfolge (requested by the author, 13 Dec 2026): the tick per
-                // layout, the time for both. Switched on, the clock is one more place
-                // in the order, at first the last one.
+                // Date and time for the group "Clock" (requested by the author, 13 Dec
+                // 2026): UTC or local time, for both layouts. Since 17 Dec 2026 the clock
+                // is a choice of the places below, without its own tick.
                 HintRow {
                     objectName: "clockRow"
-                    hint: qsTr("Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).")
+                    hint: qsTr("Für die Gruppe „Clock“ (minutengenau). UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).")
                     Label { text: qsTr("Datum und Uhrzeit"); color: Theme.dim }
-                    CheckBox {
-                        objectName: "clockShownBox"
-                        text: qsTr("In der Bedienspalte zeigen")
-                        checked: Theme.clockShown
-                        onToggled: Theme.setClockShown(checked)
-                    }
                     ComboBox {
                         objectName: "clockZoneBox"
                         implicitWidth: 200 // as wide as the other boxes of the page
-                        enabled: Theme.clockShown
                         textRole: "text"
                         valueRole: "value"
                         model: [
@@ -739,52 +731,67 @@ ApplicationWindow {
                         onActivated: index => Theme.store.clockZone = model[index].value
                     }
                 }
-                // Order of the groups of the right column, for Klassisch and Gruppen
-                // alike, each layout its own (requested by the author, 12 Dec 2026):
-                // in layout 1 eight places with the two panel rows, in layout 2 six. The
-                // positions stand fixed on the left, each with a box of the groups
-                // (requested by the author, 12 Dec 2026; before one box of numbers per
-                // group). Choosing a group that stands elsewhere swaps the two
-                // (Theme.setSidebarPosition).
-                HintRow {
-                    objectName: "sidebarOrderRow"
-                    hint: qsTr("Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen.")
-                    Label { text: qsTr("Reihenfolge rechte Spalte"); color: Theme.dim }
-                    FontMetrics { id: orderMetrics }
-                    Repeater {
-                        id: orderRepeater
-                        readonly property var names: ({
-                            instruments: qsTr("Instrumente"), bandMode: "Band/Mode", receive: qsTr("Empfang"),
-                            vfo: "VFO", audio: "Audio", transmit: "Transmit",
-                            panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
-                            clock: "Clock"
-                        })
-                        readonly property var groups: Theme.sidebarGroupKeys.map(key => ({ key: key, text: names[key] }))
-                        model: Theme.sidebarGroupKeys.length
-                        // The numbers as wide as the widest, so the boxes line up.
-                        readonly property real numberWidth: Math.ceil(orderMetrics.advanceWidth("8"))
-                        delegate: RowLayout {
-                            id: orderRow
-                            required property int index
-                            spacing: 8
-                            Label {
-                                objectName: "sidebarOrderPos_" + (orderRow.index + 1)
-                                Layout.preferredWidth: orderRepeater.numberWidth
-                                horizontalAlignment: Text.AlignRight
-                                text: orderRow.index + 1
-                                color: Theme.text
-                            }
-                            ComboBox {
-                                objectName: "sidebarOrder_" + (orderRow.index + 1)
-                                implicitWidth: 200 // as wide as the other boxes of the page
-                                textRole: "text"
-                                valueRole: "key"
-                                model: orderRepeater.groups
-                                onActivated: index => Theme.setSidebarPosition(orderRepeater.groups[index].key, orderRow.index)
-                                // Follows a swap started by another box as well.
-                                Binding on currentIndex {
-                                    value: Math.max(0, Theme.sidebarGroupKeys.indexOf(Theme.sidebarOrder[orderRow.index]))
-                                    restoreMode: Binding.RestoreNone
+                // The seven places of the left and the right column, for Klassisch and
+                // Gruppen alike, each layout its own (requested by the author, 12 and 17
+                // Dec 2026). The positions stand fixed on the left, each with a box of
+                // the groups and "–" for an empty place. A group already in the same
+                // column swaps; across the columns it may stand twice, the memory
+                // receivers only once (Theme.setSidebarPlace).
+                FontMetrics { id: orderMetrics }
+                Repeater {
+                    model: [
+                        { side: "left", prefix: "sidebarLeft", title: qsTr("Reihenfolge linke Spalte"),
+                          hint: qsTr("Sieben Plätze, „–“ lässt einen frei. Eine Gruppe darf links und rechts stehen, die Memory-Receiver nur einmal. Die Taste < links über dem Bandscope klappt die Spalte ein.") },
+                        { side: "right", prefix: "sidebarOrder", title: qsTr("Reihenfolge rechte Spalte"),
+                          hint: qsTr("Sieben Plätze, „–“ lässt einen frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz. Gilt für Klassisch und Gruppen, jedes Layout für sich.") }
+                    ]
+                    delegate: HintRow {
+                        id: placeRow
+                        required property var modelData
+                        readonly property var places: modelData.side === "left" ? Theme.sidebarLeft : Theme.sidebarRight
+                        objectName: modelData.prefix + "Row"
+                        hint: modelData.hint
+                        Label { text: placeRow.modelData.title; color: Theme.dim }
+                        Repeater {
+                            id: placeRepeater
+                            readonly property var names: ({
+                                instruments: qsTr("Instrumente"), instrumentsRx: qsTr("Instrumente RX"),
+                                instrumentsTx: qsTr("Instrumente TX"), instrumentsStatus: qsTr("Instrumente Status"),
+                                bandMode: "Band/Mode", receive: qsTr("Empfang"),
+                                vfo: "VFO", audio: "Audio", transmit: "Transmit",
+                                panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
+                                clock: "Clock", callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
+                            })
+                            readonly property var choices: [{ key: "", text: "–" }]
+                                .concat(Theme.sidebarChoices.map(key => ({ key: key, text: names[key] })))
+                            model: Theme.sidebarPlaceCount
+                            // The numbers as wide as the widest, so the boxes line up.
+                            readonly property real numberWidth: Math.ceil(orderMetrics.advanceWidth("8"))
+                            delegate: RowLayout {
+                                id: orderRow
+                                required property int index
+                                spacing: 8
+                                Label {
+                                    objectName: placeRow.modelData.prefix + "Pos_" + (orderRow.index + 1)
+                                    Layout.preferredWidth: placeRepeater.numberWidth
+                                    horizontalAlignment: Text.AlignRight
+                                    text: orderRow.index + 1
+                                    color: Theme.text
+                                }
+                                ComboBox {
+                                    objectName: placeRow.modelData.prefix + "_" + (orderRow.index + 1)
+                                    implicitWidth: 200 // as wide as the other boxes of the page
+                                    textRole: "text"
+                                    valueRole: "key"
+                                    model: placeRepeater.choices
+                                    onActivated: index => Theme.setSidebarPlace(placeRow.modelData.side, orderRow.index,
+                                                                                placeRepeater.choices[index].key)
+                                    // Follows a swap started by another box as well.
+                                    Binding on currentIndex {
+                                        value: Math.max(0, placeRepeater.choices.findIndex(
+                                                            c => c.key === placeRow.places[orderRow.index]))
+                                        restoreMode: Binding.RestoreNone
+                                    }
                                 }
                             }
                         }

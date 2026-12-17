@@ -21,6 +21,13 @@ ColumnLayout {
     // Colour roles: on the band scope always the dark ones (Theme.onScope).
     readonly property var roles: overlay ? Theme.onScope : Theme
     property string namePrefix: ""
+    // Which part a place of a column shows (requested by the author, 17 Dec 2026):
+    // "all", or only "rx", "tx" or "status". RX or TX alone are always visible and
+    // do not switch.
+    property string part: "all"
+    readonly property bool showRx: part === "all" || part === "rx"
+    readonly property bool showTx: part === "all" || part === "tx"
+    readonly property bool showStatus: !overlay && (part === "all" || part === "status")
     // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
     // group while receiving, the TX group while transmitting). Both apply together:
     // when switching, the shown group keeps its name (requested by the author, 12 Dec 2026).
@@ -58,12 +65,16 @@ ColumnLayout {
     Item {
         objectName: root.namePrefix + "rxTxGroups"
         Layout.fillWidth: true
-        readonly property bool switching: root.switching
+        visible: root.showRx || root.showTx
+        readonly property bool switching: root.switching && root.showRx && root.showTx
         implicitHeight: switching ? Math.max(rxGroup.implicitHeight, txGroup.implicitHeight)
-                                  : rxGroup.implicitHeight + root.spacing + txGroup.implicitHeight
+                      : !root.showTx ? rxGroup.implicitHeight
+                      : !root.showRx ? txGroup.implicitHeight
+                      : rxGroup.implicitHeight + root.spacing + txGroup.implicitHeight
         ColumnLayout {
             id: rxGroup
             objectName: root.namePrefix + "rxGroup"
+            visible: root.showRx
             width: parent.width
             spacing: root.spacing
             // Hidden by opacity, not visible: the layout keeps its height.
@@ -116,8 +127,9 @@ ColumnLayout {
         ColumnLayout {
             id: txGroup
             objectName: root.namePrefix + "txGroup"
+            visible: root.showTx
             width: parent.width
-            y: parent.switching ? 0 : rxGroup.implicitHeight + root.spacing
+            y: parent.switching || !root.showRx ? 0 : rxGroup.implicitHeight + root.spacing
             spacing: root.spacing
             opacity: !parent.switching || root.keyed ? 1 : 0
             enabled: opacity > 0
@@ -191,10 +203,10 @@ ColumnLayout {
         }
         }
     }
-    GroupName { objectName: root.namePrefix + "groupNameStatus"; visible: root.names && !root.overlay; text: qsTr("Status") }
+    GroupName { objectName: root.namePrefix + "groupNameStatus"; visible: root.names && root.showStatus; text: qsTr("Status") }
     RowLayout {
         objectName: root.namePrefix + "beaconRow"
-        visible: !root.overlay
+        visible: root.showStatus
         spacing: 6
         Label { text: qsTr("Bake"); color: root.roles.dim; Layout.preferredWidth: 44 }
         Rectangle {
@@ -211,7 +223,7 @@ ColumnLayout {
     Meter {
         roles: root.roles
         label: "FPGA"
-        visible: !root.overlay
+        visible: root.showStatus
         inertia: false
         fraction: root.health.fpga_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.fpga_temp_c / 100))
         valueText: root.health.fpga_temp_c === undefined ? "–" : Theme.num(root.health.fpga_temp_c, 1)
@@ -220,7 +232,7 @@ ColumnLayout {
     Meter {
         roles: root.roles
         label: "RF"
-        visible: !root.overlay
+        visible: root.showStatus
         inertia: false
         fraction: root.health.rf_temp_c === undefined ? -1 : Math.max(0, Math.min(1, root.health.rf_temp_c / 100))
         valueText: root.health.rf_temp_c === undefined ? "–" : Theme.num(root.health.rf_temp_c, 1)

@@ -352,7 +352,7 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
     app::Transmit* tx = radio.transmit();
     QTRY_VERIFY_WITH_TIMEOUT(tx->available(), 5000);
 
-    auto* roger = window->findChild<QQuickItem*>(QStringLiteral("rogerButton"));
+    auto* roger = findIn<QQuickItem>(window, QStringLiteral("rogerButton"));
     QVERIFY(roger != nullptr);
     QVERIFY(!roger->property("checkable").toBool());
     // Under Audio: a button like VOX and EQ, in lockstep with the button in the side bar.
@@ -387,7 +387,7 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
     // AF Mute in the data modes (the button used to latch but had no effect): locked there
     // and without indication; free again in USB, the state is kept.
     {
-        auto* afMute = window->findChild<QQuickItem*>(QStringLiteral("afMuteButton"));
+        auto* afMute = findIn<QQuickItem>(window, QStringLiteral("afMuteButton"));
         QVERIFY(afMute != nullptr);
         const QString modeBefore = radio.mode();
         radio.setMode(QStringLiteral("USB"));

@@ -66,17 +66,24 @@ QtObject {
         // (off = any number at once).
         property bool panelRow2Exclusive1: false
         property bool panelRow2Exclusive2: false
-        // Order of the groups of the right column, comma-separated keys. Empty or
-        // incomplete: the rest in the default order (sidebarOrder below).
+        // Order of the groups of the right column until 17 Dec 2026, comma-separated
+        // keys. Only read for the default of the places below (sidebarPlacesOf).
         property string sidebarOrder1: ""
         property string sidebarOrder2: ""
+        // The seven places of the left and the right column (Settings > Darstellung >
+        // Bedienspalte, requested by the author, 17 Dec 2026), each layout its own:
+        // comma-separated keys, an empty key an empty place. Empty: the default.
+        property string sidebarLeft1: ""
+        property string sidebarLeft2: ""
+        property string sidebarRight1: ""
+        property string sidebarRight2: ""
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
         property string hiddenModes2: ""
-        // Date and time as the group "Clock" in the right column (Settings >
-        // Darstellung > Hauptfenster, requested by the author, 13 Dec 2026): on or
-        // off per layout, off by default; "utc" or "local" for both layouts.
+        // Date and time as the group "Clock" (requested by the author, 13 Dec 2026):
+        // "utc" or "local" for both layouts. The ticks are from before 17 Dec 2026,
+        // when the clock was switched on here; only read for the default places.
         property bool clockShown1: false
         property bool clockShown2: false
         property string clockZone: "utc"
@@ -106,25 +113,22 @@ QtObject {
     function setStartFullScreen(on) { store["fullScreen" + layout] = on }
     readonly property bool panelRow2Exclusive: layout === 2 ? store.panelRow2Exclusive2 : store.panelRow2Exclusive1
     function setPanelRow2Exclusive(on) { store["panelRow2Exclusive" + layout] = on }
-    // Clock in the right column, the tick each layout its own.
-    readonly property bool clockShown: layout === 2 ? store.clockShown2 : store.clockShown1
-    function setClockShown(on) { store["clockShown" + layout] = on }
-    // The groups of the right column in the default order: in layout 1 the buttons of
-    // the two panel rows as two more, in layout 2 they stand above the areas. The
-    // clock always last; it is a group of the order only while it is shown.
-    function allSidebarKeysOf(lay) {
-        const keys = ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
-        return (lay === 2 ? keys : keys.concat(["panelRow1", "panelRow2"])).concat(["clock"])
+    // The places of the two columns (requested by the author, 17 Dec 2026): seven
+    // each, in both layouts. Every group may stand in both columns, within one only
+    // once; the memory receivers only once in all (they hold the rig's auxiliary
+    // receivers). In layout 2 the panel rows stand above the areas, not here.
+    readonly property int sidebarPlaceCount: 7
+    function sidebarChoicesOf(lay) {
+        const keys = ["instruments", "instrumentsRx", "instrumentsTx", "instrumentsStatus",
+                      "bandMode", "receive", "vfo", "audio", "transmit"]
+        return keys.concat(lay === 2 ? [] : ["panelRow1", "panelRow2"]).concat(["clock", "callsign", "memoryRx"])
     }
-    function sidebarKeysOf(lay, clock) {
-        return allSidebarKeysOf(lay).filter(key => key !== "clock" || clock)
-    }
-    readonly property var sidebarGroupKeys: sidebarKeysOf(layout, clockShown)
-    // The stored order over all groups, the hidden clock included: unknown and
-    // repeated keys dropped, missing ones appended in the default order.
-    readonly property var sidebarFullOrder: {
-        const stored = layout === 2 ? store.sidebarOrder2 : store.sidebarOrder1
-        const all = allSidebarKeysOf(layout)
+    readonly property var sidebarChoices: sidebarChoicesOf(layout)
+    // The order of the right column before 17 Dec 2026, the clock only if it was on.
+    function oldSidebarOrderOf(lay) {
+        const all = ["instruments", "bandMode", "receive", "vfo", "audio", "transmit"]
+            .concat(lay === 2 ? [] : ["panelRow1", "panelRow2"]).concat(["clock"])
+        const stored = lay === 2 ? store.sidebarOrder2 : store.sidebarOrder1
         const out = []
         for (const key of (stored || "").split(","))
             if (all.indexOf(key) >= 0 && out.indexOf(key) < 0)
@@ -132,27 +136,66 @@ QtObject {
         for (const key of all)
             if (out.indexOf(key) < 0)
                 out.push(key)
+        const clock = lay === 2 ? store.clockShown2 : store.clockShown1
+        return out.filter(key => key !== "clock" || clock)
+    }
+    function sevenPlaces(list) {
+        const out = list.slice(0, sidebarPlaceCount)
+        while (out.length < sidebarPlaceCount)
+            out.push("")
         return out
     }
-    // The order of the groups shown.
-    readonly property var sidebarOrder: sidebarFullOrder.filter(key => sidebarGroupKeys.indexOf(key) >= 0)
-    // Gives a group the position (0 to 5, in layout 1 to 7, one more with the clock).
-    // Every number exists once: the group that had it takes the old position of this
-    // one. A hidden clock keeps its place among the others, so it comes back there.
-    function setSidebarPosition(key, position) {
-        const order = sidebarOrder.slice()
-        const from = order.indexOf(key)
-        if (from < 0 || position < 0 || position >= order.length || from === position)
+    // Unknown and repeated keys become empty places.
+    function parsePlaces(text, choices) {
+        const out = []
+        for (const key of text.split(",").slice(0, sidebarPlaceCount))
+            out.push(choices.indexOf(key) >= 0 && out.indexOf(key) < 0 ? key : "")
+        return sevenPlaces(out)
+    }
+    // Both columns of a layout, {left, right}, seven keys each ("" = empty place).
+    // Default: the right column the first seven groups of the old order, the left
+    // one the memory receivers and what did not fit.
+    function sidebarPlacesOf(lay) {
+        const choices = sidebarChoicesOf(lay)
+        const old = oldSidebarOrderOf(lay)
+        const storedLeft = lay === 2 ? store.sidebarLeft2 : store.sidebarLeft1
+        const storedRight = lay === 2 ? store.sidebarRight2 : store.sidebarRight1
+        const right = storedRight ? parsePlaces(storedRight, choices) : sevenPlaces(old.slice(0, sidebarPlaceCount))
+        const left = storedLeft ? parsePlaces(storedLeft, choices)
+                                : sevenPlaces(["memoryRx"].concat(old.slice(sidebarPlaceCount)))
+        const twice = right.indexOf("memoryRx")
+        if (twice >= 0 && left.indexOf("memoryRx") >= 0)
+            right[twice] = ""
+        return { left: left, right: right }
+    }
+    readonly property var sidebarPlaces: sidebarPlacesOf(layout)
+    readonly property var sidebarLeft: sidebarPlaces.left
+    readonly property var sidebarRight: sidebarPlaces.right
+    // The groups shown, top to bottom, without the empty places.
+    readonly property var sidebarLeftOrder: sidebarLeft.filter(key => key !== "")
+    readonly property var sidebarOrder: sidebarRight.filter(key => key !== "")
+    // Puts a group (or "" for none) on a place of a column ("left" or "right"). A group
+    // already in that column swaps places with what stood there; the memory
+    // receivers leave the other column.
+    function setSidebarPlace(side, place, key) {
+        if (place < 0 || place >= sidebarPlaceCount || (key !== "" && sidebarChoices.indexOf(key) < 0))
             return
-        order[from] = order[position]
-        order[position] = key
-        let next = 0
-        const full = sidebarFullOrder.map(k => sidebarGroupKeys.indexOf(k) >= 0 ? order[next++] : k)
-        // The clock last is its default place: not stored, so the order reads as before.
-        if (full[full.length - 1] === "clock")
-            full.pop()
-        const joined = full.join(",")
-        store["sidebarOrder" + layout] = joined === sidebarKeysOf(layout, false).join(",") ? "" : joined
+        const places = sidebarPlacesOf(layout)
+        const column = (side === "left" ? places.left : places.right).slice()
+        const other = (side === "left" ? places.right : places.left).slice()
+        if (key !== "") {
+            const from = column.indexOf(key)
+            if (from >= 0)
+                column[from] = column[place]
+        }
+        column[place] = key
+        if (key === "memoryRx") {
+            const at = other.indexOf("memoryRx")
+            if (at >= 0)
+                other[at] = ""
+        }
+        store["sidebarLeft" + layout] = (side === "left" ? column : other).join(",")
+        store["sidebarRight" + layout] = (side === "left" ? other : column).join(",")
     }
     readonly property var hiddenModes: {
         const stored = layout === 2 ? store.hiddenModes2 : store.hiddenModes1

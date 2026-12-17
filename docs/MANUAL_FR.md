@@ -878,7 +878,7 @@ toutes les mémoires. Avec
 
 #### Récepteurs Memory
 
-Un récepteur Memory vous permet de garder une fréquence à l'œil et à l'oreille pendant que le VFO est ailleurs. Les huit récepteurs MR1 à MR8 se trouvent dans la colonne au bord gauche de la fenêtre principale, sous le titre « Récepteurs Memory ». Ils ont leur propre mémoire et n'ont rien à voir avec les touches mémoire M1, M2 et ainsi de suite.
+Un récepteur Memory vous permet de garder une fréquence à l'œil et à l'oreille pendant que le VFO est ailleurs. Les huit récepteurs MR1 à MR8 se trouvent dans la colonne au bord gauche de la fenêtre principale, sous le titre « Récepteurs Memory ». Ils ont leur propre mémoire et n'ont rien à voir avec les touches mémoire M1, M2 et ainsi de suite. Sous **Paramètres > Apparence**, vous pouvez aussi les mettre dans la colonne droite (section 10, ordre des colonnes).
 
 ![Deux récepteurs Memory : MR1 sur la balise CW basse, MR2 sur la balise centrale. On entend MR2 en ce moment, c'est pourquoi son bouton haut-parleur est vert.](images/fr/memory_rx.png)
 
@@ -891,7 +891,7 @@ Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le 
 
 Si vous avez besoin de moins de récepteurs, choisissez un nombre plus petit sous **Paramètres > Apparence**, dans **Nombre de récepteurs Memory**. La colonne n'affiche alors que MR1 jusqu'à ce nombre. Les récepteurs masqués se reposent mais gardent leur fréquence et leurs réglages ; ils reviennent dès que vous augmentez le nombre. Sous **Disposition des récepteurs Memory**, vous pouvez choisir *Une rangée de boutons* : **MR1** n'occupe plus toute la largeur en haut, il se place à gauche dans la rangée **MR1**, **VFO > MR**, haut-parleur, **MR > VFO**, avec la ligne de fréquence et le Bandscope au-dessus. Chaque récepteur gagne ainsi une rangée de boutons ; les boutons font la même chose qu'avant.
 
-La colonne défile avec le reste de la fenêtre principale grâce à sa barre de défilement ; elle n'en a pas en propre. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
+La colonne défile avec le reste de la fenêtre principale grâce à sa barre de défilement ; elle n'en a pas en propre. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Si les récepteurs sont à droite, c'est le bouton de droite au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
 
 **Écouter :** Tant que le pointeur reste sur un récepteur allumé, vous l'entendez à la place de la réception principale, et son bouton haut-parleur passe au vert. Éloignez la souris et la réception principale revient. Le bouton haut-parleur garde le son, même si la souris continue sa route. Un deuxième clic le libère, et le bouton haut-parleur d'un autre récepteur prend le relais. Sur un écran tactile, touchez simplement le bouton haut-parleur. Le volume et AF Mute agissent comme pour la réception principale.
 
@@ -1834,8 +1834,7 @@ Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
 en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 
 Sous **Fenêtre principale**, vous choisissez **Layout 1** ou **Layout 2**. Layout 1 empile toutes les zones les unes sous les autres. Layout 2 montre en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5.
-Suivent **Date et heure**, **Ordre**, **Plein écran**, **Rangée de panneaux 2** et **Modes dans
-le menu Mode**. Chaque layout garde ces réglages pour lui ; seul le choix entre UTC et heure locale vaut pour les deux. Ce que vous
+Chaque layout garde pour lui **Plein écran**, **Rangée de panneaux 2**, les deux ordres et **Modes dans le menu Mode** ; seul le choix entre UTC et heure locale vaut pour les deux. Ce que vous
 y réglez vaut pour le layout choisi à ce moment ; si vous changez de layout,
 ces réglages changent avec lui.
 
@@ -1847,7 +1846,7 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie.
+Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Date et heure**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. Si la case
 **StyXmtr démarre en plein écran** est cochée, StyXmtr démarre ainsi. La touche
@@ -1886,15 +1885,17 @@ PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
 dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
 ouverts. Dans Layout 1, la Rangée de panneaux 1 et la Rangée de panneaux 2 reçoivent aussi chacune un titre et se replient.
 
-Sous **Fenêtre principale**, **Ordre** fixe dans quelle suite les groupes se
-placent dans la colonne. Layout 1 en compte huit : les six groupes et les deux
-rangées de panneaux, chacune pour elle. Layout 2 en compte six, car les
-rangées de panneaux s'y trouvent au-dessus des zones. Les places sont fixes à gauche, le 1 en haut. À côté, vous choisissez pour chaque place le groupe dans une liste. Chaque groupe n'apparaît qu'une fois dans la colonne : si vous choisissez un groupe qui se trouve déjà à une autre place, les deux groupes échangent leur place.
-En sortie d'usine : 1 Instruments, 2 Band/Mode, 3 Réception, 4 VFO, 5 Audio et
-6 Transmit, et dans Layout 1 en plus 7 Rangée de panneaux 1 et 8 Rangée de
-panneaux 2. L'ordre vaut pour Classique et pour Groupes.
+Avec **Ordre de la colonne gauche** et **Ordre de la colonne droite**, vous fixez ce qui figure dans les deux colonnes à côté de la cascade. Chaque colonne a sept places, la 1 en haut. Les numéros sont fixes à gauche, et à côté de chacun vous choisissez dans une liste : Instruments, Instruments RX, Instruments TX, Instruments d'état, Band/Mode, Réception, VFO, Audio, Transmit, en Layout 1 aussi Rangée de panneaux 1 et Rangée de panneaux 2, puis Clock, Indicatif et Récepteurs Memory. Avec **–**, une place reste vide et les groupes du dessous remontent.
 
-Avec **Date et heure : Afficher dans la colonne de commande**, la colonne reçoit un groupe de plus, **Clock**. Il affiche la date et l'heure à la minute près, par exemple « 2026-12-13  21:47  UTC ». En dessous, vous choisissez **UTC** ou **Heure locale**. L'heure locale indique aussi l'écart avec UTC, par exemple « 13/12/2026  22:47  UTC+1 ». Ainsi, aucune heure fausse n'arrive dans le carnet de trafic. En sortie d'usine, la case est décochée. Si vous la cochez, Clock prend d'abord la dernière place : la 9 dans Layout 1, la 7 dans Layout 2. Sous Ordre, vous placez le groupe où vous le voulez. Avec *Groupes*, Clock a un titre pour le replier comme les autres. Si vous décochez la case, StyXmtr retient la place, et Clock y revient la prochaine fois que vous l'activez.
+Dans une colonne, chaque groupe ne figure qu'une fois. Si vous choisissez un groupe qui se trouve déjà à une autre place de la même colonne, les deux échangent leurs places. Le même groupe peut en revanche figurer à la fois à gauche et à droite, par exemple VFO des deux côtés. Les deux montrent alors la même chose, et un clic sur le titre replie le groupe des deux côtés. Les récepteurs Memory n'existent qu'une fois : si vous les choisissez dans une colonne, ils quittent l'autre.
+
+D'usine, la colonne droite contient 1 Instruments, 2 Band/Mode, 3 Réception, 4 VFO, 5 Audio, 6 Transmit et en Layout 1 aussi 7 Rangée de panneaux 1. La colonne gauche contient les récepteurs Memory, en Layout 1 avec la Rangée de panneaux 2 en dessous. L'ordre vaut pour Classique et pour Groupes.
+
+**Instruments RX** n'affiche que AF, Niveau, S et S/N, **Instruments TX** que ALC, MIC, PO et PTT. Les deux restent toujours affichés, même si les instruments basculent sinon entre réception et émission. **Instruments d'état** affiche Balise, FPGA et RF. Vous pouvez ainsi mettre par exemple les instruments d'émission dans la colonne gauche et ceux de réception dans la droite.
+
+**Clock** affiche la date et l'heure à la minute près, par exemple « 2026-12-13  21:47  UTC ». Sous **Date et heure**, vous choisissez **UTC** ou **Heure locale**. L'heure locale indique aussi l'écart à UTC, par exemple « 13/12/2026  22:47  UTC+1 ». Ainsi, aucune heure fausse n'arrive dans le carnet de trafic. **Indicatif** affiche votre indicatif dans la même police et la même taille que l'heure : celui saisi sous Contrôle TRX, sinon celui de votre enregistrement. Avec *Groupes*, les deux ont comme les autres un titre pour les replier.
+
+Vous repliez la colonne gauche avec le bouton **<** à gauche au-dessus du Bandscope et la dépliez avec **>**. Si rien ne figure dans la colonne gauche, la colonne et le bouton disparaissent.
 
 ![Paramètres, page Apparence.](images/fr/settings_display.png)
 

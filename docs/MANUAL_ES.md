@@ -853,7 +853,7 @@ fija cuántas teclas hay, de 8 a 50.
 
 #### Receptores Memory
 
-Un receptor Memory le permite vigilar y escuchar una frecuencia mientras el VFO está en otro sitio. Los ocho receptores MR1 a MR8 están en la columna del borde izquierdo de la ventana principal, bajo el encabezado «Receptores Memory». Tienen su propia memoria y no tienen nada que ver con las teclas de memoria M1, M2, etc.
+Un receptor Memory le permite vigilar y escuchar una frecuencia mientras el VFO está en otro sitio. Los ocho receptores MR1 a MR8 están en la columna del borde izquierdo de la ventana principal, bajo el encabezado «Receptores Memory». Tienen su propia memoria y no tienen nada que ver con las teclas de memoria M1, M2, etc. En **Ajustes > Apariencia** puede ponerlos también en la columna derecha (sección 10, orden de las columnas).
 
 ![Dos receptores Memory: MR1 en la baliza CW inferior, MR2 en la baliza central. Ahora se oye MR2, por eso su botón del altavoz está en verde.](images/es/memory_rx.png)
 
@@ -866,7 +866,7 @@ Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del
 
 Si necesita menos receptores, elija un número menor en **Ajustes > Apariencia**, en **Número de receptores Memory**. La columna muestra entonces solo de MR1 hasta ese número. Los receptores ocultos descansan, pero conservan su frecuencia y sus ajustes, y vuelven en cuanto sube el número. En **Disposición de los receptores Memory** puede elegir *Una fila de botones*: **MR1** ya no ocupa todo el ancho arriba, sino que queda a la izquierda en la fila **MR1**, **VFO > MR**, altavoz, **MR > VFO**, con la línea de frecuencia y el Bandscope encima. Cada receptor ocupa así una fila de botones menos; los botones hacen lo mismo que antes.
 
-La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
+La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. Si los receptores están a la derecha, es el botón de la derecha sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 
 **Escuchar:** Mientras el puntero está sobre un receptor encendido, lo oye en lugar de la recepción principal, y su botón del altavoz se pone verde. Si aparta el ratón, vuelve la recepción principal. Con el botón del altavoz fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera, y el botón del altavoz de otro receptor toma el relevo. En una pantalla táctil basta con tocar el botón del altavoz. El volumen y AF Mute funcionan como en la recepción principal.
 
@@ -1774,8 +1774,7 @@ En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
 diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 
 En **Ventana principal** elige **Layout 1** o **Layout 2**. Layout 1 pone todas las áreas una debajo de otra. Layout 2 muestra arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5.
-Debajo vienen **Fecha y hora**, **Orden**, **Pantalla completa**, **Fila de paneles 2** y
-**Modos en el menú Modo**. Cada layout los guarda por separado; solo la elección entre UTC y hora local vale para ambos. Lo
+Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 2**, los dos órdenes y **Modos en el menú Modo**; solo la elección entre UTC y hora local vale para ambos. Lo
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
@@ -1787,7 +1786,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia.
+Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia. Después vienen **Pantalla completa**, **Fila de paneles 2**, **Fecha y hora**, **Orden de la columna izquierda** y **Orden de la columna derecha**.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. Con la
 casilla **StyXmtr arranca en pantalla completa** marcada, StyXmtr arranca así.
@@ -1823,15 +1822,17 @@ Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
 en ese momento. StyXmtr recuerda qué grupos están abiertos. En Layout 1 también la Fila de paneles 1 y la Fila de paneles 2 reciben su propio título y se pueden plegar.
 
-En **Ventana principal**, **Orden** fija en qué secuencia aparecen los grupos
-en la columna. En Layout 1 son ocho: los seis grupos y las dos filas de
-paneles, cada una por su cuenta. En Layout 2 son seis, porque allí las filas
-de paneles están encima de las áreas. Los puestos están fijos a la izquierda, el 1 arriba. Al lado elige para cada puesto el grupo en una lista. Cada grupo aparece una sola vez en la columna: si elige un grupo que ya está en otro puesto, los dos grupos intercambian su lugar. De fábrica vale 1
-Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio y 6 Transmit, y en Layout
-1 además 7 Fila de paneles 1 y 8 Fila de paneles 2. El orden vale para Clásica
-y para Grupos.
+Con **Orden de la columna izquierda** y **Orden de la columna derecha** fija lo que aparece en las dos columnas junto a la cascada. Cada columna tiene siete posiciones, la 1 arriba. A la izquierda están fijos los números, y al lado de cada uno elige de una lista: Medidores, Medidores RX, Medidores TX, Medidores de estado, Band/Mode, Recepción, VFO, Audio, Transmit, en Layout 1 además Fila de paneles 1 y Fila de paneles 2, y luego Clock, Indicativo y Receptores Memory. Con **–** una posición queda libre, y los grupos de debajo suben.
 
-Con **Fecha y hora: Mostrar en la columna de mando** la columna recibe un grupo más, **Clock**. Muestra la fecha y la hora al minuto, por ejemplo «2026-12-13  21:47  UTC». Debajo elige **UTC** o **Hora local**. La hora local indica además la diferencia con UTC, por ejemplo «13/12/2026  22:47  UTC+1». Así nunca llega una hora equivocada al libro de guardia. De fábrica la casilla está desmarcada. Al marcarla, Clock ocupa primero el último puesto: el 9 en Layout 1 y el 7 en Layout 2. En Orden lleva el grupo adonde lo quiera. Con *Grupos*, Clock tiene un título para plegarlo como los demás. Si quita la marca, StyXmtr recuerda el puesto y Clock vuelve allí la próxima vez que lo active.
+En una columna cada grupo está solo una vez. Si elige un grupo que ya está en otra posición de la misma columna, los dos intercambian sus posiciones. El mismo grupo sí puede estar a la vez a la izquierda y a la derecha, por ejemplo VFO a ambos lados. Los dos muestran entonces lo mismo, y un clic en el encabezado pliega el grupo en ambos lados. Los receptores Memory existen solo una vez: si los elige en una columna, desaparecen de la otra.
+
+De fábrica la columna derecha tiene 1 Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio, 6 Transmit y en Layout 1 además 7 Fila de paneles 1. La columna izquierda tiene los receptores Memory, en Layout 1 con la Fila de paneles 2 debajo. El orden vale para Clásica y para Grupos.
+
+**Medidores RX** muestra solo AF, Nivel, S y S/N, **Medidores TX** solo ALC, MIC, PO y PTT. Los dos están siempre, aunque los medidores conmuten por lo demás entre recepción y transmisión. **Medidores de estado** muestra Baliza, FPGA y RF. Así puede poner, por ejemplo, los medidores de transmisión en la columna izquierda y los de recepción en la derecha.
+
+**Clock** muestra la fecha y la hora al minuto, por ejemplo «2026-12-13  21:47  UTC». En **Fecha y hora** elige **UTC** o **Hora local**. La hora local indica también la diferencia con UTC, por ejemplo «13/12/2026  22:47  UTC+1». Así nunca acaba una hora equivocada en el libro de guardia. **Indicativo** muestra su indicativo con la misma letra y el mismo tamaño que la hora: el que puso en Control del TRX y, si no hay ninguno, el de su registro. Con *Grupos* los dos tienen, como los demás, un encabezado para plegarlos.
+
+La columna izquierda se pliega con el botón **<** a la izquierda sobre el Bandscope y se despliega con **>**. Si en la columna izquierda no hay nada, desaparecen la columna y el botón.
 
 ![Ajustes, página Apariencia.](images/es/settings_display.png)
 

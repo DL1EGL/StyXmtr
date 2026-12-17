@@ -232,7 +232,8 @@ void TstApp::layoutTwo() {
     }
     store->setProperty("layout", 2);
     QTRY_VERIFY(item("area2")->isVisible());
-    QVERIFY(!item("panelRow2")->isVisible());
+    // No panel rows in layout 2 (since 17 Dec 2026 not even hidden).
+    QTRY_VERIFY(item("panelRow2") == nullptr || !item("panelRow2")->isVisible());
     QVERIFY(!item("rigControlsSection")->isVisible());
     QTRY_VERIFY(item("area1Button_beacon") != nullptr); // on QO-100 with beacon
     // The buttons stand above the areas, no longer in the side bar under PTT.
@@ -516,7 +517,7 @@ void TstApp::layoutTwo() {
 
     // Back to layout 1: the usual buttons and areas.
     store->setProperty("layout", 1);
-    QTRY_VERIFY(item("panelRow2")->isVisible());
+    QTRY_VERIFY(item("panelRow2") != nullptr && item("panelRow2")->isVisible());
     QVERIFY(!item("area2")->isVisible());
     radio.close();
     QSettings().remove(QStringLiteral("ui"));
@@ -681,7 +682,7 @@ void TstApp::manualShots() {
     // the beacon 800 or 1500 Hz above the receiver (USB); only the column, down to
     // the end of MR2.
     {
-        auto* column = window->findChild<QQuickItem*>(QStringLiteral("memoryRxColumn"));
+        auto* column = findIn<QQuickItem>(window, QStringLiteral("memoryRxColumn"));
         QVERIFY(column);
         int index = 0;
         for (const double hz : {qo100::beacons()[0].downlinkHz - 800.0, qo100::beaconMiddle().downlinkHz - 1500.0}) {
@@ -712,8 +713,8 @@ void TstApp::manualShots() {
     // The side bar down to below PTT, without the area buttons below it (separate image in
     // 4.4).
     {
-        auto* sidebar = window->findChild<QQuickItem*>(QStringLiteral("sidebar"));
-        auto* pttLit = window->findChild<QQuickItem*>(QStringLiteral("pttLit"));
+        auto* sidebar = findIn<QQuickItem>(window, QStringLiteral("sidebar"));
+        auto* pttLit = findIn<QQuickItem>(window, QStringLiteral("pttLit"));
         QVERIFY(sidebar && pttLit);
         const qreal pttBottom = pttLit->mapToItem(sidebar, QPointF(0, pttLit->height())).y();
         shootItem(sidebar, QStringLiteral("sidebar"), pttBottom);
@@ -723,8 +724,8 @@ void TstApp::manualShots() {
     // right so that the edge arrow is visible. StyXmtr compensates the ref. level itself
     // (the noise floor stays put). Only the band scope.
     {
-        auto* bar = window->findChild<QQuickItem*>(QStringLiteral("zoomBar"));
-        auto* scopeArea = window->findChild<QQuickItem*>(QStringLiteral("waterfallSection"));
+        auto* bar = findIn<QQuickItem>(window, QStringLiteral("zoomBar"));
+        auto* scopeArea = findIn<QQuickItem>(window, QStringLiteral("waterfallSection"));
         QVERIFY(bar && scopeArea);
         const QString mode = radio.scope().value(QStringLiteral("scope_mode")).toString();
         radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
@@ -739,7 +740,7 @@ void TstApp::manualShots() {
         QTRY_VERIFY_WITH_TIMEOUT(!bar->isVisible(), 5000);
     }
     // Settings, TRX control.
-    auto* settings = window->findChild<QObject*>(QStringLiteral("settingsDialog"));
+    auto* settings = findIn<QObject>(window, QStringLiteral("settingsDialog"));
     QVERIFY(settings != nullptr);
     QMetaObject::invokeMethod(settings, "open");
     QTRY_VERIFY(settings->property("visible").toBool());
@@ -778,7 +779,7 @@ void TstApp::manualShots() {
     // Only logo and version check: below them would be the paths of this test run.
     tabs->setProperty("currentIndex", 8);
     {
-        auto* logo = window->findChild<QQuickItem*>(QStringLiteral("aboutLogo"));
+        auto* logo = findIn<QQuickItem>(window, QStringLiteral("aboutLogo"));
         QVERIFY(logo != nullptr);
         shootItem(logo->parentItem(), QStringLiteral("settings_about"));
     }
@@ -796,8 +797,8 @@ void TstApp::manualShots() {
     shoot(QStringLiteral("main_2m"));
     // Device controls: the tabs Transmit, Receive and Waterfall. The other areas closed, so
     // that it stands at the top without scrolling.
-    auto* rigControls = window->findChild<QQuickItem*>(QStringLiteral("rigControls"));
-    auto* section = window->findChild<QQuickItem*>(QStringLiteral("rigControlsSection"));
+    auto* rigControls = findIn<QQuickItem>(window, QStringLiteral("rigControls"));
+    auto* section = findIn<QQuickItem>(window, QStringLiteral("rigControlsSection"));
     QVERIFY(rigControls && section);
     int closed = 0;
     for (QQuickItem* item : window->findChildren<QQuickItem*>()) {

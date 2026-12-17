@@ -836,7 +836,7 @@ set how many keys there are, from 8 to 50.
 
 #### Memory receivers
 
-A memory receiver keeps a frequency in view and in your ear while the VFO is somewhere else. The eight receivers MR1 to MR8 sit in the column at the left edge of the main window, under the header "Memory receivers". They have their own storage and nothing to do with the memory keys M1, M2 and so on.
+A memory receiver keeps a frequency in view and in your ear while the VFO is somewhere else. The eight receivers MR1 to MR8 sit in the column at the left edge of the main window, under the header "Memory receivers". They have their own storage and nothing to do with the memory keys M1, M2 and so on. Under **Settings > Appearance** you can put them in the right column as well (section 10, order of the columns).
 
 ![Two memory receivers: MR1 on the lower CW beacon, MR2 on the middle beacon. MR2 is being heard right now, which is why its speaker button is green.](images/en/memory_rx.png)
 
@@ -849,7 +849,7 @@ To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you w
 
 If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number. Under **Layout of the memory receivers** you can pick *One row of buttons*: **MR1** then no longer spans the full width on top but stands on the left of the row **MR1**, **VFO > MR**, speaker, **MR > VFO**, with the frequency line and band scope above it. Each receiver gets one button row shorter, and the buttons do the same as before.
 
-The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
+The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. If the receivers stand on the right, it is the button at the right above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
 **Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and its speaker button turns green. Move the mouse away and the main receiver is back. The speaker button holds the audio even when the mouse moves on. A second click lets it go, and the speaker button of another receiver takes over. On a touchscreen, just tap the speaker button. Volume and AF Mute work as for the main receiver.
 
@@ -1728,8 +1728,7 @@ Under **Appearance** you first choose the language, which changes immediately,
 and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 
 Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks all areas one below the other. Layout 2 shows one display at the top below the waterfall and the controls below it; section 4.5 has more.
-Below it come **Date and time**, **Order**, **Full screen**, **Panel row 2** and **Modes in the
-Mode menu**. Each layout keeps these for itself; only the choice between UTC and local time applies to both. What you set there
+**Full screen**, **Panel row 2**, both orders and **Modes in the Mode menu** are kept by each layout for itself; only the choice between UTC and local time applies to both. What you set there
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
@@ -1740,7 +1739,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do.
+Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Date and time**, **Order of the left column** and **Order of the right column**.
 
 **Full screen** fills the whole screen, without a title bar. With the check box
 **StyXmtr starts in full screen** set, StyXmtr starts that way. The **F11** key
@@ -1775,14 +1774,17 @@ Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
 which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
-Under **Main window**, **Order** sets the sequence of the groups in the
-column. Layout 1 has eight: the six groups and the two panel rows, each on its
-own. Layout 2 has six, since there the panel rows sit above the areas. The places stand fixed on the left, 1 at the top. Next to each you choose its group from a list. Each group appears only once in the column: if you choose a group that already stands in another place, the two groups swap places.
-The default is 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio and 6
-Transmit, and in Layout 1 also 7 Panel row 1 and 8 Panel row 2. The order
-applies to Classic and to Groups.
+**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in Layout 1 also Panel row 1 and Panel row 2, and then Clock, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
 
-**Date and time: Show in the control column** adds one more group to the column, **Clock**. It shows date and time to the minute, for example "2026-12-13  21:47  UTC". Below it you choose **UTC** or **Local time**. Local time also shows the offset to UTC, for example "12/13/2026  22:47  UTC+1", so the wrong time never ends up in your log. The tick is off by default. When you set it, Clock first takes the last place, place 9 in Layout 1 and place 7 in Layout 2. Under Order you move the group to where you want it. With *Groups*, Clock gets a heading to fold it away like the others. If you clear the tick, StyXmtr remembers the place, and Clock returns there the next time you switch it on.
+Within one column each group stands only once. If you choose a group that already stands in another place of the same column, the two swap places. The same group may stand on the left and on the right at once, VFO on both sides for example. Both then show the same thing, and a click on the heading folds the group on both sides. The memory receivers exist only once: choose them in one column and they leave the other.
+
+By default the right column holds 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio, 6 Transmit and in Layout 1 also 7 Panel row 1. The left column holds the memory receivers, in Layout 1 with Panel row 2 below them. The order applies to Classic and to Groups.
+
+**Meters RX** shows only AF, Level, S and S/N, **Meters TX** only ALC, MIC, PO and PTT. Both are always there, even when the meters otherwise switch between receive and transmit. **Meters status** shows Beacon, FPGA and RF. This way you can put the transmit meters in the left column and the receive meters in the right one, for example.
+
+**Clock** shows date and time to the minute, for example "2026-12-13  21:47  UTC". Under **Date and time** you choose **UTC** or **Local time**. Local time also shows the offset to UTC, for example "12/13/2026  22:47  UTC+1", so the wrong time never ends up in your log. **Callsign** shows your callsign in the same font and size as the time: the one entered under TRX control, otherwise the one of your registration. With *Groups* both get a heading to fold them away like the others.
+
+You fold the left column in with the **<** button at the left above the band scope and out again with **>**. If nothing stands in the left column, the column and the button disappear.
 
 ![Settings, Appearance page.](images/en/settings_display.png)
 

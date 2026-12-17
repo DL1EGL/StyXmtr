@@ -836,7 +836,7 @@ memórias. Com **+** e
 
 #### Recetores Memory
 
-Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência enquanto o VFO está noutro sítio. Os oito recetores MR1 a MR8 ficam na coluna no bordo esquerdo da janela principal, sob o cabeçalho «Recetores Memory». Têm memória própria e nada têm a ver com as teclas de memória M1, M2 e assim por diante.
+Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequência enquanto o VFO está noutro sítio. Os oito recetores MR1 a MR8 ficam na coluna no bordo esquerdo da janela principal, sob o cabeçalho «Recetores Memory». Têm memória própria e nada têm a ver com as teclas de memória M1, M2 e assim por diante. Em **Definições > Aparência** pode pô-los também na coluna direita (secção 10, ordem das colunas).
 
 ![Dois recetores Memory: MR1 no farol CW inferior, MR2 no farol central. Neste momento ouve-se MR2, por isso o seu botão do altifalante está verde.](images/pt/memory_rx.png)
 
@@ -849,7 +849,7 @@ Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do re
 
 Se precisar de menos recetores, escolha um número menor em **Definições > Aparência**, em **Número de recetores Memory**. A coluna mostra então apenas de MR1 até esse número. Os recetores ocultos descansam, mas mantêm a frequência e as definições, e regressam assim que aumentar o número. Em **Disposição dos recetores Memory** pode escolher *Uma fila de botões*: **MR1** deixa de ocupar toda a largura em cima e fica à esquerda na fila **MR1**, **VFO > MR**, altifalante, **MR > VFO**, com a linha da frequência e o Bandscope por cima. Cada recetor fica assim com uma fila de botões a menos; os botões fazem o mesmo que antes.
 
-A coluna desliza com o resto da janela principal através da sua barra de deslocamento; não tem uma própria. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
+A coluna desliza com o resto da janela principal através da sua barra de deslocamento; não tem uma própria. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Se os recetores estiverem à direita, é o botão à direita sobre o Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
 
 **Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o seu botão do altifalante fica verde. Afaste o rato e a receção principal volta. Com o botão do altifalante mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o, e o botão do altifalante de outro recetor toma o lugar. Num ecrã tátil basta tocar no botão do altifalante. O volume e o AF Mute funcionam como na receção principal.
 
@@ -1741,8 +1741,7 @@ Em **Aparência** escolhe em cima o idioma, que muda de imediato, e por baixo o
 tema (escuro, claro ou como o sistema). Todos os números seguem também o idioma, por exemplo se antes das casas decimais vem uma vírgula ou um ponto. Só a grande indicação de frequência, os nomes de ficheiro e os registos ficam como estão. Sob o título **Bandscope** ajusta as **Linhas para spots DX** por cima da cascata e a **Altura do bandscope**.
 
 Em **Janela principal** escolhe **Layout 1** ou **Layout 2**. O Layout 1 põe todas as áreas umas por baixo das outras. O Layout 2 mostra em cima, por baixo da cascata, uma vista e por baixo os comandos; mais no ponto 4.5.
-Seguem-se **Data e hora**, **Ordem**, **Ecrã inteiro**, **Fila de painéis 2** e **Modos no menu
-Modo**. Cada layout guarda estas definições à parte; só a escolha entre UTC e hora local vale para ambos. O que ajustar aí
+Cada layout guarda à parte **Ecrã inteiro**, **Fila de painéis 2**, as duas ordens e **Modos no menu Modo**; só a escolha entre UTC e hora local vale para ambos. O que ajustar aí
 vale para o layout escolhido nesse momento; se mudar de layout, estas
 definições mudam com ele.
 
@@ -1754,7 +1753,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia.
+Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia. Depois vêm **Ecrã inteiro**, **Fila de painéis 2**, **Data e hora**, **Ordem da coluna esquerda** e **Ordem da coluna direita**.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. Com a caixa
 **O StyXmtr arranca em ecrã inteiro** marcada, o StyXmtr arranca assim. A tecla
@@ -1789,14 +1788,17 @@ AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o gru
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
 lembra-se de quais grupos estão abertos. No Layout 1 também a Fila de painéis 1 e a Fila de painéis 2 recebem cada uma um título e podem ser fechadas.
 
-Em **Janela principal**, **Ordem** define em que sequência os grupos ficam na
-coluna. No Layout 1 são oito: os seis grupos e as duas filas de painéis, cada
-uma por si. No Layout 2 são seis, porque aí as filas de painéis ficam por cima
-das áreas. Os lugares ficam fixos à esquerda, o 1 em cima. Ao lado escolhe para cada lugar o grupo numa lista. Cada grupo aparece uma só vez na coluna: se escolher um grupo que já está noutro lugar, os dois grupos trocam de lugar. De fábrica vale 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio
-e 6 Transmit, e no Layout 1 ainda 7 Fila de painéis 1 e 8 Fila de painéis 2. A
-ordem vale para Clássica e para Grupos.
+Com **Ordem da coluna esquerda** e **Ordem da coluna direita** define o que fica nas duas colunas ao lado da cascata. Cada coluna tem sete lugares, o 1 em cima. À esquerda estão fixos os números, e ao lado de cada um escolhe numa lista: Instrumentos, Instrumentos RX, Instrumentos TX, Instrumentos de estado, Band/Mode, Receção, VFO, Audio, Transmit, no Layout 1 também Fila de painéis 1 e Fila de painéis 2, e depois Clock, Indicativo e Recetores Memory. Com **–** um lugar fica livre, e os grupos de baixo sobem.
 
-Com **Data e hora: Mostrar na coluna de comando** a coluna recebe mais um grupo, **Clock**. Mostra a data e a hora ao minuto, por exemplo «2026-12-13  21:47  UTC». Por baixo escolhe **UTC** ou **Hora local**. A hora local indica também a diferença para UTC, por exemplo «13/12/2026  22:47  UTC+1». Assim nunca entra uma hora errada no logbook. De fábrica a caixa está desmarcada. Ao marcá-la, Clock fica primeiro no último lugar: o 9 no Layout 1 e o 7 no Layout 2. Em Ordem leva o grupo para onde quiser. Com *Grupos*, Clock tem um título para o fechar como os outros. Se tirar a marca, o StyXmtr lembra-se do lugar e Clock volta para lá da próxima vez que o ligar.
+Numa coluna cada grupo está só uma vez. Se escolher um grupo que já está noutro lugar da mesma coluna, os dois trocam de lugar. O mesmo grupo pode, porém, estar ao mesmo tempo à esquerda e à direita, por exemplo VFO dos dois lados. Os dois mostram então o mesmo, e um clique no cabeçalho recolhe o grupo dos dois lados. Os recetores Memory existem só uma vez: se os escolher numa coluna, saem da outra.
+
+De fábrica a coluna direita tem 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO, 5 Audio, 6 Transmit e no Layout 1 também 7 Fila de painéis 1. A coluna esquerda tem os recetores Memory, no Layout 1 com a Fila de painéis 2 por baixo. A ordem vale para Clássica e para Grupos.
+
+**Instrumentos RX** mostra só AF, Nível, S e S/N, **Instrumentos TX** só ALC, MIC, PO e PTT. Os dois ficam sempre visíveis, mesmo que os instrumentos de resto comutem entre receção e emissão. **Instrumentos de estado** mostra Farol, FPGA e RF. Assim pode pôr, por exemplo, os instrumentos de emissão na coluna esquerda e os de receção na direita.
+
+**Clock** mostra a data e a hora ao minuto, por exemplo «2026-12-13  21:47  UTC». Em **Data e hora** escolhe **UTC** ou **Hora local**. A hora local indica também a diferença para UTC, por exemplo «13/12/2026  22:47  UTC+1». Assim nunca vai parar ao logbook uma hora errada. **Indicativo** mostra o seu indicativo com a mesma letra e o mesmo tamanho da hora: o que introduziu em Controlo do TRX, senão o do seu registo. Com *Grupos* os dois têm, como os outros, um cabeçalho para os recolher.
+
+A coluna esquerda recolhe-se com o botão **<** à esquerda sobre o Bandscope e volta a abrir-se com **>**. Se na coluna esquerda não houver nada, a coluna e o botão desaparecem.
 
 ![Definições, página Aparência.](images/pt/settings_display.png)
 

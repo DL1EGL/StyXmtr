@@ -56,10 +56,13 @@ ColumnLayout {
         return out
     }
     readonly property int onCount: receivers.filter(r => !!r && r.on).length
-    // Folded in with the button at the left above the band scope (Main.qml
-    // memoryRxToggle) or with the header: the receivers keep running, their views
+    // Shown: the column that holds the receivers is unfolded (Main.qml sets it;
+    // since 17 Dec 2026 they are a group of the places, left or right). Folded in,
+    // left out or with the header closed: the receivers keep running, their views
     // are not fetched, the main receiver is heard.
-    property alias shown: store.shown
+    property bool shown: false
+    // Storing a receiver asks for the column that holds it to unfold.
+    signal showWanted()
     property alias receiversOpen: store.receiversOpen
     readonly property bool viewsWanted: shown && receiversOpen
     onViewsWantedChanged: {
@@ -88,7 +91,6 @@ ColumnLayout {
         category: "ui/memoryRx"
         // JSON list of eight entries, see receivers.
         property string receivers: "[]"
-        property bool shown: true
         property bool receiversOpen: true
     }
 
@@ -120,7 +122,7 @@ ColumnLayout {
         const list = receivers.slice()
         list[index] = entry
         save(list)
-        shown = true
+        showWanted()
         receiversOpen = true
     }
     // Click on "MR1": on or off. An empty receiver has nothing to switch.
