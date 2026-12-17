@@ -16,8 +16,8 @@
 #      Qt Core/Network); an older Qt stops the installation. An archive with
 #      its own Qt (-linux-x64-qt, for Linux Mint 22) only needs the system
 #      libraries that Qt and Qt WebEngine load
-#   3. copy the program to ~/Programme/StyxMTR; an existing version is
-#      moved aside, not deleted
+#   3. copy the program to ~/Programme/StyxMTR; the existing version is
+#      moved aside, and only that last one is kept
 #   4. start menu entry with icon, launcher on the desktop and udev rule
 #      for the MX Creative Console (not with --service-only)
 #   5. optionally the network service (styxmtr-service --net, port 52100)
@@ -31,6 +31,11 @@
 #   --no-service     stop and remove an installed service
 #   --no-apt         do not touch system packages
 #   --yes            answer all questions with yes
+#   --update         unattended, for the update from inside StyXmtr: asks
+#                    nothing, never calls sudo and leaves the service as it
+#                    is. Ends with exit code 3, before anything is changed,
+#                    if system packages are missing; then the normal run
+#                    (with the sudo password) has to do it.
 set -euo pipefail
 
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,6 +50,9 @@ SERVICE_ONLY=0
 SERVICE=ask
 USE_APT=1
 YES=0
+UPDATE=0
+# Exit code of --update when the sudo password is needed (update_helper.sh).
+NEEDS_SUDO=3
 
 say()  { printf '%s\n' "$*"; }
 step() { printf '\n== %s\n' "$*"; }
@@ -67,7 +75,8 @@ while [[ $# -gt 0 ]]; do
         --no-service)   SERVICE=no; shift ;;
         --no-apt)       USE_APT=0; shift ;;
         --yes|-y)       YES=1; shift ;;
-        -h|--help)      sed -n '2,30p' "$0"; exit 0 ;;
+        --update)       UPDATE=1; YES=1; shift ;;
+        -h|--help)      sed -n '2,38p' "$0"; exit 0 ;;
         *) die "unbekannter Schalter: $1 (--help zeigt alle)" ;;
     esac
 done
@@ -130,6 +139,10 @@ install_missing() {
     done
     if [[ ${#missing[@]} -eq 0 ]]; then
         say "Alles da."
+    elif [[ $UPDATE -eq 1 ]]; then
+        say "Fehlt: ${missing[*]}"
+        say "Dafuer wird das sudo-Passwort gebraucht - bitte install.sh ohne --update starten."
+        exit "$NEEDS_SUDO"
     else
         say "Fehlt: ${missing[*]}"
         say "Dafuer wird das sudo-Passwort gebraucht."
@@ -189,6 +202,13 @@ fi
 # ---------------------------------------------------------------------------
 step "3/5  Programm nach $TARGET"
 if [[ -d $TARGET ]]; then
+    # One version to go back to is enough; with its own Qt each one weighs
+    # about 340 MB, and an update from inside StyXmtr would pile them up.
+    for old in "$TARGET".alt-*; do
+        [[ -d $old ]] || continue
+        rm -rf -- "$old"
+        say "Aeltere Fassung geloescht: $old"
+    done
     ASIDE="$TARGET.alt-$(date +%Y%m%d-%H%M%S)"
     mv "$TARGET" "$ASIDE"
     say "Vorige Fassung beiseitegelegt: $ASIDE"
@@ -259,6 +279,9 @@ KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:046D:BC00.*", MODE="0660", GRO
         say "MX Creative Console: Regel schon da."
     elif [[ ! -d /etc/udev/rules.d ]]; then
         warn "kein udev - die MX Creative Console braucht Leserechte auf /dev/hidraw*."
+    elif [[ $UPDATE -eq 1 ]]; then
+        # Not a reason to stop the update: only the console needs it.
+        say "MX Creative Console: udev-Regel fehlt. Anlegen mit: bash $TARGET/install.sh"
     else
         say "MX Creative Console: udev-Regel anlegen - dafuer wird das sudo-Passwort gebraucht."
         if printf '%s\n' "$RULE_TEXT" | sudo tee "$RULE" >/dev/null; then
@@ -287,6 +310,14 @@ elif [[ $SERVICE == no ]]; then
         say "StyXmtr-Dienst abgeschaltet und entfernt."
     else
         say "Kein StyXmtr-Dienst eingerichtet - nichts zu tun."
+    fi
+elif [[ $UPDATE -eq 1 ]]; then
+    # The unit only names $TARGET, which stays the same: nothing to rewrite.
+    if [[ $SERVICE_WAS_ACTIVE -eq 1 ]]; then
+        systemctl --user start "$UNIT_NAME" || true
+        say "StyXmtr-Dienst laeuft wieder ($UNIT_NAME)."
+    else
+        say "Dienst unveraendert."
     fi
 else
     WANT=0

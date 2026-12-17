@@ -2601,7 +2601,7 @@ ApplicationWindow {
                             }
 
                             // New version on GitHub, to the right of the logo: check, download,
-                            // and on Windows install right away (app/update_check.h).
+                            // and on Windows and Linux install right away (app/update_check.h).
                             ColumnLayout {
                                 id: updateBox
                                 objectName: "aboutUpdate"
@@ -2622,6 +2622,7 @@ ApplicationWindow {
                                     case "write": return qsTr("Die Datei ließ sich nicht speichern: %1").arg(detail)
                                     case "checksum": return qsTr("Die Datei kam nicht vollständig oder fehlerhaft an. Bitte noch einmal herunterladen.")
                                     case "start": return qsTr("Der Installer ließ sich nicht starten: %1").arg(detail)
+                                    case "unpack": return qsTr("Das Archiv ließ sich nicht entpacken: %1").arg(detail)
                                     }
                                     return ""
                                 }
@@ -2635,6 +2636,10 @@ ApplicationWindow {
                                     return qsTr("Noch nicht nachgesehen.")
                                 }
                                 function installHint() {
+                                    if (u.unpacking)
+                                        return qsTr("StyXmtr entpackt das Archiv und beendet sich danach …")
+                                    if (u.can_install && Qt.platform.os === "linux")
+                                        return qsTr("„Installieren“ entpackt das Archiv, beendet StyXmtr, spielt die neue Fassung ein und startet sie. Fehlen dafür Systempakete, öffnet sich ein Terminal und fragt nach dem sudo-Passwort. Ihre Einstellungen bleiben erhalten.")
                                     if (u.can_install)
                                         return qsTr("„Installieren“ startet den Installer und beendet StyXmtr. Ihre Einstellungen bleiben erhalten.")
                                     if (Qt.platform.os === "osx")

@@ -10,10 +10,12 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QSysInfo>
+#include <QTemporaryDir>
 #include <QTimer>
 
 #include <array>
@@ -135,6 +137,13 @@ UpdateCheck::~UpdateCheck() {
         downloadReply_->abort();
     if (file_)
         file_->remove();
+    if (unpack_) {
+        // Closed while unpacking: nothing was handed over yet.
+        unpack_->disconnect(this);
+        unpack_->kill();
+        unpack_->waitForFinished(2000);
+        QDir(workDir_).removeRecursively();
+    }
 }
 
 QVariantMap UpdateCheck::state() const {
@@ -155,9 +164,15 @@ QVariantMap UpdateCheck::state() const {
     s.insert(QStringLiteral("saved_path"), QDir::toNativeSeparators(savedPath_));
 #if defined(_WIN32)
     s.insert(QStringLiteral("can_install"), !savedPath_.isEmpty());
+#elif defined(__linux__)
+    // tar unpacks, bash runs the helper; both are on every Linux with a desktop.
+    static const bool tools = !QStandardPaths::findExecutable(QStringLiteral("tar")).isEmpty() &&
+                              !QStandardPaths::findExecutable(QStringLiteral("bash")).isEmpty();
+    s.insert(QStringLiteral("can_install"), tools && !unpack_ && savedPath_.endsWith(QLatin1String(".tar.gz")));
 #else
     s.insert(QStringLiteral("can_install"), false);
 #endif
+    s.insert(QStringLiteral("unpacking"), !unpack_.isNull());
     s.insert(QStringLiteral("error"), error_);
     s.insert(QStringLiteral("error_detail"), errorDetail_);
     return s;
@@ -345,9 +360,74 @@ void UpdateCheck::install() {
     }
     log::info(kLog, "Installer gestartet, StyXmtr beendet sich");
     Q_EMIT quitForInstall();
+#elif defined(__linux__)
+    if (unpack_)
+        return;
+    if (savedPath_.isEmpty() || !QFileInfo::exists(savedPath_)) {
+        fail(QStringLiteral("write"), savedPath_);
+        return;
+    }
+    error_.clear();
+    errorDetail_.clear();
+    // Kept after StyXmtr exits: the helper works in it and removes it at the end.
+    QTemporaryDir dir(QDir::tempPath() + QStringLiteral("/styxmtr-update-XXXXXX"));
+    if (!dir.isValid()) {
+        fail(QStringLiteral("unpack"), dir.errorString());
+        return;
+    }
+    dir.setAutoRemove(false);
+    workDir_ = dir.path();
+    // Asynchronous: unpacking 170 MB takes a few seconds, the window stays alive.
+    auto* tar = new QProcess(this);
+    unpack_ = tar;
+    connect(tar, &QProcess::finished, this, [this, tar](int code, QProcess::ExitStatus status) {
+        tar->deleteLater();
+        onUnpacked(code, status != QProcess::NormalExit);
+    });
+    connect(tar, &QProcess::errorOccurred, this, [this, tar](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            tar->deleteLater();
+            onUnpacked(-1, true);
+        }
+    });
+    log::info(kLog, "Entpacke " + savedPath_.toStdString() + " nach " + workDir_.toStdString());
+    tar->start(QStringLiteral("tar"), {QStringLiteral("-xzf"), savedPath_, QStringLiteral("-C"), workDir_});
+    Q_EMIT stateChanged();
 #else
     showFolder();
 #endif
+}
+
+void UpdateCheck::onUnpacked(int exitCode, bool crashed) {
+    const QString why = unpack_ ? QString::fromLocal8Bit(unpack_->readAllStandardError()).trimmed() : QString();
+    unpack_ = nullptr;
+    const auto giveUp = [this](const QString& code, const QString& detail) {
+        QDir(workDir_).removeRecursively();
+        workDir_.clear();
+        fail(code, detail);
+    };
+    const QString source = workDir_ + QStringLiteral("/StyXmtr");
+    if (crashed || exitCode != 0) {
+        giveUp(QStringLiteral("unpack"), why.isEmpty() ? QStringLiteral("tar: %1").arg(exitCode) : why);
+        return;
+    }
+    if (!QFileInfo::exists(source + QStringLiteral("/install.sh"))) {
+        giveUp(QStringLiteral("unpack"), QStringLiteral("StyXmtr/install.sh"));
+        return;
+    }
+    // From the resource, so the running version decides how the new one is installed.
+    const QString helper = workDir_ + QStringLiteral("/update_helper.sh");
+    if (!QFile::copy(QStringLiteral(":/linux/update_helper.sh"), helper)) {
+        giveUp(QStringLiteral("start"), helper);
+        return;
+    }
+    const QStringList args{helper, QString::number(QCoreApplication::applicationPid()), workDir_};
+    if (!QProcess::startDetached(QStringLiteral("bash"), args)) {
+        giveUp(QStringLiteral("start"), QStringLiteral("bash ") + helper);
+        return;
+    }
+    log::info(kLog, "Update-Helfer gestartet, StyXmtr beendet sich");
+    Q_EMIT quitForInstall();
 }
 
 void UpdateCheck::showFolder() {

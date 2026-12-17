@@ -6,8 +6,13 @@
 //
 //   Windows  StyXmtr-<v>-win64-setup.exe     "Install" starts the installer
 //   macOS    StyXmtr-<v>-macos-arm64.zip     then shown in the Finder
-//   Pi       StyXmtr-<v>-linux-arm64.tar.gz  then shown in the folder
-//   Linux PC StyXmtr-<v>-linux-x64.tar.gz    then shown in the folder
+//   Pi       StyXmtr-<v>-linux-arm64.tar.gz  "Install" unpacks and installs it
+//   Linux PC StyXmtr-<v>-linux-x64.tar.gz    "Install" unpacks and installs it
+//
+// On Linux, "Install" unpacks the archive into a temporary folder and hands
+// over to packaging/linux/update_helper.sh (resource :/linux): it waits until
+// StyXmtr has exited, runs install.sh --update and starts the new version. If
+// that needs the sudo password, it opens a terminal with the normal install.sh.
 //
 // All betas are marked as pre-release on GitHub. /releases/latest does not
 // return them, so the list is fetched and the highest version taken from it.
@@ -15,7 +20,7 @@
 //
 // Without a network everything stays quiet: the footer only shows something if
 // there is a newer version. Errors appear only on the "About" page, as a keyword
-// (offline, http, parse, no_asset, write, checksum, start); the QML translates
+// (offline, http, parse, no_asset, write, checksum, unpack, start); the QML translates
 // the text for it.
 #pragma once
 
@@ -34,6 +39,7 @@
 
 class QNetworkAccessManager;
 class QNetworkReply;
+class QProcess;
 
 namespace styxmtr::app {
 
@@ -71,7 +77,7 @@ class UpdateCheck : public QObject {
     QML_UNCREATABLE("UpdateCheck kommt aus Radio")
 
     // checking, checked, available, current, latest, page_url, asset_name,
-    // asset_size, downloading, received, saved_path, can_install, error
+    // asset_size, downloading, received, saved_path, can_install, unpacking, error
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // Check at startup (QSettings updates/auto_check, on by default).
     Q_PROPERTY(bool autoCheck READ autoCheck WRITE setAutoCheck NOTIFY autoCheckChanged)
@@ -90,7 +96,8 @@ public:
     Q_INVOKABLE void check();
     Q_INVOKABLE void download();
     Q_INVOKABLE void cancelDownload();
-    // Windows: start the installer, StyXmtr then exits. Otherwise: show the folder.
+    // Windows: start the installer, StyXmtr then exits. Linux: unpack, hand over
+    // to the update helper, then exit. macOS: show the folder.
     Q_INVOKABLE void install();
     Q_INVOKABLE void showFolder();
 
@@ -100,12 +107,13 @@ public:
 Q_SIGNALS:
     void stateChanged();
     void autoCheckChanged();
-    // install() has started the installer, the program should exit.
+    // install() has started the installer or the update helper, the program should exit.
     void quitForInstall();
 
 private:
     void onListReady(QNetworkReply* reply);
     void onDownloadReady(QNetworkReply* reply);
+    void onUnpacked(int exitCode, bool crashed);
     void fail(const QString& code, const QString& detail = {});
     QString targetPath() const;
 
@@ -123,6 +131,9 @@ private:
     qint64 received_ = 0;
     qint64 shownReceived_ = 0;
     QString savedPath_;
+    // Linux: tar unpacking the archive into workDir_ (install()).
+    QPointer<QProcess> unpack_;
+    QString workDir_;
     QString error_;
     QString errorDetail_;
 };

@@ -1097,22 +1097,22 @@ Microphone: %2</translation>
         <translation>WFM is not available in a memory receiver</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="452" />
+        <location filename="../qml/MemoryRxColumn.qml" line="458" />
         <source>Klick: Empfänger an/aus. Lang: leeren</source>
         <translation>Click: receiver on/off. Long: empty</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="410" />
+        <location filename="../qml/MemoryRxColumn.qml" line="416" />
         <source>Empfänger auf den VFO übernehmen</source>
         <translation>Take the receiver into the VFO</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="363" />
+        <location filename="../qml/MemoryRxColumn.qml" line="370" />
         <source>VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)</source>
         <translation>Write the VFO into this receiver (frequency, mode, filter, NR)</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="389" />
+        <location filename="../qml/MemoryRxColumn.qml" line="396" />
         <source>Ton dieses Empfängers halten</source>
         <translation>Hold the audio of this receiver</translation>
     </message>
@@ -1127,7 +1127,7 @@ Microphone: %2</translation>
         <translation>Memory receivers</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="389" />
+        <location filename="../qml/MemoryRxColumn.qml" line="396" />
         <source>Ton wieder freigeben</source>
         <translation>Release the audio again</translation>
     </message>
@@ -2191,8 +2191,8 @@ Microphone: %2</translation>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1496" />
         <location filename="../qml/SettingsDialog.qml" line="1576" />
-        <location filename="../qml/SettingsDialog.qml" line="2998" />
-        <location filename="../qml/SettingsDialog.qml" line="3049" />
+        <location filename="../qml/SettingsDialog.qml" line="3003" />
+        <location filename="../qml/SettingsDialog.qml" line="3054" />
         <source>Schnittstelle</source>
         <translation>Port</translation>
     </message>
@@ -2201,18 +2201,18 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1509" />
         <location filename="../qml/SettingsDialog.qml" line="1581" />
         <location filename="../qml/SettingsDialog.qml" line="1588" />
-        <location filename="../qml/SettingsDialog.qml" line="3003" />
-        <location filename="../qml/SettingsDialog.qml" line="3010" />
-        <location filename="../qml/SettingsDialog.qml" line="3054" />
-        <location filename="../qml/SettingsDialog.qml" line="3061" />
+        <location filename="../qml/SettingsDialog.qml" line="3008" />
+        <location filename="../qml/SettingsDialog.qml" line="3015" />
+        <location filename="../qml/SettingsDialog.qml" line="3059" />
+        <location filename="../qml/SettingsDialog.qml" line="3066" />
         <source>Automatisch</source>
         <translation>Automatic</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1513" />
         <location filename="../qml/SettingsDialog.qml" line="1592" />
-        <location filename="../qml/SettingsDialog.qml" line="3014" />
-        <location filename="../qml/SettingsDialog.qml" line="3065" />
+        <location filename="../qml/SettingsDialog.qml" line="3019" />
+        <location filename="../qml/SettingsDialog.qml" line="3070" />
         <source>Suchen</source>
         <translation>Search</translation>
     </message>
@@ -2228,7 +2228,7 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1532" />
-        <location filename="../qml/SettingsDialog.qml" line="3042" />
+        <location filename="../qml/SettingsDialog.qml" line="3047" />
         <source>Gefunden: %1</source>
         <translation>Found: %1</translation>
     </message>
@@ -2321,7 +2321,7 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="605" />
         <location filename="../qml/SettingsDialog.qml" line="1739" />
         <location filename="../qml/SettingsDialog.qml" line="1755" />
-        <location filename="../qml/SettingsDialog.qml" line="2983" />
+        <location filename="../qml/SettingsDialog.qml" line="2988" />
         <source>Aus</source>
         <translation>Off</translation>
     </message>
@@ -2368,7 +2368,7 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="363" />
         <location filename="../qml/SettingsDialog.qml" line="1868" />
         <location filename="../qml/SettingsDialog.qml" line="2436" />
-        <location filename="../qml/SettingsDialog.qml" line="2718" />
+        <location filename="../qml/SettingsDialog.qml" line="2723" />
         <source>Abbrechen</source>
         <translation>Cancel</translation>
     </message>
@@ -2809,7 +2809,7 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1636" />
-        <location filename="../qml/SettingsDialog.qml" line="3078" />
+        <location filename="../qml/SettingsDialog.qml" line="3083" />
         <source>Suche den Adapter …</source>
         <translation>Looking for the adapter …</translation>
     </message>
@@ -2820,31 +2820,31 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1638" />
-        <location filename="../qml/SettingsDialog.qml" line="3031" />
-        <location filename="../qml/SettingsDialog.qml" line="3080" />
-        <location filename="../qml/SettingsDialog.qml" line="3081" />
-        <location filename="../qml/SettingsDialog.qml" line="3082" />
+        <location filename="../qml/SettingsDialog.qml" line="3036" />
+        <location filename="../qml/SettingsDialog.qml" line="3085" />
+        <location filename="../qml/SettingsDialog.qml" line="3086" />
+        <location filename="../qml/SettingsDialog.qml" line="3087" />
         <source>gedrückt</source>
         <translation>pressed</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1638" />
-        <location filename="../qml/SettingsDialog.qml" line="3031" />
-        <location filename="../qml/SettingsDialog.qml" line="3080" />
-        <location filename="../qml/SettingsDialog.qml" line="3081" />
-        <location filename="../qml/SettingsDialog.qml" line="3082" />
+        <location filename="../qml/SettingsDialog.qml" line="3036" />
+        <location filename="../qml/SettingsDialog.qml" line="3085" />
+        <location filename="../qml/SettingsDialog.qml" line="3086" />
+        <location filename="../qml/SettingsDialog.qml" line="3087" />
         <source>offen</source>
         <translation>open</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1648" />
-        <location filename="../qml/SettingsDialog.qml" line="3091" />
+        <location filename="../qml/SettingsDialog.qml" line="3096" />
         <source>Kein FTDI-Adapter gefunden.</source>
         <translation>No FTDI adapter found.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1649" />
-        <location filename="../qml/SettingsDialog.qml" line="3092" />
+        <location filename="../qml/SettingsDialog.qml" line="3097" />
         <source>FTDI: %1</source>
         <translation>FTDI: %1</translation>
     </message>
@@ -2980,192 +2980,207 @@ Microphone: %2</translation>
         <translation>The installer could not be started: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2630" />
+        <location filename="../qml/SettingsDialog.qml" line="2625" />
+        <source>Das Archiv ließ sich nicht entpacken: %1</source>
+        <translation>The archive could not be unpacked: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2631" />
         <source>StyXmtr sieht auf GitHub nach …</source>
         <translation>StyXmtr is checking GitHub …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2632" />
+        <location filename="../qml/SettingsDialog.qml" line="2633" />
         <source>Version %1 ist erschienen. Installiert ist %2.</source>
         <translation>Version %1 is out. Installed is %2.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2634" />
+        <location filename="../qml/SettingsDialog.qml" line="2635" />
         <source>Sie haben die neueste Version.</source>
         <translation>You have the latest version.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2635" />
+        <location filename="../qml/SettingsDialog.qml" line="2636" />
         <source>Noch nicht nachgesehen.</source>
         <translation>Not checked yet.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2639" />
+        <location filename="../qml/SettingsDialog.qml" line="2640" />
+        <source>StyXmtr entpackt das Archiv und beendet sich danach …</source>
+        <translation>StyXmtr is unpacking the archive and will then close …</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2642" />
+        <source>„Installieren“ entpackt das Archiv, beendet StyXmtr, spielt die neue Fassung ein und startet sie. Fehlen dafür Systempakete, öffnet sich ein Terminal und fragt nach dem sudo-Passwort. Ihre Einstellungen bleiben erhalten.</source>
+        <translation>“Install” unpacks the archive, closes StyXmtr, installs the new version and starts it. If system packages are missing for it, a terminal opens and asks for the sudo password. Your settings are kept.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2644" />
         <source>„Installieren“ startet den Installer und beendet StyXmtr. Ihre Einstellungen bleiben erhalten.</source>
         <translation>“Install” starts the installer and closes StyXmtr. Your settings are kept.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2641" />
+        <location filename="../qml/SettingsDialog.qml" line="2646" />
         <source>Zum Installieren das ZIP entpacken und StyXmtr.app in den Ordner Programme ziehen. Die alte Fassung wird dabei ersetzt.</source>
         <translation>To install, unpack the ZIP and drag StyXmtr.app into the Applications folder. This replaces the old version.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2642" />
+        <location filename="../qml/SettingsDialog.qml" line="2647" />
         <source>Zum Installieren das Archiv entpacken und darin install.sh starten (bash StyXmtr/install.sh).</source>
         <translation>To install, unpack the archive and run install.sh from it (bash StyXmtr/install.sh).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2645" />
+        <location filename="../qml/SettingsDialog.qml" line="2650" />
         <source>Neue Version</source>
         <translation>New version</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2667" />
+        <location filename="../qml/SettingsDialog.qml" line="2672" />
         <source>Jetzt nachsehen</source>
         <translation>Check now</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2676" />
+        <location filename="../qml/SettingsDialog.qml" line="2681" />
         <source>Herunterladen (%1 MB)</source>
         <translation>Download (%1 MB)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2677" />
+        <location filename="../qml/SettingsDialog.qml" line="2682" />
         <source>Herunterladen</source>
         <translation>Download</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2683" />
+        <location filename="../qml/SettingsDialog.qml" line="2688" />
         <source>Installieren</source>
         <translation>Install</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2689" />
+        <location filename="../qml/SettingsDialog.qml" line="2694" />
         <source>Im Ordner zeigen</source>
         <translation>Show in folder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2695" />
+        <location filename="../qml/SettingsDialog.qml" line="2700" />
         <source>Auf GitHub ansehen</source>
         <translation>View on GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2714" />
+        <location filename="../qml/SettingsDialog.qml" line="2719" />
         <source>%1 von %2 MB</source>
         <translation>%1 of %2 MB</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2729" />
+        <location filename="../qml/SettingsDialog.qml" line="2734" />
         <source>Gespeichert unter %1</source>
         <translation>Saved to %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2733" />
+        <location filename="../qml/SettingsDialog.qml" line="2738" />
         <source>Beim Start nach einer neuen Version sehen</source>
         <translation>Check for a new version at startup</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2793" />
+        <location filename="../qml/SettingsDialog.qml" line="2798" />
         <source>Lizenz</source>
         <translation>License</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2800" />
+        <location filename="../qml/SettingsDialog.qml" line="2805" />
         <source>StyXmtr ist freie Software unter der GNU General Public License, Version 3 oder später, Copyright © 2026 DL1EGL. Es kommt ohne jede Gewährleistung. Den Quelltext gibt es unter %1.</source>
         <translation>StyXmtr is free software under the GNU General Public License, version 3 or later, Copyright © 2026 DL1EGL. It comes with absolutely no warranty. The source code is available at %1.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2822" />
+        <location filename="../qml/SettingsDialog.qml" line="2827" />
         <source>Fehlermeldungen</source>
         <translation>Reporting problems</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2828" />
+        <location filename="../qml/SettingsDialog.qml" line="2833" />
         <source>Läuft etwas nicht? Unter „Fehlerbericht“ stellt StyXmtr alles zusammen, was für die Fehlersuche gebraucht wird.</source>
         <translation>Something not working? Under “Problem report” StyXmtr gathers everything needed to track it down.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2832" />
+        <location filename="../qml/SettingsDialog.qml" line="2837" />
         <source>Zum Fehlerbericht</source>
         <translation>Open problem report</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2874" />
+        <location filename="../qml/SettingsDialog.qml" line="2879" />
         <source>Läuft StyXmtr nicht wie erwartet? Dieser Bericht enthält, was für die Fehlersuche gebraucht wird: System, Verbindung, Ton, Einstellungen und das Ende des Protokolls. Schlüssel und Kennwörter stehen nicht darin. Kopieren, in die E-Mail einfügen und in ein paar Sätzen dazuschreiben, was passiert ist.</source>
         <translation>StyXmtr not working as expected? This report holds what is needed to find the cause: system, connection, audio, settings and the end of the log. Keys and passwords are left out. Copy it, paste it into your email and add a few sentences on what happened.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2891" />
+        <location filename="../qml/SettingsDialog.qml" line="2896" />
         <source>Wird zusammengestellt …</source>
         <translation>Collecting …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2902" />
+        <location filename="../qml/SettingsDialog.qml" line="2907" />
         <source>In die Zwischenablage kopieren</source>
         <translation>Copy to clipboard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2915" />
+        <location filename="../qml/SettingsDialog.qml" line="2920" />
         <source>Als Datei speichern</source>
         <translation>Save as file</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2919" />
+        <location filename="../qml/SettingsDialog.qml" line="2924" />
         <source>Gespeichert: %1</source>
         <translation>Saved: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2920" />
+        <location filename="../qml/SettingsDialog.qml" line="2925" />
         <source>Nicht gespeichert: %1</source>
         <translation>Not saved: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2926" />
+        <location filename="../qml/SettingsDialog.qml" line="2931" />
         <source>Neu erstellen</source>
         <translation>Create again</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2945" />
+        <location filename="../qml/SettingsDialog.qml" line="2950" />
         <source>Startet StyXmtr gar nicht, hilft „StyXmtr Fehlerbericht“ im Startmenü (Windows) oder „styxmtr --diagnose“. Das legt denselben Bericht ohne Oberfläche als Datei an und öffnet ihn im Texteditor.</source>
         <translation>If StyXmtr does not start at all, use “StyXmtr Problem report” in the Start menu (Windows) or “styxmtr --diagnose”. It writes the same report to a file without the user interface and opens it in the text editor.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2972" />
+        <location filename="../qml/SettingsDialog.qml" line="2977" />
         <source>Quelle</source>
         <translation>Source</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2975" />
+        <location filename="../qml/SettingsDialog.qml" line="2980" />
         <source>Eine Handtaste oder Paddles an einem USB-Seriell-Adapter mit FTDI-Chip. Handtaste: RTS auf CTS (DB9 Pin 7 und 8). Paddles: gemeinsam an RTS (Pin 7), Punkt an CTS (Pin 8), Strich an DSR (Pin 6). Beim TTL-Kabel kommt der gemeinsame Kontakt an GND. Betrieb, WPM, Gewicht und Vertauschen gelten wie beim ESP32, Iambic rechnet StyXmtr selbst. Einen Mithörton gibt es hier nicht, dafür braucht es einen Übungsoszillator an der Taste. Der Fußschalter braucht einen eigenen Adapter. Unter Windows stellst du im Geräte-Manager beim Adapter die Latenz auf 1 ms, sonst zittern die Flanken um bis zu 16 ms. Sonst gilt alles wie beim ESP32-Keyer.</source>
         <translation>A straight key or paddles on a USB serial adapter with an FTDI chip. Straight key: RTS to CTS (DB9 pins 7 and 8). Paddles: common to RTS (pin 7), dot to CTS (pin 8), dash to DSR (pin 6). With a TTL cable the common contact goes to GND. Keyer mode, WPM, weight and swapping work as with the ESP32; StyXmtr does the iambic timing itself. There is no sidetone here, so you need a practice oscillator on the key. The foot switch needs its own adapter. On Windows, set the adapter's latency to 1 ms in Device Manager, otherwise the edges jitter by up to 16 ms. Everything else works as with the ESP32 keyer.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2983" />
+        <location filename="../qml/SettingsDialog.qml" line="2988" />
         <source>ESP32-Keyer</source>
         <translation>ESP32 keyer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2983" />
+        <location filename="../qml/SettingsDialog.qml" line="2988" />
         <source>FTDI-Adapter</source>
         <translation>FTDI adapter</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3175" />
+        <location filename="../qml/SettingsDialog.qml" line="3180" />
         <source>Im Netz</source>
         <translation>Over the network</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3180" />
+        <location filename="../qml/SettingsDialog.qml" line="3185" />
         <source>Gilt nur, wenn StyXmtr den Pluto über das Netz steuert (RemoteRig). Die Flanken tragen ihre Zeit, der Dienst tastet sie um den Netzpuffer später. Bleibt er größer als das Zittern der Leitung, kommen die Zeichen unverzerrt an. Über das Internet reichen meist 150 ms, im eigenen Netz 50 ms.</source>
         <translation>Only applies when StyXmtr controls the Pluto over the network (RemoteRig). Each edge carries its time, and the service keys it later by the network buffer. As long as the buffer is larger than the jitter on the line, the characters arrive undistorted. Over the internet 150 ms is usually enough, on your own network 50 ms.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3183" />
+        <location filename="../qml/SettingsDialog.qml" line="3188" />
         <source>Netzpuffer</source>
         <translation>Network buffer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2976" />
+        <location filename="../qml/SettingsDialog.qml" line="2981" />
         <source>Ein ESP32-S3 an der Morsetaste tastet den Pluto in CW und CW-R. Paddles, Iambic, Handtaste, Bug und Mithörton laufen im ESP32, StyXmtr erzeugt keinen Mithörton. Das erste Zeichen schaltet auf Senden, 0,8 s nach dem letzten geht es zurück auf Empfang. Von der Taste bis zur Antenne vergehen etwa 130 ms, jedes Zeichen behält seine Länge. Auf QO-100 und in den anderen Betriebsarten tastet der Keyer nicht. Er gilt auch im Netz (RemoteRig).</source>
         <translation>An ESP32-S3 at your Morse key keys the Pluto in CW and CW-R. Paddles, iambic, straight key, bug and sidetone all run in the ESP32; StyXmtr makes no sidetone of its own. The first character switches to transmit, 0.8 s after the last one it goes back to receive. From key to antenna it takes about 130 ms, and every character keeps its length. On QO-100 and in the other modes the keyer does not key. It also works over the network (RemoteRig).</translation>
     </message>
@@ -3200,97 +3215,97 @@ Microphone: %2</translation>
         <translation>Each layout keeps its own full screen, panel row 2, order, Clock and modes in the Mode menu. What you see here applies to the selected layout.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2978" />
+        <location filename="../qml/SettingsDialog.qml" line="2983" />
         <source>Ist die Taste länger als 10 s gedrückt, lässt StyXmtr sie los.</source>
         <translation>If the key stays down for more than 10 s, StyXmtr releases it.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2979" />
+        <location filename="../qml/SettingsDialog.qml" line="2984" />
         <source>Ist die Taste länger als 10 s gedrückt, lässt StyXmtr sie los. Schweigt der Keyer 0,5 s lang, ebenso.</source>
         <translation>If the key stays down for more than 10 s, StyXmtr releases it. The same happens if the keyer goes silent for 0.5 s.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3028" />
+        <location filename="../qml/SettingsDialog.qml" line="3033" />
         <source>Suche den Keyer …</source>
         <translation>Looking for the keyer …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3029" />
+        <location filename="../qml/SettingsDialog.qml" line="3034" />
         <source>%1: Firmware %2, Taste %3</source>
         <translation>%1: firmware %2, key %3</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3032" />
+        <location filename="../qml/SettingsDialog.qml" line="3037" />
         <source>Einstellung wird übertragen …</source>
         <translation>sending settings …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3041" />
+        <location filename="../qml/SettingsDialog.qml" line="3046" />
         <source>Kein Keyer (USB 303A:1001) gefunden.</source>
         <translation>No keyer (USB 303A:1001) found.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3079" />
+        <location filename="../qml/SettingsDialog.qml" line="3084" />
         <source>%1: Punkt (CTS) %2, Strich (DSR) %3, Taste %4</source>
         <translation>%1: dot (CTS) %2, dash (DSR) %3, key %4</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3097" />
+        <location filename="../qml/SettingsDialog.qml" line="3102" />
         <source>Geben</source>
         <translation>Keying</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3102" />
+        <location filename="../qml/SettingsDialog.qml" line="3107" />
         <source>Die Einstellung steht in StyXmtr und im ESP32. Nach dem Verbinden bekommt der Keyer die von StyXmtr. Gewicht 50 heißt Punkt zu Pause 1:1. Das Tempo steht auch im Bereich Senden.</source>
         <translation>The settings live in StyXmtr and in the ESP32. After connecting, the keyer gets the ones from StyXmtr. Weight 50 means dot to space 1:1. The speed is also in the Transmit section.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3105" />
+        <location filename="../qml/SettingsDialog.qml" line="3110" />
         <source>Betrieb</source>
         <translation>Keyer mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3110" />
+        <location filename="../qml/SettingsDialog.qml" line="3115" />
         <source>Handtaste</source>
         <translation>Straight key</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3110" />
+        <location filename="../qml/SettingsDialog.qml" line="3115" />
         <source>Bug</source>
         <translation>Bug</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3126" />
+        <location filename="../qml/SettingsDialog.qml" line="3131" />
         <source>Gewicht</source>
         <translation>Weight</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3133" />
+        <location filename="../qml/SettingsDialog.qml" line="3138" />
         <source>Paddles vertauschen</source>
         <translation>Swap paddles</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3142" />
+        <location filename="../qml/SettingsDialog.qml" line="3147" />
         <source>Mithörton</source>
         <translation>Sidetone</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3148" />
+        <location filename="../qml/SettingsDialog.qml" line="3153" />
         <source>Der Ton kommt aus dem Lautsprecher am ESP32, ohne Verzögerung. Er klingt auch, wenn der Pluto nicht sendet, etwa zum Üben.</source>
         <translation>The tone comes from the speaker on the ESP32, with no delay. It also sounds when the Pluto is not transmitting, for example for practice.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3151" />
+        <location filename="../qml/SettingsDialog.qml" line="3156" />
         <source>Mithörton im ESP32</source>
         <translation>Sidetone in the ESP32</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3158" />
+        <location filename="../qml/SettingsDialog.qml" line="3163" />
         <source>Tonhöhe</source>
         <translation>Pitch</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3166" />
+        <location filename="../qml/SettingsDialog.qml" line="3171" />
         <source>Lautstärke</source>
         <translation>Volume</translation>
     </message>
@@ -3323,7 +3338,7 @@ Microphone: %2</translation>
         <translation>Register (website)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2759" />
+        <location filename="../qml/SettingsDialog.qml" line="2764" />
         <source>Datenordner</source>
         <translation>Data folder</translation>
     </message>
@@ -3348,47 +3363,47 @@ Microphone: %2</translation>
         <translation>Click an element in the picture or press or turn it on the device, then choose a function and “Assign”. Or click “Learn” and then press or turn on the console.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2745" />
+        <location filename="../qml/SettingsDialog.qml" line="2750" />
         <source>Wo die Daten liegen</source>
         <translation>Where the data is</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2751" />
+        <location filename="../qml/SettingsDialog.qml" line="2756" />
         <source>Die Konfiguration teilt StyXmtr mit LogRunner und liest sie nur. Eigene Einstellungen von StyXmtr stehen getrennt davon.</source>
         <translation>StyXmtr shares the configuration with LogRunner and only reads it. StyXmtr keeps its own settings separately.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2759" />
+        <location filename="../qml/SettingsDialog.qml" line="2764" />
         <source>Konfiguration</source>
         <translation>Configuration</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2760" />
+        <location filename="../qml/SettingsDialog.qml" line="2765" />
         <source>Multimedia-Bake</source>
         <translation>Multimedia beacon</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2760" />
+        <location filename="../qml/SettingsDialog.qml" line="2765" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2761" />
+        <location filename="../qml/SettingsDialog.qml" line="2766" />
         <source>Einstellungen von StyXmtr</source>
         <translation>StyXmtr settings</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2808" />
+        <location filename="../qml/SettingsDialog.qml" line="2813" />
         <source>Mitgeliefert</source>
         <translation>Included</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2814" />
+        <location filename="../qml/SettingsDialog.qml" line="2819" />
         <source>Qt 6 und Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi und die RADE-Bibliothek von FreeDV. Die Lizenztexte liegen im Programmordner unter „licenses“.</source>
         <translation>Qt 6 and Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi and the RADE library from FreeDV. The license texts are in the program folder under "licenses".</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2902" />
+        <location filename="../qml/SettingsDialog.qml" line="2907" />
         <source>Kopiert</source>
         <translation>Copied</translation>
     </message>

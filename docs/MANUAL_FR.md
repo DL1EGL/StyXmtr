@@ -157,9 +157,20 @@ endommagé, StyXmtr le rejette et vous le téléchargez tout simplement à nouve
 
 Sous Windows, **Installer** lance le programme d'installation et StyXmtr se
 ferme. Le programme d'installation remplace l'ancienne version comme à la
-section 2.1, et vos réglages sont conservés. Sur le Mac et le Pi, **Afficher
-dans le dossier** vous montre le fichier. Vous l'installez ensuite comme aux
-sections 2.2 et 2.3.
+section 2.1, et vos réglages sont conservés.
+
+Sous Linux, c'est-à-dire sur le Pi et sur un PC, **Installer** décompresse
+l'archive et StyXmtr se ferme. Ensuite `install.sh` installe la nouvelle
+version sans rien demander et la lance. Cela prend quelques secondes. Un
+service configuré continue de tourner comme avant. Si la nouvelle version a
+besoin d'un paquet système qui manque encore, un terminal s'ouvre avec
+l'`install.sh` habituel, et vous y tapez le mot de passe sudo. La version
+précédente reste sous `~/Programme/StyxMTR.alt-…` ; `install.sh` supprime les
+plus anciennes. Ce qui s'est passé pendant la mise à jour se trouve dans
+`~/.cache/styxmtr-update.log`.
+
+Sur le Mac, **Afficher dans le dossier** vous montre le fichier. Vous
+l'installez ensuite comme à la section 2.2.
 
 **Vérifier maintenant** interroge GitHub tout de suite. **Voir sur GitHub**
 ouvre la page de la nouvelle version, qui indique ce qui a changé. Si vous ne

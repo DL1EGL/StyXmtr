@@ -146,9 +146,19 @@ lists a checksum for every file, and StyXmtr uses it to check the download. If
 the file arrives damaged, StyXmtr discards it and you simply download it again.
 
 On Windows, **Install** starts the installer and StyXmtr closes. The installer
-replaces the old version as in section 2.1, and your settings are kept. On the
-Mac and the Pi, **Show in folder** shows you the file. You then install it as
-in sections 2.2 and 2.3.
+replaces the old version as in section 2.1, and your settings are kept.
+
+On Linux, that is on the Pi and on a PC, **Install** unpacks the archive and
+StyXmtr closes. Then `install.sh` installs the new version without asking
+anything and starts it. That takes a few seconds. A service you set up keeps
+running as before. If the new version needs a system package that is still
+missing, a terminal opens with the usual `install.sh`, and you type the sudo
+password there. The previous version stays as `~/Programme/StyxMTR.alt-…`;
+`install.sh` deletes older ones. What happened during the update is in
+`~/.cache/styxmtr-update.log`.
+
+On the Mac, **Show in folder** shows you the file. You then install it as in
+section 2.2.
 
 **Check now** asks GitHub right away. **View on GitHub** opens the page of the
 new version, which lists what has changed. If you don't want StyXmtr to go

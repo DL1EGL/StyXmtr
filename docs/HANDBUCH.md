@@ -149,8 +149,19 @@ sie einfach noch einmal.
 
 Unter Windows startet **Installieren** den Installer, und StyXmtr beendet sich.
 Der Installer ersetzt die alte Fassung wie in Abschnitt 2.1, Ihre Einstellungen
-bleiben erhalten. Am Mac und am Pi zeigt **Im Ordner zeigen** die Datei. Sie
-installieren sie dann wie in Abschnitt 2.2 und 2.3.
+bleiben erhalten.
+
+Unter Linux, also am Pi und am PC, entpackt **Installieren** das Archiv, und
+StyXmtr beendet sich. Danach spielt `install.sh` die neue Fassung ein, ohne
+etwas zu fragen, und startet sie. Das dauert ein paar Sekunden. Ein
+eingerichteter Dienst läuft danach weiter wie vorher. Braucht die neue Fassung
+ein Systempaket, das noch fehlt, öffnet sich ein Terminal mit dem gewohnten
+`install.sh`, und dort geben Sie das sudo-Passwort ein. Die vorige Fassung
+bleibt als `~/Programme/StyxMTR.alt-…` liegen, ältere löscht `install.sh`. Was
+beim Update passiert ist, steht in `~/.cache/styxmtr-update.log`.
+
+Am Mac zeigt **Im Ordner zeigen** die Datei. Sie installieren sie dann wie in
+Abschnitt 2.2.
 
 **Jetzt nachsehen** fragt GitHub sofort. **Auf GitHub ansehen** öffnet die
 Seite der neuen Version, dort steht, was sich geändert hat. Soll StyXmtr beim

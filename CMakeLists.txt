@@ -415,6 +415,9 @@ qt_add_resources(styxmtr_ui "colorschemes" PREFIX "/colorschemes" BASE src/app/c
     src/app/colorschemes/Current.json src/app/colorschemes/Glow.json src/app/colorschemes/Linrad.json
     src/app/colorschemes/Nature.json src/app/colorschemes/RGB1.json src/app/colorschemes/RGB2.json
     "src/app/colorschemes/SDR#.json")
+# Linux: the script that finishes an update from Settings > About (app/update_check.h).
+qt_add_resources(styxmtr_ui "linux" PREFIX "/linux" BASE packaging/linux FILES
+    packaging/linux/update_helper.sh)
 # Logo (light/dark) and program icon as resource :/images.
 qt_add_resources(styxmtr_ui "images" PREFIX "/images" BASE src/app/images FILES
     src/app/images/logo_dark.png src/app/images/logo_light.png src/app/images/icon_256.png)
