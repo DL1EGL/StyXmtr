@@ -30,6 +30,12 @@ inline constexpr double kCombHighHz = 2400.0;
 inline constexpr double kCoarseAfterS = 3.0;
 inline constexpr double kMinMargin = 0.2;
 inline constexpr int kMinVoiced = 20;
+// Real voices come out too high in the fine step (USB view): +6.0 Hz median on
+// 572 Paderborn HF recordings (5.6 to 6.2 Hz over all offsets), +2.5 and +8 Hz on
+// two speech samples with an exact offset (17.12.2026). Auto-RIT stopped 6 Hz above
+// the carrier and the voice sounded too low. Synthetic voices with a smooth
+// harmonic comb hardly show it (0 to +1 Hz).
+inline constexpr double kSpeechBiasHz = 6.0;
 
 struct Result {
     std::optional<double> offsetHz; // carrier relative to the VFO; the shift to apply

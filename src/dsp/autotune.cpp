@@ -456,7 +456,7 @@ Result Estimator::result() const {
         }
     }
     out.margin = farBest ? (top - *farBest) / top : 0.0;
-    double offset = coarse_.value_or(0.0) + fine;
+    double offset = coarse_.value_or(0.0) + fine - kSpeechBiasHz;
     if (sideband_ == "LSB") {
         offset = -offset;
     }

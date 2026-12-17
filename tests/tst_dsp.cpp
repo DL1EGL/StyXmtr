@@ -724,8 +724,11 @@ private Q_SLOTS:
             }
             const wire::Value& last = c.get("steps").items().back();
             QVERIFY(last.get("accepted").asBool());
-            QVERIFY(std::abs(std::abs(last.get("offset_hz").asDouble()) - std::abs(c.get("offset_set_hz").asDouble())) <
-                    3.0);
+            // The synthetic voice has no bias of its own: it lands kSpeechBiasHz below.
+            const double usb = c.get("offset_set_hz").asDouble() - dsp::autotune::kSpeechBiasHz;
+            const double want = side == "LSB" ? -usb : usb;
+            QVERIFY2(std::abs(last.get("offset_hz").asDouble() - want) < 3.0,
+                     QByteArray(name.c_str()) + " " + QByteArray::number(last.get("offset_hz").asDouble(), 'f', 2));
         }
         QVERIFY_THROWS_EXCEPTION(std::invalid_argument, dsp::autotune::Estimator("CW"));
     }
