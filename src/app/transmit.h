@@ -97,7 +97,8 @@ public:
     // From Radio: attach after connecting, detach before disconnecting.
     // `speaker`: the speaker for the anti-VOX (may be missing).
     void attach(RigClient* client, AudioOut* speaker = nullptr);
-    // Change the microphone (empty = system default); if it is running, it is reopened.
+    // Change the microphone (empty = system default) and open it while attached, also
+    // when none is open (the previous one was missing).
     void setMicDeviceName(const std::string& name);
     std::string wantedMicName() const { return micWanted_; }
     // The open microphone has vanished (unplugged): release the own PTT at once,

@@ -235,13 +235,12 @@ void Transmit::startMic() {
     Q_EMIT micChanged();
 }
 
+// Also when no microphone is open: after the chosen one vanished, mic_ is gone, and
+// choosing another in the Audio area must open it and lift the lock (17 Dec 2026:
+// Jabra unplugged, Sound Blaster chosen, the lock stayed).
 void Transmit::setMicDeviceName(const std::string& name) {
     micWanted_ = name;
-    if (mic_) {
-        mic_->stop();
-        mic_.reset();
-        startMic();
-    }
+    reopenMic();
 }
 
 void Transmit::micLost() {
@@ -271,7 +270,7 @@ void Transmit::reopenMic() {
     }
     startMic();
     if (mic_ && wasMissing) {
-        log::info(kLog, "Mikrofon '" + mic_->deviceName() + "' ist wieder da");
+        log::info(kLog, "Mikrofon '" + mic_->deviceName() + "' offen, Senden wieder frei");
         setNote({}); // the lock note is out of date
     }
 }
