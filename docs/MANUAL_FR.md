@@ -2290,14 +2290,15 @@ Vous pouvez aussi vérifier le chemin vers le Pluto sans StyXmtr. Trois
 choses trahissent le plus souvent un adaptateur réseau inadapté :
 
 - **Vitesse de la liaison.** Beaucoup d'adaptateurs réseau USB ne se
-  connectent qu'à 100 Mbit/s. Au quotidien, on ne le remarque pas, mais pour
-  l'émission et la réception ensemble cela ne suffit qu'aux faibles
-  fréquences d'échantillonnage. StyXmtr transfère 4 octets par échantillon
+  connectent qu'à 100 Mbit/s. Au quotidien, on ne le remarque pas. StyXmtr
+  transfère 4 octets par échantillon
   dans chaque sens. À 0,768 MS/s, cela fait environ 3,1 Mo/s (25 Mbit/s), à
   1,344 MS/s environ 5,4 Mo/s (43 Mbit/s), à 2,304 MS/s environ 9,2 Mo/s
   (74 Mbit/s) et à 3,072 MS/s environ 12,3 Mo/s (98 Mbit/s). Autant part
   vers le Pluto et autant revient, plus un peu pour le protocole réseau.
-  Sous Windows, PowerShell affiche la vitesse de chaque adaptateur :
+  Le câble transporte les deux sens séparément, les 100 Mbit/s valent donc
+  pour chaque sens. Sur le papier, cela suffit jusqu'à 2,304 MS/s, mais pas
+  pour 3,072 MS/s. Sous Windows, PowerShell affiche la vitesse de chaque adaptateur :
 
   ```
   Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed

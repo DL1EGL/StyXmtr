@@ -2208,13 +2208,14 @@ Può controllare il percorso verso il Pluto anche senza StyXmtr. Tre cose
 tradiscono più spesso un adattatore di rete poco adatto:
 
 - **Velocità del collegamento.** Molti adattatori di rete USB si collegano
-  solo a 100 Mbit/s. Nell'uso quotidiano non si nota, ma per trasmettere e
-  ricevere insieme basta solo a frequenze di campionamento basse. StyXmtr
+  solo a 100 Mbit/s. Nell'uso quotidiano non si nota. StyXmtr
   trasferisce 4 byte per campione in ogni direzione. A 0,768 MS/s sono circa
   3,1 MB/s (25 Mbit/s), a 1,344 MS/s circa 5,4 MB/s (43 Mbit/s), a
   2,304 MS/s circa 9,2 MB/s (74 Mbit/s) e a 3,072 MS/s circa 12,3 MB/s
   (98 Mbit/s). Tanto va verso il Pluto e altrettanto torna indietro, più un
-  po' per il protocollo di rete. Su Windows, PowerShell mostra la velocità di
+  po' per il protocollo di rete. Il cavo porta le due direzioni separatamente,
+  quindi i 100 Mbit/s valgono per ciascuna direzione. Sulla carta basta fino a
+  2,304 MS/s, ma non per 3,072 MS/s. Su Windows, PowerShell mostra la velocità di
   ogni adattatore:
 
   ```

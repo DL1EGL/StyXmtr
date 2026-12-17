@@ -2156,13 +2156,14 @@ You can also check the path to the Pluto without StyXmtr. Three things most
 often give away an unsuitable network adapter:
 
 - **Link speed.** Many USB network adapters only connect at 100 Mbit/s. You
-  won't notice in everyday use, but for transmit and receive together it is
-  only enough at low sample rates. StyXmtr moves 4 bytes per sample in each
+  won't notice in everyday use. StyXmtr moves 4 bytes per sample in each
   direction. At 0.768 MS/s that is about 3.1 MB/s (25 Mbit/s), at 1.344 MS/s
   about 5.4 MB/s (43 Mbit/s), at 2.304 MS/s about 9.2 MB/s (74 Mbit/s) and at
   3.072 MS/s about 12.3 MB/s (98 Mbit/s). That much goes to the Pluto and as
-  much again comes back, plus a little for the network protocol. On Windows,
-  PowerShell shows the speed of every adapter:
+  much again comes back, plus a little for the network protocol. The cable carries both directions
+  separately, so the 100 Mbit/s apply to each direction. On paper that is
+  enough up to 2.304 MS/s, but not for 3.072 MS/s. On Windows, PowerShell
+  shows the speed of every adapter:
 
   ```
   Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
