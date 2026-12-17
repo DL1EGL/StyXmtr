@@ -396,6 +396,8 @@ void TstApp::mainWindowBeaconSyncTab() {
             QCOMPARE(edges->height(), 18.0);
             QQuickItem* offset = findItem(window->contentItem(), QStringLiteral("offsetPlot"));
             QVERIFY(offset);
+            // Drawn like the S-Plot in the band scope's colour scheme (17 Dec 2026).
+            QVERIFY(offset->property("spectrumStyle").toBool());
             const QRectF o = offset->mapRectToScene(QRectF(0, 0, offset->width(), offset->height()));
             QCOMPARE(t.top(), o.top());
             QCOMPARE(e.bottom(), o.bottom());
@@ -515,6 +517,46 @@ void TstApp::mainWindowSMeterPlot() {
         QMetaObject::invokeMethod(unit, "chosen", Q_ARG(QVariant, QVariant(QStringLiteral("dbm"))));
         QTRY_COMPARE(text("smeterMax"), QStringLiteral("-81 dBm"));
         QCOMPARE(text("smeterMin"), QStringLiteral("-117 dBm"));
+        // The area under the trace follows the band scope's colour scheme (17 Dec 2026):
+        // Def#1 line only, Def#2 solid, Def#3 gradient. A flat trace in the middle, one
+        // pixel 5 px above the bottom of the plot area, 20 px from the right edge (the latest values).
+        {
+            QVariantList flat;
+            for (const double ago : {50'000.0, 25'000.0, 0.0}) {
+                flat << QVariantMap{{QStringLiteral("t"), now - ago}, {QStringLiteral("v"), 0.0}};
+            }
+            panel->setProperty("samples", flat);
+            auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+            QVERIFY(theme != nullptr);
+            QObject* store = theme->property("store").value<QObject*>();
+            const QString schemeBefore = store->property("scopeColors").toString();
+            const auto pixelWith = [&](const char* id) {
+                store->setProperty("scopeColors", QString::fromLatin1(id));
+                QTest::qWait(300);
+                const QSharedPointer<QQuickItemGrabResult> grab = plot->grabToImage();
+                if (!grab) {
+                    return QColor();
+                }
+                QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+                ready.wait(2000);
+                const QImage image = grab->image();
+                if (qEnvironmentVariableIsSet("STYXMTR_SPLOT_DUMP")) {
+                    image.save(qEnvironmentVariable("STYXMTR_SPLOT_DUMP") + QLatin1Char('/') + QLatin1String(id) +
+                               QStringLiteral(".png"));
+                }
+                const double sx = image.width() / plot->width();
+                const double sy = image.height() / plot->height();
+                return QColor(image.pixel(int((plot->width() - 20) * sx), int((plot->height() - 18 - 5) * sy)));
+            };
+            const QColor line = pixelWith("def1");
+            const QColor solid = pixelWith("def2");
+            const QColor gradient = pixelWith("def3");
+            store->setProperty("scopeColors", schemeBefore);
+            qInfo() << "S-Plot unter der Kurve: line" << line << "solid" << solid << "gradient" << gradient;
+            QVERIFY2(line.red() < 20 && line.blue() < 40, "Def#1 füllt");
+            QVERIFY2(gradient.red() > line.red() + 20, "Def#3 ohne Verlauf");
+            QVERIFY2(solid.red() > gradient.red() + 20, "Def#2 nicht gleichmäßig");
+        }
         if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
             QTest::qWait(300);
             const QSharedPointer<QQuickItemGrabResult> grab = panel->grabToImage();

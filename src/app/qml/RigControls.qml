@@ -803,6 +803,9 @@ RowLayout {
                             objectName: "offsetPlot"
                             samples: root.offsetSamples
                             scopeStyle: true
+                            // Like the S-Plot: trace and fill (gradient, solid, line) of
+                            // the band scope's colour scheme (17 Dec 2026).
+                            spectrumStyle: true
                             labelsInside: true // Y values inside the plot area
                             minutes: offsetStore.minutes
                             label: v => Theme.num(v, 1)

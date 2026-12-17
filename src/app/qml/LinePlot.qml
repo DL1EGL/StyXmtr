@@ -20,9 +20,10 @@ Canvas {
     // below it - colours from WaterfallItem.
     property bool scopeStyle: false
     // With scopeStyle: drawn like the spectrum of the band scope in the chosen
-    // colour scheme (WaterfallItem::paintSpectrum): its background, its trace
-    // colour, and below the trace a gradient from 70 % at the noise floor to
-    // 22 % at the bottom edge (S-Plot).
+    // colour scheme (WaterfallItem::paintSpectrum, paintCurveFill): its background,
+    // its trace colour, and below the trace the scheme's fill: a gradient from 70 %
+    // at the noise floor to 22 % at the bottom edge, solid at 45 %, or none
+    // (line only) (S-Plot; the fill since 17 Dec 2026).
     property bool spectrumStyle: false
     // Y labels inside the plot area (beacon sync offset): the area then spans
     // the full width.
@@ -147,21 +148,27 @@ Canvas {
         // Trace and fill of the colour scheme (scope_colors.cpp, scope_schemes.cpp).
         const scheme = Theme.scopeColors
         const curve = ScopeSchemes.curve(scheme)
-        if (scopeStyle && spectrumStyle && shown.length > 1) {
-            // Noise floor as in the spectrum: the median of the trace, 6 px above it.
-            const ys = shown.map(s => yOf(s.v)).sort((a, b) => a - b)
-            const floorY = Math.min(bottom, Math.max(top, ys[Math.floor(ys.length / 2)] - 6))
-            const shade = ctx.createLinearGradient(0, floorY, 0, Math.max(bottom, floorY + 1))
-            shade.addColorStop(0, Qt.rgba(curve.r, curve.g, curve.b, 0.70))
-            shade.addColorStop(1, Qt.rgba(curve.r, curve.g, curve.b, 0.22))
-            ctx.fillStyle = shade
+        const fill = ScopeSchemes.fill(scheme)
+        if (scopeStyle && spectrumStyle && shown.length > 1 && fill !== "line") {
+            if (fill === "solid") {
+                // Between the two ends of the gradient, as in paintCurveFill.
+                ctx.fillStyle = Qt.rgba(curve.r, curve.g, curve.b, 0.45)
+            } else {
+                // Noise floor as in the spectrum: the median of the trace, 6 px above it.
+                const ys = shown.map(s => yOf(s.v)).sort((a, b) => a - b)
+                const floorY = Math.min(bottom, Math.max(top, ys[Math.floor(ys.length / 2)] - 6))
+                const shade = ctx.createLinearGradient(0, floorY, 0, Math.max(bottom, floorY + 1))
+                shade.addColorStop(0, Qt.rgba(curve.r, curve.g, curve.b, 0.70))
+                shade.addColorStop(1, Qt.rgba(curve.r, curve.g, curve.b, 0.22))
+                ctx.fillStyle = shade
+            }
             ctx.beginPath()
             ctx.moveTo(xOf(shown[0].t), bottom)
             shown.forEach(s => ctx.lineTo(xOf(s.t), yOf(s.v)))
             ctx.lineTo(xOf(shown[shown.length - 1].t), bottom)
             ctx.closePath()
             ctx.fill()
-        } else if (scopeStyle && shown.length > 1) {
+        } else if (scopeStyle && !spectrumStyle && shown.length > 1) {
             ctx.fillStyle = ScopeSchemes.plotArea(scheme)
             ctx.beginPath()
             ctx.moveTo(xOf(shown[0].t), bottom)

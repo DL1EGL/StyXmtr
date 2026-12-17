@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: S-Plot und Baken-Sync.-Offset folgen dem Bandscope-Farbschema ganz
+
+- **Was**: Der S-Plot zeichnet die Fläche unter der Kurve jetzt so, wie das gewählte Farbschema unter Bandscope > Colors sie für das Spektrum vorgibt: nur Linie (Def#1), gleichmäßig mit Deckkraft 0,45 (Def#2) oder als Verlauf 0,70 → 0,22 (Def#3, eigene Schemata nach ihrem Feld `fill`). Bisher war es immer der Verlauf. Der Offset-Plot unter Baken-Sync. zeichnet jetzt ebenso im Spektrumstil: Grund `scopeBackground`, Kurve und Füllart des Schemas (bisher `plotScopeArea` und `plotCurve`/`plotArea`). Nur vorhandene Werte, keine neuen Tokens. DESIGN.md 5.5.
+- **Warum**: Wunsch des Nutzers: Beide Plots sollen aussehen wie das Bandscope im gewählten Schema, auch bei Linie, gefüllt oder Verlauf.
+
 ## 17.12.2026: Mehr Luft über Verbinden/Trennen
 
 - **Was**: Unter Einstellungen > TRX-Steuerung steht die Taste Verbinden/Trennen jetzt 12 px unter dem Feld „Schlüssel“ (bzw. unter dem Hinweis darunter) statt 6 px. Wert aus der Reihe in DESIGN.md 3.7, keine neuen Tokens.

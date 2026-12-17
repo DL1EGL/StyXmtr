@@ -76,6 +76,8 @@ public:
     Q_INVOKABLE QColor curve(const QString& choice) const { return palette(choice).curve; }
     Q_INVOKABLE QColor plotCurve(const QString& choice) const { return palette(choice).plotCurve; }
     Q_INVOKABLE QColor plotArea(const QString& choice) const { return palette(choice).plotArea; }
+    // The area under the spectrum: "gradient", "solid" or "line" (the S-Plot follows it).
+    Q_INVOKABLE QString fill(const QString& choice) const { return palette(choice).fill; }
 
     // {name, author, map: ["#rrggbb", ...], curve: "#rrggbb"}; empty if unknown.
     Q_INVOKABLE QVariantMap scheme(const QString& name) const;
