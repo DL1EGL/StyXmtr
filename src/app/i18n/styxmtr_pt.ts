@@ -180,6 +180,16 @@
         <translation>Esquema</translation>
     </message>
     <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
+        <source>Def#1–3 und Spectravue sind fest. „Neu“ kopiert das aktuelle Schema zum Bearbeiten, eigene liegen als Dateien in %1. Import: SDR++ (JSON), WSJT-X, JS8Call (.pal).</source>
+        <translation>Def#1–3 e Spectravue são fixos. «Novo» copia o esquema atual para editar, os próprios são ficheiros em %1. Importar: SDR++ (JSON), WSJT-X, JS8Call (.pal).</translation>
+    </message>
+    <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="186" />
+        <source>Änderungen erst speichern oder verwerfen.</source>
+        <translation>Primeiro guarde ou descarte as alterações.</translation>
+    </message>
+    <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="189" />
         <source>Farbschema</source>
         <translation>Esquema de cores</translation>
@@ -216,6 +226,11 @@
         <translation>Cancelar</translation>
     </message>
     <message>
+        <location filename="../qml/ColorSchemeEditor.qml" line="265" />
+        <source>Farbskala: links schwache, rechts starke Signale (2 bis 16 Farben). Klick wählt ein Feld und öffnet die Farbauswahl, „Farbe einfügen“ fügt dahinter die Mischfarbe zum nächsten Feld ein. „Spektrum“: Linienfarbe (auch Zeitplots). „Fläche“: Verlauf, gleichmäßig oder aus (Bandscope und Detail). Änderungen gelten in allen Anzeigen bis zum Speichern.</source>
+        <translation>Escala de cores: sinais fracos à esquerda, fortes à direita (2 a 16 cores). Um clique escolhe um campo e abre o seletor de cor, «Inserir cor» acrescenta a seguir a cor intermédia até ao próximo. «Espetro»: cor da linha (também gráficos temporais). «Área»: gradiente, uniforme ou nenhuma (Bandscope e Detalhe). Até guardar, todas as vistas mostram o estado editado.</translation>
+    </message>
+    <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="332" />
         <source>Spektrum</source>
         <translation>Espetro</translation>
@@ -239,21 +254,6 @@
         <location filename="../qml/ColorSchemeEditor.qml" line="259" />
         <source>Bearbeiten</source>
         <translation>Editar</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="184" />
-        <source>Def#1–3 und Spectravue sind fest. „Neu“ kopiert das aktuelle Schema zum Bearbeiten, eigene liegen als Dateien in %1. Import: SDR++ (JSON), WSJT-X, JS8Call (.pal)</source>
-        <translation>Def#1–3 e Spectravue são fixos. «Novo» copia o esquema atual para editar, os próprios são ficheiros em %1. Importar: SDR++ (JSON), WSJT-X, JS8Call (.pal)</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="186" />
-        <source>Änderungen erst speichern oder verwerfen</source>
-        <translation>Primeiro guarde ou descarte as alterações</translation>
-    </message>
-    <message>
-        <location filename="../qml/ColorSchemeEditor.qml" line="265" />
-        <source>Farbskala: links schwache, rechts starke Signale (2 bis 16 Farben). Klick wählt ein Feld und öffnet die Farbauswahl, „Farbe einfügen“ fügt dahinter die Mischfarbe zum nächsten Feld ein. „Spektrum“: Linienfarbe (auch Zeitplots). „Fläche“: Verlauf, gleichmäßig oder aus (Bandscope und Detail). Änderungen gelten in allen Anzeigen bis zum Speichern</source>
-        <translation>Escala de cores: sinais fracos à esquerda, fortes à direita (2 a 16 cores). Um clique escolhe um campo e abre o seletor de cor, «Inserir cor» acrescenta a seguir a cor intermédia até ao próximo. «Espetro»: cor da linha (também gráficos temporais). «Área»: gradiente, uniforme ou nenhuma (Bandscope e Detalhe). Até guardar, todas as vistas mostram o estado editado</translation>
     </message>
     <message>
         <location filename="../qml/ColorSchemeEditor.qml" line="268" />
@@ -340,8 +340,8 @@
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="44" />
-        <source>Ohne Gerät: Baken und Ton zum Testen</source>
-        <translation>Sem aparelho: faróis e um tom para testar</translation>
+        <source>Ohne Gerät: Baken und Ton zum Testen.</source>
+        <translation>Sem aparelho: faróis e um tom para testar.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="50" />
@@ -1836,11 +1836,6 @@ Microfone: %2</translation>
         <translation>Dados (USB-D, LSB-D)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="894" />
-        <source>In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen</source>
-        <translation>Em USB-D/LSB-D este caminho substitui o microfone e o altifalante. O som não é processado: sem controlos de micro/AF, EQ, VOX, compressor ou passa-alto. Só vale o nível fixo de entrada/saída (−30 a +12 dB, por defeito 0 dB). Para WSJT-X, FreeDV, fldigi: escolha um cabo virtual (p. ex. VB-Cable) e configure o mesmo lá</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="895" />
         <source>Ausgang zum Datenprogramm</source>
         <translation>Saída para o programa de dados</translation>
@@ -1863,19 +1858,9 @@ Microfone: %2</translation>
         <translation>igual ao microfone</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="917" />
-        <source>In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D</source>
-        <translation>Em CW-D/CW-R-D este caminho substitui o microfone e o altifalante (MorseKeyer, descodificador CW). Som sem processamento como em USB-D, com nível fixo próprio (por defeito 0 dB). Receção como em CW/CW-R. É emitido o tom do programa, deslocado pelo tom CW (mesmo tom: portadora na frequência mostrada). PTT como em USB-D</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="938" />
         <source>Aufnahmen (Recording)</source>
         <translation>Gravações (Recording)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="940" />
-        <source>Aufnahme wie empfangen, ohne Pegelanhebung. Dateiname mit UTC-Zeit und Frequenz (kHz). MP3 64 kbit/s mono. Play: sendet WAV/MP3 über den Voice-Keyer</source>
-        <translation>Grava a receção tal como chega, sem subir o nível. Nome do ficheiro com hora UTC e frequência (kHz). MP3 64 kbit/s mono. Play: emite WAV/MP3 através do Voice-Keyer</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="941" />
@@ -1938,6 +1923,21 @@ Microfone: %2</translation>
         <translation>Alterado: %1.</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="270" />
+        <source>„%1“ ist noch nicht gespeichert.</source>
+        <translation>«%1» ainda não está guardado.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="271" />
+        <source>Übernehmen behält die Änderungen, Verwerfen setzt zurück.</source>
+        <translation>Aplicar mantém as alterações, Descartar repõe o estado anterior.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="542" />
+        <source>Wasserfall bleibt dunkel (auch im hellen Design).</source>
+        <translation>A cascata fica escura (também no tema claro).</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="606" />
         <source>Ein, 1 Hz genau</source>
         <translation>Ligado, passos de 1 Hz</translation>
@@ -1968,9 +1968,49 @@ Microfone: %2</translation>
         <translation>Ligado, passos de 100 kHz</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="680" />
+        <source>Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.</source>
+        <translation>Layout 2: em cima uma vista (Sinc. farol, Detalhe, Farol MM, S-Plot), por baixo quantas secções quiser (Áudio, Bandscope, Receção, FreeDV, Memory, Recording, Transmissão, Tune, Voice-Keyer) com área de deslocamento própria.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="697" />
+        <source>Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).</source>
+        <translation>Grupo «Clock» com data e hora (ao minuto). Posição: Ordem. UTC para o logbook, hora local com diferença para UTC (p. ex. UTC+1).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="728" />
+        <source>Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen.</source>
+        <translation>Um grupo por posição: o Layout 1 tem oito (com as filas de painéis), o Layout 2 seis, com Clock mais uma em cada. Grupos já atribuídos trocam de lugar. Vale para Clássica e Grupos.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="773" />
+        <source>Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.</source>
+        <translation>Cada layout guarda por si ecrã inteiro, fila de painéis 2, ordem, Clock e modos do menu Mode. Aqui vale o layout escolhido.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="784" />
+        <source>Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).</source>
+        <translation>Fila de painéis 2: um painel de cada vez (marcado) ou quantos quiser (desmarcado).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="795" />
+        <source>Nur im Menü Mode ausgeblendet (sonst weiter erreichbar).</source>
+        <translation>Oculto só no menu Mode (continua acessível noutros sítios).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="817" />
+        <source>MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder.</source>
+        <translation>Visíveis de MR1 a MR(número). Os ocultos ficam em repouso com a frequência guardada e voltam sem alterações.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="818" />
         <source>Anzahl der Memory-Receiver</source>
         <translation>Número de recetores Memory</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="829" />
+        <source>MR oben: MR1 über Frequenz und Bandscope. Tastenreihe: MR1 links von VFO &gt; MR, Lautsprecher, MR &gt; VFO (spart eine Zeile je Empfänger).</source>
+        <translation>MR em cima: MR1 sobre a frequência e o Bandscope. Fila de botões: MR1 à esquerda de VFO &gt; MR, altifalante, MR &gt; VFO (poupa uma linha por recetor).</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="830" />
@@ -1993,14 +2033,69 @@ Microfone: %2</translation>
         <translation>Conjunto AF %1 (altifalante/microfone)</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="894" />
+        <source>In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen.</source>
+        <translation>Em USB-D/LSB-D este caminho substitui o microfone e o altifalante. O som não é processado: sem controlos de micro/AF, EQ, VOX, compressor ou passa-alto. Só vale o nível fixo de entrada/saída (−30 a +12 dB, por defeito 0 dB). Para WSJT-X, FreeDV, fldigi: escolha um cabo virtual (p. ex. VB-Cable) e configure o mesmo lá.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="917" />
+        <source>In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D.</source>
+        <translation>Em CW-D/CW-R-D este caminho substitui o microfone e o altifalante (MorseKeyer, descodificador CW). Som sem processamento como em USB-D, com nível fixo próprio (por defeito 0 dB). Receção como em CW/CW-R. É emitido o tom do programa, deslocado pelo tom CW (mesmo tom: portadora na frequência mostrada). PTT como em USB-D.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="940" />
+        <source>Aufnahme wie empfangen, ohne Pegelanhebung. Dateiname mit UTC-Zeit und Frequenz (kHz). MP3 64 kbit/s mono. Play: sendet WAV/MP3 über den Voice-Keyer.</source>
+        <translation>Grava a receção tal como chega, sem subir o nível. Nome do ficheiro com hora UTC e frequência (kHz). MP3 64 kbit/s mono. Play: emite WAV/MP3 através do Voice-Keyer.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="968" />
+        <source>IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht.</source>
+        <translation>IQ Record: todo o espetro como WAV I/Q na mesma pasta (acima de 4 GB RF64, partes _001, _002 …). A 1,344 MS/s cerca de 19 GB/h com 16 bits (32 bits: o dobro). 16 bits não perde nada (Pluto: 12 bits). O IQ Play reproduz as partes seguidas automaticamente, precisa do Pluto e da mesma taxa de amostragem, não emite.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="997" />
         <source>Ordner für Aufnahmen</source>
         <translation>Pasta para gravações</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1047" />
+        <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.</source>
+        <translation>Correção do relógio do Pluto (−100 a +100 ppm), atua na receção, emissão e taxa de amostragem. QO-100: 1 ppm ≈ 0,74 kHz (RX) ou 2,4 kHz (TX). O campo mostra o valor no Pluto. O Pluto mantém-no até ser desligado. O StyXmtr escreve as alterações ao ligar (nunca durante uma emissão). Marcado: em cada ligação (também 0). Valor arredondado a cerca de 0,025 ppm. Mais de 100 ppm de desvio de 40 MHz: sem emissão. Com GPS: 0. Ao contrário do offset RX (desvio do LNB), o relógio desloca receção e emissão em conjunto.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1116" />
+        <source>Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.</source>
+        <translation>Taxa de amostragem do Pluto. Cascata: cerca de 80 %. Económica: menos carga, no QO-100 não todo o transponder. Larga/muito larga: mais de 2 m, 70 cm e bandas superiores, mas muita capacidade de cálculo (Raspberry Pi: muitas vezes demasiada). Alterar volta a ligar brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1142" />
+        <source>Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu.</source>
+        <translation>Potência de saída do Pluto a 100 % de Potência/Potência TX-Tune, −35 a 0 dBm. Vazio = valor da configuração. Alterar volta a ligar brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1183" />
+        <source>Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.</source>
+        <translation>Só para Pluto com firmware 2r2t (fw_setenv mode 2r2t, reinício). Marcado: escolha de antena RX1/RX2, TX1/TX2 por banda na barra lateral. Desmarcado: RX1/TX1. Volta a ligar brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1195" />
+        <source>Kalibrierung nur mit „Pluto an diesem PC“. Beim Dienst im Netz erledigt das der Rechner am Pluto.</source>
+        <translation>Calibração só com «Pluto neste PC». Com o serviço em rede, trata disso o computador junto ao Pluto.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1285" />
+        <source>Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu.</source>
+        <translation>Buffer de transmissão para o Pluto, 60–500 ms. Com sinal distorcido ou entrecortado (p. ex. Wi-Fi), aumente, p. ex. para 300 ms. Mais buffer = mais latência. Vazio = %1 ms (configuração). Volta a ligar brevemente.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1319" />
         <source>Bänder und Konverter</source>
         <translation>Bandas e conversores</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1322" />
+        <source>Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. Verbindet kurz neu.</source>
+        <translation>LO do conversor: vazio = sem conversor. LNB QO-100: oscilador como impresso (normalmente 9750, também 10000 ou 10600 MHz). Vazio = %1 MHz (configuração). Busca do farol só ±600 kHz, introduza aqui outro tipo de LO. Volta a ligar brevemente.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1329" />
@@ -2048,49 +2143,9 @@ Microfone: %2</translation>
         <translation>Taxa de amostragem</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="773" />
-        <source>Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout</source>
-        <translation>Cada layout guarda por si ecrã inteiro, fila de painéis 2, ordem, Clock e modos do menu Mode. Aqui vale o layout escolhido</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="784" />
-        <source>Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken)</source>
-        <translation>Fila de painéis 2: um painel de cada vez (marcado) ou quantos quiser (desmarcado)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="795" />
-        <source>Nur im Menü Mode ausgeblendet (sonst weiter erreichbar)</source>
-        <translation>Oculto só no menu Mode (continua acessível noutros sítios)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="817" />
-        <source>MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder</source>
-        <translation>Visíveis de MR1 a MR(número). Os ocultos ficam em repouso com a frequência guardada e voltam sem alterações</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="829" />
-        <source>MR oben: MR1 über Frequenz und Bandscope. Tastenreihe: MR1 links von VFO &gt; MR, Lautsprecher, MR &gt; VFO (spart eine Zeile je Empfänger)</source>
-        <translation>MR em cima: MR1 sobre a frequência e o Bandscope. Fila de botões: MR1 à esquerda de VFO &gt; MR, altifalante, MR &gt; VFO (poupa uma linha por recetor)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="968" />
-        <source>IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht</source>
-        <translation>IQ Record: todo o espetro como WAV I/Q na mesma pasta (acima de 4 GB RF64, partes _001, _002 …). A 1,344 MS/s cerca de 19 GB/h com 16 bits (32 bits: o dobro). 16 bits não perde nada (Pluto: 12 bits). O IQ Play reproduz as partes seguidas automaticamente, precisa do Pluto e da mesma taxa de amostragem, não emite</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1047" />
-        <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam</source>
-        <translation>Correção do relógio do Pluto (−100 a +100 ppm), atua na receção, emissão e taxa de amostragem. QO-100: 1 ppm ≈ 0,74 kHz (RX) ou 2,4 kHz (TX). O campo mostra o valor no Pluto. O Pluto mantém-no até ser desligado. O StyXmtr escreve as alterações ao ligar (nunca durante uma emissão). Marcado: em cada ligação (também 0). Valor arredondado a cerca de 0,025 ppm. Mais de 100 ppm de desvio de 40 MHz: sem emissão. Com GPS: 0. Ao contrário do offset RX (desvio do LNB), o relógio desloca receção e emissão em conjunto</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1103" />
         <source>Mit externer Referenz verstimmt die Korrektur den Takt</source>
         <translation>Com referência externa a correção desajusta o relógio</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1116" />
-        <source>Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu</source>
-        <translation>Taxa de amostragem do Pluto. Cascata: cerca de 80 %. Económica: menos carga, no QO-100 não todo o transponder. Larga/muito larga: mais de 2 m, 70 cm e bandas superiores, mas muita capacidade de cálculo (Raspberry Pi: muitas vezes demasiada). Alterar volta a ligar brevemente</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1124" />
@@ -2123,104 +2178,14 @@ Microfone: %2</translation>
         <translation>Como na configuração (%1 MS/s)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1142" />
-        <source>Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu</source>
-        <translation>Potência de saída do Pluto a 100 % de Potência/Potência TX-Tune, −35 a 0 dBm. Vazio = valor da configuração. Alterar volta a ligar brevemente</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1183" />
-        <source>Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu</source>
-        <translation>Só para Pluto com firmware 2r2t (fw_setenv mode 2r2t, reinício). Marcado: escolha de antena RX1/RX2, TX1/TX2 por banda na barra lateral. Desmarcado: RX1/TX1. Volta a ligar brevemente</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1195" />
-        <source>Kalibrierung nur bei direkt angeschlossenem Pluto. Beim Dienst im Netz erledigt das der Rechner am Pluto</source>
-        <translation>Calibração só com o Pluto ligado diretamente. Com o serviço em rede, trata disso o computador junto ao Pluto</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1196" />
         <source>Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Sendet nicht.</source>
         <translation>Mede ganho e nível de ruído (parabólica apontada, faróis visíveis). Dura cerca de 30 s e interrompe a ligação. Atua no S/N, squelch e controlo de áudio. Não emite.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1285" />
-        <source>Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu</source>
-        <translation>Buffer de transmissão para o Pluto, 60–500 ms. Com sinal distorcido ou entrecortado (p. ex. Wi-Fi), aumente, p. ex. para 300 ms. Mais buffer = mais latência. Vazio = %1 ms (configuração). Volta a ligar brevemente</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1322" />
-        <source>Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. Verbindet kurz neu</source>
-        <translation>LO do conversor: vazio = sem conversor. LNB QO-100: oscilador como impresso (normalmente 9750, também 10000 ou 10600 MHz). Vazio = %1 MHz (configuração). Busca do farol só ±600 kHz, introduza aqui outro tipo de LO. Volta a ligar brevemente</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1387" />
-        <source>Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen</source>
-        <translation>Indicativo (3–10 caracteres: A–Z, 0–9, / e -). É enviado no sinal de medida do QTOC para o StyXmtr reconhecer o próprio eco. Vazio = indicativo registado</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1415" />
-        <source>Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu</source>
-        <translation>Compensa erros de frequência fixos (−100000 a +100000 Hz). Offset RX: farol 500 Hz demasiado baixo = +500. Offset TX: sinal 300 Hz demasiado alto = −300. TX imediato, RX volta a ligar brevemente</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1464" />
-        <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort</source>
-        <translation>Ligada de fábrica: compensa a deriva do LNB pela medição do farol (receção e cascata). Com referência GPS não é necessária. Desmarcada, um bloqueio errado não desloca a frequência. Sinc. farol continua a mostrar o desvio, a referência S9 e o farol MM mantêm-se. Vale de imediato</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1477" />
-        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu</source>
-        <translation>Temporizador PTT: tempo máximo de emissão seguida (por defeito 5 min, no máximo 15), vale para todas as fontes de PTT. Tempo restante na barra PTT em Instrumentos. 0 = desligado, sem vigilância. Alterar volta a ligar brevemente</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1494" />
         <source>FM-Hub</source>
         <translation>Desvio FM</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2918" />
-        <source>Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“</source>
-        <translation>Bibliotecas: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Textos de licença em «licenses»</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2932" />
-        <source>Fehler? Der „Fehlerbericht“ liefert alles zur Fehlersuche</source>
-        <translation>Algum erro? O «Relatório de erros» reúne tudo para encontrar a falha</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2978" />
-        <source>Probleme mit StyXmtr? Dieser Bericht (System, Verbindung, Ton, Einstellungen, Protokollende; ohne Schlüssel und Kennwörter) hilft bei der Fehlersuche. In die E-Mail einfügen und kurz schildern, was passiert ist</source>
-        <translation>Problemas com o StyXmtr? Este relatório (sistema, ligação, áudio, definições, fim do registo; sem chaves nem palavras-passe) ajuda a encontrar a falha. Cole-o no e-mail e descreva brevemente o que aconteceu</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3049" />
-        <source>Startet StyXmtr gar nicht: „StyXmtr Fehlerbericht“ (Startmenü, Windows) oder „styxmtr --diagnose“ erstellt denselben Bericht als Datei und öffnet ihn im Editor</source>
-        <translation>O StyXmtr não arranca: «StyXmtr Relatório de erros» (menu Iniciar, Windows) ou «styxmtr --diagnose» cria o mesmo relatório num ficheiro e abre-o no editor</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3079" />
-        <source>Handtaste/Paddles am FTDI-Adapter. Handtaste: RTS–CTS (Pin 7/8). Paddles: gemeinsam RTS (7), Punkt CTS (8), Strich DSR (6); TTL-Kabel: gemeinsam an GND. Betrieb, WPM, Gewicht, Vertauschen und Iambic wie beim ESP32-Keyer. Kein Mithörton (Übungsoszillator), Fußschalter: eigener Adapter. Windows: Latenz auf 1 ms (Geräte-Manager), sonst Flankenzittern bis 16 ms</source>
-        <translation>Manipulador vertical/paddles no adaptador FTDI. Vertical: RTS–CTS (pino 7/8). Paddles: comum RTS (7), ponto CTS (8), traço DSR (6); cabo TTL: comum a GND. Modo, WPM, peso, inverter e Iambic como no keyer ESP32. Sem tom local (oscilador de prática), pedal: adaptador próprio. Windows: latência 1 ms (Gestor de dispositivos), senão os flancos oscilam até 16 ms</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3080" />
-        <source>ESP32-S3-Keyer für CW/CW-R: Taste, Paddles, Iambic, Bug und Mithörton laufen im ESP32. Sendet ab dem ersten Zeichen, 0,8 s nach dem letzten Empfang. Verzögerung ca. 130 ms. Nur CW/CW-R, nicht QO-100. Auch über RemoteRig</source>
-        <translation>Keyer ESP32-S3 para CW/CW-R: manipulador, paddles, Iambic, bug e tom local correm no ESP32. Emite desde o primeiro carácter, volta à receção 0,8 s após o último. Atraso cerca de 130 ms. Só CW/CW-R, não QO-100. Também via RemoteRig</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3082" />
-        <source>Nach 10 s Dauerdruck gibt StyXmtr die Taste frei</source>
-        <translation>Após 10 s de pressão contínua o StyXmtr liberta o manipulador</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3083" />
-        <source>Taste wird losgelassen: nach 10 s Dauerdruck oder wenn der Keyer 0,5 s nichts meldet</source>
-        <translation>O manipulador é libertado após 10 s de pressão contínua ou se o keyer não comunicar nada durante 0,5 s</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3284" />
-        <source>Nur für RemoteRig. Der Dienst tastet die Flanken um den Puffer verzögert nach; ist der Puffer größer als das Leitungszittern, bleiben die Zeichen unverzerrt. Richtwerte: Internet 150 ms, eigenes Netz 50 ms</source>
-        <translation>Só para RemoteRig. O serviço manipula os flancos atrasados pelo buffer; se o buffer for maior que o jitter da linha, os caracteres não se deformam. Valores de referência: Internet 150 ms, rede própria 50 ms</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1511" />
@@ -2274,34 +2239,9 @@ Microfone: %2</translation>
         <translation>Última aplicação: %1 dB, %2 dBFS/Hz (%3)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1496" />
-        <source>N-FM-Hub: ±2,5 kHz (12,5-kHz-Raster, Bandplan) oder ±5 kHz (16K0F3E). Gilt sofort</source>
-        <translation>Desvio N-FM: ±2,5 kHz (canalização 12,5 kHz, plano de banda) ou ±5 kHz (16K0F3E). Vale de imediato</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1513" />
-        <source>S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort</source>
-        <translation>Correção do S-meter para 2 m a 13 cm (sem farol, S9 = −93 dBm segundo IARU Região 1). O nível é estimado a partir do ganho de RF e de um valor nominal do Pluto (não medido). Mostra pouco com um sinal conhecido: aumentar, demasiado: baixar. −30 a +30 dB, vale de imediato</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1543" />
-        <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus</source>
-        <translation>RADE/RADE V2: FreeDV só no segmento DIGI (10489,580–10489,650 MHz), fora dele USB. Marcado: em todo o transponder NB (10489,500–10490,000 MHz), sem salto para a frequência de chamada 10489,640 MHz. Desligado de fábrica</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1573" />
         <source>USB-Relais (CH340)</source>
         <translation>Relé USB (CH340)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1575" />
-        <source>Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig)</source>
-        <translation>Relé com 30 ms de avanço e retenção até ao fim da emissão, nunca comuta sob RF. Teste: fecha 0,5 s sem emitir. Não em rede (RemoteRig)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1576" />
-        <source>Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm</source>
-        <translation>Falha ao emitir: o relé fica fechado até desligar o USB, Pluto em silêncio</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1579" />
@@ -2465,11 +2405,6 @@ Microfone: %2</translation>
         <translation>No controlador: prima uma tecla ou rode um botão para a direita …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1949" />
-        <source>1. Funktion wählen. 2. „Lernen“. 3. Taste drücken oder Regler nach rechts drehen (ohne Wirkung auf StyXmtr)</source>
-        <translation>1. Escolher a função. 2. «Aprender». 3. Premir uma tecla ou rodar um botão para a direita (sem efeito no StyXmtr)</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1951" />
         <source>Neue Belegung</source>
         <translation>Nova atribuição</translation>
@@ -2619,21 +2554,6 @@ Microfone: %2</translation>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="270" />
-        <source>„%1“ ist noch nicht gespeichert</source>
-        <translation>«%1» ainda não está guardado</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="271" />
-        <source>Übernehmen behält die Änderungen, Verwerfen setzt zurück</source>
-        <translation>Aplicar mantém as alterações, Descartar repõe o estado anterior</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="542" />
-        <source>Wasserfall bleibt dunkel (auch im hellen Design)</source>
-        <translation>A cascata fica escura (também no tema claro)</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="559" />
         <source>Zeilen für DX-Spots</source>
         <translation>Linhas para spots DX</translation>
@@ -2692,21 +2612,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="671" />
         <source>Stark</source>
         <translation>Forte</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="680" />
-        <source>Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich</source>
-        <translation>Layout 2: em cima uma vista (Sinc. farol, Detalhe, Farol MM, S-Plot), por baixo quantas secções quiser (Áudio, Bandscope, Receção, FreeDV, Memory, Recording, Transmissão, Tune, Voice-Keyer) com área de deslocamento própria</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="697" />
-        <source>Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1)</source>
-        <translation>Grupo «Clock» com data e hora (ao minuto). Posição: Ordem. UTC para o logbook, hora local com diferença para UTC (p. ex. UTC+1)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="728" />
-        <source>Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen</source>
-        <translation>Um grupo por posição: o Layout 1 tem oito (com as filas de painéis), o Layout 2 seis, com Clock mais uma em cada. Grupos já atribuídos trocam de lugar. Vale para Clássica e Grupos</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="729" />
@@ -2858,11 +2763,6 @@ Microfone: %2</translation>
         <translation>Pedal (entrada série)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1659" />
-        <source>Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig</source>
-        <translation>Pedal (adaptador FTDI) como PTT. Ligação: RTS–CTS (pino 7/8) ou DTR–DSR (pino 4/6), TTL: CTS à massa. RTS/DTR são saídas, ambas «ligadas». Manter = emite enquanto premido, Fixo = alterna a cada toque. Termina o mais tardar com o temporizador PTT (Controlo do TRX). No arranque só depois de soltar uma vez. Também com RemoteRig</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1662" />
         <source>PTT über Fußschalter</source>
         <translation>PTT por pedal</translation>
@@ -2934,16 +2834,6 @@ Microfone: %2</translation>
         <translation>FTDI: %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1760" />
-        <source>WSJT-X-Einstellung: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None</source>
-        <translation>Definição no WSJT-X: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1772" />
-        <source>LogRunner: TRX-Steuerung Pluto (PlutoTRX rechnet im Netz), Adresse und Schlüssel von hier, zuletzt tastende Station hat die PTT</source>
-        <translation>LogRunner: Controlo do TRX Pluto («PlutoTRX calcula» na rede), endereço e chave daqui, quem emite por último fica com o PTT</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1907" />
         <source>Belegung auf Vorlage zurücksetzen</source>
         <translation>Repor a atribuição a partir do modelo</translation>
@@ -2955,6 +2845,16 @@ Microfone: %2</translation>
         <translation>Guardar a atribuição como modelo (%1)</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1949" />
+        <source>1. Funktion wählen. 2. „Lernen“. 3. Taste drücken oder Regler nach rechts drehen (ohne Wirkung auf StyXmtr).</source>
+        <translation>1. Escolher a função. 2. «Aprender». 3. Premir uma tecla ou rodar um botão para a direita (sem efeito no StyXmtr).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2129" />
+        <source>Options+ läuft im Hintergrund weiter und blockiert die Konsole für StyXmtr. Entweder Options+ anhalten (StyXmtr übernimmt) oder den Haken oben abnehmen. Nach einem Neustart startet Options+ wieder.</source>
+        <translation>O Options+ continua em segundo plano e bloqueia a consola para o StyXmtr. Ou pare o Options+ (o StyXmtr assume) ou desmarque a caixa acima. Após reiniciar, o Options+ volta a arrancar.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2133" />
         <source>Options+ anhalten</source>
         <translation>Parar Options+</translation>
@@ -2963,6 +2863,11 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2164" />
         <source>Vorlage laden (ersetzt alles)</source>
         <translation>Carregar modelo (substitui tudo)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2225" />
+        <source>Letzte Seite ist leer, jede Belegung erzeugt eine neue.</source>
+        <translation>A última página está vazia, cada atribuição cria uma nova.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2295" />
@@ -2978,6 +2883,11 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2528" />
         <source>Zuweisen</source>
         <translation>Atribuir</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2553" />
+        <source>Auswählen (Klick im Bild oder am Gerät), Funktion wählen, „Zuweisen“. Oder „Lernen“, dann an der Konsole betätigen.</source>
+        <translation>Selecionar (clique na imagem ou no aparelho), escolher a função, «Atribuir». Ou «Aprender» e depois acionar a consola.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2581" />
@@ -3010,6 +2920,11 @@ Microfone: %2</translation>
         <translation>Apoio</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2634" />
+        <source>Gefällt Dir StyXmtr? Ein virtueller Kaffee unterstützt Weiterentwicklung, neue Funktionen und Prototypen.</source>
+        <translation>Gostas do StyXmtr? Um café virtual apoia o desenvolvimento, novas funções e protótipos.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2640" />
         <source>Kaffee spendieren (Ko-fi)</source>
         <translation>Oferecer um café (Ko-fi)</translation>
@@ -3020,14 +2935,39 @@ Microfone: %2</translation>
         <translation>Apoiar via PayPal</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2699" />
+        <source>ADALM-Pluto-Transceiver für QO-100 und 2 m bis 13 cm.</source>
+        <translation>Transceptor ADALM-Pluto para QO-100 e de 2 m a 13 cm.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2717" />
+        <source>GitHub nicht erreichbar, Internetverbindung prüfen.</source>
+        <translation>GitHub inacessível, verifique a ligação à Internet.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2718" />
         <source>GitHub hat nicht geantwortet: %1</source>
         <translation>O GitHub não respondeu: %1</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2719" />
+        <source>Antwort von GitHub nicht lesbar.</source>
+        <translation>Resposta do GitHub ilegível.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2720" />
+        <source>Für Version %1 gibt es auf GitHub keine Datei für dieses System.</source>
+        <translation>Para a versão %1 não há no GitHub nenhum ficheiro para este sistema.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2721" />
         <source>Die Datei ließ sich nicht speichern: %1</source>
         <translation>Não foi possível guardar o ficheiro: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2722" />
+        <source>Download unvollständig oder fehlerhaft, bitte wiederholen.</source>
+        <translation>Transferência incompleta ou com erros, repita.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2723" />
@@ -3045,6 +2985,11 @@ Microfone: %2</translation>
         <translation>O StyXmtr está a consultar o GitHub …</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2732" />
+        <source>Neue Version %1 (installiert: %2).</source>
+        <translation>Nova versão %1 (instalada: %2).</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2734" />
         <source>Sie haben die neueste Version.</source>
         <translation>Tem a versão mais recente.</translation>
@@ -3053,6 +2998,26 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2735" />
         <source>Noch nicht nachgesehen.</source>
         <translation>Ainda não verificado.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2741" />
+        <source>„Installieren“: entpackt, beendet StyXmtr, installiert die neue Fassung und startet sie. Bei fehlenden Systempaketen fragt ein Terminal nach dem sudo-Passwort. Einstellungen bleiben.</source>
+        <translation>«Instalar»: extrai, fecha o StyXmtr, instala a nova versão e inicia-a. Se faltarem pacotes do sistema, um terminal pede a palavra-passe sudo. As definições mantêm-se.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2743" />
+        <source>„Installieren“: Installer starten, StyXmtr beenden (Einstellungen bleiben).</source>
+        <translation>«Instalar»: inicia o instalador, fecha o StyXmtr (as definições mantêm-se).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2745" />
+        <source>ZIP entpacken, StyXmtr.app in „Programme“ ziehen, alte Fassung ersetzen.</source>
+        <translation>Extraia o ZIP, arraste StyXmtr.app para «Aplicações» e substitua a versão antiga.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2746" />
+        <source>Installation: Archiv entpacken, bash StyXmtr/install.sh ausführen.</source>
+        <translation>Instalação: extraia o arquivo e execute bash StyXmtr/install.sh.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2749" />
@@ -3105,9 +3070,24 @@ Microfone: %2</translation>
         <translation>Procurar uma nova versão ao iniciar</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2855" />
+        <source>Gemeinsame Konfiguration mit LogRunner (nur lesen), eigene Einstellungen getrennt.</source>
+        <translation>Configuração partilhada com o LogRunner (só leitura), definições próprias à parte.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2897" />
         <source>Lizenz</source>
         <translation>Licença</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2904" />
+        <source>StyXmtr: GNU GPL v3+, © 2026 DL1EGL, ohne Gewährleistung. Quelltext: %1.</source>
+        <translation>StyXmtr: GNU GPL v3+, © 2026 DL1EGL, sem garantia. Código-fonte: %1.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2918" />
+        <source>Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“.</source>
+        <translation>Bibliotecas: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Textos de licença em «licenses».</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2926" />
@@ -3115,9 +3095,19 @@ Microfone: %2</translation>
         <translation>Comunicar problemas</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="2932" />
+        <source>Fehler? Der „Fehlerbericht“ liefert alles zur Fehlersuche.</source>
+        <translation>Algum erro? O «Relatório de erros» reúne tudo para encontrar a falha.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="2936" />
         <source>Zum Fehlerbericht</source>
         <translation>Ir para o relatório</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="2978" />
+        <source>Probleme mit StyXmtr? Dieser Bericht (System, Verbindung, Ton, Einstellungen, Protokollende; ohne Schlüssel und Kennwörter) hilft bei der Fehlersuche. In die E-Mail einfügen und kurz schildern, was passiert ist.</source>
+        <translation>Problemas com o StyXmtr? Este relatório (sistema, ligação, áudio, definições, fim do registo; sem chaves nem palavras-passe) ajuda a encontrar a falha. Cole-o no e-mail e descreva brevemente o que aconteceu.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2995" />
@@ -3150,9 +3140,34 @@ Microfone: %2</translation>
         <translation>Criar de novo</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="3049" />
+        <source>Startet StyXmtr gar nicht: „StyXmtr Fehlerbericht“ (Startmenü, Windows) oder „styxmtr --diagnose“ erstellt denselben Bericht als Datei und öffnet ihn im Editor.</source>
+        <translation>O StyXmtr não arranca: «StyXmtr Relatório de erros» (menu Iniciar, Windows) ou «styxmtr --diagnose» cria o mesmo relatório num ficheiro e abre-o no editor.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="3076" />
         <source>Quelle</source>
         <translation>Fonte</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3079" />
+        <source>Handtaste/Paddles am FTDI-Adapter. Handtaste: RTS–CTS (Pin 7/8). Paddles: gemeinsam RTS (7), Punkt CTS (8), Strich DSR (6); TTL-Kabel: gemeinsam an GND. Betrieb, WPM, Gewicht, Vertauschen und Iambic wie beim ESP32-Keyer. Kein Mithörton (Übungsoszillator), Fußschalter: eigener Adapter. Windows: Latenz auf 1 ms (Geräte-Manager), sonst Flankenzittern bis 16 ms.</source>
+        <translation>Manipulador vertical/paddles no adaptador FTDI. Vertical: RTS–CTS (pino 7/8). Paddles: comum RTS (7), ponto CTS (8), traço DSR (6); cabo TTL: comum a GND. Modo, WPM, peso, inverter e Iambic como no keyer ESP32. Sem tom local (oscilador de prática), pedal: adaptador próprio. Windows: latência 1 ms (Gestor de dispositivos), senão os flancos oscilam até 16 ms.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3080" />
+        <source>ESP32-S3-Keyer für CW/CW-R: Taste, Paddles, Iambic, Bug und Mithörton laufen im ESP32. Sendet ab dem ersten Zeichen, 0,8 s nach dem letzten Empfang. Verzögerung ca. 130 ms. Nur CW/CW-R, nicht QO-100. Auch über RemoteRig.</source>
+        <translation>Keyer ESP32-S3 para CW/CW-R: manipulador, paddles, Iambic, bug e tom local correm no ESP32. Emite desde o primeiro carácter, volta à receção 0,8 s após o último. Atraso cerca de 130 ms. Só CW/CW-R, não QO-100. Também via RemoteRig.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3082" />
+        <source>Nach 10 s Dauerdruck gibt StyXmtr die Taste frei.</source>
+        <translation>Após 10 s de pressão contínua o StyXmtr liberta o manipulador.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3083" />
+        <source>Taste wird losgelassen: nach 10 s Dauerdruck oder wenn der Keyer 0,5 s nichts meldet.</source>
+        <translation>O manipulador é libertado após 10 s de pressão contínua ou se o keyer não comunicar nada durante 0,5 s.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="3087" />
@@ -3165,19 +3180,14 @@ Microfone: %2</translation>
         <translation>Adaptador FTDI</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3206" />
-        <source>Wert in StyXmtr und ESP32. Beim Verbinden gelten die von StyXmtr. Gewicht 50 = 1:1 (Punkt zu Pause). Tempo auch im Bereich Senden</source>
-        <translation>Valor no StyXmtr e no ESP32. Ao ligar valem os do StyXmtr. Peso 50 = 1:1 (ponto/pausa). Velocidade também na secção Transmissão</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="3252" />
-        <source>Ton kommt verzögerungsfrei vom ESP32-Lautsprecher, auch wenn der Pluto nicht sendet (Üben)</source>
-        <translation>O tom sai sem atraso do altifalante do ESP32, mesmo quando o Pluto não emite (prática)</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="3279" />
         <source>Im Netz</source>
         <translation>Em rede</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3284" />
+        <source>Nur für RemoteRig. Der Dienst tastet die Flanken um den Puffer verzögert nach; ist der Puffer größer als das Leitungszittern, bleiben die Zeichen unverzerrt. Richtwerte: Internet 150 ms, eigenes Netz 50 ms.</source>
+        <translation>Só para RemoteRig. O serviço manipula os flancos atrasados pelo buffer; se o buffer for maior que o jitter da linha, os caracteres não se deformam. Valores de referência: Internet 150 ms, rede própria 50 ms.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="3287" />
@@ -3198,6 +3208,66 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="713" />
         <source>Lokale Zeit</source>
         <translation>Hora local</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1387" />
+        <source>Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.</source>
+        <translation>Indicativo (3–10 caracteres: A–Z, 0–9, / e -). É enviado no sinal de medida do QTOC para o StyXmtr reconhecer o próprio eco. Vazio = indicativo registado.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1415" />
+        <source>Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu.</source>
+        <translation>Compensa erros de frequência fixos (−100000 a +100000 Hz). Offset RX: farol 500 Hz demasiado baixo = +500. Offset TX: sinal 300 Hz demasiado alto = −300. TX imediato, RX volta a ligar brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1464" />
+        <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.</source>
+        <translation>Ligada de fábrica: compensa a deriva do LNB pela medição do farol (receção e cascata). Com referência GPS não é necessária. Desmarcada, um bloqueio errado não desloca a frequência. Sinc. farol continua a mostrar o desvio, a referência S9 e o farol MM mantêm-se. Vale de imediato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1477" />
+        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu.</source>
+        <translation>Temporizador PTT: tempo máximo de emissão seguida (por defeito 5 min, no máximo 15), vale para todas as fontes de PTT. Tempo restante na barra PTT em Instrumentos. 0 = desligado, sem vigilância. Alterar volta a ligar brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1496" />
+        <source>N-FM-Hub: ±2,5 kHz (12,5-kHz-Raster, Bandplan) oder ±5 kHz (16K0F3E). Gilt sofort.</source>
+        <translation>Desvio N-FM: ±2,5 kHz (canalização 12,5 kHz, plano de banda) ou ±5 kHz (16K0F3E). Vale de imediato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1513" />
+        <source>S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.</source>
+        <translation>Correção do S-meter para 2 m a 13 cm (sem farol, S9 = −93 dBm segundo IARU Região 1). O nível é estimado a partir do ganho de RF e de um valor nominal do Pluto (não medido). Mostra pouco com um sinal conhecido: aumentar, demasiado: baixar. −30 a +30 dB, vale de imediato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1543" />
+        <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.</source>
+        <translation>RADE/RADE V2: FreeDV só no segmento DIGI (10489,580–10489,650 MHz), fora dele USB. Marcado: em todo o transponder NB (10489,500–10490,000 MHz), sem salto para a frequência de chamada 10489,640 MHz. Desligado de fábrica.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1575" />
+        <source>Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig).</source>
+        <translation>Relé com 30 ms de avanço e retenção até ao fim da emissão, nunca comuta sob RF. Teste: fecha 0,5 s sem emitir. Não em rede (RemoteRig).</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1576" />
+        <source>Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.</source>
+        <translation>Falha ao emitir: o relé fica fechado até desligar o USB, Pluto em silêncio.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1659" />
+        <source>Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig.</source>
+        <translation>Pedal (adaptador FTDI) como PTT. Ligação: RTS–CTS (pino 7/8) ou DTR–DSR (pino 4/6), TTL: CTS à massa. RTS/DTR são saídas, ambas «ligadas». Manter = emite enquanto premido, Fixo = alterna a cada toque. Termina o mais tardar com o temporizador PTT (Controlo do TRX). No arranque só depois de soltar uma vez. Também com RemoteRig.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1760" />
+        <source>WSJT-X-Einstellung: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None.</source>
+        <translation>Definição no WSJT-X: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1772" />
+        <source>LogRunner: TRX-Steuerung Pluto (PlutoTRX rechnet im Netz), Adresse und Schlüssel von hier, zuletzt tastende Station hat die PTT.</source>
+        <translation>LogRunner: Controlo do TRX Pluto («PlutoTRX calcula» na rede), endereço e chave daqui, quem emite por último fica com o PTT.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="3132" />
@@ -3230,6 +3300,11 @@ Microfone: %2</translation>
         <translation>Manipulação</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="3206" />
+        <source>Wert in StyXmtr und ESP32. Beim Verbinden gelten die von StyXmtr. Gewicht 50 = 1:1 (Punkt zu Pause). Tempo auch im Bereich Senden.</source>
+        <translation>Valor no StyXmtr e no ESP32. Ao ligar valem os do StyXmtr. Peso 50 = 1:1 (ponto/pausa). Velocidade também na secção Transmissão.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="3209" />
         <source>Betrieb</source>
         <translation>Modo</translation>
@@ -3258,6 +3333,11 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="3246" />
         <source>Mithörton</source>
         <translation>Tom local</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3252" />
+        <source>Ton kommt verzögerungsfrei vom ESP32-Lautsprecher, auch wenn der Pluto nicht sendet (Üben).</source>
+        <translation>O tom sai sem atraso do altifalante do ESP32, mesmo quando o Pluto não emite (prática).</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="3255" />
@@ -3308,24 +3388,9 @@ Microfone: %2</translation>
         <translation>○ Não encontrada. Emparelhe uma vez nas definições de Bluetooth</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2129" />
-        <source>Options+ läuft im Hintergrund weiter und blockiert die Konsole für StyXmtr. Entweder Options+ anhalten (StyXmtr übernimmt) oder den Haken oben abnehmen. Nach einem Neustart startet Options+ wieder</source>
-        <translation>O Options+ continua em segundo plano e bloqueia a consola para o StyXmtr. Ou pare o Options+ (o StyXmtr assume) ou desmarque a caixa acima. Após reiniciar, o Options+ volta a arrancar</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2225" />
-        <source>Letzte Seite ist leer, jede Belegung erzeugt eine neue</source>
-        <translation>A última página está vazia, cada atribuição cria uma nova</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="2552" />
         <source>Taste oder Knopf an der Konsole betätigen …</source>
         <translation>Prima uma tecla ou rode um botão da consola …</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2553" />
-        <source>Auswählen (Klick im Bild oder am Gerät), Funktion wählen, „Zuweisen“. Oder „Lernen“, dann an der Konsole betätigen</source>
-        <translation>Selecionar (clique na imagem ou no aparelho), escolher a função, «Atribuir». Ou «Aprender» e depois acionar a consola</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2572" />
@@ -3338,69 +3403,9 @@ Microfone: %2</translation>
         <translation>Registar (site)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2634" />
-        <source>Gefällt Dir StyXmtr? Ein virtueller Kaffee unterstützt Weiterentwicklung, neue Funktionen und Prototypen</source>
-        <translation>Gostas do StyXmtr? Um café virtual apoia o desenvolvimento, novas funções e protótipos</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2699" />
-        <source>ADALM-Pluto-Transceiver für QO-100 und 2 m bis 13 cm</source>
-        <translation>Transceptor ADALM-Pluto para QO-100 e de 2 m a 13 cm</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2717" />
-        <source>GitHub nicht erreichbar, Internetverbindung prüfen</source>
-        <translation>GitHub inacessível, verifique a ligação à Internet</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2719" />
-        <source>Antwort von GitHub nicht lesbar</source>
-        <translation>Resposta do GitHub ilegível</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2720" />
-        <source>Für Version %1 gibt es auf GitHub keine Datei für dieses System</source>
-        <translation>Para a versão %1 não há no GitHub nenhum ficheiro para este sistema</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2722" />
-        <source>Download unvollständig oder fehlerhaft, bitte wiederholen</source>
-        <translation>Transferência incompleta ou com erros, repita</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2732" />
-        <source>Neue Version %1 (installiert: %2)</source>
-        <translation>Nova versão %1 (instalada: %2)</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="2739" />
         <source>Archiv wird entpackt, StyXmtr beendet sich …</source>
         <translation>A extrair o arquivo, o StyXmtr vai fechar …</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2741" />
-        <source>„Installieren“: entpackt, beendet StyXmtr, installiert die neue Fassung und startet sie. Bei fehlenden Systempaketen fragt ein Terminal nach dem sudo-Passwort. Einstellungen bleiben</source>
-        <translation>«Instalar»: extrai, fecha o StyXmtr, instala a nova versão e inicia-a. Se faltarem pacotes do sistema, um terminal pede a palavra-passe sudo. As definições mantêm-se</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2743" />
-        <source>„Installieren“: Installer starten, StyXmtr beenden (Einstellungen bleiben)</source>
-        <translation>«Instalar»: inicia o instalador, fecha o StyXmtr (as definições mantêm-se)</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2745" />
-        <source>ZIP entpacken, StyXmtr.app in „Programme“ ziehen, alte Fassung ersetzen</source>
-        <translation>Extraia o ZIP, arraste StyXmtr.app para «Aplicações» e substitua a versão antiga</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2746" />
-        <source>Installation: Archiv entpacken, bash StyXmtr/install.sh ausführen</source>
-        <translation>Instalação: extraia o arquivo e execute bash StyXmtr/install.sh</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2855" />
-        <source>Gemeinsame Konfiguration mit LogRunner (nur lesen), eigene Einstellungen getrennt</source>
-        <translation>Configuração partilhada com o LogRunner (só leitura), definições próprias à parte</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2863" />
@@ -3441,11 +3446,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="2865" />
         <source>Einstellungen von StyXmtr</source>
         <translation>Definições do StyXmtr</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2904" />
-        <source>StyXmtr: GNU GPL v3+, © 2026 DL1EGL, ohne Gewährleistung. Quelltext: %1</source>
-        <translation>StyXmtr: GNU GPL v3+, © 2026 DL1EGL, sem garantia. Código-fonte: %1</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="2912" />

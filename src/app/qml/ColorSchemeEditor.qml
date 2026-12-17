@@ -181,9 +181,9 @@ ColumnLayout {
     Label { text: qsTr("Schema"); color: Theme.text; font.bold: true }
     HintRow {
         objectName: "schemeChoiceRow"
-        hint: qsTr("Def#1–3 und Spectravue sind fest. „Neu“ kopiert das aktuelle Schema zum Bearbeiten, eigene liegen als Dateien in %1. Import: SDR++ (JSON), WSJT-X, JS8Call (.pal)")
+        hint: qsTr("Def#1–3 und Spectravue sind fest. „Neu“ kopiert das aktuelle Schema zum Bearbeiten, eigene liegen als Dateien in %1. Import: SDR++ (JSON), WSJT-X, JS8Call (.pal).")
               .arg(ScopeSchemes.folder)
-        warning: editor.dirty ? qsTr("Änderungen erst speichern oder verwerfen") : ""
+        warning: editor.dirty ? qsTr("Änderungen erst speichern oder verwerfen.") : ""
         RowLayout {
             spacing: 6
             Label { text: qsTr("Farbschema"); color: Theme.dim; Layout.preferredWidth: 128 }
@@ -262,7 +262,7 @@ ColumnLayout {
     }
     HintRow {
         objectName: "schemeEditRow"
-        hint: qsTr("Farbskala: links schwache, rechts starke Signale (2 bis 16 Farben). Klick wählt ein Feld und öffnet die Farbauswahl, „Farbe einfügen“ fügt dahinter die Mischfarbe zum nächsten Feld ein. „Spektrum“: Linienfarbe (auch Zeitplots). „Fläche“: Verlauf, gleichmäßig oder aus (Bandscope und Detail). Änderungen gelten in allen Anzeigen bis zum Speichern")
+        hint: qsTr("Farbskala: links schwache, rechts starke Signale (2 bis 16 Farben). Klick wählt ein Feld und öffnet die Farbauswahl, „Farbe einfügen“ fügt dahinter die Mischfarbe zum nächsten Feld ein. „Spektrum“: Linienfarbe (auch Zeitplots). „Fläche“: Verlauf, gleichmäßig oder aus (Bandscope und Detail). Änderungen gelten in allen Anzeigen bis zum Speichern.")
         RowLayout {
             spacing: 6
             Label { text: qsTr("Name"); color: Theme.dim; Layout.preferredWidth: 128 }

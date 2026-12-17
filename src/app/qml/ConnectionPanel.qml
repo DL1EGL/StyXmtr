@@ -41,7 +41,7 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         color: Theme.dim
         font.pixelSize: 12
-        text: qsTr("Ohne Gerät: Baken und Ton zum Testen")
+        text: qsTr("Ohne Gerät: Baken und Ton zum Testen.")
     }
     RadioButton {
         id: deviceChoice

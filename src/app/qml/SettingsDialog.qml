@@ -267,8 +267,8 @@ ApplicationWindow {
             if (names.length > 0)
                 parts.push(qsTr("Geändert: %1.").arg(names.map(n => "„" + n + "“").join(", ")))
             if (schemeEditor.dirty)
-                parts.push(qsTr("„%1“ ist noch nicht gespeichert").arg(schemeEditor.name))
-            parts.push(qsTr("Übernehmen behält die Änderungen, Verwerfen setzt zurück"))
+                parts.push(qsTr("„%1“ ist noch nicht gespeichert.").arg(schemeEditor.name))
+            parts.push(qsTr("Übernehmen behält die Änderungen, Verwerfen setzt zurück."))
             return parts.join(" ")
         }
         function done() {
@@ -539,7 +539,7 @@ ApplicationWindow {
                         onActivated: Translations.language = currentValue
                     }
                     HintRow {
-                        hint: qsTr("Wasserfall bleibt dunkel (auch im hellen Design)")
+                        hint: qsTr("Wasserfall bleibt dunkel (auch im hellen Design).")
                         Label { text: qsTr("Farbdesign"); color: Theme.text }
                         ComboBox {
                             objectName: "themeBox"
@@ -677,7 +677,7 @@ ApplicationWindow {
                     // Arrangement of the areas. Further layouts are added as further
                 // entries.
                 HintRow {
-                    hint: qsTr("Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich")
+                    hint: qsTr("Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.")
                     Label { text: qsTr("Layout"); color: Theme.dim }
                     // Only the names; what each one does is in the manual and the hint.
                     ComboBox {
@@ -694,7 +694,7 @@ ApplicationWindow {
                 // in the order, at first the last one.
                 HintRow {
                     objectName: "clockRow"
-                    hint: qsTr("Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1)")
+                    hint: qsTr("Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).")
                     Label { text: qsTr("Datum und Uhrzeit"); color: Theme.dim }
                     CheckBox {
                         objectName: "clockShownBox"
@@ -725,7 +725,7 @@ ApplicationWindow {
                 // (Theme.setSidebarPosition).
                 HintRow {
                     objectName: "sidebarOrderRow"
-                    hint: qsTr("Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen")
+                    hint: qsTr("Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen.")
                     Label { text: qsTr("Reihenfolge"); color: Theme.dim }
                     FontMetrics { id: orderMetrics }
                     Repeater {
@@ -770,7 +770,7 @@ ApplicationWindow {
                 // Start in full screen, each layout its own. Only the start: F11
                 // switches for the running session and leaves the tick alone.
                 HintRow {
-                    hint: qsTr("Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout")
+                    hint: qsTr("Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.")
                     Label { text: qsTr("Vollbild"); color: Theme.dim }
                     CheckBox {
                         objectName: "fullScreenBox"
@@ -781,7 +781,7 @@ ApplicationWindow {
                 }
                 // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).
                 HintRow {
-                    hint: qsTr("Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken)")
+                    hint: qsTr("Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).")
                     Label { text: qsTr("Panel-Reihe 2"); color: Theme.dim }
                     CheckBox {
                         objectName: "panelRow2ExclusiveBox"
@@ -792,7 +792,7 @@ ApplicationWindow {
                 }
                 // Which modes the Mode menu offers.
                     HintRow {
-                        hint: qsTr("Nur im Menü Mode ausgeblendet (sonst weiter erreichbar)")
+                        hint: qsTr("Nur im Menü Mode ausgeblendet (sonst weiter erreichbar).")
                         Label { text: qsTr("Betriebsarten im Menü Mode"); color: Theme.text }
                         Flow {
                             objectName: "modeShownFlow"
@@ -814,7 +814,7 @@ ApplicationWindow {
                     // How many memory receivers the left column shows, at the bottom of
                     // the page (requested by the author, 17 Dec 2026).
                     HintRow {
-                        hint: qsTr("MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder")
+                        hint: qsTr("MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder.")
                         Label { text: qsTr("Anzahl der Memory-Receiver"); color: Theme.text }
                         ComboBox {
                             objectName: "memoryReceiversBox"
@@ -826,7 +826,7 @@ ApplicationWindow {
                     }
                     // The two layouts of a receiver (requested by the author, 17 Dec 2026).
                     HintRow {
-                        hint: qsTr("MR oben: MR1 über Frequenz und Bandscope. Tastenreihe: MR1 links von VFO > MR, Lautsprecher, MR > VFO (spart eine Zeile je Empfänger)")
+                        hint: qsTr("MR oben: MR1 über Frequenz und Bandscope. Tastenreihe: MR1 links von VFO > MR, Lautsprecher, MR > VFO (spart eine Zeile je Empfänger).")
                         Label { text: qsTr("Aufbau der Memory-Receiver"); color: Theme.text }
                         ComboBox {
                             objectName: "memoryRxLayoutBox"
@@ -891,7 +891,7 @@ ApplicationWindow {
                     // without EQ, gain, mute and compressor.
                     Label { text: qsTr("Daten (USB-D, LSB-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
                     HintRow {
-                        hint: qsTr("In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen")
+                        hint: qsTr("In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen.")
                         Label { text: qsTr("Ausgang zum Datenprogramm"); color: Theme.dim }
                         ComboBox {
                             objectName: "dataOutputBox"
@@ -914,7 +914,7 @@ ApplicationWindow {
                     // CW-D and CW-R-D with separate sound cards.
                     Label { text: qsTr("CW-Daten (CW-D, CW-R-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
                     HintRow {
-                        hint: qsTr("In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D")
+                        hint: qsTr("In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D.")
                         Label { text: qsTr("Ausgang zum CW-Programm"); color: Theme.dim }
                         ComboBox {
                             objectName: "cwDataOutputBox"
@@ -937,7 +937,7 @@ ApplicationWindow {
                     // Recording: where to and in which format.
                     Label { text: qsTr("Aufnahmen (Recording)"); color: Theme.text; font.bold: true; topPadding: 6 }
                     HintRow {
-                        hint: qsTr("Aufnahme wie empfangen, ohne Pegelanhebung. Dateiname mit UTC-Zeit und Frequenz (kHz). MP3 64 kbit/s mono. Play: sendet WAV/MP3 über den Voice-Keyer")
+                        hint: qsTr("Aufnahme wie empfangen, ohne Pegelanhebung. Dateiname mit UTC-Zeit und Frequenz (kHz). MP3 64 kbit/s mono. Play: sendet WAV/MP3 über den Voice-Keyer.")
                         Label { text: qsTr("Ordner"); color: Theme.dim }
                         RowLayout {
                             spacing: 6
@@ -965,7 +965,7 @@ ApplicationWindow {
                         }
                     }
                     HintRow {
-                        hint: qsTr("IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht")
+                        hint: qsTr("IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht.")
                         Label { text: qsTr("I/Q (IQ Record)"); color: Theme.dim }
                         RowLayout {
                             spacing: 6
@@ -1044,7 +1044,7 @@ ApplicationWindow {
                     HintRow {
                         id: xoHint
                         objectName: "xoRow"
-                        hint: qsTr("Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam")
+                        hint: qsTr("Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.")
                         ColumnLayout {
                             id: xoRow
                             spacing: 4
@@ -1113,7 +1113,7 @@ ApplicationWindow {
                     // Takes effect on the next connect.
                     Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu")
+                        hint: qsTr("Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.")
                         ComboBox {
                             id: sampleRateBox
                             objectName: "sampleRateChoice"
@@ -1139,7 +1139,7 @@ ApplicationWindow {
                     // the TX guard, set when connecting.
                     Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu")
+                        hint: qsTr("Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu.")
                         RowLayout {
                             id: powerMaxRow
                             spacing: 8
@@ -1180,7 +1180,7 @@ ApplicationWindow {
                     Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "mode2r2tRow"
-                        hint: qsTr("Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu")
+                        hint: qsTr("Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.")
                         CheckBox {
                             objectName: "mode2r2t"
                             text: qsTr("2R2T-Modus")
@@ -1192,7 +1192,7 @@ ApplicationWindow {
                     Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         hint: trxPage.cal.remote
-                            ? qsTr("Kalibrierung nur bei direkt angeschlossenem Pluto. Beim Dienst im Netz erledigt das der Rechner am Pluto")
+                            ? qsTr("Kalibrierung nur mit „Pluto an diesem PC“. Beim Dienst im Netz erledigt das der Rechner am Pluto.")
                             : qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Sendet nicht.")
                         hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
                         RowLayout {
@@ -1282,7 +1282,7 @@ ApplicationWindow {
                     // tx_underflows in the error report).
                     Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu")
+                        hint: qsTr("Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu.")
                             .arg(String(Math.round(dialog.radio.configTxBufferMs)))
                         RowLayout {
                             id: txBufferRow
@@ -1319,7 +1319,7 @@ ApplicationWindow {
                     Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "band"
-                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. Verbindet kurz neu")
+                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. Verbindet kurz neu.")
                               .arg(String(Math.round(dialog.radio.configLnbMhz)))
                         GridLayout {
                             objectName: "bandTable"
@@ -1384,7 +1384,7 @@ ApplicationWindow {
                     // Empty: the registered callsign serves, if there is one.
                     Label { text: qsTr("Rufzeichen"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen")
+                        hint: qsTr("Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.")
                         ColumnLayout {
                             spacing: 4
                             TextField {
@@ -1412,7 +1412,7 @@ ApplicationWindow {
                     // receive and transmit, each with a check box.
                     Label { text: qsTr("Offset-Kompensation"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu")
+                        hint: qsTr("Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu.")
                         GridLayout {
                             columns: 3
                             columnSpacing: 8
@@ -1461,7 +1461,7 @@ ApplicationWindow {
                     Label { text: qsTr("Bakenkorrektur"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "beaconCorrectionRow"
-                        hint: qsTr("Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort")
+                        hint: qsTr("Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.")
                         CheckBox {
                             objectName: "beaconCorrection"
                             text: qsTr("Bakenkorrektur")
@@ -1474,7 +1474,7 @@ ApplicationWindow {
                     Label { text: qsTr("PTT-Timer"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "pttMaxRow"
-                        hint: qsTr("PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu")
+                        hint: qsTr("PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu.")
                         RowLayout {
                             spacing: 8
                             SpinBox {
@@ -1493,7 +1493,7 @@ ApplicationWindow {
                     // DARC band plan, +-5 kHz for 16K0F3E.
                     Label { text: qsTr("FM-Hub"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("N-FM-Hub: ±2,5 kHz (12,5-kHz-Raster, Bandplan) oder ±5 kHz (16K0F3E). Gilt sofort")
+                        hint: qsTr("N-FM-Hub: ±2,5 kHz (12,5-kHz-Raster, Bandplan) oder ±5 kHz (16K0F3E). Gilt sofort.")
                         ComboBox {
                             objectName: "fmDeviationChoice"
                             implicitWidth: 120
@@ -1510,7 +1510,7 @@ ApplicationWindow {
                     // correction compensates for the individual device.
                     Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort")
+                        hint: qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
                         RowLayout {
                             id: levelOffsetRow
                             spacing: 8
@@ -1540,7 +1540,7 @@ ApplicationWindow {
                     Label { text: qsTr("FreeDV"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "radeWholeNbRow"
-                        hint: qsTr("RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus")
+                        hint: qsTr("RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.")
                         CheckBox {
                             objectName: "radeWholeNb"
                             text: qsTr("FreeDV auf dem ganzen NB-Transponder")
@@ -1572,8 +1572,8 @@ ApplicationWindow {
                     spacing: 8
                     Label { text: qsTr("USB-Relais (CH340)"); color: Theme.text; font.bold: true }
                     HintRow {
-                        hint: qsTr("Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig)")
-                        warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm")
+                        hint: qsTr("Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig).")
+                        warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
                         CheckBox {
                             objectName: "pttRelayEnabled"
                             text: qsTr("PTT über USB-Relais")
@@ -1656,7 +1656,7 @@ ApplicationWindow {
                     HintRow {
                         id: footRow
                         readonly property var foot: dialog.radio.footSwitch
-                        hint: qsTr("Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig")
+                        hint: qsTr("Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig.")
                         CheckBox {
                             objectName: "footSwitchEnabled"
                             text: qsTr("PTT über Fußschalter")
@@ -1757,7 +1757,7 @@ ApplicationWindow {
                     HintRow {
                         hintColor: dialog.cat.error ? Theme.warn : Theme.dim
                         hint: dialog.cat.error ? dialog.cat.error
-                            : qsTr("WSJT-X-Einstellung: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None").arg(dialog.cat.port || 4532)
+                            : qsTr("WSJT-X-Einstellung: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None.").arg(dialog.cat.port || 4532)
                         CheckBox {
                             text: qsTr("rigctld-Ausgang auf Port %1").arg(dialog.cat.port || 4532)
                             checked: !!dialog.cat.running
@@ -1769,7 +1769,7 @@ ApplicationWindow {
                         objectName: "shareRow"
                         hintColor: dialog.share.error ? Theme.warn : Theme.dim
                         hint: dialog.share.error ? dialog.share.error
-                            : qsTr("LogRunner: TRX-Steuerung Pluto (PlutoTRX rechnet im Netz), Adresse und Schlüssel von hier, zuletzt tastende Station hat die PTT")
+                            : qsTr("LogRunner: TRX-Steuerung Pluto (PlutoTRX rechnet im Netz), Adresse und Schlüssel von hier, zuletzt tastende Station hat die PTT.")
                         CheckBox {
                             text: qsTr("Rig für LogRunner freigeben")
                             checked: !!dialog.share.enabled
@@ -1946,7 +1946,7 @@ ApplicationWindow {
                     HintRow {
                         hint: midiPage.midi.learning !== ""
                             ? qsTr("Am Controller: Taste drücken oder Regler nach rechts drehen …")
-                            : qsTr("1. Funktion wählen. 2. „Lernen“. 3. Taste drücken oder Regler nach rechts drehen (ohne Wirkung auf StyXmtr)")
+                            : qsTr("1. Funktion wählen. 2. „Lernen“. 3. Taste drücken oder Regler nach rechts drehen (ohne Wirkung auf StyXmtr).")
                         hintColor: midiPage.midi.learning !== "" ? Theme.accent : Theme.dim
                         Label { text: qsTr("Neue Belegung"); color: Theme.dim; Layout.topMargin: 6 }
                         RowLayout {
@@ -2126,7 +2126,7 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             color: Theme.warn
                             font.pixelSize: 12
-                            text: qsTr("Options+ läuft im Hintergrund weiter und blockiert die Konsole für StyXmtr. Entweder Options+ anhalten (StyXmtr übernimmt) oder den Haken oben abnehmen. Nach einem Neustart startet Options+ wieder")
+                            text: qsTr("Options+ läuft im Hintergrund weiter und blockiert die Konsole für StyXmtr. Entweder Options+ anhalten (StyXmtr übernimmt) oder den Haken oben abnehmen. Nach einem Neustart startet Options+ wieder.")
                         }
                         Button {
                             objectName: "consoleStopOptionsPlus"
@@ -2222,7 +2222,7 @@ ApplicationWindow {
                         Label {
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("Letzte Seite ist leer, jede Belegung erzeugt eine neue")
+                            text: qsTr("Letzte Seite ist leer, jede Belegung erzeugt eine neue.")
                         }
                     }
                     // The two devices seen from above, as they lie on the desk. What is
@@ -2550,7 +2550,7 @@ ApplicationWindow {
                         font.pixelSize: 12
                         text: consolePage.con.learning !== ""
                               ? qsTr("Taste oder Knopf an der Konsole betätigen …")
-                              : qsTr("Auswählen (Klick im Bild oder am Gerät), Funktion wählen, „Zuweisen“. Oder „Lernen“, dann an der Konsole betätigen")
+                              : qsTr("Auswählen (Klick im Bild oder am Gerät), Funktion wählen, „Zuweisen“. Oder „Lernen“, dann an der Konsole betätigen.")
                     }
                     Item { Layout.fillHeight: true }
                 }
@@ -2631,7 +2631,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: Theme.text
-                        text: qsTr("Gefällt Dir StyXmtr? Ein virtueller Kaffee unterstützt Weiterentwicklung, neue Funktionen und Prototypen")
+                        text: qsTr("Gefällt Dir StyXmtr? Ein virtueller Kaffee unterstützt Weiterentwicklung, neue Funktionen und Prototypen.")
                     }
                     RowLayout {
                         spacing: 6
@@ -2696,7 +2696,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 color: Theme.text
-                                text: qsTr("ADALM-Pluto-Transceiver für QO-100 und 2 m bis 13 cm")
+                                text: qsTr("ADALM-Pluto-Transceiver für QO-100 und 2 m bis 13 cm.")
                             }
 
                             // New version on GitHub, to the right of the logo: check, download,
@@ -2714,12 +2714,12 @@ ApplicationWindow {
                                 function errorText() {
                                     const detail = u.error_detail || ""
                                     switch (u.error) {
-                                    case "offline": return qsTr("GitHub nicht erreichbar, Internetverbindung prüfen")
+                                    case "offline": return qsTr("GitHub nicht erreichbar, Internetverbindung prüfen.")
                                     case "http": return qsTr("GitHub hat nicht geantwortet: %1").arg(detail)
-                                    case "parse": return qsTr("Antwort von GitHub nicht lesbar")
-                                    case "no_asset": return qsTr("Für Version %1 gibt es auf GitHub keine Datei für dieses System").arg(u.latest)
+                                    case "parse": return qsTr("Antwort von GitHub nicht lesbar.")
+                                    case "no_asset": return qsTr("Für Version %1 gibt es auf GitHub keine Datei für dieses System.").arg(u.latest)
                                     case "write": return qsTr("Die Datei ließ sich nicht speichern: %1").arg(detail)
-                                    case "checksum": return qsTr("Download unvollständig oder fehlerhaft, bitte wiederholen")
+                                    case "checksum": return qsTr("Download unvollständig oder fehlerhaft, bitte wiederholen.")
                                     case "start": return qsTr("Der Installer ließ sich nicht starten: %1").arg(detail)
                                     case "unpack": return qsTr("Das Archiv ließ sich nicht entpacken: %1").arg(detail)
                                     }
@@ -2729,7 +2729,7 @@ ApplicationWindow {
                                     if (u.checking)
                                         return qsTr("StyXmtr sieht auf GitHub nach …")
                                     if (u.available)
-                                        return qsTr("Neue Version %1 (installiert: %2)").arg(u.latest).arg(u.current)
+                                        return qsTr("Neue Version %1 (installiert: %2).").arg(u.latest).arg(u.current)
                                     if (u.checked)
                                         return qsTr("Sie haben die neueste Version.")
                                     return qsTr("Noch nicht nachgesehen.")
@@ -2738,12 +2738,12 @@ ApplicationWindow {
                                     if (u.unpacking)
                                         return qsTr("Archiv wird entpackt, StyXmtr beendet sich …")
                                     if (u.can_install && Qt.platform.os === "linux")
-                                        return qsTr("„Installieren“: entpackt, beendet StyXmtr, installiert die neue Fassung und startet sie. Bei fehlenden Systempaketen fragt ein Terminal nach dem sudo-Passwort. Einstellungen bleiben")
+                                        return qsTr("„Installieren“: entpackt, beendet StyXmtr, installiert die neue Fassung und startet sie. Bei fehlenden Systempaketen fragt ein Terminal nach dem sudo-Passwort. Einstellungen bleiben.")
                                     if (u.can_install)
-                                        return qsTr("„Installieren“: Installer starten, StyXmtr beenden (Einstellungen bleiben)")
+                                        return qsTr("„Installieren“: Installer starten, StyXmtr beenden (Einstellungen bleiben).")
                                     if (Qt.platform.os === "osx")
-                                        return qsTr("ZIP entpacken, StyXmtr.app in „Programme“ ziehen, alte Fassung ersetzen")
-                                    return qsTr("Installation: Archiv entpacken, bash StyXmtr/install.sh ausführen")
+                                        return qsTr("ZIP entpacken, StyXmtr.app in „Programme“ ziehen, alte Fassung ersetzen.")
+                                    return qsTr("Installation: Archiv entpacken, bash StyXmtr/install.sh ausführen.")
                                 }
 
                                 Label { text: qsTr("Neue Version"); color: Theme.text; font.bold: true; topPadding: 8 }
@@ -2852,7 +2852,7 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("Gemeinsame Konfiguration mit LogRunner (nur lesen), eigene Einstellungen getrennt")
+                            text: qsTr("Gemeinsame Konfiguration mit LogRunner (nur lesen), eigene Einstellungen getrennt.")
                         }
                         ColumnLayout {
                             objectName: "aboutPaths"
@@ -2901,7 +2901,7 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("StyXmtr: GNU GPL v3+, © 2026 DL1EGL, ohne Gewährleistung. Quelltext: %1").arg("github.com/DL1EGL/StyXmtr")
+                            text: qsTr("StyXmtr: GNU GPL v3+, © 2026 DL1EGL, ohne Gewährleistung. Quelltext: %1.").arg("github.com/DL1EGL/StyXmtr")
                         }
                     }
 
@@ -2915,7 +2915,7 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“")
+                            text: qsTr("Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“.")
                         }
                     }
 
@@ -2929,7 +2929,7 @@ ApplicationWindow {
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("Fehler? Der „Fehlerbericht“ liefert alles zur Fehlersuche")
+                            text: qsTr("Fehler? Der „Fehlerbericht“ liefert alles zur Fehlersuche.")
                         }
                         Button {
                             objectName: "aboutToReport"
@@ -2975,7 +2975,7 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: Theme.text
-                    text: qsTr("Probleme mit StyXmtr? Dieser Bericht (System, Verbindung, Ton, Einstellungen, Protokollende; ohne Schlüssel und Kennwörter) hilft bei der Fehlersuche. In die E-Mail einfügen und kurz schildern, was passiert ist")
+                    text: qsTr("Probleme mit StyXmtr? Dieser Bericht (System, Verbindung, Ton, Einstellungen, Protokollende; ohne Schlüssel und Kennwörter) hilft bei der Fehlersuche. In die E-Mail einfügen und kurz schildern, was passiert ist.")
                 }
                 ScrollView {
                     Layout.fillWidth: true
@@ -3046,7 +3046,7 @@ ApplicationWindow {
                     wrapMode: Text.WordWrap
                     color: Theme.dim
                     font.pixelSize: 12
-                    text: qsTr("Startet StyXmtr gar nicht: „StyXmtr Fehlerbericht“ (Startmenü, Windows) oder „styxmtr --diagnose“ erstellt denselben Bericht als Datei und öffnet ihn im Editor")
+                    text: qsTr("Startet StyXmtr gar nicht: „StyXmtr Fehlerbericht“ (Startmenü, Windows) oder „styxmtr --diagnose“ erstellt denselben Bericht als Datei und öffnet ihn im Editor.")
                 }
             }
             }
@@ -3076,11 +3076,11 @@ ApplicationWindow {
                     Label { text: qsTr("Quelle"); color: Theme.text; font.bold: true }
                     HintRow {
                         hint: cwPage.source === "ftdi"
-                              ? qsTr("Handtaste/Paddles am FTDI-Adapter. Handtaste: RTS–CTS (Pin 7/8). Paddles: gemeinsam RTS (7), Punkt CTS (8), Strich DSR (6); TTL-Kabel: gemeinsam an GND. Betrieb, WPM, Gewicht, Vertauschen und Iambic wie beim ESP32-Keyer. Kein Mithörton (Übungsoszillator), Fußschalter: eigener Adapter. Windows: Latenz auf 1 ms (Geräte-Manager), sonst Flankenzittern bis 16 ms")
-                              : qsTr("ESP32-S3-Keyer für CW/CW-R: Taste, Paddles, Iambic, Bug und Mithörton laufen im ESP32. Sendet ab dem ersten Zeichen, 0,8 s nach dem letzten Empfang. Verzögerung ca. 130 ms. Nur CW/CW-R, nicht QO-100. Auch über RemoteRig")
+                              ? qsTr("Handtaste/Paddles am FTDI-Adapter. Handtaste: RTS–CTS (Pin 7/8). Paddles: gemeinsam RTS (7), Punkt CTS (8), Strich DSR (6); TTL-Kabel: gemeinsam an GND. Betrieb, WPM, Gewicht, Vertauschen und Iambic wie beim ESP32-Keyer. Kein Mithörton (Übungsoszillator), Fußschalter: eigener Adapter. Windows: Latenz auf 1 ms (Geräte-Manager), sonst Flankenzittern bis 16 ms.")
+                              : qsTr("ESP32-S3-Keyer für CW/CW-R: Taste, Paddles, Iambic, Bug und Mithörton laufen im ESP32. Sendet ab dem ersten Zeichen, 0,8 s nach dem letzten Empfang. Verzögerung ca. 130 ms. Nur CW/CW-R, nicht QO-100. Auch über RemoteRig.")
                         warning: cwPage.source === "ftdi"
-                                 ? qsTr("Nach 10 s Dauerdruck gibt StyXmtr die Taste frei")
-                                 : qsTr("Taste wird losgelassen: nach 10 s Dauerdruck oder wenn der Keyer 0,5 s nichts meldet")
+                                 ? qsTr("Nach 10 s Dauerdruck gibt StyXmtr die Taste frei.")
+                                 : qsTr("Taste wird losgelassen: nach 10 s Dauerdruck oder wenn der Keyer 0,5 s nichts meldet.")
                         RowLayout {
                             spacing: 6
                             Repeater {
@@ -3203,7 +3203,7 @@ ApplicationWindow {
                         topPadding: 8
                     }
                     HintRow {
-                        hint: qsTr("Wert in StyXmtr und ESP32. Beim Verbinden gelten die von StyXmtr. Gewicht 50 = 1:1 (Punkt zu Pause). Tempo auch im Bereich Senden")
+                        hint: qsTr("Wert in StyXmtr und ESP32. Beim Verbinden gelten die von StyXmtr. Gewicht 50 = 1:1 (Punkt zu Pause). Tempo auch im Bereich Senden.")
                         RowLayout {
                             spacing: 6
                             Label { text: qsTr("Betrieb"); color: Theme.dim; Layout.preferredWidth: 128 }
@@ -3249,7 +3249,7 @@ ApplicationWindow {
                     }
                     HintRow {
                         visible: cwPage.source !== "ftdi"
-                        hint: qsTr("Ton kommt verzögerungsfrei vom ESP32-Lautsprecher, auch wenn der Pluto nicht sendet (Üben)")
+                        hint: qsTr("Ton kommt verzögerungsfrei vom ESP32-Lautsprecher, auch wenn der Pluto nicht sendet (Üben).")
                         CheckBox {
                             objectName: "cwKeyerSidetone"
                             text: qsTr("Mithörton im ESP32")
@@ -3281,7 +3281,7 @@ ApplicationWindow {
                         topPadding: 8
                     }
                     HintRow {
-                        hint: qsTr("Nur für RemoteRig. Der Dienst tastet die Flanken um den Puffer verzögert nach; ist der Puffer größer als das Leitungszittern, bleiben die Zeichen unverzerrt. Richtwerte: Internet 150 ms, eigenes Netz 50 ms")
+                        hint: qsTr("Nur für RemoteRig. Der Dienst tastet die Flanken um den Puffer verzögert nach; ist der Puffer größer als das Leitungszittern, bleiben die Zeichen unverzerrt. Richtwerte: Internet 150 ms, eigenes Netz 50 ms.")
                         CtlSlider {
                             objectName: "cwNetBuffer"
                             label: qsTr("Netzpuffer")
