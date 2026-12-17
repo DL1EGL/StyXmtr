@@ -855,6 +855,8 @@ Per occupare un ricevitore, sintonizzi il VFO e faccia clic su **VFO > MR** sott
 - finché è acceso, un piccolo Bandscope: spettro e cascata ±3 kHz attorno alla sua frequenza, come la metà sinistra della sezione Dettaglio, con il filtro. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge.
 - tre pulsanti. A sinistra **VFO > MR** vi scrive il VFO. Al centro il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare». A destra **MR > VFO** sintonizza il VFO sul ricevitore, e sente di nuovo la ricezione principale.
 
+Se Le servono meno ricevitori, scelga un numero più piccolo in **Impostazioni > Aspetto**, alla voce **Numero di ricevitori Memory**. La colonna mostra allora solo da MR1 fino a quel numero. I ricevitori nascosti riposano, ma mantengono frequenza e impostazioni e tornano non appena aumenta il numero. In **Disposizione dei ricevitori Memory** può scegliere *Una fila di pulsanti*: **MR1** non occupa più tutta la larghezza in alto, ma sta a sinistra nella fila **MR1**, **VFO > MR**, altoparlante, **MR > VFO**, con la riga della frequenza e il Bandscope sopra. Ogni ricevitore occupa così una fila di pulsanti in meno; i pulsanti fanno la stessa cosa di prima.
+
 La colonna scorre con il resto della finestra principale tramite la sua barra di scorrimento; non ne ha una propria. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come con **VFO > MR**. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
 
 **Ascoltare:** Finché il puntatore resta su un ricevitore acceso, lo sente al posto della ricezione principale, e il suo pulsante dell'altoparlante diventa verde. Se sposta il mouse, torna la ricezione principale. Con il pulsante dell'altoparlante mantiene l'audio anche quando il mouse si sposta. Un secondo clic lo rilascia, e il pulsante dell'altoparlante di un altro ricevitore subentra. Su uno schermo touch basta toccare il pulsante dell'altoparlante. Volume e AF Mute valgono come per la ricezione principale.
@@ -1790,6 +1792,12 @@ toccata.
 In **Modi nel menu Modo** stabilite quali modi offre l'elenco **Modo** nella
 barra laterale. I modi deselezionati spariscono solo lì; via MIDI e rigctld
 restano disponibili. Il modo attuale resta sempre nell'elenco.
+
+In fondo alla pagina ci sono due selezioni per i ricevitori Memory. In
+**Numero di ricevitori Memory** sceglie quanti ne mostra la colonna sul bordo
+sinistro, da 1 a 8, sempre a partire da MR1. Di fabbrica sono tutti e otto.
+**Disposizione dei ricevitori Memory** passa da *MR in alto* (di fabbrica) a
+*Una fila di pulsanti*; i dettagli sono in «Ricevitori Memory».
 
 **Disposizione** stabilisce l'aspetto della colonna a destra della
 cascata. *Classica* mostra tutto impilato, come prima; è l'impostazione di

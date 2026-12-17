@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Anzahl und Aufbau der Memory-Receiver einstellbar
+
+- **Was**: Ganz unten auf der Seite Einstellungen > Darstellung stehen zwei neue Auswahlen. „Anzahl der Memory-Receiver“ (1 bis 8, ab Werk 8, 120 breit wie „Zeilen für DX-Spots“) legt fest, wie viele Empfänger die Memory-Spalte zeigt, immer ab MR1. Ausgeblendete Empfänger werden am Gerät geschlossen, behalten aber Frequenz und Einstellungen und öffnen wieder, sobald sie zu sehen sind. „Aufbau der Memory-Receiver“ (200 breit) wählt zwischen „MR oben“ (wie bisher) und „Eine Tastenreihe“: Dort steht MR1 links in der Reihe „MR1 | VFO > MR | Lautsprecher | MR > VFO“, gestreckt 3 : 4 : 2 : 4, darüber Frequenzzeile und Bandscope. Das spart je Empfänger eine Tastenzeile. DESIGN.md 4.6, K24, 6.7, die sechs Handbücher.
+- **Warum**: Wunsch des Nutzers: Wer weniger Empfänger braucht, soll die Spalte kürzer halten können. Den Aufbau mit einer Tastenreihe hat er sich als Entwurf angesehen und will zwischen beiden umschalten können.
+
 ## 16.12.2026: Memory-Spalte rollt mit dem Hauptfenster
 
 - **Was**: Die Memory-Spalte hat keine eigene Scrollbar mehr. Sie ist jetzt die erste Spalte der Seite und rollt mit der vertikalen Scrollbar des Hauptfensters, wie die Mitte und die rechte Spalte. Sie bleibt 280 breit. Die Frequenzzeile zieht ihren Anteil von ihrem Platz ab und bricht deshalb bei derselben Breite der Mitte um wie bisher; sonst blieb sie einzeilig und schob die rechte Spalte unter die Scrollbar. Die Handbuchfotos des Hauptfensters sind mit 1280 + 297 px Breite neu aufgenommen. DESIGN.md 4.1, K24, die sechs Handbücher.

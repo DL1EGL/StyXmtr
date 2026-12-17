@@ -749,6 +749,23 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Scrivi il VFO in questo ricevitore (frequenza, modo, filtro, NR)',
         'Escrever o VFO neste recetor (frequência, modo, filtro, NR)',
     ),
+    'Die Memory-Spalte zeigt MR1 bis zur gewählten Zahl. Ausgeblendete Empfänger ruhen und behalten ihre Frequenz. Erhöhen Sie die Zahl wieder, sind sie unverändert da.': (
+        'The memory column shows MR1 up to the chosen number. Hidden receivers rest and keep their frequency. Raise the number again and they are back unchanged.',
+        'La columna Memory muestra de MR1 hasta el número elegido. Los receptores ocultos descansan y conservan su frecuencia. Si vuelve a subir el número, aparecen sin cambios.',
+        "La colonne Memory affiche MR1 jusqu'au nombre choisi. Les récepteurs masqués se reposent et gardent leur fréquence. Si vous augmentez à nouveau le nombre, ils reviennent inchangés.",
+        'La colonna Memory mostra da MR1 fino al numero scelto. I ricevitori nascosti riposano e mantengono la loro frequenza. Se aumentate di nuovo il numero, tornano invariati.',
+        'A coluna Memory mostra de MR1 até ao número escolhido. Os recetores ocultos descansam e mantêm a sua frequência. Se voltar a aumentar o número, regressam inalterados.',
+    ),
+    'Anzahl der Memory-Receiver': ('Number of memory receivers', 'Número de receptores Memory', 'Nombre de récepteurs Memory', 'Numero di ricevitori Memory', 'Número de recetores Memory'),
+    'Aufbau der Memory-Receiver': ('Layout of the memory receivers', 'Disposición de los receptores Memory', 'Disposition des récepteurs Memory', 'Disposizione dei ricevitori Memory', 'Disposição dos recetores Memory'),
+    'MR oben': ('MR on top', 'MR arriba', 'MR en haut', 'MR in alto', 'MR em cima'),
+    'Eine Tastenreihe': ('One row of buttons', 'Una fila de botones', 'Une rangée de boutons', 'Una fila di pulsanti', 'Uma fila de botões'),
+    'MR oben: Die Taste MR1 steht über die ganze Breite über Frequenz und Bandscope. Eine Tastenreihe: MR1 steht links neben VFO > MR, Lautsprecher und MR > VFO. Das spart je Empfänger eine Zeile.': (
+        'MR on top: the MR1 button spans the full width above frequency and band scope. One row of buttons: MR1 stands to the left of VFO > MR, speaker and MR > VFO. That saves one line per receiver.',
+        'MR arriba: el botón MR1 ocupa todo el ancho sobre la frecuencia y el bandscope. Una fila de botones: MR1 queda a la izquierda de VFO > MR, altavoz y MR > VFO. Así cada receptor ahorra una línea.',
+        "MR en haut : le bouton MR1 occupe toute la largeur au-dessus de la fréquence et du bandscope. Une rangée de boutons : MR1 se trouve à gauche de VFO > MR, haut-parleur et MR > VFO. Chaque récepteur gagne ainsi une ligne.",
+        'MR in alto: il pulsante MR1 occupa tutta la larghezza sopra frequenza e bandscope. Una fila di pulsanti: MR1 sta a sinistra di VFO > MR, altoparlante e MR > VFO. Così ogni ricevitore risparmia una riga.',
+        'MR em cima: o botão MR1 ocupa toda a largura acima da frequência e do bandscope. Uma fila de botões: MR1 fica à esquerda de VFO > MR, altifalante e MR > VFO. Assim cada recetor poupa uma linha.'),
     'Memory-Receiver': (
         'Memory receivers',
         'Receptores Memory',

@@ -837,6 +837,8 @@ To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you w
 - while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice.
 - three buttons. On the left, **VFO > MR** writes the VFO into it. In the middle, the speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
 
+If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number. Under **Layout of the memory receivers** you can pick *One row of buttons*: **MR1** then no longer spans the full width on top but stands on the left of the row **MR1**, **VFO > MR**, speaker, **MR > VFO**, with the frequency line and band scope above it. Each receiver gets one button row shorter, and the buttons do the same as before.
+
 The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
 **Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and its speaker button turns green. Move the mouse away and the main receiver is back. The speaker button holds the audio even when the mouse moves on. A second click lets it go, and the speaker button of another receiver takes over. On a touchscreen, just tap the speaker button. Volume and AF Mute work as for the main receiver.
@@ -1748,6 +1750,12 @@ topmost one stays open. Panel row 1 is not affected.
 **Modes in the Mode menu** decides which modes the **Mode** list in the side
 bar offers. Unchecked modes only disappear there; they stay available via MIDI
 and rigctld. The current mode always stays in the list.
+
+Two selections for the memory receivers sit at the very bottom of the page.
+**Number of memory receivers** sets how many the column at the left edge shows,
+1 to 8, always starting at MR1. The default is all eight. **Layout of the memory
+receivers** switches between *MR on top* (the default) and *One row of buttons*;
+see "Memory receivers" for details.
 
 **Arrangement** decides how the column to the right of the waterfall looks.
 *Classic* shows everything stacked, as before; that is the default. With

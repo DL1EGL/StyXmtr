@@ -80,6 +80,13 @@ QtObject {
         property bool clockShown1: false
         property bool clockShown2: false
         property string clockZone: "utc"
+        // How many of the memory receivers MR1 … MR8 the column shows, 1 to 8
+        // (Settings > Darstellung, requested by the author, 17 Dec 2026).
+        property int memoryReceivers: 8
+        // Layout of one memory receiver: "stacked" (MR1 on top, then frequency line,
+        // band scope and VFO > MR | speaker | MR > VFO) or "row" (MR1 first in that
+        // row of buttons).
+        property string memoryRxLayout: "stacked"
     }
     // The current layout; a stored layout 3 (Zoom, removed) counts as 2.
     readonly property int layout: store.layout >= 2 ? 2 : 1

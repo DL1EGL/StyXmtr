@@ -1,7 +1,9 @@
 // The column at the left edge of the main window: under the header
 // "Memory-Receiver" (▾/▸ like the groups of the right column) the eight memory
-// receivers MR1 … MR8, always all of them. They have their own storage and no
-// link to the memory keys (requested by the author, 16 Dec 2026).
+// receivers MR1 … MR8. They have their own storage and no link to the memory
+// keys (requested by the author, 16 Dec 2026). Settings > Darstellung chooses how
+// many are shown, MR1 up to MR8 (17 Dec 2026); the hidden ones rest on the rig
+// and keep what they hold.
 // One receiver from top to bottom: the button "MR1" over the whole width (a click
 // switches the receiver on and off, a long press empties it), a line with
 // frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
@@ -24,6 +26,18 @@ ColumnLayout {
     objectName: "memoryRxColumn"
     required property var radio
     readonly property int count: 8
+    // Layout of a receiver (Settings > Darstellung, 17 Dec 2026): "stacked" with MR1
+    // over the whole width on top, "row" with MR1 first in the row of buttons.
+    readonly property bool oneRow: Theme.store.memoryRxLayout === "row"
+    // The first shownCount receivers are shown and may receive (Settings > Darstellung).
+    readonly property int shownCount: Math.max(1, Math.min(count, Theme.store.memoryReceivers))
+    onShownCountChanged: {
+        if (hovered >= shownCount)
+            hovered = -1
+        if (held >= shownCount)
+            held = -1
+        sync()
+    }
     // Height of the small band scope of a receiver that is on.
     readonly property real traceHeight: 90
     // Height of the header "Memory-Receiver", for placing the column (Main.qml).
@@ -135,13 +149,13 @@ ColumnLayout {
                 radio.setRx(key, entry[key])
         }
     }
-    // Bring the rig in line with the receivers: open what is on and new or changed,
-    // close what is off or empty.
+    // Bring the rig in line with the receivers: open what is on, shown and new or
+    // changed, close what is off, empty or hidden.
     function sync() {
         const next = sent.slice()
         for (let i = 0; i < count; ++i) {
             const r = receivers[i]
-            const key = r && r.on ? JSON.stringify(r) : null
+            const key = i < shownCount && r && r.on ? JSON.stringify(r) : null
             if (key === next[i])
                 continue
             if (!radio.auxAvailable) {
@@ -228,7 +242,7 @@ ColumnLayout {
         Layout.topMargin: 6
         spacing: 0
         Repeater {
-            model: root.count
+            model: root.shownCount
             delegate: ColumnLayout {
                 id: win
                 required property int index
@@ -260,32 +274,14 @@ ColumnLayout {
                 }
 
                 // "MR1" over the whole width: highlighted while the receiver is on.
-                Button {
+                // In the layout "Eine Tastenreihe" it stands first in the row below.
+                MrButton {
                     objectName: "memoryRxButton"
+                    visible: !root.oneRow
+                    column: root
+                    slot: win.index
+                    receiver: win.receiver
                     Layout.fillWidth: true
-                    text: "MR" + (win.index + 1)
-                    checkable: true
-                    checked: win.on
-                    highlighted: checked
-                    enabled: !!win.receiver
-                    focusPolicy: Qt.NoFocus // arrow keys keep tuning
-                    // After a long press, releasing does not switch as well.
-                    property bool held: false
-                    onPressed: held = false
-                    onPressAndHold: {
-                        held = true
-                        root.clear(win.index)
-                    }
-                    onClicked: {
-                        if (held) {
-                            held = false
-                            return
-                        }
-                        root.switchOn(win.index, checked)
-                    }
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
                 }
                 Label {
                     objectName: "memoryRxInfo"
@@ -314,11 +310,17 @@ ColumnLayout {
                     frame: win.view.if_seq ?? -1
                     marker: 0.5
                     markerColor: "#ff503c"
-                    readonly property bool hasFilter: !!win.entry && win.entry.filter_low !== null
-                                                      && win.entry.filter_low !== undefined
-                                                      && win.entry.filter_high > win.entry.filter_low
-                    passFrom: hasFilter ? 0.5 + win.entry.filter_low / (2 * win.dataSpan) : -1
-                    passTo: hasFilter ? 0.5 + win.entry.filter_high / (2 * win.dataSpan) : -1
+                    // In one binding, so that a receiver going away (fewer shown) never
+                    // reads a filter edge of an entry that is gone already.
+                    readonly property var pass: {
+                        const e = win.entry
+                        if (!e || e.filter_low === null || e.filter_low === undefined
+                                || !(e.filter_high > e.filter_low))
+                            return [-1, -1]
+                        return [0.5 + e.filter_low / (2 * win.dataSpan), 0.5 + e.filter_high / (2 * win.dataSpan)]
+                    }
+                    passFrom: pass[0]
+                    passTo: pass[1]
                     view: "all"
                     spanHz: 0
                     split: 0.38
@@ -337,10 +339,24 @@ ColumnLayout {
                     }
                 }
                 // VFO > MR | speaker | MR > VFO, three of equal width like the pairs of the
-                // sidebar (order requested by the author, 16 Dec 2026).
+                // sidebar (order requested by the author, 16 Dec 2026). In the layout
+                // "Eine Tastenreihe" MR | VFO > MR | speaker | MR > VFO in shares 3 : 4 : 2 : 4,
+                // the two with text the widest (requested by the author, 17 Dec 2026).
                 RowLayout {
+                    id: buttonRow
                     Layout.fillWidth: true
                     spacing: 6
+                    // One share of the row in "Eine Tastenreihe": MR 3, VFO > MR 4, speaker 2,
+                    // MR > VFO 4 (Fusion's 80 px minimum of a Button would win otherwise).
+                    readonly property real share: (width - 3 * spacing) / 13
+                    MrButton {
+                        objectName: "memoryRxRowButton"
+                        visible: root.oneRow
+                        column: root
+                        slot: win.index
+                        receiver: win.receiver
+                        Layout.preferredWidth: 3 * buttonRow.share
+                    }
                     Button {
                         objectName: "memoryRxStore"
                         text: "VFO > MR"
@@ -366,8 +382,9 @@ ColumnLayout {
                         icon.width: 16
                         icon.height: 16
                         icon.color: heard ? Theme.good : palette.buttonText
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                        // In one row two shares, otherwise a third of the row.
+                        Layout.fillWidth: !root.oneRow
+                        Layout.preferredWidth: root.oneRow ? 2 * buttonRow.share : 1
                         enabled: win.on
                         checkable: true
                         checked: root.held === win.index
@@ -409,6 +426,36 @@ ColumnLayout {
                 }
             }
         }
+    }
+    // "MR1": a click switches the receiver on and off, a long press empties it;
+    // highlighted while it is on. On top or first in the row (oneRow).
+    component MrButton: Button {
+        required property var column
+        required property int slot
+        required property var receiver
+        text: "MR" + (slot + 1)
+        checkable: true
+        checked: !!receiver && !!receiver.on
+        highlighted: checked
+        enabled: !!receiver
+        focusPolicy: Qt.NoFocus // arrow keys keep tuning
+        // After a long press, releasing does not switch as well.
+        property bool held: false
+        onPressed: held = false
+        onPressAndHold: {
+            held = true
+            column.clear(slot)
+        }
+        onClicked: {
+            if (held) {
+                held = false
+                return
+            }
+            column.switchOn(slot, checked)
+        }
+        ToolTip.visible: hovered
+        ToolTip.delay: 600
+        ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
     }
     // Only measures the height of a button, for the header.
     Button {

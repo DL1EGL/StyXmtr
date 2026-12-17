@@ -811,6 +811,36 @@ ApplicationWindow {
                             }
                         }
                     }
+                    // How many memory receivers the left column shows, at the bottom of
+                    // the page (requested by the author, 17 Dec 2026).
+                    HintRow {
+                        hint: qsTr("Die Memory-Spalte zeigt MR1 bis zur gewählten Zahl. Ausgeblendete Empfänger ruhen und behalten ihre Frequenz. Erhöhen Sie die Zahl wieder, sind sie unverändert da.")
+                        Label { text: qsTr("Anzahl der Memory-Receiver"); color: Theme.text }
+                        ComboBox {
+                            objectName: "memoryReceiversBox"
+                            implicitWidth: 120 // as wide as Zeilen für DX-Spots
+                            model: [1, 2, 3, 4, 5, 6, 7, 8]
+                            currentIndex: Math.max(0, model.indexOf(Theme.store.memoryReceivers))
+                            onActivated: index => Theme.store.memoryReceivers = model[index]
+                        }
+                    }
+                    // The two layouts of a receiver (requested by the author, 17 Dec 2026).
+                    HintRow {
+                        hint: qsTr("MR oben: Die Taste MR1 steht über die ganze Breite über Frequenz und Bandscope. Eine Tastenreihe: MR1 steht links neben VFO > MR, Lautsprecher und MR > VFO. Das spart je Empfänger eine Zeile.")
+                        Label { text: qsTr("Aufbau der Memory-Receiver"); color: Theme.text }
+                        ComboBox {
+                            objectName: "memoryRxLayoutBox"
+                            implicitWidth: 200 // as wide as the other boxes of the page
+                            textRole: "text"
+                            valueRole: "value"
+                            model: [
+                                { text: qsTr("MR oben"), value: "stacked" },
+                                { text: qsTr("Eine Tastenreihe"), value: "row" }
+                            ]
+                            currentIndex: dialog.indexIn(model, Theme.store.memoryRxLayout)
+                            onActivated: index => Theme.store.memoryRxLayout = model[index].value
+                        }
+                    }
                     Item { Layout.fillHeight: true }
                 }
             }

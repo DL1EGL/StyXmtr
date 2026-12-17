@@ -853,6 +853,8 @@ Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del
 - mientras está encendido, un pequeño Bandscope: espectro y cascada ±3 kHz alrededor de su frecuencia, como la mitad izquierda de la sección Detalle, con el filtro. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada.
 - tres botones. A la izquierda, **VFO > MR** escribe el VFO en él. En el centro, el botón del altavoz fija su audio, más sobre ello en «Escuchar». A la derecha, **MR > VFO** sintoniza el VFO en el receptor, y vuelve a oír la recepción principal.
 
+Si necesita menos receptores, elija un número menor en **Ajustes > Apariencia**, en **Número de receptores Memory**. La columna muestra entonces solo de MR1 hasta ese número. Los receptores ocultos descansan, pero conservan su frecuencia y sus ajustes, y vuelven en cuanto sube el número. En **Disposición de los receptores Memory** puede elegir *Una fila de botones*: **MR1** ya no ocupa todo el ancho arriba, sino que queda a la izquierda en la fila **MR1**, **VFO > MR**, altavoz, **MR > VFO**, con la línea de frecuencia y el Bandscope encima. Cada receptor ocupa así una fila de botones menos; los botones hacen lo mismo que antes.
+
 La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 
 **Escuchar:** Mientras el puntero está sobre un receptor encendido, lo oye en lugar de la recepción principal, y su botón del altavoz se pone verde. Si aparta el ratón, vuelve la recepción principal. Con el botón del altavoz fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera, y el botón del altavoz de otro receptor toma el relevo. En una pantalla táctil basta con tocar el botón del altavoz. El volumen y AF Mute funcionan como en la recepción principal.
@@ -1795,6 +1797,12 @@ se queda abierto el de más arriba. La fila de paneles 1 no se ve afectada.
 En **Modos en el menú Modo** decide qué modos ofrece la lista **Modo** de la
 barra lateral. Los modos desmarcados solo desaparecen ahí; por MIDI y rigctld
 siguen disponibles. El modo actual siempre permanece en la lista.
+
+Al final de la página hay dos selecciones para los receptores Memory. En
+**Número de receptores Memory** elige cuántos muestra la columna del borde
+izquierdo, de 1 a 8, siempre a partir de MR1. De fábrica son los ocho.
+**Disposición de los receptores Memory** cambia entre *MR arriba* (de fábrica) y
+*Una fila de botones*; más detalles en «Receptores Memory».
 
 **Disposición** decide el aspecto de la columna a la derecha de la
 cascada. *Clásica* lo muestra todo apilado, como hasta ahora; es el valor de

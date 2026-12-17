@@ -878,6 +878,8 @@ Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le 
 - tant qu'il est allumé, un petit Bandscope : spectre et cascade à ±3 kHz autour de sa fréquence, comme la moitié gauche de la section Détail, avec le filtre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas.
 - trois boutons. À gauche, **VFO > MR** y écrit le VFO. Au milieu, le bouton haut-parleur garde son son, voir « Écouter ». À droite, **MR > VFO** accorde le VFO sur le récepteur, et vous entendez de nouveau la réception principale.
 
+Si vous avez besoin de moins de récepteurs, choisissez un nombre plus petit sous **Paramètres > Apparence**, dans **Nombre de récepteurs Memory**. La colonne n'affiche alors que MR1 jusqu'à ce nombre. Les récepteurs masqués se reposent mais gardent leur fréquence et leurs réglages ; ils reviennent dès que vous augmentez le nombre. Sous **Disposition des récepteurs Memory**, vous pouvez choisir *Une rangée de boutons* : **MR1** n'occupe plus toute la largeur en haut, il se place à gauche dans la rangée **MR1**, **VFO > MR**, haut-parleur, **MR > VFO**, avec la ligne de fréquence et le Bandscope au-dessus. Chaque récepteur gagne ainsi une rangée de boutons ; les boutons font la même chose qu'avant.
+
 La colonne défile avec le reste de la fenêtre principale grâce à sa barre de défilement ; elle n'en a pas en propre. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
 
 **Écouter :** Tant que le pointeur reste sur un récepteur allumé, vous l'entendez à la place de la réception principale, et son bouton haut-parleur passe au vert. Éloignez la souris et la réception principale revient. Le bouton haut-parleur garde le son, même si la souris continue sa route. Un deuxième clic le libère, et le bouton haut-parleur d'un autre récepteur prend le relais. Sur un écran tactile, touchez simplement le bouton haut-parleur. Le volume et AF Mute agissent comme pour la réception principale.
@@ -1857,6 +1859,12 @@ Sous **Modes dans le menu Mode**, vous décidez quels modes propose la liste
 **Mode** de la barre latérale. Les modes décochés disparaissent seulement de
 là ; ils restent accessibles par MIDI et rigctld. Le mode en cours reste
 toujours dans la liste.
+
+Tout en bas de la page se trouvent deux sélections pour les récepteurs Memory.
+**Nombre de récepteurs Memory** fixe combien la colonne du bord gauche en
+affiche, de 1 à 8, toujours à partir de MR1. En usine, ce sont les huit.
+**Disposition des récepteurs Memory** bascule entre *MR en haut* (réglage
+d'usine) et *Une rangée de boutons* ; voir « Récepteurs Memory ».
 
 **Disposition** détermine l'aspect de la colonne à droite de la
 cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage

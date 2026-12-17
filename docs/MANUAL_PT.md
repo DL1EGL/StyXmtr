@@ -837,6 +837,8 @@ Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do re
 - enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada.
 - três botões. À esquerda, **VFO > MR** escreve nele o VFO. Ao centro, o botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor, e volta a ouvir a receção principal.
 
+Se precisar de menos recetores, escolha um número menor em **Definições > Aparência**, em **Número de recetores Memory**. A coluna mostra então apenas de MR1 até esse número. Os recetores ocultos descansam, mas mantêm a frequência e as definições, e regressam assim que aumentar o número. Em **Disposição dos recetores Memory** pode escolher *Uma fila de botões*: **MR1** deixa de ocupar toda a largura em cima e fica à esquerda na fila **MR1**, **VFO > MR**, altifalante, **MR > VFO**, com a linha da frequência e o Bandscope por cima. Cada recetor fica assim com uma fila de botões a menos; os botões fazem o mesmo que antes.
+
 A coluna desliza com o resto da janela principal através da sua barra de deslocamento; não tem uma própria. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
 
 **Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o seu botão do altifalante fica verde. Afaste o rato e a receção principal volta. Com o botão do altifalante mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o, e o botão do altifalante de outro recetor toma o lugar. Num ecrã tátil basta tocar no botão do altifalante. O volume e o AF Mute funcionam como na receção principal.
@@ -1762,6 +1764,12 @@ cima. A fila de painéis 1 não é afetada.
 Em **Modos no menu Modo** escolhe que modos oferece a lista **Modo** na barra
 lateral. Os modos desmarcados só desaparecem daí; por MIDI e rigctld continuam
 disponíveis. O modo atual fica sempre na lista.
+
+No fundo da página há duas seleções para os recetores Memory. Em **Número de
+recetores Memory** escolhe quantos a coluna no bordo esquerdo mostra, de 1 a 8,
+sempre a partir de MR1. De fábrica são os oito. **Disposição dos recetores
+Memory** alterna entre *MR em cima* (de fábrica) e *Uma fila de botões*; mais
+detalhes em «Recetores Memory».
 
 **Disposição** define o aspeto da coluna à direita da cascata.
 *Clássica* mostra tudo empilhado, como até agora; é o valor de fábrica. Com

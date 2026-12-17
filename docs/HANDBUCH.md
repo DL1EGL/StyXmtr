@@ -855,6 +855,8 @@ So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter de
 - solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts.
 - drei Tasten. Links **VFO > MR** schreibt den VFO hinein. In der Mitte hält die Taste mit dem Lautsprecher den Ton fest, mehr dazu unter „Hören“. Rechts **MR > VFO** stimmt den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
 
+Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen. Unter **Aufbau der Memory-Receiver** wählen Sie *Eine Tastenreihe*: Dann steht **MR1** nicht mehr über die ganze Breite oben, sondern links in der Reihe **MR1**, **VFO > MR**, Lautsprecher, **MR > VFO**. Frequenzzeile und Bandscope stehen darüber. Jeder Empfänger wird so eine Tastenzeile niedriger, die Tasten tun dasselbe wie vorher.
+
 Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 
 **Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Lautsprechertaste wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit der Lautsprechertaste halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick darauf gibt ihn frei, die Lautsprechertaste eines anderen Empfängers übernimmt. Am Touchscreen tippen Sie einfach auf die Lautsprechertaste. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
@@ -1795,6 +1797,12 @@ Unter **Betriebsarten im Menü Mode** legen Sie fest, welche Betriebsarten die
 Liste **Mode** in der Seitenleiste anbietet. Abgewählte fehlen nur dort, über
 MIDI und rigctld bleiben sie erreichbar. Die gerade eingestellte Betriebsart
 bleibt immer in der Liste.
+
+Ganz unten auf der Seite stehen zwei Auswahlen für die Memory-Receiver. Unter
+**Anzahl der Memory-Receiver** wählen Sie, wie viele die Spalte am linken Rand
+zeigt, 1 bis 8, immer ab MR1. Ab Werk sind es alle acht. **Aufbau der
+Memory-Receiver** schaltet zwischen *MR oben* (ab Werk) und *Eine Tastenreihe*
+um, mehr dazu unter „Memory-Receiver“.
 
 **Aufteilung** legt fest, wie die Spalte rechts neben dem Wasserfall
 aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk

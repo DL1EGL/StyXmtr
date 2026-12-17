@@ -1257,6 +1257,72 @@ void TstApp::mainWindowMemoryRxToggle() {
     QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 3000);
     clickOn(receivers);
     QTRY_VERIFY_WITH_TIMEOUT(list->isVisible(), 2000);
+    // Settings > Darstellung > Memory-Receiver: only MR1 shown, MR2 rests on the rig and
+    // keeps its frequency; back to eight, it receives again.
+    {
+        QObject* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+        auto* store = theme->property("store").value<QObject*>();
+        const auto shownWindows = [&] {
+            int n = 0;
+            for (QQuickItem* c : list->childItems()) {
+                n += c->objectName() == QLatin1String("memoryRxWindow") ? 1 : 0;
+            }
+            return n;
+        };
+        QCOMPARE(store->property("memoryReceivers").toInt(), 8);
+        QCOMPARE(shownWindows(), 8);
+        store->setProperty("memoryReceivers", 1);
+        QTRY_COMPARE_WITH_TIMEOUT(shownWindows(), 1, 2000);
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
+        QVERIFY(radio.auxSlots().value(0).toMap().value(QStringLiteral("open")).toBool());
+        QCOMPARE(column->property("receivers").toList().value(1).toMap().value(QStringLiteral("hz")).toDouble(),
+                 second.value(QStringLiteral("hz")).toDouble());
+        store->setProperty("memoryReceivers", 8);
+        QTRY_COMPARE_WITH_TIMEOUT(shownWindows(), 8, 2000);
+        QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
+        // Aufbau "Eine Tastenreihe": MR1 first in the row, shares 3 : 4 : 2 : 4, so VFO > MR
+        // and MR > VFO are the widest and the speaker the narrowest; one line less per receiver.
+        QQuickItem* first = nullptr;
+        for (QQuickItem* c : list->childItems()) {
+            if (c->objectName() == QLatin1String("memoryRxWindow")) {
+                first = c;
+                break;
+            }
+        }
+        QVERIFY(first);
+        QCOMPARE(store->property("memoryRxLayout").toString(), QStringLiteral("stacked"));
+        QQuickItem* top = findItem(first, QStringLiteral("memoryRxButton"));
+        QQuickItem* inRow = findItem(first, QStringLiteral("memoryRxRowButton"));
+        QVERIFY(top && inRow);
+        QVERIFY(top->isVisible());
+        QVERIFY(!inRow->isVisible());
+        const qreal stackedHeight = first->height();
+        store->setProperty("memoryRxLayout", QStringLiteral("row"));
+        QTRY_VERIFY_WITH_TIMEOUT(inRow->isVisible(), 2000);
+        QVERIFY(!top->isVisible());
+        QCOMPARE(inRow->property("text").toString(), QStringLiteral("MR1"));
+        QVERIFY(inRow->property("checked").toBool());
+        QQuickItem* store1 = findItem(first, QStringLiteral("memoryRxStore"));
+        QQuickItem* af = findItem(first, QStringLiteral("memoryRxAf"));
+        QQuickItem* recall = findItem(first, QStringLiteral("memoryRxRecall"));
+        const auto x = [](QQuickItem* it) { return it->mapToScene(QPointF(0, 0)).x(); };
+        QTRY_VERIFY_WITH_TIMEOUT(x(inRow) < x(store1), 2000);
+        QVERIFY(x(store1) < x(af));
+        QVERIFY(x(af) < x(recall));
+        QCOMPARE(inRow->mapToScene(QPointF(0, 0)).y(), store1->mapToScene(QPointF(0, 0)).y());
+        const QByteArray widths = QStringLiteral("MR %1 store %2 af %3 recall %4").arg(inRow->width()).arg(store1->width()).arg(af->width()).arg(recall->width()).toUtf8();
+        QVERIFY2(store1->width() > inRow->width(), widths.constData());
+        QVERIFY2(inRow->width() > af->width(), widths.constData());
+        QCOMPARE(store1->width(), recall->width());
+        // Shares 3 : 4 : 2 : 4 of the row.
+        QVERIFY2(std::abs(inRow->width() * 4 - store1->width() * 3) <= 4, widths.constData());
+        QVERIFY2(std::abs(af->width() * 3 - inRow->width() * 2) <= 4, widths.constData());
+        QCOMPARE(x(recall) + recall->width() - x(inRow), first->width());
+        QTRY_VERIFY_WITH_TIMEOUT(first->height() < stackedHeight - 20, 2000);
+        store->setProperty("memoryRxLayout", QStringLiteral("stacked"));
+        QTRY_VERIFY_WITH_TIMEOUT(top->isVisible(), 2000);
+        QTRY_COMPARE_WITH_TIMEOUT(first->height(), stackedHeight, 2000);
+    }
     // All emptied: the button stays.
     QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
     QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1)));
@@ -4493,6 +4559,27 @@ void TstApp::mainWindowSettingsTrxControl() {
                 QVERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
                 QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
                 QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("modeShownFlow"));
+                // Memory-Receiver at the very bottom: 1 to 8, eight by default
+                // (requested by the author, 17 Dec 2026).
+                {
+                    QVERIFY(yOf("modeShownFlow") < yOf("memoryReceiversBox"));
+                    QQuickItem* count = findItem(page, QStringLiteral("memoryReceiversBox"));
+                    QCOMPARE(count->property("count").toInt(), 8);
+                    QCOMPARE(count->property("currentValue").toInt(), 8);
+                    QVERIFY(QMetaObject::invokeMethod(count, "activated", Q_ARG(int, 2)));
+                    QTRY_COMPARE(store->property("memoryReceivers").toInt(), 3);
+                    QVERIFY(store->setProperty("memoryReceivers", 8));
+                    QTRY_COMPARE(count->property("currentValue").toInt(), 8);
+                    // Below it the layout of a receiver, "MR oben" by default.
+                    QVERIFY(yOf("memoryReceiversBox") < yOf("memoryRxLayoutBox"));
+                    QQuickItem* layout = findItem(page, QStringLiteral("memoryRxLayoutBox"));
+                    QCOMPARE(qRound(layout->width()), 200);
+                    QCOMPARE(layout->property("currentValue").toString(), QStringLiteral("stacked"));
+                    QVERIFY(QMetaObject::invokeMethod(layout, "activated", Q_ARG(int, 1)));
+                    QCOMPARE(store->property("memoryRxLayout").toString(), QStringLiteral("row"));
+                    QVERIFY(store->setProperty("memoryRxLayout", QStringLiteral("stacked")));
+                    QTRY_COMPARE(layout->property("currentValue").toString(), QStringLiteral("stacked"));
+                }
                 const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
                                        QStringLiteral("audio"),       QStringLiteral("transmit"),
