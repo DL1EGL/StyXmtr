@@ -4876,7 +4876,7 @@ void TstApp::mainWindowSettingsTrxControl() {
         // Registration: why, above the state.
         QQuickItem* why = findItem(window->contentItem(), QStringLiteral("registrationWhy"));
         QVERIFY(why != nullptr);
-        QVERIFY(why->property("text").toString().contains(QStringLiteral("komplett kostenlos")));
+        QVERIFY(why->property("text").toString().contains(QStringLiteral("Kostenlos, unverbindlich")));
         // Below it the support: Ko-fi and PayPal, both addresses in plain text.
         QQuickItem* supportHint = findItem(window->contentItem(), QStringLiteral("supportHint"));
         QVERIFY(supportHint && findItem(window->contentItem(), QStringLiteral("supportKofi")) &&

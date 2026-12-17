@@ -181,9 +181,9 @@ ColumnLayout {
     Label { text: qsTr("Schema"); color: Theme.text; font.bold: true }
     HintRow {
         objectName: "schemeChoiceRow"
-        hint: qsTr("StyXmtr Def#1, StyXmtr Def#2, StyXmtr Def#3 und Spectravue sind eingebaut und lassen sich nicht ändern. „Neu“ macht eine Kopie des gezeigten Farbschemas, die du bearbeiten kannst. Eigene Farbschemata liegen je als Datei im Ordner %1. „Importieren…“ liest Farbkarten von SDR++ (JSON) und Paletten von WSJT-X und JS8Call (.pal).")
+        hint: qsTr("Def#1–3 und Spectravue sind fest. „Neu“ kopiert das aktuelle Schema zum Bearbeiten, eigene liegen als Dateien in %1. Import: SDR++ (JSON), WSJT-X, JS8Call (.pal)")
               .arg(ScopeSchemes.folder)
-        warning: editor.dirty ? qsTr("Erst speichern oder verwerfen, dann ein anderes Farbschema wählen.") : ""
+        warning: editor.dirty ? qsTr("Änderungen erst speichern oder verwerfen") : ""
         RowLayout {
             spacing: 6
             Label { text: qsTr("Farbschema"); color: Theme.dim; Layout.preferredWidth: 128 }
@@ -262,7 +262,7 @@ ColumnLayout {
     }
     HintRow {
         objectName: "schemeEditRow"
-        hint: qsTr("Links stehen die Farben für schwache Signale, rechts die für starke. Ein Klick auf ein Farbfeld wählt es und öffnet die Farbauswahl. „Farbe einfügen“ setzt hinter das gewählte Feld die Farbe auf halbem Weg zum nächsten, ein Farbschema hat 2 bis 16 Farben. „Spektrum“ ist die Farbe der Spektrumlinie, die Zeitplots nehmen sie auch. „Fläche“ bestimmt, wie StyXmtr die Fläche unter der Spektrumlinie zeichnet: als Verlauf (am Rauschboden kräftig, nach unten blass), gleichmäßig oder gar nicht (nur Linie); das gilt für das große Bandscope und die Detailansicht. Bis zum Speichern zeigen alle Anzeigen den bearbeiteten Stand.")
+        hint: qsTr("Farbskala: links schwache, rechts starke Signale (2 bis 16 Farben). Klick wählt ein Feld und öffnet die Farbauswahl, „Farbe einfügen“ fügt dahinter die Mischfarbe zum nächsten Feld ein. „Spektrum“: Linienfarbe (auch Zeitplots). „Fläche“: Verlauf, gleichmäßig oder aus (Bandscope und Detail). Änderungen gelten in allen Anzeigen bis zum Speichern")
         RowLayout {
             spacing: 6
             Label { text: qsTr("Name"); color: Theme.dim; Layout.preferredWidth: 128 }
