@@ -2217,8 +2217,11 @@ einen ungeeigneten Netzwerkadapter am häufigsten:
 - **Geschwindigkeit der Verbindung.** Viele USB-Netzwerkadapter verbinden nur
   mit 100 Mbit/s. Das fällt im Alltag nicht auf, reicht aber für Senden und
   Empfang zusammen nur bei kleinen Abtastraten. StyXmtr überträgt je Richtung
-  4 Byte pro Abtastwert, bei 1,344 MS/s also rund 5,4 MB/s hin und noch einmal
-  so viel zurück. Unter Windows zeigt die PowerShell die Geschwindigkeit jedes
+  4 Byte pro Abtastwert. Bei 0,768 MS/s sind das rund 3,1 MB/s (25 Mbit/s),
+  bei 1,344 MS/s rund 5,4 MB/s (43 Mbit/s), bei 2,304 MS/s rund 9,2 MB/s
+  (74 Mbit/s) und bei 3,072 MS/s rund 12,3 MB/s (98 Mbit/s). So viel geht zum
+  Pluto hin und noch einmal so viel zurück, dazu kommt etwas für das
+  Netzprotokoll. Unter Windows zeigt die PowerShell die Geschwindigkeit jedes
   Adapters:
 
   ```

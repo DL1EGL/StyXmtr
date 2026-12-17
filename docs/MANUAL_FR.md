@@ -2291,9 +2291,11 @@ choses trahissent le plus souvent un adaptateur réseau inadapté :
   connectent qu'à 100 Mbit/s. Au quotidien, on ne le remarque pas, mais pour
   l'émission et la réception ensemble cela ne suffit qu'aux faibles
   fréquences d'échantillonnage. StyXmtr transfère 4 octets par échantillon
-  dans chaque sens, soit à 1,344 MS/s environ 5,4 Mo/s à l'aller et autant
-  au retour. Sous Windows, PowerShell affiche la vitesse de chaque
-  adaptateur :
+  dans chaque sens. À 0,768 MS/s, cela fait environ 3,1 Mo/s (25 Mbit/s), à
+  1,344 MS/s environ 5,4 Mo/s (43 Mbit/s), à 2,304 MS/s environ 9,2 Mo/s
+  (74 Mbit/s) et à 3,072 MS/s environ 12,3 Mo/s (98 Mbit/s). Autant part
+  vers le Pluto et autant revient, plus un peu pour le protocole réseau.
+  Sous Windows, PowerShell affiche la vitesse de chaque adaptateur :
 
   ```
   Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed

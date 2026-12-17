@@ -2214,9 +2214,11 @@ delatan con más frecuencia un adaptador de red poco adecuado:
 - **Velocidad del enlace.** Muchos adaptadores de red USB solo enlazan a
   100 Mbit/s. En el día a día no se nota, pero para transmitir y recibir a la
   vez solo alcanza con frecuencias de muestreo bajas. StyXmtr envía 4 bytes
-  por muestra en cada sentido; a 1,344 MS/s son unos 5,4 MB/s de ida y otro
-  tanto de vuelta. En Windows, PowerShell muestra la velocidad de cada
-  adaptador:
+  por muestra en cada sentido. A 0,768 MS/s son unos 3,1 MB/s (25 Mbit/s), a
+  1,344 MS/s unos 5,4 MB/s (43 Mbit/s), a 2,304 MS/s unos 9,2 MB/s
+  (74 Mbit/s) y a 3,072 MS/s unos 12,3 MB/s (98 Mbit/s). Eso va hacia el
+  Pluto y otro tanto vuelve, más un poco para el protocolo de red. En
+  Windows, PowerShell muestra la velocidad de cada adaptador:
 
   ```
   Get-NetAdapter | Format-Table Name, InterfaceDescription, LinkSpeed
