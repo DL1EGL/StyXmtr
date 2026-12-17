@@ -104,6 +104,9 @@ private:
         std::optional<double> snrDb;
         double levelDbfs = -300.0;
         std::deque<float> audio; // under audioMutex_
+        // When aux_read_audio last fetched this slot (steady clock, ns): only a slot
+        // somebody listens to computes its audio path (demodulator, NR, output).
+        std::atomic<std::int64_t> readNs{0};
     };
     struct Job {
         dsp::CVec block;

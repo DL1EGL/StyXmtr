@@ -336,6 +336,14 @@ FVec RxChain::operator()(const CVec& iq, std::optional<std::int64_t> index) {
     return mode_ == "WFM" ? wfmAudio(iq) : narrowAudio(iq, index);
 }
 
+void RxChain::measure(const CVec& iq, std::optional<std::int64_t> index) {
+    if (mode_ == "WFM") {
+        wfmAudio(iq);
+        return;
+    }
+    narrowAudio(iq, index, false);
+}
+
 // The time-aligned beacon correction: with a locked loop in every mode, otherwise
 // only in RADE, and only with a position index (_fine_apply).
 // In RADE the hold-back does not depend on the source (PLL_VOICE_DELAY_S): if the
@@ -404,7 +412,7 @@ FVec RxChain::wfmAudio(const CVec& iq) {
     return loud;
 }
 
-FVec RxChain::narrowAudio(const CVec& iq, std::optional<std::int64_t> index) {
+FVec RxChain::narrowAudio(const CVec& iq, std::optional<std::int64_t> index, bool audible) {
     if (gainSource_) {
         setRxGainDb(gainSource_());
     }
@@ -434,7 +442,8 @@ FVec RxChain::narrowAudio(const CVec& iq, std::optional<std::int64_t> index) {
     analytic = fineApply(analytic, iq.size(), index);
     analytic = notch_(analytic);
     const CVec controlled = agc_(analytic);
-    if (controlled.empty()) {
+    // The AGC keeps running without audio: its noise floor is the S/N reference.
+    if (controlled.empty() || !audible) {
         return {};
     }
     FVec audio;

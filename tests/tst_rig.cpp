@@ -663,6 +663,52 @@ private Q_SLOTS:
         audio->close();
     }
 
+    // A memory receiver nobody listens to only measures (17 Dec 2026): S/N, level and
+    // IF view as before, but no audio path. Fetching its audio switches that on again.
+    // The S/N is compared after 1.5 s with a receiver heard from the start: later the
+    // noise estimate swallows the steady synthetic tone in both cases.
+    void auxReceiverUnheardOnlyMeasures() {
+        const double kAuxDial = kDial + 20'000.0;
+        constexpr double kAuxToneHz = 1500.0;
+        auto snrAfter = [&](bool heard, Fixture& f) {
+            device::SynthSignal other;
+            other.downlinkHz = kAuxDial + kAuxToneHz;
+            other.snrDb = 45.0;
+            f.extra.push_back(other);
+            call(*f.rig, "open");
+            call(*f.rig, "aux_open",
+                 {Value::integer(0), Value::integer(std::int64_t(kAuxDial)), Value::string("USB")});
+            if (heard) {
+                auxListen(*f.rig, 0, 1.5);
+            } else {
+                std::this_thread::sleep_for(std::chrono::milliseconds(1'500));
+            }
+            const Value slot = auxSlot(*f.rig, 0);
+            const bool ok = slot.get("state").asString() == "receiving" && !slot.get("snr_db").isNull();
+            return ok ? slot.get("snr_db").asDouble() : std::nan("");
+        };
+        Fixture heardRig;
+        const double heardSnr = snrAfter(true, heardRig);
+        Fixture f;
+        const double quietSnr = snrAfter(false, f);
+        QVERIFY(!std::isnan(heardSnr) && !std::isnan(quietSnr));
+        QVERIFY2(std::abs(heardSnr - quietSnr) < 1.0, qPrintable(QStringLiteral("%1 / %2").arg(quietSnr).arg(heardSnr)));
+        Value view;
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+        while (view.isNull() && std::chrono::steady_clock::now() < until) {
+            view = call(*f.rig, "aux_detail", {Value::integer(0), Value::number(6000.0)});
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
+        QVERIFY(!view.isNull());
+        // Nothing was computed for the speaker while nobody listened.
+        QVERIFY(call(*f.rig, "aux_read_audio", {Value::integer(0), Value::number(0.0)}).asString().empty());
+        const std::vector<double> heard = auxListen(*f.rig, 0, 1.5);
+        QVERIFY2(heard.size() > 48'000, std::to_string(heard.size()).c_str());
+        const std::vector<double> tail(heard.end() - 24'000, heard.end());
+        QCOMPARE(strongestHz(tail, 48'000.0), kAuxToneHz);
+        QVERIFY(rms(tail) > 0.05);
+    }
+
     void auxReceiverOutsideTheWindowWaits() {
         Fixture f;
         call(*f.rig, "open");

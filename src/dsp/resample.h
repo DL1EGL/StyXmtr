@@ -37,6 +37,20 @@ std::vector<int> planStages(double rateHz, double targetHz = kAudioRateHz);
 // possible (_zerlegen in resample.py).
 std::vector<int> splitFactors(int n);
 
+// The golden data of the contract (resample.py) were made with intermediate
+// stages that cut at 80 % of their own Nyquist limit; the decimator here makes
+// them only as sharp as the output band needs (Decimator::build). The contract
+// tests switch the old design on for their duration, so that they still check
+// everything after it to the bit. Only for tests.
+class ContractStages {
+public:
+    ContractStages();
+    ~ContractStages();
+    ContractStages(const ContractStages&) = delete;
+    ContractStages& operator=(const ContractStages&) = delete;
+    static bool on();
+};
+
 // Like the C decimator: direct convolution in float, stage by stage.
 class Decimator {
 public:

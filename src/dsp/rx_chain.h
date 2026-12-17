@@ -40,6 +40,10 @@ public:
     // index: position of the first sample in the device stream; the time-aligned
     // beacon correction only works with it.
     FVec operator()(const CVec& iq, std::optional<std::int64_t> index = std::nullopt);
+    // Only what the display needs: level, S/N (through the AGC) and the IF of the
+    // detail view, no audio (an auxiliary receiver nobody listens to). Returns
+    // nothing; with WFM it computes the whole chain as before.
+    void measure(const CVec& iq, std::optional<std::int64_t> index = std::nullopt);
     void setMode(const std::string& mode);
     double tune(double downlinkHz, std::optional<double> beaconOffsetHz = {});
     // New LO position and new LNB on a band change (retarget in chain.py): the chain
@@ -122,7 +126,7 @@ private:
     void afterFilterChange();
     void applyNotch();
     CVec baseband(const CVec& iq);
-    FVec narrowAudio(const CVec& iq, std::optional<std::int64_t> index);
+    FVec narrowAudio(const CVec& iq, std::optional<std::int64_t> index, bool audible = true);
     CVec fineApply(const CVec& z, std::size_t sizeIn, std::optional<std::int64_t> index);
     FVec wfmAudio(const CVec& iq);
     double vfoInBasebandHz() const;

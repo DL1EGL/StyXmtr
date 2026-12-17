@@ -1,6 +1,7 @@
 #include "rig/aux_receivers.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <stdexcept>
 
@@ -17,6 +18,9 @@ namespace {
 
 // Like the rig's tuning range: 40 % of the rate on either side of the LO.
 constexpr double kReachFraction = 0.4;
+// A slot counts as heard while aux_read_audio fetched it within this time; the
+// speaker fetches every block, so one second bridges any gap of the feed.
+constexpr std::int64_t kHeardNs = 1'000'000'000;
 
 void putSample(std::string& pcm, std::size_t i, float value) {
     const auto sample = static_cast<std::int16_t>(std::clamp(double(value), -1.0, 1.0) * 32767.0);
@@ -268,7 +272,16 @@ void AuxReceivers::compute(Slot& slot, const Job& job) {
         slot.chain->setPllSource(context.pll);
         slot.chain->setRxGainDb(context.rxGainDb);
         slot.chain->tune(hz, context.beaconOffsetHz);
-        audio = (*slot.chain)(job.block, job.index);
+        // Heard: fetched within the last second (the speaker asks every block).
+        const std::int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                     std::chrono::steady_clock::now().time_since_epoch())
+                                     .count();
+        const bool heard = hasAudio(slot.setup->mode) && now - slot.readNs.load() < kHeardNs;
+        if (heard) {
+            audio = (*slot.chain)(job.block, job.index);
+        } else {
+            slot.chain->measure(job.block, job.index);
+        }
         slot.state = State::Receiving;
         slot.snrDb = slot.chain->snrShownDb(); // the display value
         slot.levelDbfs = slot.chain->levelDbfs();
@@ -336,6 +349,9 @@ Value AuxReceivers::readDetail(int index, double ifViewHz) {
 
 std::string AuxReceivers::readAudio(int index, double timeoutS) {
     Slot& slot = at(index);
+    slot.readNs.store(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                          std::chrono::steady_clock::now().time_since_epoch())
+                          .count());
     std::unique_lock lock(audioMutex_);
     if (slot.audio.empty()) {
         audioReady_.wait_for(lock, std::chrono::duration<double>(std::max(0.0, timeoutS)), [&] {

@@ -32,6 +32,7 @@
 #include "dsp/modulator.h"
 #include "dsp/notch.h"
 #include "dsp/omlsa.h"
+#include "dsp/resample.h"
 #include "dsp/rx_chain.h"
 #include "dsp/spectrum.h"
 #include "dsp/txaudio.h"
@@ -733,6 +734,63 @@ private Q_SLOTS:
         QVERIFY_THROWS_EXCEPTION(std::invalid_argument, dsp::autotune::Estimator("CW"));
     }
 
+    // The lean intermediate stages (Decimator::build, 17 Dec 2026): the first stage
+    // of 768 kS/s to 48 kS/s has 49 instead of 241 taps, the output band is the same
+    // as with the contract design, and nothing folds into it.
+    void schlanke_dezimierstufen() {
+        const double rate = 768'000.0;
+        dsp::Decimator lean(rate);
+        QCOMPARE(lean.stages(), (std::vector<int>{4, 4}));
+        QCOMPARE(lean.delayIn(), 24.0 + 144.0 * 4.0); // 49 taps, then 289 at 192 kS/s
+        double contractDelay = 0.0;
+        {
+            const dsp::ContractStages contract;
+            contractDelay = dsp::Decimator(rate).delayIn();
+        }
+        QCOMPARE(contractDelay, 120.0 + 144.0 * 4.0); // 241 taps before
+        // Two tones in the band and noise: the same output, 96 input samples earlier.
+        std::mt19937 random(7);
+        std::normal_distribution<float> noise(0.0f, 0.05f);
+        const std::size_t n = 768'000 / 2;
+        dsp::CVec iq(n);
+        for (std::size_t i = 0; i < n; ++i) {
+            const double t = double(i) / rate;
+            iq[i] = dsp::cf(float(0.3 * std::cos(2 * M_PI * 1'000.0 * t) + 0.2 * std::cos(2 * M_PI * 15'000.0 * t)),
+                            float(0.3 * std::sin(2 * M_PI * 1'000.0 * t) - 0.2 * std::sin(2 * M_PI * 15'000.0 * t))) +
+                    dsp::cf(noise(random), noise(random));
+        }
+        dsp::CVec mine = dsp::Decimator(rate)(iq);
+        dsp::CVec before;
+        {
+            const dsp::ContractStages contract;
+            before = dsp::Decimator(rate)(iq);
+        }
+        const std::size_t shift = 6; // (120 - 24) / 16 output samples
+        const std::size_t skip = 200;
+        std::vector<std::complex<float>> a(mine.begin() + std::ptrdiff_t(skip), mine.end() - std::ptrdiff_t(shift));
+        std::vector<std::complex<float>> b(before.begin() + std::ptrdiff_t(skip + shift), before.end());
+        const double inBand = relErrorDb(a, b);
+        qInfo("schlank gegen Vertrag im Nutzband: %.1f dB", inBand);
+        QVERIFY2(inBand < -60.0, qPrintable(QString::number(inBand)));
+        // Tones that the first stage folds onto 10 kHz and onto the band edge (24 kHz),
+        // and one between the old and the new stop band: all gone at the output.
+        for (const double hz : {192'000.0 - 10'000.0, 192'000.0 - 24'000.0, 100'000.0, -150'000.0}) {
+            dsp::CVec tone(n);
+            for (std::size_t i = 0; i < n; ++i) {
+                const double phase = 2 * M_PI * hz * double(i) / rate;
+                tone[i] = dsp::cf(float(std::cos(phase)), float(std::sin(phase)));
+            }
+            const dsp::CVec out = dsp::Decimator(rate)(tone);
+            double power = 0.0;
+            for (std::size_t i = skip; i < out.size(); ++i) {
+                power += double(std::norm(out[i]));
+            }
+            const double db = 10.0 * std::log10(power / double(out.size() - skip) + 1e-30);
+            qInfo("Ton %.0f Hz am Ausgang: %.1f dB", hz, db);
+            QVERIFY2(db < -90.0, qPrintable(QStringLiteral("%1 Hz: %2 dB").arg(hz).arg(db)));
+        }
+    }
+
     void initTestCase() {
         Q_INIT_RESOURCE(core_resources);
         if (!goldenThere()) {
@@ -752,6 +810,7 @@ private Q_SLOTS:
 
     void empfangskette_wie_in_python() {
         QFETCH(QString, name);
+        const dsp::ContractStages contract; // golden data: stage design of resample.py
         const Value& c = manifest().get("cases").get(name.toStdString());
         const auto iq = load<std::complex<float>>(c.get("input").asString());
         const auto golden = load<float>(c.get("output").asString());
@@ -1312,6 +1371,7 @@ private Q_SLOTS:
             QSKIP("goldene Daten fehlen");
         }
         QFETCH(QString, name);
+        const dsp::ContractStages contract; // golden data: stage design of resample.py
         const Value& c = manifest().get("cases").get(name.toStdString());
         const auto iq = load<std::complex<float>>(c.get("input").asString());
         const auto block = static_cast<std::size_t>(c.get("block").asInt());
