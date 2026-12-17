@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Mehr Luft über Verbinden/Trennen
+
+- **Was**: Unter Einstellungen > TRX-Steuerung steht die Taste Verbinden/Trennen jetzt 12 px unter dem Feld „Schlüssel“ (bzw. unter dem Hinweis darunter) statt 6 px. Wert aus der Reihe in DESIGN.md 3.7, keine neuen Tokens.
+- **Warum**: Wunsch des Nutzers: Die Taste klebte zu dicht an den Eingabefeldern, die Aktion soll sich von ihnen absetzen.
+
+## 17.12.2026: LNB-Feld mit sechs Nachkommastellen
+
+- **Was**: Das Feld für den QO-100-LNB unter TRX-Steuerung > Bänder und Konverter nimmt jetzt bis zu sechs Nachkommastellen (MHz auf 1 Hz) statt drei. Aussehen unverändert.
+- **Warum**: Wunsch des Nutzers: Der gemessene LNB-Wert (z. B. 9749,976118 MHz) soll sich genau eintragen lassen.
+
 ## 17.12.2026: Hinweis im Spektrum, wenn ein Memory-Receiver den Ton hält
 
 - **Was**: Solange die Lautsprechertaste eines Memory-Receivers dessen Ton hält und er zu hören ist, steht in der Mitte des Spektrums „Memory-Receiver MR1 aktiv!“ mit seinem Namen (englisch „… active!“). 24 px normal in `onScope.text`, Deckkraft 0,25 (neues Token `opacity.scopeHeldNote`, 75 % transparent), über der Kurve. Nur mit dem Zeiger auf einem Empfänger erscheint er nicht. DESIGN.md 3.6, 3.9 und K24 (Audio).

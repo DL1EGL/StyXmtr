@@ -102,9 +102,11 @@ ColumnLayout {
     // Connect on the left, address and state to its right. Like Connect/Disconnect
     // in the status bar: while connected the button reads "Trennen" and closes the
     // connection, otherwise it connects with the choice above. As wide as the wider
-    // of the two words, so the state next to it does not move.
+    // of the two words, so the state next to it does not move. 12 px above it
+    // instead of the column's 6: the action stands apart from the fields (17 Dec 2026).
     RowLayout {
         Layout.fillWidth: true
+        Layout.topMargin: 6
         spacing: 12
         Button {
             id: connectButton
