@@ -315,7 +315,7 @@ uma escala ligada ao farol, não um nível medido na entrada. Em 2 m, 70 cm,
 portadora não modulada na entrada. Aí o StyXmtr estima o nível a partir do ganho de RF,
 veja o capítulo 10. **S/N** é a relação sinal/ruído no filtro. Mais exatamente é (S+N)/N, sinal e ruído juntos contra o ruído sozinho, por isso um ponto livre mostra cerca de 0 dB. A indicação faz a média de 0,3 s e nunca desce abaixo de 0,0 dB, porque um valor menor seria só a oscilação do ruído. Depois da calibração a referência de ruído segue o ganho de RF, portanto pode alterá-lo depois.
 Durante a emissão, **PO** mostra a potência de pico na saída do Pluto em dBm e **ALC** a regulação que protege
-o emissor da sobremodulação. **RF** e **FPGA** são temperaturas no interior do
+o emissor da sobremodulação. PO fica 6 dB abaixo da potência ajustada: com 0 dBm e Tune com seno, PO mostra −6 dBm. Não é um erro. A potência ajustada vale para amostras de emissão em escala total (0 dBFS), mas o StyXmtr só as leva até −6 dBFS e guarda essa margem contra a sobremodulação. PO calcula a potência a partir do ajuste e do pico das amostras de emissão, por isso mostra o que o Pluto fornece de facto. Um medidor de potência na saída também deve indicar cerca de 6 dB a menos. **RF** e **FPGA** são temperaturas no interior do
 Pluto em °C. Se aquecer no verão junto à parabólica, vê-o primeiro aqui.
 
 **PTT** mostra quanto tempo resta até ao temporizador PTT (secção 10). Na

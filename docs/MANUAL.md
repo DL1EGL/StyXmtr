@@ -310,7 +310,7 @@ level at the input. On 2 m, 70 cm, 23 cm and 13 cm S9 = −93 dBm according to
 IARU Region 1, meaning an unmodulated carrier at the input. There StyXmtr estimates the level from the RF
 gain, see chapter 10. **S/N** is the signal-to-noise ratio in the
 filter. Strictly it is (S+N)/N, signal and noise together against the noise alone, so a free spot shows about 0 dB. The display averages over 0.3 s and never goes below 0.0 dB, since a value below that would only be the noise wavering. After calibration the noise reference follows the RF gain, so you can still change the gain afterwards. While you transmit, **PO** shows the peak power at the Pluto output in dBm and **ALC** the control
-loop that protects the transmitter from overdrive. **RF** and **FPGA** are
+loop that protects the transmitter from overdrive. PO sits 6 dB below the set power: at 0 dBm with Tune and the sine, PO shows −6 dBm. That is no fault. The set power applies to transmit samples at full scale (0 dBFS), but StyXmtr drives them only up to −6 dBFS and keeps that as headroom against overdrive. PO works out the power from the setting and the peak of the transmit samples, so it shows what the Pluto really puts out. A power meter at the output should read about 6 dB less as well. **RF** and **FPGA** are
 temperatures inside the Pluto in °C. If it gets hot at the dish in summer,
 you see it here first.
 

@@ -330,7 +330,7 @@ liée à la balise, pas un niveau mesuré à l'entrée. Sur 2 m, 70 cm, 23 cm et
 modulée à l'entrée. StyXmtr y estime le niveau à partir du gain RF, voir le
 chapitre 10. **S/N** est le rapport signal/bruit dans le
 filtre. Plus exactement c'est (S+N)/N, le signal et le bruit ensemble face au bruit seul : un endroit libre affiche donc environ 0 dB. L'affichage fait la moyenne sur 0,3 s et ne descend jamais sous 0,0 dB, car une valeur plus basse ne serait que la fluctuation du bruit. Après la calibration, la référence de bruit suit le gain RF, vous pouvez donc encore le modifier ensuite. Pendant l'émission, **PO** indique la puissance crête en sortie du Pluto en dBm et **ALC** la
-régulation qui protège l'émetteur de la surmodulation. **RF** et **FPGA**
+régulation qui protège l'émetteur de la surmodulation. PO se trouve 6 dB sous la puissance réglée : à 0 dBm avec Tune et le sinus, PO affiche −6 dBm. Ce n'est pas une erreur. La puissance réglée vaut pour des échantillons d'émission à pleine échelle (0 dBFS), mais StyXmtr ne les pousse que jusqu'à −6 dBFS et garde cette réserve contre la surmodulation. PO calcule la puissance à partir du réglage et de la crête des échantillons d'émission ; il montre donc ce que le Pluto fournit réellement. Un wattmètre en sortie devrait lui aussi indiquer environ 6 dB de moins. **RF** et **FPGA**
 sont des températures à l'intérieur du Pluto, en °C. S'il chauffe l'été près
 de la parabole, vous le voyez d'abord ici.
 

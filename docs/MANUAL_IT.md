@@ -321,7 +321,7 @@ legata al faro, non un livello misurato all'ingresso. Su 2 m, 70 cm, 23 cm e
 13 cm vale S9 = −93 dBm secondo la IARU Regione 1, inteso come portante non
 modulata all'ingresso. Lì StyXmtr stima il livello dal guadagno RF, vedi il capitolo 10. **S/N** è il rapporto segnale/rumore nel filtro. A rigore è (S+N)/N, segnale e rumore insieme rispetto al solo rumore, quindi un punto libero mostra circa 0 dB. L'indicazione fa la media su 0,3 s e non scende mai sotto 0,0 dB, perché un valore più basso sarebbe solo l'oscillazione del rumore. Dopo la calibrazione il riferimento di rumore segue il guadagno RF, perciò potete cambiarlo anche dopo. Durante la
 trasmissione, **PO** mostra la potenza di picco all'uscita del Pluto in dBm e **ALC** la regolazione che protegge
-il trasmettitore dalla sovramodulazione. **RF** e **FPGA** sono temperature
+il trasmettitore dalla sovramodulazione. PO resta 6 dB sotto la potenza impostata: con 0 dBm e Tune con sinusoide, PO mostra −6 dBm. Non è un errore. La potenza impostata vale per campioni di trasmissione a fondo scala (0 dBFS), ma StyXmtr li porta solo fino a −6 dBFS e tiene questo margine contro la sovramodulazione. PO calcola la potenza dall'impostazione e dal picco dei campioni di trasmissione, quindi mostra ciò che il Pluto eroga davvero. Anche un misuratore di potenza all'uscita dovrebbe indicare circa 6 dB in meno. **RF** e **FPGA** sono temperature
 all'interno del Pluto in °C. Se d'estate si scalda vicino alla parabola, lo
 vede prima qui.
 
