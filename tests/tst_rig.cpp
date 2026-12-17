@@ -996,19 +996,22 @@ private Q_SLOTS:
     // the corrected frequency lay outside the sampled window, the NCO refused it in
     // the beacon thread and StyXmtr ended (abort). Here: LNB 224 kHz off, the VFO
     // near the top of the band, so that the correction pushes it out of reach.
-    // 224 kHz off, several beacons of the pattern lie outside the window, and the
-    // pattern search needs two agreeing hits. The synth noise comes from
-    // std::normal_distribution, which differs between MSVC, libstdc++ and libc++:
-    // Windows locked after about 10 s, Linux Mint after 31.8 s, the Mac after more than 20 s.
+    // The beacon is pinned 1 kHz beside its true offset, so the coarse search looks
+    // in a narrow window and skips the pattern search. 224 kHz off, several beacons
+    // of the pattern lie outside the window, and whether two searches agree depends
+    // on the synth noise from std::normal_distribution, which differs between MSVC,
+    // libstdc++ and libc++: unpinned, Windows locked after about 10 s, Linux Mint
+    // after 31.8 s and the Mac not within 90 s.
     void beaconCorrectionOutOfReachKeepsRunning() {
         Fixture f(45.0, -23'882.0, false, 768'000.0, {{"lnb_lo_hz", 9'750'200'000.0}});
         call(*f.rig, "open");
         call(*f.rig, "set_frequency", {Value::integer(std::int64_t(10'489'990'000))});
+        call(*f.rig, "pin_beacon_offset", {Value::number(-222'882.0)});
         const auto start = std::chrono::steady_clock::now();
         const auto elapsed = [&] {
             return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
         };
-        while (elapsed() < 90.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
+        while (elapsed() < 20.0 && !call(*f.rig, "beacon_status").get("locked").asBool()) {
             QTest::qWait(100);
         }
         const Value status = call(*f.rig, "beacon_status");
