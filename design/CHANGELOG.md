@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 17.12.2026: Darstellung neu geordnet, Hauptfenster über Bedienspalte
+
+- **Was**: Auf der Seite Darstellung steht die Gruppe „Hauptfenster“ jetzt über „Bedienspalte“ und enthält nur noch „Layout“. „Vollbild“ und „Panel-Reihe 2“ stehen unter „Bedienspalte“, direkt nach „Trägheit der Pegelanzeigen“ und vor „Datum und Uhrzeit“. „Reihenfolge“ heißt „Reihenfolge rechte Spalte“ (fünf Übersetzungen). Keine neuen Bausteine oder Tokens. DESIGN.md (Seite Darstellung, Clock).
+- **Warum**: Wunsch des Nutzers: Das Layout betrifft das ganze Hauptfenster, nicht die Bedienspalte. Vollbild und Panel-Reihe 2 gehören zur Bedienspalte. Die neue Bezeichnung bereitet die „Reihenfolge linke Spalte“ vor.
+
 ## 17.12.2026: S-Plot und Baken-Sync.-Offset folgen dem Bandscope-Farbschema ganz
 
 - **Was**: Der S-Plot zeichnet die Fläche unter der Kurve jetzt so, wie das gewählte Farbschema unter Bandscope > Colors sie für das Spektrum vorgibt: nur Linie (Def#1), gleichmäßig mit Deckkraft 0,45 (Def#2) oder als Verlauf 0,70 → 0,22 (Def#3, eigene Schemata nach ihrem Feld `fill`). Bisher war es immer der Verlauf. Der Offset-Plot unter Baken-Sync. zeichnet jetzt ebenso im Spektrumstil: Grund `scopeBackground`, Kurve und Füllart des Schemas (bisher `plotScopeArea` und `plotCurve`/`plotArea`). Nur vorhandene Werte, keine neuen Tokens. DESIGN.md 5.5.

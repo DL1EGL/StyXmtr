@@ -380,29 +380,29 @@
         <translation>El servicio abre el Pluto al que está conectado.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="112" />
-        <location filename="../qml/ConnectionPanel.qml" line="120" />
+        <location filename="../qml/ConnectionPanel.qml" line="114" />
+        <location filename="../qml/ConnectionPanel.qml" line="122" />
         <source>Trennen</source>
         <translation>Desconectar</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="137" />
+        <location filename="../qml/ConnectionPanel.qml" line="139" />
         <source>offen</source>
         <translation>abierto</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="137" />
+        <location filename="../qml/ConnectionPanel.qml" line="139" />
         <source>öffnet</source>
         <translation>abriendo</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="137" />
+        <location filename="../qml/ConnectionPanel.qml" line="139" />
         <source>zu</source>
         <translation>cerrado</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="112" />
-        <location filename="../qml/ConnectionPanel.qml" line="119" />
+        <location filename="../qml/ConnectionPanel.qml" line="114" />
+        <location filename="../qml/ConnectionPanel.qml" line="121" />
         <source>Verbinden</source>
         <translation>Conectar</translation>
     </message>
@@ -1352,13 +1352,13 @@ Micrófono: %2</translation>
     <name>RigControls</name>
     <message>
         <location filename="../qml/RigControls.qml" line="79" />
-        <location filename="../qml/RigControls.qml" line="848" />
+        <location filename="../qml/RigControls.qml" line="851" />
         <source>gerastet</source>
         <translation>enganchada</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="80" />
-        <location filename="../qml/RigControls.qml" line="847" />
+        <location filename="../qml/RigControls.qml" line="850" />
         <source>verloren, gehalten</source>
         <translation>perdida, mantenida</translation>
     </message>
@@ -1570,48 +1570,48 @@ Micrófono: %2</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="799" />
-        <location filename="../qml/RigControls.qml" line="867" />
+        <location filename="../qml/RigControls.qml" line="870" />
         <source>Versatz</source>
         <translation>Desviación</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="814" />
+        <location filename="../qml/RigControls.qml" line="817" />
         <source>Zeitraum</source>
         <translation>Periodo</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="834" />
+        <location filename="../qml/RigControls.qml" line="837" />
         <source>Zustand</source>
         <translation>Estado</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="847" />
-        <location filename="../qml/RigControls.qml" line="848" />
-        <location filename="../qml/RigControls.qml" line="852" />
-        <location filename="../qml/RigControls.qml" line="863" />
+        <location filename="../qml/RigControls.qml" line="850" />
+        <location filename="../qml/RigControls.qml" line="851" />
+        <location filename="../qml/RigControls.qml" line="855" />
+        <location filename="../qml/RigControls.qml" line="866" />
         <source>festgelegt</source>
         <translation>fijada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="850" />
-        <location filename="../qml/RigControls.qml" line="874" />
+        <location filename="../qml/RigControls.qml" line="853" />
+        <location filename="../qml/RigControls.qml" line="877" />
         <source>Korrektur aus</source>
         <translation>corrección desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="852" />
-        <location filename="../qml/RigControls.qml" line="862" />
+        <location filename="../qml/RigControls.qml" line="855" />
+        <location filename="../qml/RigControls.qml" line="865" />
         <source>Korrektur deaktiviert</source>
         <translation>Corrección desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="876" />
+        <location filename="../qml/RigControls.qml" line="879" />
         <source>Drift</source>
         <translation>Deriva</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="839" />
-        <location filename="../qml/RigControls.qml" line="882" />
+        <location filename="../qml/RigControls.qml" line="842" />
+        <location filename="../qml/RigControls.qml" line="885" />
         <source>Trägerabstand</source>
         <translation>Margen de portadora</translation>
     </message>
@@ -1641,29 +1641,29 @@ Micrófono: %2</translation>
         <translation>La retención de picos sigue el suavizado del espectro; si no, sin suavizar</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="884" />
+        <location filename="../qml/RigControls.qml" line="887" />
         <source>Güte</source>
         <translation>Calidad</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="838" />
-        <location filename="../qml/RigControls.qml" line="890" />
+        <location filename="../qml/RigControls.qml" line="841" />
+        <location filename="../qml/RigControls.qml" line="893" />
         <source>Feinnachführung</source>
         <translation>Seguimiento fino</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="851" />
-        <location filename="../qml/RigControls.qml" line="894" />
+        <location filename="../qml/RigControls.qml" line="854" />
+        <location filename="../qml/RigControls.qml" line="897" />
         <source>eingerastet</source>
         <translation>enganchada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="894" />
+        <location filename="../qml/RigControls.qml" line="897" />
         <source>wartet</source>
         <translation>en espera</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="896" />
+        <location filename="../qml/RigControls.qml" line="899" />
         <source>Messungen</source>
         <translation>Mediciones</translation>
     </message>
@@ -1810,7 +1810,7 @@ Micrófono: %2</translation>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="681" />
+        <location filename="../qml/SettingsDialog.qml" line="621" />
         <source>Layout</source>
         <translation>Diseño</translation>
     </message>
@@ -1973,27 +1973,27 @@ Micrófono: %2</translation>
         <translation>Activado, pasos de 100 kHz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="680" />
+        <location filename="../qml/SettingsDialog.qml" line="620" />
         <source>Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.</source>
         <translation>Layout 2: arriba una vista (Sinc. baliza, Detalle, Baliza MM, S-Plot), debajo tantas secciones como quiera (Audio, Bandscope, Recepción, FreeDV, Memory, Recording, Transmisión, Tune, Voice-Keyer) con su propia zona de desplazamiento.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="697" />
+        <location filename="../qml/SettingsDialog.qml" line="720" />
         <source>Gruppe „Clock“ mit Datum und Uhrzeit (minutengenau). Position: Reihenfolge. UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).</source>
         <translation>Grupo «Clock» con fecha y hora (al minuto). Posición: Orden. UTC para el libro de guardia, hora local con diferencia a UTC (p. ej. UTC+1).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="728" />
+        <location filename="../qml/SettingsDialog.qml" line="751" />
         <source>Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen.</source>
         <translation>Un grupo por posición: Layout 1 tiene ocho (con las filas de paneles), Layout 2 seis, con Clock una más en cada uno. Los grupos ya asignados se intercambian. Vale para Clásica y Grupos.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="773" />
+        <location filename="../qml/SettingsDialog.qml" line="694" />
         <source>Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.</source>
         <translation>Cada layout guarda por sí mismo pantalla completa, fila de paneles 2, orden, Clock y modos del menú Mode. Aquí rige el layout elegido.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="784" />
+        <location filename="../qml/SettingsDialog.qml" line="705" />
         <source>Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).</source>
         <translation>Fila de paneles 2: un panel a la vez (marcado) o tantos como quiera (sin marcar).</translation>
     </message>
@@ -2538,18 +2538,18 @@ Micrófono: %2</translation>
         <translation>Frecuencia en el puntero del ratón</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="625" />
+        <location filename="../qml/SettingsDialog.qml" line="640" />
         <source>Klassisch</source>
         <translation>Clásica</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="626" />
+        <location filename="../qml/SettingsDialog.qml" line="641" />
         <source>Gruppen</source>
         <translation>Grupos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="634" />
-        <location filename="../qml/SettingsDialog.qml" line="734" />
+        <location filename="../qml/SettingsDialog.qml" line="649" />
+        <location filename="../qml/SettingsDialog.qml" line="757" />
         <source>Instrumente</source>
         <translation>Medidores</translation>
     </message>
@@ -2569,104 +2569,99 @@ Micrófono: %2</translation>
         <translation>Altura del bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="617" />
+        <location filename="../qml/SettingsDialog.qml" line="632" />
         <source>Bedienspalte</source>
         <translation>Columna de mando</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="618" />
+        <location filename="../qml/SettingsDialog.qml" line="633" />
         <source>Aufteilung</source>
         <translation>Disposición</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="637" />
+        <location filename="../qml/SettingsDialog.qml" line="652" />
         <source>Gruppenname</source>
         <translation>Nombres de grupo</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="643" />
+        <location filename="../qml/SettingsDialog.qml" line="658" />
         <source>Gruppenwechsel RX/TX</source>
         <translation>Cambio de grupo RX/TX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="648" />
+        <location filename="../qml/SettingsDialog.qml" line="663" />
         <source>Pegelanzeigen</source>
         <translation>Medidores de nivel</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="656" />
+        <location filename="../qml/SettingsDialog.qml" line="671" />
         <source>Durchgehend</source>
         <translation>Continua</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="662" />
+        <location filename="../qml/SettingsDialog.qml" line="677" />
         <source>Trägheit der Pegelanzeigen</source>
         <translation>Inercia de los medidores</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="669" />
+        <location filename="../qml/SettingsDialog.qml" line="684" />
         <source>Ohne</source>
         <translation>Sin</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="670" />
+        <location filename="../qml/SettingsDialog.qml" line="685" />
         <source>Mittel</source>
         <translation>Media</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="671" />
+        <location filename="../qml/SettingsDialog.qml" line="686" />
         <source>Stark</source>
         <translation>Fuerte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="729" />
-        <source>Reihenfolge</source>
-        <translation>Orden</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="734" />
+        <location filename="../qml/SettingsDialog.qml" line="757" />
         <source>Empfang</source>
         <translation>Recepción</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="676" />
+        <location filename="../qml/SettingsDialog.qml" line="616" />
         <source>Hauptfenster</source>
         <translation>Ventana principal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="774" />
+        <location filename="../qml/SettingsDialog.qml" line="695" />
         <source>Vollbild</source>
         <translation>Pantalla completa</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="736" />
-        <location filename="../qml/SettingsDialog.qml" line="785" />
+        <location filename="../qml/SettingsDialog.qml" line="706" />
+        <location filename="../qml/SettingsDialog.qml" line="759" />
         <source>Panel-Reihe 2</source>
         <translation>Fila de paneles 2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="655" />
+        <location filename="../qml/SettingsDialog.qml" line="670" />
         <source>Segmente</source>
         <translation>Segmentos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="657" />
+        <location filename="../qml/SettingsDialog.qml" line="672" />
         <source>Band</source>
         <comment>meter style</comment>
         <translation>Barra</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="736" />
+        <location filename="../qml/SettingsDialog.qml" line="759" />
         <source>Panel-Reihe 1</source>
         <translation>Fila de paneles 1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="777" />
+        <location filename="../qml/SettingsDialog.qml" line="698" />
         <source>StyXmtr startet mit Vollbild</source>
         <translation>StyXmtr arranca en pantalla completa</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="788" />
+        <location filename="../qml/SettingsDialog.qml" line="709" />
         <source>Nur ein Panel zugleich</source>
         <translation>Solo un panel a la vez</translation>
     </message>
@@ -2746,6 +2741,11 @@ Micrófono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1032" />
         <source>Pluto</source>
         <translation>Pluto</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="752" />
+        <source>Reihenfolge rechte Spalte</source>
+        <translation>Orden de la columna derecha</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1313" />
@@ -3200,17 +3200,17 @@ Micrófono: %2</translation>
         <translation>Búfer de red</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="698" />
+        <location filename="../qml/SettingsDialog.qml" line="721" />
         <source>Datum und Uhrzeit</source>
         <translation>Fecha y hora</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="701" />
+        <location filename="../qml/SettingsDialog.qml" line="724" />
         <source>In der Bedienspalte zeigen</source>
         <translation>Mostrar en la columna de mando</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="713" />
+        <location filename="../qml/SettingsDialog.qml" line="736" />
         <source>Lokale Zeit</source>
         <translation>Hora local</translation>
     </message>

@@ -4655,7 +4655,7 @@ void TstApp::mainWindowSettingsTrxControl() {
                              qPrintable(QStringLiteral("%1 %2").arg(QLatin1String(name)).arg(box->width())));
                 }
             }
-            // Reihenfolge under Hauptfenster, right below Layout: the places fixed on the left,
+            // Reihenfolge rechte Spalte under Bedienspalte: the places fixed on the left,
             // each with a box of the groups, in layout 1 eight with both panel rows; a group
             // that stands elsewhere swaps places (requested by the author, 12 Dec 2026).
             {
@@ -4665,8 +4665,14 @@ void TstApp::mainWindowSettingsTrxControl() {
                 const auto yOf = [&](const char* name) {
                     return findItem(page, QString::fromLatin1(name))->mapToScene(QPointF(0, 0)).y();
                 };
+                // Hauptfenster with Layout above Bedienspalte; Vollbild and Panel-Reihe 2 in
+                // Bedienspalte, before Datum und Uhrzeit (requested by the author, 17 Dec 2026).
                 QVERIFY(yOf("mainWindowHeading") < yOf("layoutBox"));
-                QVERIFY(yOf("layoutBox") < yOf("clockShownBox"));
+                QVERIFY(yOf("layoutBox") < yOf("sidebarHeading"));
+                QVERIFY(yOf("sidebarHeading") < yOf("meterInertiaBox"));
+                QVERIFY(yOf("meterInertiaBox") < yOf("fullScreenBox"));
+                QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
+                QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("clockShownBox"));
                 QVERIFY(yOf("clockShownBox") < yOf("clockZoneBox"));
                 QVERIFY(yOf("clockZoneBox") < yOf("sidebarOrder_1"));
                 // Datum und Uhrzeit: off by default, the time only to choose when on.
@@ -4691,10 +4697,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QTRY_VERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
                     QCOMPARE(store->property("sidebarOrder1").toString(), QString());
                 }
-                QVERIFY(yOf("sidebarOrder_8") < yOf("fullScreenBox"));
+                QVERIFY(yOf("sidebarOrder_8") < yOf("modeShownFlow"));
                 QVERIFY(findItem(page, QStringLiteral("sidebarOrder_9")) == nullptr);
-                QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
-                QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("modeShownFlow"));
                 // Memory-Receiver at the very bottom: 1 to 8, eight by default
                 // (requested by the author, 17 Dec 2026).
                 {

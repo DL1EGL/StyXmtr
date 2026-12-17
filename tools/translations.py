@@ -23,6 +23,7 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Reihenfolge rechte Spalte': ('Order of the right column', 'Orden de la columna derecha', 'Ordre de la colonne droite', 'Ordine della colonna destra', 'Ordem da coluna direita'),
     'Transkription': ('Transcription', 'Transcripción', 'Transcription', 'Trascrizione', 'Transcrição'),
     'Text': ('Text', 'Texto', 'Texte', 'Testo', 'Texto'),
     'Modell': ('Model', 'Modelo', 'Modèle', 'Modello', 'Modelo'),

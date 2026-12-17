@@ -613,6 +613,21 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
+                    Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
+                    // Arrangement of the areas. Further layouts are added as further
+                // entries.
+                HintRow {
+                    hint: qsTr("Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.")
+                    Label { text: qsTr("Layout"); color: Theme.dim }
+                    // Only the names; what each one does is in the manual and the hint.
+                    ComboBox {
+                        objectName: "layoutBox"
+                        Layout.preferredWidth: 200 // as wide as Pegelanzeigen
+                        model: ["Layout 1", "Layout 2"]
+                        currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
+                        onActivated: index => Theme.store.layout = index + 1
+                    }
+                }
                     // Right column: as before, or in groups with headers to fold.
                     Label { text: qsTr("Bedienspalte"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "sidebarHeading" }
                     Label { text: qsTr("Aufteilung"); color: Theme.dim }
@@ -673,19 +688,27 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.meterInertia)
                         onActivated: Theme.store.meterInertia = currentValue
                     }
-                    Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
-                    // Arrangement of the areas. Further layouts are added as further
-                // entries.
+                // Start in full screen, each layout its own. Only the start: F11
+                // switches for the running session and leaves the tick alone.
                 HintRow {
-                    hint: qsTr("Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.")
-                    Label { text: qsTr("Layout"); color: Theme.dim }
-                    // Only the names; what each one does is in the manual and the hint.
-                    ComboBox {
-                        objectName: "layoutBox"
-                        Layout.preferredWidth: 200 // as wide as Pegelanzeigen
-                        model: ["Layout 1", "Layout 2"]
-                        currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
-                        onActivated: index => Theme.store.layout = index + 1
+                    hint: qsTr("Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.")
+                    Label { text: qsTr("Vollbild"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "fullScreenBox"
+                        text: qsTr("StyXmtr startet mit Vollbild")
+                        checked: Theme.startFullScreen
+                        onToggled: Theme.setStartFullScreen(checked)
+                    }
+                }
+                // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).
+                HintRow {
+                    hint: qsTr("Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).")
+                    Label { text: qsTr("Panel-Reihe 2"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "panelRow2ExclusiveBox"
+                        text: qsTr("Nur ein Panel zugleich")
+                        checked: Theme.panelRow2Exclusive
+                        onToggled: Theme.setPanelRow2Exclusive(checked)
                     }
                 }
                 // Date and time as the group "Clock" in the right column, between Layout
@@ -726,7 +749,7 @@ ApplicationWindow {
                 HintRow {
                     objectName: "sidebarOrderRow"
                     hint: qsTr("Eine Gruppe pro Platz: Layout 1 hat acht (mit Panel-Reihen), Layout 2 sechs, mit Clock je einen mehr. Schon vergebene Gruppen werden getauscht. Gilt für Klassisch und Gruppen.")
-                    Label { text: qsTr("Reihenfolge"); color: Theme.dim }
+                    Label { text: qsTr("Reihenfolge rechte Spalte"); color: Theme.dim }
                     FontMetrics { id: orderMetrics }
                     Repeater {
                         id: orderRepeater
@@ -765,29 +788,6 @@ ApplicationWindow {
                                 }
                             }
                         }
-                    }
-                }
-                // Start in full screen, each layout its own. Only the start: F11
-                // switches for the running session and leaves the tick alone.
-                HintRow {
-                    hint: qsTr("Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.")
-                    Label { text: qsTr("Vollbild"); color: Theme.dim }
-                    CheckBox {
-                        objectName: "fullScreenBox"
-                        text: qsTr("StyXmtr startet mit Vollbild")
-                        checked: Theme.startFullScreen
-                        onToggled: Theme.setStartFullScreen(checked)
-                    }
-                }
-                // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).
-                HintRow {
-                    hint: qsTr("Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).")
-                    Label { text: qsTr("Panel-Reihe 2"); color: Theme.dim }
-                    CheckBox {
-                        objectName: "panelRow2ExclusiveBox"
-                        text: qsTr("Nur ein Panel zugleich")
-                        checked: Theme.panelRow2Exclusive
-                        onToggled: Theme.setPanelRow2Exclusive(checked)
                     }
                 }
                 // Which modes the Mode menu offers.
