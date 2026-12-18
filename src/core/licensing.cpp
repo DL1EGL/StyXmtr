@@ -1,6 +1,7 @@
 #include "core/licensing.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -58,6 +59,8 @@ std::string publicKey() {
     return QByteArray::fromHex("514ce182c6d10a5e794bbbd500863b40b380b5c15f1fde063e57b0bf839ae2c8").toStdString();
 }
 
+// The texts of InvalidKey are German and marked for lupdate (context "licensing");
+// the user interface translates them (Radio::installKey).
 Key parseKey(const std::string& textIn, const std::string& publicKey) {
     std::string compact;
     for (const char c : textIn) {
@@ -69,10 +72,13 @@ Key parseKey(const std::string& textIn, const std::string& publicKey) {
     std::transform(upperHead.begin(), upperHead.end(), upperHead.begin(),
                    [](unsigned char c) { return char(std::toupper(c)); });
     if (upperHead == kLogRunnerPrefix) {
-        throw InvalidKey("app", "Das ist ein LogRunner-Schlüssel. StyXmtr braucht einen eigenen, beginnend mit PT1-.");
+        throw InvalidKey(
+            "app",
+            QT_TRANSLATE_NOOP("licensing",
+                              "Das ist ein LogRunner-Schlüssel. StyXmtr braucht einen eigenen, beginnend mit PT1-."));
     }
     if (upperHead != kKeyPrefix) {
-        throw InvalidKey("format", "kein StyXmtr-Schlüssel");
+        throw InvalidKey("format", QT_TRANSLATE_NOOP("licensing", "Das ist kein StyXmtr-Schlüssel."));
     }
     const std::string body = compact.substr(kKeyPrefix.size());
     const std::size_t dot = body.find('.');
@@ -82,14 +88,14 @@ Key parseKey(const std::string& textIn, const std::string& publicKey) {
         const auto result = QByteArray::fromBase64Encoding(
             QByteArray::fromStdString(part), QByteArray::Base64UrlEncoding | QByteArray::AbortOnBase64DecodingErrors);
         if (!result) {
-            throw InvalidKey("format", "Schlüssel ist beschädigt");
+            throw InvalidKey("format", QT_TRANSLATE_NOOP("licensing", "Der Schlüssel ist beschädigt."));
         }
         return result.decoded.toStdString();
     };
     const std::string raw = decode(payloadPart);
     const std::string signature = decode(signaturePart);
     if (!ed25519::verify(publicKey, raw, signature)) {
-        throw InvalidKey("signature", "Unterschrift des Schlüssels ist ungültig");
+        throw InvalidKey("signature", QT_TRANSLATE_NOOP("licensing", "Die Unterschrift des Schlüssels ist ungültig."));
     }
     Value data;
     std::string app;
@@ -97,13 +103,14 @@ Key parseKey(const std::string& textIn, const std::string& publicKey) {
         data = wire::parseJson(raw);
         app = text(data.get("app"));
     } catch (const std::exception&) {
-        throw InvalidKey("content", "Schlüssel ist unvollständig");
+        throw InvalidKey("content", QT_TRANSLATE_NOOP("licensing", "Der Schlüssel ist unvollständig."));
     }
     // The application is in the signed part: the prefix can be swapped,
     // "app" cannot. Without "app" it is a version 1 LogRunner key or an early
     // StyXmtr key that has to be reissued.
     if (app != kAppId) {
-        throw InvalidKey("app", "Der Schlüssel gehört zu einer anderen Anwendung, nicht zu StyXmtr.");
+        throw InvalidKey("app", QT_TRANSLATE_NOOP(
+                                    "licensing", "Der Schlüssel gehört zu einer anderen Anwendung, nicht zu StyXmtr."));
     }
     try {
         Key key;
@@ -114,13 +121,13 @@ Key parseKey(const std::string& textIn, const std::string& publicKey) {
         key.holder = text(data.get("name"));
         key.issued = QDate::fromString(QString::fromStdString(text(data.get("iss"))), Qt::ISODate);
         if (key.id.empty() || key.callsign.empty() || !key.issued.isValid()) {
-            throw InvalidKey("content", "Schlüssel ist unvollständig");
+            throw InvalidKey("content", QT_TRANSLATE_NOOP("licensing", "Der Schlüssel ist unvollständig."));
         }
         return key;
     } catch (const InvalidKey&) {
         throw;
     } catch (const std::exception&) {
-        throw InvalidKey("content", "Schlüssel ist unvollständig");
+        throw InvalidKey("content", QT_TRANSLATE_NOOP("licensing", "Der Schlüssel ist unvollständig."));
     }
 }
 

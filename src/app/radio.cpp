@@ -13,6 +13,7 @@
 #include "device/backend.h"
 #include "device/usb_relay.h"
 
+#include <QCoreApplication>
 #include <QMetaObject>
 #include <QDir>
 #include <QFile>
@@ -291,18 +292,20 @@ void Radio::refreshRegistration() {
 }
 
 QString Radio::installKey(const QString& key) {
+    const std::string statePath = licensing::defaultStatePath();
     try {
-        licensing::installKey(licensing::defaultStatePath(), key.toStdString());
+        licensing::installKey(statePath, key.toStdString());
     } catch (const licensing::InvalidKey& error) {
-        return QString::fromStdString(error.what());
-    } catch (const std::exception& error) {
-        return QString::fromStdString(error.what());
+        // The German text from licensing.cpp, in the language of the user interface.
+        return QCoreApplication::translate("licensing", error.what());
+    } catch (const std::exception&) {
+        return tr("Der Schlüssel ließ sich nicht speichern (%1).").arg(QString::fromStdString(statePath));
     }
     refreshRegistration();
     if (!registration_.value(QStringLiteral("usable")).toBool()) {
         return registration_.value(QStringLiteral("problem")).toString() == QStringLiteral("callsign")
-                   ? QStringLiteral("Der Schlüssel gehört zu einem anderen Rufzeichen.")
-                   : QStringLiteral("Der Schlüssel gilt hier nicht.");
+                   ? tr("Der Schlüssel gehört zu einem anderen Rufzeichen.")
+                   : tr("Der Schlüssel gilt hier nicht.");
     }
     return {};
 }

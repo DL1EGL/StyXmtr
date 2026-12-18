@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Fehlermeldungen zum Schlüssel übersetzt
+
+- **Was**: Die Meldungen bei einem falschen Schlüssel (beschädigt, falsche Unterschrift, unvollständig, LogRunner-Schlüssel, andere Anwendung, anderes Rufzeichen, nicht speicherbar) erscheinen jetzt in der Sprache der Oberfläche. Die kurzen Texte sind ganze Sätze geworden („Der Schlüssel ist beschädigt.“ statt „Schlüssel ist beschädigt“). Nebenbei übersetzt: die beiden Meldungen der USB-Relais-Prüfung, die bisher nie in die Übersetzung kamen. Aussehen unverändert.
+- **Warum**: Wunsch des Nutzers: Die Meldungen kamen aus dem C++-Teil und standen auch in der englischen Oberfläche auf Deutsch.
+
 ## 18.12.2026: Rückmeldung nach „Übernehmen“ des Schlüssels
 
 - **Was**: Nach „Übernehmen“ steht unter dem Schlüsselfeld immer eine Zeile. Ein falscher Schlüssel bringt wie bisher den Grund in `warn`. Ein angenommener leert das Feld und meldet „Schlüssel angenommen. Registriert für <Rufzeichen> (<Name>).“ in `good`. Im Startfenster ersetzt derselbe Satz die Schlüsselzeile, und das Fenster bleibt offen, bis man „Weiter“ klickt. Neuer Text in fünf Übersetzungen, nur vorhandene Farben. DESIGN.md Seite Registrierung.

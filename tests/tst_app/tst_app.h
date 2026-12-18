@@ -456,6 +456,7 @@ private Q_SLOTS:
     void firstRunDefaults();
     void txSamplesAreCounted();
     void settingsMoveIntoTheFile();
+    void keyMessagesAreTranslated();
     void diagnosticsHideSecretsAndKeepTheEnd();
     void diagnosticsNameTheMachineAndTheLoad();
     void caretKeyTogglesPtt();

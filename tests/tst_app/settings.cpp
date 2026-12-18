@@ -1,6 +1,10 @@
 // tst_app: What is remembered between starts, data modes, settings file and updates.
 #include "tst_app.h"
 
+#include <QTranslator>
+
+#include "core/licensing.h"
+
 // The waterfall settings survive closing and opening (like LogRunner per Pluto), also
 // the fine steps; a rejected one is forgotten.
 void TstApp::scopeSettingsComeBack() {
@@ -1243,4 +1247,24 @@ void TstApp::firstRunDefaults() {
     for (const QString& key : keys.mid(1))
         QSettings().remove(key);
     QSettings().setValue(QStringLiteral("setup/first_run_defaults"), true);
+}
+
+// The messages after "Übernehmen" of a registration key come from C++ (licensing.cpp,
+// Radio::installKey) and reach the user translated: the contexts in the .qm files must
+// be the ones the program asks with.
+void TstApp::keyMessagesAreTranslated() {
+    QTranslator english;
+    QVERIFY(english.load(QStringLiteral(":/i18n/styxmtr_en.qm")));
+    QCOMPARE(english.translate("licensing", "Der Schlüssel ist beschädigt."), QStringLiteral("The key is damaged."));
+    QCOMPARE(english.translate("licensing", "Die Unterschrift des Schlüssels ist ungültig."),
+             QStringLiteral("The key’s signature is not valid."));
+    QCOMPARE(english.translate(styxmtr::app::Radio::staticMetaObject.className(), "Der Schlüssel gilt hier nicht."),
+             QStringLiteral("The key is not valid here."));
+    // A real wrong key: the German text from licensing.cpp is the source text.
+    try {
+        styxmtr::licensing::parseKey("PT1-kaputt.!!");
+        QFAIL("no exception");
+    } catch (const styxmtr::licensing::InvalidKey& error) {
+        QVERIFY2(!english.translate("licensing", error.what()).isEmpty(), error.what());
+    }
 }
