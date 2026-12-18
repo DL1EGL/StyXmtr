@@ -7,7 +7,8 @@
 // One receiver from top to bottom: the button "MR1" over the whole width (a click
 // switches the receiver on and off, a long press empties it), a line with
 // frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
-// left half of the detail view, only while it is on) and the row
+// left half of the detail view, only while it is on; ref. level and range of the
+// large band scope, its height a share of the window) and the row
 // "VFO > MR | speaker | MR > VFO". VFO > MR stores the VFO in the receiver and switches
 // it on; the speaker button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
@@ -38,8 +39,31 @@ ColumnLayout {
             held = -1
         sync()
     }
-    // Height of the small band scope of a receiver that is on.
-    readonly property real traceHeight: 90
+    // Ref. level and range of the large band scope (requested by the author, 18 Dec
+    // 2026; before always 0 and 60, the defaults of the detail view). Main.qml binds
+    // them to scope_ref and scope_range. Here they work on the receiver's own scale
+    // as in the detail view: the noise floor at level 16 of 160, ref. level raises it.
+    property real scopeRef: 0
+    property real scopeRange: 60
+    // The height the column may take in the visible page, without the groups above
+    // and below it in the same column (Main.qml); 0 = not known.
+    property real areaHeight: 0
+    // Height of the small band scope of a receiver that is on: every receiver shown
+    // gets the same share of areaHeight, the band scope takes what its buttons and
+    // lines leave of it (requested by the author, 18 Dec 2026; before a fixed 90).
+    // At least minTraceHeight; then the column scrolls with the page.
+    readonly property real minTraceHeight: 40
+    readonly property real receiverChrome: (oneRow ? 0 : buttonProbe.implicitHeight + 4) // MR1 on top
+                                           + labelProbe.implicitHeight + 4 // frequency line
+                                           + 4 // below the band scope
+                                           + buttonProbe.implicitHeight // button row
+                                           + 4 + 2 + 1 + 6 // line between the receivers
+    readonly property real traceHeight: {
+        if (areaHeight <= 0)
+            return 90
+        const free = areaHeight - headerHeight - 6 - shownCount * receiverChrome
+        return Math.max(minTraceHeight, Math.floor(free / shownCount))
+    }
     // Height of the header "Memory-Receiver", for placing the column (Main.qml).
     readonly property real headerHeight: receiversHeader.height
     // Per receiver {hz, mode, filter, filter_width, nr_mode, nr_level, on} or null.
@@ -302,9 +326,11 @@ ColumnLayout {
                     points: floorDb !== undefined && floorDb !== null ? (win.view.if_points || "") : ""
                     dbBase: win.view.db_base !== undefined ? win.view.db_base : -130
                     dbStep: win.view.db_step !== undefined ? win.view.db_step : 0.5
-                    // As in the detail view with its defaults (range 60, ref. level 0).
-                    bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - 60 * 16 / 144
-                    rangeDb: 60 * 160 / 144
+                    // Ref. level and range of the large band scope, mapped as in the
+                    // detail view: level = 16 + (dB - floor + ref) * 144 / range.
+                    bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - root.scopeRef
+                              - root.scopeRange * 16 / 144
+                    rangeDb: root.scopeRange * 160 / 144
                     smoothing: Theme.smoothing; colors: Theme.scopeColors
                     adaptRate: 0.06
                     autoLevels: Theme.store.waterfallLevels !== "fixed"
@@ -459,9 +485,14 @@ ColumnLayout {
         ToolTip.delay: 600
         ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
     }
-    // Only measures the height of a button, for the header.
+    // Only measure the height of a button (header, receiverChrome) and of a line.
     Button {
         id: buttonProbe
         visible: false
+    }
+    Label {
+        id: labelProbe
+        visible: false
+        text: "MR"
     }
 }

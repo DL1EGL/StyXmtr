@@ -1081,6 +1081,44 @@ void TstApp::mainWindowMemoryRxWindows() {
         look(column);
         QVERIFY(!ownBar);
     }
+    // Their band scopes follow ref. level and range of the large one, on their own
+    // scale as in the detail view (range in 144 of 160 levels).
+    {
+        QTRY_VERIFY_WITH_TIMEOUT(trace(0)->isVisible(), 3000);
+        const double floorBefore = trace(0)->property("bottomDb").toDouble() + 60.0 * 16.0 / 144.0;
+        radio.setScope(QStringLiteral("scope_range"), 80);
+        radio.setScope(QStringLiteral("scope_ref"), 5);
+        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 80.0 * 160.0 / 144.0, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            std::abs(trace(7)->property("bottomDb").toDouble() - (floorBefore - 5.0 - 80.0 * 16.0 / 144.0)) < 3.0,
+            3000);
+        radio.setScope(QStringLiteral("scope_range"), 60);
+        radio.setScope(QStringLiteral("scope_ref"), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0, 3000);
+    }
+    // Their height is a share of the window: all of the same height, taller in a
+    // taller window, never below minTraceHeight.
+    {
+        const double minimum = column->property("minTraceHeight").toDouble();
+        for (int i = 0; i < 8; ++i) {
+            QTRY_VERIFY_WITH_TIMEOUT(trace(i)->isVisible() && trace(i)->height() > 0.0, 3000);
+        }
+        const double before = trace(0)->height();
+        QVERIFY(before >= minimum);
+        for (int i = 1; i < 8; ++i) {
+            QCOMPARE(trace(i)->height(), before);
+        }
+        const int heightBefore = window->height();
+        window->setHeight(heightBefore + 900);
+        QTRY_VERIFY_WITH_TIMEOUT(trace(0)->height() > before + 50.0, 3000);
+        QCOMPARE(trace(7)->height(), trace(0)->height());
+        // Tall enough: the receivers fit the page, which does not scroll for them.
+        QQuickItem* bar = findItem(window->contentItem(), QStringLiteral("verticalBar"));
+        const double bottom = column->mapToScene(QPointF(0, column->height())).y();
+        QVERIFY2(bottom <= bar->mapToScene(QPointF(0, bar->height())).y() + 1.0, qPrintable(QString::number(bottom)));
+        window->setHeight(heightBefore);
+        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->height(), before, 3000);
+    }
     // Emptied again for the next tests.
     for (int i = 0; i < 8; ++i) {
         QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, i)));
@@ -1351,7 +1389,13 @@ void TstApp::mainWindowMemoryRxToggle() {
         QVERIFY(top && inRow);
         QVERIFY(top->isVisible());
         QVERIFY(!inRow->isVisible());
+        // Back to eight, the band scopes take their share again: wait for the layout.
+        QQuickItem* firstTrace = findItem(first, QStringLiteral("memoryRxTrace"));
+        QVERIFY(firstTrace);
+        QTRY_COMPARE_WITH_TIMEOUT(firstTrace->height(), column->property("traceHeight").toDouble(), 2000);
+        QTest::qWait(50);
         const qreal stackedHeight = first->height();
+        const qreal stackedTrace = firstTrace->height();
         store->setProperty("memoryRxLayout", QStringLiteral("row"));
         QTRY_VERIFY_WITH_TIMEOUT(inRow->isVisible(), 2000);
         QVERIFY(!top->isVisible());
@@ -1373,7 +1417,10 @@ void TstApp::mainWindowMemoryRxToggle() {
         QVERIFY2(std::abs(inRow->width() * 4 - store1->width() * 3) <= 4, widths.constData());
         QVERIFY2(std::abs(af->width() * 3 - inRow->width() * 2) <= 4, widths.constData());
         QCOMPARE(x(recall) + recall->width() - x(inRow), first->width());
-        QTRY_VERIFY_WITH_TIMEOUT(first->height() < stackedHeight - 20, 2000);
+        // One line less: the receiver keeps its share of the window and the band scope
+        // takes the line, or, with the band scope at its minimum, the receiver is lower.
+        QTRY_VERIFY_WITH_TIMEOUT(first->height() < stackedHeight - 20 || firstTrace->height() > stackedTrace + 20,
+                                 2000);
         store->setProperty("memoryRxLayout", QStringLiteral("stacked"));
         QTRY_VERIFY_WITH_TIMEOUT(top->isVisible(), 2000);
         QTRY_COMPARE_WITH_TIMEOUT(first->height(), stackedHeight, 2000);

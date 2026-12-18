@@ -1820,11 +1820,31 @@ ApplicationWindow {
             id: memoryRxSlot
             objectName: "sidebarGroup_memoryRx"
             implicitHeight: memoryRxColumn.implicitHeight
+            // What the receivers may take of the visible page: its height, less the top
+            // of the column, the groups above and below the receivers in the same
+            // column and the column's bottom margin (8). The groups are counted one by
+            // one, not as the column's height, which holds the receivers themselves.
+            readonly property real areaHeight: {
+                const place = parent
+                const column = place ? place.parent : null
+                if (!column)
+                    return 0
+                let top = 0
+                for (let item = column; item && item !== page; item = item.parent)
+                    top += item.y
+                let others = 0
+                for (const child of column.children) {
+                    if (child !== place && child.visible)
+                        others += child.height + child.Layout.topMargin
+                }
+                return lower.availableHeight - top - place.Layout.topMargin - others - 8
+            }
             Component.onCompleted: {
                 memoryRxColumn.parent = memoryRxSlot
                 memoryRxColumn.x = 0
                 memoryRxColumn.y = 0
                 memoryRxColumn.width = Qt.binding(() => memoryRxSlot.width)
+                memoryRxColumn.areaHeight = Qt.binding(() => memoryRxSlot.areaHeight)
             }
             // The Loader lets go of its item before destroying it later: take the
             // receivers back at once, so they never hang outside the window.
@@ -1863,6 +1883,9 @@ ApplicationWindow {
         MemoryRxColumn {
             id: memoryRxColumn
             radio: window.radio
+            // Their band scopes follow ref. level and range of the large one.
+            scopeRef: window.scopeValue("scope_ref", 0)
+            scopeRange: window.scopeValue("scope_range", 60)
             shown: window.memoryRxSide === "left" ? leftColumn.visible
                  : window.memoryRxSide === "right" ? uiState.sidebar : false
             onShowWanted: {

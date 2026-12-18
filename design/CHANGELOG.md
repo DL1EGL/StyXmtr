@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Memory-Receiver: Pegel vom großen Bandscope, Höhe nach dem Fenster
+
+- **Was**: Das kleine Bandscope jedes Memory-Receivers nimmt Ref.-Pegel und Umfang vom großen Bandscope (`scope_ref`, `scope_range`) statt fest 0 und 60 dB, abgebildet wie in der Detailansicht. Farben, Glättung und Levels kamen schon von dort. Die Höhe ist nicht mehr fest 90: Jeder angezeigte Receiver bekommt den gleichen Anteil der sichtbaren Höhe der Spalte (ohne die Gruppen darüber und darunter), das Bandscope nimmt, was Tasten, Zeile und Linie übrig lassen, mindestens 40; dann rollt die Spalte mit der Seite. In „Eine Tastenreihe“ gewinnt das Bandscope die eingesparte Tastenzeile. Keine neuen Tokens. DESIGN.md K24, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: Die Memory-Receiver sollen dem großen Bandscope bei Ref.-Pegel, Umfang und den Bandscope-Einstellungen folgen, und ihre Höhe soll sich anteilig an die Fensterhöhe anpassen.
+
 ## 18.12.2026: Eingeschaltete Tasten nur noch mit blauem Rahmen
 
 - **Was**: AF Mute, Mic Mute, VOX, Roger beep, Auto notch und die Squelch-Auswahl zeigen „an“ nicht mehr mit gefüllter Fläche `buttonOn` und weißer Schrift, sondern wie VFO A mit dem blauen Rahmen (`checked` + `highlighted`, Fläche `btn_checked_highlighted_fill`, Rahmen `highlightedOutline`). Die Squelch-Auswahl ist eine ComboBox ohne eigenes `highlighted`; ein `Binding` setzt es an ihrem ButtonPanel, sie zeigt dann Verlauf `btn_highlighted_*` mit blauem Rahmen. Einzige Ausnahme bleibt die PTT (K4). `buttonOn` ist damit ungenutzt (Reserve). SgToggleButton und Galerie angepasst; die Galeriebilder sind noch die alten. DESIGN.md 3.1, K3, R4; APPLY.md.
