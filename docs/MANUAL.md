@@ -1863,9 +1863,11 @@ even over a slow link. If the Pluto is connected, StyXmtr reconnects briefly
 after a change, never in the middle of a transmission. If the link to the Pluto
 cannot keep up with the chosen rate, the status bar shows how much of it
 arrives. The audio then drops out and the beacon does not lock. In that case
-choose a lower rate. In our tests a Pluto with a USB network adapter managed
-only up to 1.344 MS/s, because the transmit stream always runs alongside
-reception.
+choose a lower rate. In our tests a Pluto with an older USB network adapter on
+a 100 Mbit port managed only up to 1.344 MS/s. With a gigabit adapter on a
+gigabit port, both directions arrived almost in full at 2.304 MS/s; at
+3.072 MS/s only about 85 % of the transmit stream got through. If the transmit
+stream breaks off briefly, a larger transmit buffer helped us (see below).
 
 StyXmtr measures the transmit stream the same way. If too few transmit samples
 reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The

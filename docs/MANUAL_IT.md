@@ -1907,9 +1907,12 @@ collegato, StyXmtr si ricollega brevemente dopo una modifica, mai nel mezzo di
 una trasmissione. Se il collegamento con il Pluto non regge la frequenza scelta,
 la barra in basso mostra quanto arriva davvero. L'audio allora si interrompe e
 il faro non si aggancia. In tal caso scelga una frequenza più bassa. Nelle
-nostre prove un Pluto con adattatore di rete USB ha retto solo fino a 1,344
-MS/s, perché accanto alla ricezione è sempre attivo anche il flusso di
-trasmissione.
+nostre prove un Pluto con un vecchio adattatore di rete USB su una porta da
+100 Mbit ha retto solo fino a 1,344 MS/s. Con un adattatore gigabit su una porta
+gigabit, a 2,304 MS/s entrambe le direzioni sono arrivate quasi per intero; a
+3,072 MS/s passava solo circa l'85 % del flusso di trasmissione. Se il flusso di
+trasmissione si interrompe per un attimo, a noi ha aiutato un buffer di
+trasmissione più grande (vedi più sotto).
 
 StyXmtr misura allo stesso modo il flusso di trasmissione. Se al Pluto
 arrivano troppo pochi campioni di trasmissione, la barra di stato mostra

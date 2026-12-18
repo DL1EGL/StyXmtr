@@ -1980,8 +1980,11 @@ brièvement après une modification, jamais au milieu d'une émission. Si la
 liaison vers le Pluto ne suit pas la fréquence choisie, la barre du bas indique
 ce qui arrive réellement. Le son se coupe alors et la balise ne s'accroche pas.
 Dans ce cas, choisissez une fréquence plus basse. Lors de nos essais, un Pluto
-avec adaptateur réseau USB n'a tenu que jusqu'à 1,344 MS/s, car le flux
-d'émission tourne toujours en plus de la réception.
+avec un ancien adaptateur réseau USB sur un port 100 Mbit n'a tenu que jusqu'à
+1,344 MS/s. Avec un adaptateur gigabit sur un port gigabit, les deux sens sont
+arrivés presque en entier à 2,304 MS/s ; à 3,072 MS/s, seuls 85 % environ du
+flux d'émission passaient. Si le flux d'émission s'interrompt brièvement, un
+tampon d'émission plus grand nous a aidés (voir plus bas).
 
 StyXmtr mesure le flux d'émission de la même manière. Si trop peu
 d'échantillons d'émission arrivent au Pluto, la barre d'état affiche

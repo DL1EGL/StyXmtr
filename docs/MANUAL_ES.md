@@ -1913,8 +1913,11 @@ conectado, StyXmtr se reconecta brevemente tras un cambio, nunca en mitad de una
 transmisión. Si la conexión con el Pluto no da abasto con la frecuencia elegida,
 la barra inferior muestra cuánto llega. El audio se corta entonces y la baliza
 no se engancha. En ese caso elija una frecuencia menor. En nuestras pruebas, un
-Pluto con adaptador de red USB solo llegó hasta 1,344 MS/s, porque junto a la
-recepción siempre corre también el flujo de transmisión.
+Pluto con un adaptador de red USB antiguo en un puerto de 100 Mbit solo llegó
+hasta 1,344 MS/s. Con un adaptador gigabit en un puerto gigabit, a 2,304 MS/s
+llegaron casi por completo los dos sentidos; a 3,072 MS/s solo pasó un 85 %
+aproximado del flujo de transmisión. Si el flujo de transmisión se corta un
+momento, a nosotros nos ayudó un búfer de transmisión mayor (ver más abajo).
 
 StyXmtr mide el flujo de transmisión del mismo modo. Si al Pluto llegan muy
 pocas muestras de transmisión, la barra de estado muestra *Transmisión: el

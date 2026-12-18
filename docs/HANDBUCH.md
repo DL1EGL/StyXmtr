@@ -1913,8 +1913,11 @@ Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie mitten in
 einer Sendung. Schafft die Verbindung zum Pluto die gewählte Rate nicht, zeigt
 die Fußzeile, wie viel davon ankommt. Dann setzt der Ton aus, und die Bake
 rastet nicht ein. Wählen Sie in diesem Fall eine kleinere Rate. Ein Pluto mit
-USB-Netzwerkadapter schaffte bei uns nur bis 1,344 MS/s, denn neben dem Empfang
-läuft immer auch der Sendestrom.
+einem älteren USB-Netzwerkadapter am 100-Mbit-Anschluss schaffte bei uns nur bis
+1,344 MS/s. Mit einem Gigabit-Adapter am Gigabit-Anschluss kamen bei 2,304 MS/s
+beide Richtungen fast vollständig an, bei 3,072 MS/s nur noch rund 85 % des
+Sendestroms. Reißt der Sendestrom kurz ab, half bei uns ein größerer
+Sendepuffer (siehe unten).
 
 Den Sendestrom misst StyXmtr genauso. Kommen beim Pluto zu wenige Sendewerte
 an, steht in der Fußzeile *Senden: Pluto bekommt nur …*. Das Sendesignal reißt

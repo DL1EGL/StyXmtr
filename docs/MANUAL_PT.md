@@ -1875,8 +1875,11 @@ uma ligação lenta. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se
 brevemente após uma alteração, nunca a meio de uma emissão. Se a ligação ao
 Pluto não aguentar a taxa escolhida, a barra inferior mostra quanto chega de
 facto. O áudio falha então e o farol não sincroniza. Nesse caso escolha uma taxa
-mais baixa. Nos nossos testes, um Pluto com adaptador de rede USB só aguentou
-até 1,344 MS/s, porque além da receção corre sempre também o fluxo de emissão.
+mais baixa. Nos nossos testes, um Pluto com um adaptador de rede USB antigo numa porta de
+100 Mbit só aguentou até 1,344 MS/s. Com um adaptador gigabit numa porta
+gigabit, a 2,304 MS/s os dois sentidos chegaram quase por inteiro; a 3,072 MS/s
+só passavam cerca de 85 % do fluxo de emissão. Se o fluxo de emissão falhar por
+um instante, a nós ajudou um buffer de transmissão maior (ver mais abaixo).
 
 O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
 demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
