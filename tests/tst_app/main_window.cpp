@@ -673,7 +673,7 @@ void TstApp::mainWindowBandAndModeSideBySide() {
 // Area buttons in two panel rows under their headings (row 1 the displays, row 2
 // the controls), each alphabetical, from left to right and then downwards.
 // The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
-// (four by default) side by side, each one group of the columns as chosen under
+// (five by default: Empfang, –, Transmit, –, Audio) side by side, each one group of the columns as chosen under
 // Settings > User or a single memory receiver; the same group in several columns,
 // not the group of the memory receivers; loaded only while open.
 void TstApp::mainWindowUserArea() {
@@ -687,10 +687,10 @@ void TstApp::mainWindowUserArea() {
     QVERIFY(store);
     QCOMPARE(theme->property("layout").toInt(), 1);
     QCOMPARE(store->property("userColumns1").toString(), QString());
-    QCOMPARE(theme->property("userColumnCount").toInt(), 4);
-    QCOMPARE(theme->property("userColumns").toStringList(),
-             (QStringList{QStringLiteral("instruments"), QStringLiteral("vfo"), QStringLiteral("receive"),
-                          QStringLiteral("transmit"), QString()}));
+    QCOMPARE(theme->property("userColumnCount").toInt(), 5);
+    const QStringList defaults{QStringLiteral("receive"), QString(), QStringLiteral("transmit"), QString(),
+                               QStringLiteral("audio")};
+    QCOMPARE(theme->property("userColumns").toStringList(), defaults);
     QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx")));
     // Single receivers instead, as many as Darstellung shows.
     QCOMPARE(store->property("memoryReceivers").toInt(), 8);
@@ -723,15 +723,18 @@ void TstApp::mainWindowUserArea() {
         QQuickItem* loader = column(i);
         return loader ? loader->property("item").value<QQuickItem*>() : nullptr;
     };
-    const QStringList defaults{QStringLiteral("instruments"), QStringLiteral("vfo"), QStringLiteral("receive"),
-                               QStringLiteral("transmit")};
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
+        if (defaults[i].isEmpty()) {
+            QTRY_VERIFY(column(i) != nullptr);
+            QVERIFY(group(i) == nullptr);
+            continue;
+        }
         QTRY_VERIFY(group(i) != nullptr);
         QCOMPARE(group(i)->objectName(), QStringLiteral("sidebarGroup_") + defaults[i]);
     }
-    // Four of equal width side by side, left to right.
+    // Five of equal width side by side, left to right.
     QTRY_VERIFY(column(0)->width() > 50.0);
-    for (int i = 1; i < 4; ++i) {
+    for (int i = 1; i < 5; ++i) {
         QVERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
         QVERIFY(column(i)->mapToScene(QPointF(0, 0)).x() > column(i - 1)->mapToScene(QPointF(0, 0)).x());
     }
@@ -744,12 +747,12 @@ void TstApp::mainWindowUserArea() {
     put(2, "vfo");
     put(3, "");
     put(0, "memoryRx");
-    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("instruments,vfo,vfo,,"));
+    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("receive,vfo,vfo,,audio"));
     QTRY_VERIFY(group(2) && group(2)->objectName() == QLatin1String("sidebarGroup_vfo"));
     QCOMPARE(group(1)->objectName(), QStringLiteral("sidebarGroup_vfo"));
     QTRY_VERIFY(group(3) == nullptr);
     QTRY_VERIFY(column(3) && column(3)->width() > 50.0); // the empty column keeps its share
-    // Settings > User: four boxes, the stored choice shown.
+    // Settings > User: five boxes, the stored choice shown.
     {
         auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
         QVERIFY(dialog);
@@ -758,7 +761,6 @@ void TstApp::mainWindowUserArea() {
         QTRY_COMPARE(box->property("currentValue").toString(), QStringLiteral("vfo"));
         QCOMPARE(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_4"))->property("currentText").toString(),
                  QStringLiteral("–"));
-        QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")));
         // The receivers by name, as many as shown (4 here).
         const QVariantList choices = box->property("model").toList();
         QStringList names;
@@ -770,7 +772,12 @@ void TstApp::mainWindowUserArea() {
         // Anzahl der Spalten: 1 to 5, the boxes and the area follow.
         QQuickItem* count = findItem(dialog->contentItem(), QStringLiteral("userColumnCountBox"));
         QVERIFY(count);
-        QCOMPARE(count->property("currentText").toString(), QStringLiteral("4"));
+        QCOMPARE(count->property("currentText").toString(), QStringLiteral("5"));
+        QVERIFY(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")) != nullptr);
+        QVERIFY(QMetaObject::invokeMethod(count, "activated", Q_ARG(int, 3)));
+        QTRY_COMPARE(store->property("userColumnCount1").toInt(), 4);
+        QTRY_VERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")));
+        QTRY_VERIFY(column(4) == nullptr);
         QVERIFY(QMetaObject::invokeMethod(count, "activated", Q_ARG(int, 4)));
         QTRY_COMPARE(store->property("userColumnCount1").toInt(), 5);
         QTRY_VERIFY(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")) != nullptr);
@@ -809,7 +816,7 @@ void TstApp::mainWindowUserArea() {
         QTRY_COMPARE(rxColumn->property("extraViews").toInt(), 0);
     }
     QVERIFY(store->setProperty("memoryReceivers", 8));
-    QVERIFY(store->setProperty("userColumnCount1", 4));
+    QVERIFY(store->setProperty("userColumnCount1", 5));
     store->setProperty("userColumns1", QString());
     QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
     QTRY_VERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
@@ -891,7 +898,7 @@ void TstApp::mainWindowNamedLayouts() {
     QVERIFY(
         QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("vfo"))));
     QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(),
-                 QStringLiteral("vfo,vfo,receive,transmit,"));
+                 QStringLiteral("vfo,,transmit,,audio"));
     // Back to the base form: its values again, locked again.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
     QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
