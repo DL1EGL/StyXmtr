@@ -30,7 +30,7 @@ Collect for it:
 | The target has … | take from DESIGN.md |
 |---|---|
 | an ordinary button | K1 |
-| a button that shows a device state | K3 (buttonOn, white text) |
+| a button that shows a device state | K3 (blue frame like a selected button) |
 | a button for one of several fixed choices | K2 (highlighted, cannot be deselected) |
 | a transmit or danger button | K4 (only for actual transmitting) |
 | navigation between sections | K5 section button |
@@ -63,7 +63,7 @@ Whatever has no counterpart (a table, for example; StyXmtr has no data table) yo
 - [ ] Window background `#1a1a20` / `#ffffff`, status bar 26 high in `#121217` / `#d4d4dc`.
 - [ ] Button 24 high, radius 2, gradient `#44444f` → `#383841` (dark), border `#131317`.
 - [ ] Selected button `#393b49` with border `#6388dd` (dark).
-- [ ] Device state "on" = `buttonOn`, white text; PTT while transmitting in solid `tx`.
+- [ ] Device state "on" = blue frame like a selected button (`#393b49`, border `#6388dd`); PTT while transmitting in solid `tx`.
 - [ ] Labels `dim`, values `text`, base font 12 px.
 - [ ] Meter with a 1 px gap, off 25 %, peak 20 s.
 - [ ] Spectrum `#060a1a`, trace `#78d2eb`, fill 70 % → 22 %; waterfall with 161 steps, newest line at the top.

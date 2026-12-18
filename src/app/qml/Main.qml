@@ -1346,7 +1346,7 @@ ApplicationWindow {
                     onActivated: function (index) { window.radio.setRx("nr_mode", keys[index]) }
                 }
                 // Below Filter the Auto-Notch as a button, AGC next to it. Not a
-                // toggle button: the colour shows the state.
+                // toggle button: the blue frame shows the state.
                 Button {
                     id: autoNotchButton
                     objectName: "autoNotchButton"
@@ -1358,8 +1358,9 @@ ApplicationWindow {
                     // Spacing comes from rowSpacing
                     text: "Auto notch"
                     enabled: window.radio.connected && window.radio.rx.auto_notch !== undefined
-                    palette.button: on ? Theme.buttonOn : Theme.button
-                    palette.buttonText: on ? "white" : Theme.text
+                    // On: the blue frame of a selected button (K3), not checkable.
+                    checked: on
+                    highlighted: on
                     onClicked: window.radio.setRx("auto_notch", !on)
                 }
                 ComboBox {
@@ -1383,7 +1384,7 @@ ApplicationWindow {
             // Squelch below Auto-Notch and AGC: the selection
             // SQL-Aus/SQL-Pegel/SQL-Pegel&Voice (off/level/level & voice) as wide
             // as VFO A (Voice only works together with the level), the threshold to
-            // its right without a label. The colour shows whether it is
+            // its right without a label. The blue frame shows whether it is
             // on. The threshold applies in both kinds (dsp/channel.cpp: level AND
             // speech); with Voice, 0 % means: only the speech detection decides.
             // No "Squelch" label: the values say "SQL-".
@@ -1418,8 +1419,13 @@ ApplicationWindow {
                     }
                     currentIndex: !on ? 0 : Math.max(0, modes.indexOf(window.rxValue("squelch_mode", "level"))) + 1
                     enabled: window.radio.connected && window.radio.rx.squelch_on !== undefined
-                    palette.button: on ? Theme.buttonOn : Theme.button
-                    palette.buttonText: on ? "white" : Theme.text
+                    // On: the blue frame (K3). Fusion's ComboBox knows no highlighted of
+                    // its own, its ButtonPanel takes it from the focus; here also from on.
+                    Binding {
+                        target: squelchChoice.background
+                        property: "highlighted"
+                        value: squelchChoice.on || squelchChoice.visualFocus
+                    }
                     onActivated: function (index) {
                         if (index === 0) {
                             window.radio.setRx("squelch_on", false)
@@ -1567,13 +1573,13 @@ ApplicationWindow {
                 readonly property bool muted: !dataMode && !!window.rxValue("af_mute", false)
                 Layout.fillWidth: true
                 text: "AF Mute"
-                // Not a toggle button: the colour shows the actual state.
+                // Not a toggle button: the blue frame shows the actual state.
                 enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
                 ToolTip.visible: hovered && dataMode
                 ToolTip.delay: 300
                 ToolTip.text: qsTr("Datenmodi: AF Mute wirkungslos")
-                palette.button: muted ? Theme.buttonOn : Theme.button
-                palette.buttonText: muted ? "white" : Theme.text
+                checked: muted
+                highlighted: muted
                 onClicked: window.radio.setRx("af_mute", !muted)
             }
             // Mic-Mute: microphone or TX audio muted.
@@ -1584,9 +1590,9 @@ ApplicationWindow {
                 readonly property bool muted: !!tx && tx.micMuted
                 Layout.fillWidth: true
                 text: "Mic Mute"
-                // Not a toggle button: the colour shows the actual state.
-                palette.button: muted ? Theme.buttonOn : Theme.button
-                palette.buttonText: muted ? "white" : Theme.text
+                // Not a toggle button: the blue frame shows the actual state.
+                checked: muted
+                highlighted: muted
                 onClicked: tx.micMuted = !muted
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
@@ -1658,10 +1664,10 @@ ApplicationWindow {
                 readonly property bool on: !!tx && tx.vox
                 Layout.fillWidth: true
                 text: "VOX"
-                // Not a toggle button: the colour shows the actual state.
+                // Not a toggle button: the blue frame shows the actual state.
                 enabled: !!tx && tx.available
-                palette.button: on ? Theme.buttonOn : Theme.button
-                palette.buttonText: on ? "white" : Theme.text
+                checked: on
+                highlighted: on
                 onClicked: tx.vox = !on
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
@@ -1680,11 +1686,11 @@ ApplicationWindow {
                 onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
                 Layout.fillWidth: true
                 text: "Roger beep"
-                // Not a toggle button: the colour shows the actual state.
+                // Not a toggle button: the blue frame shows the actual state.
                 // Disabled with VOX: then there is no Roger-Peep.
                 enabled: !!tx && tx.available && peep !== undefined && !tx.vox
-                palette.button: on ? Theme.buttonOn : Theme.button
-                palette.buttonText: on ? "white" : Theme.text
+                checked: on
+                highlighted: on
                 onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
                 ToolTip.visible: hovered
                 ToolTip.delay: 600

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Eingeschaltete Tasten nur noch mit blauem Rahmen
+
+- **Was**: AF Mute, Mic Mute, VOX, Roger beep, Auto notch und die Squelch-Auswahl zeigen „an“ nicht mehr mit gefüllter Fläche `buttonOn` und weißer Schrift, sondern wie VFO A mit dem blauen Rahmen (`checked` + `highlighted`, Fläche `btn_checked_highlighted_fill`, Rahmen `highlightedOutline`). Die Squelch-Auswahl ist eine ComboBox ohne eigenes `highlighted`; ein `Binding` setzt es an ihrem ButtonPanel, sie zeigt dann Verlauf `btn_highlighted_*` mit blauem Rahmen. Einzige Ausnahme bleibt die PTT (K4). `buttonOn` ist damit ungenutzt (Reserve). SgToggleButton und Galerie angepasst; die Galeriebilder sind noch die alten. DESIGN.md 3.1, K3, R4; APPLY.md.
+- **Warum**: Wunsch des Nutzers: Alle anderen aktiven Tasten hatten nur einen blauen Rahmen, die sechs fielen aus der Reihe. Die ganze Oberfläche soll einheitlich den Rahmen zeigen, die PTT bleibt wie sie ist.
+
 ## 18.12.2026: Detail: Ref.-Pegel vor Umfang
 
 - **Was**: Unter beiden Hälften der Detailansicht (VFO und NF) steht „Ref.-Pegel“ jetzt vor „Umfang“, in derselben Reihenfolge wie über dem großen Bandscope. Breiten und Bereiche der Regler bleiben, keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.

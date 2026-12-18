@@ -33,7 +33,7 @@ THEME = [
     ("field", "#24242c", "#ffffff", "Eingabefelder, palette.base, Kasten von CtlCheck", "Theme.qml:71"),
     ("shadow", "#121217", "#d4d4dc", "Statuszeile, palette.dark", "Theme.qml:72"),
     ("button", "#2c2c36", "#ececf1", "palette.button (Basis fuer Fusion-Knoepfe)", "Theme.qml:73"),
-    ("buttonOn", "#5b8cff", "#2f6fed", "palette.button eingeschalteter Umschalttasten", "Theme.qml:74"),
+    ("buttonOn", "#5b8cff", "#2f6fed", "ungenutzt (Reserve); bis 18.12.2026 Fläche eingeschalteter Umschalttasten", "Theme.qml:74"),
     ("border", "#34343f", "#dcdce3", "Trennlinien 1 px, Popup-Rand, palette.mid", "Theme.qml:75"),
     ("light", "#3c3c48", "#ffffff", "palette.light", "Theme.qml:76"),
     ("text", "#e8e8f0", "#1c1c22", "Text, Werte, palette.text/windowText/buttonText", "Theme.qml:77"),
@@ -54,7 +54,7 @@ THEME = [
     ("popup", "#24242c", "#ffffff", "Grund von Popups (Startfenster, Bakentext)", "Theme.qml:93"),
     ("highlight", "#5b8cff", "#2f6fed", "palette.highlight (Auswahl, highlighted)", "Theme.qml:94"),
     ("highlightText", "#ffffff", "#ffffff", "palette.highlightedText", "Theme.qml:95"),
-    ("textOnColor", "#ffffff", "#ffffff", "Text auf buttonOn/tx/bad ('white' in QML)", "Main.qml:1520,1766,1878"),
+    ("textOnColor", "#ffffff", "#ffffff", "Text auf tx/bad ('white' in QML)", "Main.qml:1766,1878"),
     ("frequencyZero", "#555555", "#555555", "Frequenzziffern bei 0 Hz ('#555')", "FrequencyDisplay.qml:35"),
 ]
 

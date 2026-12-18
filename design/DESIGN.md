@@ -81,7 +81,7 @@ Theme.qml:68-95. Default dark. Two values are literals in the code and are inclu
 | field | `#24242c` | `#ffffff` | input fields, palette.base, box of CtlCheck. Dark has a tone of its own (= pane) so that fields stand out from the window; plots have the background `window` |
 | shadow | `#121217` | `#d4d4dc` | status bar, palette.dark |
 | button | `#2c2c36` | `#ececf1` | button color, palette.button |
-| buttonOn | `#5b8cff` | `#2f6fed` | toggle button switched on |
+| buttonOn | `#5b8cff` | `#2f6fed` | unused (reserve); until 18 Dec 2026 the face of a switched-on toggle button (K3) |
 | border | `#34343f` | `#dcdce3` | separators 1 px, popup frame, palette.mid |
 | light | `#3c3c48` | `#ffffff` | palette.light |
 | text | `#e8e8f0` | `#1c1c22` | values, headings, palette.text/windowText/buttonText |
@@ -102,7 +102,7 @@ Theme.qml:68-95. Default dark. Two values are literals in the code and are inclu
 | popup | `#24242c` | `#ffffff` | dialogs and popups |
 | highlight | `#5b8cff` | `#2f6fed` | palette.highlight (Fusion selection, selected buttons) |
 | highlightText | `#ffffff` | `#ffffff` | palette.highlightedText |
-| textOnColor | `#ffffff` | `#ffffff` | text on buttonOn, tx and bad (`"white"`, Main.qml:1520, 1766, 1878) |
+| textOnColor | `#ffffff` | `#ffffff` | text on tx and bad (`"white"`, Main.qml:1766, 1878) |
 | frequencyZero | `#555555` | `#555555` | frequency digits at 0 Hz (`"#555"`, FrequencyDisplay.qml:35) |
 
 The colors go back to LogRunner (comment Theme.qml:64-67): surface, surface-alt, text, text-muted, border, accent, success, warn, danger. Whatever LogRunner does not know is mixed from these.
@@ -549,18 +549,17 @@ GridLayout { columns: 2; columnSpacing: 6
 
 ### K3 Toggle button (device state)
 
-In the code: `Button` with its `palette` set (Main.qml:1519-1744). For states the device reports: AF Mute, Mic Mute, VOX, Roger beep, Auto notch. Not `checkable`; the color follows the reported value.
+In the code: `Button` with `checked: on; highlighted: on` (Main.qml). For states the device reports: AF Mute, Mic Mute, VOX, Roger beep, Auto notch, and the squelch selection (a ComboBox, see below). Not `checkable`; the frame follows the reported value.
 
-| State | palette.button | palette.buttonText |
-|---|---|---|
-| off | `button` | `text` |
-| on | `buttonOn` | `textOnColor` |
+| State | Appearance |
+|---|---|
+| off | as K1 normal |
+| on | as K1 "selected": solid `btn_checked_highlighted_fill`, frame `highlightedOutline` (the blue frame), text `text` |
 
-Fusion computes a gradient from `buttonOn` again (lightened, desaturated). Without Fusion: the formula from 3.3 with `button = buttonOn`, or flat `buttonOn` with white text.
+Since 18 Dec 2026 every switched-on button in the whole interface shows only the blue frame, like VFO A (requested by the author; before, these six had the solid face `buttonOn` with white text). The only exception is the PTT (K4). The squelch selection „SQL-Off / SQL-Level / SQL-Level&Voice“ is a Fusion ComboBox: it has no `highlighted` of its own, so a `Binding` sets `highlighted` of its ButtonPanel to `on || visualFocus`; while on it shows K1 "highlighted, not selected" (gradient `btn_highlighted_top` → `_bottom`, frame `highlightedOutline`).
 
 ```qml
-Button { text: "VOX"; palette.button: on ? Theme.buttonOn : Theme.button
-         palette.buttonText: on ? "white" : Theme.text; onClicked: radio.setVox(!on) }
+Button { text: "VOX"; checked: on; highlighted: on; onClicked: radio.setVox(!on) }
 ```
 
 ### K4 PTT
@@ -1085,7 +1084,7 @@ Every rule can be checked against the code. The `R` numbers serve as references 
 | R1 | Every color in QML comes from `Theme` or is a token in `tokens.json`. New literals only with a new token. | `python -I design/check_tokens.py` |
 | R2 | The values in `qml/Theme.qml` equal `color.theme` in `tokens.json`. | `check_tokens.py` |
 | R3 | No style sheet and no `background:` of our own on buttons, fields, sliders. States only through `palette`, `checked`, `highlighted`. | review; exception: the PTT underlay (K4) |
-| R4 | "On" (device state) = `buttonOn` + white text, not `checkable`. "Selected" = `highlighted: checked`. Do not mix them. | review |
+| R4 | "On" (device state) = `checked: on; highlighted: on`, not `checkable` (the blue frame, since 18 Dec 2026). "Selected" = `highlighted: checked`, the same look. A solid colored face only for the PTT while transmitting. | review |
 | R5 | Labels in `dim`, values in `text`. | review, gallery |
 | R6 | Red (`tx`, `bad`, `warnStrong`) only for transmitting, overload, errors. Green only for "connected, locked, good". | review |
 | R7 | Spectrum, waterfall, detail view and time plots in scope style use the fixed display colors (3.4), the same in both themes. | `check_tokens.py` |

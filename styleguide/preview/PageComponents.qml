@@ -94,7 +94,7 @@ ScrollView {
                 spacing: 8
                 SgToggleButton { text: "AF Mute" }
                 SgToggleButton { text: "AF Mute"; on: true }
-                StateButton { text: "AF Mute"; forceHover: true; palette.button: Theme.buttonOn; palette.buttonText: Theme.textOnColor }
+                StateButton { text: "AF Mute"; forceHover: true; checked: true; highlighted: true }
                 SgToggleButton { text: "AF Mute"; enabled: false }
             }
             Caption { Layout.topMargin: 6; text: "K4 PTT (SgPttButton): bereit · sendet · gesperrt" }

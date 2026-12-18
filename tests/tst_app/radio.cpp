@@ -393,6 +393,9 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
         radio.setMode(QStringLiteral("USB"));
         radio.setRx(QStringLiteral("af_mute"), true);
         QTRY_VERIFY_WITH_TIMEOUT(afMute->property("muted").toBool() && afMute->isEnabled(), 2000);
+        // On shows the blue frame of a selected button, not a blue face (K3).
+        QVERIFY(afMute->property("highlighted").toBool());
+        QVERIFY(afMute->property("checked").toBool());
         for (const char* mode : {"USB-D", "CW-D"}) {
             radio.setMode(QString::fromLatin1(mode));
             QTRY_VERIFY_WITH_TIMEOUT(!afMute->isEnabled(), 3000);
@@ -402,6 +405,7 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
         radio.setMode(QStringLiteral("USB"));
         QTRY_VERIFY_WITH_TIMEOUT(afMute->isEnabled() && afMute->property("muted").toBool(), 3000);
         radio.setRx(QStringLiteral("af_mute"), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!afMute->property("highlighted").toBool(), 2000);
         radio.setMode(modeBefore);
     }
 
