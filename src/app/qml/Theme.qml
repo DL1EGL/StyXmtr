@@ -65,6 +65,11 @@ QtObject {
         // (off = any number at once).
         property bool panelRow2Exclusive1: false
         property bool panelRow2Exclusive2: false
+        // Panel-Reihe 1 the same (requested by the author, 18 Dec 2026); off = the
+        // displays one below the other. Defaults as before: layout 1 any number,
+        // layout 2 one display at a time.
+        property bool panelRow1Exclusive1: false
+        property bool panelRow1Exclusive2: true
         // Order of the groups of the right column until 17 Dec 2026, comma-separated
         // keys. Only read for the default of the places below (sidebarPlacesOf).
         property string sidebarOrder1: ""
@@ -124,7 +129,7 @@ QtObject {
     readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep",
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
         "memoryReceivers"]
-    readonly property var layoutKeysPerForm: ["fullScreen", "panelRow2Exclusive", "sidebarOrder",
+    readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
     readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
     function layoutValuesOf(form) {
@@ -270,6 +275,8 @@ QtObject {
     function setStartFullScreen(on) { store["fullScreen" + layout] = on }
     readonly property bool panelRow2Exclusive: layout === 2 ? store.panelRow2Exclusive2 : store.panelRow2Exclusive1
     function setPanelRow2Exclusive(on) { store["panelRow2Exclusive" + layout] = on }
+    readonly property bool panelRow1Exclusive: layout === 2 ? store.panelRow1Exclusive2 : store.panelRow1Exclusive1
+    function setPanelRow1Exclusive(on) { store["panelRow1Exclusive" + layout] = on }
     // The places of the two columns (requested by the author, 17 Dec 2026): seven
     // each, in both layouts. Every group may stand in both columns, within one only
     // once; the memory receivers only once in all (they hold the rig's auxiliary

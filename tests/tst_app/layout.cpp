@@ -306,6 +306,35 @@ void TstApp::layoutTwo() {
     QTRY_VERIFY(shown("area1_beacon"));
     click("area1Button_beacon");
     QTRY_VERIFY(!shown("area1_beacon"));
+    // Panel-Reihe 1 without "Nur ein Panel zugleich" (Settings > Darstellung, 18 Dec
+    // 2026): the displays one below the other; switched on again, the topmost stays.
+    QCOMPARE(store->property("panelRow1Exclusive2").toBool(), true);
+    QVERIFY(store->setProperty("panelRow1Exclusive2", false));
+    click("area1Button_detail");
+    click("area1Button_sMeter");
+    QTRY_VERIFY(shown("area1_detail") && shown("area1_sMeter"));
+    QVERIFY(item("area1Button_detail")->property("checked").toBool());
+    QVERIFY(item("area1Button_sMeter")->property("checked").toBool());
+    {
+        QQuickItem* upper = item("area1_detail");
+        QTRY_VERIFY(item("area1_sMeter")->mapToScene(QPointF(0, 0)).y() >=
+                    upper->mapToScene(QPointF(0, upper->height())).y() - 0.5);
+    }
+    QVERIFY(store->setProperty("panelRow1Exclusive2", true));
+    QTRY_VERIFY(shown("area1_detail") && !shown("area1_sMeter"));
+    // Area 1 down to its buttons and Detail again before the next click: closing in
+    // the same few frames left the layout counting S-Plot as well (no person
+    // clicks that fast).
+    {
+        QQuickItem* area1 = item("area1");
+        QQuickItem* buttons = item("area1Buttons");
+        QQuickItem* detail = item("area1_detail");
+        QTRY_VERIFY2(
+            std::abs(area1->height() - buttons->height() - detail->height()) < 1.0,
+            qPrintable(QStringLiteral("%1 %2 %3").arg(area1->height()).arg(buttons->height()).arg(detail->height())));
+    }
+    click("area1Button_detail");
+    QTRY_VERIFY(!shown("area1_detail"));
     // The waterfall belongs to the controls (area 2), not to the displays.
     QVERIFY(item("area1Button_scope") == nullptr);
     QVERIFY(item("area2Button_scopePanel") != nullptr);

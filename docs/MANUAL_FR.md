@@ -416,10 +416,7 @@ sous les autres, et toute la fenêtre défile. Chaque bouton sous PTT allume et
 
 **Disposition 2** partage la zone sous la cascade en deux parties :
 
-* **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du
-  S-mètre. Un seul est visible à la fois. Un clic sur un autre bouton change
-  d'affichage, un second clic sur le même le ferme. Les quatre ont la même
-  hauteur, rien ne saute quand vous changez.
+* **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du S-mètre. D'usine, un seul est visible à la fois. Un clic sur un autre bouton change d'affichage, un second clic sur le même le ferme. Les quatre ont alors la même hauteur, rien ne saute quand vous changez. Sans la coche **Rangée de panneaux 1 : Un seul panneau à la fois**, plusieurs affichages se placent les uns sous les autres, chacun aussi haut que son contenu l'exige.
 * **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
   Émission, Transcription, Tune, User-Btn et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
   voir **Un seul panneau à la fois** au chapitre 10). Cette
@@ -1848,7 +1845,7 @@ Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
 en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 
 Sous **Fenêtre principale**, vous choisissez **Layout 1** ou **Layout 2**. Layout 1 empile toutes les zones les unes sous les autres. Layout 2 montre en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5.
-Chaque layout garde pour lui **Plein écran**, **Rangée de panneaux 2**, les deux ordres et **Modes dans le menu Mode** ; seul le choix entre UTC et heure locale vaut pour les deux. Ce que vous
+Chaque layout garde pour lui **Plein écran**, **Rangée de panneaux 1**, **Rangée de panneaux 2**, les deux ordres et **Modes dans le menu Mode**. Ce que vous
 y réglez vaut pour le layout choisi à ce moment ; si vous changez de layout,
 ces réglages changent avec lui.
 
@@ -1862,7 +1859,7 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Sous le titre **Colonne de commande** viennent **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
+Sous le titre **Colonne de commande** viennent **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 1**, **Rangée de panneaux 2**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. Si la case
 **StyXmtr démarre en plein écran** est cochée, StyXmtr démarre ainsi. La touche
@@ -1878,8 +1875,9 @@ radio : en enfonçant l'une, la précédente ressort. Un seul panneau de cette
 rangée est donc ouvert à la fois, et un second clic sur le même bouton le
 ferme. Cela vaut aussi pour le MIDI et la console. D'usine, la case est décochée, et
 l'on peut alors en ouvrir autant qu'on veut. Si vous la cochez alors que
-plusieurs sont ouverts, celui du haut reste ouvert. La rangée de panneaux 1
-n'est pas concernée.
+plusieurs sont ouverts, celui du haut reste ouvert.
+
+Avec **Rangée de panneaux 1 : Un seul panneau à la fois**, il en va de même pour les affichages Synchro balise, Détail, Balise MM et Courbe du S-mètre. Sans la coche, tous les affichages ouverts se placent les uns sous les autres. D'usine, la case est décochée en Layout 1 et cochée en Layout 2, comme avant.
 
 Sous **Modes dans le menu Mode**, vous décidez quels modes propose la liste
 **Mode** de la barre latérale. Les modes décochés disparaissent seulement de

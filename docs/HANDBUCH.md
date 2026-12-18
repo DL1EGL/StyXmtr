@@ -403,10 +403,7 @@ ein und aus, beliebig viele zugleich.
 
 **Layout 2** teilt die Fläche unter dem Wasserfall in zwei Teile:
 
-* **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Davon ist
-  immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die
-  Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind gleich
-  hoch, damit beim Wechseln nichts springt.
+* **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Ab Werk ist davon immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind dann gleich hoch, damit beim Wechseln nichts springt. Ohne den Haken bei **Panel-Reihe 1: Nur ein Panel zugleich** stehen mehrere Anzeigen untereinander, jede so hoch, wie ihr Inhalt es braucht.
 * **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
   Senden, Transcription, Tune, User-Btn und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
   **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
@@ -1788,7 +1785,7 @@ darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache ric
 Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
 die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 stehen alle Bereiche untereinander. Layout 2 zeigt oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5.
-**Vollbild**, **Panel-Reihe 2**, die beiden Reihenfolgen und **Betriebsarten im Menü Mode** merkt sich jedes Layout für sich, nur die Wahl zwischen UTC und lokaler Zeit gilt für beide.
+**Vollbild**, **Panel-Reihe 1**, **Panel-Reihe 2**, die beiden Reihenfolgen und **Betriebsarten im Menü Mode** merkt sich jedes Layout für sich.
 Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das
 Layout, wechseln auch diese Einstellungen.
 
@@ -1802,7 +1799,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
+Unter der Überschrift **Bedienspalte** folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 1**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Mit dem Haken
 **StyXmtr startet mit Vollbild** beginnt StyXmtr gleich so. Die Taste **F11**
@@ -1818,7 +1815,9 @@ einen, springt der vorige heraus. Es ist also immer nur ein Panel dieser Reihe
 offen, ein zweiter Klick auf denselben Knopf schließt es. Das gilt auch für
 MIDI und die Konsole. Ab Werk ist der Haken aus, dann
 lassen sich beliebig viele zugleich öffnen. Setzen Sie ihn, während mehrere
-offen sind, bleibt das oberste offen. Panel-Reihe 1 ist davon nicht betroffen.
+offen sind, bleibt das oberste offen.
+
+Mit **Panel-Reihe 1: Nur ein Panel zugleich** gilt dasselbe für die Anzeigen Baken-Sync., Detail, MM-Bake und S-Plot. Ohne Haken stehen alle geöffneten Anzeigen untereinander. Ab Werk ist der Haken in Layout 1 aus und in Layout 2 gesetzt, so wie es bisher war.
 
 Unter **Betriebsarten im Menü Mode** legen Sie fest, welche Betriebsarten die
 Liste **Mode** in der Seitenleiste anbietet. Abgewählte fehlen nur dort, über

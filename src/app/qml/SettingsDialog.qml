@@ -758,6 +758,19 @@ ApplicationWindow {
                         onToggled: Theme.setStartFullScreen(checked)
                     }
                 }
+                // Panel-Reihe 1 the same (requested by the author, 18 Dec 2026): without
+                // the tick the displays stand one below the other.
+                HintRow {
+                    hint: qsTr("Panel-Reihe 1: ein Panel zugleich (Haken) oder beliebig viele untereinander (ohne Haken).")
+                    Label { text: qsTr("Panel-Reihe 1"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "panelRow1ExclusiveBox"
+                        enabled: !Theme.layoutLocked
+                        text: qsTr("Nur ein Panel zugleich")
+                        checked: Theme.panelRow1Exclusive
+                        onToggled: Theme.setPanelRow1Exclusive(checked)
+                    }
+                }
                 // Panel-Reihe 2 like radio buttons (requested by the author, 12 Dec 2026).
                 HintRow {
                     hint: qsTr("Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).")

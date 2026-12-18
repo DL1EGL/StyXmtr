@@ -981,7 +981,7 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
     }
     // Settings > Darstellung, "Nur ein Panel zugleich": off (default) any number of
     // row 2 panels stay open; on, opening one closes the other, and switching it on
-    // with two open keeps the topmost. Row 1 is not affected.
+    // with two open keeps the topmost. Row 1 has its own tick.
     {
         auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
         QVERIFY(theme);
@@ -1023,6 +1023,30 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
         click("Audio");
         click("Memory");
         QTRY_VERIFY(on("Audio") && on("Memory"));
+        // Panel-Reihe 1 the same (18 Dec 2026): off (default in layout 1, on in layout 2)
+        // Detail and S-Plot together; on, the topmost stays and one closes the other.
+        QCOMPARE(store->property("panelRow1Exclusive1").toBool(), false);
+        QCOMPARE(store->property("panelRow1Exclusive2").toBool(), true);
+        QVERIFY(button("S-Plot"));
+        const bool sPlotWas = on("S-Plot");
+        if (!on("Detail")) {
+            click("Detail");
+        }
+        if (!on("S-Plot")) {
+            click("S-Plot");
+        }
+        QTRY_VERIFY(on("Detail") && on("S-Plot"));
+        QVERIFY(store->setProperty("panelRow1Exclusive1", true));
+        QTRY_VERIFY(on("Detail") && !on("S-Plot")); // Detail stands above S-Plot
+        click("S-Plot");
+        QTRY_VERIFY(on("S-Plot") && !on("Detail"));
+        QVERIFY(on("Audio") && on("Memory")); // row 2 is not affected
+        QVERIFY(store->setProperty("panelRow1Exclusive1", false));
+        click("Detail");
+        QTRY_VERIFY(on("Detail") && on("S-Plot"));
+        if (on("S-Plot") != sPlotWas) {
+            click("S-Plot");
+        }
         // As before.
         for (const auto& [text, was] : {std::pair{"Audio", audioWas}, std::pair{"Memory", memoryWas},
                                         std::pair{"Tune", tuneWas}, std::pair{"Detail", detailWas}}) {
@@ -5120,7 +5144,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 QVERIFY(yOf("layoutBox") < yOf("sidebarHeading"));
                 QVERIFY(yOf("sidebarHeading") < yOf("meterInertiaBox"));
                 QVERIFY(yOf("meterInertiaBox") < yOf("fullScreenBox"));
-                QVERIFY(yOf("fullScreenBox") < yOf("panelRow2ExclusiveBox"));
+                QVERIFY(yOf("fullScreenBox") < yOf("panelRow1ExclusiveBox"));
+                QVERIFY(yOf("panelRow1ExclusiveBox") < yOf("panelRow2ExclusiveBox"));
                 QVERIFY(yOf("panelRow2ExclusiveBox") < yOf("sidebarLeft_1"));
                 // No zone setting any more: Clock Local and Clock UTC are groups.
                 QVERIFY(findItem(page, QStringLiteral("clockZoneBox")) == nullptr);

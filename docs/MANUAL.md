@@ -392,10 +392,7 @@ itself, as many at once as you like.
 
 **Layout 2** splits the area below the waterfall into two parts:
 
-* **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. Only
-  one of them shows at a time. A click on another button switches the
-  display, a second click on the same one closes it. All four are the same
-  height, so nothing jumps when you switch.
+* **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. By default only one of them shows at a time. A click on another button switches the display, a second click on the same one closes it. All four are then the same height, so nothing jumps when you switch. Without the tick at **Panel row 1: Only one panel at a time**, several displays stand one below the other, each as high as its content needs.
 * **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
   Transmit, Transcription, Tune, User-Btn and Voice-Keyer, as many at once as you like (or only one,
   see **Only one panel at a time** in chapter 10). This part fills
@@ -1741,7 +1738,7 @@ Under **Appearance** you first choose the language, which changes immediately,
 and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 
 Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks all areas one below the other. Layout 2 shows one display at the top below the waterfall and the controls below it; section 4.5 has more.
-**Full screen**, **Panel row 2**, both orders and **Modes in the Mode menu** are kept by each layout for itself; only the choice between UTC and local time applies to both. What you set there
+**Full screen**, **Panel row 1**, **Panel row 2**, both orders and **Modes in the Mode menu** are kept by each layout for itself. What you set there
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
@@ -1754,7 +1751,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
+Under the heading **Control column** come **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 1**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
 
 **Full screen** fills the whole screen, without a title bar. With the check box
 **StyXmtr starts in full screen** set, StyXmtr starts that way. The **F11** key
@@ -1769,7 +1766,9 @@ Voice-Keyer behave like the station buttons of an old radio: press one and the
 previous one pops out. So only one panel of this row is open at a time, and a
 second click on the same button closes it. This applies to MIDI and the console as well. The tick is off by default, then
 any number can be open at once. If you set it while several are open, the
-topmost one stays open. Panel row 1 is not affected.
+topmost one stays open.
+
+**Panel row 1: Only one panel at a time** does the same for the displays Beacon sync, Detail, MM beacon and S-Plot. Without the tick, all open displays stand one below the other. By default the tick is off in Layout 1 and set in Layout 2, just as it was before.
 
 **Modes in the Mode menu** decides which modes the **Mode** list in the side
 bar offers. Unchecked modes only disappear there; they stay available via MIDI

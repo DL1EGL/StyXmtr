@@ -405,10 +405,7 @@ sección por separado, tantas a la vez como quiera.
 
 **Diseño 2** divide la zona bajo la cascada en dos partes:
 
-* **Arriba la fila de paneles 1, los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del
-  S-meter. Solo se ve uno a la vez. Un clic en otro botón cambia el
-  indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen la misma
-  altura, así nada salta al cambiar.
+* **Arriba la fila de paneles 1, los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. De fábrica solo se ve uno a la vez. Un clic en otro botón cambia el indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen entonces la misma altura, así nada salta al cambiar. Sin marcar **Fila de paneles 1: Solo un panel a la vez**, varios indicadores quedan uno debajo de otro, cada uno con la altura que necesita su contenido.
 * **Debajo la fila de paneles 2, los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
   Transmisión, Transcription, Tune, User-Btn y Voice-Keyer, tantos a la vez como quiera (o solo uno, vea
   **Solo un panel a la vez** en el capítulo 10). Esta parte
@@ -1789,7 +1786,7 @@ En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
 diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 
 En **Ventana principal** elige **Layout 1** o **Layout 2**. Layout 1 pone todas las áreas una debajo de otra. Layout 2 muestra arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5.
-Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 2**, los dos órdenes y **Modos en el menú Modo**; solo la elección entre UTC y hora local vale para ambos. Lo
+Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 1**, **Fila de paneles 2**, los dos órdenes y **Modos en el menú Modo**. Lo
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
@@ -1803,7 +1800,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Bajo el título **Columna de mando** vienen **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia. Después vienen **Pantalla completa**, **Fila de paneles 2**, **Orden de la columna izquierda** y **Orden de la columna derecha**.
+Bajo el título **Columna de mando** vienen **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia. Después vienen **Pantalla completa**, **Fila de paneles 1**, **Fila de paneles 2**, **Orden de la columna izquierda** y **Orden de la columna derecha**.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. Con la
 casilla **StyXmtr arranca en pantalla completa** marcada, StyXmtr arranca así.
@@ -1819,7 +1816,9 @@ Voice-Keyer se comportan como las teclas de emisora de una radio antigua: al
 pulsar uno, salta el anterior. Así solo hay un panel de esta fila abierto, y un
 segundo clic en el mismo botón lo cierra. Vale también para MIDI y la consola. De fábrica la casilla está desmarcada, y
 entonces se pueden abrir tantos como quiera. Si la marca con varios abiertos,
-se queda abierto el de más arriba. La fila de paneles 1 no se ve afectada.
+se queda abierto el de más arriba.
+
+Con **Fila de paneles 1: Solo un panel a la vez** pasa lo mismo con los indicadores Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. Sin marcar, todos los indicadores abiertos quedan uno debajo de otro. De fábrica la casilla está desmarcada en el layout 1 y marcada en el layout 2, como hasta ahora.
 
 En **Modos en el menú Modo** decide qué modos ofrece la lista **Modo** de la
 barra lateral. Los modos desmarcados solo desaparecen ahí; por MIDI y rigctld

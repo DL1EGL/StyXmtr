@@ -624,8 +624,9 @@ ApplicationWindow {
         property int maxHold: 0
         // Max hold from the smoothed curve, off by default.
         property bool maxHoldSmoothed: false
-        // Layout 2: the one display in the upper area ("" = none) and the
-        // control areas that only exist there individually.
+        // Layout 2: the displays open in the upper area, comma-separated ("" = none;
+        // one at most while Panel-Reihe 1 shows one at a time), and the control
+        // areas that only exist there individually.
         property string area1: ""
         // Height of every display in area 1 that has been open already (JSON, key ->
         // pixels): all get the largest, so that the area does not jump when switching.
@@ -678,8 +679,10 @@ ApplicationWindow {
     }
 
     // Only what is visible is polled: detail view and beacon image.
-    readonly property bool detailShown: (layout2 ? uiState.area1 === "detail" : uiState.detail) && radio.connected
-    readonly property bool beaconShown: (layout2 ? uiState.area1 === "beacon" && tabAvailable("beacon")
+    // The displays open in area 1 of layout 2.
+    readonly property var area1Open: uiState.area1 === "" ? [] : uiState.area1.split(",")
+    readonly property bool detailShown: (layout2 ? area1Open.includes("detail") : uiState.detail) && radio.connected
+    readonly property bool beaconShown: (layout2 ? area1Open.includes("beacon") && tabAvailable("beacon")
                                                  : (uiState.beaconPanel && tabAvailable("beacon"))
                                                    || (uiState.rigControls && rigControls.shown === "beacon")) && radio.connected
 
@@ -956,8 +959,6 @@ ApplicationWindow {
         id: areaButtons
         required property var items
         required property string prefix
-        // Area 1: at most one on; area 2: each independent.
-        required property bool exclusive
         // A line below the buttons too (area 2).
         property bool bottomLine: false
         Layout.fillWidth: true
@@ -985,16 +986,15 @@ ApplicationWindow {
                     icon.height: 16
                     icon.color: palette.buttonText
                     checkable: true
-                    checked: areaButtons.exclusive ? uiState.area1 === modelData.key : !!uiState[modelData.key]
+                    // Both rows through panelShown/setPanelShown, so that "Nur ein Panel
+                    // zugleich" (Settings > Darstellung) applies to each.
+                    checked: window.panelShown(modelData.key)
                     highlighted: checked
                     onClicked: {
-                        if (areaButtons.exclusive)
-                            uiState.area1 = uiState.area1 === modelData.key ? "" : modelData.key
-                        else {
-                            window.setPanelShown(modelData.key, !uiState[modelData.key])
-                            if (uiState[modelData.key])
-                                window.requestFit(modelData.key)
-                        }
+                        const on = !window.panelShown(modelData.key)
+                        window.setPanelShown(modelData.key, on)
+                        if (on && window.sectionKeys.indexOf(modelData.key) >= 0)
+                            window.requestFit(modelData.key)
                     }
                 }
             }
@@ -1020,17 +1020,45 @@ ApplicationWindow {
         const first = area2Items.find(i => !!uiState[i.key])
         return first ? first.key : ""
     }
-    function panelShown(key) {
+    // The display of Panel-Reihe 1 behind a key: "detail" or, in layout 1, also
+    // "beaconPanel"; "" for anything else.
+    function row1Key(key) {
         if (layout1Panels[key] !== undefined)
-            return layout2 ? uiState.area1 === key : !!uiState[layout1Panels[key]]
+            return key
+        for (const k in layout1Panels)
+            if (layout1Panels[k] === key)
+                return k
+        return ""
+    }
+    function panelShown(key) {
+        const d = row1Key(key)
+        if (d !== "")
+            return layout2 ? area1Open.includes(d) : !!uiState[layout1Panels[d]]
         return !!uiState[key]
     }
-    function setPanelShown(key, on) {
-        if (layout1Panels[key] !== undefined && layout2) {
+    function setRow1Shown(d, on) {
+        if (layout2) {
+            const open = area1Open.filter(k => k !== d)
             if (on)
-                uiState.area1 = key
-            else if (uiState.area1 === key)
-                uiState.area1 = ""
+                open.push(d)
+            uiState.area1 = open.join(",")
+        } else {
+            uiState[layout1Panels[d]] = on
+        }
+    }
+    function setPanelShown(key, on) {
+        const d = row1Key(key)
+        if (d !== "") {
+            // Panel-Reihe 1 like radio buttons (Settings > Darstellung, requested by
+            // the author, 18 Dec 2026): opening one closes the others. Without it
+            // the displays stand one below the other.
+            if (on && Theme.panelRow1Exclusive) {
+                for (const k of displayKeys) {
+                    if (k !== d && panelShown(k))
+                        setRow1Shown(k, false)
+                }
+            }
+            setRow1Shown(d, on)
         } else {
             // Panel-Reihe 2 like radio buttons (Settings > Darstellung): opening one
             // closes the others, whether by button, MIDI or console.
@@ -1040,12 +1068,19 @@ ApplicationWindow {
                         uiState[k] = false
                 }
             }
-            uiState[layout1Panels[key] !== undefined ? layout1Panels[key] : key] = on
+            uiState[key] = on
         }
     }
     // Switched on with several open: the topmost one stays.
     Connections {
         target: Theme
+        function onPanelRow1ExclusiveChanged() {
+            if (!Theme.panelRow1Exclusive)
+                return
+            const open = window.displayKeys.filter(k => window.panelShown(k))
+            for (const k of open.slice(1))
+                window.setRow1Shown(k, false)
+        }
         function onPanelRow2ExclusiveChanged() {
             if (!Theme.panelRow2Exclusive)
                 return
@@ -2961,7 +2996,6 @@ ApplicationWindow {
                         objectName: "area1Buttons"
                         items: window.area1Items
                         prefix: "area1Button_"
-                        exclusive: true
                     }
                     Repeater {
                         model: window.area1Items
@@ -2969,8 +3003,11 @@ ApplicationWindow {
                             required property var modelData
                             objectName: "area1_" + modelData.key
                             item: modelData
-                            equalHeight: true
-                            shownNow: window.layout2 && uiState.area1 === modelData.key
+                            // One at a time: all as high as the largest, so that the area
+                            // does not jump; one below the other: each its own height,
+                            // with its title.
+                            equalHeight: Theme.panelRow1Exclusive
+                            shownNow: window.layout2 && window.area1Open.includes(modelData.key)
                         }
                     }
                 }
@@ -2984,7 +3021,6 @@ ApplicationWindow {
                     Layout.topMargin: 6
                     items: window.area2Items
                     prefix: "area2Button_"
-                    exclusive: false
                     bottomLine: true
                 }
                 ScrollView {

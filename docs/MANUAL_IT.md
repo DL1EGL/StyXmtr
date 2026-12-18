@@ -406,10 +406,7 @@ sezione da solo, quante ne vuole insieme.
 
 **Layout 2** divide l'area sotto la cascata in due parti:
 
-* **In alto la fila di pannelli 1, le visualizzazioni:** Sinc. faro, Dettaglio, Beacon MM e Grafico
-  S-meter. Se ne vede sempre una sola. Un clic su un altro pulsante cambia
-  visualizzazione, un secondo clic sullo stesso la chiude. Tutte e quattro
-  hanno la stessa altezza, così nulla salta quando cambia.
+* **In alto la fila di pannelli 1, le visualizzazioni:** Sinc. faro, Dettaglio, Beacon MM e Grafico S-meter. Di fabbrica se ne vede una sola alla volta. Un clic su un altro pulsante cambia visualizzazione, un secondo clic sullo stesso la chiude. Tutte e quattro hanno allora la stessa altezza, così nulla salta quando cambia. Senza la spunta in **Fila di pannelli 1: Un solo pannello alla volta**, più visualizzazioni stanno una sotto l’altra, ognuna alta quanto serve al suo contenuto.
 * **Sotto la fila di pannelli 2, i comandi:** Audio, Bandscope, Ricezione, FreeDV, Memory, Recording,
   Trasmissione, Transcription, Tune, User-Btn e Voice-Keyer, quanti ne vuole insieme (o uno solo, vedi
   **Un solo pannello alla volta** nel capitolo 10). Questa parte
@@ -1781,7 +1778,7 @@ In **Aspetto** sceglie in alto la lingua, che cambia subito, e sotto il tema
 (scuro, chiaro o come il sistema). Tutti i numeri seguono la lingua, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
 
 In **Finestra principale** sceglie **Layout 1** o **Layout 2**. Layout 1 mette tutte le aree una sotto l'altra. Layout 2 mostra in alto, sotto la cascata, una visualizzazione e sotto i comandi; altro al paragrafo 4.5.
-Ogni layout ricorda per conto suo **Schermo intero**, **Fila di pannelli 2**, i due ordini e **Modi nel menu Modo**; solo la scelta tra UTC e ora locale vale per entrambi.
+Ogni layout ricorda per conto suo **Schermo intero**, **Fila di pannelli 1**, **Fila di pannelli 2**, i due ordini e **Modi nel menu Modo**.
 Ciò che impostate lì vale per il layout scelto in quel momento; se cambiate
 layout, cambiano anche queste impostazioni.
 
@@ -1795,7 +1792,7 @@ o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
 10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
 all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
-Sotto il titolo **Colonna dei comandi** seguono **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia. Poi vengono **Schermo intero**, **Fila di pannelli 2**, **Ordine della colonna sinistra** e **Ordine della colonna destra**.
+Sotto il titolo **Colonna dei comandi** seguono **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia. Poi vengono **Schermo intero**, **Fila di pannelli 1**, **Fila di pannelli 2**, **Ordine della colonna sinistra** e **Ordine della colonna destra**.
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Con la
 casella **StyXmtr si avvia a schermo intero** spuntata, StyXmtr parte così. Il
@@ -1812,8 +1809,9 @@ premendone uno, il precedente salta fuori. Di questa fila è quindi aperto un
 solo pannello alla volta, e un secondo clic sullo stesso pulsante lo chiude.
 Vale anche per MIDI e la console. Di fabbrica la casella non è spuntata, e
 allora se ne possono aprire quanti si vuole. Se la spunta con più pannelli
-aperti, resta aperto quello più in alto. La fila di pannelli 1 non ne è
-toccata.
+aperti, resta aperto quello più in alto.
+
+Con **Fila di pannelli 1: Un solo pannello alla volta** vale lo stesso per le visualizzazioni Sinc. faro, Dettaglio, Beacon MM e Grafico S-meter. Senza spunta, tutte le visualizzazioni aperte stanno una sotto l’altra. Di fabbrica la casella è senza spunta nel Layout 1 e spuntata nel Layout 2, come finora.
 
 In **Modi nel menu Modo** stabilite quali modi offre l'elenco **Modo** nella
 barra laterale. I modi deselezionati spariscono solo lì; via MIDI e rigctld
