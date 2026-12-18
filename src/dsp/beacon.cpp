@@ -268,6 +268,11 @@ BeaconState BeaconTracker::state() const {
     return stateCopy_;
 }
 
+bool BeaconTracker::searchResting() const {
+    std::lock_guard lock(workMutex_);
+    return restSamples_ > 0;
+}
+
 std::int64_t BeaconTracker::dropped() const {
     std::lock_guard lock(inboxMutex_);
     return dropped_;
@@ -295,6 +300,11 @@ std::optional<BeaconState> BeaconTracker::process(const CVec& iq, std::optional<
         pllStop();
     }
     nextIndex_ = index ? std::optional<std::int64_t>(*index + std::int64_t(iq.size())) : std::nullopt;
+    if (restSamples_ > 0) {
+        // Resting between attempts: nothing to measure, nothing to compute.
+        restSamples_ -= std::min(restSamples_, iq.size());
+        return std::nullopt;
+    }
     multimediaFeed(iq, lost);
     if (state_.lock != kBeaconLocked && !coarseDone_) {
         // Coarse first, then fine; collected over coarseTarget_ samples.
@@ -519,6 +529,7 @@ BeaconState BeaconTracker::measure(const CVec& piece) {
         state_.measurements += 1;
         state_.lastSeen = now;
         misses_ = 0;
+        failedSearches_ = 0;
         log::info(log::kRig, "Bake " + beacon_.name + " eingerastet, Versatz " + hz(gemessen, 2) + " Hz");
     } else {
         const double dt = double(blockLen_) / measureRate_;
@@ -669,16 +680,30 @@ void BeaconTracker::beaconMissing(double now) {
             log::warning(log::kRig, "Bake " + beacon_.name + " seit " + hz(state_.ageS(now), 0) + " s weg - Versatz " +
                                         hz(state_.offsetHz, 2) + " Hz wird gehalten");
         }
-    } else if (state_.lock == kBeaconSearching) {
-        state_.rawOffsetHz.reset();
+    } else {
+        // Searching, or holding after the beacon was lost: both search again.
+        if (state_.lock == kBeaconSearching) {
+            state_.rawOffsetHz.reset();
+        }
         misses_ += 1;
         if (misses_ >= kBeaconSearchRetries) {
-            log::warning(log::kRig, "Bake nach " + std::to_string(misses_) + " Feinmessungen nicht gefunden (Versatz " +
-                                        hz(state_.offsetHz, 1) + " Hz) - Grobsuche läuft neu");
             misses_ = 0;
             coarseDone_ = false;
             coarseBuffer_.clear();
             buffer_.clear();
+            failedSearches_ += 1;
+            if (failedSearches_ < kBeaconFastSearches) {
+                log::warning(log::kRig, "Bake nach " + std::to_string(kBeaconSearchRetries) +
+                                            " Feinmessungen nicht gefunden (Versatz " + hz(state_.offsetHz, 1) +
+                                            " Hz) - Grobsuche läuft neu");
+            } else {
+                restSamples_ = static_cast<std::size_t>(kBeaconSearchRestS * rate_);
+                if (failedSearches_ == kBeaconFastSearches) {
+                    log::warning(log::kRig, "Bake " + std::to_string(kBeaconFastSearches) +
+                                                "-mal nicht gefunden - weiter nur alle " + hz(kBeaconSearchRestS, 0) +
+                                                " s ein Versuch (kein Bakensignal? LNB-Wert prüfen)");
+                }
+            }
         }
     }
 }
@@ -701,6 +726,8 @@ void BeaconTracker::pin(double offsetHz, bool confirmedByUser) {
         jumpCandidate_.reset();
         jumpCount_ = 0;
         misses_ = 0;
+        failedSearches_ = 0;
+        restSamples_ = 0;
         decimator_.reset();
         retune();
         publish();
@@ -721,6 +748,8 @@ void BeaconTracker::unpin() {
         coarseBuffer_.clear();
         buffer_.clear();
         misses_ = 0;
+        failedSearches_ = 0;
+        restSamples_ = 0;
         decimator_.reset();
         publish();
     }
@@ -741,6 +770,8 @@ void BeaconTracker::reset() {
     jumpCandidate_.reset();
     jumpCount_ = 0;
     coarseDone_ = false;
+    failedSearches_ = 0;
+    restSamples_ = 0;
     clock_ = 0.0;
     decimator_.reset();
     nco_.reset();

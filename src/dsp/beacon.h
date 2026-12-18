@@ -36,6 +36,11 @@ inline constexpr double kBeaconCoarseSeconds = 0.5;
 inline constexpr double kBeaconNoiseMarginDb = 6.0;
 inline constexpr double kBeaconPatternAgreeHz = 1'000.0;
 inline constexpr int kBeaconSearchRetries = 2;
+// After this many failed searches in a row the search rests between attempts:
+// without a beacon (no antenna, wrong LNB value) it cost about 24 % of a core
+// (measured 18 Dec 2026, a new attempt every 2 s).
+inline constexpr int kBeaconFastSearches = 5;
+inline constexpr double kBeaconSearchRestS = 30.0;
 inline constexpr double kBeaconCoarseFallbackHz = 30'000.0;
 inline constexpr double kBeaconPinWindowHz = 5'000.0;
 inline constexpr double kBeaconVerifiedCatchHz = 400.0;
@@ -144,6 +149,8 @@ public:
     bool verifies() const { return verify_; }
     // The coarse search has found the beacon; only then does the narrow block measure on it.
     bool coarseFound() const { return coarseDone_; }
+    // The search rests after kBeaconFastSearches failures (kBeaconSearchRestS of signal).
+    bool searchResting() const;
     // The beacon text for the UI; callable from any thread.
     BeaconTextStatus textStatus() const { return text_.status(); }
     const qo100::Beacon& beacon() const { return beacon_; }
@@ -206,6 +213,8 @@ private:
     std::optional<double> jumpCandidate_;
     int jumpCount_ = 0;
     int misses_ = 0;
+    int failedSearches_ = 0;      // failed searches in a row, since the last lock
+    std::size_t restSamples_ = 0; // samples still to skip before the next attempt
     double clock_ = 0.0; // signal time, not the wall clock
     bool coarseDone_ = false;
     bool pinned_ = false;

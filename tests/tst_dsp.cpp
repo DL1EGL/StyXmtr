@@ -1480,6 +1480,53 @@ private Q_SLOTS:
               states.size(), last.offsetHz, worst);
     }
 
+    // Without a beacon (no antenna, wrong LNB value) the search rests after
+    // kBeaconFastSearches failures and then tries only every kBeaconSearchRestS
+    // (18 Dec 2026: a new attempt every 2 s cost about 24 % of a core).
+    void bake_ohne_signal_ruht() {
+        const double rate = 768'000.0;
+        const double lo = qo100::planRxLo(rate).loHz;
+        dsp::BeaconOptions options;
+        options.measureSeconds = 1.0; // like the rig (kBeaconMeasureMaxS)
+        dsp::BeaconTracker tracker(rate, lo, options);
+        std::mt19937 random(7);
+        std::normal_distribution<float> noise(0.0f, 0.01f);
+        const std::size_t block = 65'536;
+        dsp::CVec piece(block);
+        std::int64_t index = 0;
+        std::optional<double> restFrom;
+        std::optional<double> restUntil;
+        std::optional<double> restAgain;
+        while (double(index) / rate < 90.0 && !restAgain) {
+            for (dsp::cf& v : piece) {
+                v = dsp::cf(noise(random), noise(random));
+            }
+            tracker.collect(piece, index);
+            tracker.work();
+            index += std::int64_t(block);
+            const double t = double(index) / rate;
+            const bool resting = tracker.searchResting();
+            if (!restFrom && resting) {
+                restFrom = t;
+            } else if (restFrom && !restUntil && !resting) {
+                restUntil = t;
+            } else if (restUntil && resting) {
+                restAgain = t;
+            }
+        }
+        QVERIFY2(!tracker.state().locked(), "im Rauschen eingerastet");
+        QVERIFY2(restFrom.has_value(), "die Suche ruht nie");
+        // Five attempts of about 2 s each.
+        QVERIFY2(*restFrom > 6.0 && *restFrom < 20.0, qPrintable(QStringLiteral("Ruhe ab %1 s").arg(*restFrom)));
+        QVERIFY2(restUntil.has_value(), "die Suche wacht nicht mehr auf");
+        QVERIFY2(std::abs(*restUntil - *restFrom - dsp::kBeaconSearchRestS) < 1.0,
+                 qPrintable(QStringLiteral("Ruhe %1 s").arg(*restUntil - *restFrom)));
+        // After the rest one attempt, then rest again at once (no five fast ones).
+        QVERIFY2(restAgain.has_value(), "nach der Ruhe kein neuer Rückzug");
+        QVERIFY2(*restAgain - *restUntil < 5.0,
+                 qPrintable(QStringLiteral("Versuch %1 s").arg(*restAgain - *restUntil)));
+    }
+
     // The simultaneous correction (finebeacon) on fixed inputs.
     void feinkorrektur_wie_in_python() {
         if (!goldenThere()) {
