@@ -897,12 +897,11 @@ Un récepteur Memory vous permet de garder une fréquence à l'œil et à l'orei
 
 Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le récepteur voulu. StyXmtr y écrit la fréquence, le mode, le filtre et le NR, puis l'allume. De haut en bas, chaque récepteur montre :
 
-- le bouton **MR1** sur toute la largeur. Un clic éteint le récepteur et le rallume, ses données restent. Gardez le bouton enfoncé environ une seconde et le récepteur est de nouveau vide.
 - une ligne avec la fréquence, le mode, le filtre et la valeur S.
 - tant qu'il est allumé, un petit Bandscope : spectre et cascade à ±3 kHz autour de sa fréquence, comme la moitié gauche de la section Détail, avec le filtre. StyXmtr calcule pour cela un récepteur à part, et la réception principale ne s'en aperçoit pas. Le niveau de référence et la plage sont fixes ici, à 0 dB et 60 dB ; les curseurs du grand Bandscope ne les touchent pas. Les couleurs, le lissage et Levels viennent du grand Bandscope. Le Bandscope fait toujours 85 pixels de haut. Si tous les récepteurs ne tiennent pas dans la fenêtre, la colonne défile avec la fenêtre.
-- trois boutons. À gauche, **VFO > MR** y écrit le VFO. Au milieu, le bouton haut-parleur garde son son, voir « Écouter ». À droite, **MR > VFO** accorde le VFO sur le récepteur, et vous entendez de nouveau la réception principale.
+- une rangée de quatre boutons. Tout à gauche, **MR1** : un clic éteint le récepteur et le rallume, ses données restent. Gardez-le enfoncé environ une seconde et le récepteur est de nouveau vide. À côté, **VFO > MR** y écrit le VFO. Le bouton haut-parleur garde son son, voir « Écouter ». À droite, **MR > VFO** accorde le VFO sur le récepteur, et vous entendez de nouveau la réception principale.
 
-Si vous avez besoin de moins de récepteurs, choisissez un nombre plus petit sous **Paramètres > Apparence**, dans **Nombre de récepteurs Memory**. La colonne n'affiche alors que MR1 jusqu'à ce nombre. Les récepteurs masqués se reposent mais gardent leur fréquence et leurs réglages ; ils reviennent dès que vous augmentez le nombre. Sous **Disposition des récepteurs Memory**, vous pouvez choisir *Une rangée de boutons* : **MR1** n'occupe plus toute la largeur en haut, il se place à gauche dans la rangée **MR1**, **VFO > MR**, haut-parleur, **MR > VFO**, avec la ligne de fréquence et le Bandscope au-dessus. Le Bandscope gagne ainsi la hauteur d'une rangée de boutons ; les boutons font la même chose qu'avant.
+Si vous avez besoin de moins de récepteurs, choisissez un nombre plus petit sous **Paramètres > Apparence**, dans **Nombre de récepteurs Memory**. La colonne n'affiche alors que MR1 jusqu'à ce nombre. Les récepteurs masqués se reposent mais gardent leur fréquence et leurs réglages ; ils reviennent dès que vous augmentez le nombre.
 
 Chaque récepteur allumé coûte un peu de puissance de calcul, sur un PC Windows courant environ 3 % d'un cœur de processeur. Un récepteur éteint ne coûte rien, même s'il garde encore une fréquence. Tant que vous n'écoutez pas un récepteur, StyXmtr ne calcule pour lui que la valeur S, le S/N et le Bandscope. Il ne calcule le son avec démodulateur et NR que lorsque vous écoutez. Si votre ordinateur est à la peine, éteignez les récepteurs dont vous n'avez pas besoin pour l'instant.
 
@@ -1863,7 +1862,7 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
+Sous le titre **Colonne de commande** viennent **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. Si la case
 **StyXmtr démarre en plein écran** est cochée, StyXmtr démarre ainsi. La touche
@@ -1887,20 +1886,9 @@ Sous **Modes dans le menu Mode**, vous décidez quels modes propose la liste
 là ; ils restent accessibles par MIDI et rigctld. Le mode en cours reste
 toujours dans la liste.
 
-Tout en bas de la page se trouvent deux sélections pour les récepteurs Memory.
-**Nombre de récepteurs Memory** fixe combien la colonne du bord gauche en
-affiche, de 1 à 8, toujours à partir de MR1. En usine, ce sont les huit.
-**Disposition des récepteurs Memory** bascule entre *MR en haut* (réglage
-d'usine) et *Une rangée de boutons* ; voir « Récepteurs Memory ».
+Tout en bas de la page, **Nombre de récepteurs Memory** fixe combien de récepteurs la colonne du bord gauche affiche, de 1 à 8, toujours à partir de MR1. En usine, ce sont les huit.
 
-**Disposition** détermine l'aspect de la colonne à droite de la
-cascade. *Classique* affiche tout empilé, comme avant ; c'est le réglage
-d'usine. Avec *Groupes*, chaque partie reçoit un titre avec ▾ ou ▸ :
-Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréquence
-jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à
-PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
-dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
-ouverts. Dans Layout 1, la Rangée de panneaux 1 et la Rangée de panneaux 2 reçoivent aussi chacune un titre et se replient.
+Les colonnes à côté de la cascade sont divisées en groupes. Chaque groupe a un titre avec ▾ ou ▸ : Instruments, Band/Mode, Réception (Filter jusqu'à SQL), VFO (saisie de fréquence jusqu'à Auto-RIT), Audio (AF-Set 1 jusqu'à Mic Mute) et Transmit (VOX jusqu'à PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont ouverts. Dans Layout 1, la Rangée de panneaux 1 et la Rangée de panneaux 2 reçoivent aussi chacune un titre et se replient.
 
 Avec **Ordre de la colonne gauche** et **Ordre de la colonne droite**, vous fixez ce qui figure dans les deux colonnes à côté de la cascade. Chaque colonne a sept places, la 1 en haut. Les numéros sont fixes à gauche, et à côté de chacun vous choisissez dans une liste : Instruments, Instruments RX, Instruments TX, Instruments d'état, Band/Mode, Réception, VFO, Audio, Transmit, en Layout 1 aussi Rangée de panneaux 1 et Rangée de panneaux 2, puis Clock Local, Clock UTC, Indicatif et Récepteurs Memory. Avec **–**, une place reste vide et les groupes du dessous remontent.
 

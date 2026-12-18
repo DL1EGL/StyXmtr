@@ -27,9 +27,6 @@ ColumnLayout {
     objectName: "memoryRxColumn"
     required property var radio
     readonly property int count: 8
-    // Layout of a receiver (Settings > Darstellung, 17 Dec 2026): "stacked" with MR1
-    // over the whole width on top, "row" with MR1 first in the row of buttons.
-    readonly property bool oneRow: Theme.store.memoryRxLayout === "row"
     // The first shownCount receivers are shown and may receive (Settings > Darstellung).
     readonly property int shownCount: Math.max(1, Math.min(count, Theme.store.memoryReceivers))
     onShownCountChanged: {

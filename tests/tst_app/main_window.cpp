@@ -865,7 +865,7 @@ void TstApp::mainWindowNamedLayouts() {
     QQuickItem* remove = item("layoutDelete");
     QVERIFY(box && field && save && remove);
     QCOMPARE(box->property("model").toStringList(), bases);
-    for (const char* name : {"spotRowsBox", "scopeHeightSlider", "sidebarStyleBox", "fullScreenBox", "sidebarLeft_1",
+    for (const char* name : {"spotRowsBox", "scopeHeightSlider", "meterStyleBox", "fullScreenBox", "sidebarLeft_1",
                              "sidebarOrder_1", "memoryReceiversBox", "userColumnBox_1"}) {
         QVERIFY2(item(name) && !item(name)->isEnabled(), name);
     }
@@ -897,8 +897,7 @@ void TstApp::mainWindowNamedLayouts() {
     QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "spotRows").toInt(), otherRows);
     QVERIFY(
         QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("vfo"))));
-    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(),
-                 QStringLiteral("vfo,,transmit,,audio"));
+    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(), QStringLiteral("vfo,,transmit,,audio"));
     // Back to the base form: its values again, locked again.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
     QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
@@ -1580,16 +1579,7 @@ void TstApp::mainWindowMemoryRxToggle() {
     QTRY_VERIFY_WITH_TIMEOUT(column->isVisible(), 2000);
     // The header "Memory-Receiver" folds the receivers: their views stop.
     QQuickItem* receivers = findItem(column, QStringLiteral("memoryRxHeader"));
-    // Level with the first heading of the right column ("Instrumente" in "Klassisch"):
-    // the middles of both texts on one line.
-    {
-        QQuickItem* heading = findItem(window->contentItem(), QStringLiteral("instrumentsHeading"));
-        QVERIFY(receivers && heading);
-        if (heading->isVisible()) {
-            const auto middle = [](QQuickItem* it) { return it->mapToScene(QPointF(0, it->height() / 2)).y(); };
-            QTRY_VERIFY_WITH_TIMEOUT(std::abs(middle(receivers) - middle(heading)) <= 1.0, 3000);
-        }
-    }
+    QVERIFY(receivers);
     QQuickItem* list = findItem(column, QStringLiteral("memoryRxWindows"));
     QVERIFY(list);
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("view")).toMap().isEmpty(), 5000);
@@ -1645,8 +1635,9 @@ void TstApp::mainWindowMemoryRxToggle() {
             }(),
             2000);
         QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
-        // Aufbau "Eine Tastenreihe": MR1 first in the row, shares 3 : 4 : 2 : 4, so VFO > MR
-        // and MR > VFO are the widest and the speaker the narrowest; one line less per receiver.
+        // One row of buttons (since 18 Dec 2026 the only layout): MR1 first in the row,
+        // shares 3 : 4 : 2 : 4, so VFO > MR and MR > VFO are the widest and the speaker
+        // the narrowest.
         QQuickItem* first = nullptr;
         for (QQuickItem* c : list->childItems()) {
             if (c->objectName() == QLatin1String("memoryRxWindow")) {
@@ -1655,22 +1646,9 @@ void TstApp::mainWindowMemoryRxToggle() {
             }
         }
         QVERIFY(first);
-        QCOMPARE(store->property("memoryRxLayout").toString(), QStringLiteral("stacked"));
-        QQuickItem* top = findItem(first, QStringLiteral("memoryRxButton"));
-        QQuickItem* inRow = findItem(first, QStringLiteral("memoryRxRowButton"));
-        QVERIFY(top && inRow);
-        QVERIFY(top->isVisible());
-        QVERIFY(!inRow->isVisible());
-        // Back to eight, the band scopes take their share again: wait for the layout.
-        QQuickItem* firstTrace = findItem(first, QStringLiteral("memoryRxTrace"));
-        QVERIFY(firstTrace);
-        QTRY_COMPARE_WITH_TIMEOUT(firstTrace->height(), column->property("traceHeight").toDouble(), 2000);
-        QTest::qWait(50);
-        const qreal stackedHeight = first->height();
-        const qreal stackedTrace = firstTrace->height();
-        store->setProperty("memoryRxLayout", QStringLiteral("row"));
+        QQuickItem* inRow = findItem(first, QStringLiteral("memoryRxButton"));
+        QVERIFY(inRow);
         QTRY_VERIFY_WITH_TIMEOUT(inRow->isVisible(), 2000);
-        QVERIFY(!top->isVisible());
         QCOMPARE(inRow->property("text").toString(), QStringLiteral("MR1"));
         QVERIFY(inRow->property("checked").toBool());
         QQuickItem* store1 = findItem(first, QStringLiteral("memoryRxStore"));
@@ -1681,7 +1659,12 @@ void TstApp::mainWindowMemoryRxToggle() {
         QVERIFY(x(store1) < x(af));
         QVERIFY(x(af) < x(recall));
         QCOMPARE(inRow->mapToScene(QPointF(0, 0)).y(), store1->mapToScene(QPointF(0, 0)).y());
-        const QByteArray widths = QStringLiteral("MR %1 store %2 af %3 recall %4").arg(inRow->width()).arg(store1->width()).arg(af->width()).arg(recall->width()).toUtf8();
+        const QByteArray widths = QStringLiteral("MR %1 store %2 af %3 recall %4")
+                                      .arg(inRow->width())
+                                      .arg(store1->width())
+                                      .arg(af->width())
+                                      .arg(recall->width())
+                                      .toUtf8();
         QVERIFY2(store1->width() > inRow->width(), widths.constData());
         QVERIFY2(inRow->width() > af->width(), widths.constData());
         QCOMPARE(store1->width(), recall->width());
@@ -1689,13 +1672,6 @@ void TstApp::mainWindowMemoryRxToggle() {
         QVERIFY2(std::abs(inRow->width() * 4 - store1->width() * 3) <= 4, widths.constData());
         QVERIFY2(std::abs(af->width() * 3 - inRow->width() * 2) <= 4, widths.constData());
         QCOMPARE(x(recall) + recall->width() - x(inRow), first->width());
-        // One line less: the receiver keeps its share of the window and the band scope
-        // takes the line, or, with the band scope at its minimum, the receiver is lower.
-        QTRY_VERIFY_WITH_TIMEOUT(first->height() < stackedHeight - 20 || firstTrace->height() > stackedTrace + 20,
-                                 2000);
-        store->setProperty("memoryRxLayout", QStringLiteral("stacked"));
-        QTRY_VERIFY_WITH_TIMEOUT(top->isVisible(), 2000);
-        QTRY_COMPARE_WITH_TIMEOUT(first->height(), stackedHeight, 2000);
     }
     // All emptied: the button stays.
     QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
@@ -1821,13 +1797,17 @@ void TstApp::mainWindowSideBarValues() {
             const QString t = c->property("text").toString();
             QVERIFY2(t != QLatin1String("Band") && t != QLatin1String("NR"), "Ueberschrift noch da");
         }
-        // Same spacing Band to Filter as Filter to Auto notch.
+        // Same spacing Band to the header "Empfang", the header to Filter and Filter to
+        // Auto notch (groups only since 18 Dec 2026).
         auto* band = findIn<QQuickItem>(window, QStringLiteral("bandChoice"));
+        auto* header = findIn<QQuickItem>(window, QStringLiteral("groupReceive"));
         auto* filter = findIn<QQuickItem>(window, QStringLiteral("filterChoice"));
         auto* notch = findIn<QQuickItem>(window, QStringLiteral("autoNotchButton"));
-        QVERIFY(band && filter && notch);
-        // Band and Filter lie in different grids: in scene coordinates.
-        const double gap1 = filter->mapToScene(QPointF()).y() - (band->mapToScene(QPointF()).y() + band->height());
+        QVERIFY(band && header && filter && notch);
+        // Band, header and Filter lie in different items: in scene coordinates.
+        const auto top = [](QQuickItem* i) { return i->mapToScene(QPointF()).y(); };
+        QCOMPARE(top(header) - (top(band) + band->height()), 6.0);
+        const double gap1 = top(filter) - (top(header) + header->height());
         const double gap2 = notch->y() - (filter->y() + filter->height());
         QCOMPARE(gap1, gap2);
         QCOMPARE(gap1, 6.0);
@@ -3031,14 +3011,14 @@ void TstApp::mainWindowInstrumentGroups() {
     sent.remove(QStringLiteral("peak"));
     QVERIFY(po->setProperty("m", sent));
 
-    // Heading on the level of the lowest marker row, the instruments at the top of the spectrum.
-    auto* heading = findItem(window->contentItem(), QStringLiteral("instrumentsHeading"));
+    // The header "Instrumente" above, the instruments at the top of the spectrum.
+    auto* heading = findItem(window->contentItem(), QStringLiteral("groupInstruments"));
     auto* column = findItem(window->contentItem(), QStringLiteral("instruments"));
     QVERIFY(heading && column);
     const double top = sceneY(mainWindow_->waterfall);
     QTRY_VERIFY2(std::abs(sceneY(column) - top) <= 2.0,
                  qPrintable(QStringLiteral("%1 %2").arg(sceneY(column)).arg(top)));
-    QVERIFY2(std::abs(sceneY(heading) - (top - 21.0)) <= 2.0, qPrintable(QString::number(sceneY(heading) - top)));
+    QVERIFY2(sceneY(heading) + heading->height() <= top + 1.0, qPrintable(QString::number(sceneY(heading) - top)));
 }
 
 // Full screen: F11 switches, Exit appears in the header and, like Ctrl+Q, asks first.
@@ -3244,35 +3224,22 @@ void TstApp::mainWindowSidebarGroups() {
     for (const char* name : parts) {
         QVERIFY2(item(name), name);
     }
-    // Klassisch (default): no headers, everything there, rows 6 px apart as before.
-    QCOMPARE(store->property("sidebarStyle").toString(), QStringLiteral("classic"));
+    // Groups only (since 18 Dec 2026, "Klassisch" is gone): every header and every
+    // part visible.
     for (const char* name : toggles) {
-        QVERIFY2(!item(name)->isVisible(), name);
+        QTRY_VERIFY2(item(name)->isVisible(), name);
     }
     for (const char* name : parts) {
         QVERIFY2(item(name)->isVisible(), name);
     }
-    QVERIFY(item("instrumentsHeading")->isVisible());
-    QTRY_COMPARE(qRound(sceneRect(item("receiveRow")).top() - sceneRect(item("bandModeRow")).bottom()), 6);
-    // PWR below the mute buttons, VOX 6 px below PWR; no note in between.
-    QCOMPARE(qRound(sceneRect(item("rfPowerSlider")).top() - sceneRect(item("muteRow")).bottom()), 10);
+    QVERIFY(!item("instrumentsHeading"));
     QVERIFY(findItem(window->contentItem(), QStringLiteral("powerMaxNote")) == nullptr);
-    QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(item("rfPowerSlider")).bottom()), 6);
-    const qreal headingBottom = sceneRect(item("instrumentsHeading")).bottom();
-    const qreal instrumentsY = sceneRect(item("instruments")).top();
-
-    // Gruppen: every header visible, the instruments start where they did.
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
-    for (const char* name : toggles) {
-        QTRY_VERIFY2(item(name)->isVisible(), name);
-    }
-    QVERIFY(!item("instrumentsHeading")->isVisible());
-    // Instrumente is as high as a button and grows upwards: its bottom stays.
-    QTRY_VERIFY(std::abs(sceneRect(item("groupInstruments")).bottom() - headingBottom) <= 1.0);
+    // The instruments at the top edge of the spectrum, the header above them.
+    QTRY_VERIFY(
+        std::abs(sceneRect(item("instruments")).top() - mainWindow_->waterfall->mapToScene(QPointF(0, 0)).y()) <= 2.0);
     // PWR is the first of the group Transmit, 6 px below its header.
     QTRY_COMPARE(qRound(sceneRect(item("rfPowerSlider")).top() - sceneRect(item("groupTransmit")).bottom()), 6);
     QCOMPARE(qRound(sceneRect(item("voxRow")).top() - sceneRect(item("rfPowerSlider")).bottom()), 6);
-    QTRY_VERIFY(std::abs(sceneRect(item("instruments")).top() - instrumentsY) <= 2.0);
     QCOMPARE(item("groupVfo")->property("text").toString(), QStringLiteral("▾  VFO"));
     // Header and its group 6 px apart.
     QTRY_COMPARE(qRound(sceneRect(item("vfoBlock")).top() - sceneRect(item("groupVfo")).bottom()), 6);
@@ -3313,12 +3280,6 @@ void TstApp::mainWindowSidebarGroups() {
         };
         QTRY_VERIFY2(even(), qPrintable(gapText));
     }
-    // "Klassisch" shows everything even with closed groups.
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
-    for (const char* name : parts) {
-        QTRY_VERIFY2(item(name)->isVisible(), name);
-    }
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
     for (const auto& [toggle, members] : groups) {
         QTRY_VERIFY(item(toggle)->isVisible());
         QVERIFY(QMetaObject::invokeMethod(item(toggle), "clicked"));
@@ -3348,13 +3309,11 @@ void TstApp::mainWindowSidebarGroups() {
             .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_groups.png")));
         QVERIFY(QMetaObject::invokeMethod(item("groupVfo"), "clicked"));
     }
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
-    QTRY_VERIFY(item("instrumentsHeading")->isVisible());
 }
 
 // Order of the groups (Settings > Darstellung > Reihenfolge rechte Spalte, requested by
 // the author, 12 Dec 2026; seven places per column since 17 Dec 2026): the default
-// looks as before, another order moves the blocks, in Klassisch and Gruppen alike;
+// looks as before, another order moves the blocks (groups only since 18 Dec 2026);
 // within a column each group once, a taken one swaps; across the columns twice.
 void TstApp::mainWindowSidebarOrder() {
     if (!mainWindow_) {
@@ -3403,7 +3362,6 @@ void TstApp::mainWindowSidebarOrder() {
         }
         return true;
     };
-    QCOMPARE(store->property("sidebarStyle").toString(), QStringLiteral("classic"));
     QCOMPARE(theme->property("layout").toInt(), 1);
     QCOMPARE(store->property("sidebarRight1").toString(), QString());
     QCOMPARE(store->property("sidebarLeft1").toString(), QString());
@@ -3412,70 +3370,54 @@ void TstApp::mainWindowSidebarOrder() {
     QCOMPARE(leftOrder(), (QStringList{QStringLiteral("memoryRx"), QStringLiteral("panelRow2")}));
     QString why;
     QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
-    // Default in Klassisch as before: half a gap between the groups, Empfang 6 px below
-    // Band/Mode, Transmit 10 px below Audio, the instruments at the top of the spectrum.
-    QTRY_COMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("bandModeRow"))), 6);
-    const qreal halfGap = window->property("halfGap").toReal();
-    const int groupGap = qRound(top(QStringLiteral("vfoBlock")) - bottom(QStringLiteral("squelchRow")));
-    QCOMPARE(groupGap, qRound(20 + halfGap));
-    QCOMPARE(qRound(top(QStringLiteral("afSetRow")) - bottom(QStringLiteral("vfoBlock"))), groupGap);
-    QCOMPARE(qRound(top(QStringLiteral("sidebarGroup_bandMode")) - bottom(QStringLiteral("sidebarGroup_instruments"))),
-             groupGap);
-    QCOMPARE(qRound(top(QStringLiteral("rfPowerSlider")) - bottom(QStringLiteral("muteRow"))), 10);
-    QCOMPARE(qRound(top(QStringLiteral("panelRow1")) - bottom(QStringLiteral("rxTxButton"))), groupGap);
+    // Every header 6 px below the group before, every group 6 px below its header.
+    const int groupGap = 6;
+    QTRY_COMPARE(qRound(top(QStringLiteral("groupReceive")) - bottom(QStringLiteral("bandModeRow"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("groupReceive"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("groupVfo")) - bottom(QStringLiteral("squelchRow"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("groupTransmit")) - bottom(QStringLiteral("muteRow"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("rfPowerSlider")) - bottom(QStringLiteral("groupTransmit"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("groupPanelRow1")) - bottom(QStringLiteral("rxTxButton"))), groupGap);
     const qreal instrumentsTop = top(QStringLiteral("instruments"));
-    const qreal headingTop = top(QStringLiteral("instrumentsHeading"));
+    const qreal headerTop = top(QStringLiteral("groupInstruments"));
     // From the end of the instruments: a meter row is a few px lower while it has no
     // value yet ("–"), and the groups are built anew for every change of the places.
     const qreal pttBottom = bottom(QStringLiteral("rxTxButton")) - bottom(QStringLiteral("sidebarGroup_instruments"));
-    // The left column: the header "Memory-Receiver" level with the heading
-    // "Instrumente", Panel-Reihe 2 a group gap below the receivers.
+    // The left column: the header "Memory-Receiver" level with the header
+    // "Instrumente" (but 8 px from the window edge), Panel-Reihe 2 a group gap below.
     {
         QQuickItem* header = item(QStringLiteral("memoryRxHeader"));
-        QQuickItem* heading = right(QStringLiteral("instrumentsHeading"));
-        QVERIFY(header && heading);
-        QTRY_VERIFY(std::abs(header->mapToScene(QPointF(0, header->height() / 2)).y()
-                             - heading->mapToScene(QPointF(0, heading->height() / 2)).y()) <= 1.0);
+        QVERIFY(header);
+        // At least 8 px below the window edge (DESIGN.md K24).
+        QTRY_VERIFY2(std::abs(header->mapToScene(QPointF(0, 0)).y() - std::max(8.0, headerTop)) <= 1.0,
+                     qPrintable(QStringLiteral("%1 %2").arg(header->mapToScene(QPointF(0, 0)).y()).arg(headerTop)));
         QQuickItem* column = item(QStringLiteral("memoryRxColumn"));
-        QQuickItem* row2 = findItemIn(item(QStringLiteral("leftColumn")), QStringLiteral("panelRow2"));
+        QQuickItem* row2 = findItemIn(item(QStringLiteral("leftColumn")), QStringLiteral("groupPanelRow2"));
         QVERIFY(column && row2 && row2->isVisible());
         QCOMPARE(qRound(row2->mapToScene(QPointF(0, 0)).y() - column->mapToScene(QPointF(0, column->height())).y()),
                  groupGap);
     }
 
-    // Transmit gets 1: Instrumente takes its old 6.
+    // Transmit gets 1: Instrumente takes its old 6. The first header where Instrumente
+    // was, 6 px between all.
     setPosition("transmit", 0);
-    const QStringList moved{QStringLiteral("transmit"), QStringLiteral("bandMode"),    QStringLiteral("receive"),
-                            QStringLiteral("vfo"),      QStringLiteral("audio"),       QStringLiteral("instruments"),
+    const QStringList moved{QStringLiteral("transmit"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                            QStringLiteral("vfo"),      QStringLiteral("audio"),    QStringLiteral("instruments"),
                             QStringLiteral("panelRow1")};
     QCOMPARE(order(), moved);
     QCOMPARE(store->property("sidebarRight1").toString(), moved.join(QLatin1Char(',')));
     QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
-    // The first group starts where the instruments did; the heading stays above them.
-    QTRY_VERIFY2(std::abs(top(QStringLiteral("rfPowerSlider")) - instrumentsTop) <= 1.0,
-                 qPrintable(QStringLiteral("%1 %2").arg(top(QStringLiteral("rfPowerSlider"))).arg(instrumentsTop)));
-    QVERIFY(right(QStringLiteral("instrumentsHeading"))->isVisible());
-    QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("instrumentsHeading"))), 4);
-    QCOMPARE(qRound(top(QStringLiteral("instrumentsHeading")) - bottom(QStringLiteral("muteRow"))), groupGap);
-    QCOMPARE(qRound(top(QStringLiteral("receiveRow")) - bottom(QStringLiteral("bandModeRow"))), 6);
+    QTRY_VERIFY(std::abs(top(QStringLiteral("groupTransmit")) - headerTop) <= 1.0);
+    QCOMPARE(qRound(top(QStringLiteral("groupBandMode")) - bottom(QStringLiteral("rxTxButton"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("groupInstruments")) - bottom(QStringLiteral("muteRow"))), 6);
+    QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("groupInstruments"))), 6);
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         QTest::qWait(200);
         QQuickItem* s = item(QStringLiteral("sidebar"));
         window->grabWindow()
             .copy(s->mapRectToScene(QRectF(0, 0, s->width(), s->height())).toAlignedRect().adjusted(-4, -24, 4, 4))
-            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_order_classic.png")));
+            .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("sidebar_order_groups.png")));
     }
-
-    // Gruppen: the same order, the first header where Instrumente was, 6 px between all.
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
-    QTRY_VERIFY(right(QStringLiteral("groupTransmit"))->isVisible());
-    QTRY_VERIFY2(stacked(moved, why), qPrintable(why));
-    QTRY_VERIFY(std::abs(bottom(QStringLiteral("groupTransmit")) -
-                         (headingTop + right(QStringLiteral("instrumentsHeading"))->height())) <= 1.0);
-    QCOMPARE(qRound(top(QStringLiteral("groupBandMode")) - bottom(QStringLiteral("rxTxButton"))), 6);
-    QCOMPARE(qRound(top(QStringLiteral("groupInstruments")) - bottom(QStringLiteral("muteRow"))), 6);
-    QCOMPARE(qRound(top(QStringLiteral("instruments")) - bottom(QStringLiteral("groupInstruments"))), 6);
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
 
     // Panel-Reihe 1 on top; Panel-Reihe 2, which stands left, comes in on place 4 and
     // then stands in both columns; VFO leaves the right column.
@@ -3487,15 +3429,15 @@ void TstApp::mainWindowSidebarOrder() {
     QCOMPARE(order(), panels);
     QCOMPARE(leftOrder(), (QStringList{QStringLiteral("memoryRx"), QStringLiteral("panelRow2")}));
     QTRY_VERIFY2(stacked(panels, why), qPrintable(why));
-    QTRY_VERIFY(std::abs(top(QStringLiteral("panelRow1")) - instrumentsTop) <= 1.0);
-    QCOMPARE(qRound(top(QStringLiteral("panelRow2")) - bottom(QStringLiteral("squelchRow"))), groupGap);
-    QCOMPARE(qRound(top(QStringLiteral("afSetRow")) - bottom(QStringLiteral("panelRow2"))), groupGap);
+    QTRY_VERIFY(std::abs(top(QStringLiteral("groupPanelRow1")) - headerTop) <= 1.0);
+    QCOMPARE(qRound(top(QStringLiteral("groupPanelRow2")) - bottom(QStringLiteral("squelchRow"))), groupGap);
+    QCOMPARE(qRound(top(QStringLiteral("groupAudio")) - bottom(QStringLiteral("panelRow2"))), groupGap);
     QVERIFY(findItemIn(item(QStringLiteral("leftColumn")), QStringLiteral("panelRow2"))->isVisible());
     QVERIFY(right(QStringLiteral("vfoBlock")) == nullptr);
     // An empty place: the groups close up.
     place("right", 3, "");
     QCOMPARE(order().size(), 6);
-    QTRY_COMPARE(qRound(top(QStringLiteral("afSetRow")) - bottom(QStringLiteral("squelchRow"))), groupGap);
+    QTRY_COMPARE(qRound(top(QStringLiteral("groupAudio")) - bottom(QStringLiteral("squelchRow"))), groupGap);
     if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
         QTest::qWait(200);
         QQuickItem* s = item(QStringLiteral("sidebar"));
@@ -3583,8 +3525,6 @@ void TstApp::mainWindowSidebarOrder() {
         QTRY_VERIFY(findItemIn(left, QStringLiteral("instrumentsTx_micMeter"))->isVisible());
         QVERIFY(!findItemIn(left, QStringLiteral("instrumentsTx_afMeter"))->isVisible());
         QVERIFY(!findItemIn(left, QStringLiteral("instrumentsTx_beaconRow"))->isVisible());
-        QCOMPARE(findItemIn(left, QStringLiteral("instrumentsHeadingTx"))->property("text").toString(),
-                 QStringLiteral("Instrumente TX"));
         QVERIFY(findItemIn(left, QStringLiteral("instrumentsStatus_beaconRow"))->isVisible());
         QVERIFY(!findItemIn(left, QStringLiteral("instrumentsStatus_rxTxGroups"))->isVisible());
         QQuickItem* callsign = findItemIn(left, QStringLiteral("callsignDisplay"));
@@ -3593,12 +3533,10 @@ void TstApp::mainWindowSidebarOrder() {
         QCOMPARE(callsign->property("text").toString(), expected.isEmpty() ? QStringLiteral("–") : expected);
         QCOMPARE(callsign->property("font").value<QFont>().pixelSize(), 24);
         QCOMPARE(callsign->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
-        // Gruppen: a header for each.
-        QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+        // A header for each.
         QTRY_VERIFY(findItemIn(left, QStringLiteral("groupCallsign"))->isVisible());
         QVERIFY(findItemIn(left, QStringLiteral("groupInstrumentsTx"))->property("text").toString()
                     .endsWith(QStringLiteral("Instrumente TX")));
-        QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
         if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
             // One receiver only, so the parts below fit into the window.
             QVERIFY(store->setProperty("memoryReceivers", 1));
@@ -3753,18 +3691,17 @@ void TstApp::mainWindowClock() {
     setPosition("transmit", 5); // Clock Local off again, Transmit back on its place
     QTRY_VERIFY(item(QStringLiteral("sidebarGroup_clockLocal")) == nullptr);
 
-    // Clock on place 1: it starts where the instruments did, Instrumente takes place 7.
-    const qreal instrumentsTop = top(QStringLiteral("instruments"));
+    // Clock on place 1: its header stands where Instrumente's did, Instrumente takes place 7.
+    const qreal instrumentsTop = top(QStringLiteral("groupInstruments"));
     setPosition("clockUtc", 0);
     QCOMPARE(order().first(), QStringLiteral("clockUtc"));
     QCOMPARE(order().last(), QStringLiteral("instruments"));
     QCOMPARE(store->property("sidebarRight1").toString(),
              QStringLiteral("clockUtc,bandMode,receive,vfo,audio,transmit,instruments"));
     QTRY_VERIFY(item(QStringLiteral("clockDisplayUtc")) != nullptr);
-    QTRY_VERIFY2(std::abs(top(QStringLiteral("clockDisplayUtc")) - instrumentsTop) <= 1.0,
-                 qPrintable(QStringLiteral("%1 %2").arg(top(QStringLiteral("clockDisplayUtc"))).arg(instrumentsTop)));
-    // Gruppen: a header "Clock UTC" that folds the display.
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("groups")));
+    QTRY_VERIFY2(std::abs(top(QStringLiteral("groupClockUtc")) - instrumentsTop) <= 1.0,
+                 qPrintable(QStringLiteral("%1 %2").arg(top(QStringLiteral("groupClockUtc"))).arg(instrumentsTop)));
+    // A header "Clock UTC" that folds the display.
     QQuickItem* toggle = item(QStringLiteral("groupClockUtc"));
     QTRY_VERIFY(toggle->isVisible());
     QVERIFY(toggle->property("text").toString().endsWith(QStringLiteral("Clock UTC")));
@@ -3772,7 +3709,6 @@ void TstApp::mainWindowClock() {
     QTRY_VERIFY(!item(QStringLiteral("clockDisplayUtc"))->isVisible());
     QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
     QTRY_VERIFY(item(QStringLiteral("clockDisplayUtc"))->isVisible());
-    QVERIFY(store->setProperty("sidebarStyle", QStringLiteral("classic")));
 
     // Each layout its own: layout 2 shows no clock.
     QVERIFY(store->setProperty("layout", 2));
@@ -5159,8 +5095,8 @@ void TstApp::mainWindowSettingsTrxControl() {
             }
             QCOMPARE(findItem(page, QStringLiteral("bandscopeHeading"))->property("text").toString(),
                      QStringLiteral("Bandscope"));
-            for (const char* name : {"themeBox", "languageBox", "spotRowsBox", "pointerStepBox", "sidebarStyleBox",
-                                     "meterStyleBox", "meterInertiaBox", "layoutBox"}) {
+            for (const char* name : {"themeBox", "languageBox", "spotRowsBox", "pointerStepBox", "meterStyleBox",
+                                     "meterInertiaBox", "layoutBox"}) {
                 QQuickItem* box = findItem(page, QString::fromLatin1(name));
                 QVERIFY2(box != nullptr, name);
                 if (QByteArray(name) != "spotRowsBox") {
@@ -5203,15 +5139,10 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QTRY_COMPARE(store->property("memoryReceivers").toInt(), 3);
                     QVERIFY(store->setProperty("memoryReceivers", 8));
                     QTRY_COMPARE(count->property("currentValue").toInt(), 8);
-                    // Below it the layout of a receiver, "MR oben" by default.
-                    QVERIFY(yOf("memoryReceiversBox") < yOf("memoryRxLayoutBox"));
-                    QQuickItem* layout = findItem(page, QStringLiteral("memoryRxLayoutBox"));
-                    QCOMPARE(qRound(layout->width()), 200);
-                    QCOMPARE(layout->property("currentValue").toString(), QStringLiteral("stacked"));
-                    QVERIFY(QMetaObject::invokeMethod(layout, "activated", Q_ARG(int, 1)));
-                    QCOMPARE(store->property("memoryRxLayout").toString(), QStringLiteral("row"));
-                    QVERIFY(store->setProperty("memoryRxLayout", QStringLiteral("stacked")));
-                    QTRY_COMPARE(layout->property("currentValue").toString(), QStringLiteral("stacked"));
+                    // No choice of the layout of a receiver since 18 Dec 2026, nor of the
+                    // arrangement of the columns.
+                    QVERIFY(findItem(page, QStringLiteral("memoryRxLayoutBox")) == nullptr);
+                    QVERIFY(findItem(page, QStringLiteral("sidebarStyleBox")) == nullptr);
                 }
                 const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
@@ -5302,8 +5233,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 auto* store = theme->property("store").value<QObject*>();
                 QVERIFY(store);
                 for (const auto& [box, key] :
-                     {std::pair{"sidebarStyleBox", "sidebarStyle"}, std::pair{"meterStyleBox", "meterStyle"},
-                      std::pair{"meterInertiaBox", "meterInertia"}, std::pair{"pointerStepBox", "pointerStep"}}) {
+                     {std::pair{"meterStyleBox", "meterStyle"}, std::pair{"meterInertiaBox", "meterInertia"},
+                      std::pair{"pointerStepBox", "pointerStep"}}) {
                     QCOMPARE(findItem(page, QString::fromLatin1(box))->property("currentValue"), store->property(key));
                 }
                 QCOMPARE(themeBox->property("currentValue"), theme->property("choice"));

@@ -854,12 +854,11 @@ A memory receiver keeps a frequency in view and in your ear while the VFO is som
 
 To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you want. StyXmtr writes frequency, mode, filter and NR into it and switches it on. From top to bottom each receiver shows:
 
-- the button **MR1** across the full width. A click switches the receiver off and on again, and its data stay. Hold the button for about a second and the receiver is empty again.
 - a line with frequency, mode, filter and S value.
 - while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice. Reference level and range are fixed here at 0 dB and 60 dB; the controls of the large band scope do not affect them. Colors, smoothing and levels come from the large band scope. The band scope is always 85 pixels high. If not all receivers fit into the window, the column scrolls with the window.
-- three buttons. On the left, **VFO > MR** writes the VFO into it. In the middle, the speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
+- a row of four buttons. On the far left, **MR1**: a click switches the receiver off and on again, and its data stay. Hold it for about a second and the receiver is empty again. Next to it, **VFO > MR** writes the VFO into it. The speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
 
-If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number. Under **Layout of the memory receivers** you can pick *One row of buttons*: **MR1** then no longer spans the full width on top but stands on the left of the row **MR1**, **VFO > MR**, speaker, **MR > VFO**, with the frequency line and band scope above it. The band scope gains the height of one button row, and the buttons do the same as before.
+If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number.
 
 Every receiver that is on costs some computing power, on a typical Windows PC about 3 % of one processor core. A receiver that is off costs nothing, even if it still holds a frequency. While you are not listening to a receiver, StyXmtr only computes its S value, S/N and band scope. It computes the audio with demodulator and NR only when you listen. If your computer runs short, switch off the receivers you do not need at the moment.
 
@@ -1755,7 +1754,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
+Under the heading **Control column** come **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
 
 **Full screen** fills the whole screen, without a title bar. With the check box
 **StyXmtr starts in full screen** set, StyXmtr starts that way. The **F11** key
@@ -1776,19 +1775,9 @@ topmost one stays open. Panel row 1 is not affected.
 bar offers. Unchecked modes only disappear there; they stay available via MIDI
 and rigctld. The current mode always stays in the list.
 
-Two selections for the memory receivers sit at the very bottom of the page.
-**Number of memory receivers** sets how many the column at the left edge shows,
-1 to 8, always starting at MR1. The default is all eight. **Layout of the memory
-receivers** switches between *MR on top* (the default) and *One row of buttons*;
-see "Memory receivers" for details.
+At the very bottom of the page, **Number of memory receivers** sets how many receivers the column at the left edge shows, 1 to 8, always starting at MR1. The default is all eight.
 
-**Arrangement** decides how the column to the right of the waterfall looks.
-*Classic* shows everything stacked, as before; that is the default. With
-*Groups* each part gets a heading with ▾ or ▸: Meters, Band/Mode, Receive
-(Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic
-Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
-opens it again, so you hide what you do not need right now. StyXmtr remembers
-which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
+The columns beside the waterfall are split into groups. Each group has a heading with ▾ or ▸: Meters, Band/Mode, Receive (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or opens it again, so you hide what you do not need right now. StyXmtr remembers which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
 **Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in Layout 1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
 

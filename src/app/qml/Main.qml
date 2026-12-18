@@ -477,10 +477,9 @@ ApplicationWindow {
         }
     }
 
-    // Right column with groups to fold (Settings > Darstellung > "Rechte Spalte").
-    // In "Klassisch" everything is visible as before; the states stay remembered.
-    readonly property bool grouped: Theme.store.sidebarStyle === "groups"
-    function groupShown(open) { return !grouped || open }
+    // The columns in groups with headers to fold; the states stay remembered. Since
+    // 18 Dec 2026 the only arrangement (requested by the author): "Klassisch" without
+    // headers and the choice in Settings > Darstellung are gone.
     // The columns' measures: a button of the column, the bold heading "Instrumente",
     // the values right of RIT, XIT, AF, MIC and PWR ("+2500 Hz", as VfoBlock), the
     // spacing inside a group.
@@ -492,54 +491,26 @@ ApplicationWindow {
     readonly property string memoryRxSide: Theme.sidebarLeftOrder.indexOf("memoryRx") >= 0 ? "left"
                                          : Theme.sidebarOrder.indexOf("memoryRx") >= 0 ? "right" : ""
     onMemoryRxSideChanged: if (memoryRxSide === "") memoryRxColumn.parent = groupParking
-    // Gap above a group in its column (order: the keys shown, top to bottom). With
-    // groups: 6 px above every header except the first, the gap between two button
-    // rows, open or closed alike (requested by the author, 11 Dec 2026; before half
-    // gap + 10). In "Klassisch" half a gap plus the column spacing on both sides, as
-    // the spacers did; Empfang right after Band/Mode 6 px and Transmit right after
-    // Audio 10 px, as in the fixed order before.
+    // Gap above a group in its column (order: the keys shown, top to bottom): 6 px
+    // above every header except the first, the gap between two button rows, open or
+    // closed alike (requested by the author, 11 Dec 2026; before half gap + 10).
     function groupTop(order, key) {
-        const at = order.indexOf(key)
-        if (at <= 0)
-            return 0
-        const before = order[at - 1]
-        // With groups the panel rows have headers like the others: 6 px. In "Klassisch"
-        // they have none: row 2 right below row 1 10 px, as before; otherwise half a gap
-        // plus the spacing on both sides, as below Transmit before.
-        if (grouped)
-            return 6
-        if (before === "panelRow1" && key === "panelRow2")
-            return 10
-        if (before.startsWith("panelRow") || key.startsWith("panelRow"))
-            return 2 * columnSpacing + halfGap
-        if (before === "bandMode" && key === "receive")
-            return 6
-        if (before === "audio" && key === "transmit")
-            return columnSpacing
-        return 2 * columnSpacing + halfGap
+        return order.indexOf(key) <= 0 ? 0 : 6
     }
     // Top of a column. The heading "Instrumente" on the level of the first (lowest)
     // row of the memory markers in the spot strip; the instruments themselves start
-    // at the top edge of the spectrum. With groups every header is as high as a
-    // button and grows upwards by the difference, so the instruments keep their
-    // place. In "Klassisch" with another group first: that one starts at the top
-    // edge of the spectrum, where the instruments would; the header "Memory-Receiver"
-    // centred on the heading "Instrumente", at least 8 below the window edge.
+    // at the top edge of the spectrum. Every header is as high as a button and grows
+    // upwards by the difference, so the instruments keep their place.
     function columnTop(order) {
         // The strip's real height: it can be higher than its rows, so that the fold
         // button keeps 8 px to the window edge and the band scope.
         const base = waterfallSection.open
                      ? waterfallSection.headerHeight + spotStrip.height - spotStrip.rowHeight - spotStrip.bottomGap
                      : 8
-        const first = order.length > 0 ? order[0] : ""
         const raised = base - (buttonHeight - headingHeight)
-        if (first === "memoryRx")
-            return Math.max(8, grouped ? raised : base - (memoryRxColumn.headerHeight - headingHeight) / 2)
-        if (grouped)
-            return Math.max(0, raised)
-        if (first.startsWith("instruments"))
-            return Math.max(0, base)
-        return Math.max(0, base + headingHeight + instrumentsFirstTop)
+        if (order.length > 0 && order[0] === "memoryRx")
+            return Math.max(8, raised)
+        return Math.max(0, raised)
     }
     // Below the heading "Instrumente" down to the top edge of the spectrum, when the
     // group comes first (row plus gap of the strip); further down like any group.
@@ -1183,17 +1154,9 @@ ApplicationWindow {
                                           : suffix === "Tx" ? qsTr("Instrumente TX") : qsTr("Instrumente Status")
             objectName: "sidebarGroup_" + key
             spacing: 0
-            Label {
-                objectName: "instrumentsHeading" + instrumentsBlock.suffix
-                visible: !window.grouped
-                text: instrumentsBlock.title
-                color: Theme.dim
-                font.bold: true
-            }
-            // With groups the heading folds the instruments.
+            // The header folds the instruments.
             GroupToggle {
                 objectName: "groupInstruments" + instrumentsBlock.suffix
-                visible: window.grouped
                 title: instrumentsBlock.title
                 // As high as the other headers (requested by the author, 11 Dec 2026).
                 buttonHeight: window.buttonHeight
@@ -1201,14 +1164,12 @@ ApplicationWindow {
                 onOpenToggled: o => sidebarGroups[instrumentsBlock.key] = o
             }
             Instruments {
-                visible: window.groupShown(sidebarGroups[instrumentsBlock.key])
+                visible: sidebarGroups[instrumentsBlock.key]
                 Layout.fillWidth: true
                 // First in its column: down to the top edge of the spectrum (row plus gap
                 // of the strip); the header's extra height went upwards (columnTop).
-                // Further down: 6 px below the header like the other groups, 4 px below
-                // the heading in "Klassisch".
-                Layout.topMargin: instrumentsBlock.first ? window.instrumentsFirstTop
-                                                         : (window.grouped ? 6 : 4)
+                // Further down: 6 px below the header like the other groups.
+                Layout.topMargin: instrumentsBlock.first ? window.instrumentsFirstTop : 6
                 radio: window.radio
                 part: instrumentsBlock.part
                 namePrefix: instrumentsBlock.suffix === "" ? "" : "instruments" + instrumentsBlock.suffix + "_"
@@ -1226,7 +1187,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupBandMode"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: "Band/Mode"
@@ -1235,7 +1195,7 @@ ApplicationWindow {
             }
             GridLayout {
                 objectName: "bandModeRow"
-                visible: window.groupShown(sidebarGroups.bandMode)
+                visible: sidebarGroups.bandMode
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 6
@@ -1334,7 +1294,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupReceive"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: qsTr("Empfang")
@@ -1342,10 +1301,10 @@ ApplicationWindow {
                 onOpenToggled: o => sidebarGroups.receive = o
             }
             // Filter, NR, Auto notch and AGC: own grid, so that the group
-            // "Empfang" folds them; in "Klassisch" 6 px below Band/Mode as before.
+            // "Empfang" folds them.
             GridLayout {
                 objectName: "receiveRow"
-                visible: window.groupShown(sidebarGroups.receive)
+                visible: sidebarGroups.receive
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 6
@@ -1427,7 +1386,7 @@ ApplicationWindow {
             // No "Squelch" label: the values say "SQL-".
             GridLayout {
                 objectName: "squelchRow"
-                visible: window.groupShown(sidebarGroups.receive)
+                visible: sidebarGroups.receive
                 Layout.fillWidth: true; Layout.topMargin: -4 // the column has 10, here 6 like Band/Filter/Auto notch
                 columns: 2
                 columnSpacing: 6
@@ -1500,7 +1459,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupVfo"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: "VFO"
@@ -1509,7 +1467,7 @@ ApplicationWindow {
             }
             VfoBlock {
                 id: vfoBlock
-                visible: window.groupShown(sidebarGroups.vfo)
+                visible: sidebarGroups.vfo
                 Layout.fillWidth: true
                 radio: window.radio
                 autoVfoText: window.autoVfoText()
@@ -1528,7 +1486,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupAudio"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: "Audio"
@@ -1537,7 +1494,7 @@ ApplicationWindow {
             }
             GridLayout {
                 objectName: "afSetRow"
-                visible: window.groupShown(sidebarGroups.audio)
+                visible: sidebarGroups.audio
                 Layout.fillWidth: true
                 columns: 2
                 columnSpacing: 6
@@ -1564,7 +1521,7 @@ ApplicationWindow {
             // The volume directly above AF Mute and Mic-Mute.
             CtlSlider {
                 objectName: "afGain"
-                visible: window.groupShown(sidebarGroups.audio)
+                visible: sidebarGroups.audio
                 Layout.fillWidth: true
                 // "AF" in all languages; the slider starts like the one of RIT and XIT:
                 // button 56 px + 6 px spacing.
@@ -1584,7 +1541,7 @@ ApplicationWindow {
             // with it; "MIC" in all languages.
             CtlSlider {
                 objectName: "micGain"
-                visible: window.groupShown(sidebarGroups.audio)
+                visible: sidebarGroups.audio
                 Layout.fillWidth: true
                 label: "MIC"
                 labelWidth: 56; sliderWidth: 100; valueWidth: window.offsetValueWidth
@@ -1597,7 +1554,7 @@ ApplicationWindow {
             // A = B; pressed = muted.
             GridLayout {
             objectName: "muteRow"
-            visible: window.groupShown(sidebarGroups.audio)
+            visible: sidebarGroups.audio
             columns: 2
             columnSpacing: 6; rowSpacing: 6 // like the buttons above
             Button {
@@ -1646,7 +1603,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupTransmit"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: "Transmit"
@@ -1661,7 +1617,7 @@ ApplicationWindow {
             CtlSlider {
                 id: rfPowerSlider
                 objectName: "rfPowerSlider"
-                visible: window.groupShown(sidebarGroups.transmit)
+                visible: sidebarGroups.transmit
                 Layout.fillWidth: true
                 readonly property var tx: window.radio.transmit
                 readonly property var settings: tx ? tx.settings : ({})
@@ -1685,11 +1641,10 @@ ApplicationWindow {
             // the author): the slider at 100 % shows it in dBm already; whether a
             // new value waits for the next connection says Settings > TRX control.
             // VOX and Roger-Peep on/off; threshold, delay and anti-VOX are in
-            // the Audio area. Own grid, so that the group "Transmit" folds it;
-            // in "Klassisch" 6 px below the mute buttons as before.
+            // the Audio area. Own grid, so that the group "Transmit" folds it.
             GridLayout {
             objectName: "voxRow"
-            visible: window.groupShown(sidebarGroups.transmit)
+            visible: sidebarGroups.transmit
             // 6 px below PWR, like the button rows.
             Layout.topMargin: -4
             columns: 2
@@ -1735,11 +1690,11 @@ ApplicationWindow {
                                            : qsTr("Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)")
             }
             }
-            Item { visible: window.groupShown(sidebarGroups.transmit); implicitHeight: window.halfGap }
+            Item { visible: sidebarGroups.transmit; implicitHeight: window.halfGap }
             // Switching between receive and transmit. Disabled with --no-tx.
             Button {
                 id: rxTxButton
-                visible: window.groupShown(sidebarGroups.transmit)
+                visible: sidebarGroups.transmit
                 objectName: "rxTxButton"
                 readonly property var tx: window.radio.transmit
                 Layout.fillWidth: true
@@ -1784,7 +1739,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: clockBlock.local ? "groupClockLocal" : "groupClockUtc"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: clockBlock.local ? "Clock Local" : "Clock UTC"
@@ -1793,7 +1747,7 @@ ApplicationWindow {
             }
             ClockDisplay {
                 objectName: clockBlock.local ? "clockDisplayLocal" : "clockDisplayUtc"
-                visible: window.groupShown(sidebarGroups[clockBlock.key])
+                visible: sidebarGroups[clockBlock.key]
                 Layout.fillWidth: true
                 zone: clockBlock.local ? "local" : "utc"
             }
@@ -1809,7 +1763,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: "groupCallsign"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: qsTr("Rufzeichen")
@@ -1818,7 +1771,7 @@ ApplicationWindow {
             }
             CallsignDisplay {
                 objectName: "callsignDisplay"
-                visible: window.groupShown(sidebarGroups.callsign)
+                visible: sidebarGroups.callsign
                 Layout.fillWidth: true
                 callsign: window.radio.txCallsign
             }
@@ -1838,7 +1791,6 @@ ApplicationWindow {
             GroupToggle {
                 objectName: panelGroup.key === "panelRow1" ? "groupPanelRow1" : "groupPanelRow2"
                 buttonHeight: window.buttonHeight
-                visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
                 title: panelGroup.key === "panelRow1" ? qsTr("Panel-Reihe 1") : qsTr("Panel-Reihe 2")
@@ -1847,7 +1799,7 @@ ApplicationWindow {
             }
             SectionButtonGrid {
                 objectName: panelGroup.key
-                visible: window.groupShown(sidebarGroups[panelGroup.key])
+                visible: sidebarGroups[panelGroup.key]
                 items: window.layout1PanelItems.filter(i => window.panelRow1Keys.includes(i.key)
                                                            === (panelGroup.key === "panelRow1"))
             }

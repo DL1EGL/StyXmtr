@@ -42,16 +42,6 @@ ColumnLayout {
         }
     }
 
-    // "MR1" over the whole width: highlighted while the receiver is on.
-    // In the layout "Eine Tastenreihe" it stands first in the row below.
-    MrButton {
-        objectName: "memoryRxButton"
-        visible: !column.oneRow
-        column: win.column
-        slot: win.index
-        receiver: win.receiver
-        Layout.fillWidth: true
-    }
     Label {
         objectName: "memoryRxInfo"
         visible: !!win.receiver
@@ -120,12 +110,13 @@ ColumnLayout {
         id: buttonRow
         Layout.fillWidth: true
         spacing: 6
-        // One share of the row in "Eine Tastenreihe": MR 3, VFO > MR 4, speaker 2,
-        // MR > VFO 4 (Fusion's 80 px minimum of a Button would win otherwise).
+        // One row of buttons, MR1 first (since 18 Dec 2026 the only layout, requested
+        // by the author; "MR oben" over the whole width is gone). One share of the
+        // row: MR 3, VFO > MR 4, speaker 2, MR > VFO 4 (Fusion's 80 px minimum of a
+        // Button would win otherwise).
         readonly property real share: (width - 3 * spacing) / 13
         MrButton {
-            objectName: "memoryRxRowButton"
-            visible: column.oneRow
+            objectName: "memoryRxButton"
             column: win.column
             slot: win.index
             receiver: win.receiver
@@ -156,9 +147,8 @@ ColumnLayout {
             icon.width: 16
             icon.height: 16
             icon.color: heard ? Theme.good : palette.buttonText
-            // In one row two shares, otherwise a third of the row.
-            Layout.fillWidth: !column.oneRow
-            Layout.preferredWidth: column.oneRow ? 2 * buttonRow.share : 1
+            // Two shares of the row.
+            Layout.preferredWidth: 2 * buttonRow.share
             enabled: win.on
             checkable: true
             checked: column.held === win.index
@@ -199,7 +189,7 @@ ColumnLayout {
         color: Theme.border
     }
     // "MR1": a click switches the receiver on and off, a long press empties it;
-    // highlighted while it is on. On top or first in the row (oneRow).
+    // highlighted while it is on. First in the row of buttons.
     component MrButton: Button {
         required property var column
         required property int slot

@@ -875,12 +875,11 @@ Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, währe
 
 So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter dem gewünschten Empfänger auf **VFO > MR**. StyXmtr schreibt Frequenz, Modus, Filter und NR hinein und schaltet ihn ein. Jeder Empfänger zeigt von oben nach unten:
 
-- die Taste **MR1** über die ganze Breite. Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer.
 - eine Zeile mit Frequenz, Betriebsart, Filter und S-Wert.
 - solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts. Ref.-Pegel und Umfang stehen hier fest auf 0 dB und 60 dB, die Regler am großen Bandscope wirken nicht darauf. Farben, Glättung und Levels kommen vom großen Bandscope. Das Bandscope ist immer 85 Pixel hoch. Passen nicht alle Empfänger ins Fenster, rollt die Spalte mit dem Fenster.
-- drei Tasten. Links **VFO > MR** schreibt den VFO hinein. In der Mitte hält die Taste mit dem Lautsprecher den Ton fest, mehr dazu unter „Hören“. Rechts **MR > VFO** stimmt den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
+- eine Reihe mit vier Tasten. Ganz links **MR1**: Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer. Daneben schreibt **VFO > MR** den VFO hinein. Die Taste mit dem Lautsprecher hält den Ton fest, mehr dazu unter „Hören“. Rechts stimmt **MR > VFO** den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
 
-Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen. Unter **Aufbau der Memory-Receiver** wählen Sie *Eine Tastenreihe*: Dann steht **MR1** nicht mehr über die ganze Breite oben, sondern links in der Reihe **MR1**, **VFO > MR**, Lautsprecher, **MR > VFO**. Frequenzzeile und Bandscope stehen darüber. Das Bandscope bekommt so eine Tastenzeile mehr Höhe, die Tasten tun dasselbe wie vorher.
+Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen.
 
 Jeder eingeschaltete Empfänger kostet etwas Rechenleistung, auf einem üblichen Windows-PC rund 3 % eines Prozessorkerns. Ein ausgeschalteter kostet nichts, auch wenn er noch eine Frequenz gespeichert hat. Solange Sie einen Empfänger nicht hören, rechnet StyXmtr für ihn nur S-Wert, S/N und Bandscope. Den Ton mit Demodulator und NR rechnet er erst, wenn Sie zuhören. Wird Ihr Rechner knapp, schalten Sie die Empfänger aus, die Sie gerade nicht brauchen.
 
@@ -1803,7 +1802,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
+Unter der Überschrift **Bedienspalte** folgen **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Mit dem Haken
 **StyXmtr startet mit Vollbild** beginnt StyXmtr gleich so. Die Taste **F11**
@@ -1826,20 +1825,9 @@ Liste **Mode** in der Seitenleiste anbietet. Abgewählte fehlen nur dort, über
 MIDI und rigctld bleiben sie erreichbar. Die gerade eingestellte Betriebsart
 bleibt immer in der Liste.
 
-Ganz unten auf der Seite stehen zwei Auswahlen für die Memory-Receiver. Unter
-**Anzahl der Memory-Receiver** wählen Sie, wie viele die Spalte am linken Rand
-zeigt, 1 bis 8, immer ab MR1. Ab Werk sind es alle acht. **Aufbau der
-Memory-Receiver** schaltet zwischen *MR oben* (ab Werk) und *Eine Tastenreihe*
-um, mehr dazu unter „Memory-Receiver“.
+Ganz unten auf der Seite wählen Sie unter **Anzahl der Memory-Receiver**, wie viele Empfänger die Spalte am linken Rand zeigt, 1 bis 8, immer ab MR1. Ab Werk sind es alle acht.
 
-**Aufteilung** legt fest, wie die Spalte rechts neben dem Wasserfall
-aussieht. *Klassisch* zeigt alles untereinander, so wie bisher; das ist ab Werk
-eingestellt. Bei *Gruppen* bekommt jeder Teil eine Überschrift mit ▾ oder ▸:
-Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis
-Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick
-auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
-was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
-In Layout 1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
+Die Spalten neben dem Wasserfall sind in Gruppen geteilt. Jede Gruppe hat eine Überschrift mit ▾ oder ▸: Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus, was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind. In Layout 1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
 
 Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, in Layout 1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock Local, Clock UTC, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
 

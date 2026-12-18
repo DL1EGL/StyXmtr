@@ -38,8 +38,7 @@ QtObject {
         // receiving, the TX group while transmitting.
         property bool instrumentNames: false
         property bool instrumentSwitch: false
-        // Right column: "classic" as before, or "groups" with headers to fold.
-        property string sidebarStyle: "classic"
+        // "sidebarStyle" (Klassisch or Gruppen) is gone since 18 Dec 2026: only groups.
         // All level displays: "fine" boxes ("Segmente"), "continuous" or "band"; inertia "off", "mid", "strong".
         property string meterStyle: "fine"
         property string meterInertia: "off"
@@ -102,10 +101,8 @@ QtObject {
         // How many of the memory receivers MR1 … MR8 the column shows, 1 to 8
         // (Settings > Darstellung, requested by the author, 17 Dec 2026).
         property int memoryReceivers: 8
-        // Layout of one memory receiver: "stacked" (MR1 on top, then frequency line,
-        // band scope and VFO > MR | speaker | MR > VFO) or "row" (MR1 first in that
-        // row of buttons).
-        property string memoryRxLayout: "stacked"
+        // "memoryRxLayout" (MR oben or Eine Tastenreihe) is gone since 18 Dec 2026:
+        // only one row of buttons with MR1 first.
         // Named layouts (requested by the author, 18 Dec 2026): everything on the
         // page Darstellung except language and colour design, under a name.
         // layoutBases: the two base forms "Layout 1" and "Layout 2" as JSON
@@ -124,9 +121,9 @@ QtObject {
     // colour design, plus the columns of User-Btn. Keys without a suffix apply to
     // both base forms; those of layoutKeysPerForm carry the base form (1 or 2) in
     // the store and none in a saved layout.
-    readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep", "sidebarStyle",
+    readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep",
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
-        "memoryReceivers", "memoryRxLayout"]
+        "memoryReceivers"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
     readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]

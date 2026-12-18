@@ -693,22 +693,9 @@ ApplicationWindow {
                         }
                     }
                 }
-                    // Right column: as before, or in groups with headers to fold.
+                    // Right column: in groups with headers to fold, since 18 Dec 2026 the
+                    // only arrangement ("Aufteilung" Klassisch/Gruppen is gone).
                     Label { text: qsTr("Bedienspalte"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "sidebarHeading" }
-                    Label { text: qsTr("Aufteilung"); color: Theme.dim }
-                    ComboBox {
-                        objectName: "sidebarStyleBox"
-                        enabled: !Theme.layoutLocked
-                        implicitWidth: 200
-                        textRole: "text"
-                        valueRole: "value"
-                        model: [
-                            { text: qsTr("Klassisch"), value: "classic" },
-                            { text: qsTr("Gruppen"), value: "groups" }
-                        ]
-                        currentIndex: dialog.indexIn(model, Theme.store.sidebarStyle)
-                        onActivated: Theme.store.sidebarStyle = currentValue
-                    }
                     // Instruments: group names and RX/TX alternating with the PTT, each on
                     // its own, both together too (requested by the author, 12 Dec 2026;
                     // before one selection, where alternating hid the names).
@@ -785,8 +772,7 @@ ApplicationWindow {
                 }
                 // "Datum und Uhrzeit" (UTC or local time for the one group "Clock") is
                 // gone since 18 Dec 2026: the places offer "Clock Local" and "Clock UTC".
-                // The seven places of the left and the right column, for Klassisch and
-                // Gruppen alike, each layout its own (requested by the author, 12 and 17
+                // The seven places of the left and the right column, each layout its own (requested by the author, 12 and 17
                 // Dec 2026). The positions stand fixed on the left, each with a box of
                 // the groups and "–" for an empty place. A group already in the same
                 // column swaps; across the columns it may stand twice, the memory
@@ -797,7 +783,7 @@ ApplicationWindow {
                         { side: "left", prefix: "sidebarLeft", title: qsTr("Reihenfolge linke Spalte"),
                           hint: qsTr("Sieben Plätze, „–“ lässt einen frei. Eine Gruppe darf links und rechts stehen, die Memory-Receiver nur einmal. Die Taste < links über dem Bandscope klappt die Spalte ein.") },
                         { side: "right", prefix: "sidebarOrder", title: qsTr("Reihenfolge rechte Spalte"),
-                          hint: qsTr("Sieben Plätze, „–“ lässt einen frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz. Gilt für Klassisch und Gruppen, jedes Layout für sich.") }
+                          hint: qsTr("Sieben Plätze, „–“ lässt einen frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz. Jedes Layout für sich.") }
                     ]
                     delegate: HintRow {
                         id: placeRow
@@ -880,24 +866,8 @@ ApplicationWindow {
                             onActivated: index => Theme.store.memoryReceivers = model[index]
                         }
                     }
-                    // The two layouts of a receiver (requested by the author, 17 Dec 2026).
-                    HintRow {
-                        hint: qsTr("MR oben: MR1 über Frequenz und Bandscope. Tastenreihe: MR1 links von VFO > MR, Lautsprecher, MR > VFO (spart eine Zeile je Empfänger).")
-                        Label { text: qsTr("Aufbau der Memory-Receiver"); color: Theme.text }
-                        ComboBox {
-                            objectName: "memoryRxLayoutBox"
-                            enabled: !Theme.layoutLocked
-                            implicitWidth: 200 // as wide as the other boxes of the page
-                            textRole: "text"
-                            valueRole: "value"
-                            model: [
-                                { text: qsTr("MR oben"), value: "stacked" },
-                                { text: qsTr("Eine Tastenreihe"), value: "row" }
-                            ]
-                            currentIndex: dialog.indexIn(model, Theme.store.memoryRxLayout)
-                            onActivated: index => Theme.store.memoryRxLayout = model[index].value
-                        }
-                    }
+                    // "Aufbau der Memory-Receiver" (MR oben / Eine Tastenreihe) is gone since
+                    // 18 Dec 2026: only one row of buttons.
                     Item { Layout.fillHeight: true }
                 }
             }
