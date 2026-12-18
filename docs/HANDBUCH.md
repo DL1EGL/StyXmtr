@@ -408,7 +408,7 @@ ein und aus, beliebig viele zugleich.
   Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind gleich
   hoch, damit beim Wechseln nichts springt.
 * **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
-  Senden, Transcription, Tune und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
+  Senden, Transcription, Tune, User-Btn und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
   **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
   den Rest des Fensters und rollt für sich. Seine Knopfleiste bleibt dabei
   stehen. Jeder Bereich darin ist nur so hoch, wie sein Inhalt es braucht.
@@ -2084,6 +2084,8 @@ ob der Schalter offen oder gedrückt ist. Damit prüfen Sie die Verdrahtung ohne
 Pluto. Steht der Fuß beim Start oder beim Einstecken schon auf dem Pedal,
 sendet StyXmtr erst, nachdem Sie einmal losgelassen haben. Ziehen Sie den
 Adapter ab, geht StyXmtr sofort auf Empfang.
+
+Unter **User** stellen Sie den Bereich hinter dem Knopf **User-Btn** zusammen. Der Knopf steht in Panel-Reihe 2 zwischen Tune und Voice-Keyer und klappt einen Bereich mit vier gleich breiten Spalten nebeneinander auf. Für jede Spalte wählen Sie eine der Gruppen, die auch in der linken und rechten Spalte stehen können, etwa VFO, Audio oder Transmit. Mit **–** bleibt eine Spalte leer. Dieselbe Gruppe darf in mehreren Spalten stehen und gleichzeitig in einer Seitenspalte; alle zeigen dasselbe. Nur die Memory-Receiver fehlen in der Liste, weil es sie nur einmal gibt. Ab Werk stehen Instrumente, VFO, Empfang und Transmit nebeneinander. Jedes Layout merkt sich seine Auswahl für sich.
 
 Unter **Schnittstellen** schalten Sie den rigctld-Ausgang und die Freigabe für
 LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet

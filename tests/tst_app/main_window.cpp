@@ -8,6 +8,7 @@
 #include <QFont>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QQmlProperty>
 #include <QRegularExpression>
 #include <QTimeZone>
 #include "tst_app.h"
@@ -670,6 +671,92 @@ void TstApp::mainWindowBandAndModeSideBySide() {
 
 // Area buttons in two panel rows under their headings (row 1 the displays, row 2
 // the controls), each alphabetical, from left to right and then downwards.
+// The area "User-Btn" (requested by the author, 18 Dec 2026): four columns side by
+// side, each one group of the columns as chosen under Settings > User; the same
+// group in several columns, not the memory receivers; loaded only while open.
+void TstApp::mainWindowUserArea() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    QCOMPARE(theme->property("layout").toInt(), 1);
+    QCOMPARE(store->property("userColumns1").toString(), QString());
+    QCOMPARE(theme->property("userColumnCount").toInt(), 4);
+    QCOMPARE(theme->property("userColumns").toStringList(),
+             (QStringList{QStringLiteral("instruments"), QStringLiteral("vfo"), QStringLiteral("receive"),
+                          QStringLiteral("transmit")}));
+    QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx")));
+    QVERIFY(theme->property("userChoices").toStringList().contains(QStringLiteral("panelRow2")));
+    QQuickItem* userButton = nullptr;
+    if (QQuickItem* grid = findItem(window->contentItem(), QStringLiteral("panelRow2"))) {
+        for (QQuickItem* child : grid->childItems()) {
+            if (child->property("text").toString() == QLatin1String("User-Btn")) {
+                userButton = child;
+            }
+        }
+    }
+    QVERIFY(userButton);
+    QVERIFY(
+        QQmlProperty(userButton, QStringLiteral("icon.source")).read().toString().endsWith(QLatin1String("user.png")));
+    // Closed: no copies of the groups.
+    QVERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
+    QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
+    QTRY_VERIFY(userButton->property("checked").toBool());
+    QQuickItem* section = findItem(window->contentItem(), QStringLiteral("userSection"));
+    QVERIFY(section && section->isVisible());
+    QQuickItem* columns = nullptr;
+    QTRY_VERIFY((columns = findItemIn(section, QStringLiteral("userColumns"))) != nullptr);
+    const auto column = [&](int i) { return findItemIn(columns, QStringLiteral("userColumn_%1").arg(i + 1)); };
+    const auto group = [&](int i) {
+        QQuickItem* loader = column(i);
+        return loader ? loader->property("item").value<QQuickItem*>() : nullptr;
+    };
+    const QStringList defaults{QStringLiteral("instruments"), QStringLiteral("vfo"), QStringLiteral("receive"),
+                               QStringLiteral("transmit")};
+    for (int i = 0; i < 4; ++i) {
+        QTRY_VERIFY(group(i) != nullptr);
+        QCOMPARE(group(i)->objectName(), QStringLiteral("sidebarGroup_") + defaults[i]);
+    }
+    // Four of equal width side by side, left to right.
+    QTRY_VERIFY(column(0)->width() > 50.0);
+    for (int i = 1; i < 4; ++i) {
+        QVERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
+        QVERIFY(column(i)->mapToScene(QPointF(0, 0)).x() > column(i - 1)->mapToScene(QPointF(0, 0)).x());
+    }
+    const auto put = [&](int i, const char* key) {
+        QVERIFY(QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, i),
+                                          Q_ARG(QVariant, QString::fromLatin1(key))));
+    };
+    // The same group twice; an empty column; the memory receivers are refused.
+    put(1, "vfo");
+    put(2, "vfo");
+    put(3, "");
+    put(0, "memoryRx");
+    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("instruments,vfo,vfo,"));
+    QTRY_VERIFY(group(2) && group(2)->objectName() == QLatin1String("sidebarGroup_vfo"));
+    QCOMPARE(group(1)->objectName(), QStringLiteral("sidebarGroup_vfo"));
+    QTRY_VERIFY(group(3) == nullptr);
+    QTRY_VERIFY(column(3) && column(3)->width() > 50.0); // the empty column keeps its share
+    // Settings > User: four boxes, the stored choice shown.
+    {
+        auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+        QVERIFY(dialog);
+        QQuickItem* box = findItem(dialog->contentItem(), QStringLiteral("userColumnBox_3"));
+        QVERIFY(box);
+        QTRY_COMPARE(box->property("currentValue").toString(), QStringLiteral("vfo"));
+        QCOMPARE(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_4"))->property("currentText").toString(),
+                 QStringLiteral("–"));
+        QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")));
+    }
+    store->setProperty("userColumns1", QString());
+    QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
+    QTRY_VERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
+}
+
 void TstApp::mainWindowAreaButtonsAlphabetical() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -702,7 +789,7 @@ void TstApp::mainWindowAreaButtonsAlphabetical() {
     for (const QString& text : row1) {
         QVERIFY2(QStringList({"Beacon sync", "Detail", "MM beacon", "S-Plot"}).contains(text), qPrintable(text));
     }
-    for (const char* text : {"Audio", "Memory", "Recording", "Tune", "Voice-Keyer"}) {
+    for (const char* text : {"Audio", "Memory", "Recording", "Tune", "User-Btn", "Voice-Keyer"}) {
         QVERIFY2(row2.contains(QString::fromLatin1(text)), text);
     }
     // The names of the rows are not shown (requested by the author, 12 Dec 2026).

@@ -421,7 +421,7 @@ sous les autres, et toute la fenêtre défile. Chaque bouton sous PTT allume et
   d'affichage, un second clic sur le même le ferme. Les quatre ont la même
   hauteur, rien ne saute quand vous changez.
 * **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
-  Émission, Transcription, Tune et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
+  Émission, Transcription, Tune, User-Btn et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
   voir **Un seul panneau à la fois** au chapitre 10). Cette
   partie remplit le reste de la fenêtre et défile seule. Sa barre de boutons
   reste en place. Chaque section n'est haute que de ce dont son contenu a
@@ -2156,6 +2156,8 @@ indique en direct si la pédale est relâchée ou enfoncée : vous vérifiez ain
 le câblage sans Pluto. Si le pied est déjà sur la pédale au démarrage ou au
 branchement de l'adaptateur, StyXmtr n'émet qu'après un premier relâchement.
 Si vous débranchez l'adaptateur, StyXmtr repasse aussitôt en réception.
+
+Dans **User**, vous composez la zone derrière le bouton **User-Btn**. Le bouton se trouve dans la rangée de panneaux 2, entre Tune et Voice-Keyer, et ouvre une zone de quatre colonnes de même largeur côte à côte. Pour chaque colonne, vous choisissez l'un des groupes qui peuvent aussi figurer dans la colonne gauche ou droite, par exemple VFO, Audio ou Transmit. Avec **–**, une colonne reste vide. Le même groupe peut figurer dans plusieurs colonnes et en même temps dans une colonne latérale ; tous affichent la même chose. Seuls les récepteurs Memory manquent dans la liste, car ils n'existent qu'une fois. En usine, on trouve Instruments, VFO, Réception et Transmit. Chaque disposition garde son propre choix.
 
 Dans **Interfaces**, vous activez la sortie rigctld et le partage avec
 LogRunner, avec l'adresse et la clé à recopier. **MIDI** configure un contrôleur MIDI

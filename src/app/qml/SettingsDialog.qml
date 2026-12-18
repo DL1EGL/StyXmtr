@@ -44,6 +44,16 @@ ApplicationWindow {
     palette.placeholderText: Theme.placeholder
 
     readonly property var reg: radio.registration || ({})
+    // The names of the groups of the columns, for the places (Darstellung) and the
+    // columns of the area User-Btn (page User).
+    readonly property var groupNames: ({
+        instruments: qsTr("Instrumente"), instrumentsRx: qsTr("Instrumente RX"),
+        instrumentsTx: qsTr("Instrumente TX"), instrumentsStatus: qsTr("Instrumente Status"),
+        bandMode: "Band/Mode", receive: qsTr("Empfang"),
+        vfo: "VFO", audio: "Audio", transmit: "Transmit",
+        panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
+        clock: "Clock", callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
+    })
     // The two support pages (page Registrierung), fixed here so that no other page can open.
     readonly property var supportUrls: ({
         kofi: "https://ko-fi.com/dl1egl",
@@ -450,7 +460,8 @@ ApplicationWindow {
                 { key: "", text: qsTr("Über") },
                 { key: "", text: qsTr("Fehlerbericht") },
                 { key: "cwTab", text: qsTr("CW-Taste") },
-                { key: "colorSchemesTab", text: qsTr("Farbschemata") }
+                { key: "colorSchemesTab", text: qsTr("Farbschemata") },
+                { key: "userTab", text: "User" }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.
@@ -754,16 +765,8 @@ ApplicationWindow {
                         Label { text: placeRow.modelData.title; color: Theme.dim }
                         Repeater {
                             id: placeRepeater
-                            readonly property var names: ({
-                                instruments: qsTr("Instrumente"), instrumentsRx: qsTr("Instrumente RX"),
-                                instrumentsTx: qsTr("Instrumente TX"), instrumentsStatus: qsTr("Instrumente Status"),
-                                bandMode: "Band/Mode", receive: qsTr("Empfang"),
-                                vfo: "VFO", audio: "Audio", transmit: "Transmit",
-                                panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
-                                clock: "Clock", callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
-                            })
                             readonly property var choices: [{ key: "", text: "–" }]
-                                .concat(Theme.sidebarChoices.map(key => ({ key: key, text: names[key] })))
+                                .concat(Theme.sidebarChoices.map(key => ({ key: key, text: dialog.groupNames[key] })))
                             model: Theme.sidebarPlaceCount
                             // The numbers as wide as the widest, so the boxes line up.
                             readonly property real numberWidth: Math.ceil(orderMetrics.advanceWidth("8"))
@@ -3320,6 +3323,57 @@ ApplicationWindow {
                 ColorSchemeEditor {
                     id: schemeEditor
                     width: colorSchemesPage.availableWidth
+                }
+            }
+
+            // -- User ----------------------------------------------------------------
+            // The four columns of the area User-Btn (requested by the author, 18 Dec
+            // 2026). Page 12, so that the numbers of the other pages stay the same.
+            // Each column a box like the places of the columns (Darstellung): the
+            // groups of both columns and "–" for an empty one; the same group may be
+            // chosen for several columns. Each layout its own.
+            SettingsPage {
+                id: userPage
+                objectName: "userPage"
+                ColumnLayout {
+                    width: userPage.availableWidth
+                    spacing: 8
+                    Label { text: qsTr("Bereich User-Btn"); color: Theme.text; font.bold: true }
+                    HintRow {
+                        objectName: "userColumnsRow"
+                        hint: qsTr("User-Btn (Panel-Reihe 2) klappt vier Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen, die Memory-Receiver nicht. Jedes Layout für sich.")
+                        Label { text: qsTr("Spalten"); color: Theme.dim }
+                        Repeater {
+                            id: userRepeater
+                            readonly property var choices: [{ key: "", text: "–" }]
+                                .concat(Theme.userChoices.map(key => ({ key: key, text: dialog.groupNames[key] })))
+                            model: Theme.userColumnCount
+                            delegate: RowLayout {
+                                id: userRow
+                                required property int index
+                                spacing: 8
+                                Label {
+                                    objectName: "userColumnPos_" + (userRow.index + 1)
+                                    text: userRow.index + 1
+                                    color: Theme.text
+                                }
+                                ComboBox {
+                                    objectName: "userColumnBox_" + (userRow.index + 1)
+                                    implicitWidth: 200 // as wide as the other boxes of the dialog
+                                    textRole: "text"
+                                    valueRole: "key"
+                                    model: userRepeater.choices
+                                    onActivated: index => Theme.setUserColumn(userRow.index, userRepeater.choices[index].key)
+                                    Binding on currentIndex {
+                                        value: Math.max(0, userRepeater.choices.findIndex(
+                                                            c => c.key === Theme.userColumns[userRow.index]))
+                                        restoreMode: Binding.RestoreNone
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
                 }
             }
         }

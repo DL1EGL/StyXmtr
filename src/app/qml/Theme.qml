@@ -77,6 +77,11 @@ QtObject {
         property string sidebarLeft2: ""
         property string sidebarRight1: ""
         property string sidebarRight2: ""
+        // The four columns of the area "User-Btn" (Settings > User, requested by the
+        // author, 18 Dec 2026), each layout its own: comma-separated keys, an empty
+        // key an empty column. Empty: the default.
+        property string userColumns1: ""
+        property string userColumns2: ""
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
@@ -196,6 +201,33 @@ QtObject {
         }
         store["sidebarLeft" + layout] = (side === "left" ? column : other).join(",")
         store["sidebarRight" + layout] = (side === "left" ? other : column).join(",")
+    }
+    // The area "User-Btn": four columns, each one group of the columns (the same
+    // choice), the same group in several columns allowed. Not the memory receivers:
+    // they exist only once, in their place.
+    readonly property int userColumnCount: 4
+    function userChoicesOf(lay) {
+        return sidebarChoicesOf(lay).filter(key => key !== "memoryRx")
+    }
+    readonly property var userChoices: userChoicesOf(layout)
+    function userColumnsOf(lay) {
+        const stored = lay === 2 ? store.userColumns2 : store.userColumns1
+        if (!stored)
+            return ["instruments", "vfo", "receive", "transmit"]
+        const choices = userChoicesOf(lay)
+        const out = stored.split(",").slice(0, userColumnCount).map(key => choices.indexOf(key) >= 0 ? key : "")
+        while (out.length < userColumnCount)
+            out.push("")
+        return out
+    }
+    readonly property var userColumns: userColumnsOf(layout)
+    // Puts a group (or "" for none) into a column of the area; the others stay.
+    function setUserColumn(column, key) {
+        if (column < 0 || column >= userColumnCount || (key !== "" && userChoices.indexOf(key) < 0))
+            return
+        const next = userColumnsOf(layout).slice()
+        next[column] = key
+        store["userColumns" + layout] = next.join(",")
     }
     readonly property var hiddenModes: {
         const stored = layout === 2 ? store.hiddenModes2 : store.hiddenModes1

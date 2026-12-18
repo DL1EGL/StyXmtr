@@ -668,6 +668,8 @@ ApplicationWindow {
         // belong to area 1, uiState.area1).
         property bool beaconPanel: false
         property bool mmPanel: false
+        // The area "User-Btn" (Settings > User), both layouts.
+        property bool userPanel: false
     }
     Settings {
         id: memoryStore
@@ -760,7 +762,8 @@ ApplicationWindow {
         audioPanel: "audio", rxPanel: "receive", freedvPanel: "freedv",
         memories: "memory", txPanel: "transmit", tune: "tune",
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
-        recordingPanel: "recording", transcriptionPanel: "transcription"
+        recordingPanel: "recording", transcriptionPanel: "transcription",
+        userPanel: "user"
     })
     // Radio.deviceNotice in words: which of the sound cards went or came back.
     function deviceNoticeText(notice) {
@@ -805,6 +808,7 @@ ApplicationWindow {
         { key: "txPanel", label: qsTr("Senden"), button: "Transmit", tab: "tx" },
         { key: "tune", label: qsTr("Tune"), button: "Tune", comp: tuneComp },
         { key: "voiceKeyer", label: qsTr("Voice-Keyer"), button: "Voice-Keyer", comp: voiceKeyerComp },
+        { key: "userPanel", label: "User", button: "User-Btn", comp: userComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
         // Stays here rather than in area 1.
@@ -822,6 +826,35 @@ ApplicationWindow {
     }
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
+    Component { id: userComp; UserColumns {} }
+    // The area "User-Btn" (requested by the author, 18 Dec 2026): four columns of equal
+    // width side by side, each one group of the left and right column as chosen
+    // under Settings > User (Theme.userColumns); the same group may stand in several
+    // columns and beside the sidebar. A Loader per column like the places of the
+    // columns, which hand key and first to their group; "" leaves a column empty.
+    component UserColumns: RowLayout {
+        id: userColumns
+        objectName: "userColumns"
+        spacing: 12 // like the main column to the sidebar
+        // A quarter each, set explicitly: an empty column has no width of its own,
+        // and a group's implicit width would win otherwise.
+        readonly property real columnWidth: Math.max(0, (width - 3 * spacing) / 4)
+        Repeater {
+            model: Theme.userColumns
+            delegate: Loader {
+                required property string modelData
+                required property int index
+                readonly property string key: modelData
+                readonly property bool first: true
+                objectName: "userColumn_" + (index + 1)
+                Layout.preferredWidth: userColumns.columnWidth
+                Layout.minimumWidth: userColumns.columnWidth
+                Layout.maximumWidth: userColumns.columnWidth
+                Layout.alignment: Qt.AlignTop
+                sourceComponent: key !== "" ? window.groupComponent(key) : null
+            }
+        }
+    }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     // A tab of Gerät bedienen as an area of its own.
@@ -894,6 +927,7 @@ ApplicationWindow {
         { key: "audioPanel", button: "Audio" },
         { key: "memories", button: "Memory" },
         { key: "voiceKeyer", button: "Voice-Keyer" },
+        { key: "userPanel", button: "User-Btn" },
         { key: "recordingPanel", button: "Recording" },
         { key: "transcriptionPanel", button: "Transcription" },
         { key: "sMeter", button: "S-Plot" }
@@ -2752,6 +2786,24 @@ ApplicationWindow {
                     VoiceKeyer {
                         Layout.fillWidth: true
                         tx: window.radio.transmit
+                    }
+                }
+
+                // -- User-Btn (layout 1) -------------------------------------
+                // Loaded only while open: its groups are copies of those in the columns.
+                Section {
+                    objectName: "userSection"
+                    Layout.fillWidth: true
+                    title: "User"
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.userPanel
+                    onToggled: o => uiState.userPanel = o
+                    Loader {
+                        Layout.fillWidth: true
+                        active: !window.layout2 && uiState.userPanel
+                        sourceComponent: userComp
                     }
                 }
 

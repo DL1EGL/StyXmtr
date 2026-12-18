@@ -405,6 +405,7 @@ private Q_SLOTS:
     void mainWindowSMeterPlot();
     void mainWindowBandAndModeSideBySide();
     void mainWindowAreaButtonsAlphabetical();
+    void mainWindowUserArea();
     void mainWindowAfMicRowAndMicMute();
     void mainWindowScaleBesideFrequency();
     void mainWindowMemoryMarkers();

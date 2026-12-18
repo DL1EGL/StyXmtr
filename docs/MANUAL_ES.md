@@ -410,7 +410,7 @@ sección por separado, tantas a la vez como quiera.
   indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen la misma
   altura, así nada salta al cambiar.
 * **Debajo la fila de paneles 2, los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
-  Transmisión, Transcription, Tune y Voice-Keyer, tantos a la vez como quiera (o solo uno, vea
+  Transmisión, Transcription, Tune, User-Btn y Voice-Keyer, tantos a la vez como quiera (o solo uno, vea
   **Solo un panel a la vez** en el capítulo 10). Esta parte
   llena el resto de la ventana y se desplaza por sí sola. Su barra de botones
   se queda fija. Cada sección ocupa solo la altura que necesita su contenido.
@@ -2083,6 +2083,8 @@ muestra en directo si el pedal está abierto o pulsado, así puede comprobar el
 cableado sin Pluto. Si el pie ya está sobre el pedal al arrancar o al conectar
 el adaptador, StyXmtr solo transmite después de que lo haya soltado una vez.
 Si desconecta el adaptador, StyXmtr vuelve enseguida a recepción.
+
+En **User** compone el área que hay detrás del botón **User-Btn**. El botón está en la fila de paneles 2, entre Tune y Voice-Keyer, y abre un área con cuatro columnas del mismo ancho una al lado de otra. Para cada columna elige uno de los grupos que también pueden ir en la columna izquierda o derecha, por ejemplo VFO, Audio o Transmit. Con **–** una columna queda vacía. El mismo grupo puede aparecer en varias columnas y a la vez en una columna lateral; todos muestran lo mismo. Solo faltan en la lista los receptores Memory, porque existen una sola vez. De fábrica están Medidores, VFO, Recepción y Transmit. Cada disposición guarda su propia elección.
 
 En **Interfaces** activa la salida rigctld y el uso compartido con LogRunner,
 con dirección y clave para copiarlas. **MIDI** configura un controlador MIDI
