@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Eigene Layouts unter eigenem Namen
+
+- **Was**: Die Auswahl „Layout“ unter Darstellung > Hauptfenster zeigt die Grundformen „Layout 1“ und „Layout 2“ und danach die eigenen Layouts. Darunter eine Zeile wie bei den Equalizer-Presets: Namensfeld 200 breit, „Speichern“, „Löschen“. Ein Layout umfasst alles auf der Seite Darstellung außer Sprache und Farbdesign, dazu die Spalten von User-Btn. Die Grundformen sind beim ersten Start mit dem bisherigen Stand eingefroren; solange eine davon gilt, sind die Bedienelemente der Seite und der Seite User gesperrt, mit Warnzeile in `warn`. Ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden. Nur vorhandene Bausteine (HintRow, ComboBox, TextField, Button), keine neuen Tokens. DESIGN.md 4.6; Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: Einstellungen der Darstellung unter eigenem Namen speichern und mit dem zuletzt aktiven Layout starten. Grundformen fest und gesperrt, Sprache und Farbdesign global, Kopieren und Speichern wie bei den Presets des Equalizers: so hat er es entschieden.
+
 ## 18.12.2026: Taste „User-Btn“ mit vier frei belegbaren Spalten
 
 - **Was**: Panel-Reihe 2 bekommt in beiden Layouts die Taste „User-Btn“ (zwischen Tune und Voice-Keyer, neues Icon `user`: Rechteck mit vier Spalten). Sie klappt den Bereich „User“ auf: vier gleich breite Spalten nebeneinander, Abstand 12, je eine Gruppe der linken und rechten Spalte. Neue Einstellungsseite „User“ (Seite 12) mit „Spalte“ 1 bis 4, je eine ComboBox 200 breit wie die Plätze auf der Seite Darstellung; dieselbe Gruppe in mehreren Spalten erlaubt, die Memory-Receiver nicht. Gespeichert je Layout in `ui/userColumns1/2`, ab Werk Instrumente, VFO, Empfang, Transmit. Neuer Baustein K25, nur vorhandene Tokens. DESIGN.md 3.10, 4.6, K5, K25; Handbuch in sechs Sprachen.

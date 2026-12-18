@@ -1780,6 +1780,8 @@ Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 2**, lo
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
+Además de los dos layouts fijos puede crear los suyos. Un layout abarca todo lo que ajusta en la página **Apariencia**; solo **Idioma** y **Tema de color** valen siempre para todos. También le pertenecen las columnas de **User-Btn**. **Layout 1** y **Layout 2** son formas base: mientras una de ellas está activa, los ajustes de la página aparecen en gris y una línea en naranja explica por qué. Para cambiar algo, escriba un nombre bajo la selección y pulse **Guardar**. StyXmtr crea entonces una copia del layout elegido con ese nombre y cambia a ella. Funciona como los presets del ecualizador. A partir de ahí su layout guarda cada cambio al instante. Si elige un layout en la lista, sus ajustes valen enseguida. **Guardar** con el nombre de un layout propio lo sobrescribe, **Borrar** elimina el layout propio elegido y vuelve a valer su forma base. Las formas base no se pueden sobrescribir ni borrar. En el siguiente inicio vale el layout elegido al salir.
+
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
 su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el
 puntero del ratón** elige la precisión: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz o

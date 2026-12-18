@@ -1772,6 +1772,8 @@ Ogni layout ricorda per conto suo **Schermo intero**, **Fila di pannelli 2**, i 
 Ciò che impostate lì vale per il layout scelto in quel momento; se cambiate
 layout, cambiano anche queste impostazioni.
 
+Oltre ai due layout fissi può crearne di propri. Un layout comprende tutto ciò che imposta nella pagina **Aspetto**; solo **Lingua** e **Tema colori** valgono sempre per tutti. Ne fanno parte anche le colonne di **User-Btn**. **Layout 1** e **Layout 2** sono forme base: finché una di esse è attiva, le impostazioni della pagina sono grigie e una riga in arancione spiega perché. Per cambiare qualcosa, scriva un nome sotto la selezione e clicchi **Salva**. StyXmtr crea allora una copia del layout scelto con quel nome e passa a essa. Funziona come i preset dell'equalizzatore. Da quel momento il suo layout conserva subito ogni modifica. Se sceglie un layout nell'elenco, le sue impostazioni valgono subito. **Salva** con il nome di un layout proprio lo sovrascrive, **Elimina** toglie il layout proprio scelto e torna a valere la sua forma base. Le forme base non si possono né sovrascrivere né eliminare. All'avvio successivo vale il layout scelto all'uscita.
+
 Quando il puntatore del mouse è sopra il bandscope grande, StyXmtr mostra
 accanto la frequenza su cui un clic sintonizzerebbe. In **Frequenza al
 puntatore del mouse** scegliete la precisione: 1 Hz, 10 Hz, 100 Hz, 1 kHz,

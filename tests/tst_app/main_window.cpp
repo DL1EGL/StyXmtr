@@ -6,6 +6,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFont>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QQmlProperty>
@@ -755,6 +756,111 @@ void TstApp::mainWindowUserArea() {
     store->setProperty("userColumns1", QString());
     QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
     QTRY_VERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
+}
+
+// Named layouts (requested by the author, 18 Dec 2026): Layout 1 and Layout 2 are
+// fixed base forms; "Speichern" keeps what is set under a new name, an own layout
+// keeps every change at once, the base forms lock the page Darstellung.
+void TstApp::mainWindowNamedLayouts() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store);
+    auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+    QVERIFY(dialog);
+    const auto item = [&](const char* name) { return findItem(dialog->contentItem(), QString::fromLatin1(name)); };
+    const auto ownValue = [&](const QString& name, const char* key) {
+        const QJsonArray own = QJsonDocument::fromJson(store->property("ownLayouts").toString().toUtf8()).array();
+        for (const QJsonValue& entry : own) {
+            if (entry.toObject().value(QStringLiteral("name")).toString() == name) {
+                return entry.toObject()
+                    .value(QStringLiteral("values"))
+                    .toObject()
+                    .value(QLatin1String(key))
+                    .toVariant();
+            }
+        }
+        return QVariant();
+    };
+    const QStringList bases{QStringLiteral("Layout 1"), QStringLiteral("Layout 2")};
+    // At the start: the two base forms, frozen from the values so far, and locked.
+    QCOMPARE(theme->property("layoutNames").toStringList(), bases);
+    QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
+    QVERIFY(theme->property("layoutLocked").toBool());
+    const QJsonObject frozen = QJsonDocument::fromJson(store->property("layoutBases").toString().toUtf8()).object();
+    QVERIFY(frozen.contains(QStringLiteral("1")) && frozen.contains(QStringLiteral("2")));
+    QCOMPARE(frozen.value(QStringLiteral("2")).toObject().value(QStringLiteral("layout")).toInt(), 2);
+    const int baseSpotRows = store->property("spotRows").toInt();
+    QQuickItem* box = item("layoutBox");
+    QQuickItem* field = item("layoutNameField");
+    QQuickItem* save = item("layoutSave");
+    QQuickItem* remove = item("layoutDelete");
+    QVERIFY(box && field && save && remove);
+    QCOMPARE(box->property("model").toStringList(), bases);
+    for (const char* name : {"spotRowsBox", "scopeHeightSlider", "sidebarStyleBox", "fullScreenBox", "sidebarLeft_1",
+                             "sidebarOrder_1", "memoryReceiversBox", "userColumnBox_1"}) {
+        QVERIFY2(item(name) && !item(name)->isEnabled(), name);
+    }
+    QVERIFY(item("languageBox")->isEnabled() && item("themeBox")->isEnabled()); // global, never locked
+    QVERIFY(!remove->isEnabled());
+    QVERIFY(!save->isEnabled()); // no name yet
+    // The base forms cannot be overwritten, whatever the case.
+    field->setProperty("text", QStringLiteral("layout 2"));
+    QVERIFY(!save->isEnabled());
+    QVariant done;
+    QVERIFY(QMetaObject::invokeMethod(theme, "saveLayoutAs", Q_RETURN_ARG(QVariant, done),
+                                      Q_ARG(QVariant, QStringLiteral(" Layout 1 "))));
+    QVERIFY(!done.toBool());
+    // A copy under a new name: in effect at once, the page unlocked.
+    field->setProperty("text", QStringLiteral("Contest"));
+    QVERIFY(save->isEnabled());
+    QVERIFY(QMetaObject::invokeMethod(save, "clicked"));
+    QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Contest"));
+    QCOMPARE(store->property("layoutName").toString(), QStringLiteral("Contest"));
+    QVERIFY(!theme->property("layoutLocked").toBool());
+    QTRY_COMPARE(box->property("currentText").toString(), QStringLiteral("Contest"));
+    // Stored, so that the next start begins with it.
+    QTRY_COMPARE_WITH_TIMEOUT(QSettings().value(QStringLiteral("ui/layoutName")).toString(), QStringLiteral("Contest"),
+                              3000);
+    QVERIFY(item("spotRowsBox")->isEnabled() && item("userColumnBox_1")->isEnabled() && remove->isEnabled());
+    // An own layout keeps every change at once, per-form values too.
+    const int otherRows = baseSpotRows == 4 ? 3 : 4;
+    store->setProperty("spotRows", otherRows);
+    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "spotRows").toInt(), otherRows);
+    QVERIFY(
+        QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("vfo"))));
+    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(),
+                 QStringLiteral("vfo,vfo,receive,transmit"));
+    // Back to the base form: its values again, locked again.
+    QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
+    QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
+    QCOMPARE(store->property("spotRows").toInt(), baseSpotRows);
+    QCOMPARE(store->property("userColumns1").toString(), QString());
+    QVERIFY(theme->property("layoutLocked").toBool());
+    QTRY_VERIFY(!item("spotRowsBox")->isEnabled());
+    // And the own one once more.
+    QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 2)));
+    QCOMPARE(store->property("spotRows").toInt(), otherRows);
+    QCOMPARE(field->property("text").toString(), QStringLiteral("Contest"));
+    // A copy keeps the form it was made from.
+    QCOMPARE(ownValue(QStringLiteral("Contest"), "layout").toInt(), 1);
+    // Deleting an own layout: its base form takes over.
+    QVERIFY(QMetaObject::invokeMethod(remove, "clicked"));
+    QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
+    QCOMPARE(theme->property("layoutNames").toStringList(), bases);
+    QCOMPARE(store->property("spotRows").toInt(), baseSpotRows);
+    // Started with an own layout that is gone: its base form.
+    store->setProperty("layoutName", QStringLiteral("Gone"));
+    QVERIFY(QMetaObject::invokeMethod(theme, "setUpLayouts"));
+    QCOMPARE(store->property("layoutName").toString(), QString());
+    // Leave it as found.
+    store->setProperty("ownLayouts", QString());
+    QCOMPARE(theme->property("layoutNames").toStringList(), bases);
+    QCOMPARE(theme->property("layout").toInt(), 1);
 }
 
 void TstApp::mainWindowAreaButtonsAlphabetical() {
@@ -4900,7 +5006,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 // Datum und Uhrzeit: UTC by default, always to choose.
                 {
                     QQuickItem* zone = findItem(page, QStringLiteral("clockZoneBox"));
-                    QVERIFY(zone->property("enabled").toBool());
+                    // Locked only while a base form is in effect (named layouts).
+                    QCOMPARE(zone->property("enabled").toBool(), !theme->property("layoutLocked").toBool());
                     QCOMPARE(qRound(zone->width()), 200);
                     QCOMPARE(zone->property("currentValue").toString(), QStringLiteral("utc"));
                     QVERIFY(QMetaObject::invokeMethod(zone, "activated", Q_ARG(int, 1)));
@@ -5541,6 +5648,17 @@ void TstApp::mainWindowFooterOpensTrxControl() {
             const QPointF at = height->mapToScene(QPointF(height->width() / 2, height->height() / 2));
             QWheelEvent up(at, height->window()->mapToGlobal(at), QPoint(), QPoint(0, 120), Qt::NoButton,
                            Qt::NoModifier, Qt::NoScrollPhase, false);
+            // Locked under a base form (named layouts): the wheel changes nothing.
+            QVERIFY(theme->property("layoutLocked").toBool());
+            QCoreApplication::sendEvent(height->window(), &up);
+            QTest::qWait(100);
+            QCOMPARE(theme->property("store").value<QObject*>()->property("scopeHeight").toInt(), before);
+            // In an own layout it turns.
+            QVariant saved;
+            QVERIFY(QMetaObject::invokeMethod(theme, "saveLayoutAs", Q_RETURN_ARG(QVariant, saved),
+                                              Q_ARG(QVariant, QStringLiteral("Wheel"))));
+            QVERIFY(saved.toBool());
+            QTRY_VERIFY(height->isEnabled());
             QCoreApplication::sendEvent(height->window(), &up);
             QTRY_COMPARE_WITH_TIMEOUT(theme->property("store").value<QObject*>()->property("scopeHeight").toInt(),
                                       before + 10, 2000);
@@ -5570,6 +5688,9 @@ void TstApp::mainWindowFooterOpensTrxControl() {
             }
             QTest::qWait(100);
             QCOMPARE(theme->property("store").value<QObject*>()->property("scopeHeight").toInt(), before + 20);
+            QVERIFY(QMetaObject::invokeMethod(theme, "deleteLayout", Q_RETURN_ARG(QVariant, saved),
+                                              Q_ARG(QVariant, QStringLiteral("Wheel"))));
+            QVERIFY(theme->property("layoutLocked").toBool());
             theme->property("store").value<QObject*>()->setProperty("scopeHeight", before);
             QTRY_COMPARE_WITH_TIMEOUT(height->property("value").toDouble(), double(before), 2000);
         }

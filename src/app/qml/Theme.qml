@@ -99,15 +99,163 @@ QtObject {
         // band scope and VFO > MR | speaker | MR > VFO) or "row" (MR1 first in that
         // row of buttons).
         property string memoryRxLayout: "stacked"
+        // Named layouts (requested by the author, 18 Dec 2026): everything on the
+        // page Darstellung except language and colour design, under a name.
+        // layoutBases: the two base forms "Layout 1" and "Layout 2" as JSON
+        // {"1": values, "2": values}, frozen at the first start with this version.
+        // ownLayouts: the operator's own as JSON [{name, values}]. layoutName: the
+        // own layout in effect, "" = the base form of store.layout.
+        property string layoutBases: ""
+        property string ownLayouts: ""
+        property string layoutName: ""
     }
     // The current layout; a stored layout 3 (Zoom, removed) counts as 2.
     readonly property int layout: store.layout >= 2 ? 2 : 1
+
+    // -- Named layouts --------------------------------------------------------
+    // A layout holds every value of the page Darstellung except language and
+    // colour design, plus the columns of User-Btn. Keys without a suffix apply to
+    // both base forms; those of layoutKeysPerForm carry the base form (1 or 2) in
+    // the store and none in a saved layout.
+    readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep", "sidebarStyle",
+        "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia", "clockZone",
+        "memoryReceivers", "memoryRxLayout"]
+    readonly property var layoutKeysPerForm: ["fullScreen", "panelRow2Exclusive", "sidebarOrder",
+        "sidebarLeft", "sidebarRight", "userColumns", "hiddenModes", "clockShown"]
+    readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
+    function layoutValuesOf(form) {
+        const values = { layout: form }
+        for (const key of layoutKeysCommon)
+            values[key] = store[key]
+        for (const key of layoutKeysPerForm)
+            values[key] = store[key + form]
+        return values
+    }
+    // The values in effect. Read every key so that the binding follows each of
+    // them; an own layout in effect stores itself on every change.
+    readonly property var layoutValues: {
+        const form = layout
+        const values = { layout: form }
+        for (const key of layoutKeysCommon)
+            values[key] = store[key]
+        for (const key of layoutKeysPerForm)
+            values[key] = form === 2 ? store[key + "2"] : store[key + "1"]
+        return values
+    }
+    property bool applyingLayout: false
+    onLayoutValuesChanged: {
+        if (applyingLayout || store.layoutName === "")
+            return
+        const own = ownLayoutList()
+        const at = own.findIndex(entry => entry.name === store.layoutName)
+        if (at < 0)
+            return
+        own[at].values = layoutValues
+        store.ownLayouts = JSON.stringify(own)
+    }
+    function ownLayoutList() {
+        try {
+            const list = JSON.parse(store.ownLayouts || "[]")
+            return Array.isArray(list) ? list.filter(e => e && typeof e.name === "string" && e.values) : []
+        } catch (e) {
+            return []
+        }
+    }
+    function baseLayouts() {
+        try {
+            const bases = JSON.parse(store.layoutBases || "{}")
+            return bases && bases["1"] && bases["2"] ? bases : null
+        } catch (e) {
+            return null
+        }
+    }
+    // The names for the box under Darstellung > Hauptfenster: the two base forms
+    // first, then the own ones in the order they were saved.
+    readonly property var layoutNames: {
+        store.ownLayouts
+        return baseLayoutNames.concat(ownLayoutList().map(entry => entry.name))
+    }
+    readonly property string currentLayoutName: store.layoutName !== "" ? store.layoutName : baseLayoutNames[layout - 1]
+    // A base form in effect: the page Darstellung and the columns of User-Btn are
+    // locked; "Speichern" under a new name makes an own layout to change.
+    readonly property bool layoutLocked: store.layoutName === ""
+    function isBaseLayoutName(name) {
+        const lower = String(name).trim().toLowerCase()
+        return baseLayoutNames.some(base => base.toLowerCase() === lower)
+    }
+    function applyLayoutValues(values) {
+        applyingLayout = true
+        const form = values.layout >= 2 ? 2 : 1
+        store.layout = form
+        for (const key of layoutKeysCommon)
+            if (values[key] !== undefined)
+                store[key] = values[key]
+        for (const key of layoutKeysPerForm)
+            if (values[key] !== undefined)
+                store[key + form] = values[key]
+        applyingLayout = false
+    }
+    // Choose a layout by its name; false if there is none of that name.
+    function selectLayout(name) {
+        const base = baseLayoutNames.indexOf(name)
+        if (base >= 0) {
+            const bases = baseLayouts()
+            store.layoutName = ""
+            applyLayoutValues(bases ? bases[String(base + 1)] : layoutValuesOf(base + 1))
+            return true
+        }
+        const entry = ownLayoutList().find(e => e.name === name)
+        if (!entry)
+            return false
+        store.layoutName = entry.name
+        applyLayoutValues(entry.values)
+        return true
+    }
+    // Save the values in effect under a name, new or over an own layout of that
+    // name, and make it the one in effect. The base forms cannot be overwritten.
+    function saveLayoutAs(name) {
+        const clean = String(name).trim()
+        if (clean === "" || isBaseLayoutName(clean))
+            return false
+        const own = ownLayoutList()
+        const at = own.findIndex(entry => entry.name.toLowerCase() === clean.toLowerCase())
+        const entry = { name: at >= 0 ? own[at].name : clean, values: layoutValues }
+        if (at >= 0)
+            own[at] = entry
+        else
+            own.push(entry)
+        store.ownLayouts = JSON.stringify(own)
+        store.layoutName = entry.name
+        return true
+    }
+    // Delete an own layout; if it was in effect, its base form takes over.
+    function deleteLayout(name) {
+        if (isBaseLayoutName(name))
+            return false
+        const own = ownLayoutList()
+        const rest = own.filter(entry => entry.name !== name)
+        if (rest.length === own.length)
+            return false
+        store.ownLayouts = JSON.stringify(rest)
+        if (store.layoutName === name)
+            selectLayout(baseLayoutNames[layout - 1])
+        return true
+    }
+    // At the first start with named layouts: the base forms are the values the
+    // operator has set so far. An own layout that is gone falls back to its base.
+    function setUpLayouts() {
+        if (!baseLayouts())
+            store.layoutBases = JSON.stringify({ "1": layoutValuesOf(1), "2": layoutValuesOf(2) })
+        if (store.layoutName !== "" && !ownLayoutList().some(entry => entry.name === store.layoutName))
+            store.layoutName = ""
+    }
     // Full screen now, each layout its own, for this session only: taken from the
     // start setting once at the start; F11, Esc and Exit change it, the start
     // setting stays as it is. Settings reads its values before onCompleted.
     property bool sessionFullScreen1: false
     property bool sessionFullScreen2: false
     Component.onCompleted: {
+        setUpLayouts()
         sessionFullScreen1 = store.fullScreen1
         sessionFullScreen2 = store.fullScreen2
     }

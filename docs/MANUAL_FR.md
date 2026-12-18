@@ -1840,6 +1840,8 @@ Chaque layout garde pour lui **Plein écran**, **Rangée de panneaux 2**, les de
 y réglez vaut pour le layout choisi à ce moment ; si vous changez de layout,
 ces réglages changent avec lui.
 
+En plus des deux layouts fixes, vous pouvez créer les vôtres. Un layout comprend tout ce que vous réglez sur la page **Apparence** ; seules **Langue** et **Thème de couleurs** valent toujours pour tous. Les colonnes de **User-Btn** en font aussi partie. **Layout 1** et **Layout 2** sont des formes de base : tant que l'une d'elles est active, les réglages de la page sont grisés et une ligne en orange dit pourquoi. Pour changer quelque chose, tapez un nom sous la sélection et cliquez sur **Enregistrer**. StyXmtr crée alors une copie du layout choisi sous ce nom et bascule dessus. Cela fonctionne comme les presets de l'égaliseur. Dès lors, votre layout garde chaque modification aussitôt. Choisissez un layout dans la liste et ses réglages s'appliquent tout de suite. **Enregistrer** avec le nom d'un layout propre l'écrase, **Supprimer** retire le layout propre choisi, puis sa forme de base s'applique de nouveau. Les formes de base ne peuvent être ni écrasées ni supprimées. Au démarrage suivant, le layout choisi à la fermeture s'applique.
+
 Quand le pointeur de la souris survole le grand bandscope, StyXmtr affiche à
 côté la fréquence sur laquelle un clic accorderait. **Fréquence au pointeur de
 la souris** fixe la précision : 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz ou 100 kHz.

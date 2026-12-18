@@ -570,6 +570,7 @@ ApplicationWindow {
                     Label { text: qsTr("Zeilen für DX-Spots"); color: Theme.dim }
                     ComboBox {
                         objectName: "spotRowsBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 120
                         model: [1, 2, 3, 4, 5]
                         currentIndex: Math.max(0, model.indexOf(Theme.store.spotRows))
@@ -581,6 +582,7 @@ ApplicationWindow {
                         Slider {
                             id: scopeHeightSlider
                             objectName: "scopeHeightSlider"
+                            enabled: !Theme.layoutLocked
                             Layout.preferredWidth: 200 // as wide as the combo boxes of the page
                             from: 200; to: 900; stepSize: 10
                             snapMode: Slider.SnapAlways
@@ -589,6 +591,8 @@ ApplicationWindow {
                             // one notch one step, with Shift ten.
                             StepWheel {
                                 onSteps: function (count, modifiers) {
+                                    if (Theme.layoutLocked)
+                                        return
                                     const s = scopeHeightSlider
                                     const steps = (modifiers & Qt.ShiftModifier) ? 10 : 1
                                     Theme.store.scopeHeight = Math.max(s.from, Math.min(s.to,
@@ -609,6 +613,7 @@ ApplicationWindow {
                     // Off, or the step a click in the large band scope snaps to.
                     ComboBox {
                         objectName: "pointerStepBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200
                         textRole: "text"
                         valueRole: "value"
@@ -625,18 +630,60 @@ ApplicationWindow {
                         onActivated: Theme.store.pointerStep = currentValue
                     }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
-                    // Arrangement of the areas. Further layouts are added as further
-                // entries.
+                    // The layouts (requested by the author, 18 Dec 2026): the base forms
+                // Layout 1 and Layout 2, fixed, then the own ones. Name, Speichern and
+                // Löschen below as with the presets of the equalizer: Speichern keeps
+                // what is set under the name and switches to it; an own layout keeps
+                // every change at once.
                 HintRow {
-                    hint: qsTr("Layout 2: oben eine Anzeige (Baken-Sync., Detail, MM-Bake, S-Plot), darunter beliebig viele Bereiche (Audio, Bandscope, Empfang, FreeDV, Memory, Recording, Senden, Tune, Voice-Keyer) mit eigenem Scrollbereich.")
+                    objectName: "layoutRow"
+                    hint: qsTr("Layout 1: alles untereinander. Layout 2: oben eine Anzeige, darunter die Bereiche mit eigenem Scrollbereich. Beide sind fest. Unter neuem Namen speichern, dann lässt sich alles auf dieser Seite ändern; ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden.")
+                    warning: Theme.layoutLocked ? qsTr("Grundform, nicht änderbar. Zum Ändern unter neuem Namen speichern.") : ""
                     Label { text: qsTr("Layout"); color: Theme.dim }
-                    // Only the names; what each one does is in the manual and the hint.
                     ComboBox {
+                        id: layoutBox
                         objectName: "layoutBox"
+                        // Switches the layout; not a setting the window has to ask about.
+                        readonly property bool appliedByButton: true
                         Layout.preferredWidth: 200 // as wide as Pegelanzeigen
-                        model: ["Layout 1", "Layout 2"]
-                        currentIndex: Math.max(0, Math.min(model.length - 1, Theme.store.layout - 1))
-                        onActivated: index => Theme.store.layout = index + 1
+                        model: Theme.layoutNames
+                        currentIndex: Math.max(0, model.indexOf(Theme.currentLayoutName))
+                        onActivated: index => {
+                            Theme.selectLayout(model[index])
+                            layoutNameField.text = Theme.layoutLocked ? "" : model[index]
+                            currentIndex = Qt.binding(() => Math.max(0, model.indexOf(Theme.currentLayoutName)))
+                        }
+                    }
+                    RowLayout {
+                        objectName: "layoutNameRow"
+                        spacing: 6
+                        TextField {
+                            id: layoutNameField
+                            objectName: "layoutNameField"
+                            // Saved by its button, not on closing the window.
+                            readonly property bool appliedByButton: true
+                            Layout.preferredWidth: 200
+                            placeholderText: qsTr("Name des Layouts")
+                            text: Theme.layoutLocked ? "" : Theme.currentLayoutName
+                            onAccepted: layoutSaveButton.clicked()
+                        }
+                        Button {
+                            id: layoutSaveButton
+                            objectName: "layoutSave"
+                            text: qsTr("Speichern")
+                            // The base forms cannot be overwritten.
+                            enabled: layoutNameField.text.trim() !== "" && !Theme.isBaseLayoutName(layoutNameField.text)
+                            onClicked: Theme.saveLayoutAs(layoutNameField.text)
+                        }
+                        Button {
+                            objectName: "layoutDelete"
+                            text: qsTr("Löschen")
+                            enabled: !Theme.layoutLocked
+                            onClicked: {
+                                Theme.deleteLayout(Theme.currentLayoutName)
+                                layoutNameField.text = ""
+                            }
+                        }
                     }
                 }
                     // Right column: as before, or in groups with headers to fold.
@@ -644,6 +691,7 @@ ApplicationWindow {
                     Label { text: qsTr("Aufteilung"); color: Theme.dim }
                     ComboBox {
                         objectName: "sidebarStyleBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200
                         textRole: "text"
                         valueRole: "value"
@@ -660,12 +708,14 @@ ApplicationWindow {
                     Label { text: qsTr("Instrumente"); color: Theme.dim }
                     CheckBox {
                         objectName: "instrumentNamesBox"
+                        enabled: !Theme.layoutLocked
                         text: qsTr("Gruppenname")
                         checked: Theme.store.instrumentNames
                         onToggled: Theme.store.instrumentNames = checked
                     }
                     CheckBox {
                         objectName: "instrumentSwitchBox"
+                        enabled: !Theme.layoutLocked
                         text: qsTr("Gruppenwechsel RX/TX")
                         checked: Theme.store.instrumentSwitch
                         onToggled: Theme.store.instrumentSwitch = checked
@@ -674,6 +724,7 @@ ApplicationWindow {
                     Label { text: qsTr("Pegelanzeigen"); color: Theme.dim }
                     ComboBox {
                         objectName: "meterStyleBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200
                         textRole: "text"
                         valueRole: "value"
@@ -688,6 +739,7 @@ ApplicationWindow {
                     Label { text: qsTr("Trägheit der Pegelanzeigen"); color: Theme.dim }
                     ComboBox {
                         objectName: "meterInertiaBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200
                         textRole: "text"
                         valueRole: "value"
@@ -706,6 +758,7 @@ ApplicationWindow {
                     Label { text: qsTr("Vollbild"); color: Theme.dim }
                     CheckBox {
                         objectName: "fullScreenBox"
+                        enabled: !Theme.layoutLocked
                         text: qsTr("StyXmtr startet mit Vollbild")
                         checked: Theme.startFullScreen
                         onToggled: Theme.setStartFullScreen(checked)
@@ -717,6 +770,7 @@ ApplicationWindow {
                     Label { text: qsTr("Panel-Reihe 2"); color: Theme.dim }
                     CheckBox {
                         objectName: "panelRow2ExclusiveBox"
+                        enabled: !Theme.layoutLocked
                         text: qsTr("Nur ein Panel zugleich")
                         checked: Theme.panelRow2Exclusive
                         onToggled: Theme.setPanelRow2Exclusive(checked)
@@ -731,6 +785,7 @@ ApplicationWindow {
                     Label { text: qsTr("Datum und Uhrzeit"); color: Theme.dim }
                     ComboBox {
                         objectName: "clockZoneBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200 // as wide as the other boxes of the page
                         textRole: "text"
                         valueRole: "value"
@@ -783,6 +838,7 @@ ApplicationWindow {
                                 }
                                 ComboBox {
                                     objectName: placeRow.modelData.prefix + "_" + (orderRow.index + 1)
+                                    enabled: !Theme.layoutLocked
                                     implicitWidth: 200 // as wide as the other boxes of the page
                                     textRole: "text"
                                     valueRole: "key"
@@ -814,6 +870,7 @@ ApplicationWindow {
                                 delegate: CheckBox {
                                     required property string modelData
                                     objectName: "modeShown_" + modelData
+                                    enabled: !Theme.layoutLocked
                                     text: modelData === "FM" ? "N-FM" : modelData
                                     checked: Theme.hiddenModes.indexOf(modelData) < 0
                                     onToggled: Theme.setModeShown(modelData, checked)
@@ -828,6 +885,7 @@ ApplicationWindow {
                         Label { text: qsTr("Anzahl der Memory-Receiver"); color: Theme.text }
                         ComboBox {
                             objectName: "memoryReceiversBox"
+                            enabled: !Theme.layoutLocked
                             implicitWidth: 120 // as wide as Zeilen für DX-Spots
                             model: [1, 2, 3, 4, 5, 6, 7, 8]
                             currentIndex: Math.max(0, model.indexOf(Theme.store.memoryReceivers))
@@ -840,6 +898,7 @@ ApplicationWindow {
                         Label { text: qsTr("Aufbau der Memory-Receiver"); color: Theme.text }
                         ComboBox {
                             objectName: "memoryRxLayoutBox"
+                            enabled: !Theme.layoutLocked
                             implicitWidth: 200 // as wide as the other boxes of the page
                             textRole: "text"
                             valueRole: "value"
@@ -3341,6 +3400,7 @@ ApplicationWindow {
                     Label { text: qsTr("Bereich User-Btn"); color: Theme.text; font.bold: true }
                     HintRow {
                         objectName: "userColumnsRow"
+                        warning: Theme.layoutLocked ? qsTr("Grundform, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
                         hint: qsTr("User-Btn (Panel-Reihe 2) klappt vier Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen, die Memory-Receiver nicht. Jedes Layout für sich.")
                         Label { text: qsTr("Spalten"); color: Theme.dim }
                         Repeater {
@@ -3359,6 +3419,7 @@ ApplicationWindow {
                                 }
                                 ComboBox {
                                     objectName: "userColumnBox_" + (userRow.index + 1)
+                                    enabled: !Theme.layoutLocked
                                     implicitWidth: 200 // as wide as the other boxes of the dialog
                                     textRole: "text"
                                     valueRole: "key"

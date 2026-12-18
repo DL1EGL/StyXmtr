@@ -1779,6 +1779,8 @@ Unter **Hauptfenster** wählen Sie **Layout 1** oder **Layout 2**. In Layout 1 s
 Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das
 Layout, wechseln auch diese Einstellungen.
 
+Neben den beiden festen Layouts können Sie eigene anlegen. Ein Layout umfasst alles, was Sie auf der Seite **Darstellung** einstellen, nur **Sprache** und **Farbdesign** gelten immer für alle. Dazu gehören auch die Spalten von **User-Btn**. **Layout 1** und **Layout 2** sind Grundformen: Solange eine davon gilt, sind die Einstellungen der Seite grau, und eine Zeile in Orange sagt, warum. Um etwas zu ändern, tippen Sie unter der Auswahl einen Namen ein und klicken auf **Speichern**. StyXmtr legt dann eine Kopie des gerade gewählten Layouts unter diesem Namen an und schaltet auf sie um. Das funktioniert wie bei den Presets des Equalizers. Ab jetzt merkt sich Ihr Layout jede Änderung sofort. Wählen Sie ein Layout in der Liste, gelten seine Einstellungen gleich. **Speichern** mit dem Namen eines eigenen Layouts überschreibt es, **Löschen** entfernt das gewählte eigene Layout, danach gilt wieder seine Grundform. Die Grundformen lassen sich weder überschreiben noch löschen. Beim nächsten Start gilt das Layout, das beim Beenden gewählt war.
+
 Steht der Mauszeiger über dem großen Bandscope, zeigt StyXmtr neben ihm die
 Frequenz, auf die ein Klick abstimmt. Unter **Frequenz am Mauszeiger** legen
 Sie fest, wie genau: auf 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz oder 100 kHz. Ein

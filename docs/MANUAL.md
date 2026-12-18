@@ -1734,6 +1734,8 @@ Under **Main window** you choose **Layout 1** or **Layout 2**. Layout 1 stacks a
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
+Besides the two fixed layouts you can make your own. A layout holds everything you set on the **Appearance** page; only **Language** and **Colour theme** always apply to all. The columns of **User-Btn** belong to it as well. **Layout 1** and **Layout 2** are base forms: while one of them is in use, the settings of the page are grey, and a line in orange says why. To change something, type a name below the selection and click **Save**. StyXmtr then makes a copy of the layout currently selected under that name and switches to it. This works as with the presets of the equalizer. From then on your layout keeps every change at once. Pick a layout in the list and its settings apply right away. **Save** with the name of an own layout overwrites it, **Delete** removes the selected own layout, after which its base form applies again. The base forms can be neither overwritten nor deleted. At the next start the layout selected at exit applies.
+
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**
 sets how fine that is: 1 Hz, 10 Hz, 100 Hz, 1 kHz, 10 kHz or 100 kHz. A click
