@@ -91,7 +91,7 @@ def main() -> int:
     # Ninja goes into the PATH here, not with "set" in the command line: cmd expands
     # %PATH% when it reads the whole line, before vcvars64.bat has added the compiler.
     steps = [f'call "{VCVARS}" >nul',
-             f"cmake --preset windows -B {build} -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR=",
+             f"cmake --preset windows -B {build} -DSTYXMTR_RADE_DEV_DIR= -DSTYXMTR_ORT_DIR= -DSTYXMTR_WHISPER_DIR= -DSTYXMTR_OPUSMT_DIR= -USTYXMTR_PRERELEASE",
              f"cmake --build {build}"]
     if not args.skip_tests:
         steps.append(f"ctest --test-dir {build} --output-on-failure")
