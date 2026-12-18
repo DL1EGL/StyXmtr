@@ -525,7 +525,7 @@ unter dem Zeiger liegt, die beiden Regler laufen mit. Mit gedrückter
 Umschalttaste verschieben Sie die Skala nur, der Umfang bleibt. Ein Doppelklick
 auf die Linie setzt beide auf 0 dB und 60 dB zurück. Ein Klick auf die Linie
 stimmt nicht ab. Steht einer der Regler am Anschlag, bleibt die Linie stehen.
-Der Ref.-Pegel reicht von −20 bis +30 dB. So lässt sich S9 aus der
+Der Ref.-Pegel reicht von −20 bis +40 dB, oben so weit wie in Detail. So lässt sich S9 aus der
 Grundeinstellung bis an den oberen Rand ziehen.
 Die Linie gibt es nur mit der Einheit S, dBm oder dBµV und einem Bezug für S9
 (siehe *Unit* in 5.3). Bei dBm und dBµV ist es die gelbe Linie bei −93 dBm

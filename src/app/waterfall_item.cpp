@@ -27,7 +27,7 @@ constexpr double kSUnitStepDb = 6.0;   // grid: one S unit
 // Limits and steps of ref. level and range, as the controls above the band scope
 // (Main.qml) and the rig (kScopeRef*, kScopeRange* in pluto_rig.cpp).
 constexpr double kRefMin = -20.0;
-constexpr double kRefMax = 30.0;
+constexpr double kRefMax = 40.0;
 constexpr double kRefStep = 0.5;
 constexpr double kRangeMin = 20.0;
 constexpr double kRangeMax = 90.0;

@@ -506,7 +506,7 @@ StyXmtr sets ref. level and range so that S9 lies under the pointer, and both
 controls follow. Hold Shift to only move the scale; the range stays. A
 double-click on the line sets both back to 0 dB and 60 dB. A click on the line
 does not tune. When one of the controls reaches its limit, the line stops.
-The ref. level goes from −20 to +30 dB, so from the default setting S9 can be
+The ref. level goes from −20 to +40 dB, as far up as in Detail, so from the default setting S9 can be
 dragged up to the top edge.
 The line only exists with the unit S, dBm or dBµV and a reference for S9 (see
 *Unit* in 5.3). With dBm and dBµV it is the yellow line at −93 dBm or

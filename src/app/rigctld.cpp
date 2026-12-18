@@ -469,7 +469,7 @@ const std::vector<Control>& controls() {
         // Zoom in the large band scope, only in FIX: level and position 0..1.
         choice("SCOPE_ZOOM", "scope/scope_zoom", {"1x", "2x", "4x", "8x", "16x"});
         number("SCOPE_ZOOM_POS", "scope/scope_zoom_pos", 0, 1, 0.001);
-        number("SCOPE_REF", "scope/scope_ref", -20, 30, 0.5);
+        number("SCOPE_REF", "scope/scope_ref", -20, 40, 0.5);
         number("SCOPE_RANGE", "scope/scope_range", 20, 90, 5);
         choice("SCOPE_RESOLUTION", "scope/scope_resolution", {"coarse", "mid", "fine", "vfine"});
         choice("SCOPE_SPEED", "scope/scope_speed", {"fast", "mid", "slow"});

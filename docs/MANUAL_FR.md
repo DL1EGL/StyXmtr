@@ -539,7 +539,7 @@ le pointeur, et les deux curseurs suivent. Avec Maj enfoncée, vous déplacez
 seulement l'échelle ; la plage reste. Un double-clic sur la ligne remet les
 deux à 0 dB et 60 dB. Un clic sur la ligne n'accorde pas. Quand l'un des
 curseurs atteint sa butée, la ligne s'arrête. Le niveau réf. va de −20 à
-+30 dB : depuis le réglage d'origine, S9 se tire ainsi jusqu'au bord
++40 dB, vers le haut autant que dans Détail : depuis le réglage d'origine, S9 se tire ainsi jusqu'au bord
 supérieur. La ligne n'existe qu'avec
 l'unité S, dBm ou dBµV et une référence pour S9 (voir *Unit* en 5.3). En dBm
 et dBµV, c'est la ligne jaune à −93 dBm ou 14 dBµV. La plage se règle par pas

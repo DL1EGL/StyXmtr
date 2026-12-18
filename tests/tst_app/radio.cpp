@@ -94,7 +94,7 @@ void TstApp::waterfallLevels() {
 
 // Dragging the S9 line: without Shift the bottom edge stays and the range
 // follows, with Shift only the ref. level moves; both stay within the limits of
-// the controls (ref. level -20..30 in 0.5, range 20..90 in 1).
+// the controls (ref. level -20..40 in 0.5, range 20..90 in 1).
 void TstApp::waterfallDragsS9() {
     using app::dragS9Scale;
     // Ref. 0, range 60: top -10, bottom -70 dBFS, S9 30 dB below the top (half way).
@@ -112,14 +112,14 @@ void TstApp::waterfallDragsS9() {
     QCOMPARE(s.ref, -20.0);
     QCOMPARE(-10.0 - s.ref - s.range, -70.0);
     // From the default S9 now goes close to the top: on 1/6 of the height the 30 dB
-    // down to the bottom fill 5/6, range 36, only S9+6 above; ref. +24 (above +20).
+    // down to the bottom fill 5/6, range 36, only S9+6 above; ref. +24.
     s = dragS9Scale(1.0 / 6.0, false, 30.0, 0.0, 60.0);
     QCOMPARE(s.range, 36.0);
     QCOMPARE(s.ref, 24.0);
-    // Ref. level at its limit stops the spreading: from ref +15 only 15 dB are left.
-    s = dragS9Scale(0.1, false, 30.0, 15.0, 60.0);
-    QCOMPARE(s.ref, 30.0);
-    QCOMPARE(s.range, 45.0);
+    // Ref. level at its limit stops the spreading: from ref +35 only 5 dB are left.
+    s = dragS9Scale(0.1, false, 30.0, 35.0, 60.0);
+    QCOMPARE(s.ref, 40.0);
+    QCOMPARE(s.range, 55.0);
     // Range limit 20 at the top.
     s = dragS9Scale(0.0, false, 50.0, -20.0, 60.0);
     QCOMPARE(s.range, 20.0);
