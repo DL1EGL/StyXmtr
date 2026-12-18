@@ -167,6 +167,24 @@ ApplicationWindow {
     function khz(hz) {
         return Theme.num((hz / 1000), 3)
     }
+    // What the large frequency display shows: "VFO A" or "VFO B" before the digits,
+    // in split "RX" after them. The VFO shown is the active one, which receives; the
+    // other transmits (PlutoRig::txFrequencyHz). While on air in split the display
+    // shows the transmitting VFO with "TX" and is not tuned. Requested by the author,
+    // 18 Dec 2026.
+    function frequencyView(vfoState, onAir, frequencyHz) {
+        const active = vfoState.vfo || ""
+        const split = active !== "" && !!vfoState.split
+        const other = active === "a" ? "b" : "a"
+        const tx = split && onAir
+        const shown = tx ? other : active
+        return {
+            hz: tx ? (vfoState["freq_" + other + "_hz"] || 0) : frequencyHz,
+            vfoLabel: shown ? "VFO " + shown.toUpperCase() : "",
+            roleLabel: split ? (tx ? "TX" : "RX") : "",
+            tunable: !tx
+        }
+    }
     // S-meter at the beacon: beacon = S9, above that S9+dB. Without a locked beacon a dash.
     function sMeterText(m) {
         if (m.s === undefined) {
@@ -2721,18 +2739,19 @@ ApplicationWindow {
                             Layout.column: frequencyRow.narrow ? 0 : 2
                             Layout.columnSpan: frequencyRow.narrow ? 3 : 1
                             Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
-                            hz: window.radio.frequencyHz
+                            // VFO name and role: window.frequencyView.
+                            readonly property var view: window.frequencyView(window.radio.vfo || ({}),
+                                                                             window.radio.transmit.onAir,
+                                                                             window.radio.frequencyHz)
+                            hz: view.hz
                             color: Theme.frequency
                             stepHz: window.radio.stepHz
-                            // "VFO A" or "VFO B" before it, in split "RX" after it: the
-                            // VFO shown is the active one, which receives; the other
-                            // transmits (PlutoRig::txFrequencyHz). Requested by the
-                            // author, 18 Dec 2026.
-                            readonly property var vfoState: window.radio.vfo || ({})
-                            vfoLabel: vfoState.vfo ? "VFO " + String(vfoState.vfo).toUpperCase() : ""
-                            roleLabel: vfoState.vfo && vfoState.split ? "RX" : ""
+                            vfoLabel: view.vfoLabel
+                            roleLabel: view.roleLabel
                             // digitStep comes first, so stepHz is the step of the digit.
                             onDigitTuned: function (newHz) {
+                                if (!view.tunable)
+                                    return
                                 window.radio.setFrequency(newHz)
                                 window.radio.noteTuningStep(window.radio.stepHz)
                             }

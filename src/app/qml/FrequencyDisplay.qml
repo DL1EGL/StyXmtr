@@ -19,9 +19,13 @@ Row {
     // Before the digits the VFO shown ("VFO A", "VFO B"), after them, in split,
     // whether it is the receive or the transmit VFO ("RX", "TX"); empty: nothing
     // (requested by the author, 18 Dec 2026). 16 px `dim`, on the baseline of the
-    // digits, 8 px apart.
+    // digits, 8 px apart. Both places are as wide as the widest of the four texts
+    // and stay reserved while a VFO is shown, so the digits do not move when A and
+    // B or split change (reported 18 Dec 2026).
     property string vfoLabel: ""
     property string roleLabel: ""
+    // "RX" and "TX" are narrower than "VFO A" and "VFO B".
+    readonly property real labelWidth: Math.ceil(Math.max(metricsA.advanceWidth, metricsB.advanceWidth)) + 8
 
     readonly property string digits: hz > 0 ? Math.round(hz).toString() : "0"
     spacing: 0
@@ -35,12 +39,24 @@ Row {
         font.family: Fonts.mono
         font.bold: true
     }
+    TextMetrics {
+        id: metricsA
+        font.pixelSize: 16
+        text: "VFO A"
+    }
+    TextMetrics {
+        id: metricsB
+        font.pixelSize: 16
+        text: "VFO B"
+    }
     Text {
         objectName: "frequencyVfoLabel"
         visible: root.vfoLabel !== ""
         text: root.vfoLabel
         color: Theme.dim
         font.pixelSize: 16
+        width: root.labelWidth
+        horizontalAlignment: Text.AlignRight
         rightPadding: 8
         y: Math.round(digitProbe.baselineOffset - baselineOffset)
     }
@@ -110,10 +126,11 @@ Row {
     }
     Text {
         objectName: "frequencyRoleLabel"
-        visible: root.roleLabel !== ""
+        visible: root.vfoLabel !== ""
         text: root.roleLabel
         color: Theme.dim
         font.pixelSize: 16
+        width: root.labelWidth
         leftPadding: 8
         y: Math.round(digitProbe.baselineOffset - baselineOffset)
     }

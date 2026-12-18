@@ -779,7 +779,7 @@ fica então sem tradução, e a linha de estado diz porquê.
 
 ### 6.1 A indicação de frequência
 
-A indicação grande mostra a frequência de receção. À frente aparece qual VFO está ativo, **VFO A** ou **VFO B**. Com o Split ligado, a seguir aparece **RX**: o VFO mostrado recebe e o outro emite. Com a roda do rato sobre um
+A indicação grande mostra a frequência de receção. À frente aparece qual VFO está ativo, **VFO A** ou **VFO B**. Com o Split ligado, a seguir aparece **RX**: o VFO mostrado recebe e o outro emite. Assim que emite em Split, a indicação passa para o VFO que emite e mostra a sua frequência com **TX**. Enquanto isso, não pode ser sintonizada. Com a roda do rato sobre um
 algarismo sintoniza exatamente essa posição. Um clique num algarismo faz da
 sua posição o passo de sintonia para a roda do rato na cascata, e ele fica
 sublinhado. Por baixo vê em que frequência emite e, no QO-100, também o

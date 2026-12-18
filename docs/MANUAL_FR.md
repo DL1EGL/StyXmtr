@@ -822,7 +822,7 @@ traduction, et la ligne d'état en donne la raison.
 
 ### 6.1 L'affichage de fréquence
 
-Le grand affichage montre la fréquence de réception. Devant figure le VFO actif, **VFO A** ou **VFO B**. Avec Split activé, **RX** suit : le VFO affiché reçoit, l'autre émet. Avec la molette au-dessus
+Le grand affichage montre la fréquence de réception. Devant figure le VFO actif, **VFO A** ou **VFO B**. Avec Split activé, **RX** suit : le VFO affiché reçoit, l'autre émet. Dès que vous émettez en Split, l'affichage passe au VFO qui émet et montre sa fréquence avec **TX**. Pendant ce temps, il ne se règle pas. Avec la molette au-dessus
 d'un chiffre, vous accordez exactement cette position. Un clic sur un chiffre
 fait de sa position le pas d'accord pour la molette sur la cascade, et il est
 alors souligné. En dessous figure la fréquence sur laquelle vous émettez, et

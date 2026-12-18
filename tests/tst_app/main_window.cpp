@@ -4487,24 +4487,60 @@ void TstApp::mainWindowVfoRow() {
             radio.setVfo(QStringLiteral("xit"), false);
         }
     }
-    radio.setVfo(QStringLiteral("vfo_b"));
-    QTRY_VERIFY_WITH_TIMEOUT(findIn<QObject>(window, QStringLiteral("vfoB"))->property("checked").toBool(), 3000);
-    // Markers like LogRunner: letter of the active VFO, in split the TX line of the other.
-    QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("vfoName").toString(), QStringLiteral("B"), 3000);
-    QCOMPARE(waterfall->property("splitHz").toDouble(), 0.0);
     // The large frequency display names the VFO before the digits and, in split,
     // its role after them (requested by the author, 18 Dec 2026).
     auto* vfoLabel = findIn<QQuickItem>(window, QStringLiteral("frequencyVfoLabel"));
     auto* roleLabel = findIn<QQuickItem>(window, QStringLiteral("frequencyRoleLabel"));
     QVERIFY(vfoLabel && roleLabel);
+    QTRY_COMPARE(vfoLabel->property("text").toString(), QStringLiteral("VFO A"));
+    // Where the digits start: A and B and split do not move them (the display
+    // jumped left and right, reported 18 Dec 2026).
+    const auto digitsX = [&] { return vfoLabel->mapToScene(QPointF(vfoLabel->width(), 0)).x(); };
+    QTRY_VERIFY(vfoLabel->width() > 0);
+    const double digitsAtA = digitsX();
+    radio.setVfo(QStringLiteral("vfo_b"));
+    QTRY_VERIFY_WITH_TIMEOUT(findIn<QObject>(window, QStringLiteral("vfoB"))->property("checked").toBool(), 3000);
+    // Markers like LogRunner: letter of the active VFO, in split the TX line of the other.
+    QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("vfoName").toString(), QStringLiteral("B"), 3000);
+    QCOMPARE(waterfall->property("splitHz").toDouble(), 0.0);
     QTRY_COMPARE(vfoLabel->property("text").toString(), QStringLiteral("VFO B"));
     QVERIFY(vfoLabel->isVisible());
-    QVERIFY(!roleLabel->isVisible());
+    QVERIFY(roleLabel->isVisible()); // the place stays reserved, empty
+    QCOMPARE(roleLabel->property("text").toString(), QString());
+    QCOMPARE(roleLabel->width(), vfoLabel->width());
+    QTest::qWait(100);
+    QCOMPARE(digitsX(), digitsAtA);
     radio.setVfo(QStringLiteral("split"), true);
     QTRY_VERIFY_WITH_TIMEOUT(waterfall->property("splitHz").toDouble() > 0.0, 3000);
     QCOMPARE(waterfall->property("splitName").toString(), QStringLiteral("A"));
-    QTRY_VERIFY(roleLabel->isVisible());
-    QCOMPARE(roleLabel->property("text").toString(), QStringLiteral("RX"));
+    QTRY_COMPARE(roleLabel->property("text").toString(), QStringLiteral("RX"));
+    QTest::qWait(100);
+    QCOMPARE(digitsX(), digitsAtA);
+    // On air in split the display shows the transmitting VFO with "TX" and is not
+    // tuned; without split nothing changes (reported 18 Dec 2026). Transmitting is
+    // locked in this test, so the function the display uses is asked directly.
+    {
+        const auto view = [&](bool onAir) {
+            QVariant out;
+            const bool called = QMetaObject::invokeMethod(window, "frequencyView", Q_RETURN_ARG(QVariant, out),
+                                                          Q_ARG(QVariant, radio.vfo()), Q_ARG(QVariant, onAir),
+                                                          Q_ARG(QVariant, radio.frequencyHz()));
+            return called ? (out.canConvert<QJSValue>() ? out.value<QJSValue>().toVariant().toMap() : out.toMap())
+                          : QVariantMap();
+        };
+        const QVariantMap rx = view(false);
+        QVERIFY(!rx.isEmpty());
+        QCOMPARE(rx.value(QStringLiteral("vfoLabel")).toString(), QStringLiteral("VFO B"));
+        QCOMPARE(rx.value(QStringLiteral("roleLabel")).toString(), QStringLiteral("RX"));
+        QCOMPARE(rx.value(QStringLiteral("hz")).toDouble(), radio.frequencyHz());
+        QVERIFY(rx.value(QStringLiteral("tunable")).toBool());
+        const QVariantMap tx = view(true);
+        QCOMPARE(tx.value(QStringLiteral("vfoLabel")).toString(), QStringLiteral("VFO A"));
+        QCOMPARE(tx.value(QStringLiteral("roleLabel")).toString(), QStringLiteral("TX"));
+        QCOMPARE(tx.value(QStringLiteral("hz")).toDouble(), radio.vfo().value(QStringLiteral("freq_a_hz")).toDouble());
+        QCOMPARE(tx.value(QStringLiteral("hz")).toDouble(), waterfall->property("splitHz").toDouble());
+        QVERIFY(!tx.value(QStringLiteral("tunable")).toBool());
+    }
     // Left of the digits and right of them, on one baseline.
     {
         auto* display = findIn<QQuickItem>(window, QStringLiteral("frequency"));
@@ -4520,7 +4556,17 @@ void TstApp::mainWindowVfoRow() {
     }
     radio.setVfo(QStringLiteral("split"), false);
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("splitHz").toDouble(), 0.0, 3000);
-    QTRY_VERIFY(!roleLabel->isVisible());
+    QTRY_COMPARE(roleLabel->property("text").toString(), QString());
+    {
+        QVariant out;
+        QVERIFY(QMetaObject::invokeMethod(window, "frequencyView", Q_RETURN_ARG(QVariant, out),
+                                          Q_ARG(QVariant, radio.vfo()), Q_ARG(QVariant, true),
+                                          Q_ARG(QVariant, radio.frequencyHz())));
+        const QVariantMap onAir = out.canConvert<QJSValue>() ? out.value<QJSValue>().toVariant().toMap() : out.toMap();
+        QCOMPARE(onAir.value(QStringLiteral("vfoLabel")).toString(), QStringLiteral("VFO B"));
+        QCOMPARE(onAir.value(QStringLiteral("roleLabel")).toString(), QString());
+        QVERIFY(onAir.value(QStringLiteral("tunable")).toBool());
+    }
     radio.setFrequency(144'300'000.0);
     QTRY_COMPARE_WITH_TIMEOUT(radio.band().value(QStringLiteral("band")).toString(), QStringLiteral("2m"), 3000);
     // Beacon sync and MM beacon only on QO-100. What the MM receiver has read stays in

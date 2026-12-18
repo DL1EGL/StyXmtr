@@ -798,7 +798,7 @@ Sprache steht dann ohne Übersetzung da, und die Statuszeile nennt den Grund.
 
 ### 6.1 Die Frequenzanzeige
 
-Die große Anzeige zeigt die Empfangsfrequenz. Davor steht, welcher VFO gerade aktiv ist, **VFO A** oder **VFO B**. Ist Split an, steht dahinter **RX**: Der angezeigte VFO empfängt, der andere sendet. Mit dem Mausrad über einer
+Die große Anzeige zeigt die Empfangsfrequenz. Davor steht, welcher VFO gerade aktiv ist, **VFO A** oder **VFO B**. Ist Split an, steht dahinter **RX**: Der angezeigte VFO empfängt, der andere sendet. Sobald Sie im Split senden, wechselt die Anzeige auf den sendenden VFO und zeigt seine Frequenz mit **TX**. Solange lässt sie sich nicht verstellen. Mit dem Mausrad über einer
 Ziffer stimmen Sie genau diese Stelle. Ein Klick auf eine Ziffer macht ihre
 Stelle zum Abstimmschritt für das Mausrad am Wasserfall. Sie ist dann
 unterstrichen. Darunter steht, auf welcher Frequenz Sie senden, auf QO-100
