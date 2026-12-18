@@ -1867,7 +1867,7 @@ choose a lower rate. In our tests a Pluto with an older USB network adapter on
 a 100 Mbit port managed only up to 1.344 MS/s. With a gigabit adapter on a
 gigabit port, both directions arrived almost in full at 2.304 MS/s; at
 3.072 MS/s only about 85 % of the transmit stream got through. If the transmit
-stream breaks off briefly, a larger transmit buffer helped us (see below).
+stream breaks off briefly, a larger TX buffer helped us (see below).
 
 StyXmtr measures the transmit stream the same way. If too few transmit samples
 reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The
