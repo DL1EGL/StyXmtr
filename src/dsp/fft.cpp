@@ -9,6 +9,11 @@
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
 #endif
+// Keep the plans (factors and twiddle tables) instead of building them on every
+// call: the scope alone runs up to 47 FFTs of 65536 points a second. pocketfft
+// keeps the 16 most recently used lengths per plan type, guarded by a mutex;
+// the results stay bit-identical.
+#define POCKETFFT_CACHE_SIZE 16
 #include "pocketfft_hdronly.h"
 #ifdef _MSC_VER
 #pragma warning(pop)
