@@ -820,7 +820,7 @@ Se sintonizzate a passi di 100 Hz o più fini, StyXmtr mostra in alto a sinistra
 e grande quanto gli strumenti a destra. Mostra la FI attorno al VFO, sopra come
 spettro e sotto come cascata, metà e metà. La linea rossa è il VFO, le linee tratteggiate sono i bordi del filtro.
 La larghezza dipende dal modo: ±0,25 kHz in CW, ±3,25 kHz in AM e FM, ±1,5 kHz
-negli altri. In USB e USB-D va da 0,25 kHz sotto il VFO a 1,75 kHz sopra, così vede quasi solo la banda passante; in LSB e LSB-D è l'immagine speculare. In WFM non c'è vista fine. Un clic nella vista fine sintonizza lì con 10 Hz di precisione, e
+negli altri. In USB e USB-D va da 0,25 kHz sotto il VFO a 1,75 kHz sopra, così vede quasi solo la banda passante; in LSB e LSB-D è l'immagine speculare. Livello di riferimento e ampiezza nella vista fine sono fissi a 0 dB e 60 dB. In WFM non c'è vista fine. Un clic nella vista fine sintonizza lì con 10 Hz di precisione, e
 la rotella sopra continua a sintonizzare. Dieci secondi dopo l'ultimo passo di
 sintonia sparisce da sola. Non importa con che cosa sintonizzate: rotella sul
 bandscope, grande indicazione di frequenza, tasti freccia, un comando MIDI o la

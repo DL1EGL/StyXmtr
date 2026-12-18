@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Feinansicht fest 0 dB / 60 dB
+
+- **Was**: Die Feinansicht (Fine-Tuning-Fenster) nimmt nicht mehr Ref.-Pegel und Umfang der Detailansicht (`ui/detail`), sondern fest 0 dB und 60 dB, wie die Memory-Receiver. Keine neuen Tokens. DESIGN.md K11d; Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: für das Fine-Tuning-Fenster fest Ref.-Pegel 0 und Umfang 60 dB.
+
 ## 18.12.2026: Ref.-Pegel bis +40 dB
 
 - **Was**: Der Ref.-Pegel des großen Bandscopes reicht jetzt von −20 bis +40 dB (zuvor am selben Tag +30). Regler, Rig, rigctld `SCOPE_REF`, `contract/api.json`, Ziehen der S9-Linie. Keine neuen Tokens. DESIGN.md 6.3; Handbuch in sechs Sprachen.

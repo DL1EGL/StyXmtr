@@ -802,7 +802,7 @@ When you tune in steps of 100 Hz or finer, StyXmtr shows a fine view in the top 
 the instruments on the right. It shows the IF around the VFO, the spectrum
 above and the waterfall below, half each. The red line is the VFO, the dashed lines are the filter edges. How wide
 the section is depends on the mode: ±0.25 kHz in CW, ±3.25 kHz in AM and FM.
-In USB and USB-D it runs from 0.25 kHz below the VFO to 1.75 kHz above, so you see mostly the passband; LSB and LSB-D get the mirror image. Otherwise it's ±1.5 kHz. WFM has no fine view. A click in the fine view tunes there to within 10 Hz, and the
+In USB and USB-D it runs from 0.25 kHz below the VFO to 1.75 kHz above, so you see mostly the passband; LSB and LSB-D get the mirror image. Otherwise it's ±1.5 kHz. Reference level and range are fixed at 0 dB and 60 dB in the fine view. WFM has no fine view. A click in the fine view tunes there to within 10 Hz, and the
 mouse wheel over it keeps tuning. Ten seconds after the last tuning step it
 goes away by itself. It does not matter what you tune with: the mouse wheel on
 the band scope, the large frequency display, the arrow keys, a MIDI control or

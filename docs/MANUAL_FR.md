@@ -846,7 +846,7 @@ taille que les instruments à droite. Elle montre la FI autour du VFO, en haut
 le spectre et en bas la cascade, moitié-moitié. La
 ligne rouge est le VFO, les lignes pointillées sont les bords du filtre. La
 largeur dépend du mode : ±0,25 kHz en CW, ±3,25 kHz en AM et FM, ±1,5 kHz pour les
-autres. En USB et USB-D, elle va de 0,25 kHz sous le VFO à 1,75 kHz au-dessus, vous voyez ainsi surtout la bande passante ; en LSB et LSB-D, c'est l'image inversée. En WFM, il n'y a pas de vue fine. Un clic dans la vue fine accorde à cet endroit à 10 Hz près, et la
+autres. En USB et USB-D, elle va de 0,25 kHz sous le VFO à 1,75 kHz au-dessus, vous voyez ainsi surtout la bande passante ; en LSB et LSB-D, c'est l'image inversée. Le niveau de référence et la plage sont fixes dans la vue fine, à 0 dB et 60 dB. En WFM, il n'y a pas de vue fine. Un clic dans la vue fine accorde à cet endroit à 10 Hz près, et la
 molette au-dessus continue d'accorder. Dix secondes après le dernier pas
 d'accord, elle disparaît d'elle-même. Peu importe avec quoi vous accordez :
 molette sur le bandscope, grand affichage de fréquence, flèches, commande MIDI

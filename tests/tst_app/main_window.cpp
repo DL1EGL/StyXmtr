@@ -2356,6 +2356,14 @@ void TstApp::mainWindowFineTuneView() {
     QCOMPARE(qRound(view->height()), qRound(box->height()));
     // Spectrum and waterfall half and half, whatever the band scope's split.
     QCOMPARE(trace->property("split").toDouble(), 0.5);
+    // Fixed ref. level 0 and range 60 dB, not those of the detail view (range in
+    // 144 of 160 levels, the noise floor at level 16).
+    QCOMPARE(trace->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0);
+    {
+        const QVariant floorDb = trace->property("floorDb");
+        const double floor = floorDb.isValid() && !floorDb.isNull() ? floorDb.toDouble() : -120.0;
+        QVERIFY(std::abs(trace->property("bottomDb").toDouble() - (floor - 60.0 * 16.0 / 144.0)) < 0.01);
+    }
     QVERIFY(waterfall->spectrumFraction() != 0.5);
     // Section by mode, in Hz from the carrier (requested by the author, 17 Dec 2026):
     // USB -250 … +1750, LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.

@@ -6,7 +6,6 @@
 // in USB and LSB the carrier sits near the edge and the passband fills the rest.
 import QtQuick
 import QtQuick.Controls
-import QtCore
 import StyxMTR
 
 Rectangle {
@@ -75,13 +74,10 @@ Rectangle {
         onTriggered: tuneArea.containsMouse ? restart() : (root.active = false)
     }
 
-    // Range and ref. level as set in the detail view.
-    Settings {
-        id: store
-        category: "ui/detail"
-        property real ifRange: 60
-        property real ifRef: 0
-    }
+    // Fixed ref. level 0 and range 60 dB, the defaults of the detail view, whatever
+    // the detail view is set to (requested by the author, 18 Dec 2026).
+    readonly property real scopeRef: 0
+    readonly property real scopeRange: 60
 
     Trace {
         id: trace
@@ -92,8 +88,8 @@ Rectangle {
         points: floorDb !== undefined && floorDb !== null ? (root.detail.if_points || "") : ""
         dbBase: root.detail.db_base !== undefined ? root.detail.db_base : -130
         dbStep: root.detail.db_step !== undefined ? root.detail.db_step : 0.5
-        bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - store.ifRef - store.ifRange * 16 / 144
-        rangeDb: store.ifRange * 160 / 144
+        bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - root.scopeRef - root.scopeRange * 16 / 144
+        rangeDb: root.scopeRange * 160 / 144
         smoothing: Theme.smoothing; colors: Theme.scopeColors
         adaptRate: 0.06
         autoLevels: Theme.store.waterfallLevels !== "fixed"
