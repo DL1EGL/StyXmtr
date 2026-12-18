@@ -13,6 +13,7 @@
 #include <QQuickPaintedItem>
 
 #include <array>
+#include <deque>
 #include <vector>
 #include <QtQml/qqmlregistration.h>
 
@@ -67,6 +68,11 @@ class TraceItem : public QQuickPaintedItem {
     // noise, ceiling at least 25 dB above), false spans bottomDb to bottomDb +
     // rangeDb like the curve.
     Q_PROPERTY(bool autoLevels READ autoLevels WRITE setAutoLevels NOTIFY styleChanged)
+    // Waterfall only: each row is the power average of this many frames (1 = off).
+    // A single FFT of the detail data scatters its noise by 5 to 6 dB, the large
+    // band scope averages 8; without it the waterfall turns speckled and too
+    // bright. The curve stays unaveraged.
+    Q_PROPERTY(int rowAverages READ rowAverages WRITE setRowAverages NOTIFY styleChanged)
     // Number of the frame (Detail view: if_seq/audio_seq); -1 = none, then a
     // frame counts as new when the values change. With a number, an identical
     // frame counts too: silence in RADE delivers many identical frames, and
@@ -83,6 +89,8 @@ public:
     QString colors() const { return colors_; }
     void setColors(const QString& colors);
     bool autoLevels() const { return autoLevels_; }
+    int rowAverages() const { return rowAverages_; }
+    void setRowAverages(int count);
     // Colour level 0..255 of a stored row (age 0 = newest) and column; -1 outside.
     int historyStage(int age, int column) const;
     void setAutoLevels(bool on);
@@ -101,6 +109,7 @@ Q_SIGNALS:
 
 private:
     double fractionOf(double level) const;
+    void averageRow(std::vector<double>& stages);
     void schedule();
     void commitRow();
     void paintSpectrogram(QPainter* painter, const QRectF& all, double from, double to);
@@ -147,6 +156,10 @@ private:
     double adaptCeiling_ = 1.0;
     bool adaptFresh_ = true;
     bool autoLevels_ = true;
+    int rowAverages_ = 1;
+    std::deque<std::vector<double>> rowFrames_; // the last frames, as power (dB scale) or fraction
+    std::vector<double> rowSum_;
+    double rowKey_ = 0.0;
 };
 
 // The AF as a waveform like an oscilloscope: per column minimum and maximum

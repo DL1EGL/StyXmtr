@@ -97,6 +97,9 @@ Rectangle {
         smoothing: Theme.smoothing; colors: Theme.scopeColors
         adaptRate: 0.06
         autoLevels: Theme.store.waterfallLevels !== "fixed"
+        // Waterfall rows as the power average of 4 frames: calm noise like the
+        // large band scope (one detail frame scatters by 5 to 6 dB).
+        rowAverages: 4
         smoothKey: root.detail.if_center_hz || 0
         frame: root.detail.if_seq ?? -1
         view: "all"

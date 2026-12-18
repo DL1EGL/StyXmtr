@@ -102,6 +102,55 @@ double TraceItem::fractionOf(double level) const {
     return std::clamp(level / std::max(maxLevel_, 1.0), 0.0, 1.0);
 }
 
+void TraceItem::setRowAverages(int count) {
+    count = std::clamp(count, 1, 16);
+    if (count == rowAverages_) {
+        return;
+    }
+    rowAverages_ = count;
+    rowFrames_.clear();
+    rowSum_.clear();
+    Q_EMIT styleChanged();
+}
+
+// Power average of the last rowAverages_ frames for the waterfall row. On a dB
+// scale in absolute dB (the floor and with it bottomDb moves from frame to
+// frame), otherwise over the fractions. A new width or another centre
+// (tuning) starts afresh: the old frames no longer lie under the same columns.
+void TraceItem::averageRow(std::vector<double>& stages) {
+    const std::size_t width = stages.size();
+    if (rowAverages_ <= 1) {
+        return;
+    }
+    if (rowSum_.size() != width || smoothKey_ != rowKey_) {
+        rowFrames_.clear();
+        rowSum_.assign(width, 0.0);
+        rowKey_ = smoothKey_;
+    }
+    const bool db = dbStep_ > 0.0;
+    std::vector<double> frame(width);
+    for (std::size_t i = 0; i < width; ++i) {
+        const double level = static_cast<unsigned char>(points_[qsizetype(i)]);
+        frame[i] = db ? std::pow(10.0, (dbBase_ + level * dbStep_) / 10.0) : stages[i];
+        rowSum_[i] += frame[i];
+    }
+    rowFrames_.push_back(std::move(frame));
+    if (int(rowFrames_.size()) > rowAverages_) {
+        const std::vector<double>& oldest = rowFrames_.front();
+        for (std::size_t i = 0; i < width; ++i) {
+            rowSum_[i] = std::max(rowSum_[i] - oldest[i], 0.0);
+        }
+        rowFrames_.pop_front();
+    }
+    const double count = double(rowFrames_.size());
+    for (std::size_t i = 0; i < width; ++i) {
+        const double mean = rowSum_[i] / count;
+        stages[i] = db ? std::clamp((10.0 * std::log10(std::max(mean, 1e-30)) - bottomDb_) / std::max(rangeDb_, 1.0),
+                                    0.0, 1.0)
+                       : mean;
+    }
+}
+
 void TraceItem::setPoints(const QByteArray& points) {
     if (points == points_) {
         return;
@@ -165,6 +214,7 @@ void TraceItem::commitRow() {
     for (int i = 0; i < width; ++i) {
         stages[std::size_t(i)] = fractionOf(static_cast<unsigned char>(points_[i]));
     }
+    averageRow(stages);
     if (adaptRate_ > 0.0 && autoLevels_) {
         // Colour tracking: floor and ceiling follow the 10 % and 99 % quantile,
         // the first frame directly. On a dB scale the floor lies 2 dB below the
@@ -210,6 +260,8 @@ void TraceItem::clear() {
     next_ = 0;
     rows_ = 0;
     adaptFresh_ = true;
+    rowFrames_.clear();
+    rowSum_.clear();
     Q_EMIT pointsChanged();
     update();
 }

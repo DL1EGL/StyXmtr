@@ -3,6 +3,8 @@
 
 #include <QSet>
 
+#include <random>
+
 // Detail and beacon sync like the large waterfall: one row per pixel of height -
 // taller means more rows, not stretched.
 void TstApp::traceRowsFollowHeight() {
@@ -80,6 +82,85 @@ void TstApp::traceLevels() {
     QCoreApplication::processEvents();
     // -110 dB on -130..-70: a third of the scale.
     QCOMPARE(trace.historyStage(0, 4), int(std::lround((40 * 0.5) / 60.0 * 255.0)));
+}
+
+// Detail, fine tuning and memory receivers average the waterfall rows over 4
+// frames (requested by the author, 18 Dec 2026): one detail frame scatters its
+// noise by 5 to 6 dB, so the waterfall was speckled and brighter than the large
+// one. The curve stays as it was.
+void TstApp::traceRowAverages() {
+    std::mt19937 random(4711);
+    std::exponential_distribution<double> power(1.0); // noise power of one FFT bin
+    const auto noiseFrame = [&] {
+        QByteArray frame(400, char(0));
+        for (int i = 0; i < frame.size(); ++i) {
+            const double db = -110.0 + 10.0 * std::log10(power(random) + 1e-12);
+            frame[i] = char(std::clamp(int(std::lround((db + 130.0) / 0.5)), 0, 255));
+        }
+        return frame;
+    };
+    const auto spreadOf = [](const app::TraceItem& trace) {
+        double sum = 0.0;
+        double square = 0.0;
+        const int n = 400;
+        for (int c = 0; c < n; ++c) {
+            const double stage = trace.historyStage(0, c);
+            sum += stage;
+            square += stage * stage;
+        }
+        const double mean = sum / n;
+        return std::sqrt(std::max(square / n - mean * mean, 0.0));
+    };
+    const auto make = [](app::TraceItem& trace, int averages) {
+        trace.setSize(QSizeF(400, 200));
+        trace.setProperty("dbBase", -130.0);
+        trace.setProperty("dbStep", 0.5);
+        trace.setProperty("bottomDb", -130.0);
+        trace.setProperty("rangeDb", 60.0);
+        trace.setProperty("adaptRate", 0.06);
+        trace.setProperty("autoLevels", false); // the stages as they come, for measuring
+        trace.setProperty("rowAverages", averages);
+    };
+    app::TraceItem single;
+    app::TraceItem averaged;
+    make(single, 1);
+    make(averaged, 4);
+    QCOMPARE(averaged.property("rowAverages").toInt(), 4);
+    for (int n = 0; n < 12; ++n) {
+        const QByteArray frame = noiseFrame();
+        for (app::TraceItem* trace : {&single, &averaged}) {
+            trace->setFrame(double(n));
+            trace->setPoints(frame);
+        }
+        QCoreApplication::processEvents();
+    }
+    const double one = spreadOf(single);
+    const double four = spreadOf(averaged);
+    qInfo() << "Streuung in Farbstufen: einzeln" << one << "gemittelt" << four;
+    QVERIFY2(four < one / 1.6, qPrintable(QStringLiteral("%1 %2").arg(one).arg(four)));
+    // The curve is not averaged: it shows the newest frame.
+    QCOMPARE(averaged.property("points").toByteArray(), single.property("points").toByteArray());
+    // Tuning (another centre) starts afresh: the next row is that frame alone.
+    averaged.setProperty("smoothKey", 1000.0);
+    single.setProperty("smoothKey", 1000.0);
+    const QByteArray fresh = noiseFrame();
+    for (app::TraceItem* trace : {&single, &averaged}) {
+        trace->setFrame(100.0);
+        trace->setPoints(fresh);
+    }
+    QCoreApplication::processEvents();
+    for (int c = 0; c < 400; c += 37) {
+        QVERIFY(std::abs(averaged.historyStage(0, c) - single.historyStage(0, c)) <= 1);
+    }
+    // Steady frames stay what they are.
+    app::TraceItem steady;
+    make(steady, 4);
+    for (int n = 0; n < 6; ++n) {
+        steady.setFrame(double(n));
+        steady.setPoints(QByteArray(400, char(40)));
+        QCoreApplication::processEvents();
+    }
+    QCOMPARE(steady.historyStage(0, 10), int(std::lround((40 * 0.5) / 60.0 * 255.0)));
 }
 
 // Colour scheme Bandscope > Colors: Spectravue also recolours the rows already in

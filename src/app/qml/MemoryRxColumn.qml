@@ -334,6 +334,9 @@ ColumnLayout {
                     smoothing: Theme.smoothing; colors: Theme.scopeColors
                     adaptRate: 0.06
                     autoLevels: Theme.store.waterfallLevels !== "fixed"
+                    // Waterfall rows as the power average of 4 frames: calm noise like the
+                    // large band scope (one detail frame scatters by 5 to 6 dB).
+                    rowAverages: 4
                     smoothKey: win.view.if_center_hz || 0
                     frame: win.view.if_seq ?? -1
                     marker: 0.5
