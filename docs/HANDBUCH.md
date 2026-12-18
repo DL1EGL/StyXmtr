@@ -820,8 +820,7 @@ einem Klick auf eine Ziffer gehören sie wieder der Anzeige.
 Stimmen Sie in Schritten von 100 Hz oder feiner ab, blendet StyXmtr oben links eine Feinansicht ein, auf gleicher Höhe und so groß
 wie die Instrumente rechts. Sie zeigt die ZF rund um den VFO, oben als
 Spektrum, unten als Wasserfall, je zur Hälfte. Die rote Linie ist der VFO, die gestrichelten Linien sind die
-Filterkanten. Wie breit der Ausschnitt ist, hängt von der Betriebsart ab: in
-CW ±0,25 kHz, in AM und FM ±3,25 kHz. In USB und USB-D reicht er von 0,25 kHz unter dem VFO bis 1,75 kHz darüber, so sehen Sie fast nur den Durchlassbereich; in LSB und LSB-D ist es das Spiegelbild. Sonst sind es ±1,5 kHz. Ref.-Pegel und Umfang stehen in der Feinansicht fest auf 0 dB und 60 dB. In WFM gibt es keine Feinansicht. Ein Klick in die Feinansicht
+Filterkanten. Der Ausschnitt beginnt am VFO und reicht über das eingestellte Filter FIL0 bis FIL3 bis zu dessen äußerer Kante. In USB zeigt er also genau den Durchlassbereich über dem VFO, in LSB den darunter, oben links steht dann etwa „0 … +2,80 kHz“. Liegt das Filter auf beiden Seiten des VFO wie in CW, AM oder FM, reicht er von Filterkante zu Filterkante. Stellen Sie ein anderes Filter ein, passt sich der Ausschnitt sofort an. Ref.-Pegel und Umfang stehen in der Feinansicht fest auf 0 dB und 60 dB. In WFM gibt es keine Feinansicht. Ein Klick in die Feinansicht
 stimmt auf 10 Hz genau dorthin ab, das Mausrad darüber stimmt weiter. Zehn
 Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
 Dabei ist egal, womit Sie abstimmen: Mausrad auf dem Bandscope, große

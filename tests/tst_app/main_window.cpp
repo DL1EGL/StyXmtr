@@ -2363,7 +2363,7 @@ void TstApp::mainWindowDetailClickTunes() {
 
 // Tuned with a step of 100 Hz or less, the fine tuning view opens in the
 // top left corner, level with and as large as the instruments box at the right
-// (also while that is hidden); the section follows the mode. It goes away by
+// (also while that is hidden); the section is the filter from the VFO on. It goes away by
 // itself after the last step (10 s, shortened here), and with it the polling.
 void TstApp::mainWindowFineTuneView() {
     if (!mainWindow_) {
@@ -2431,10 +2431,18 @@ void TstApp::mainWindowFineTuneView() {
         QVERIFY(std::abs(trace->property("bottomDb").toDouble() - (floor - 60.0 * 16.0 / 144.0)) < 0.01);
     }
     QVERIFY(waterfall->spectrumFraction() != 0.5);
-    // Section by mode, in Hz from the carrier (requested by the author, 17 Dec 2026):
-    // USB -250 … +1750, LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.
+    // Section in Hz from the carrier: from the VFO over the filter FIL0 … FIL3, to its
+    // far edge, a filter on both sides from edge to edge (requested by the author,
+    // 18 Dec 2026). Without a filter from the rig by mode as before: USB -250 … +1750,
+    // LSB the mirror image, CW ±250, AM and FM ±3250, otherwise ±1500.
     const QString mode = radio.mode();
-    const auto sectionOf = [](const QString& m) -> std::pair<double, double> {
+    const auto sectionOf = [&](const QString& m) -> std::pair<double, double> {
+        const QVariantMap rx = radio.rx();
+        const QVariant filterLow = rx.value(QStringLiteral("filter_low"));
+        const QVariant filterHigh = rx.value(QStringLiteral("filter_high"));
+        if (filterLow.isValid() && filterHigh.isValid() && filterHigh.toDouble() > filterLow.toDouble()) {
+            return {std::min(0.0, filterLow.toDouble()), std::max(0.0, filterHigh.toDouble())};
+        }
         if (m == QLatin1String("USB") || m == QLatin1String("USB-D")) {
             return {-250.0, 1750.0};
         }
@@ -2473,8 +2481,31 @@ void TstApp::mainWindowFineTuneView() {
         if (radio.modes().contains(m)) {
             radio.setMode(m);
             QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), m, 3000);
+            QTest::qWait(300); // the filter edges of the new mode
             checkSection(m);
+            const QVariantMap rx = radio.rx();
+            if (m == QLatin1String("USB") && rx.value(QStringLiteral("filter_high")).isValid()) {
+                // In USB from the VFO up to the upper filter edge.
+                QCOMPARE(view->property("lowHz").toDouble(), 0.0);
+                QCOMPARE(view->property("highHz").toDouble(), rx.value(QStringLiteral("filter_high")).toDouble());
+                QVERIFY2(spanText->property("text").toString().startsWith(QStringLiteral("0 \u2026 +")),
+                         qPrintable(spanText->property("text").toString()));
+            }
         }
+    }
+    // Another filter, another section.
+    if (radio.modes().contains(QStringLiteral("USB"))) {
+        radio.setMode(QStringLiteral("USB"));
+        QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("USB"), 3000);
+        const QString filterBefore = radio.rx().value(QStringLiteral("filter")).toString();
+        const double highBefore = view->property("highHz").toDouble();
+        const QString other = filterBefore == QLatin1String("fil0") ? QStringLiteral("fil3") : QStringLiteral("fil0");
+        radio.setRx(QStringLiteral("filter"), other);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.rx().value(QStringLiteral("filter")).toString(), other, 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(view->property("highHz").toDouble() != highBefore, 3000);
+        checkSection(QStringLiteral("USB"));
+        radio.setRx(QStringLiteral("filter"), filterBefore);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.rx().value(QStringLiteral("filter")).toString(), filterBefore, 3000);
     }
     if (radio.mode() != mode) {
         radio.setMode(mode);

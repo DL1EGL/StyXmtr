@@ -2,8 +2,8 @@
 // arrow keys, frequency display, MIDI, console), the IF around the VFO appears in
 // the top left corner, the mirror image of the instruments box at the right,
 // spectrum above and waterfall below, from the same data as the detail view. It
-// goes away by itself 10 s after the last tuning step. The section follows the mode:
-// in USB and LSB the carrier sits near the edge and the passband fills the rest.
+// goes away by itself 10 s after the last tuning step. The section is the filter:
+// from the VFO over FIL0 … FIL3, in USB and LSB the carrier at the edge.
 import QtQuick
 import QtQuick.Controls
 import StyxMTR
@@ -18,12 +18,18 @@ Rectangle {
     property int hideMs: 10000
     property bool active: false
     readonly property bool usable: radio.connected && radio.mode !== "WFM"
-    // The section around the VFO per mode, in Hz from the carrier: USB and USB-D
-    // 250 Hz below to 1750 Hz above, LSB and LSB-D the mirror image (requested by the
-    // author, 17 Dec 2026; before ±1.5 kHz, the same day 500 below to 1500 above),
-    // CW ±0.25 kHz, AM and FM ±3.25 kHz, the
-    // others (RADE) ±1.5 kHz.
+    // The section in Hz from the carrier: from the VFO frequency over the filter set
+    // (FIL0 … FIL3), i.e. from the VFO to the far edge of the filter, in USB above
+    // it, in LSB below it; a filter on both sides (CW, AM, FM) from edge to edge
+    // (requested by the author, 18 Dec 2026). Without a filter from the rig the
+    // sections per mode from before: USB 250 Hz below to 1750 Hz above, LSB the
+    // mirror image, CW ±0.25 kHz, AM and FM ±3.25 kHz, the others ±1.5 kHz.
+    readonly property var rx: radio.rx
+    readonly property bool hasFilter: !!rx && rx.filter_low !== undefined && rx.filter_high !== undefined
+                                      && rx.filter_high > rx.filter_low
     readonly property var section: {
+        if (hasFilter)
+            return [Math.min(0, rx.filter_low), Math.max(0, rx.filter_high)]
         const mode = radio.mode || ""
         if (mode === "USB" || mode === "USB-D")
             return [-250, 1750]
@@ -103,11 +109,8 @@ Rectangle {
         // VFO line red, the filter dashed red with a light area, as in the detail view.
         marker: 0.5
         markerColor: "#ff503c"
-        readonly property var rx: root.radio.rx
-        readonly property bool hasFilter: !!rx && rx.filter_low !== undefined && rx.filter_high !== undefined
-                                          && rx.filter_high > rx.filter_low
-        passFrom: hasFilter ? 0.5 + rx.filter_low / (2 * root.dataSpan) : -1
-        passTo: hasFilter ? 0.5 + rx.filter_high / (2 * root.dataSpan) : -1
+        passFrom: root.hasFilter ? 0.5 + root.rx.filter_low / (2 * root.dataSpan) : -1
+        passTo: root.hasFilter ? 0.5 + root.rx.filter_high / (2 * root.dataSpan) : -1
         spanHz: 0
         viewFrom: 0.5 + root.lowHz / (2 * root.dataSpan)
         viewTo: 0.5 + root.highHz / (2 * root.dataSpan)
@@ -138,10 +141,14 @@ Rectangle {
         anchors.top: parent.top
         anchors.margins: 4
         objectName: "fineTuneSpan"
-        // "±1,50 kHz" around the carrier, "−0,25 … +1,75 kHz" when it is off centre.
+        // "±1,50 kHz" around the carrier, "0 … +2,80 kHz" or "−0,25 … +1,75 kHz" when
+        // it is off centre.
+        function signed(hz) {
+            return hz === 0 ? "0" : (hz < 0 ? "\u2212" : "+") + Theme.num(Math.abs(hz) / 1000, 2)
+        }
         text: root.lowHz === -root.highHz
               ? "±" + Theme.num(root.highHz / 1000, 2) + " kHz"
-              : "\u2212" + Theme.num(-root.lowHz / 1000, 2) + " \u2026 +" + Theme.num(root.highHz / 1000, 2) + " kHz"
+              : signed(root.lowHz) + " \u2026 " + signed(root.highHz) + " kHz"
         color: Theme.onScope.dim
         font.pixelSize: 10
     }
