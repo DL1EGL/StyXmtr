@@ -8,6 +8,7 @@
 // is no explicit transmission.
 #pragma once
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
@@ -89,6 +90,10 @@ public:
     void switchPort(int port);
     bool keyed() const { return keyed_.load(); }
     void heartbeat();
+    // The longest transmission in one go, in s; 0 switches the time limit off.
+    // Takes effect at once, also on a running transmission (PTT timer).
+    void setPttLimit(double seconds) { limitS_ = (std::max)(seconds, 0.0); }
+    double pttLimit() const { return limitS_.load(); }
 
 private:
     void switchLo(bool off);
@@ -113,6 +118,7 @@ private:
     std::optional<double> allowedDownlinkHz_;
     std::chrono::steady_clock::time_point keyT0_{};
     std::atomic<std::int64_t> lastHeartbeatNs_{0};
+    std::atomic<double> limitS_{0.0};
     bool loBroken_ = false;
     bool loDown_ = false;
 

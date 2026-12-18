@@ -2024,8 +2024,8 @@ massimo per questo tempo di fila, chiunque attivi il PTT: il pulsante, il tasto
 ricezione, e la pressione successiva trasmette di nuovo. La barra **PTT** sotto
 gli strumenti mostra il tempo rimanente. Con 0 il timer PTT è spento. StyXmtr
 allora non sorveglia più la durata della trasmissione e la responsabilità è
-vostra. Se il Pluto è collegato, StyXmtr si ricollega brevemente dopo una
-modifica.
+vostra. Una modifica vale subito, senza ricollegarsi al Pluto, anche per una
+trasmissione in corso.
 
 Sotto c'è **Livello senza faro**. Su 2 m, 70 cm, 23 cm e 13 cm non c'è un
 faro come riferimento. Lì vale S9 = −93 dBm secondo la Raccomandazione R.1

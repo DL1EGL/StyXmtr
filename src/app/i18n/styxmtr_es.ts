@@ -2809,6 +2809,11 @@ Micrófono: %2</translation>
         <translation>StyXmtr</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1484" />
+        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.</source>
+        <translation>Temporizador PTT: tiempo máximo de transmisión seguida (por defecto 5 min, máximo 15), vale para todas las fuentes de PTT. Tiempo restante en la barra PTT bajo Medidores. 0 = apagado, entonces sin vigilancia. Se aplica al instante.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1547" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
@@ -3284,11 +3289,6 @@ Micrófono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1471" />
         <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.</source>
         <translation>Activada de fábrica: compensa la deriva del LNB midiendo la baliza (recepción y cascada). Con referencia GPS no hace falta. Sin marcar, un enganche erróneo no desplaza la frecuencia. Sinc. baliza sigue mostrando el desvío, la referencia S9 y la baliza MM se mantienen. Rige al instante.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1484" />
-        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu.</source>
-        <translation>Temporizador PTT: tiempo máximo de transmisión seguida (por defecto 5 min, máximo 15), vale para todas las fuentes de PTT. Tiempo restante en la barra PTT bajo Medidores. 0 = apagado, entonces sin vigilancia. Cambiarlo reconecta brevemente.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1503" />

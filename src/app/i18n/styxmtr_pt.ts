@@ -2809,6 +2809,11 @@ Microfone: %2</translation>
         <translation>StyXmtr</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1484" />
+        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.</source>
+        <translation>Temporizador PTT: tempo máximo de emissão seguida (por defeito 5 min, no máximo 15), vale para todas as fontes de PTT. Tempo restante na barra PTT em Instrumentos. 0 = desligado, sem vigilância. Aplica-se de imediato.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1547" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
@@ -3284,11 +3289,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1471" />
         <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.</source>
         <translation>Ligada de fábrica: compensa a deriva do LNB pela medição do farol (receção e cascata). Com referência GPS não é necessária. Desmarcada, um bloqueio errado não desloca a frequência. Sinc. farol continua a mostrar o desvio, a referência S9 e o farol MM mantêm-se. Vale de imediato.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1484" />
-        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu.</source>
-        <translation>Temporizador PTT: tempo máximo de emissão seguida (por defeito 5 min, no máximo 15), vale para todas as fontes de PTT. Tempo restante na barra PTT em Instrumentos. 0 = desligado, sem vigilância. Alterar volta a ligar brevemente.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1503" />

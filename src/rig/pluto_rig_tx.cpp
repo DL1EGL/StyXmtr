@@ -111,7 +111,7 @@ void PlutoRig::buildTx(device::StreamPlan& plan) {
         return;
     }
     txchain_->setFmDeviation(rx_.fmDeviation);
-    replaceGuard(std::make_shared<device::TxGuard>(*backend_, config_, [this] { return txPowerDbmNow(); }));
+    replaceGuard(newGuard());
     guard_->mute();
     txFollow();
     txAudioApply();
@@ -464,6 +464,26 @@ std::optional<dsp::CVec> PlutoRig::txBlock(dsp::FVec audio, std::size_t buffer, 
 bool PlutoRig::transmitting() {
     const std::shared_ptr<device::TxGuard> guard = currentGuard();
     return guard && guard->keyed();
+}
+
+std::shared_ptr<device::TxGuard> PlutoRig::newGuard() {
+    auto guard = std::make_shared<device::TxGuard>(*backend_, config_, [this] { return txPowerDbmNow(); });
+    if (const double seconds = pttTimerS_.load(); seconds >= 0.0) {
+        guard->setPttLimit(seconds);
+    }
+    return guard;
+}
+
+// The PTT timer from the settings, without reconnecting: the guard's watchdog
+// reads the limit on every round, so a running transmission is measured
+// against the new value at once (its start stays where it was).
+void PlutoRig::setPttTimer(double seconds) {
+    pttTimerS_ = std::max(seconds, 0.0);
+    if (const auto guard = currentGuard()) {
+        guard->setPttLimit(seconds);
+    }
+    log::info(log::kRig,
+              seconds > 0.0 ? "PTT-Timer: " + std::to_string(int(seconds)) + " s" : std::string("PTT-Timer aus"));
 }
 
 std::shared_ptr<device::TxGuard> PlutoRig::currentGuard() const {

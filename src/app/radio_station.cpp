@@ -314,7 +314,8 @@ void Radio::setXoApply(bool on) {
 // One limit for every transmission, whoever keys: the rig's TX guard ends it
 // (ptt_timer_s instead of watchdog_s), foot switch, MIDI and console release
 // their own PTT at the same moment. 0 switches all of it off, the operator is
-// responsible then. The guard takes it on (re)connecting.
+// responsible then. A connected rig takes a change at once (set_ptt_timer),
+// without reconnecting; otherwise the guard takes it on the next opening.
 
 int Radio::pttMaxMinutes() const {
     bool ok = false;
@@ -332,7 +333,12 @@ void Radio::setPttMaxMinutes(int minutes) {
     Q_EMIT stationChanged();
     log::info(kLog, minutes == 0 ? std::string("PTT-Timer aus: keine Überwachung der Sendedauer")
                                  : "PTT-Timer: " + std::to_string(minutes) + " min");
-    reconnectForSettings(); // the TX guard reads it on opening
+    const int seconds = minutes * 60;
+    const bool live = connected_ && client_ && client_->has("set_ptt_timer") &&
+                      attempt([&] { client_->call("set_ptt_timer", {Value::number(seconds)}); });
+    if (!live) {
+        reconnectForSettings(); // an older service: the TX guard reads it on opening
+    }
 }
 
 int Radio::pttLimitS() const {

@@ -1443,6 +1443,23 @@ private Q_SLOTS:
             call(*f.rig, "set_ptt", {Value::boolean(false)});
             QVERIFY(!f.rig->transmitting());
         }
+        {
+            // Changed in the settings while transmitting: set_ptt_timer acts on
+            // the running transmission, without reconnecting.
+            Fixture f(45.0, 0.0, true, 0.0, {{"ptt_timer_s", 0.0}});
+            call(*f.rig, "open");
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+            call(*f.rig, "set_ptt", {Value::boolean(true)});
+            QVERIFY(keyed(f, 5000));
+            std::this_thread::sleep_for(std::chrono::milliseconds(1'500));
+            QVERIFY(f.rig->transmitting());
+            call(*f.rig, "set_ptt_timer", {Value::number(1.0)});
+            for (int i = 0; i < 40 && f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            QVERIFY(!f.rig->transmitting()); // already longer than 1 s on the air
+            call(*f.rig, "set_ptt", {Value::boolean(false)});
+        }
     }
 
     void radeImRig() {

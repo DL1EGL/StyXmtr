@@ -61,6 +61,7 @@ const std::vector<std::string> kMethods = {
     "qtoc_decode_set",
     "qtoc_decode_status",
     "set_beacon_correction",
+    "set_ptt_timer",
     "set_tx_scope_interval",
     "snr_db",
     "stream_status",
@@ -416,7 +417,7 @@ void PlutoRig::open() {
             buildTx(tx);
             if (!txchain_) {
                 // The chain cannot handle the rate: guard and zeros anyway.
-                replaceGuard(std::make_shared<device::TxGuard>(*backend_, config_, [this] { return txPowerDbmNow(); }));
+                replaceGuard(newGuard());
                 guard_->mute();
                 txBlock_ = config_.integer("tx_block_samples");
                 tx.sampleRateHz = rateHz_;
@@ -2243,6 +2244,10 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "set_beacon_correction") {
         setBeaconCorrection(args.at(0, "on").asBool());
+        return {};
+    }
+    if (name == "set_ptt_timer") {
+        setPttTimer(finiteNumber(args.at(0, "seconds"), "seconds"));
         return {};
     }
     if (name == "set_tx_scope_interval") {

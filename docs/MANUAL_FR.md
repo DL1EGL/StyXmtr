@@ -2098,8 +2098,8 @@ bouton, la touche **^**, le VOX, la pédale, le MIDI, la console, rigctld ou le
 Tune. Ensuite il revient en réception, et l'appui suivant émet à nouveau. La
 barre **PTT** sous les instruments montre le temps restant. Avec 0, la
 minuterie PTT est désactivée. StyXmtr ne surveille alors plus du tout la durée
-d'émission, et la responsabilité vous revient. Si le Pluto est connecté,
-StyXmtr se reconnecte brièvement après un changement.
+d'émission, et la responsabilité vous revient. Un changement prend effet
+aussitôt, sans reconnexion au Pluto, même pour une émission en cours.
 
 En dessous se trouve **Niveau sans balise**. Sur 2 m, 70 cm, 23 cm et 13 cm,
 aucune balise ne sert de référence. On y applique S9 = −93 dBm selon la

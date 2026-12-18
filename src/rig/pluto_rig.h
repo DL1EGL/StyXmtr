@@ -232,6 +232,9 @@ private:
     // Beacon correction on or off (for GPS-locked stations):
     // measurement continues, it is only applied when on.
     void setBeaconCorrection(bool on);
+    // PTT timer without reconnecting: the longest transmission in s, 0 = off.
+    // Acts on the guard at once and on every guard built later.
+    void setPttTimer(double seconds);
     std::string txLoCheck(double hz);
     std::size_t txDemand(std::size_t buffer, std::size_t perBuffer, std::size_t quantum);
     std::optional<dsp::CVec> txBlock(dsp::FVec audio, std::size_t buffer, std::size_t perBuffer, std::size_t quantum);
@@ -512,6 +515,9 @@ private:
     mutable std::mutex guardMutex_; // only around the pointer, never around a call
     std::shared_ptr<device::TxGuard> currentGuard() const;
     void replaceGuard(std::shared_ptr<device::TxGuard> next);
+    std::shared_ptr<device::TxGuard> newGuard(); // with the PTT timer set live
+    // Set by set_ptt_timer; negative: the guard takes ptt_timer_s/watchdog_s from config_.
+    std::atomic<double> pttTimerS_{-1.0};
     std::unique_ptr<dsp::RxChain> chain_;
     std::unique_ptr<dsp::Spectrum> spectrum_;
     std::optional<dsp::Sweep> sweep_;

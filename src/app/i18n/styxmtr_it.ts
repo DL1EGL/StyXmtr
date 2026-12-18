@@ -2809,6 +2809,11 @@ Microfono: %2</translation>
         <translation>StyXmtr</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1484" />
+        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.</source>
+        <translation>Timer PTT: durata massima di trasmissione continua (predefinito 5 min, al massimo 15), vale per tutte le sorgenti PTT. Tempo residuo nella barra PTT sotto Strumenti. 0 = spento, nessuna sorveglianza. Vale subito.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1547" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
@@ -3284,11 +3289,6 @@ Microfono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1471" />
         <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.</source>
         <translation>Attiva di fabbrica: compensa la deriva del LNB misurando il beacon (ricezione e cascata). Con riferimento GPS non serve. Senza spunta un aggancio errato non sposta la frequenza. Sinc. faro mostra ancora lo scarto, riferimento S9 e beacon MM restano. Vale subito.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1484" />
-        <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Änderung verbindet kurz neu.</source>
-        <translation>Timer PTT: durata massima di trasmissione continua (predefinito 5 min, al massimo 15), vale per tutte le sorgenti PTT. Tempo residuo nella barra PTT sotto Strumenti. 0 = spento, nessuna sorveglianza. Cambiarlo riconnette brevemente.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1503" />

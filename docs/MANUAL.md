@@ -1972,7 +1972,8 @@ the button, the key **^**, VOX, foot switch, MIDI, the console, rigctld or tune.
 Then it goes back to receive, and the next press or step transmits again. The
 **PTT** bar under the meters shows the time left. With 0 the PTT timer is off.
 StyXmtr then no longer watches the transmit time at all, and the responsibility
-is yours. If the Pluto is connected, StyXmtr reconnects briefly after a change.
+is yours. A change takes effect at once, without reconnecting to the Pluto,
+also for a transmission already running.
 
 Below that is **Level without beacon**. On 2 m, 70 cm, 23 cm and 13 cm there
 is no beacon to serve as reference. There S9 = −93 dBm according to

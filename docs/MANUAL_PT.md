@@ -1985,9 +1985,9 @@ que o StyXmtr emite seguido, seja quem for que acione o PTT: o botão, a tecla
 **^**, VOX, pedal, MIDI, a consola, rigctld ou o Tune. Depois volta à receção,
 e o toque ou pisadela seguinte emite de novo. A barra **PTT** nos instrumentos
 mostra o tempo restante. Com 0 o temporizador PTT fica desligado. O StyXmtr
-deixa então de vigiar o tempo de emissão e a responsabilidade é sua. Se o
-Pluto estiver ligado, o StyXmtr volta a ligar-se por breves instantes após uma
-alteração.
+deixa então de vigiar o tempo de emissão e a responsabilidade é sua. Uma
+alteração aplica-se de imediato, sem voltar a ligar ao Pluto, também a uma
+emissão em curso.
 
 Por baixo está **Nível sem farol**. Em 2 m, 70 cm, 23 cm e 13 cm não há farol
 que sirva de referência. Aí vale S9 = −93 dBm segundo a Recomendação R.1 da

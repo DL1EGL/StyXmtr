@@ -2027,8 +2027,8 @@ botón, la tecla **^**, VOX, pedal, MIDI, la consola, rigctld o Tune. Después
 vuelve a recepción, y la siguiente pulsación o pisada transmite de nuevo. La
 barra **PTT** de los medidores muestra el tiempo restante. Con 0 el
 temporizador PTT está apagado. StyXmtr deja entonces de vigilar el tiempo de
-transmisión y la responsabilidad es suya. Si el Pluto está conectado, StyXmtr
-se reconecta brevemente tras un cambio.
+transmisión y la responsabilidad es suya. Un cambio se aplica al instante, sin
+reconectar con el Pluto, también a una transmisión en curso.
 
 Debajo está **Nivel sin baliza**. En 2 m, 70 cm, 23 cm y 13 cm no hay baliza
 que sirva de referencia. Allí rige S9 = −93 dBm según la Recomendación R.1 de

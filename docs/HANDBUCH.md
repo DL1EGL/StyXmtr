@@ -2028,8 +2028,8 @@ die Taste **^**, VOX, Fußschalter, MIDI, die Konsole, rigctld oder Tune. Dann
 geht es auf Empfang, und der nächste Druck oder Tritt sendet wieder. Die
 verbleibende Zeit zeigt der Balken **PTT** unter den Instrumenten. Mit 0 ist
 der PTT-Timer aus. StyXmtr überwacht die Sendedauer dann gar nicht mehr, die
-Verantwortung liegt bei Ihnen. Ist der Pluto verbunden, verbindet StyXmtr nach
-einer Änderung kurz neu.
+Verantwortung liegt bei Ihnen. Eine Änderung gilt sofort, ohne neue Verbindung
+zum Pluto, auch für eine laufende Sendung.
 
 Darunter steht **Pegel ohne Bake**. Auf 2 m, 70 cm, 23 cm und 13 cm fehlt die
 Bake als Bezug. Dort gilt S9 = −93 dBm nach der Empfehlung R.1 der IARU
