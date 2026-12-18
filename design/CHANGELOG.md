@@ -27,6 +27,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die S9-Linie im Spektrum des großen Bandscopes lässt sich greifen (4 px darüber und darunter, wie der Teiler 8 px). Darüber senkrechter Doppelpfeil und ein Hinweis im Zeiger-Tooltip. Ziehen spreizt die Skala: Der untere Rand bleibt, Ref.-Pegel und Umfang folgen so, dass S9 unter dem Zeiger liegt. Mit Umschalt wandert nur der Ref.-Pegel. Doppelklick auf die Linie: 0 dB und 60 dB. Ein Druck auf die Linie stimmt nicht ab. Während des Ziehens zeigt der Tooltip Ref.-Pegel und Umfang, Max Hold beginnt erst nach dem Loslassen neu. Der Regler „Umfang“ geht jetzt in 1-dB-Schritten statt 5. Keine neuen Tokens; vorhandener ToolTip und Cursor. DESIGN.md 6.3 und Pegelskala; Handbuch in sechs Sprachen.
 - **Warum**: Wunsch des Nutzers: die Anzeige über die S9-Linie vertikal spreizen statt nur über die beiden Regler. Rauschboden fest, Umschalt zum Verschieben und Doppelklick zum Zurücksetzen hat er so freigegeben.
 
+## 18.12.2026: „User“ heißt „User-Btn“
+
+- **Was**: Die Überschrift des Bereichs hinter dem Knopf User-Btn (beide Layouts) sowie Knopf und Seitentitel der Einstellungsseite heißen „User-Btn“ statt „User“. DESIGN.md 4.x Seite User-Btn, K25, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers, ein Name für Knopf, Bereich und Einstellungen.
+
 ## 18.12.2026: Nur noch Gruppen und eine Tastenreihe
 
 - **Was**: Die Auswahl „Aufteilung“ (Klassisch oder Gruppen) unter Einstellungen > Darstellung > Bedienspalte entfällt, die Spalten stehen immer in Gruppen mit Überschriften zum Zuklappen. Mit „Klassisch“ gehen die schlichte Überschrift „Instrumente“ und die Abstandsregeln der Halblücken. Ebenso entfällt „Aufbau der Memory-Receiver“ (MR oben oder Eine Tastenreihe): Jeder Empfänger hat nur noch die eine Tastenreihe MR1, VFO > MR, Lautsprecher, MR > VFO. `ui/sidebarStyle` und `ui/memoryRxLayout` werden nicht mehr gelesen. DESIGN.md 4.x Seite Darstellung, K11a, K11b, K24, Handbuch in sechs Sprachen.

@@ -781,7 +781,7 @@ ApplicationWindow {
         { key: "txPanel", label: qsTr("Senden"), button: "Transmit", tab: "tx" },
         { key: "tune", label: qsTr("Tune"), button: "Tune", comp: tuneComp },
         { key: "voiceKeyer", label: qsTr("Voice-Keyer"), button: "Voice-Keyer", comp: voiceKeyerComp },
-        { key: "userPanel", label: "User", button: "User-Btn", comp: userComp },
+        { key: "userPanel", label: "User-Btn", button: "User-Btn", comp: userComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
         // Stays here rather than in area 1.
@@ -2843,7 +2843,8 @@ ApplicationWindow {
                 Section {
                     objectName: "userSection"
                     Layout.fillWidth: true
-                    title: "User"
+                    // "User-Btn" like the button (requested by the author, 18 Dec 2026; before "User").
+                    title: "User-Btn"
                     visible: !window.layout2 && open
                     showHeader: false
                     showTitle: true
