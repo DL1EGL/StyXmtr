@@ -23,6 +23,7 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Schlüssel angenommen. Registriert für %1%2.': ('Key accepted. Registered to %1%2.', 'Clave aceptada. Registrado para %1%2.', 'Clé acceptée. Enregistré pour %1%2.', 'Chiave accettata. Registrato per %1%2.', 'Chave aceite. Registado para %1%2.'),
     'Reihenfolge linke Spalte': ('Order of the left column', 'Orden de la columna izquierda', 'Ordre de la colonne gauche', 'Ordine della colonna sinistra', 'Ordem da coluna esquerda'),
     'Instrumente RX': ('Meters RX', 'Medidores RX', 'Instruments RX', 'Strumenti RX', 'Instrumentos RX'),
     'Instrumente TX': ('Meters TX', 'Medidores TX', 'Instruments TX', 'Strumenti TX', 'Instrumentos TX'),

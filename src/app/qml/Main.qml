@@ -243,8 +243,11 @@ ApplicationWindow {
         width: 520
         modal: true
         closePolicy: blocked ? Popup.NoAutoClose : Popup.CloseOnEscape
-        visible: wanted && !dismissed
+        // After a key was accepted the window stays until "Weiter", so the user
+        // sees that it worked (registered, it would otherwise vanish at once).
+        visible: (wanted || keyAccepted) && !dismissed
         property bool dismissed: false
+        property bool keyAccepted: false
         background: Rectangle { color: Theme.popup; border.color: Theme.border; radius: 6 }
 
         ColumnLayout {
@@ -276,7 +279,7 @@ ApplicationWindow {
                 }
             }
             RowLayout {
-                visible: startWindow.reg.mode !== "beta" && startWindow.reg.mode !== "beta_expired"
+                visible: !startWindow.keyAccepted && startWindow.reg.mode !== "beta" && startWindow.reg.mode !== "beta_expired"
                 Layout.fillWidth: true
                 KeyField {
                     id: keyField
@@ -291,7 +294,7 @@ ApplicationWindow {
                         keyError.text = error
                         if (error === "") {
                             keyField.text = ""
-                            startWindow.dismissed = true
+                            startWindow.keyAccepted = true
                             window.radio.open()
                         }
                     }
@@ -303,6 +306,16 @@ ApplicationWindow {
                 color: Theme.warn
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+            }
+            Label {
+                objectName: "startKeyAccepted"
+                visible: startWindow.keyAccepted
+                color: Theme.good
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+                text: qsTr("Schlüssel angenommen. Registriert für %1%2.")
+                          .arg(startWindow.reg.callsign || "")
+                          .arg(startWindow.reg.holder ? " (" + startWindow.reg.holder + ")" : "")
             }
             RowLayout {
                 Layout.fillWidth: true

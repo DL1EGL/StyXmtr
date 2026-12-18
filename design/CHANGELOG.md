@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Rückmeldung nach „Übernehmen“ des Schlüssels
+
+- **Was**: Nach „Übernehmen“ steht unter dem Schlüsselfeld immer eine Zeile. Ein falscher Schlüssel bringt wie bisher den Grund in `warn`. Ein angenommener leert das Feld und meldet „Schlüssel angenommen. Registriert für <Rufzeichen> (<Name>).“ in `good`. Im Startfenster ersetzt derselbe Satz die Schlüsselzeile, und das Fenster bleibt offen, bis man „Weiter“ klickt. Neuer Text in fünf Übersetzungen, nur vorhandene Farben. DESIGN.md Seite Registrierung.
+- **Warum**: Meldung von Anwendern: Nach „Übernehmen“ sahen sie nicht, ob der Schlüssel angenommen wurde. In den Einstellungen wurde nur das Feld leer, das Startfenster verschwand kommentarlos.
+
 ## 17.12.2026: Linke und rechte Spalte mit je sieben frei belegbaren Plätzen
 
 - **Was**: Beide Spalten neben dem Wasserfall haben je sieben Plätze, in beiden Layouts, jedes Layout für sich. Einstellungen > Darstellung > Bedienspalte bekommt „Reihenfolge linke Spalte“ über „Reihenfolge rechte Spalte“; jede Liste bietet „–“ (leer), Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, Panel-Reihe 1 und 2 (nur Layout 1), Clock, Rufzeichen und Memory-Receiver. In einer Spalte tauscht eine schon vergebene Gruppe den Platz, über beide Spalten darf eine Gruppe doppelt stehen, die Memory-Receiver nur einmal. Neuer Baustein CallsignDisplay (K11f, 24 px wie die Uhrzeit). Instruments bekommt `part`. Der Haken „In der Bedienspalte zeigen“ der Uhr fällt weg, Clock ist eine Auswahl wie die anderen. Die Taste links über dem Bandscope klappt die ganze linke Spalte (Tooltip „Linke Spalte einklappen“). Ab Werk: rechts die ersten sieben Gruppen der alten Reihenfolge, links Memory-Receiver und in Layout 1 Panel-Reihe 2. Nur vorhandene Tokens. DESIGN.md K11e, K11f, K11b, K24, Seite Darstellung.

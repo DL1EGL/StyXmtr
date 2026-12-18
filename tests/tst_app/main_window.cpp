@@ -5059,6 +5059,17 @@ void TstApp::mainWindowSettingsTrxControl() {
         QTRY_VERIFY(keyField->property("canPaste").toBool());
         QMetaObject::invokeMethod(keyField, "paste");
         QCOMPARE(keyField->property("text").toString(), QStringLiteral("PT1-abcdef"));
+        // "Übernehmen" always answers: a wrong key in `warn`, and the key stays in the field.
+        QQuickItem* keyApply = findItem(window->contentItem(), QStringLiteral("settingsKeyApply"));
+        QQuickItem* keyResult = findItem(window->contentItem(), QStringLiteral("settingsKeyResult"));
+        QVERIFY(keyApply && keyResult);
+        // The page need not be the shown one here, so the text is checked, not the visibility.
+        QVERIFY(keyResult->property("text").toString().isEmpty());
+        keyField->setProperty("text", QStringLiteral("PT1-kein.gueltiger.schluessel"));
+        QMetaObject::invokeMethod(keyApply, "clicked");
+        QVERIFY(!keyResult->property("accepted").toBool());
+        QVERIFY(!keyResult->property("text").toString().isEmpty());
+        QCOMPARE(keyField->property("text").toString(), QStringLiteral("PT1-kein.gueltiger.schluessel"));
         keyField->setProperty("text", QString());
         if (!shots.isEmpty()) {
             QTest::qWait(300);

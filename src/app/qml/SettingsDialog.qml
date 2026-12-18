@@ -2602,20 +2602,30 @@ ApplicationWindow {
                             Layout.fillWidth: true
                         }
                         Button {
+                            objectName: "settingsKeyApply"
                             text: qsTr("Übernehmen")
                             enabled: keyField.text.length > 10
                             onClicked: {
-                                keyError.text = dialog.radio.installKey(keyField.text)
-                                if (keyError.text === "") {
+                                const error = dialog.radio.installKey(keyField.text)
+                                keyResult.accepted = error === ""
+                                // Success says so in words, also when the key was already there
+                                // and nothing else on the page changes.
+                                keyResult.text = error !== "" ? error
+                                               : qsTr("Schlüssel angenommen. Registriert für %1%2.")
+                                                     .arg(dialog.reg.callsign || "")
+                                                     .arg(dialog.reg.holder ? " (" + dialog.reg.holder + ")" : "")
+                                if (keyResult.accepted) {
                                     keyField.text = ""
                                 }
                             }
                         }
                     }
                     Label {
-                        id: keyError
+                        id: keyResult
+                        objectName: "settingsKeyResult"
+                        property bool accepted: false
                         visible: text !== ""
-                        color: Theme.warn
+                        color: accepted ? Theme.good : Theme.warn
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                     }
