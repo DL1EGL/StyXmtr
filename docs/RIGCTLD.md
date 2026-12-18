@@ -115,7 +115,7 @@ StyXmtr window. StyXmtr names carry the units shown in the window.
 | `SCOPE_EDGE` | Edges | `edge1` … `edge7` |
 | `SCOPE_ZOOM` | Zoom (FIX only; from 2x the spectrum uses a zoom FFT with finer bins) | `1x` `2x` `4x` `8x` `16x` |
 | `SCOPE_ZOOM_POS` | Position of the zoomed section within the FIX range | 0–1, step 0.001 |
-| `SCOPE_REF` | Reference level | −20 to +20 dB, step 0.5 |
+| `SCOPE_REF` | Reference level | −20 to +30 dB, step 0.5 |
 | `SCOPE_RANGE` | Range | 20–90 dB, step 5 |
 | `SCOPE_RESOLUTION` | Resolution | `coarse` `mid` `fine` `vfine` |
 | `SCOPE_SPEED` | Speed | `fast` `mid` `slow` |

@@ -525,7 +525,9 @@ si comprime di nuovo. StyXmtr imposta livello rif. e ampiezza in modo che S9
 stia sotto il puntatore, e i due cursori seguono. Tenendo premuto Maiusc si
 sposta solo la scala; l'ampiezza resta. Un doppio clic sulla linea riporta
 entrambi a 0 dB e 60 dB. Un clic sulla linea non sintonizza. Quando uno dei
-cursori arriva a fine corsa, la linea si ferma. La linea esiste solo con
+cursori arriva a fine corsa, la linea si ferma. Il livello rif. va da −20 a
++30 dB: dall'impostazione iniziale S9 si porta così fino al bordo
+superiore. La linea esiste solo con
 l'unità S, dBm o dBµV e un riferimento per S9 (vedere *Unit* in 5.3). Con dBm
 e dBµV è la linea gialla a −93 dBm o 14 dBµV. L'ampiezza si regola a passi
 di 1 dB.

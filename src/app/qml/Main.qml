@@ -2784,7 +2784,7 @@ ApplicationWindow {
                                 labelWidth: -1
                                 sliderWidth: 70
                                 valueWidth: 52
-                                from: -20; to: 20; stepSize: 0.5; decimals: 1; signed: true; unit: " dB"
+                                from: -20; to: 30; stepSize: 0.5; decimals: 1; signed: true; unit: " dB"
                                 value: window.scopeValue("scope_ref", 0)
                                 available: frequencyRow.has("scope_ref")
                                 onMoved: v => window.radio.setScope("scope_ref", v)

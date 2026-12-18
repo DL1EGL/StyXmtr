@@ -511,7 +511,8 @@ O StyXmtr ajusta o nível ref. e a amplitude para que S9 fique sob o ponteiro,
 e os dois controlos acompanham. Com Shift premido apenas desloca a escala; a
 amplitude mantém-se. Um duplo clique na linha repõe ambos em 0 dB e 60 dB. Um
 clique na linha não sintoniza. Quando um dos controlos chega ao limite, a
-linha para. A linha só existe com a unidade S, dBm ou dBµV e uma referência
+linha para. O nível ref. vai de −20 a +30 dB, por isso a partir do ajuste
+inicial S9 pode ser levado até ao bordo superior. A linha só existe com a unidade S, dBm ou dBµV e uma referência
 para S9 (ver *Unit* em 5.3). Com dBm e dBµV é a linha amarela em −93 dBm ou
 14 dBµV. A amplitude ajusta-se em passos de 1 dB.
 

@@ -2470,7 +2470,7 @@ private Q_SLOTS:
         call(*f.rig, "set_scope", {Value::string("scope_ref"), Value::number(50.0)});
         call(*f.rig, "set_scope", {Value::string("scope_resolution"), Value::string("fine")});
         scope = call(*f.rig, "scope_settings");
-        QCOMPARE(scope.get("scope_ref").asDouble(), 20.0);
+        QCOMPARE(scope.get("scope_ref").asDouble(), 30.0);
         QCOMPARE(scope.get("scope_resolution").asString(), std::string("fine"));
         QVERIFY_THROWS_EXCEPTION(rig::RigException,
                                  call(*f.rig, "set_scope", {Value::string("scope_edge"), Value::string("edge9")}));

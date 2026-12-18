@@ -119,7 +119,7 @@ const std::vector<std::string> kAfCappedModes = {"USB-D", "LSB-D", "CW-D", "CW-R
 constexpr double kSquelchMaxDb = 30.0;
 constexpr int kScopeBaseNfft = 8192;
 constexpr double kScopeRefMin = -20.0;
-constexpr double kScopeRefMax = 20.0;
+constexpr double kScopeRefMax = 30.0; // up to +30: the S9 line can be dragged close to the top
 constexpr double kScopeRangeMin = 20.0;
 constexpr double kScopeRangeMax = 90.0;
 

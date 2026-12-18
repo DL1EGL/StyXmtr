@@ -522,7 +522,9 @@ comprime de nuevo. StyXmtr ajusta el nivel ref. y el rango para que S9 quede
 bajo el puntero, y ambos reguladores le siguen. Con Mayús pulsada solo
 desplaza la escala; el rango se mantiene. Un doble clic en la línea devuelve
 ambos a 0 dB y 60 dB. Un clic en la línea no sintoniza. Cuando uno de los
-reguladores llega a su tope, la línea se detiene. La línea solo existe con la
+reguladores llega a su tope, la línea se detiene. El nivel ref. va de −20 a
++30 dB, así que desde el ajuste inicial S9 puede llevarse hasta el borde
+superior. La línea solo existe con la
 unidad S, dBm o dBµV y una referencia para S9 (vea *Unit* en 5.3). Con dBm y
 dBµV es la línea amarilla en −93 dBm o 14 dBµV. El rango se ajusta en pasos
 de 1 dB.

@@ -810,7 +810,7 @@
         "scope_ref": {
           "label": "Bezugspegel",
           "min": -20.0,
-          "max": 20.0
+          "max": 30.0
         },
         "scope_range": {
           "label": "Umfang",
