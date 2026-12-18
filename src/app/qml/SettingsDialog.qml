@@ -55,6 +55,12 @@ ApplicationWindow {
         clockLocal: "Clock Local", clockUtc: "Clock UTC",
         callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
     })
+    // A choice of the area User-Btn: a group, or a single memory receiver
+    // ("memoryRx3" → "Memory-Receiver MR3").
+    function userChoiceName(key) {
+        const single = /^memoryRx([1-8])$/.exec(key)
+        return single ? qsTr("Memory-Receiver %1").arg("MR" + single[1]) : groupNames[key]
+    }
     // The two support pages (page Registrierung), fixed here so that no other page can open.
     readonly property var supportUrls: ({
         kofi: "https://ko-fi.com/dl1egl",
@@ -3380,15 +3386,32 @@ ApplicationWindow {
                     width: userPage.availableWidth
                     spacing: 8
                     Label { text: qsTr("Bereich User-Btn"); color: Theme.text; font.bold: true }
+                    // How many columns, 1 to 5 (requested by the author, 18 Dec 2026).
+                    HintRow {
+                        objectName: "userColumnCountRow"
+                        hint: qsTr("Wie viele Spalten User-Btn nebeneinander zeigt, gleich breit. Jedes Layout für sich.")
+                        Label { text: qsTr("Anzahl der Spalten"); color: Theme.dim }
+                        ComboBox {
+                            objectName: "userColumnCountBox"
+                            enabled: !Theme.layoutLocked
+                            implicitWidth: 200 // as wide as the other boxes of the dialog
+                            model: [1, 2, 3, 4, 5]
+                            onActivated: index => Theme.setUserColumnCount(index + 1)
+                            Binding on currentIndex {
+                                value: Theme.userColumnCount - 1
+                                restoreMode: Binding.RestoreNone
+                            }
+                        }
+                    }
                     HintRow {
                         objectName: "userColumnsRow"
                         warning: Theme.layoutLocked ? qsTr("Grundform, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
-                        hint: qsTr("User-Btn (Panel-Reihe 2) klappt vier Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen, die Memory-Receiver nicht. Jedes Layout für sich.")
+                        hint: qsTr("User-Btn (Panel-Reihe 2) klappt die Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte oder ein einzelner Memory-Receiver, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen. Jedes Layout für sich.")
                         Label { text: qsTr("Spalten"); color: Theme.dim }
                         Repeater {
                             id: userRepeater
                             readonly property var choices: [{ key: "", text: "–" }]
-                                .concat(Theme.userChoices.map(key => ({ key: key, text: dialog.groupNames[key] })))
+                                .concat(Theme.userChoices.map(key => ({ key: key, text: dialog.userChoiceName(key) })))
                             model: Theme.userColumnCount
                             delegate: RowLayout {
                                 id: userRow

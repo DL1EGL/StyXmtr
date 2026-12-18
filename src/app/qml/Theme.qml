@@ -82,6 +82,10 @@ QtObject {
         // key an empty column. Empty: the default.
         property string userColumns1: ""
         property string userColumns2: ""
+        // How many columns the area User-Btn shows, 1 to 5, each layout its own
+        // (Settings > User, requested by the author, 18 Dec 2026; before always 4).
+        property int userColumnCount1: 4
+        property int userColumnCount2: 4
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
@@ -123,7 +127,7 @@ QtObject {
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
         "memoryReceivers", "memoryRxLayout"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow2Exclusive", "sidebarOrder",
-        "sidebarLeft", "sidebarRight", "userColumns", "hiddenModes", "clockShown"]
+        "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
     readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
     function layoutValuesOf(form) {
         const values = { layout: form }
@@ -359,29 +363,45 @@ QtObject {
         store["sidebarLeft" + layout] = (side === "left" ? column : other).join(",")
         store["sidebarRight" + layout] = (side === "left" ? other : column).join(",")
     }
-    // The area "User-Btn": four columns, each one group of the columns (the same
-    // choice), the same group in several columns allowed. Not the memory receivers:
-    // they exist only once, in their place.
-    readonly property int userColumnCount: 4
+    // The area "User-Btn": one to five columns (userColumnMax), each one group of the
+    // columns (the same choice), the same group in several columns allowed. Not the
+    // group of the memory receivers, which exists only once in its place, but each
+    // receiver shown on its own: "memoryRx1" … as many as Darstellung shows
+    // (requested by the author, 18 Dec 2026).
+    readonly property int userColumnMax: 5
+    function userColumnCountOf(lay) {
+        const stored = lay === 2 ? store.userColumnCount2 : store.userColumnCount1
+        return Math.max(1, Math.min(userColumnMax, stored))
+    }
+    readonly property int userColumnCount: userColumnCountOf(layout)
+    function setUserColumnCount(count) {
+        if (count >= 1 && count <= userColumnMax)
+            store["userColumnCount" + layout] = count
+    }
     function userChoicesOf(lay) {
-        return sidebarChoicesOf(lay).filter(key => key !== "memoryRx")
+        const receivers = []
+        const shown = Math.max(1, Math.min(8, store.memoryReceivers))
+        for (let i = 1; i <= shown; ++i)
+            receivers.push("memoryRx" + i)
+        return sidebarChoicesOf(lay).filter(key => key !== "memoryRx").concat(receivers)
     }
     readonly property var userChoices: userChoicesOf(layout)
+    // All five places; the area shows the first userColumnCount. A place keeps its
+    // group while the count is smaller, so it comes back with a larger count.
     function userColumnsOf(lay) {
         const stored = lay === 2 ? store.userColumns2 : store.userColumns1
-        if (!stored)
-            return ["instruments", "vfo", "receive", "transmit"]
+        const out = stored ? stored.split(",").slice(0, userColumnMax).map(renameOldClock)
+                           : ["instruments", "vfo", "receive", "transmit"]
         const choices = userChoicesOf(lay)
-        const out = stored.split(",").slice(0, userColumnCount).map(renameOldClock)
-            .map(key => choices.indexOf(key) >= 0 ? key : "")
-        while (out.length < userColumnCount)
+        while (out.length < userColumnMax)
             out.push("")
-        return out
+        return out.map(key => choices.indexOf(key) >= 0 ? key : "")
     }
     readonly property var userColumns: userColumnsOf(layout)
+    readonly property var userColumnsShown: userColumns.slice(0, userColumnCount)
     // Puts a group (or "" for none) into a column of the area; the others stay.
     function setUserColumn(column, key) {
-        if (column < 0 || column >= userColumnCount || (key !== "" && userChoices.indexOf(key) < 0))
+        if (column < 0 || column >= userColumnMax || (key !== "" && userChoices.indexOf(key) < 0))
             return
         const next = userColumnsOf(layout).slice()
         next[column] = key

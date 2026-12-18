@@ -672,9 +672,10 @@ void TstApp::mainWindowBandAndModeSideBySide() {
 
 // Area buttons in two panel rows under their headings (row 1 the displays, row 2
 // the controls), each alphabetical, from left to right and then downwards.
-// The area "User-Btn" (requested by the author, 18 Dec 2026): four columns side by
-// side, each one group of the columns as chosen under Settings > User; the same
-// group in several columns, not the memory receivers; loaded only while open.
+// The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
+// (four by default) side by side, each one group of the columns as chosen under
+// Settings > User or a single memory receiver; the same group in several columns,
+// not the group of the memory receivers; loaded only while open.
 void TstApp::mainWindowUserArea() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -689,8 +690,14 @@ void TstApp::mainWindowUserArea() {
     QCOMPARE(theme->property("userColumnCount").toInt(), 4);
     QCOMPARE(theme->property("userColumns").toStringList(),
              (QStringList{QStringLiteral("instruments"), QStringLiteral("vfo"), QStringLiteral("receive"),
-                          QStringLiteral("transmit")}));
+                          QStringLiteral("transmit"), QString()}));
     QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx")));
+    // Single receivers instead, as many as Darstellung shows.
+    QCOMPARE(store->property("memoryReceivers").toInt(), 8);
+    QVERIFY(theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx8")));
+    QVERIFY(store->setProperty("memoryReceivers", 4));
+    QVERIFY(theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx4")));
+    QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx5")));
     QVERIFY(theme->property("userChoices").toStringList().contains(QStringLiteral("panelRow2")));
     QQuickItem* userButton = nullptr;
     if (QQuickItem* grid = findItem(window->contentItem(), QStringLiteral("panelRow2"))) {
@@ -737,7 +744,7 @@ void TstApp::mainWindowUserArea() {
     put(2, "vfo");
     put(3, "");
     put(0, "memoryRx");
-    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("instruments,vfo,vfo,"));
+    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("instruments,vfo,vfo,,"));
     QTRY_VERIFY(group(2) && group(2)->objectName() == QLatin1String("sidebarGroup_vfo"));
     QCOMPARE(group(1)->objectName(), QStringLiteral("sidebarGroup_vfo"));
     QTRY_VERIFY(group(3) == nullptr);
@@ -752,7 +759,57 @@ void TstApp::mainWindowUserArea() {
         QCOMPARE(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_4"))->property("currentText").toString(),
                  QStringLiteral("–"));
         QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")));
+        // The receivers by name, as many as shown (4 here).
+        const QVariantList choices = box->property("model").toList();
+        QStringList names;
+        for (const QVariant& choice : choices) {
+            names << choice.toMap().value(QStringLiteral("text")).toString();
+        }
+        QVERIFY2(names.contains(QStringLiteral("Memory-Receiver MR4")), qPrintable(names.join(QLatin1Char('|'))));
+        QVERIFY(!names.contains(QStringLiteral("Memory-Receiver MR5")));
+        // Anzahl der Spalten: 1 to 5, the boxes and the area follow.
+        QQuickItem* count = findItem(dialog->contentItem(), QStringLiteral("userColumnCountBox"));
+        QVERIFY(count);
+        QCOMPARE(count->property("currentText").toString(), QStringLiteral("4"));
+        QVERIFY(QMetaObject::invokeMethod(count, "activated", Q_ARG(int, 4)));
+        QTRY_COMPARE(store->property("userColumnCount1").toInt(), 5);
+        QTRY_VERIFY(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_5")) != nullptr);
+        QTRY_VERIFY(column(4) != nullptr);
+        QTRY_VERIFY(std::abs(column(4)->width() - column(0)->width()) <= 1.0);
+        QVERIFY(QMetaObject::invokeMethod(count, "activated", Q_ARG(int, 1)));
+        QTRY_COMPARE(theme->property("userColumnCount").toInt(), 2);
+        QTRY_VERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_3")));
+        QTRY_VERIFY(column(2) == nullptr);
+        QTRY_VERIFY(column(1) && std::abs(column(1)->width() - column(0)->width()) <= 1.0);
+        QVERIFY(column(0)->width() > columns->width() / 2 - 20);
+        // A column keeps its group while hidden.
+        QCOMPARE(theme->property("userColumns").toStringList().value(2), QStringLiteral("vfo"));
     }
+    // A single receiver: its window of the one MemoryRxColumn, MR2, which then fetches
+    // its views even with its own group folded away.
+    {
+        QObject* rxColumn = findIn<QObject>(window, QStringLiteral("memoryRxColumn"));
+        QVERIFY(rxColumn);
+        QCOMPARE(rxColumn->property("extraViews").toInt(), 0);
+        put(1, "memoryRx2");
+        QTRY_VERIFY(group(1) && group(1)->objectName() == QLatin1String("userGroup_memoryRx2"));
+        QCOMPARE(group(1)->property("index").toInt(), 1);
+        QQuickItem* mr = findItemIn(group(1), QStringLiteral("memoryRxButton"));
+        QVERIFY(mr);
+        QCOMPARE(mr->property("text").toString(), QStringLiteral("MR2"));
+        QCOMPARE(rxColumn->property("extraViews").toInt(), 1);
+        QVERIFY(rxColumn->property("viewsWanted").toBool());
+        put(1, "vfo");
+        QTRY_COMPARE(rxColumn->property("extraViews").toInt(), 0);
+        // Fewer receivers shown: a column holding MR4 empties.
+        put(1, "memoryRx4");
+        QTRY_VERIFY(group(1) && group(1)->objectName() == QLatin1String("userGroup_memoryRx4"));
+        QVERIFY(store->setProperty("memoryReceivers", 3));
+        QTRY_VERIFY(group(1) == nullptr);
+        QTRY_COMPARE(rxColumn->property("extraViews").toInt(), 0);
+    }
+    QVERIFY(store->setProperty("memoryReceivers", 8));
+    QVERIFY(store->setProperty("userColumnCount1", 4));
     store->setProperty("userColumns1", QString());
     QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
     QTRY_VERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
@@ -834,7 +891,7 @@ void TstApp::mainWindowNamedLayouts() {
     QVERIFY(
         QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("vfo"))));
     QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(),
-                 QStringLiteral("vfo,vfo,receive,transmit"));
+                 QStringLiteral("vfo,vfo,receive,transmit,"));
     // Back to the base form: its values again, locked again.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
     QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
@@ -1557,7 +1614,7 @@ void TstApp::mainWindowMemoryRxToggle() {
         const auto shownWindows = [&] {
             int n = 0;
             for (QQuickItem* c : list->childItems()) {
-                n += c->objectName() == QLatin1String("memoryRxWindow") ? 1 : 0;
+                n += c->objectName() == QLatin1String("memoryRxWindow") && c->isVisible() ? 1 : 0;
             }
             return n;
         };
@@ -1571,6 +1628,24 @@ void TstApp::mainWindowMemoryRxToggle() {
                  second.value(QStringLiteral("hz")).toDouble());
         store->setProperty("memoryReceivers", 8);
         QTRY_COMPARE_WITH_TIMEOUT(shownWindows(), 8, 2000);
+        // One below the other again, not on top of each other (until 18 Dec 2026 the
+        // windows were built anew and the layout kept the old height).
+        QTRY_VERIFY_WITH_TIMEOUT(
+            [&] {
+                qreal last = -1.0;
+                for (QQuickItem* c : list->childItems()) {
+                    if (c->objectName() != QLatin1String("memoryRxWindow")) {
+                        continue;
+                    }
+                    const qreal y = c->mapToScene(QPointF(0, 0)).y();
+                    if (y <= last) {
+                        return false;
+                    }
+                    last = y;
+                }
+                return true;
+            }(),
+            2000);
         QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
         // Aufbau "Eine Tastenreihe": MR1 first in the row, shares 3 : 4 : 2 : 4, so VFO > MR
         // and MR > VFO are the widest and the speaker the narrowest; one line less per receiver.

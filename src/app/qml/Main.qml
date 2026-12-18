@@ -829,8 +829,8 @@ ApplicationWindow {
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
     Component { id: userComp; UserColumns {} }
-    // The area "User-Btn" (requested by the author, 18 Dec 2026): four columns of equal
-    // width side by side, each one group of the left and right column as chosen
+    // The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
+    // (Theme.userColumnCount, before always four) of equal width side by side, each one group of the left and right column as chosen
     // under Settings > User (Theme.userColumns); the same group may stand in several
     // columns and beside the sidebar. A Loader per column like the places of the
     // columns, which hand key and first to their group; "" leaves a column empty.
@@ -838,11 +838,12 @@ ApplicationWindow {
         id: userColumns
         objectName: "userColumns"
         spacing: 12 // like the main column to the sidebar
-        // A quarter each, set explicitly: an empty column has no width of its own,
-        // and a group's implicit width would win otherwise.
-        readonly property real columnWidth: Math.max(0, (width - 3 * spacing) / 4)
+        // An equal share each, set explicitly: an empty column has no width of its
+        // own, and a group's implicit width would win otherwise.
+        readonly property int count: Theme.userColumnCount
+        readonly property real columnWidth: Math.max(0, (width - (count - 1) * spacing) / count)
         Repeater {
-            model: Theme.userColumns
+            model: Theme.userColumnsShown
             delegate: Loader {
                 required property string modelData
                 required property int index
@@ -1896,9 +1897,27 @@ ApplicationWindow {
             Component.onDestruction: release()
         }
     }
+    // A single memory receiver ("memoryRx1" … "memoryRx8", only in the area User-Btn,
+    // requested by the author, 18 Dec 2026): a window of the one MemoryRxColumn,
+    // which keeps storage, audio and the rig's auxiliary receiver. While it stands,
+    // the column fetches the views even if its own group is folded or left out.
+    Component {
+        id: memoryRxSingleGroup
+        MemoryRxWindow {
+            readonly property string key: parent ? parent.key : "memoryRx1"
+            objectName: "userGroup_" + key
+            column: memoryRxColumn
+            index: Math.max(0, Number(key.slice("memoryRx".length)) - 1)
+            traceHeight: 90
+            Component.onCompleted: memoryRxColumn.extraViews += 1
+            Component.onDestruction: memoryRxColumn.extraViews -= 1
+        }
+    }
     function groupComponent(key) {
         if (key.startsWith("instruments"))
             return instrumentsGroup
+        if (/^memoryRx[1-8]$/.test(key))
+            return memoryRxSingleGroup
         switch (key) {
         case "bandMode": return bandModeGroup
         case "receive": return receiveGroup
