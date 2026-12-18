@@ -2552,7 +2552,10 @@ ApplicationWindow {
                             Text {
                                 objectName: "memoryRxHeldNote"
                                 readonly property int slot: memoryRxColumn.held
-                                visible: memoryRxColumn.shown && slot >= 0 && memoryRxColumn.listening === slot
+                                // Wherever the receiver is shown: its column or, with the column
+                                // folded, a single window in the area User-Btn (viewsWanted;
+                                // reported by the author, 18 Dec 2026: only "shown" hid it there).
+                                visible: memoryRxColumn.viewsWanted && slot >= 0 && memoryRxColumn.listening === slot
                                          && waterfall.rows > 0
                                 x: (parent.width - width) / 2
                                 y: (parent.height * waterfall.spectrumFraction - height) / 2

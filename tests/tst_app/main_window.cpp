@@ -1514,6 +1514,36 @@ void TstApp::mainWindowMemoryRxListens() {
         QTest::mouseMove(window, outside);
         QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     }
+    // MR1 as a single window in the area User-Btn, the left column folded: the note
+    // shows all the same (reported by the author, 18 Dec 2026; it asked for the
+    // column to be unfolded).
+    {
+        auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+        QVERIFY(theme);
+        auto* store = theme->property("store").value<QObject*>();
+        QVERIFY(store);
+        const QString columnsWas = store->property("userColumns1").toString();
+        QVERIFY(QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0),
+                                          Q_ARG(QVariant, QStringLiteral("memoryRx1"))));
+        QVERIFY(QMetaObject::invokeMethod(window, "setPanelShown", Q_ARG(QVariant, QStringLiteral("userPanel")),
+                                          Q_ARG(QVariant, true)));
+        QTRY_VERIFY(findItem(window->contentItem(), QStringLiteral("userGroup_memoryRx1")) != nullptr);
+        QTRY_VERIFY(column->property("extraViews").toInt() > 0);
+        QQuickItem* toggle = findItem(window->contentItem(), QStringLiteral("memoryRxToggle"));
+        QVERIFY(toggle);
+        QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+        QTRY_VERIFY(!column->property("shown").toBool());
+        QCOMPARE(radio.auxListening(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(note->isVisible(), 2000);
+        QCOMPARE(note->property("text").toString(), QStringLiteral("Memory-Receiver MR1 aktiv!"));
+        QVERIFY(QMetaObject::invokeMethod(toggle, "clicked"));
+        QTRY_VERIFY(column->property("shown").toBool());
+        QVERIFY(QMetaObject::invokeMethod(window, "setPanelShown", Q_ARG(QVariant, QStringLiteral("userPanel")),
+                                          Q_ARG(QVariant, false)));
+        QVERIFY(store->setProperty("userColumns1", columnsWas));
+        QTRY_COMPARE(column->property("extraViews").toInt(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+    }
     // Switched off: back to the main receiver.
     QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
