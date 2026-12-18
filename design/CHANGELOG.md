@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Memory-Receiver wieder fest 0 dB / 60 dB
+
+- **Was**: Das kleine Bandscope der Memory-Receiver folgt nicht mehr Ref.-Pegel und Umfang des großen Bandscopes, sondern steht wieder fest auf 0 dB und 60 dB, wie die Grundwerte der Detailansicht. Die Höhe nach dem Fenster bleibt. Keine neuen Tokens. DESIGN.md K24; Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: die Anpassung an das große Bandscope zurücknehmen und hier fest Ref.-Pegel 0 und Umfang 60 dB nehmen.
+
 ## 18.12.2026: Ref.-Pegel bis +30 dB
 
 - **Was**: Der Ref.-Pegel des großen Bandscopes reicht von −20 bis +30 dB statt ±20 (Regler, Rig, rigctld `SCOPE_REF`, `contract/api.json`). Keine neuen Tokens, Regler gleich breit. DESIGN.md 6.3; Handbuch in sechs Sprachen.

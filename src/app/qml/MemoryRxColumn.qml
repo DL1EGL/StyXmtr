@@ -7,8 +7,8 @@
 // One receiver from top to bottom: the button "MR1" over the whole width (a click
 // switches the receiver on and off, a long press empties it), a line with
 // frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
-// left half of the detail view, only while it is on; ref. level and range of the
-// large band scope, its height a share of the window) and the row
+// left half of the detail view, only while it is on; fixed ref. level 0 and range
+// 60 dB, its height a share of the window) and the row
 // "VFO > MR | speaker | MR > VFO". VFO > MR stores the VFO in the receiver and switches
 // it on; the speaker button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
@@ -39,12 +39,12 @@ ColumnLayout {
             held = -1
         sync()
     }
-    // Ref. level and range of the large band scope (requested by the author, 18 Dec
-    // 2026; before always 0 and 60, the defaults of the detail view). Main.qml binds
-    // them to scope_ref and scope_range. Here they work on the receiver's own scale
-    // as in the detail view: the noise floor at level 16 of 160, ref. level raises it.
-    property real scopeRef: 0
-    property real scopeRange: 60
+    // Fixed ref. level 0 and range 60 dB, the defaults of the detail view (requested
+    // by the author, 18 Dec 2026: following the large band scope was taken back).
+    // On the receiver's own scale as in the
+    // detail view: the noise floor at level 16 of 160, ref. level raises it.
+    readonly property real scopeRef: 0
+    readonly property real scopeRange: 60
     // The height the column may take in the visible page, without the groups above
     // and below it in the same column (Main.qml); 0 = not known.
     property real areaHeight: 0
@@ -326,8 +326,8 @@ ColumnLayout {
                     points: floorDb !== undefined && floorDb !== null ? (win.view.if_points || "") : ""
                     dbBase: win.view.db_base !== undefined ? win.view.db_base : -130
                     dbStep: win.view.db_step !== undefined ? win.view.db_step : 0.5
-                    // Ref. level and range of the large band scope, mapped as in the
-                    // detail view: level = 16 + (dB - floor + ref) * 144 / range.
+                    // Fixed ref. level and range, mapped as in the detail view:
+                    // level = 16 + (dB - floor + ref) * 144 / range.
                     bottomDb: (floorDb !== undefined && floorDb !== null ? floorDb : -120) - root.scopeRef
                               - root.scopeRange * 16 / 144
                     rangeDb: root.scopeRange * 160 / 144

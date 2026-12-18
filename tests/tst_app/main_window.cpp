@@ -1274,23 +1274,26 @@ void TstApp::mainWindowMemoryRxWindows() {
         look(column);
         QVERIFY(!ownBar);
     }
-    // Their band scopes follow ref. level and range of the large one, on their own
-    // scale as in the detail view (range in 144 of 160 levels).
+    // Their band scopes keep ref. level 0 and range 60 dB, whatever the large one is
+    // set to (range in 144 of 160 levels, as in the detail view).
     {
         QTRY_VERIFY_WITH_TIMEOUT(trace(0)->isVisible(), 3000);
         radio.setScope(QStringLiteral("scope_range"), 80);
         radio.setScope(QStringLiteral("scope_ref"), 5);
-        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 80.0 * 160.0 / 144.0, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_range")).toDouble(), 80.0, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_ref")).toDouble(), 5.0, 3000);
+        QTest::qWait(200);
+        QCOMPARE(trace(0)->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0);
         // Each against its own noise floor: it is measured live and differs per receiver.
-        const auto lowEdgeFollows = [&](int i) {
+        const auto lowEdgeFixed = [&](int i) {
             const QVariant floorDb = trace(i)->property("floorDb");
             const double floor = floorDb.isValid() && !floorDb.isNull() ? floorDb.toDouble() : -120.0;
-            return std::abs(trace(i)->property("bottomDb").toDouble() - (floor - 5.0 - 80.0 * 16.0 / 144.0)) < 0.01;
+            return std::abs(trace(i)->property("bottomDb").toDouble() - (floor - 60.0 * 16.0 / 144.0)) < 0.01;
         };
-        QTRY_VERIFY_WITH_TIMEOUT(lowEdgeFollows(0) && lowEdgeFollows(7), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(lowEdgeFixed(0) && lowEdgeFixed(7), 3000);
         radio.setScope(QStringLiteral("scope_range"), 60);
         radio.setScope(QStringLiteral("scope_ref"), 0);
-        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_range")).toDouble(), 60.0, 3000);
     }
     // Their height is a share of the window: all of the same height, taller in a
     // taller window, never below minTraceHeight.

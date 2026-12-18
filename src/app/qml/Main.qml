@@ -1917,9 +1917,6 @@ ApplicationWindow {
         MemoryRxColumn {
             id: memoryRxColumn
             radio: window.radio
-            // Their band scopes follow ref. level and range of the large one.
-            scopeRef: window.scopeValue("scope_ref", 0)
-            scopeRange: window.scopeValue("scope_range", 60)
             shown: window.memoryRxSide === "left" ? leftColumn.visible
                  : window.memoryRxSide === "right" ? uiState.sidebar : false
             onShowWanted: {
