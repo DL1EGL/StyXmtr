@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: Detail: Ref.-Pegel vor Umfang
+
+- **Was**: Unter beiden Hälften der Detailansicht (VFO und NF) steht „Ref.-Pegel“ jetzt vor „Umfang“, in derselben Reihenfolge wie über dem großen Bandscope. Breiten und Bereiche der Regler bleiben, keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: Die Regler sollen genauso liegen wie beim großen Bandscope.
+
 ## 18.12.2026: Fehlermeldungen zum Schlüssel übersetzt
 
 - **Was**: Die Meldungen bei einem falschen Schlüssel (beschädigt, falsche Unterschrift, unvollständig, LogRunner-Schlüssel, andere Anwendung, anderes Rufzeichen, nicht speicherbar) erscheinen jetzt in der Sprache der Oberfläche. Die kurzen Texte sind ganze Sätze geworden („Der Schlüssel ist beschädigt.“ statt „Schlüssel ist beschädigt“). Nebenbei übersetzt: die beiden Meldungen der USB-Relais-Prüfung, die bisher nie in die Übersetzung kamen. Aussehen unverändert.

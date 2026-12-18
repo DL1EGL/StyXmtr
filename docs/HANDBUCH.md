@@ -592,7 +592,7 @@ Umgebung des VFO, einige kHz nach beiden Seiten. Rechts sehen Sie den
 Empfangston selbst, also das, was aus dem Lautsprecher kommt. Jede Hälfte
 zeigt Spektrum und Wasserfall, rechts auf Wunsch auch die Wellenform. Darunter
 wählen Sie, was zu sehen ist (*All*, *Spectrum*, *Waterfall*,
-*Spectrogram*, *Waveform*), sowie Span, Umfang und Ref.-Pegel. Ein Klick links stimmt den
+*Spectrogram*, *Waveform*), sowie Span, Ref.-Pegel und Umfang. Ein Klick links stimmt den
 VFO auf diese Stelle ab. Wie im großen Wasserfall zeigt links eine rote Linie
 die Empfangsfrequenz. Zwei rot gestrichelte Linien markieren Anfang und Ende
 des gewählten Filters (FIL 0 bis FIL 3), der Bereich dazwischen ist leicht

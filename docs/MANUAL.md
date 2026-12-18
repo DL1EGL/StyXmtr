@@ -576,7 +576,7 @@ see the surroundings of the VFO, a few kHz to either side. On the right you
 see the receive audio itself, meaning what comes out of the speaker. Each
 half shows spectrum and waterfall, and the right one can also show the
 waveform. Below them you choose what to see (*All*, *Spectrum*, *Waterfall*,
-*Spectrogram*, *Waveform*), plus span, range and reference level. A click on the left half
+*Spectrogram*, *Waveform*), plus span, reference level and range. A click on the left half
 tunes the VFO to that spot.
 
 As in the large waterfall, a red line on the left marks the receive frequency.

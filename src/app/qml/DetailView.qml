@@ -1,5 +1,5 @@
 // The detail view as in LogRunner: on the left the IF around the VFO, on the right the AF.
-// Each half has spectrum and waterfall, below them display, range and ref. level.
+// Each half has spectrum and waterfall, below them display, ref. level and range.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -302,19 +302,7 @@ RowLayout {
                         }
                     }
                 }
-                CtlSlider {
-                    visible: !half.wave
-                    label: qsTr("Umfang")
-                    labelWidth: -1
-                    sliderWidth: 68
-                    valueWidth: 44
-                    stretch: true
-                    shrinkLabel: true
-                    Layout.fillWidth: true
-                    from: 20; to: 120; stepSize: 5; unit: " dB"
-                    value: half.range
-                    onMoved: v => half.isIf ? (store.ifRange = v) : (store.audioRange = v)
-                }
+                // Ref. level before range, as above the large band scope.
                 CtlSlider {
                     visible: !half.wave
                     label: qsTr("Ref.-Pegel")
@@ -327,6 +315,19 @@ RowLayout {
                     from: -40; to: 40; stepSize: 1; signed: true; unit: " dB"
                     value: half.ref
                     onMoved: v => half.isIf ? (store.ifRef = v) : (store.audioRef = v)
+                }
+                CtlSlider {
+                    visible: !half.wave
+                    label: qsTr("Umfang")
+                    labelWidth: -1
+                    sliderWidth: 68
+                    valueWidth: 44
+                    stretch: true
+                    shrinkLabel: true
+                    Layout.fillWidth: true
+                    from: 20; to: 120; stepSize: 5; unit: " dB"
+                    value: half.range
+                    onMoved: v => half.isIf ? (store.ifRange = v) : (store.audioRange = v)
                 }
             }
         }

@@ -610,8 +610,8 @@ environs du VFO, quelques kHz de part et d'autre. À droite, vous voyez le son
 de réception lui-même, c'est-à-dire ce qui sort du haut-parleur. Chaque moitié
 montre spectre et cascade, et celle de droite peut aussi montrer la forme
 d'onde. En dessous, vous choisissez ce qui est affiché (*All*, *Spectrum*,
-*Waterfall*, *Spectrogram*, *Waveform*), ainsi que le span, la plage et le niveau de
-référence. Un clic dans la moitié gauche accorde le VFO sur cet endroit.
+*Waterfall*, *Spectrogram*, *Waveform*), ainsi que le span, le niveau de
+référence et la plage. Un clic dans la moitié gauche accorde le VFO sur cet endroit.
 
 Comme dans la grande cascade, une ligne rouge à gauche marque la fréquence de
 réception. Deux lignes rouges en pointillé marquent le début et la fin du

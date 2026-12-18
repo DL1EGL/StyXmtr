@@ -591,7 +591,7 @@ el entorno del VFO, unos kHz a cada lado. A la derecha ve el propio audio de
 recepción, es decir, lo que sale del altavoz. Cada mitad muestra espectro y
 cascada, y la derecha puede mostrar también la forma de onda. Debajo elige
 qué ver (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*), además del span,
-el rango y el nivel de referencia. Un clic en la mitad izquierda sintoniza el
+el nivel de referencia y el rango. Un clic en la mitad izquierda sintoniza el
 VFO en ese punto.
 
 Como en la cascada grande, una línea roja a la izquierda marca la frecuencia de

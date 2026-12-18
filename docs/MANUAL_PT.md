@@ -578,7 +578,7 @@ vizinhança do VFO, alguns kHz para cada lado. À direita vê o próprio áudio 
 receção, ou seja, o que sai do altifalante. Cada metade mostra espetro e
 cascata, e a da direita pode mostrar também a forma de onda. Por baixo
 escolhe o que ver (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*), além do
-span, da amplitude e do nível de referência. Um clique na metade esquerda
+span, do nível de referência e da amplitude. Um clique na metade esquerda
 sintoniza o VFO nesse ponto.
 
 Como na cascata grande, uma linha vermelha à esquerda marca a frequência de
