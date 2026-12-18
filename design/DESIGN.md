@@ -266,7 +266,7 @@ Sizes in px, from largest to smallest:
 | 24 | normal | time in „Clock“ (twice the base size; the date above it at 12 px) | ClockDisplay.qml |
 | 24 | normal, `onScope.text`, opacity 0.25 | „Memory-Receiver MR1 aktiv!“ in the middle of the spectrum while a memory receiver holds the audio (K24) | Main.qml `memoryRxHeldNote` |
 | 20 | normal, `accent` | title of the start window | Main.qml:160 |
-| 16 | normal, `dim` | hint in the empty waterfall | Main.qml:981 |
+| 16 | normal, `dim` | hint in the empty waterfall; „VFO A“/„VFO B“ and „RX“ beside the frequency digits (K12) | Main.qml:981; FrequencyDisplay.qml |
 | 13 | bold | section title, collapsible header, page title in the settings window, group headings „Pluto“ and „StyXmtr“ on TRX-Steuerung (topPadding 16) | Section.qml:55-56, 67-68; SettingsDialog.qml:233-234 |
 | 13 | normal | check mark "✓" in CtlCheck | CtlCheck.qml:55 |
 | 12 | normal | base size: labels, values, buttons, status bar, section buttons, hints | Fusion; Main.qml:1858ff, 544, 1749; HintRow.qml:40 |
@@ -683,6 +683,8 @@ Since 15 Dec 2026 (requested by the author): tuned with a step of 100 Hz or less
 ### K12 Frequency display (FrequencyDisplay / SgFrequencyDisplay)
 
 Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter spacing. After every third digit from the right a dot: the same color, opacity 0.6, 32 px, on the baseline. The active tuning digit is underlined: width of the digit, height `max(2, round(px / 16))` = 3, pulled up under the digit by `round(px · 0.12)` = 5. A click on the upper half of a digit = +1 step of that digit, the lower half = −1; the mouse wheel over a digit turns that digit.
+
+**VFO and role** (since 18 Dec 2026, requested by the author): before the digits „VFO A“ or „VFO B“, the active VFO (`radio.vfo.vfo`); in split after them „RX“ (the VFO shown receives, the other transmits, PlutoRig::txFrequencyHz). Both 16 px normal `dim`, on the baseline of the digits, 8 px from them (`vfoLabel`, `roleLabel`, objectNames `frequencyVfoLabel`, `frequencyRoleLabel`); hidden while empty, before the first VFO status.
 
 ### K13 Section (Section / SgSection)
 

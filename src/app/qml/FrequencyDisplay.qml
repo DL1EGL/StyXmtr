@@ -16,9 +16,34 @@ Row {
     // The current tuning step: this digit is underlined. Clicking a digit makes
     // its position the step.
     property double stepHz: 0
+    // Before the digits the VFO shown ("VFO A", "VFO B"), after them, in split,
+    // whether it is the receive or the transmit VFO ("RX", "TX"); empty: nothing
+    // (requested by the author, 18 Dec 2026). 16 px `dim`, on the baseline of the
+    // digits, 8 px apart.
+    property string vfoLabel: ""
+    property string roleLabel: ""
 
     readonly property string digits: hz > 0 ? Math.round(hz).toString() : "0"
     spacing: 0
+
+    // The baseline of the digits, for the two labels.
+    Text {
+        id: digitProbe
+        visible: false
+        text: "0"
+        font.pixelSize: root.pixelSize
+        font.family: Fonts.mono
+        font.bold: true
+    }
+    Text {
+        objectName: "frequencyVfoLabel"
+        visible: root.vfoLabel !== ""
+        text: root.vfoLabel
+        color: Theme.dim
+        font.pixelSize: 16
+        rightPadding: 8
+        y: Math.round(digitProbe.baselineOffset - baselineOffset)
+    }
 
     Repeater {
         model: root.digits.length
@@ -82,5 +107,14 @@ Row {
                 }
             }
         }
+    }
+    Text {
+        objectName: "frequencyRoleLabel"
+        visible: root.roleLabel !== ""
+        text: root.roleLabel
+        color: Theme.dim
+        font.pixelSize: 16
+        leftPadding: 8
+        y: Math.round(digitProbe.baselineOffset - baselineOffset)
     }
 }

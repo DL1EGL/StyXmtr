@@ -1120,7 +1120,8 @@ void TstApp::mainWindowScaleBesideFrequency() {
         // Clicking a digit makes its position the tuning step.
         QList<QQuickItem*> digits;
         for (QQuickItem* child : freq->childItems()) {
-            if (child->width() > 0 && child->height() > 0) {
+            // Only the digits: the labels VFO A/B and RX stand beside them (18 Dec 2026).
+            if (child->property("power").isValid() && child->width() > 0 && child->height() > 0) {
                 digits << child;
             }
         }
@@ -4461,11 +4462,35 @@ void TstApp::mainWindowVfoRow() {
     // Markers like LogRunner: letter of the active VFO, in split the TX line of the other.
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("vfoName").toString(), QStringLiteral("B"), 3000);
     QCOMPARE(waterfall->property("splitHz").toDouble(), 0.0);
+    // The large frequency display names the VFO before the digits and, in split,
+    // its role after them (requested by the author, 18 Dec 2026).
+    auto* vfoLabel = findIn<QQuickItem>(window, QStringLiteral("frequencyVfoLabel"));
+    auto* roleLabel = findIn<QQuickItem>(window, QStringLiteral("frequencyRoleLabel"));
+    QVERIFY(vfoLabel && roleLabel);
+    QTRY_COMPARE(vfoLabel->property("text").toString(), QStringLiteral("VFO B"));
+    QVERIFY(vfoLabel->isVisible());
+    QVERIFY(!roleLabel->isVisible());
     radio.setVfo(QStringLiteral("split"), true);
     QTRY_VERIFY_WITH_TIMEOUT(waterfall->property("splitHz").toDouble() > 0.0, 3000);
     QCOMPARE(waterfall->property("splitName").toString(), QStringLiteral("A"));
+    QTRY_VERIFY(roleLabel->isVisible());
+    QCOMPARE(roleLabel->property("text").toString(), QStringLiteral("RX"));
+    // Left of the digits and right of them, on one baseline.
+    {
+        auto* display = findIn<QQuickItem>(window, QStringLiteral("frequency"));
+        const auto x = [](QQuickItem* i) { return i->mapToScene(QPointF()).x(); };
+        const auto base = [](QQuickItem* i) {
+            return i->mapToScene(QPointF(0, i->property("baselineOffset").toDouble())).y();
+        };
+        // The row places the label once it is visible: wait for it.
+        QTRY_VERIFY2(x(vfoLabel) < x(roleLabel),
+                     qPrintable(QStringLiteral("%1 %2").arg(x(vfoLabel)).arg(x(roleLabel))));
+        QTRY_COMPARE(qRound(x(roleLabel) + roleLabel->width()), qRound(x(display) + display->width()));
+        QVERIFY(std::abs(base(vfoLabel) - base(roleLabel)) <= 0.5);
+    }
     radio.setVfo(QStringLiteral("split"), false);
     QTRY_COMPARE_WITH_TIMEOUT(waterfall->property("splitHz").toDouble(), 0.0, 3000);
+    QTRY_VERIFY(!roleLabel->isVisible());
     radio.setFrequency(144'300'000.0);
     QTRY_COMPARE_WITH_TIMEOUT(radio.band().value(QStringLiteral("band")).toString(), QStringLiteral("2m"), 3000);
     // Beacon sync and MM beacon only on QO-100. What the MM receiver has read stays in

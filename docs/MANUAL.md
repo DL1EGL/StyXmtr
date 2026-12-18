@@ -780,7 +780,7 @@ reason.
 
 ### 6.1 The frequency display
 
-The large display shows the receive frequency. With the mouse wheel over a
+The large display shows the receive frequency. In front of it you see which VFO is active, **VFO A** or **VFO B**. With split on, **RX** follows it: the VFO shown receives, the other one transmits. With the mouse wheel over a
 digit you tune exactly that position. A click on a digit makes its position
 the tuning step for the mouse wheel on the waterfall, and it is then
 underlined. Below it you see which frequency you transmit on, and on QO-100

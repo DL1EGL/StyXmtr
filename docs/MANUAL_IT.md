@@ -797,7 +797,7 @@ motivo.
 
 ### 6.1 L'indicazione di frequenza
 
-La grande indicazione mostra la frequenza di ricezione. Con la rotella del
+La grande indicazione mostra la frequenza di ricezione. Davanti compare quale VFO è attivo, **VFO A** o **VFO B**. Con lo Split attivo, dopo compare **RX**: il VFO mostrato riceve, l'altro trasmette. Con la rotella del
 mouse sopra una cifra sintonizza esattamente quella posizione. Un clic su una
 cifra fa della sua posizione il passo di sintonia per la rotella sulla
 cascata, e la cifra risulta sottolineata. Sotto si legge su quale frequenza

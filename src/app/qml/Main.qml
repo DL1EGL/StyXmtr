@@ -2721,6 +2721,13 @@ ApplicationWindow {
                             hz: window.radio.frequencyHz
                             color: Theme.frequency
                             stepHz: window.radio.stepHz
+                            // "VFO A" or "VFO B" before it, in split "RX" after it: the
+                            // VFO shown is the active one, which receives; the other
+                            // transmits (PlutoRig::txFrequencyHz). Requested by the
+                            // author, 18 Dec 2026.
+                            readonly property var vfoState: window.radio.vfo || ({})
+                            vfoLabel: vfoState.vfo ? "VFO " + String(vfoState.vfo).toUpperCase() : ""
+                            roleLabel: vfoState.vfo && vfoState.split ? "RX" : ""
                             // digitStep comes first, so stepHz is the step of the digit.
                             onDigitTuned: function (newHz) {
                                 window.radio.setFrequency(newHz)

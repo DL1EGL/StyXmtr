@@ -796,7 +796,7 @@ queda entonces sin traducción, y la línea de estado dice por qué.
 
 ### 6.1 La indicación de frecuencia
 
-La indicación grande muestra la frecuencia de recepción. Con la rueda del
+La indicación grande muestra la frecuencia de recepción. Delante aparece qué VFO está activo, **VFO A** o **VFO B**. Con Split activado, detrás aparece **RX**: el VFO mostrado recibe y el otro transmite. Con la rueda del
 ratón sobre una cifra sintoniza exactamente esa posición. Un clic en una cifra
 convierte su posición en el paso de sintonía para la rueda sobre la cascada, y
 queda subrayada. Debajo se ve en qué frecuencia transmite, y en QO-100
