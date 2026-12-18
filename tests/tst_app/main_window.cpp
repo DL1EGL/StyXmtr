@@ -1172,13 +1172,16 @@ void TstApp::mainWindowMemoryRxWindows() {
     // scale as in the detail view (range in 144 of 160 levels).
     {
         QTRY_VERIFY_WITH_TIMEOUT(trace(0)->isVisible(), 3000);
-        const double floorBefore = trace(0)->property("bottomDb").toDouble() + 60.0 * 16.0 / 144.0;
         radio.setScope(QStringLiteral("scope_range"), 80);
         radio.setScope(QStringLiteral("scope_ref"), 5);
         QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 80.0 * 160.0 / 144.0, 3000);
-        QTRY_VERIFY_WITH_TIMEOUT(
-            std::abs(trace(7)->property("bottomDb").toDouble() - (floorBefore - 5.0 - 80.0 * 16.0 / 144.0)) < 3.0,
-            3000);
+        // Each against its own noise floor: it is measured live and differs per receiver.
+        const auto lowEdgeFollows = [&](int i) {
+            const QVariant floorDb = trace(i)->property("floorDb");
+            const double floor = floorDb.isValid() && !floorDb.isNull() ? floorDb.toDouble() : -120.0;
+            return std::abs(trace(i)->property("bottomDb").toDouble() - (floor - 5.0 - 80.0 * 16.0 / 144.0)) < 0.01;
+        };
+        QTRY_VERIFY_WITH_TIMEOUT(lowEdgeFollows(0) && lowEdgeFollows(7), 3000);
         radio.setScope(QStringLiteral("scope_range"), 60);
         radio.setScope(QStringLiteral("scope_ref"), 0);
         QTRY_COMPARE_WITH_TIMEOUT(trace(0)->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0, 3000);
