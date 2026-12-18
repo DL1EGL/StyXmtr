@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 18.12.2026: S9-Linie im großen Bandscope ziehen
+
+- **Was**: Die S9-Linie im Spektrum des großen Bandscopes lässt sich greifen (4 px darüber und darunter, wie der Teiler 8 px). Darüber senkrechter Doppelpfeil und ein Hinweis im Zeiger-Tooltip. Ziehen spreizt die Skala: Der untere Rand bleibt, Ref.-Pegel und Umfang folgen so, dass S9 unter dem Zeiger liegt. Mit Umschalt wandert nur der Ref.-Pegel. Doppelklick auf die Linie: 0 dB und 60 dB. Ein Druck auf die Linie stimmt nicht ab. Während des Ziehens zeigt der Tooltip Ref.-Pegel und Umfang, Max Hold beginnt erst nach dem Loslassen neu. Der Regler „Umfang“ geht jetzt in 1-dB-Schritten statt 5. Keine neuen Tokens; vorhandener ToolTip und Cursor. DESIGN.md 6.3 und Pegelskala; Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: die Anzeige über die S9-Linie vertikal spreizen statt nur über die beiden Regler. Rauschboden fest, Umschalt zum Verschieben und Doppelklick zum Zurücksetzen hat er so freigegeben.
+
 ## 18.12.2026: Eigene Layouts unter eigenem Namen
 
 - **Was**: Die Auswahl „Layout“ unter Darstellung > Hauptfenster zeigt die Grundformen „Layout 1“ und „Layout 2“ und danach die eigenen Layouts. Darunter eine Zeile wie bei den Equalizer-Presets: Namensfeld 200 breit, „Speichern“, „Löschen“. Ein Layout umfasst alles auf der Seite Darstellung außer Sprache und Farbdesign, dazu die Spalten von User-Btn. Die Grundformen sind beim ersten Start mit dem bisherigen Stand eingefroren; solange eine davon gilt, sind die Bedienelemente der Seite und der Seite User gesperrt, mit Warnzeile in `warn`. Ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden. Nur vorhandene Bausteine (HintRow, ComboBox, TextField, Button), keine neuen Tokens. DESIGN.md 4.6; Handbuch in sechs Sprachen.

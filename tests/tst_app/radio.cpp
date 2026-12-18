@@ -92,6 +92,55 @@ void TstApp::waterfallLevels() {
     }
 }
 
+// Dragging the S9 line: without Shift the bottom edge stays and the range
+// follows, with Shift only the ref. level moves; both stay within the limits of
+// the controls (ref. level -20..20 in 0.5, range 20..90 in 1).
+void TstApp::waterfallDragsS9() {
+    using app::dragS9Scale;
+    // Ref. 0, range 60: top -10, bottom -70 dBFS, S9 30 dB below the top (half way).
+    // S9 to 40 % from the top: the 30 dB down to the bottom fill 60 %, range 50;
+    // the top rises by -10 dB, so the ref. level goes to +10.
+    app::ScopeScale s = dragS9Scale(0.4, false, 30.0, 0.0, 60.0);
+    QCOMPARE(s.range, 50.0);
+    QCOMPARE(s.ref, 10.0);
+    // Bottom edge unchanged: -10 - ref - range stays -70.
+    QCOMPARE(-10.0 - s.ref - s.range, -70.0);
+    // Downwards compresses: S9 to 75 % would need range 120, but the ref. level
+    // can only fall to -20, so the range stops at 80 and the bottom edge still stays.
+    s = dragS9Scale(0.75, false, 30.0, 0.0, 60.0);
+    QCOMPARE(s.range, 80.0);
+    QCOMPARE(s.ref, -20.0);
+    QCOMPARE(-10.0 - s.ref - s.range, -70.0);
+    // Ref. level at its limit stops the spreading: from ref +15 only 5 dB are left.
+    s = dragS9Scale(0.1, false, 30.0, 15.0, 60.0);
+    QCOMPARE(s.ref, 20.0);
+    QCOMPARE(s.range, 55.0);
+    // Range limit 20 at the top.
+    s = dragS9Scale(0.0, false, 50.0, -20.0, 60.0);
+    QCOMPARE(s.range, 20.0);
+    QCOMPARE(s.ref, 20.0);
+    // Shift: range stays, S9 from 30 to 15 dB below the top, the top falls by 15 dB.
+    s = dragS9Scale(0.25, true, 30.0, 0.0, 60.0);
+    QCOMPARE(s.range, 60.0);
+    QCOMPARE(s.ref, 15.0);
+    s = dragS9Scale(0.9, true, 30.0, 0.0, 60.0);
+    QCOMPARE(s.ref, -20.0); // 24 dB down, held at -20
+    // Steps of the controls.
+    s = dragS9Scale(0.43, false, 30.0, 0.0, 60.0);
+    QCOMPARE(s.range, std::round(s.range));
+    QCOMPARE(s.ref * 2.0, std::round(s.ref * 2.0));
+
+    // The element: S9 line where paintLevels draws it, only with a unit.
+    app::WaterfallItem item;
+    item.setSize(QSizeF(1000, 400));
+    item.setSpectrumFraction(0.5);
+    QVERIFY(std::isnan(item.s9Y()));
+    // 200 px spectrum (half of 400): y 80 is 40 % from the top.
+    const QVariantMap map = item.s9Drag(80.0, false, 30.0, 0.0, 60.0);
+    QCOMPARE(map.value(QStringLiteral("range")).toDouble(), 50.0);
+    QCOMPARE(map.value(QStringLiteral("ref")).toDouble(), 10.0);
+}
+
 // Max Hold: per column the highest raw level, after the hold time the current one;
 // cleared on selecting it again, on a new span and on a new scale.
 void TstApp::waterfallHoldsPeaks() {

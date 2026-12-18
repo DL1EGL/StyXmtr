@@ -503,6 +503,18 @@ S e destaca-se mais claramente do ruído. O *Nível ref.* mantém o seu ajuste.
 define a partir de onde a imagem clareia, a amplitude quantos dB abrange a
 escala de cores. Funciona como o brilho e o contraste de um monitor.
 
+A **linha S9** do espectro pode ser agarrada com o rato. Sobre ela o
+ponteiro passa a uma seta dupla vertical. Arraste a linha para cima e a
+visualização expande-se: o bordo inferior com o ruído fica onde está e a zona
+entre o ruído e S9 ganha altura. Arrastada para baixo, volta a comprimir-se.
+O StyXmtr ajusta o nível ref. e a amplitude para que S9 fique sob o ponteiro,
+e os dois controlos acompanham. Com Shift premido apenas desloca a escala; a
+amplitude mantém-se. Um duplo clique na linha repõe ambos em 0 dB e 60 dB. Um
+clique na linha não sintoniza. Quando um dos controlos chega ao limite, a
+linha para. A linha só existe com a unidade S, dBm ou dBµV e uma referência
+para S9 (ver *Unit* em 5.3). Com dBm e dBµV é a linha amarela em −93 dBm ou
+14 dBµV. A amplitude ajusta-se em passos de 1 dB.
+
 ### 5.3 Secção Bandscope
 
 ![A secção Bandscope.](images/pt/rig_scope.png)

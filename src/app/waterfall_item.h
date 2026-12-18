@@ -10,6 +10,7 @@
 #include <QImage>
 #include <QPointer>
 #include <QQuickPaintedItem>
+#include <QVariantMap>
 
 #include <vector>
 #include <QtQml/qqmlregistration.h>
@@ -71,6 +72,10 @@ class WaterfallItem : public QQuickPaintedItem {
     // Colour map of the waterfall: true follows the noise and the signals by
     // itself, false spans exactly ref. level and range like the spectrum.
     Q_PROPERTY(bool autoLevels MEMBER autoLevels_ NOTIFY markersChanged)
+    // Height of the S9 line in the element, as drawn; NaN when there is none
+    // (no absolute unit, no S9 reference, or the line lies outside the spectrum).
+    // The line can be dragged to spread the level scale (Main.qml).
+    Q_PROPERTY(double s9Y READ s9Y NOTIFY levelsChanged)
 
 public:
     explicit WaterfallItem(QQuickItem* parent = nullptr);
@@ -98,6 +103,16 @@ public:
     void setHoldSmoothed(bool smoothed);
     QString colors() const { return colors_; }
     void setColors(const QString& colors);
+    double s9Y() const;
+
+    // Ref. level and range after dragging the S9 line to `y`, from the values when
+    // it was grabbed: S9 below the top edge, ref. level and range in dB. Without
+    // `shift` the bottom edge stays and the range follows (spreading), with it the
+    // range stays and only the ref. level moves. Map with "ref" and "range",
+    // rounded to the steps of the controls and held within their limits.
+    Q_INVOKABLE QVariantMap s9Drag(double y, bool shift, double s9Below, double ref, double range) const;
+    // S9 below the top edge in dB, as last drawn; NaN without an S9 line.
+    Q_INVOKABLE double s9BelowDb() const { return s9BelowDb_; }
 
     // Frequency under an x position of the element; 0 without a row.
     Q_INVOKABLE double hzAt(double x) const;
@@ -127,6 +142,7 @@ Q_SIGNALS:
     void holdChanged();
     void colorsChanged();
     void pausedChanged();
+    void levelsChanged();
 
 private:
     void paintSpectrum(QPainter* painter, const QRectF& area);
@@ -204,5 +220,13 @@ private:
     QColor curveColor_;
     QString curveFill_; // of the scheme: gradient, solid or line
 };
+
+// The calculation behind WaterfallItem::s9Drag, without the element (for tests).
+// `fraction` is the new height of the S9 line in the spectrum, 0 top, 1 bottom.
+struct ScopeScale {
+    double ref;
+    double range;
+};
+ScopeScale dragS9Scale(double fraction, bool shift, double s9Below, double ref, double range);
 
 } // namespace styxmtr::app

@@ -4486,6 +4486,53 @@ void TstApp::mainWindowScaleInSAndWaveform() {
     QVERIFY(radio.detailView().isEmpty());
 }
 
+// The S9 line can be grabbed: dragging it up spreads the scale around the
+// fixed bottom edge, a click on it does not tune, a double click resets.
+void TstApp::mainWindowDragS9Line() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    QQuickWindow* window = mainWindow_->window;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    auto* tip = findIn<QObject>(window, QStringLiteral("pointerFrequency"));
+    QVERIFY(tip);
+    const auto scope = [&](const char* key) { return radio.scope().value(QLatin1String(key)).toDouble(); };
+    radio.setScope(QStringLiteral("scope_ref"), 0);
+    radio.setScope(QStringLiteral("scope_range"), 60);
+    QTRY_COMPARE_WITH_TIMEOUT(scope("scope_range"), 60.0, 3000);
+    QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(waterfall->s9Y()) && waterfall->s9Y() > 20.0, 5000);
+    const double frequency = radio.frequencyHz();
+    const double x = waterfall->width() * 0.6;
+    const auto at = [&](double y) { return waterfall->mapToScene(QPointF(x, y)).toPoint(); };
+    // Over the line the pointer says what dragging does.
+    QTest::mouseMove(window, at(waterfall->s9Y()));
+    QTRY_VERIFY_WITH_TIMEOUT(tip->property("text").toString().startsWith(QStringLiteral("S9")), 2000);
+    // Up by a third of its height: the range shrinks, the bottom edge stays.
+    const double line = std::round(waterfall->s9Y());
+    const double target = std::round(line * 2.0 / 3.0);
+    const double bottomBefore = -scope("scope_ref") - scope("scope_range");
+    QTest::mousePress(window, Qt::LeftButton, {}, at(line));
+    const QVariantMap wanted = waterfall->s9Drag(target, false, waterfall->s9BelowDb(), 0.0, 60.0);
+    for (int i = 1; i <= 4; ++i) {
+        QTest::mouseMove(window, at(line + (target - line) * i / 4.0));
+        QTest::qWait(30);
+    }
+    QTest::mouseRelease(window, Qt::LeftButton, {}, at(target));
+    QTRY_COMPARE_WITH_TIMEOUT(scope("scope_range"), wanted.value(QStringLiteral("range")).toDouble(), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(scope("scope_ref"), wanted.value(QStringLiteral("ref")).toDouble(), 3000);
+    QVERIFY(scope("scope_range") < 60.0);
+    QVERIFY(std::abs(-scope("scope_ref") - scope("scope_range") - bottomBefore) <= 1.0);
+    QCOMPARE(radio.frequencyHz(), frequency); // grabbing is not tuning
+    // Double click on the line: back to 0 dB and 60 dB.
+    QTRY_VERIFY_WITH_TIMEOUT(std::isfinite(waterfall->s9Y()) && std::abs(waterfall->s9Y() - target) <= 6.0, 3000);
+    QTest::mouseDClick(window, Qt::LeftButton, {}, at(std::round(waterfall->s9Y())));
+    QTRY_COMPARE_WITH_TIMEOUT(scope("scope_range"), 60.0, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(scope("scope_ref"), 0.0, 3000);
+    QCOMPARE(radio.frequencyHz(), frequency);
+    QTest::mouseMove(window, QPoint(2, 2)); // away again
+}
+
 void TstApp::mainWindowDesignsAndSettings() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");

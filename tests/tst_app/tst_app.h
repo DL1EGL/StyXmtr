@@ -390,6 +390,7 @@ private Q_SLOTS:
     void waterfallFollowsTuning();
     void waterfallHoldsPeaks();
     void waterfallLevels();
+    void waterfallDragsS9();
     void traceLevels();
     void radioOpensAndFollowsCommands();
     void beaconStandsWhereItsFrequencySays();
@@ -441,6 +442,7 @@ private Q_SLOTS:
     void mainWindowVfoRow();
     void mainWindowBandPlans();
     void mainWindowScaleInSAndWaveform();
+    void mainWindowDragS9Line();
     void mainWindowDesignsAndSettings();
     void mainWindowSettingsTrxControl();
     void mainWindowColorSchemeEditor();

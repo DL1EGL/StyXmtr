@@ -516,6 +516,19 @@ Wert.
 wo es hell wird, der Umfang, über wie viele dB sich die Farbskala spannt. Das
 funktioniert wie Helligkeit und Kontrast an einem Bildschirm.
 
+Die **S9-Linie** im Spektrum lässt sich mit der Maus greifen. Über ihr wird
+der Zeiger zum senkrechten Doppelpfeil. Ziehen Sie die Linie nach oben,
+spreizt sich die Anzeige: Der untere Rand mit dem Rauschen bleibt stehen, und
+der Bereich zwischen Rauschen und S9 bekommt mehr Höhe. Nach unten gezogen
+staucht sie wieder. StyXmtr stellt dabei Ref.-Pegel und Umfang so ein, dass S9
+unter dem Zeiger liegt, die beiden Regler laufen mit. Mit gedrückter
+Umschalttaste verschieben Sie die Skala nur, der Umfang bleibt. Ein Doppelklick
+auf die Linie setzt beide auf 0 dB und 60 dB zurück. Ein Klick auf die Linie
+stimmt nicht ab. Steht einer der Regler am Anschlag, bleibt die Linie stehen.
+Die Linie gibt es nur mit der Einheit S, dBm oder dBµV und einem Bezug für S9
+(siehe *Unit* in 5.3). Bei dBm und dBµV ist es die gelbe Linie bei −93 dBm
+oder 14 dBµV. Den Umfang stellen Sie in Schritten von 1 dB ein.
+
 ### 5.3 Bereich Bandscope
 
 ![Der Bereich Bandscope.](images/de/rig_scope.png)

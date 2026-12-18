@@ -24,6 +24,18 @@ constexpr double kAdaptMinSpanDb = 25.0; // minimum distance floor - ceiling in 
 constexpr double kAdaptBelowDb = 2.0;    // floor this far below the quiet level
 constexpr double kSUnitStepDb = 6.0;   // grid: one S unit
 
+// Limits and steps of ref. level and range, as the controls above the band scope
+// (Main.qml) and the rig (kScopeRef*, kScopeRange* in pluto_rig.cpp).
+constexpr double kRefMin = -20.0;
+constexpr double kRefMax = 20.0;
+constexpr double kRefStep = 0.5;
+constexpr double kRangeMin = 20.0;
+constexpr double kRangeMax = 90.0;
+constexpr double kRangeStep = 1.0;
+// The S9 line is never dragged right to the edge: at the bottom the range would
+// have to become endless.
+constexpr double kDragEdge = 0.02;
+
 // Quantile of a byte sequence (0..1), without changing the sequence.
 double quantile(const QByteArray& points, double q) {
     std::vector<unsigned char> v(points.begin(), points.end());
@@ -63,6 +75,10 @@ WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     connect(ScopeSchemes::instance(), &ScopeSchemes::previewChanged, this, follow);
     // Markers and filter also when paused, when no new frame repaints.
     connect(this, &WaterfallItem::markersChanged, this, [this] { update(); });
+    // The S9 line moves with the unit, the divider and the height as well.
+    connect(this, &WaterfallItem::markersChanged, this, &WaterfallItem::levelsChanged);
+    connect(this, &WaterfallItem::layoutChanged, this, &WaterfallItem::levelsChanged);
+    connect(this, &QQuickItem::heightChanged, this, &WaterfallItem::levelsChanged);
     buildPalette();
     clock_.start();
 }
@@ -245,10 +261,53 @@ void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double high
     updateHold(points);
     if (radio_) {
         peaks_ = radio_->sweepPeaks();
+        const double s9Before = s9BelowDb_;
+        const double rangeBefore = rangeDb_;
         s9BelowDb_ = radio_->sweepS9BelowDb();
         rangeDb_ = radio_->sweepRangeDb();
+        const auto same = [](double a, double b) { return a == b || (std::isnan(a) && std::isnan(b)); };
+        if (!same(s9Before, s9BelowDb_) || !same(rangeBefore, rangeDb_)) {
+            Q_EMIT levelsChanged();
+        }
     }
     update();
+}
+
+double WaterfallItem::s9Y() const {
+    if (unit_.isEmpty() || !std::isfinite(s9BelowDb_) || rangeDb_ <= 0.0 || s9BelowDb_ < 0.0 || s9BelowDb_ > rangeDb_) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    // As paint() and paintLevels() place it.
+    const double split = std::round(height() * spectrumFraction_);
+    return split * s9BelowDb_ / rangeDb_;
+}
+
+QVariantMap WaterfallItem::s9Drag(double y, bool shift, double s9Below, double ref, double range) const {
+    const double split = std::round(height() * spectrumFraction_);
+    const double fraction = split > 0.0 ? y / split : 0.5;
+    const ScopeScale scale = dragS9Scale(fraction, shift, s9Below, ref, range);
+    return {{QStringLiteral("ref"), scale.ref}, {QStringLiteral("range"), scale.range}};
+}
+
+ScopeScale dragS9Scale(double fraction, bool shift, double s9Below, double ref, double range) {
+    const double f = std::clamp(fraction, kDragEdge, 1.0 - kDragEdge);
+    const auto roundTo = [](double value, double step) { return std::round(value / step) * step; };
+    // The top edge lies at -10 dBFS - ref (pluto_rig.cpp): raising the top by d
+    // lowers the ref. level by d.
+    if (shift) {
+        // Range stays, the S9 line goes to f: the top edge moves by f * range - s9Below.
+        const double newRef = roundTo(ref - (f * range - s9Below), kRefStep);
+        return {std::clamp(newRef, kRefMin, kRefMax), range};
+    }
+    // Spreading: the bottom edge stays, S9 keeps its level and lands at f. The
+    // distance S9 - bottom is range - s9Below and must fill 1 - f of the height.
+    double newRange = (range - s9Below) / (1.0 - f);
+    // The ref. level moves by as much as the range: keep both within their limits.
+    const double low = std::max(kRangeMin, range + ref - kRefMax);
+    const double high = std::min(kRangeMax, range + ref - kRefMin);
+    newRange = roundTo(std::clamp(newRange, low, high), kRangeStep);
+    const double newRef = roundTo(ref - (newRange - range), kRefStep);
+    return {std::clamp(newRef, kRefMin, kRefMax), newRange};
 }
 
 // Shift the history by `columns` columns; positive = the section lies higher,

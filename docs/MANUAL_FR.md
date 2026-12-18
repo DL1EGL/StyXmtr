@@ -530,6 +530,19 @@ fixe le point où l'image s'éclaircit, la plage le nombre de dB couverts par
 l'échelle de couleurs. Cela fonctionne comme la luminosité et le contraste
 d'un écran.
 
+La **ligne S9** du spectre se saisit à la souris. Au-dessus d'elle, le
+pointeur devient une double flèche verticale. Tirez la ligne vers le haut et
+l'affichage s'étire : le bord inférieur avec le bruit reste en place, et la
+zone entre le bruit et S9 gagne de la hauteur. Tirée vers le bas, elle se
+resserre. StyXmtr règle le niveau réf. et la plage pour que S9 se trouve sous
+le pointeur, et les deux curseurs suivent. Avec Maj enfoncée, vous déplacez
+seulement l'échelle ; la plage reste. Un double-clic sur la ligne remet les
+deux à 0 dB et 60 dB. Un clic sur la ligne n'accorde pas. Quand l'un des
+curseurs atteint sa butée, la ligne s'arrête. La ligne n'existe qu'avec
+l'unité S, dBm ou dBµV et une référence pour S9 (voir *Unit* en 5.3). En dBm
+et dBµV, c'est la ligne jaune à −93 dBm ou 14 dBµV. La plage se règle par pas
+de 1 dB.
+
 ### 5.3 Section Bandscope
 
 ![La section Bandscope.](images/fr/rig_scope.png)

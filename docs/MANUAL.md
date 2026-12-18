@@ -498,6 +498,18 @@ clearly from the noise. *Ref. level* keeps your setting.
 where it starts to get bright, the range how many dB the colour scale covers.
 It works like brightness and contrast on a monitor.
 
+The **S9 line** in the spectrum can be grabbed with the mouse. Over it the
+pointer becomes a vertical double arrow. Drag the line up and the display
+spreads: the bottom edge with the noise stays where it is, and the part
+between noise and S9 gets more height. Dragged down, it compresses again.
+StyXmtr sets ref. level and range so that S9 lies under the pointer, and both
+controls follow. Hold Shift to only move the scale; the range stays. A
+double-click on the line sets both back to 0 dB and 60 dB. A click on the line
+does not tune. When one of the controls reaches its limit, the line stops.
+The line only exists with the unit S, dBm or dBµV and a reference for S9 (see
+*Unit* in 5.3). With dBm and dBµV it is the yellow line at −93 dBm or
+14 dBµV. The range is set in steps of 1 dB.
+
 ### 5.3 Bandscope section
 
 ![The Bandscope section.](images/en/rig_scope.png)

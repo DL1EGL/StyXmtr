@@ -1315,6 +1315,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Tune-Signal": ("Tune signal", "Señal de ajuste", "Signal de réglage", "Segnale di taratura", "Sinal de ajuste"),
     "TX-Tune": ("TX tune", "TX-Tune", "TX-Tune", "TX-Tune", "TX-Tune"),
     "Umfang": ("Range", "Rango", "Plage", "Ampiezza", "Amplitude"),
+    "Ref.-Pegel %1 dB, Umfang %2 dB": ("Ref. level %1 dB, range %2 dB", "Nivel ref. %1 dB, rango %2 dB", "Niveau réf. %1 dB, plage %2 dB", "Livello rif. %1 dB, ampiezza %2 dB", "Nível ref. %1 dB, amplitude %2 dB"),
+    "S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück": ("Drag S9: spread, with Shift move, double-click: reset", "Arrastrar S9: expandir, con Mayús desplazar, doble clic: restablecer", "Glisser S9 : étirer, avec Maj déplacer, double-clic : réinitialiser", "Trascinare S9: espandere, con Maiusc spostare, doppio clic: ripristinare", "Arrastar S9: expandir, com Shift deslocar, duplo clique: repor"),
     "Versatz": ("Offset", "Desviación", "Écart", "Scostamento", "Desvio"),
     "Verstärkung": ("Gain", "Ganancia", "Gain", "Guadagno", "Ganho"),
     "Verworfen": ("Dropped", "Descartados", "Rejetés", "Scartati", "Descartados"),

@@ -2224,23 +2224,110 @@ ApplicationWindow {
                             holdMs: uiState.maxHold
                             holdSmoothed: uiState.maxHoldSmoothed
                             // Ref. level and range determine the scale of the levels.
-                            holdScale: window.scopeValue("scope_ref", 0) + "/" + window.scopeValue("scope_range", 60)
+                            // While the S9 line is dragged the line stays: it is cleared once,
+                            // after letting go, not with every step.
+                            holdScale: s9Grab.active ? s9Grab.frozenScale
+                                                     : window.scopeValue("scope_ref", 0) + "/" + window.scopeValue("scope_range", 60)
+
+                            // Dragging the S9 line (DESIGN.md 6.3): without Shift the bottom
+                            // edge stays and the scale spreads, with Shift it only moves.
+                            // Computed from the values when grabbed, so the lagging image
+                            // cannot feed back; to the rig at most every 80 ms.
+                            QtObject {
+                                id: s9Grab
+                                objectName: "s9Grab"
+                                property bool active: false
+                                property bool swallow: false // this press grabbed the line: no tuning
+                                property real below0: 0
+                                property real ref0: 0
+                                property real range0: 60
+                                property real ref: 0
+                                property real range: 60
+                                property string frozenScale: ""
+                                function begin() {
+                                    below0 = waterfall.s9BelowDb()
+                                    ref0 = window.scopeValue("scope_ref", 0)
+                                    range0 = window.scopeValue("scope_range", 60)
+                                    ref = ref0
+                                    range = range0
+                                    frozenScale = ref0 + "/" + range0
+                                    active = true
+                                }
+                                function moveTo(y, shift) {
+                                    const scale = waterfall.s9Drag(y, shift, below0, ref0, range0)
+                                    ref = scale.ref
+                                    range = scale.range
+                                    if (!s9Send.running)
+                                        s9Send.start()
+                                }
+                                function send() {
+                                    if (ref !== window.scopeValue("scope_ref", 0))
+                                        window.radio.setScope("scope_ref", ref)
+                                    if (range !== window.scopeValue("scope_range", 60))
+                                        window.radio.setScope("scope_range", range)
+                                }
+                                function finish() {
+                                    s9Send.stop()
+                                    if (ref !== ref0 || range !== range0)
+                                        send()
+                                    active = false
+                                }
+                            }
+                            Timer {
+                                id: s9Send
+                                interval: 80
+                                onTriggered: s9Grab.send()
+                            }
 
                             MouseArea {
                                 id: pointer
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                cursorShape: Qt.CrossCursor
+                                preventStealing: s9Grab.active
+                                // Grip of the S9 line: 4 px above and below, 8 px like the splitter.
+                                function nearS9(y) {
+                                    const line = waterfall.s9Y
+                                    return !isNaN(line) && Math.abs(y - line) <= 4
+                                }
+                                readonly property bool overS9: containsMouse && nearS9(mouseY)
+                                cursorShape: s9Grab.active || overS9 ? Qt.SizeVerCursor : Qt.CrossCursor
                                 // Snapped to the step under Darstellung, rounded to the
                                 // nearer one; "Aus" tunes to the whole Hz as before.
                                 function snapped(x) {
                                     const step = Math.max(1, Theme.store.pointerStep)
                                     return Math.round(waterfall.hzAt(x) / step) * step
                                 }
+                                onPressed: function (mouse) {
+                                    s9Grab.swallow = mouse.button === Qt.LeftButton && nearS9(mouse.y)
+                                    if (s9Grab.swallow)
+                                        s9Grab.begin()
+                                }
+                                onPositionChanged: function (mouse) {
+                                    if (s9Grab.active)
+                                        s9Grab.moveTo(mouse.y, (mouse.modifiers & Qt.ShiftModifier) !== 0)
+                                }
+                                onReleased: if (s9Grab.active) s9Grab.finish()
+                                onCanceled: if (s9Grab.active) s9Grab.finish()
                                 onClicked: function (mouse) {
+                                    if (s9Grab.swallow)
+                                        return
                                     const hz = snapped(mouse.x)
                                     if (hz > 0)
                                         window.radio.setFrequency(hz)
+                                }
+                                // Double-click on the S9 line: back to 0 dB and 60 dB as from the factory.
+                                onDoubleClicked: function (mouse) {
+                                    if (!nearS9(mouse.y)) {
+                                        // The second click of a quick pair still tunes, as before.
+                                        const hz = snapped(mouse.x)
+                                        if (hz > 0)
+                                            window.radio.setFrequency(hz)
+                                        return
+                                    }
+                                    s9Grab.active = false
+                                    s9Send.stop()
+                                    window.radio.setScope("scope_ref", 0)
+                                    window.radio.setScope("scope_range", 60)
                                 }
                                 // Mouse wheel and Magic Mouse in whole notches (StepWheel).
                                 // With a step of 100 Hz and below the fine tuning view opens
@@ -2251,13 +2338,21 @@ ApplicationWindow {
                                 // The frequency under the pointer, the one a click tunes to;
                                 // beside the pointer, above it (below at the top edge), so it
                                 // never sits under it. Can be switched off under Darstellung.
+                                // Over the S9 line it says what dragging does, while dragging
+                                // it shows the new ref. level and range.
                                 ToolTip {
                                     objectName: "pointerFrequency"
                                     readonly property real hz: pointer.containsMouse ? pointer.snapped(pointer.mouseX) : 0
-                                    visible: Theme.store.pointerStep > 0 && pointer.containsMouse && hz > 0
+                                    readonly property bool aboutS9: s9Grab.active || pointer.overS9
+                                    visible: aboutS9 || (Theme.store.pointerStep > 0 && pointer.containsMouse && hz > 0)
                                     x: Math.max(0, Math.min(pointer.mouseX + 14, pointer.width - width))
                                     y: pointer.mouseY - height - 6 >= 0 ? pointer.mouseY - height - 6 : pointer.mouseY + 20
-                                    text: window.khz(hz) + " kHz"
+                                    text: s9Grab.active
+                                          ? qsTr("Ref.-Pegel %1 dB, Umfang %2 dB")
+                                                .arg((s9Grab.ref > 0 ? "+" : "") + Theme.num(s9Grab.ref, 1))
+                                                .arg(Theme.num(s9Grab.range, 0))
+                                          : aboutS9 ? qsTr("S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück")
+                                                    : window.khz(hz) + " kHz"
                                 }
                             }
                             // Divider between spectrum and waterfall, like the detail view: 15 to 85 %.
@@ -2699,7 +2794,7 @@ ApplicationWindow {
                                 labelWidth: -1
                                 sliderWidth: 70
                                 valueWidth: 40
-                                from: 20; to: 90; stepSize: 5; unit: " dB"
+                                from: 20; to: 90; stepSize: 1; unit: " dB" // 1 dB: dragging the S9 line sets whole dB
                                 value: window.scopeValue("scope_range", 60)
                                 available: frequencyRow.has("scope_range")
                                 onMoved: v => window.radio.setScope("scope_range", v)

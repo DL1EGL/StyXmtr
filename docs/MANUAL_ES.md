@@ -514,6 +514,19 @@ S y destaca más claramente sobre el ruido. El *Nivel ref.* conserva su ajuste.
 a partir de dónde se aclara la imagen, el rango cuántos dB abarca la escala
 de colores. Funciona como el brillo y el contraste de un monitor.
 
+La **línea S9** del espectro se puede agarrar con el ratón. Sobre ella el
+puntero se convierte en una doble flecha vertical. Si arrastra la línea hacia
+arriba, la pantalla se expande: el borde inferior con el ruido se queda donde
+está y la zona entre el ruido y S9 gana altura. Arrastrada hacia abajo, se
+comprime de nuevo. StyXmtr ajusta el nivel ref. y el rango para que S9 quede
+bajo el puntero, y ambos reguladores le siguen. Con Mayús pulsada solo
+desplaza la escala; el rango se mantiene. Un doble clic en la línea devuelve
+ambos a 0 dB y 60 dB. Un clic en la línea no sintoniza. Cuando uno de los
+reguladores llega a su tope, la línea se detiene. La línea solo existe con la
+unidad S, dBm o dBµV y una referencia para S9 (vea *Unit* en 5.3). Con dBm y
+dBµV es la línea amarilla en −93 dBm o 14 dBµV. El rango se ajusta en pasos
+de 1 dB.
+
 ### 5.3 Sección Bandscope
 
 ![La sección Bandscope.](images/es/rig_scope.png)

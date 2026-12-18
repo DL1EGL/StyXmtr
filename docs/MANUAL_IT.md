@@ -517,6 +517,19 @@ impostazione.
 stabilisce da dove l'immagine si schiarisce, l'ampiezza quanti dB copre la
 scala dei colori. Funziona come luminosità e contrasto di un monitor.
 
+La **linea S9** dello spettro si può afferrare con il mouse. Sopra di essa il
+puntatore diventa una doppia freccia verticale. Trascinando la linea verso
+l'alto, la visualizzazione si espande: il bordo inferiore con il rumore resta
+dov'è e la zona tra il rumore e S9 guadagna altezza. Trascinata verso il basso,
+si comprime di nuovo. StyXmtr imposta livello rif. e ampiezza in modo che S9
+stia sotto il puntatore, e i due cursori seguono. Tenendo premuto Maiusc si
+sposta solo la scala; l'ampiezza resta. Un doppio clic sulla linea riporta
+entrambi a 0 dB e 60 dB. Un clic sulla linea non sintonizza. Quando uno dei
+cursori arriva a fine corsa, la linea si ferma. La linea esiste solo con
+l'unità S, dBm o dBµV e un riferimento per S9 (vedere *Unit* in 5.3). Con dBm
+e dBµV è la linea gialla a −93 dBm o 14 dBµV. L'ampiezza si regola a passi
+di 1 dB.
+
 ### 5.3 Sezione Bandscope
 
 ![La sezione Bandscope.](images/it/rig_scope.png)

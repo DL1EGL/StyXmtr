@@ -856,7 +856,7 @@ Empty state: as long as there is no row, a hint 16 px `dim` stands in the middle
 
 **Frequency scale**: step = a "nice" number 1, 2, 5 × 10ⁿ for about width/110 divisions. Per step one vertical line `scaleLine` 1 px over the spectrum height, text 11 px `scaleText` at x + 3, top + 12. Shown are the kHz without the MHz (`fmod(hz, 1e6) / 1000`); decimals 0 from a step of 1000 Hz, 1 from 100 Hz, otherwise 2.
 
-**Level scale** (unit S, dBm or dBµV): S9 = −93 dBm (IARU R1 above 30 MHz), 6 dB per S unit, dBµV = dBm + 107. Lines S1 to S9 and +10 to +60 (or every 10 dB), from left + 30 to the right, 1 px: S9 `anchorLine`, otherwise `levelLine`. Text 10 px at left + 2 in a 28 × 14 field: S9 `anchor`, otherwise `levelText`. S9 first; others only with 11 px distance to those already labeled and not in the top 16 px (frequency scale). Absolute units only with an S9 reference (locked beacon or a direct band from 144 MHz, Main.qml:834-837).
+**Level scale** (unit S, dBm or dBµV): S9 = −93 dBm (IARU R1 above 30 MHz), 6 dB per S unit, dBµV = dBm + 107. Lines S1 to S9 and +10 to +60 (or every 10 dB), from left + 30 to the right, 1 px: S9 `anchorLine`, otherwise `levelLine`. Text 10 px at left + 2 in a 28 × 14 field: S9 `anchor`, otherwise `levelText`. S9 first; others only with 11 px distance to those already labeled and not in the top 16 px (frequency scale). Absolute units only with an S9 reference (locked beacon or a direct band from 144 MHz, Main.qml:834-837). The S9 line of the large band scope can be dragged (6.3).
 
 **Peaks**: a triangle pointing down, corners (x, y − 2), (x − 4, y − 9), (x + 4, y − 9), color `anchor`. Text 10 px `peakText` centered above it (box 12 high, 23 px above the level, not beyond the top edge); content selectable: frequency in MHz with 3 decimals (default), S unit, dBm or dBµV. If a text overlaps one already drawn, it is left out; the mark stays.
 
@@ -966,6 +966,7 @@ Order = order in the QML tree (Qt default, Tab and Shift+Tab). The splitter is r
 ### 6.3 Mouse
 
 - **Waterfall/spectrum**: cross cursor; a click tunes to the frequency under the pointer; the mouse wheel tunes in steps.
+- **S9 line in the large band scope** (requested by the author, 18 Dec 2026): a grip of 4 px above and below the line, 8 px like the splitter; over it the cursor is the vertical double arrow and the pointer tooltip names the gesture. Dragging spreads the scale: the bottom edge stays, ref. level and range follow so that S9 sits under the pointer (range in 1 dB, ref. level in 0.5 dB, both within the limits of their controls, which follow). With Shift only the ref. level moves. Double click on the line: 0 dB and 60 dB. A press on the line never tunes. While dragging the tooltip shows ref. level and range, the Max Hold line is cleared once after letting go. To the rig at most every 80 ms. The Umfang control steps in 1 dB (was 5). Only where the S9 line is drawn (level scale, 5.4). Main.qml (`s9Grab`), WaterfallItem::s9Drag.
 - **Mouse wheel in general** (StepWheel.qml): mouse and touchpad, in whole notches of 120 units; partial steps are accumulated, momentum after letting go (Magic Mouse, trackpad) does not count. On sliders: one step per notch, with Shift ten.
 - **Frequency digits**: upper half +1, lower half −1, the mouse wheel turns the digit.
 - **Long press** (800 ms): RIT/XIT to 0, Clr, memory keys.
