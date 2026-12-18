@@ -556,7 +556,9 @@ ApplicationWindow {
         property bool transmit: true
         property bool panelRow1: true
         property bool panelRow2: true
-        property bool clock: true
+        property bool clock: true // until 18 Dec 2026, the one clock
+        property bool clockLocal: true
+        property bool clockUtc: true
         property bool instrumentsRx: true
         property bool instrumentsTx: true
         property bool instrumentsStatus: true
@@ -1767,28 +1769,32 @@ ApplicationWindow {
             }
         }
     }
-    // Clock: date and time, HH:MM in UTC or local time (Settings > Darstellung >
-    // Bedienspalte, requested by the author, 13 Dec 2026).
+    // Clock: date and time, HH:MM (requested by the author, 13 Dec 2026). Since
+    // 18 Dec 2026 two groups, "Clock Local" and "Clock UTC", instead of one with a
+    // zone setting under Darstellung; both may stand at once.
     Component {
         id: clockGroup
         ColumnLayout {
-            objectName: "sidebarGroup_clock"
+            id: clockBlock
+            readonly property string key: parent ? parent.key : "clockUtc"
+            readonly property bool local: key === "clockLocal"
+            objectName: "sidebarGroup_" + key
             spacing: window.columnSpacing
             GroupToggle {
-                objectName: "groupClock"
+                objectName: clockBlock.local ? "groupClockLocal" : "groupClockUtc"
                 buttonHeight: window.buttonHeight
                 visible: window.grouped
                 // 6 px to its open group, like the button rows.
                 Layout.bottomMargin: open ? -4 : 0
-                title: "Clock"
-                open: sidebarGroups.clock
-                onOpenToggled: o => sidebarGroups.clock = o
+                title: clockBlock.local ? "Clock Local" : "Clock UTC"
+                open: sidebarGroups[clockBlock.key]
+                onOpenToggled: o => sidebarGroups[clockBlock.key] = o
             }
             ClockDisplay {
-                objectName: "clockDisplay"
-                visible: window.groupShown(sidebarGroups.clock)
+                objectName: clockBlock.local ? "clockDisplayLocal" : "clockDisplayUtc"
+                visible: window.groupShown(sidebarGroups[clockBlock.key])
                 Layout.fillWidth: true
-                zone: Theme.store.clockZone
+                zone: clockBlock.local ? "local" : "utc"
             }
         }
     }
@@ -1899,7 +1905,8 @@ ApplicationWindow {
         case "vfo": return vfoGroup
         case "audio": return audioGroup
         case "transmit": return transmitGroup
-        case "clock": return clockGroup
+        case "clockLocal":
+        case "clockUtc": return clockGroup
         case "callsign": return callsignGroup
         case "panelRow1":
         case "panelRow2": return panelRowGroup

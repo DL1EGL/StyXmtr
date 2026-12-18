@@ -1770,7 +1770,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia. Depois vêm **Ecrã inteiro**, **Fila de painéis 2**, **Data e hora**, **Ordem da coluna esquerda** e **Ordem da coluna direita**.
+Sob o título **Coluna de comando** vêm **Disposição**, **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia. Depois vêm **Ecrã inteiro**, **Fila de painéis 2**, **Ordem da coluna esquerda** e **Ordem da coluna direita**.
 
 **Ecrã inteiro** ocupa todo o ecrã, sem barra de título. Com a caixa
 **O StyXmtr arranca em ecrã inteiro** marcada, o StyXmtr arranca assim. A tecla
@@ -1805,7 +1805,7 @@ AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o gru
 ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr
 lembra-se de quais grupos estão abertos. No Layout 1 também a Fila de painéis 1 e a Fila de painéis 2 recebem cada uma um título e podem ser fechadas.
 
-Com **Ordem da coluna esquerda** e **Ordem da coluna direita** define o que fica nas duas colunas ao lado da cascata. Cada coluna tem sete lugares, o 1 em cima. À esquerda estão fixos os números, e ao lado de cada um escolhe numa lista: Instrumentos, Instrumentos RX, Instrumentos TX, Instrumentos de estado, Band/Mode, Receção, VFO, Audio, Transmit, no Layout 1 também Fila de painéis 1 e Fila de painéis 2, e depois Clock, Indicativo e Recetores Memory. Com **–** um lugar fica livre, e os grupos de baixo sobem.
+Com **Ordem da coluna esquerda** e **Ordem da coluna direita** define o que fica nas duas colunas ao lado da cascata. Cada coluna tem sete lugares, o 1 em cima. À esquerda estão fixos os números, e ao lado de cada um escolhe numa lista: Instrumentos, Instrumentos RX, Instrumentos TX, Instrumentos de estado, Band/Mode, Receção, VFO, Audio, Transmit, no Layout 1 também Fila de painéis 1 e Fila de painéis 2, e depois Clock Local, Clock UTC, Indicativo e Recetores Memory. Com **–** um lugar fica livre, e os grupos de baixo sobem.
 
 Numa coluna cada grupo está só uma vez. Se escolher um grupo que já está noutro lugar da mesma coluna, os dois trocam de lugar. O mesmo grupo pode, porém, estar ao mesmo tempo à esquerda e à direita, por exemplo VFO dos dois lados. Os dois mostram então o mesmo, e um clique no cabeçalho recolhe o grupo dos dois lados. Os recetores Memory existem só uma vez: se os escolher numa coluna, saem da outra.
 
@@ -1813,7 +1813,7 @@ De fábrica a coluna direita tem 1 Instrumentos, 2 Band/Mode, 3 Receção, 4 VFO
 
 **Instrumentos RX** mostra só AF, Nível, S e S/N, **Instrumentos TX** só ALC, MIC, PO e PTT. Os dois ficam sempre visíveis, mesmo que os instrumentos de resto comutem entre receção e emissão. **Instrumentos de estado** mostra Farol, FPGA e RF. Assim pode pôr, por exemplo, os instrumentos de emissão na coluna esquerda e os de receção na direita.
 
-**Clock** mostra a data e a hora ao minuto, por exemplo «2026-12-13  21:47  UTC». Em **Data e hora** escolhe **UTC** ou **Hora local**. A hora local indica também a diferença para UTC, por exemplo «13/12/2026  22:47  UTC+1». Assim nunca vai parar ao logbook uma hora errada. **Indicativo** mostra o seu indicativo com a mesma letra e o mesmo tamanho da hora: o que introduziu em Controlo do TRX, senão o do seu registo. Com *Grupos* os dois têm, como os outros, um cabeçalho para os recolher.
+**Clock UTC** mostra a data e a hora em UTC ao minuto, por exemplo «2026-12-13  21:47  UTC». Assim nunca vai parar ao logbook uma hora errada. **Clock Local** mostra a hora local do seu computador e indica também a diferença para UTC, por exemplo «13/12/2026  22:47  UTC+1». Pode colocar um dos dois relógios ou os dois, também um por baixo do outro. **Indicativo** mostra o seu indicativo com a mesma letra e o mesmo tamanho da hora: o que introduziu em Controlo do TRX, senão o do seu registo. Com *Grupos* os três têm, como os outros, um cabeçalho para os recolher.
 
 A coluna esquerda recolhe-se com o botão **<** à esquerda sobre o Bandscope e volta a abrir-se com **>**. Se na coluna esquerda não houver nada, a coluna e o botão desaparecem.
 

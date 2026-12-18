@@ -1757,7 +1757,7 @@ then snaps to that step, rounding up or down to the nearer value. With 1 kHz,
 10,489,751.600 kHz becomes 10,489,752.000 kHz. **Off** hides the display, and a
 click tunes to the whole hertz as before. The default is "On, 1 Hz steps".
 
-Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Date and time**, **Order of the left column** and **Order of the right column**.
+Under the heading **Control column** come **Arrangement**, **Meters**, **Level meters** and **Level meter inertia**. Section 4.2 explains what Meters, Level meters and the inertia do. After them come **Full screen**, **Panel row 2**, **Order of the left column** and **Order of the right column**.
 
 **Full screen** fills the whole screen, without a title bar. With the check box
 **StyXmtr starts in full screen** set, StyXmtr starts that way. The **F11** key
@@ -1792,7 +1792,7 @@ Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or
 opens it again, so you hide what you do not need right now. StyXmtr remembers
 which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
-**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in Layout 1 also Panel row 1 and Panel row 2, and then Clock, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
+**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in Layout 1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
 
 Within one column each group stands only once. If you choose a group that already stands in another place of the same column, the two swap places. The same group may stand on the left and on the right at once, VFO on both sides for example. Both then show the same thing, and a click on the heading folds the group on both sides. The memory receivers exist only once: choose them in one column and they leave the other.
 
@@ -1800,7 +1800,7 @@ By default the right column holds 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Aud
 
 **Meters RX** shows only AF, Level, S and S/N, **Meters TX** only ALC, MIC, PO and PTT. Both are always there, even when the meters otherwise switch between receive and transmit. **Meters status** shows Beacon, FPGA and RF. This way you can put the transmit meters in the left column and the receive meters in the right one, for example.
 
-**Clock** shows date and time to the minute, for example "2026-12-13  21:47  UTC". Under **Date and time** you choose **UTC** or **Local time**. Local time also shows the offset to UTC, for example "12/13/2026  22:47  UTC+1", so the wrong time never ends up in your log. **Callsign** shows your callsign in the same font and size as the time: the one entered under TRX control, otherwise the one of your registration. With *Groups* both get a heading to fold them away like the others.
+**Clock UTC** shows date and time in UTC to the minute, for example "2026-12-13  21:47  UTC", so the wrong time never ends up in your log. **Clock Local** shows the local time of your computer and adds the offset to UTC, for example "12/13/2026  22:47  UTC+1". You can place one of the two clocks or both, one above the other if you like. **Callsign** shows your callsign in the same font and size as the time: the one entered under TRX control, otherwise the one of your registration. With *Groups* all three get a heading to fold them away like the others.
 
 You fold the left column in with the **<** button at the left above the band scope and out again with **>**. If nothing stands in the left column, the column and the button disappear.
 

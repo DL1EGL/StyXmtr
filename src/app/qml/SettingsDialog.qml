@@ -52,7 +52,8 @@ ApplicationWindow {
         bandMode: "Band/Mode", receive: qsTr("Empfang"),
         vfo: "VFO", audio: "Audio", transmit: "Transmit",
         panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
-        clock: "Clock", callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
+        clockLocal: "Clock Local", clockUtc: "Clock UTC",
+        callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
     })
     // The two support pages (page Registrierung), fixed here so that no other page can open.
     readonly property var supportUrls: ({
@@ -776,27 +777,8 @@ ApplicationWindow {
                         onToggled: Theme.setPanelRow2Exclusive(checked)
                     }
                 }
-                // Date and time for the group "Clock" (requested by the author, 13 Dec
-                // 2026): UTC or local time, for both layouts. Since 17 Dec 2026 the clock
-                // is a choice of the places below, without its own tick.
-                HintRow {
-                    objectName: "clockRow"
-                    hint: qsTr("Für die Gruppe „Clock“ (minutengenau). UTC für das Logbuch, Ortszeit mit UTC-Abstand (z. B. UTC+1).")
-                    Label { text: qsTr("Datum und Uhrzeit"); color: Theme.dim }
-                    ComboBox {
-                        objectName: "clockZoneBox"
-                        enabled: !Theme.layoutLocked
-                        implicitWidth: 200 // as wide as the other boxes of the page
-                        textRole: "text"
-                        valueRole: "value"
-                        model: [
-                            { text: "UTC", value: "utc" },
-                            { text: qsTr("Lokale Zeit"), value: "local" }
-                        ]
-                        currentIndex: dialog.indexIn(model, Theme.store.clockZone)
-                        onActivated: index => Theme.store.clockZone = model[index].value
-                    }
-                }
+                // "Datum und Uhrzeit" (UTC or local time for the one group "Clock") is
+                // gone since 18 Dec 2026: the places offer "Clock Local" and "Clock UTC".
                 // The seven places of the left and the right column, for Klassisch and
                 // Gruppen alike, each layout its own (requested by the author, 12 and 17
                 // Dec 2026). The positions stand fixed on the left, each with a box of

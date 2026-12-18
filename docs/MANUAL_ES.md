@@ -1805,7 +1805,7 @@ abajo al valor más cercano. Con 1 kHz, 10.489.751,600 kHz pasa a ser
 10.489.752,000 kHz. **Apagado** oculta la indicación y un clic sintoniza al
 hercio, como antes. De fábrica está en «Activado, pasos de 1 Hz».
 
-Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia. Después vienen **Pantalla completa**, **Fila de paneles 2**, **Fecha y hora**, **Orden de la columna izquierda** y **Orden de la columna derecha**.
+Bajo el título **Columna de mando** vienen **Disposición**, **Medidores**, **Medidores de nivel** e **Inercia de los medidores**. La sección 4.2 explica qué hacen Medidores, Medidores de nivel e Inercia. Después vienen **Pantalla completa**, **Fila de paneles 2**, **Orden de la columna izquierda** y **Orden de la columna derecha**.
 
 **Pantalla completa** ocupa toda la pantalla, sin barra de título. Con la
 casilla **StyXmtr arranca en pantalla completa** marcada, StyXmtr arranca así.
@@ -1841,7 +1841,7 @@ Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic
 en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita
 en ese momento. StyXmtr recuerda qué grupos están abiertos. En Layout 1 también la Fila de paneles 1 y la Fila de paneles 2 reciben su propio título y se pueden plegar.
 
-Con **Orden de la columna izquierda** y **Orden de la columna derecha** fija lo que aparece en las dos columnas junto a la cascada. Cada columna tiene siete posiciones, la 1 arriba. A la izquierda están fijos los números, y al lado de cada uno elige de una lista: Medidores, Medidores RX, Medidores TX, Medidores de estado, Band/Mode, Recepción, VFO, Audio, Transmit, en Layout 1 además Fila de paneles 1 y Fila de paneles 2, y luego Clock, Indicativo y Receptores Memory. Con **–** una posición queda libre, y los grupos de debajo suben.
+Con **Orden de la columna izquierda** y **Orden de la columna derecha** fija lo que aparece en las dos columnas junto a la cascada. Cada columna tiene siete posiciones, la 1 arriba. A la izquierda están fijos los números, y al lado de cada uno elige de una lista: Medidores, Medidores RX, Medidores TX, Medidores de estado, Band/Mode, Recepción, VFO, Audio, Transmit, en Layout 1 además Fila de paneles 1 y Fila de paneles 2, y luego Clock Local, Clock UTC, Indicativo y Receptores Memory. Con **–** una posición queda libre, y los grupos de debajo suben.
 
 En una columna cada grupo está solo una vez. Si elige un grupo que ya está en otra posición de la misma columna, los dos intercambian sus posiciones. El mismo grupo sí puede estar a la vez a la izquierda y a la derecha, por ejemplo VFO a ambos lados. Los dos muestran entonces lo mismo, y un clic en el encabezado pliega el grupo en ambos lados. Los receptores Memory existen solo una vez: si los elige en una columna, desaparecen de la otra.
 
@@ -1849,7 +1849,7 @@ De fábrica la columna derecha tiene 1 Medidores, 2 Band/Mode, 3 Recepción, 4 V
 
 **Medidores RX** muestra solo AF, Nivel, S y S/N, **Medidores TX** solo ALC, MIC, PO y PTT. Los dos están siempre, aunque los medidores conmuten por lo demás entre recepción y transmisión. **Medidores de estado** muestra Baliza, FPGA y RF. Así puede poner, por ejemplo, los medidores de transmisión en la columna izquierda y los de recepción en la derecha.
 
-**Clock** muestra la fecha y la hora al minuto, por ejemplo «2026-12-13  21:47  UTC». En **Fecha y hora** elige **UTC** o **Hora local**. La hora local indica también la diferencia con UTC, por ejemplo «13/12/2026  22:47  UTC+1». Así nunca acaba una hora equivocada en el libro de guardia. **Indicativo** muestra su indicativo con la misma letra y el mismo tamaño que la hora: el que puso en Control del TRX y, si no hay ninguno, el de su registro. Con *Grupos* los dos tienen, como los demás, un encabezado para plegarlos.
+**Clock UTC** muestra la fecha y la hora en UTC al minuto, por ejemplo «2026-12-13  21:47  UTC». Así nunca acaba una hora equivocada en el libro de guardia. **Clock Local** muestra la hora local de su ordenador e indica también la diferencia con UTC, por ejemplo «13/12/2026  22:47  UTC+1». Puede colocar uno de los dos relojes o los dos, también uno debajo del otro. **Indicativo** muestra su indicativo con la misma letra y el mismo tamaño que la hora: el que puso en Control del TRX y, si no hay ninguno, el de su registro. Con *Grupos* los tres tienen, como los demás, un encabezado para plegarlos.
 
 La columna izquierda se pliega con el botón **<** a la izquierda sobre el Bandscope y se despliega con **>**. Si en la columna izquierda no hay nada, desaparecen la columna y el botón.
 

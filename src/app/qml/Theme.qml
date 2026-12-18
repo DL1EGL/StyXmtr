@@ -89,6 +89,8 @@ QtObject {
         // Date and time as the group "Clock" (requested by the author, 13 Dec 2026):
         // "utc" or "local" for both layouts. The ticks are from before 17 Dec 2026,
         // when the clock was switched on here; only read for the default places.
+        // Since 18 Dec 2026 the groups "Clock Local" and "Clock UTC" replace the
+        // zone setting; clockZone is only read to turn a stored "clock" into one of them.
         property bool clockShown1: false
         property bool clockShown2: false
         property string clockZone: "utc"
@@ -118,7 +120,7 @@ QtObject {
     // both base forms; those of layoutKeysPerForm carry the base form (1 or 2) in
     // the store and none in a saved layout.
     readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep", "sidebarStyle",
-        "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia", "clockZone",
+        "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
         "memoryReceivers", "memoryRxLayout"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "hiddenModes", "clockShown"]
@@ -274,8 +276,13 @@ QtObject {
     function sidebarChoicesOf(lay) {
         const keys = ["instruments", "instrumentsRx", "instrumentsTx", "instrumentsStatus",
                       "bandMode", "receive", "vfo", "audio", "transmit"]
-        return keys.concat(lay === 2 ? [] : ["panelRow1", "panelRow2"]).concat(["clock", "callsign", "memoryRx"])
+        return keys.concat(lay === 2 ? [] : ["panelRow1", "panelRow2"])
+            .concat(["clockLocal", "clockUtc", "callsign", "memoryRx"])
     }
+    // Since 18 Dec 2026 two clocks instead of one with its own zone setting
+    // (requested by the author): a stored "clock" becomes the one that was set.
+    readonly property string oldClock: store.clockZone === "local" ? "clockLocal" : "clockUtc"
+    function renameOldClock(key) { return key === "clock" ? oldClock : key }
     readonly property var sidebarChoices: sidebarChoicesOf(layout)
     // The order of the right column before 17 Dec 2026, the clock only if it was on.
     function oldSidebarOrderOf(lay) {
@@ -290,7 +297,7 @@ QtObject {
             if (out.indexOf(key) < 0)
                 out.push(key)
         const clock = lay === 2 ? store.clockShown2 : store.clockShown1
-        return out.filter(key => key !== "clock" || clock)
+        return out.filter(key => key !== "clock" || clock).map(renameOldClock)
     }
     function sevenPlaces(list) {
         const out = list.slice(0, sidebarPlaceCount)
@@ -301,8 +308,10 @@ QtObject {
     // Unknown and repeated keys become empty places.
     function parsePlaces(text, choices) {
         const out = []
-        for (const key of text.split(",").slice(0, sidebarPlaceCount))
+        for (const stored of text.split(",").slice(0, sidebarPlaceCount)) {
+            const key = renameOldClock(stored)
             out.push(choices.indexOf(key) >= 0 && out.indexOf(key) < 0 ? key : "")
+        }
         return sevenPlaces(out)
     }
     // Both columns of a layout, {left, right}, seven keys each ("" = empty place).
@@ -363,7 +372,8 @@ QtObject {
         if (!stored)
             return ["instruments", "vfo", "receive", "transmit"]
         const choices = userChoicesOf(lay)
-        const out = stored.split(",").slice(0, userColumnCount).map(key => choices.indexOf(key) >= 0 ? key : "")
+        const out = stored.split(",").slice(0, userColumnCount).map(renameOldClock)
+            .map(key => choices.indexOf(key) >= 0 ? key : "")
         while (out.length < userColumnCount)
             out.push("")
         return out

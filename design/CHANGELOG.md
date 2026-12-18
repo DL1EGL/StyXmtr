@@ -27,6 +27,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die S9-Linie im Spektrum des großen Bandscopes lässt sich greifen (4 px darüber und darunter, wie der Teiler 8 px). Darüber senkrechter Doppelpfeil und ein Hinweis im Zeiger-Tooltip. Ziehen spreizt die Skala: Der untere Rand bleibt, Ref.-Pegel und Umfang folgen so, dass S9 unter dem Zeiger liegt. Mit Umschalt wandert nur der Ref.-Pegel. Doppelklick auf die Linie: 0 dB und 60 dB. Ein Druck auf die Linie stimmt nicht ab. Während des Ziehens zeigt der Tooltip Ref.-Pegel und Umfang, Max Hold beginnt erst nach dem Loslassen neu. Der Regler „Umfang“ geht jetzt in 1-dB-Schritten statt 5. Keine neuen Tokens; vorhandener ToolTip und Cursor. DESIGN.md 6.3 und Pegelskala; Handbuch in sechs Sprachen.
 - **Warum**: Wunsch des Nutzers: die Anzeige über die S9-Linie vertikal spreizen statt nur über die beiden Regler. Rauschboden fest, Umschalt zum Verschieben und Doppelklick zum Zurücksetzen hat er so freigegeben.
 
+## 18.12.2026: Clock Local und Clock UTC statt Clock
+
+- **Was**: Die Gruppe „Clock“ ist zweigeteilt: „Clock Local“ zeigt immer die Ortszeit, „Clock UTC“ immer UTC. Beide stehen in den Listen „Reihenfolge linke Spalte“ und „Reihenfolge rechte Spalte“ und im User-Btn, auch gleichzeitig. Die Zeile „Datum und Uhrzeit“ unter Darstellung entfällt. Ein gespeichertes „clock“ wird zur Uhr der damals gewählten Zone. DESIGN.md K11b und K11e, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers (#6): beide Zeiten auf einen Blick, ohne Umweg über die Einstellung.
+
 ## 18.12.2026: Wasserfall von Detail, Fine-Tuning und Memory-Receivern gemittelt
 
 - **Was**: Die Wasserfälle dieser drei Ansichten mitteln jede Zeile als Leistungsmittel über die letzten 4 Bilder (`Trace.rowAverages`). Die Streuung des Rauschens sinkt von etwa 5 auf gut 2 dB, wie beim großen Bandscope (8 FFTs gemittelt). Kurve, Farben, Levels und Detail-Daten bleiben unverändert, der Baken-Wasserfall auch. DESIGN.md 5.7, Handbuch in sechs Sprachen.

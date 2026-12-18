@@ -1797,7 +1797,7 @@ o per difetto al valore più vicino. Con 1 kHz, 10.489.751,600 kHz diventa
 10.489.752,000 kHz. **Spento** nasconde l'indicazione e un clic sintonizza
 all'hertz, come prima. Di fabbrica: «Attivo, passi di 1 Hz».
 
-Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia. Poi vengono **Schermo intero**, **Fila di pannelli 2**, **Data e ora**, **Ordine della colonna sinistra** e **Ordine della colonna destra**.
+Sotto il titolo **Colonna dei comandi** seguono **Disposizione**, **Strumenti**, **Indicatori di livello** e **Inerzia degli indicatori**. La sezione 4.2 spiega cosa fanno Strumenti, Indicatori di livello e Inerzia. Poi vengono **Schermo intero**, **Fila di pannelli 2**, **Ordine della colonna sinistra** e **Ordine della colonna destra**.
 
 **Schermo intero** occupa tutto lo schermo, senza barra del titolo. Con la
 casella **StyXmtr si avvia a schermo intero** spuntata, StyXmtr parte così. Il
@@ -1835,7 +1835,7 @@ Auto-RIT), Audio (da AF-Set 1 a Mic Mute) e Transmit (da VOX a PTT). Un clic sul
 titolo chiude il gruppo o lo riapre, così nascondete ciò che al momento non vi
 serve. StyXmtr ricorda quali gruppi sono aperti. Nel Layout 1 anche la Fila di pannelli 1 e la Fila di pannelli 2 ricevono ciascuna un titolo e si possono chiudere.
 
-Con **Ordine della colonna sinistra** e **Ordine della colonna destra** stabilite che cosa sta nelle due colonne accanto alla cascata. Ogni colonna ha sette posti, l'1 in alto. A sinistra stanno fissi i numeri, e accanto a ciascuno scegliete da un elenco: Strumenti, Strumenti RX, Strumenti TX, Strumenti di stato, Band/Mode, Ricezione, VFO, Audio, Transmit, in Layout 1 anche Fila di pannelli 1 e Fila di pannelli 2, e poi Clock, Nominativo e Ricevitori Memory. Con **–** un posto resta libero, e i gruppi sotto salgono.
+Con **Ordine della colonna sinistra** e **Ordine della colonna destra** stabilite che cosa sta nelle due colonne accanto alla cascata. Ogni colonna ha sette posti, l'1 in alto. A sinistra stanno fissi i numeri, e accanto a ciascuno scegliete da un elenco: Strumenti, Strumenti RX, Strumenti TX, Strumenti di stato, Band/Mode, Ricezione, VFO, Audio, Transmit, in Layout 1 anche Fila di pannelli 1 e Fila di pannelli 2, e poi Clock Local, Clock UTC, Nominativo e Ricevitori Memory. Con **–** un posto resta libero, e i gruppi sotto salgono.
 
 In una colonna ogni gruppo sta una sola volta. Se scegliete un gruppo che sta già in un altro posto della stessa colonna, i due si scambiano il posto. Lo stesso gruppo può invece stare insieme a sinistra e a destra, per esempio VFO da entrambi i lati. Entrambi mostrano allora la stessa cosa, e un clic sull'intestazione chiude il gruppo da entrambi i lati. I ricevitori Memory esistono una sola volta: se li scegliete in una colonna, lasciano l'altra.
 
@@ -1843,7 +1843,7 @@ Di fabbrica la colonna destra contiene 1 Strumenti, 2 Band/Mode, 3 Ricezione, 4 
 
 **Strumenti RX** mostra solo AF, Livello, S e S/N, **Strumenti TX** solo ALC, MIC, PO e PTT. Entrambi restano sempre visibili, anche se gli strumenti altrimenti commutano tra ricezione e trasmissione. **Strumenti di stato** mostra Faro, FPGA e RF. Così potete mettere per esempio gli strumenti di trasmissione nella colonna sinistra e quelli di ricezione nella destra.
 
-**Clock** mostra data e ora al minuto, per esempio «2026-12-13  21:47  UTC». In **Data e ora** scegliete **UTC** o **Ora locale**. L'ora locale indica anche la differenza da UTC, per esempio «13/12/2026  22:47  UTC+1». Così nel log non finisce mai un'ora sbagliata. **Nominativo** mostra il vostro nominativo con lo stesso carattere e la stessa grandezza dell'ora: quello inserito in Controllo TRX, altrimenti quello della registrazione. Con *Gruppi* entrambi hanno come gli altri un'intestazione per chiuderli.
+**Clock UTC** mostra data e ora in UTC al minuto, per esempio «2026-12-13  21:47  UTC». Così nel log non finisce mai un'ora sbagliata. **Clock Local** mostra l'ora locale del computer e indica anche la differenza da UTC, per esempio «13/12/2026  22:47  UTC+1». Potete mettere uno dei due orologi o entrambi, anche uno sotto l'altro. **Nominativo** mostra il vostro nominativo con lo stesso carattere e la stessa grandezza dell'ora: quello inserito in Controllo TRX, altrimenti quello della registrazione. Con *Gruppi* tutti e tre hanno come gli altri un'intestazione per chiuderli.
 
 La colonna sinistra si chiude con il tasto **<** a sinistra sopra il Bandscope e si riapre con **>**. Se nella colonna sinistra non c'è nulla, colonna e tasto spariscono.
 

@@ -1804,7 +1804,7 @@ auf oder ab. Bei 1 kHz wird aus 10.489.751,600 kHz also 10.489.752,000 kHz.
 Mit **Aus** verschwindet die Anzeige, ein Klick stimmt dann wie bisher aufs
 Hertz genau ab. Ab Werk steht hier „Ein, 1 Hz genau“.
 
-Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Datum und Uhrzeit**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
+Unter der Überschrift **Bedienspalte** folgen **Aufteilung**, **Instrumente**, **Pegelanzeigen** und **Trägheit der Pegelanzeigen**. Was Instrumente, Pegelanzeigen und Trägheit bewirken, steht in Abschnitt 4.2. Danach kommen **Vollbild**, **Panel-Reihe 2**, **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte**.
 
 **Vollbild** füllt den ganzen Bildschirm, ohne Titelleiste. Mit dem Haken
 **StyXmtr startet mit Vollbild** beginnt StyXmtr gleich so. Die Taste **F11**
@@ -1842,7 +1842,7 @@ auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus,
 was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind.
 In Layout 1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
 
-Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, in Layout 1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
+Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, in Layout 1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock Local, Clock UTC, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
 
 In einer Spalte steht jede Gruppe nur einmal. Wählen Sie eine Gruppe, die in derselben Spalte schon auf einem anderen Platz steht, tauschen die beiden ihre Plätze. Links und rechts darf dieselbe Gruppe aber gleichzeitig stehen, etwa VFO auf beiden Seiten. Beide zeigen dann dasselbe, und ein Klick auf die Überschrift klappt die Gruppe auf beiden Seiten zu. Die Memory-Receiver gibt es nur einmal: Wählen Sie sie in einer Spalte, verschwinden sie aus der anderen.
 
@@ -1850,7 +1850,7 @@ Ab Werk stehen rechts 1 Instrumente, 2 Band/Mode, 3 Empfang, 4 VFO, 5 Audio, 6 T
 
 **Instrumente RX** zeigt nur AF, Pegel, S und S/N, **Instrumente TX** nur ALC, MIC, PO und PTT. Beide stehen immer da, auch wenn die Instrumente sonst zwischen Empfang und Senden umschalten. **Instrumente Status** zeigt Bake, FPGA und RF. So können Sie zum Beispiel die Sendeinstrumente in die linke Spalte stellen und die Empfangsinstrumente in die rechte.
 
-**Clock** zeigt Datum und Uhrzeit auf die Minute genau, etwa „2026-12-13  21:47  UTC“. Unter **Datum und Uhrzeit** wählen Sie **UTC** oder **Lokale Zeit**. Die lokale Zeit nennt den Abstand zu UTC mit, zum Beispiel „13.12.2026  22:47  UTC+1“. So landet im Log keine falsche Zeit. **Rufzeichen** zeigt Ihr Rufzeichen in derselben Schrift und Größe wie die Uhrzeit, und zwar das unter TRX-Steuerung eingetragene, sonst das der Registrierung. Bei *Gruppen* haben beide wie die anderen eine Überschrift zum Zuklappen.
+**Clock UTC** zeigt Datum und Uhrzeit in UTC auf die Minute genau, etwa „2026-12-13  21:47  UTC“. So landet im Log keine falsche Zeit. **Clock Local** zeigt die Ortszeit Ihres Rechners und nennt den Abstand zu UTC mit, zum Beispiel „13.12.2026  22:47  UTC+1“. Sie können eine der beiden Uhren aufstellen oder beide, auch untereinander. **Rufzeichen** zeigt Ihr Rufzeichen in derselben Schrift und Größe wie die Uhrzeit, und zwar das unter TRX-Steuerung eingetragene, sonst das der Registrierung. Bei *Gruppen* haben alle drei wie die anderen eine Überschrift zum Zuklappen.
 
 Die linke Spalte klappen Sie mit der Taste **<** links über dem Bandscope ein und mit **>** wieder aus. Steht in der linken Spalte nichts, verschwinden Spalte und Taste ganz.
 

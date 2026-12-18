@@ -1865,7 +1865,7 @@ le haut ou vers le bas. Avec 1 kHz, 10 489 751,600 kHz devient
 10 489 752,000 kHz. **Arrêt** masque l'affichage, et un clic accorde au hertz
 près, comme avant. Par défaut : « Activé, pas de 1 Hz ».
 
-Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Date et heure**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
+Sous le titre **Colonne de commande** viennent **Disposition**, **Instruments**, **Indicateurs de niveau** et **Inertie des indicateurs**. La section 4.2 explique l'effet d'Instruments, des indicateurs de niveau et de l'inertie. Ensuite viennent **Plein écran**, **Rangée de panneaux 2**, **Ordre de la colonne gauche** et **Ordre de la colonne droite**.
 
 **Plein écran** occupe tout l'écran, sans barre de titre. Si la case
 **StyXmtr démarre en plein écran** est cochée, StyXmtr démarre ainsi. La touche
@@ -1904,7 +1904,7 @@ PTT). Un clic sur le titre replie le groupe ou le rouvre ; vous masquez ainsi ce
 dont vous n'avez pas besoin pour l'instant. StyXmtr retient quels groupes sont
 ouverts. Dans Layout 1, la Rangée de panneaux 1 et la Rangée de panneaux 2 reçoivent aussi chacune un titre et se replient.
 
-Avec **Ordre de la colonne gauche** et **Ordre de la colonne droite**, vous fixez ce qui figure dans les deux colonnes à côté de la cascade. Chaque colonne a sept places, la 1 en haut. Les numéros sont fixes à gauche, et à côté de chacun vous choisissez dans une liste : Instruments, Instruments RX, Instruments TX, Instruments d'état, Band/Mode, Réception, VFO, Audio, Transmit, en Layout 1 aussi Rangée de panneaux 1 et Rangée de panneaux 2, puis Clock, Indicatif et Récepteurs Memory. Avec **–**, une place reste vide et les groupes du dessous remontent.
+Avec **Ordre de la colonne gauche** et **Ordre de la colonne droite**, vous fixez ce qui figure dans les deux colonnes à côté de la cascade. Chaque colonne a sept places, la 1 en haut. Les numéros sont fixes à gauche, et à côté de chacun vous choisissez dans une liste : Instruments, Instruments RX, Instruments TX, Instruments d'état, Band/Mode, Réception, VFO, Audio, Transmit, en Layout 1 aussi Rangée de panneaux 1 et Rangée de panneaux 2, puis Clock Local, Clock UTC, Indicatif et Récepteurs Memory. Avec **–**, une place reste vide et les groupes du dessous remontent.
 
 Dans une colonne, chaque groupe ne figure qu'une fois. Si vous choisissez un groupe qui se trouve déjà à une autre place de la même colonne, les deux échangent leurs places. Le même groupe peut en revanche figurer à la fois à gauche et à droite, par exemple VFO des deux côtés. Les deux montrent alors la même chose, et un clic sur le titre replie le groupe des deux côtés. Les récepteurs Memory n'existent qu'une fois : si vous les choisissez dans une colonne, ils quittent l'autre.
 
@@ -1912,7 +1912,7 @@ D'usine, la colonne droite contient 1 Instruments, 2 Band/Mode, 3 Réception, 4 
 
 **Instruments RX** n'affiche que AF, Niveau, S et S/N, **Instruments TX** que ALC, MIC, PO et PTT. Les deux restent toujours affichés, même si les instruments basculent sinon entre réception et émission. **Instruments d'état** affiche Balise, FPGA et RF. Vous pouvez ainsi mettre par exemple les instruments d'émission dans la colonne gauche et ceux de réception dans la droite.
 
-**Clock** affiche la date et l'heure à la minute près, par exemple « 2026-12-13  21:47  UTC ». Sous **Date et heure**, vous choisissez **UTC** ou **Heure locale**. L'heure locale indique aussi l'écart à UTC, par exemple « 13/12/2026  22:47  UTC+1 ». Ainsi, aucune heure fausse n'arrive dans le carnet de trafic. **Indicatif** affiche votre indicatif dans la même police et la même taille que l'heure : celui saisi sous Contrôle TRX, sinon celui de votre enregistrement. Avec *Groupes*, les deux ont comme les autres un titre pour les replier.
+**Clock UTC** affiche la date et l'heure en UTC à la minute près, par exemple « 2026-12-13  21:47  UTC ». Ainsi, aucune heure fausse n'arrive dans le carnet de trafic. **Clock Local** affiche l'heure locale de votre ordinateur et indique aussi l'écart à UTC, par exemple « 13/12/2026  22:47  UTC+1 ». Vous pouvez placer l'une des deux horloges ou les deux, aussi l'une sous l'autre. **Indicatif** affiche votre indicatif dans la même police et la même taille que l'heure : celui saisi sous Contrôle TRX, sinon celui de votre enregistrement. Avec *Groupes*, les trois ont comme les autres un titre pour les replier.
 
 Vous repliez la colonne gauche avec le bouton **<** à gauche au-dessus du Bandscope et la dépliez avec **>**. Si rien ne figure dans la colonne gauche, la colonne et le bouton disparaissent.
 
