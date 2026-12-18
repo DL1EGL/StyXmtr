@@ -135,7 +135,8 @@ const std::vector<std::string> kNrModes = {"off", "omlsa"};
 
 const std::map<std::string, int> kScopeSpeeds = {{"fast", 4}, {"mid", 8}, {"slow", 16}};
 // "vfine" for the center mode with a small span: at 768 kS/s 11.7 Hz per
-// point, on the Pi 5 with Pluto the DSP thread uses 27 % of a core (fine 18 %). 131072 points
+// point, on the Pi 5 with Pluto the DSP thread used 27 % of a core (fine 18 %), measured
+// before the hop grew to a quarter of the FFT (applyClock, 18 Dec 2026). 131072 points
 // cost 61 % and caused losses, so they are not offered.
 const std::map<std::string, int> kScopeResolutions = {
     {"coarse", 8192}, {"mid", 16384}, {"fine", 32768}, {"vfine", 65536}};
@@ -1757,7 +1758,12 @@ void PlutoRig::applyClock() {
     }
     const int nfft = kScopeResolutions.at(scope_.moving ? std::string("coarse") : scope_.resolution);
     const int blocks = kScopeSpeeds.at(scope_.speed) * kScopeBaseNfft;
-    const int hop = std::min(nfft, kScopeBaseNfft);
+    // A quarter of the FFT, at least the base: 75 % overlap is enough for the
+    // Blackman-Harris window. Measured 18 Dec 2026 (768 kS/s, slow): vfine with
+    // hop 8192 (87.5 %) 9.3 % of a core, with 16384 5.1 %, the picture just as
+    // calm (frame-to-frame change 3.05 against 3.09 levels); with 32768 a third
+    // more restless. Coarse, mid and fine keep hop 8192.
+    const int hop = std::min(nfft, std::max(kScopeBaseNfft, nfft / 4));
     spectrum_->setNfft(nfft);
     spectrum_->setHop(hop);
     spectrum_->setAverages(std::max(1, static_cast<int>(pyRoundInt(double(blocks) / hop))));
