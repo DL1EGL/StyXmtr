@@ -1352,28 +1352,19 @@ void TstApp::mainWindowMemoryRxWindows() {
         radio.setScope(QStringLiteral("scope_ref"), 0);
         QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_range")).toDouble(), 60.0, 3000);
     }
-    // Their height is a share of the window: all of the same height, taller in a
-    // taller window, never below minTraceHeight.
+    // A fixed height of 85 px (requested by the author, 18 Dec 2026), whatever the
+    // height of the window.
     {
-        const double minimum = column->property("minTraceHeight").toDouble();
         for (int i = 0; i < 8; ++i) {
             QTRY_VERIFY_WITH_TIMEOUT(trace(i)->isVisible() && trace(i)->height() > 0.0, 3000);
-        }
-        const double before = trace(0)->height();
-        QVERIFY(before >= minimum);
-        for (int i = 1; i < 8; ++i) {
-            QCOMPARE(trace(i)->height(), before);
+            QCOMPARE(trace(i)->height(), 85.0);
         }
         const int heightBefore = window->height();
         window->setHeight(heightBefore + 900);
-        QTRY_VERIFY_WITH_TIMEOUT(trace(0)->height() > before + 50.0, 3000);
-        QCOMPARE(trace(7)->height(), trace(0)->height());
-        // Tall enough: the receivers fit the page, which does not scroll for them.
-        QQuickItem* bar = findItem(window->contentItem(), QStringLiteral("verticalBar"));
-        const double bottom = column->mapToScene(QPointF(0, column->height())).y();
-        QVERIFY2(bottom <= bar->mapToScene(QPointF(0, bar->height())).y() + 1.0, qPrintable(QString::number(bottom)));
+        QTest::qWait(100);
+        QCOMPARE(trace(0)->height(), 85.0);
+        QCOMPARE(trace(7)->height(), 85.0);
         window->setHeight(heightBefore);
-        QTRY_COMPARE_WITH_TIMEOUT(trace(0)->height(), before, 3000);
     }
     // Emptied again for the next tests.
     for (int i = 0; i < 8; ++i) {

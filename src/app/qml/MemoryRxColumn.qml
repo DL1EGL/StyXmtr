@@ -45,25 +45,11 @@ ColumnLayout {
     // detail view: the noise floor at level 16 of 160, ref. level raises it.
     readonly property real scopeRef: 0
     readonly property real scopeRange: 60
-    // The height the column may take in the visible page, without the groups above
-    // and below it in the same column (Main.qml); 0 = not known.
-    property real areaHeight: 0
-    // Height of the small band scope of a receiver that is on: every receiver shown
-    // gets the same share of areaHeight, the band scope takes what its buttons and
-    // lines leave of it (requested by the author, 18 Dec 2026; before a fixed 90).
-    // At least minTraceHeight; then the column scrolls with the page.
-    readonly property real minTraceHeight: 40
-    readonly property real receiverChrome: (oneRow ? 0 : buttonProbe.implicitHeight + 4) // MR1 on top
-                                           + labelProbe.implicitHeight + 4 // frequency line
-                                           + 4 // below the band scope
-                                           + buttonProbe.implicitHeight // button row
-                                           + 4 + 2 + 1 + 6 // line between the receivers
-    readonly property real traceHeight: {
-        if (areaHeight <= 0)
-            return 90
-        const free = areaHeight - headerHeight - 6 - shownCount * receiverChrome
-        return Math.max(minTraceHeight, Math.floor(free / shownCount))
-    }
+    // Height of the small band scope of a receiver that is on: fixed 85 px, also in
+    // the area User-Btn (requested by the author, 18 Dec 2026; for a while before a
+    // share of the window's height, before that a fixed 90). The column scrolls with
+    // the page when the receivers do not fit.
+    readonly property real traceHeight: 85
     // Height of the header "Memory-Receiver", for placing the column (Main.qml).
     readonly property real headerHeight: receiversHeader.height
     // Per receiver {hz, mode, filter, filter_width, nr_mode, nr_level, on} or null.
@@ -280,14 +266,9 @@ ColumnLayout {
             }
         }
     }
-    // Only measure the height of a button (header, receiverChrome) and of a line.
+    // Only measure the height of a button (header).
     Button {
         id: buttonProbe
         visible: false
-    }
-    Label {
-        id: labelProbe
-        visible: false
-        text: "MR"
     }
 }
