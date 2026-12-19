@@ -2448,6 +2448,17 @@ void TstApp::mainWindowDetailClickTunes() {
         QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= 6000.0, 5000);
         // The data may already be there (fine tuning view): wait for the layout of the halves.
         QTRY_VERIFY_WITH_TIMEOUT(findItem(window->contentItem(), QStringLiteral("detailView"))->width() > 300, 3000);
+        // Waterfall rows: 4 frames averaged at decimation 1, 2 at 2, none at 4.
+        for (const auto& [name, key] : {std::pair{"detailIfTrace", "if_decimation"},
+                                        std::pair{"detailAudioTrace", "audio_decimation"}}) {
+            QQuickItem* t = findItem(window->contentItem(), QString::fromLatin1(name));
+            QVERIFY(t != nullptr);
+            QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QString::fromLatin1(key)), 3000);
+            const int d = radio.detailView().value(QString::fromLatin1(key)).toInt();
+            QVERIFY2(d == 1 || d == 2 || d == 4, key);
+            QTRY_COMPARE_WITH_TIMEOUT(t->property("rowAverages").toInt(), 4 / d, 3000);
+        }
+        QCOMPARE(ifTrace->property("rowAverages").toInt(), 4); // IF at 6 kHz: no decimation
         const double before = radio.frequencyHz();
         // Shown is the span of the span slider (at most what is delivered).
         QQuickItem* spanSlider = findItem(window->contentItem(), QStringLiteral("detailIfSpan"));
@@ -2583,6 +2594,11 @@ void TstApp::mainWindowFineTuneView() {
     QCOMPARE(qRound(view->height()), qRound(box->height()));
     // Spectrum and waterfall half and half, whatever the band scope's split.
     QCOMPARE(trace->property("split").toDouble(), 0.5);
+    // Waterfall rows averaged by the decimation of the delivered section, as in the
+    // detail view (the narrow section of the fine tuning view samples finer).
+    QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_decimation")), 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(trace->property("rowAverages").toInt(),
+                              4 / radio.detailView().value(QStringLiteral("if_decimation")).toInt(), 3000);
     // Fixed ref. level 0 and range 60 dB, not those of the detail view (range in
     // 144 of 160 levels, the noise floor at level 16).
     QCOMPARE(trace->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0);

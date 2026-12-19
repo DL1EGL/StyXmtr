@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: Wasserfall-Mittelung in Detail und Feinansicht folgt dem Teiler
+
+- **Was**: Detail und Fine-Tuning mitteln die Wasserfallzeilen nicht mehr fest über 4 Bilder, sondern nach dem Teiler der Feinabtastung: 4 Bilder bei Teiler 1, 2 bei Teiler 2, keine bei Teiler 4 (`Theme.rowAveragesFor`). Der Dienst meldet den Teiler je Hälfte als `if_decimation`/`audio_decimation`. Memory-Receiver bleiben bei 4. Keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.
+- **Warum**: Meldung des Nutzers: Der VFO-Wasserfall in Detail wirkte gröber. Ursache war die Mittelung vom 18.12.: Bei kleinem Span dauert ein Bild schon bis 0,34 s, vier davon verschmierten CW und Tastflanken über mehr als eine halbe Sekunde.
+
 ## 19.12.2026: Feinansicht abschaltbar
 
 - **Was**: Unter Einstellungen > Darstellung über „Hauptfenster“ die Zeile „Feinansicht“ mit dem Haken „Beim Abstimmen einblenden“, ab Werk gesetzt. Wie Sprache und Farbdesign nicht Teil eines Layouts und immer schaltbar (zuerst als Teil des Layouts gebaut, auf Wunsch des Nutzers gleich geändert). Vorhandene Komponenten (Label `dim`, CheckBox), keine neuen Tokens. DESIGN.md K11d, Handbuch 6.1 in sechs Sprachen.
