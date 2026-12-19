@@ -933,15 +933,30 @@ private Q_SLOTS:
         QCOMPARE(f.rig->get("beacon_downlink_hz").asDouble(), qo100::beaconMiddle().downlinkHz);
 
         // The loop locks behind the measurement, the gliding brings the
-        // offset into reception.
-        while (elapsed() < lockS + 5.0 && !call(*f.rig, "beacon_status").get("pll_locked").asBool()) {
-            QTest::qWait(100);
-        }
+        // offset into reception. Wait until both have settled, not a fixed
+        // time: on the Pi 5 the loop reported "locked" at times 0.5 s after
+        // the measurement while its offset still stood 2.2 Hz off (1 to 7 of 12
+        // runs, 19 Dec 2026).
+        const auto settled = [&](const Value& s) {
+            return s.get("pll_locked").asBool() && std::abs(s.get("pll_offset_hz").asDouble() - kLnbError) < 2.0 &&
+                   s.get("applied_offset_hz").isNumber() &&
+                   std::abs(s.get("applied_offset_hz").asDouble() - kLnbError) < 2.0;
+        };
         status = call(*f.rig, "beacon_status");
+        while (elapsed() < lockS + 8.0 && !settled(status)) {
+            QTest::qWait(100);
+            status = call(*f.rig, "beacon_status");
+        }
         QVERIFY2(status.get("pll_locked").asBool(), "Schleife rastet nicht ein");
-        QVERIFY(std::abs(status.get("pll_offset_hz").asDouble() - kLnbError) < 2.0);
+        QVERIFY2(std::abs(status.get("pll_offset_hz").asDouble() - kLnbError) < 2.0,
+                 qPrintable(QStringLiteral("PLL-Versatz %1 statt %2")
+                                .arg(status.get("pll_offset_hz").asDouble())
+                                .arg(kLnbError)));
         QVERIFY(!status.get("applied_offset_hz").isNull());
-        QVERIFY(std::abs(status.get("applied_offset_hz").asDouble() - kLnbError) < 2.0);
+        QVERIFY2(std::abs(status.get("applied_offset_hz").asDouble() - kLnbError) < 2.0,
+                 qPrintable(QStringLiteral("Angewandter Versatz %1 statt %2")
+                                .arg(status.get("applied_offset_hz").asDouble())
+                                .arg(kLnbError)));
 
         // S-meter at the beacon: the tone stands 20 dB above it.
         Value meter;
