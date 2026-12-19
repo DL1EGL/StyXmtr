@@ -206,7 +206,8 @@ transmit stream to the Pluto open, in receive it is just silent. About a
 twelfth of the raw data goes over WLAN, because the Pi only sends the finished
 result. When you transmit, your microphone comes along in the other
 direction. Even then the Pi is at most one fifth busy, and the WLAN uses less
-than one percent of its link rate. If the WLAN gets weaker in the closed case,
+than one percent of its link rate. If the WLAN gets weaker, for example
+because the Pi sits in a closed housing at the dish or far from the router,
 there is plenty of headroom.
 
 ### 2.4 New version
@@ -1365,7 +1366,7 @@ frequency you had before.
 There are a few limits. IQ Play needs the Pluto connected, because it sets the
 pace, and the recording must have the same sample rate. While playing back,
 StyXmtr doesn't transmit and doesn't record anything new. If the rig runs on
-another computer on the network, such as the Pi in the case, there is no I/Q
+another computer on the network, such as the Pi at the dish, there is no I/Q
 row. StyXmtr also plays other WAV files with I and Q if the centre frequency is
 in the file name, for example `10489.550MHz` or `10489550kHz`.
 

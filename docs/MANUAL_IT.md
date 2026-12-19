@@ -215,8 +215,9 @@ flusso di trasmissione verso il Pluto, in ricezione è solo silenzioso. Nella
 WLAN passa circa un dodicesimo dei dati grezzi, perché il Pi invia solo il
 risultato finito. In trasmissione si aggiunge il Suo microfono nella direzione
 opposta. Anche così il Pi è occupato al massimo per un quinto, e la WLAN usa
-meno dell'uno per cento della sua velocità di collegamento. Se nella valigia
-chiusa la WLAN si indebolisce, il margine resta ampio.
+meno dell'uno per cento della sua velocità di collegamento. Se la WLAN si
+indebolisce, per esempio perché il Pi sta in un contenitore chiuso vicino alla
+parabola o lontano dal router, il margine resta ampio.
 
 ### 2.4 Nuova versione
 
@@ -1393,7 +1394,7 @@ clic, StyXmtr torna al Pluto, sulla frequenza di prima.
 Ci sono alcuni limiti. IQ Play ha bisogno del Pluto collegato, perché dà il
 ritmo, e la registrazione deve avere la stessa frequenza di campionamento.
 Durante la riproduzione StyXmtr non trasmette e non registra nulla di nuovo. Se
-il rig gira su un altro computer in rete, come il Pi nella valigia, la riga I/Q
+il rig gira su un altro computer in rete, come il Pi vicino alla parabola, la riga I/Q
 non c'è. StyXmtr riproduce anche altri file WAV con I e Q se la frequenza
 centrale è nel nome, per esempio `10489.550MHz` o `10489550kHz`.
 

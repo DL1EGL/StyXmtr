@@ -212,7 +212,8 @@ Por WLAN pasa más o menos una doceava parte de los datos en bruto, porque la
 Pi solo envía el resultado terminado. Al transmitir se añade su micrófono en
 sentido contrario. Aun así la Pi trabaja como mucho a una quinta parte, y el
 WLAN usa menos del uno por ciento de su velocidad de enlace. Si el WLAN se
-debilita con la maleta cerrada, queda margen de sobra.
+debilita, por ejemplo porque la Pi está en una caja cerrada junto a la antena
+o lejos del router, queda margen de sobra.
 
 ### 2.4 Versión nueva
 
@@ -1396,7 +1397,7 @@ la frecuencia de antes.
 Hay algunos límites. IQ Play necesita el Pluto conectado, porque marca el
 ritmo, y la grabación debe tener la misma frecuencia de muestreo. Durante la
 reproducción StyXmtr no transmite ni graba nada nuevo. Si el rig funciona en
-otro ordenador de la red, como el Pi de la maleta, no hay fila I/Q. StyXmtr
+otro ordenador de la red, como la Pi junto a la antena, no hay fila I/Q. StyXmtr
 también reproduce otros archivos WAV con I y Q si la frecuencia central está en
 el nombre, por ejemplo `10489.550MHz` o `10489550kHz`.
 

@@ -210,8 +210,9 @@ Pluto immer offen, im Empfang ist er nur still. Übers WLAN geht etwa ein
 Zwölftel der Rohdaten, denn der Pi schickt nur das fertige Ergebnis. Beim
 Senden kommt Ihr Mikrofon in der Gegenrichtung dazu. Selbst dann ist der Pi
 höchstens zu einem Fünftel ausgelastet, und das WLAN nutzt weniger als ein
-Prozent seiner Verbindungsrate. Wird das WLAN im geschlossenen Koffer
-schwächer, bleibt also reichlich Luft.
+Prozent seiner Verbindungsrate. Wird das WLAN schwächer, etwa weil der Pi in einem
+geschlossenen Gehäuse an der Schüssel sitzt oder weit vom Router entfernt
+steht, bleibt also reichlich Luft.
 
 ### 2.4 Neue Version
 
@@ -1401,7 +1402,7 @@ auf die Frequenz von vorher.
 Ein paar Grenzen gibt es. IQ Play braucht den angeschlossenen Pluto, denn er
 gibt den Takt vor, und die Aufnahme muss dieselbe Abtastrate haben. Während
 der Wiedergabe sendet StyXmtr nicht und nimmt auch nichts Neues auf. Läuft das
-Rig an einem anderen Rechner im Netz, etwa am Pi im Koffer, gibt es die Zeile
+Rig an einem anderen Rechner im Netz, etwa am Pi an der Schüssel, gibt es die Zeile
 I/Q nicht. Fremde WAV-Dateien mit I und Q spielt StyXmtr ebenfalls, wenn die
 Mittenfrequenz im Dateinamen steht, etwa `10489.550MHz` oder `10489550kHz`.
 

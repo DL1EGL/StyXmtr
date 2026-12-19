@@ -218,7 +218,8 @@ flux d'émission vers le Pluto, en réception il est simplement muet. Par le
 WLAN passe environ un douzième des données brutes, car le Pi n'envoie que le
 résultat fini. À l'émission, votre micro s'ajoute dans l'autre sens. Même
 alors, le Pi est occupé au plus à un cinquième, et le WLAN utilise moins d'un
-pour cent de son débit de liaison. Si le WLAN faiblit dans la valise fermée,
+pour cent de son débit de liaison. Si le WLAN faiblit, par exemple parce que
+le Pi se trouve dans un boîtier fermé près de la parabole ou loin du routeur,
 la marge reste largement suffisante.
 
 ### 2.4 Nouvelle version
@@ -1437,8 +1438,8 @@ Pluto, sur la fréquence d'avant.
 Il y a quelques limites. IQ Play a besoin du Pluto branché, car c'est lui qui
 donne la cadence, et l'enregistrement doit avoir le même débit
 d'échantillonnage. Pendant la lecture, StyXmtr n'émet pas et n'enregistre rien
-de nouveau. Si le rig tourne sur un autre ordinateur du réseau, comme le Pi de
-la valise, il n'y a pas de ligne I/Q. StyXmtr lit aussi d'autres fichiers WAV
+de nouveau. Si le rig tourne sur un autre ordinateur du réseau, comme le Pi près
+de la parabole, il n'y a pas de ligne I/Q. StyXmtr lit aussi d'autres fichiers WAV
 avec I et Q si la fréquence centrale figure dans le nom, par exemple
 `10489.550MHz` ou `10489550kHz`.
 
