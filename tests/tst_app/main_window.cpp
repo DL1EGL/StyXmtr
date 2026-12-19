@@ -803,10 +803,11 @@ void TstApp::mainWindowUserArea() {
         QTRY_VERIFY(group(i) != nullptr);
         QCOMPARE(group(i)->objectName(), QStringLiteral("sidebarGroup_") + defaults[i]);
     }
-    // Five of equal width side by side, left to right.
+    // Five of equal width side by side, left to right. The two new columns get
+    // their share a little later (on the Pi 5 measurably).
     QTRY_VERIFY(column(0)->width() > 50.0);
     for (int i = 1; i < 5; ++i) {
-        QVERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
+        QTRY_VERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
         QVERIFY(column(i)->mapToScene(QPointF(0, 0)).x() > column(i - 1)->mapToScene(QPointF(0, 0)).x());
     }
     const auto put = [&](int i, const char* key) {
