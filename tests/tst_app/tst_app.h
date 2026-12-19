@@ -465,6 +465,7 @@ private Q_SLOTS:
     void txSamplesAreCounted();
     void settingsMoveIntoTheFile();
     void foldersGetCapitals();
+    void settingsBackupAtStart();
     void keyMessagesAreTranslated();
     void diagnosticsHideSecretsAndKeepTheEnd();
     void diagnosticsNameTheMachineAndTheLoad();

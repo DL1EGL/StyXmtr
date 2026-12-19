@@ -4,6 +4,8 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QSettings>
 
 #include <string>
@@ -90,6 +92,39 @@ void capitalizeFolders(const QString& folder) {
     }
 }
 
+SettingsBackup backupSettingsFile(const QString& file) {
+    if (!QFileInfo(file).isFile() || QFileInfo(file).size() == 0) {
+        return SettingsBackup::Nothing;
+    }
+    const QString backup = file + QStringLiteral(".bak");
+    const qsizetype now = QSettings(file, QSettings::IniFormat).allKeys().size();
+    const qsizetype before =
+        QFileInfo::exists(backup) ? QSettings(backup, QSettings::IniFormat).allKeys().size() : 0;
+    if (now == 0) {
+        return SettingsBackup::Nothing;
+    }
+    if (2 * now < before) {
+        log::warning("styxmtr.settings", "StyXmtr.ini hat nur " + std::to_string(now) +
+                                             " Einträge, die Sicherung StyXmtr.ini.bak " + std::to_string(before) +
+                                             ": die Sicherung bleibt, wie sie ist");
+        return SettingsBackup::KeptOlder;
+    }
+    // Copy first, then replace: a failed copy leaves the old backup.
+    const QString fresh = backup + QStringLiteral(".neu");
+    QFile::remove(fresh);
+    if (!QFile::copy(file, fresh)) {
+        log::warning("styxmtr.settings", "StyXmtr.ini ließ sich nicht sichern");
+        return SettingsBackup::Nothing;
+    }
+    QFile::remove(backup);
+    if (!QFile::rename(fresh, backup)) {
+        log::warning("styxmtr.settings", "StyXmtr.ini.bak ließ sich nicht ersetzen");
+        return SettingsBackup::Nothing;
+    }
+    log::info("styxmtr.settings", "Einstellungen gesichert: " + std::to_string(now) + " Einträge in StyXmtr.ini.bak");
+    return SettingsBackup::Written;
+}
+
 void useSettingsFile() {
     QCoreApplication::setOrganizationName(kName);
     QCoreApplication::setApplicationName(kName);
@@ -101,6 +136,7 @@ void useSettingsFile() {
         applyNewInstallDefaults(file);
         log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms, Abtastrate 0,768 MS/s und Layout 2 vorgegeben");
     }
+    backupSettingsFile(file.fileName());
 }
 
 } // namespace styxmtr::app

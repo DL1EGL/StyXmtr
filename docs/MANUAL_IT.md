@@ -301,7 +301,7 @@ StyXmtr salva le Sue impostazioni in un file nella Sua cartella utente:
 si trovano frequenza, modo, preset dell'equalizzatore, l'ultimo collegamento
 e tutto il resto che imposta in StyXmtr. Può farne una copia di sicurezza,
 copiarlo su un altro computer o cancellarlo per ripartire da zero, con
-StyXmtr chiuso. StyXmtr non usa il registro. *Impostazioni > Informazioni* mostra dove si trova tutto.
+StyXmtr chiuso. A ogni avvio StyXmtr crea accanto una copia `StyXmtr.ini.bak`. Se si perdono impostazioni, chiuda StyXmtr e rinomini la copia in `StyXmtr.ini`. Se all'avvio il file ha meno della metà delle voci della copia, la vecchia copia resta com'è. StyXmtr non usa il registro. *Impostazioni > Informazioni* mostra dove si trova tutto.
 
 ### 3.3 Abilitare la trasmissione
 

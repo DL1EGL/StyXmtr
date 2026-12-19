@@ -305,7 +305,7 @@ utilisateur : `~/StyXmtr/StyXmtr.ini`, sous Windows
 `C:\Users\<nom>\StyXmtr\StyXmtr.ini`. On y trouve la fréquence, le mode, les
 presets de l'égaliseur, la dernière connexion et tout ce que vous réglez dans
 StyXmtr. Vous pouvez sauvegarder ce fichier, le copier sur un autre ordinateur
-ou le supprimer pour repartir de zéro, StyXmtr étant fermé. StyXmtr n'utilise pas le registre.
+ou le supprimer pour repartir de zéro, StyXmtr étant fermé. À chaque démarrage, StyXmtr dépose à côté une sauvegarde `StyXmtr.ini.bak`. Si des réglages se perdent, fermez StyXmtr et renommez la sauvegarde en `StyXmtr.ini`. Si au démarrage le fichier a moins de la moitié des entrées de la sauvegarde, l'ancienne sauvegarde reste telle quelle. StyXmtr n'utilise pas le registre.
 *Paramètres > À propos* indique où tout se trouve.
 
 ### 3.3 Autoriser l'émission

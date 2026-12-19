@@ -91,6 +91,46 @@ void TstApp::settingsMoveIntoTheFile() {
     }
 }
 
+// At every start StyXmtr.ini goes to StyXmtr.ini.bak (19 Dec 2026: the file had lost
+// almost all keys during a session). A file with less than half the keys of the backup
+// does not replace it.
+void TstApp::settingsBackupAtStart() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString ini = dir.filePath(QStringLiteral("StyXmtr.ini"));
+    const QString bak = ini + QStringLiteral(".bak");
+    const auto keysIn = [](const QString& path) { return QSettings(path, QSettings::IniFormat).allKeys().size(); };
+    QCOMPARE(app::backupSettingsFile(ini), app::SettingsBackup::Nothing); // no file yet
+    {
+        QSettings full(ini, QSettings::IniFormat);
+        for (int i = 0; i < 10; ++i) {
+            full.setValue(QStringLiteral("ui/key%1").arg(i), i);
+        }
+    }
+    QCOMPARE(app::backupSettingsFile(ini), app::SettingsBackup::Written);
+    QCOMPARE(keysIn(bak), 10);
+    QVERIFY(!QFileInfo::exists(bak + QStringLiteral(".neu")));
+    // Shrunk to 3 keys: the backup with 10 stays.
+    QVERIFY(QFile::remove(ini));
+    {
+        QSettings small(ini, QSettings::IniFormat);
+        for (int i = 0; i < 3; ++i) {
+            small.setValue(QStringLiteral("ui/key%1").arg(i), i);
+        }
+    }
+    QCOMPARE(app::backupSettingsFile(ini), app::SettingsBackup::KeptOlder);
+    QCOMPARE(keysIn(bak), 10);
+    // Grown back to more than half: replaced.
+    {
+        QSettings more(ini, QSettings::IniFormat);
+        for (int i = 3; i < 6; ++i) {
+            more.setValue(QStringLiteral("ui/key%1").arg(i), i);
+        }
+    }
+    QCOMPARE(app::backupSettingsFile(ini), app::SettingsBackup::Written);
+    QCOMPARE(keysIn(bak), 6);
+}
+
 // All folders next to StyXmtr.ini begin with a capital (author, 19 Dec 2026); the
 // old ones are renamed once with their content, the others stay as they are.
 void TstApp::foldersGetCapitals() {

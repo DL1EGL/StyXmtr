@@ -288,7 +288,7 @@ StyXmtr stores your own settings in a file in your user folder:
 `~/StyXmtr/StyXmtr.ini`, on Windows `C:\Users\<name>\StyXmtr\StyXmtr.ini`.
 It holds frequency, mode, equalizer presets, the last connection and
 everything else you set in StyXmtr. You can back the file up, copy it to
-another computer or delete it to start afresh, while StyXmtr is closed. StyXmtr does not use the registry. *Settings > About*
+another computer or delete it to start afresh, while StyXmtr is closed. At every start StyXmtr puts a backup `StyXmtr.ini.bak` next to it. If settings get lost, close StyXmtr and rename the backup to `StyXmtr.ini`. If the file has fewer than half as many entries as the backup at the start, the old backup stays. StyXmtr does not use the registry. *Settings > About*
 shows where everything lives.
 
 ### 3.3 Enabling transmit

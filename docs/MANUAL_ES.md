@@ -297,7 +297,7 @@ StyXmtr guarda sus propios ajustes en un archivo de su carpeta de usuario:
 Ahí están la frecuencia, el modo, los presets del ecualizador, la última
 conexión y todo lo demás que ajuste en StyXmtr. Puede hacer una copia de
 seguridad, copiarlo a otro ordenador o borrarlo para empezar de cero, con
-StyXmtr cerrado. StyXmtr no usa el registro. *Ajustes > Acerca de* muestra dónde está todo.
+StyXmtr cerrado. En cada arranque StyXmtr deja al lado una copia `StyXmtr.ini.bak`. Si se pierden ajustes, cierre StyXmtr y cambie el nombre de la copia a `StyXmtr.ini`. Si al arrancar el archivo tiene menos de la mitad de entradas que la copia, la copia antigua se queda como está. StyXmtr no usa el registro. *Ajustes > Acerca de* muestra dónde está todo.
 
 ### 3.3 Habilitar la transmisión
 

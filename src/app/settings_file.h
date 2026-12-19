@@ -29,6 +29,14 @@ void useSettingsFile();
 // installer enters.
 bool isNewInstall(const QSettings& file);
 
+// The backup at every start: StyXmtr.ini is copied to StyXmtr.ini.bak next to it.
+// On 19 Dec 2026 the file lost almost all its keys during a session, cause
+// unknown; with the backup at most one session is lost. A file with fewer than
+// half the keys of the backup already there does not replace it: the backup
+// stays and the log names both counts.
+enum class SettingsBackup { Written, KeptOlder, Nothing };
+SettingsBackup backupSettingsFile(const QString& file);
+
 // What a fresh installation defaults to differently from the configuration:
 // transmit buffer 300 ms instead of 120 ms, sample rate 0.768 MS/s instead of
 // 1.344 MS/s. Whatever is already set stays.

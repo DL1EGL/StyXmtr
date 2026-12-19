@@ -295,7 +295,7 @@ Benutzerordner: `~/StyXmtr/StyXmtr.ini`, unter Windows
 `C:\Users\<Name>\StyXmtr\StyXmtr.ini`. Dort stehen Frequenz, Betriebsart,
 Equalizer-Presets, die letzte Verbindung und alles andere, was Sie in StyXmtr
 einstellen. Sie können die Datei sichern, auf einen anderen Rechner kopieren
-oder zum Zurücksetzen löschen, während StyXmtr geschlossen ist. Die Registry nutzt StyXmtr nicht. Wo alles liegt,
+oder zum Zurücksetzen löschen, während StyXmtr geschlossen ist. Bei jedem Start legt StyXmtr daneben eine Sicherung `StyXmtr.ini.bak` an. Gehen Einstellungen verloren, schließen Sie StyXmtr und benennen die Sicherung in `StyXmtr.ini` um. Hat die Datei beim Start weniger als halb so viele Einträge wie die Sicherung, bleibt die alte Sicherung stehen. Die Registry nutzt StyXmtr nicht. Wo alles liegt,
 steht unter *Einstellungen > Über*.
 
 ### 3.3 Senden freischalten

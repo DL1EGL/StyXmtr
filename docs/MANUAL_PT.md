@@ -294,7 +294,7 @@ O StyXmtr guarda as suas definições num ficheiro da sua pasta de utilizador:
 ficam a frequência, o modo, os presets do equalizador, a última ligação e
 tudo o resto que definir no StyXmtr. Pode fazer uma cópia de segurança,
 copiá-lo para outro computador ou apagá-lo para recomeçar do zero, com o
-StyXmtr fechado. O StyXmtr não usa o registo. *Definições > Sobre* mostra onde está tudo.
+StyXmtr fechado. Em cada arranque o StyXmtr deixa ao lado uma cópia `StyXmtr.ini.bak`. Se perder definições, feche o StyXmtr e mude o nome da cópia para `StyXmtr.ini`. Se ao arrancar o ficheiro tiver menos de metade das entradas da cópia, a cópia antiga fica como está. O StyXmtr não usa o registo. *Definições > Sobre* mostra onde está tudo.
 
 ### 3.3 Permitir a emissão
 
