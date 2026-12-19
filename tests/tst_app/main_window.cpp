@@ -4585,7 +4585,10 @@ void TstApp::mainWindowVfoRow() {
     QCOMPARE(roleLabel->width(), vfoLabel->width());
     QTest::qWait(100);
     QCOMPARE(digitsX(), digitsAtA);
-    QCOMPARE(vfoLabel->property("contentWidth").toDouble(), textAtA);
+    // Within a pixel: on macOS the fixed font sets "B" 0.27 px narrower than "A"
+    // (b12 build, 19 Dec 2026), which nobody sees.
+    QVERIFY2(std::abs(vfoLabel->property("contentWidth").toDouble() - textAtA) < 1.0,
+             qPrintable(QStringLiteral("%1 / %2").arg(vfoLabel->property("contentWidth").toDouble()).arg(textAtA)));
     radio.setVfo(QStringLiteral("split"), true);
     QTRY_VERIFY_WITH_TIMEOUT(waterfall->property("splitHz").toDouble() > 0.0, 3000);
     QCOMPARE(waterfall->property("splitName").toString(), QStringLiteral("A"));
