@@ -45,6 +45,7 @@
 #include "app/diagnostics.h"
 #include "app/machine_info.h"
 #include "app/ptt_key.h"
+#include "app/quit_signal.h"
 #include "app/radio.h"
 #include "app/scope_schemes.h"
 #include "app/settings_file.h"
@@ -349,6 +350,21 @@ int main(int argc, char* argv[]) {
         window->show();
         window->raise();
         window->requestActivate();
+    });
+    // SIGTERM (shutdown, logout, kill) and SIGINT (Ctrl+C) end StyXmtr like Ctrl+Q after the
+    // question: quitNow in Main.qml drops the PTT and closes the window, after exec()
+    // radio.close() closes the rig. quit() as well, should the modal settings keep it open.
+    app::QuitSignal quitSignal;
+    QObject::connect(&quitSignal, &app::QuitSignal::requested, &app, [&engine, &radio](int signalNumber) {
+        log::info("styxmtr", "Signal " + std::to_string(signalNumber) + ": StyXmtr wird beendet wie mit Strg+Q");
+        QObject* root = engine.rootObjects().value(0);
+        if (root == nullptr || !QMetaObject::invokeMethod(root, "quitNow")) {
+            app::Transmit* tx = radio.transmit();
+            if (tx != nullptr && tx->ptt()) {
+                tx->setPtt(false);
+            }
+        }
+        QCoreApplication::quit();
     });
     // ^ (the key left of 1) toggles between transmit and receive.
     app::PttKeyFilter pttKey([&radio] {

@@ -508,6 +508,40 @@ void TstApp::caretKeyTogglesPtt() {
     QVERIFY(!app::PttKeyFilter::isPttKey(QKeyEvent(QEvent::KeyPress, Qt::Key_1, Qt::NoModifier, QStringLiteral("1"))));
 }
 
+// SIGTERM and SIGINT reach the event loop instead of ending StyXmtr on the spot
+// (19 Dec 2026, Pi: kill -TERM left neither "TX stumm" nor "Rig geschlossen" in the log).
+void TstApp::quitSignalReachesTheEventLoop() {
+#ifdef _WIN32
+    // Windows: nothing caught, nothing changed.
+    app::QuitSignal windows;
+    QVERIFY(!windows.installed());
+#else
+    struct sigaction before{};
+    QCOMPARE(::sigaction(SIGTERM, nullptr, &before), 0);
+    {
+        app::QuitSignal quit;
+        QVERIFY(quit.installed());
+        // Only one per process: a second one leaves the handlers of the first alone.
+        app::QuitSignal second;
+        QVERIFY(!second.installed());
+        QSignalSpy spy(&quit, &app::QuitSignal::requested);
+        QCOMPARE(::raise(SIGTERM), 0); // without the handler this would end the test run
+        QTRY_COMPARE(spy.count(), 1);
+        QCOMPARE(spy.at(0).at(0).toInt(), SIGTERM);
+        QCOMPARE(::raise(SIGINT), 0);
+        QTRY_COMPARE(spy.count(), 2);
+        QCOMPARE(spy.at(1).at(0).toInt(), SIGINT);
+    }
+    // Afterwards the previous handler applies again.
+    struct sigaction after{};
+    QCOMPARE(::sigaction(SIGTERM, nullptr, &after), 0);
+    QVERIFY(after.sa_handler == before.sa_handler);
+    // And a new one can be installed.
+    app::QuitSignal again;
+    QVERIFY(again.installed());
+#endif
+}
+
 // Speed determines how fast the waterfall runs (it used to seem to have no effect), but
 // not how often the spectrum is refreshed (it should only affect the waterfall).
 void TstApp::scopeSpeedChangesRate() {

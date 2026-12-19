@@ -46,6 +46,7 @@
 #include <memory>
 #include <functional>
 #include <cmath>
+#include <csignal>
 #include <filesystem>
 #include <numbers>
 #include <thread>
@@ -56,6 +57,7 @@
 #include "app/diagnostics.h"
 #include "app/machine_info.h"
 #include "app/ptt_key.h"
+#include "app/quit_signal.h"
 #include "dsp/mic_denoiser.h"
 #include "app/audio_file.h"
 #include "app/radio.h"
@@ -465,6 +467,7 @@ private Q_SLOTS:
     void diagnosticsHideSecretsAndKeepTheEnd();
     void diagnosticsNameTheMachineAndTheLoad();
     void caretKeyTogglesPtt();
+    void quitSignalReachesTheEventLoop();
     void scopeSpeedChangesRate();
     void micEqIsRemembered();
     void rigSettingsAreRemembered();

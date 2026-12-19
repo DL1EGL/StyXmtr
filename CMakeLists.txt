@@ -497,6 +497,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/update_check.h src/app/update_check.cpp
         src/app/transmit.h src/app/transmit.cpp
         src/app/ptt_key.h src/app/ptt_key.cpp
+        src/app/quit_signal.h src/app/quit_signal.cpp
         src/app/rigctld.h src/app/rigctld.cpp
         src/app/rigctld_port.h src/app/rigctld_port.cpp
         src/app/share_host.h src/app/share_host.cpp
