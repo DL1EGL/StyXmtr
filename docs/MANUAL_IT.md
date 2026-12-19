@@ -208,7 +208,7 @@ velocità di collegamento di 540 Mbit/s, per 30-60 secondi ogni volta:
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
 | Pi, tutti e quattro i core della CPU insieme | 16 % | dal 15 al 21 % |
-| StyXmtr sul PC Windows, tramite il Pi | 16 % di un core della CPU | 17 % di un core della CPU |
+| StyXmtr sul PC Windows, tramite il Pi con il servizio PlutoTRX | 16 % di un core della CPU | 17 % di un core della CPU |
 | StyXmtr sul PC Windows, Pluto direttamente al PC | circa 38 % di un core della CPU | non misurato |
 
 Sul cavo in trasmissione non cambia nulla. StyXmtr tiene sempre aperto il

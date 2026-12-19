@@ -211,7 +211,7 @@ un débit de liaison de 540 Mbit/s, pendant 30 à 60 secondes à chaque fois :
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
 | Pi, les quatre cœurs de CPU ensemble | 16 % | 15 à 21 % |
-| StyXmtr sur le PC Windows, par le Pi | 16 % d'un cœur de CPU | 17 % d'un cœur de CPU |
+| StyXmtr sur le PC Windows, par le Pi avec le service PlutoTRX | 16 % d'un cœur de CPU | 17 % d'un cœur de CPU |
 | StyXmtr sur le PC Windows, Pluto directement au PC | environ 38 % d'un cœur de CPU | non mesuré |
 
 Sur le câble, rien ne change à l'émission. StyXmtr garde toujours ouvert le

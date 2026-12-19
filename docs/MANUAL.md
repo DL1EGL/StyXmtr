@@ -199,7 +199,7 @@ of 540 Mbit/s, for 30 to 60 seconds each:
 | WLAN Pi → PC | 2.1 Mbit/s | 1.9 Mbit/s |
 | WLAN PC → Pi | 0.13 Mbit/s | 0.4 Mbit/s |
 | Pi, all four CPU cores together | 16 % | 15 to 21 % |
-| StyXmtr on the Windows PC, through the Pi | 16 % of one CPU core | 17 % of one CPU core |
+| StyXmtr on the Windows PC, through the Pi with the PlutoTRX service | 16 % of one CPU core | 17 % of one CPU core |
 | StyXmtr on the Windows PC, Pluto directly at the PC | about 38 % of one CPU core | not measured |
 
 On the cable nothing changes when you transmit. StyXmtr always keeps the

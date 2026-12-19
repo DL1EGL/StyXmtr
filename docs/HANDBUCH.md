@@ -203,7 +203,7 @@ mit einem Pi 5, einem Pluto bei 0,768 MS/s und einem WLAN im 5-GHz-Band mit
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
 | Pi, alle vier CPU-Kerne zusammen | 16 % | 15 bis 21 % |
-| StyXmtr auf dem Windows-PC, über den Pi | 16 % eines CPU-Kerns | 17 % eines CPU-Kerns |
+| StyXmtr auf dem Windows-PC, über Pi mit PlutoTRX-Dienst | 16 % eines CPU-Kerns | 17 % eines CPU-Kerns |
 | StyXmtr auf dem Windows-PC, Pluto direkt am PC | rund 38 % eines CPU-Kerns | nicht gemessen |
 
 Am Kabel ändert sich beim Senden nichts. StyXmtr hält den Sendestrom zum
