@@ -4630,7 +4630,11 @@ void TstApp::mainWindowVfoRow() {
         // The row places the label once it is visible: wait for it.
         QTRY_VERIFY2(x(vfoLabel) < x(roleLabel),
                      qPrintable(QStringLiteral("%1 %2").arg(x(vfoLabel)).arg(x(roleLabel))));
-        QTRY_COMPARE(qRound(x(roleLabel) + roleLabel->width()), qRound(x(display) + display->width()));
+        // Within a pixel: macOS rounds the text widths differently (996 / 997 px, b12).
+        QTRY_VERIFY2(std::abs((x(roleLabel) + roleLabel->width()) - (x(display) + display->width())) <= 1.0,
+                     qPrintable(QStringLiteral("%1 / %2")
+                                    .arg(x(roleLabel) + roleLabel->width())
+                                    .arg(x(display) + display->width())));
         QVERIFY(std::abs(base(vfoLabel) - base(roleLabel)) <= 0.5);
     }
     radio.setVfo(QStringLiteral("split"), false);
