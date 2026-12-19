@@ -157,19 +157,22 @@ second one next to it, because both use the same port. It asks whether to
 switch LogRunner's service off. By the way, StyXmtr on the PC connects to
 LogRunner's service just as well.
 
-#### The Pi as a bridge in the case
+#### PlutoTRX service: the Raspberry Pi 5 as a bridge to the station computer
 
-If the Pluto and the Pi sit together in one case, connect the two with a
-short network cable. The Pi then does all the computing StyXmtr would
-otherwise do on the PC and sends only the waterfall, spectrum and audio to the
-PC over WLAN. On the PC choose *PlutoTRX service on the network* (section 3.1).
+If the ADALM-Pluto or one of its relatives is mounted near the dish, it is
+usually connected to the station computer by an Ethernet cable. With the
+PlutoTRX service, StyXmtr also lets you make this link over WLAN. The
+Raspberry Pi 5 then does all the signal processing and sends only the
+waterfall, spectrum and audio to the station computer. At 0.768 MS/s this cuts
+the amount of data to about a twelfth. StyXmtr on the station computer is then
+only there for display, operation and audio in and out.
 
-There is no router in the case handing out addresses, so the Pi needs a fixed
-address on its network port. If your WLAN uses the same address range as the
-Pluto, for example both in 192.168.1.x, give the network port a single address
-and a route to the Pluto only. Otherwise the Pi sends its replies for the PC
-down the case cable instead of over WLAN, and the connection never comes up.
-With the NetworkManager of Raspberry Pi OS it looks like this, for a Pluto at
+To use this on the PC, choose *PlutoTRX service on the network* (section 3.1).
+As the Pluto and the Raspberry Pi 5 are connected directly by a network cable
+and no router hands out addresses, both need a fixed IP address. If your WLAN
+uses the same address range as the Pluto, for example both in 192.168.1.x, the
+Pi's RJ45 port must be set up so that it talks to the Pluto only. With the
+NetworkManager of Raspberry Pi OS it looks like this, for a Pluto at
 192.168.1.100 and the Pi at 192.168.1.10:
 
 ```

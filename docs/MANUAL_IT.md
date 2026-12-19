@@ -163,21 +163,25 @@ secondo accanto, perché entrambi usano la stessa porta. Chiede se deve
 disattivare il servizio di LogRunner. Del resto StyXmtr sul PC si collega
 altrettanto bene al servizio di LogRunner.
 
-#### Il Pi come ponte nella valigia
+#### Servizio PlutoTRX: il Raspberry Pi 5 come ponte verso il computer di stazione
 
-Se il Pluto e il Pi stanno insieme in una valigia, li colleghi con un cavo di
-rete corto. Il Pi esegue allora tutti i calcoli che StyXmtr farebbe sul PC e
-invia al PC via WLAN soltanto la cascata, lo spettro e l'audio. Sul PC scelga
-*Servizio PlutoTRX in rete* (sezione 3.1).
+Se l'ADALM-Pluto o uno dei suoi parenti è montato vicino alla parabola, di
+solito è collegato al computer di stazione con un cavo Ethernet. Con il
+servizio PlutoTRX, StyXmtr permette anche di realizzare questo collegamento
+via WLAN. Il Raspberry Pi 5 si occupa allora di tutta l'elaborazione del
+segnale e invia al computer di stazione soltanto la cascata, lo spettro e
+l'audio. A 0,768 MS/s la quantità di dati scende così a circa un dodicesimo.
+StyXmtr sul computer di stazione serve allora soltanto per la visualizzazione,
+i comandi e l'ingresso e l'uscita audio.
 
-Nella valigia nessun router distribuisce indirizzi. Per questo il Pi ha
-bisogno di un indirizzo fisso sulla presa di rete. Se la Sua WLAN usa lo
-stesso intervallo di indirizzi del Pluto, per esempio entrambi in
-192.168.1.x, la presa di rete riceve un solo indirizzo e un percorso soltanto
-verso il Pluto. Altrimenti il Pi manda le risposte per il PC nel cavo della
-valigia invece che nella WLAN, e il collegamento non si stabilisce mai. Con il
-NetworkManager di Raspberry Pi OS si fa così, per un Pluto su 192.168.1.100 e
-il Pi su 192.168.1.10:
+Per usare la funzione sul PC scelga *Servizio PlutoTRX in rete* (sezione 3.1).
+Poiché il Pluto e il Raspberry Pi 5 sono collegati direttamente con un cavo di
+rete e nessun router distribuisce indirizzi, entrambi hanno bisogno di un
+indirizzo IP fisso. Se la Sua WLAN usa lo stesso intervallo di indirizzi del
+Pluto, per esempio entrambi in 192.168.1.x, la presa RJ45 del Pi deve essere
+impostata in modo da comunicare soltanto con il Pluto. Con il NetworkManager
+di Raspberry Pi OS si fa così, per un Pluto su 192.168.1.100 e il Pi su
+192.168.1.10:
 
 ```
 sudo nmcli con add type ethernet ifname eth0 con-name pluto-koffer \

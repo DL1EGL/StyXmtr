@@ -158,20 +158,26 @@ daneben, denn beide benutzen denselben Port. Es fragt, ob es LogRunners Dienst
 abschalten soll. StyXmtr am PC verbindet sich übrigens genauso gut mit
 LogRunners Dienst.
 
-#### Der Pi als Brücke im Koffer
+#### PlutoTRX-Dienst: der Raspberry Pi 5 als Brücke zum Stationsrechner
 
-Stecken Pluto und Pi zusammen in einem Koffer, verbinden Sie die beiden mit
-einem kurzen Netzkabel. Der Pi rechnet dann alles, was StyXmtr sonst am PC
-rechnet, und schickt nur Wasserfall, Spektrum und Ton per WLAN an den PC. Am
-PC wählen Sie *PlutoTRX-Dienst im Netz* (Abschnitt 3.1).
+Ist der ADALM-Pluto oder einer seiner Verwandten in der Nähe der
+Satellitenschüssel montiert, erfolgt die Anbindung an den Stationsrechner in
+der Regel per Ethernetkabel. Mit dem PlutoTRX-Dienst bietet StyXmtr auch die
+Möglichkeit, diese Anbindung per WLAN zu realisieren. Der Raspberry Pi 5
+übernimmt in diesem Fall die komplette Signalverarbeitung und überträgt nur
+noch Wasserfall, Spektrum und Ton zum Stationsrechner. Das zu übertragende
+Datenvolumen sinkt so bei 0,768 MS/s auf etwa ein Zwölftel. StyXmtr auf dem
+Stationsrechner dient dann nur noch der Darstellung, der Bedienung sowie der
+Audioein- und -ausgabe.
 
-Im Koffer verteilt kein Router Adressen. Der Pi braucht an der Netzbuchse
-darum eine feste Adresse. Liegt Ihr WLAN im selben Adressbereich wie der
-Pluto, etwa beide in 192.168.1.x, bekommt die Netzbuchse nur eine einzelne
-Adresse und einen Weg allein zum Pluto. Sonst schickt der Pi seine Antworten
-an den PC ins Kofferkabel statt ins WLAN, und die Verbindung kommt nie
-zustande. Mit dem NetworkManager von Raspberry Pi OS sieht das so aus, für
-einen Pluto auf 192.168.1.100 und den Pi auf 192.168.1.10:
+Um die Funktion am PC zu nutzen, wählen Sie *PlutoTRX-Dienst im Netz*
+(Abschnitt 3.1). Da Pluto und Raspberry Pi 5 direkt über ein Netzkabel
+verbunden sind und kein Router Adressen verteilt, muss bei beiden eine feste
+IP-Adresse eingestellt sein. Liegt Ihr WLAN im selben Adressbereich wie der
+Pluto, etwa beide in 192.168.1.x, muss die RJ45-Schnittstelle des Pi so
+eingerichtet sein, dass sie nur mit dem Pluto kommuniziert. Mit dem
+NetworkManager von Raspberry Pi OS sieht das so aus, für einen Pluto auf
+192.168.1.100 und den Pi auf 192.168.1.10:
 
 ```
 sudo nmcli con add type ethernet ifname eth0 con-name pluto-koffer \
