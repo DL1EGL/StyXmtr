@@ -121,7 +121,7 @@ Auf dem Pi zeichnet StyXmtr die Oberfläche ab Version 0.8.1b10 ohne den
 Grafikchip, nur mit dem Prozessor. Das klingt verkehrt herum, ist aber
 gemessen: Wasserfall und Spektrum malt StyXmtr ohnehin mit dem Prozessor, und
 mit dem Grafikchip müsste es jedes fertige Bild noch einmal hochladen. Ohne
-Grafikchip braucht StyXmtr bei 0,768 MS/s etwa die Hälfte eines Kerns statt
+Grafikchip braucht StyXmtr bei 0,768 MS/s etwa die Hälfte eines CPU-Kerns statt
 knapp sechs Zehntel, bei gleich vielen Bildern pro Sekunde. Wollen Sie es
 trotzdem mit dem Grafikchip, starten Sie StyXmtr mit
 `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Auf Windows, macOS und Linux-PCs bleibt alles
@@ -202,8 +202,9 @@ mit einem Pi 5, einem Pluto bei 0,768 MS/s und einem WLAN im 5-GHz-Band mit
 | Netzkabel Pi → Pluto | 25,3 Mbit/s | 25,3 Mbit/s |
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
-| Pi, alle vier Kerne zusammen | 16 % | 15 bis 21 % |
-| StyXmtr auf dem Windows-PC | 16 % eines Kerns | 17 % eines Kerns |
+| Pi, alle vier CPU-Kerne zusammen | 16 % | 15 bis 21 % |
+| StyXmtr auf dem Windows-PC, über den Pi | 16 % eines CPU-Kerns | 17 % eines CPU-Kerns |
+| StyXmtr auf dem Windows-PC, Pluto direkt am PC | rund 38 % eines CPU-Kerns | nicht gemessen |
 
 Am Kabel ändert sich beim Senden nichts. StyXmtr hält den Sendestrom zum
 Pluto immer offen, im Empfang ist er nur still. Übers WLAN geht etwa ein
@@ -213,6 +214,13 @@ höchstens zu einem Fünftel ausgelastet, und das WLAN nutzt weniger als ein
 Prozent seiner Verbindungsrate. Wird das WLAN schwächer, etwa weil der Pi in einem
 geschlossenen Gehäuse an der Schüssel sitzt oder weit vom Router entfernt
 steht, bleibt also reichlich Luft.
+
+Den PC entlastet die Brücke deutlich. Im direkten Vergleich, mit gleichem
+Layout und eingerasteter Bake auf einem PC mit Intel Core i5-13600K, brauchte
+StyXmtr über den Pi 13 % eines CPU-Kerns, mit dem Pluto direkt am PC rund
+38 %. Am PC bleibt also nur etwa ein Drittel, denn Bake, QTOC und
+Multimedia-Bake rechnet dann der Pi. Auf einem schnellen PC fällt das kaum ins
+Gewicht, auf einem Laptop oder Mini-PC schon eher.
 
 ### 2.4 Neue Version
 
@@ -973,7 +981,7 @@ So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter de
 
 Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen.
 
-Jeder eingeschaltete Empfänger kostet etwas Rechenleistung, auf einem üblichen Windows-PC rund 3 % eines Prozessorkerns. Ein ausgeschalteter kostet nichts, auch wenn er noch eine Frequenz gespeichert hat. Solange Sie einen Empfänger nicht hören, rechnet StyXmtr für ihn nur S-Wert, S/N und Bandscope. Den Ton mit Demodulator und NR rechnet er erst, wenn Sie zuhören. Wird Ihr Rechner knapp, schalten Sie die Empfänger aus, die Sie gerade nicht brauchen.
+Jeder eingeschaltete Empfänger kostet etwas Rechenleistung, auf einem üblichen Windows-PC rund 3 % eines CPU-Kerns. Ein ausgeschalteter kostet nichts, auch wenn er noch eine Frequenz gespeichert hat. Solange Sie einen Empfänger nicht hören, rechnet StyXmtr für ihn nur S-Wert, S/N und Bandscope. Den Ton mit Demodulator und NR rechnet er erst, wenn Sie zuhören. Wird Ihr Rechner knapp, schalten Sie die Empfänger aus, die Sie gerade nicht brauchen.
 
 Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. Stehen die Empfänger rechts, ist es die Taste rechts über dem Bandscope. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 
@@ -2378,7 +2386,7 @@ getan haben und was dann passiert ist. Hängen Sie lieber eine Datei an, legt
 `StyXmtr` in Ihrem Benutzerordner.
 
 Unter *System* steht auch, auf welchem Rechner StyXmtr läuft: Prozessor,
-Kerne und Threads, Arbeitsspeicher und unter Windows der Energieplan. Dazu
+CPU-Kerne und Threads, Arbeitsspeicher und unter Windows der Energieplan. Dazu
 kommt, wie viel vom Rechner StyXmtr selbst gebraucht hat: über die letzte
 Minute, als höchster Wert in 5 Sekunden der letzten 10 Minuten und seit dem
 Start. Die Prozente zählen wie im Task-Manager, also bezogen auf den ganzen

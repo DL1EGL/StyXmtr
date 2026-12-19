@@ -129,7 +129,7 @@ la puce graphique, avec le processeur seul. Cela semble à l'envers, mais c'est
 mesuré : StyXmtr peint de toute façon la cascade et le spectre avec le
 processeur, et avec la puce graphique il devrait encore téléverser chaque image
 terminée. Sans la puce graphique, StyXmtr a besoin à 0,768 MS/s d'environ la
-moitié d'un cœur au lieu d'un peu moins de six dixièmes, pour autant d'images
+moitié d'un cœur de CPU au lieu d'un peu moins de six dixièmes, pour autant d'images
 par seconde. Si vous voulez quand même la puce graphique, lancez StyXmtr avec
 `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Sous Windows, macOS et sur les PC Linux, rien
 ne change.
@@ -210,8 +210,9 @@ un débit de liaison de 540 Mbit/s, pendant 30 à 60 secondes à chaque fois :
 | Câble Pi → Pluto | 25,3 Mbit/s | 25,3 Mbit/s |
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
-| Pi, les quatre cœurs ensemble | 16 % | 15 à 21 % |
-| StyXmtr sur le PC Windows | 16 % d'un cœur | 17 % d'un cœur |
+| Pi, les quatre cœurs de CPU ensemble | 16 % | 15 à 21 % |
+| StyXmtr sur le PC Windows, par le Pi | 16 % d'un cœur de CPU | 17 % d'un cœur de CPU |
+| StyXmtr sur le PC Windows, Pluto directement au PC | environ 38 % d'un cœur de CPU | non mesuré |
 
 Sur le câble, rien ne change à l'émission. StyXmtr garde toujours ouvert le
 flux d'émission vers le Pluto, en réception il est simplement muet. Par le
@@ -221,6 +222,13 @@ alors, le Pi est occupé au plus à un cinquième, et le WLAN utilise moins d'un
 pour cent de son débit de liaison. Si le WLAN faiblit, par exemple parce que
 le Pi se trouve dans un boîtier fermé près de la parabole ou loin du routeur,
 la marge reste largement suffisante.
+
+Le pont soulage nettement le PC. En comparaison directe, avec la même
+disposition et la balise accrochée sur un PC avec Intel Core i5-13600K,
+StyXmtr a eu besoin de 13 % d'un cœur de CPU par le Pi et d'environ 38 % avec
+le Pluto directement au PC. Il ne reste donc au PC qu'environ un tiers, car le
+Pi calcule alors la balise, QTOC et la balise multimédia. Sur un PC rapide,
+cela compte peu ; sur un portable ou un mini-PC, davantage.
 
 ### 2.4 Nouvelle version
 
@@ -994,7 +1002,7 @@ Pour remplir un récepteur, accordez le VFO et cliquez sur **VFO > MR** sous le 
 
 Si vous avez besoin de moins de récepteurs, choisissez un nombre plus petit sous **Paramètres > Apparence**, dans **Nombre de récepteurs Memory**. La colonne n'affiche alors que MR1 jusqu'à ce nombre. Les récepteurs masqués se reposent mais gardent leur fréquence et leurs réglages ; ils reviennent dès que vous augmentez le nombre.
 
-Chaque récepteur allumé coûte un peu de puissance de calcul, sur un PC Windows courant environ 3 % d'un cœur de processeur. Un récepteur éteint ne coûte rien, même s'il garde encore une fréquence. Tant que vous n'écoutez pas un récepteur, StyXmtr ne calcule pour lui que la valeur S, le S/N et le Bandscope. Il ne calcule le son avec démodulateur et NR que lorsque vous écoutez. Si votre ordinateur est à la peine, éteignez les récepteurs dont vous n'avez pas besoin pour l'instant.
+Chaque récepteur allumé coûte un peu de puissance de calcul, sur un PC Windows courant environ 3 % d'un cœur de CPU. Un récepteur éteint ne coûte rien, même s'il garde encore une fréquence. Tant que vous n'écoutez pas un récepteur, StyXmtr ne calcule pour lui que la valeur S, le S/N et le Bandscope. Il ne calcule le son avec démodulateur et NR que lorsque vous écoutez. Si votre ordinateur est à la peine, éteignez les récepteurs dont vous n'avez pas besoin pour l'instant.
 
 La colonne défile avec le reste de la fenêtre principale grâce à sa barre de défilement ; elle n'en a pas en propre. Un clic sur le titre « Récepteurs Memory » replie les récepteurs. Si vous avez besoin de place, repliez toute la colonne avec le bouton **<** à gauche au-dessus du Bandscope. Si les récepteurs sont à droite, c'est le bouton de droite au-dessus du Bandscope. Dans les deux cas, les récepteurs continuent de tourner et vous entendez de nouveau la réception principale. **>** déplie la colonne, tout comme **VFO > MR**. Tant que la colonne est dépliée, la fenêtre principale est plus large de 297 pixels, ainsi tout le reste garde sa place habituelle.
 
@@ -2450,7 +2458,7 @@ fichier* dépose le rapport sous le nom `StyXmtr-Diagnose.txt` dans le dossier
 `StyXmtr` de votre dossier personnel.
 
 Sous *Système*, le rapport indique aussi sur quel ordinateur tourne
-StyXmtr : processeur, cœurs et threads, mémoire et, sous Windows, le mode
+StyXmtr : processeur, cœurs de CPU et threads, mémoire et, sous Windows, le mode
 d'alimentation. Il ajoute la part de l'ordinateur prise par StyXmtr : sur la
 dernière minute, comme valeur la plus haute en 5 secondes des 10 dernières
 minutes, et depuis le démarrage. Les pourcentages comptent comme dans le

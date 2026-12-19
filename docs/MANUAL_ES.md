@@ -124,7 +124,7 @@ A partir de la versión 0.8.1b10, StyXmtr dibuja su ventana en la Pi sin el
 chip gráfico, solo con el procesador. Parece al revés, pero está medido:
 StyXmtr pinta la cascada y el espectro con el procesador de todos modos, y con
 el chip gráfico tendría que subir cada imagen terminada una vez más. Sin el
-chip gráfico, StyXmtr necesita a 0,768 MS/s más o menos medio núcleo en lugar
+chip gráfico, StyXmtr necesita a 0,768 MS/s más o menos medio núcleo de CPU en lugar
 de casi seis décimas, con las mismas imágenes por segundo. Si aun así quiere
 usar el chip gráfico, inicie StyXmtr con `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. En
 Windows, macOS y los PC con Linux no cambia nada.
@@ -203,8 +203,9 @@ velocidad de enlace de 540 Mbit/s, de 30 a 60 segundos cada vez:
 | Cable Pi → Pluto | 25,3 Mbit/s | 25,3 Mbit/s |
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
-| Pi, los cuatro núcleos juntos | 16 % | del 15 al 21 % |
-| StyXmtr en el PC con Windows | 16 % de un núcleo | 17 % de un núcleo |
+| Pi, los cuatro núcleos de CPU juntos | 16 % | del 15 al 21 % |
+| StyXmtr en el PC con Windows, a través de la Pi | 16 % de un núcleo de CPU | 17 % de un núcleo de CPU |
+| StyXmtr en el PC con Windows, Pluto directamente en el PC | unos 38 % de un núcleo de CPU | no medido |
 
 En el cable no cambia nada al transmitir. StyXmtr mantiene siempre abierto el
 flujo de transmisión hacia el Pluto, en recepción simplemente va en silencio.
@@ -214,6 +215,13 @@ sentido contrario. Aun así la Pi trabaja como mucho a una quinta parte, y el
 WLAN usa menos del uno por ciento de su velocidad de enlace. Si el WLAN se
 debilita, por ejemplo porque la Pi está en una caja cerrada junto a la antena
 o lejos del router, queda margen de sobra.
+
+El puente alivia claramente al PC. En una comparación directa, con el mismo
+layout y la baliza enganchada en un PC con Intel Core i5-13600K, StyXmtr
+necesitó un 13 % de un núcleo de CPU a través de la Pi y unos 38 % con el
+Pluto directamente en el PC. Al PC le queda así más o menos un tercio, porque
+la baliza, QTOC y la baliza multimedia las calcula entonces la Pi. En un PC
+rápido apenas se nota; en un portátil o un mini PC, sí.
 
 ### 2.4 Versión nueva
 
@@ -967,7 +975,7 @@ Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del
 
 Si necesita menos receptores, elija un número menor en **Ajustes > Apariencia**, en **Número de receptores Memory**. La columna muestra entonces solo de MR1 hasta ese número. Los receptores ocultos descansan, pero conservan su frecuencia y sus ajustes, y vuelven en cuanto sube el número.
 
-Cada receptor encendido cuesta algo de potencia de cálculo, en un PC con Windows corriente unos 3 % de un núcleo del procesador. Uno apagado no cuesta nada, aunque guarde todavía una frecuencia. Mientras no escucha un receptor, StyXmtr solo calcula su valor S, la S/N y el Bandscope. El audio con demodulador y NR lo calcula solo cuando usted escucha. Si su ordenador va justo, apague los receptores que no necesite en ese momento.
+Cada receptor encendido cuesta algo de potencia de cálculo, en un PC con Windows corriente unos 3 % de un núcleo de CPU. Uno apagado no cuesta nada, aunque guarde todavía una frecuencia. Mientras no escucha un receptor, StyXmtr solo calcula su valor S, la S/N y el Bandscope. El audio con demodulador y NR lo calcula solo cuando usted escucha. Si su ordenador va justo, apague los receptores que no necesite en ese momento.
 
 La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. Si los receptores están a la derecha, es el botón de la derecha sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 
@@ -2371,7 +2379,7 @@ archivo* deja el informe como `StyXmtr-Diagnose.txt` en la carpeta `StyXmtr`
 de su carpeta de usuario.
 
 En *Sistema* el informe dice también en qué ordenador funciona StyXmtr:
-procesador, núcleos e hilos, memoria y, en Windows, el plan de energía. Añade
+procesador, núcleos de CPU e hilos, memoria y, en Windows, el plan de energía. Añade
 cuánto del ordenador usó StyXmtr: en el último minuto, como valor más alto en
 5 segundos de los últimos 10 minutos, y desde el inicio. Los porcentajes
 cuentan como en el Administrador de tareas, sobre todo el ordenador. Al lado

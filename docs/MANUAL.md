@@ -119,7 +119,7 @@ From version 0.8.1b10 on, StyXmtr draws its window on the Pi without the
 graphics chip, with the processor alone. That sounds the wrong way round, but
 it's measured: StyXmtr paints the waterfall and the spectrum with the processor
 anyway, and with the graphics chip it would have to upload every finished
-picture once more. Without the graphics chip StyXmtr needs about half a core
+picture once more. Without the graphics chip StyXmtr needs about half a CPU core
 at 0.768 MS/s instead of just under six tenths, at the same number of pictures
 per second. If you still want the graphics chip, start StyXmtr with
 `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. On Windows, macOS and Linux PCs nothing
@@ -198,8 +198,9 @@ of 540 Mbit/s, for 30 to 60 seconds each:
 | Cable Pi → Pluto | 25.3 Mbit/s | 25.3 Mbit/s |
 | WLAN Pi → PC | 2.1 Mbit/s | 1.9 Mbit/s |
 | WLAN PC → Pi | 0.13 Mbit/s | 0.4 Mbit/s |
-| Pi, all four cores together | 16 % | 15 to 21 % |
-| StyXmtr on the Windows PC | 16 % of one core | 17 % of one core |
+| Pi, all four CPU cores together | 16 % | 15 to 21 % |
+| StyXmtr on the Windows PC, through the Pi | 16 % of one CPU core | 17 % of one CPU core |
+| StyXmtr on the Windows PC, Pluto directly at the PC | about 38 % of one CPU core | not measured |
 
 On the cable nothing changes when you transmit. StyXmtr always keeps the
 transmit stream to the Pluto open, in receive it is just silent. About a
@@ -209,6 +210,13 @@ direction. Even then the Pi is at most one fifth busy, and the WLAN uses less
 than one percent of its link rate. If the WLAN gets weaker, for example
 because the Pi sits in a closed housing at the dish or far from the router,
 there is plenty of headroom.
+
+The bridge takes a clear load off the PC. In a direct comparison, with the
+same layout and the beacon locked on a PC with an Intel Core i5-13600K,
+StyXmtr needed 13 % of one CPU core through the Pi and about 38 % with the
+Pluto directly at the PC. So only about a third is left on the PC, because the
+Pi then handles the beacon, QTOC and the multimedia beacon. On a fast PC this
+hardly matters, on a laptop or mini PC it may well.
 
 ### 2.4 New version
 
@@ -948,7 +956,7 @@ To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you w
 
 If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number.
 
-Every receiver that is on costs some computing power, on a typical Windows PC about 3 % of one processor core. A receiver that is off costs nothing, even if it still holds a frequency. While you are not listening to a receiver, StyXmtr only computes its S value, S/N and band scope. It computes the audio with demodulator and NR only when you listen. If your computer runs short, switch off the receivers you do not need at the moment.
+Every receiver that is on costs some computing power, on a typical Windows PC about 3 % of one CPU core. A receiver that is off costs nothing, even if it still holds a frequency. While you are not listening to a receiver, StyXmtr only computes its S value, S/N and band scope. It computes the audio with demodulator and NR only when you listen. If your computer runs short, switch off the receivers you do not need at the moment.
 
 The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. If the receivers stand on the right, it is the button at the right above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
@@ -2310,7 +2318,7 @@ what you did and what happened next. If you would rather attach a file,
 folder in your home folder.
 
 Under *System* the report also says what machine StyXmtr runs on:
-processor, cores and threads, memory and, on Windows, the power plan. It adds
+processor, CPU cores and threads, memory and, on Windows, the power plan. It adds
 how much of the machine StyXmtr itself took: over the last minute, as the
 highest value in 5 seconds of the last 10 minutes, and since the start. The
 percentages count as in the Task Manager, relative to the whole machine. Next
