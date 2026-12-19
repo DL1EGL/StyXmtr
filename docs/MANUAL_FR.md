@@ -151,6 +151,55 @@ un second à côté, car les deux utilisent le même port. Il demande s'il doit
 arrêter le service de LogRunner. StyXmtr sur le PC se connecte d'ailleurs tout
 aussi bien au service de LogRunner.
 
+#### Le Pi comme pont dans la valise
+
+Si le Pluto et le Pi sont ensemble dans une valise, reliez-les par un câble
+réseau court. Le Pi fait alors tous les calculs que StyXmtr ferait sinon sur
+le PC et n'envoie au PC, par WLAN, que la cascade, le spectre et le son. Sur
+le PC, choisissez *Service PlutoTRX sur le réseau* (section 3.1).
+
+Dans la valise, aucun routeur ne distribue d'adresses. Le Pi a donc besoin
+d'une adresse fixe sur sa prise réseau. Si votre WLAN utilise la même plage
+d'adresses que le Pluto, par exemple tous deux en 192.168.1.x, la prise
+réseau ne reçoit qu'une seule adresse et une route vers le Pluto seul. Sinon,
+le Pi envoie ses réponses au PC dans le câble de la valise au lieu du WLAN, et
+la connexion ne s'établit jamais. Avec le NetworkManager de Raspberry Pi OS,
+cela donne ceci, pour un Pluto en 192.168.1.100 et le Pi en 192.168.1.10 :
+
+```
+sudo nmcli con add type ethernet ifname eth0 con-name pluto-koffer \
+  ipv4.method manual ipv4.addresses 192.168.1.10/32 \
+  ipv4.routes "192.168.1.100/32" ipv4.never-default yes ipv6.method disabled
+sudo nmcli con modify "Connexion filaire 1" connection.autoconnect no
+sudo nmcli con modify <votre WLAN> 802-11-wireless.powersave 2
+```
+
+La deuxième ligne désactive l'ancien profil filaire, qui attend un routeur.
+Sur un Raspberry Pi OS en allemand, il s'appelle « Kabelgebundene Verbindung
+1 », en anglais « Wired connection 1 ». La troisième ligne coupe l'économie
+d'énergie du WLAN, pour que le flux régulier vers le PC ne s'interrompe pas.
+
+Voici ce qui passe sur les liaisons. Nous l'avons mesuré le 19 décembre 2026
+avec un Pi 5, un Pluto à 0,768 MS/s et un WLAN dans la bande des 5 GHz avec
+un débit de liaison de 540 Mbit/s, pendant 30 à 60 secondes à chaque fois :
+
+| | Réception | Émission |
+|---|---|---|
+| Câble Pluto → Pi | 25,6 Mbit/s | 25,7 Mbit/s |
+| Câble Pi → Pluto | 25,3 Mbit/s | 25,3 Mbit/s |
+| WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
+| WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
+| Pi, les quatre cœurs ensemble | 16 % | 15 à 21 % |
+| StyXmtr sur le PC Windows | 16 % d'un cœur | 17 % d'un cœur |
+
+Sur le câble, rien ne change à l'émission. StyXmtr garde toujours ouvert le
+flux d'émission vers le Pluto, en réception il est simplement muet. Par le
+WLAN passe environ un douzième des données brutes, car le Pi n'envoie que le
+résultat fini. À l'émission, votre micro s'ajoute dans l'autre sens. Même
+alors, le Pi est occupé au plus à un cinquième, et le WLAN utilise moins d'un
+pour cent de son débit de liaison. Si le WLAN faiblit dans la valise fermée,
+la marge reste largement suffisante.
+
 ### 2.4 Nouvelle version
 
 Au démarrage, StyXmtr regarde sur GitHub s'il existe une version plus récente.

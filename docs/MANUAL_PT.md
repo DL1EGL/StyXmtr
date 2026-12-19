@@ -144,6 +144,55 @@ lado, porque ambos usam a mesma porta. Pergunta se deve desligar o serviço do
 LogRunner. Aliás, o StyXmtr no PC liga-se igualmente bem ao serviço do
 LogRunner.
 
+#### O Pi como ponte na mala
+
+Se o Pluto e o Pi estiverem juntos numa mala, ligue os dois com um cabo de
+rede curto. O Pi faz então todos os cálculos que o StyXmtr faria no PC e
+envia ao PC, por WLAN, apenas a cascata, o espectro e o áudio. No PC escolha
+*Serviço PlutoTRX na rede* (secção 3.1).
+
+Na mala não há nenhum router a distribuir endereços. Por isso o Pi precisa de
+um endereço fixo na tomada de rede. Se a sua WLAN usar a mesma gama de
+endereços que o Pluto, por exemplo ambos em 192.168.1.x, a tomada de rede
+recebe um único endereço e uma rota apenas para o Pluto. Caso contrário, o Pi
+envia as respostas para o PC pelo cabo da mala em vez da WLAN, e a ligação
+nunca se estabelece. Com o NetworkManager do Raspberry Pi OS fica assim, para
+um Pluto em 192.168.1.100 e o Pi em 192.168.1.10:
+
+```
+sudo nmcli con add type ethernet ifname eth0 con-name pluto-koffer \
+  ipv4.method manual ipv4.addresses 192.168.1.10/32 \
+  ipv4.routes "192.168.1.100/32" ipv4.never-default yes ipv6.method disabled
+sudo nmcli con modify "Ligação com fios 1" connection.autoconnect no
+sudo nmcli con modify <a sua WLAN> 802-11-wireless.powersave 2
+```
+
+A segunda linha desliga o perfil de cabo anterior, que espera por um router.
+Num Raspberry Pi OS em alemão chama-se «Kabelgebundene Verbindung 1», em
+inglês «Wired connection 1». A terceira linha desliga a poupança de energia
+da WLAN, para que o fluxo de dados constante para o PC não encrave.
+
+Isto é o que passa pelas ligações. Medimo-lo a 19 de dezembro de 2026 com um
+Pi 5, um Pluto a 0,768 MS/s e uma WLAN na banda dos 5 GHz com uma velocidade
+de ligação de 540 Mbit/s, durante 30 a 60 segundos de cada vez:
+
+| | Receção | Emissão |
+|---|---|---|
+| Cabo Pluto → Pi | 25,6 Mbit/s | 25,7 Mbit/s |
+| Cabo Pi → Pluto | 25,3 Mbit/s | 25,3 Mbit/s |
+| WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
+| WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
+| Pi, os quatro núcleos juntos | 16 % | 15 a 21 % |
+| StyXmtr no PC com Windows | 16 % de um núcleo | 17 % de um núcleo |
+
+No cabo nada muda ao emitir. O StyXmtr mantém sempre aberto o fluxo de
+emissão para o Pluto, em receção ele vai apenas em silêncio. Pela WLAN passa
+cerca de um doze avos dos dados em bruto, porque o Pi só envia o resultado
+final. Ao emitir junta-se o seu microfone no sentido contrário. Mesmo assim o
+Pi está ocupado no máximo a um quinto, e a WLAN usa menos de um por cento da
+sua velocidade de ligação. Se a WLAN enfraquecer com a mala fechada, a margem
+continua a ser larga.
+
 ### 2.4 Versão nova
 
 Ao arrancar, o StyXmtr consulta o GitHub para ver se há uma versão mais
