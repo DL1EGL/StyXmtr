@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: PTT-Taste nennt Roger-Peep und CW-ID
+
+- **Was**: Nach dem Loslassen der PTT steht auf der Taste „PTT Roger-Peep“ oder „PTT CW-ID“, solange das Gerät den Nachlauf noch sendet, danach wieder „PTT“ (`transmit.pttTail`). Keine neuen Tokens. DESIGN.md K4; Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers, damit sich niemand wundert, warum nach dem Loslassen noch gesendet wird. Wortlaut vom Nutzer.
+
 ## 18.12.2026: Feinansicht fest 0 dB / 60 dB
 
 - **Was**: Die Feinansicht (Fine-Tuning-Fenster) nimmt nicht mehr Ref.-Pegel und Umfang der Detailansicht (`ui/detail`), sondern fest 0 dB und 60 dB, wie die Memory-Receiver. Keine neuen Tokens. DESIGN.md K11d; Handbuch in sechs Sprachen.

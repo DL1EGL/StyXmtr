@@ -1752,8 +1752,10 @@ ApplicationWindow {
                 readonly property var tx: window.radio.transmit
                 Layout.fillWidth: true
                 // PTT: red background while transmitting. The time left stands
-                // in the instruments (PTT timer).
-                text: "PTT"
+                // in the instruments (PTT timer). After release it names the
+                // roger peep or CW-ID that still transmits (author, 19 Dec 2026).
+                text: tx.pttTail === "cw_id" ? "PTT CW-ID"
+                      : tx.pttTail === "roger" ? "PTT Roger-Peep" : "PTT"
                 font.bold: true
                 checkable: true
                 checked: tx.ptt

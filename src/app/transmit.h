@@ -47,6 +47,10 @@ class Transmit : public QObject {
     // On the air: the own PTT, or the rig keyed by something else (QTOC, a test
     // signal), as the last poll saw it. On Air and the red PTT button follow this.
     Q_PROPERTY(bool onAir READ onAir NOTIFY onAirChanged)
+    // After releasing the PTT the rig stays keyed for the roger peep or the CW-ID:
+    // "roger" or "cw_id" until it falls back to receive, otherwise empty. The PTT
+    // button names it, so nobody wonders why it still transmits (author, 19 Dec 2026).
+    Q_PROPERTY(QString pttTail READ pttTail NOTIFY pttTailChanged)
     Q_PROPERTY(QVariantMap settings READ settings NOTIFY settingsChanged)
     Q_PROPERTY(QVariantMap meter READ meter NOTIFY meterChanged)
     Q_PROPERTY(double micLevelDbfs READ micLevelDbfs NOTIFY meterChanged)
@@ -132,6 +136,7 @@ public:
     // Whether the rig was transmitting at the last poll - also still during the roger beep.
     bool rigKeyed() const { return rigKeyed_; }
     bool onAir() const { return ptt_ || rigKeyed_; }
+    QString pttTail() const { return pttTail_; }
     QVariantMap settings() const { return settings_; }
     QVariantMap meter() const { return meter_; }
     double micLevelDbfs() const { return micLevel_; }
@@ -206,6 +211,7 @@ Q_SIGNALS:
     void availableChanged();
     void pttChanged();
     void onAirChanged();
+    void pttTailChanged();
     void settingsChanged();
     void meterChanged();
     void micChanged();
@@ -273,6 +279,8 @@ private:
     bool available_ = false;
     bool ptt_ = false;
     bool rigKeyed_ = false;
+    QString pttTail_;
+    void setPttTail(const QString& tail);
     QVariantMap settings_;
     QVariantMap meter_;
     double micLevel_ = -120.0;

@@ -567,7 +567,7 @@ Button { text: "VOX"; checked: on; highlighted: on; onClicked: radio.setVox(!on)
 
 ### K4 PTT
 
-Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779). The text stays "PTT" while transmitting; the time left stands in the PTT bar of the instruments (K11; requested by the author, 11 Dec 2026, replacing "PTT 4:59" on the button).
+Full width of the sidebar, text "PTT" bold 12 px (Main.qml:1754-1779). The text stays "PTT" while transmitting; the time left stands in the PTT bar of the instruments (K11; requested by the author, 11 Dec 2026, replacing "PTT 4:59" on the button). After release, while the rig still sends the roger peep or the CW ID, it reads "PTT Roger-Peep" or "PTT CW-ID" (`transmit.pttTail` `roger` / `cw_id`, until the next poll sees receive), then "PTT" again, so nobody wonders why it still transmits (since 19 Dec 2026, requested by the author, wording his).
 
 | State | Appearance |
 |---|---|

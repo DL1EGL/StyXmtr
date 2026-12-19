@@ -389,6 +389,65 @@ void TstApp::beaconStandsWhereItsFrequencySays() {
     radio.close();
 }
 
+// After release the PTT button names the roger peep or CW-ID that still keys the
+// rig, and says "PTT" again once the rig is back on receive (author, 19 Dec 2026).
+// The simulated rig drops the keying at once, so the tail lasts until the next poll.
+void TstApp::pttNamesTail() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    QSettings().remove(QStringLiteral("ui/window"));
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    app::Transmit* tx = radio.transmit();
+    QTRY_VERIFY_WITH_TIMEOUT(tx->available(), 5000);
+    QTRY_VERIFY_WITH_TIMEOUT(!tx->micDevice().isEmpty(), 3000);
+    auto* button = findIn<QQuickItem>(window, QStringLiteral("rxTxButton"));
+    QVERIFY(button != nullptr);
+    const auto text = [&] { return button->property("text").toString(); };
+    QCOMPARE(text(), QStringLiteral("PTT"));
+
+    const auto release = [&](const QString& peep, const QString& tail, const QString& label) {
+        tx->setTx(QStringLiteral("roger_peep"), peep);
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), peep, 2000);
+        QSignalSpy spy(tx, &app::Transmit::pttTailChanged);
+        tx->setPtt(true);
+        QTRY_VERIFY_WITH_TIMEOUT(tx->ptt(), 3000);
+        QCOMPARE(text(), QStringLiteral("PTT"));
+        tx->setPtt(false);
+        QVERIFY(!tx->ptt());
+        if (tail.isEmpty()) {
+            QCOMPARE(tx->pttTail(), QString());
+            QCOMPARE(spy.count(), 0);
+            QCOMPARE(text(), QStringLiteral("PTT"));
+            return;
+        }
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(tx->pttTail(), tail);
+        QCOMPARE(text(), label);
+        // The longer label still fits the side bar button.
+        auto* content = button->property("contentItem").value<QQuickItem*>();
+        QVERIFY(content != nullptr);
+        const double room = button->width() - button->property("leftPadding").toDouble() -
+                            button->property("rightPadding").toDouble();
+        QVERIFY2(content->implicitWidth() <= room,
+                 qPrintable(QStringLiteral("%1 > %2").arg(content->implicitWidth()).arg(room)));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->pttTail(), QString(), 3000);
+        QCOMPARE(text(), QStringLiteral("PTT"));
+    };
+    release(QStringLiteral("quindar"), QStringLiteral("roger"), QStringLiteral("PTT Roger-Peep"));
+    const QString callsignBefore = radio.stationCallsign();
+    QCOMPARE(radio.setStationCallsign(QStringLiteral("dl1egl")), QString());
+    QTRY_VERIFY_WITH_TIMEOUT(!tx->settings().value(QStringLiteral("cw_id_text")).toString().isEmpty(), 2000);
+    release(QStringLiteral("cw_id"), QStringLiteral("cw_id"), QStringLiteral("PTT CW-ID"));
+    release(QStringLiteral("off"), QString(), QString());
+    radio.setStationCallsign(callsignBefore);
+}
+
 // Roger peep: the button next to VOX shows the real state, and the selection under
 // Transmit follows the value, also after it was operated by hand. On again means
 // Quindar again. Transmit values need the TX enable; nothing is ever keyed.

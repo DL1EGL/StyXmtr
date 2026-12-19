@@ -351,6 +351,7 @@ void Transmit::detach() {
         rigKeyed_ = false; // without the rig nothing is on the air
         Q_EMIT onAirChanged();
     }
+    setPttTail({});
     if (available_) {
         available_ = false;
         Q_EMIT availableChanged();
@@ -651,6 +652,12 @@ void Transmit::applyPtt(bool on, bool fromUser) {
         client_->call("set_ptt", on ? std::vector<Value>{Value::boolean(true)}
                                     : std::vector<Value>{Value::boolean(false), Value::boolean(roger)});
         pttWanted_ = on;
+        // The tail runs only if a peep is set; the rig keeps the keying, so
+        // the next poll that sees receive ends it (also when the mode has no peep).
+        const QString peep = settings_.value(QStringLiteral("roger_peep")).toString();
+        const bool tail = !on && ptt_ && roger && !peep.isEmpty() && peep != QLatin1String("off");
+        setPttTail(tail ? (peep == QLatin1String("cw_id") ? QStringLiteral("cw_id") : QStringLiteral("roger"))
+                        : QString());
         if (ptt_ != on) {
             ptt_ = on;
             Q_EMIT pttChanged();
@@ -658,11 +665,19 @@ void Transmit::applyPtt(bool on, bool fromUser) {
         setNote({});
     } catch (const std::exception& error) {
         pttWanted_ = false;
+        setPttTail({});
         if (ptt_) {
             ptt_ = false;
             Q_EMIT pttChanged();
         }
         setNote(QString::fromStdString(error.what()));
+    }
+}
+
+void Transmit::setPttTail(const QString& tail) {
+    if (pttTail_ != tail) {
+        pttTail_ = tail;
+        Q_EMIT pttTailChanged();
     }
 }
 
@@ -862,6 +877,9 @@ void Transmit::poll(int count) {
                 if (ptt_ && !keyed && !pttWanted_) {
                     ptt_ = false;
                     Q_EMIT pttChanged();
+                }
+                if (!keyed) {
+                    setPttTail({});
                 }
             } catch (const std::exception&) {
             }

@@ -384,6 +384,7 @@ private Q_SLOTS:
     void micNameIgnoresWindowsNumber();
     void audioDevicesFollowPlugging();
     void rogerPeepKeyKeepsQuindar();
+    void pttNamesTail();
     void ringKeepsOrderAndDropsOverflow();
     void audioPlaysWhatComesAndFillsGapsWithSilence();
     void speakerMonitorFollowsWhatPlays();
