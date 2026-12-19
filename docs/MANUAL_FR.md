@@ -285,7 +285,7 @@ toujours la réception.
 **Mic Mute** coupe le microphone : StyXmtr émet alors du silence, et la VOX ne
 déclenche pas. **VOX** et **Roger beep** activent et désactivent ces deux
 fonctions. Avec la VOX, il n'y a pas de roger beep. **Roger beep** active le
-type choisi en dernier dans la section Audio : la tonalité Quindar ou le CW beep.
+type choisi en dernier dans la section Audio : la tonalité Quindar ou la CW ID.
 
 Au-dessus, sous le titre Transmit, **PWR** règle la puissance d'émission, sur la
 même échelle que la puissance TX-Tune (paragraphe 7.1). Juste à côté, vous voyez
@@ -386,7 +386,7 @@ par exemple que la fréquence tombe sur une balise. Tout à droite apparaissent
 
 | Section | Bouton | Contenu | Paragraphe |
 |---|---|---|---|
-| Audio | Audio | microphone, égaliseur, VOX, coupure RX, roger beep, CW beep | 7.3 |
+| Audio | Audio | microphone, égaliseur, VOX, coupure RX, roger beep, CW ID | 7.3 |
 | Balise MM | MM beacon | balise multimédia | 8.3 |
 | Bandscope | Bandscope | résolution, vitesse, fonction de fenêtrage, couleurs, zoom, pics | 5.3 |
 | Détail | Detail | spectre et cascade autour du VFO et du son | 5.4 |
@@ -1222,12 +1222,12 @@ le microphone avec ce qui sort du haut-parleur. Plus vous réglez l'anti-VOX
 haut (0 à 100 %), plus votre voix doit nettement dominer le son de réception.
 0 le désactive.
 
-Tout à droite se trouvent les boutons **RX Mute**, **Roger beep** et **CW beep**. StyXmtr les fournit tous trois lui-même, pas le Pluto. **RX Mute** baisse la réception sur QO-100 pendant l'émission, et **Prof. mute** règle de combien : 100 % signifie silence. Sur les bandes directes, la réception est de toute façon entièrement coupée pendant l'émission. **Roger beep** ajoute une courte tonalité Quindar au relâchement du PTT, en USB et LSB, et **Niveau bip** en règle le volume, de −60 à 0 dB (par défaut −10 dB). **CW beep** envoie à la place votre propre indicatif en Morse, en tonalité de 650 Hz et à la vitesse réglée sous *Manipulateur CW* en WPM. L'indicatif vient de *Paramètres > Contrôle TRX* ; sans indicatif, le bouton reste grisé. Le CW beep a son propre **Niveau bip**. Le PTT reste enfoncé jusqu'à ce que l'indicatif soit parti, un peu plus de trois secondes pour six caractères à 20 WPM. Si vous rappuyez sur le PTT avant, StyXmtr interrompt le bip. Un seul type à la fois : activez **CW beep** et **Roger beep** s'éteint, et inversement. Chaque curseur se trouve sous son bouton. Avec la VOX, il n'y a ni roger beep ni CW beep.
+Tout à droite se trouvent les boutons **RX Mute**, **Roger beep** et **CW ID**. StyXmtr les fournit tous trois lui-même, pas le Pluto. **RX Mute** baisse la réception sur QO-100 pendant l'émission, et **Prof. mute** règle de combien : 100 % signifie silence. Sur les bandes directes, la réception est de toute façon entièrement coupée pendant l'émission. **Roger beep** ajoute une courte tonalité Quindar au relâchement du PTT, en USB et LSB, et **Niveau bip** en règle le volume, de −60 à 0 dB (par défaut −10 dB). **CW ID** envoie à la place votre propre indicatif en Morse, en tonalité de 650 Hz et à la vitesse réglée sous *Manipulateur CW* en WPM. L'indicatif vient de *Paramètres > Contrôle TRX* ; sans indicatif, le bouton reste grisé. La CW ID a son propre **Niveau ID**. Le PTT reste enfoncé jusqu'à ce que l'indicatif soit parti, un peu plus de trois secondes pour six caractères à 20 WPM. Si vous rappuyez sur le PTT avant, StyXmtr interrompt la CW ID. Un seul type à la fois : activez **CW ID** et **Roger beep** s'éteint, et inversement. Chaque curseur se trouve sous son bouton. Avec la VOX, il n'y a ni roger beep ni CW ID.
 
 Tout ce qui se trouve dans cette section appartient au jeu AF actif (paragraphe
 4.1) : +20 dB, gain, égaliseur avec coupe-bas et preset, VOX avec seuil, délai
 et anti-VOX, RX-Mute avec sa profondeur et Roger-Peep et
-CW-Peep, chacun avec son niveau. Le titre
+CW-ID, chacun avec son niveau. Le titre
 indique quel jeu s'applique, par exemple *Audio (jeu AF 1)*. Quand vous
 basculez, StyXmtr range les valeurs avec l'ancien jeu et reprend celles du
 nouveau. Un jeu jamais utilisé commence avec les valeurs en vigueur à ce moment.

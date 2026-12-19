@@ -1160,12 +1160,11 @@ bool PlutoRig::rogerBegin() {
             if (tx_.rogerPeep == "off" || !txOn_ || tune_ || !contains(kRogerModes, mode_) || !txchain_) {
                 return false;
             }
-            const bool cw = tx_.rogerPeep == "cw";
+            const bool cw = tx_.rogerPeep == "cw_id";
             tone = std::make_shared<dsp::RogerTone>(double(config_.integer("audio_rate_hz")), tx_.rogerPeep,
-                                                    cw ? tx_.rogerCwLevel : tx_.rogerLevel, tx_.rogerCwText,
-                                                    tx_.rogerCwWpm);
+                                                    cw ? tx_.cwIdLevel : tx_.rogerLevel, tx_.cwIdText, tx_.cwIdWpm);
             if (tone->done()) {
-                return false; // CW peep without a callsign
+                return false; // CW ID without a callsign
             }
             roger_ = tone;
         }
@@ -1317,9 +1316,9 @@ Value PlutoRig::txSettings() {
     out.set("tx_highpass", Value::string(tx_.highpass));
     out.set("roger_peep", Value::string(tx_.rogerPeep));
     out.set("roger_level", Value::number(tx_.rogerLevel));
-    out.set("roger_cw_level", Value::number(tx_.rogerCwLevel));
-    out.set("roger_cw_text", Value::string(tx_.rogerCwText));
-    out.set("roger_cw_wpm", Value::integer(tx_.rogerCwWpm));
+    out.set("cw_id_level", Value::number(tx_.cwIdLevel));
+    out.set("cw_id_text", Value::string(tx_.cwIdText));
+    out.set("cw_id_wpm", Value::integer(tx_.cwIdWpm));
     out.set("tx_tune_left_s", Value::number(measuring ? 0.0 : std::nearbyint(tuneLeftS() * 10.0) / 10.0));
     // Only with TX2 (2r2t): the transmitter that applies to this band on the next keying.
     if (tx2_) {
@@ -1486,31 +1485,31 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
         tx_.rogerLevel = std::clamp(db, dsp::kRogerLevelMinDb, dsp::kRogerLevelMaxDb);
         return;
     }
-    if (key == "roger_cw_level") {
-        const double db = finiteNumber(value, "CW-Peep-Pegel");
+    if (key == "cw_id_level") {
+        const double db = finiteNumber(value, "CW-ID-Pegel");
         std::lock_guard lock(mutex_);
-        tx_.rogerCwLevel = std::clamp(db, dsp::kRogerLevelMinDb, dsp::kRogerLevelMaxDb);
+        tx_.cwIdLevel = std::clamp(db, dsp::kRogerLevelMinDb, dsp::kRogerLevelMaxDb);
         return;
     }
-    if (key == "roger_cw_text") {
+    if (key == "cw_id_text") {
         if (value.kind() != Value::Kind::String) {
-            throw refused("CW-Peep-Text: Text erwartet");
+            throw refused("CW-ID-Text: Text erwartet");
         }
         std::string text = value.asString();
         for (char& c : text) {
             c = char(std::toupper((unsigned char)c));
         }
-        if (text.size() > dsp::kCwPeepTextMax) {
-            throw refused("CW-Peep-Text: höchstens " + std::to_string(dsp::kCwPeepTextMax) + " Zeichen");
+        if (text.size() > dsp::kCwIdTextMax) {
+            throw refused("CW-ID-Text: höchstens " + std::to_string(dsp::kCwIdTextMax) + " Zeichen");
         }
         std::lock_guard lock(mutex_);
-        tx_.rogerCwText = text;
+        tx_.cwIdText = text;
         return;
     }
-    if (key == "roger_cw_wpm") {
-        const double wpm = finiteNumber(value, "CW-Peep-Tempo");
+    if (key == "cw_id_wpm") {
+        const double wpm = finiteNumber(value, "CW-ID-Tempo");
         std::lock_guard lock(mutex_);
-        tx_.rogerCwWpm = std::clamp(int(std::lround(wpm)), dsp::kCwPeepWpmMin, dsp::kCwPeepWpmMax);
+        tx_.cwIdWpm = std::clamp(int(std::lround(wpm)), dsp::kCwIdWpmMin, dsp::kCwIdWpmMax);
         return;
     }
     throw refused("unbekannte Sendestellung: '" + key + "'");

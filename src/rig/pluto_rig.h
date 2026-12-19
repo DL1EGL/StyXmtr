@@ -159,11 +159,11 @@ private:
         std::string highpass = "200";
         std::string rogerPeep = "off";
         double rogerLevel = -10.0;
-        // CW peep: own level; callsign and speed come from the application
+        // CW ID: own level; callsign and speed come from the application
         // (station callsign, WPM of the CW key).
-        double rogerCwLevel = -10.0;
-        std::string rogerCwText;
-        int rogerCwWpm = 20;
+        double cwIdLevel = -10.0;
+        std::string cwIdText;
+        int cwIdWpm = 20;
     };
     // VFO A/B, Split, RIT, XIT (_vfo in rig_parts/core.py)
     struct VfoState {

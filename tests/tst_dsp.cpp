@@ -2128,10 +2128,10 @@ private Q_SLOTS:
         QVERIFY_THROWS_EXCEPTION(std::invalid_argument, mod.setDeviation(3000.0));
     }
 
-    // CW peep (19 Dec 2026): the own callsign in Morse at 650 Hz; dot 1.2/wpm s, dash
+    // CW ID (19 Dec 2026): the own callsign in Morse at 650 Hz; dot 1.2/wpm s, dash
     // three dots, one dot between elements, three between characters, seven
     // between words; characters without a Morse sign left out.
-    void cwPeep() {
+    void cwId() {
         QCOMPARE(dsp::morseOf("A#B"), (std::vector<std::string>{".-", "-..."}));
         QCOMPARE(dsp::morseOf(" OE/DL1EGL "),
                  (std::vector<std::string>{"---", ".", "-..-.", "-..", ".-..", ".----", ".", "--.", ".-.."}));
@@ -2139,7 +2139,7 @@ private Q_SLOTS:
         QVERIFY(dsp::morseOf("#").empty());
         constexpr double rate = 48'000.0;
         // DL1EGL: 7 + 9 + 17 + 1 + 9 + 9 dots and 5 x 3 between = 67 dots.
-        dsp::RogerTone tone(rate, "cw", 0.0, "DL1EGL", 20);
+        dsp::RogerTone tone(rate, "cw_id", 0.0, "DL1EGL", 20);
         const double dot = 1.2 / 20.0 * rate;
         QCOMPARE(double(std::llround(tone.durationS() * rate)), std::round(67.0 * dot));
         std::vector<float> wave;
@@ -2163,14 +2163,14 @@ private Q_SLOTS:
             crossings += (wave[i - 1] < 0.0f) != (wave[i] < 0.0f) ? 1 : 0;
         }
         const double hz = crossings / 2.0 / (2.6 * dot / rate);
-        QVERIFY2(std::abs(hz - dsp::kCwPeepHz) < 10.0, qPrintable(QString::number(hz)));
+        QVERIFY2(std::abs(hz - dsp::kCwIdHz) < 10.0, qPrintable(QString::number(hz)));
         // Faster: shorter; level as for Quindar; nothing without a sign.
-        QVERIFY(dsp::RogerTone(rate, "cw", 0.0, "DL1EGL", 40).durationS() < tone.durationS() / 1.9);
-        dsp::RogerTone quiet(rate, "cw", -20.0, "T", 20);
+        QVERIFY(dsp::RogerTone(rate, "cw_id", 0.0, "DL1EGL", 40).durationS() < tone.durationS() / 1.9);
+        dsp::RogerTone quiet(rate, "cw_id", -20.0, "T", 20);
         const auto q = quiet(std::size_t(2.0 * dot));
         QVERIFY(std::abs(*std::max_element(q.begin(), q.end()) - 0.1f) < 0.005f);
-        QVERIFY(dsp::RogerTone(rate, "cw", 0.0, "#", 20).done());
-        QVERIFY(dsp::RogerTone(rate, "cw", 0.0, "", 20).done());
+        QVERIFY(dsp::RogerTone(rate, "cw_id", 0.0, "#", 20).done());
+        QVERIFY(dsp::RogerTone(rate, "cw_id", 0.0, "", 20).done());
     }
 
     void tonquellen_wie_in_python() {

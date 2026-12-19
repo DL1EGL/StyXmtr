@@ -34,7 +34,7 @@ using npy::pyMod;
 } // namespace
 
 const std::vector<std::string>& rogerPeeps() {
-    static const std::vector<std::string> names = {"off", "quindar", "cw"};
+    static const std::vector<std::string> names = {"off", "quindar", "cw_id"};
     return names;
 }
 
@@ -72,7 +72,7 @@ RogerTone::RogerTone(double rateHz, const std::string& name, double levelDb, con
     if (rateHz <= 0) {
         throw std::invalid_argument("die Abtastrate muss grösser als 0 sein");
     }
-    if (name != "quindar" && name != "cw") {
+    if (name != "quindar" && name != "cw_id") {
         throw std::invalid_argument("unbekannter Roger-Peep '" + name + "'");
     }
     const double level = std::min(std::max(levelDb, kRogerLevelMinDb), kRogerLevelMaxDb);
@@ -81,8 +81,8 @@ RogerTone::RogerTone(double rateHz, const std::string& name, double levelDb, con
         total_ = pyRound(kQuindarS * rateHz);
         return;
     }
-    hz_ = kCwPeepHz;
-    const int wpm = std::clamp(cwWpm, kCwPeepWpmMin, kCwPeepWpmMax);
+    hz_ = kCwIdHz;
+    const int wpm = std::clamp(cwWpm, kCwIdWpmMin, kCwIdWpmMax);
     const double dot = 1.2 / double(wpm) * rateHz; // samples
     double at = 0.0;
     bool first = true;

@@ -13,6 +13,26 @@
         <translation>Roger beep</translation>
     </message>
     <message>
+        <location filename="../qml/AudioPanel.qml" line="129" />
+        <source>CW-ID</source>
+        <translation>CW ID</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="266" />
+        <source>Keine CW-ID mit VOX</source>
+        <translation>Sem CW ID com VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="267" />
+        <source>Keine CW-ID ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
+        <translation>Sem indicativo não há CW ID (Definições &gt; Controlo do TRX)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="268" />
+        <source>CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
+        <translation>CW ID lig./desl. (indicativo próprio em Morse ao soltar o PTT, USB/LSB)</translation>
+    </message>
+    <message>
         <location filename="../qml/AudioPanel.qml" line="312" />
         <source>Verstärkung</source>
         <translation>Ganho</translation>
@@ -24,7 +44,6 @@
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="425" />
-        <location filename="../qml/AudioPanel.qml" line="439" />
         <source>Peep-Pegel</source>
         <translation>Nível beep</translation>
     </message>
@@ -38,11 +57,6 @@
         <location filename="../qml/AudioPanel.qml" line="97" />
         <source>Mikrofon</source>
         <translation>Microfone</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="129" />
-        <source>CW-Peep</source>
-        <translation>CW beep</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="143" />
@@ -80,21 +94,6 @@
         <translation>Roger beep ligado/desligado (tom ao soltar o PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="266" />
-        <source>Kein CW-Peep mit VOX</source>
-        <translation>Sem CW beep com VOX</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="267" />
-        <source>Kein CW-Peep ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
-        <translation>Sem indicativo não há CW beep (Definições &gt; Controlo do TRX)</translation>
-    </message>
-    <message>
-        <location filename="../qml/AudioPanel.qml" line="268" />
-        <source>CW-Peep an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
-        <translation>CW beep lig./desl. (indicativo próprio em Morse ao soltar o PTT, USB/LSB)</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="374" />
         <source>VOX-Schwelle</source>
         <translation>Limiar VOX</translation>
@@ -120,11 +119,6 @@
         <translation>Volume do roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="444" />
-        <source>CW-Peep-Lautstärke</source>
-        <translation>Volume do CW beep</translation>
-    </message>
-    <message>
         <location filename="../qml/AudioPanel.qml" line="469" />
         <source>Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)</source>
         <translation>Mic NR: remover ruídos de fundo (+32 ms de atraso)</translation>
@@ -138,6 +132,16 @@
         <location filename="../qml/AudioPanel.qml" line="380" />
         <source>Delay</source>
         <translation>Atraso</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="439" />
+        <source>ID-Pegel</source>
+        <translation>Nível ID</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="444" />
+        <source>CW-ID-Lautstärke</source>
+        <translation>Volume do CW ID</translation>
     </message>
     <message>
         <location filename="../qml/AudioPanel.qml" line="468" />
@@ -4157,8 +4161,8 @@ Microfone: %2</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="61" />
-        <source>CW-Peep-Pegel</source>
-        <translation>Nível do CW beep</translation>
+        <source>CW-ID-Pegel</source>
+        <translation>Nível do CW ID</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="62" />

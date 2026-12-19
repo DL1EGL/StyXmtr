@@ -45,7 +45,7 @@ const QString kTxGroup = QStringLiteral("tx_settings");
 const QString kAudioLocalKeys[] = {kMicBoost, kMicNr, kEqOn,         kEqLowCut, kEqGains, kEqPreset,
                                    kMicGain,  kVoxOn, kVoxThreshold, kVoxDelay, kAntiVox};
 // ... and in the rig (group tx_settings).
-const char* const kAudioTxKeys[] = {"tx_rx_mute", "tx_rx_mute_depth", "roger_peep", "roger_level", "roger_cw_level"};
+const char* const kAudioTxKeys[] = {"tx_rx_mute", "tx_rx_mute_depth", "roger_peep", "roger_level", "cw_id_level"};
 
 QString audioSetGroup(int set) {
     return QStringLiteral("af_set%1/").arg(set);
@@ -80,10 +80,10 @@ const std::vector<char>& micNrModel() {
 
 // The antenna applies per band and comes via the configuration (tx_antenna).
 bool rememberTx(const QString& key) {
-    // The CW peep's callsign and speed come from the settings of the station and
-    // of the CW key (setCwPeepSource).
+    // The CW ID's callsign and speed come from the settings of the station and
+    // of the CW key (setCwIdSource).
     return key != QLatin1String("tx_tune") && key != QLatin1String("antenna") && key != QLatin1String("antennas") &&
-           key != QLatin1String("roger_cw_text") && key != QLatin1String("roger_cw_wpm");
+           key != QLatin1String("cw_id_text") && key != QLatin1String("cw_id_wpm");
 }
 
 // The fixed preset: all bands 0 dB, low cut off. Replaces the "Flat" button;
@@ -206,27 +206,27 @@ Transmit::~Transmit() {
     detach();
 }
 
-void Transmit::setCwPeepSource(const QString& callsign, int wpm) {
-    if (callsign == cwPeepText_ && wpm == cwPeepWpm_) {
+void Transmit::setCwIdSource(const QString& callsign, int wpm) {
+    if (callsign == cwIdText_ && wpm == cwIdWpm_) {
         return;
     }
-    cwPeepText_ = callsign;
-    cwPeepWpm_ = wpm;
-    sendCwPeepSource();
+    cwIdText_ = callsign;
+    cwIdWpm_ = wpm;
+    sendCwIdSource();
     refreshSettings();
 }
 
-void Transmit::sendCwPeepSource() {
+void Transmit::sendCwIdSource() {
     std::lock_guard lock(clientMutex_);
     if (client_ == nullptr || !available_) {
         return;
     }
     try {
-        client_->call("set_tx", {Value::string("roger_cw_text"), Value::string(cwPeepText_.toStdString())});
-        client_->call("set_tx", {Value::string("roger_cw_wpm"), Value::integer(cwPeepWpm_)});
+        client_->call("set_tx", {Value::string("cw_id_text"), Value::string(cwIdText_.toStdString())});
+        client_->call("set_tx", {Value::string("cw_id_wpm"), Value::integer(cwIdWpm_)});
     } catch (const std::exception& error) {
-        // An older service without the CW peep: nothing to send.
-        log::info(kLog, std::string("CW-Peep: ") + error.what());
+        // An older service without the CW ID: nothing to send.
+        log::info(kLog, std::string("CW-ID: ") + error.what());
     }
 }
 
@@ -239,7 +239,7 @@ void Transmit::attach(RigClient* client, AudioOut* speaker) {
     available_ = allowed_ && client != nullptr && client->has("set_tx");
     Q_EMIT availableChanged();
     restoreTx();
-    sendCwPeepSource();
+    sendCwIdSource();
     refreshSettings();
     if (!noAudio_ && !mic_) {
         startMic();

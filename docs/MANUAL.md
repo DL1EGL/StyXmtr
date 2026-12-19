@@ -267,7 +267,7 @@ always gets the receiver.
 **Mic Mute** silences the microphone: StyXmtr then transmits silence, and the
 VOX does not key. **VOX** and **Roger beep** turn these two functions on and
 off. With VOX there is no roger beep. **Roger beep** switches on the kind you
-last chose in the Audio section: the Quindar tone or the CW beep.
+last chose in the Audio section: the Quindar tone or the CW ID.
 
 Above them, under the heading Transmit, **PWR** sets the transmit power, on the
 same scale as TX tune power (section 7.1). Next to it you see right away how
@@ -362,7 +362,7 @@ is one, and **Exit** in full screen.
 
 | Section | Contents | Section no. |
 |---|---|---|
-| Audio | microphone, equalizer, VOX, RX mute, roger beep, CW beep | 7.3 |
+| Audio | microphone, equalizer, VOX, RX mute, roger beep, CW ID | 7.3 |
 | Bandscope | resolution, speed, window function, colours, zoom, peaks | 5.3 |
 | Beacon sync | middle beacon, offset, state | 8.1 |
 | Detail | spectrum and waterfall around the VFO and of the audio | 5.4 |
@@ -1160,11 +1160,11 @@ StyXmtr compares what goes into the microphone with what is coming out of the
 speaker. The higher you set anti-VOX (0 to 100 %), the more clearly your
 voice has to stand out over the receive audio. 0 turns it off.
 
-On the far right are the buttons **RX Mute**, **Roger beep** and **CW beep**. StyXmtr provides all three itself, not the Pluto. **RX Mute** lowers the receiver on QO-100 while you transmit, and **Mute depth** sets by how much: 100 % means silent. On the direct bands the receiver is fully muted while transmitting anyway. **Roger beep** adds a short Quindar tone when you release the PTT, in USB and LSB, and **Beep level** sets its volume, from −60 to 0 dB (default −10 dB). **CW beep** sends your own callsign in Morse instead, as a 650 Hz tone at the speed set under *CW key* as WPM. The callsign comes from *Settings > TRX control*; without one the button stays grey. The CW beep has its own **Beep level**. The PTT stays keyed until the callsign is out, a good three seconds for six characters at 20 WPM. Press the PTT again before that and StyXmtr stops the beep. Only one kind applies at a time: switch on **CW beep** and **Roger beep** goes off, and the other way round. Each slider sits below its button. With VOX there is neither a roger beep nor a CW beep.
+On the far right are the buttons **RX Mute**, **Roger beep** and **CW ID**. StyXmtr provides all three itself, not the Pluto. **RX Mute** lowers the receiver on QO-100 while you transmit, and **Mute depth** sets by how much: 100 % means silent. On the direct bands the receiver is fully muted while transmitting anyway. **Roger beep** adds a short Quindar tone when you release the PTT, in USB and LSB, and **Beep level** sets its volume, from −60 to 0 dB (default −10 dB). **CW ID** sends your own callsign in Morse instead, as a 650 Hz tone at the speed set under *CW key* as WPM. The callsign comes from *Settings > TRX control*; without one the button stays grey. The CW ID has its own **ID level**. The PTT stays keyed until the callsign is out, a good three seconds for six characters at 20 WPM. Press the PTT again before that and StyXmtr stops the CW ID. Only one kind applies at a time: switch on **CW ID** and **Roger beep** goes off, and the other way round. Each slider sits below its button. With VOX there is neither a roger beep nor a CW ID.
 
 Everything in this section belongs to the active AF set (section 4.1): +20 dB,
 gain, equalizer with low cut and preset, VOX with threshold, delay and anti-VOX,
-RX mute with its depth and roger and CW beep,
+RX mute with its depth and roger beep and CW ID,
 each with its own level. The heading tells you
 which set applies, for example *Audio (AF set 1)*. When you switch, StyXmtr
 files the values with the old set and fetches those of the new one. A set you

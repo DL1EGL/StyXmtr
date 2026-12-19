@@ -20,25 +20,25 @@ inline constexpr double kQuindarS = 0.250;
 inline constexpr double kRogerLevelMinDb = -60.0;
 inline constexpr double kRogerLevelMaxDb = 0.0;
 inline constexpr double kRogerLevelDefaultDb = -10.0;
-// CW peep (requested by the author, 19 Dec 2026): the own callsign in Morse,
+// CW ID (requested by the author, 19 Dec 2026): the own callsign in Morse,
 // 650 Hz, at the speed of the CW key.
-inline constexpr double kCwPeepHz = 650.0;
-inline constexpr int kCwPeepWpmMin = 5;
-inline constexpr int kCwPeepWpmMax = 60;
-inline constexpr int kCwPeepWpmDefault = 20;
-inline constexpr std::size_t kCwPeepTextMax = 16;
-const std::vector<std::string>& rogerPeeps(); // "off", "quindar", "cw"
+inline constexpr double kCwIdHz = 650.0;
+inline constexpr int kCwIdWpmMin = 5;
+inline constexpr int kCwIdWpmMax = 60;
+inline constexpr int kCwIdWpmDefault = 20;
+inline constexpr std::size_t kCwIdTextMax = 16;
+const std::vector<std::string>& rogerPeeps(); // "off", "quindar", "cw_id"
 // The Morse elements of `text` ('.' and '-' per character, ' ' between words);
 // characters without a Morse sign are left out. Upper case expected.
 std::vector<std::string> morseOf(const std::string& text);
 
 class RogerTone {
 public:
-    // "quindar": the 250 ms tone. "cw": `cwText` in Morse at `cwWpm` (dot 1.2/wpm s,
+    // "quindar": the 250 ms tone. "cw_id": `cwText` in Morse at `cwWpm` (dot 1.2/wpm s,
     // dash three dots, one dot between elements, three between characters, seven
     // between words).
     RogerTone(double rateHz, const std::string& name = "quindar", double levelDb = 0.0, const std::string& cwText = {},
-              int cwWpm = kCwPeepWpmDefault);
+              int cwWpm = kCwIdWpmDefault);
     // The next `count` values; zeros after the end.
     FVec operator()(std::size_t count);
     bool done() const { return n_ >= total_; }

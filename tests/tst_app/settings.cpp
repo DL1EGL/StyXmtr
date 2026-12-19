@@ -994,10 +994,10 @@ void TstApp::rogerPeepAfterRelease() {
     QVERIFY2(!radio.transmit()->rigKeyed(), "mit VOX kam ein Roger-Peep");
     radio.transmit()->setVox(false);
     QSettings().remove(QStringLiteral("vox"));
-    // CW peep (19 Dec 2026): the rig keeps transmitting while the callsign goes out.
+    // CW ID (19 Dec 2026): the rig keeps transmitting while the callsign goes out.
     // DL1EGL at 60 WPM: 67 dots of 20 ms = 1.34 s, then the tail.
-    radio.transmit()->setCwPeepSource(QStringLiteral("DL1EGL"), 60);
-    radio.transmit()->setTx(QStringLiteral("roger_peep"), QStringLiteral("cw"));
+    radio.transmit()->setCwIdSource(QStringLiteral("DL1EGL"), 60);
+    radio.transmit()->setTx(QStringLiteral("roger_peep"), QStringLiteral("cw_id"));
     radio.transmit()->setPtt(true);
     QTRY_VERIFY_WITH_TIMEOUT(radio.transmit()->ptt(), 5000);
     QTest::qWait(300);
@@ -1005,23 +1005,23 @@ void TstApp::rogerPeepAfterRelease() {
     radio.transmit()->setPtt(false);
     QTest::qWait(1000);
     radio.transmit()->poll(1);
-    QVERIFY2(radio.transmit()->rigKeyed(), "die PTT fiel vor dem Ende des CW-Peeps");
+    QVERIFY2(radio.transmit()->rigKeyed(), "die PTT fiel vor dem Ende der CW-ID");
     while (radio.transmit()->rigKeyed() && clock.elapsed() < 8000) {
         QTest::qWait(20);
         radio.transmit()->poll(1);
     }
-    qInfo() << "PTT fiel nach dem CW-Peep nach" << clock.elapsed() << "ms";
+    qInfo() << "PTT fiel nach der CW-ID nach" << clock.elapsed() << "ms";
     QVERIFY(!radio.transmit()->rigKeyed());
     QVERIFY(clock.elapsed() >= 1340);
-    // Without a callsign no CW peep: PTT drops at once.
-    radio.transmit()->setCwPeepSource(QString(), 60);
+    // Without a callsign no CW ID: PTT drops at once.
+    radio.transmit()->setCwIdSource(QString(), 60);
     radio.transmit()->setPtt(true);
     QTRY_VERIFY_WITH_TIMEOUT(radio.transmit()->ptt(), 5000);
     QTest::qWait(300);
     radio.transmit()->setPtt(false);
     QTest::qWait(100);
     radio.transmit()->poll(1);
-    QVERIFY2(!radio.transmit()->rigKeyed(), "CW-Peep ohne Rufzeichen");
+    QVERIFY2(!radio.transmit()->rigKeyed(), "CW-ID ohne Rufzeichen");
     radio.close();
     QSettings().remove(QStringLiteral("tx_settings"));
     QSettings().remove(QStringLiteral("radio"));

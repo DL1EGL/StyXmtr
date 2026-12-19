@@ -276,7 +276,7 @@ Programm den Empfang immer.
 **Mic Mute** schaltet das Mikrofon stumm: StyXmtr sendet dann Stille, und die
 VOX tastet nicht. **VOX** und **Roger beep** schalten diese beiden Funktionen
 ein und aus. Mit VOX gibt es keinen Roger-Peep. **Roger beep** schaltet die
-Art ein, die Sie im Bereich Audio zuletzt gewählt haben: Quindar-Ton oder CW-Peep.
+Art ein, die Sie im Bereich Audio zuletzt gewählt haben: Quindar-Ton oder CW-ID.
 
 Darüber, unter der Überschrift Transmit, stellt **PWR** die Sendeleistung ein,
 auf derselben Skala wie Tune-PWR (Abschnitt 7.1). Daneben steht gleich, wie
@@ -373,7 +373,7 @@ erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 
 | Bereich | Knopf | Inhalt | Abschnitt |
 |---|---|---|---|
-| Audio | Audio | Mikrofon, Equalizer, VOX, RX-Mute, Roger-Peep, CW-Peep | 7.3 |
+| Audio | Audio | Mikrofon, Equalizer, VOX, RX-Mute, Roger-Peep, CW-ID | 7.3 |
 | Baken-Sync. | Beacon sync | mittlere Bake, Versatz, Zustand | 8.1 |
 | Bandscope | Bandscope | Auflösung, Tempo, Fensterfunktion, Farben, Zoom, Spitzen | 5.3 |
 | Detail | Detail | Spektrum und Wasserfall um den VFO und vom Ton | 5.4 |
@@ -1191,11 +1191,11 @@ auslöst. Dazu vergleicht StyXmtr, was ins Mikrofon kommt, mit dem, was gerade
 aus dem Lautsprecher geht. Je höher Sie Anti-VOX stellen (0 bis 100 %), desto
 deutlicher muss Ihre Stimme den Empfang übertönen. 0 schaltet es ab.
 
-Ganz rechts stehen die Knöpfe **RX Mute**, **Roger beep** und **CW beep**. Alle drei liefert StyXmtr selbst, nicht der Pluto. **RX Mute** senkt auf QO-100 den Empfang beim Senden ab, und **Mute-Tiefe** stellt ein, wie stark: 100 % heißt stumm. Auf den direkten Bändern ist der Empfang beim Senden ohnehin ganz stumm. **Roger beep** hängt beim Loslassen der PTT einen kurzen Quindar-Ton an, in USB und LSB, und **Peep-Pegel** stellt seine Lautstärke ein, von −60 bis 0 dB (Vorgabe −10 dB). **CW beep** sendet stattdessen Ihr eigenes Rufzeichen in Morse, als Ton mit 650 Hz und in dem Tempo, das unter *CW-Taste* bei WPM eingestellt ist. Das Rufzeichen kommt aus *Einstellungen > TRX-Steuerung*; ohne Rufzeichen bleibt der Knopf grau. Der CW-Peep hat seinen eigenen **Peep-Pegel**. Die PTT bleibt so lange gedrückt, bis das Rufzeichen draußen ist, bei 20 WPM sind das für sechs Zeichen gut drei Sekunden. Drücken Sie die PTT vorher wieder, bricht StyXmtr den Peep ab. Es gilt immer nur eine Art: Schalten Sie **CW beep** ein, geht **Roger beep** aus und umgekehrt. Jeder Regler steht unter seinem Knopf. Mit VOX gibt es keinen Roger- und keinen CW-Peep.
+Ganz rechts stehen die Knöpfe **RX Mute**, **Roger beep** und **CW ID**. Alle drei liefert StyXmtr selbst, nicht der Pluto. **RX Mute** senkt auf QO-100 den Empfang beim Senden ab, und **Mute-Tiefe** stellt ein, wie stark: 100 % heißt stumm. Auf den direkten Bändern ist der Empfang beim Senden ohnehin ganz stumm. **Roger beep** hängt beim Loslassen der PTT einen kurzen Quindar-Ton an, in USB und LSB, und **Peep-Pegel** stellt seine Lautstärke ein, von −60 bis 0 dB (Vorgabe −10 dB). **CW ID** sendet stattdessen Ihr eigenes Rufzeichen in Morse, als Ton mit 650 Hz und in dem Tempo, das unter *CW-Taste* bei WPM eingestellt ist. Das Rufzeichen kommt aus *Einstellungen > TRX-Steuerung*; ohne Rufzeichen bleibt der Knopf grau. Die CW-ID hat ihren eigenen **ID-Pegel**. Die PTT bleibt so lange gedrückt, bis das Rufzeichen draußen ist, bei 20 WPM sind das für sechs Zeichen gut drei Sekunden. Drücken Sie die PTT vorher wieder, bricht StyXmtr die CW-ID ab. Es gilt immer nur eine Art: Schalten Sie **CW ID** ein, geht **Roger beep** aus und umgekehrt. Jeder Regler steht unter seinem Knopf. Mit VOX gibt es keinen Roger-Peep und keine CW-ID.
 
 Alles in diesem Bereich gehört zum gültigen AF-Set (Abschnitt 4.1): +20 dB,
 Verstärkung, Equalizer mit Low Cut und Preset, VOX mit Schwelle, Delay und
-Anti-VOX, RX-Mute mit Tiefe und Roger- und CW-Peep mit je eigenem Pegel. Die Überschrift sagt,
+Anti-VOX, RX-Mute mit Tiefe und Roger-Peep und CW-ID mit je eigenem Pegel. Die Überschrift sagt,
 welches Set gerade gilt, etwa *Audio (AF-Set 1)*. Schalten Sie um, legt
 StyXmtr die Werte beim alten Set ab und holt die des neuen. Ein Set, das Sie
 noch nie benutzt haben, beginnt mit den Werten, die gerade gelten.

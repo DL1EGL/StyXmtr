@@ -277,7 +277,7 @@ ricezione; in USB-D, LSB-D, CW-D e CW-R-D è bloccato, perché lì il programma
 riceve sempre la ricezione. **Mic Mute** silenzia il microfono: StyXmtr trasmette allora
 silenzio, e il VOX non commuta. **VOX** e **Roger beep** attivano e
 disattivano queste due funzioni. Con il VOX non c'è roger beep. **Roger beep**
-attiva il tipo scelto per ultimo nella sezione Audio: il tono Quindar o il CW beep.
+attiva il tipo scelto per ultimo nella sezione Audio: il tono Quindar o la CW ID.
 
 Sopra, sotto il titolo Transmit, **PWR** imposta la potenza di trasmissione,
 sulla stessa scala della potenza TX-Tune (paragrafo 7.1). Accanto si legge
@@ -376,7 +376,7 @@ se c'è, e **Exit** a schermo intero.
 
 | Sezione | Pulsante | Contenuto | Paragrafo |
 |---|---|---|---|
-| Audio | Audio | microfono, equalizzatore, VOX, muto RX, roger beep, CW beep | 7.3 |
+| Audio | Audio | microfono, equalizzatore, VOX, muto RX, roger beep, CW ID | 7.3 |
 | Bandscope | Bandscope | risoluzione, velocità, funzione finestra, colori, zoom, picchi | 5.3 |
 | Beacon MM | MM beacon | beacon multimediale | 8.3 |
 | Dettaglio | Detail | spettro e cascata attorno al VFO e dell'audio | 5.4 |
@@ -1188,11 +1188,11 @@ StyXmtr confronta ciò che entra nel microfono con ciò che esce
 dall'altoparlante. Più alto imposta l'anti-VOX (0 a 100 %), più chiaramente
 la Sua voce deve sovrastare l'audio di ricezione. 0 lo disattiva.
 
-Più a destra ci sono i pulsanti **RX Mute**, **Roger beep** e **CW beep**. Li fornisce tutti e tre StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). **CW beep** invia invece il suo nominativo in Morse, come tono a 650 Hz e alla velocità impostata in *Tasto CW* come WPM. Il nominativo viene da *Impostazioni > Controllo TRX*; senza nominativo il pulsante resta grigio. Il CW beep ha il suo **Livello beep**. Il PTT resta premuto finché il nominativo è uscito, poco più di tre secondi per sei caratteri a 20 WPM. Se preme di nuovo il PTT prima, StyXmtr interrompe il beep. Vale un solo tipo alla volta: attivando **CW beep** si spegne **Roger beep**, e viceversa. Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è né roger beep né CW beep.
+Più a destra ci sono i pulsanti **RX Mute**, **Roger beep** e **CW ID**. Li fornisce tutti e tre StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). **CW ID** invia invece il suo nominativo in Morse, come tono a 650 Hz e alla velocità impostata in *Tasto CW* come WPM. Il nominativo viene da *Impostazioni > Controllo TRX*; senza nominativo il pulsante resta grigio. La CW ID ha il suo **Livello ID**. Il PTT resta premuto finché il nominativo è uscito, poco più di tre secondi per sei caratteri a 20 WPM. Se preme di nuovo il PTT prima, StyXmtr interrompe la CW ID. Vale un solo tipo alla volta: attivando **CW ID** si spegne **Roger beep**, e viceversa. Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è né roger beep né CW ID.
 
 Tutto ciò che sta in questa sezione appartiene al set AF attivo (paragrafo 4.1):
 +20 dB, guadagno, equalizzatore con taglio dei bassi e preset, VOX con soglia,
-ritardo e anti-VOX, RX-Mute con la sua profondità e Roger-Peep e CW-Peep,
+ritardo e anti-VOX, RX-Mute con la sua profondità e Roger-Peep e CW-ID,
 ciascuno con il suo livello. Il titolo dice quale set vale, per esempio *Audio (set AF 1)*. Quando
 commuta, StyXmtr deposita i valori presso il vecchio set e riprende quelli del
 nuovo. Un set mai usato parte con i valori che valgono in quel momento.

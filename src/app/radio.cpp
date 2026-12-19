@@ -247,12 +247,12 @@ Radio::Radio(Value config, Options options, QObject* parent)
     transmit_->setCwNetBufferMs(cwKeyer_->netBufferMs());
     connect(cwKeyer_.get(), &CwKeyerInput::settingsChanged, this,
             [this] { transmit_->setCwNetBufferMs(cwKeyer_->netBufferMs()); });
-    // CW peep: the own callsign at the speed of the CW key (requested by the author,
+    // CW ID: the own callsign at the speed of the CW key (requested by the author,
     // 19 Dec 2026).
-    const auto cwPeepSource = [this] { transmit_->setCwPeepSource(txCallsign(), cwKeyer_->wpm()); };
-    cwPeepSource();
-    connect(cwKeyer_.get(), &CwKeyerInput::settingsChanged, this, cwPeepSource);
-    connect(this, &Radio::callsignChanged, this, cwPeepSource);
+    const auto cwIdSource = [this] { transmit_->setCwIdSource(txCallsign(), cwKeyer_->wpm()); };
+    cwIdSource();
+    connect(cwKeyer_.get(), &CwKeyerInput::settingsChanged, this, cwIdSource);
+    connect(this, &Radio::callsignChanged, this, cwIdSource);
     connect(rigctld_.get(), &rigctld::Server::changed, this, &Radio::rigctldChanged);
     // It runs regardless of whether the device is currently open: WSJT-X should
     // then read an error, not a refused connection.

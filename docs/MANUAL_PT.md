@@ -271,7 +271,7 @@ receção; em USB-D, LSB-D, CW-D e CW-R-D está bloqueado, porque aí o programa
 recebe sempre a receção. **Mic Mute** silencia o microfone: o StyXmtr emite então silêncio e o
 VOX não comuta. **VOX** e **Roger beep** ligam e desligam estas duas
 funções. Com VOX não há roger beep. **Roger beep** liga o tipo escolhido por
-último na secção Áudio: o tom Quindar ou o CW beep.
+último na secção Áudio: o tom Quindar ou a CW ID.
 
 Por cima, sob o título Transmit, **PWR** define a potência de emissão, na mesma
 escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
@@ -366,7 +366,7 @@ se houver, e **Exit** em ecrã inteiro.
 
 | Secção | Botão | Conteúdo | Ponto |
 |---|---|---|---|
-| Áudio | Audio | microfone, equalizador, VOX, silenciar RX, roger beep, CW beep | 7.3 |
+| Áudio | Audio | microfone, equalizador, VOX, silenciar RX, roger beep, CW ID | 7.3 |
 | Bandscope | Bandscope | resolução, velocidade, função de janela, cores, zoom, picos | 5.3 |
 | Detalhe | Detail | espetro e cascata em torno do VFO e do áudio | 5.4 |
 | Farol MM | MM beacon | farol multimédia | 8.3 |
@@ -1166,11 +1166,11 @@ compara o que entra no microfone com o que sai do altifalante. Quanto mais
 alto puser o anti-VOX (0 a 100 %), mais claramente a sua voz tem de se
 sobrepor ao áudio de receção. 0 desliga-o.
 
-Mais à direita ficam os botões **RX Mute**, **Roger beep** e **CW beep**. Os três vêm do próprio StyXmtr, não do Pluto. **RX Mute** baixa a receção no QO-100 durante a emissão, e **Prof. mute** define quanto: 100 % significa silêncio. Nas bandas diretas, a receção fica de qualquer modo totalmente em silêncio ao emitir. **Roger beep** acrescenta um breve tom Quindar ao largar o PTT, em USB e LSB, e **Nível beep** ajusta o seu volume, de −60 a 0 dB (por omissão −10 dB). **CW beep** envia em vez disso o seu próprio indicativo em Morse, como tom de 650 Hz e à velocidade definida em *Manipulador CW* como WPM. O indicativo vem de *Definições > Controlo do TRX*; sem indicativo o botão fica cinzento. O CW beep tem o seu próprio **Nível beep**. O PTT fica premido até o indicativo sair, pouco mais de três segundos para seis caracteres a 20 WPM. Se premir o PTT antes, o StyXmtr interrompe o beep. Vale só um tipo de cada vez: ao ligar **CW beep**, **Roger beep** desliga-se, e vice-versa. Cada controlo fica por baixo do seu botão. Com VOX não há roger beep nem CW beep.
+Mais à direita ficam os botões **RX Mute**, **Roger beep** e **CW ID**. Os três vêm do próprio StyXmtr, não do Pluto. **RX Mute** baixa a receção no QO-100 durante a emissão, e **Prof. mute** define quanto: 100 % significa silêncio. Nas bandas diretas, a receção fica de qualquer modo totalmente em silêncio ao emitir. **Roger beep** acrescenta um breve tom Quindar ao largar o PTT, em USB e LSB, e **Nível beep** ajusta o seu volume, de −60 a 0 dB (por omissão −10 dB). **CW ID** envia em vez disso o seu próprio indicativo em Morse, como tom de 650 Hz e à velocidade definida em *Manipulador CW* como WPM. O indicativo vem de *Definições > Controlo do TRX*; sem indicativo o botão fica cinzento. A CW ID tem o seu próprio **Nível ID**. O PTT fica premido até o indicativo sair, pouco mais de três segundos para seis caracteres a 20 WPM. Se premir o PTT antes, o StyXmtr interrompe a CW ID. Vale só um tipo de cada vez: ao ligar **CW ID**, **Roger beep** desliga-se, e vice-versa. Cada controlo fica por baixo do seu botão. Com VOX não há roger beep nem CW ID.
 
 Tudo o que está nesta secção pertence ao conjunto AF ativo (ponto 4.1): +20 dB,
 ganho, equalizador com corte de graves e preset, VOX com limiar, atraso e
-anti-VOX, RX-Mute com a sua profundidade e Roger-Peep e CW-Peep,
+anti-VOX, RX-Mute com a sua profundidade e Roger-Peep e CW-ID,
 cada um com o seu nível. O título
 indica que conjunto vale, por exemplo *Áudio (conjunto AF 1)*. Ao mudar, o
 StyXmtr guarda os valores com o conjunto antigo e vai buscar os do novo. Um

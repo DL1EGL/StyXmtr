@@ -32,6 +32,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die Einblendung im Bandscope hing daran, dass die Spalte der Memory-Receiver aufgeklappt ist. War sie zugeklappt und hielt der Lautsprecher eines Empfängers im Bereich User-Btn den Ton, fehlte sie. Sie folgt jetzt `viewsWanted`: Spalte offen oder ein einzelnes Fenster im Bereich User-Btn. DESIGN.md K24.
 - **Warum**: Fehlermeldung des Nutzers.
 
+## 19.12.2026: CW-Peep heißt CW-ID
+
+- **Was**: Die Funktion aus dem Eintrag darunter heißt jetzt CW-ID: Überschrift „CW-ID“, Knopf „CW ID“, Regler „ID-Pegel“, Tooltips, Handbuch in sechs Sprachen. Im Rig heißt die Art `cw_id` statt `cw`, die Schlüssel `cw_id_level`, `cw_id_text`, `cw_id_wpm`; rigctld `CW_ID_LEVEL`, MIDI „CW-ID-Pegel“. Keine neuen Tokens.
+- **Warum**: Wunsch des Nutzers. Ein gesendetes Rufzeichen ist eine Kennung, kein Peep.
+
 ## 19.12.2026: CW-Peep im Bereich Audio
 
 - **Was**: Rechts neben Roger-Peep eine dritte Spalte wie diese: Überschrift „CW-Peep“, Knopf „CW beep“, darunter ein eigener „Peep-Pegel“ (−60 … 0 dB, Vorgabe −10, je AF-Set). Nach dem Loslassen der PTT sendet StyXmtr das eigene Rufzeichen in Morse mit 650 Hz im WPM-Tempo der CW-Taste. Nur eine Art zugleich; der Knopf in der Seitenleiste schaltet die zuletzt gewählte. Ohne Rufzeichen und mit VOX gesperrt. Keine neuen Tokens. DESIGN.md K18, Handbuch in sechs Sprachen, rigctld `ROGER_PEEP` `cw` und `ROGER_CW_LEVEL`, MIDI „CW-Peep-Pegel“.
