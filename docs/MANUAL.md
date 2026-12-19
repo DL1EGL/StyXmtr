@@ -115,6 +115,16 @@ system libraries Qt needs. If you pick the wrong archive, the script tells you
 which one fits. The search for a new version also sticks to the kind you
 installed.
 
+From version 0.8.1b10 on, StyXmtr draws its window on the Pi without the
+graphics chip, with the processor alone. That sounds the wrong way round, but
+it's measured: StyXmtr paints the waterfall and the spectrum with the processor
+anyway, and with the graphics chip it would have to upload every finished
+picture once more. Without the graphics chip StyXmtr needs about half a core
+at 0.768 MS/s instead of just under six tenths, at the same number of pictures
+per second. If you still want the graphics chip, start StyXmtr with
+`QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. On Windows, macOS and Linux PCs nothing
+changes.
+
 If the Pi runs without a screen next to the Pluto at the dish, the service is
 enough:
 

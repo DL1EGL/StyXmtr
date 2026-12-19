@@ -47,6 +47,7 @@
 #include "app/ptt_key.h"
 #include "app/quit_signal.h"
 #include "app/radio.h"
+#include "app/render_choice.h"
 #include "app/scope_schemes.h"
 #include "app/settings_file.h"
 #include "app/single_instance.h"
@@ -205,6 +206,8 @@ int main(int argc, char* argv[]) {
         return runDiagnose(argc, argv);
     }
 
+    // On the Raspberry Pi the software renderer (render_choice.h); before the first window.
+    const bool softwareRenderer = app::applyRenderChoice();
     // The web view for the multimedia beacon (qo100info.html, .blt) needs this before the application.
     QtWebEngineQuick::initialize();
     QGuiApplication app(argc, argv);
@@ -225,6 +228,9 @@ int main(int argc, char* argv[]) {
     app::machine::startLoadSampling();
     log::info("styxmtr", "StyXmtr " STYXMTR_VERSION " startet, " + QSysInfo::prettyProductName().toStdString() + " (" +
                              QSysInfo::currentCpuArchitecture().toStdString() + "), Qt " + qVersion());
+    if (softwareRenderer) {
+        log::info("styxmtr", "Grafik: Software-Renderer (Linux auf ARM; QSG_RHI_BACKEND=opengl schaltet zurück)");
+    }
     {
         const app::machine::Info host = app::machine::info();
         log::info("styxmtr", "Rechner: " + (host.cpu.isEmpty() ? std::string("CPU unbekannt") : host.cpu.toStdString()) +

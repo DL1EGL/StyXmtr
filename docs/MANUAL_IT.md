@@ -122,6 +122,15 @@ librerie di sistema di cui Qt ha bisogno. Se sceglie l'archivio sbagliato, lo
 script le dice quale è quello giusto. Anche la ricerca di una nuova versione
 resta sul tipo installato.
 
+Dalla versione 0.8.1b10 StyXmtr disegna la sua finestra sul Pi senza il chip
+grafico, solo con il processore. Sembra al contrario, ma è misurato: StyXmtr
+dipinge comunque la cascata e lo spettro con il processore, e con il chip
+grafico dovrebbe caricare ancora una volta ogni immagine finita. Senza il chip
+grafico, a 0,768 MS/s StyXmtr usa circa mezzo core invece di quasi sei decimi,
+con le stesse immagini al secondo. Se vuole comunque il chip grafico, avvii
+StyXmtr con `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Su Windows, macOS e PC Linux non
+cambia nulla.
+
 Se il Pi funziona senza schermo accanto al Pluto vicino alla parabola, basta
 il servizio:
 

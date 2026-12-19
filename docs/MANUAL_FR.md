@@ -124,6 +124,16 @@ bibliothèques système dont Qt a besoin. Si vous prenez la mauvaise archive, le
 script vous indique la bonne. La recherche d'une nouvelle version reste elle
 aussi fidèle au type installé.
 
+À partir de la version 0.8.1b10, StyXmtr dessine sa fenêtre sur le Pi sans
+la puce graphique, avec le processeur seul. Cela semble à l'envers, mais c'est
+mesuré : StyXmtr peint de toute façon la cascade et le spectre avec le
+processeur, et avec la puce graphique il devrait encore téléverser chaque image
+terminée. Sans la puce graphique, StyXmtr a besoin à 0,768 MS/s d'environ la
+moitié d'un cœur au lieu d'un peu moins de six dixièmes, pour autant d'images
+par seconde. Si vous voulez quand même la puce graphique, lancez StyXmtr avec
+`QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Sous Windows, macOS et sur les PC Linux, rien
+ne change.
+
 Si le Pi tourne sans écran à côté du Pluto, près de la parabole, le service
 suffit :
 

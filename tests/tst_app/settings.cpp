@@ -542,6 +542,15 @@ void TstApp::quitSignalReachesTheEventLoop() {
 #endif
 }
 
+// On the Raspberry Pi the software renderer, unless the user chose one (19 Dec 2026,
+// measured on the Pi 5: 50 instead of 58-60 % of a core at the same picture).
+void TstApp::softwareRendererOnArmLinux() {
+    QVERIFY(app::softwareRendererByDefault(true, false, false));
+    QVERIFY(!app::softwareRendererByDefault(true, true, false));  // QT_QUICK_BACKEND set
+    QVERIFY(!app::softwareRendererByDefault(true, false, true));  // QSG_RHI_BACKEND set
+    QVERIFY(!app::softwareRendererByDefault(false, false, false)); // Windows, macOS, Linux on x86
+}
+
 // Speed determines how fast the waterfall runs (it used to seem to have no effect), but
 // not how often the spectrum is refreshed (it should only affect the waterfall).
 void TstApp::scopeSpeedChangesRate() {

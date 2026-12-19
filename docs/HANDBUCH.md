@@ -117,6 +117,16 @@ Systembibliotheken, die Qt braucht. Greifen Sie zum falschen Archiv, sagt Ihnen
 das Skript, welches passt. Auch die Suche nach einer neuen Version bleibt bei
 der Sorte, die Sie installiert haben.
 
+Auf dem Pi zeichnet StyXmtr die Oberfläche ab Version 0.8.1b10 ohne den
+Grafikchip, nur mit dem Prozessor. Das klingt verkehrt herum, ist aber
+gemessen: Wasserfall und Spektrum malt StyXmtr ohnehin mit dem Prozessor, und
+mit dem Grafikchip müsste es jedes fertige Bild noch einmal hochladen. Ohne
+Grafikchip braucht StyXmtr bei 0,768 MS/s etwa die Hälfte eines Kerns statt
+knapp sechs Zehntel, bei gleich vielen Bildern pro Sekunde. Wollen Sie es
+trotzdem mit dem Grafikchip, starten Sie StyXmtr mit
+`QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Auf Windows, macOS und Linux-PCs bleibt alles
+beim Alten.
+
 Steht der Pi ohne Bildschirm am Pluto an der Schüssel, genügt der Dienst:
 
 ```

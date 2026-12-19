@@ -58,6 +58,7 @@
 #include "app/machine_info.h"
 #include "app/ptt_key.h"
 #include "app/quit_signal.h"
+#include "app/render_choice.h"
 #include "dsp/mic_denoiser.h"
 #include "app/audio_file.h"
 #include "app/radio.h"
@@ -468,6 +469,7 @@ private Q_SLOTS:
     void diagnosticsNameTheMachineAndTheLoad();
     void caretKeyTogglesPtt();
     void quitSignalReachesTheEventLoop();
+    void softwareRendererOnArmLinux();
     void scopeSpeedChangesRate();
     void micEqIsRemembered();
     void rigSettingsAreRemembered();
