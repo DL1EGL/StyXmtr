@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <map>
 #include <stdexcept>
 
 #include "dsp/filters.h"
@@ -33,20 +34,77 @@ using npy::pyMod;
 } // namespace
 
 const std::vector<std::string>& rogerPeeps() {
-    static const std::vector<std::string> names = {"off", "quindar"};
+    static const std::vector<std::string> names = {"off", "quindar", "cw"};
     return names;
 }
 
-RogerTone::RogerTone(double rateHz, const std::string& name, double levelDb) : rate_(rateHz) {
+std::vector<std::string> morseOf(const std::string& text) {
+    static const std::map<char, const char*> table = {
+        {'A', ".-"},    {'B', "-..."},   {'C', "-.-."},   {'D', "-.."},    {'E', "."},     {'F', "..-."},
+        {'G', "--."},   {'H', "...."},   {'I', ".."},     {'J', ".---"},   {'K', "-.-"},   {'L', ".-.."},
+        {'M', "--"},    {'N', "-."},     {'O', "---"},    {'P', ".--."},   {'Q', "--.-"},  {'R', ".-."},
+        {'S', "..."},   {'T', "-"},      {'U', "..-"},    {'V', "...-"},   {'W', ".--"},   {'X', "-..-"},
+        {'Y', "-.--"},  {'Z', "--.."},   {'0', "-----"},  {'1', ".----"},  {'2', "..---"}, {'3', "...--"},
+        {'4', "....-"}, {'5', "....."},  {'6', "-...."},  {'7', "--..."},  {'8', "---.."}, {'9', "----."},
+        {'/', "-..-."}, {'-', "-....-"}, {'?', "..--.."}, {'.', ".-.-.-"}, {'=', "-...-"}, {'+', ".-.-."},
+    };
+    std::vector<std::string> out;
+    for (const char c : text) {
+        if (c == ' ') {
+            if (!out.empty() && out.back() != " ") {
+                out.emplace_back(" ");
+            }
+            continue;
+        }
+        const auto it = table.find(c);
+        if (it != table.end()) {
+            out.emplace_back(it->second);
+        }
+    }
+    while (!out.empty() && out.back() == " ") {
+        out.pop_back();
+    }
+    return out;
+}
+
+RogerTone::RogerTone(double rateHz, const std::string& name, double levelDb, const std::string& cwText, int cwWpm)
+    : rate_(rateHz) {
     if (rateHz <= 0) {
         throw std::invalid_argument("die Abtastrate muss grösser als 0 sein");
     }
-    if (name != "quindar") {
+    if (name != "quindar" && name != "cw") {
         throw std::invalid_argument("unbekannter Roger-Peep '" + name + "'");
     }
     const double level = std::min(std::max(levelDb, kRogerLevelMinDb), kRogerLevelMaxDb);
     amplitude_ = std::pow(10.0, level / 20.0);
-    total_ = pyRound(kQuindarS * rateHz);
+    if (name == "quindar") {
+        total_ = pyRound(kQuindarS * rateHz);
+        return;
+    }
+    hz_ = kCwPeepHz;
+    const int wpm = std::clamp(cwWpm, kCwPeepWpmMin, kCwPeepWpmMax);
+    const double dot = 1.2 / double(wpm) * rateHz; // samples
+    double at = 0.0;
+    bool first = true;
+    for (const std::string& sign : morseOf(cwText)) {
+        if (sign == " ") {
+            at += 4.0 * dot; // 3 after the character, 7 between words
+            continue;
+        }
+        if (!first) {
+            at += 3.0 * dot;
+        }
+        first = false;
+        for (std::size_t i = 0; i < sign.size(); ++i) {
+            if (i > 0) {
+                at += dot;
+            }
+            const double length = sign[i] == '-' ? 3.0 * dot : dot;
+            keyed_.emplace_back(pyRound(at), pyRound(at + length));
+            at += length;
+        }
+    }
+    total_ = keyed_.empty() ? 0 : keyed_.back().second;
 }
 
 FVec RogerTone::operator()(std::size_t count) {
@@ -57,10 +115,23 @@ FVec RogerTone::operator()(std::size_t count) {
     }
     const long long k = std::min((long long)count, rest);
     const double ramp = double(std::max(1L, pyRound(kRampS * rate_)));
+    std::size_t stretch = 0;
     for (long long i = 0; i < k; ++i) {
-        const double n = double(n_ + i);
-        const double tone = std::sin(2.0 * kPi * kQuindarHz * n / rate_);
-        const double envelope = std::min(1.0, std::min(n + 1.0, double(total_) - n) / ramp);
+        const long long n = n_ + i;
+        long long start = 0;
+        long long end = total_;
+        if (!keyed_.empty()) {
+            while (stretch < keyed_.size() && keyed_[stretch].second <= n) {
+                ++stretch;
+            }
+            if (stretch == keyed_.size() || n < keyed_[stretch].first) {
+                continue; // key up
+            }
+            start = keyed_[stretch].first;
+            end = keyed_[stretch].second;
+        }
+        const double tone = std::sin(2.0 * kPi * hz_ * double(n) / rate_);
+        const double envelope = std::min(1.0, std::min(double(n - start) + 1.0, double(end - n)) / ramp);
         out[std::size_t(i)] = float(amplitude_ * envelope * tone);
     }
     n_ += k;

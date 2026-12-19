@@ -749,7 +749,10 @@
       "tx_tune_signal": "_set_tx_tune_signal",
       "tx_tune": "_set_tx_tune",
       "roger_peep": "_set_tx_roger_peep",
-      "roger_level": "_set_tx_roger_level"
+      "roger_level": "_set_tx_roger_level",
+      "roger_cw_level": "_set_tx_roger_cw_level",
+      "roger_cw_text": "_set_tx_roger_cw_text",
+      "roger_cw_wpm": "_set_tx_roger_cw_wpm"
     },
     "set_scope": {
       "choices": {
@@ -1027,6 +1030,9 @@
       "comp_level": "float",
       "compressor": "bool",
       "rf_power": "float",
+      "roger_cw_level": "float",
+      "roger_cw_text": "str",
+      "roger_cw_wpm": "int",
       "roger_level": "float",
       "roger_peep": "str",
       "tbw": "str",

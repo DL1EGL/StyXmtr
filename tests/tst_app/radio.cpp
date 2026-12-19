@@ -428,6 +428,48 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
                               2000);
     QTRY_VERIFY_WITH_TIMEOUT(roger->property("on").toBool(), 2000);
     QTRY_VERIFY_WITH_TIMEOUT(peepButton->property("checked").toBool(), 2000);
+    // CW peep (19 Dec 2026): its own button and level beside it; the callsign and
+    // the WPM of the CW key go to the rig; Quindar or CW, not both.
+    {
+        QQuickItem* cwButton = findItem(window->contentItem(), QStringLiteral("cwPeepButton"));
+        QVERIFY(cwButton != nullptr);
+        QVERIFY(findItem(window->contentItem(), QStringLiteral("rogerCwLevel")) != nullptr);
+        const QString callsignBefore = radio.stationCallsign();
+        const int wpmBefore = radio.cwKeyer()->wpm();
+        QCOMPARE(radio.setStationCallsign(QStringLiteral("dl1egl")), QString());
+        radio.cwKeyer()->setWpm(27);
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_cw_text")).toString(), radio.txCallsign(),
+                                  2000);
+        QCOMPARE(radio.txCallsign(), QStringLiteral("DL1EGL"));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_cw_wpm")).toInt(), 27, 2000);
+        QTRY_VERIFY(cwButton->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(cwButton, "clicked"));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("cw"),
+                                  2000);
+        QTRY_VERIFY(cwButton->property("checked").toBool());
+        QTRY_VERIFY(!peepButton->property("checked").toBool());
+        QVERIFY(roger->property("on").toBool()); // the side bar shows any peep
+        // Its own level, stored per AF-Set like the Roger level.
+        tx->setTx(QStringLiteral("roger_cw_level"), -25);
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_cw_level")).toDouble(), -25.0, 2000);
+        QCOMPARE(QSettings().value(QStringLiteral("tx_settings/roger_cw_level")).toInt(), -25);
+        QVERIFY(!QSettings().contains(QStringLiteral("tx_settings/roger_cw_text")));
+        // The side bar switches off and on again: CW, the kind last chosen.
+        QVERIFY(QMetaObject::invokeMethod(roger, "clicked"));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("off"),
+                                  2000);
+        QVERIFY(QMetaObject::invokeMethod(roger, "clicked"));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("cw"),
+                                  2000);
+        // Roger beep under Audio takes over from CW.
+        QVERIFY(QMetaObject::invokeMethod(peepButton, "clicked"));
+        QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(),
+                                  QStringLiteral("quindar"), 2000);
+        QTRY_VERIFY(!cwButton->property("checked").toBool());
+        tx->setTx(QStringLiteral("roger_cw_level"), -10);
+        radio.cwKeyer()->setWpm(wpmBefore);
+        radio.setStationCallsign(callsignBefore);
+    }
     // RX mute likewise under Audio.
     QQuickItem* rxMute = findItem(window->contentItem(), QStringLiteral("rxMuteButton"));
     QVERIFY(rxMute != nullptr);

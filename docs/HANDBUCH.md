@@ -275,7 +275,8 @@ USB-D, LSB-D, CW-D und CW-R-D ist die Taste gesperrt, denn dort bekommt das
 Programm den Empfang immer.
 **Mic Mute** schaltet das Mikrofon stumm: StyXmtr sendet dann Stille, und die
 VOX tastet nicht. **VOX** und **Roger beep** schalten diese beiden Funktionen
-ein und aus. Mit VOX gibt es keinen Roger-Peep.
+ein und aus. Mit VOX gibt es keinen Roger-Peep. **Roger beep** schaltet die
+Art ein, die Sie im Bereich Audio zuletzt gewählt haben: Quindar-Ton oder CW-Peep.
 
 Darüber, unter der Überschrift Transmit, stellt **PWR** die Sendeleistung ein,
 auf derselben Skala wie Tune-PWR (Abschnitt 7.1). Daneben steht gleich, wie
@@ -372,7 +373,7 @@ erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 
 | Bereich | Knopf | Inhalt | Abschnitt |
 |---|---|---|---|
-| Audio | Audio | Mikrofon, Equalizer, VOX, RX-Mute, Roger-Peep | 7.3 |
+| Audio | Audio | Mikrofon, Equalizer, VOX, RX-Mute, Roger-Peep, CW-Peep | 7.3 |
 | Baken-Sync. | Beacon sync | mittlere Bake, Versatz, Zustand | 8.1 |
 | Bandscope | Bandscope | Auflösung, Tempo, Fensterfunktion, Farben, Zoom, Spitzen | 5.3 |
 | Detail | Detail | Spektrum und Wasserfall um den VFO und vom Ton | 5.4 |
@@ -681,7 +682,6 @@ Zeitraums. Für S, dBm und dBµV braucht der Plot die eingerastete Bake als Bezu
 Kurve und Fläche sehen aus wie das Spektrum im Bandscope, in dem Farbschema, das
 dort unter *Colors* eingestellt ist.
 
-**Beacon S/N** hilft beim Ausrichten der Schüssel. Die Signalstärke taugt dafür
 **S/N** zeigt den Verlauf des S/N, das auch bei den Instrumenten steht
 (Abschnitt 4.2): wie weit das Signal am VFO über dem Rauschen liegt, in dB. Eine
 eingerastete Bake braucht es dafür nicht.
@@ -692,6 +692,7 @@ Zeitraum ab: 5 s bei 1 min, 10 s bei 5 min, 30 s bei 15 min und 60 s bei 60 min.
 Der rechte Rand bleibt dabei die Gegenwart. Die Werte rechts neben dem Plot
 glättet StyXmtr nicht, echte Spitzen und Einbrüche sehen Sie dort weiterhin.
 
+**Beacon S/N** hilft beim Ausrichten der Schüssel. Die Signalstärke taugt dafür
 nicht, denn die Bake ist der Bezug für S9: Steht der VFO auf ihr, zeigt der Plot
 immer ungefähr S9. Mit *Beacon S/N* sehen Sie stattdessen in dB, wie weit die
 Bake über dem Rauschen daneben liegt. Darin steckt das Rauschen von LNB und
@@ -1190,11 +1191,11 @@ auslöst. Dazu vergleicht StyXmtr, was ins Mikrofon kommt, mit dem, was gerade
 aus dem Lautsprecher geht. Je höher Sie Anti-VOX stellen (0 bis 100 %), desto
 deutlicher muss Ihre Stimme den Empfang übertönen. 0 schaltet es ab.
 
-Ganz rechts stehen die Knöpfe **RX Mute** und **Roger beep**. Beide liefert StyXmtr selbst, nicht der Pluto. **RX Mute** senkt auf QO-100 den Empfang beim Senden ab, und **Mute-Tiefe** stellt ein, wie stark: 100 % heißt stumm. Auf den direkten Bändern ist der Empfang beim Senden ohnehin ganz stumm. **Roger beep** hängt beim Loslassen der PTT einen kurzen Quindar-Ton an, in USB und LSB, und **Peep-Pegel** stellt seine Lautstärke ein, von −60 bis 0 dB (Vorgabe −10 dB). Jeder Regler steht unter seinem Knopf. Mit VOX gibt es keinen Roger-Peep.
+Ganz rechts stehen die Knöpfe **RX Mute**, **Roger beep** und **CW beep**. Alle drei liefert StyXmtr selbst, nicht der Pluto. **RX Mute** senkt auf QO-100 den Empfang beim Senden ab, und **Mute-Tiefe** stellt ein, wie stark: 100 % heißt stumm. Auf den direkten Bändern ist der Empfang beim Senden ohnehin ganz stumm. **Roger beep** hängt beim Loslassen der PTT einen kurzen Quindar-Ton an, in USB und LSB, und **Peep-Pegel** stellt seine Lautstärke ein, von −60 bis 0 dB (Vorgabe −10 dB). **CW beep** sendet stattdessen Ihr eigenes Rufzeichen in Morse, als Ton mit 650 Hz und in dem Tempo, das unter *CW-Taste* bei WPM eingestellt ist. Das Rufzeichen kommt aus *Einstellungen > TRX-Steuerung*; ohne Rufzeichen bleibt der Knopf grau. Der CW-Peep hat seinen eigenen **Peep-Pegel**. Die PTT bleibt so lange gedrückt, bis das Rufzeichen draußen ist, bei 20 WPM sind das für sechs Zeichen gut drei Sekunden. Drücken Sie die PTT vorher wieder, bricht StyXmtr den Peep ab. Es gilt immer nur eine Art: Schalten Sie **CW beep** ein, geht **Roger beep** aus und umgekehrt. Jeder Regler steht unter seinem Knopf. Mit VOX gibt es keinen Roger- und keinen CW-Peep.
 
 Alles in diesem Bereich gehört zum gültigen AF-Set (Abschnitt 4.1): +20 dB,
 Verstärkung, Equalizer mit Low Cut und Preset, VOX mit Schwelle, Delay und
-Anti-VOX, RX-Mute mit Tiefe und Roger-Peep mit Pegel. Die Überschrift sagt,
+Anti-VOX, RX-Mute mit Tiefe und Roger- und CW-Peep mit je eigenem Pegel. Die Überschrift sagt,
 welches Set gerade gilt, etwa *Audio (AF-Set 1)*. Schalten Sie um, legt
 StyXmtr die Werte beim alten Set ab und holt die des neuen. Ein Set, das Sie
 noch nie benutzt haben, beginnt mit den Werten, die gerade gelten.

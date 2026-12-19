@@ -98,8 +98,9 @@ StyXmtr window. StyXmtr names carry the units shown in the window.
 | `PRESENCE` | Presence | −6 to +10 dB, step 0.5 |
 | `HIGHPASS` | High-pass | `0` `100` `150` `200` `250` `300` |
 | `RX_MUTE_DEPTH` | Mute depth | 0–100 % |
-| `ROGER_PEEP` | Roger peep | `off` `quindar` |
+| `ROGER_PEEP` | Roger peep | `off` `quindar` `cw` |
 | `ROGER_LEVEL` | Roger peep level | −60 to 0 dB |
+| `ROGER_CW_LEVEL` | CW peep level | −60 to 0 dB |
 | `TUNE_SIGNAL` | Tune signal | `sine1000` `twotone` `pulse` `noise` `speech` |
 | `TUNE_POWER` | Tune PWR | 0–100 % |
 | `VOX_THRESHOLD` | VOX threshold | −70 to 0 dBFS |

@@ -266,7 +266,8 @@ USB-D, LSB-D, CW-D and CW-R-D the button is locked, because there the program
 always gets the receiver.
 **Mic Mute** silences the microphone: StyXmtr then transmits silence, and the
 VOX does not key. **VOX** and **Roger beep** turn these two functions on and
-off. With VOX there is no roger beep.
+off. With VOX there is no roger beep. **Roger beep** switches on the kind you
+last chose in the Audio section: the Quindar tone or the CW beep.
 
 Above them, under the heading Transmit, **PWR** sets the transmit power, on the
 same scale as TX tune power (section 7.1). Next to it you see right away how
@@ -361,7 +362,7 @@ is one, and **Exit** in full screen.
 
 | Section | Contents | Section no. |
 |---|---|---|
-| Audio | microphone, equalizer, VOX, RX mute, roger beep | 7.3 |
+| Audio | microphone, equalizer, VOX, RX mute, roger beep, CW beep | 7.3 |
 | Bandscope | resolution, speed, window function, colours, zoom, peaks | 5.3 |
 | Beacon sync | middle beacon, offset, state | 8.1 |
 | Detail | spectrum and waterfall around the VFO and of the audio | 5.4 |
@@ -665,7 +666,6 @@ the period. For S, dBm and dBµV the plot needs the locked beacon as its
 reference. Trace and fill look like the spectrum in the band scope, in the
 colour scheme set there under *Colors*.
 
-**Beacon S/N** helps you point the dish. Signal strength is no use for that,
 **S/N** shows the history of the S/N you also find among the meters
 (section 4.2): how far the signal at the VFO stands above the noise, in dB. It
 doesn't need a locked beacon.
@@ -676,6 +676,7 @@ the period: 5 s at 1 min, 10 s at 5 min, 30 s at 15 min and 60 s at 60 min. The
 right edge still shows the present. The values to the right of the plot are not
 smoothed, so real peaks and dips still show there.
 
+**Beacon S/N** helps you point the dish. Signal strength is no use for that,
 because the beacon is the reference for S9: with the VFO on it, the plot always
 shows roughly S9. With *Beacon S/N* you see instead, in dB, how far the beacon
 stands above the noise next to it. That includes the noise of LNB and
@@ -1159,11 +1160,12 @@ StyXmtr compares what goes into the microphone with what is coming out of the
 speaker. The higher you set anti-VOX (0 to 100 %), the more clearly your
 voice has to stand out over the receive audio. 0 turns it off.
 
-On the far right are the buttons **RX Mute** and **Roger beep**. StyXmtr provides both itself, not the Pluto. **RX Mute** lowers the receiver on QO-100 while you transmit, and **Mute depth** sets by how much: 100 % means silent. On the direct bands the receiver is fully muted while transmitting anyway. **Roger beep** adds a short Quindar tone when you release the PTT, in USB and LSB, and **Beep level** sets its volume, from −60 to 0 dB (default −10 dB). Each slider sits below its button. With VOX there is no roger beep.
+On the far right are the buttons **RX Mute**, **Roger beep** and **CW beep**. StyXmtr provides all three itself, not the Pluto. **RX Mute** lowers the receiver on QO-100 while you transmit, and **Mute depth** sets by how much: 100 % means silent. On the direct bands the receiver is fully muted while transmitting anyway. **Roger beep** adds a short Quindar tone when you release the PTT, in USB and LSB, and **Beep level** sets its volume, from −60 to 0 dB (default −10 dB). **CW beep** sends your own callsign in Morse instead, as a 650 Hz tone at the speed set under *CW key* as WPM. The callsign comes from *Settings > TRX control*; without one the button stays grey. The CW beep has its own **Beep level**. The PTT stays keyed until the callsign is out, a good three seconds for six characters at 20 WPM. Press the PTT again before that and StyXmtr stops the beep. Only one kind applies at a time: switch on **CW beep** and **Roger beep** goes off, and the other way round. Each slider sits below its button. With VOX there is neither a roger beep nor a CW beep.
 
 Everything in this section belongs to the active AF set (section 4.1): +20 dB,
 gain, equalizer with low cut and preset, VOX with threshold, delay and anti-VOX,
-RX mute with its depth and roger beep with its level. The heading tells you
+RX mute with its depth and roger and CW beep,
+each with its own level. The heading tells you
 which set applies, for example *Audio (AF set 1)*. When you switch, StyXmtr
 files the values with the old set and fetches those of the new one. A set you
 have never used starts with the values that apply right now.

@@ -58,6 +58,7 @@ const char* const kTexts[] = {
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Mute-Tiefe"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Roger-Peep"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Roger-Peep-Pegel"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "CW-Peep-Pegel"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Tune-Signal"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Tune-PWR"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "VOX-Schwelle"),

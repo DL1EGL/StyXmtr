@@ -439,8 +439,9 @@ const std::vector<Control>& controls() {
         number("PRESENCE", "tx/tx_presence", -6, 10, 0.5);
         choice("HIGHPASS", "tx/tx_highpass", {"0", "100", "150", "200", "250", "300"});
         number("RX_MUTE_DEPTH", "tx/tx_rx_mute_depth", 0, 100, 1);
-        choice("ROGER_PEEP", "tx/roger_peep", {"off", "quindar"});
+        choice("ROGER_PEEP", "tx/roger_peep", {"off", "quindar", "cw"});
         number("ROGER_LEVEL", "tx/roger_level", -60, 0, 1);
+        number("ROGER_CW_LEVEL", "tx/roger_cw_level", -60, 0, 1);
         choice("TUNE_SIGNAL", "tx/tx_tune_signal", {"sine1000", "twotone", "pulse", "noise", "speech"});
         number("TUNE_POWER", "tx/tx_tune_power", 0, 100, 1);
         number("VOX_THRESHOLD", "vox/threshold_dbfs", -70, 0, 1);

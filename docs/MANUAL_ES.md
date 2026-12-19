@@ -274,7 +274,8 @@ Cuatro botones cambian cosas con rapidez. **AF Mute** apaga el audio de
 recepción; en USB-D, LSB-D, CW-D y CW-R-D está bloqueado, porque allí el programa
 recibe siempre la recepción. **Mic Mute** silencia el micrófono: StyXmtr transmite entonces
 silencio y el VOX no conmuta. **VOX** y **Roger beep** activan y desactivan
-estas dos funciones. Con VOX no hay roger beep.
+estas dos funciones. Con VOX no hay roger beep. **Roger beep** activa el tipo
+que eligió por última vez en la sección Audio: el tono Quindar o el CW beep.
 
 Encima, bajo el título Transmit, **PWR** fija la potencia de transmisión, con la
 misma escala que la potencia TX-Tune (apartado 7.1). Al lado se ve enseguida
@@ -374,7 +375,7 @@ versión*, si la hay, y **Exit** en pantalla completa.
 
 | Sección | Botón | Contenido | Apartado |
 |---|---|---|---|
-| Audio | Audio | micrófono, ecualizador, VOX, silenciar RX, roger beep | 7.3 |
+| Audio | Audio | micrófono, ecualizador, VOX, silenciar RX, roger beep, CW beep | 7.3 |
 | Baliza MM | MM beacon | baliza multimedia | 8.3 |
 | Bandscope | Bandscope | resolución, velocidad, función de ventana, colores, zoom, picos | 5.3 |
 | Detalle | Detail | espectro y cascada alrededor del VFO y del audio | 5.4 |
@@ -681,7 +682,6 @@ mínimo del periodo. Para S, dBm y dBµV el gráfico necesita la baliza engancha
 como referencia. La curva y el área se ven como el espectro del Bandscope, con
 el esquema de colores elegido allí en *Colors*.
 
-**Beacon S/N** le ayuda a orientar la parábola. La intensidad de señal no sirve
 **S/N** muestra el historial de la S/R que también aparece en los medidores
 (apartado 4.2): cuánto sobresale la señal en el VFO del ruido, en dB. No
 necesita una baliza enganchada.
@@ -692,6 +692,7 @@ del periodo: 5 s con 1 min, 10 s con 5 min, 30 s con 15 min y 60 s con 60 min.
 El borde derecho sigue siendo el presente. Los valores a la derecha del gráfico
 no se suavizan, así que allí sigue viendo los picos y caídas reales.
 
+**Beacon S/N** le ayuda a orientar la parábola. La intensidad de señal no sirve
 para eso, porque la baliza es la referencia de S9: con el VFO sobre ella, el
 gráfico muestra siempre más o menos S9. Con *Beacon S/N* ve en cambio, en dB,
 cuánto sobresale la baliza del ruido de al lado. Ahí entra el ruido del LNB y
@@ -1191,11 +1192,12 @@ entra en el micrófono con lo que sale por el altavoz. Cuanto más alto ponga el
 anti-VOX (0 a 100 %), más claramente tiene que destacar su voz sobre el audio
 de recepción. 0 lo desactiva.
 
-Más a la derecha están los botones **RX Mute** y **Roger beep**. Los dos los aporta StyXmtr, no el Pluto. **RX Mute** baja la recepción en QO-100 mientras transmite, y **Prof. mute** fija cuánto: 100 % significa silencio. En las bandas directas la recepción queda totalmente en silencio al transmitir de todos modos. **Roger beep** añade un breve tono Quindar al soltar el PTT, en USB y LSB, y **Nivel beep** ajusta su volumen, de −60 a 0 dB (por defecto −10 dB). Cada control está debajo de su botón. Con VOX no hay roger beep.
+Más a la derecha están los botones **RX Mute**, **Roger beep** y **CW beep**. Los tres los aporta StyXmtr, no el Pluto. **RX Mute** baja la recepción en QO-100 mientras transmite, y **Prof. mute** fija cuánto: 100 % significa silencio. En las bandas directas la recepción queda totalmente en silencio al transmitir de todos modos. **Roger beep** añade un breve tono Quindar al soltar el PTT, en USB y LSB, y **Nivel beep** ajusta su volumen, de −60 a 0 dB (por defecto −10 dB). **CW beep** envía en su lugar su propio indicativo en Morse, como tono de 650 Hz y a la velocidad fijada en *Manipulador CW* como WPM. El indicativo viene de *Ajustes > Control del TRX*; sin indicativo el botón queda gris. El CW beep tiene su propio **Nivel beep**. El PTT sigue pulsado hasta que sale el indicativo, algo más de tres segundos para seis caracteres a 20 WPM. Si vuelve a pulsar el PTT antes, StyXmtr corta el beep. Solo vale un tipo a la vez: si activa **CW beep**, **Roger beep** se apaga, y al revés. Cada control está debajo de su botón. Con VOX no hay roger beep ni CW beep.
 
 Todo lo de esta sección pertenece al juego AF activo (apartado 4.1): +20 dB,
 ganancia, ecualizador con corte de graves y preset, VOX con umbral, retardo y
-anti-VOX, RX-Mute con su profundidad y Roger-Peep con su nivel. El título indica
+anti-VOX, RX-Mute con su profundidad y Roger-Peep y CW-Peep,
+cada uno con su nivel. El título indica
 qué juego rige, por ejemplo *Audio (juego AF 1)*. Al cambiar, StyXmtr guarda los
 valores con el juego anterior y recupera los del nuevo. Un juego que nunca ha
 usado empieza con los valores que rigen en ese momento.

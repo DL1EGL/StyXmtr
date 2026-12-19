@@ -43,6 +43,7 @@ const std::map<std::string, std::string> kLevelLabels = {
     {"RX_MUTE_DEPTH", "Mute-Tiefe"},
     {"ROGER_PEEP", "Roger-Peep"},
     {"ROGER_LEVEL", "Roger-Peep-Pegel"},
+    {"ROGER_CW_LEVEL", "CW-Peep-Pegel"},
     {"TUNE_SIGNAL", "Tune-Signal"},
     {"TUNE_POWER", "Tune-PWR"},
     {"VOX_THRESHOLD", "VOX-Schwelle"},

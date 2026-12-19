@@ -32,6 +32,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die Einblendung im Bandscope hing daran, dass die Spalte der Memory-Receiver aufgeklappt ist. War sie zugeklappt und hielt der Lautsprecher eines Empfängers im Bereich User-Btn den Ton, fehlte sie. Sie folgt jetzt `viewsWanted`: Spalte offen oder ein einzelnes Fenster im Bereich User-Btn. DESIGN.md K24.
 - **Warum**: Fehlermeldung des Nutzers.
 
+## 19.12.2026: CW-Peep im Bereich Audio
+
+- **Was**: Rechts neben Roger-Peep eine dritte Spalte wie diese: Überschrift „CW-Peep“, Knopf „CW beep“, darunter ein eigener „Peep-Pegel“ (−60 … 0 dB, Vorgabe −10, je AF-Set). Nach dem Loslassen der PTT sendet StyXmtr das eigene Rufzeichen in Morse mit 650 Hz im WPM-Tempo der CW-Taste. Nur eine Art zugleich; der Knopf in der Seitenleiste schaltet die zuletzt gewählte. Ohne Rufzeichen und mit VOX gesperrt. Keine neuen Tokens. DESIGN.md K18, Handbuch in sechs Sprachen, rigctld `ROGER_PEEP` `cw` und `ROGER_CW_LEVEL`, MIDI „CW-Peep-Pegel“.
+- **Warum**: Wunsch des Nutzers; Tonhöhe fest 650 Hz und eigener Pegel nach Rückfrage.
+
 ## 19.12.2026: S-Plot mit „Glätten“ und der Einheit S/N
 
 - **Was**: Unter der Einheit eine Checkbox „Glätten“ (CtlCheck, `ui/smeter/smooth`, ab Werk aus): Der Plot zeigt einen nachlaufenden gleitenden Durchschnitt über 5, 10, 30 oder 60 s je nach Zeitraum 1, 5, 15 oder 60 min. Die Werte rechts bleiben ungeglättet. Neue Einheit „S/N“ zwischen dBµV und Beacon S/N: das S/N am VFO wie beim S/N-Instrument, Skala wie Beacon S/N. Jede Sekunde werden alle drei Werte aufgezeichnet, ein Wechsel der Einheit behält den Verlauf. Keine neuen Tokens. DESIGN.md 5.5, Handbuch 5.6 in sechs Sprachen, Übersetzungen.

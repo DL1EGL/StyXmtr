@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cctype>
 #include <cstdio>
 #include <thread>
 
@@ -1159,8 +1160,13 @@ bool PlutoRig::rogerBegin() {
             if (tx_.rogerPeep == "off" || !txOn_ || tune_ || !contains(kRogerModes, mode_) || !txchain_) {
                 return false;
             }
+            const bool cw = tx_.rogerPeep == "cw";
             tone = std::make_shared<dsp::RogerTone>(double(config_.integer("audio_rate_hz")), tx_.rogerPeep,
-                                                    tx_.rogerLevel);
+                                                    cw ? tx_.rogerCwLevel : tx_.rogerLevel, tx_.rogerCwText,
+                                                    tx_.rogerCwWpm);
+            if (tone->done()) {
+                return false; // CW peep without a callsign
+            }
             roger_ = tone;
         }
     }
@@ -1311,6 +1317,9 @@ Value PlutoRig::txSettings() {
     out.set("tx_highpass", Value::string(tx_.highpass));
     out.set("roger_peep", Value::string(tx_.rogerPeep));
     out.set("roger_level", Value::number(tx_.rogerLevel));
+    out.set("roger_cw_level", Value::number(tx_.rogerCwLevel));
+    out.set("roger_cw_text", Value::string(tx_.rogerCwText));
+    out.set("roger_cw_wpm", Value::integer(tx_.rogerCwWpm));
     out.set("tx_tune_left_s", Value::number(measuring ? 0.0 : std::nearbyint(tuneLeftS() * 10.0) / 10.0));
     // Only with TX2 (2r2t): the transmitter that applies to this band on the next keying.
     if (tx2_) {
@@ -1475,6 +1484,33 @@ void PlutoRig::setTx(const std::string& key, const Value& value) {
         const double db = finiteNumber(value, "Roger-Peep-Pegel");
         std::lock_guard lock(mutex_);
         tx_.rogerLevel = std::clamp(db, dsp::kRogerLevelMinDb, dsp::kRogerLevelMaxDb);
+        return;
+    }
+    if (key == "roger_cw_level") {
+        const double db = finiteNumber(value, "CW-Peep-Pegel");
+        std::lock_guard lock(mutex_);
+        tx_.rogerCwLevel = std::clamp(db, dsp::kRogerLevelMinDb, dsp::kRogerLevelMaxDb);
+        return;
+    }
+    if (key == "roger_cw_text") {
+        if (value.kind() != Value::Kind::String) {
+            throw refused("CW-Peep-Text: Text erwartet");
+        }
+        std::string text = value.asString();
+        for (char& c : text) {
+            c = char(std::toupper((unsigned char)c));
+        }
+        if (text.size() > dsp::kCwPeepTextMax) {
+            throw refused("CW-Peep-Text: höchstens " + std::to_string(dsp::kCwPeepTextMax) + " Zeichen");
+        }
+        std::lock_guard lock(mutex_);
+        tx_.rogerCwText = text;
+        return;
+    }
+    if (key == "roger_cw_wpm") {
+        const double wpm = finiteNumber(value, "CW-Peep-Tempo");
+        std::lock_guard lock(mutex_);
+        tx_.rogerCwWpm = std::clamp(int(std::lround(wpm)), dsp::kCwPeepWpmMin, dsp::kCwPeepWpmMax);
         return;
     }
     throw refused("unbekannte Sendestellung: '" + key + "'");

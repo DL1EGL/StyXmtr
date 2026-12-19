@@ -1225,6 +1225,25 @@ private Q_SLOTS:
         QVERIFY(refusedKey);
         call(*f.rig, "set_tx", {Value::string("comp_level"), Value::number(12.4)});
         QCOMPARE(call(*f.rig, "tx_settings").get("comp_level").asDouble(), 10.0);
+        // CW peep (19 Dec 2026): kind "cw", own level, callsign and speed from the application.
+        call(*f.rig, "set_tx", {Value::string("roger_peep"), Value::string("cw")});
+        call(*f.rig, "set_tx", {Value::string("roger_cw_level"), Value::number(-70.0)});
+        call(*f.rig, "set_tx", {Value::string("roger_cw_text"), Value::string("dl1egl")});
+        call(*f.rig, "set_tx", {Value::string("roger_cw_wpm"), Value::number(99.0)});
+        tx = call(*f.rig, "tx_settings");
+        QCOMPARE(tx.get("roger_peep").asString(), std::string("cw"));
+        QCOMPARE(tx.get("roger_cw_level").asDouble(), -60.0);
+        QCOMPARE(tx.get("roger_cw_text").asString(), std::string("DL1EGL"));
+        QCOMPARE(tx.get("roger_cw_wpm").asInt(), std::int64_t(60));
+        QCOMPARE(tx.get("roger_level").asDouble(), -10.0); // its own level
+        bool tooLong = false;
+        try {
+            call(*f.rig, "set_tx", {Value::string("roger_cw_text"), Value::string("ABCDEFGHIJKLMNOPQ")});
+        } catch (const rig::RigException& error) {
+            tooLong = error.type() == "RigRefused";
+        }
+        QVERIFY(tooLong);
+        call(*f.rig, "set_tx", {Value::string("roger_peep"), Value::string("off")});
         call(*f.rig, "set_tx", {Value::string("tbw"), Value::string("narrow")});
         const Value edges = call(*f.rig, "tx_passband_now");
         QCOMPARE(edges.items()[0].asDouble(), 500.0);

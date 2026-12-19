@@ -3,128 +3,154 @@
 <context>
     <name>AudioPanel</name>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="115" />
+        <location filename="../qml/AudioPanel.qml" line="113" />
         <source>RX-Mute</source>
         <translation>RX mute on TX</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="123" />
+        <location filename="../qml/AudioPanel.qml" line="121" />
         <source>Roger-Peep</source>
         <translation>Roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="285" />
+        <location filename="../qml/AudioPanel.qml" line="312" />
         <source>Verstärkung</source>
         <translation>Gain</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="385" />
+        <location filename="../qml/AudioPanel.qml" line="412" />
         <source>Mute-Tiefe</source>
         <translation>Mute depth</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="398" />
+        <location filename="../qml/AudioPanel.qml" line="425" />
+        <location filename="../qml/AudioPanel.qml" line="439" />
         <source>Peep-Pegel</source>
         <translation>Beep level</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="302" />
-        <location filename="../qml/AudioPanel.qml" line="365" />
+        <location filename="../qml/AudioPanel.qml" line="329" />
+        <location filename="../qml/AudioPanel.qml" line="392" />
         <source>aus</source>
         <translation>off</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="99" />
+        <location filename="../qml/AudioPanel.qml" line="97" />
         <source>Mikrofon</source>
         <translation>Microphone</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="137" />
+        <location filename="../qml/AudioPanel.qml" line="129" />
+        <source>CW-Peep</source>
+        <translation>CW beep</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="143" />
         <source>+20 dB Mic-Boost (vor EQ)</source>
         <translation>+20 dB mic boost (before EQ)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="155" />
+        <location filename="../qml/AudioPanel.qml" line="161" />
         <source>EQ ein/aus, Mikro → Sender</source>
         <translation>EQ on/off, mic → transmitter</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="190" />
+        <location filename="../qml/AudioPanel.qml" line="196" />
         <source>Mikro mithören (nach NR, EQ, Gain), ohne zu senden. Kopfhörer nötig, sonst Rückkopplung</source>
         <translation>Listen to the mic (after NR, EQ, gain) without transmitting. Headphones needed, otherwise feedback</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="207" />
+        <location filename="../qml/AudioPanel.qml" line="213" />
         <source>VOX an/aus (wie Seitenleiste)</source>
         <translation>VOX on/off (same as the sidebar)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="225" />
+        <location filename="../qml/AudioPanel.qml" line="231" />
         <source>RX beim Senden leiser (Ducking)</source>
         <translation>Lower RX while transmitting (ducking)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="240" />
+        <location filename="../qml/AudioPanel.qml" line="248" />
         <source>Kein Roger-Peep mit VOX</source>
         <translation>No roger beep with VOX</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="241" />
+        <location filename="../qml/AudioPanel.qml" line="249" />
         <source>Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)</source>
         <translation>Roger beep on/off (tone after releasing the PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="347" />
+        <location filename="../qml/AudioPanel.qml" line="266" />
+        <source>Kein CW-Peep mit VOX</source>
+        <translation>No CW beep with VOX</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="267" />
+        <source>Kein CW-Peep ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
+        <translation>No CW beep without a callsign (Settings &gt; TRX control)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="268" />
+        <source>CW-Peep an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
+        <translation>CW beep on/off (own callsign in Morse after releasing PTT, USB/LSB)</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="374" />
         <source>VOX-Schwelle</source>
         <translation>VOX threshold</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="358" />
+        <location filename="../qml/AudioPanel.qml" line="385" />
         <source>PTT-Nachlauf nach letztem Laut</source>
         <translation>PTT hang time after the last sound</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="369" />
+        <location filename="../qml/AudioPanel.qml" line="396" />
         <source>Je höher, desto lauter muss das Mikro gegenüber dem Empfang sein (0 = aus)</source>
         <translation>The higher, the louder the mic must be than the reception (0 = off)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="390" />
+        <location filename="../qml/AudioPanel.qml" line="417" />
         <source>RX-Dämpfung beim Senden: 0 % = keine, 100 % = stumm</source>
         <translation>RX attenuation while transmitting: 0 % = none, 100 % = muted</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="404" />
+        <location filename="../qml/AudioPanel.qml" line="431" />
         <source>Roger-Peep-Lautstärke</source>
         <translation>Roger beep volume</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="429" />
+        <location filename="../qml/AudioPanel.qml" line="444" />
+        <source>CW-Peep-Lautstärke</source>
+        <translation>CW beep volume</translation>
+    </message>
+    <message>
+        <location filename="../qml/AudioPanel.qml" line="469" />
         <source>Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)</source>
         <translation>Mic NR: remove background noise (+32 ms delay)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="342" />
+        <location filename="../qml/AudioPanel.qml" line="369" />
         <source>Schwelle</source>
         <translation>Threshold</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="353" />
+        <location filename="../qml/AudioPanel.qml" line="380" />
         <source>Delay</source>
         <translation>Delay</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="428" />
+        <location filename="../qml/AudioPanel.qml" line="468" />
         <source>Mic NR geht nicht: %1</source>
         <translation>Mic NR not available: %1</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="444" />
+        <location filename="../qml/AudioPanel.qml" line="484" />
         <source>Name des Presets</source>
         <translation>Preset name</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="100" />
+        <location filename="../qml/AudioPanel.qml" line="98" />
         <source>Equalizer, ±12 dB</source>
         <translation>Equalizer, ±12 dB</translation>
     </message>
@@ -1709,67 +1735,77 @@ Microphone: %2</translation>
 <context>
     <name>SMeterPlot</name>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="51" />
+        <location filename="../qml/SMeterPlot.qml" line="96" />
         <source>Untere Bake</source>
         <translation>Lower beacon</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="53" />
+        <location filename="../qml/SMeterPlot.qml" line="98" />
         <source>Obere Bake</source>
         <translation>Upper beacon</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="55" />
+        <location filename="../qml/SMeterPlot.qml" line="100" />
         <source>Multimedia-Bake</source>
         <translation>Multimedia beacon</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="57" />
+        <location filename="../qml/SMeterPlot.qml" line="102" />
         <source>Mittlere Bake</source>
         <translation>Middle beacon</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="62" />
+        <location filename="../qml/SMeterPlot.qml" line="107" />
+        <source>S/N, letzte %1 min</source>
+        <translation>S/N, last %1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/SMeterPlot.qml" line="109" />
         <source>S-Meter, letzte %1 min</source>
         <translation>S-meter, last %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="64" />
+        <location filename="../qml/SMeterPlot.qml" line="111" />
         <source>Baken-S/N (%1), letzte %2 min</source>
         <translation>Beacon S/N (%1), last %2 min</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="65" />
+        <location filename="../qml/SMeterPlot.qml" line="112" />
         <source>Baken-S/N, letzte %1 min</source>
         <translation>Beacon S/N, last %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="144" />
+        <location filename="../qml/SMeterPlot.qml" line="191" />
         <source>Zeitraum</source>
         <translation>Period</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="153" />
+        <location filename="../qml/SMeterPlot.qml" line="200" />
         <source>Einheit</source>
         <translation>Unit</translation>
     </message>
     <message>
         <location filename="../qml/SMeterPlot.qml" line="209" />
+        <source>Glätten</source>
+        <translation>Smooth</translation>
+    </message>
+    <message>
+        <location filename="../qml/SMeterPlot.qml" line="258" />
         <source>Aktuell</source>
         <translation>Current</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="218" />
+        <location filename="../qml/SMeterPlot.qml" line="267" />
         <source>Höchstwert</source>
         <translation>Maximum</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="220" />
+        <location filename="../qml/SMeterPlot.qml" line="269" />
         <source>Mittelwert</source>
         <translation>Average</translation>
     </message>
     <message>
-        <location filename="../qml/SMeterPlot.qml" line="222" />
+        <location filename="../qml/SMeterPlot.qml" line="271" />
         <source>Tiefstwert</source>
         <translation>Minimum</translation>
     </message>
@@ -4121,559 +4157,564 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="61" />
+        <source>CW-Peep-Pegel</source>
+        <translation>CW beep level</translation>
+    </message>
+    <message>
+        <location filename="../midi.cpp" line="62" />
         <source>Tune-Signal</source>
         <translation>Tune signal</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="62" />
+        <location filename="../midi.cpp" line="63" />
         <source>Tune-PWR</source>
         <translation>TX tune power</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="63" />
+        <location filename="../midi.cpp" line="64" />
         <source>VOX-Schwelle</source>
         <translation>VOX threshold</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="64" />
+        <location filename="../midi.cpp" line="65" />
         <source>EQ Low Cut</source>
         <translation>EQ low cut</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="65" />
+        <location filename="../midi.cpp" line="66" />
         <source>Voice-Keyer-Pause</source>
         <translation>Voice keyer pause</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="66" />
+        <location filename="../midi.cpp" line="67" />
         <source>Scope-Modus</source>
         <translation>Scope mode</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="67" />
+        <location filename="../midi.cpp" line="68" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="68" />
+        <location filename="../midi.cpp" line="69" />
         <source>Kanten</source>
         <translation>Edges</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="69" />
+        <location filename="../midi.cpp" line="70" />
         <source>Ref.-Pegel</source>
         <translation>Ref. level</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="70" />
+        <location filename="../midi.cpp" line="71" />
         <source>Umfang</source>
         <translation>Range</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="71" />
+        <location filename="../midi.cpp" line="72" />
         <source>Auflösung</source>
         <translation>Resolution</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="72" />
+        <location filename="../midi.cpp" line="73" />
         <source>Speed</source>
         <translation>Speed</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="73" />
+        <location filename="../midi.cpp" line="74" />
         <source>Fenster</source>
         <translation>Window</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="74" />
+        <location filename="../midi.cpp" line="75" />
         <source>Peak</source>
         <translation>Peak</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="75" />
+        <location filename="../midi.cpp" line="76" />
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="76" />
+        <location filename="../midi.cpp" line="77" />
         <source>Zoom-Lage</source>
         <translation>Zoom position</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="77" />
+        <location filename="../midi.cpp" line="78" />
         <source>NR</source>
         <translation>NR</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="78" />
+        <location filename="../midi.cpp" line="79" />
         <source>Auto-Notch</source>
         <translation>Auto notch</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="79" />
+        <location filename="../midi.cpp" line="80" />
         <source>AF Mute</source>
         <translation>AF Mute</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="80" />
+        <location filename="../midi.cpp" line="81" />
         <source>Kompressor</source>
         <translation>Compressor</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="81" />
+        <location filename="../midi.cpp" line="82" />
         <source>VOX</source>
         <translation>VOX</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="82" />
+        <location filename="../midi.cpp" line="83" />
         <source>RIT</source>
         <translation>RIT</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="83" />
+        <location filename="../midi.cpp" line="84" />
         <source>XIT</source>
         <translation>XIT</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="84" />
+        <location filename="../midi.cpp" line="85" />
         <source>Auto-RIT</source>
         <translation>Auto-RIT</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="85" />
+        <location filename="../midi.cpp" line="86" />
         <source>Auto-VFO</source>
         <translation>Auto-VFO</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="86" />
+        <location filename="../midi.cpp" line="87" />
         <source>TX-Tune</source>
         <translation>TX tune</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="87" />
+        <location filename="../midi.cpp" line="88" />
         <source>Clip auf Hüllkurve</source>
         <translation>Envelope clipping</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="88" />
+        <location filename="../midi.cpp" line="89" />
         <source>RX-Mute</source>
         <translation>RX mute on TX</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="89" />
+        <location filename="../midi.cpp" line="90" />
         <source>Mic +20 dB</source>
         <translation>Mic +20 dB</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="90" />
+        <location filename="../midi.cpp" line="91" />
         <source>Mic-Mute</source>
         <translation>Mic Mute</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="91" />
+        <location filename="../midi.cpp" line="92" />
         <source>EQ</source>
         <translation>EQ</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="92" />
+        <location filename="../midi.cpp" line="93" />
         <source>Voice-Keyer Wiederholen</source>
         <translation>Voice keyer repeat</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="93" />
+        <location filename="../midi.cpp" line="94" />
         <source>A = B</source>
         <translation>A = B</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="94" />
+        <location filename="../midi.cpp" line="95" />
         <source>A ⇄ B</source>
         <translation>A ⇄ B</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="95" />
+        <location filename="../midi.cpp" line="96" />
         <source>VFO A/B</source>
         <translation>VFO A/B</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="96" />
+        <location filename="../midi.cpp" line="97" />
         <source>Schritt höher</source>
         <translation>Step up</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="97" />
+        <location filename="../midi.cpp" line="98" />
         <source>Schritt tiefer</source>
         <translation>Step down</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="98" />
+        <location filename="../midi.cpp" line="99" />
         <source>Band auf</source>
         <translation>Band up</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="99" />
+        <location filename="../midi.cpp" line="100" />
         <source>Band ab</source>
         <translation>Band down</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="100" />
+        <location filename="../midi.cpp" line="101" />
         <source>B = A</source>
         <translation>B = A</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="101" />
+        <location filename="../midi.cpp" line="102" />
         <source>Bake automatisch</source>
         <translation>Beacon automatic</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="102" />
+        <location filename="../midi.cpp" line="103" />
         <source>EQ flach</source>
         <translation>EQ flat</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="103" />
+        <location filename="../midi.cpp" line="104" />
         <source>Speicher auf</source>
         <translation>Memory up</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="104" />
+        <location filename="../midi.cpp" line="105" />
         <source>Speicher ab</source>
         <translation>Memory down</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="105" />
+        <location filename="../midi.cpp" line="106" />
         <source>TX-Offset abgleichen</source>
         <translation>Calibrate TX offset</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="106" />
+        <location filename="../midi.cpp" line="107" />
         <source>TX-Offset übernehmen</source>
         <translation>Apply TX offset</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="107" />
+        <location filename="../midi.cpp" line="108" />
         <source>Lautstärke +5 %</source>
         <translation>Volume +5 %</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="108" />
+        <location filename="../midi.cpp" line="109" />
         <source>Lautstärke −5 %</source>
         <translation>Volume −5 %</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="109" />
+        <location filename="../midi.cpp" line="110" />
         <source>AF-Set 1</source>
         <translation>AF set 1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="110" />
+        <location filename="../midi.cpp" line="111" />
         <source>AF-Set 2</source>
         <translation>AF set 2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="111" />
+        <location filename="../midi.cpp" line="112" />
         <source>Tune 1000-Hz-Ton</source>
         <translation>Tune 1000 Hz tone</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="112" />
+        <location filename="../midi.cpp" line="113" />
         <source>Tune zwei Töne</source>
         <translation>Tune two tones</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="113" />
+        <location filename="../midi.cpp" line="114" />
         <source>Tune Pulston</source>
         <translation>Tune pulse tone</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="114" />
+        <location filename="../midi.cpp" line="115" />
         <source>Tune Rauschen</source>
         <translation>Tune noise</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="115" />
+        <location filename="../midi.cpp" line="116" />
         <source>Tune Sprachrauschen</source>
         <translation>Tune speech noise</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="116" />
+        <location filename="../midi.cpp" line="117" />
         <source>Squelch</source>
         <translation>Squelch</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="117" />
+        <location filename="../midi.cpp" line="118" />
         <source>Squelch-Art</source>
         <translation>Squelch mode</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="118" />
+        <location filename="../midi.cpp" line="119" />
         <source>Record</source>
         <translation>Record</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="119" />
+        <location filename="../midi.cpp" line="120" />
         <source>Play</source>
         <translation>Play</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="120" />
+        <location filename="../midi.cpp" line="121" />
         <source>IQ Record</source>
         <translation>IQ Record</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="121" />
+        <location filename="../midi.cpp" line="122" />
         <source>IQ Play</source>
         <translation>IQ Play</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="122" />
+        <location filename="../midi.cpp" line="123" />
         <source>Baken-Sync.</source>
         <translation>Beacon sync</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="123" />
+        <location filename="../midi.cpp" line="124" />
         <source>Detail</source>
         <translation>Detail</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="124" />
+        <location filename="../midi.cpp" line="125" />
         <source>MM-Bake</source>
         <translation>MM beacon</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="125" />
+        <location filename="../midi.cpp" line="126" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="126" />
+        <location filename="../midi.cpp" line="127" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="127" />
+        <location filename="../midi.cpp" line="128" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="128" />
+        <location filename="../midi.cpp" line="129" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="129" />
+        <location filename="../midi.cpp" line="130" />
         <source>Anzeigen durchschalten</source>
         <translation>Cycle displays</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="130" />
+        <location filename="../midi.cpp" line="131" />
         <source>Bereiche durchschalten</source>
         <translation>Cycle sections</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="131" />
+        <location filename="../midi.cpp" line="132" />
         <source>Datum</source>
         <translation>Date</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="132" />
+        <location filename="../midi.cpp" line="133" />
         <source>Uhrzeit UTC</source>
         <translation>UTC time</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="133" />
+        <location filename="../midi.cpp" line="134" />
         <source>Ortszeit</source>
         <translation>Local time</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="134" />
+        <location filename="../midi.cpp" line="135" />
         <source>Uhr</source>
         <translation>Clock</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="135" />
+        <location filename="../midi.cpp" line="136" />
         <source>VFO-DYN (1 Hz bis 1 kHz nach Drehtempo)</source>
         <translation>VFO-DYN (1 Hz to 1 kHz by turning speed)</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="136" />
+        <location filename="../midi.cpp" line="137" />
         <source>VFO (eigener Schritt)</source>
         <translation>VFO (own step)</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="137" />
+        <location filename="../midi.cpp" line="138" />
         <source>VFO STEP UP</source>
         <translation>VFO STEP UP</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="138" />
+        <location filename="../midi.cpp" line="139" />
         <source>VFO STEP DOWN</source>
         <translation>VFO STEP DOWN</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="139" />
+        <location filename="../midi.cpp" line="140" />
         <source>PTT (halten)</source>
         <translation>PTT (hold)</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="140" />
+        <location filename="../midi.cpp" line="141" />
         <source>PTT (rastend)</source>
         <translation>PTT (latch)</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="141" />
+        <location filename="../midi.cpp" line="142" />
         <source>VFO A</source>
         <translation>VFO A</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="142" />
+        <location filename="../midi.cpp" line="143" />
         <source>VFO B</source>
         <translation>VFO B</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="143" />
+        <location filename="../midi.cpp" line="144" />
         <source>RIT-Ablage</source>
         <translation>RIT offset</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="144" />
+        <location filename="../midi.cpp" line="145" />
         <source>XIT-Ablage</source>
         <translation>XIT offset</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="145" />
+        <location filename="../midi.cpp" line="146" />
         <source>Split</source>
         <translation>Split</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="146" />
+        <location filename="../midi.cpp" line="147" />
         <source>Voice-Keyer Stopp</source>
         <translation>Voice keyer stop</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="147" />
+        <location filename="../midi.cpp" line="148" />
         <source>VFO</source>
         <translation>VFO</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="148" />
+        <location filename="../midi.cpp" line="149" />
         <source>Empfang</source>
         <translation>Receive</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="149" />
+        <location filename="../midi.cpp" line="150" />
         <source>Senden</source>
         <translation>Transmit</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="150" />
+        <location filename="../midi.cpp" line="151" />
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="151" />
+        <location filename="../midi.cpp" line="152" />
         <source>Scope</source>
         <translation>Scope</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="152" />
+        <location filename="../midi.cpp" line="153" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="153" />
+        <location filename="../midi.cpp" line="154" />
         <source>Speicher</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="154" />
+        <location filename="../midi.cpp" line="155" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="155" />
+        <location filename="../midi.cpp" line="156" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="156" />
+        <location filename="../midi.cpp" line="157" />
         <source>Bereiche</source>
         <translation>Sections</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="194" />
+        <location filename="../midi.cpp" line="195" />
         <source>Schritt %1</source>
         <translation>Step %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="197" />
+        <location filename="../midi.cpp" line="198" />
         <source>Betriebsart %1</source>
         <translation>Mode %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="200" />
+        <location filename="../midi.cpp" line="201" />
         <source>Voice-Keyer M%1</source>
         <translation>Voice keyer M%1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="203" />
+        <location filename="../midi.cpp" line="204" />
         <source>Speicher %1</source>
         <translation>Memory %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="206" />
+        <location filename="../midi.cpp" line="207" />
         <source>Speicher %1 ablegen</source>
         <translation>Store memory %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="209" />
+        <location filename="../midi.cpp" line="210" />
         <source>EQ Band %1</source>
         <translation>EQ band %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="221" />
+        <location filename="../midi.cpp" line="222" />
         <source>Note %1, Kanal %2</source>
         <translation>Note %1, channel %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="225" />
+        <location filename="../midi.cpp" line="226" />
         <source>Pitch Bend, Kanal %1</source>
         <translation>Pitch bend, channel %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="227" />
+        <location filename="../midi.cpp" line="228" />
         <source>CC %1, Kanal %2</source>
         <translation>CC %1, channel %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="314" />
-        <location filename="../midi.cpp" line="323" />
-        <location filename="../midi.cpp" line="381" />
-        <location filename="../midi.cpp" line="437" />
+        <location filename="../midi.cpp" line="315" />
+        <location filename="../midi.cpp" line="324" />
+        <location filename="../midi.cpp" line="382" />
+        <location filename="../midi.cpp" line="438" />
         <source>%1 ist nicht angeschlossen.</source>
         <translation>%1 is not connected.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="473" />
+        <location filename="../midi.cpp" line="474" />
         <source>, Wert %1</source>
         <translation>, value %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="569" />
+        <location filename="../midi.cpp" line="570" />
         <source>Bitte einen Namen angeben.</source>
         <translation>Please enter a name.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="572" />
+        <location filename="../midi.cpp" line="573" />
         <source>Es ist noch nichts belegt.</source>
         <translation>Nothing is assigned yet.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="581" />
+        <location filename="../midi.cpp" line="582" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>The folder %1 cannot be created.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="591" />
+        <location filename="../midi.cpp" line="592" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>%1 cannot be written.</translation>
     </message>
@@ -4681,27 +4722,27 @@ Microphone: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="302" />
+        <location filename="../radio.cpp" line="308" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>The key could not be saved (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="307" />
+        <location filename="../radio.cpp" line="313" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>The key belongs to another callsign.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="308" />
+        <location filename="../radio.cpp" line="314" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>The key is not valid here.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="629" />
+        <location filename="../radio.cpp" line="635" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No USB relay selected.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="632" />
+        <location filename="../radio.cpp" line="638" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>The connection to the Pluto is being set up. Check again in a moment.</translation>
     </message>

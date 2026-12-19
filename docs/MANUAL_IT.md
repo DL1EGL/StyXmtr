@@ -276,7 +276,8 @@ Quattro pulsanti commutano rapidamente. **AF Mute** spegne l'audio di
 ricezione; in USB-D, LSB-D, CW-D e CW-R-D è bloccato, perché lì il programma
 riceve sempre la ricezione. **Mic Mute** silenzia il microfono: StyXmtr trasmette allora
 silenzio, e il VOX non commuta. **VOX** e **Roger beep** attivano e
-disattivano queste due funzioni. Con il VOX non c'è roger beep.
+disattivano queste due funzioni. Con il VOX non c'è roger beep. **Roger beep**
+attiva il tipo scelto per ultimo nella sezione Audio: il tono Quindar o il CW beep.
 
 Sopra, sotto il titolo Transmit, **PWR** imposta la potenza di trasmissione,
 sulla stessa scala della potenza TX-Tune (paragrafo 7.1). Accanto si legge
@@ -375,7 +376,7 @@ se c'è, e **Exit** a schermo intero.
 
 | Sezione | Pulsante | Contenuto | Paragrafo |
 |---|---|---|---|
-| Audio | Audio | microfono, equalizzatore, VOX, muto RX, roger beep | 7.3 |
+| Audio | Audio | microfono, equalizzatore, VOX, muto RX, roger beep, CW beep | 7.3 |
 | Bandscope | Bandscope | risoluzione, velocità, funzione finestra, colori, zoom, picchi | 5.3 |
 | Beacon MM | MM beacon | beacon multimediale | 8.3 |
 | Dettaglio | Detail | spettro e cascata attorno al VFO e dell'audio | 5.4 |
@@ -684,7 +685,6 @@ minimo del periodo. Per S, dBm e dBµV il grafico ha bisogno del faro agganciato
 come riferimento. Curva e area appaiono come lo spettro del Bandscope, nello
 schema di colori scelto lì in *Colors*.
 
-**Beacon S/N** aiuta a puntare la parabola. L'intensità del segnale non serve a
 **S/N** mostra lo storico del S/N che trova anche tra gli strumenti
 (sezione 4.2): di quanto il segnale al VFO supera il rumore, in dB. Non serve un
 faro agganciato.
@@ -695,6 +695,7 @@ punto mostra allora la media degli ultimi secondi. Quanti dipende dal periodo:
 destro resta il presente. I valori a destra del grafico non vengono smussati, lì
 vede sempre i picchi e i cali reali.
 
+**Beacon S/N** aiuta a puntare la parabola. L'intensità del segnale non serve a
 questo, perché il faro è il riferimento per S9: con il VFO sopra, il grafico
 mostra sempre circa S9. Con *Beacon S/N* vede invece, in dB, di quanto il faro
 supera il rumore accanto. Dentro c'è il rumore di LNB e transponder, e non
@@ -1187,12 +1188,12 @@ StyXmtr confronta ciò che entra nel microfono con ciò che esce
 dall'altoparlante. Più alto imposta l'anti-VOX (0 a 100 %), più chiaramente
 la Sua voce deve sovrastare l'audio di ricezione. 0 lo disattiva.
 
-Più a destra ci sono i pulsanti **RX Mute** e **Roger beep**. Li fornisce StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è roger beep.
+Più a destra ci sono i pulsanti **RX Mute**, **Roger beep** e **CW beep**. Li fornisce tutti e tre StyXmtr stesso, non il Pluto. **RX Mute** abbassa la ricezione su QO-100 durante la trasmissione, e **Prof. muto** stabilisce di quanto: 100 % significa muto. Sulle bande dirette la ricezione è comunque del tutto muta in trasmissione. **Roger beep** aggiunge un breve tono Quindar al rilascio del PTT, in USB e LSB, e **Livello beep** ne regola il volume, da −60 a 0 dB (predefinito −10 dB). **CW beep** invia invece il suo nominativo in Morse, come tono a 650 Hz e alla velocità impostata in *Tasto CW* come WPM. Il nominativo viene da *Impostazioni > Controllo TRX*; senza nominativo il pulsante resta grigio. Il CW beep ha il suo **Livello beep**. Il PTT resta premuto finché il nominativo è uscito, poco più di tre secondi per sei caratteri a 20 WPM. Se preme di nuovo il PTT prima, StyXmtr interrompe il beep. Vale un solo tipo alla volta: attivando **CW beep** si spegne **Roger beep**, e viceversa. Ogni cursore sta sotto il suo pulsante. Con il VOX non c'è né roger beep né CW beep.
 
 Tutto ciò che sta in questa sezione appartiene al set AF attivo (paragrafo 4.1):
 +20 dB, guadagno, equalizzatore con taglio dei bassi e preset, VOX con soglia,
-ritardo e anti-VOX, RX-Mute con la sua profondità e Roger-Peep con il suo
-livello. Il titolo dice quale set vale, per esempio *Audio (set AF 1)*. Quando
+ritardo e anti-VOX, RX-Mute con la sua profondità e Roger-Peep e CW-Peep,
+ciascuno con il suo livello. Il titolo dice quale set vale, per esempio *Audio (set AF 1)*. Quando
 commuta, StyXmtr deposita i valori presso il vecchio set e riprende quelli del
 nuovo. Un set mai usato parte con i valori che valgono in quel momento.
 

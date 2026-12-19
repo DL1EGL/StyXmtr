@@ -1,7 +1,8 @@
 // The Audio area as a mixing desk: on top, in one row, the headings Microphone,
-// Equalizer, VOX as well as RX-Mute and Roger-Peep, below them the buttons, then
-// vertical faders - VU meter next to the gain, Low Cut and eleven bands as in
-// LogRunner's audio assignment, the three VOX faders, mute depth and Roger level.
+// Equalizer, VOX as well as RX-Mute, Roger-Peep and CW-Peep, below them the
+// buttons, then vertical faders - VU meter next to the gain, Low Cut and eleven
+// bands as in LogRunner's audio assignment, the three VOX faders, mute depth and
+// the levels of Roger and CW peep.
 // The presets sit below the equalizer.
 // VOX to the right of the equalizer, RX-Mute and Roger-Peep to the right of the VOX:
 // both are provided by StyXmtr, not by the Pluto - that is why they are here and
@@ -21,11 +22,8 @@ RowLayout {
         return value === undefined ? fallback : value
     }
     function hasTx(key) { return txSettings[key] !== undefined }
-    // The most recently chosen kind of Roger-Peep, otherwise Quindar (like the button
-    // in the sidebar).
-    property string lastPeep: "quindar"
+    // "off", "quindar" (button Roger beep) or "cw" (button CW beep).
     readonly property var peep: txSettings.roger_peep
-    onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
     spacing: 0
 
     // VU as in LogRunner (meterScale.audioSegments): 15 segments of 3 dB from -45
@@ -121,6 +119,14 @@ RowLayout {
                 Layout.maximumWidth: rogerPeepButton.width
                 wrapMode: Text.WordWrap // wider system font (Pi): wrap instead of overflowing
                 text: qsTr("Roger-Peep"); color: Theme.dim; font.bold: true
+            }
+            Label {
+                objectName: "cwPeepHeading"
+                Layout.preferredWidth: cwPeepButton.width
+                Layout.minimumWidth: cwPeepButton.width
+                Layout.maximumWidth: cwPeepButton.width
+                wrapMode: Text.WordWrap // wider system font (Pi): wrap instead of overflowing
+                text: qsTr("CW-Peep"); color: Theme.dim; font.bold: true
             }
         }
 
@@ -228,17 +234,38 @@ RowLayout {
                 id: rogerPeepButton
                 objectName: "rogerPeepButton"
                 text: "Roger beep"
-                readonly property bool on: root.peep !== undefined && root.peep !== "off"
+                // Quindar; the CW peep has its own button (since 19 Dec 2026), only
+                // one of them at a time.
+                readonly property bool on: root.peep === "quindar"
                 checkable: true
                 checked: on
                 highlighted: on
                 // No Roger-Peep with VOX.
                 enabled: root.txUsable && root.hasTx("roger_peep") && !root.tx.vox
-                onClicked: root.tx.setTx("roger_peep", on ? "off" : root.lastPeep)
+                onClicked: root.tx.setTx("roger_peep", on ? "off" : "quindar")
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
                 ToolTip.text: root.tx && root.tx.vox ? qsTr("Kein Roger-Peep mit VOX")
                                                      : qsTr("Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)")
+            }
+            // CW peep (requested by the author, 19 Dec 2026): the own callsign in
+            // Morse at 650 Hz and the WPM of the CW key after releasing the PTT.
+            Button {
+                id: cwPeepButton
+                objectName: "cwPeepButton"
+                text: "CW beep"
+                readonly property bool on: root.peep === "cw"
+                readonly property bool hasCallsign: String(root.txValue("roger_cw_text", "")) !== ""
+                checkable: true
+                checked: on
+                highlighted: on
+                enabled: root.txUsable && root.hasTx("roger_cw_text") && !root.tx.vox && (hasCallsign || on)
+                onClicked: root.tx.setTx("roger_peep", on ? "off" : "cw")
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: root.tx && root.tx.vox ? qsTr("Kein CW-Peep mit VOX")
+                              : !hasCallsign ? qsTr("Kein CW-Peep ohne Rufzeichen (Einstellungen > TRX-Steuerung)")
+                              : qsTr("CW-Peep an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)")
             }
         }
 
@@ -404,6 +431,19 @@ RowLayout {
                 tip: qsTr("Roger-Peep-Lautstärke")
                 onMoved: v => root.tx.setTx("roger_level", Math.round(v))
                 onReset: root.tx.setTx("roger_level", -10)
+            }
+            Strip {
+                Layout.preferredWidth: cwPeepButton.width
+                Layout.minimumWidth: cwPeepButton.width
+                sliderName: "rogerCwLevel"
+                name: qsTr("Peep-Pegel")
+                valueText: Math.round(root.txValue("roger_cw_level", -10)) + " dB"
+                from: -60; to: 0; stepSize: 1
+                value: root.txValue("roger_cw_level", -10)
+                active: root.txUsable && root.hasTx("roger_cw_level")
+                tip: qsTr("CW-Peep-Lautstärke")
+                onMoved: v => root.tx.setTx("roger_cw_level", Math.round(v))
+                onReset: root.tx.setTx("roger_cw_level", -10)
             }
         }
 

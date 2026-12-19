@@ -183,6 +183,9 @@ public:
     std::string cwKey(bool down, std::int64_t ageUs);
     // Network buffer of the CW key: applies only on the network (RemoteRig).
     void setCwNetBufferMs(int ms) { cwNetBufferMs_ = ms; }
+    // CW peep: the callsign and speed it sends (station callsign, WPM of the CW
+    // key); to the rig now and on every connection, not stored here.
+    void setCwPeepSource(const QString& callsign, int wpm);
 
 public Q_SLOTS:
     void setPtt(bool on);
@@ -232,6 +235,9 @@ private:
     std::mutex clientMutex_;
     RigClient* client_ = nullptr; // under clientMutex_ for the microphone thread
     std::atomic<int> cwNetBufferMs_{150};
+    QString cwPeepText_;
+    int cwPeepWpm_ = 20;
+    void sendCwPeepSource();
     std::unique_ptr<AudioIn> mic_;
     std::string micWanted_;
     QString micMissing_;
