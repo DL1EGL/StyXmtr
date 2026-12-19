@@ -32,6 +32,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die Einblendung im Bandscope hing daran, dass die Spalte der Memory-Receiver aufgeklappt ist. War sie zugeklappt und hielt der Lautsprecher eines Empfängers im Bereich User-Btn den Ton, fehlte sie. Sie folgt jetzt `viewsWanted`: Spalte offen oder ein einzelnes Fenster im Bereich User-Btn. DESIGN.md K24.
 - **Warum**: Fehlermeldung des Nutzers.
 
+## 19.12.2026: VFO-Beschriftung in fester Schrift
+
+- **Was**: „VFO A“/„VFO B“ und „RX“/„TX“ an der großen Frequenzanzeige stehen jetzt in `Fonts.mono` (16 px, `dim`, wie bisher). In der festen Schrift sind A und B gleich breit, die Beschriftung beginnt immer an derselben Stelle. Keine neuen Tokens, `Fonts.mono` ist nach R10 erlaubt. DESIGN.md 3.6 und K12.
+- **Warum**: Fehlermeldung des Nutzers zu 0.8.1b7: Die Ziffern standen fest, aber die Einblendung links davon sprang beim Wechsel zwischen VFO A und VFO B noch.
+
 ## 18.12.2026: Frequenzanzeige springt nicht mehr, im Split beim Senden TX
 
 - **Was**: Die Plätze vor und hinter den Ziffern sind gleich breit (so breit wie „VFO A“ oder „VFO B“, je nachdem, was breiter ist, plus 8 px) und bleiben auch ohne Split reserviert. Die Ziffern stehen damit fest, wenn A, B oder Split wechseln. Beim Senden im Split zeigt die Anzeige den sendenden VFO mit seiner Frequenz und „TX“, die Ziffern stimmen dann nicht ab. Keine neuen Tokens. DESIGN.md K12, Handbuch 6.1 in sechs Sprachen.

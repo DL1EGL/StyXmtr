@@ -4498,6 +4498,9 @@ void TstApp::mainWindowVfoRow() {
     const auto digitsX = [&] { return vfoLabel->mapToScene(QPointF(vfoLabel->width(), 0)).x(); };
     QTRY_VERIFY(vfoLabel->width() > 0);
     const double digitsAtA = digitsX();
+    // The label itself does not move either: the fixed font makes "VFO A" and
+    // "VFO B" equally wide (reported 19 Dec 2026).
+    const double textAtA = vfoLabel->property("contentWidth").toDouble();
     radio.setVfo(QStringLiteral("vfo_b"));
     QTRY_VERIFY_WITH_TIMEOUT(findIn<QObject>(window, QStringLiteral("vfoB"))->property("checked").toBool(), 3000);
     // Markers like LogRunner: letter of the active VFO, in split the TX line of the other.
@@ -4510,6 +4513,7 @@ void TstApp::mainWindowVfoRow() {
     QCOMPARE(roleLabel->width(), vfoLabel->width());
     QTest::qWait(100);
     QCOMPARE(digitsX(), digitsAtA);
+    QCOMPARE(vfoLabel->property("contentWidth").toDouble(), textAtA);
     radio.setVfo(QStringLiteral("split"), true);
     QTRY_VERIFY_WITH_TIMEOUT(waterfall->property("splitHz").toDouble() > 0.0, 3000);
     QCOMPARE(waterfall->property("splitName").toString(), QStringLiteral("A"));

@@ -24,7 +24,8 @@ Row {
     // B or split change (reported 18 Dec 2026).
     property string vfoLabel: ""
     property string roleLabel: ""
-    // "RX" and "TX" are narrower than "VFO A" and "VFO B".
+    // In the fixed font "VFO A" and "VFO B" are equally wide, so the label does
+    // not move either (reported 19 Dec 2026); "RX" and "TX" are narrower.
     readonly property real labelWidth: Math.ceil(Math.max(metricsA.advanceWidth, metricsB.advanceWidth)) + 8
 
     readonly property string digits: hz > 0 ? Math.round(hz).toString() : "0"
@@ -42,11 +43,13 @@ Row {
     TextMetrics {
         id: metricsA
         font.pixelSize: 16
+        font.family: Fonts.mono
         text: "VFO A"
     }
     TextMetrics {
         id: metricsB
         font.pixelSize: 16
+        font.family: Fonts.mono
         text: "VFO B"
     }
     Text {
@@ -55,6 +58,7 @@ Row {
         text: root.vfoLabel
         color: Theme.dim
         font.pixelSize: 16
+        font.family: Fonts.mono
         width: root.labelWidth
         horizontalAlignment: Text.AlignRight
         rightPadding: 8
@@ -130,6 +134,7 @@ Row {
         text: root.roleLabel
         color: Theme.dim
         font.pixelSize: 16
+        font.family: Fonts.mono
         width: root.labelWidth
         leftPadding: 8
         y: Math.round(digitProbe.baselineOffset - baselineOffset)
