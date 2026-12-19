@@ -922,9 +922,9 @@ con qué sintonice: rueda del ratón sobre el bandscope, indicación grande de
 frecuencia, flechas, un control MIDI o la consola Logitech.
 
 Si no necesita la vista fina, quite la marca de **Vista fina: Mostrar al
-sintonizar** en *Ajustes > Apariencia*. De fábrica está marcada. El ajuste
-forma parte del layout; para Layout 1 y Layout 2 guarde antes un layout propio
-(capítulo 10).
+sintonizar** en *Ajustes > Apariencia*. De fábrica está marcada. La marca no
+pertenece a ningún layout y se puede cambiar siempre, también en Layout 1 y
+Layout 2.
 
 ### 6.2 VFO A y B, RIT y XIT
 
@@ -1896,7 +1896,7 @@ Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 1**, **
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
-Además de los dos layouts fijos puede crear los suyos. Un layout abarca todo lo que ajusta en la página **Apariencia**; solo **Idioma** y **Tema de color** valen siempre para todos. También le pertenecen las columnas de **User-Btn**. **Layout 1** y **Layout 2** son formas base: mientras una de ellas está activa, los ajustes de la página aparecen en gris y una línea en naranja explica por qué. Para cambiar algo, escriba un nombre bajo la selección y pulse **Guardar**. StyXmtr crea entonces una copia del layout elegido con ese nombre y cambia a ella. Funciona como los presets del ecualizador. A partir de ahí su layout guarda cada cambio al instante. Si elige un layout en la lista, sus ajustes valen enseguida. **Guardar** con el nombre de un layout propio lo sobrescribe, **Borrar** elimina el layout propio elegido y vuelve a valer su forma base. Las formas base no se pueden sobrescribir ni borrar. En el siguiente inicio vale el layout elegido al salir.
+Además de los dos layouts fijos puede crear los suyos. Un layout abarca todo lo que ajusta en la página **Apariencia**; solo **Idioma**, **Tema de color** y **Vista fina** valen siempre para todos. También le pertenecen las columnas de **User-Btn**. **Layout 1** y **Layout 2** son formas base: mientras una de ellas está activa, los ajustes de la página aparecen en gris y una línea en naranja explica por qué. Para cambiar algo, escriba un nombre bajo la selección y pulse **Guardar**. StyXmtr crea entonces una copia del layout elegido con ese nombre y cambia a ella. Funciona como los presets del ecualizador. A partir de ahí su layout guarda cada cambio al instante. Si elige un layout en la lista, sus ajustes valen enseguida. **Guardar** con el nombre de un layout propio lo sobrescribe, **Borrar** elimina el layout propio elegido y vuelve a valer su forma base. Las formas base no se pueden sobrescribir ni borrar. En el siguiente inicio vale el layout elegido al salir.
 
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
 su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el

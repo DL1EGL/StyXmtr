@@ -38,7 +38,8 @@ QtObject {
         // receiving, the TX group while transmitting.
         property bool instrumentNames: false
         // The fine tuning view while tuning with 100 Hz or less (Settings >
-        // Darstellung > Bandscope, requested by the author, 19 Dec 2026; on by default).
+        // Darstellung, requested by the author, 19 Dec 2026; on by default). Like
+        // language and colour design not part of a layout, always free to switch.
         property bool fineTuneShown: true
         property bool instrumentSwitch: false
         // "sidebarStyle" (Klassisch or Gruppen) is gone since 18 Dec 2026: only groups.
@@ -113,7 +114,7 @@ QtObject {
         // "memoryRxLayout" (MR oben or Eine Tastenreihe) is gone since 18 Dec 2026:
         // only one row of buttons with MR1 first.
         // Named layouts (requested by the author, 18 Dec 2026): everything on the
-        // page Darstellung except language and colour design, under a name.
+        // page Darstellung except language, colour design and the fine view, under a name.
         // layoutBases: the two base forms "Layout 1" and "Layout 2" as JSON
         // {"1": values, "2": values}, frozen at the first start with this version.
         // ownLayouts: the operator's own as JSON [{name, values}]. layoutName: the
@@ -126,13 +127,13 @@ QtObject {
     readonly property int layout: store.layout >= 2 ? 2 : 1
 
     // -- Named layouts --------------------------------------------------------
-    // A layout holds every value of the page Darstellung except language and
-    // colour design, plus the columns of User-Btn. Keys without a suffix apply to
+    // A layout holds every value of the page Darstellung except language,
+    // colour design and the fine view, plus the columns of User-Btn. Keys without a suffix apply to
     // both base forms; those of layoutKeysPerForm carry the base form (1 or 2) in
     // the store and none in a saved layout.
     readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep",
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
-        "memoryReceivers", "fineTuneShown"]
+        "memoryReceivers"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
     readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
@@ -178,7 +179,7 @@ QtObject {
     // forms frozen before 18 Dec 2026 had no User-Btn columns, so Layout 1 kept
     // the old default of four columns and, locked, could not be changed
     // (reported 19 Dec 2026: both should look like Layout 2, three columns).
-    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3, fineTuneShown: true })
+    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3 })
     function baseLayouts() {
         try {
             const bases = JSON.parse(store.layoutBases || "{}")

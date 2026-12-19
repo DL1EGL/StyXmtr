@@ -4,7 +4,7 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
 ## 19.12.2026: Feinansicht abschaltbar
 
-- **Was**: Unter Einstellungen > Darstellung über „Hauptfenster“ die Zeile „Feinansicht“ mit dem Haken „Beim Abstimmen einblenden“, ab Werk gesetzt, Teil des Layouts. Vorhandene Komponenten (Label `dim`, CheckBox), keine neuen Tokens. DESIGN.md K11d, Handbuch 6.1 in sechs Sprachen.
+- **Was**: Unter Einstellungen > Darstellung über „Hauptfenster“ die Zeile „Feinansicht“ mit dem Haken „Beim Abstimmen einblenden“, ab Werk gesetzt. Wie Sprache und Farbdesign nicht Teil eines Layouts und immer schaltbar (zuerst als Teil des Layouts gebaut, auf Wunsch des Nutzers gleich geändert). Vorhandene Komponenten (Label `dim`, CheckBox), keine neuen Tokens. DESIGN.md K11d, Handbuch 6.1 in sechs Sprachen.
 - **Warum**: Wunsch des Nutzers.
 
 ## 19.12.2026: Layout 2 bei einer Neuinstallation

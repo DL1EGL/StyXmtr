@@ -637,11 +637,11 @@ ApplicationWindow {
                         onActivated: Theme.store.pointerStep = currentValue
                     }
                     // The fine tuning view while tuning with 100 Hz or less (requested by
-                    // the author, 19 Dec 2026; on by default), part of the layout.
+                    // the author, 19 Dec 2026; on by default). Not part of a layout,
+                    // so never locked, like language and colour design.
                     Label { text: qsTr("Feinansicht"); color: Theme.dim }
                     CheckBox {
                         objectName: "fineTuneShownBox"
-                        enabled: !Theme.layoutLocked
                         text: qsTr("Beim Abstimmen einblenden")
                         checked: Theme.store.fineTuneShown
                         onToggled: Theme.store.fineTuneShown = checked

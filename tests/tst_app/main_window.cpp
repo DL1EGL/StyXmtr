@@ -2560,6 +2560,9 @@ void TstApp::mainWindowFineTuneView() {
         QQuickItem* boxItem = findItem(dialog->contentItem(), QStringLiteral("fineTuneShownBox"));
         QVERIFY(boxItem != nullptr);
         QVERIFY(boxItem->property("checked").toBool());
+        // Not part of a layout: free in a base form too (requested by the author, 19 Dec 2026).
+        QVERIFY(theme->property("layoutLocked").toBool());
+        QVERIFY(boxItem->isEnabled());
         store->setProperty("fineTuneShown", false);
         QTRY_VERIFY(!view->isVisible());
         QVERIFY(!boxItem->property("checked").toBool());

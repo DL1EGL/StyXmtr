@@ -2830,7 +2830,7 @@ Microphone: %2</translation>
         <translation>Memory receiver %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="641" />
+        <location filename="../qml/SettingsDialog.qml" line="642" />
         <source>Feinansicht</source>
         <translation>Fine view</translation>
     </message>
