@@ -345,6 +345,31 @@ void TstApp::lostLinkClosesTheRadio() {
             radio.errorText().contains(QStringLiteral("PlutoTRX-Dienst")));
 }
 
+// Started straight into "service on the network", the radio has no uri of its own;
+// the service then got none and answered "Keine Geräteadresse" (19 Dec 2026). Now
+// the address saved under "Pluto an diesem PC" goes along.
+void TstApp::remoteSendsSavedPlutoAddress() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY(port > 0);
+    const QVariant before = QSettings().value(QStringLiteral("local/uri"));
+    QSettings().setValue(QStringLiteral("local/uri"), QStringLiteral("synth:"));
+    {
+        app::Radio radio(wire::Value::map(), {true, false});
+        radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(port), service.token);
+        radio.open();
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.busy(), 20000);
+        QVERIFY2(radio.connected(), qPrintable(radio.errorText() + QLatin1Char('\n') + service.log()));
+        QVERIFY(radio.describe().contains(QStringLiteral("synth:")));
+        radio.close();
+    }
+    if (before.isValid()) {
+        QSettings().setValue(QStringLiteral("local/uri"), before);
+    } else {
+        QSettings().remove(QStringLiteral("local/uri"));
+    }
+}
+
 // The session line by line like LogRunner's rigctld_server.py
 // (tools/make_rigctld_vectors.py).
 void TstApp::rigctldSessionLikeLogRunner() {

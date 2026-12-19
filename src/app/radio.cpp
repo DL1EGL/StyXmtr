@@ -1231,8 +1231,14 @@ void Radio::open() {
                 client_ = std::make_unique<LocalRig>(config, sink, options_.allowTx);
             }
         } else {
-            // On the network the service determines the uri if we pass none.
+            // On the network the service opens the uri we pass. After a start
+            // straight into "service on the network" none was set, and the
+            // service answered "Keine Geräteadresse" (19 Dec 2026): then the
+            // Pluto address saved under "Pluto an diesem PC" goes along.
             Value config = config_;
+            if (textOf(config.get("uri")).isEmpty()) {
+                config.set("uri", Value::string(savedLocalUri().toStdString()));
+            }
             applyPowerMax(config, powerMaxDbm());
             applyTxBuffer(config, txBufferMs());
             applySampleRate(config, sampleRateHz());

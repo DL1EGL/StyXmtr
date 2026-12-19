@@ -504,6 +504,7 @@ private Q_SLOTS:
     void wrongTokenIsRefused();
     void nothingListeningFailsFast();
     void lostLinkClosesTheRadio();
+    void remoteSendsSavedPlutoAddress();
     void rigctldSessionLikeLogRunner();
     void rigctldServesWsjtx();
     void rigctldControlsProtocol();
