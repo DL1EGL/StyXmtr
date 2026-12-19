@@ -44,6 +44,30 @@ void TstApp::traceRowsFollowHeight() {
     QCOMPARE(quiet.rows(), 5);
 }
 
+// In a shown window the new row comes in the polish of the next frame, together
+// with the bindings of the same poll: not from the event loop, which drew a second
+// frame per poll. In a hidden window the event loop takes it, the waterfall keeps running.
+void TstApp::traceRowInPolish() {
+    QQuickWindow window;
+    window.resize(400, 200);
+    auto* trace = new app::TraceItem(window.contentItem());
+    trace->setSize(QSizeF(400, 200));
+    window.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&window));
+    trace->setFrame(1.0);
+    trace->setPoints(QByteArray(400, char(40)));
+    QCoreApplication::sendPostedEvents(trace, QEvent::MetaCall);
+    QCOMPARE(trace->rows(), 0);
+    QTRY_COMPARE(trace->rows(), 1);
+
+    window.hide();
+    QTRY_VERIFY(!window.isExposed());
+    trace->setFrame(2.0);
+    trace->setPoints(QByteArray(400, char(50)));
+    QCoreApplication::sendPostedEvents(trace, QEvent::MetaCall);
+    QCOMPARE(trace->rows(), 2);
+}
+
 // Detail and AF follow Bandscope > Levels as well. Auto: noise a few dB wide stays in
 // the lower part of the map with all its gradations. Fixed: bottomDb to bottomDb +
 // rangeDb, like the curve.

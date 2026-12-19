@@ -107,6 +107,9 @@ Q_SIGNALS:
     void pointsChanged();
     void styleChanged();
 
+protected:
+    void updatePolish() override;
+
 private:
     double fractionOf(double level) const;
     void averageRow(std::vector<double>& stages);
@@ -127,7 +130,8 @@ private:
     int next_ = 0;
     int rows_ = 0;
     int shownRows_ = 0;
-    bool rowPending_ = false;
+    bool rowPending_ = false;  // a row waits for the polish before the next frame
+    bool queuedPending_ = false; // ... or, without a shown window, for the event loop
     double frame_ = -1.0;
     double lastFrame_ = -1.0;
     bool pointsDirty_ = false;

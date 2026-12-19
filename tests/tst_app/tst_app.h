@@ -484,6 +484,7 @@ private Q_SLOTS:
     void micEqReachesTheRig();
     void micMonitorPlaysWithoutTransmitting();
     void traceRowsFollowHeight();
+    void traceRowInPolish();
     void scopeColorsRecolor();
     void ownColorSchemes();
     void shippedColorSchemes();

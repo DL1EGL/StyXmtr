@@ -172,10 +172,38 @@ void TraceItem::setFrame(double frame) {
 // frame number, noise floor and scale in any order. If the row were coloured
 // immediately, the fallback scale would still apply to the first frame after
 // switching on, and a red row would run through the waterfall.
+// The row comes in the polish right before the next frame, together with the
+// bindings of the same poll: one frame per poll instead of two (measured on the
+// Pi 5, 19 Dec 2026: 21 instead of 29 frames/s, about 4 points of a core less).
+// Without a shown window there is no frame: then the event loop commits it, so
+// the waterfall of a hidden window keeps running.
 void TraceItem::schedule() {
-    if (!points_.isEmpty() && !rowPending_) {
-        rowPending_ = true;
-        QMetaObject::invokeMethod(this, &TraceItem::commitRow, Qt::QueuedConnection);
+    if (points_.isEmpty()) {
+        return;
+    }
+    const QQuickWindow* shown = window();
+    if (shown != nullptr && shown->isExposed()) {
+        if (!rowPending_) {
+            rowPending_ = true;
+            polish();
+        }
+        return;
+    }
+    if (!queuedPending_) {
+        queuedPending_ = true;
+        QMetaObject::invokeMethod(
+            this,
+            [this] {
+                queuedPending_ = false;
+                commitRow();
+            },
+            Qt::QueuedConnection);
+    }
+}
+
+void TraceItem::updatePolish() {
+    if (rowPending_) {
+        commitRow();
     }
 }
 
