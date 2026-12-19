@@ -638,8 +638,8 @@ void TstApp::sharedRigTakesGuests() {
     // The key lies in the test folder, never with the user's files.
     QTemporaryDir home;
     QVERIFY(home.isValid());
-    const QByteArray oldHome = qgetenv("LOGRUNNER_HOME");
-    qputenv("LOGRUNNER_HOME", home.path().toLocal8Bit());
+    const QByteArray oldHome = qgetenv("STYXMTR_HOME");
+    qputenv("STYXMTR_HOME", home.path().toLocal8Bit());
     quint16 port = 0;
     {
         QTcpServer probe;
@@ -656,7 +656,7 @@ void TstApp::sharedRigTakesGuests() {
     QCOMPARE(radio.share().value(QStringLiteral("port")).toInt(), int(port));
     const std::string token = radio.share().value(QStringLiteral("token")).toString().toStdString();
     QVERIFY(token.size() >= 16);
-    QVERIFY(QFile::exists(home.filePath(QStringLiteral("pluto-service/schluessel.txt"))));
+    QVERIFY(QFile::exists(home.filePath(QStringLiteral("StyXmtr/PlutoService/schluessel.txt"))));
     const std::string address = "127.0.0.1:" + std::to_string(port);
 
     // A wrong key does not get in.
@@ -774,9 +774,9 @@ void TstApp::sharedRigTakesGuests() {
     radio.close();
     QSettings().remove(QStringLiteral("share"));
     if (oldHome.isEmpty()) {
-        qunsetenv("LOGRUNNER_HOME");
+        qunsetenv("STYXMTR_HOME");
     } else {
-        qputenv("LOGRUNNER_HOME", oldHome);
+        qputenv("STYXMTR_HOME", oldHome);
     }
 }
 

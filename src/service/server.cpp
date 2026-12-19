@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 
 #include <memory>
@@ -38,10 +39,23 @@ std::string multimediaDir() {
 }
 
 std::string serviceDir() {
-    const QByteArray env = qgetenv("LOGRUNNER_HOME");
-    const QString home = env.isEmpty() ? QDir::home().filePath(QStringLiteral("LogRunner"))
-                                       : QString::fromLocal8Bit(env);
-    return QDir(home).filePath(QStringLiteral("pluto-service")).toStdString();
+    // Next to StyXmtr.ini: ~/StyXmtr/PlutoService, or $STYXMTR_HOME/StyXmtr/...
+    // (tests, test runs). Until b12 it lay in ~/LogRunner/pluto-service also
+    // without LogRunner (author, 19 Dec 2026: "in das StyXmtr-Verzeichnis").
+    const QByteArray env = qgetenv("STYXMTR_HOME");
+    const QString base = env.isEmpty() ? QDir::homePath() : QString::fromLocal8Bit(env);
+    const QString folder = QDir(base).filePath(QStringLiteral("StyXmtr/PlutoService"));
+    // Take the key along from the old place once, so PCs paired before keep working.
+    const QString key = QDir(folder).filePath(QStringLiteral("schluessel.txt"));
+    const QByteArray oldEnv = qgetenv("LOGRUNNER_HOME");
+    const QString oldHome = oldEnv.isEmpty() ? QDir::home().filePath(QStringLiteral("LogRunner"))
+                                             : QString::fromLocal8Bit(oldEnv);
+    const QString oldKey = QDir(oldHome).filePath(QStringLiteral("pluto-service/schluessel.txt"));
+    if (!QFileInfo::exists(key) && QFileInfo::exists(oldKey) && QDir().mkpath(folder) &&
+        QFile::copy(oldKey, key)) {
+        QFile::setPermissions(key, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    }
+    return folder.toStdString();
 }
 
 Server::Server(ServerSettings settings, QObject* parent) : QObject(parent), settings_(std::move(settings)) {

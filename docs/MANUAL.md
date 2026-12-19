@@ -135,7 +135,22 @@ bash StyXmtr/install.sh --service-only
 Then `styxmtr-service` starts every time the Pi boots and waits on port 52100
 for StyXmtr or LogRunner on the PC. The script shows the key for the
 connection at the end. You also find it in
-`~/LogRunner/pluto-service/schluessel.txt`.
+`~/StyXmtr/PlutoService/schluessel.txt`.
+
+The service creates the key itself on its first start, a random string of 32
+characters. So there is nothing to enter on the Pi. You only need it on the
+PC: in StyXmtr under *Settings > TRX control > PlutoTRX service on the
+network* (section 3.1), in LogRunner in its connection settings. Both remember
+it, so you enter it only once. If you no longer have it at hand, one command
+on the Pi shows it, also from a PC over SSH:
+
+```
+cat ~/StyXmtr/PlutoService/schluessel.txt
+```
+
+The key stays the same until you delete the file. Then the service creates a
+new one at its next start, and every PC has to enter it again. That is how you
+lock out a PC that should no longer have access.
 
 If LogRunner's service already runs on the Pi, the script does not put a
 second one next to it, because both use the same port. It asks whether to
@@ -243,7 +258,7 @@ connection field in the status bar takes you straight there.
   cable has whatever address your router gives it. You can leave out the “ip:” in front, StyXmtr adds it itself.
 * **PlutoTRX service on the network**: the Pi at the dish, with its address
   (`plutopi.local` or something like `192.168.1.50:52100`) and the key from
-  `pluto-service/schluessel.txt` on the Pi.
+  `~/StyXmtr/PlutoService/schluessel.txt` on the Pi.
 
 *Connect* opens the device. Once connected, the button reads *Disconnect* and
 closes the connection again. Both are quicker with **Connect** at the far left
@@ -326,7 +341,9 @@ always gets the receiver.
 **Mic Mute** silences the microphone: StyXmtr then transmits silence, and the
 VOX does not key. **VOX** and **Roger beep** turn these two functions on and
 off. With VOX there is no roger beep. **Roger beep** switches on the kind you
-last chose in the Audio section: the Quindar tone or the CW ID.
+last chose in the Audio section: the Quindar tone or the CW ID. The button
+carries the name of that kind: **Roger beep** for the Quindar tone, **CW ID**
+for the CW ID.
 
 Above them, under the heading Transmit, **PWR** sets the transmit power, on the
 same scale as TX tune power (section 7.1). Next to it you see right away how
@@ -1116,7 +1133,7 @@ than 5 kHz. A weak echo need not arrive without errors: StyXmtr compares the
 40 on average. The Pluto still has to put out enough power. At one station with
 a Pluto and a dish, StyXmtr read the echo reliably between −12 dBm and 0 dBm
 output. If a run ends without a result, StyXmtr keeps the received capture in
-the folder StyXmtr/qtoc; the last ten stay. They help to trace a fault.
+the folder StyXmtr/QTOC; the last ten stay. They help to trace a fault.
 
 Sometimes QTOC reports, for example: “The transmit frequency wandered during
 the measurement (5.8 Hz, 5.0 Hz allowed). Reading discarded, please repeat
@@ -1253,9 +1270,9 @@ microphone's place and run through the same settings as your voice. So if
 you change the equalizer later, the stored recordings sound different too,
 without you having to record them again.
 
-The recordings are stored as `m1.wav` to `m8.wav` in the `voicekeyer` folder
-next to `StyXmtr.ini`, that is `~/StyXmtr/voicekeyer`, on Windows
-`C:\Users\<name>\StyXmtr\voicekeyer`. If you recorded with an older
+The recordings are stored as `m1.wav` to `m8.wav` in the `VoiceKeyer` folder
+next to `StyXmtr.ini`, that is `~/StyXmtr/VoiceKeyer`, on Windows
+`C:\Users\<name>\StyXmtr\VoiceKeyer`. If you recorded with an older
 version, StyXmtr copies those recordings there once on the first start. The
 old folder stays as it is.
 
@@ -1577,8 +1594,8 @@ names end in "(ungeprüft)", German for unchecked.
   only once the LED mode is set to *External* in the Korg Kontrol Editor.
 
 You can keep your own assignment as a template: enter a name, press *Save*.
-It is then a JSON file in the `midi` folder next to `StyXmtr.ini`, that is
-`~/StyXmtr/midi`. From there you can pass it on. If your own template has the
+It is then a JSON file in the `MIDI` folder next to `StyXmtr.ini`, that is
+`~/StyXmtr/MIDI`. From there you can pass it on. If your own template has the
 name of an included one, yours applies. The file format is described in
 `docs/RIGCTLD.md`.
 
@@ -1640,7 +1657,7 @@ assign there becomes a new page. The dialpad stays the same on every page.
 **Templates**: *StyXmtr default* is ready from the start. The large knob tunes
 with VFO-DYN, the roller with its own step. The display keys hold memories,
 NR, A/B, bands and volume, page 2 holds Mode, Filter, AGC and the fixed steps.
-Store your own layout under a name; it goes into the folder `StyXmtr/console`
+Store your own layout under a name; it goes into the folder `StyXmtr/Console`
 next to `StyXmtr.ini`. **Apply** replaces the whole layout with the chosen
 template.
 

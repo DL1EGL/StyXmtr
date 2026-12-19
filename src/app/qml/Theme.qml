@@ -171,10 +171,21 @@ QtObject {
             return []
         }
     }
+    // Values a base form frozen before they existed lacks: their defaults. Base
+    // forms frozen before 18 Dec 2026 had no User-Btn columns, so Layout 1 kept
+    // the old default of four columns and, locked, could not be changed
+    // (reported 19 Dec 2026: both should look like Layout 2, three columns).
+    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3 })
     function baseLayouts() {
         try {
             const bases = JSON.parse(store.layoutBases || "{}")
-            return bases && bases["1"] && bases["2"] ? bases : null
+            if (!bases || !bases["1"] || !bases["2"])
+                return null
+            for (const form of ["1", "2"])
+                for (const key in baseLayoutDefaults)
+                    if (bases[form][key] === undefined)
+                        bases[form][key] = baseLayoutDefaults[key]
+            return bases
         } catch (e) {
             return null
         }
@@ -258,6 +269,18 @@ QtObject {
             store.layoutBases = JSON.stringify({ "1": layoutValuesOf(1), "2": layoutValuesOf(2) })
         if (store.layoutName !== "" && !ownLayoutList().some(entry => entry.name === store.layoutName))
             store.layoutName = ""
+        // A base form in effect is fixed: its values, not what the store kept from
+        // before. The other form's own keys too, so switching shows its base.
+        if (store.layoutName === "") {
+            const bases = baseLayouts()
+            const other = layout === 2 ? 1 : 2
+            applyingLayout = true
+            for (const key of layoutKeysPerForm)
+                if (bases[String(other)][key] !== undefined)
+                    store[key + other] = bases[String(other)][key]
+            applyingLayout = false
+            applyLayoutValues(bases[String(layout)])
+        }
     }
     // Full screen now, each layout its own, for this session only: taken from the
     // start setting once at the start; F11, Esc and Exit change it, the start

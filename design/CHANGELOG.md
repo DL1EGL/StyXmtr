@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: User-Btn in Layout 1 wie in Layout 2
+
+- **Was**: Die Grundformen „Layout 1“ und „Layout 2“ gelten beim Start wieder mit ihren festen Werten. Fehlt einer Grundform ein Wert, weil sie vor diesem Wert eingefroren wurde, gilt dessen Vorgabe. Für User-Btn sind das drei Spalten mit Empfang, Transmit und Audio. Keine neuen Tokens. DESIGN.md (Named layouts).
+- **Warum**: Meldung des Nutzers: User-Btn sah in Layout 1 anders aus als in Layout 2. Layout 1 hatte noch die alte Vorgabe von vier Spalten und war gesperrt.
+
+## 19.12.2026: Seitenleisten-Taste heißt „Roger beep“ oder „CW ID“
+
+- **Was**: Die Taste neben VOX trägt den Namen der Art, die sie schaltet: „Roger beep“ beim Quindar-Ton, „CW ID“ bei der CW-ID, auch ausgeschaltet (zuletzt gewählte Art). VOX und sie teilen die Zeile in zwei gleich breite Spalten, damit der wechselnde Text nichts verschiebt. Keine neuen Tokens. DESIGN.md (CW ID); Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: die Taste soll wechseln, je nachdem ob Roger-Peep oder CW-ID aktiv ist.
+
 ## 19.12.2026: PTT-Taste nennt Roger-Peep und CW-ID
 
 - **Was**: Nach dem Loslassen der PTT steht auf der Taste „PTT Roger-Peep“ oder „PTT CW-ID“, solange das Gerät den Nachlauf noch sendet, danach wieder „PTT“ (`transmit.pttTail`). Keine neuen Tokens. DESIGN.md K4; Handbuch in sechs Sprachen.

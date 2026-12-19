@@ -992,6 +992,27 @@ void TstApp::mainWindowNamedLayouts() {
     store->setProperty("layoutName", QStringLiteral("Gone"));
     QVERIFY(QMetaObject::invokeMethod(theme, "setUpLayouts"));
     QCOMPARE(store->property("layoutName").toString(), QString());
+    // A base form frozen before User-Btn had columns kept the old four in Layout 1,
+    // locked (reported 19 Dec 2026): at the start the base form applies, the
+    // missing values with their default, three columns, in both forms.
+    {
+        const QString basesBefore = store->property("layoutBases").toString();
+        QJsonObject old = QJsonDocument::fromJson(basesBefore.toUtf8()).object();
+        for (const QString& form : {QStringLiteral("1"), QStringLiteral("2")}) {
+            QJsonObject values = old.value(form).toObject();
+            values.remove(QStringLiteral("userColumnCount"));
+            values.remove(QStringLiteral("userColumns"));
+            old.insert(form, values);
+        }
+        store->setProperty("layoutBases", QString::fromUtf8(QJsonDocument(old).toJson(QJsonDocument::Compact)));
+        store->setProperty("userColumnCount1", 4);
+        store->setProperty("userColumnCount2", 5);
+        QVERIFY(QMetaObject::invokeMethod(theme, "setUpLayouts"));
+        QCOMPARE(store->property("userColumnCount1").toInt(), 3);
+        QCOMPARE(store->property("userColumnCount2").toInt(), 3);
+        QCOMPARE(theme->property("userColumnCount").toInt(), 3);
+        store->setProperty("layoutBases", basesBefore);
+    }
     // Leave it as found.
     store->setProperty("ownLayouts", QString());
     QCOMPARE(theme->property("layoutNames").toStringList(), bases);

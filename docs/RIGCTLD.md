@@ -239,7 +239,7 @@ bend. A control that moved within the last 300 ms gets nothing back.
 ### Templates
 
 A template is a JSON file. StyXmtr brings some along; your own live in
-`~/StyXmtr/midi` (the folder of `StyXmtr.ini`). One with the name of a
+`~/StyXmtr/MIDI` (the folder of `StyXmtr.ini`). One with the name of a
 bundled template replaces it.
 
 ```json

@@ -33,7 +33,7 @@ QString settingsFolder() {
 }
 
 QString voiceKeyerFolder() {
-    return QDir(settingsFolder()).filePath(QStringLiteral("voicekeyer"));
+    return QDir(settingsFolder()).filePath(QStringLiteral("VoiceKeyer"));
 }
 
 bool isNewInstall(const QSettings& file) {
@@ -58,11 +58,38 @@ void applyNewInstallDefaults(QSettings& to) {
     to.sync();
 }
 
+// Until b12 some folders next to StyXmtr.ini began with a small letter, others
+// with a capital (author, 19 Dec 2026: all with a capital). Renamed once; on
+// Windows and macOS, which ignore case, by way of a temporary name.
+const std::pair<const char*, const char*> kCapitalized[] = {
+    {"console", "Console"}, {"midi", "MIDI"}, {"qtoc", "QTOC"}, {"voicekeyer", "VoiceKeyer"},
+    {"pluto-service", "PlutoService"}};
+
+void capitalizeFolders(const QString& folder) {
+    QDir dir(folder);
+    const QStringList present = dir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const auto& [oldName, newName] : kCapitalized) {
+        const QString from = QString::fromLatin1(oldName);
+        const QString to = QString::fromLatin1(newName);
+        if (!present.contains(from) || present.contains(to)) {
+            continue; // nothing to do, or both exist (case-sensitive system): leave them
+        }
+        const QString step = from + QStringLiteral(".umbenennen");
+        if (dir.rename(from, step) && dir.rename(step, to)) {
+            log::info("styxmtr.settings", "Ordner umbenannt: " + from.toStdString() + " -> " + to.toStdString());
+        } else {
+            dir.rename(step, from);
+            log::warning("styxmtr.settings", "Ordner " + from.toStdString() + " ließ sich nicht umbenennen");
+        }
+    }
+}
+
 void useSettingsFile() {
     QCoreApplication::setOrganizationName(kName);
     QCoreApplication::setApplicationName(kName);
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsBase());
+    capitalizeFolders(settingsFolder());
     QSettings file;
     if (isNewInstall(file)) {
         applyNewInstallDefaults(file);

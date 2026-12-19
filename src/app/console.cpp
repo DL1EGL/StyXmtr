@@ -683,7 +683,7 @@ void Console::cancelLearn() {
 }
 
 QString Console::templateFolder() {
-    return QDir(settingsFolder()).filePath(QStringLiteral("console"));
+    return QDir(settingsFolder()).filePath(QStringLiteral("Console"));
 }
 
 QString Console::factoryTemplate() {

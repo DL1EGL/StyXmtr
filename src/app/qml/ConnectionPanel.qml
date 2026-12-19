@@ -88,7 +88,7 @@ ColumnLayout {
             readonly property bool appliedByButton: true // applied by the button next to it, no confirmation prompt on close
             Layout.preferredWidth: panel.fieldWidth
             echoMode: TextInput.Password
-            placeholderText: qsTr("aus pluto-service/schluessel.txt auf dem Pi")
+            placeholderText: qsTr("aus PlutoService/schluessel.txt auf dem Pi")
         }
     }
     Label {

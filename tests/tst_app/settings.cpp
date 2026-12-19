@@ -88,6 +88,33 @@ void TstApp::settingsMoveIntoTheFile() {
     }
 }
 
+// All folders next to StyXmtr.ini begin with a capital (author, 19 Dec 2026); the
+// old ones are renamed once with their content, the others stay as they are.
+void TstApp::foldersGetCapitals() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    QDir root(dir.path());
+    for (const char* name : {"console", "voicekeyer", "Aufnahmen"}) {
+        QVERIFY(root.mkdir(QString::fromLatin1(name)));
+    }
+    {
+        QFile file(root.filePath(QStringLiteral("voicekeyer/m1.wav")));
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("RIFF");
+    }
+    app::capitalizeFolders(dir.path());
+    const QStringList now = root.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    QVERIFY2(now.contains(QStringLiteral("Console")) && now.contains(QStringLiteral("VoiceKeyer")) &&
+                 now.contains(QStringLiteral("Aufnahmen")),
+             qPrintable(now.join(QLatin1Char(','))));
+    QVERIFY(!now.contains(QStringLiteral("console")) && !now.contains(QStringLiteral("voicekeyer")));
+    QVERIFY(QFileInfo::exists(root.filePath(QStringLiteral("VoiceKeyer/m1.wav"))));
+    QCOMPARE(now.size(), 3);
+    // A second time changes nothing.
+    app::capitalizeFolders(dir.path());
+    QCOMPARE(root.entryList(QDir::Dirs | QDir::NoDotAndDotDot), now);
+}
+
 void TstApp::diagnosticsHideSecretsAndKeepTheEnd() {
     QTemporaryDir dir;
     QVERIFY(dir.isValid());

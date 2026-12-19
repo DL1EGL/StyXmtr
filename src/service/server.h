@@ -105,7 +105,8 @@ private:
 // Where the MM beacon files are: next to the plutotrx configuration
 // (like config_path() in plutotrx.config), folder mmbeacon.
 std::string multimediaDir();
-// Where the network service stores key and log (resolve_home()/pluto-service).
+// Where the network service stores key and log: ~/StyXmtr/PlutoService (STYXMTR_HOME
+// redirects it). A key from the old place ~/LogRunner/pluto-service is copied over once.
 std::string serviceDir();
 
 } // namespace styxmtr::service

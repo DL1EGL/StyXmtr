@@ -17,6 +17,10 @@ QString settingsFolder();
 // <settingsFolder()>/voicekeyer.
 QString voiceKeyerFolder();
 
+// Renames the folders that began with a small letter (console, midi, qtoc,
+// voicekeyer, pluto-service) to Console, MIDI, QTOC, VoiceKeyer, PlutoService.
+void capitalizeFolders(const QString& folder);
+
 // Before the first QSettings: set names, format and location. After that every
 // QSettings() (also Settings {} in QML) writes to the file.
 void useSettingsFile();

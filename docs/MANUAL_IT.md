@@ -141,7 +141,22 @@ bash StyXmtr/install.sh --service-only
 A quel punto `styxmtr-service` si avvia a ogni accensione e attende StyXmtr o
 LogRunner sul PC sulla porta 52100. Lo script mostra alla fine la chiave per
 il collegamento. Si trova anche in
-`~/LogRunner/pluto-service/schluessel.txt`.
+`~/StyXmtr/PlutoService/schluessel.txt`.
+
+Il servizio crea la chiave da solo al primo avvio, una sequenza casuale di 32
+caratteri. Sul Pi quindi non c'è nulla da inserire. Le serve solo sul PC: in
+StyXmtr in *Impostazioni > Controllo TRX > Servizio PlutoTRX in rete* (sezione
+3.1), in LogRunner nelle sue impostazioni di collegamento. Entrambi la
+ricordano, quindi la inserisce una sola volta. Se non l'ha più a portata di
+mano, un comando sul Pi la mostra, anche da un PC via SSH:
+
+```
+cat ~/StyXmtr/PlutoService/schluessel.txt
+```
+
+La chiave resta la stessa finché non cancella il file. Allora il servizio ne
+crea una nuova all'avvio successivo, e ogni PC deve inserirla di nuovo. Così
+esclude per esempio un PC che non deve più avere accesso.
 
 Se sul Pi gira già il servizio di LogRunner, lo script non ne installa un
 secondo accanto, perché entrambi usano la stessa porta. Chiede se deve
@@ -253,7 +268,7 @@ campo del collegamento, nella barra di stato, porta direttamente lì.
   cavo di rete ha l'indirizzo che gli assegna il Suo router. Il prefisso «ip:» si può omettere, StyXmtr lo aggiunge da sé.
 * **Servizio PlutoTRX in rete**: il Pi vicino alla parabola, con il suo
   indirizzo (`plutopi.local` o ad esempio `192.168.1.50:52100`) e la chiave
-  da `pluto-service/schluessel.txt` sul Pi.
+  da `~/StyXmtr/PlutoService/schluessel.txt` sul Pi.
 
 *Connetti* apre l'apparato. A collegamento aperto il pulsante diventa
 *Disconnetti* e lo chiude. Più rapido è **Connect**, all'estremità sinistra
@@ -338,6 +353,8 @@ riceve sempre la ricezione. **Mic Mute** silenzia il microfono: StyXmtr trasmett
 silenzio, e il VOX non commuta. **VOX** e **Roger beep** attivano e
 disattivano queste due funzioni. Con il VOX non c'è roger beep. **Roger beep**
 attiva il tipo scelto per ultimo nella sezione Audio: il tono Quindar o la CW ID.
+Il pulsante porta il nome di quel tipo: **Roger beep** con il tono Quindar,
+**CW ID** con la CW ID.
 
 Sopra, sotto il titolo Transmit, **PWR** imposta la potenza di trasmissione,
 sulla stessa scala della potenza TX-Tune (paragrafo 7.1). Accanto si legge
@@ -1141,7 +1158,7 @@ segnale estraneo ne indovina in media solo 40. Il Pluto deve comunque erogare
 abbastanza potenza. In una stazione con Pluto e parabola, StyXmtr ha letto l'eco
 con sicurezza tra −12 dBm e 0 dBm di uscita. Se un passaggio finisce senza
 risultato, StyXmtr conserva la registrazione di ricezione nella cartella
-StyXmtr/qtoc; restano le ultime dieci. Servono a ricostruire un guasto.
+StyXmtr/QTOC; restano le ultime dieci. Servono a ricostruire un guasto.
 
 A volte QTOC segnala per esempio: «La frequenza di trasmissione si è spostata
 durante la misura (5,8 Hz, ammessi 5,0 Hz). Misura scartata, ripeta QTOC.»
@@ -1281,8 +1298,8 @@ avanti cambia l'equalizzatore, quindi, anche le registrazioni salvate suonano
 diverse, senza che debba registrarle di nuovo.
 
 Le registrazioni sono salvate come `m1.wav` fino a `m8.wav` nella cartella
-`voicekeyer` accanto a `StyXmtr.ini`, cioè in `~/StyXmtr/voicekeyer`, su
-Windows `C:\Users\<nome>\StyXmtr\voicekeyer`. Se ha già registrato con una
+`VoiceKeyer` accanto a `StyXmtr.ini`, cioè in `~/StyXmtr/VoiceKeyer`, su
+Windows `C:\Users\<nome>\StyXmtr\VoiceKeyer`. Se ha già registrato con una
 versione precedente, StyXmtr copia lì quelle registrazioni una volta, al primo
 avvio. La vecchia cartella resta com'è.
 
@@ -1610,8 +1627,8 @@ questo il loro nome finisce con «(ungeprüft)», tedesco per «non verificato»
   solo quando nel Korg Kontrol Editor la modalità LED è su *External*.
 
 La tua assegnazione la conservi come modello: scrivi un nome, premi
-*Salva*. Diventa un file JSON nella cartella `midi` accanto a
-`StyXmtr.ini`, cioè `~/StyXmtr/midi`. Da lì puoi passarla ad altri. Se un tuo
+*Salva*. Diventa un file JSON nella cartella `MIDI` accanto a
+`StyXmtr.ini`, cioè `~/StyXmtr/MIDI`. Da lì puoi passarla ad altri. Se un tuo
 modello ha il nome di uno incluso, vale il tuo. Il formato del file è
 descritto in `docs/RIGCTLD.md`.
 
@@ -1672,7 +1689,7 @@ diventa una nuova pagina. Il dialpad resta uguale su tutte le pagine.
 grande sintonizza con VFO-DYN, la rotella con il suo passo. I tasti display
 portano memorie, NR, A/B, bande e volume; la pagina 2 Modo, Filtro, AGC e i
 passi fissi. Salva la tua assegnazione con un nome; finisce nella cartella
-`StyXmtr/console`, accanto a `StyXmtr.ini`. **Applica** sostituisce tutta
+`StyXmtr/Console`, accanto a `StyXmtr.ini`. **Applica** sostituisce tutta
 l'assegnazione con il modello scelto.
 
 I tasti si comportano come con il plugin (paragrafo 9.5.2):

@@ -502,7 +502,7 @@ bool Midi::eventFilter(QObject* watched, QEvent* event) {
 }
 
 QString Midi::templateFolder() {
-    return QDir(settingsFolder()).filePath(QStringLiteral("midi"));
+    return QDir(settingsFolder()).filePath(QStringLiteral("MIDI"));
 }
 
 QStringList Midi::templates() const {

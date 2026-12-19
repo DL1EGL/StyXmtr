@@ -513,7 +513,7 @@ void Radio::startTxCalibrationRun(bool control) {
     Value options = Value::map();
     options.set("callsign", Value::string(txCallsign().toStdString()));
     options.set("control", Value::boolean(control));
-    options.set("capture_dir", Value::string(QDir(settingsFolder()).filePath(QStringLiteral("qtoc")).toStdString()));
+    options.set("capture_dir", Value::string(QDir(settingsFolder()).filePath(QStringLiteral("QTOC")).toStdString()));
     try {
         txCalibration_ = toVariant(client_->call("tx_calibrate_start", {options})).toMap();
         txCalibrationTimer_.start();

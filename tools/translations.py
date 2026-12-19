@@ -309,10 +309,10 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "abgebrochen": ("cancelled", "cancelado", "annulé", "annullato", "cancelado"),
     "abgelehnt": ("refused", "rechazado", "refusé", "rifiutato", "recusado"),
     "aus": ("off", "apagado", "arrêt", "spento", "desligado"),
-    "aus pluto-service/schluessel.txt auf dem Pi": (
-        "from pluto-service/schluessel.txt on the Pi", "de pluto-service/schluessel.txt en el Pi",
-        "depuis pluto-service/schluessel.txt sur le Pi", "da pluto-service/schluessel.txt sul Pi",
-        "de pluto-service/schluessel.txt no Pi"),
+    "aus PlutoService/schluessel.txt auf dem Pi": (
+        "from PlutoService/schluessel.txt on the Pi", "de PlutoService/schluessel.txt en el Pi",
+        "depuis PlutoService/schluessel.txt sur le Pi", "da PlutoService/schluessel.txt sul Pi",
+        "de PlutoService/schluessel.txt no Pi"),
     "eingerastet": ("locked", "enganchada", "accrochée", "agganciato", "sincronizado"),
     "fertig": ("complete", "completo", "terminé", "completo", "concluído"),
     "festgelegt": ("pinned", "fijada", "fixée", "fissato", "fixado"),

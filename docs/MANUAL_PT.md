@@ -137,7 +137,22 @@ bash StyXmtr/install.sh --service-only
 Assim, `styxmtr-service` arranca sempre que o Pi é ligado e espera pelo
 StyXmtr ou pelo LogRunner no PC, na porta 52100. O script mostra no fim a
 chave para a ligação. Também a encontra em
-`~/LogRunner/pluto-service/schluessel.txt`.
+`~/StyXmtr/PlutoService/schluessel.txt`.
+
+O serviço cria a chave sozinho no primeiro arranque, uma sequência aleatória
+de 32 caracteres. Por isso, no Pi não há nada a introduzir. Só precisa dela no
+PC: no StyXmtr em *Definições > Controlo do TRX > Serviço PlutoTRX na rede*
+(secção 3.1), no LogRunner nas definições de ligação. Ambos a memorizam, por
+isso introdu-la só uma vez. Se já não a tiver à mão, um comando no Pi
+mostra-a, também a partir de um PC por SSH:
+
+```
+cat ~/StyXmtr/PlutoService/schluessel.txt
+```
+
+A chave mantém-se até apagar o ficheiro. Então o serviço cria uma nova no
+arranque seguinte, e cada PC tem de a introduzir de novo. É assim que deixa de
+fora, por exemplo, um PC que já não deve ter acesso.
 
 Se no Pi já correr o serviço do LogRunner, o script não instala um segundo ao
 lado, porque ambos usam a mesma porta. Pergunta se deve desligar o serviço do
@@ -246,7 +261,7 @@ ligação, na barra de estado, leva-o diretamente lá.
   de rede tem o endereço que o seu router lhe atribuir. Pode omitir o «ip:» à frente, o StyXmtr acrescenta-o sozinho.
 * **Serviço PlutoTRX na rede**: o Pi junto à parabólica, com o seu endereço
   (`plutopi.local` ou, por exemplo, `192.168.1.50:52100`) e a chave de
-  `pluto-service/schluessel.txt` no Pi.
+  `~/StyXmtr/PlutoService/schluessel.txt` no Pi.
 
 *Ligar* abre o equipamento. Com a ligação aberta, o botão passa a
 *Desligar* e fecha-a. Mais rápido é **Connect**, na extremidade esquerda da
@@ -329,7 +344,8 @@ receção; em USB-D, LSB-D, CW-D e CW-R-D está bloqueado, porque aí o programa
 recebe sempre a receção. **Mic Mute** silencia o microfone: o StyXmtr emite então silêncio e o
 VOX não comuta. **VOX** e **Roger beep** ligam e desligam estas duas
 funções. Com VOX não há roger beep. **Roger beep** liga o tipo escolhido por
-último na secção Áudio: o tom Quindar ou a CW ID.
+último na secção Áudio: o tom Quindar ou a CW ID. O botão tem o nome desse
+tipo: **Roger beep** com o tom Quindar, **CW ID** com a CW ID.
 
 Por cima, sob o título Transmit, **PWR** define a potência de emissão, na mesma
 escala que a potência TX-Tune (ponto 7.1). Ao lado vê logo quantos dBm isso dá.
@@ -1115,7 +1131,7 @@ compara os 80 bits com o que enviou, e bastam 64 acertos. Um sinal alheio acerta
 em média só 40. Mesmo assim, o Pluto tem de dar potência suficiente. Numa
 estação com Pluto e parábola, o StyXmtr leu o eco sem falhas entre −12 dBm e
 0 dBm de saída. Se uma passagem acabar sem resultado, o StyXmtr guarda a
-gravação de receção na pasta StyXmtr/qtoc; ficam as dez últimas. Ajudam a
+gravação de receção na pasta StyXmtr/QTOC; ficam as dez últimas. Ajudam a
 perceber uma falha.
 
 Às vezes o QTOC avisa, por exemplo: «A frequência de emissão deslocou-se
@@ -1258,9 +1274,9 @@ pelas mesmas definições que a sua voz. Por isso, se mais tarde mudar o
 equalizador, também as gravações guardadas soam de forma diferente, sem que
 tenha de as gravar de novo.
 
-As gravações ficam guardadas como `m1.wav` a `m8.wav` na pasta `voicekeyer`
-ao lado do `StyXmtr.ini`, ou seja, em `~/StyXmtr/voicekeyer`, no Windows
-`C:\Users\<nome>\StyXmtr\voicekeyer`. Se já gravou com uma versão
+As gravações ficam guardadas como `m1.wav` a `m8.wav` na pasta `VoiceKeyer`
+ao lado do `StyXmtr.ini`, ou seja, em `~/StyXmtr/VoiceKeyer`, no Windows
+`C:\Users\<nome>\StyXmtr\VoiceKeyer`. Se já gravou com uma versão
 anterior, o StyXmtr copia essas gravações para lá uma vez, no primeiro
 arranque. A pasta antiga fica como está.
 
@@ -1586,8 +1602,8 @@ termina em «(ungeprüft)», «não verificado» em alemão.
   quando o modo de LED está em *External* no Korg Kontrol Editor.
 
 A sua própria atribuição guarda-se como modelo: escreva um nome e prima
-*Guardar*. Fica como ficheiro JSON na pasta `midi` ao lado de `StyXmtr.ini`,
-ou seja, em `~/StyXmtr/midi`. Daí pode passá-la a outros. Se um modelo seu
+*Guardar*. Fica como ficheiro JSON na pasta `MIDI` ao lado de `StyXmtr.ini`,
+ou seja, em `~/StyXmtr/MIDI`. Daí pode passá-la a outros. Se um modelo seu
 tiver o nome de um incluído, vale o seu. O formato do ficheiro está em
 `docs/RIGCTLD.md`.
 
@@ -1648,7 +1664,7 @@ atribuir lá torna-se uma página nova. O dialpad é igual em todas as páginas.
 sintoniza com VFO-DYN, o rolo com o seu próprio passo. As teclas de imagem têm
 memórias, NR, A/B, bandas e volume; a página 2 tem Modo, Filtro, AGC e os
 passos fixos. Guarde a sua própria atribuição com um nome; vai para a pasta
-`StyXmtr/console`, ao lado do `StyXmtr.ini`. **Aplicar** substitui toda a
+`StyXmtr/Console`, ao lado do `StyXmtr.ini`. **Aplicar** substitui toda a
 atribuição pelo modelo escolhido.
 
 As teclas comportam-se como com o plugin (secção 9.5.2):

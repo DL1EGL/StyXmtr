@@ -22,8 +22,8 @@
 #      for the MX Creative Console (not with --service-only)
 #   5. optionally the network service (styxmtr-service --net, port 52100)
 #
-# It does not touch data: configuration and key live under
-# ~/LogRunner (plutotrx, pluto-service), same as with LogRunner.
+# It does not touch data: the configuration lives under ~/LogRunner/plutotrx,
+# the service's key and log under ~/StyXmtr/PlutoService.
 #
 # Options:
 #   --service-only   service only, without window and without GUI packages
@@ -41,6 +41,7 @@ set -euo pipefail
 SOURCE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$HOME/Programme/StyxMTR"
 DATA_DIR="$HOME/LogRunner"
+SERVICE_DIR="$HOME/StyXmtr/PlutoService"
 UNIT_NAME="styxmtr-dienst.service"
 UNIT_FILE="$HOME/.config/systemd/user/$UNIT_NAME"
 LOGRUNNER_UNIT="logrunner-pluto.service"
@@ -364,7 +365,7 @@ EOF
         systemctl --user restart "$UNIT_NAME"
         say "StyXmtr-Dienst laeuft ($UNIT_NAME)."
         say "Adresse dieses Rechners: $(hostname -I 2>/dev/null | cut -d' ' -f1)  (Port 52100)"
-        KEY="$DATA_DIR/pluto-service/schluessel.txt"
+        KEY="$SERVICE_DIR/schluessel.txt"
         for _ in 1 2 3 4 5 6 7 8 9 10; do
             [[ -s $KEY ]] && break
             sleep 1
@@ -374,7 +375,7 @@ EOF
         else
             warn "noch kein Schluessel angelegt. Nachsehen mit: journalctl --user -u $UNIT_NAME"
         fi
-        say "Anhalten: systemctl --user stop $UNIT_NAME   Protokoll: $DATA_DIR/pluto-service/dienst.log"
+        say "Anhalten: systemctl --user stop $UNIT_NAME   Protokoll: $SERVICE_DIR/dienst.log"
     elif [[ $SERVICE_WAS_ACTIVE -eq 1 ]]; then
         systemctl --user start "$UNIT_NAME" || true
     else

@@ -1708,6 +1708,7 @@ ApplicationWindow {
                 readonly property var tx: window.radio.transmit
                 readonly property bool on: !!tx && tx.vox
                 Layout.fillWidth: true
+                Layout.preferredWidth: 1
                 text: "VOX"
                 // Not a toggle button: the blue frame shows the actual state.
                 enabled: !!tx && tx.available
@@ -1729,18 +1730,28 @@ ApplicationWindow {
                 // Check the value itself, not on: on is still the old state here,
                 // and lastPeep would remember "off" when switching off.
                 onPeepChanged: if (peep !== undefined && peep !== "off") lastPeep = peep
+                // The kind this button switches: the one set, otherwise the one chosen last.
+                readonly property bool cwId: (on ? peep : lastPeep) === "cw_id"
+                readonly property bool hasCallsign: !!tx && String(tx.settings.cw_id_text || "") !== ""
+                // Both columns equally wide, whatever the text: the label changes
+                // between "Roger beep" and "CW ID" and must not move VOX.
                 Layout.fillWidth: true
-                text: "Roger beep"
+                Layout.preferredWidth: 1
+                // Names the kind, like the buttons under Audio (author, 19 Dec 2026).
+                text: cwId ? "CW ID" : "Roger beep"
                 // Not a toggle button: the blue frame shows the actual state.
-                // Disabled with VOX: then there is no Roger-Peep.
-                enabled: !!tx && tx.available && peep !== undefined && !tx.vox
+                // Disabled with VOX: then there is no Roger-Peep; CW ID also without a callsign.
+                enabled: !!tx && tx.available && peep !== undefined && !tx.vox && (!cwId || on || hasCallsign)
                 checked: on
                 highlighted: on
                 onClicked: tx.setTx("roger_peep", on ? "off" : lastPeep)
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: tx && tx.vox ? qsTr("Kein Roger-Peep bei VOX")
-                                           : qsTr("Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)")
+                ToolTip.text: cwId ? (tx && tx.vox ? qsTr("Keine CW-ID mit VOX")
+                                      : !hasCallsign && !on ? qsTr("Keine CW-ID ohne Rufzeichen (Einstellungen > TRX-Steuerung)")
+                                      : qsTr("CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)"))
+                                   : tx && tx.vox ? qsTr("Kein Roger-Peep bei VOX")
+                                   : qsTr("Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)")
             }
             }
             Item { visible: sidebarGroups.transmit; implicitHeight: window.halfGap }

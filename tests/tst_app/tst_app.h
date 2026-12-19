@@ -465,6 +465,7 @@ private Q_SLOTS:
     void firstRunDefaults();
     void txSamplesAreCounted();
     void settingsMoveIntoTheFile();
+    void foldersGetCapitals();
     void keyMessagesAreTranslated();
     void diagnosticsHideSecretsAndKeepTheEnd();
     void diagnosticsNameTheMachineAndTheLoad();
@@ -505,6 +506,7 @@ private Q_SLOTS:
     void nothingListeningFailsFast();
     void lostLinkClosesTheRadio();
     void remoteSendsSavedPlutoAddress();
+    void serviceKeyLivesWithStyXmtr();
     void rigctldSessionLikeLogRunner();
     void rigctldServesWsjtx();
     void rigctldControlsProtocol();

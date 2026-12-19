@@ -144,7 +144,23 @@ bash StyXmtr/install.sh --service-only
 `styxmtr-service` démarre alors à chaque mise sous tension et attend StyXmtr
 ou LogRunner sur le PC, sur le port 52100. Le script affiche la clé de
 connexion à la fin. Elle se trouve aussi dans
-`~/LogRunner/pluto-service/schluessel.txt`.
+`~/StyXmtr/PlutoService/schluessel.txt`.
+
+Le service crée la clé lui-même à son premier démarrage, une suite aléatoire
+de 32 caractères. Il n'y a donc rien à saisir sur le Pi. Vous n'en avez besoin
+que sur le PC : dans StyXmtr sous *Paramètres > Contrôle TRX > Service
+PlutoTRX sur le réseau* (section 3.1), dans LogRunner dans ses paramètres de
+connexion. Les deux la retiennent, vous ne la saisissez donc qu'une fois. Si
+vous ne l'avez plus sous la main, une commande sur le Pi l'affiche, aussi
+depuis un PC par SSH :
+
+```
+cat ~/StyXmtr/PlutoService/schluessel.txt
+```
+
+La clé reste la même jusqu'à ce que vous supprimiez le fichier. Le service en
+crée alors une nouvelle au démarrage suivant, et chaque PC doit la saisir à
+nouveau. C'est ainsi que vous excluez un PC qui ne doit plus y accéder.
 
 Si le service de LogRunner tourne déjà sur le Pi, le script n'en installe pas
 un second à côté, car les deux utilisent le même port. Il demande s'il doit
@@ -255,7 +271,7 @@ champ de connexion, dans la barre d'état, y mène directement.
   câble réseau a l'adresse que lui donne votre routeur. Vous pouvez omettre le « ip: » devant, StyXmtr l'ajoute lui-même.
 * **Service PlutoTRX sur le réseau** : le Pi près de la parabole, avec son
   adresse (`plutopi.local` ou par exemple `192.168.1.50:52100`) et la clé du
-  fichier `pluto-service/schluessel.txt` sur le Pi.
+  fichier `~/StyXmtr/PlutoService/schluessel.txt` sur le Pi.
 
 *Connecter* ouvre l'appareil. Une fois connecté, le bouton devient
 *Déconnecter* et ferme la connexion. C'est plus rapide avec **Connect**, tout à
@@ -345,6 +361,8 @@ toujours la réception.
 déclenche pas. **VOX** et **Roger beep** activent et désactivent ces deux
 fonctions. Avec la VOX, il n'y a pas de roger beep. **Roger beep** active le
 type choisi en dernier dans la section Audio : la tonalité Quindar ou la CW ID.
+Le bouton porte le nom de ce type : **Roger beep** pour la tonalité Quindar,
+**CW ID** pour la CW ID.
 
 Au-dessus, sous le titre Transmit, **PWR** règle la puissance d'émission, sur la
 même échelle que la puissance TX-Tune (paragraphe 7.1). Juste à côté, vous voyez
@@ -1169,7 +1187,7 @@ suffisent. Un signal étranger n'en atteint que 40 en moyenne. Le Pluto doit tou
 de même fournir assez de puissance. Dans une station avec Pluto et parabole,
 StyXmtr a lu l'écho sans faute entre −12 dBm et 0 dBm en sortie. Si un passage
 se termine sans résultat, StyXmtr garde l'enregistrement de réception dans le
-dossier StyXmtr/qtoc ; les dix derniers restent. Ils aident à comprendre un
+dossier StyXmtr/QTOC ; les dix derniers restent. Ils aident à comprendre un
 défaut.
 
 Parfois QTOC signale par exemple : « La fréquence d'émission a dérivé pendant
@@ -1317,8 +1335,8 @@ plus tard l'égaliseur, les enregistrements mémorisés sonnent donc aussi
 différemment, sans que vous ayez à les refaire.
 
 Les enregistrements sont stockés sous `m1.wav` à `m8.wav` dans le dossier
-`voicekeyer` à côté de `StyXmtr.ini`, c'est-à-dire `~/StyXmtr/voicekeyer`,
-sous Windows `C:\Users\<nom>\StyXmtr\voicekeyer`. Si vous avez déjà
+`VoiceKeyer` à côté de `StyXmtr.ini`, c'est-à-dire `~/StyXmtr/VoiceKeyer`,
+sous Windows `C:\Users\<nom>\StyXmtr\VoiceKeyer`. Si vous avez déjà
 enregistré avec une version antérieure, StyXmtr y copie ces enregistrements
 une fois, au premier démarrage. L'ancien dossier reste tel quel.
 
@@ -1668,8 +1686,8 @@ allemand.
   Kontrol Editor.
 
 Votre propre affectation se garde comme modèle : saisissez un nom, appuyez
-sur *Enregistrer*. Elle devient un fichier JSON dans le dossier `midi` à côté
-de `StyXmtr.ini`, c'est-à-dire `~/StyXmtr/midi`. De là, vous pouvez la
+sur *Enregistrer*. Elle devient un fichier JSON dans le dossier `MIDI` à côté
+de `StyXmtr.ini`, c'est-à-dire `~/StyXmtr/MIDI`. De là, vous pouvez la
 partager. Si votre modèle porte le nom d'un modèle fourni, le vôtre
 s'applique. Le format du fichier est décrit dans `docs/RIGCTLD.md`.
 
@@ -1736,7 +1754,7 @@ toutes les pages.
 avec VFO-DYN, la molette avec son propre pas. Les touches d'affichage portent
 mémoires, NR, A/B, bandes et volume ; la page 2 porte Mode, Filtre, AGC et les
 pas fixes. Enregistrez votre propre affectation sous un nom ; elle va dans le
-dossier `StyXmtr/console`, à côté de `StyXmtr.ini`. **Appliquer** remplace
+dossier `StyXmtr/Console`, à côté de `StyXmtr.ini`. **Appliquer** remplace
 toute l'affectation par le modèle choisi.
 
 Les touches se comportent comme avec le plugin (section 9.5.2) :

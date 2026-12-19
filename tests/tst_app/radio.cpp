@@ -508,6 +508,11 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
         QTRY_VERIFY(cwButton->property("checked").toBool());
         QTRY_VERIFY(!peepButton->property("checked").toBool());
         QVERIFY(roger->property("on").toBool()); // the side bar shows any peep
+        // ... and names it (author, 19 Dec 2026), without moving VOX beside it.
+        auto* voxSide = findIn<QQuickItem>(window, QStringLiteral("voxButton"));
+        QVERIFY(voxSide != nullptr);
+        QTRY_COMPARE(roger->property("text").toString(), QStringLiteral("CW ID"));
+        QCOMPARE(voxSide->width(), roger->width());
         // Its own level, stored per AF-Set like the Roger level.
         tx->setTx(QStringLiteral("cw_id_level"), -25);
         QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("cw_id_level")).toDouble(), -25.0, 2000);
@@ -517,6 +522,9 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
         QVERIFY(QMetaObject::invokeMethod(roger, "clicked"));
         QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(), QStringLiteral("off"),
                                   2000);
+        // Off, it still names the kind it switches on.
+        QTRY_VERIFY(!roger->property("on").toBool());
+        QCOMPARE(roger->property("text").toString(), QStringLiteral("CW ID"));
         QVERIFY(QMetaObject::invokeMethod(roger, "clicked"));
         QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(),
                                   QStringLiteral("cw_id"), 2000);
@@ -525,6 +533,8 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
         QTRY_COMPARE_WITH_TIMEOUT(tx->settings().value(QStringLiteral("roger_peep")).toString(),
                                   QStringLiteral("quindar"), 2000);
         QTRY_VERIFY(!cwButton->property("checked").toBool());
+        QTRY_COMPARE(roger->property("text").toString(), QStringLiteral("Roger beep"));
+        QCOMPARE(voxSide->width(), roger->width());
         tx->setTx(QStringLiteral("cw_id_level"), -10);
         radio.cwKeyer()->setWpm(wpmBefore);
         radio.setStationCallsign(callsignBefore);

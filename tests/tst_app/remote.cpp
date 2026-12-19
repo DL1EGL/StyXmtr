@@ -370,6 +370,44 @@ void TstApp::remoteSendsSavedPlutoAddress() {
     }
 }
 
+// The service keeps key and log next to StyXmtr.ini, not in a LogRunner folder;
+// a key from the old place comes along once (author, 19 Dec 2026).
+void TstApp::serviceKeyLivesWithStyXmtr() {
+    QTemporaryDir styx;
+    QTemporaryDir lr;
+    QVERIFY(styx.isValid() && lr.isValid());
+    const QByteArray savedStyx = qgetenv("STYXMTR_HOME");
+    const QByteArray savedLr = qgetenv("LOGRUNNER_HOME");
+    qputenv("STYXMTR_HOME", styx.path().toLocal8Bit());
+    qputenv("LOGRUNNER_HOME", lr.path().toLocal8Bit());
+    const QString expected = QDir(styx.path()).filePath(QStringLiteral("StyXmtr/PlutoService"));
+    // Nothing at the old place: just the new folder, no key yet.
+    QCOMPARE(QDir::cleanPath(QString::fromStdString(service::serviceDir())), QDir::cleanPath(expected));
+    QVERIFY(!QFileInfo::exists(QDir(expected).filePath(QStringLiteral("schluessel.txt"))));
+    // An old key is copied over, and a new one is never overwritten.
+    QVERIFY(QDir().mkpath(QDir(lr.path()).filePath(QStringLiteral("pluto-service"))));
+    {
+        QFile old(QDir(lr.path()).filePath(QStringLiteral("pluto-service/schluessel.txt")));
+        QVERIFY(old.open(QIODevice::WriteOnly));
+        old.write("alt123\n");
+    }
+    service::serviceDir();
+    QFile copied(QDir(expected).filePath(QStringLiteral("schluessel.txt")));
+    QVERIFY(copied.open(QIODevice::ReadOnly));
+    QCOMPARE(copied.readAll(), QByteArray("alt123\n"));
+    copied.close();
+    {
+        QFile old(QDir(lr.path()).filePath(QStringLiteral("pluto-service/schluessel.txt")));
+        QVERIFY(old.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        old.write("anders\n");
+    }
+    service::serviceDir();
+    QVERIFY(copied.open(QIODevice::ReadOnly));
+    QCOMPARE(copied.readAll(), QByteArray("alt123\n"));
+    savedStyx.isEmpty() ? qunsetenv("STYXMTR_HOME") : qputenv("STYXMTR_HOME", savedStyx);
+    savedLr.isEmpty() ? qunsetenv("LOGRUNNER_HOME") : qputenv("LOGRUNNER_HOME", savedLr);
+}
+
 // The session line by line like LogRunner's rigctld_server.py
 // (tools/make_rigctld_vectors.py).
 void TstApp::rigctldSessionLikeLogRunner() {
