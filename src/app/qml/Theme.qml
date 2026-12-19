@@ -468,14 +468,6 @@ QtObject {
         return Number(value).toLocaleString(locale, "f", decimals)
     }
 
-    // Waterfall rows of the detail and fine tuning view: power average over 4 frames
-    // at decimation 1, 2 at decimation 2, none at 4. A decimated frame already lasts
-    // 2 or 4 times as long; 4 of them smeared keying and CW (author, 19 Dec 2026).
-    // Without a value (older service) as before: 4.
-    function rowAveragesFor(decimation) {
-        return Math.max(1, Math.round(4 / Math.max(1, decimation || 1)))
-    }
-
     // The colours of LogRunner (frontend/src/app.css, dark and light): surface,
     // surface-alt, text, text-muted, border, accent, success, warn, danger. What
     // LogRunner does not have (buttons, fields, transmit areas) is mixed from

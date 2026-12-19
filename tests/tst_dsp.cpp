@@ -1205,11 +1205,6 @@ private Q_SLOTS:
         const auto [fine, fineIf, fineAudio] = run(500.0, 500.0, {100.0, 108.0});
         QCOMPARE(fineIf, 4);
         QCOMPARE(fineAudio, 4);
-        // The factor reaches the UI: it averages fewer waterfall rows from it.
-        QCOMPARE(wide.get("if_decimation").asInt(), 1);
-        QCOMPARE(wide.get("audio_decimation").asInt(), 1);
-        QCOMPARE(fine.get("if_decimation").asInt(), 4);
-        QCOMPARE(fine.get("audio_decimation").asInt(), 4);
         // Only the shown section is delivered now, but denser.
         QCOMPARE(fine.get("if_span_hz").asDouble(), 500.0);
         QCOMPARE(fine.get("audio_span_hz").asDouble(), 500.0);

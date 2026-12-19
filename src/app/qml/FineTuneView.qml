@@ -101,9 +101,6 @@ Rectangle {
         smoothing: Theme.smoothing; colors: Theme.scopeColors
         adaptRate: 0.06
         autoLevels: Theme.store.waterfallLevels !== "fixed"
-        // Waterfall rows averaged as in the detail view: 4 frames at decimation 1,
-        // 2 at 2, none at 4.
-        rowAverages: Theme.rowAveragesFor(root.detail.if_decimation)
         smoothKey: root.detail.if_center_hz || 0
         frame: root.detail.if_seq ?? -1
         view: "all"

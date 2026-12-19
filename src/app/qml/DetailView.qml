@@ -107,11 +107,6 @@ RowLayout {
                 smoothing: Theme.smoothing; colors: Theme.scopeColors
                 adaptRate: 0.06 // colour tracking of the waterfall as in the PlutoTRX DetailView
                 autoLevels: Theme.store.waterfallLevels !== "fixed" // Bandscope > Levels
-                // Waterfall rows as the power average of 4 frames at decimation 1, 2 at
-                // 2, none at 4: calm noise like the large band scope (one detail frame
-                // scatters by 5 to 6 dB), but at a small span a frame already lasts up
-                // to 0.34 s, and 4 of them smeared keying and CW (author, 19 Dec 2026).
-                rowAverages: Theme.rowAveragesFor(half.isIf ? root.view.if_decimation : root.view.audio_decimation)
                 // After tuning the IF moves: then start over (as in PlutoTRX).
                 smoothKey: half.isIf ? (root.view.if_center_hz || 0) : 0
                 // Frame number: identical frames (silence in RADE) count as well.

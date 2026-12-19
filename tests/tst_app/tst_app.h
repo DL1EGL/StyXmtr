@@ -396,7 +396,6 @@ private Q_SLOTS:
     void waterfallLevels();
     void waterfallDragsS9();
     void traceLevels();
-    void traceRowAverages();
     void radioOpensAndFollowsCommands();
     void beaconStandsWhereItsFrequencySays();
     void mainWindowLoads();

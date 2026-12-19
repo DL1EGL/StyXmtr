@@ -932,7 +932,6 @@
       "points": "bytes"
     },
     "read_detail_view": {
-      "audio_decimation": "int",
       "audio_floor_db": "float",
       "audio_points": "bytes",
       "audio_span_hz": "float",
@@ -941,7 +940,6 @@
       "db_step": "float",
       "floor_level": "int",
       "if_center_hz": "float",
-      "if_decimation": "int",
       "if_floor_db": "float",
       "if_points": "bytes",
       "if_span_hz": "float",

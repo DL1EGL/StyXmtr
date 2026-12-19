@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: Wasserfall-Mittelung ganz zurückgenommen
+
+- **Was**: Detail, Fine-Tuning und Memory-Receiver zeigen im Wasserfall wieder jedes Bild einzeln, wie vor dem 18.12. `Trace.rowAverages`, `Theme.rowAveragesFor` und die Felder `if_decimation`/`audio_decimation` sind entfernt (Rücknahme von be4a3990 und 67095115). Keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.
+- **Warum**: Entscheidung des Nutzers nach der Kopplung an den Teiler (0.8.1b14): lieber scharfe Zeilen als ruhiges Rauschen.
+
 ## 19.12.2026: Wasserfall-Mittelung in Detail und Feinansicht folgt dem Teiler
 
 - **Was**: Detail und Fine-Tuning mitteln die Wasserfallzeilen nicht mehr fest über 4 Bilder, sondern nach dem Teiler der Feinabtastung: 4 Bilder bei Teiler 1, 2 bei Teiler 2, keine bei Teiler 4 (`Theme.rowAveragesFor`). Der Dienst meldet den Teiler je Hälfte als `if_decimation`/`audio_decimation`. Memory-Receiver bleiben bei 4. Keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.

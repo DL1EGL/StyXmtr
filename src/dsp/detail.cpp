@@ -452,10 +452,6 @@ wire::Value DetailView::read(int waveDivMs) {
     out.set("if_seq", Value::integer(ifSeq_));
     out.set("audio_seq", Value::integer(audioSeq_));
     out.set("if_span_hz", Value::number(ifSpanHz_));
-    // Decimation factor per half (1, 2 or 4): the UI averages fewer waterfall rows
-    // the longer a single frame already lasts.
-    out.set("if_decimation", Value::integer(ifD_));
-    out.set("audio_decimation", Value::integer(audioD_));
     out.set("if_points", Value::bytes(ifPoints_));
     out.set("if_floor_db", ifScale_.floorDb ? Value::number(*ifScale_.floorDb) : Value::null());
     out.set("if_center_hz", Value::number(ifCenterHz_));
