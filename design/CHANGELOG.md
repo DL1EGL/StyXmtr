@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: Einblendung „Memory-Receiver MRn aktiv!“ in doppelter Höhe
+
+- **Was**: Die Einblendung mitten im Spektrum hat 48 statt 24 px. Neuer Schrift-Token `font.heldNotePx` (48) in `styleguide/tools/gen_tokens.py`, daraus tokens.json, tokens.css, tokens.h. Farbe `onScope.text` und Deckkraft 0,25 bleiben. DESIGN.md 3.6.
+- **Warum**: Wunsch des Nutzers.
+
 ## 19.12.2026: Wasserfall-Mittelung ganz zurückgenommen
 
 - **Was**: Detail, Fine-Tuning und Memory-Receiver zeigen im Wasserfall wieder jedes Bild einzeln, wie vor dem 18.12. `Trace.rowAverages`, `Theme.rowAveragesFor` und die Felder `if_decimation`/`audio_decimation` sind entfernt (Rücknahme von be4a3990 und 67095115). Keine neuen Tokens. DESIGN.md 5.7, Handbuch in sechs Sprachen.

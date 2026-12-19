@@ -351,6 +351,7 @@ inline constexpr int area2MinHeight = 150; // Main.qml:1382
 namespace Font {
 inline constexpr int basePx = 12;
 inline constexpr int lineHeightBasePx = 16;
+inline constexpr int heldNotePx = 48;
 inline constexpr int frequencyPx = 40;
 inline constexpr int frequencyDotPx = 32;
 inline constexpr int clockPx = 24;

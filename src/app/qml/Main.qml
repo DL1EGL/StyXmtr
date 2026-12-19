@@ -2578,8 +2578,9 @@ ApplicationWindow {
                             }
                             // While a memory receiver holds the audio (its speaker button), its
                             // name in the middle of the spectrum, so nobody takes what is heard
-                            // for VFO A or B (requested by the author, 17 Dec 2026). 24 px in the
-                            // scope's text colour, 75 % transparent (opacity.scopeHeldNote);
+                            // for VFO A or B (requested by the author, 17 Dec 2026). 48 px
+                            // (font.heldNotePx; until 19 Dec 2026 24 px, doubled at the author's
+                            // request) in the scope's text colour, 75 % transparent (opacity.scopeHeldNote);
                             // hovering a receiver alone does not show it.
                             Text {
                                 objectName: "memoryRxHeldNote"
@@ -2594,7 +2595,7 @@ ApplicationWindow {
                                 z: 1
                                 color: Theme.onScope.text
                                 opacity: 0.25
-                                font.pixelSize: 24
+                                font.pixelSize: 48
                                 text: qsTr("Memory-Receiver %1 aktiv!").arg("MR" + (slot + 1))
                             }
                             Text {

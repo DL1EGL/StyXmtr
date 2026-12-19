@@ -1534,6 +1534,8 @@ void TstApp::mainWindowMemoryRxListens() {
     // The note in the spectrum: only while AF holds the receiver (17 Dec 2026).
     QQuickItem* note = findItem(window->contentItem(), QStringLiteral("memoryRxHeldNote"));
     QVERIFY(note);
+    // Twice the height of the clock (font.heldNotePx 48, requested by the author, 19 Dec 2026).
+    QCOMPARE(note->property("font").value<QFont>().pixelSize(), 48);
     // Only the speaker, no text (display IconOnly).
     QCOMPARE(af->property("display").toInt(), 0);
     QTRY_VERIFY_WITH_TIMEOUT(trace->isVisible(), 3000);

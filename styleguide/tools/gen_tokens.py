@@ -210,6 +210,7 @@ FONT = {
     "familyCanvas": {"value": "sans-serif", "source": "LinePlot.qml:67,108"},
     "basePx": {"value": 12, "pt": 9, "note": "Windows 11 bei 100 %, gemessen mit Qt"},
     "lineHeightBasePx": {"value": 16, "note": "QFontMetrics Segoe UI 9 pt: height 16, ascent 13, xHeight 6"},
+    "heldNotePx": {"value": 48, "source": "Main.qml memoryRxHeldNote", "note": "Memory-Receiver MRn aktiv! mitten im Spektrum, onScope.text, Deckkraft 0.25; doppelt so hoch wie zuvor (24 px), Wunsch des Autors 19.12.2026"},
     "frequencyPx": {"value": 40, "weight": "bold", "family": "mono", "source": "FrequencyDisplay.qml:10,36-38"},
     "frequencyDotPx": {"value": 32, "weight": "normal", "family": "mono", "opacity": 0.6, "source": "FrequencyDisplay.qml:40-50"},
     "clockPx": {"value": 24, "source": "ClockDisplay.qml", "note": "Uhrzeit in Clock, Schrift der Tastenbeschriftung; das Datum darüber hat die halbe Höhe (12 px)"},
