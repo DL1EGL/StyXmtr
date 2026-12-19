@@ -74,7 +74,10 @@ bool SingleInstance::wakeOther(int timeoutMs) const {
         socket.connectToServer(channel_);
         if (socket.waitForConnected(200)) {
             socket.write(kWake);
-            const bool sent = socket.waitForBytesWritten(500);
+            // The first one may read the call and close the line before the wait
+            // reports back (Windows pipe, seen in a release test run 19 Dec 2026):
+            // nothing left to write counts as sent.
+            const bool sent = socket.waitForBytesWritten(500) || socket.bytesToWrite() == 0;
             socket.disconnectFromServer();
             return sent;
         }
