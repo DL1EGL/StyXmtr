@@ -61,10 +61,13 @@ void TstApp::settingsMoveIntoTheFile() {
         app::applyNewInstallDefaults(fresh);
         QCOMPARE(fresh.value(QStringLiteral("tx/buffer_ms")).toDouble(), 300.0);
         QCOMPARE(fresh.value(QStringLiteral("rig/sample_rate_hz")).toDouble(), 768'000.0);
+        QCOMPARE(fresh.value(QStringLiteral("ui/layout")).toInt(), 2);
         QVERIFY(!app::isNewInstall(fresh));
         fresh.setValue(QStringLiteral("tx/buffer_ms"), 180.0);
         fresh.setValue(QStringLiteral("rig/sample_rate_hz"), 2'304'000.0);
+        fresh.setValue(QStringLiteral("ui/layout"), 1);
         app::applyNewInstallDefaults(fresh);
+        QCOMPARE(fresh.value(QStringLiteral("ui/layout")).toInt(), 1);
         QCOMPARE(fresh.value(QStringLiteral("tx/buffer_ms")).toDouble(), 180.0);
         QCOMPARE(fresh.value(QStringLiteral("rig/sample_rate_hz")).toDouble(), 2'304'000.0);
     }

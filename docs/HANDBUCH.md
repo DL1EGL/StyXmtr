@@ -489,11 +489,12 @@ sich, welche Bereiche offen waren.
 Unter *Einstellungen > Darstellung* wählen Sie, wie die Bereiche unter dem
 Wasserfall angeordnet sind.
 
-**Layout 1** ist die Vorgabe. Alle Bereiche stehen untereinander, und das
-ganze Fenster rollt. Jeder Knopf unter PTT schaltet seinen Bereich für sich
+In **Layout 1** stehen alle Bereiche untereinander, und das ganze Fenster
+rollt. Jeder Knopf unter PTT schaltet seinen Bereich für sich
 ein und aus, beliebig viele zugleich.
 
-**Layout 2** teilt die Fläche unter dem Wasserfall in zwei Teile:
+**Layout 2** ist bei einer neuen Installation die Vorgabe. Es teilt die
+Fläche unter dem Wasserfall in zwei Teile:
 
 * **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Ab Werk ist davon immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind dann gleich hoch, damit beim Wechseln nichts springt. Ohne den Haken bei **Panel-Reihe 1: Nur ein Panel zugleich** stehen mehrere Anzeigen untereinander, jede so hoch, wie ihr Inhalt es braucht.
 * **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
@@ -925,6 +926,11 @@ stimmt auf 10 Hz genau dorthin ab, das Mausrad darüber stimmt weiter. Zehn
 Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
 Dabei ist egal, womit Sie abstimmen: Mausrad auf dem Bandscope, große
 Frequenzanzeige, Pfeiltasten, MIDI-Regler oder Logitech-Konsole.
+
+Brauchen Sie die Feinansicht nicht, nehmen Sie unter *Einstellungen >
+Darstellung* den Haken bei **Feinansicht: Beim Abstimmen einblenden** weg. Ab
+Werk ist er gesetzt. Die Einstellung gehört zum Layout, für Layout 1 und
+Layout 2 legen Sie dazu ein eigenes Layout an (Kapitel 10).
 
 ### 6.2 VFO A und B, RIT und XIT
 

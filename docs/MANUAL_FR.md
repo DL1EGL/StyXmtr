@@ -502,11 +502,12 @@ sections étaient ouvertes.
 Sous *Paramètres > Apparence*, vous choisissez comment les sections sous la
 cascade sont disposées.
 
-**Disposition 1** est celle par défaut. Toutes les sections sont les unes
-sous les autres, et toute la fenêtre défile. Chaque bouton sous PTT allume et
+Dans la **Disposition 1**, toutes les sections sont les unes sous les autres,
+et toute la fenêtre défile. Chaque bouton sous PTT allume et
 éteint sa section indépendamment, autant à la fois que vous voulez.
 
-**Disposition 2** partage la zone sous la cascade en deux parties :
+**Disposition 2** est celle par défaut sur une nouvelle installation. Elle
+partage la zone sous la cascade en deux parties :
 
 * **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du S-mètre. D'usine, un seul est visible à la fois. Un clic sur un autre bouton change d'affichage, un second clic sur le même le ferme. Les quatre ont alors la même hauteur, rien ne saute quand vous changez. Sans la coche **Rangée de panneaux 1 : Un seul panneau à la fois**, plusieurs affichages se placent les uns sous les autres, chacun aussi haut que son contenu l'exige.
 * **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
@@ -948,6 +949,11 @@ molette au-dessus continue d'accorder. Dix secondes après le dernier pas
 d'accord, elle disparaît d'elle-même. Peu importe avec quoi vous accordez :
 molette sur le bandscope, grand affichage de fréquence, flèches, commande MIDI
 ou console Logitech.
+
+Si vous n'avez pas besoin de la vue fine, décochez **Vue fine : Afficher
+pendant l'accord** sous *Paramètres > Apparence*. Elle est cochée par défaut.
+Le réglage fait partie de la disposition ; pour Layout 1 et Layout 2,
+enregistrez d'abord une disposition à vous (chapitre 10).
 
 ### 6.2 VFO A et B, RIT et XIT
 

@@ -56,7 +56,9 @@ Rectangle {
     width: 240
     height: Math.round(boxHeight)
     z: 2
-    visible: active && usable && height > 20
+    // Can be switched off under Settings > Darstellung (requested by the author, 19 Dec 2026).
+    property bool allowed: true
+    visible: allowed && active && usable && height > 20
     color: Theme.onScope.pane
     border.color: Theme.onScope.border
     radius: 2

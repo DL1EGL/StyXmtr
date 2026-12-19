@@ -2218,6 +2218,7 @@ ApplicationWindow {
                             FineTuneView {
                                 id: fineTuneView
                                 radio: window.radio
+                                allowed: Theme.store.fineTuneShown
                                 boxHeight: scopeInstrumentsBox.height
                                 Connections {
                                     target: window.radio

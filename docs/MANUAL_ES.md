@@ -488,11 +488,12 @@ abiertas.
 
 En *Ajustes > Apariencia* elige cómo se ordenan las secciones bajo la cascada.
 
-**Diseño 1** es el predeterminado. Todas las secciones están una debajo de
-otra y toda la ventana se desplaza. Cada botón bajo PTT activa y desactiva su
+En el **Diseño 1** todas las secciones están una debajo de otra y toda la
+ventana se desplaza. Cada botón bajo PTT activa y desactiva su
 sección por separado, tantas a la vez como quiera.
 
-**Diseño 2** divide la zona bajo la cascada en dos partes:
+**Diseño 2** es el predeterminado en una instalación nueva. Divide la zona
+bajo la cascada en dos partes:
 
 * **Arriba la fila de paneles 1, los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. De fábrica solo se ve uno a la vez. Un clic en otro botón cambia el indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen entonces la misma altura, así nada salta al cambiar. Sin marcar **Fila de paneles 1: Solo un panel a la vez**, varios indicadores quedan uno debajo de otro, cada uno con la altura que necesita su contenido.
 * **Debajo la fila de paneles 2, los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
@@ -919,6 +920,11 @@ allí con 10 Hz de precisión, y la rueda del ratón encima sigue sintonizando.
 Diez segundos después del último paso de sintonía desaparece sola. Da igual
 con qué sintonice: rueda del ratón sobre el bandscope, indicación grande de
 frecuencia, flechas, un control MIDI o la consola Logitech.
+
+Si no necesita la vista fina, quite la marca de **Vista fina: Mostrar al
+sintonizar** en *Ajustes > Apariencia*. De fábrica está marcada. El ajuste
+forma parte del layout; para Layout 1 y Layout 2 guarde antes un layout propio
+(capítulo 10).
 
 ### 6.2 VFO A y B, RIT y XIT
 

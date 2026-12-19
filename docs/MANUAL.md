@@ -475,11 +475,12 @@ were open.
 Under *Settings > Appearance* you choose how the sections below the waterfall
 are arranged.
 
-**Layout 1** is the default. All sections sit one below the other, and the
-whole window scrolls. Each button below PTT turns its section on and off by
+In **Layout 1** all sections sit one below the other, and the whole window
+scrolls. Each button below PTT turns its section on and off by
 itself, as many at once as you like.
 
-**Layout 2** splits the area below the waterfall into two parts:
+**Layout 2** is the default on a new installation. It splits the area below
+the waterfall into two parts:
 
 * **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. By default only one of them shows at a time. A click on another button switches the display, a second click on the same one closes it. All four are then the same height, so nothing jumps when you switch. Without the tick at **Panel row 1: Only one panel at a time**, several displays stand one below the other, each as high as its content needs.
 * **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
@@ -901,6 +902,11 @@ mouse wheel over it keeps tuning. Ten seconds after the last tuning step it
 goes away by itself. It does not matter what you tune with: the mouse wheel on
 the band scope, the large frequency display, the arrow keys, a MIDI control or
 the Logitech console.
+
+If you do not need the fine view, untick **Fine view: Show while tuning**
+under *Settings > Appearance*. It is ticked by default. The setting belongs to
+the layout; for Layout 1 and Layout 2 save a layout of your own first
+(chapter 10).
 
 ### 6.2 VFO A and B, RIT and XIT
 

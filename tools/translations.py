@@ -1384,6 +1384,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Trägheit der Pegelanzeigen": ("Level meter inertia", "Inercia de los medidores", "Inertie des indicateurs", "Inerzia degli indicatori", "Inércia dos indicadores"),
     "Bedienspalte": ("Control column", "Columna de mando", "Colonne de commande", "Colonna dei comandi", "Coluna de comando"),
     "Hauptfenster": ("Main window", "Ventana principal", "Fenêtre principale", "Finestra principale", "Janela principal"),
+    "Feinansicht": ("Fine view", "Vista fina", "Vue fine", "Vista fine", "Vista fina"),
+    "Beim Abstimmen einblenden": ("Show while tuning", "Mostrar al sintonizar", "Afficher pendant l'accord", "Mostra durante la sintonia", "Mostrar ao sintonizar"),
     "Gruppenname": ("Group names", "Nombres de grupo", "Noms de groupe", "Nomi dei gruppi", "Nomes de grupo"),
     "Gruppenwechsel RX/TX": ("Switch groups RX/TX", "Cambio de grupo RX/TX", "Alternance RX/TX", "Cambio gruppo RX/TX", "Alternar grupo RX/TX"),
     "Ein, 1 Hz genau": ("On, 1 Hz steps", "Activado, pasos de 1 Hz", "Activé, pas de 1 Hz", "Attivo, passi di 1 Hz", "Ligado, passos de 1 Hz"),

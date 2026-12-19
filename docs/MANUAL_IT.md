@@ -491,11 +491,12 @@ FreeDV solo con la libreria RADE. StyXmtr ricorda quali sezioni erano aperte.
 In *Impostazioni > Aspetto* sceglie come sono disposte le sezioni sotto la
 cascata.
 
-**Layout 1** è quello predefinito. Tutte le sezioni stanno una sotto l'altra
-e scorre l'intera finestra. Ogni pulsante sotto PTT accende e spegne la sua
+Nel **Layout 1** tutte le sezioni stanno una sotto l'altra e scorre l'intera
+finestra. Ogni pulsante sotto PTT accende e spegne la sua
 sezione da solo, quante ne vuole insieme.
 
-**Layout 2** divide l'area sotto la cascata in due parti:
+**Layout 2** è quello predefinito in una nuova installazione. Divide l'area
+sotto la cascata in due parti:
 
 * **In alto la fila di pannelli 1, le visualizzazioni:** Sinc. faro, Dettaglio, Beacon MM e Grafico S-meter. Di fabbrica se ne vede una sola alla volta. Un clic su un altro pulsante cambia visualizzazione, un secondo clic sullo stesso la chiude. Tutte e quattro hanno allora la stessa altezza, così nulla salta quando cambia. Senza la spunta in **Fila di pannelli 1: Un solo pannello alla volta**, più visualizzazioni stanno una sotto l’altra, ognuna alta quanto serve al suo contenuto.
 * **Sotto la fila di pannelli 2, i comandi:** Audio, Bandscope, Ricezione, FreeDV, Memory, Recording,
@@ -922,6 +923,11 @@ la rotella sopra continua a sintonizzare. Dieci secondi dopo l'ultimo passo di
 sintonia sparisce da sola. Non importa con che cosa sintonizzate: rotella sul
 bandscope, grande indicazione di frequenza, tasti freccia, un comando MIDI o la
 console Logitech.
+
+Se non Le serve la vista fine, tolga la spunta da **Vista fine: Mostra
+durante la sintonia** in *Impostazioni > Aspetto*. Di fabbrica è spuntata.
+L'impostazione fa parte del layout; per Layout 1 e Layout 2 salvi prima un
+layout proprio (capitolo 10).
 
 ### 6.2 VFO A e B, RIT e XIT
 

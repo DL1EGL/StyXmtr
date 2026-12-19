@@ -55,6 +55,12 @@ void applyNewInstallDefaults(QSettings& to) {
     if (!to.contains(rate)) {
         to.setValue(rate, 768'000.0);
     }
+    // Layout 2 on a new installation (requested by the author, 19 Dec 2026);
+    // an existing installation keeps what it has, also layout 1 by default.
+    const QString layout = QStringLiteral("ui/layout");
+    if (!to.contains(layout)) {
+        to.setValue(layout, 2);
+    }
     to.sync();
 }
 
@@ -93,7 +99,7 @@ void useSettingsFile() {
     QSettings file;
     if (isNewInstall(file)) {
         applyNewInstallDefaults(file);
-        log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms und Abtastrate 0,768 MS/s vorgegeben");
+        log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms, Abtastrate 0,768 MS/s und Layout 2 vorgegeben");
     }
 }
 

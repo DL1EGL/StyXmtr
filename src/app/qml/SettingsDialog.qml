@@ -636,6 +636,16 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
+                    // The fine tuning view while tuning with 100 Hz or less (requested by
+                    // the author, 19 Dec 2026; on by default), part of the layout.
+                    Label { text: qsTr("Feinansicht"); color: Theme.dim }
+                    CheckBox {
+                        objectName: "fineTuneShownBox"
+                        enabled: !Theme.layoutLocked
+                        text: qsTr("Beim Abstimmen einblenden")
+                        checked: Theme.store.fineTuneShown
+                        onToggled: Theme.store.fineTuneShown = checked
+                    }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // The layouts (requested by the author, 18 Dec 2026): the base forms
                 // Layout 1 and Layout 2, fixed, then the own ones. Name, Speichern and

@@ -37,6 +37,9 @@ QtObject {
         // the group names RX, TX and Status as headings, and the RX group while
         // receiving, the TX group while transmitting.
         property bool instrumentNames: false
+        // The fine tuning view while tuning with 100 Hz or less (Settings >
+        // Darstellung > Bandscope, requested by the author, 19 Dec 2026; on by default).
+        property bool fineTuneShown: true
         property bool instrumentSwitch: false
         // "sidebarStyle" (Klassisch or Gruppen) is gone since 18 Dec 2026: only groups.
         // All level displays: "fine" boxes ("Segmente"), "continuous" or "band"; inertia "off", "mid", "strong".
@@ -129,7 +132,7 @@ QtObject {
     // the store and none in a saved layout.
     readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep",
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
-        "memoryReceivers"]
+        "memoryReceivers", "fineTuneShown"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
     readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
@@ -175,7 +178,7 @@ QtObject {
     // forms frozen before 18 Dec 2026 had no User-Btn columns, so Layout 1 kept
     // the old default of four columns and, locked, could not be changed
     // (reported 19 Dec 2026: both should look like Layout 2, three columns).
-    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3 })
+    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3, fineTuneShown: true })
     function baseLayouts() {
         try {
             const bases = JSON.parse(store.layoutBases || "{}")

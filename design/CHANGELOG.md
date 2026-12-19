@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: Feinansicht abschaltbar
+
+- **Was**: Unter Einstellungen > Darstellung über „Hauptfenster“ die Zeile „Feinansicht“ mit dem Haken „Beim Abstimmen einblenden“, ab Werk gesetzt, Teil des Layouts. Vorhandene Komponenten (Label `dim`, CheckBox), keine neuen Tokens. DESIGN.md K11d, Handbuch 6.1 in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers.
+
+## 19.12.2026: Layout 2 bei einer Neuinstallation
+
+- **Was**: Eine neue Installation startet in Layout 2 (`ui/layout = 2` aus `applyNewInstallDefaults`). Vorhandene Installationen behalten ihr Layout. Keine neuen Tokens. DESIGN.md 4.1 und 4.2, Handbuch 4.5 in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers.
+
 ## 19.12.2026: User-Btn in Layout 1 wie in Layout 2
 
 - **Was**: Die Grundformen „Layout 1“ und „Layout 2“ gelten beim Start wieder mit ihren festen Werten. Fehlt einer Grundform ein Wert, weil sie vor diesem Wert eingefroren wurde, gilt dessen Vorgabe. Für User-Btn sind das drei Spalten mit Empfang, Transmit und Audio. Keine neuen Tokens. DESIGN.md (Named layouts).

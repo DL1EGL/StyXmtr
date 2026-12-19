@@ -479,11 +479,12 @@ abertas.
 Em *Definições > Aparência* escolhe como as secções por baixo da cascata são
 dispostas.
 
-**Disposição 1** é a predefinida. Todas as secções ficam umas por baixo das
-outras e toda a janela se desloca. Cada botão por baixo do PTT liga e desliga
+Na **Disposição 1** todas as secções ficam umas por baixo das outras e toda
+a janela se desloca. Cada botão por baixo do PTT liga e desliga
 a sua secção sozinho, quantas quiser ao mesmo tempo.
 
-**Disposição 2** divide a zona por baixo da cascata em duas partes:
+**Disposição 2** é a predefinida numa instalação nova. Divide a zona por
+baixo da cascata em duas partes:
 
 * **Em cima a fila de painéis 1, as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do S-meter. De fábrica só se vê uma de cada vez. Um clique noutro botão muda a visualização, um segundo clique no mesmo fecha-a. As quatro têm então a mesma altura, por isso nada salta ao mudar. Sem a marca em **Fila de painéis 1: Só um painel de cada vez**, várias visualizações ficam umas por baixo das outras, cada uma com a altura de que o seu conteúdo precisa.
 * **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
@@ -901,6 +902,11 @@ roda do rato por cima continua a sintonizar. Dez segundos depois do último
 passo de sintonia desaparece sozinha. Não importa com o que sintoniza: roda
 do rato sobre o bandscope, indicação grande de frequência, setas, um comando
 MIDI ou a consola Logitech.
+
+Se não precisar da vista fina, desmarque **Vista fina: Mostrar ao
+sintonizar** em *Definições > Aparência*. De fábrica está marcada. A
+definição faz parte do layout; para o Layout 1 e o Layout 2 guarde primeiro um
+layout próprio (capítulo 10).
 
 ### 6.2 VFO A e B, RIT e XIT
 

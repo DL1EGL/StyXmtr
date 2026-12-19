@@ -2547,6 +2547,29 @@ void TstApp::mainWindowFineTuneView() {
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), coarse + 100, 3000);
     QCOMPARE(fine.count(), 1);
     QTRY_VERIFY(view->isVisible());
+    // Switched off under Settings > Darstellung (requested by the author, 19 Dec 2026):
+    // the view goes away at once and stays away while tuning; on by default.
+    {
+        auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+        QVERIFY(theme);
+        auto* store = theme->property("store").value<QObject*>();
+        QVERIFY(store);
+        QVERIFY(store->property("fineTuneShown").toBool());
+        auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+        QVERIFY(dialog);
+        QQuickItem* boxItem = findItem(dialog->contentItem(), QStringLiteral("fineTuneShownBox"));
+        QVERIFY(boxItem != nullptr);
+        QVERIFY(boxItem->property("checked").toBool());
+        store->setProperty("fineTuneShown", false);
+        QTRY_VERIFY(!view->isVisible());
+        QVERIFY(!boxItem->property("checked").toBool());
+        radio.noteTuningStep(10);
+        QTest::qWait(100);
+        QVERIFY(!view->isVisible());
+        store->setProperty("fineTuneShown", true);
+        radio.noteTuningStep(10);
+        QTRY_VERIFY(view->isVisible());
+    }
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
     QQuickItem* box = findItem(window->contentItem(), QStringLiteral("scopeInstrumentsBox"));
     QVERIFY(box != nullptr);
