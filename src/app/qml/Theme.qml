@@ -88,9 +88,10 @@ QtObject {
         property string userColumns2: ""
         // How many columns the area User-Btn shows, 1 to 5, each layout its own
         // (Settings > User, requested by the author, 18 Dec 2026; before always 4).
-        // Five by default (requested by the author, 18 Dec 2026; for a while 4).
-        property int userColumnCount1: 5
-        property int userColumnCount2: 5
+        // Three by default (requested by the author, 19 Dec 2026; for a while 4,
+        // then 5).
+        property int userColumnCount1: 3
+        property int userColumnCount2: 3
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
@@ -393,12 +394,13 @@ QtObject {
     readonly property var userChoices: userChoicesOf(layout)
     // All five places; the area shows the first userColumnCount. A place keeps its
     // group while the count is smaller, so it comes back with a larger count.
-    // Default (requested by the author, 18 Dec 2026): Empfang, –, Transmit, –, Audio
-    // (for a while Instrumente, VFO, Empfang, Transmit).
+    // Default (since 19 Dec 2026, with three columns): Empfang, Transmit, Audio
+    // (for a while Instrumente, VFO, Empfang, Transmit, then Empfang, –, Transmit,
+    // –, Audio).
     function userColumnsOf(lay) {
         const stored = lay === 2 ? store.userColumns2 : store.userColumns1
         const out = stored ? stored.split(",").slice(0, userColumnMax).map(renameOldClock)
-                           : ["receive", "", "transmit", "", "audio"]
+                           : ["receive", "transmit", "audio", "", ""]
         const choices = userChoicesOf(lay)
         while (out.length < userColumnMax)
             out.push("")

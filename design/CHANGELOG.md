@@ -32,6 +32,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die Einblendung im Bandscope hing daran, dass die Spalte der Memory-Receiver aufgeklappt ist. War sie zugeklappt und hielt der Lautsprecher eines Empfängers im Bereich User-Btn den Ton, fehlte sie. Sie folgt jetzt `viewsWanted`: Spalte offen oder ein einzelnes Fenster im Bereich User-Btn. DESIGN.md K24.
 - **Warum**: Fehlermeldung des Nutzers.
 
+## 19.12.2026: User-Btn ab Werk drei Spalten
+
+- **Was**: Vorgabe für beide Layouts: drei Spalten, Empfang, Transmit, Audio (vorher fünf: Empfang, leer, Transmit, leer, Audio). Gespeicherte Auswahlen und Spaltenzahlen bleiben. Keine neuen Tokens. DESIGN.md 4.6 und K25, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers, Layout 1 wie Layout 2 mit drei Spalten; ab Werk für beide (nach Rückfrage).
+
 ## 19.12.2026: VFO-Beschriftung in fester Schrift
 
 - **Was**: „VFO A“/„VFO B“ und „RX“/„TX“ an der großen Frequenzanzeige stehen jetzt in `Fonts.mono` (16 px, `dim`, wie bisher). In der festen Schrift sind A und B gleich breit, die Beschriftung beginnt immer an derselben Stelle. Keine neuen Tokens, `Fonts.mono` ist nach R10 erlaubt. DESIGN.md 3.6 und K12.

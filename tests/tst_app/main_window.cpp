@@ -673,7 +673,7 @@ void TstApp::mainWindowBandAndModeSideBySide() {
 // Area buttons in two panel rows under their headings (row 1 the displays, row 2
 // the controls), each alphabetical, from left to right and then downwards.
 // The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
-// (five by default: Empfang, –, Transmit, –, Audio) side by side, each one group of the columns as chosen under
+// (three by default: Empfang, Transmit, Audio) side by side, each one group of the columns as chosen under
 // Settings > User or a single memory receiver; the same group in several columns,
 // not the group of the memory receivers; loaded only while open.
 void TstApp::mainWindowUserArea() {
@@ -687,9 +687,10 @@ void TstApp::mainWindowUserArea() {
     QVERIFY(store);
     QCOMPARE(theme->property("layout").toInt(), 1);
     QCOMPARE(store->property("userColumns1").toString(), QString());
-    QCOMPARE(theme->property("userColumnCount").toInt(), 5);
-    const QStringList defaults{QStringLiteral("receive"), QString(), QStringLiteral("transmit"), QString(),
-                               QStringLiteral("audio")};
+    QCOMPARE(theme->property("userColumnCount").toInt(), 3);
+    QCOMPARE(store->property("userColumnCount2").toInt(), 3);
+    const QStringList defaults{QStringLiteral("receive"), QStringLiteral("transmit"), QStringLiteral("audio"),
+                               QString(), QString()};
     QCOMPARE(theme->property("userColumns").toStringList(), defaults);
     QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx")));
     // Single receivers instead, as many as Darstellung shows.
@@ -723,6 +724,14 @@ void TstApp::mainWindowUserArea() {
         QQuickItem* loader = column(i);
         return loader ? loader->property("item").value<QQuickItem*>() : nullptr;
     };
+    // Three from the factory, the fourth not there.
+    for (int i = 0; i < 3; ++i) {
+        QTRY_VERIFY(group(i) != nullptr);
+        QCOMPARE(group(i)->objectName(), QStringLiteral("sidebarGroup_") + defaults[i]);
+    }
+    QVERIFY(column(3) == nullptr);
+    // The rest with five.
+    QVERIFY(store->setProperty("userColumnCount1", 5));
     for (int i = 0; i < 5; ++i) {
         if (defaults[i].isEmpty()) {
             QTRY_VERIFY(column(i) != nullptr);
@@ -747,7 +756,7 @@ void TstApp::mainWindowUserArea() {
     put(2, "vfo");
     put(3, "");
     put(0, "memoryRx");
-    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("receive,vfo,vfo,,audio"));
+    QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("receive,vfo,vfo,,"));
     QTRY_VERIFY(group(2) && group(2)->objectName() == QLatin1String("sidebarGroup_vfo"));
     QCOMPARE(group(1)->objectName(), QStringLiteral("sidebarGroup_vfo"));
     QTRY_VERIFY(group(3) == nullptr);
@@ -816,7 +825,7 @@ void TstApp::mainWindowUserArea() {
         QTRY_COMPARE(rxColumn->property("extraViews").toInt(), 0);
     }
     QVERIFY(store->setProperty("memoryReceivers", 8));
-    QVERIFY(store->setProperty("userColumnCount1", 5));
+    QVERIFY(store->setProperty("userColumnCount1", 3));
     store->setProperty("userColumns1", QString());
     QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
     QTRY_VERIFY(!findItem(window->contentItem(), QStringLiteral("userColumns")));
@@ -897,7 +906,7 @@ void TstApp::mainWindowNamedLayouts() {
     QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "spotRows").toInt(), otherRows);
     QVERIFY(
         QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, 0), Q_ARG(QVariant, QStringLiteral("vfo"))));
-    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(), QStringLiteral("vfo,,transmit,,audio"));
+    QTRY_COMPARE(ownValue(QStringLiteral("Contest"), "userColumns").toString(), QStringLiteral("vfo,transmit,audio,,"));
     // Back to the base form: its values again, locked again.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
     QCOMPARE(theme->property("currentLayoutName").toString(), QStringLiteral("Layout 1"));
