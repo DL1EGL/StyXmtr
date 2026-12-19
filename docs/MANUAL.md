@@ -659,13 +659,23 @@ the deviation often does not match.
 
 The plot shows the signal strength of the last 1, 5, 15 or 60 minutes, one value
 per second. That way you can tell, for instance, whether a station is slowly
-fading. You choose the unit as for the waterfall (S, dBm, dBµV), plus *Beacon
-S/N*. On the right are the current value and the maximum, average and minimum of
+fading. You choose the unit as for the waterfall (S, dBm, dBµV), plus *S/N* and
+*Beacon S/N*. On the right are the current value and the maximum, average and minimum of
 the period. For S, dBm and dBµV the plot needs the locked beacon as its
 reference. Trace and fill look like the spectrum in the band scope, in the
 colour scheme set there under *Colors*.
 
 **Beacon S/N** helps you point the dish. Signal strength is no use for that,
+**S/N** shows the history of the S/N you also find among the meters
+(section 4.2): how far the signal at the VFO stands above the noise, in dB. It
+doesn't need a locked beacon.
+
+Below the unit there's **Smooth**. Tick it and the curve calms down, because
+each point then shows the average of the last few seconds. How many depends on
+the period: 5 s at 1 min, 10 s at 5 min, 30 s at 15 min and 60 s at 60 min. The
+right edge still shows the present. The values to the right of the plot are not
+smoothed, so real peaks and dips still show there.
+
 because the beacon is the reference for S9: with the VFO on it, the plot always
 shows roughly S9. With *Beacon S/N* you see instead, in dB, how far the beacon
 stands above the noise next to it. That includes the noise of LNB and
@@ -678,8 +688,8 @@ how often a new value arrives. All that counts is whether the curve rises or
 falls. The number itself is higher than the S/N among the meters
 (section 4.2), because StyXmtr
 measures a very narrow slice around the beacon. Values from different beacons
-can't be compared. Switching between *Beacon S/N* and the other units starts
-the history afresh.
+can't be compared. StyXmtr records all units
+at once. When you switch the unit, the history so far is there straight away.
 
 ### 5.7 Volume and squelch
 

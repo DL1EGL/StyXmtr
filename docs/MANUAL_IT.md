@@ -678,13 +678,23 @@ suona distorta o molto bassa, spesso la deviazione non corrisponde.
 
 Il grafico mostra l'intensità del segnale degli ultimi 1, 5, 15 o 60 minuti, un
 valore al secondo. Così vede, per esempio, se una stazione si sta lentamente
-indebolendo. L'unità si sceglie come per la cascata (S, dBm, dBµV), e in più c'è
-*Beacon S/N*. A destra ci sono il valore attuale e il massimo, la media e il
+indebolendo. L'unità si sceglie come per la cascata (S, dBm, dBµV), e in più ci sono
+*S/N* e *Beacon S/N*. A destra ci sono il valore attuale e il massimo, la media e il
 minimo del periodo. Per S, dBm e dBµV il grafico ha bisogno del faro agganciato
 come riferimento. Curva e area appaiono come lo spettro del Bandscope, nello
 schema di colori scelto lì in *Colors*.
 
 **Beacon S/N** aiuta a puntare la parabola. L'intensità del segnale non serve a
+**S/N** mostra lo storico del S/N che trova anche tra gli strumenti
+(sezione 4.2): di quanto il segnale al VFO supera il rumore, in dB. Non serve un
+faro agganciato.
+
+Sotto l'unità c'è **Smussa**. Se lo spunta, la curva si calma, perché ogni
+punto mostra allora la media degli ultimi secondi. Quanti dipende dal periodo:
+5 s con 1 min, 10 s con 5 min, 30 s con 15 min e 60 s con 60 min. Il bordo
+destro resta il presente. I valori a destra del grafico non vengono smussati, lì
+vede sempre i picchi e i cali reali.
+
 questo, perché il faro è il riferimento per S9: con il VFO sopra, il grafico
 mostra sempre circa S9. Con *Beacon S/N* vede invece, in dB, di quanto il faro
 supera il rumore accanto. Dentro c'è il rumore di LNB e transponder, e non
@@ -697,8 +707,8 @@ perché un nuovo valore arriva con questo ritmo. Conta solo se la curva sale o
 scende. Il numero in sé è più alto del S/N degli strumenti
 (sezione 4.2), perché
 StyXmtr misura una fetta molto stretta intorno al faro. I valori di fari
-diversi non si possono confrontare. Se passa da *Beacon S/N* alle altre unità o
-viceversa, lo storico riparte da capo.
+diversi non si possono confrontare. StyXmtr registra tutte le
+unità insieme. Se cambia unità, lo storico compare subito.
 
 ### 5.7 Volume e squelch
 

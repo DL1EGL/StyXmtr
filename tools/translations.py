@@ -1348,6 +1348,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "S-Plot": ("S-Plot", "S-Plot", "S-Plot", "S-Plot", "S-Plot"),
     "Speichertasten": ("Memory keys", "Teclas de memoria", "Touches mémoire", "Tasti memoria", "Teclas de memória"),
     "Spektrum": ("Spectrum", "Espectro", "Spectre", "Spettro", "Espetro"),
+    "S/N, letzte %1 min": ("S/N, last %1 min", "S/R, últimos %1 min", "S/B, %1 dernières min", "S/N, ultimi %1 min", "S/R, últimos %1 min"),
+    "Glätten": ("Smooth", "Suavizar", "Lisser", "Smussa", "Suavizar"),
     "Zeitraum": ("Period", "Periodo", "Période", "Periodo", "Período"),
     "±%1 kHz um den VFO": ("±%1 kHz around the VFO", "±%1 kHz alrededor del VFO", "±%1 kHz autour du VFO", "±%1 kHz attorno al VFO", "±%1 kHz em torno do VFO"),
     # Unit and peak display.

@@ -32,6 +32,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die Einblendung im Bandscope hing daran, dass die Spalte der Memory-Receiver aufgeklappt ist. War sie zugeklappt und hielt der Lautsprecher eines Empfängers im Bereich User-Btn den Ton, fehlte sie. Sie folgt jetzt `viewsWanted`: Spalte offen oder ein einzelnes Fenster im Bereich User-Btn. DESIGN.md K24.
 - **Warum**: Fehlermeldung des Nutzers.
 
+## 19.12.2026: S-Plot mit „Glätten“ und der Einheit S/N
+
+- **Was**: Unter der Einheit eine Checkbox „Glätten“ (CtlCheck, `ui/smeter/smooth`, ab Werk aus): Der Plot zeigt einen nachlaufenden gleitenden Durchschnitt über 5, 10, 30 oder 60 s je nach Zeitraum 1, 5, 15 oder 60 min. Die Werte rechts bleiben ungeglättet. Neue Einheit „S/N“ zwischen dBµV und Beacon S/N: das S/N am VFO wie beim S/N-Instrument, Skala wie Beacon S/N. Jede Sekunde werden alle drei Werte aufgezeichnet, ein Wechsel der Einheit behält den Verlauf. Keine neuen Tokens. DESIGN.md 5.5, Handbuch 5.6 in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers, ein ruhigerer Plot und S/N als Plot; Vorschlag freigegeben.
+
 ## 19.12.2026: User-Btn ab Werk drei Spalten
 
 - **Was**: Vorgabe für beide Layouts: drei Spalten, Empfang, Transmit, Audio (vorher fünf: Empfang, leer, Transmit, leer, Audio). Gespeicherte Auswahlen und Spaltenzahlen bleiben. Keine neuen Tokens. DESIGN.md 4.6 und K25, Handbuch in sechs Sprachen.

@@ -700,12 +700,22 @@ pas.
 La courbe montre la force du signal des 1, 5, 15 ou 60 dernières minutes, une
 valeur par seconde. Vous voyez ainsi, par exemple, si une station faiblit
 lentement. L'unité se choisit comme pour la cascade (S, dBm, dBµV), et il y a en
-plus *Beacon S/N*. À droite figurent la valeur actuelle ainsi que le maximum, la
+plus *S/N* et *Beacon S/N*. À droite figurent la valeur actuelle ainsi que le maximum, la
 moyenne et le minimum de la période. Pour S, dBm et dBµV, la courbe a besoin de
 la balise accrochée comme référence. La courbe et la surface ressemblent au
 spectre du Bandscope, dans le schéma de couleurs choisi là sous *Colors*.
 
 **Beacon S/N** vous aide à pointer la parabole. La force du signal n'y sert à
+**S/N** montre l'historique du S/B que vous trouvez aussi parmi les instruments
+(section 4.2) : de combien le signal au VFO dépasse le bruit, en dB. Il n'a pas
+besoin d'une balise accrochée.
+
+Sous l'unité se trouve **Lisser**. Cochez-le et la courbe se calme, car chaque
+point montre alors la moyenne des dernières secondes. Leur nombre dépend de la
+période : 5 s pour 1 min, 10 s pour 5 min, 30 s pour 15 min et 60 s pour 60 min.
+Le bord droit reste le présent. Les valeurs à droite de la courbe ne sont pas
+lissées, vous y voyez toujours les vrais pics et creux.
+
 rien, car la balise est la référence du S9 : avec le VFO dessus, la courbe
 indique toujours environ S9. Avec *Beacon S/N*, vous voyez à la place, en dB,
 de combien la balise dépasse le bruit à côté d'elle. Le bruit du LNB et du
@@ -718,8 +728,8 @@ Tournez la parabole par petits pas et attendez environ une seconde après
 chacun, c'est le rythme des nouvelles valeurs. Seul compte le fait que la
 courbe monte ou descende. Le chiffre lui-même est plus élevé que le S/B des
 instruments (section 4.2), car StyXmtr mesure une tranche très étroite autour de la
-balise. Les valeurs de balises différentes ne se comparent pas. Si vous passez
-de *Beacon S/N* à une autre unité ou inversement, l'historique repart de zéro.
+balise. Les valeurs de balises différentes ne se comparent pas. StyXmtr enregistre toutes les
+unités à la fois. Si vous changez d'unité, l'historique s'affiche aussitôt.
 
 ### 5.7 Volume et squelch
 

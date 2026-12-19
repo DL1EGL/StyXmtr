@@ -507,7 +507,7 @@ void TstApp::mainWindowSMeterPlot() {
         const double now = double(QDateTime::currentMSecsSinceEpoch());
         QVariantList samples;
         for (const double v : {12.0, -24.0, 0.0}) {
-            samples << QVariantMap{{QStringLiteral("t"), now}, {QStringLiteral("v"), v}};
+            samples << QVariantMap{{QStringLiteral("t"), now}, {QStringLiteral("level"), v}};
         }
         panel->setProperty("samples", samples);
         const auto text = [&](const char* name) {
@@ -525,7 +525,7 @@ void TstApp::mainWindowSMeterPlot() {
         {
             QVariantList flat;
             for (const double ago : {50'000.0, 25'000.0, 0.0}) {
-                flat << QVariantMap{{QStringLiteral("t"), now - ago}, {QStringLiteral("v"), 0.0}};
+                flat << QVariantMap{{QStringLiteral("t"), now - ago}, {QStringLiteral("level"), 0.0}};
             }
             panel->setProperty("samples", flat);
             auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
@@ -567,15 +567,23 @@ void TstApp::mainWindowSMeterPlot() {
             QVERIFY(ready.wait(3000));
             grab->image().save(qEnvironmentVariable("STYXMTR_SHOT") + QStringLiteral("/smeter.png"));
         }
-        // Unit Beacon S/N: the trace starts over, values in dB.
-        QVERIFY(unit->property("options").toList().size() == 4);
+        // Unit Beacon S/N: values in dB; without a beacon S/N in the samples no value.
+        QVERIFY(unit->property("options").toList().size() == 5);
         QMetaObject::invokeMethod(unit, "chosen", Q_ARG(QVariant, QVariant(QStringLiteral("beacon_snr"))));
         QTRY_COMPARE(text("smeterMax"), QStringLiteral("–"));
         QVERIFY2(title->property("text").toString().contains(QStringLiteral("S/N")),
                  qPrintable(title->property("text").toString()));
+        // Each sample holds all three values (since 19 Dec 2026): switching the unit
+        // keeps the history.
         samples.clear();
-        for (const double v : {18.4, 12.0, 15.0}) {
-            samples << QVariantMap{{QStringLiteral("t"), now}, {QStringLiteral("v"), v}};
+        const double levels[] = {6.0, -12.0, 0.0};
+        const double vfoSnrs[] = {25.0, 10.0, 20.0};
+        const double beaconSnrs[] = {18.4, 12.0, 15.0};
+        for (int i = 0; i < 3; ++i) {
+            samples << QVariantMap{{QStringLiteral("t"), now},
+                                   {QStringLiteral("level"), levels[i]},
+                                   {QStringLiteral("snr"), vfoSnrs[i]},
+                                   {QStringLiteral("beacon"), beaconSnrs[i]}};
         }
         panel->setProperty("samples", samples);
         QVERIFY2(text("smeterMax").startsWith(QStringLiteral("18")) &&
@@ -590,7 +598,61 @@ void TstApp::mainWindowSMeterPlot() {
             QVERIFY(ready.wait(3000));
             grab->image().save(qEnvironmentVariable("STYXMTR_SHOT") + QStringLiteral("/smeter_beacon_snr.png"));
         }
+        // A JS array read back from QML.
+        const auto listOf = [](const QVariant& value) {
+            return value.canConvert<QJSValue>() && !value.canConvert<QVariantList>()
+                       ? value.value<QJSValue>().toVariant().toList()
+                       : value.toList();
+        };
+        // Unit S/N: the S/N at the VFO, as the S/N meter, in dB with the finer scale.
+        QMetaObject::invokeMethod(unit, "chosen", Q_ARG(QVariant, QVariant(QStringLiteral("snr"))));
+        QTRY_VERIFY2(text("smeterMax").startsWith(QStringLiteral("25")), qPrintable(text("smeterMax")));
+        QVERIFY2(text("smeterMin").startsWith(QStringLiteral("10")), qPrintable(text("smeterMin")));
+        QCOMPARE(listOf(panel->property("samples")).size(), 3); // nothing lost
+        QVERIFY2(title->property("text").toString().startsWith(QStringLiteral("S/N")),
+                 qPrintable(title->property("text").toString()));
+        QCOMPARE(plot->property("snapDb").toDouble(), 3.0);
         QMetaObject::invokeMethod(unit, "chosen", Q_ARG(QVariant, QVariant(QStringLiteral("s"))));
+        QTRY_COMPARE(text("smeterMax"), QStringLiteral("S9+6"));
+        QCOMPARE(plot->property("snapDb").toDouble(), 6.0);
+        // „Glätten“: below the unit; a trailing moving average over 10 s at 5 min,
+        // the values on the right unsmoothed.
+        {
+            QQuickItem* smooth = findItem(window->contentItem(), QStringLiteral("smeterSmooth"));
+            QVERIFY(smooth);
+            QVERIFY(rect(smooth).top() >= rect(unit).bottom());
+            QCOMPARE(rect(smooth).left(), rect(unit).left());
+            QVERIFY(!smooth->property("checked").toBool());
+            QMetaObject::invokeMethod(minutes, "chosen", Q_ARG(QVariant, QVariant(5)));
+            QTRY_COMPARE(panel->property("smoothSeconds").toInt(), 10);
+            // One value per second alternating 0 and 12, then a second without value.
+            QVariantList zigzag;
+            for (int i = 0; i < 30; ++i) {
+                zigzag << QVariantMap{{QStringLiteral("t"), now - (30 - i) * 1000.0},
+                                      {QStringLiteral("level"), i % 2 == 0 ? 0.0 : 12.0}};
+            }
+            zigzag << QVariantMap{{QStringLiteral("t"), now}, {QStringLiteral("level"), qQNaN()}};
+            panel->setProperty("samples", zigzag);
+            const auto shownAt = [&](int i) {
+                return listOf(plot->property("samples")).value(i).toMap().value(QStringLiteral("v")).toDouble();
+            };
+            QCOMPARE(shownAt(29), 12.0); // unsmoothed
+            QVERIFY(QMetaObject::invokeMethod(smooth, "toggled", Q_ARG(bool, true)));
+            QTRY_VERIFY(smooth->property("checked").toBool());
+            // The last ten seconds: five times 0, five times 12.
+            QTRY_COMPARE(shownAt(29), 6.0);
+            QCOMPARE(shownAt(0), 0.0);  // only itself in the window
+            QCOMPARE(shownAt(1), 6.0);  // 0 and 12
+            // The gap left out: the nine values before it, five times 12.
+            QVERIFY2(std::abs(shownAt(30) - 60.0 / 9.0) < 1e-9, qPrintable(QString::number(shownAt(30))));
+            QCOMPARE(text("smeterMax"), QStringLiteral("S9+12"));
+            // A window without any value stays a gap.
+            QVariantList gap{QVariantMap{{QStringLiteral("t"), now}, {QStringLiteral("level"), qQNaN()}}};
+            panel->setProperty("samples", gap);
+            QTRY_VERIFY(std::isnan(shownAt(0)));
+            QVERIFY(QMetaObject::invokeMethod(smooth, "toggled", Q_ARG(bool, false)));
+            QTRY_VERIFY(!smooth->property("checked").toBool());
+        }
         panel->setProperty("samples", QVariantList());
         section->setProperty("open", wasOpen);
     }

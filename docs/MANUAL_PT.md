@@ -661,12 +661,22 @@ distorcida ou muito baixa, muitas vezes o desvio não coincide.
 O gráfico mostra a intensidade do sinal dos últimos 1, 5, 15 ou 60 minutos, um
 valor por segundo. Assim vê, por exemplo, se uma estação está a enfraquecer
 lentamente. A unidade escolhe-se como na cascata (S, dBm, dBµV), e há ainda
-*Beacon S/N*. À direita ficam o valor atual e o máximo, a média e o mínimo do
+*S/N* e *Beacon S/N*. À direita ficam o valor atual e o máximo, a média e o mínimo do
 período. Para S, dBm e dBµV o gráfico precisa do farol sincronizado como
 referência. A curva e a área têm o aspeto do espetro do Bandscope, no esquema de
 cores escolhido lá em *Colors*.
 
 **Beacon S/N** ajuda a apontar a parabólica. A intensidade do sinal não serve
+**S/N** mostra o histórico da S/R que também aparece nos instrumentos
+(secção 4.2): quanto o sinal no VFO se destaca do ruído, em dB. Não precisa de
+um farol sincronizado.
+
+Por baixo da unidade está **Suavizar**. Se o marcar, a curva acalma, porque cada
+ponto mostra então a média dos últimos segundos. Quantos depende do período:
+5 s com 1 min, 10 s com 5 min, 30 s com 15 min e 60 s com 60 min. A margem
+direita continua a ser o presente. Os valores à direita do gráfico não são
+suavizados, por isso continua a ver ali os picos e quebras reais.
+
 para isso, porque o farol é a referência de S9: com o VFO sobre ele, o gráfico
 mostra sempre cerca de S9. Com *Beacon S/N* vê antes, em dB, quanto o farol se
 destaca do ruído ao lado. Aí entra o ruído do LNB e do transponder, e não
@@ -679,8 +689,8 @@ cada um, que é o ritmo a que chega um valor novo. Só conta se a curva sobe ou
 desce. O número em si é mais alto do que a S/R dos instrumentos
 (secção 4.2), porque o
 StyXmtr mede uma fatia muito estreita à volta do farol. Os valores de faróis
-diferentes não se podem comparar. Se mudar entre *Beacon S/N* e as outras
-unidades, o histórico recomeça.
+diferentes não se podem comparar. O StyXmtr regista todas
+as unidades ao mesmo tempo. Se mudar a unidade, o histórico aparece logo.
 
 ### 5.7 Volume e squelch
 

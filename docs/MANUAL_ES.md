@@ -675,13 +675,23 @@ suena distorsionada o muy baja, a menudo la desviación no coincide.
 
 El gráfico muestra la intensidad de señal de los últimos 1, 5, 15 o 60 minutos,
 un valor por segundo. Así puede ver, por ejemplo, si una estación se va
-debilitando. La unidad se elige como en la cascada (S, dBm, dBµV), y además está
-*Beacon S/N*. A la derecha están el valor actual y el máximo, la media y el
+debilitando. La unidad se elige como en la cascada (S, dBm, dBµV), y además están
+*S/N* y *Beacon S/N*. A la derecha están el valor actual y el máximo, la media y el
 mínimo del periodo. Para S, dBm y dBµV el gráfico necesita la baliza enganchada
 como referencia. La curva y el área se ven como el espectro del Bandscope, con
 el esquema de colores elegido allí en *Colors*.
 
 **Beacon S/N** le ayuda a orientar la parábola. La intensidad de señal no sirve
+**S/N** muestra el historial de la S/R que también aparece en los medidores
+(apartado 4.2): cuánto sobresale la señal en el VFO del ruido, en dB. No
+necesita una baliza enganchada.
+
+Debajo de la unidad está **Suavizar**. Si lo marca, la curva se calma, porque
+cada punto muestra entonces la media de los últimos segundos. Cuántos depende
+del periodo: 5 s con 1 min, 10 s con 5 min, 30 s con 15 min y 60 s con 60 min.
+El borde derecho sigue siendo el presente. Los valores a la derecha del gráfico
+no se suavizan, así que allí sigue viendo los picos y caídas reales.
+
 para eso, porque la baliza es la referencia de S9: con el VFO sobre ella, el
 gráfico muestra siempre más o menos S9. Con *Beacon S/N* ve en cambio, en dB,
 cuánto sobresale la baliza del ruido de al lado. Ahí entra el ruido del LNB y
@@ -694,8 +704,8 @@ que es lo que tarda en llegar un valor nuevo. Solo cuenta si la curva sube o
 baja. La cifra en sí es más alta que la S/R de los medidores
 (apartado 4.2), porque StyXmtr
 mide una franja muy estrecha alrededor de la baliza. Los valores de balizas
-distintas no se pueden comparar. Si cambia entre *Beacon S/N* y las otras
-unidades, el historial empieza de nuevo.
+distintas no se pueden comparar. StyXmtr registra todas
+las unidades a la vez. Si cambia la unidad, el historial aparece enseguida.
 
 ### 5.7 Volumen y silenciador
 

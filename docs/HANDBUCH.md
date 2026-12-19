@@ -675,13 +675,23 @@ passt der Hub oft nicht zusammen.
 
 Der Plot zeigt die Signalstärke der letzten 1, 5, 15 oder 60 Minuten, einen Wert
 je Sekunde. So erkennen Sie etwa, ob eine Gegenstation langsam schwächer wird.
-Die Einheit wählen Sie wie beim Wasserfall (S, dBm, dBµV), dazu gibt es *Beacon
-S/N*. Rechts stehen der aktuelle Wert sowie Höchst-, Mittel- und Tiefstwert des
+Die Einheit wählen Sie wie beim Wasserfall (S, dBm, dBµV), dazu gibt es *S/N*
+und *Beacon S/N*. Rechts stehen der aktuelle Wert sowie Höchst-, Mittel- und Tiefstwert des
 Zeitraums. Für S, dBm und dBµV braucht der Plot die eingerastete Bake als Bezug.
 Kurve und Fläche sehen aus wie das Spektrum im Bandscope, in dem Farbschema, das
 dort unter *Colors* eingestellt ist.
 
 **Beacon S/N** hilft beim Ausrichten der Schüssel. Die Signalstärke taugt dafür
+**S/N** zeigt den Verlauf des S/N, das auch bei den Instrumenten steht
+(Abschnitt 4.2): wie weit das Signal am VFO über dem Rauschen liegt, in dB. Eine
+eingerastete Bake braucht es dafür nicht.
+
+Unter der Einheit steht **Glätten**. Mit Haken wird die Kurve ruhiger, denn jeder
+Punkt zeigt dann den Mittelwert der letzten Sekunden. Wie viele, hängt vom
+Zeitraum ab: 5 s bei 1 min, 10 s bei 5 min, 30 s bei 15 min und 60 s bei 60 min.
+Der rechte Rand bleibt dabei die Gegenwart. Die Werte rechts neben dem Plot
+glättet StyXmtr nicht, echte Spitzen und Einbrüche sehen Sie dort weiterhin.
+
 nicht, denn die Bake ist der Bezug für S9: Steht der VFO auf ihr, zeigt der Plot
 immer ungefähr S9. Mit *Beacon S/N* sehen Sie stattdessen in dB, wie weit die
 Bake über dem Rauschen daneben liegt. Darin steckt das Rauschen von LNB und
@@ -694,8 +704,9 @@ Drehen Sie die Schüssel in kleinen Schritten und warten Sie nach jedem Schritt
 etwa eine Sekunde, so oft kommt ein neuer Wert. Es zählt nur, ob die Kurve
 steigt oder fällt. Die Zahl selbst liegt höher als das S/N bei den Instrumenten
 (Abschnitt 4.2), weil StyXmtr dafür einen sehr schmalen Ausschnitt um die Bake misst. Werte
-verschiedener Baken lassen sich nicht vergleichen. Wechseln Sie zwischen
-*Beacon S/N* und den anderen Einheiten, beginnt der Verlauf neu.
+verschiedener Baken lassen sich nicht vergleichen. StyXmtr zeichnet alle
+Einheiten zugleich auf. Wechseln Sie die Einheit, steht der bisherige Verlauf
+sofort da.
 
 ### 5.7 Lautstärke und Rauschsperre
 
