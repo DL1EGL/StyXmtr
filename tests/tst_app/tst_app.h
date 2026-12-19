@@ -108,6 +108,20 @@ inline wire::Value synthConfig() {
 }
 
 // Search the visible tree: findChild finds nothing that a Repeater creates.
+// The tests' own layout "Test": the windows start with the factory values. A standard
+// layout (Layout StyXmtr Def#1 ...) would apply its fixed values at the start.
+inline void useTestLayout() {
+    QSettings().setValue(QStringLiteral("ui/ownLayouts"),
+                         QStringLiteral("[{\"name\":\"Test\",\"values\":{\"layout\":1}}]"));
+    QSettings().setValue(QStringLiteral("ui/layoutName"), QStringLiteral("Test"));
+}
+
+// All settings of the user interface back to the factory values, in the layout "Test".
+inline void resetUiSettings() {
+    QSettings().remove(QStringLiteral("ui"));
+    useTestLayout();
+}
+
 inline QQuickItem* findItemIn(QQuickItem* from, const QString& name) {
     if (from == nullptr) {
         return nullptr;

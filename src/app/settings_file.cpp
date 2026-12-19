@@ -134,7 +134,7 @@ void useSettingsFile() {
     QSettings file;
     if (isNewInstall(file)) {
         applyNewInstallDefaults(file);
-        log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms, Abtastrate 0,768 MS/s und Layout 2 vorgegeben");
+        log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms, Abtastrate 0,768 MS/s und Layout 2 (Layout StyXmtr Def#2) vorgegeben");
     }
     backupSettingsFile(file.fileName());
 }

@@ -396,7 +396,7 @@ void TstApp::pttNamesTail() {
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
-    QSettings().remove(QStringLiteral("ui/window"));
+    resetUiSettings(); // factory values in the layout "Test", start size
     engine.loadFromModule("StyxMTR", "Main");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
@@ -455,7 +455,7 @@ void TstApp::rogerPeepKeyKeepsQuindar() {
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
-    QSettings().remove(QStringLiteral("ui/window"));
+    resetUiSettings(); // factory values in the layout "Test", start size
     engine.loadFromModule("StyxMTR", "Main");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());

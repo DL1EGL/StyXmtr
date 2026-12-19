@@ -27,6 +27,9 @@ void TstApp::initTestCase() {
     // firstRunDefaults checks the defaults for the first setup; all other tests run with
     // the values of the configuration.
     QSettings().setValue(QStringLiteral("setup/first_run_defaults"), true);
+    // The windows start in an own layout "Test" holding the factory values (tst_app.h);
+    // tests of the standard layouts choose one and return to "Test" afterwards.
+    useTestLayout();
     // Do not touch a real MX Console: it may be operating a running StyXmtr right now.
     qputenv("STYXMTR_NO_CONSOLE", "1");
     // The voice keyer stores in ~/StyXmtr/voicekeyer and takes over old recordings from

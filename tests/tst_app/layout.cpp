@@ -5,7 +5,7 @@
 // Layout 2 (requested by a user): exactly one display at the top, below it the control
 // areas, any number of them, in an area that scrolls by itself.
 void TstApp::layoutTwo() {
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
@@ -551,12 +551,12 @@ void TstApp::layoutTwo() {
     QTRY_VERIFY(item("panelRow2") != nullptr && item("panelRow2")->isVisible());
     QVERIFY(!item("area2")->isVisible());
     radio.close();
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
 }
 
 // Layout 2: when an opened area does not fit, the window grows (at most to the screen).
 void TstApp::layoutTwoGrowsToFit() {
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
@@ -617,7 +617,7 @@ void TstApp::layoutTwoGrowsToFit() {
     QVERIFY(QMetaObject::invokeMethod(item("area2Button_audioPanel"), "clicked"));
     QTest::qWait(200);
     QCOMPARE(window->height(), opened);
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
 }
 
 // The S-meter did not stay steady: with only noise in the channel it delivered no value
@@ -663,7 +663,7 @@ void TstApp::manualShots() {
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     engine.loadFromModule("StyxMTR", "Main");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
@@ -872,7 +872,7 @@ void TstApp::manualShotTranscription() {
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     engine.loadFromModule("StyxMTR", "Main");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
@@ -920,7 +920,7 @@ void TstApp::manualShotTranscription() {
 }
 
 void TstApp::transcriptionWindowShowsLines() {
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
@@ -1052,7 +1052,7 @@ void TstApp::transcriptionWindowShowsLines() {
 // Cancel; nothing starts and nothing loads. With the files there it opens at once.
 // Choosing a translation asks the same way.
 void TstApp::transcriptionAsksBeforeDownloading() {
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     app::Radio radio(synthConfig(), {true, false, true});
     QQmlApplicationEngine engine;
     engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
@@ -1117,7 +1117,7 @@ void TstApp::transcriptionAsksBeforeDownloading() {
 // On the Raspberry Pi the panel offers nothing but the note why; start does
 // nothing there.
 void TstApp::transcriptionNotOnThePi() {
-    QSettings().remove(QStringLiteral("ui"));
+    resetUiSettings();
     app::Radio radio(synthConfig(), {true, false, true});
     app::Transcriber* transcriber = radio.transcriber();
     QCOMPARE(transcriber->supported(), app::Transcriber::supportedHere());

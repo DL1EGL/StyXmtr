@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 19.12.2026: Drei Standard-Layouts statt Layout 1 und Layout 2
+
+- **Was**: Die Auswahl „Layout“ unter Darstellung > Hauptfenster beginnt mit „Layout StyXmtr Def#1“, „Def#2“ und „Def#3“ statt „Layout 1“ und „Layout 2“. Ihre Werte stehen fest im Programm (`Theme.standardLayouts`), gleich auf jeder Installation, und lassen sich nicht ändern oder löschen; zum Ändern legt man unter neuem Namen eine Kopie an. `ui/layoutBases` entfällt. Keine neuen Tokens oder Komponenten. DESIGN.md (Named layouts), Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: seine drei Layouts dieses Abends werden die neuen Standard-Layouts, Layout 1 und Layout 2 fallen weg.
+
 ## 19.12.2026: Einblendung „Memory-Receiver MRn aktiv!“ in doppelter Höhe
 
 - **Was**: Die Einblendung mitten im Spektrum hat 48 statt 24 px. Neuer Schrift-Token `font.heldNotePx` (48) in `styleguide/tools/gen_tokens.py`, daraus tokens.json, tokens.css, tokens.h. Farbe `onScope.text` und Deckkraft 0,25 bleiben. DESIGN.md 3.6.

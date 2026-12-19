@@ -115,11 +115,10 @@ QtObject {
         // only one row of buttons with MR1 first.
         // Named layouts (requested by the author, 18 Dec 2026): everything on the
         // page Darstellung except language, colour design and the fine view, under a name.
-        // layoutBases: the two base forms "Layout 1" and "Layout 2" as JSON
-        // {"1": values, "2": values}, frozen at the first start with this version.
+        // The three standard layouts are fixed in the program (Theme.standardLayouts).
         // ownLayouts: the operator's own as JSON [{name, values}]. layoutName: the
-        // own layout in effect, "" = the base form of store.layout.
-        property string layoutBases: ""
+        // layout in effect, standard or own; "" only before the first start with
+        // the standard layouts (then setUpLayouts chooses one).
         property string ownLayouts: ""
         property string layoutName: ""
     }
@@ -136,7 +135,37 @@ QtObject {
         "memoryReceivers"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
-    readonly property var baseLayoutNames: ["Layout 1", "Layout 2"]
+    // The standard layouts (requested by the author, 19 Dec 2026): the author's
+    // three layouts of that evening, fixed and the same on every installation. They
+    // cannot be changed or deleted; whoever wants another saves a copy under a new
+    // name. They replace "Layout 1" and "Layout 2", which each installation froze
+    // from its own values at the first start (18 Dec 2026).
+    readonly property var standardLayouts: [
+        { name: "Layout StyXmtr Def#1", values: { layout: 1, spotRows: 2, scopeHeight: 420, pointerStep: 1,
+            instrumentNames: false, instrumentSwitch: false, meterStyle: "fine", meterInertia: "strong",
+            memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: false, panelRow2Exclusive: false,
+            sidebarOrder: "", sidebarLeft: "callsign,memoryRx,panelRow1,panelRow2,,,",
+            sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
+            userColumns: "receive,transmit,audio,,", userColumnCount: 3,
+            hiddenModes: "LSB,LSB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } },
+        { name: "Layout StyXmtr Def#2", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 1,
+            instrumentNames: true, instrumentSwitch: true, meterStyle: "fine", meterInertia: "off",
+            memoryReceivers: 4, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
+            sidebarOrder: "", sidebarLeft: "clockLocal,memoryRx,,,,,",
+            sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
+            userColumns: "", userColumnCount: 3,
+            hiddenModes: "LSB,LSB-D,USB-D,CW-R,WFM,FM,AM,CW-R-D,CW-D", clockShown: false } },
+        { name: "Layout StyXmtr Def#3", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 100,
+            instrumentNames: true, instrumentSwitch: false, meterStyle: "continuous", meterInertia: "strong",
+            memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
+            sidebarOrder: "", sidebarLeft: "callsign,instrumentsRx,bandMode,receive,memoryRx,,",
+            sidebarRight: "instrumentsTx,vfo,audio,transmit,,,",
+            userColumns: "", userColumnCount: 3,
+            hiddenModes: "LSB,LSB-D,USB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } }
+    ]
+    readonly property var baseLayoutNames: standardLayouts.map(entry => entry.name)
+    // The standard layout of a form: Def#1 for layout 1, Def#2 for layout 2.
+    function standardLayoutOf(form) { return baseLayoutNames[form === 2 ? 1 : 0] }
     function layoutValuesOf(form) {
         const values = { layout: form }
         for (const key of layoutKeysCommon)
@@ -158,7 +187,7 @@ QtObject {
     }
     property bool applyingLayout: false
     onLayoutValuesChanged: {
-        if (applyingLayout || store.layoutName === "")
+        if (applyingLayout || layoutLocked)
             return
         const own = ownLayoutList()
         const at = own.findIndex(entry => entry.name === store.layoutName)
@@ -175,35 +204,16 @@ QtObject {
             return []
         }
     }
-    // Values a base form frozen before they existed lacks: their defaults. Base
-    // forms frozen before 18 Dec 2026 had no User-Btn columns, so Layout 1 kept
-    // the old default of four columns and, locked, could not be changed
-    // (reported 19 Dec 2026: both should look like Layout 2, three columns).
-    readonly property var baseLayoutDefaults: ({ userColumns: "", userColumnCount: 3 })
-    function baseLayouts() {
-        try {
-            const bases = JSON.parse(store.layoutBases || "{}")
-            if (!bases || !bases["1"] || !bases["2"])
-                return null
-            for (const form of ["1", "2"])
-                for (const key in baseLayoutDefaults)
-                    if (bases[form][key] === undefined)
-                        bases[form][key] = baseLayoutDefaults[key]
-            return bases
-        } catch (e) {
-            return null
-        }
-    }
-    // The names for the box under Darstellung > Hauptfenster: the two base forms
-    // first, then the own ones in the order they were saved.
+    // The names for the box under Darstellung > Hauptfenster: the three standard
+    // layouts first, then the own ones in the order they were saved.
     readonly property var layoutNames: {
         store.ownLayouts
         return baseLayoutNames.concat(ownLayoutList().map(entry => entry.name))
     }
-    readonly property string currentLayoutName: store.layoutName !== "" ? store.layoutName : baseLayoutNames[layout - 1]
-    // A base form in effect: the page Darstellung and the columns of User-Btn are
-    // locked; "Speichern" under a new name makes an own layout to change.
-    readonly property bool layoutLocked: store.layoutName === ""
+    readonly property string currentLayoutName: store.layoutName !== "" ? store.layoutName : standardLayoutOf(layout)
+    // A standard layout in effect: the page Darstellung and the columns of User-Btn
+    // are locked; "Speichern" under a new name makes an own copy to change.
+    readonly property bool layoutLocked: isBaseLayoutName(currentLayoutName)
     function isBaseLayoutName(name) {
         const lower = String(name).trim().toLowerCase()
         return baseLayoutNames.some(base => base.toLowerCase() === lower)
@@ -224,9 +234,8 @@ QtObject {
     function selectLayout(name) {
         const base = baseLayoutNames.indexOf(name)
         if (base >= 0) {
-            const bases = baseLayouts()
-            store.layoutName = ""
-            applyLayoutValues(bases ? bases[String(base + 1)] : layoutValuesOf(base + 1))
+            store.layoutName = name
+            applyLayoutValues(standardLayouts[base].values)
             return true
         }
         const entry = ownLayoutList().find(e => e.name === name)
@@ -253,7 +262,8 @@ QtObject {
         store.layoutName = entry.name
         return true
     }
-    // Delete an own layout; if it was in effect, its base form takes over.
+    // Delete an own layout; if it was in effect, the standard layout of its form
+    // takes over.
     function deleteLayout(name) {
         if (isBaseLayoutName(name))
             return false
@@ -263,27 +273,32 @@ QtObject {
             return false
         store.ownLayouts = JSON.stringify(rest)
         if (store.layoutName === name)
-            selectLayout(baseLayoutNames[layout - 1])
+            selectLayout(standardLayoutOf(layout))
         return true
     }
-    // At the first start with named layouts: the base forms are the values the
-    // operator has set so far. An own layout that is gone falls back to its base.
+    // At every start. Own layouts with the name of a standard layout are dropped
+    // (the author's three became the standard ones). Without a layout in effect
+    // (first start, or "Layout 1"/"Layout 2" before 19 Dec 2026) or with an own one
+    // that is gone: the standard layout of the form. A standard layout in effect
+    // applies its fixed values, not what the store kept; the other form's own keys
+    // take those of its standard layout, so switching shows it.
     function setUpLayouts() {
-        if (!baseLayouts())
-            store.layoutBases = JSON.stringify({ "1": layoutValuesOf(1), "2": layoutValuesOf(2) })
-        if (store.layoutName !== "" && !ownLayoutList().some(entry => entry.name === store.layoutName))
-            store.layoutName = ""
-        // A base form in effect is fixed: its values, not what the store kept from
-        // before. The other form's own keys too, so switching shows its base.
-        if (store.layoutName === "") {
-            const bases = baseLayouts()
+        const own = ownLayoutList()
+        const kept = own.filter(entry => !isBaseLayoutName(entry.name))
+        if (kept.length !== own.length)
+            store.ownLayouts = JSON.stringify(kept)
+        if (store.layoutName === "" || (!isBaseLayoutName(store.layoutName)
+                                        && !kept.some(entry => entry.name === store.layoutName)))
+            store.layoutName = standardLayoutOf(layout)
+        if (layoutLocked) {
             const other = layout === 2 ? 1 : 2
+            const otherValues = standardLayouts[baseLayoutNames.indexOf(standardLayoutOf(other))].values
             applyingLayout = true
             for (const key of layoutKeysPerForm)
-                if (bases[String(other)][key] !== undefined)
-                    store[key + other] = bases[String(other)][key]
+                if (otherValues[key] !== undefined)
+                    store[key + other] = otherValues[key]
             applyingLayout = false
-            applyLayoutValues(bases[String(layout)])
+            selectLayout(store.layoutName)
         }
     }
     // Full screen now, each layout its own, for this session only: taken from the
