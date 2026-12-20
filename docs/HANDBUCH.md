@@ -688,8 +688,10 @@ ist der Haken aus. Ohne Max hold ist er gesperrt.
 und *high*. Sie mischt jedes Bild mit den vorigen: Der Rauschboden wird ruhig,
 ein neues Signal steht trotzdem sofort da. Das gilt nur für die Kurve, nicht
 für den Wasserfall, aber für jedes Spektrum, auch das in der Detailansicht.
-Im großen Bandscope wirkt jede Stufe bei jeder Abtastrate gleich stark. Bei
-1,344 MS/s kommen zwar mehr Bilder pro Sekunde, jedes zählt dafür weniger.
+Im großen Bandscope wirkt jede Stufe bei jeder Abtastrate gleich stark. Es
+liefert immer gleich viele Bilder pro Sekunde, bei 1,344 MS/s mittelt jedes
+Bild dafür über mehr FFTs. Auch der Wasserfall läuft deshalb bei jeder
+Abtastrate gleich schnell.
 Die Höhe des Wasserfalls stellen Sie unter *Einstellungen > Darstellung* ein.
 
 ### 5.4 Bereich Detail

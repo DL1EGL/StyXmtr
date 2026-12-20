@@ -668,8 +668,9 @@ by default and greyed out while max hold is off.
 floor calms down, yet a new signal still shows up at once. It acts on the
 curve only, not on the waterfall, but on every spectrum, the one in the
 Detail view included. In the large band scope each step works equally hard
-at every sample rate: at 1.344 MS/s more frames arrive per second, but each
-counts for less. You set the height of the waterfall under
+at every sample rate. It always delivers the same number of frames per second;
+at 1.344 MS/s each frame averages more FFTs instead. That is also why the
+waterfall runs at the same speed at every sample rate. You set the height of the waterfall under
 *Settings > Appearance*.
 
 ### 5.4 Detail section

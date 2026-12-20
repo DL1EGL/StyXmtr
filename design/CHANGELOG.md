@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Feste Bildrate des großen Bandscope
+
+- **Was**: Das Rig schickt bei jeder Abtastrate gleich viele Durchläufe pro Sekunde (rund 11,7); bei höherer Rate mittelt jeder Durchlauf mehr FFTs. Wasserfall und Farbnachführung laufen damit bei jeder Rate gleich schnell. Keine Änderung an Tokens oder Komponenten. DESIGN.md (Smoothing), Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers („Weg B auch bauen“), nach der Glättung nach Zeit.
+
 ## 20.12.2026: Smoothing im großen Bandscope nach Zeit statt pro Bild
 
 - **Was**: Jeder Durchlauf trägt seine Dauer (`frame_s`); die Glättung rechnet ihren Anteil darauf um, Bezug 0,768 MS/s. Bei 1,344 MS/s zählt jedes der häufigeren Bilder weniger. Keine Änderung an Tokens, Farben oder Komponenten. DESIGN.md (Smoothing), Handbuch in sechs Sprachen.

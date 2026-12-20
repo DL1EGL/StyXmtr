@@ -118,6 +118,8 @@ constexpr double kDataAfGainMax = 100.0;
 const std::vector<std::string> kAfCappedModes = {"USB-D", "LSB-D", "CW-D", "CW-R-D"};
 constexpr double kSquelchMaxDb = 30.0;
 constexpr int kScopeBaseNfft = 8192;
+// The rate whose passes the speeds count in samples; other rates scale them.
+constexpr double kScopeReferenceRateHz = 768'000.0;
 constexpr double kScopeRefMin = -20.0;
 constexpr double kScopeRefMax = 40.0; // up to +40 as in the detail view
 constexpr double kScopeRangeMin = 20.0;
@@ -1758,7 +1760,14 @@ void PlutoRig::applyClock() {
         return;
     }
     const int nfft = kScopeResolutions.at(scope_.moving ? std::string("coarse") : scope_.resolution);
-    const int blocks = kScopeSpeeds.at(scope_.speed) * kScopeBaseNfft;
+    // A fixed number of passes per second at every sample rate (requested by the
+    // author, 20 Dec 2026): the samples of a pass as at 0.768 MS/s, scaled with the
+    // rate; a higher rate averages more FFTs per pass instead of sending more passes
+    // (before, 1.344 MS/s sent 1.75 times as many, the curve was more restless and
+    // the waterfall ran faster).
+    const double perRate = spectrum_->rateHz() / kScopeReferenceRateHz;
+    const int blocks = static_cast<int>(
+        std::lround(double(kScopeSpeeds.at(scope_.speed) * kScopeBaseNfft) * std::max(perRate, 0.0)));
     // A quarter of the FFT, at least the base: 75 % overlap is enough for the
     // Blackman-Harris window. Measured 18 Dec 2026 (768 kS/s, slow): vfine with
     // hop 8192 (87.5 %) 9.3 % of a core, with 16384 5.1 %, the picture just as

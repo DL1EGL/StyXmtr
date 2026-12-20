@@ -2515,6 +2515,25 @@ private Q_SLOTS:
         QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "set_frequency", {Value::number(10'488'500'000.0)}));
     }
 
+    // A fixed number of passes per second at every sample rate (requested by the
+    // author, 20 Dec 2026): a higher rate averages more FFTs per pass, a pass lasts
+    // as long as at 0.768 MS/s (8 x 8192 samples there).
+    void bandscopePassesPerSecondFixed() {
+        for (const double rate : {768'000.0, 1'344'000.0}) {
+            Fixture f(45.0, 0.0, false, rate);
+            call(*f.rig, "open");
+            const auto start = std::chrono::steady_clock::now();
+            while (f.sweeps < 3 && std::chrono::steady_clock::now() - start < std::chrono::seconds(10)) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            }
+            QVERIFY(f.sweeps >= 3);
+            const double seconds = f.sweep().get("frame_s").asDouble();
+            QVERIFY2(std::abs(seconds - 65536.0 / 768'000.0) < 0.02 * seconds,
+                     (std::to_string(rate) + ": " + std::to_string(seconds)).c_str());
+            call(*f.rig, "close");
+        }
+    }
+
     // Zoom in the large band scope: only in
     // FIX, section around the VFO, position 0..1, the VFO may run outside.
     void zoomImGrossenBandscope() {

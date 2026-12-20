@@ -685,8 +685,9 @@ casilla está desmarcada; sin Max hold está bloqueada.
 calma, y aun así una señal nueva aparece de inmediato. Solo actúa sobre la
 curva, no sobre la cascada, pero sí en todos los espectros, también en la
 vista Detalle. En el bandscope grande cada paso actúa igual con cualquier
-frecuencia de muestreo: a 1,344 MS/s llegan más imágenes por segundo, pero
-cada una cuenta menos. La altura de la cascada se ajusta en *Ajustes > Apariencia*.
+frecuencia de muestreo. Siempre entrega las mismas imágenes por segundo; a
+1,344 MS/s cada imagen promedia más FFT. Por eso la cascada también avanza
+igual de rápido con cualquier frecuencia de muestreo. La altura de la cascada se ajusta en *Ajustes > Apariencia*.
 
 ### 5.4 Sección Detalle
 

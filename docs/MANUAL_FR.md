@@ -706,8 +706,9 @@ livraison, la case est décochée ; sans Max hold, elle est grisée.
 de bruit se calme, et un nouveau signal apparaît tout de même immédiatement.
 Il agit seulement sur la courbe, pas sur la cascade, mais sur chaque spectre,
 y compris celui de la vue Détail. Dans le grand bandscope, chaque niveau agit
-autant à chaque fréquence d’échantillonnage : à 1,344 MS/s, il arrive plus
-d’images par seconde, mais chacune compte moins. La hauteur de la cascade se règle dans
+autant à chaque fréquence d’échantillonnage. Il livre toujours le même nombre
+d’images par seconde ; à 1,344 MS/s, chaque image moyenne plus de FFT. C’est
+aussi pourquoi la cascade défile à la même vitesse à chaque fréquence. La hauteur de la cascade se règle dans
 *Paramètres > Apparence*.
 
 ### 5.4 Section Détail

@@ -668,8 +668,10 @@ fica bloqueada.
 *medium* e *high*. Mistura cada imagem com as anteriores: o ruído de fundo
 acalma, e mesmo assim um sinal novo aparece de imediato. Atua só na curva, não
 na cascata, mas em todos os espetros, também no da vista Detalhe. No
-bandscope grande cada nível atua igual em qualquer taxa de amostragem: a
-1,344 MS/s chegam mais imagens por segundo, mas cada uma conta menos. A altura da
+bandscope grande cada nível atua igual em qualquer taxa de amostragem. Entrega
+sempre o mesmo número de imagens por segundo; a 1,344 MS/s cada imagem faz a
+média de mais FFT. Por isso a cascata também corre à mesma velocidade em
+qualquer taxa. A altura da
 cascata ajusta-se em *Definições > Aparência*.
 
 ### 5.4 Secção Detalhe
