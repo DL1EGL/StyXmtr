@@ -1132,6 +1132,12 @@ ApplicationWindow {
                 readonly property var cal: dialog.radio.calibration || ({})
                 readonly property var report: cal.report || ({})
                 readonly property bool hasReport: report.gain_db !== undefined
+                // The noise floor is measured through the filters of one sample rate
+                // and only holds for it.
+                readonly property real rateNow: dialog.radio.sampleRateHz !== undefined
+                    ? dialog.radio.sampleRateHz : dialog.radio.configSampleRateHz
+                readonly property real rateSaved: cal.saved ? (cal.saved.rate_hz || 0) : 0
+                readonly property bool rateMismatch: rateSaved > 0 && Math.abs(rateSaved - rateNow) >= 1
                 // The connection shows its current state when the page is opened.
                 onVisibleChanged: if (visible) connectionPanel.load()
 
@@ -1314,7 +1320,7 @@ ApplicationWindow {
                     HintRow {
                         hint: trxPage.cal.remote
                             ? qsTr("Kalibrierung nur mit „Pluto an diesem PC“. Beim Dienst im Netz erledigt das der Rechner am Pluto.")
-                            : qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Sendet nicht.")
+                            : qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.")
                         hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
                         RowLayout {
                             spacing: 8
@@ -1396,6 +1402,17 @@ ApplicationWindow {
                                   .arg(Theme.num(s.gain_db || 0, 1))
                                   .arg(Theme.num(s.noise_dbfs_per_hz || 0, 2))
                                   .arg(s.when ? new Date(s.when).toLocaleString(Theme.locale, Locale.ShortFormat) : "–")
+                        }
+                        Label {
+                            objectName: "calibrationRateMismatch"
+                            visible: trxPage.rateMismatch && !trxPage.cal.running
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: Theme.warn
+                            font.pixelSize: 12
+                            text: qsTr("Kalibriert bei %1 MS/s, eingestellt sind %2 MS/s. Die Kalibrierung gilt nur für ihre Abtastrate: bitte neu kalibrieren.")
+                                  .arg(Theme.num(trxPage.rateSaved / 1e6, 3))
+                                  .arg(Theme.num(trxPage.rateNow / 1e6, 3))
                         }
                     }
 

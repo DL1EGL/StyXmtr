@@ -1218,6 +1218,7 @@ void Radio::open() {
             applyTxBuffer(config, txBufferMs());
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
+            warnCalibrationRate(config);
             applyPttRelay(config); // PTT control, only here: on the network the service does the keying
             if (textOf(config.get("uri")).isEmpty()) {
                 config.set("uri", Value::string("synth:"));
@@ -2221,6 +2222,12 @@ void Radio::checkLink(const QVariantMap& status) {
             } else {
                 log::info(kLog, "Sendestrom kommt wieder vollständig an: " + rates(txLinkCheck_));
             }
+        }
+        if (const auto dip = txLinkCheck_.takeBriefDip()) {
+            log::info(kLog, "Sendestrom stockte kurz (bis " + std::to_string(*dip / 1e6).substr(0, 5) + " von " +
+                                std::to_string(txLinkCheck_.wantedHz() / 1e6).substr(0, 5) +
+                                " MS/s), holt auf - der Sendepuffer überbrückt das, Lücken stünden als „Sendelücken“ "
+                                "im Protokoll");
         }
     }
     if (changed || linkCheck_.slow() || txLinkCheck_.slow()) {

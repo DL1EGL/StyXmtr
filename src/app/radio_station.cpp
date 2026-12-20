@@ -412,6 +412,28 @@ void Radio::applyStation(Value& config) const {
     }
 }
 
+// The noise floor per hertz is measured through the filters of one sample rate;
+// at another rate it shifts, and S/N, squelch and the audio control go wrong.
+void Radio::warnCalibrationRate(const Value& config) const {
+    const double calibrated = QSettings().value(kCalRate).toDouble();
+    if (calibrated <= 0.0 || !QSettings().contains(kCalNoise)) {
+        return;
+    }
+    double now = 0.0;
+    try {
+        now = core::Config::fromDict(config).number("rx_sample_rate_hz");
+    } catch (const std::exception&) {
+        return;
+    }
+    if (std::abs(now - calibrated) < 1.0) {
+        return;
+    }
+    log::warning(kLog, "Kalibrierung gilt für " + std::to_string(calibrated / 1e6).substr(0, 5) +
+                           " MS/s, eingestellt sind " + std::to_string(now / 1e6).substr(0, 5) +
+                           " MS/s - S/N, Rauschsperre und Tonregelung rechnen mit falschem Rauschboden, "
+                           "bei dieser Abtastrate neu kalibrieren");
+}
+
 // -- Station callsign ------------------------------------------------------------
 // The measuring frame of the TX offset calibration carries it. Typed in the
 // settings or asked for at the first QTOC; for a registered station the

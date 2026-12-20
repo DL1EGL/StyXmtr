@@ -2032,7 +2032,12 @@ momento, a nosotros nos ayudó un búfer de transmisión mayor (ver más abajo).
 StyXmtr mide el flujo de transmisión del mismo modo. Si al Pluto llegan muy
 pocas muestras de transmisión, la barra de estado muestra *Transmisión: el
 Pluto solo recibe …*. La señal transmitida se corta entonces y se ensancha,
-aunque la recepción vaya bien. También aquí ayuda una frecuencia menor.
+aunque la recepción vaya bien. También aquí ayuda una frecuencia menor. Los atascos breves del flujo de
+transmisión no aparecen en la barra de estado. De vez en cuando el Pluto retiene
+un bloque de transmisión algo más de 0,2 s. El búfer de transmisión lo cubre, el
+flujo se recupera después y en la frecuencia no falta nada. Esos atascos solo
+constan en el registro. El aviso aparece cuando llegan muy pocas muestras de
+transmisión durante más de 20 s.
 
 Si ya está ajustada la frecuencia más baja de 0,768 MS/s, no hay otra menor. La
 barra de estado dice entonces que el ordenador o el enlace no da abasto, e
@@ -2070,8 +2075,12 @@ límite del control de audio. La medición registra también cómo cae el ruido
 hacia los bordes del transpondedor, que allí es menos sensible. Así S/N calcula
 en todas partes contra el ruido de la frecuencia sintonizada, y un canal libre
 marca unos 0 dB también cerca del borde. Si calibró por última vez con una
-versión anterior, calibre una vez más. La calibración solo funciona con el
-Pluto en este PC.
+versión anterior, calibre una vez más. La medición solo vale para la
+frecuencia de muestreo con la que calibró. El suelo de ruido por hercio se
+desplaza con los filtros de otra frecuencia. Por eso, si cambia la frecuencia
+de muestreo, calibre de nuevo. Hasta entonces aparece bajo el botón un aviso
+con ambas frecuencias, y el registro lo indica al conectar. La calibración
+solo funciona con el Pluto en este PC.
 
 Debajo está el **Búfer de transmisión**, la reserva en el flujo de transmisión
 hacia el Pluto, de 60 a 500 ms. Si la red hacia el Pluto se atasca, por ejemplo

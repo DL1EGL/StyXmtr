@@ -2029,7 +2029,12 @@ StyXmtr misura allo stesso modo il flusso di trasmissione. Se al Pluto
 arrivano troppo pochi campioni di trasmissione, la barra di stato mostra
 *Trasmissione: il Pluto riceve solo …*. Il segnale trasmesso allora si
 interrompe e si allarga, anche se la ricezione è pulita. Anche qui aiuta una
-frequenza più bassa.
+frequenza più bassa. Per il flusso di trasmissione la barra di stato non mostra
+i brevi blocchi. Ogni tanto il Pluto trattiene un blocco di trasmissione per
+poco più di 0,2 s. Il buffer di trasmissione lo copre, poi il flusso recupera e
+sulla frequenza non manca nulla. Questi blocchi compaiono solo nel registro.
+L'avviso appare solo se arrivano troppo pochi campioni di trasmissione per più
+di 20 s.
 
 Se è già impostata la frequenza più bassa di 0,768 MS/s, non ce n'è una minore.
 La barra di stato dice allora che il computer o il collegamento non ce la fa, e
@@ -2068,8 +2073,12 @@ controllo audio. La misura registra anche come il rumore cala verso i bordi
 del transponder, che lì è meno sensibile. Così S/N calcola ovunque rispetto al
 rumore della frequenza sintonizzata, e un canale libero segna circa 0 dB anche
 vicino al bordo. Se avete calibrato l'ultima volta con una versione precedente,
-calibrate ancora una volta. La calibrazione funziona solo con il Pluto su
-questo PC.
+calibrate ancora una volta. La misura vale solo per la frequenza di
+campionamento con cui avete calibrato. Il rumore di fondo per hertz si sposta
+con i filtri di un'altra frequenza. Se cambiate la frequenza di campionamento,
+calibrate quindi di nuovo. Fino ad allora sotto il pulsante compare un avviso
+con entrambe le frequenze, e il registro lo segnala alla connessione. La
+calibrazione funziona solo con il Pluto su questo PC.
 
 Sotto si trova il **Buffer di trasmissione**, la riserva nel flusso di
 trasmissione verso il Pluto, da 60 a 500 ms. Se la rete verso il Pluto si

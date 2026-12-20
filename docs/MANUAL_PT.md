@@ -1992,7 +1992,12 @@ um instante, a nós ajudou um buffer de transmissão maior (ver mais abaixo).
 O StyXmtr mede o fluxo de emissão da mesma forma. Se chegarem ao Pluto
 demasiado poucas amostras de emissão, a barra de estado mostra *Emissão: o
 Pluto só recebe …*. O sinal emitido falha então e alarga, mesmo que a receção
-esteja limpa. Também aqui ajuda uma taxa mais baixa.
+esteja limpa. Também aqui ajuda uma taxa mais baixa. No fluxo de emissão, a barra de estado
+não mostra paragens curtas. De vez em quando o Pluto retém um bloco de emissão
+por pouco mais de 0,2 s. O buffer de transmissão cobre isso, depois o fluxo
+recupera e na frequência não falta nada. Essas paragens só aparecem no registo.
+O aviso só surge quando chegam demasiado poucas amostras de emissão durante mais
+de 20 s.
 
 Se já estiver definida a taxa mais baixa de 0,768 MS/s, não há outra menor. A
 barra de estado diz então que o computador ou a ligação não acompanha, e indica
@@ -2029,7 +2034,11 @@ momento. Dele dependem a indicação S/N, o squelch e o limite do controlo de
 transponder, que aí é menos sensível. Assim o S/N calcula em todo o lado contra
 o ruído da frequência sintonizada, e um canal livre mostra cerca de 0 dB também
 perto da margem. Se calibrou pela última vez com uma versão anterior, calibre
-mais uma vez. A calibração só funciona com o Pluto neste PC.
+mais uma vez. A medição só vale para a taxa de amostragem com que calibrou. O
+nível de ruído por hertz desloca-se com os filtros de outra taxa. Por isso,
+se mudar a taxa de amostragem, calibre de novo. Até lá aparece por baixo do
+botão um aviso com as duas taxas, e o registo indica-o ao ligar. A calibração
+só funciona com o Pluto neste PC.
 
 Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
 para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por

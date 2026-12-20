@@ -1,11 +1,15 @@
 #include "app/link_check.h"
 
+#include <algorithm>
+#include <utility>
+
 namespace styxmtr::app {
 
 bool LinkCheck::feed(double seconds, std::int64_t samples, double rateHz) {
     // Freshly opened (counter went down) or a different rate: start measuring from scratch.
     if (!points_.empty() && (samples < points_.back().second || rateHz != wantedHz_)) {
         points_.clear();
+        belowSince_.reset();
     }
     wantedHz_ = rateHz;
     points_.emplace_back(seconds, samples);
@@ -19,12 +23,27 @@ bool LinkCheck::feed(double seconds, std::int64_t samples, double rateHz) {
     measuredHz_ = double(samples - points_.front().second) / span;
     const double share = measuredHz_ / rateHz;
     const bool before = slow_;
-    if (!slow_ && share < kSlowBelow) {
-        slow_ = true;
-    } else if (slow_ && share > kFineAbove) {
+    if (share < kSlowBelow) {
+        if (!belowSince_) {
+            belowSince_ = seconds;
+            dipLowHz_ = measuredHz_;
+        }
+        dipLowHz_ = std::min(dipLowHz_, measuredHz_);
+        if (!slow_ && seconds - *belowSince_ >= holdS_) {
+            slow_ = true;
+        }
+    } else if (share > kFineAbove) {
+        if (belowSince_ && !slow_) {
+            briefDipHz_ = dipLowHz_;
+        }
+        belowSince_.reset();
         slow_ = false;
     }
     return slow_ != before;
+}
+
+std::optional<double> LinkCheck::takeBriefDip() {
+    return std::exchange(briefDipHz_, std::nullopt);
 }
 
 void LinkCheck::reset() {
@@ -32,6 +51,9 @@ void LinkCheck::reset() {
     slow_ = false;
     measuredHz_ = 0.0;
     wantedHz_ = 0.0;
+    belowSince_.reset();
+    dipLowHz_ = 0.0;
+    briefDipHz_.reset();
 }
 
 } // namespace styxmtr::app

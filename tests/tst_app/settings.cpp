@@ -449,6 +449,36 @@ void TstApp::linkCheckSpotsMissingSamples() {
         run(check, 768'000.0, 1.0, 31.0, 34.0, samples);
         QVERIFY(!check.slow());
     }
+    // The TX stream with a hold: a single iiod stall (400 ms missing) pulls the
+    // window below 97 % for about ten seconds, the transmit buffer bridges it.
+    // No warning, only a brief dip, reported once.
+    {
+        app::LinkCheck check(20.0);
+        std::int64_t samples = 0;
+        run(check, 768'000.0, 1.0, 0.0, 15.0, samples);
+        run(check, 768'000.0, 0.6, 16.0, 16.0, samples);
+        bool everSlow = false;
+        for (double t = 17.0; t <= 40.0; t += 1.0) {
+            check.feed(t, samples, 768'000.0);
+            samples += 768'000;
+            everSlow = everSlow || check.slow();
+        }
+        QVERIFY(!everSlow);
+        const auto dip = check.takeBriefDip();
+        QVERIFY(dip.has_value());
+        QVERIFY(*dip < 0.97 * 768'000.0);
+        QVERIFY(!check.takeBriefDip().has_value());
+    }
+    // A lasting shortfall still warns, but only after the hold.
+    {
+        app::LinkCheck check(20.0);
+        std::int64_t samples = 0;
+        run(check, 1'344'000.0, 0.90, 0.0, 25.0, samples);
+        QVERIFY(!check.slow()); // below since 8 s, the hold has not run out yet
+        run(check, 1'344'000.0, 0.90, 26.0, 30.0, samples);
+        QVERIFY(check.slow());
+        QVERIFY(!check.takeBriefDip().has_value());
+    }
 }
 
 // Only one StyXmtr per settings folder: the second does not get the lock and wakes the

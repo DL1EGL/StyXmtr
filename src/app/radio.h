@@ -654,6 +654,8 @@ private:
     QHash<QString, HsModemFeed::Bulletin> bulletinCache_;
     // LNB and applied calibration into the configuration for open().
     void applyStation(wire::Value& config) const;
+    // Calibrated at another sample rate? Then the noise floor no longer fits: says so in the log.
+    void warnCalibrationRate(const wire::Value& config) const;
     void calibrationDone(const QVariantMap& report, const QString& error, bool reopen);
     void rememberConnection(const QString& kind);
     std::thread calibrator_;
@@ -746,8 +748,10 @@ private:
     double snrDb_;
     QVariantMap status_;
     LinkCheck linkCheck_;
-    // The same for the TX stream: tx_samples against the rate.
-    LinkCheck txLinkCheck_;
+    // The same for the TX stream: tx_samples against the rate. It only warns
+    // after 20 s below: single stalls of iiod (about 220 ms) pull a window
+    // below 97 % for up to 12 s, and the transmit buffer bridges them.
+    LinkCheck txLinkCheck_{20.0};
     QElapsedTimer linkClock_;
     void checkLink(const QVariantMap& status);
 

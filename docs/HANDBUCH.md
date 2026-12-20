@@ -2035,7 +2035,11 @@ Sendepuffer (siehe unten).
 Den Sendestrom misst StyXmtr genauso. Kommen beim Pluto zu wenige Sendewerte
 an, steht in der Fußzeile *Senden: Pluto bekommt nur …*. Das Sendesignal reißt
 dann und wird breit, auch wenn der Empfang sauber läuft. Auch hier hilft eine
-kleinere Rate.
+kleinere Rate. Kurze Stockungen zeigt die Fußzeile beim Sendestrom nicht an.
+Der Pluto hält ab und zu für gut 0,2 s einen Sendeblock an. Der Sendepuffer
+überbrückt das, danach holt der Strom auf, und auf der Frequenz fehlt nichts.
+Solche Stockungen stehen nur im Protokoll. Die Warnung erscheint erst, wenn
+länger als 20 s zu wenige Sendewerte ankommen.
 
 Steht schon die kleinste Rate von 0,768 MS/s, gibt es keine kleinere mehr. Die
 Fußzeile sagt dann, dass der Rechner oder die Verbindung nicht nachkommt, und
@@ -2077,6 +2081,11 @@ hin abfällt, denn dort ist er weniger empfindlich. S/N rechnet so überall gege
 das Rauschen an der eingestellten Frequenz, und ein freier Kanal zeigt auch am
 Rand etwa 0 dB. Haben Sie zuletzt mit einer älteren Version kalibriert,
 kalibrieren Sie einmal neu.
+Die Messung gilt nur für die Abtastrate, mit der Sie kalibriert haben. Der
+Rauschboden je Hertz verschiebt sich mit den Filtern einer anderen Rate.
+Wechseln Sie die Abtastrate, kalibrieren Sie deshalb neu. Bis dahin steht unter
+dem Knopf ein Hinweis mit beiden Raten, und das Protokoll meldet es beim
+Verbinden.
 Kalibrieren geht nur mit dem Pluto an diesem PC.
 
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60

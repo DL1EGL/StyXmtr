@@ -1980,7 +1980,11 @@ stream breaks off briefly, a larger TX buffer helped us (see below).
 StyXmtr measures the transmit stream the same way. If too few transmit samples
 reach the Pluto, the status bar shows *Transmit: Pluto gets only …*. The
 transmit signal then breaks up and gets wide, even while reception is clean.
-A lower rate helps here too.
+A lower rate helps here too. For the transmit stream the status bar does not
+show short stalls. Now and then the Pluto holds a transmit block back for a
+little over 0.2 s. The TX buffer bridges that, the stream catches up afterwards,
+and nothing goes missing on the air. Such stalls only appear in the log. The
+warning only shows once too few transmit samples arrive for more than 20 s.
 
 If the smallest rate of 0.768 MS/s is already set, there is no smaller one.
 The status bar then says that the computer or the link cannot keep up, and
@@ -2017,6 +2021,10 @@ it. The measurement also records how the noise falls off towards the edges of
 the transponder, which is less sensitive there. So S/N works against the noise
 at the tuned frequency everywhere, and a free channel reads about 0 dB near the
 edge too. If you last calibrated with an older version, calibrate once more.
+The measurement only holds for the sample rate you calibrated at. The noise
+floor per hertz shifts with the filters of another rate. So after changing the
+sample rate, calibrate again. Until then a note with both rates sits below the
+button, and the log reports it when connecting.
 Calibration only works with the Pluto on this PC.
 
 Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,

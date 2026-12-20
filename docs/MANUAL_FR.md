@@ -2100,7 +2100,12 @@ StyXmtr mesure le flux d'émission de la même manière. Si trop peu
 d'échantillons d'émission arrivent au Pluto, la barre d'état affiche
 *Émission : le Pluto ne reçoit que …*. Le signal émis se coupe alors et
 s'élargit, même si la réception est propre. Là aussi, une fréquence plus basse
-aide.
+aide. Pour le flux d'émission, la barre d'état n'affiche pas les courts
+blocages. De temps en temps, le Pluto retient un bloc d'émission un peu plus de
+0,2 s. Le tampon d'émission comble ce trou, le flux rattrape ensuite son retard,
+et rien ne manque sur la fréquence. Ces blocages figurent seulement dans le
+journal. L'avertissement n'apparaît que si trop peu d'échantillons d'émission
+arrivent pendant plus de 20 s.
 
 Si la fréquence la plus basse de 0,768 MS/s est déjà réglée, il n'y en a pas de
 plus petite. La barre d'état dit alors que l'ordinateur ou la liaison ne suit
@@ -2139,8 +2144,12 @@ de la régulation audio en dépendent. La mesure retient aussi comment le bruit
 diminue vers les bords du transpondeur, moins sensible à cet endroit. S/N
 calcule ainsi partout par rapport au bruit de la fréquence réglée, et un canal
 libre affiche environ 0 dB même près du bord. Si vous avez calibré la dernière
-fois avec une version plus ancienne, calibrez une nouvelle fois. La calibration
-ne fonctionne qu'avec le Pluto sur ce PC.
+fois avec une version plus ancienne, calibrez une nouvelle fois. La mesure ne
+vaut que pour la fréquence d'échantillonnage de la calibration. Le plancher de
+bruit par hertz se déplace avec les filtres d'une autre fréquence. Après un
+changement de fréquence d'échantillonnage, calibrez donc à nouveau. Jusque-là,
+une note avec les deux fréquences s'affiche sous le bouton, et le journal le
+signale à la connexion. La calibration ne fonctionne qu'avec le Pluto sur ce PC.
 
 En dessous se trouve le **Tampon d'émission**, la réserve dans le flux
 d'émission vers le Pluto, de 60 à 500 ms. Si le réseau vers le Pluto bloque, par
