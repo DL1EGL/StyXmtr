@@ -36,12 +36,13 @@ ColumnLayout {
             held = -1
         sync()
     }
-    // Fixed ref. level 0 and range 60 dB, the defaults of the detail view (requested
-    // by the author, 18 Dec 2026: following the large band scope was taken back).
-    // On the receiver's own scale as in the
-    // detail view: the noise floor at level 16 of 160, ref. level raises it.
-    readonly property real scopeRef: 0
-    readonly property real scopeRange: 60
+    // Ref. level and range of all receivers, set under Settings > Darstellung >
+    // Memory-Receiver (requested by the author, 20 Dec 2026; before fixed 0 and 60 dB,
+    // following the large band scope was taken back on 18 Dec 2026). On the
+    // receiver's own scale as in the detail view: the noise floor at level 16 of 160,
+    // ref. level raises it.
+    readonly property real scopeRef: Theme.store.memoryRxRef
+    readonly property real scopeRange: Theme.store.memoryRxRange
     // Height of the small band scope of a receiver that is on: fixed 85 px, also in
     // the area User-Btn (requested by the author, 18 Dec 2026; for a while before a
     // share of the window's height, before that a fixed 90). The column scrolls with

@@ -41,6 +41,13 @@ QtObject {
         // Darstellung, requested by the author, 19 Dec 2026; on by default). Like
         // language and colour design not part of a layout, always free to switch.
         property bool fineTuneShown: true
+        // The small band scopes of all memory receivers (Settings > Darstellung >
+        // Memory-Receiver, requested by the author, 20 Dec 2026): ref. level, range and
+        // the spectrum's share above the waterfall, the defaults of the detail view.
+        // Like the fine tuning view not part of a layout.
+        property real memoryRxRef: 0
+        property real memoryRxRange: 60
+        property real memoryRxSplit: 0.38
         property bool instrumentSwitch: false
         // "sidebarStyle" (Klassisch or Gruppen) is gone since 18 Dec 2026: only groups.
         // All level displays: "fine" boxes ("Segmente"), "continuous" or "band"; inertia "off", "mid", "strong".

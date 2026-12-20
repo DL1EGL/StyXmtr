@@ -84,7 +84,7 @@ ColumnLayout {
         passTo: pass[1]
         view: "all"
         spanHz: 0
-        split: 0.38
+        split: Theme.store.memoryRxSplit // Settings > Darstellung > Memory-Receiver
         viewFrom: 0.5 - win.span / (2 * win.dataSpan)
         viewTo: 0.5 + win.span / (2 * win.dataSpan)
 

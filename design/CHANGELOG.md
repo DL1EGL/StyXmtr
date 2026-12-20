@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Ref.-Pegel, Umfang und Aufteilung der Memory-Receiver einstellbar
+
+- **Was**: Unter Einstellungen > Darstellung steht unten eine eigene Überschrift „Memory-Receiver“. Darunter folgen „Anzahl der Memory-Receiver“ und drei Schieber für die kleinen Bandscopes aller Empfänger: „Ref.-Pegel“ (−40 … +40 dB), „Umfang“ (20 … 120 dB) und „Aufteilung Spektrum | Wasserfall“ (15 … 85 %), Bereiche und Vorgaben wie in der Detailansicht. Sie gehören zu keinem Layout und sind nie gesperrt. Der Hinweis neben „Layout“ und die Warnzeile nennen jetzt die Standard-Layouts statt Layout 1/2 und „Grundform“. Keine neuen Tokens; vorhandene Komponenten HintRow und CtlSlider. DESIGN.md (Memory column), Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers: bisher waren die Werte fest (0 dB, 60 dB, 38 %).
+
 ## 19.12.2026: Drei Standard-Layouts statt Layout 1 und Layout 2
 
 - **Was**: Die Auswahl „Layout“ unter Darstellung > Hauptfenster beginnt mit „Layout StyXmtr Def#1“, „Def#2“ und „Def#3“ statt „Layout 1“ und „Layout 2“. Ihre Werte stehen fest im Programm (`Theme.standardLayouts`), gleich auf jeder Installation, und lassen sich nicht ändern oder löschen; zum Ändern legt man unter neuem Namen eine Kopie an. `ui/layoutBases` entfällt. Keine neuen Tokens oder Komponenten. DESIGN.md (Named layouts), Handbuch in sechs Sprachen.

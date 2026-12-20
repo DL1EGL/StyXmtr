@@ -654,8 +654,8 @@ ApplicationWindow {
                 // every change at once.
                 HintRow {
                     objectName: "layoutRow"
-                    hint: qsTr("Layout 1: alles untereinander. Layout 2: oben eine Anzeige, darunter die Bereiche mit eigenem Scrollbereich. Beide sind fest. Unter neuem Namen speichern, dann lässt sich alles auf dieser Seite ändern; ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden.")
-                    warning: Theme.layoutLocked ? qsTr("Grundform, nicht änderbar. Zum Ändern unter neuem Namen speichern.") : ""
+                    hint: qsTr("Def#1: alles untereinander. Def#2 und Def#3: oben eine Anzeige, darunter die Bereiche mit eigenem Scrollbereich. Die drei Standard-Layouts sind fest. Unter neuem Namen speichern, dann lässt sich alles auf dieser Seite ändern; ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden.")
+                    warning: Theme.layoutLocked ? qsTr("Standard-Layout, nicht änderbar. Zum Ändern unter neuem Namen speichern.") : ""
                     Label { text: qsTr("Layout"); color: Theme.dim }
                     ComboBox {
                         id: layoutBox
@@ -875,8 +875,11 @@ ApplicationWindow {
                             }
                         }
                     }
-                    // How many memory receivers the left column shows, at the bottom of
-                    // the page (requested by the author, 17 Dec 2026).
+                    // Memory receivers under a heading of their own, at the bottom of the
+                    // page (requested by the author, 20 Dec 2026).
+                    Label { text: qsTr("Memory-Receiver"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "memoryRxHeading" }
+                    // How many memory receivers the left column shows (requested by the
+                    // author, 17 Dec 2026).
                     HintRow {
                         hint: qsTr("MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder.")
                         Label { text: qsTr("Anzahl der Memory-Receiver"); color: Theme.text }
@@ -887,6 +890,42 @@ ApplicationWindow {
                             model: [1, 2, 3, 4, 5, 6, 7, 8]
                             currentIndex: Math.max(0, model.indexOf(Theme.store.memoryReceivers))
                             onActivated: index => Theme.store.memoryReceivers = model[index]
+                        }
+                    }
+                    // Ref. level, range and split of the small band scopes, for all
+                    // receivers at once (requested by the author, 20 Dec 2026). Ranges and
+                    // steps as in the detail view; not part of a layout, so never locked.
+                    HintRow {
+                        hint: qsTr("Die drei Einsteller gelten für alle Memory-Receiver.")
+                        Label { text: qsTr("Ref.-Pegel"); color: Theme.text }
+                        CtlSlider {
+                            objectName: "memoryRxRefSlider"
+                            label: ""
+                            sliderWidth: 200 // as wide as the combo boxes of the page
+                            from: -40; to: 40; stepSize: 1; signed: true; unit: " dB"
+                            value: Theme.store.memoryRxRef
+                            onMoved: v => Theme.store.memoryRxRef = v
+                        }
+                        Label { text: qsTr("Umfang"); color: Theme.text }
+                        CtlSlider {
+                            objectName: "memoryRxRangeSlider"
+                            label: ""
+                            sliderWidth: 200
+                            from: 20; to: 120; stepSize: 5; unit: " dB"
+                            value: Theme.store.memoryRxRange
+                            onMoved: v => Theme.store.memoryRxRange = v
+                        }
+                        Label { text: qsTr("Aufteilung Spektrum | Wasserfall"); color: Theme.text }
+                        // In percent of the height, 15 to 85 as the divider of the detail view.
+                        CtlSlider {
+                            objectName: "memoryRxSplitSlider"
+                            label: ""
+                            sliderWidth: 200
+                            from: 15; to: 85; stepSize: 1
+                            value: Math.round(Theme.store.memoryRxSplit * 100)
+                            valueWidth: 80 // "38 | 62 %"
+                            valueText: v => Math.round(v) + " | " + (100 - Math.round(v)) + " %"
+                            onMoved: v => Theme.store.memoryRxSplit = v / 100
                         }
                     }
                     // "Aufbau der Memory-Receiver" (MR oben / Eine Tastenreihe) is gone since
@@ -3398,7 +3437,7 @@ ApplicationWindow {
                     }
                     HintRow {
                         objectName: "userColumnsRow"
-                        warning: Theme.layoutLocked ? qsTr("Grundform, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
+                        warning: Theme.layoutLocked ? qsTr("Standard-Layout, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
                         hint: qsTr("User-Btn (Panel-Reihe 2) klappt die Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte oder ein einzelner Memory-Receiver, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen. Jedes Layout für sich.")
                         Label { text: qsTr("Spalten"); color: Theme.dim }
                         Repeater {

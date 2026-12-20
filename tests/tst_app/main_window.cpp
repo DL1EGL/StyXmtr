@@ -5462,6 +5462,43 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QVERIFY(findItem(page, QStringLiteral("memoryRxLayoutBox")) == nullptr);
                     QVERIFY(findItem(page, QStringLiteral("sidebarStyleBox")) == nullptr);
                 }
+                // Under a heading of its own, below it ref. level, range and split of
+                // the small band scopes, for all receivers (requested by the author,
+                // 20 Dec 2026): the defaults of the detail view, never locked.
+                {
+                    QVERIFY(yOf("modeShownFlow") < yOf("memoryRxHeading"));
+                    QVERIFY(yOf("memoryRxHeading") < yOf("memoryReceiversBox"));
+                    QVERIFY(yOf("memoryReceiversBox") < yOf("memoryRxRefSlider"));
+                    QVERIFY(yOf("memoryRxRefSlider") < yOf("memoryRxRangeSlider"));
+                    QVERIFY(yOf("memoryRxRangeSlider") < yOf("memoryRxSplitSlider"));
+                    QCOMPARE(store->property("memoryRxRef").toDouble(), 0.0);
+                    QCOMPARE(store->property("memoryRxRange").toDouble(), 60.0);
+                    QCOMPARE(store->property("memoryRxSplit").toDouble(), 0.38);
+                    QQuickItem* ref = findItem(page, QStringLiteral("memoryRxRefSlider"));
+                    QQuickItem* range = findItem(page, QStringLiteral("memoryRxRangeSlider"));
+                    QQuickItem* split = findItem(page, QStringLiteral("memoryRxSplitSlider"));
+                    QCOMPARE(split->property("value").toDouble(), 38.0);
+                    QVERIFY(QMetaObject::invokeMethod(ref, "moved", Q_ARG(double, -10.0)));
+                    QVERIFY(QMetaObject::invokeMethod(range, "moved", Q_ARG(double, 80.0)));
+                    QVERIFY(QMetaObject::invokeMethod(split, "moved", Q_ARG(double, 50.0)));
+                    QCOMPARE(store->property("memoryRxRef").toDouble(), -10.0);
+                    QCOMPARE(store->property("memoryRxRange").toDouble(), 80.0);
+                    QCOMPARE(store->property("memoryRxSplit").toDouble(), 0.5);
+                    // Every receiver follows.
+                    QQuickItem* trace = findItem(mainWindow_->window->contentItem(), QStringLiteral("memoryRxTrace"));
+                    QVERIFY(trace);
+                    QCOMPARE(trace->property("split").toDouble(), 0.5);
+                    QCOMPARE(trace->property("rangeDb").toDouble(), 80.0 * 160 / 144);
+                    // Free in a standard layout too.
+                    QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout",
+                                                      Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
+                    QTRY_VERIFY(!findItem(page, QStringLiteral("spotRowsBox"))->isEnabled());
+                    QVERIFY(ref->isEnabled() && range->isEnabled() && split->isEnabled());
+                    QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));
+                    store->setProperty("memoryRxRef", 0.0);
+                    store->setProperty("memoryRxRange", 60.0);
+                    store->setProperty("memoryRxSplit", 0.38);
+                }
                 const QStringList keys{QStringLiteral("instruments"), QStringLiteral("bandMode"),
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
                                        QStringLiteral("audio"),       QStringLiteral("transmit"),
