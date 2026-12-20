@@ -377,7 +377,7 @@ mientras transmite. Debajo están los botones de las secciones, en dos grupos
 uno debajo del otro, cada uno ordenado alfabéticamente. La **fila
 de paneles 1** reúne los indicadores Beacon sync, Detail, MM beacon y S-Plot;
 la **fila de paneles 2**, todo lo que va de Audio a Voice-Keyer. Un clic abre
-una sección y un segundo clic la cierra. En el diseño 2 las dos filas están en
+una sección y un segundo clic la cierra. En Def#2 y Def#3 las dos filas están en
 cambio como barras encima de las secciones (apartado 4.5).
 
 Todos los botones y los valores de las listas de la ventana principal son
@@ -484,16 +484,16 @@ solo aparecen mientras StyXmtr trabaja en QO-100, FreeDV solo con la biblioteca
 RADE. StyXmtr recuerda qué secciones estaban
 abiertas.
 
-### 4.5 Dos diseños
+### 4.5 Dos formas básicas
 
-En *Ajustes > Apariencia* elige cómo se ordenan las secciones bajo la cascada.
+En *Ajustes > Apariencia* elige cómo se ordenan las secciones bajo la cascada. Def#1 tiene una forma básica, Def#2 y Def#3 la otra. Un layout propio toma la forma básica del layout desde el que lo guardó.
 
-En el **Diseño 1** todas las secciones están una debajo de otra y toda la
+En **Def#1** todas las secciones están una debajo de otra y toda la
 ventana se desplaza. Cada botón bajo PTT activa y desactiva su
 sección por separado, tantas a la vez como quiera.
 
-**Diseño 2** es el predeterminado en una instalación nueva. Divide la zona
-bajo la cascada en dos partes:
+Def#2 es el predeterminado en una instalación nueva. **Def#2** y **Def#3**
+dividen la zona bajo la cascada en dos partes:
 
 * **Arriba la fila de paneles 1, los indicadores:** Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. De fábrica solo se ve uno a la vez. Un clic en otro botón cambia el indicador, un segundo clic en el mismo lo cierra. Los cuatro tienen entonces la misma altura, así nada salta al cambiar. Sin marcar **Fila de paneles 1: Solo un panel a la vez**, varios indicadores quedan uno debajo de otro, cada uno con la altura que necesita su contenido.
 * **Debajo la fila de paneles 2, los controles:** Audio, Bandscope, Recepción, FreeDV, Memory, Recording,
@@ -502,7 +502,7 @@ bajo la cascada en dos partes:
   llena el resto de la ventana y se desplaza por sí sola. Su barra de botones
   se queda fija. Cada sección ocupa solo la altura que necesita su contenido.
 
-En el diseño 2 los botones no están bajo PTT, sino como barra justo encima de
+En Def#2 y Def#3 los botones no están bajo PTT, sino como barra justo encima de
 su parte. Así la cascada y el
 indicador se quedan quietos mientras recorre los controles.
 
@@ -1891,12 +1891,12 @@ alguna desde que abrió la ventana, StyXmtr también pregunta al cerrar:
 En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
 diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 
-En **Ventana principal** elige un layout. StyXmtr trae tres layouts estándar: **Layout StyXmtr Def#1** pone todas las áreas una debajo de otra (layout 1). **Layout StyXmtr Def#2** y **Layout StyXmtr Def#3** muestran arriba, bajo la cascada, una vista y debajo los controles (layout 2); más en el apartado 4.5. Una instalación nueva empieza con Def#2.
+En **Ventana principal** elige un layout. StyXmtr trae tres layouts estándar: **Layout StyXmtr Def#1** pone todas las áreas una debajo de otra. **Layout StyXmtr Def#2** y **Layout StyXmtr Def#3** muestran arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5. Una instalación nueva empieza con Def#2.
 Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 1**, **Fila de paneles 2**, los dos órdenes y **Modos en el menú Modo**. Lo
 que ajuste ahí vale para el layout elegido en ese momento, y si cambia de
 layout, cambian también estos ajustes.
 
-Además de los tres layouts estándar puede crear los suyos. Un layout abarca todo lo que ajusta en la página **Apariencia**; solo **Idioma**, **Tema de color** y los ajustes de **Vista fina** y **Receptores Memory** valen siempre para todos. También le pertenecen las columnas de **User-Btn**. Los layouts estándar son fijos: mientras uno de ellos está activo, los ajustes de la página aparecen en gris y una línea en naranja explica por qué. Para cambiar algo, escriba un nombre bajo la selección y pulse **Guardar**. StyXmtr crea entonces una copia del layout elegido con ese nombre y cambia a ella. Funciona como los presets del ecualizador. A partir de ahí su layout guarda cada cambio al instante. Si elige un layout en la lista, sus ajustes valen enseguida. **Guardar** con el nombre de un layout propio lo sobrescribe, **Borrar** elimina el layout propio elegido y vuelve a valer el layout estándar de su forma, Def#1 o Def#2. Los layouts estándar no se pueden sobrescribir ni borrar. En el siguiente inicio vale el layout elegido al salir.
+Además de los tres layouts estándar puede crear los suyos. Un layout abarca todo lo que ajusta en la página **Apariencia**; solo **Idioma**, **Tema de color**, los ajustes de **Vista fina** y los tres ajustes de **Receptores Memory** valen siempre para todos. También le pertenecen las columnas de **User-Btn**. Los layouts estándar son fijos: mientras uno de ellos está activo, los ajustes de la página aparecen en gris y una línea en naranja explica por qué. Para cambiar algo, escriba un nombre bajo la selección y pulse **Guardar**. StyXmtr crea entonces una copia del layout elegido con ese nombre y cambia a ella. Funciona como los presets del ecualizador. A partir de ahí su layout guarda cada cambio al instante. Si elige un layout en la lista, sus ajustes valen enseguida. **Guardar** con el nombre de un layout propio lo sobrescribe, **Borrar** elimina el layout propio elegido y vuelve a valer el layout estándar de su forma básica, Def#1 o Def#2. Los layouts estándar no se pueden sobrescribir ni borrar. En el siguiente inicio vale el layout elegido al salir.
 
 Cuando el puntero del ratón está sobre el bandscope grande, StyXmtr muestra a
 su lado la frecuencia a la que sintonizaría un clic. En **Frecuencia en el
@@ -1920,25 +1920,25 @@ el PTT.
 Con **Fila de paneles 2: Solo un panel a la vez** los botones de Audio a
 Voice-Keyer se comportan como las teclas de emisora de una radio antigua: al
 pulsar uno, salta el anterior. Así solo hay un panel de esta fila abierto, y un
-segundo clic en el mismo botón lo cierra. Vale también para MIDI y la consola. De fábrica la casilla está desmarcada, y
-entonces se pueden abrir tantos como quiera. Si la marca con varios abiertos,
+segundo clic en el mismo botón lo cierra. Vale también para MIDI y la consola. En Def#1 la casilla está desmarcada, y
+entonces se pueden abrir tantos como quiera. En Def#2 y Def#3 está marcada. Si la marca con varios abiertos,
 se queda abierto el de más arriba.
 
-Con **Fila de paneles 1: Solo un panel a la vez** pasa lo mismo con los indicadores Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. Sin marcar, todos los indicadores abiertos quedan uno debajo de otro. De fábrica la casilla está desmarcada en el layout 1 y marcada en el layout 2, como hasta ahora.
+Con **Fila de paneles 1: Solo un panel a la vez** pasa lo mismo con los indicadores Sinc. baliza, Detalle, Baliza MM y Gráfico del S-meter. Sin marcar, todos los indicadores abiertos quedan uno debajo de otro. En Def#1 la casilla está desmarcada, en Def#2 y Def#3 marcada.
 
 En **Modos en el menú Modo** decide qué modos ofrece la lista **Modo** de la
 barra lateral. Los modos desmarcados solo desaparecen ahí; por MIDI y rigctld
 siguen disponibles. El modo actual siempre permanece en la lista.
 
-Al final de la página está el encabezado **Receptores Memory**. En **Número de receptores Memory** elige cuántos receptores muestra la columna del borde izquierdo, de 1 a 8, siempre a partir de MR1. De fábrica son los ocho. Debajo ajusta a la vez los pequeños bandscopes de todos los receptores Memory: **Nivel ref.** sube o baja la curva (−40 a +40 dB), **Rango** fija cuántos dB muestra la altura (20 a 120 dB) y **Reparto espectro | cascada** reparte la altura entre el espectro arriba y la cascada abajo (15 a 85 %). De fábrica valen 0 dB, 60 dB y 38 | 62 %, como en la vista de detalle. Estos tres valores no pertenecen a ningún layout y también se pueden cambiar en un layout estándar.
+Al final de la página está el encabezado **Receptores Memory**. En **Número de receptores Memory** elige cuántos receptores muestra la columna del borde izquierdo, de 1 a 8, siempre a partir de MR1. El número pertenece al layout: Def#1 y Def#3 muestran dos, Def#2 muestra cuatro. Debajo ajusta a la vez los pequeños bandscopes de todos los receptores Memory: **Nivel ref.** sube o baja la curva (−40 a +40 dB), **Rango** fija cuántos dB muestra la altura (20 a 120 dB) y **Reparto espectro | cascada** reparte la altura entre el espectro arriba y la cascada abajo (15 a 85 %). De fábrica valen 0 dB, 60 dB y 38 | 62 %, como en la vista de detalle. Estos tres valores no pertenecen a ningún layout y también se pueden cambiar en un layout estándar.
 
-Las columnas junto a la cascada están divididas en grupos. Cada grupo tiene un título con ▾ o ▸: Medidores, Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita en ese momento. StyXmtr recuerda qué grupos están abiertos. En Layout 1 también la Fila de paneles 1 y la Fila de paneles 2 reciben su propio título y se pueden plegar.
+Las columnas junto a la cascada están divididas en grupos. Cada grupo tiene un título con ▾ o ▸: Medidores, Band/Mode, Recepción (Filter hasta SQL), VFO (entrada de frecuencia hasta Auto-RIT), Audio (AF-Set 1 hasta Mic Mute) y Transmit (VOX hasta PTT). Un clic en el título pliega el grupo o lo vuelve a abrir, así oculta lo que no necesita en ese momento. StyXmtr recuerda qué grupos están abiertos. En la forma básica de Def#1 también la Fila de paneles 1 y la Fila de paneles 2 reciben su propio título y se pueden plegar.
 
-Con **Orden de la columna izquierda** y **Orden de la columna derecha** fija lo que aparece en las dos columnas junto a la cascada. Cada columna tiene siete posiciones, la 1 arriba. A la izquierda están fijos los números, y al lado de cada uno elige de una lista: Medidores, Medidores RX, Medidores TX, Medidores de estado, Band/Mode, Recepción, VFO, Audio, Transmit, en Layout 1 además Fila de paneles 1 y Fila de paneles 2, y luego Clock Local, Clock UTC, Indicativo y Receptores Memory. Con **–** una posición queda libre, y los grupos de debajo suben.
+Con **Orden de la columna izquierda** y **Orden de la columna derecha** fija lo que aparece en las dos columnas junto a la cascada. Cada columna tiene siete posiciones, la 1 arriba. A la izquierda están fijos los números, y al lado de cada uno elige de una lista: Medidores, Medidores RX, Medidores TX, Medidores de estado, Band/Mode, Recepción, VFO, Audio, Transmit, en la forma básica de Def#1 además Fila de paneles 1 y Fila de paneles 2, y luego Clock Local, Clock UTC, Indicativo y Receptores Memory. Con **–** una posición queda libre, y los grupos de debajo suben.
 
 En una columna cada grupo está solo una vez. Si elige un grupo que ya está en otra posición de la misma columna, los dos intercambian sus posiciones. El mismo grupo sí puede estar a la vez a la izquierda y a la derecha, por ejemplo VFO a ambos lados. Los dos muestran entonces lo mismo, y un clic en el encabezado pliega el grupo en ambos lados. Los receptores Memory existen solo una vez: si los elige en una columna, desaparecen de la otra.
 
-De fábrica la columna derecha tiene 1 Medidores, 2 Band/Mode, 3 Recepción, 4 VFO, 5 Audio, 6 Transmit y en Layout 1 además 7 Fila de paneles 1. La columna izquierda tiene los receptores Memory, en Layout 1 con la Fila de paneles 2 debajo. El orden vale para Clásica y para Grupos.
+Cada layout estándar trae su propia ocupación. En Def#1 y Def#2 la columna derecha tiene 1 Clock UTC, 2 Medidores, 3 Band/Mode, 4 Recepción, 5 VFO, 6 Audio, 7 Transmit. A la izquierda, Def#1 tiene Indicativo, Receptores Memory, Fila de paneles 1 y Fila de paneles 2; Def#2, Clock Local y los receptores Memory. Def#3 reparte los medidores en ambos lados: a la izquierda Indicativo, Medidores RX, Band/Mode, Recepción y Receptores Memory, a la derecha Medidores TX, VFO, Audio y Transmit. El orden vale para Clásica y para Grupos.
 
 **Medidores RX** muestra solo AF, Nivel, S y S/N, **Medidores TX** solo ALC, MIC, PO y PTT. Los dos están siempre, aunque los medidores conmuten por lo demás entre recepción y transmisión. **Medidores de estado** muestra Baliza, FPGA y RF. Así puede poner, por ejemplo, los medidores de transmisión en la columna izquierda y los de recepción en la derecha.
 

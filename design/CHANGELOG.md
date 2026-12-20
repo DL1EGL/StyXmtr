@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Handbuch nennt Def#1 bis Def#3 statt Layout 1 und 2
+
+- **Was**: Handbuch in sechs Sprachen: Abschnitt 4.5 heißt „Zwei Grundformen“ (Def#1 untereinander, Def#2 und Def#3 geteilt), alle „Layout 1/2“ ersetzt. Werksangaben je Standard-Layout statt der alten Vorgaben (Anzahl der Memory-Receiver, Spaltenbelegung, „Nur ein Panel zugleich“). Berichtigt: Nur die drei Einsteller der Memory-Receiver gelten für alle Layouts, die Anzahl gehört zum Layout (auch in DESIGN.md).
+- **Warum**: Die Layouts heißen seit 19.12. Def#1 bis Def#3; das Handbuch beschrieb noch die alten Namen und Vorgaben.
+
 ## 20.12.2026: Feinansicht mit Überschrift, Ref.-Pegel, Umfang und Aufteilung
 
 - **Was**: Unter Einstellungen > Darstellung steht über „Hauptfenster“ eine eigene Überschrift „Feinansicht“ (fett wie „Bandscope“), darunter der Haken „Beim Abstimmen einblenden“ und drei Schieber: „Ref.-Pegel“ (−40 … +40 dB), „Umfang“ (20 … 120 dB) und „Aufteilung Spektrum | Wasserfall“ (15 … 85 %), Vorgaben 0 dB, 60 dB, 50 | 50 %. Keinem Layout zugeordnet, nie gesperrt. Keine neuen Tokens; vorhandene Komponente CtlSlider. DESIGN.md, Handbuch in sechs Sprachen (dabei auch den veralteten Satz „fest auf 0 dB und 60 dB“ bei den Memory-Receivern berichtigt).

@@ -369,7 +369,7 @@ while you transmit. Below it sit the buttons for the sections, in two groups
 one below the other, each sorted alphabetically. **Panel row 1**
 holds the displays Beacon sync, Detail, MM beacon and S-Plot, **panel row 2**
 everything from Audio to Voice-Keyer. One click opens a section, a second
-click closes it. In layout 2 the two rows sit as bars above the sections
+click closes it. In Def#2 and Def#3 the two rows sit as bars above the sections
 instead (section 4.5).
 
 All buttons and the values in the lists of the main window are the same in
@@ -470,17 +470,17 @@ Beacon sync, Detail, MM beacon and S-Plot form **panel row 1**, all others
 QO-100, FreeDV only with the RADE library. StyXmtr remembers which sections
 were open.
 
-### 4.5 Two layouts
+### 4.5 Two base forms
 
 Under *Settings > Appearance* you choose how the sections below the waterfall
-are arranged.
+are arranged. Def#1 has one base form, Def#2 and Def#3 the other. An own layout takes the base form of the layout you saved it from.
 
-In **Layout 1** all sections sit one below the other, and the whole window
+In **Def#1** all sections sit one below the other, and the whole window
 scrolls. Each button below PTT turns its section on and off by
 itself, as many at once as you like.
 
-**Layout 2** is the default on a new installation. It splits the area below
-the waterfall into two parts:
+Def#2 is the default on a new installation. **Def#2** and **Def#3** split
+the area below the waterfall into two parts:
 
 * **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. By default only one of them shows at a time. A click on another button switches the display, a second click on the same one closes it. All four are then the same height, so nothing jumps when you switch. Without the tick at **Panel row 1: Only one panel at a time**, several displays stand one below the other, each as high as its content needs.
 * **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
@@ -489,7 +489,7 @@ the waterfall into two parts:
   the rest of the window and scrolls on its own. Its button bar stays in
   place. Each section in it is only as tall as its content needs.
 
-In layout 2 the buttons do not sit below PTT but as a bar right above their
+In Def#2 and Def#3 the buttons do not sit below PTT but as a bar right above their
 part. So the waterfall and the
 display stay put while you browse the controls.
 
@@ -1843,12 +1843,12 @@ change, *Discard* restores the state from when you opened the window.
 Under **Appearance** you first choose the language, which changes immediately,
 and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 
-Under **Main window** you choose a layout. StyXmtr comes with three standard layouts: **Layout StyXmtr Def#1** stacks all areas one below the other (layout 1). **Layout StyXmtr Def#2** and **Layout StyXmtr Def#3** show one display at the top below the waterfall and the controls below it (layout 2); section 4.5 has more. A new installation starts with Def#2.
+Under **Main window** you choose a layout. StyXmtr comes with three standard layouts: **Layout StyXmtr Def#1** stacks all areas one below the other. **Layout StyXmtr Def#2** and **Layout StyXmtr Def#3** show one display at the top below the waterfall and the controls below it; section 4.5 has more. A new installation starts with Def#2.
 **Full screen**, **Panel row 1**, **Panel row 2**, both orders and **Modes in the Mode menu** are kept by each layout for itself. What you set there
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
-Besides the three standard layouts you can make your own. A layout holds everything you set on the **Appearance** page; only **Language**, **Colour theme** and the settings under **Fine view** and **Memory receivers** always apply to all. The columns of **User-Btn** belong to it as well. The standard layouts are fixed: while one of them is in use, the settings of the page are grey, and a line in orange says why. To change something, type a name below the selection and click **Save**. StyXmtr then makes a copy of the layout currently selected under that name and switches to it. This works as with the presets of the equalizer. From then on your layout keeps every change at once. Pick a layout in the list and its settings apply right away. **Save** with the name of an own layout overwrites it, **Delete** removes the selected own layout, after which the standard layout of its form applies again, Def#1 or Def#2. The standard layouts can be neither overwritten nor deleted. At the next start the layout selected at exit applies.
+Besides the three standard layouts you can make your own. A layout holds everything you set on the **Appearance** page; only **Language**, **Colour theme**, the settings under **Fine view** and the three controls under **Memory receivers** always apply to all. The columns of **User-Btn** belong to it as well. The standard layouts are fixed: while one of them is in use, the settings of the page are grey, and a line in orange says why. To change something, type a name below the selection and click **Save**. StyXmtr then makes a copy of the layout currently selected under that name and switches to it. This works as with the presets of the equalizer. From then on your layout keeps every change at once. Pick a layout in the list and its settings apply right away. **Save** with the name of an own layout overwrites it, **Delete** removes the selected own layout, after which the standard layout of its base form applies again, Def#1 or Def#2. The standard layouts can be neither overwritten nor deleted. At the next start the layout selected at exit applies.
 
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**
@@ -1870,25 +1870,25 @@ the Mac). If StyXmtr is transmitting, the PTT drops first.
 With **Panel row 2: Only one panel at a time** the buttons from Audio to
 Voice-Keyer behave like the station buttons of an old radio: press one and the
 previous one pops out. So only one panel of this row is open at a time, and a
-second click on the same button closes it. This applies to MIDI and the console as well. The tick is off by default, then
-any number can be open at once. If you set it while several are open, the
+second click on the same button closes it. This applies to MIDI and the console as well. In Def#1 the tick is off, then
+any number can be open at once. In Def#2 and Def#3 it is set. If you set it while several are open, the
 topmost one stays open.
 
-**Panel row 1: Only one panel at a time** does the same for the displays Beacon sync, Detail, MM beacon and S-Plot. Without the tick, all open displays stand one below the other. By default the tick is off in Layout 1 and set in Layout 2, just as it was before.
+**Panel row 1: Only one panel at a time** does the same for the displays Beacon sync, Detail, MM beacon and S-Plot. Without the tick, all open displays stand one below the other. In Def#1 the tick is off, in Def#2 and Def#3 it is set.
 
 **Modes in the Mode menu** decides which modes the **Mode** list in the side
 bar offers. Unchecked modes only disappear there; they stay available via MIDI
 and rigctld. The current mode always stays in the list.
 
-At the very bottom of the page is the heading **Memory receivers**. **Number of memory receivers** sets how many receivers the column at the left edge shows, 1 to 8, always starting at MR1. The default is all eight. Below it you set the small band scopes of all memory receivers at once: **Ref. level** raises or lowers the curve (−40 to +40 dB), **Range** sets how many dB the height shows (20 to 120 dB), and **Split spectrum | waterfall** shares the height between the spectrum on top and the waterfall below (15 to 85 %). The defaults are 0 dB, 60 dB and 38 | 62 %, as in the detail view. These three values belong to no layout and can be changed in a standard layout too.
+At the very bottom of the page is the heading **Memory receivers**. **Number of memory receivers** sets how many receivers the column at the left edge shows, 1 to 8, always starting at MR1. The number belongs to the layout: Def#1 and Def#3 show two, Def#2 shows four. Below it you set the small band scopes of all memory receivers at once: **Ref. level** raises or lowers the curve (−40 to +40 dB), **Range** sets how many dB the height shows (20 to 120 dB), and **Split spectrum | waterfall** shares the height between the spectrum on top and the waterfall below (15 to 85 %). The defaults are 0 dB, 60 dB and 38 | 62 %, as in the detail view. These three values belong to no layout and can be changed in a standard layout too.
 
-The columns beside the waterfall are split into groups. Each group has a heading with ▾ or ▸: Meters, Band/Mode, Receive (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or opens it again, so you hide what you do not need right now. StyXmtr remembers which groups are open. In Layout 1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
+The columns beside the waterfall are split into groups. Each group has a heading with ▾ or ▸: Meters, Band/Mode, Receive (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or opens it again, so you hide what you do not need right now. StyXmtr remembers which groups are open. In the base form of Def#1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
-**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in Layout 1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
+**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in the base form of Def#1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
 
 Within one column each group stands only once. If you choose a group that already stands in another place of the same column, the two swap places. The same group may stand on the left and on the right at once, VFO on both sides for example. Both then show the same thing, and a click on the heading folds the group on both sides. The memory receivers exist only once: choose them in one column and they leave the other.
 
-By default the right column holds 1 Meters, 2 Band/Mode, 3 Receive, 4 VFO, 5 Audio, 6 Transmit and in Layout 1 also 7 Panel row 1. The left column holds the memory receivers, in Layout 1 with Panel row 2 below them. The order applies to Classic and to Groups.
+Each standard layout brings its own assignment. In Def#1 and Def#2 the right column holds 1 Clock UTC, 2 Meters, 3 Band/Mode, 4 Receive, 5 VFO, 6 Audio, 7 Transmit. On the left, Def#1 has Callsign, Memory receivers, Panel row 1 and Panel row 2, Def#2 has Clock Local and the memory receivers. Def#3 spreads the meters over both sides: on the left Callsign, Meters RX, Band/Mode, Receive and Memory receivers, on the right Meters TX, VFO, Audio and Transmit. The order applies to Classic and to Groups.
 
 **Meters RX** shows only AF, Level, S and S/N, **Meters TX** only ALC, MIC, PO and PTT. Both are always there, even when the meters otherwise switch between receive and transmit. **Meters status** shows Beacon, FPGA and RF. This way you can put the transmit meters in the left column and the receive meters in the right one, for example.
 
