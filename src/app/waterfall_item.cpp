@@ -257,7 +257,8 @@ void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double high
         }
     }
     last_ = points;
-    smoothSpectrum(curve_, points, smoothing_);
+    // Per time, not per pass: at a higher sample rate the passes come more often.
+    smoothSpectrum(curve_, points, smoothingFor(smoothing_, radio_ ? radio_->sweepFrameSeconds() : 0.0));
     updateHold(points);
     if (radio_) {
         peaks_ = radio_->sweepPeaks();

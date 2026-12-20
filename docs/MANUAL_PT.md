@@ -667,7 +667,9 @@ fica bloqueada.
 **Smoothing** suaviza a curva do espetro em quatro níveis: *Off*, *low*,
 *medium* e *high*. Mistura cada imagem com as anteriores: o ruído de fundo
 acalma, e mesmo assim um sinal novo aparece de imediato. Atua só na curva, não
-na cascata, mas em todos os espetros, também no da vista Detalhe. A altura da
+na cascata, mas em todos os espetros, também no da vista Detalhe. No
+bandscope grande cada nível atua igual em qualquer taxa de amostragem: a
+1,344 MS/s chegam mais imagens por segundo, mas cada uma conta menos. A altura da
 cascata ajusta-se em *Definições > Aparência*.
 
 ### 5.4 Secção Detalhe

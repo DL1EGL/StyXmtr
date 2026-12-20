@@ -1,6 +1,8 @@
 // tst_app: Waterfall mapping, the radio on the synthetic transponder, the beacon.
 #include "tst_app.h"
 
+#include "app/spectrum_smoothing.h"
+
 #include <QSet>
 
 void TstApp::waterfallMapsColumnsToFrequency() {
@@ -61,6 +63,54 @@ void TstApp::waterfallFollowsTuning() {
 // Colour map of the waterfall. Auto: noise a few dB wide stays in the lower part of
 // the map with its gradations instead of filling all of it. Fixed: the level of the
 // spectrum is the colour level.
+// Smoothing per time, not per pass (requested by the author, 20 Dec 2026): at
+// 0.768 MS/s as before, at 1.344 MS/s each pass counts for less, so that the
+// curve is as calm per second.
+void TstApp::smoothingFollowsTime() {
+    const double reference = app::kSmoothingReferenceSeconds;
+    QCOMPARE(reference, 65536.0 / 768000.0);
+    for (const double factor : {0.5, 0.3, 0.15}) {
+        QVERIFY(std::abs(app::smoothingFor(factor, reference) - factor) < 1e-12);
+        QCOMPARE(app::smoothingFor(factor, 0.0), factor); // unknown duration
+        const double fast = 65536.0 / 1344000.0;
+        const double each = app::smoothingFor(factor, fast);
+        QVERIFY(each < factor);
+        // 1.75 passes at 1.344 MS/s blend like one at 0.768.
+        QVERIFY(std::abs(std::pow(1.0 - each, 1344000.0 / 768000.0) - (1.0 - factor)) < 1e-12);
+        QVERIFY(std::abs(app::smoothingFor(factor, 100.0) - (1.0 - std::pow(1.0 - factor, 4.0))) < 1e-12);
+    }
+    QCOMPARE(app::smoothingFor(1.0, 0.01), 1.0); // off stays off
+    // Measured on the curve: noise of ±20 levels, half a second of passes at each
+    // rate; the remaining unrest is the same.
+    const auto unrest = [](double rateHz) {
+        const double seconds = 65536.0 / rateHz;
+        std::vector<float> curve;
+        std::uint32_t seed = 12345;
+        double sum = 0.0;
+        int count = 0;
+        const int passes = int(std::lround(20.0 / seconds));
+        for (int n = 0; n < passes; ++n) {
+            QByteArray points(64, '\0');
+            for (char& c : points) {
+                seed = seed * 1664525u + 1013904223u;
+                c = char(100 + int(seed >> 24) % 41 - 20);
+            }
+            const std::vector<float> before = curve;
+            app::smoothSpectrum(curve, points, app::smoothingFor(0.3, seconds));
+            if (n > 50) {
+                for (std::size_t i = 0; i < curve.size(); ++i) {
+                    sum += (curve[i] - 100.0) * (curve[i] - 100.0);
+                    ++count;
+                }
+            }
+        }
+        return std::sqrt(sum / count);
+    };
+    const double slow = unrest(768000.0);
+    const double quick = unrest(1344000.0);
+    QVERIFY2(std::abs(quick - slow) < 0.25 * slow, qPrintable(QStringLiteral("%1 %2").arg(slow).arg(quick)));
+}
+
 void TstApp::waterfallLevels() {
     app::WaterfallItem item;
     item.setSize(QSizeF(1000, 400));

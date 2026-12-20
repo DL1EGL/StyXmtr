@@ -689,6 +689,9 @@ casella è vuota; senza Max hold è disattivata.
 *medium* e *high*. Mescola ogni immagine con le precedenti: il fondo di rumore
 si calma, e un segnale nuovo compare comunque subito. Agisce solo sulla curva,
 non sulla cascata, ma su ogni spettro, anche quello della vista Dettaglio.
+Nel bandscope grande ogni livello agisce allo stesso modo a ogni frequenza di
+campionamento: a 1,344 MS/s arrivano più immagini al secondo, ma ciascuna
+conta meno.
 L'altezza della cascata si regola in *Impostazioni > Aspetto*.
 
 ### 5.4 Sezione Dettaglio

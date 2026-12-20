@@ -134,6 +134,7 @@ wire::Value Sweep::toRecord() const {
     record.set("edges", Value::tuple({Value::number(lowHz()), Value::number(highHz())}));
     record.set("width_hz", Value::number(2.0 * spanHz));
     record.set("hz_per_point", Value::number(2.0 * spanHz / double(std::max<std::size_t>(points.size(), 1))));
+    record.set("frame_s", Value::number(frameSeconds));
     return record;
 }
 
@@ -589,6 +590,7 @@ Sweep Spectrum::sweep() {
     result.rangeDb = rangeDb_;
     result.beacons = beaconColumns();
     result.peaks = peakColumns(db);
+    result.frameSeconds = double(hop()) * double(averages_) / rate_;
     return result;
 }
 

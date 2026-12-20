@@ -716,6 +716,11 @@
           "name": "hz_per_point",
           "type": "float",
           "property": true
+        },
+        {
+          "name": "frame_s",
+          "type": "float",
+          "property": true
         }
       ],
       "doc": "Ein Durchlauf über das Spektrum, in der Form der Scope-Anzeige."

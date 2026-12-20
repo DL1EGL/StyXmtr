@@ -2310,6 +2310,7 @@ void Radio::deliverSweeps() {
         }
         sweepS9BelowDb_ = numberOr(item.get("s9_below_ref_db"), std::numeric_limits<double>::quiet_NaN());
         sweepRangeDb_ = numberOr(item.get("range_db"), 60.0);
+        sweepFrameSeconds_ = numberOr(item.get("frame_s"), 0.0);
         Q_EMIT sweep(QByteArray::fromStdString(points.asString()), numberOr(item.get("low_hz"), 0.0),
                      numberOr(item.get("high_hz"), 0.0));
     }

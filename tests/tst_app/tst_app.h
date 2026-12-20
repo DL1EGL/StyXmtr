@@ -408,6 +408,7 @@ private Q_SLOTS:
     void waterfallFollowsTuning();
     void waterfallHoldsPeaks();
     void waterfallLevels();
+    void smoothingFollowsTime();
     void waterfallDragsS9();
     void traceLevels();
     void radioOpensAndFollowsCommands();

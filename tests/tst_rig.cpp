@@ -2534,6 +2534,10 @@ private Q_SLOTS:
         QCOMPARE(scope.get("scope_zoom").asString(), std::string("1x"));
         QCOMPARE(scope.get("scope_zooms").items().back().asString(), std::string("16x"));
 
+        // Every pass says how long its samples last (frame_s, smoothing per time).
+        waitSweeps(2);
+        const double plainFrame = f.sweep().get("frame_s").asDouble();
+        QVERIFY2(plainFrame > 0.0, std::to_string(plainFrame).c_str());
         call(*f.rig, "set_scope", {Value::string("scope_zoom"), Value::string("8x")});
         scope = call(*f.rig, "scope_settings");
         QCOMPARE(scope.get("scope_zoom").asString(), std::string("8x"));
@@ -2542,6 +2546,9 @@ private Q_SLOTS:
         Value sweep = f.sweep();
         QVERIFY(std::abs(sweep.get("width_hz").asDouble() - (high - low) / 8.0) < 1.0);
         QVERIFY(std::abs((sweep.get("low_hz").asDouble() + sweep.get("high_hz").asDouble()) / 2.0 - kDial) < 1.0);
+        // The zoom keeps the passes per second, so the same duration.
+        QVERIFY2(std::abs(sweep.get("frame_s").asDouble() - plainFrame) <= 0.15 * plainFrame,
+                 std::to_string(sweep.get("frame_s").asDouble()).c_str());
         // The tone 1 kHz above the VFO is the brightest column.
         {
             const std::string points = sweep.get("points").asString();

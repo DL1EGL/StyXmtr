@@ -705,7 +705,9 @@ livraison, la case est décochée ; sans Max hold, elle est grisée.
 *medium* et *high*. Il mélange chaque image avec les précédentes : le plancher
 de bruit se calme, et un nouveau signal apparaît tout de même immédiatement.
 Il agit seulement sur la courbe, pas sur la cascade, mais sur chaque spectre,
-y compris celui de la vue Détail. La hauteur de la cascade se règle dans
+y compris celui de la vue Détail. Dans le grand bandscope, chaque niveau agit
+autant à chaque fréquence d’échantillonnage : à 1,344 MS/s, il arrive plus
+d’images par seconde, mais chacune compte moins. La hauteur de la cascade se règle dans
 *Paramètres > Apparence*.
 
 ### 5.4 Section Détail

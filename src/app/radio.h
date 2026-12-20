@@ -415,6 +415,8 @@ public:
     QList<int> sweepPeaks() const { return sweepPeaks_; }
     double sweepS9BelowDb() const { return sweepS9BelowDb_; }
     double sweepRangeDb() const { return sweepRangeDb_; }
+    // Duration of the last pass in seconds (frame_s), 0 if unknown.
+    double sweepFrameSeconds() const { return sweepFrameSeconds_; }
     QVariantMap beaconView() const { return beaconView_; }
     bool muted() const;
     void setMuted(bool muted);
@@ -717,6 +719,7 @@ private:
     QList<int> sweepPeaks_;
     double sweepS9BelowDb_ = std::numeric_limits<double>::quiet_NaN();
     double sweepRangeDb_ = 60.0;
+    double sweepFrameSeconds_ = 0.0;
     QVariantMap beaconView_;
     int pollCount_ = 0;
     bool healthDue_ = false; // ask device_health on the next status poll, not only every ten seconds

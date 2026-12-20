@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Smoothing im großen Bandscope nach Zeit statt pro Bild
+
+- **Was**: Jeder Durchlauf trägt seine Dauer (`frame_s`); die Glättung rechnet ihren Anteil darauf um, Bezug 0,768 MS/s. Bei 1,344 MS/s zählt jedes der häufigeren Bilder weniger. Keine Änderung an Tokens, Farben oder Komponenten. DESIGN.md (Smoothing), Handbuch in sechs Sprachen.
+- **Warum**: Meldung des Nutzers: bei 1,344 MS/s war das Spektrum unruhiger als bei 0,768 MS/s.
+
 ## 20.12.2026: Ref.-Pegel, Umfang und Aufteilung der Memory-Receiver einstellbar
 
 - **Was**: Unter Einstellungen > Darstellung steht unten eine eigene Überschrift „Memory-Receiver“. Darunter folgen „Anzahl der Memory-Receiver“ und drei Schieber für die kleinen Bandscopes aller Empfänger: „Ref.-Pegel“ (−40 … +40 dB), „Umfang“ (20 … 120 dB) und „Aufteilung Spektrum | Wasserfall“ (15 … 85 %), Bereiche und Vorgaben wie in der Detailansicht. Sie gehören zu keinem Layout und sind nie gesperrt. Der Hinweis neben „Layout“ und die Warnzeile nennen jetzt die Standard-Layouts statt Layout 1/2 und „Grundform“. Keine neuen Tokens; vorhandene Komponenten HintRow und CtlSlider. DESIGN.md (Memory column), Handbuch in sechs Sprachen.

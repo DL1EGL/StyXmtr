@@ -684,7 +684,9 @@ casilla está desmarcada; sin Max hold está bloqueada.
 *medium* y *high*. Mezcla cada imagen con las anteriores: el nivel de ruido se
 calma, y aun así una señal nueva aparece de inmediato. Solo actúa sobre la
 curva, no sobre la cascada, pero sí en todos los espectros, también en la
-vista Detalle. La altura de la cascada se ajusta en *Ajustes > Apariencia*.
+vista Detalle. En el bandscope grande cada paso actúa igual con cualquier
+frecuencia de muestreo: a 1,344 MS/s llegan más imágenes por segundo, pero
+cada una cuenta menos. La altura de la cascada se ajusta en *Ajustes > Apariencia*.
 
 ### 5.4 Sección Detalle
 

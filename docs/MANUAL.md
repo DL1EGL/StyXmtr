@@ -667,7 +667,9 @@ by default and greyed out while max hold is off.
 *medium* and *high*. It blends each frame with the previous ones: the noise
 floor calms down, yet a new signal still shows up at once. It acts on the
 curve only, not on the waterfall, but on every spectrum, the one in the
-Detail view included. You set the height of the waterfall under
+Detail view included. In the large band scope each step works equally hard
+at every sample rate: at 1.344 MS/s more frames arrive per second, but each
+counts for less. You set the height of the waterfall under
 *Settings > Appearance*.
 
 ### 5.4 Detail section

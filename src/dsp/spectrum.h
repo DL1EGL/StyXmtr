@@ -35,11 +35,15 @@ struct Sweep {
     std::vector<std::pair<std::string, int>> beacons;
     std::vector<int> peaks;
     std::optional<double> s9BelowRefDb;
+    // How long the samples of this pass last, in seconds (hop x averages / rate):
+    // the display smooths per time, not per pass (requested by the author, 20 Dec
+    // 2026: at 1.344 MS/s the curve was more restless than at 0.768).
+    double frameSeconds = 0.0;
 
     double lowHz() const { return centerHz - spanHz; }
     double highHz() const { return centerHz + spanHz; }
     // As a record for the wire protocol, with the properties that pluto_wire
-    // packs in as well (low_hz, high_hz, edges, width_hz, hz_per_point).
+    // packs in as well (low_hz, high_hz, edges, width_hz, hz_per_point); frame_s.
     wire::Value toRecord() const;
 };
 
