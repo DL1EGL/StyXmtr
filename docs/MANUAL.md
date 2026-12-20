@@ -906,7 +906,7 @@ goes away by itself. It does not matter what you tune with: the mouse wheel on
 the band scope, the large frequency display, the arrow keys, a MIDI control or
 the Logitech console.
 
-Under *Settings > Appearance* the fine view has a heading of its own, **Fine view**. If you do not need it, untick **Show while tuning** there. It is ticked by default. Below it you set **Ref. level** (−40 to +40 dB), **Range** (20 to 120 dB) and **Split spectrum | waterfall** (15 to 85 %). The tick and the three controls belong to no layout and can always be changed, in a standard layout too.
+Under *Settings > Appearance* the fine view has a heading of its own, **Fine view**. If you do not need it, untick **Show while tuning** there. It is ticked by default. Below it you set **Ref. level** (−40 to +40 dB), **Range** (20 to 120 dB) and **Split spectrum | waterfall** (15 to 85 %). As soon as you move one of the three controls, StyXmtr shows the fine view on the band scope, even without the tick, so you see the effect right away. It goes away again after 10 s without another change. The Pluto has to be connected for this. The tick and the three controls belong to no layout and can always be changed, in a standard layout too.
 
 ### 6.2 VFO A and B, RIT and XIT
 

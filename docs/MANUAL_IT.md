@@ -928,7 +928,7 @@ sintonia sparisce da sola. Non importa con che cosa sintonizzate: rotella sul
 bandscope, grande indicazione di frequenza, tasti freccia, un comando MIDI o la
 console Logitech.
 
-In *Impostazioni > Aspetto* la vista fine ha un titolo proprio, **Vista fine**. Se non Le serve, tolga lì la spunta da **Mostra durante la sintonia**. Di fabbrica è spuntata. Sotto regola **Livello rif.** (da −40 a +40 dB), **Ampiezza** (da 20 a 120 dB) e **Ripartizione spettro | cascata** (dal 15 all'85 %). La spunta e le tre regolazioni non fanno parte di nessun layout e si possono cambiare sempre, anche in un layout standard.
+In *Impostazioni > Aspetto* la vista fine ha un titolo proprio, **Vista fine**. Se non Le serve, tolga lì la spunta da **Mostra durante la sintonia**. Di fabbrica è spuntata. Sotto regola **Livello rif.** (da −40 a +40 dB), **Ampiezza** (da 20 a 120 dB) e **Ripartizione spettro | cascata** (dal 15 all'85 %). Appena sposta una delle tre regolazioni, StyXmtr mostra la vista fine nel bandscope, anche senza la spunta, così vede subito l'effetto. Dopo 10 s senza altre modifiche scompare di nuovo. Per questo il Pluto deve essere collegato. La spunta e le tre regolazioni non fanno parte di nessun layout e si possono cambiare sempre, anche in un layout standard.
 
 ### 6.2 VFO A e B, RIT e XIT
 

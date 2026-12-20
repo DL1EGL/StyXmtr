@@ -647,7 +647,9 @@ ApplicationWindow {
                         checked: Theme.store.fineTuneShown
                         onToggled: Theme.store.fineTuneShown = checked
                     }
-                    // Ranges and steps as in the detail view.
+                    // Ranges and steps as in the detail view. Moving one shows the fine
+                    // tuning view on the band scope for 10 s, also without the tick, so
+                    // the change can be checked (requested by the author).
                     Label { text: qsTr("Ref.-Pegel"); color: Theme.dim }
                     CtlSlider {
                         objectName: "fineTuneRefSlider"
@@ -655,7 +657,7 @@ ApplicationWindow {
                         sliderWidth: 200 // as wide as the combo boxes of the page
                         from: -40; to: 40; stepSize: 1; signed: true; unit: " dB"
                         value: Theme.store.fineTuneRef
-                        onMoved: v => Theme.store.fineTuneRef = v
+                        onMoved: v => { Theme.store.fineTuneRef = v; Theme.fineTunePreview() }
                     }
                     Label { text: qsTr("Umfang"); color: Theme.dim }
                     CtlSlider {
@@ -664,7 +666,7 @@ ApplicationWindow {
                         sliderWidth: 200
                         from: 20; to: 120; stepSize: 5; unit: " dB"
                         value: Theme.store.fineTuneRange
-                        onMoved: v => Theme.store.fineTuneRange = v
+                        onMoved: v => { Theme.store.fineTuneRange = v; Theme.fineTunePreview() }
                     }
                     Label { text: qsTr("Aufteilung Spektrum | Wasserfall"); color: Theme.dim }
                     // In percent of the height, 15 to 85 as the divider of the detail view.
@@ -676,7 +678,7 @@ ApplicationWindow {
                         value: Math.round(Theme.store.fineTuneSplit * 100)
                         valueWidth: 80 // "50 | 50 %"
                         valueText: v => Math.round(v) + " | " + (100 - Math.round(v)) + " %"
-                        onMoved: v => Theme.store.fineTuneSplit = v / 100
+                        onMoved: v => { Theme.store.fineTuneSplit = v / 100; Theme.fineTunePreview() }
                     }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // The layouts (requested by the author, 18 Dec 2026): the base forms

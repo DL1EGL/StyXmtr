@@ -931,7 +931,7 @@ Sekunden nach dem letzten Abstimmschritt verschwindet sie wieder von selbst.
 Dabei ist egal, womit Sie abstimmen: Mausrad auf dem Bandscope, große
 Frequenzanzeige, Pfeiltasten, MIDI-Regler oder Logitech-Konsole.
 
-Unter *Einstellungen > Darstellung* hat die Feinansicht eine eigene Überschrift **Feinansicht**. Brauchen Sie sie nicht, nehmen Sie dort den Haken bei **Beim Abstimmen einblenden** weg. Ab Werk ist er gesetzt. Darunter stellen Sie **Ref.-Pegel** (−40 bis +40 dB), **Umfang** (20 bis 120 dB) und **Aufteilung Spektrum | Wasserfall** (15 bis 85 %) ein. Der Haken und die drei Einsteller gehören zu keinem Layout und lassen sich immer ändern, auch in einem Standard-Layout.
+Unter *Einstellungen > Darstellung* hat die Feinansicht eine eigene Überschrift **Feinansicht**. Brauchen Sie sie nicht, nehmen Sie dort den Haken bei **Beim Abstimmen einblenden** weg. Ab Werk ist er gesetzt. Darunter stellen Sie **Ref.-Pegel** (−40 bis +40 dB), **Umfang** (20 bis 120 dB) und **Aufteilung Spektrum | Wasserfall** (15 bis 85 %) ein. Sobald Sie einen der drei Einsteller bewegen, blendet StyXmtr die Feinansicht im Bandscope ein, auch ohne Haken. So sehen Sie die Wirkung gleich. Nach 10 s ohne weitere Änderung verschwindet sie wieder. Dafür muss der Pluto verbunden sein. Der Haken und die drei Einsteller gehören zu keinem Layout und lassen sich immer ändern, auch in einem Standard-Layout.
 
 ### 6.2 VFO A und B, RIT und XIT
 

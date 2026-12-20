@@ -2224,6 +2224,10 @@ ApplicationWindow {
                                     target: window.radio
                                     function onFineTuning() { fineTuneView.touch() }
                                 }
+                                Connections {
+                                    target: Theme
+                                    function onFineTunePreview() { fineTuneView.preview() }
+                                }
                             }
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})

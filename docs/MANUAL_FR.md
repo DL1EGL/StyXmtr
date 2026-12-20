@@ -953,7 +953,7 @@ d'accord, elle disparaît d'elle-même. Peu importe avec quoi vous accordez :
 molette sur le bandscope, grand affichage de fréquence, flèches, commande MIDI
 ou console Logitech.
 
-Sous *Paramètres > Apparence*, la vue fine a son propre titre, **Vue fine**. Si vous n'en avez pas besoin, décochez-y **Afficher pendant l'accord**. Elle est cochée par défaut. En dessous, vous réglez **Niveau réf.** (−40 à +40 dB), **Plage** (20 à 120 dB) et **Partage spectre | cascade** (15 à 85 %). La case et les trois réglages n'appartiennent à aucune disposition et se changent toujours, aussi dans un layout standard.
+Sous *Paramètres > Apparence*, la vue fine a son propre titre, **Vue fine**. Si vous n'en avez pas besoin, décochez-y **Afficher pendant l'accord**. Elle est cochée par défaut. En dessous, vous réglez **Niveau réf.** (−40 à +40 dB), **Plage** (20 à 120 dB) et **Partage spectre | cascade** (15 à 85 %). Dès que vous déplacez l'un des trois réglages, StyXmtr affiche la vue fine dans le bandscope, même sans la case cochée, et vous voyez tout de suite l'effet. Elle disparaît après 10 s sans autre changement. Le Pluto doit être connecté pour cela. La case et les trois réglages n'appartiennent à aucune disposition et se changent toujours, aussi dans un layout standard.
 
 ### 6.2 VFO A et B, RIT et XIT
 

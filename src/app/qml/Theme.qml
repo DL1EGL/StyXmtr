@@ -9,6 +9,10 @@ import QtCore
 QtObject {
     id: theme
 
+    // A slider under Settings > Darstellung > Feinansicht moved: the fine tuning
+    // view shows itself so the change can be seen (Main.qml).
+    signal fineTunePreview()
+
     // "dunkel" (dark), "hell" (light) or "system"
     property string choice: store.choice
     onChoiceChanged: store.choice = choice

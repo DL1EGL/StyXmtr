@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Feinansicht blendet sich beim Einstellen ein
+
+- **Was**: Wer unter Einstellungen > Darstellung > Feinansicht Ref.-Pegel, Umfang oder Aufteilung verschiebt, sieht die Feinansicht im Bandscope wie nach einem Abstimmschritt, auch ohne Haken bei „Beim Abstimmen einblenden“; 10 s nach der letzten Änderung verschwindet sie. Neues Signal `Theme.fineTunePreview`, Eigenschaft `FineTuneView.previewing`. Keine neuen Tokens oder Komponenten. DESIGN.md, Handbuch in sechs Sprachen.
+- **Warum**: Wunsch des Nutzers, um die Einstellungen kontrollieren zu können.
+
 ## 20.12.2026: Handbuch nennt Def#1 bis Def#3 statt Layout 1 und 2
 
 - **Was**: Handbuch in sechs Sprachen: Abschnitt 4.5 heißt „Zwei Grundformen“ (Def#1 untereinander, Def#2 und Def#3 geteilt), alle „Layout 1/2“ ersetzt. Werksangaben je Standard-Layout statt der alten Vorgaben (Anzahl der Memory-Receiver, Spaltenbelegung, „Nur ein Panel zugleich“). Berichtigt: Nur die drei Einsteller der Memory-Receiver gelten für alle Layouts, die Anzahl gehört zum Layout (auch in DESIGN.md).

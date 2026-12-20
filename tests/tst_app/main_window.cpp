@@ -2660,6 +2660,23 @@ void TstApp::mainWindowFineTuneView() {
         QCOMPARE(store->property("fineTuneRef").toDouble(), 10.0);
         QCOMPARE(trace->property("split").toDouble(), 0.3);
         QCOMPARE(trace->property("rangeDb").toDouble(), 40.0 * 160.0 / 144.0);
+        // Moving a slider shows the view on the band scope to check the change, also
+        // with the tick off, and it goes away by itself like after tuning.
+        for (QQuickItem* slider : {ref, range, split}) {
+            view->setProperty("active", false);
+            store->setProperty("fineTuneShown", false);
+            QTRY_VERIFY(!view->isVisible());
+            QVERIFY(QMetaObject::invokeMethod(slider, "moved", Q_ARG(double, slider->property("value").toDouble())));
+            QTRY_VERIFY(view->isVisible());
+            QVERIFY(view->property("previewing").toBool());
+            view->setProperty("active", false);
+            QTRY_VERIFY(!view->isVisible());
+            QVERIFY(!view->property("previewing").toBool());
+            radio.noteTuningStep(10);
+            QTest::qWait(100);
+            QVERIFY(!view->isVisible());
+            store->setProperty("fineTuneShown", true);
+        }
         QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
         QVERIFY(ref->isEnabled() && range->isEnabled() && split->isEnabled());
         QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));

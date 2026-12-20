@@ -907,7 +907,7 @@ passo de sintonia desaparece sozinha. Não importa com o que sintoniza: roda
 do rato sobre o bandscope, indicação grande de frequência, setas, um comando
 MIDI ou a consola Logitech.
 
-Em *Definições > Aparência* a vista fina tem um título próprio, **Vista fina**. Se não precisar dela, desmarque aí **Mostrar ao sintonizar**. De fábrica está marcada. Por baixo ajusta **Nível ref.** (−40 a +40 dB), **Amplitude** (20 a 120 dB) e **Divisão espetro | cascata** (15 a 85 %). A marca e os três ajustes não pertencem a nenhum layout e podem ser mudados sempre, também num layout padrão.
+Em *Definições > Aparência* a vista fina tem um título próprio, **Vista fina**. Se não precisar dela, desmarque aí **Mostrar ao sintonizar**. De fábrica está marcada. Por baixo ajusta **Nível ref.** (−40 a +40 dB), **Amplitude** (20 a 120 dB) e **Divisão espetro | cascata** (15 a 85 %). Assim que mexe num dos três ajustes, o StyXmtr mostra a vista fina no bandscope, também sem a marca, e vê logo o efeito. Passados 10 s sem outra alteração, desaparece de novo. Para isso o Pluto tem de estar ligado. A marca e os três ajustes não pertencem a nenhum layout e podem ser mudados sempre, também num layout padrão.
 
 ### 6.2 VFO A e B, RIT e XIT
 

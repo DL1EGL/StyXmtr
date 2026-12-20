@@ -58,7 +58,10 @@ Rectangle {
     z: 2
     // Can be switched off under Settings > Darstellung (requested by the author, 19 Dec 2026).
     property bool allowed: true
-    visible: allowed && active && usable && height > 20
+    // Shown by a slider under Settings > Darstellung > Feinansicht, also while
+    // switched off there, until it goes away by itself.
+    property bool previewing: false
+    visible: (allowed || previewing) && active && usable && height > 20
     color: Theme.onScope.pane
     border.color: Theme.onScope.border
     radius: 2
@@ -70,6 +73,15 @@ Rectangle {
         active = true
         hideTimer.restart()
     }
+    // A slider under Settings > Darstellung > Feinansicht moved: show the view with
+    // the new values, gone 10 s after the last change like after tuning.
+    function preview() {
+        if (!usable)
+            return
+        previewing = true
+        touch()
+    }
+    onActiveChanged: if (!active) previewing = false
     onVisibleChanged: radio.setFineView(visible ? wantedHz : 0)
     onWantedHzChanged: if (visible) radio.setFineView(wantedHz)
     onUsableChanged: if (!usable) active = false
