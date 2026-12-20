@@ -1,6 +1,6 @@
 # StyXmtr – Manuale
 
-*Versione 0.8.1b21 (beta), 20 dicembre 2026*
+*Versione 0.8.1b22 (beta), 20 dicembre 2026*
 
 ---
 
