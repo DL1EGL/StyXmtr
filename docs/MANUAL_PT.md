@@ -901,16 +901,13 @@ voltam a ser da indicação.
 Se sintonizar em passos de 100 Hz ou mais finos, o StyXmtr mostra em cima à esquerda uma vista fina, à mesma altura e do mesmo
 tamanho que os instrumentos à direita. Mostra a FI à volta do VFO, em cima como
 espectro e em baixo como cascata, metade cada. A linha vermelha é o VFO, as linhas tracejadas são as margens do
-filtro. O troço começa no VFO e abrange o filtro definido, de FIL0 a FIL3, até ao seu bordo exterior. Em USB mostra exatamente a banda de passagem acima do VFO, em LSB a de baixo, e em cima à esquerda lê-se então algo como «0 … +2,80 kHz». Se o filtro ficar dos dois lados do VFO, como em CW, AM ou FM, vai de bordo a bordo do filtro. Se escolher outro filtro, o troço adapta-se de imediato. O nível de referência e a amplitude são fixos na vista fina, em 0 dB e 60 dB. Em WFM não há vista fina. Um clique na vista fina sintoniza ali com 10 Hz de precisão, e a
+filtro. O troço começa no VFO e abrange o filtro definido, de FIL0 a FIL3, até ao seu bordo exterior. Em USB mostra exatamente a banda de passagem acima do VFO, em LSB a de baixo, e em cima à esquerda lê-se então algo como «0 … +2,80 kHz». Se o filtro ficar dos dois lados do VFO, como em CW, AM ou FM, vai de bordo a bordo do filtro. Se escolher outro filtro, o troço adapta-se de imediato. O nível de referência, a amplitude e a divisão entre espetro e cascata ajustam-se em *Definições > Aparência > Vista fina*; de fábrica 0 dB, 60 dB e metade cada. Em WFM não há vista fina. Um clique na vista fina sintoniza ali com 10 Hz de precisão, e a
 roda do rato por cima continua a sintonizar. Dez segundos depois do último
 passo de sintonia desaparece sozinha. Não importa com o que sintoniza: roda
 do rato sobre o bandscope, indicação grande de frequência, setas, um comando
 MIDI ou a consola Logitech.
 
-Se não precisar da vista fina, desmarque **Vista fina: Mostrar ao
-sintonizar** em *Definições > Aparência*. De fábrica está marcada. A
-marca não pertence a nenhum layout e pode ser mudada sempre, também no
-Layout 1 e no Layout 2.
+Em *Definições > Aparência* a vista fina tem um título próprio, **Vista fina**. Se não precisar dela, desmarque aí **Mostrar ao sintonizar**. De fábrica está marcada. Por baixo ajusta **Nível ref.** (−40 a +40 dB), **Amplitude** (20 a 120 dB) e **Divisão espetro | cascata** (15 a 85 %). A marca e os três ajustes não pertencem a nenhum layout e podem ser mudados sempre, também num layout padrão.
 
 ### 6.2 VFO A e B, RIT e XIT
 
@@ -960,7 +957,7 @@ Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequênc
 Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do recetor pretendido. O StyXmtr escreve nele a frequência, o modo, o filtro e o NR e liga-o. De cima para baixo, cada recetor mostra:
 
 - uma linha com frequência, modo, filtro e valor S.
-- enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. O nível de referência e a amplitude são fixos aqui, em 0 dB e 60 dB; os controlos do Bandscope grande não os alteram. As cores, a suavização e Levels vêm do Bandscope grande. O Bandscope tem sempre 85 píxeis de altura. Se nem todos os recetores couberem na janela, a coluna desliza com a janela.
+- enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. O nível de referência, a amplitude e a divisão ajustam-se para todos os recetores de uma vez em *Definições > Aparência > Recetores Memory*; os controlos do Bandscope grande não os alteram. As cores, a suavização e Levels vêm do Bandscope grande. O Bandscope tem sempre 85 píxeis de altura. Se nem todos os recetores couberem na janela, a coluna desliza com a janela.
 - uma fila de quatro botões. Bem à esquerda, **MR1**: um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Mantenha-o premido cerca de um segundo e o recetor fica de novo vazio. Ao lado, **VFO > MR** escreve nele o VFO. O botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor, e volta a ouvir a receção principal.
 
 Se precisar de menos recetores, escolha um número menor em **Definições > Aparência**, em **Número de recetores Memory**. A coluna mostra então apenas de MR1 até esse número. Os recetores ocultos descansam, mas mantêm a frequência e as definições, e regressam assim que aumentar o número.
@@ -1864,7 +1861,7 @@ Cada layout guarda à parte **Ecrã inteiro**, **Fila de painéis 1**, **Fila de
 vale para o layout escolhido nesse momento; se mudar de layout, estas
 definições mudam com ele.
 
-Além dos três layouts padrão, pode criar os seus. Um layout abrange tudo o que ajusta na página **Aparência**; só **Idioma**, **Tema de cores**, **Vista fina** e os três ajustes dos recetores Memory valem sempre para todos. As colunas do **User-Btn** também lhe pertencem. Os layouts padrão são fixos: enquanto um deles está ativo, as definições da página ficam cinzentas e uma linha a laranja diz porquê. Para alterar algo, escreva um nome por baixo da seleção e clique em **Guardar**. O StyXmtr cria então uma cópia do layout escolhido com esse nome e passa para ela. Funciona como os presets do equalizador. A partir daí o seu layout guarda cada alteração de imediato. Se escolher um layout na lista, as suas definições valem logo. **Guardar** com o nome de um layout próprio substitui-o, **Apagar** remove o layout próprio escolhido e volta a valer o layout padrão da sua forma, Def#1 ou Def#2. Os layouts padrão não podem ser substituídos nem apagados. No arranque seguinte vale o layout escolhido ao sair.
+Além dos três layouts padrão, pode criar os seus. Um layout abrange tudo o que ajusta na página **Aparência**; só **Idioma**, **Tema de cores** e as definições de **Vista fina** e **Recetores Memory** valem sempre para todos. As colunas do **User-Btn** também lhe pertencem. Os layouts padrão são fixos: enquanto um deles está ativo, as definições da página ficam cinzentas e uma linha a laranja diz porquê. Para alterar algo, escreva um nome por baixo da seleção e clique em **Guardar**. O StyXmtr cria então uma cópia do layout escolhido com esse nome e passa para ela. Funciona como os presets do equalizador. A partir daí o seu layout guarda cada alteração de imediato. Se escolher um layout na lista, as suas definições valem logo. **Guardar** com o nome de um layout próprio substitui-o, **Apagar** remove o layout próprio escolhido e volta a valer o layout padrão da sua forma, Def#1 ou Def#2. Os layouts padrão não podem ser substituídos nem apagados. No arranque seguinte vale o layout escolhido ao sair.
 
 Quando o ponteiro do rato está sobre o bandscope grande, o StyXmtr mostra ao
 lado a frequência para a qual um clique sintonizaria. Em **Frequência no

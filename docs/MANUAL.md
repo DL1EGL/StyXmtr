@@ -900,15 +900,13 @@ again.
 
 When you tune in steps of 100 Hz or finer, StyXmtr shows a fine view in the top left corner, level with and as large as
 the instruments on the right. It shows the IF around the VFO, the spectrum
-above and the waterfall below, half each. The red line is the VFO, the dashed lines are the filter edges. The section starts at the VFO and runs over the filter set, FIL0 to FIL3, to its far edge. In USB it shows exactly the passband above the VFO, in LSB the one below, and the top left then reads something like "0 … +2.80 kHz". If the filter lies on both sides of the VFO, as in CW, AM or FM, it runs from filter edge to filter edge. Choose another filter and the section follows at once. Reference level and range are fixed at 0 dB and 60 dB in the fine view. WFM has no fine view. A click in the fine view tunes there to within 10 Hz, and the
+above and the waterfall below, half each. The red line is the VFO, the dashed lines are the filter edges. The section starts at the VFO and runs over the filter set, FIL0 to FIL3, to its far edge. In USB it shows exactly the passband above the VFO, in LSB the one below, and the top left then reads something like "0 … +2.80 kHz". If the filter lies on both sides of the VFO, as in CW, AM or FM, it runs from filter edge to filter edge. Choose another filter and the section follows at once. You set reference level, range and the split between spectrum and waterfall under *Settings > Appearance > Fine view*; the defaults are 0 dB, 60 dB and half each. WFM has no fine view. A click in the fine view tunes there to within 10 Hz, and the
 mouse wheel over it keeps tuning. Ten seconds after the last tuning step it
 goes away by itself. It does not matter what you tune with: the mouse wheel on
 the band scope, the large frequency display, the arrow keys, a MIDI control or
 the Logitech console.
 
-If you do not need the fine view, untick **Fine view: Show while tuning**
-under *Settings > Appearance*. It is ticked by default. The tick belongs to no
-layout and can always be switched, in Layout 1 and Layout 2 too.
+Under *Settings > Appearance* the fine view has a heading of its own, **Fine view**. If you do not need it, untick **Show while tuning** there. It is ticked by default. Below it you set **Ref. level** (−40 to +40 dB), **Range** (20 to 120 dB) and **Split spectrum | waterfall** (15 to 85 %). The tick and the three controls belong to no layout and can always be changed, in a standard layout too.
 
 ### 6.2 VFO A and B, RIT and XIT
 
@@ -959,7 +957,7 @@ A memory receiver keeps a frequency in view and in your ear while the VFO is som
 To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you want. StyXmtr writes frequency, mode, filter and NR into it and switches it on. From top to bottom each receiver shows:
 
 - a line with frequency, mode, filter and S value.
-- while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice. Reference level and range are fixed here at 0 dB and 60 dB; the controls of the large band scope do not affect them. Colors, smoothing and levels come from the large band scope. The band scope is always 85 pixels high. If not all receivers fit into the window, the column scrolls with the window.
+- while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice. You set reference level, range and split for all receivers together under *Settings > Appearance > Memory receivers*; the controls of the large band scope do not affect them. Colors, smoothing and levels come from the large band scope. The band scope is always 85 pixels high. If not all receivers fit into the window, the column scrolls with the window.
 - a row of four buttons. On the far left, **MR1**: a click switches the receiver off and on again, and its data stay. Hold it for about a second and the receiver is empty again. Next to it, **VFO > MR** writes the VFO into it. The speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
 
 If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number.
@@ -1850,7 +1848,7 @@ Under **Main window** you choose a layout. StyXmtr comes with three standard lay
 applies to the layout currently selected, and when you change the layout,
 these settings change with it.
 
-Besides the three standard layouts you can make your own. A layout holds everything you set on the **Appearance** page; only **Language**, **Colour theme**, **Fine view** and the three controls of the memory receivers always apply to all. The columns of **User-Btn** belong to it as well. The standard layouts are fixed: while one of them is in use, the settings of the page are grey, and a line in orange says why. To change something, type a name below the selection and click **Save**. StyXmtr then makes a copy of the layout currently selected under that name and switches to it. This works as with the presets of the equalizer. From then on your layout keeps every change at once. Pick a layout in the list and its settings apply right away. **Save** with the name of an own layout overwrites it, **Delete** removes the selected own layout, after which the standard layout of its form applies again, Def#1 or Def#2. The standard layouts can be neither overwritten nor deleted. At the next start the layout selected at exit applies.
+Besides the three standard layouts you can make your own. A layout holds everything you set on the **Appearance** page; only **Language**, **Colour theme** and the settings under **Fine view** and **Memory receivers** always apply to all. The columns of **User-Btn** belong to it as well. The standard layouts are fixed: while one of them is in use, the settings of the page are grey, and a line in orange says why. To change something, type a name below the selection and click **Save**. StyXmtr then makes a copy of the layout currently selected under that name and switches to it. This works as with the presets of the equalizer. From then on your layout keeps every change at once. Pick a layout in the list and its settings apply right away. **Save** with the name of an own layout overwrites it, **Delete** removes the selected own layout, after which the standard layout of its form applies again, Def#1 or Def#2. The standard layouts can be neither overwritten nor deleted. At the next start the layout selected at exit applies.
 
 When the mouse pointer is over the large band scope, StyXmtr shows the
 frequency a click would tune to beside it. **Frequency at the mouse pointer**

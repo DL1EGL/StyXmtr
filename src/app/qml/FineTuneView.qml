@@ -12,7 +12,7 @@ Rectangle {
     id: root
     objectName: "fineTuneView"
     required property var radio
-    // As high as the instruments box; spectrum and waterfall half and half, whatever the band scope's split.
+    // As high as the instruments box; the split between spectrum and waterfall from Settings > Darstellung > Feinansicht.
     property real boxHeight: 0
     // How long it stays after the last tuning step.
     property int hideMs: 10000
@@ -82,10 +82,11 @@ Rectangle {
         onTriggered: tuneArea.containsMouse ? restart() : (root.active = false)
     }
 
-    // Fixed ref. level 0 and range 60 dB, the defaults of the detail view, whatever
-    // the detail view is set to (requested by the author, 18 Dec 2026).
-    readonly property real scopeRef: 0
-    readonly property real scopeRange: 60
+    // Ref. level, range and split from Settings > Darstellung > Feinansicht
+    // (requested by the author, 20 Dec 2026; before fixed 0 dB, 60 dB and half and
+    // half), whatever the detail view is set to.
+    readonly property real scopeRef: Theme.store.fineTuneRef
+    readonly property real scopeRange: Theme.store.fineTuneRange
 
     Trace {
         id: trace
@@ -104,7 +105,7 @@ Rectangle {
         smoothKey: root.detail.if_center_hz || 0
         frame: root.detail.if_seq ?? -1
         view: "all"
-        split: 0.5
+        split: Theme.store.fineTuneSplit
         // VFO line red, the filter dashed red with a light area, as in the detail view.
         marker: 0.5
         markerColor: "#ff503c"

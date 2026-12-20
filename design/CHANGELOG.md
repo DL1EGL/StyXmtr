@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Feinansicht mit Überschrift, Ref.-Pegel, Umfang und Aufteilung
+
+- **Was**: Unter Einstellungen > Darstellung steht über „Hauptfenster“ eine eigene Überschrift „Feinansicht“ (fett wie „Bandscope“), darunter der Haken „Beim Abstimmen einblenden“ und drei Schieber: „Ref.-Pegel“ (−40 … +40 dB), „Umfang“ (20 … 120 dB) und „Aufteilung Spektrum | Wasserfall“ (15 … 85 %), Vorgaben 0 dB, 60 dB, 50 | 50 %. Keinem Layout zugeordnet, nie gesperrt. Keine neuen Tokens; vorhandene Komponente CtlSlider. DESIGN.md, Handbuch in sechs Sprachen (dabei auch den veralteten Satz „fest auf 0 dB und 60 dB“ bei den Memory-Receivern berichtigt).
+- **Warum**: Wunsch des Nutzers, wie bei den Memory-Receivern.
+
 ## 20.12.2026: Feste Bildrate des großen Bandscope
 
 - **Was**: Das Rig schickt bei jeder Abtastrate gleich viele Durchläufe pro Sekunde (rund 11,7); bei höherer Rate mittelt jeder Durchlauf mehr FFTs. Wasserfall und Farbnachführung laufen damit bei jeder Rate gleich schnell. Keine Änderung an Tokens oder Komponenten. DESIGN.md (Smoothing), Handbuch in sechs Sprachen.

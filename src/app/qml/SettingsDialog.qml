@@ -636,15 +636,47 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
-                    // The fine tuning view while tuning with 100 Hz or less (requested by
-                    // the author, 19 Dec 2026; on by default). Not part of a layout,
-                    // so never locked, like language and colour design.
-                    Label { text: qsTr("Feinansicht"); color: Theme.dim }
+                    // The fine tuning view under a heading of its own (requested by the
+                    // author, 20 Dec 2026): shown while tuning with 100 Hz or less (19 Dec
+                    // 2026, on by default), below it ref. level, range and split. Not
+                    // part of a layout, so never locked, like language and colour design.
+                    Label { text: qsTr("Feinansicht"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "fineTuneHeading" }
                     CheckBox {
                         objectName: "fineTuneShownBox"
                         text: qsTr("Beim Abstimmen einblenden")
                         checked: Theme.store.fineTuneShown
                         onToggled: Theme.store.fineTuneShown = checked
+                    }
+                    // Ranges and steps as in the detail view.
+                    Label { text: qsTr("Ref.-Pegel"); color: Theme.dim }
+                    CtlSlider {
+                        objectName: "fineTuneRefSlider"
+                        label: ""
+                        sliderWidth: 200 // as wide as the combo boxes of the page
+                        from: -40; to: 40; stepSize: 1; signed: true; unit: " dB"
+                        value: Theme.store.fineTuneRef
+                        onMoved: v => Theme.store.fineTuneRef = v
+                    }
+                    Label { text: qsTr("Umfang"); color: Theme.dim }
+                    CtlSlider {
+                        objectName: "fineTuneRangeSlider"
+                        label: ""
+                        sliderWidth: 200
+                        from: 20; to: 120; stepSize: 5; unit: " dB"
+                        value: Theme.store.fineTuneRange
+                        onMoved: v => Theme.store.fineTuneRange = v
+                    }
+                    Label { text: qsTr("Aufteilung Spektrum | Wasserfall"); color: Theme.dim }
+                    // In percent of the height, 15 to 85 as the divider of the detail view.
+                    CtlSlider {
+                        objectName: "fineTuneSplitSlider"
+                        label: ""
+                        sliderWidth: 200
+                        from: 15; to: 85; stepSize: 1
+                        value: Math.round(Theme.store.fineTuneSplit * 100)
+                        valueWidth: 80 // "50 | 50 %"
+                        valueText: v => Math.round(v) + " | " + (100 - Math.round(v)) + " %"
+                        onMoved: v => Theme.store.fineTuneSplit = v / 100
                     }
                     Label { text: qsTr("Hauptfenster"); color: Theme.text; font.bold: true; topPadding: 8; objectName: "mainWindowHeading" }
                     // The layouts (requested by the author, 18 Dec 2026): the base forms

@@ -2634,6 +2634,38 @@ void TstApp::mainWindowFineTuneView() {
         store->setProperty("fineTuneShown", true);
         radio.noteTuningStep(10);
         QTRY_VERIFY(view->isVisible());
+        // Under a heading of its own, below the tick ref. level, range and split
+        // (requested by the author, 20 Dec 2026), never locked.
+        const auto yOf = [&](const char* name) {
+            QQuickItem* it = findItem(dialog->contentItem(), QString::fromLatin1(name));
+            return it ? it->mapToScene(QPointF(0, 0)).y() : -1.0;
+        };
+        QVERIFY(yOf("bandscopeHeading") < yOf("fineTuneHeading"));
+        QVERIFY(yOf("fineTuneHeading") < yOf("fineTuneShownBox"));
+        QVERIFY(yOf("fineTuneShownBox") < yOf("fineTuneRefSlider"));
+        QVERIFY(yOf("fineTuneRefSlider") < yOf("fineTuneRangeSlider"));
+        QVERIFY(yOf("fineTuneRangeSlider") < yOf("fineTuneSplitSlider"));
+        QVERIFY(yOf("fineTuneSplitSlider") < yOf("mainWindowHeading"));
+        QCOMPARE(store->property("fineTuneRef").toDouble(), 0.0);
+        QCOMPARE(store->property("fineTuneRange").toDouble(), 60.0);
+        QCOMPARE(store->property("fineTuneSplit").toDouble(), 0.5);
+        QQuickItem* ref = findItem(dialog->contentItem(), QStringLiteral("fineTuneRefSlider"));
+        QQuickItem* range = findItem(dialog->contentItem(), QStringLiteral("fineTuneRangeSlider"));
+        QQuickItem* split = findItem(dialog->contentItem(), QStringLiteral("fineTuneSplitSlider"));
+        QVERIFY(ref && range && split);
+        QCOMPARE(split->property("value").toDouble(), 50.0);
+        QVERIFY(QMetaObject::invokeMethod(ref, "moved", Q_ARG(double, 10.0)));
+        QVERIFY(QMetaObject::invokeMethod(range, "moved", Q_ARG(double, 40.0)));
+        QVERIFY(QMetaObject::invokeMethod(split, "moved", Q_ARG(double, 30.0)));
+        QCOMPARE(store->property("fineTuneRef").toDouble(), 10.0);
+        QCOMPARE(trace->property("split").toDouble(), 0.3);
+        QCOMPARE(trace->property("rangeDb").toDouble(), 40.0 * 160.0 / 144.0);
+        QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
+        QVERIFY(ref->isEnabled() && range->isEnabled() && split->isEnabled());
+        QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));
+        store->setProperty("fineTuneRef", 0.0);
+        store->setProperty("fineTuneRange", 60.0);
+        store->setProperty("fineTuneSplit", 0.5);
     }
     QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().contains(QStringLiteral("if_span_hz")), 5000);
     QQuickItem* box = findItem(window->contentItem(), QStringLiteral("scopeInstrumentsBox"));
@@ -2643,9 +2675,9 @@ void TstApp::mainWindowFineTuneView() {
     QCOMPARE(qRound(view->width()), qRound(box->width()));
     QCOMPARE(qRound(view->y()), qRound(box->y()));
     QCOMPARE(qRound(view->height()), qRound(box->height()));
-    // Spectrum and waterfall half and half, whatever the band scope's split.
+    // Spectrum and waterfall half and half by default, whatever the band scope's split.
     QCOMPARE(trace->property("split").toDouble(), 0.5);
-    // Fixed ref. level 0 and range 60 dB, not those of the detail view (range in
+    // Ref. level 0 and range 60 dB by default, not those of the detail view (range in
     // 144 of 160 levels, the noise floor at level 16).
     QCOMPARE(trace->property("rangeDb").toDouble(), 60.0 * 160.0 / 144.0);
     {

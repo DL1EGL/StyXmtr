@@ -45,6 +45,11 @@ QtObject {
         // Memory-Receiver, requested by the author, 20 Dec 2026): ref. level, range and
         // the spectrum's share above the waterfall, the defaults of the detail view.
         // Like the fine tuning view not part of a layout.
+        // The same for the fine tuning view (requested by the author, 20 Dec 2026);
+        // spectrum and waterfall half and half by default.
+        property real fineTuneRef: 0
+        property real fineTuneRange: 60
+        property real fineTuneSplit: 0.5
         property real memoryRxRef: 0
         property real memoryRxRange: 60
         property real memoryRxSplit: 0.38
