@@ -386,6 +386,109 @@ ApplicationWindow {
         }
     }
 
+    // A standard layout is fixed. A click on one of the controls it locks (pages
+    // Darstellung and User-Btn) opens this note, built like the confirmation on
+    // closing; "Kopie anlegen" leads to the name field under "Layout" (requested
+    // by the author).
+    function lockedAt(root, x, y) {
+        let item = root
+        let p = Qt.point(x, y)
+        for (;;) {
+            const child = item.childAt(p.x, p.y)
+            if (!child)
+                break
+            p = item.mapToItem(child, p.x, p.y)
+            item = child
+        }
+        // The outermost disabled item is the control itself; "Speichern" is only
+        // disabled for want of a name.
+        let control = null
+        for (let it = item; it && it !== root; it = it.parent) {
+            if (!it.enabled)
+                control = it
+        }
+        return control !== null && control.objectName !== "layoutSave"
+    }
+    function startLayoutCopy() {
+        layoutLockNote.close()
+        tabs.currentIndex = 0
+        Qt.callLater(() => {
+            const flick = appearancePage.contentItem
+            const y = layoutNameField.mapToItem(flick.contentItem, 0, 0).y
+            flick.contentY = Math.max(0, Math.min(y - 60, flick.contentHeight - flick.height))
+            layoutNameField.forceActiveFocus()
+        })
+    }
+    // In the pages Darstellung and User-Btn: a tap that no enabled control takes
+    // reaches this handler; on a locked control it opens the note.
+    component LayoutLockTap: TapHandler {
+        enabled: Theme.layoutLocked
+        onTapped: point => {
+            if (dialog.lockedAt(target, point.position.x, point.position.y))
+                layoutLockNote.open()
+        }
+    }
+    Popup {
+        id: layoutLockNote
+        objectName: "layoutLockNote"
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: 520
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+        padding: 0
+        background: Rectangle { color: Theme.popup; border.color: Theme.highlight; border.width: 2; radius: 6 }
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.margins: 2 // inside the frame
+                Layout.bottomMargin: 0
+                implicitHeight: 28
+                color: Theme.shadow
+                topLeftRadius: 4
+                topRightRadius: 4
+                Label {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Theme.text
+                    font.bold: true
+                    text: qsTr("Standard-Layout")
+                }
+            }
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.margins: 12
+                spacing: 10
+                Label {
+                    objectName: "layoutLockText"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: Theme.text
+                    text: qsTr("„%1“ ist ein Standard-Layout und lässt sich nicht ändern. Legen Sie zuerst eine eigene Kopie an: unter „Layout“ einen Namen eintippen und „Speichern“ klicken. Die Kopie können Sie dann nach Belieben anpassen.").arg(Theme.currentLayoutName)
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Item { Layout.fillWidth: true }
+                    Button {
+                        objectName: "layoutLockCopy"
+                        text: qsTr("Kopie anlegen")
+                        highlighted: true
+                        onClicked: dialog.startLayoutCopy()
+                    }
+                    Button {
+                        objectName: "layoutLockCancel"
+                        text: qsTr("Abbrechen")
+                        onClicked: layoutLockNote.close()
+                    }
+                }
+            }
+        }
+    }
+
     // Every page scrolls, with the same bar as the main window: twice as wide
     // as the style's default, at the window edge, its space always kept free,
     // visible as soon as the page does not fit.
@@ -536,6 +639,8 @@ ApplicationWindow {
                 id: appearancePage
                 objectName: "appearancePage"
                 ColumnLayout {
+                    id: appearanceColumn
+                    LayoutLockTap {}
                     width: appearancePage.availableWidth
                     spacing: 8
                     // Sprache first, then Farbdesign (requested by the author, 12 Dec 2026).
@@ -3466,6 +3571,8 @@ ApplicationWindow {
                 id: userPage
                 objectName: "userPage"
                 ColumnLayout {
+                    id: userColumn
+                    LayoutLockTap {}
                     width: userPage.availableWidth
                     spacing: 8
                     Label { text: qsTr("Bereich User-Btn"); color: Theme.text; font.bold: true }

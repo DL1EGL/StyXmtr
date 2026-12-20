@@ -991,6 +991,47 @@ void TstApp::mainWindowNamedLayouts() {
     QCOMPARE(theme->property("currentLayoutName").toString(), def1);
     QCOMPARE(theme->property("layout").toInt(), 1);
     QCOMPARE(store->property("pointerStep").toInt(), 1);
+    // A click on a locked control opens a note that a copy is needed first; its
+    // button leads to the name field. On the page User-Btn as well.
+    {
+        QObject* note = dialog->findChild<QObject*>(QStringLiteral("layoutLockNote"));
+        QQuickItem* tabs = item("settingsTabs");
+        QVERIFY(note && tabs);
+        QMetaObject::invokeMethod(dialog, "open");
+        QTRY_VERIFY(dialog->isVisible());
+        const auto clickOn = [&](QQuickItem* target) {
+            QVERIFY(target != nullptr);
+            QTRY_VERIFY(target->isVisible());
+            QTest::mouseClick(dialog, Qt::LeftButton, {},
+                              target->mapToScene(QPointF(target->width() / 2, target->height() / 2)).toPoint());
+        };
+        tabs->setProperty("currentIndex", 0);
+        QTRY_VERIFY_WITH_TIMEOUT(item("appearancePage")->height() > 100, 5000);
+        clickOn(item("spotRowsBox"));
+        QTRY_VERIFY(note->property("visible").toBool());
+        QVERIFY(item("layoutLockText")->property("text").toString().contains(def1));
+        QCOMPARE(store->property("spotRows").toInt(), baseSpotRows);
+        clickOn(item("layoutLockCancel"));
+        QTRY_VERIFY(!note->property("visible").toBool());
+        tabs->setProperty("currentIndex", 12);
+        clickOn(item("userColumnBox_1"));
+        QTRY_VERIFY(note->property("visible").toBool());
+        clickOn(item("layoutLockCopy"));
+        QTRY_VERIFY(!note->property("visible").toBool());
+        QCOMPARE(tabs->property("currentIndex").toInt(), 0);
+        QTRY_VERIFY(field->hasActiveFocus());
+        // "Speichern" without a name is not a locked control.
+        tabs->setProperty("currentIndex", 0);
+        clickOn(save);
+        QTest::qWait(100);
+        QVERIFY(!note->property("visible").toBool());
+        // Back to the top of the page, where later tests expect it.
+        auto* flick = item("appearancePage")->property("contentItem").value<QObject*>();
+        QVERIFY(flick && flick->property("contentY").toDouble() > 0);
+        flick->setProperty("contentY", 0.0);
+        QMetaObject::invokeMethod(dialog, "close");
+        QTRY_VERIFY(!dialog->isVisible());
+    }
     // A copy under a new name: in effect at once, the page unlocked.
     field->setProperty("text", QStringLiteral("Contest"));
     QVERIFY(save->isEnabled());

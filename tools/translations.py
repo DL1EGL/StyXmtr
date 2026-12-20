@@ -41,6 +41,14 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Def#1 : tout empilé. Def#2 et Def#3 : un affichage en haut, les zones en dessous avec leur propre défilement. Les trois layouts standard sont figés. Enregistrez sous un nouveau nom, puis tout se modifie sur cette page ; une disposition propre garde chaque modification aussitôt. Au démarrage, la disposition active à la fermeture s’applique.',
         'Def#1: tutto in colonna. Def#2 e Def#3: una visualizzazione in alto, sotto le aree con scorrimento proprio. I tre layout standard sono fissi. Salvi con un nuovo nome, poi tutto su questa pagina si può cambiare; un layout proprio conserva subito ogni modifica. All’avvio vale il layout attivo all’uscita.',
         'Def#1: tudo empilhado. Def#2 e Def#3: um ecrã em cima, por baixo as áreas com deslocamento próprio. Os três layouts padrão são fixos. Guarde com um nome novo e tudo nesta página passa a poder ser alterado; um layout próprio guarda cada alteração de imediato. No arranque vale o layout ativo ao sair.'),
+    'Standard-Layout': ('Standard layout', 'Layout estándar', 'Layout standard', 'Layout standard', 'Layout padrão'),
+    'Kopie anlegen': ('Make a copy', 'Crear copia', 'Créer une copie', 'Crea copia', 'Criar cópia'),
+    '„%1“ ist ein Standard-Layout und lässt sich nicht ändern. Legen Sie zuerst eine eigene Kopie an: unter „Layout“ einen Namen eintippen und „Speichern“ klicken. Die Kopie können Sie dann nach Belieben anpassen.': (
+        '“%1” is a standard layout and cannot be changed. First make a copy of your own: type a name under “Layout” and click “Save”. You can then adjust the copy as you like.',
+        '«%1» es un layout estándar y no se puede cambiar. Cree primero una copia propia: escriba un nombre en «Diseño» y pulse «Guardar». Después puede ajustar la copia a su gusto.',
+        '« %1 » est un layout standard et ne se modifie pas. Créez d’abord votre propre copie : tapez un nom sous « Disposition » et cliquez sur « Enregistrer ». Vous pourrez ensuite adapter la copie à votre guise.',
+        '«%1» è un layout standard e non si può cambiare. Crei prima una copia propria: scriva un nome sotto «Layout» e clicchi «Salva». Poi potrà adattare la copia come preferisce.',
+        '«%1» é um layout padrão e não pode ser alterado. Crie primeiro uma cópia sua: escreva um nome em «Disposição» e clique em «Guardar». Depois pode ajustar a cópia à vontade.'),
     'Standard-Layout, nicht änderbar. Zum Ändern unter neuem Namen speichern.': (
         'Standard layout, cannot be changed. To change it, save it under a new name.',
         'Layout estándar, no se puede cambiar. Para cambiarlo, guárdelo con un nombre nuevo.',

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 20.12.2026: Hinweis beim Klick auf ein gesperrtes Element im Standard-Layout
+
+- **Was**: Gilt eines der Standard-Layouts Def#1 bis Def#3, öffnet ein Klick auf eine gesperrte Einstellung der Seiten „Darstellung“ und „User-Btn“ einen Hinweis im Stil der Rückfrage beim Schließen (K21): das Layout sei fest, zuerst eine eigene Kopie anlegen, die sich dann frei anpassen lässt. Knöpfe „Kopie anlegen“ (springt zum Namensfeld unter „Layout“) und „Abbrechen“. Keine neuen Tokens; Aufbau und Farben wie K21. DESIGN.md, Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers; die graue Seite und die orange Zeile allein erklärten nicht, wie man trotzdem etwas ändert.
+
 ## 20.12.2026: Feinansicht blendet sich beim Einstellen ein
 
 - **Was**: Wer unter Einstellungen > Darstellung > Feinansicht Ref.-Pegel, Umfang oder Aufteilung verschiebt, sieht die Feinansicht im Bandscope wie nach einem Abstimmschritt, auch ohne Haken bei „Beim Abstimmen einblenden“; 10 s nach der letzten Änderung verschwindet sie. Neues Signal `Theme.fineTunePreview`, Eigenschaft `FineTuneView.previewing`. Keine neuen Tokens oder Komponenten. DESIGN.md, Handbuch in sechs Sprachen.
