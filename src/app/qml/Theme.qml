@@ -47,9 +47,10 @@ QtObject {
         property bool fineTuneShown: true
         // Status line below the large frequency display (Settings > Darstellung,
         // requested by the author, 21 Dec 2026): "off", "list" or "tiles".
-        // Not part of a layout, so the fixed standard layouts can show it too. Off by
-        // default: in two rows it takes about 40 px, and in layout 2 the lower area
-        // then no longer fits a 1000 px window.
+        // Part of the layout (requested by the author, 21 Dec 2026), the same for
+        // both base forms; off in the three standard layouts. Off by default: in two
+        // rows it takes about 40 px, and in layout 2 the lower area then no longer
+        // fits a 1000 px window.
         property string statusLine: "off"
         // The small band scopes of all memory receivers (Settings > Darstellung >
         // Memory-Receiver, requested by the author, 20 Dec 2026): ref. level, range and
@@ -160,7 +161,7 @@ QtObject {
     // the store and none in a saved layout.
     readonly property var layoutKeysCommon: ["spotRows", "scopeHeight", "pointerStep",
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
-        "memoryReceivers"]
+        "memoryReceivers", "statusLine"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
         "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "userFixedWidth", "hiddenModes", "clockShown"]
     // The standard layouts (requested by the author, 19 Dec 2026): the author's
@@ -171,21 +172,21 @@ QtObject {
     readonly property var standardLayouts: [
         { name: "Layout StyXmtr Def#1", values: { layout: 1, spotRows: 2, scopeHeight: 420, pointerStep: 1,
             instrumentNames: false, instrumentSwitch: false, meterStyle: "fine", meterInertia: "strong",
-            memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: false, panelRow2Exclusive: false,
+            memoryReceivers: 2, statusLine: "off", fullScreen: false, panelRow1Exclusive: false, panelRow2Exclusive: false,
             sidebarOrder: "", sidebarLeft: "callsign,memoryRx,panelRow1,panelRow2,,,",
             sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
             userColumns: "receive,transmit,audio,,", userColumnCount: 3, userFixedWidth: false,
             hiddenModes: "LSB,LSB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } },
         { name: "Layout StyXmtr Def#2", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 1,
             instrumentNames: true, instrumentSwitch: true, meterStyle: "fine", meterInertia: "off",
-            memoryReceivers: 4, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
+            memoryReceivers: 4, statusLine: "off", fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
             sidebarOrder: "", sidebarLeft: "clockLocal,memoryRx,,,,,",
             sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
             userColumns: "", userColumnCount: 3, userFixedWidth: false,
             hiddenModes: "LSB,LSB-D,USB-D,CW-R,WFM,FM,AM,CW-R-D,CW-D", clockShown: false } },
         { name: "Layout StyXmtr Def#3", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 100,
             instrumentNames: true, instrumentSwitch: false, meterStyle: "continuous", meterInertia: "strong",
-            memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
+            memoryReceivers: 2, statusLine: "off", fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
             sidebarOrder: "", sidebarLeft: "callsign,instrumentsRx,bandMode,receive,memoryRx,,",
             sidebarRight: "clockUtc,instrumentsTx,vfo,audio,transmit,,",
             userColumns: "", userColumnCount: 3, userFixedWidth: false,

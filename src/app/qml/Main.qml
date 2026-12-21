@@ -1247,10 +1247,16 @@ ApplicationWindow {
         for (let i = 0; i < memoryStore.count; ++i)
             memories.push({ key: "m" + (i + 1), text: "M" + (i + 1), state: on(!!window.memorySlots[i]),
                             tip: window.memorySlots[i] ? qsTr("Speicher belegt") : qsTr("Speicher frei") })
-        for (let i = 0; i < receivers.length; ++i)
-            memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: on(!!receivers[i] && !!receivers[i].on),
-                            tip: receivers[i] ? (receivers[i].on ? qsTr("Memory-Receiver an") : qsTr("Memory-Receiver aus"))
-                                              : qsTr("Memory-Receiver frei") })
+        // A memory receiver counts as on only while switched on, filled or not does
+        // not matter; holding its audio („Ton dieses Empfängers halten“) shows it in
+        // `good` (requested by the author, 21 Dec 2026).
+        for (let i = 0; i < receivers.length; ++i) {
+            const running = !!receivers[i] && !!receivers[i].on
+            const held = running && memoryRxColumn.held === i
+            memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: held ? "good" : on(running),
+                            tip: held ? qsTr("Memory-Receiver an, Ton gehalten")
+                                      : running ? qsTr("Memory-Receiver an") : qsTr("Memory-Receiver aus") })
+        }
         return [
             [
                 { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band") },

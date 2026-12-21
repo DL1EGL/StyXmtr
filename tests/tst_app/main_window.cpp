@@ -6580,6 +6580,32 @@ void TstApp::mainWindowStatusLine() {
     transmit->setProperty("micMuted", false);
     radio.setVfo(QStringLiteral("rit"), false);
     radio.setVfo(QStringLiteral("rit_offset"), 0);
+    // Memory receivers: on only while switched on (filled does not count), green
+    // while holding the audio (requested by the author, 21 Dec 2026).
+    {
+        store->setProperty("statusLine", QStringLiteral("list"));
+        auto* column = findIn<QObject>(window, QStringLiteral("memoryRxColumn"));
+        QVERIFY(column != nullptr);
+        QObject* rxStore = nullptr;
+        for (QObject* child : column->children()) {
+            if (child->property("category").toString() == QStringLiteral("ui/memoryRx")) {
+                rxStore = child;
+            }
+        }
+        QVERIFY(rxStore != nullptr);
+        const QString saved = rxStore->property("receivers").toString();
+        const double hz = radio.frequencyHz();
+        const QString filledOff = QStringLiteral("[{\"hz\":%1,\"mode\":\"USB\",\"on\":false}]").arg(hz, 0, 'f', 0);
+        rxStore->setProperty("receivers", filledOff);
+        QTRY_COMPARE(colour("mr1"), dim); // filled, but off
+        rxStore->setProperty("receivers", QString(filledOff).replace(QStringLiteral("false"), QStringLiteral("true")));
+        QTRY_COMPARE(colour("mr1"), normal);
+        column->setProperty("held", 0);
+        QTRY_COMPARE(colour("mr1"), theme->property("good").value<QColor>());
+        column->setProperty("held", -1);
+        QTRY_COMPARE(colour("mr1"), normal);
+        rxStore->setProperty("receivers", saved);
+    }
     // Off: hidden. The choice in the settings writes the same key.
     store->setProperty("statusLine", QStringLiteral("off"));
     QTRY_VERIFY(!strip->isVisible());

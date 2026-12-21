@@ -742,11 +742,12 @@ ApplicationWindow {
                         onActivated: Theme.store.pointerStep = currentValue
                     }
                     // Status line below the large frequency display (requested by the
-                    // author, 21 Dec 2026): off, as a list or as tiles. Not part of a
-                    // layout, so never locked.
+                    // author, 21 Dec 2026): off, as a list or as tiles. Part of the
+                    // layout, locked in the standard layouts like the boxes above.
                     Label { text: qsTr("Statuszeile"); color: Theme.dim }
                     ComboBox {
                         objectName: "statusLineBox"
+                        enabled: !Theme.layoutLocked
                         implicitWidth: 200
                         textRole: "text"
                         valueRole: "value"

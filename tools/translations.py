@@ -1573,7 +1573,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Speicher frei": ("Memory empty", "Memoria libre", "Mémoire libre", "Memoria libera", "Memória livre"),
     "Memory-Receiver an": ("Memory receiver on", "Receptor Memory activado", "Récepteur Memory activé", "Ricevitore Memory acceso", "Recetor Memory ligado"),
     "Memory-Receiver aus": ("Memory receiver off", "Receptor Memory desactivado", "Récepteur Memory désactivé", "Ricevitore Memory spento", "Recetor Memory desligado"),
-    "Memory-Receiver frei": ("Memory receiver empty", "Receptor Memory libre", "Récepteur Memory libre", "Ricevitore Memory libero", "Recetor Memory livre"),
+    "Memory-Receiver an, Ton gehalten": ("Memory receiver on, audio held", "Receptor Memory activado, audio retenido", "Récepteur Memory activé, son maintenu", "Ricevitore Memory acceso, audio trattenuto", "Recetor Memory ligado, áudio retido"),
     "Rauschminderung": ("Noise reduction", "Reducción de ruido", "Réduction de bruit", "Riduzione del rumore", "Redução de ruído"),
     "Empfangston stumm": ("Receive audio muted", "Audio de recepción silenciado", "Son de réception coupé", "Audio di ricezione muto", "Áudio de receção silenciado"),
     "Aufnahme": ("Recording", "Grabación", "Enregistrement", "Registrazione", "Gravação"),
