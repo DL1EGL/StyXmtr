@@ -339,7 +339,7 @@ stehen darüber noch *ANT RX1/RX2* über Band und *ANT TX1/TX2* über Mode
 folgt ein Feld für
 die Frequenz mit der Einheit daneben (Hz, kHz oder MHz): Tippen Sie die
 Frequenz ein und drücken Sie die Eingabetaste. Die Tausender dürfen Sie wie in
-der großen Anzeige mit Punkten trennen, etwa `10.489.750` in kHz. Hängen Sie
+der großen Anzeige mit Leerzeichen trennen, etwa `10 489 750` in kHz, oder mit Punkten. Hängen Sie
 eine Einheit an (`145,5 MHz`, `145500k`), gilt sie statt der Auswahl. Punkt und Komma brauchen Sie nicht: Ergibt die gewählte Einheit keine
 Frequenz, die StyXmtr empfängt, nimmt das Feld die passende. `144` wird 144 MHz,
 `144300` wird 144,300 MHz, `10489750` wird 10489,750 MHz. Danach kommen die VFO-Tasten mit
@@ -909,8 +909,8 @@ Sprache steht dann ohne Übersetzung da, und die Statuszeile nennt den Grund.
 Die große Anzeige zeigt die Empfangsfrequenz. Davor steht, welcher VFO gerade aktiv ist, **VFO A** oder **VFO B**. Ist Split an, steht dahinter **RX**: Der angezeigte VFO empfängt, der andere sendet. Sobald Sie im Split senden, wechselt die Anzeige auf den sendenden VFO und zeigt seine Frequenz mit **TX**. Solange lässt sie sich nicht verstellen. Mit dem Mausrad über einer
 Ziffer stimmen Sie genau diese Stelle. Ein Klick auf eine Ziffer macht ihre
 Stelle zum Abstimmschritt für das Mausrad am Wasserfall. Sie ist dann
-unterstrichen. Darunter steht, auf welcher Frequenz Sie senden, auf QO-100
-zusätzlich der Uplink.
+unterstrichen. Die Anzeige rechnet in kHz und schreibt die Einheit dahinter. Die drei Stellen nach dem Komma sind die Hertz, die Dreiergruppen davor trennt ein Leerzeichen: `10 489 750,000 kHz`. Darunter steht in MHz, auf welcher Frequenz Sie senden, auf QO-100
+zusätzlich der Uplink. Auch die Fußzeile zeigt die Frequenz in MHz, mit sechs Nachkommastellen.
 
 Ein Klick in die obere Hälfte einer Ziffer stimmt um diese Stelle nach oben,
 ein Klick in die untere Hälfte nach unten. Die Stelle wird dabei zum
@@ -1923,8 +1923,8 @@ geändert, fragt StyXmtr beim Schließen ebenso nach: *Übernehmen* behält die
 
 Unter **Darstellung** wählen Sie oben die Sprache, die sofort wechselt, und
 darunter das Farbdesign (dunkel, hell oder wie das System). Nach der Sprache richten sich auch alle
-Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Nur
-die große Frequenzanzeige, Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
+Zahlen, etwa ob ein Komma oder ein Punkt vor den Nachkommastellen steht. Frequenzen in der großen Anzeige, unter dem Bandscope und in der Fußzeile
+trennen die Tausender immer mit einem Leerzeichen. Dateinamen und Protokolle bleiben, wie sie sind. Unter der Überschrift **Bandscope** stellen Sie die **Zeilen für DX-Spots** über dem Wasserfall und die **Höhe des Bandscope** ein.
 Unter **Hauptfenster** wählen Sie ein Layout. StyXmtr bringt drei Standard-Layouts mit: In **Layout StyXmtr Def#1** stehen alle Bereiche untereinander. **Layout StyXmtr Def#2** und **Layout StyXmtr Def#3** zeigen oben unter dem Wasserfall eine Anzeige und darunter die Bedienung, mehr dazu in Abschnitt 4.5. Eine neue Installation startet mit Def#2.
 **Vollbild**, **Panel-Reihe 1**, **Panel-Reihe 2**, die beiden Reihenfolgen und **Betriebsarten im Menü Mode** merkt sich jedes Layout für sich.
 Was Sie dort einstellen, gilt für das gerade gewählte Layout. Wechseln Sie das

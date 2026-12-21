@@ -2677,9 +2677,10 @@ ApplicationWindow {
                             font.pixelSize: 12
                             // On a direct band the transmit frequency is the displayed one.
                             readonly property bool direct: !!(window.radio.band || {}).direct
+                            // In MHz with all six decimals (requested by the author, 21 Dec 2026).
                             text: window.radio.txFrequencyHz > 0
-                                  ? "Downlink " + window.khz(window.radio.txFrequencyHz) + " kHz"
-                                    + (direct ? "" : ", Uplink " + window.khz(window.radio.txFrequencyHz - 8089500000) + " kHz")
+                                  ? "Downlink " + Theme.freq(window.radio.txFrequencyHz / 1e6, 6) + " MHz"
+                                    + (direct ? "" : ", Uplink " + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6, 6) + " MHz")
                                     + (window.radio.transmit.allowed ? "" : "  ·  " + qsTr("Senden gesperrt"))
                                   : " "
                         }
@@ -3271,7 +3272,8 @@ ApplicationWindow {
                             visible: window.radio.connected
                             color: Theme.text
                             font.pixelSize: 12
-                            text: Theme.num((window.radio.frequencyHz / 1000), 3) + " kHz  " + window.radio.mode
+                            // In MHz with all six decimals (requested by the author, 21 Dec 2026).
+                            text: Theme.freq(window.radio.frequencyHz / 1e6, 6) + " MHz  " + window.radio.mode
                         }
                         Label {
                             objectName: "onAir"

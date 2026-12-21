@@ -413,7 +413,7 @@ x=0  8   16                                     969  977 994                   1
 │    │ Band plan strip 14 at the bottom            │       │ halfGap                   │    │  │
 │    ├─────────────────────────────────────────────┤       │ Band: | Mode: (6 / 6)     │    │  │
 │    │ Band start │ Downlink/Uplink 12 px │ Band end│       │ Filter: | NR:             │    │  │
-│    │        10.489.800.000  (40 px)              │       │ Auto notch | AGC          │    │  │
+│    │        10 489 800,000 kHz  (40 px)          │       │ Auto notch | AGC          │    │  │
 │    │ Mode  edges …                 Ref. span     │       │ [SQL choice][slider] (6)  │    │  │
 │    ├── 1 px border ──────────────────────────────┤       │ halfGap                   │    │  │
 │    │ Title 13 px bold                            │       │ Frequency field [MHz]     │    │  │
@@ -686,7 +686,7 @@ Since 15 Dec 2026 (requested by the author): tuned with a step of 100 Hz or less
 
 ### K12 Frequency display (FrequencyDisplay / SgFrequencyDisplay)
 
-Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter spacing. After every third digit from the right a dot: the same color, opacity 0.6, 32 px, on the baseline. The active tuning digit is underlined: width of the digit, height `max(2, round(px / 16))` = 3, pulled up under the digit by `round(px · 0.12)` = 5. A click on the upper half of a digit = +1 step of that digit, the lower half = −1; the mouse wheel over a digit turns that digit.
+Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter spacing. In kHz (since 21 Dec 2026, requested by the author; until then Hz with dots): after every third digit from the right a separator, the same color, opacity 0.6, 32 px, on the baseline. After the kHz digit the decimal sign of the language (`Theme.locale.decimalPoint`), between the groups before it a space. After the digits the unit „kHz“, 16 px normal `dim` in `Fonts.mono`, 8 px away, on the baseline (objectName `frequencyDisplayUnit`), before the role label. The active tuning digit is underlined: width of the digit, height `max(2, round(px / 16))` = 3, pulled up under the digit by `round(px · 0.12)` = 5. A click on the upper half of a digit = +1 step of that digit, the lower half = −1; the mouse wheel over a digit turns that digit.
 
 **VFO and role** (since 18 Dec 2026, requested by the author): before the digits „VFO A“ or „VFO B“, the active VFO (`radio.vfo.vfo`); in split after them „RX“ (the VFO shown receives, the other transmits, PlutoRig::txFrequencyHz). Both 16 px normal `dim` in `Fonts.mono` (since 19 Dec 2026, so „VFO A“ and „VFO B“ are equally wide and the label does not move), on the baseline of the digits, 8 px from them (`vfoLabel`, `roleLabel`, objectNames `frequencyVfoLabel`, `frequencyRoleLabel`); hidden while empty, before the first VFO status. Since 18 Dec 2026 both places are as wide as the wider of „VFO A“ and „VFO B“ plus the 8 px, the label before the digits right-aligned, and the place after them stays reserved without split, so the digits do not move when A, B or split change. While on air in split the display shows the transmitting VFO: its frequency (`freq_a_hz`/`freq_b_hz`), its name and „TX“; the digits do not tune then. Main.qml `frequencyView`.
 
@@ -706,7 +706,7 @@ Section { title: qsTr("Memory"); showHeader: false; showTitle: true
 
 ### K14 Status bar, On Air, hint row, ToolTip
 
-**Status bar**: 26 high, background `shadow`, margin 10 left and right, spacing 18, everything 12 px. Order: "Connect"/"Disconnect" (ToolButton), "Settings", status dot 10 × 10, connection (ToolButton „synth:  ·  offen“), frequency "10.489.800,000 kHz  USB" `text`, "On Air", stream „0,768 MS/s  ·  verloren: …“ `dim`, rate warnings `warnStrong`, beacon `good` or `dim`, filler, error `warnStrong` (at most 520 wide; without an error, for 8 s „Audiogerät abgezogen: …“ or „Audiogerät angesteckt: …“ after a sound card was plugged out or in (since 16 Dec 2026), otherwise why the last transmission was refused), „Neue Version“, "Exit" (requested by the author, 14 Dec 2026; until then "Settings" stood right after „Neue Version“). "Connect" opens the connection chosen in Settings > TRX-Steuerung, "Disconnect" closes it (the PTT drops with it); disabled while opening. The button „Verbinden“ on that page works the same way: while connected it reads „Trennen“ and closes the connection, also as wide as the wider word, 12 px below the fields above it instead of the column's 6 (requested by the author, 17 Dec 2026; ConnectionPanel.qml `connectButton`). Separator "  ·  " (two spaces, middle dot, two spaces).
+**Status bar**: 26 high, background `shadow`, margin 10 left and right, spacing 18, everything 12 px. Order: "Connect"/"Disconnect" (ToolButton), "Settings", status dot 10 × 10, connection (ToolButton „synth:  ·  offen“), frequency "10 489,800000 MHz  USB" `text` (MHz with six decimals, `Theme.freq`, since 21 Dec 2026), "On Air", stream „0,768 MS/s  ·  verloren: …“ `dim`, rate warnings `warnStrong`, beacon `good` or `dim`, filler, error `warnStrong` (at most 520 wide; without an error, for 8 s „Audiogerät abgezogen: …“ or „Audiogerät angesteckt: …“ after a sound card was plugged out or in (since 16 Dec 2026), otherwise why the last transmission was refused), „Neue Version“, "Exit" (requested by the author, 14 Dec 2026; until then "Settings" stood right after „Neue Version“). "Connect" opens the connection chosen in Settings > TRX-Steuerung, "Disconnect" closes it (the PTT drops with it); disabled while opening. The button „Verbinden“ on that page works the same way: while connected it reads „Trennen“ and closes the connection, also as wide as the wider word, 12 px below the fields above it instead of the column's 6 (requested by the author, 17 Dec 2026; ConnectionPanel.qml `connectButton`). Separator "  ·  " (two spaces, middle dot, two spaces).
 
 **On Air**: white, bold, 12 px, padding 2, background `bad`, radius 3, blinks (3.11). Shown, like the red PTT button, while the rig is on the air (`transmit.onAir`): with the own PTT and also while something else keys it, such as QTOC or a test signal of Tune (since 13 Dec 2026).
 
@@ -1052,10 +1052,11 @@ No touch variant: no layout of its own, no finger sizes. The mouse wheel handlin
 
 - QML formats every displayed number with `Theme.num(value, decimals)` (Theme.qml:59-62). Dates, times, sorting and the decimal sign in fields use `Theme.locale`. When the language changes, all displays recompute at once.
 - C++ sets `QLocale::setDefault` when the language changes (translations.cpp:40); drawn texts (frequency scale, peaks, file sizes) use `QLocale()`.
-- Exceptions, on purpose: the large frequency display (K12) always shows dots between the groups of three, like a radio; file names, network protocols (HSModem spots) and the error report keep the point; internal keys.
+- Frequencies in the large frequency display (K12), the downlink/uplink line below the band scope („Downlink 10 489,800000 MHz, Uplink 2 400,300000 MHz“, MHz with six decimals) and the status bar group with a no-break space instead of the language's thousands separator; the decimal sign follows the language (`Theme.freq(value, decimals)`, requested by the author, 21 Dec 2026). Input fields accept the spaces.
+- Exceptions, on purpose: file names, network protocols (HSModem spots) and the error report keep the point; internal keys.
 - Input fields accept point and comma; the placeholder shows the format of the language.
 - Unit with a space after the number ("0 dB", "0,768 MS/s"). Exception: percent directly at the number ("100%", CtlSlider.qml:15).
-- Decimals: status bar kHz with 3, band edges and peaks MHz with 3, sample rate MS/s with 3, levels and dB values with 1.
+- Decimals: status bar and downlink/uplink MHz with 6, pointer frequency kHz with 3, band edges and peaks MHz with 3, sample rate MS/s with 3, levels and dB values with 1.
 - Time in the time plot: UTC, HH:MM.
 
 ---

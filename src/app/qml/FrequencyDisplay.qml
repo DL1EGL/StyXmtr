@@ -83,6 +83,9 @@ Row {
         delegate: Item {
             required property int index
             readonly property int power: root.digits.length - 1 - index
+            // In kHz (requested by the author, 21 Dec 2026): after the kHz digit
+            // the decimal sign of the language, before it a space between the
+            // groups of three instead of a dot.
             readonly property bool dotAfter: power > 0 && power % 3 === 0
             width: digit.width + (dotAfter ? dot.width : 0)
             height: digit.height
@@ -100,7 +103,7 @@ Row {
                 visible: dotAfter
                 anchors.left: digit.right
                 anchors.baseline: digit.baseline
-                text: "."
+                text: power === 3 ? Theme.locale.decimalPoint : " "
                 color: root.color
                 opacity: 0.6
                 font.pixelSize: root.pixelSize * 0.8
@@ -140,6 +143,16 @@ Row {
                 }
             }
         }
+    }
+    // The unit after the digits, like the labels: 16 px `dim` on the baseline, 8 px away.
+    Text {
+        objectName: "frequencyDisplayUnit"
+        text: "kHz"
+        color: Theme.dim
+        font.pixelSize: 16
+        font.family: Fonts.mono
+        leftPadding: 8
+        y: Math.round(digitProbe.baselineOffset - baselineOffset)
     }
     Text {
         objectName: "frequencyRoleLabel"

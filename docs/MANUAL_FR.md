@@ -350,8 +350,8 @@ En dessous se trouvent **Auto notch** et **AGC**, puis le **Squelch**
 (paragraphe 5.7).
 Vient ensuite un champ pour la fréquence, avec l'unité à côté (Hz, kHz ou
 MHz) : saisissez la fréquence et appuyez sur Entrée. Vous pouvez grouper les
-milliers par des points, comme sur le grand affichage, par exemple
-`10.489.750` en kHz. Une unité tapée à la fin (`145,5 MHz`, `145500k`) prime
+milliers par des espaces, comme sur le grand affichage, par exemple
+`10 489 750` en kHz, ou par des points. Une unité tapée à la fin (`145,5 MHz`, `145500k`) prime
 sur la liste. Points et virgules ne sont pas nécessaires : si l'unité choisie ne
 donne aucune fréquence que StyXmtr reçoit, le champ prend celle qui convient.
 `144` devient 144 MHz, `144300` 144,300 MHz, `10489750` 10489,750 MHz. Suivent les boutons du
@@ -931,8 +931,8 @@ traduction, et la ligne d'état en donne la raison.
 Le grand affichage montre la fréquence de réception. Devant figure le VFO actif, **VFO A** ou **VFO B**. Avec Split activé, **RX** suit : le VFO affiché reçoit, l'autre émet. Dès que vous émettez en Split, l'affichage passe au VFO qui émet et montre sa fréquence avec **TX**. Pendant ce temps, il ne se règle pas. Avec la molette au-dessus
 d'un chiffre, vous accordez exactement cette position. Un clic sur un chiffre
 fait de sa position le pas d'accord pour la molette sur la cascade, et il est
-alors souligné. En dessous figure la fréquence sur laquelle vous émettez, et
-sur QO-100 aussi la liaison montante.
+alors souligné. L'affichage compte en kHz et écrit l'unité après les chiffres. Les trois chiffres après la virgule sont les hertz, et une espace sépare les groupes de trois devant : `10 489 750,000 kHz`. En dessous figure en MHz la fréquence sur laquelle vous émettez, et
+sur QO-100 aussi la liaison montante. Le pied de fenêtre montre lui aussi la fréquence en MHz, avec six décimales.
 
 Un clic dans la moitié supérieure d'un chiffre monte la fréquence de cette
 position, un clic dans la moitié inférieure la descend. La position devient
@@ -1985,7 +1985,7 @@ question à la fermeture : *Appliquer* conserve la modification, *Abandonner*
 rétablit l'état de l'ouverture.
 
 Dans **Apparence**, vous choisissez en haut la langue, qui change aussitôt, et
-en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Seuls le grand affichage de fréquence, les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
+en dessous le thème (sombre, clair ou comme le système). Tous les nombres suivent aussi la langue, par exemple pour la virgule ou le point devant les décimales. Les fréquences du grand affichage, de la ligne sous le bandscope et du pied de fenêtre groupent toujours les milliers par une espace. Les noms de fichier et les journaux restent tels quels. Sous le titre **Bandscope**, vous réglez les **Lignes pour les annonces DX** au-dessus de la cascade et la **Hauteur du bandscope**.
 
 Sous **Fenêtre principale**, vous choisissez un layout. StyXmtr fournit trois layouts standard : **Layout StyXmtr Def#1** empile toutes les zones les unes sous les autres. **Layout StyXmtr Def#2** et **Layout StyXmtr Def#3** montrent en haut, sous la cascade, un affichage et en dessous les commandes ; plus de détails au paragraphe 4.5. Une nouvelle installation démarre avec Def#2.
 Chaque layout garde pour lui **Plein écran**, **Rangée de panneaux 1**, **Rangée de panneaux 2**, les deux ordres et **Modes dans le menu Mode**. Ce que vous

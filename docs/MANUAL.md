@@ -329,8 +329,8 @@ Pluto has two inputs and outputs (firmware `2r2t`), *ANT RX1/RX2* sits above
 Band and *ANT TX1/TX2* above Mode (sections 5.5 and 7.2). Both only appear with **2R2T mode** switched on under *Settings > TRX control*. Below
 them are **Auto notch** and **AGC**, then **Squelch** (section 5.7). Then comes a field for the
 frequency with its unit next to it (Hz, kHz or MHz): type the frequency and
-press Enter. You may group the thousands with dots, as in the large display,
-for example `10.489.750` in kHz. A unit typed at the end (`145.5 MHz`,
+press Enter. You may group the thousands with spaces, as in the large display,
+for example `10 489 750` in kHz, or with dots. A unit typed at the end (`145.5 MHz`,
 `145500k`) takes precedence over the list. You don't need dots or commas: if the chosen unit gives no frequency
 StyXmtr can receive, the field takes the unit that does. `144` becomes 144 MHz,
 `144300` becomes 144.300 MHz, `10489750` becomes 10489.750 MHz. After that come the VFO buttons with RIT, XIT, Auto-VFO and
@@ -886,8 +886,8 @@ reason.
 The large display shows the receive frequency. In front of it you see which VFO is active, **VFO A** or **VFO B**. With split on, **RX** follows it: the VFO shown receives, the other one transmits. As soon as you transmit in split, the display switches to the transmitting VFO and shows its frequency with **TX**. It can't be tuned while that lasts. With the mouse wheel over a
 digit you tune exactly that position. A click on a digit makes its position
 the tuning step for the mouse wheel on the waterfall, and it is then
-underlined. Below it you see which frequency you transmit on, and on QO-100
-also the uplink.
+underlined. The display counts in kHz and writes the unit after the digits. The three places after the decimal point are the hertz, and a space separates the groups of three before it: `10 489 750.000 kHz`. Below it you see in MHz which frequency you transmit on, and on QO-100
+also the uplink. The footer shows the frequency in MHz as well, with six decimals.
 
 A click in the upper half of a digit tunes up by that position, a click in
 the lower half tunes down. The position becomes the tuning step as well.
@@ -1870,7 +1870,7 @@ opening the window, StyXmtr asks as well when you close it: *Apply* keeps the
 change, *Discard* restores the state from when you opened the window.
 
 Under **Appearance** you first choose the language, which changes immediately,
-and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Only the large frequency display, file names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
+and below it the design (dark, light or like the system). All numbers follow the language as well, for example whether a comma or a point comes before the decimals. Frequencies in the large display, below the band scope and in the footer always group the thousands with a space. File names and logs stay as they are. Under the heading **Bandscope** you set the **Rows for DX spots** above the waterfall and the **Height of the band scope**.
 
 Under **Main window** you choose a layout. StyXmtr comes with three standard layouts: **Layout StyXmtr Def#1** stacks all areas one below the other. **Layout StyXmtr Def#2** and **Layout StyXmtr Def#3** show one display at the top below the waterfall and the controls below it; section 4.5 has more. A new installation starts with Def#2.
 **Full screen**, **Panel row 1**, **Panel row 2**, both orders and **Modes in the Mode menu** are kept by each layout for itself. What you set there

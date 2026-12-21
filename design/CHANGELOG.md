@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Frequenzen mit Leerzeichen, Fußzeile und Downlink in MHz, große Anzeige in kHz
+
+- **Was**: Fußzeile „10 489,800000 MHz  USB“ statt „10.489.800,000 kHz“; unter dem Bandscope „Downlink … MHz, Uplink … MHz“ mit sechs Nachkommastellen statt kHz; die große Frequenzanzeige (K12) in kHz: Dezimalzeichen der Sprache nach der kHz-Stelle, Leerzeichen statt Punkt zwischen den Dreiergruppen davor, dahinter „kHz“ 16 px `dim` 8 px Abstand (`frequencyDisplayUnit`). Neue Funktion `Theme.freq(value, decimals)`: Dreiergruppen mit geschütztem Leerzeichen, Dezimalzeichen aus der Sprache. DESIGN.md K12, Statusleiste und 7.3 angepasst; Handbuch in sechs Sprachen. Keine neuen Tokens.
+- **Warum**: Wunsch des Nutzers; Punkte vor dem Komma lasen sich schlecht, die Einheit fehlte an der großen Anzeige.
+
 ## 21.12.2026: USB-Relais (TINY45) unter PTT-Steuerung
 
 - **Was**: Auf der Seite PTT-Steuerung zwischen „USB-Relais (CH340)“ und „Fußschalter“ ein Abschnitt „USB-Relais (TINY45)“, aufgebaut wie der CH340-Abschnitt (fette Überschrift mit 8 px oben, HintRow mit Haken, Auswahl „Relais“ 200 px mit „Automatisch“ und den Seriennummern, „Suchen“, „Kanal“, Fundzeile 12 px in `dim` oder `warn`, „Relais prüfen“ mit Ergebniszeile in `text` oder `warn`). Nur ein USB-Relais zugleich: der eine Haken nimmt den anderen weg. Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.

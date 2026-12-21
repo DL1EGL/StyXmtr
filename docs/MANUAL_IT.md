@@ -341,8 +341,8 @@ vostro Pluto ha due ingressi e due uscite (firmware `2r2t`), sopra Band c'è
 *ANT RX1/RX2* e sopra Mode *ANT TX1/TX2* (paragrafi 5.5 e 7.2). Entrambi compaiono solo con la **modalità 2R2T** attiva in *Impostazioni > Controllo TRX*. Sotto
 ci sono **Auto notch** e **AGC** e poi lo **Squelch** (paragrafo 5.7). Segue un campo per la
 frequenza con l'unità accanto (Hz, kHz o MHz): digiti la frequenza e prema
-Invio. Può separare le migliaia con punti, come nella grande indicazione, per
-esempio `10.489.750` in kHz. Un'unità scritta alla fine (`145,5 MHz`,
+Invio. Può separare le migliaia con spazi, come nella grande indicazione, per
+esempio `10 489 750` in kHz, oppure con punti. Un'unità scritta alla fine (`145,5 MHz`,
 `145500k`) vale prima della lista. Punti e virgole non servono: se l'unità scelta non dà una frequenza
 che StyXmtr riceve, il campo prende quella adatta. `144` diventa 144 MHz,
 `144300` diventa 144,300 MHz, `10489750` diventa 10489,750 MHz. Poi vengono i pulsanti del VFO con RIT, XIT, Auto-VFO e Auto-RIT
@@ -906,8 +906,8 @@ motivo.
 La grande indicazione mostra la frequenza di ricezione. Davanti compare quale VFO è attivo, **VFO A** o **VFO B**. Con lo Split attivo, dopo compare **RX**: il VFO mostrato riceve, l'altro trasmette. Appena trasmette in Split, l'indicazione passa al VFO che trasmette e ne mostra la frequenza con **TX**. Nel frattempo non si può sintonizzare. Con la rotella del
 mouse sopra una cifra sintonizza esattamente quella posizione. Un clic su una
 cifra fa della sua posizione il passo di sintonia per la rotella sulla
-cascata, e la cifra risulta sottolineata. Sotto si legge su quale frequenza
-trasmette, e su QO-100 anche l'uplink.
+cascata, e la cifra risulta sottolineata. L'indicazione conta in kHz e scrive l'unità dopo le cifre. Le tre cifre dopo la virgola sono gli hertz, e uno spazio separa i gruppi di tre davanti: `10 489 750,000 kHz`. Sotto si legge in MHz su quale frequenza
+trasmette, e su QO-100 anche l'uplink. Anche il piè di finestra mostra la frequenza in MHz, con sei decimali.
 
 Un clic nella metà superiore di una cifra alza la frequenza di quella
 posizione, un clic nella metà inferiore la abbassa. La posizione diventa
@@ -1915,7 +1915,7 @@ chiusura: *Applica* mantiene la modifica, *Scarta* ripristina lo stato
 dell'apertura.
 
 In **Aspetto** sceglie in alto la lingua, che cambia subito, e sotto il tema
-(scuro, chiaro o come il sistema). Tutti i numeri seguono la lingua, per esempio se prima dei decimali va una virgola o un punto. Solo la grande indicazione di frequenza, i nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
+(scuro, chiaro o come il sistema). Tutti i numeri seguono la lingua, per esempio se prima dei decimali va una virgola o un punto. Le frequenze nella grande indicazione, sotto il bandscope e nel piè di finestra separano sempre le migliaia con uno spazio. I nomi dei file e i log restano come sono. Sotto il titolo **Bandscope** impostate le **Righe per le segnalazioni DX** sopra la cascata e l'**Altezza del bandscope**.
 
 In **Finestra principale** sceglie un layout. StyXmtr porta con sé tre layout standard: **Layout StyXmtr Def#1** mette tutte le aree una sotto l'altra. **Layout StyXmtr Def#2** e **Layout StyXmtr Def#3** mostrano in alto, sotto la cascata, una visualizzazione e sotto i comandi; altro al paragrafo 4.5. Una nuova installazione parte con Def#2.
 Ogni layout ricorda per conto suo **Schermo intero**, **Fila di pannelli 1**, **Fila di pannelli 2**, i due ordini e **Modi nel menu Modo**.

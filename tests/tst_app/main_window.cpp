@@ -3119,6 +3119,7 @@ void TstApp::mainWindowFrequencyEntryFormats() {
         QCOMPARE(parse("10489,750", "mhz"), 10'489'750'000.0);
         QCOMPARE(parse("10489.750", "mhz"), 10'489'750'000.0);
         QCOMPARE(parse("10.489.750", "khz"), 10'489'750'000.0);
+        QCOMPARE(parse("10 489 750", "khz"), 10'489'750'000.0); // grouped like the large display
         QCOMPARE(parse("10489750", "khz"), 10'489'750'000.0);
         QCOMPARE(parse("10489,75", "khz"), 10'489'750'000.0); // the Pluto does not receive 10489,75 kHz: MHz
         QCOMPARE(parse("10.489.750.000", "hz"), 10'489'750'000.0);
@@ -6501,12 +6502,12 @@ void TstApp::mainWindowFollowsLanguage() {
     QVERIFY(translations != nullptr);
     auto* settingsButton = findIn<QObject>(window, QStringLiteral("settingsButton"));
     QVERIFY(settingsButton != nullptr);
-    // Numbers follow the selected language, the same everywhere: English 10,489,800.000,
-    // German 10.489.800,000.
+    // The decimal sign follows the selected language; frequencies group with a space
+    // (since 21 Dec 2026, the footer in MHz): English 10 489.800000, German 10 489,800000.
     auto* statusFrequency = findIn<QObject>(window, QStringLiteral("statusFrequency"));
     QVERIFY(statusFrequency != nullptr);
-    const QRegularExpression englishKhz(QStringLiteral("^\\d{1,3}(,\\d{3})*\\.\\d{3} kHz"));
-    const QRegularExpression germanKhz(QStringLiteral("^\\d{1,3}(\\.\\d{3})*,\\d{3} kHz"));
+    const QRegularExpression englishKhz(QStringLiteral("^\\d{1,3}(\u00a0\\d{3})*\\.\\d{6} MHz"));
+    const QRegularExpression germanKhz(QStringLiteral("^\\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz"));
     // Buttons have the same name in all languages (English); the numbers show that the
     // language changes.
     translations->setProperty("language", QStringLiteral("en"));
@@ -6525,6 +6526,32 @@ void TstApp::mainWindowFollowsLanguage() {
     QCOMPARE(settingsButton->property("text").toString(), QStringLiteral("Settings"));
     QTRY_VERIFY2(germanKhz.match(statusFrequency->property("text").toString()).hasMatch(),
                  qPrintable(statusFrequency->property("text").toString()));
+    // Downlink and uplink below the band scope in MHz, grouped the same way.
+    auto* txLine = findIn<QObject>(window, QStringLiteral("txLine"));
+    QVERIFY(txLine != nullptr);
+    const QRegularExpression downUp(
+        QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz(, Uplink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz)?"));
+    QTRY_VERIFY2(downUp.match(txLine->property("text").toString()).hasMatch(),
+                 qPrintable(txLine->property("text").toString()));
+    // The large display in kHz: the decimal sign of the language after the kHz digit,
+    // spaces between the groups before it, "kHz" after the digits.
+    auto* unit = findIn<QQuickItem>(window, QStringLiteral("frequencyDisplayUnit"));
+    QVERIFY(unit != nullptr);
+    QCOMPARE(unit->property("text").toString(), QStringLiteral("kHz"));
+    QVERIFY(unit->isVisible());
+    QStringList separators;
+    std::function<void(QQuickItem*)> collect = [&](QQuickItem* item) {
+        for (QQuickItem* child : item->childItems()) {
+            if (child->inherits("QQuickText") && child->isVisible() && child->opacity() > 0.5 && child->opacity() < 0.7) {
+                separators << child->property("text").toString();
+            }
+            collect(child);
+        }
+    };
+    collect(unit->parentItem());
+    QVERIFY2(separators.contains(QStringLiteral(",")) && separators.contains(QStringLiteral(" ")) &&
+                 !separators.contains(QStringLiteral(".")),
+             qPrintable(separators.join(QLatin1Char('|'))));
 }
 
 void TstApp::mainWindowWithoutWarnings() {

@@ -338,8 +338,8 @@ está *ANT RX1/RX2* y encima de Mode *ANT TX1/TX2* (apartados 5.5 y 7.2). Ambas 
 Debajo están **Auto notch** y **AGC** y luego el **Silenciador** (apartado 5.7). Sigue un
 campo para la
 frecuencia con la unidad al lado (Hz, kHz o MHz): escriba la frecuencia y
-pulse Intro. Puede separar los miles con puntos, como en la indicación
-grande, por ejemplo `10.489.750` en kHz. Una unidad escrita al final
+pulse Intro. Puede separar los miles con espacios, como en la indicación
+grande, por ejemplo `10 489 750` en kHz, o con puntos. Una unidad escrita al final
 (`145,5 MHz`, `145500k`) tiene prioridad sobre la lista. No hacen falta puntos ni comas: si la unidad elegida no da una
 frecuencia que StyXmtr reciba, el campo toma la que sí la da. `144` es 144 MHz,
 `144300` es 144,300 MHz, `10489750` es 10489,750 MHz. Después vienen los botones del VFO con RIT, XIT, Auto-VFO y
@@ -902,8 +902,8 @@ queda entonces sin traducción, y la línea de estado dice por qué.
 La indicación grande muestra la frecuencia de recepción. Delante aparece qué VFO está activo, **VFO A** o **VFO B**. Con Split activado, detrás aparece **RX**: el VFO mostrado recibe y el otro transmite. En cuanto transmita en Split, la indicación pasa al VFO que transmite y muestra su frecuencia con **TX**. Mientras tanto no se puede sintonizar. Con la rueda del
 ratón sobre una cifra sintoniza exactamente esa posición. Un clic en una cifra
 convierte su posición en el paso de sintonía para la rueda sobre la cascada, y
-queda subrayada. Debajo se ve en qué frecuencia transmite, y en QO-100
-también el enlace ascendente.
+queda subrayada. La indicación cuenta en kHz y escribe la unidad detrás. Las tres cifras tras la coma son los hercios, y un espacio separa los grupos de tres delante: `10 489 750,000 kHz`. Debajo se ve en MHz en qué frecuencia transmite, y en QO-100
+también el enlace ascendente. El pie de la ventana también muestra la frecuencia en MHz, con seis decimales.
 
 Un clic en la mitad superior de una cifra sube la frecuencia en esa
 posición, un clic en la mitad inferior la baja. La posición pasa a ser
@@ -1922,7 +1922,7 @@ alguna desde que abrió la ventana, StyXmtr también pregunta al cerrar:
 *Aplicar* conserva el cambio, *Descartar* restablece el estado de la apertura.
 
 En **Apariencia** elige arriba el idioma, que cambia al instante, y debajo el
-diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Solo la gran indicación de frecuencia, los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
+diseño (oscuro, claro o como el sistema). Todos los números se rigen por el idioma, por ejemplo si los decimales van tras una coma o un punto. Las frecuencias de la indicación grande, de debajo del bandscope y del pie de la ventana separan siempre los miles con un espacio. Los nombres de archivo y los registros se quedan como están. Bajo el título **Bandscope** ajusta las **Filas para anuncios DX** sobre la cascada y la **Altura del bandscope**.
 
 En **Ventana principal** elige un layout. StyXmtr trae tres layouts estándar: **Layout StyXmtr Def#1** pone todas las áreas una debajo de otra. **Layout StyXmtr Def#2** y **Layout StyXmtr Def#3** muestran arriba, bajo la cascada, una vista y debajo los controles; más en el apartado 4.5. Una instalación nueva empieza con Def#2.
 Cada layout guarda por separado **Pantalla completa**, **Fila de paneles 1**, **Fila de paneles 2**, los dos órdenes y **Modos en el menú Modo**. Lo
