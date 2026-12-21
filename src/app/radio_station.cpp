@@ -750,6 +750,12 @@ void Radio::startCalibration() {
     // alone, so an open connection is closed for it.
     close();
     Value values = config_;
+    // The sample rate chosen in the settings, as when connecting: the noise floor
+    // holds for the rate it was measured at, so it must be the one in use.
+    if (const QVariant hz = sampleRateHz(); hz.isValid()) {
+        values.set("rx_sample_rate_hz", Value::number(hz.toDouble()));
+        values.set("tx_sample_rate_hz", Value::number(hz.toDouble()));
+    }
     applyStation(values);
     if (uriOf(values).empty()) {
         values.set("uri", Value::string("synth:"));

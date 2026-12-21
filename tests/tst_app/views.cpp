@@ -540,6 +540,10 @@ void TstApp::lnbAndCalibrationAreKept() {
     QCOMPARE(xo("plutoHz").toDouble(), 40'000'060.0);
     QCOMPARE(radio.xoPpm().toDouble(), 1.5);
     radio.setCalibrationTiming(0.25, 2, {30.0, 40.0});
+    // The measurement runs at the sample rate chosen in the settings, not at the
+    // one of the configuration file.
+    QVERIFY(radio.configSampleRateHz() != 768'000.0);
+    QSettings().setValue(QStringLiteral("rig/sample_rate_hz"), 768'000.0);
     radio.startCalibration();
     QVERIFY(!radio.connected()); // the measurement disconnects
     QVERIFY(radio.calibration().value(QStringLiteral("running")).toBool());
@@ -555,9 +559,12 @@ void TstApp::lnbAndCalibrationAreKept() {
     QVERIFY(radio.calibration().value(QStringLiteral("applied")).toBool());
     const QVariantMap saved = radio.calibration().value(QStringLiteral("saved")).toMap();
     QCOMPARE(saved.value(QStringLiteral("gain_db")).toDouble(), report.value(QStringLiteral("gain_db")).toDouble());
+    QCOMPARE(report.value(QStringLiteral("rate_hz")).toDouble(), 768'000.0);
+    QCOMPARE(saved.value(QStringLiteral("rate_hz")).toDouble(), 768'000.0);
     QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
     radio.close();
     QSettings().remove(QStringLiteral("calibration"));
+    QSettings().remove(QStringLiteral("rig/sample_rate_hz"));
 }
 
 // .blt as in PlutoTRX: HTML bulletins as a light page, the beacon's header replaced,
