@@ -5562,6 +5562,34 @@ void TstApp::mainWindowSettingsTrxControl() {
             QSettings().remove(QStringLiteral("ptt/relay_port"));
             Q_EMIT radio.pttRelayChanged();
             QTRY_VERIFY(!enabled->property("checked").toBool());
+            // USB relay with an ATtiny45 (21 Dec 2026): its own section, only one relay
+            // at a time: ticking one unticks the other, both boxes follow.
+            QQuickItem* hid = findItem(window->contentItem(), QStringLiteral("pttHidRelayEnabled"));
+            QQuickItem* hidCheck = findItem(window->contentItem(), QStringLiteral("pttHidRelayCheck"));
+            QQuickItem* hidFound = findItem(window->contentItem(), QStringLiteral("pttHidRelayFound"));
+            QVERIFY(hid && hidCheck && hidFound);
+            QVERIFY(!hid->property("checked").toBool());
+            // Between the CH340 part and the foot switch.
+            QQuickItem* foot = findItem(window->contentItem(), QStringLiteral("footSwitchEnabled"));
+            QVERIFY(foot);
+            QVERIFY(enabled->mapToScene(QPointF(0, 0)).y() < hid->mapToScene(QPointF(0, 0)).y());
+            QVERIFY(hid->mapToScene(QPointF(0, 0)).y() < foot->mapToScene(QPointF(0, 0)).y());
+            radio.setPttRelayPort(QStringLiteral("COM250"));
+            QTRY_VERIFY(enabled->property("checked").toBool());
+            radio.setPttHidRelayBoard(QStringLiteral("auto"));
+            QCOMPARE(radio.pttRelayPort(), QString());
+            QTRY_VERIFY(hid->property("checked").toBool());
+            QTRY_VERIFY(!enabled->property("checked").toBool());
+            QVERIFY(!radio.pttHidRelayCheck().isEmpty()); // no board plugged in here
+            radio.setPttHidRelayChannel(12);
+            QCOMPARE(radio.pttHidRelayChannel(), 8);
+            radio.setPttHidRelayChannel(1);
+            radio.setPttRelayPort(QStringLiteral("COM250"));
+            QCOMPARE(radio.pttHidRelayBoard(), QString());
+            QTRY_VERIFY(!hid->property("checked").toBool());
+            radio.setPttRelayPort(QString());
+            QTRY_VERIFY(!enabled->property("checked").toBool());
+            QVERIFY(!hidFound->property("text").toString().isEmpty());
         }
         // Foot switch: check box, live display and press with a preset line (without adapter).
         {

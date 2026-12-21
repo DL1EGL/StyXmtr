@@ -1,6 +1,6 @@
 // A dedicated PTT output that StyXmtr switches itself: a GPO of the AD9361
 // (gpo), a MIO pin of the Zynq via SSH (mio, Pluto Plus) or a USB relay
-// with CH340 (usbrelay). With "power"
+// with CH340 (usbrelay) or an ATtiny45 (hidrelay, HID). With "power"
 // the firmware keys by the power level, and there is no such output.
 #pragma once
 

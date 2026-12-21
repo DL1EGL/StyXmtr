@@ -96,6 +96,11 @@ class Radio : public QObject {
     // network the service does the keying).
     Q_PROPERTY(QString pttRelayPort READ pttRelayPort WRITE setPttRelayPort NOTIFY pttRelayChanged)
     Q_PROPERTY(int pttRelayChannel READ pttRelayChannel WRITE setPttRelayChannel NOTIFY pttRelayChanged)
+    // The same for a USB relay with an ATtiny45 (HID, 21 Dec 2026): pttHidRelayBoard
+    // empty = off, "auto" or the board's serial. Only one of the two relays: choosing
+    // one switches the other off.
+    Q_PROPERTY(QString pttHidRelayBoard READ pttHidRelayBoard WRITE setPttHidRelayBoard NOTIFY pttRelayChanged)
+    Q_PROPERTY(int pttHidRelayChannel READ pttHidRelayChannel WRITE setPttHidRelayChannel NOTIFY pttRelayChanged)
     // Bands and converters as in PlutoTRX (settings, TRX control): the RX
     // converter of QO-100, i.e. the LNB oscillator in MHz. Empty (invalid) =
     // as in the configuration (configLnbMhz). Applies on the next open.
@@ -319,6 +324,14 @@ public:
     Q_INVOKABLE QStringList pttRelayPorts() const;
     // Pull in the relay for half a second (without RF). Empty = fine, otherwise the error.
     Q_INVOKABLE QString pttRelayCheck();
+    QString pttHidRelayBoard() const;
+    void setPttHidRelayBoard(const QString& board);
+    int pttHidRelayChannel() const;
+    void setPttHidRelayChannel(int channel);
+    // Plugged-in boards with an ATtiny45: {serial, relays} each.
+    Q_INVOKABLE QVariantList pttHidRelayBoards() const;
+    // Pull in the relay for half a second (without RF) and read it back. Empty = fine.
+    Q_INVOKABLE QString pttHidRelayCheck();
     QVariant lnbMhz() const;
     void setLnbMhz(const QVariant& mhz);
     double configLnbMhz() const;

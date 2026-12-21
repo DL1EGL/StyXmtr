@@ -2231,6 +2231,10 @@ cerrado hasta que lo desconecte del USB. El Pluto en sí queda entonces en
 silencio. En Linux el usuario debe pertenecer al grupo `dialout`; en la
 Raspberry Pi ya es así de fábrica.
 
+Debajo está la sección **Relé USB (TINY45)**. Está pensada para las placas de relés con un ATtiny45 que aparecen en el PC como dispositivo USB «USBRelay1», «USBRelay2», «USBRelay4» o «USBRelay8». La cifra indica el número de relés. Estas placas no necesitan puerto serie. Cada una lleva un número de serie de cinco caracteres, y por él las distingue StyXmtr. Marque *PTT mediante relé USB (TINY45)*. En *Relé* suele bastar *Automático*; StyXmtr toma entonces la única placa conectada. Si hay varias, elija el número de serie en la lista. La línea de debajo muestra lo que ha encontrado StyXmtr, por ejemplo «HW348 (2 relés)». *Canal* elige el relé de la placa. Solo vale un relé USB a la vez: si marca este, StyXmtr desmarca el CH340, y al revés.
+
+El adelanto, la retención y el comportamiento tras un bloqueo son como con el CH340. Una diferencia ayuda al transmitir: esta placa informa de si su relé se ha activado. StyXmtr lo consulta después de manipular. Si el relé no se activa, no llega potencia y StyXmtr muestra el error. *Probar relé* activa el relé medio segundo y también lee su estado. En Linux el usuario necesita acceso a `/dev/hidraw*`. La regla udev para ello la crea `install.sh`, así que en la Raspberry Pi funciona de fábrica.
+
 Debajo está el **pedal**. Va conectado a un adaptador USB-serie con chip FTDI y
 manipula igual que el botón PTT, también en red (RemoteRig). El PC solo puede
 leer las entradas CTS, DSR y DCD. RTS y DTR son salidas, y StyXmtr mantiene

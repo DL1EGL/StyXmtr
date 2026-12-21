@@ -27,7 +27,7 @@ constexpr double kTxBufferMsMax = 500.0;
 constexpr double kTxFeedReserveMsMin = 0.0;
 constexpr double kTxFeedReserveMsMax = 500.0;
 constexpr std::int64_t kTxBlockSamplesChoices[] = {8192, 16384, 32768, 65536};
-const char* const kPttOutputs[] = {"power", "gpo", "mio", "usbrelay"};
+const char* const kPttOutputs[] = {"power", "gpo", "mio", "usbrelay", "hidrelay"};
 const char* const kKnownUriSchemes[] = {"ip:", "usb:", "local:", "serial:", "fake:", "replay:", "synth:"};
 constexpr double kBeaconPllMinHz = 5.0;
 constexpr double kBeaconPllMaxHz = 300.0;
@@ -281,7 +281,7 @@ std::vector<std::string> Config::problemsPttOutput() const {
     const std::string output = text("ptt_output");
     if (std::none_of(std::begin(kPttOutputs), std::end(kPttOutputs),
                      [&](const char* known) { return output == known; })) {
-        out.push_back("ptt_output " + repr("ptt_output") + " gibt es nicht. Erlaubt: power, gpo, mio, usbrelay");
+        out.push_back("ptt_output " + repr("ptt_output") + " gibt es nicht. Erlaubt: power, gpo, mio, usbrelay, hidrelay");
     }
     const std::int64_t gpo = integer("ptt_gpo_pin");
     if (gpo < 0 || gpo > 3) {
@@ -294,6 +294,10 @@ std::vector<std::string> Config::problemsPttOutput() const {
     const std::int64_t channel = integer("ptt_relay_channel");
     if (channel < 1 || channel > 8) {
         out.push_back("ptt_relay_channel " + std::to_string(channel) + " gibt es nicht, nur 1 bis 8");
+    }
+    const std::int64_t hidChannel = integer("ptt_hidrelay_channel");
+    if (hidChannel < 1 || hidChannel > 8) {
+        out.push_back("ptt_hidrelay_channel " + std::to_string(hidChannel) + " gibt es nicht, nur 1 bis 8");
     }
     if (output == "mio" && mqttHost().empty()) {
         out.emplace_back("ptt_output 'mio' braucht eine Netzadresse (uri = ip:...) für SSH");

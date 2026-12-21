@@ -11,6 +11,7 @@
 #include "core/licensing.h"
 #include "core/qo100.h"
 #include "device/backend.h"
+#include "device/hid_relay.h"
 #include "device/usb_relay.h"
 
 #include <QCoreApplication>
@@ -518,6 +519,14 @@ void applySampleRate(Value& config, const QVariant& hz) {
 
 const QString kRelayPortKey = QStringLiteral("ptt/relay_port");
 const QString kRelayChannelKey = QStringLiteral("ptt/relay_channel");
+const QString kHidRelayBoardKey = QStringLiteral("ptt/hidrelay_board");
+const QString kHidRelayChannelKey = QStringLiteral("ptt/hidrelay_channel");
+
+int storedHidRelayChannel() {
+    bool ok = false;
+    const int channel = QSettings().value(kHidRelayChannelKey, 1).toInt(&ok);
+    return ok && channel >= 1 && channel <= device::kHidRelayChannelMax ? channel : 1;
+}
 
 int storedRelayChannel() {
     bool ok = false;
@@ -525,15 +534,22 @@ int storedRelayChannel() {
     return ok && channel >= 1 && channel <= device::kRelayChannelMax ? channel : 1;
 }
 
-// The USB relay (PTT control) into the configuration - only if selected.
+// The USB relay (PTT control) into the configuration - only if selected. The
+// settings allow only one; should both be stored, the CH340 wins as before.
 void applyPttRelay(Value& config) {
     const QString port = QSettings().value(kRelayPortKey).toString().trimmed();
-    if (port.isEmpty()) {
+    if (!port.isEmpty()) {
+        config.set("ptt_output", Value::string("usbrelay"));
+        config.set("ptt_relay_port", Value::string(port.toStdString()));
+        config.set("ptt_relay_channel", Value::integer(storedRelayChannel()));
         return;
     }
-    config.set("ptt_output", Value::string("usbrelay"));
-    config.set("ptt_relay_port", Value::string(port.toStdString()));
-    config.set("ptt_relay_channel", Value::integer(storedRelayChannel()));
+    const QString board = QSettings().value(kHidRelayBoardKey).toString().trimmed();
+    if (!board.isEmpty()) {
+        config.set("ptt_output", Value::string("hidrelay"));
+        config.set("ptt_hidrelay_board", Value::string(board.toStdString()));
+        config.set("ptt_hidrelay_channel", Value::integer(storedHidRelayChannel()));
+    }
 }
 } // namespace
 
@@ -612,16 +628,60 @@ QString Radio::pttRelayPort() const {
 
 void Radio::setPttRelayPort(const QString& port) {
     const QString before = pttRelayPort();
+    const QString beforeHid = pttHidRelayBoard();
     const QString wanted = port.trimmed();
     if (wanted.isEmpty()) {
         QSettings().remove(kRelayPortKey);
     } else {
         QSettings().setValue(kRelayPortKey, wanted);
+        QSettings().remove(kHidRelayBoardKey); // only one relay
     }
     Q_EMIT pttRelayChanged();
-    if (pttRelayPort() != before && remoteAddress_.isEmpty()) {
+    if ((pttRelayPort() != before || pttHidRelayBoard() != beforeHid) && remoteAddress_.isEmpty()) {
         reconnectForSettings();
     }
+}
+
+QString Radio::pttHidRelayBoard() const {
+    return QSettings().value(kHidRelayBoardKey).toString().trimmed();
+}
+
+void Radio::setPttHidRelayBoard(const QString& board) {
+    const QString before = pttHidRelayBoard();
+    const QString beforePort = pttRelayPort();
+    const QString wanted = board.trimmed();
+    if (wanted.isEmpty()) {
+        QSettings().remove(kHidRelayBoardKey);
+    } else {
+        QSettings().setValue(kHidRelayBoardKey, wanted);
+        QSettings().remove(kRelayPortKey); // only one relay
+    }
+    Q_EMIT pttRelayChanged();
+    if ((pttHidRelayBoard() != before || pttRelayPort() != beforePort) && remoteAddress_.isEmpty()) {
+        reconnectForSettings();
+    }
+}
+
+int Radio::pttHidRelayChannel() const {
+    return storedHidRelayChannel();
+}
+
+void Radio::setPttHidRelayChannel(int channel) {
+    const int before = pttHidRelayChannel();
+    QSettings().setValue(kHidRelayChannelKey, std::clamp(channel, 1, device::kHidRelayChannelMax));
+    Q_EMIT pttRelayChanged();
+    if (pttHidRelayChannel() != before && !pttHidRelayBoard().isEmpty() && remoteAddress_.isEmpty()) {
+        reconnectForSettings();
+    }
+}
+
+QVariantList Radio::pttHidRelayBoards() const {
+    QVariantList out;
+    for (const auto& board : device::findHidRelays()) {
+        out << QVariantMap{{QStringLiteral("serial"), QString::fromStdString(board.serial)},
+                           {QStringLiteral("relays"), board.relays}};
+    }
+    return out;
 }
 
 int Radio::pttRelayChannel() const {
@@ -674,6 +734,41 @@ QString Radio::pttRelayCheck() {
         options.channel = pttRelayChannel();
         device::UsbRelayPtt relay(options);
         relay.set(true);
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        relay.set(false);
+        relay.close();
+    } catch (const std::exception& error) {
+        return QString::fromStdString(error.what());
+    }
+    return {};
+}
+
+QString Radio::pttHidRelayCheck() {
+    const QString board = pttHidRelayBoard();
+    if (board.isEmpty()) {
+        return tr("Kein USB-Relais gewählt.");
+    }
+    if (busy_) {
+        return tr("Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.");
+    }
+    // As with the CH340: while connected, the TX guard holds the board and checks.
+    if (connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
+        client_->has("ptt_switch_test")) {
+        try {
+            const Value tested = client_->call("ptt_switch_test", {Value::number(0.5)});
+            if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
+                return {};
+            }
+        } catch (const std::exception& error) {
+            return QString::fromStdString(error.what());
+        }
+    }
+    try {
+        device::HidRelayOptions options;
+        options.board = board.toStdString();
+        options.channel = pttHidRelayChannel();
+        device::HidRelayPtt relay(options);
+        relay.set(true); // reads back: throws if the relay did not pull in
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
         relay.set(false);
         relay.close();

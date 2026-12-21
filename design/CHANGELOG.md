@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: USB-Relais (TINY45) unter PTT-Steuerung
+
+- **Was**: Auf der Seite PTT-Steuerung zwischen „USB-Relais (CH340)“ und „Fußschalter“ ein Abschnitt „USB-Relais (TINY45)“, aufgebaut wie der CH340-Abschnitt (fette Überschrift mit 8 px oben, HintRow mit Haken, Auswahl „Relais“ 200 px mit „Automatisch“ und den Seriennummern, „Suchen“, „Kanal“, Fundzeile 12 px in `dim` oder `warn`, „Relais prüfen“ mit Ergebniszeile in `text` oder `warn`). Nur ein USB-Relais zugleich: der eine Haken nimmt den anderen weg. Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers; neben den CH340-Relais gibt es Platinen mit ATtiny45 (USB-HID).
+
 ## 21.12.2026: User-Btn mit Standardbreite und drei Plätzen je Spalte
 
 - **Was**: Unter Settings > User-Btn ein Haken „Bedienelemente behalten ihre Standardbreite“ (je Layout, ab Werk aus): Die Spalten des Bereichs User-Btn sind dann 250 px breit wie die rechte Spalte, mit einem Memory-Receiver 280 px wie die linke, stehen links bündig, der Rest bleibt frei. Jede Spalte hat drei Plätze untereinander statt einer Gruppe; die Seite zeigt je Spalte drei Auswahlfelder wie „Reihenfolge linke Spalte“. In einer Spalte steht jede Gruppe nur einmal (Doppelwahl tauscht), leere Plätze rücken zusammen, 6 px zwischen den Gruppen wie in den Spalten. Keine neuen Tokens oder Komponenten; 250 und 280 sind die vorhandenen Spaltenbreiten. DESIGN.md K25 und 4.6, Handbuch in sechs Sprachen, Übersetzungen.

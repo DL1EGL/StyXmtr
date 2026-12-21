@@ -20,6 +20,7 @@
 #include "device/mio.h"
 #include "device/mqtt.h"
 #include "device/serial_lines.h"
+#include "device/hid_relay.h"
 #include "device/usb_relay.h"
 #include "wire/json.h"
 
@@ -145,6 +146,30 @@ struct FootRig {
             t += std::chrono::milliseconds(10);
             logic.update(line, t);
         }
+    }
+};
+
+// A simulated board: answers the commands with its state, as usbrelay reads it.
+struct FakeHidBoard {
+    std::vector<std::vector<std::uint8_t>> sent;
+    std::uint8_t relays = 0;
+    bool stuck = false;        // the relay does not follow
+    bool withReportId = false; // report ID in front of the data (some systems)
+    std::vector<std::uint8_t> report() const {
+        std::vector<std::uint8_t> out{'A', 'B', 'C', '1', '2', 0, 0, relays, 0};
+        if (withReportId) {
+            out.insert(out.begin(), 0x00);
+            out.pop_back();
+        }
+        return out;
+    }
+    void apply(const std::vector<std::uint8_t>& command) {
+        sent.push_back(command);
+        if (stuck) {
+            return;
+        }
+        const auto bit = std::uint8_t(1u << (command[2] - 1));
+        relays = command[1] == 0xFF ? std::uint8_t(relays | bit) : std::uint8_t(relays & ~bit);
     }
 };
 
@@ -473,6 +498,107 @@ private Q_SLOTS:
         timer.restart();
         ptt.set(false);
         QVERIFY(timer.elapsed() < 25);
+    }
+
+    // -- USB relay with an ATtiny45 (HID, 21 Dec 2026) --------------------------
+
+    void tiny_befehle_wie_usbrelay() {
+        QCOMPARE(device::hidRelayCommand(1, true),
+                 (std::vector<std::uint8_t>{0x00, 0xFF, 0x01, 0, 0, 0, 0, 0, 0}));
+        QCOMPARE(device::hidRelayCommand(2, false),
+                 (std::vector<std::uint8_t>{0x00, 0xFD, 0x02, 0, 0, 0, 0, 0, 0}));
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, device::hidRelayCommand(0, true));
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, device::hidRelayCommand(9, true));
+    }
+
+    void tiny_zustand_lesen() {
+        // Data from byte 0 (as usbrelay reads them) or behind the report ID.
+        const std::vector<std::uint8_t> plain{'H', 'W', '3', '4', 'X', 0, 0, 0x02, 0};
+        auto state = device::parseHidRelayReport(plain);
+        QVERIFY(state);
+        QCOMPARE(state->serial, std::string("HW34X"));
+        QCOMPARE(int(state->relays), 2);
+        const std::vector<std::uint8_t> withId{0x00, 'H', 'W', '3', '4', 'X', 0, 0, 0x05};
+        state = device::parseHidRelayReport(withId);
+        QVERIFY(state);
+        QCOMPARE(state->serial, std::string("HW34X"));
+        QCOMPARE(int(state->relays), 5);
+        // Nothing sensible: no state, rather than a wrong one.
+        QVERIFY(!device::parseHidRelayReport({}));
+        QVERIFY(!device::parseHidRelayReport({0, 0, 0, 0, 0, 0, 0, 0xFF, 0}));
+    }
+
+    void tiny_ruht_tastet_liest_zurueck_und_loest() {
+        for (const bool withId : {false, true}) {
+            FakeHidBoard board;
+            board.withReportId = withId;
+            device::HidRelayOptions options;
+            options.channel = 2;
+            options.settleS = 0.0;
+            options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
+            options.state = [&] { return board.report(); };
+            {
+                device::HidRelayPtt ptt(options);
+                QCOMPARE(board.sent.size(), std::size_t(1));
+                QCOMPARE(board.sent.back(), device::hidRelayCommand(2, false)); // at rest first
+                ptt.set(true);
+                QCOMPARE(board.sent.back(), device::hidRelayCommand(2, true));
+                QCOMPARE(ptt.keyedAtDevice(), std::optional<bool>(true)); // the board answers
+                ptt.set(false);
+                QCOMPARE(ptt.keyedAtDevice(), std::optional<bool>(false));
+                ptt.set(true);
+                ptt.close();
+                QCOMPARE(board.sent.back(), device::hidRelayCommand(2, false)); // released on close
+                QCOMPARE(int(board.relays), 0);
+                QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
+            }
+            QCOMPARE(board.sent.size(), std::size_t(5)); // the destructor sends nothing twice
+        }
+    }
+
+    void tiny_zieht_nicht_an_dann_kein_senden() {
+        FakeHidBoard board;
+        board.stuck = true;
+        device::HidRelayOptions options;
+        options.settleS = 0.0;
+        options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
+        options.state = [&] { return board.report(); };
+        device::HidRelayPtt ptt(options);
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
+        // Unreadable: no check, as with the CH340.
+        options.state = [] { return std::vector<std::uint8_t>{}; };
+        device::HidRelayPtt blind(options);
+        blind.set(true);
+        QCOMPARE(blind.keyedAtDevice(), std::optional<bool>());
+    }
+
+    void tiny_wartet_nach_dem_tasten() {
+        FakeHidBoard board;
+        device::HidRelayOptions options;
+        options.settleS = 0.03;
+        options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
+        options.state = [&] { return board.report(); };
+        device::HidRelayPtt ptt(options);
+        QElapsedTimer timer;
+        timer.start();
+        ptt.set(true);
+        QVERIFY(timer.elapsed() >= 25); // power only once the contact is closed
+        timer.restart();
+        ptt.set(false);
+        QVERIFY(timer.elapsed() < 25);
+    }
+
+    void tiny_konfiguration() {
+        const core::Config defaults;
+        QCOMPARE(defaults.text("ptt_hidrelay_board"), std::string("auto"));
+        QCOMPARE(defaults.integer("ptt_hidrelay_channel"), std::int64_t(1));
+        Value data = Value::map();
+        data.set("ptt_output", Value::string("hidrelay"));
+        QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());
+        data.set("ptt_hidrelay_channel", Value::integer(9));
+        const auto problems = core::Config::fromDict(data).problemsPttOutput();
+        QCOMPARE(problems.size(), std::size_t(1));
+        QCOMPARE(problems.front(), std::string("ptt_hidrelay_channel 9 gibt es nicht, nur 1 bis 8"));
     }
 
     // -- Foot switch on CTS/DSR/DCD -------------------------------------------

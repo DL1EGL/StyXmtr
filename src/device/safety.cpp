@@ -9,6 +9,7 @@
 #include "core/qo100.h"
 #include "core/xo_clock.h"
 #include "device/mio.h"
+#include "device/hid_relay.h"
 #include "device/usb_relay.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -208,6 +209,12 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
         options.port = config.text("ptt_relay_port");
         options.channel = static_cast<int>(config.integer("ptt_relay_channel"));
         return std::make_unique<UsbRelayPtt>(options);
+    }
+    if (output == "hidrelay") {
+        HidRelayOptions options;
+        options.board = config.text("ptt_hidrelay_board");
+        options.channel = static_cast<int>(config.integer("ptt_hidrelay_channel"));
+        return std::make_unique<HidRelayPtt>(options);
     }
     return nullptr;
 }

@@ -4126,7 +4126,7 @@
     "ptt_output": "kabel"
    },
    "problems": [
-    "ptt_output 'kabel' gibt es nicht. Erlaubt: power, gpo, mio, usbrelay"
+    "ptt_output 'kabel' gibt es nicht. Erlaubt: power, gpo, mio, usbrelay, hidrelay"
    ],
    "connection": [
     "uri fehlt (z. B. 'ip:192.168.2.1' oder 'usb:')"

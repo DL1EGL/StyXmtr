@@ -2305,6 +2305,10 @@ jusqu'à ce que vous le débranchiez de l'USB. Le Pluto lui-même est alors muet
 Sous Linux, l'utilisateur doit faire partie du groupe `dialout` ; sur le
 Raspberry Pi, c'est le cas d'origine.
 
+En dessous se trouve la section **Relais USB (TINY45)**. Elle sert aux cartes relais à ATtiny45 qui se présentent sur le PC comme périphérique USB « USBRelay1 », « USBRelay2 », « USBRelay4 » ou « USBRelay8 ». Le chiffre indique le nombre de relais. Ces cartes n'ont pas besoin de port série. Chacune porte un numéro de série de cinq caractères, et c'est ainsi que StyXmtr les distingue. Cochez *PTT par relais USB (TINY45)*. *Relais* peut en général rester sur *Automatique* ; StyXmtr prend alors la seule carte branchée. S'il y en a plusieurs, choisissez le numéro de série dans la liste. La ligne en dessous montre ce que StyXmtr a trouvé, par exemple « HW348 (2 relais) ». *Canal* choisit le relais sur la carte. Un seul relais USB vaut à la fois : si vous cochez celui-ci, StyXmtr décoche le CH340, et inversement.
+
+L'avance, le maintien et le comportement après un plantage sont les mêmes qu'avec le CH340. Une différence aide en émission : cette carte signale si son relais a collé. StyXmtr le vérifie après la commutation. Si le relais reste ouvert, aucune puissance ne suit et StyXmtr signale l'erreur. *Tester le relais* fait coller le relais une demi-seconde et relit aussi son état. Sous Linux, l'utilisateur doit avoir accès à `/dev/hidraw*`. `install.sh` crée la règle udev nécessaire, donc sur le Raspberry Pi cela fonctionne d'origine.
+
 En dessous vient la **pédale**. Elle se branche sur un adaptateur USB-série à
 puce FTDI et passe en émission comme le bouton PTT, y compris en réseau
 (RemoteRig). Le PC ne peut lire que les entrées CTS, DSR et DCD. RTS et DTR

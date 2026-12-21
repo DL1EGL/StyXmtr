@@ -1565,6 +1565,19 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Gefunden: %1": ("Found: %1", "Encontrado: %1", "Trouvé : %1", "Trovato: %1", "Encontrado: %1"),
     "Relais prüfen": ("Test relay", "Probar relé", "Tester le relais", "Prova relè", "Testar relé"),
     "Klick gehört? Dann schaltet das Relais.": ("Heard a click? Then the relay switches.", "¿Has oído un clic? Entonces el relé conmuta.", "Un clic entendu ? Alors le relais commute.", "Sentito un clic? Allora il relè commuta.", "Ouviu um clique? Então o relé comuta."),
+    # PTT control: USB relay with an ATtiny45 (21 Dec 2026).
+    "USB-Relais (TINY45)": ("USB relay (TINY45)", "Relé USB (TINY45)", "Relais USB (TINY45)", "Relè USB (TINY45)", "Relé USB (TINY45)"),
+    "PTT über USB-Relais (TINY45)": ("PTT via USB relay (TINY45)", "PTT mediante relé USB (TINY45)", "PTT par relais USB (TINY45)", "PTT tramite relè USB (TINY45)", "PTT por relé USB (TINY45)"),
+    "Relais": ("Relay", "Relé", "Relais", "Relè", "Relé"),
+    "Kein USB-Relais (TINY45) gefunden. Steckt es?": ("No USB relay (TINY45) found. Is it plugged in?", "No se ha encontrado ningún relé USB (TINY45). ¿Está conectado?", "Aucun relais USB (TINY45) trouvé. Est-il branché ?", "Nessun relè USB (TINY45) trovato. È collegato?", "Nenhum relé USB (TINY45) encontrado. Está ligado?"),
+    "%1 (%2 Relais)": ("%1 (%2 relays)", "%1 (%2 relés)", "%1 (%2 relais)", "%1 (%2 relè)", "%1 (%2 relés)"),
+    "Relais mit ATtiny45 (USB-HID, „USBRelay1“ bis „USBRelay8“), erkannt an der Seriennummer. Wie beim CH340: 30 ms Vorlauf, schaltet nie unter HF. Meldet seinen Zustand: zieht es nicht an, sendet StyXmtr nicht. Nur ein USB-Relais zugleich. Linux: udev-Regel aus install.sh. Nicht im Netz (RemoteRig).": (
+        "Relay with an ATtiny45 (USB HID, “USBRelay1” to “USBRelay8”), recognised by its serial number. As with the CH340: 30 ms lead, never switches under RF. Reports its state: if it does not pull in, StyXmtr does not transmit. Only one USB relay at a time. Linux: udev rule from install.sh. Not on the network (RemoteRig).",
+        "Relé con ATtiny45 (USB HID, «USBRelay1» a «USBRelay8»), reconocido por su número de serie. Como con el CH340: 30 ms de adelanto, nunca conmuta bajo RF. Informa de su estado: si no se activa, StyXmtr no transmite. Solo un relé USB a la vez. Linux: regla udev de install.sh. No en la red (RemoteRig).",
+        "Relais avec ATtiny45 (USB HID, « USBRelay1 » à « USBRelay8 »), reconnu à son numéro de série. Comme avec le CH340 : 30 ms d’avance, ne commute jamais sous HF. Signale son état : s’il ne colle pas, StyXmtr n’émet pas. Un seul relais USB à la fois. Linux : règle udev de install.sh. Pas en réseau (RemoteRig).",
+        "Relè con ATtiny45 (USB HID, «USBRelay1» fino a «USBRelay8»), riconosciuto dal numero di serie. Come con il CH340: 30 ms di anticipo, non commuta mai sotto RF. Segnala il suo stato: se non si eccita, StyXmtr non trasmette. Un solo relè USB alla volta. Linux: regola udev di install.sh. Non in rete (RemoteRig).",
+        "Relé com ATtiny45 (USB HID, «USBRelay1» a «USBRelay8»), reconhecido pelo número de série. Como no CH340: 30 ms de antecedência, nunca comuta sob RF. Indica o seu estado: se não atracar, o StyXmtr não emite. Só um relé USB de cada vez. Linux: regra udev do install.sh. Não na rede (RemoteRig).",
+    ),
     # Foot switch
     "Fußschalter (serieller Eingang)": ("Foot switch (serial input)", "Pedal (entrada serie)", "Pédale (entrée série)", "Pedale (ingresso seriale)", "Pedal (entrada série)"),
     "PTT über Fußschalter": ("PTT via foot switch", "PTT mediante pedal", "PTT par pédale", "PTT tramite pedale", "PTT por pedal"),

@@ -270,12 +270,15 @@ EOF
     fi
 
     # MX Creative Console without Logi Options+: keypad (USB) and dialpad
-    # (Bluetooth) belong to root by default. The rule gives them to the
-    # logged-in user and the plugdev group.
+    # (Bluetooth) belong to root by default, as does the USB relay with an
+    # ATtiny45 (PTT, since 21 Dec 2026). The rule gives them to the
+    # logged-in user and the plugdev group. The file keeps its name.
     RULE=/etc/udev/rules.d/70-styxmtr-mx-console.rules
     RULE_TEXT='# StyXmtr: Logitech MX Creative Console ohne Logi Options+ (Keypad, Dialpad)
 KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:046D:C354.*", MODE="0660", GROUP="plugdev", TAG+="uaccess"
-KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:046D:BC00.*", MODE="0660", GROUP="plugdev", TAG+="uaccess"'
+KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:046D:BC00.*", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+# StyXmtr: USB-Relais mit ATtiny45 (USBRelay1 bis USBRelay8) fuer die PTT
+KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:16C0:05DF.*", MODE="0660", GROUP="plugdev", TAG+="uaccess"'
     if [[ -f $RULE ]] && [[ "$(cat "$RULE")" == "$RULE_TEXT" ]]; then
         say "MX Creative Console: Regel schon da."
     elif [[ ! -d /etc/udev/rules.d ]]; then

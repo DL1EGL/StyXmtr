@@ -1843,7 +1843,7 @@ ApplicationWindow {
             }
 
             // -- PTT control -----------------------------------------------------
-            // A USB relay with a CH340 keys the power amplifier. Without a relay the
+            // A USB relay with a CH340 or an ATtiny45 keys the power amplifier. Without a relay the
             // PlutoDVB2 firmware keys based on the power, as before.
             SettingsPage {
                 id: pttPage
@@ -1852,8 +1852,15 @@ ApplicationWindow {
                 property string checkResult: ""
                 property bool checkDone: false
                 readonly property string port: dialog.radio.pttRelayPort
+                // The relay with an ATtiny45 (HID, requested by the author, 21 Dec 2026).
+                property var hidBoards: []
+                property string hidCheckResult: ""
+                property bool hidCheckDone: false
+                readonly property string hidBoard: dialog.radio.pttHidRelayBoard
+                readonly property var hidSerials: hidBoards.map(b => b.serial).filter(s => s !== "")
                 function refresh() {
                     ports = dialog.radio.pttRelayPorts()
+                    hidBoards = dialog.radio.pttHidRelayBoards()
                     dialog.radio.footSwitch.refreshPorts()
                 }
                 onVisibleChanged: if (visible) refresh()
@@ -1868,7 +1875,11 @@ ApplicationWindow {
                         CheckBox {
                             objectName: "pttRelayEnabled"
                             text: qsTr("PTT über USB-Relais")
-                            checked: pttPage.port !== ""
+                            // Follows the other relay switching this one off.
+                            Binding on checked {
+                                value: pttPage.port !== ""
+                                restoreMode: Binding.RestoreNone
+                            }
                             onToggled: {
                                 pttPage.checkDone = false
                                 dialog.radio.pttRelayPort = checked ? "auto" : ""
@@ -1933,6 +1944,90 @@ ApplicationWindow {
                                 visible: pttPage.checkDone
                                 color: pttPage.checkResult === "" ? Theme.text : Theme.warn
                                 text: pttPage.checkResult === "" ? qsTr("Klick gehört? Dann schaltet das Relais.") : pttPage.checkResult
+                            }
+                        }
+                    }
+
+                    // -- USB relay with an ATtiny45 ---------------------------------
+                    // Requested by the author, 21 Dec 2026: built like the CH340 part;
+                    // the board reports its state, so the check reads it back. Only
+                    // one of the two relays: ticking one unticks the other.
+                    Label {
+                        text: qsTr("USB-Relais (TINY45)")
+                        color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        hint: qsTr("Relais mit ATtiny45 (USB-HID, „USBRelay1“ bis „USBRelay8“), erkannt an der Seriennummer. Wie beim CH340: 30 ms Vorlauf, schaltet nie unter HF. Meldet seinen Zustand: zieht es nicht an, sendet StyXmtr nicht. Nur ein USB-Relais zugleich. Linux: udev-Regel aus install.sh. Nicht im Netz (RemoteRig).")
+                        warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
+                        CheckBox {
+                            objectName: "pttHidRelayEnabled"
+                            text: qsTr("PTT über USB-Relais (TINY45)")
+                            Binding on checked {
+                                value: pttPage.hidBoard !== ""
+                                restoreMode: Binding.RestoreNone
+                            }
+                            onToggled: {
+                                pttPage.hidCheckDone = false
+                                pttPage.checkDone = false
+                                dialog.radio.pttHidRelayBoard = checked ? "auto" : ""
+                            }
+                        }
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 10
+                            enabled: pttPage.hidBoard !== ""
+                            Label { text: qsTr("Relais"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "pttHidRelayBoard"
+                                Layout.preferredWidth: 200
+                                model: [qsTr("Automatisch")].concat(pttPage.hidSerials)
+                                currentIndex: pttPage.hidBoard === "auto" || pttPage.hidBoard === "" ? 0
+                                              : pttPage.hidSerials.indexOf(pttPage.hidBoard) + 1
+                                onActivated: index => dialog.radio.pttHidRelayBoard = index === 0 ? "auto"
+                                                                                                 : pttPage.hidSerials[index - 1]
+                            }
+                            Button {
+                                text: qsTr("Suchen")
+                                onClicked: pttPage.refresh()
+                            }
+                            Label { text: qsTr("Kanal"); color: Theme.dim }
+                            SpinBox {
+                                objectName: "pttHidRelayChannel"
+                                from: 1
+                                to: 8
+                                value: dialog.radio.pttHidRelayChannel
+                                onValueModified: dialog.radio.pttHidRelayChannel = value
+                            }
+                            Item { width: 1; height: 1 }
+                        }
+                        Label {
+                            objectName: "pttHidRelayFound"
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: pttPage.hidBoard !== "" && pttPage.hidBoards.length === 0 ? Theme.warn : Theme.dim
+                            font.pixelSize: 12
+                            text: pttPage.hidBoards.length === 0 ? qsTr("Kein USB-Relais (TINY45) gefunden. Steckt es?")
+                                  : qsTr("Gefunden: %1").arg(pttPage.hidBoards.map(
+                                        b => qsTr("%1 (%2 Relais)").arg(b.serial !== "" ? b.serial : "?").arg(b.relays)).join(", "))
+                        }
+                        RowLayout {
+                            spacing: 10
+                            enabled: pttPage.hidBoard !== ""
+                            Button {
+                                objectName: "pttHidRelayCheck"
+                                text: qsTr("Relais prüfen")
+                                onClicked: {
+                                    pttPage.hidCheckResult = dialog.radio.pttHidRelayCheck()
+                                    pttPage.hidCheckDone = true
+                                }
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                visible: pttPage.hidCheckDone
+                                color: pttPage.hidCheckResult === "" ? Theme.text : Theme.warn
+                                text: pttPage.hidCheckResult === "" ? qsTr("Klick gehört? Dann schaltet das Relais.") : pttPage.hidCheckResult
                             }
                         }
                     }

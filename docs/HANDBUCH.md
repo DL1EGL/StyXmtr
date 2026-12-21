@@ -2233,6 +2233,10 @@ Stürzt StyXmtr mitten in einer Sendung ab, bleibt das Relais angezogen, bis Sie
 es vom USB abziehen. Der Pluto selbst ist dann stumm. Unter Linux muss der
 Benutzer in der Gruppe `dialout` sein, auf dem Raspberry Pi ist er das ab Werk.
 
+Darunter steht der Abschnitt **USB-Relais (TINY45)**. Er ist für die Relaisplatinen mit einem ATtiny45 gedacht, die sich am PC als USB-Gerät „USBRelay1“, „USBRelay2“, „USBRelay4“ oder „USBRelay8“ melden. Die Ziffer nennt die Zahl der Relais. Diese Platinen brauchen keine serielle Schnittstelle. Jede trägt eine Seriennummer aus fünf Zeichen, daran erkennt StyXmtr sie. Setzen Sie den Haken bei *PTT über USB-Relais (TINY45)*. Unter *Relais* bleibt meist *Automatisch* stehen, dann nimmt StyXmtr die eine gesteckte Platine. Stecken mehrere, wählen Sie die Seriennummer aus der Liste. Die Zeile darunter zeigt, was StyXmtr gefunden hat, etwa „HW348 (2 Relais)“. Der *Kanal* wählt das Relais auf der Platine. Es gilt immer nur ein USB-Relais: Setzen Sie hier den Haken, nimmt StyXmtr ihn beim CH340 weg und umgekehrt.
+
+Vorlauf, Nachlauf und das Verhalten bei einem Absturz sind wie beim CH340. Ein Unterschied hilft beim Senden: Diese Platine meldet, ob ihr Relais angezogen hat. StyXmtr fragt das nach dem Tasten ab. Bleibt das Relais aus, kommt keine Leistung, und StyXmtr meldet den Fehler. *Relais prüfen* zieht das Relais eine halbe Sekunde an und liest seinen Zustand ebenfalls zurück. Unter Linux braucht der Benutzer Zugriff auf `/dev/hidraw*`. Die udev-Regel dafür legt `install.sh` an, auf dem Raspberry Pi also ab Werk.
+
 Darunter folgt der **Fußschalter**. Er hängt an einem USB-Seriell-Adapter mit
 FTDI-Chip und tastet wie die PTT-Taste, auch im Netz (RemoteRig). Lesen kann
 der PC nur die Eingänge CTS, DSR und DCD. RTS und DTR sind Ausgänge, StyXmtr

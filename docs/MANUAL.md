@@ -2170,6 +2170,10 @@ If StyXmtr crashes in the middle of a transmission, the relay stays closed
 until you unplug it from USB. The Pluto itself is silent then. On Linux the
 user must be in the `dialout` group; on the Raspberry Pi that is the default.
 
+Below that is the section **USB relay (TINY45)**. It is meant for relay boards with an ATtiny45 that show up on the PC as the USB device “USBRelay1”, “USBRelay2”, “USBRelay4” or “USBRelay8”. The digit is the number of relays. These boards need no serial port. Each carries a serial number of five characters, and that is how StyXmtr tells them apart. Tick *PTT via USB relay (TINY45)*. *Relay* can usually stay on *Automatic*; StyXmtr then takes the one board plugged in. With several, pick the serial number from the list. The line below shows what StyXmtr found, for example “HW348 (2 relays)”. *Channel* picks the relay on the board. Only one USB relay applies at a time: tick this one and StyXmtr unticks the CH340, and the other way round.
+
+Lead time, hold and the behaviour after a crash are the same as with the CH340. One difference helps when transmitting: this board reports whether its relay has pulled in. StyXmtr asks after keying. If the relay stays open, no power follows and StyXmtr reports the error. *Test relay* closes the relay for half a second and reads its state back as well. On Linux the user needs access to `/dev/hidraw*`. `install.sh` sets up the udev rule for that, so on the Raspberry Pi it works out of the box.
+
 Below that comes the **foot switch**. It sits on a USB serial adapter with an
 FTDI chip and keys like the PTT button, over the network (RemoteRig) too. The
 PC can only read the inputs CTS, DSR and DCD. RTS and DTR are outputs, and

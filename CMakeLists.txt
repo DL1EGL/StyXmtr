@@ -213,6 +213,7 @@ add_library(styxmtr_device STATIC
     src/device/iio_backend.cpp
     src/device/mio.cpp
     src/device/usb_relay.cpp
+    src/device/hid_relay.cpp
     src/device/serial_lines.cpp
     src/device/serial_lines_internal.h
     src/device/serial_stream.cpp
@@ -223,6 +224,8 @@ add_library(styxmtr_device STATIC
     src/device/calibrate.cpp
 )
 target_link_libraries(styxmtr_device PUBLIC styxmtr_iq Qt6::Network ${CMAKE_DL_LIBS})
+# The USB relay with an ATtiny45 is a HID device (hidapi, defined further down).
+target_link_libraries(styxmtr_device PRIVATE styxmtr_hidapi)
 target_compile_options(styxmtr_device PRIVATE ${STYXMTR_WARNINGS})
 if(WIN32)
     target_compile_definitions(styxmtr_device PRIVATE _CRT_SECURE_NO_WARNINGS)
