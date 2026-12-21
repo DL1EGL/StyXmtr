@@ -2251,11 +2251,10 @@ private Q_SLOTS:
         // ctypes, lands on the Pi at -42 and -43 dB (measured) -
         // exactly where the C++ core lands. So the difference lies in the library.
         // On the Mac (Apple M2) the same library via ctypes lands at -29.0 and
-        // -32.9 dB (measured) - again exactly where the C++ core lands.
-#if defined(__APPLE__) && defined(__aarch64__)
+        // -32.9 dB (measured) - again exactly where the C++ core lands. With
+        // rade_c v2.0.0 the Pi lands at -29.7 and -33.8 dB (measured), like the Mac.
+#if defined(__aarch64__) || defined(__arm__) || defined(_M_ARM64)
         const double txTol = -28.0;
-#elif defined(__aarch64__) || defined(__arm__) || defined(_M_ARM64)
-        const double txTol = -35.0;
 #else
         // rade_c v2.0.0 sums and vectorises differently than the version the
         // golden data were made with: -80 and -81 dB (measured), rounding, not a
