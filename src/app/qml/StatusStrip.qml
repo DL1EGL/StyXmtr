@@ -13,7 +13,8 @@ Flow {
     // "list" or "tiles".
     property string look: "list"
     // Groups of items {key, text, state, tip}; state: "on", "off", "warn"
-    // (something is muted), "rec" (recording) or "good" (a decoder runs).
+    // (something is muted), "rec" (recording), "tx" (transmitting) or "good"
+    // (a decoder runs, a memory receiver holds the audio).
     property var groups: []
     spacing: look === "tiles" ? 4 : 10
     readonly property real rowHeight: look === "tiles" ? 18 : 16
@@ -23,6 +24,7 @@ Flow {
         case "on": return Theme.text
         case "warn": return Theme.warn
         case "rec": return Theme.bad
+        case "tx": return Theme.tx
         case "good": return Theme.good
         default: return look === "tiles" ? Theme.placeholder : Theme.dim
         }
@@ -32,6 +34,7 @@ Flow {
         case "on": return Theme.accent
         case "warn": return Theme.warn
         case "rec": return Theme.bad
+        case "tx": return Theme.tx
         case "good": return Theme.good
         default: return Theme.border
         }

@@ -6535,11 +6535,20 @@ void TstApp::mainWindowStatusLine() {
     };
     // All 26 functions are there; memories and memory receivers one by one.
     for (const char* key : {"band", "mode", "filter", "agc", "nr", "sql", "notch", "afset1", "afset2", "afmute",
-                            "rxmute", "rit", "xit", "autovfo", "autorit", "micmute", "micnr", "eq", "vox", "peep",
+                            "rxmute", "vfoa", "vfob", "split", "ptt", "rit", "xit", "autovfo", "autorit", "micmute", "micnr", "eq", "vox", "peep",
                             "cwid", "m1", "mr1", "record", "iqrecord", "qtoc"}) {
         QVERIFY2(entry(key) != nullptr, key);
     }
     QTRY_COMPARE(text("mode"), radio.mode());
+    // VFO A/B and split as on the buttons; PTT in dim while receiving.
+    radio.setVfo(QStringLiteral("vfo_a"));
+    QTRY_COMPARE_WITH_TIMEOUT(colour("vfoa"), theme->property("text").value<QColor>(), 3000);
+    QCOMPARE(colour("vfob"), theme->property("dim").value<QColor>());
+    radio.setVfo(QStringLiteral("split"), true);
+    QTRY_COMPARE_WITH_TIMEOUT(colour("split"), theme->property("text").value<QColor>(), 3000);
+    radio.setVfo(QStringLiteral("split"), false);
+    QTRY_COMPARE_WITH_TIMEOUT(colour("split"), theme->property("dim").value<QColor>(), 3000);
+    QCOMPARE(colour("ptt"), theme->property("dim").value<QColor>());
     // RIT: off in dim, on in text with its offset.
     const QColor dim = theme->property("dim").value<QColor>();
     const QColor normal = theme->property("text").value<QColor>();

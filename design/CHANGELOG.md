@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Statuszeile mit VFO A/B, Split und PTT
+
+- **Was**: In der Gruppe VFO der Statuszeile (K26) vorn „VFO A“, „VFO B“ (an = aktiv), „Split“ und „PTT“ (beim Senden in `tx`, Kachelrahmen ebenso). Keine neuen Tokens. Handbuch in sechs Sprachen, Test.
+- **Warum**: Wunsch des Nutzers.
+
 ## 21.12.2026: Statuszeile gehört zum Layout, MR grün beim Halten
 
 - **Was**: `statusLine` ist jetzt eine Layout-Einstellung (`layoutKeysCommon`), in Def#1 bis Def#3 „off“; die Auswahl auf der Seite Darstellung ist in Standard-Layouts gesperrt wie die anderen. MR1 … MRn gelten nur als an, solange eingeschaltet; hält ein Memory-Receiver den Ton, steht er in `good`. Handbuch in sechs Sprachen, Übersetzung.

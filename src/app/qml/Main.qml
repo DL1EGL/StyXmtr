@@ -1272,6 +1272,12 @@ ApplicationWindow {
                 { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)") }
             ],
             [
+                // VFO A/B, split and PTT (requested by the author, 21 Dec 2026); PTT in
+                // `tx` while transmitting.
+                { key: "vfoa", text: "VFO A", state: on(vfo.vfo === "a"), tip: "VFO A" },
+                { key: "vfob", text: "VFO B", state: on(vfo.vfo === "b"), tip: "VFO B" },
+                { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split" },
+                { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden") },
                 { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT" },
                 { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT" },
                 { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO" },
