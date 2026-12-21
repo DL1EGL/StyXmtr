@@ -488,17 +488,22 @@
 <context>
     <name>FrequencyKeypad</name>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="69" />
+        <location filename="../qml/FrequencyKeypad.qml" line="70" />
         <source>%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.</source>
         <translation>%1 MHz est en dehors de ce que StyXmtr peut recevoir.</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="117" />
+        <location filename="../qml/FrequencyKeypad.qml" line="118" />
         <source>Frequenz eingeben</source>
         <translation>Saisir la fréquence</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="199" />
+        <location filename="../qml/FrequencyKeypad.qml" line="191" />
+        <source>Enter (%1)</source>
+        <translation>Entrée (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="208" />
         <source>Abbrechen</source>
         <translation>Annuler</translation>
     </message>
@@ -4897,82 +4902,82 @@ Microphone : %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="326" />
+        <location filename="../scope_schemes.cpp" line="327" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>La palette a besoin d'un nom.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="329" />
+        <location filename="../scope_schemes.cpp" line="330" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>Le nom dépasse %1 caractères.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="332" />
+        <location filename="../scope_schemes.cpp" line="333" />
         <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
         <translation>Une palette intégrée porte déjà ce nom ; choisis-en un autre.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="335" />
+        <location filename="../scope_schemes.cpp" line="336" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>Une palette « %1 » existe déjà.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="355" />
+        <location filename="../scope_schemes.cpp" line="356" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Impossible de créer le dossier %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="372" />
+        <location filename="../scope_schemes.cpp" line="373" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Impossible d'écrire %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="391" />
-        <location filename="../scope_schemes.cpp" line="402" />
-        <location filename="../scope_schemes.cpp" line="521" />
+        <location filename="../scope_schemes.cpp" line="392" />
+        <location filename="../scope_schemes.cpp" line="403" />
+        <location filename="../scope_schemes.cpp" line="522" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>« %1 » n'est pas une couleur au format #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="396" />
+        <location filename="../scope_schemes.cpp" line="397" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>Une palette a de 2 à %1 couleurs.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="408" />
+        <location filename="../scope_schemes.cpp" line="409" />
         <source>„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).</source>
         <translation>« %1 » n’est pas un style de spectre (gradient, solid ou line).</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="415" />
-        <location filename="../scope_schemes.cpp" line="443" />
-        <location filename="../scope_schemes.cpp" line="468" />
-        <location filename="../scope_schemes.cpp" line="556" />
+        <location filename="../scope_schemes.cpp" line="416" />
+        <location filename="../scope_schemes.cpp" line="444" />
+        <location filename="../scope_schemes.cpp" line="469" />
+        <location filename="../scope_schemes.cpp" line="557" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>Il n'existe pas de palette « %1 ».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="471" />
+        <location filename="../scope_schemes.cpp" line="472" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>Impossible de supprimer %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="483" />
+        <location filename="../scope_schemes.cpp" line="484" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>Impossible de lire %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="505" />
+        <location filename="../scope_schemes.cpp" line="506" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>La ligne %1 n'est pas une couleur au format R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="514" />
+        <location filename="../scope_schemes.cpp" line="515" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 n'est pas un JSON valide.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="533" />
+        <location filename="../scope_schemes.cpp" line="534" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 ne contient aucune couleur.</translation>
     </message>

@@ -626,6 +626,19 @@ void TstApp::frequencyKeypad() {
     QTest::keyClick(window, Qt::Key_Return);
     QTRY_VERIFY(!keypad->property("visible").toBool());
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 10'489'700'000.0, 3000);
+    // The Enter key of the pad does the same, for a touch screen.
+    QTest::mousePress(window, Qt::LeftButton, {}, at);
+    QTest::qWait(1200);
+    QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+    QTRY_VERIFY(keypad->property("visible").toBool());
+    for (const char* d : {"1", "4", "4", "8"}) {
+        press(QStringLiteral("keypadDigit") + QLatin1String(d));
+    }
+    press(QStringLiteral("keypadSeparator"));
+    press(QStringLiteral("keypadDigit5"));
+    press(QStringLiteral("keypadEnter"));
+    QTRY_VERIFY(!keypad->property("visible").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 1'448'500'000.0, 3000);
     const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
     if (!shots.isEmpty()) {
         QTest::mousePress(window, Qt::LeftButton, {}, at);

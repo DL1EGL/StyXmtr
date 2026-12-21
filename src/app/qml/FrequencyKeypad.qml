@@ -2,7 +2,8 @@
 // frequency display (requested by the author, 21 Dec 2026). Digits and the
 // decimal separator go into the entry; MHz, kHz and Hz apply it in that unit,
 // like the unit next to the entry field of the VFO group, and Enter applies it
-// in the unit last used there (same setting, ui/frequencyEntry). Built like the
+// in the unit last used there (same setting, ui/frequencyEntry), and so does the
+// Enter button right of „Abbrechen“, for a touch screen. Built like the
 // confirmation K21: a small window inside the window with a title bar.
 import QtQuick
 import QtCore
@@ -199,6 +200,15 @@ Popup {
                     text: qsTr("Abbrechen")
                     focusPolicy: Qt.NoFocus
                     onClicked: root.close()
+                }
+                // Enter for a touch screen: applies in the unit marked, like Enter on the keyboard.
+                Button {
+                    objectName: "keypadEnter"
+                    highlighted: true
+                    text: qsTr("Enter (%1)").arg(({ hz: "Hz", khz: "kHz", mhz: "MHz" })[entryStore.unit] || "")
+                    focusPolicy: Qt.NoFocus
+                    enabled: root.entry !== ""
+                    onClicked: root.apply(entryStore.unit)
                 }
             }
         }

@@ -896,8 +896,9 @@ Se mantiver o botão do rato premido sobre o mostrador, abre-se ao fim de
 pouco menos de um segundo um teclado numérico. Escreva a frequência com os
 algarismos e o separador decimal e termine com **MHz**, **kHz** ou **Hz**,
 como com a unidade ao lado do campo de frequência do grupo VFO. Assim, 144,3
-e **MHz** sintoniza 144,300 MHz. O teclado do computador também funciona;
-Enter usa então a última unidade usada, marcada a azul. **⌫** apaga o último
+e **MHz** sintoniza 144,300 MHz. **Enter**, em baixo à direita, usa a última unidade
+usada, marcada a azul e escrita na tecla; serve para ecrãs táteis. O teclado
+do computador também funciona, e a sua tecla Enter faz o mesmo. **⌫** apaga o último
 algarismo, **C** toda a entrada, e Esc ou **Cancelar** fecham o teclado. Se a
 frequência estiver fora do que o StyXmtr consegue receber, o teclado fica
 aberto e avisa.

@@ -896,8 +896,9 @@ Hold the mouse button down on the display, and after a little under a second
 a ten-key pad opens. Type the frequency with the digits and the decimal
 separator and finish with **MHz**, **kHz** or **Hz**, as with the unit next to
 the frequency field in the VFO group. So 144.3 and **MHz** tunes to
-144.300 MHz. Your computer's keyboard works too; Enter then takes the unit you
-used last, which is marked in blue. **⌫** erases the last digit, **C** the
+144.300 MHz. **Enter** at the bottom right takes the unit you used last, which is marked in
+blue and named on the key; it is meant for a touch screen. Your computer's
+keyboard works too, and its Enter key does the same. **⌫** erases the last digit, **C** the
 whole entry, and Esc or **Cancel** close the pad. If the frequency is outside
 what StyXmtr can receive, the pad stays open and says so.
 

@@ -920,8 +920,9 @@ Halten Sie die Maustaste auf der Anzeige gedrückt, öffnet sich nach knapp
 einer Sekunde eine Zehnertastatur. Tippen Sie die Frequenz mit den Ziffern
 und dem Komma ein und schließen Sie mit **MHz**, **kHz** oder **Hz** ab, wie
 bei der Einheit neben dem Frequenzfeld in der Gruppe VFO. 144,3 und **MHz**
-stimmt also auf 144,300 MHz ab. Die Tastatur Ihres Rechners geht auch, die
-Eingabetaste nimmt dann die zuletzt benutzte Einheit, sie ist blau markiert.
+stimmt also auf 144,300 MHz ab. **Enter** unten rechts nimmt die zuletzt benutzte Einheit, sie ist blau
+markiert und steht auf der Taste. Das ist für den Touchscreen gedacht. Die
+Tastatur Ihres Rechners geht auch, ihre Eingabetaste wirkt genauso.
 **⌫** löscht die letzte Ziffer, **C** die ganze Eingabe, Esc oder
 **Abbrechen** schließen die Tastatur. Liegt die Frequenz außerhalb dessen, was
 StyXmtr empfangen kann, bleibt die Tastatur offen und sagt es.

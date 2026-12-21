@@ -917,8 +917,9 @@ Tenendo premuto il tasto del mouse sull'indicazione, dopo poco meno di un
 secondo si apre un tastierino numerico. Digiti la frequenza con le cifre e il
 separatore decimale e concluda con **MHz**, **kHz** o **Hz**, come con l'unità
 accanto al campo della frequenza nel gruppo VFO. Così 144,3 e **MHz**
-sintonizza 144,300 MHz. Funziona anche la tastiera del computer; Invio usa
-allora l'ultima unità usata, segnata in blu. **⌫** cancella l'ultima cifra,
+sintonizza 144,300 MHz. **Invio**, in basso a destra, usa l'ultima unità usata,
+segnata in blu e scritta sul tasto; è pensato per uno schermo tattile.
+Funziona anche la tastiera del computer, il suo tasto Invio fa lo stesso. **⌫** cancella l'ultima cifra,
 **C** tutto l'inserimento, Esc o **Annulla** chiudono il tastierino. Se la
 frequenza è fuori da ciò che StyXmtr può ricevere, il tastierino resta aperto
 e lo dice.
