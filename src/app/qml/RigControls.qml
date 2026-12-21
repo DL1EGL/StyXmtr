@@ -446,7 +446,9 @@ RowLayout {
                 }
 
                 // -- FreeDV ----------------------------------------------------
-                Flow {
+                // Three columns side by side: mode buttons, status with the hint
+                // wrapped to its column, the received callsigns in the rest.
+                RowLayout {
                     visible: root.shown === "freedv"
                     Layout.fillWidth: true
                     spacing: 28
@@ -468,8 +470,11 @@ RowLayout {
                         }
                     }
                     ColumnLayout {
+                        id: radeStatusColumn
                         spacing: 6 // like the buttons on the right
                         Layout.alignment: Qt.AlignTop
+                        Layout.preferredWidth: 220
+                        Layout.maximumWidth: 220
                         readonly property var r: root.radio.rade || ({})
                         RowLayout {
                             spacing: 6
@@ -479,6 +484,8 @@ RowLayout {
                             }
                             Label {
                                 objectName: "radeText"
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
                                 color: Theme.text
                                 readonly property var r: parent.parent.r
                                 // V2 sees a signal more than 31 Hz off and says which way to
@@ -493,7 +500,8 @@ RowLayout {
                             }
                         }
                         Label {
-                            Layout.maximumWidth: 420
+                            objectName: "radeHint"
+                            Layout.fillWidth: true
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
@@ -506,6 +514,9 @@ RowLayout {
                         objectName: "radeHeardBox"
                         spacing: 6
                         Layout.alignment: Qt.AlignTop
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 240
+                        Layout.maximumWidth: 480
                         readonly property var lines: root.radio.radeHeard || []
                         RowLayout {
                             spacing: 10
@@ -522,7 +533,7 @@ RowLayout {
                         }
                         TextMetrics { id: radeKhzMetrics; font.family: Fonts.mono; text: "10.489.999,9" }
                         Rectangle {
-                            implicitWidth: 340
+                            Layout.fillWidth: true
                             implicitHeight: 120
                             color: "transparent"
                             border.color: Theme.border

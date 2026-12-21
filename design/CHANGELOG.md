@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: FreeDV-Bereich in drei Spalten
+
+- **Was**: Der Bereich FreeDV ist eine Zeile mit drei Spalten statt eines umbrechenden Flow: Knöpfe RADE/RADE V2, dann Status und Hinweis in einer 220 px breiten Spalte (beide brechen dort um), rechts daneben die Liste der Rufzeichen (240 bis 480 px, füllt den Rest). Bisher rutschte die Liste unter die anderen Spalten, weil der Hinweis bis 420 px breit war. Keine neuen Tokens oder Komponenten.
+- **Warum**: Wunsch des Nutzers.
+
 ## 21.12.2026: RADE V2 zeigt empfangene Rufzeichen
 
 - **Was**: Der Bereich FreeDV hat rechts eine Liste der mit RADE V2 empfangenen Rufzeichen, aufgebaut wie die Zeilen von Transcription (UTC, kHz in Fonts.mono, Rufzeichen fett), in einem Rahmen mit Theme.border, 340 × 120 px, scrollbar, neueste Zeile unten, Knopf „Clear“. Über dem Spektrum steht ein empfangenes Rufzeichen 30 s lang als Marke auf der Frequenz der Gegenstation, wie die QTOC-Rufzeichen; ein Klick stimmt dorthin ab. Die Statuszeile hängt das Rufzeichen an. Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
