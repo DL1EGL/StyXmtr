@@ -916,6 +916,16 @@ Ein Klick in die obere Hälfte einer Ziffer stimmt um diese Stelle nach oben,
 ein Klick in die untere Hälfte nach unten. Die Stelle wird dabei zum
 Abstimmschritt.
 
+Halten Sie die Maustaste auf der Anzeige gedrückt, öffnet sich nach knapp
+einer Sekunde eine Zehnertastatur. Tippen Sie die Frequenz mit den Ziffern
+und dem Komma ein und schließen Sie mit **MHz**, **kHz** oder **Hz** ab, wie
+bei der Einheit neben dem Frequenzfeld in der Gruppe VFO. 144,3 und **MHz**
+stimmt also auf 144,300 MHz ab. Die Tastatur Ihres Rechners geht auch, die
+Eingabetaste nimmt dann die zuletzt benutzte Einheit, sie ist blau markiert.
+**⌫** löscht die letzte Ziffer, **C** die ganze Eingabe, Esc oder
+**Abbrechen** schließen die Tastatur. Liegt die Frequenz außerhalb dessen, was
+StyXmtr empfangen kann, bleibt die Tastatur offen und sagt es.
+
 Auch die Pfeiltasten stimmen ab. **Links** und **rechts** schieben den
 Unterstrich eine Stelle weiter, **hoch** und **runter** verstellen die Frequenz
 um genau diesen Schritt. Das klappt, solange kein Eingabefeld, Regler und keine

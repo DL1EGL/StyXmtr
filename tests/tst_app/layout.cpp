@@ -554,6 +554,95 @@ void TstApp::layoutTwo() {
     resetUiSettings();
 }
 
+// A long press on the large frequency display opens the ten-key pad; MHz, kHz
+// and Hz apply the entry in that unit, a frequency out of reach stays open
+// with a note, a short click still steps the digit.
+void TstApp::frequencyKeypad() {
+    resetUiSettings();
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    const auto item = [&](const char* name) { return findItem(window->contentItem(), QString::fromLatin1(name)); };
+    QQuickItem* display = item("frequency");
+    QVERIFY(display != nullptr);
+    QTRY_VERIFY(radio.frequencyHz() > 0);
+    auto* keypad = display->findChild<QObject*>(QStringLiteral("frequencyKeypad"));
+    QVERIFY(keypad != nullptr);
+    const QPoint at = display->mapToScene(QPointF(display->width() / 2, display->height() / 2)).toPoint();
+    // A short click does not open it.
+    QTest::mouseClick(window, Qt::LeftButton, {}, at);
+    QTest::qWait(300);
+    QVERIFY(!keypad->property("visible").toBool());
+    // A long press does.
+    QTest::mousePress(window, Qt::LeftButton, {}, at);
+    QTest::qWait(1200);
+    QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+    QTRY_VERIFY(keypad->property("visible").toBool());
+    auto* pad = keypad->property("contentItem").value<QQuickItem*>();
+    QVERIFY(pad != nullptr);
+    const auto press = [&](const QString& name) {
+        QQuickItem* key = findItem(pad, name);
+        QVERIFY2(key != nullptr, qPrintable(name));
+        QVERIFY(QMetaObject::invokeMethod(key, "clicked"));
+    };
+    // Out of reach: 5 kHz. The pad stays open and says why.
+    press(QStringLiteral("keypadDigit5"));
+    press(QStringLiteral("keypadUnit_khz"));
+    QVERIFY(keypad->property("visible").toBool());
+    QVERIFY(!keypad->property("message").toString().isEmpty());
+    // 10489,62 MHz with the separator key; the erase key takes back a wrong digit.
+    press(QStringLiteral("keypadClear"));
+    for (const char* d : {"1", "0", "4", "8", "9"}) {
+        press(QStringLiteral("keypadDigit") + QLatin1String(d));
+    }
+    press(QStringLiteral("keypadSeparator"));
+    press(QStringLiteral("keypadDigit6"));
+    press(QStringLiteral("keypadDigit7"));
+    press(QStringLiteral("keypadErase"));
+    press(QStringLiteral("keypadDigit2"));
+    press(QStringLiteral("keypadUnit_mhz"));
+    QTRY_VERIFY(!keypad->property("visible").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 10'489'620'000.0, 3000);
+    // Typed on the keyboard, the comma as separator, Enter applies in the unit last used (MHz above).
+    QTest::mousePress(window, Qt::LeftButton, {}, at);
+    QTest::qWait(1200);
+    QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+    QTRY_VERIFY(keypad->property("visible").toBool());
+    press(QStringLiteral("keypadUnit_khz")); // nothing typed: nothing happens
+    QVERIFY(keypad->property("visible").toBool());
+    for (const char c : std::string("10489")) {
+        QTest::keyClick(window, Qt::Key(Qt::Key_0 + (c - '0')));
+    }
+    QTest::keyClick(window, Qt::Key_Comma);
+    QTest::keyClick(window, Qt::Key_7);
+    QTest::keyClick(window, Qt::Key_Return);
+    QTRY_VERIFY(!keypad->property("visible").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 10'489'700'000.0, 3000);
+    const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        QTest::mousePress(window, Qt::LeftButton, {}, at);
+        QTest::qWait(1200);
+        QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+        QTRY_VERIFY(keypad->property("visible").toBool());
+        for (const char* d : {"1", "4", "4"}) {
+            press(QStringLiteral("keypadDigit") + QLatin1String(d));
+        }
+        press(QStringLiteral("keypadSeparator"));
+        press(QStringLiteral("keypadDigit3"));
+        QTest::qWait(300);
+        window->grabWindow().save(shots + QStringLiteral("/keypad.png"));
+        QMetaObject::invokeMethod(keypad, "close");
+    }
+}
+
 // Layout 2: when an opened area does not fit, the window grows (at most to the screen).
 void TstApp::layoutTwoGrowsToFit() {
     resetUiSettings();

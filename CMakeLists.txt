@@ -444,6 +444,7 @@ qt_add_qml_module(styxmtr_ui
     QML_FILES
         src/app/qml/Main.qml
         src/app/qml/FrequencyDisplay.qml
+        src/app/qml/FrequencyKeypad.qml
         src/app/qml/ConnectionPanel.qml
         src/app/qml/Section.qml
         src/app/qml/CtlSlider.qml
@@ -540,6 +541,7 @@ set_source_files_properties(src/app/qml/TranscriptionWindow.qml PROPERTIES QT_RE
 set_source_files_properties(src/app/qml/SideWindow.qml PROPERTIES QT_RESOURCE_ALIAS SideWindow.qml)
 set_source_files_properties(src/app/qml/AudioPanel.qml PROPERTIES QT_RESOURCE_ALIAS AudioPanel.qml)
 set_source_files_properties(src/app/qml/FrequencyDisplay.qml PROPERTIES QT_RESOURCE_ALIAS FrequencyDisplay.qml)
+set_source_files_properties(src/app/qml/FrequencyKeypad.qml PROPERTIES QT_RESOURCE_ALIAS FrequencyKeypad.qml)
 set_source_files_properties(src/app/qml/ConnectionPanel.qml PROPERTIES QT_RESOURCE_ALIAS ConnectionPanel.qml)
 set_source_files_properties(src/app/qml/Section.qml PROPERTIES QT_RESOURCE_ALIAS Section.qml)
 set_source_files_properties(src/app/qml/CtlSlider.qml PROPERTIES QT_RESOURCE_ALIAS CtlSlider.qml)

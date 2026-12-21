@@ -892,6 +892,15 @@ also the uplink.
 A click in the upper half of a digit tunes up by that position, a click in
 the lower half tunes down. The position becomes the tuning step as well.
 
+Hold the mouse button down on the display, and after a little under a second
+a ten-key pad opens. Type the frequency with the digits and the decimal
+separator and finish with **MHz**, **kHz** or **Hz**, as with the unit next to
+the frequency field in the VFO group. So 144.3 and **MHz** tunes to
+144.300 MHz. Your computer's keyboard works too; Enter then takes the unit you
+used last, which is marked in blue. **⌫** erases the last digit, **C** the
+whole entry, and Esc or **Cancel** close the pad. If the frequency is outside
+what StyXmtr can receive, the pad stays open and says so.
+
 The arrow keys tune as well. **Left** and **right** move the underline by one
 position, **up** and **down** change the frequency by exactly that step. This
 works as long as no input field, slider or list needs the keys itself. After

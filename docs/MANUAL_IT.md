@@ -913,6 +913,16 @@ Un clic nella metà superiore di una cifra alza la frequenza di quella
 posizione, un clic nella metà inferiore la abbassa. La posizione diventa
 anche il passo di sintonia.
 
+Tenendo premuto il tasto del mouse sull'indicazione, dopo poco meno di un
+secondo si apre un tastierino numerico. Digiti la frequenza con le cifre e il
+separatore decimale e concluda con **MHz**, **kHz** o **Hz**, come con l'unità
+accanto al campo della frequenza nel gruppo VFO. Così 144,3 e **MHz**
+sintonizza 144,300 MHz. Funziona anche la tastiera del computer; Invio usa
+allora l'ultima unità usata, segnata in blu. **⌫** cancella l'ultima cifra,
+**C** tutto l'inserimento, Esc o **Annulla** chiudono il tastierino. Se la
+frequenza è fuori da ciò che StyXmtr può ricevere, il tastierino resta aperto
+e lo dice.
+
 Anche i tasti freccia sintonizzano. **Sinistra** e **destra** spostano la
 sottolineatura di una posizione, **su** e **giù** cambiano la frequenza
 esattamente di quel passo. Funziona finché nessun campo, cursore o elenco ha

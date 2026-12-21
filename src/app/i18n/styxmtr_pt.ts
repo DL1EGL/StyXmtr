@@ -486,6 +486,24 @@
     </message>
 </context>
 <context>
+    <name>FrequencyKeypad</name>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="69" />
+        <source>%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.</source>
+        <translation>%1 MHz está fora do que o StyXmtr consegue receber.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="117" />
+        <source>Frequenz eingeben</source>
+        <translation>Introduzir frequência</translation>
+    </message>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="199" />
+        <source>Abbrechen</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
     <name>Instruments</name>
     <message>
         <location filename="../qml/Instruments.qml" line="101" />
@@ -2161,6 +2179,11 @@ Microfone: %2</translation>
         <translation>Pasta para gravações</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1290" />
+        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
+        <translation>Põe o StyXmtr na menor carga de cálculo: taxa de amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados, QTOC-Decode desligado, Transcription desligada, buffer de emissão 500 ms (mais atraso ao emitir). Volta a ligar por instantes. Para voltar atrás, acerte os valores de novo à mão. O RADE precisa de capacidade de cálculo adicional.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1317" />
         <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.</source>
         <translation>Correção do relógio do Pluto (−100 a +100 ppm), atua na receção, emissão e taxa de amostragem. QO-100: 1 ppm ≈ 0,74 kHz (RX) ou 2,4 kHz (TX). O campo mostra o valor no Pluto. O Pluto mantém-no até ser desligado. O StyXmtr escreve as alterações ao ligar (nunca durante uma emissão). Marcado: em cada ligação (também 0). Valor arredondado a cerca de 0,025 ppm. Mais de 100 ppm de desvio de 40 MHz: sem emissão. Com GPS: 0. Ao contrário do offset RX (desvio do LNB), o relógio desloca receção e emissão em conjunto.</translation>
@@ -2953,11 +2976,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1282" />
         <source>Leistungsschwache Rechner</source>
         <translation>Computadores pouco potentes</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1290" />
-        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
-        <translation>Põe o StyXmtr na menor carga de cálculo: taxa de amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados, QTOC-Decode desligado, Transcription desligada, buffer de emissão 500 ms (mais atraso ao emitir). Volta a ligar por instantes. Para voltar atrás, acerte os valores de novo à mão. O RADE precisa de capacidade de cálculo adicional.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1468" />
@@ -4879,82 +4897,82 @@ Microfone: %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="327" />
+        <location filename="../scope_schemes.cpp" line="326" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>O esquema de cores precisa de um nome.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="330" />
+        <location filename="../scope_schemes.cpp" line="329" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>O nome tem mais de %1 caracteres.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="333" />
+        <location filename="../scope_schemes.cpp" line="332" />
         <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
         <translation>Já há um esquema incluído com este nome; escolhe outro.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="336" />
+        <location filename="../scope_schemes.cpp" line="335" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>Já existe um esquema de cores «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="356" />
+        <location filename="../scope_schemes.cpp" line="355" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Não é possível criar a pasta %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="373" />
+        <location filename="../scope_schemes.cpp" line="372" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Não é possível escrever %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="392" />
-        <location filename="../scope_schemes.cpp" line="403" />
-        <location filename="../scope_schemes.cpp" line="522" />
+        <location filename="../scope_schemes.cpp" line="391" />
+        <location filename="../scope_schemes.cpp" line="402" />
+        <location filename="../scope_schemes.cpp" line="521" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>«%1» não é uma cor no formato #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="397" />
+        <location filename="../scope_schemes.cpp" line="396" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>Um esquema de cores tem de 2 a %1 cores.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="409" />
+        <location filename="../scope_schemes.cpp" line="408" />
         <source>„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).</source>
         <translation>«%1» não é um estilo de espetro (gradient, solid ou line).</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="416" />
-        <location filename="../scope_schemes.cpp" line="444" />
-        <location filename="../scope_schemes.cpp" line="469" />
-        <location filename="../scope_schemes.cpp" line="557" />
+        <location filename="../scope_schemes.cpp" line="415" />
+        <location filename="../scope_schemes.cpp" line="443" />
+        <location filename="../scope_schemes.cpp" line="468" />
+        <location filename="../scope_schemes.cpp" line="556" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>Não existe nenhum esquema de cores «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="472" />
+        <location filename="../scope_schemes.cpp" line="471" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>Não é possível eliminar %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="484" />
+        <location filename="../scope_schemes.cpp" line="483" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>Não é possível ler %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="506" />
+        <location filename="../scope_schemes.cpp" line="505" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>A linha %1 não é uma cor no formato R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="515" />
+        <location filename="../scope_schemes.cpp" line="514" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 não é um JSON válido.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="534" />
+        <location filename="../scope_schemes.cpp" line="533" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 não contém cores.</translation>
     </message>

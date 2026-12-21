@@ -909,6 +909,16 @@ Un clic en la mitad superior de una cifra sube la frecuencia en esa
 posición, un clic en la mitad inferior la baja. La posición pasa a ser
 también el paso de sintonía.
 
+Si mantiene pulsado el botón del ratón sobre la indicación, al cabo de casi
+un segundo se abre un teclado numérico. Teclee la frecuencia con las cifras y
+el separador decimal y termine con **MHz**, **kHz** o **Hz**, igual que con la
+unidad junto al campo de frecuencia del grupo VFO. Así, 144,3 y **MHz**
+sintoniza 144,300 MHz. El teclado del ordenador también sirve; Intro toma
+entonces la última unidad usada, marcada en azul. **⌫** borra la última
+cifra, **C** toda la entrada, y Esc o **Cancelar** cierran el teclado. Si la
+frecuencia queda fuera de lo que StyXmtr puede recibir, el teclado sigue
+abierto y lo indica.
+
 Las flechas también sintonizan. **Izquierda** y **derecha** mueven el subrayado
 una posición, **arriba** y **abajo** cambian la frecuencia exactamente en ese
 paso. Funciona mientras ningún campo, control deslizante o lista necesite las

@@ -892,6 +892,16 @@ Um clique na metade superior de um algarismo sobe a frequência nessa
 posição, um clique na metade inferior desce-a. A posição passa também a ser
 o passo de sintonia.
 
+Se mantiver o botão do rato premido sobre o mostrador, abre-se ao fim de
+pouco menos de um segundo um teclado numérico. Escreva a frequência com os
+algarismos e o separador decimal e termine com **MHz**, **kHz** ou **Hz**,
+como com a unidade ao lado do campo de frequência do grupo VFO. Assim, 144,3
+e **MHz** sintoniza 144,300 MHz. O teclado do computador também funciona;
+Enter usa então a última unidade usada, marcada a azul. **⌫** apaga o último
+algarismo, **C** toda a entrada, e Esc ou **Cancelar** fecham o teclado. Se a
+frequência estiver fora do que o StyXmtr consegue receber, o teclado fica
+aberto e avisa.
+
 As setas também sintonizam. **Esquerda** e **direita** deslocam o sublinhado
 uma posição, **cima** e **baixo** mudam a frequência exatamente nesse passo.
 Funciona enquanto nenhum campo, controlo deslizante ou lista precisar das

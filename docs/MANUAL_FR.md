@@ -938,6 +938,16 @@ Un clic dans la moitié supérieure d'un chiffre monte la fréquence de cette
 position, un clic dans la moitié inférieure la descend. La position devient
 aussi le pas d'accord.
 
+Si vous maintenez le bouton de la souris enfoncé sur l'affichage, un pavé
+numérique s'ouvre au bout d'un peu moins d'une seconde. Tapez la fréquence
+avec les chiffres et le séparateur décimal et terminez par **MHz**, **kHz** ou
+**Hz**, comme avec l'unité à côté du champ de fréquence du groupe VFO. Ainsi,
+144,3 et **MHz** règle 144,300 MHz. Le clavier de l'ordinateur fonctionne
+aussi ; Entrée prend alors la dernière unité utilisée, marquée en bleu. **⌫**
+efface le dernier chiffre, **C** toute la saisie, et Échap ou **Annuler**
+ferment le pavé. Si la fréquence est en dehors de ce que StyXmtr peut
+recevoir, le pavé reste ouvert et le signale.
+
 Les flèches accordent aussi. **Gauche** et **droite** déplacent le soulignement
 d'une position, **haut** et **bas** changent la fréquence d'exactement ce pas.
 Cela fonctionne tant qu'aucun champ, curseur ou liste n'a besoin des touches.

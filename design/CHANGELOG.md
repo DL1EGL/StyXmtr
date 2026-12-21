@@ -7,6 +7,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Unter TRX-Steuerung steht direkt unter „Verbinden“/„Trennen“ die Überschrift „Leistungsschwache Rechner“ (Stil wie „Pluto“) mit der Taste „Preset“ (K1, in allen Sprachen gleich) und einem Hinweis. Ein Klick stellt Abtastrate 0,768 MS/s, Sendepuffer 500 ms, Resolution coarse, QTOC-Decode aus, Transcription aus und alle Memory-Receiver aus (gespeichert bleiben sie). Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
 - **Warum**: Wunsch des Nutzers; Anwender mit schwachen Rechnern sollen mit einem Klick auf die geringste Last kommen.
 
+## 21.12.2026: Zehnertastatur an der großen Frequenzanzeige
+
+- **Was**: Ein langer Mausklick auf die große Frequenzanzeige öffnet eine Zehnertastatur (FrequencyKeypad, aufgebaut wie K21): Eingabe in Mono 24 px, Tasten 0–9, Dezimaltrenner, ⌫ (56 × 32), rechts MHz, kHz, Hz und C (72 × 32), „Abbrechen“. Die Einheitentasten übernehmen die Eingabe in dieser Einheit wie die Einheitenwahl am Frequenzfeld der Gruppe VFO (gemeinsame Einstellung), Enter nimmt die zuletzt benutzte. Außerhalb des Empfangsbereichs eine Zeile in `warn`. Keine neuen Tokens; Farben, Rahmen und Titelzeile wie K21, Schriftgröße 24 wie die Uhr. DESIGN.md K12, Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers.
+
 ## 21.12.2026: FreeDV-Bereich in drei Spalten
 
 - **Was**: Der Bereich FreeDV ist eine Zeile mit drei Spalten statt eines umbrechenden Flow: Knöpfe RADE/RADE V2, dann Status und Hinweis in einer 220 px breiten Spalte (beide brechen dort um), rechts daneben die Liste der Rufzeichen (240 bis 480 px, füllt den Rest). Bisher rutschte die Liste unter die anderen Spalten, weil der Hinweis bis 420 px breit war. Keine neuen Tokens oder Komponenten.

@@ -31,6 +31,19 @@ Row {
     readonly property string digits: hz > 0 ? Math.round(hz).toString() : "0"
     spacing: 0
 
+    // A long press anywhere on the display opens the ten-key pad (requested by
+    // the author, 21 Dec 2026); a short click still steps the digit. The entry
+    // tunes like a digit, so the main window applies it the same way.
+    TapHandler {
+        objectName: "keypadPress"
+        enabled: root.hz > 0
+        onLongPressed: keypad.open()
+    }
+    FrequencyKeypad {
+        id: keypad
+        onEntered: hz => root.digitTuned(hz)
+    }
+
     // The baseline of the digits, for the two labels.
     Text {
         id: digitProbe

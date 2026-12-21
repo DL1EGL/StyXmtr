@@ -548,6 +548,7 @@ private Q_SLOTS:
     void localDeviceOnlyWhenChosen();
     void layoutTwo();
     void layoutTwoGrowsToFit();
+    void frequencyKeypad();
     void recorderRecordsAndPlays();
     void recorderMixesTheMicrophone();
     void iqRecorderRecordsAndPlays();
