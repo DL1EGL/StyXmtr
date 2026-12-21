@@ -41,14 +41,19 @@ cp "$here/CMakeLists.txt" "$here/rade_speech.c" "$work/src/"
 # the MSYS shell. With Ninja, CMake calls cmd.exe, and the `sh` on the Windows
 # path is often the one from Git for Windows, whose aclocal looks for its
 # macros under a different root folder and fails.
-generator=()
+# Elsewhere Unix Makefiles, never Ninja: rade_c builds Opus with
+# BUILD_COMMAND $(MAKE), which Ninja rejects ("bad $-escape").
+generator=(-G "Unix Makefiles")
 if [ "${MSYSTEM:-}" != "" ]; then
     generator=(-G "MSYS Makefiles")
     # ACLOCAL_PATH comes back mangled through the Windows CMake
     # ("/msys64/usr/share/aclocal"); without it aclocal finds its macros itself.
     unset ACLOCAL_PATH
-elif command -v ninja >/dev/null 2>&1; then
-    generator=(-G Ninja)
+fi
+# A build folder made with another generator cannot be reused.
+if [ -f "$work/out/CMakeCache.txt" ] &&
+   ! grep -q "^CMAKE_GENERATOR:INTERNAL=${generator[1]}\$" "$work/out/CMakeCache.txt"; then
+    rm -rf "$work/out"
 fi
 
 cmake -S "$work/src" -B "$work/out" "${generator[@]}" \
