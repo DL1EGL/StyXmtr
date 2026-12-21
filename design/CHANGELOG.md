@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Statuszeile zeigt nur die eingestellten Memory-Receiver
+
+- **Was**: Die Statuszeile (K26) zeigt nur MR1 bis MRn bis zur unter Darstellung > Memory-Receiver eingestellten Anzahl (`shownCount`), nicht alle acht. Handbuch in sechs Sprachen, Test.
+- **Warum**: Wunsch des Nutzers.
+
 ## 21.12.2026: Statuszeile mit VFO A/B, Split und PTT
 
 - **Was**: In der Gruppe VFO der Statuszeile (K26) vorn „VFO A“, „VFO B“ (an = aktiv), „Split“ und „PTT“ (beim Senden in `tx`, Kachelrahmen ebenso). Keine neuen Tokens. Handbuch in sechs Sprachen, Test.

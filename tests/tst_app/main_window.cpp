@@ -6614,6 +6614,13 @@ void TstApp::mainWindowStatusLine() {
         column->setProperty("held", -1);
         QTRY_COMPARE(colour("mr1"), normal);
         rxStore->setProperty("receivers", saved);
+        // Only as many as set under Darstellung > Memory-Receiver.
+        const QVariant count = store->property("memoryReceivers");
+        store->setProperty("memoryReceivers", 3);
+        QTRY_COMPARE(column->property("shownCount").toInt(), 3);
+        QTRY_VERIFY(entry("mr4") == nullptr);
+        QVERIFY(entry("mr3") != nullptr);
+        store->setProperty("memoryReceivers", count);
     }
     // Off: hidden. The choice in the settings writes the same key.
     store->setProperty("statusLine", QStringLiteral("off"));

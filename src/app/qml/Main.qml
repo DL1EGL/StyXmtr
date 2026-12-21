@@ -1249,8 +1249,9 @@ ApplicationWindow {
                             tip: window.memorySlots[i] ? qsTr("Speicher belegt") : qsTr("Speicher frei") })
         // A memory receiver counts as on only while switched on, filled or not does
         // not matter; holding its audio („Ton dieses Empfängers halten“) shows it in
-        // `good` (requested by the author, 21 Dec 2026).
-        for (let i = 0; i < receivers.length; ++i) {
+        // `good` (requested by the author, 21 Dec 2026). Only as many as set under
+        // Darstellung > Memory-Receiver (shownCount), not all eight.
+        for (let i = 0; i < Math.min(receivers.length, memoryRxColumn.shownCount); ++i) {
             const running = !!receivers[i] && !!receivers[i].on
             const held = running && memoryRxColumn.held === i
             memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: held ? "good" : on(running),
