@@ -246,6 +246,11 @@ ApplicationWindow {
         id: transcriptionWindow
         transcriber: window.radio.transcriber
     }
+    // The preset for weak computers stops the transcription; its window goes with it.
+    Connections {
+        target: window.radio
+        function onLowLoadPresetApplied() { transcriptionWindow.close() }
+    }
 
     // -- Start window: registration and beta ---------------------------------
     // Only appears when there is something to say: trial period, reminder before

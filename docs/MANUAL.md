@@ -1944,7 +1944,21 @@ Under **TRX control**, the **Connection** to the Pluto comes first
 
 ![Settings, TRX control page, with the connection at the top.](images/en/settings_trx.png)
 
-Right below the **Connect** button is the group **Pluto**. It gathers what
+Right below the **Connect** button is **Low-power computers** with the
+button **Preset**. It is meant for computers that StyXmtr pushes to their
+limit, an older notebook for example. One click sets everything to the lowest
+computing load: sample rate 0.768 MS/s, Resolution coarse, all memory
+receivers off, QTOC-Decode off and Transcription off. It sets the TX buffer to
+500 ms. That saves no computing time, but gives a slow computer reserve against
+gaps in the transmission; in return the others hear you a little later.
+Because the sample rate
+changes, StyXmtr reconnects briefly. The memory receivers keep their frequency
+and settings; a click on MR1 to MR8 switches them on again. There is no button
+to go back. Whatever you want back, you set again by hand. The preset leaves
+the mode alone so that it does not interfere with a QSO in progress. RADE does
+need extra computing power, though.
+
+Below that is the group **Pluto**. It gathers what
 StyXmtr sets in the device itself, in this order: clock correction, sample rate,
 maximum power, 2R2T mode, calibrate reception and TX buffer. Below it is the group
 **StyXmtr**. What it holds works only inside StyXmtr or through the LO frequency

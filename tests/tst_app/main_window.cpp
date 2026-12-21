@@ -1928,6 +1928,76 @@ void TstApp::mainWindowMemoryRxToggle() {
     QVERIFY(toggle->isVisible());
 }
 
+// Settings > TRX-Steuerung > Preset (requested by the author, 21 Dec 2026): the
+// least load for a weak computer. Every memory receiver off but kept, lowest rate,
+// largest TX buffer, scope resolution coarse, QTOC decode off; one reconnect.
+void TstApp::mainWindowLowLoadPreset() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    QQuickWindow* window = mainWindow_->window;
+    auto& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+    QVERIFY(dialog);
+    QQuickItem* button = findItem(dialog->contentItem(), QStringLiteral("lowLoadPreset"));
+    QVERIFY(button);
+    QCOMPARE(button->property("text").toString(), QStringLiteral("Preset"));
+    QQuickItem* column = findItem(window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QVERIFY(column);
+    // Receivers switched on, read from the list (a QML property named on… reads as a handler).
+    const auto switchedOn = [&] {
+        int n = 0;
+        for (const QVariant& r : column->property("receivers").value<QJSValue>().toVariant().toList()) {
+            n += r.toMap().value(QStringLiteral("on")).toBool() ? 1 : 0;
+        }
+        return n;
+    };
+    for (int i = 0; i < 2; ++i) {
+        QVariantMap m;
+        m.insert(QStringLiteral("hz"),
+                 std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0 + 5000.0 * i);
+        m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+        m.insert(QStringLiteral("on"), true);
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, i), Q_ARG(QVariant, QVariant(m))));
+    }
+    QTRY_COMPARE(switchedOn(), 2);
+    // Back as before also when a check fails, so that the tests after it find the
+    // rate and buffer of the configuration.
+    const auto restore = qScopeGuard([&] {
+        QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0));
+        QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1));
+        radio.setQtocDecode(false);
+        radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("mid"));
+        QSignalSpy back(&radio, &app::Radio::connectedChanged);
+        radio.setTxBufferMs(QVariant());
+        radio.setSampleRateHz(QVariant());
+        QTRY_VERIFY_WITH_TIMEOUT(back.count() >= 2 && radio.connected(), 15000);
+    });
+    radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("vfine"));
+    radio.setQtocDecode(true);
+    QVERIFY(radio.qtocDecode());
+
+    QSignalSpy connects(&radio, &app::Radio::connectedChanged);
+    QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+    QTRY_COMPARE(switchedOn(), 0);
+    const QVariantList kept = column->property("receivers").value<QJSValue>().toVariant().toList();
+    QVERIFY(kept.value(0).toMap().contains(QStringLiteral("hz"))); // off, not emptied
+    QVERIFY(kept.value(1).toMap().contains(QStringLiteral("hz")));
+    QVERIFY(!radio.qtocDecode());
+    QVERIFY(!radio.transcriber()->running());
+    QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
+    QCOMPARE(radio.txBufferMs().toDouble(), app::Radio::kTxBufferHighMs);
+    QCOMPARE(QSettings().value(QStringLiteral("scope/scope_resolution")).toString(), QStringLiteral("coarse"));
+    // Rate and buffer each ask for a reconnect; the rig closes and opens once.
+    QTRY_VERIFY_WITH_TIMEOUT(connects.count() >= 2 && radio.connected(), 15000);
+    QTest::qWait(1500);
+    QCOMPARE(connects.count(), 2);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_resolution")).toString(),
+                              QStringLiteral("coarse"), 5000);
+}
+
 // FreeDV marker above the waterfall as long as the check box under RADE V2 is set;
 // a click tunes to the calling frequency and sets RADE.
 void TstApp::mainWindowFreedvMarker() {

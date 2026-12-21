@@ -583,6 +583,21 @@ void Radio::setSampleRateHz(const QVariant& hz) {
     }
 }
 
+void Radio::applyLowLoadPreset() {
+    // Remembered also without a connection, so that the next open restores it.
+    QSettings().setValue(QStringLiteral("scope/scope_resolution"), QStringLiteral("coarse"));
+    if (connected_) {
+        setScope(QStringLiteral("scope_resolution"), QStringLiteral("coarse"));
+    }
+    setQtocDecode(false);
+    transcriber_->stop();
+    Q_EMIT lowLoadPresetApplied();
+    // Not less load, but more reserve against gaps when the computer falls behind.
+    // Both restart the same reconnect timer, so the rig reconnects once.
+    setTxBufferMs(kTxBufferHighMs);
+    setSampleRateHz(kSampleRates.front());
+}
+
 double Radio::configSampleRateHz() const {
     try {
         return core::Config::fromDict(config_).number("rx_sample_rate_hz");

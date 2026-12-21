@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Preset für leistungsschwache Rechner
+
+- **Was**: Unter TRX-Steuerung steht direkt unter „Verbinden“/„Trennen“ die Überschrift „Leistungsschwache Rechner“ (Stil wie „Pluto“) mit der Taste „Preset“ (K1, in allen Sprachen gleich) und einem Hinweis. Ein Klick stellt Abtastrate 0,768 MS/s, Sendepuffer 500 ms, Resolution coarse, QTOC-Decode aus, Transcription aus und alle Memory-Receiver aus (gespeichert bleiben sie). Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers; Anwender mit schwachen Rechnern sollen mit einem Klick auf die geringste Last kommen.
+
 ## 21.12.2026: FreeDV-Bereich in drei Spalten
 
 - **Was**: Der Bereich FreeDV ist eine Zeile mit drei Spalten statt eines umbrechenden Flow: Knöpfe RADE/RADE V2, dann Status und Hinweis in einer 220 px breiten Spalte (beide brechen dort um), rechts daneben die Liste der Rufzeichen (240 bis 480 px, füllt den Rest). Bisher rutschte die Liste unter die anderen Spalten, weil der Hinweis bis 420 px breit war. Keine neuen Tokens oder Komponenten.

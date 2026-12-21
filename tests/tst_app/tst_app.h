@@ -433,6 +433,7 @@ private Q_SLOTS:
     void mainWindowMemoryRxWindows();
     void mainWindowMemoryRxListens();
     void mainWindowMemoryRxToggle();
+    void mainWindowLowLoadPreset();
     void mainWindowShowsDeviceNotice();
     void mainWindowFreedvMarker();
     void mainWindowDxSpotLines();

@@ -1999,7 +1999,21 @@ Unter **TRX-Steuerung** steht ganz oben die **Verbindung** zum Pluto
 
 ![Einstellungen, Seite TRX-Steuerung, oben die Verbindung.](images/de/settings_trx.png)
 
-Direkt unter der Taste **Verbinden** steht die Gruppe **Pluto**. Sie fasst
+Direkt unter der Taste **Verbinden** steht **Leistungsschwache Rechner** mit
+der Taste **Preset**. Sie ist für Rechner gedacht, die mit StyXmtr an ihre
+Grenze kommen, etwa ein älteres Notebook. Ein Klick stellt alles auf die
+geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle
+Memory-Receiver aus, QTOC-Decode aus und Transcription aus. Den Sendepuffer
+setzt er auf 500 ms. Das spart keine Rechenzeit, gibt einem langsamen Rechner
+aber Reserve gegen Sendelücken. Dafür hören die anderen Sie etwas später.
+Weil sich die Abtastrate ändert, verbindet StyXmtr kurz neu. Die Memory-Receiver behalten
+Frequenz und Einstellungen, ein Klick auf MR1 bis MR8 schaltet sie wieder ein.
+Einen Rückweg per Knopf gibt es nicht. Was Sie zurückhaben möchten, stellen
+Sie von Hand wieder ein. Die Betriebsart lässt der Preset in Ruhe, damit er
+nicht in ein laufendes QSO eingreift. RADE braucht allerdings zusätzlich
+Rechenleistung.
+
+Darunter steht die Gruppe **Pluto**. Sie fasst
 zusammen, was StyXmtr im Gerät selbst einstellt, in dieser Reihenfolge:
 Taktkorrektur, Abtastrate, Höchstleistung, 2R2T-Modus, Empfang kalibrieren und
 Sendepuffer. Darunter steht die Gruppe **StyXmtr**. Was dort steht, wirkt nur

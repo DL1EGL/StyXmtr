@@ -143,6 +143,15 @@ ColumnLayout {
         list[index] = Object.assign({}, list[index], { on: on })
         save(list)
     }
+    // Preset for weak computers (Settings > TRX-Steuerung): every receiver off
+    // as by a click on its button; frequency and settings stay stored.
+    Connections {
+        target: root.radio
+        function onLowLoadPresetApplied() {
+            if (root.receivers.some(r => !!r && r.on))
+                root.save(root.receivers.map(r => r ? Object.assign({}, r, { on: false }) : null))
+        }
+    }
     // Long press on "MR1": empty.
     function clear(index) {
         const list = receivers.slice()

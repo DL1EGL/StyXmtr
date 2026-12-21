@@ -1990,7 +1990,21 @@ In **Controllo TRX** in cima c'è la **Connessione** al Pluto
 
 ![Impostazioni, pagina Controllo TRX, con la connessione in alto.](images/it/settings_trx.png)
 
-Subito sotto il pulsante **Connetti** c'è il gruppo **Pluto**. Raccoglie ciò
+Subito sotto il pulsante **Connetti** c'è **Computer poco potenti** con il
+pulsante **Preset**. È pensato per i computer che StyXmtr porta al limite, per
+esempio un vecchio portatile. Un clic imposta tutto sul carico di calcolo
+minimo: frequenza di campionamento 0,768 MS/s, Resolution coarse, tutti i
+Memory-Receiver spenti, QTOC-Decode spento e Transcription spenta. Il buffer di
+trasmissione passa a 500 ms. Non fa risparmiare calcolo, ma dà a un computer
+lento una riserva contro i vuoti in trasmissione; in cambio gli altri La
+sentono un po' più tardi. Poiché la
+frequenza di campionamento cambia, StyXmtr si riconnette per un attimo. I
+Memory-Receiver conservano frequenza e impostazioni; un clic su MR1 a MR8 li
+riaccende. Non c'è un pulsante per tornare indietro. Ciò che vuole riavere, lo
+reimposti a mano. Il preset non tocca il modo, per non interferire con un QSO
+in corso. RADE richiede però potenza di calcolo aggiuntiva.
+
+Sotto c'è il gruppo **Pluto**. Raccoglie ciò
 che StyXmtr imposta nell'apparecchio stesso, in quest'ordine: correzione del
 clock, frequenza di campionamento, potenza massima, modalità 2R2T, calibrare la
 ricezione e buffer di trasmissione. Sotto c'è il gruppo **StyXmtr**. Ciò che

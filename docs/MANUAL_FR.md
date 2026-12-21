@@ -2061,7 +2061,22 @@ Pluto (paragraphe 3.1).
 
 ![Paramètres, page Contrôle TRX, avec la connexion en haut.](images/fr/settings_trx.png)
 
-Juste sous le bouton **Connecter** se trouve le groupe **Pluto**. Il réunit
+Juste sous le bouton **Connecter** se trouve **Ordinateurs peu puissants** avec
+le bouton **Preset**. Il est prévu pour les ordinateurs que StyXmtr pousse à
+leur limite, un ancien portable par exemple. Un clic règle tout sur la charge
+de calcul la plus faible : fréquence d'échantillonnage 0,768 MS/s, Resolution
+coarse, tous les Memory-Receiver éteints, QTOC-Decode éteint et Transcription
+éteinte. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
+mais donne à un ordinateur lent une réserve contre les trous à l'émission ; en
+contrepartie, les autres vous entendent un peu plus tard. Comme la fréquence
+d'échantillonnage change, StyXmtr se reconnecte
+brièvement. Les Memory-Receiver gardent leur fréquence et leurs réglages ; un
+clic sur MR1 à MR8 les rallume. Il n'y a pas de bouton pour revenir en arrière.
+Ce que vous voulez retrouver, vous le réglez à nouveau à la main. Le preset ne
+touche pas au mode, pour ne pas perturber un QSO en cours. RADE demande
+toutefois de la puissance de calcul en plus.
+
+En dessous se trouve le groupe **Pluto**. Il réunit
 ce que StyXmtr règle dans l'appareil lui-même, dans cet ordre : correction de
 l'horloge, fréquence d'échantillonnage, puissance maximale, mode 2R2T, calibrer
 la réception et tampon d'émission. En dessous se trouve le groupe **StyXmtr**.

@@ -1275,6 +1275,26 @@ ApplicationWindow {
                         radio: dialog.radio
                     }
 
+                    // Weak computers: one button that sets the least load. The label
+                    // "Preset" is the same in every language.
+                    Label {
+                        objectName: "lowLoadHeading"
+                        text: qsTr("Leistungsschwache Rechner")
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: 13 // as the group headings below
+                        topPadding: 16
+                    }
+                    HintRow {
+                        objectName: "lowLoadRow"
+                        hint: qsTr("Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.")
+                        Button {
+                            objectName: "lowLoadPreset"
+                            text: "Preset"
+                            onClicked: dialog.radio.applyLowLoadPreset()
+                        }
+                    }
+
                     // Pluto: everything that is set in the device itself, one after the
                     // other under a heading of its own, right below the connection.
                     Label {
