@@ -2145,6 +2145,11 @@ ApplicationWindow {
                                         key: "qtoc:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · QTOC  %2 MHz, C/N0 %3 dBHz").arg(h.callsign)
                                              .arg(Theme.num(h.dial_hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
+                                    // The callsigns RADE V2 received in the last 30 s, on the dial
+                                    // frequency of the station, like QTOC.
+                                    .concat(((window.radio.rade || {}).recent || []).map(h => ({
+                                        key: "rade:" + h.callsign, text: h.callsign, hz: h.dial_hz,
+                                        tip: qsTr("%1 · FreeDV  %2 MHz").arg(h.callsign).arg(Theme.num(h.dial_hz / 1e6, 6)) })))
                                     // Broadcast and Emergency of the QO-100 plan as tags like FreeDV
                                     // (requested by the author, 16 Dec 2026; until then white strokes in
                                     // the band plan strip). A click tunes there.
@@ -2154,8 +2159,8 @@ ApplicationWindow {
                                              + (m[1] === "broadcast" ? "Broadcast" : "Emergency") })))
                             onTune: hz => window.radio.setFrequency(hz)
                             onMarkChosen: (key, hz) => {
-                                // A QTOC callsign sits on the dial frequency of that station.
-                                if (key.startsWith("qtoc:")) {
+                                // A QTOC or RADE callsign sits on the dial frequency of that station.
+                                if (key.startsWith("qtoc:") || key.startsWith("rade:")) {
                                     window.radio.setFrequency(hz)
                                     return
                                 }

@@ -174,6 +174,10 @@ class Radio : public QObject {
     Q_PROPERTY(QVariantMap multimedia READ multimedia NOTIFY beaconChanged)
     // RADE: rade_status of the rig - active, sync, snr_db, freq_offset_hz.
     Q_PROPERTY(QVariantMap rade READ rade NOTIFY meterChanged)
+    // RADE V2: the callsigns received, oldest first, [{utc, frequencyHz (the
+    // station's dial frequency), callsign}]; a new line for another callsign
+    // or a new over. rade.recent holds those of the last 30 s for the marks.
+    Q_PROPERTY(QVariantList radeHeard READ radeHeard NOTIFY radeHeardChanged)
     // The calling frequency itself, for the FreeDV marker above the waterfall.
     Q_PROPERTY(double radeCallingHz READ radeCallingHz CONSTANT)
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI
@@ -395,6 +399,8 @@ public:
     // or sanitized HTML), error}. On the network it is fetched for this.
     Q_INVOKABLE QVariantMap mmOpen(const QString& name);
     QVariantMap rade() const { return rade_; }
+    QVariantList radeHeard() const { return radeHeard_; }
+    Q_INVOKABLE void clearRadeHeard();
     QVariantMap detailView() const { return detailView_; }
     QVariantList auxSlots() const { return auxSlots_; }
     bool auxAvailable() const;
@@ -572,6 +578,7 @@ Q_SIGNALS:
     void txCalibrationChanged();
     void qtocChanged();
     void callsignChanged();
+    void radeHeardChanged();
     void rxChanged();
     void scopeChanged();
     void meterChanged();
@@ -773,6 +780,10 @@ private:
     QVariantMap multimedia_;
     bool multimediaAsked_ = true; // off if the remote end does not know the MM beacon
     QVariantMap rade_;
+    void noteRadeCallsign();
+    QVariantList radeHeard_;
+    int radeCallsignCount_ = 0;
+    bool radeSyncLost_ = true; // since the last line: a new over
     bool mutedWanted_ = false;
     bool dataAudio_ = false;     // USB-D/LSB-D: data devices and no processing
     QString openOutput_;         // audio_ is currently running with this output

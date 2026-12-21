@@ -723,7 +723,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="785" />
-        <location filename="../qml/Main.qml" line="2981" />
+        <location filename="../qml/Main.qml" line="2986" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -754,13 +754,13 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="806" />
-        <location filename="../qml/Main.qml" line="2947" />
+        <location filename="../qml/Main.qml" line="2952" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="807" />
-        <location filename="../qml/Main.qml" line="2965" />
+        <location filename="../qml/Main.qml" line="2970" />
         <source>Transkription</source>
         <translation>Transcription</translation>
     </message>
@@ -861,17 +861,22 @@
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2376" />
+        <location filename="../qml/Main.qml" line="2152" />
+        <source>%1 · FreeDV  %2 MHz</source>
+        <translation>%1 · FreeDV  %2 MHz</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="2381" />
         <source>Ref.-Pegel %1 dB, Umfang %2 dB</source>
         <translation>Ref. level %1 dB, range %2 dB</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2379" />
+        <location filename="../qml/Main.qml" line="2384" />
         <source>S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück</source>
         <translation>Drag S9: spread, with Shift move, double-click: reset</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2603" />
+        <location filename="../qml/Main.qml" line="2608" />
         <source>Memory-Receiver %1 aktiv!</source>
         <translation>Memory-Receiver %1 active!</translation>
     </message>
@@ -923,7 +928,7 @@
         <translation>TX disabled (--no-tx)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3332" />
+        <location filename="../qml/Main.qml" line="3337" />
         <source>Update verfügbar (Klick)</source>
         <translation>Update available (click)</translation>
     </message>
@@ -933,23 +938,23 @@
         <translation>Waterfall</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2611" />
+        <location filename="../qml/Main.qml" line="2616" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>Waiting for the transceiver's first sweep …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2612" />
+        <location filename="../qml/Main.qml" line="2617" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>No connection to the transceiver.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2695" />
+        <location filename="../qml/Main.qml" line="2700" />
         <source>Modus</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2679" />
-        <location filename="../qml/Main.qml" line="2717" />
+        <location filename="../qml/Main.qml" line="2684" />
+        <location filename="../qml/Main.qml" line="2722" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
@@ -984,24 +989,24 @@
         <translation>With a high computer load: close other programs, power plan to best performance (laptop on mains power). Otherwise connect the Pluto directly by USB or through a faster network. Processor and load are in the problem report (Settings &gt; Problem report)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2680" />
-        <location filename="../qml/Main.qml" line="2738" />
+        <location filename="../qml/Main.qml" line="2685" />
+        <location filename="../qml/Main.qml" line="2743" />
         <source>Kanten</source>
         <translation>Edges</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2819" />
+        <location filename="../qml/Main.qml" line="2824" />
         <source>Ref.-Pegel</source>
         <translation>Ref. level</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2830" />
+        <location filename="../qml/Main.qml" line="2835" />
         <source>Umfang</source>
         <translation>Range</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="803" />
-        <location filename="../qml/Main.qml" line="2864" />
+        <location filename="../qml/Main.qml" line="2869" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -1012,29 +1017,29 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="801" />
-        <location filename="../qml/Main.qml" line="2896" />
+        <location filename="../qml/Main.qml" line="2901" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="783" />
-        <location filename="../qml/Main.qml" line="2849" />
+        <location filename="../qml/Main.qml" line="2854" />
         <source>Detail</source>
         <translation>Detail</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="804" />
-        <location filename="../qml/Main.qml" line="2912" />
+        <location filename="../qml/Main.qml" line="2917" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3012" />
+        <location filename="../qml/Main.qml" line="3017" />
         <source>Gerät bedienen</source>
         <translation>Rig controls</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2610" />
+        <location filename="../qml/Main.qml" line="2615" />
         <source>Rig wird geöffnet …</source>
         <translation>Opening rig …</translation>
     </message>
@@ -1069,7 +1074,7 @@
         <translation>Correction disabled</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2640" />
+        <location filename="../qml/Main.qml" line="2645" />
         <source>Senden gesperrt</source>
         <translation>Transmit disabled</translation>
     </message>
@@ -1096,47 +1101,47 @@ Microphone: %2</translation>
         <translation>Panel row 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3219" />
+        <location filename="../qml/Main.qml" line="3224" />
         <source>Netz</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3221" />
+        <location filename="../qml/Main.qml" line="3226" />
         <source>offen</source>
         <translation>open</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3221" />
+        <location filename="../qml/Main.qml" line="3226" />
         <source>öffnet</source>
         <translation>opening</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3221" />
+        <location filename="../qml/Main.qml" line="3226" />
         <source>zu</source>
         <translation>closed</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3222" />
+        <location filename="../qml/Main.qml" line="3227" />
         <source>Dienst %1</source>
         <translation>Service %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3236" />
+        <location filename="../qml/Main.qml" line="3241" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3255" />
+        <location filename="../qml/Main.qml" line="3260" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>lost: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3256" />
+        <location filename="../qml/Main.qml" line="3261" />
         <source>Aussetzer %1</source>
         <translation>dropouts %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3328" />
+        <location filename="../qml/Main.qml" line="3333" />
         <source>Neue Version %1</source>
         <translation>New version %1</translation>
     </message>
@@ -1435,19 +1440,19 @@ Microphone: %2</translation>
     <name>RigControls</name>
     <message>
         <location filename="../qml/RigControls.qml" line="79" />
-        <location filename="../qml/RigControls.qml" line="855" />
+        <location filename="../qml/RigControls.qml" line="919" />
         <source>gerastet</source>
         <translation>locked</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="80" />
-        <location filename="../qml/RigControls.qml" line="854" />
+        <location filename="../qml/RigControls.qml" line="918" />
         <source>verloren, gehalten</source>
         <translation>lost, holding</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="81" />
-        <location filename="../qml/RigControls.qml" line="491" />
+        <location filename="../qml/RigControls.qml" line="492" />
         <source>sucht</source>
         <translation>searching</translation>
     </message>
@@ -1587,7 +1592,7 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="129" />
-        <location filename="../qml/RigControls.qml" line="514" />
+        <location filename="../qml/RigControls.qml" line="578" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
@@ -1602,161 +1607,176 @@ Microphone: %2</translation>
         <translation>Transmit disabled - start StyXmtr without --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="540" />
+        <location filename="../qml/RigControls.qml" line="492" />
+        <source>zuletzt %1</source>
+        <translation>last %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="514" />
+        <source>Rufzeichen</source>
+        <translation>Callsign</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="561" />
+        <source>Noch kein Rufzeichen (nur RADE V2)</source>
+        <translation>No callsign yet (RADE V2 only)</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="604" />
         <source>Wasserfall</source>
         <translation>Waterfall</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="560" />
+        <location filename="../qml/RigControls.qml" line="624" />
         <source>Auto: Skala passt sich an, Rauschen bleibt dunkel, Signale hell. Ref/Range: wie das Spektrum. Auch für Detail und NF</source>
         <translation>Auto: the scale adapts, noise stays dark, signals bright. Ref/Range: like the spectrum. Also for Detail and AF</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="569" />
+        <location filename="../qml/RigControls.qml" line="633" />
         <source>Spektrum</source>
         <translation>Spectrum</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="653" />
+        <location filename="../qml/RigControls.qml" line="717" />
         <source>Max Hold geglättet</source>
         <translation>Max hold smoothed</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="688" />
+        <location filename="../qml/RigControls.qml" line="752" />
         <source>Außerhalb der Bänder: nur Empfang.</source>
         <translation>Outside the bands: receive only.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="710" />
+        <location filename="../qml/RigControls.qml" line="774" />
         <source>Mittlere Bake</source>
         <translation>Middle beacon</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="765" />
+        <location filename="../qml/RigControls.qml" line="829" />
         <source>Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.</source>
         <translation>Clicking the beacon pins it when the search is off.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="781" />
+        <location filename="../qml/RigControls.qml" line="845" />
         <source>Manuell</source>
         <translation>Pinned</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="781" />
+        <location filename="../qml/RigControls.qml" line="845" />
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="803" />
-        <location filename="../qml/RigControls.qml" line="874" />
+        <location filename="../qml/RigControls.qml" line="867" />
+        <location filename="../qml/RigControls.qml" line="938" />
         <source>Versatz</source>
         <translation>Offset</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="821" />
+        <location filename="../qml/RigControls.qml" line="885" />
         <source>Zeitraum</source>
         <translation>Period</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="841" />
+        <location filename="../qml/RigControls.qml" line="905" />
         <source>Zustand</source>
         <translation>State</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="854" />
-        <location filename="../qml/RigControls.qml" line="855" />
-        <location filename="../qml/RigControls.qml" line="859" />
-        <location filename="../qml/RigControls.qml" line="870" />
+        <location filename="../qml/RigControls.qml" line="918" />
+        <location filename="../qml/RigControls.qml" line="919" />
+        <location filename="../qml/RigControls.qml" line="923" />
+        <location filename="../qml/RigControls.qml" line="934" />
         <source>festgelegt</source>
         <translation>pinned</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="857" />
-        <location filename="../qml/RigControls.qml" line="881" />
+        <location filename="../qml/RigControls.qml" line="921" />
+        <location filename="../qml/RigControls.qml" line="945" />
         <source>Korrektur aus</source>
         <translation>correction off</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="859" />
-        <location filename="../qml/RigControls.qml" line="869" />
+        <location filename="../qml/RigControls.qml" line="923" />
+        <location filename="../qml/RigControls.qml" line="933" />
         <source>Korrektur deaktiviert</source>
         <translation>Correction disabled</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="883" />
+        <location filename="../qml/RigControls.qml" line="947" />
         <source>Drift</source>
         <translation>Drift</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="846" />
-        <location filename="../qml/RigControls.qml" line="889" />
+        <location filename="../qml/RigControls.qml" line="910" />
+        <location filename="../qml/RigControls.qml" line="953" />
         <source>Trägerabstand</source>
         <translation>Carrier margin</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="489" />
+        <location filename="../qml/RigControls.qml" line="490" />
         <source>verstimmt, VFO höher</source>
         <translation>off tune, VFO up</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="490" />
+        <location filename="../qml/RigControls.qml" line="491" />
         <source>verstimmt, VFO tiefer</source>
         <translation>off tune, VFO down</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="499" />
+        <location filename="../qml/RigControls.qml" line="500" />
         <source>RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung, V1 oder V2.</source>
         <translation>RADE is digital voice (FreeDV). Both sides need the same version, V1 or V2.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="595" />
+        <location filename="../qml/RigControls.qml" line="659" />
         <source>Gleitende Mittelung der Spektrumkurve: Rauschboden ruhig, Signale sofort sichtbar (nicht im Wasserfall, gilt für alle Spektren)</source>
         <translation>Moving average of the spectrum curve: calm noise floor, signals visible at once (not in the waterfall, applies to all spectra)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="626" />
+        <location filename="../qml/RigControls.qml" line="690" />
         <source>S9 unter 144 MHz undefiniert</source>
         <translation>S9 undefined below 144 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="627" />
+        <location filename="../qml/RigControls.qml" line="691" />
         <source>Nur bei eingerasteter Bake (S9-Referenz)</source>
         <translation>Only with the beacon locked (S9 reference)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="645" />
+        <location filename="../qml/RigControls.qml" line="709" />
         <source>Peak Hold (erneut wählen = löschen)</source>
         <translation>Peak hold (choose again = clear)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="659" />
+        <location filename="../qml/RigControls.qml" line="723" />
         <source>Max Hold folgt der Spektrumglättung, sonst ungeglättet</source>
         <translation>Max hold follows the spectrum smoothing, otherwise unsmoothed</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="891" />
+        <location filename="../qml/RigControls.qml" line="955" />
         <source>Güte</source>
         <translation>Quality</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="845" />
-        <location filename="../qml/RigControls.qml" line="897" />
+        <location filename="../qml/RigControls.qml" line="909" />
+        <location filename="../qml/RigControls.qml" line="961" />
         <source>Feinnachführung</source>
         <translation>Fine tracking</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="858" />
-        <location filename="../qml/RigControls.qml" line="901" />
+        <location filename="../qml/RigControls.qml" line="922" />
+        <location filename="../qml/RigControls.qml" line="965" />
         <source>eingerastet</source>
         <translation>locked</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="901" />
+        <location filename="../qml/RigControls.qml" line="965" />
         <source>wartet</source>
         <translation>waiting</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="903" />
+        <location filename="../qml/RigControls.qml" line="967" />
         <source>Messungen</source>
         <translation>Measurements</translation>
     </message>
@@ -4821,27 +4841,27 @@ Microphone: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="308" />
+        <location filename="../radio.cpp" line="309" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>The key could not be saved (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="313" />
+        <location filename="../radio.cpp" line="314" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>The key belongs to another callsign.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="314" />
+        <location filename="../radio.cpp" line="315" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>The key is not valid here.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="635" />
+        <location filename="../radio.cpp" line="636" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No USB relay selected.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="638" />
+        <location filename="../radio.cpp" line="639" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>The connection to the Pluto is being set up. Check again in a moment.</translation>
     </message>

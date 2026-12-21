@@ -1354,6 +1354,18 @@ V2 puede engancharse a una portadora equivocada y la voz resulta
 incomprensible. En QO-100 la corrección por baliza suele mantener la desviación
 muy por debajo.
 
+RADE V2 transmite, además de la voz, el indicativo, igual que FreeDV 3.0.
+StyXmtr envía el indicativo que figura en *Ajustes > Control del TRX* y, si
+está vacío, el registrado. Un indicativo cambiado vale a partir de la próxima
+conexión con el Pluto. Hasta ocho caracteres caben en un ciclo de unos 4,5 s;
+los más largos, como VE3/KG6AOV/MM, necesitan dos. Un indicativo recibido
+aparece en una lista en la sección FreeDV, con la hora (UTC) y la frecuencia
+de la otra estación, como en Transcription. La línea más reciente está abajo y
+**Clear** vacía la lista. Se crea una línea nueva con otro indicativo o con un
+nuevo cambio. Además, el indicativo aparece 30 segundos sobre el espectro, en
+la frecuencia de la otra estación, como con QTOC. Un clic sintoniza allí. RADE
+V1 no transmite indicativo.
+
 En QO-100, RADE y RADE V2 le llevan a la frecuencia de llamada 10489,640
 MHz, con el VFO A y sin split. Si en RADE sale del segmento DIGI del plan de
 banda (10489,580 a 10489,650 MHz), el modo vuelve a USB. En *Ajustes → Control

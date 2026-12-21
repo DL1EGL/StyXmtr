@@ -1352,10 +1352,22 @@ può agganciarsi a una portante sbagliata, e la voce diventa incomprensibile. Su
 QO-100 la correzione con il beacon tiene di solito lo scostamento molto al di
 sotto.
 
+RADE V2 trasmette, oltre alla voce, anche il nominativo, come FreeDV 3.0.
+StyXmtr invia il nominativo impostato in *Impostazioni > Controllo TRX* o, se
+manca, quello registrato. Un nominativo cambiato vale dalla prossima
+connessione con il Pluto. Fino a otto caratteri stanno in un ciclo di circa
+4,5 s; quelli più lunghi, come VE3/KG6AOV/MM, ne richiedono due. Un nominativo
+ricevuto compare in un elenco nella sezione FreeDV, con l'ora (UTC) e la
+frequenza della stazione corrispondente, come in Transcription. La riga più
+recente sta in fondo, e **Clear** svuota l'elenco. Una nuova riga nasce con un
+altro nominativo o un nuovo passaggio. Inoltre il nominativo resta per 30
+secondi sopra lo spettro, sulla frequenza della stazione corrispondente, come
+con QTOC. Un clic sintonizza lì. RADE V1 non trasmette il nominativo.
+
 Su QO-100, RADE e RADE V2 la portano sulla frequenza di chiamata
 10489,640 MHz, sul VFO A e senza split. Se in RADE lascia il segmento DIGI del
 piano di banda (da 10489,580 a 10489,650 MHz), il modo torna in USB. In
-*Impostazioni → Controllo TRX* può consentire FreeDV su tutto il transponder NB. Sopra la
+*Impostazioni > Controllo TRX* può consentire FreeDV su tutto il transponder NB. Sopra la
 cascata, la striscia degli spot mostra il segno **FreeDV**. Un clic su di esso
 sintonizza 10489,640 MHz e attiva RADE. Il segno è sempre visibile. Se ha deselezionato
 RADE e RADE V2 in *Impostazioni > Aspetto*, spariscono la sezione FreeDV, il suo

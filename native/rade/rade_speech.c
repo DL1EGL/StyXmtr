@@ -40,10 +40,16 @@
 #endif
 
 /* Version of this interface; the loader checks it (kApiVersion in dsp/rade.cpp). */
-#define RS_VERSION 3
+#define RS_VERSION 4
 
 /* Decoded speech not yet fetched: 1 s at 16 kHz. */
 #define RS_RX_PCM_MAX 16000
+
+/* Received V2 data symbols not yet fetched: 10 s of 40 ms frames. */
+#define RS_RX_SYM_MAX 256
+
+/* Longest transmitted text cycle in symbols (FreeDV: 4 blocks of 112). */
+#define RS_TX_TEXT_MAX 4096
 
 /* Frames for FARGAN to settle (fargan_cont), as in rade_rx_wav.c. */
 #define RS_WARMUP_FRAMES 5
@@ -70,6 +76,9 @@ typedef struct rs_tx {
     int             feat_idx;
     opus_int16      pcm[LPCNET_FRAME_SIZE];
     int             pcm_fill;
+    float           text[RS_TX_TEXT_MAX]; /* V2 data symbols, sent in a loop */
+    int             text_n;
+    int             text_at;
 } rs_tx;
 
 RS_API int rs_version(void) { return RS_VERSION; }
@@ -151,8 +160,22 @@ static int put_real(float *out, int at, int cap, const RADE_COMP *iq, int n) {
     return at;
 }
 
+/* V2 only: the data symbols (+1/-1) to send, one per modem frame, over and
+   over (the callsign text of FreeDV's rade_text). n = 0 sends none. */
+RS_API void rs_tx_set_text(rs_tx *tx, const float *syms, int n) {
+    if (!tx) return;
+    if (n < 0 || n > RS_TX_TEXT_MAX || !(tx->flags & RADE_MODE_V2)) n = 0;
+    if (n > 0) memcpy(tx->text, syms, (size_t)n * sizeof(float));
+    tx->text_n = n;
+    tx->text_at = 0;
+}
+
 /* Output one modem frame once the features are complete. */
 static int encode_frame(rs_tx *tx, float *out, int at, int cap) {
+    if (tx->text_n > 0) {
+        rade_tx_set_data_symbol(tx->r, tx->text[tx->text_at]);
+        tx->text_at = (tx->text_at + 1) % tx->text_n;
+    }
     int n = rade_tx(tx->r, tx->iq, tx->features);
     tx->feat_idx = 0;
     return put_real(out, at, cap, tx->iq, n);
@@ -215,6 +238,9 @@ typedef struct rs_rx {
     int          pcm_fill;
     int          eoo_count;
     int          dropped;
+    float        sym[RS_RX_SYM_MAX]; /* V2 data symbols; NAN marks a lost sync */
+    int          sym_fill;
+    int          was_sync;
 } rs_rx;
 
 RS_API void rs_rx_close(rs_rx *rx) {
@@ -291,7 +317,24 @@ static void demod_block(rs_rx *rx) {
     int n_out = rade_rx(rx->r, rx->feat, &has_eoo, eoo, rx->in);
     rx->in_fill = 0;
     if (has_eoo) rx->eoo_count++;
-    if (!rade_sync(rx->r)) {
+    int sync = rade_sync(rx->r);
+    if (rx->flags & RADE_MODE_V2) {
+        /* One data symbol per decoded frame; a lost sync tells the text
+           decoder that its place in the transmitter's cycle is gone. */
+        float s = NAN;
+        int put = 0;
+        if (sync && n_out > 0) { s = rade_rx_get_data_symbol(rx->r); put = 1; }
+        else if (!sync && rx->was_sync) put = 1;
+        if (put) {
+            if (rx->sym_fill == RS_RX_SYM_MAX) {
+                memmove(rx->sym, &rx->sym[1], (RS_RX_SYM_MAX - 1) * sizeof(float));
+                rx->sym_fill--;
+            }
+            rx->sym[rx->sym_fill++] = s;
+        }
+    }
+    rx->was_sync = sync;
+    if (!sync) {
         synth_restart(rx);
         return;
     }
@@ -343,6 +386,18 @@ RS_API int rs_rx_mistune(rs_rx *rx) { return rade_mistune(rx->r); }
    transmitter in ppm, settles about 30 s after sync. */
 RS_API float rs_rx_clock_ppm(rs_rx *rx) { return rade_clock_offset_ppm(rx->r); }
 
+/* V2 only: the data symbols received since the last call (soft, +/-), NAN
+   where sync was lost. Returns how many were written. */
+RS_API int rs_rx_take_symbols(rs_rx *rx, float *out, int cap) {
+    int give = rx->sym_fill < cap ? rx->sym_fill : cap;
+    if (give > 0) {
+        memcpy(out, rx->sym, (size_t)give * sizeof(float));
+        memmove(rx->sym, &rx->sym[give], (size_t)(rx->sym_fill - give) * sizeof(float));
+        rx->sym_fill -= give;
+    }
+    return give;
+}
+
 /* Forget everything: a new receiver in the same memory. */
 RS_API void rs_rx_reset(rs_rx *rx) {
     if (!rx) return;
@@ -354,5 +409,7 @@ RS_API void rs_rx_reset(rs_rx *rx) {
     }
     rx->in_fill = 0;
     rx->pcm_fill = 0;
+    rx->sym_fill = 0;
+    rx->was_sync = 0;
     synth_restart(rx);
 }

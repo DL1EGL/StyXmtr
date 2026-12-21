@@ -98,6 +98,11 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon
     Lizenz: BSD 3-Clause – https://opus-codec.org/license/
 
+    Rufzeichen-Text von RADE V2 (rade_text mit LDPC(112,56)) aus
+    freedv-backend, Commit e84318e5, Copyright © 2021–2026 Mooneer Salem
+    Lizenz: BSD 2-Clause – Wortlaut in licenses/freedv-backend-LICENSE.txt,
+    https://github.com/freedv/freedv-backend
+
     pocketfft (C++, nur Header), Commit 4d865cba
     Copyright © 2010–2018 Max-Planck-Society
     Lizenz: BSD 3-Clause – Wortlaut in licenses/pocketfft-LICENSE.md

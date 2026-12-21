@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: RADE V2 zeigt empfangene Rufzeichen
+
+- **Was**: Der Bereich FreeDV hat rechts eine Liste der mit RADE V2 empfangenen Rufzeichen, aufgebaut wie die Zeilen von Transcription (UTC, kHz in Fonts.mono, Rufzeichen fett), in einem Rahmen mit Theme.border, 340 × 120 px, scrollbar, neueste Zeile unten, Knopf „Clear“. Über dem Spektrum steht ein empfangenes Rufzeichen 30 s lang als Marke auf der Frequenz der Gegenstation, wie die QTOC-Rufzeichen; ein Klick stimmt dorthin ab. Die Statuszeile hängt das Rufzeichen an. Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers; RADE V2 überträgt das Rufzeichen wie FreeDV 3.0.
+
 ## 21.12.2026: RADE V2 zeigt die Abstimmrichtung
 
 - **Was**: Im Bereich FreeDV steht ohne Einrasten statt „sucht“ jetzt „verstimmt, VFO höher“ oder „verstimmt, VFO tiefer“, wenn RADE V2 ein Signal 32 bis etwa 90 Hz neben der Sollfrequenz erkennt. Der Hinweis darunter lautet „Beide Seiten brauchen dieselbe Fassung, V1 oder V2.“ statt „V2 ist noch ein Versuch.“ Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.

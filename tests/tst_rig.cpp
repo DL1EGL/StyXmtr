@@ -1496,6 +1496,59 @@ private Q_SLOTS:
         }
     }
 
+    // RADE V2 sends the callsign from the configuration (rade_callsign) along
+    // and reads it back from the own downlink through the transponder echo.
+    void radeV2RufzeichenImRig() {
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        Fixture f(45.0, 0.0, true, 0.0, {}, {{"rade_callsign", "DL1EGL"}});
+        call(*f.rig, "open");
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kDial + 20'000.0))});
+        f.backend->setTransponderEcho(0.05, 0.27, 0.0);
+        call(*f.rig, "set_rig_mode", {Value::string("RADE2")});
+        auto audio = f.rig->openAudio(48'000);
+        const std::vector<std::int16_t> speech = speechSample();
+        std::atomic<bool> feeding{true};
+        std::thread feeder([&] {
+            std::size_t at = 0;
+            auto due = std::chrono::steady_clock::now();
+            while (feeding) {
+                std::string pcm(2 * 320, '\0');
+                for (int i = 0; i < 320; ++i, ++at) {
+                    const std::int16_t v = speech[at % speech.size()];
+                    pcm[2 * i] = char(v & 0xFF);
+                    pcm[2 * i + 1] = char((v >> 8) & 0xFF);
+                }
+                call(*f.rig, "submit_tx_audio", {Value::bytes(pcm), Value::integer(16000)});
+                due += std::chrono::milliseconds(20);
+                std::this_thread::sleep_until(due);
+            }
+        });
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        const auto start = std::chrono::steady_clock::now();
+        std::string heard;
+        double heardS = 0.0;
+        while (heard.empty() && std::chrono::steady_clock::now() - start < std::chrono::seconds(25)) {
+            listen(*audio, 0.2);
+            heard = call(*f.rig, "rade_status").get("callsign").asString();
+            heardS = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        }
+        const Value st = call(*f.rig, "rade_status");
+        call(*f.rig, "set_ptt", {Value::boolean(false)});
+        for (int i = 0; i < 100 && f.rig->transmitting(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        feeding = false;
+        feeder.join();
+        audio->close();
+        qInfo("RADE V2 im Rig: Rufzeichen \"%s\" nach %.1f s, SNR %.1f dB", heard.c_str(), heardS,
+              st.get("snr_db").asDouble());
+        QCOMPARE(heard, std::string("DL1EGL"));
+        QVERIFY(st.get("callsign_count").asInt() >= 1);
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+    }
+
     void radeImRig() {
         if (!dsp::rade::available()) {
             QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
@@ -1506,6 +1559,9 @@ private Q_SLOTS:
         QCOMPARE(call(*f.rig, "rade_status").get("active").asBool(), false);
         call(*f.rig, "set_rig_mode", {Value::string("RADE2")});
         QCOMPARE(call(*f.rig, "rade_status").get("version").asInt(), std::int64_t(2));
+        // Nothing received yet: no callsign, none decoded.
+        QCOMPARE(call(*f.rig, "rade_status").get("callsign").asString(), std::string());
+        QCOMPARE(call(*f.rig, "rade_status").get("callsign_count").asInt(), std::int64_t(0));
         call(*f.rig, "set_rig_mode", {Value::string("RADE")});
         Value st = call(*f.rig, "rade_status");
         QVERIFY(st.get("active").asBool());

@@ -14,6 +14,7 @@
 #include "device/usb_relay.h"
 
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QMetaObject>
 #include <QDir>
 #include <QFile>
@@ -2054,11 +2055,14 @@ void Radio::poll() {
         if ((mode_ == QStringLiteral("RADE") || mode_ == QStringLiteral("RADE2")) && client_->has("rade_status")) {
             try {
                 rade_ = toVariant(client_->call("rade_status")).toMap();
+                noteRadeCallsign();
             } catch (const std::exception&) {
                 rade_.clear();
             }
         } else if (!rade_.isEmpty()) {
             rade_.clear();
+            radeCallsignCount_ = 0;
+            radeSyncLost_ = true;
         }
         if (textAsked_ && pollCount_ % 20 == 0) {
             try {
@@ -2564,6 +2568,67 @@ std::vector<HsModemFeed::Bulletin> Radio::mmBulletins() {
         log::info(kLog, std::string("Bulletins nicht lesbar: ") + error.what());
     }
     return out;
+}
+
+// RADE V2: a callsign decoded since the last poll goes into the list, with
+// time and the station's dial frequency (ours plus the measured offset).
+// Every cycle of the transmitter decodes it again: the same callsign in the
+// same over stays one line.
+void Radio::noteRadeCallsign() {
+    constexpr qint64 kRecentMs = 30'000;
+    constexpr qsizetype kMaxLines = 200;
+    const int count = rade_.value(QStringLiteral("callsign_count")).toInt();
+    if (!rade_.value(QStringLiteral("sync")).toBool()) {
+        radeSyncLost_ = true;
+    }
+    if (count < radeCallsignCount_) {
+        radeCallsignCount_ = 0; // the receiver was reset
+    }
+    const QString callsign = rade_.value(QStringLiteral("callsign")).toString();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (count > radeCallsignCount_ && !callsign.isEmpty()) {
+        radeCallsignCount_ = count;
+        const double dialHz = std::round((frequencyHz_ + rade_.value(QStringLiteral("freq_offset_hz")).toDouble()) / 10.0) * 10.0;
+        const QVariantMap last = radeHeard_.isEmpty() ? QVariantMap() : radeHeard_.constLast().toMap();
+        if (radeSyncLost_ || last.value(QStringLiteral("callsign")).toString() != callsign) {
+            radeHeard_.append(QVariantMap{
+                {QStringLiteral("utc"), QDateTime::currentDateTimeUtc().toString(QStringLiteral("HH:mm"))},
+                {QStringLiteral("frequencyHz"), dialHz},
+                {QStringLiteral("callsign"), callsign},
+                {QStringLiteral("seenMs"), now}});
+            while (radeHeard_.size() > kMaxLines) {
+                radeHeard_.removeFirst();
+            }
+        } else {
+            QVariantMap again = last;
+            again[QStringLiteral("seenMs")] = now;
+            again[QStringLiteral("frequencyHz")] = dialHz;
+            radeHeard_.last() = again;
+        }
+        radeSyncLost_ = false;
+        Q_EMIT radeHeardChanged();
+    }
+    QVariantList recent;
+    QStringList seen;
+    for (qsizetype i = radeHeard_.size() - 1; i >= 0; --i) {
+        const QVariantMap h = radeHeard_.at(i).toMap();
+        if (now - h.value(QStringLiteral("seenMs")).toLongLong() > kRecentMs) {
+            break;
+        }
+        if (!seen.contains(h.value(QStringLiteral("callsign")).toString())) {
+            seen.append(h.value(QStringLiteral("callsign")).toString());
+            recent.append(QVariantMap{{QStringLiteral("callsign"), h.value(QStringLiteral("callsign"))},
+                                      {QStringLiteral("dial_hz"), h.value(QStringLiteral("frequencyHz"))}});
+        }
+    }
+    rade_[QStringLiteral("recent")] = recent;
+}
+
+void Radio::clearRadeHeard() {
+    if (!radeHeard_.isEmpty()) {
+        radeHeard_.clear();
+        Q_EMIT radeHeardChanged();
+    }
 }
 
 } // namespace styxmtr::app

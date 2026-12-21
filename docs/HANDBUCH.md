@@ -1357,6 +1357,18 @@ Richtung, bis RADE einrastet. Ab etwa 94 Hz Ablage kann V2 auf einem falschen
 Träger einrasten, die Sprache ist dann unverständlich. Auf QO-100 hält die
 Bakenkorrektur die Ablage meist weit darunter.
 
+RADE V2 überträgt neben der Sprache auch das Rufzeichen, so wie FreeDV 3.0.
+StyXmtr sendet das Rufzeichen, das unter *Einstellungen > TRX-Steuerung*
+steht, ohne Eintrag das registrierte. Ein geändertes Rufzeichen gilt ab der
+nächsten Verbindung mit dem Pluto. Bis zu acht Zeichen passen in einen
+Durchlauf von etwa 4,5 s, längere wie VE3/KG6AOV/MM brauchen zwei. Ein
+empfangenes Rufzeichen steht im Bereich FreeDV in einer Liste, mit Uhrzeit
+(UTC) und der Frequenz der Gegenstation, so wie bei Transcription. Die neueste
+Zeile steht unten, **Clear** leert die Liste. Eine neue Zeile entsteht bei
+einem anderen Rufzeichen oder einem neuen Durchgang. Dazu steht das Rufzeichen
+30 Sekunden lang über dem Spektrum auf der Frequenz der Gegenstation, wie bei
+QTOC. Ein Klick darauf stimmt dorthin ab. RADE V1 überträgt kein Rufzeichen.
+
 Auf QO-100 springt StyXmtr mit RADE und RADE V2 auf die Anruffrequenz
 10489,640 MHz, mit VFO A und ohne Split. Verlassen Sie in RADE den
 DIGI-Bereich des Bandplans (10489,580 bis 10489,650 MHz), schaltet die

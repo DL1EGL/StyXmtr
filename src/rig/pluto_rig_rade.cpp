@@ -69,6 +69,12 @@ void PlutoRig::radeApply() {
         }
         if (!radeTx_) {
             radeTx_ = std::make_shared<dsp::rade::RadeTx>(version);
+            // V2 sends the station's callsign along, as FreeDV 3.0 does; the
+            // program puts it into the configuration when connecting.
+            const wire::Value& callsign = config_.values().get("rade_callsign");
+            if (callsign.kind() == wire::Value::Kind::String) {
+                radeTx_->setCallsign(callsign.asString());
+            }
         }
         radeRx_->reset();
     }
@@ -240,6 +246,8 @@ Value PlutoRig::radeStatus() {
     out.set("eoo_count", Value::integer(st.eooCount));
     out.set("mistune", Value::integer(st.mistune));
     out.set("clock_ppm", Value::number(std::nearbyint(st.clockPpm * 10.0) / 10.0));
+    out.set("callsign", Value::string(st.callsign));
+    out.set("callsign_count", Value::number(st.callsignCount));
     out.set("stream_s", Value::number(std::nearbyint(streamS * 1000.0) / 1000.0));
     return out;
 }

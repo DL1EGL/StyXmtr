@@ -486,9 +486,10 @@ RowLayout {
                                 text: (r.version === 2 ? "RADE V2" : "RADE") + "  "
                                       + (r.active !== true ? "–"
                                          : r.sync ? root.signedHz(r.freq_offset_hz, 1) + " · " + Theme.num(r.snr_db, 1) + " dB"
+                                                    + (r.callsign ? " · " + r.callsign : "")
                                          : r.mistune > 0 ? qsTr("verstimmt, VFO höher")
                                          : r.mistune < 0 ? qsTr("verstimmt, VFO tiefer")
-                                         : qsTr("sucht"))
+                                         : qsTr("sucht") + (r.callsign ? " · " + qsTr("zuletzt %1").arg(r.callsign) : ""))
                             }
                         }
                         Label {
@@ -497,6 +498,69 @@ RowLayout {
                             color: Theme.dim
                             font.pixelSize: 12
                             text: qsTr("RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung, V1 oder V2.")
+                        }
+                    }
+                    // The callsigns RADE V2 received, with time (UTC) and the station's
+                    // dial frequency, newest at the bottom, like Transcription.
+                    ColumnLayout {
+                        objectName: "radeHeardBox"
+                        spacing: 6
+                        Layout.alignment: Qt.AlignTop
+                        readonly property var lines: root.radio.radeHeard || []
+                        RowLayout {
+                            spacing: 10
+                            Label { text: "UTC"; color: Theme.dim; Layout.preferredWidth: 40 }
+                            Label { text: "kHz"; color: Theme.dim; Layout.preferredWidth: radeKhzMetrics.width; horizontalAlignment: Text.AlignRight }
+                            Label { text: qsTr("Rufzeichen"); color: Theme.dim; Layout.fillWidth: true }
+                            Button {
+                                objectName: "radeHeardClear"
+                                text: "Clear"
+                                implicitWidth: 70
+                                enabled: parent.parent.lines.length > 0
+                                onClicked: root.radio.clearRadeHeard()
+                            }
+                        }
+                        TextMetrics { id: radeKhzMetrics; font.family: Fonts.mono; text: "10.489.999,9" }
+                        Rectangle {
+                            implicitWidth: 340
+                            implicitHeight: 120
+                            color: "transparent"
+                            border.color: Theme.border
+                            ListView {
+                                id: radeHeardList
+                                objectName: "radeHeardList"
+                                anchors.fill: parent
+                                anchors.margins: 6
+                                clip: true
+                                spacing: 2
+                                model: parent.parent.lines
+                                // Follows the newest line unless scrolled up by hand.
+                                property bool follow: true
+                                onMovementEnded: follow = atYEnd
+                                onCountChanged: if (follow) Qt.callLater(positionViewAtEnd)
+                                ScrollBar.vertical: ScrollBar {
+                                    policy: radeHeardList.contentHeight > radeHeardList.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+                                }
+                                delegate: RowLayout {
+                                    required property var modelData
+                                    width: ListView.view.width - 12
+                                    spacing: 10
+                                    Label { text: modelData.utc || ""; color: Theme.text; font.family: Fonts.mono; Layout.preferredWidth: 40 }
+                                    Label {
+                                        text: Theme.num(modelData.frequencyHz / 1000, 1)
+                                        color: Theme.text; font.family: Fonts.mono
+                                        Layout.preferredWidth: radeKhzMetrics.width
+                                        horizontalAlignment: Text.AlignRight
+                                    }
+                                    Label { text: modelData.callsign; color: Theme.text; font.bold: true; Layout.fillWidth: true }
+                                }
+                                Label {
+                                    anchors.centerIn: parent
+                                    visible: radeHeardList.count === 0
+                                    color: Theme.dim
+                                    text: qsTr("Noch kein Rufzeichen (nur RADE V2)")
+                                }
+                            }
                         }
                     }
                 }

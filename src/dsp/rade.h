@@ -27,7 +27,7 @@
 
 namespace styxmtr::dsp::rade {
 
-inline constexpr int kApiVersion = 3;
+inline constexpr int kApiVersion = 4;
 inline constexpr int kModemRateHz = 8'000;
 inline constexpr int kSpeechRateHz = 16'000;
 
@@ -55,6 +55,11 @@ struct Status {
     int mistune = 0;
     // V2 only: receiver sample clock against the transmitter, settles after ~30 s.
     double clockPpm = 0.0;
+    // V2 only: the callsign last received (FreeDV's rade_text), empty until one
+    // was decoded; stays after the over until reset().
+    std::string callsign;
+    // How often a callsign was decoded since reset(): once per transmitted cycle.
+    int callsignCount = 0;
 };
 
 class RadeTx {
@@ -69,6 +74,9 @@ public:
     // End the over: the started frame and the closing frame (End of Over).
     FVec finish();
     void reset();
+    // V2 only: the callsign sent along, one bit per frame, as FreeDV 3.0 does
+    // (0-9, A-Z and /, up to 32 characters; empty sends none). V1: ignored.
+    void setCallsign(const std::string& callsign);
     int version() const { return version_; }
     double frameS() const { return rade::frameS(version_); }
 
@@ -92,8 +100,14 @@ public:
     double frameS() const { return rade::frameS(version_); }
 
 private:
+    static void onText(void* rt, const char* text, int length, void* self);
+    void feedText(); // under mutex_
+
     int version_;
     void* handle_ = nullptr;
+    void* text_ = nullptr; // rade_text_t, V2 only
+    std::string callsign_;
+    int callsignCount_ = 0;
     std::mutex mutex_;
 };
 

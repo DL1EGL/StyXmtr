@@ -388,6 +388,9 @@ void Radio::applyStation(Value& config) const {
     config.set("xo_correction_write", Value::boolean(xoApply() || xoWritePending_));
     config.set("xo_correction_ppm", Value::number(storedXoPpm()));
     config.set("ptt_timer_s", Value::number(pttMaxMinutes() * 60)); // 0 = off (TxGuard::watch)
+    // RADE V2 sends it along (rade_text of FreeDV); empty sends none. FreeDV
+    // knows 0-9, A-Z and "/", so a suffix after "-" stays at home.
+    config.set("rade_callsign", Value::string(txCallsign().section(QLatin1Char('-'), 0, 0).toStdString()));
     // Antenna per band ("qo100:1,2m:2"), remembered when switching during receive.
     config.set("rx_antenna",
                Value::string(QSettings().value(QStringLiteral("station/rx_antenna")).toString().toStdString()));

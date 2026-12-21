@@ -1,11 +1,13 @@
 #include "dsp/rade.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <filesystem>
 
 #include "base/dynlib.h"
 #include "core/exe_dir.h"
+#include "rade_text.h"
 
 #ifndef _WIN32
 #include <unistd.h>
@@ -35,6 +37,8 @@ struct Api {
     int (*rxStatus)(void*, float*, float*, int*) = nullptr;
     int (*rxMistune)(void*) = nullptr;
     float (*rxClockPpm)(void*) = nullptr;
+    void (*txSetText)(void*, const float*, int) = nullptr;
+    int (*rxTakeSymbols)(void*, float*, int) = nullptr;
 };
 
 #ifdef _WIN32
@@ -111,7 +115,8 @@ const Loaded& loaded() {
                             bind(lib, a.rxOpenMode, "rs_rx_open_mode") && bind(lib, a.rxClose, "rs_rx_close") &&
                             bind(lib, a.rxReset, "rs_rx_reset") && bind(lib, a.rxProcess, "rs_rx_process") &&
                             bind(lib, a.rxStatus, "rs_rx_status") && bind(lib, a.rxMistune, "rs_rx_mistune") &&
-                            bind(lib, a.rxClockPpm, "rs_rx_clock_ppm");
+                            bind(lib, a.rxClockPpm, "rs_rx_clock_ppm") && bind(lib, a.txSetText, "rs_tx_set_text") &&
+                            bind(lib, a.rxTakeSymbols, "rs_rx_take_symbols");
             if (!ok) {
                 reasons += (reasons.empty() ? "" : "; ") + place.string() + ": Funktionen fehlen";
                 continue;
@@ -214,6 +219,29 @@ void RadeTx::reset() {
     }
 }
 
+void RadeTx::setCallsign(const std::string& callsign) {
+    if (version_ != 2) {
+        return;
+    }
+    // FreeDV's encoder makes the cycle of LDPC blocks (112 symbols each, 1 to
+    // 4 blocks); 12 blocks' worth is a whole number of cycles for any of them.
+    constexpr int kCycle = 112 * 12;
+    std::vector<float> symbols;
+    if (!callsign.empty()) {
+        rade_text_t text = rade_text_create();
+        rade_text_generate_tx_string(text, callsign.c_str(), int(callsign.size()));
+        symbols.resize(kCycle);
+        for (float& s : symbols) {
+            s = rade_text_tx_next_symbol(text);
+        }
+        rade_text_destroy(text);
+    }
+    std::lock_guard lock(mutex_);
+    if (handle_ != nullptr) {
+        api().txSetText(handle_, symbols.data(), int(symbols.size()));
+    }
+}
+
 // -- Receiver ----------------------------------------------------------------------
 
 RadeRx::RadeRx(int version) : version_(version) {
@@ -222,11 +250,47 @@ RadeRx::RadeRx(int version) : version_(version) {
     if (handle_ == nullptr) {
         throw Unavailable("rs_rx_open_mode(" + std::to_string(version) + ") ist fehlgeschlagen");
     }
+    if (version == 2) {
+        text_ = rade_text_create();
+        rade_text_set_rx_callback(text_, &RadeRx::onText, this);
+    }
 }
 
 RadeRx::~RadeRx() {
+    if (text_ != nullptr) {
+        rade_text_destroy(text_);
+    }
     if (handle_ != nullptr) {
         api().rxClose(handle_);
+    }
+}
+
+// Called from rade_text_rx_symbol() inside feedText(), so under mutex_.
+void RadeRx::onText(void* /*rt*/, const char* text, int length, void* self) {
+    auto* rx = static_cast<RadeRx*>(self);
+    rx->callsign_.assign(text, std::size_t(std::max(length, 0)));
+    ++rx->callsignCount_;
+}
+
+// The data symbols of the frames just decoded into FreeDV's text decoder;
+// NAN where sync was lost, which voids its place in the cycle.
+void RadeRx::feedText() {
+    if (text_ == nullptr) {
+        return;
+    }
+    float symbols[256];
+    for (;;) {
+        const int n = api().rxTakeSymbols(handle_, symbols, 256);
+        for (int i = 0; i < n; ++i) {
+            if (std::isnan(symbols[i])) {
+                rade_text_rx_reset(text_);
+            } else {
+                rade_text_rx_symbol(text_, symbols[i]);
+            }
+        }
+        if (n < 256) {
+            return;
+        }
     }
 }
 
@@ -240,6 +304,7 @@ FVec RadeRx::process(const FVec& modem) {
     }
     const int n = api().rxProcess(handle_, modem.data(), int(modem.size()), out.data(), room);
     out.resize(std::size_t(std::max(n, 0)));
+    feedText();
     return out;
 }
 
@@ -252,7 +317,8 @@ Status RadeRx::status() {
         return {};
     }
     const int sync = api().rxStatus(handle_, &offset, &snr, &eoo);
-    return {sync != 0, double(offset), double(snr), eoo, api().rxMistune(handle_), double(api().rxClockPpm(handle_))};
+    return {sync != 0,          double(offset), double(snr), eoo, api().rxMistune(handle_),
+            double(api().rxClockPpm(handle_)), callsign_, callsignCount_};
 }
 
 void RadeRx::reset() {
@@ -260,6 +326,11 @@ void RadeRx::reset() {
     if (handle_ != nullptr) {
         api().rxReset(handle_);
     }
+    if (text_ != nullptr) {
+        rade_text_rx_reset(text_);
+    }
+    callsign_.clear();
+    callsignCount_ = 0;
 }
 
 // -- In the receive chain ----------------------------------------------------------

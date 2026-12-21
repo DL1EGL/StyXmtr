@@ -2414,6 +2414,56 @@ private Q_SLOTS:
         }
     }
 
+    // RADE V2 sends the callsign along as FreeDV 3.0 does (rade_text, one bit
+    // per frame): through the library and back, short and compound (two blocks).
+    void radeV2Rufzeichen_data() {
+        QTest::addColumn<QString>("callsign");
+        QTest::addColumn<int>("rounds");
+        QTest::newRow("DL1EGL") << QStringLiteral("DL1EGL") << 2;
+        QTest::newRow("VE3/KG6AOV/MM") << QStringLiteral("VE3/KG6AOV/MM") << 8;
+    }
+
+    void radeV2Rufzeichen() {
+        if (!goldenThere()) {
+            QSKIP("goldene Daten fehlen");
+        }
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        QFETCH(QString, callsign);
+        QFETCH(int, rounds);
+        const auto speech = load<std::int16_t>(manifest().get("cases").get("rade_tx_v2").get("input").asString());
+        dsp::rade::RadeTx tx(2);
+        tx.setCallsign(callsign.toStdString());
+        dsp::rade::RadeRx rx(2);
+        std::string heard;
+        double heardAtS = 0.0;
+        std::size_t sent = 0;
+        for (int round = 0; round < rounds; ++round) {
+            for (std::size_t start = 0; start < speech.size(); start += 320) {
+                const std::vector<std::int16_t> piece(
+                    speech.begin() + std::ptrdiff_t(start),
+                    speech.begin() + std::ptrdiff_t(std::min(start + 320, speech.size())));
+                const dsp::FVec modem = tx.speech(piece);
+                rx.process(modem);
+                sent += modem.size();
+                const std::string now = rx.status().callsign;
+                if (heard.empty() && !now.empty()) {
+                    heardAtS = double(sent) / dsp::rade::kModemRateHz;
+                }
+                heard = now;
+            }
+        }
+        qInfo("RADE V2 Rufzeichen %s: empfangen \"%s\" nach %.1f s von %.1f s", qPrintable(callsign), heard.c_str(),
+              heardAtS, double(sent) / dsp::rade::kModemRateHz);
+        QCOMPARE(QString::fromStdString(heard), callsign);
+        rx.reset();
+        QVERIFY(rx.status().callsign.empty());
+        // V1 has no data symbol: setting a callsign changes nothing.
+        dsp::rade::RadeTx v1(1);
+        v1.setCallsign(callsign.toStdString());
+    }
+
     // RS(255,223) with errors and erasures, CRC.
     void mmcodes_wie_in_python() {
         if (!goldenThere()) {

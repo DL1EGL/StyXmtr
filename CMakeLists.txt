@@ -125,7 +125,17 @@ add_library(styxmtr_dsp STATIC
     src/dsp/detail.cpp
     src/dsp/notch.cpp
 )
+# The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
+# third_party/freedv_text/README.md.
+add_library(styxmtr_freedv_text STATIC third_party/freedv_text/src/pipeline/rade_text.cpp)
+target_include_directories(styxmtr_freedv_text SYSTEM PUBLIC third_party/freedv_text/src/pipeline)
+if(MSVC)
+    target_compile_options(styxmtr_freedv_text PRIVATE /W0)
+else()
+    target_compile_options(styxmtr_freedv_text PRIVATE -w)
+endif()
 target_link_libraries(styxmtr_dsp PUBLIC styxmtr_core ${CMAKE_DL_LIBS})
+target_link_libraries(styxmtr_dsp PRIVATE styxmtr_freedv_text)
 target_compile_options(styxmtr_dsp PRIVATE ${STYXMTR_WARNINGS})
 if(WIN32)
     target_compile_definitions(styxmtr_dsp PRIVATE _CRT_SECURE_NO_WARNINGS)

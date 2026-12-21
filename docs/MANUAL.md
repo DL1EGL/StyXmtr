@@ -1321,6 +1321,17 @@ From about 94 Hz off, V2 can lock onto a wrong carrier, and the speech is then
 unintelligible. On QO-100 the beacon correction usually keeps the offset well
 below that.
 
+RADE V2 also carries the callsign along with the speech, as FreeDV 3.0 does.
+StyXmtr sends the callsign set under *Settings > TRX control*, or the
+registered one if that is empty. A changed callsign applies from the next
+connection to the Pluto. Up to eight characters fit into one cycle of about
+4.5 s; longer ones such as VE3/KG6AOV/MM need two. A received callsign appears
+in a list in the FreeDV section, with time (UTC) and the other station's
+frequency, as in Transcription. The newest line is at the bottom, and **Clear**
+empties the list. A new line starts for another callsign or a new over. The
+callsign also stands above the spectrum on the other station's frequency for
+30 seconds, as with QTOC. Clicking it tunes there. RADE V1 carries no callsign.
+
 On QO-100, RADE and RADE V2 take you to the calling frequency 10489.640
 MHz, on VFO A and with split off. If you leave the DIGI segment of the band plan
 (10489.580 to 10489.650 MHz) in RADE, the mode goes back to USB. Under
