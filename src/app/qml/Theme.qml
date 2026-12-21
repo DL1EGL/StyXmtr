@@ -112,6 +112,12 @@ QtObject {
         // then 5).
         property int userColumnCount1: 3
         property int userColumnCount2: 3
+        // The columns of User-Btn keep the standard width of the groups (250 like
+        // the Bedienspalte, 280 with a memory receiver) instead of sharing the width
+        // (Settings > User-Btn, requested by the author, 21 Dec 2026). Each layout its
+        // own, off by default.
+        property bool userFixedWidth1: false
+        property bool userFixedWidth2: false
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
@@ -150,7 +156,7 @@ QtObject {
         "instrumentNames", "instrumentSwitch", "meterStyle", "meterInertia",
         "memoryReceivers"]
     readonly property var layoutKeysPerForm: ["fullScreen", "panelRow1Exclusive", "panelRow2Exclusive", "sidebarOrder",
-        "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "hiddenModes", "clockShown"]
+        "sidebarLeft", "sidebarRight", "userColumns", "userColumnCount", "userFixedWidth", "hiddenModes", "clockShown"]
     // The standard layouts (requested by the author, 19 Dec 2026): the author's
     // three layouts of that evening, fixed and the same on every installation. They
     // cannot be changed or deleted; whoever wants another saves a copy under a new
@@ -162,21 +168,21 @@ QtObject {
             memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: false, panelRow2Exclusive: false,
             sidebarOrder: "", sidebarLeft: "callsign,memoryRx,panelRow1,panelRow2,,,",
             sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
-            userColumns: "receive,transmit,audio,,", userColumnCount: 3,
+            userColumns: "receive,transmit,audio,,", userColumnCount: 3, userFixedWidth: false,
             hiddenModes: "LSB,LSB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } },
         { name: "Layout StyXmtr Def#2", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 1,
             instrumentNames: true, instrumentSwitch: true, meterStyle: "fine", meterInertia: "off",
             memoryReceivers: 4, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
             sidebarOrder: "", sidebarLeft: "clockLocal,memoryRx,,,,,",
             sidebarRight: "clockUtc,instruments,bandMode,receive,vfo,audio,transmit",
-            userColumns: "", userColumnCount: 3,
+            userColumns: "", userColumnCount: 3, userFixedWidth: false,
             hiddenModes: "LSB,LSB-D,USB-D,CW-R,WFM,FM,AM,CW-R-D,CW-D", clockShown: false } },
         { name: "Layout StyXmtr Def#3", values: { layout: 2, spotRows: 2, scopeHeight: 420, pointerStep: 100,
             instrumentNames: true, instrumentSwitch: false, meterStyle: "continuous", meterInertia: "strong",
             memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
             sidebarOrder: "", sidebarLeft: "callsign,instrumentsRx,bandMode,receive,memoryRx,,",
             sidebarRight: "clockUtc,instrumentsTx,vfo,audio,transmit,,",
-            userColumns: "", userColumnCount: 3,
+            userColumns: "", userColumnCount: 3, userFixedWidth: false,
             hiddenModes: "LSB,LSB-D,USB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } }
     ]
     readonly property var baseLayoutNames: standardLayouts.map(entry => entry.name)
@@ -427,12 +433,18 @@ QtObject {
         store["sidebarLeft" + layout] = (side === "left" ? column : other).join(",")
         store["sidebarRight" + layout] = (side === "left" ? other : column).join(",")
     }
-    // The area "User-Btn": one to five columns (userColumnMax), each one group of the
-    // columns (the same choice), the same group in several columns allowed. Not the
+    // The area "User-Btn": one to five columns (userColumnMax), each up to three groups
+    // of the columns (userColumnPlaces, requested by the author, 21 Dec 2026; before
+    // one), the same group in several columns allowed, within a column once. Not the
     // group of the memory receivers, which exists only once in its place, but each
     // receiver shown on its own: "memoryRx1" … as many as Darstellung shows
     // (requested by the author, 18 Dec 2026).
     readonly property int userColumnMax: 5
+    readonly property int userColumnPlaces: 3
+    readonly property bool userFixedWidth: layout === 2 ? store.userFixedWidth2 : store.userFixedWidth1
+    function setUserFixedWidth(on) {
+        store["userFixedWidth" + layout] = !!on
+    }
     function userColumnCountOf(lay) {
         const stored = lay === 2 ? store.userColumnCount2 : store.userColumnCount1
         return Math.max(1, Math.min(userColumnMax, stored))
@@ -450,29 +462,54 @@ QtObject {
         return sidebarChoicesOf(lay).filter(key => key !== "memoryRx").concat(receivers)
     }
     readonly property var userChoices: userChoicesOf(layout)
-    // All five places; the area shows the first userColumnCount. A place keeps its
-    // group while the count is smaller, so it comes back with a larger count.
+    // All five columns, each with its three places (a list of three keys, "" for an
+    // empty place); the area shows the first userColumnCount. A column keeps its
+    // groups while the count is smaller, so they come back with a larger count.
+    // Stored as columns separated by "," and the places of a column by "+", empty
+    // places at the end left out ("receive,transmit+vfo,audio,,").
     // Default (since 19 Dec 2026, with three columns): Empfang, Transmit, Audio
     // (for a while Instrumente, VFO, Empfang, Transmit, then Empfang, –, Transmit,
     // –, Audio).
     function userColumnsOf(lay) {
         const stored = lay === 2 ? store.userColumns2 : store.userColumns1
-        const out = stored ? stored.split(",").slice(0, userColumnMax).map(renameOldClock)
-                           : ["receive", "transmit", "audio", "", ""]
+        const columns = stored ? stored.split(",").slice(0, userColumnMax)
+                               : ["receive", "transmit", "audio", "", ""]
+        while (columns.length < userColumnMax)
+            columns.push("")
         const choices = userChoicesOf(lay)
-        while (out.length < userColumnMax)
-            out.push("")
-        return out.map(key => choices.indexOf(key) >= 0 ? key : "")
+        return columns.map(column => {
+            const places = column.split("+").slice(0, userColumnPlaces).map(renameOldClock)
+                .map(key => choices.indexOf(key) >= 0 ? key : "")
+            while (places.length < userColumnPlaces)
+                places.push("")
+            return places
+        })
     }
     readonly property var userColumns: userColumnsOf(layout)
     readonly property var userColumnsShown: userColumns.slice(0, userColumnCount)
-    // Puts a group (or "" for none) into a column of the area; the others stay.
+    // Puts a group (or "" for none) into the first place of a column of the area.
     function setUserColumn(column, key) {
-        if (column < 0 || column >= userColumnMax || (key !== "" && userChoices.indexOf(key) < 0))
+        setUserPlace(column, 0, key)
+    }
+    // Puts a group (or "" for none) into a place of a column of the area; the others
+    // stay. A group already in that column swaps places with it, as in the columns
+    // under Darstellung.
+    function setUserPlace(column, at, key) {
+        if (column < 0 || column >= userColumnMax || at < 0 || at >= userColumnPlaces
+                || (key !== "" && userChoices.indexOf(key) < 0))
             return
-        const next = userColumnsOf(layout).slice()
-        next[column] = key
-        store["userColumns" + layout] = next.join(",")
+        const next = userColumnsOf(layout).map(places => places.slice())
+        const places = next[column]
+        const before = key !== "" ? places.indexOf(key) : -1
+        if (before >= 0 && before !== at)
+            places[before] = places[at]
+        places[at] = key
+        store["userColumns" + layout] = next.map(p => {
+            const used = p.slice()
+            while (used.length > 0 && used[used.length - 1] === "")
+                used.pop()
+            return used.join("+")
+        }).join(",")
     }
     readonly property var hiddenModes: {
         const stored = layout === 2 ? store.hiddenModes2 : store.hiddenModes1

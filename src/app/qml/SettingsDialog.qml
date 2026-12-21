@@ -3608,9 +3608,9 @@ ApplicationWindow {
             }
 
             // -- User ----------------------------------------------------------------
-            // The four columns of the area User-Btn (requested by the author, 18 Dec
+            // The columns of the area User-Btn (requested by the author, 18 Dec
             // 2026). Page 12, so that the numbers of the other pages stay the same.
-            // Each column a box like the places of the columns (Darstellung): the
+            // Each column three boxes like the places of the columns (Darstellung): the
             // groups of both columns and "–" for an empty one; the same group may be
             // chosen for several columns. Each layout its own.
             SettingsPage {
@@ -3639,37 +3639,71 @@ ApplicationWindow {
                             }
                         }
                     }
+                    // Standard width instead of an equal share (requested by the author,
+                    // 21 Dec 2026), each layout its own.
                     HintRow {
-                        objectName: "userColumnsRow"
-                        warning: Theme.layoutLocked ? qsTr("Standard-Layout, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
-                        hint: qsTr("User-Btn (Panel-Reihe 2) klappt die Spalten auf. Je Spalte eine Gruppe der linken oder rechten Spalte oder ein einzelner Memory-Receiver, „–“ lässt sie leer. Dieselbe Gruppe darf mehrfach stehen. Jedes Layout für sich.")
-                        Label { text: qsTr("Spalten"); color: Theme.dim }
-                        Repeater {
-                            id: userRepeater
-                            readonly property var choices: [{ key: "", text: "–" }]
-                                .concat(Theme.userChoices.map(key => ({ key: key, text: dialog.userChoiceName(key) })))
-                            model: Theme.userColumnCount
-                            delegate: RowLayout {
-                                id: userRow
-                                required property int index
-                                spacing: 8
-                                Label {
-                                    objectName: "userColumnPos_" + (userRow.index + 1)
-                                    text: userRow.index + 1
-                                    color: Theme.text
-                                }
-                                ComboBox {
-                                    objectName: "userColumnBox_" + (userRow.index + 1)
-                                    enabled: !Theme.layoutLocked
-                                    implicitWidth: 200 // as wide as the other boxes of the dialog
-                                    textRole: "text"
-                                    valueRole: "key"
-                                    model: userRepeater.choices
-                                    onActivated: index => Theme.setUserColumn(userRow.index, userRepeater.choices[index].key)
-                                    Binding on currentIndex {
-                                        value: Math.max(0, userRepeater.choices.findIndex(
-                                                            c => c.key === Theme.userColumns[userRow.index]))
-                                        restoreMode: Binding.RestoreNone
+                        objectName: "userFixedWidthRow"
+                        hint: qsTr("Aus: Die Spalten teilen sich die Breite gleichmäßig. Ein: Jede Spalte ist so breit wie die Bedienspalte, mit einem Memory-Receiver so breit wie die linke Spalte; der Platz rechts davon bleibt frei. Jedes Layout für sich.")
+                        Label { text: qsTr("Breite"); color: Theme.dim }
+                        CheckBox {
+                            objectName: "userFixedWidthBox"
+                            enabled: !Theme.layoutLocked
+                            text: qsTr("Bedienelemente behalten ihre Standardbreite")
+                            checked: Theme.userFixedWidth
+                            onToggled: Theme.setUserFixedWidth(checked)
+                        }
+                    }
+                    // Each column with three places like the order of the columns under
+                    // Darstellung (requested by the author, 21 Dec 2026; before one box
+                    // per column): number in text, right-aligned, then the box. A group
+                    // already in the same column swaps places (Theme.setUserColumn).
+                    FontMetrics { id: userMetrics }
+                    Repeater {
+                        id: userRepeater
+                        readonly property var choices: [{ key: "", text: "–" }]
+                            .concat(Theme.userChoices.map(key => ({ key: key, text: dialog.userChoiceName(key) })))
+                        readonly property real numberWidth: Math.ceil(userMetrics.advanceWidth("8"))
+                        model: Theme.userColumnCount
+                        delegate: HintRow {
+                            id: userRow
+                            required property int index
+                            objectName: "userColumnRow_" + (index + 1)
+                            warning: index === 0 && Theme.layoutLocked ? qsTr("Standard-Layout, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.") : ""
+                            hint: index === 0 ? qsTr("User-Btn (Panel-Reihe 2) klappt die Spalten auf. Je Spalte bis zu drei Gruppen der linken oder rechten Spalte oder einzelne Memory-Receiver untereinander, „–“ lässt einen Platz frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz; in mehreren Spalten darf dieselbe Gruppe stehen. Jedes Layout für sich.") : ""
+                            Label {
+                                objectName: "userColumnPos_" + (userRow.index + 1)
+                                text: qsTr("Spalte %1").arg(userRow.index + 1)
+                                color: Theme.dim
+                            }
+                            Repeater {
+                                model: Theme.userColumnPlaces
+                                delegate: RowLayout {
+                                    id: userPlaceRow
+                                    required property int index
+                                    spacing: 8
+                                    Label {
+                                        Layout.preferredWidth: userRepeater.numberWidth
+                                        horizontalAlignment: Text.AlignRight
+                                        text: userPlaceRow.index + 1
+                                        color: Theme.text
+                                    }
+                                    ComboBox {
+                                        // The first place keeps the name of the single box from before.
+                                        objectName: "userColumnBox_" + (userRow.index + 1)
+                                                    + (userPlaceRow.index > 0 ? "_" + (userPlaceRow.index + 1) : "")
+                                        enabled: !Theme.layoutLocked
+                                        implicitWidth: 200 // as wide as the other boxes of the dialog
+                                        textRole: "text"
+                                        valueRole: "key"
+                                        model: userRepeater.choices
+                                        onActivated: index => Theme.setUserPlace(userRow.index, userPlaceRow.index,
+                                                                                 userRepeater.choices[index].key)
+                                        // Follows a swap started by another box as well.
+                                        Binding on currentIndex {
+                                            value: Math.max(0, userRepeater.choices.findIndex(
+                                                                c => c.key === Theme.userColumns[userRow.index][userPlaceRow.index]))
+                                            restoreMode: Binding.RestoreNone
+                                        }
                                     }
                                 }
                             }

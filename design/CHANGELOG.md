@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: User-Btn mit Standardbreite und drei Plätzen je Spalte
+
+- **Was**: Unter Settings > User-Btn ein Haken „Bedienelemente behalten ihre Standardbreite“ (je Layout, ab Werk aus): Die Spalten des Bereichs User-Btn sind dann 250 px breit wie die rechte Spalte, mit einem Memory-Receiver 280 px wie die linke, stehen links bündig, der Rest bleibt frei. Jede Spalte hat drei Plätze untereinander statt einer Gruppe; die Seite zeigt je Spalte drei Auswahlfelder wie „Reihenfolge linke Spalte“. In einer Spalte steht jede Gruppe nur einmal (Doppelwahl tauscht), leere Plätze rücken zusammen, 6 px zwischen den Gruppen wie in den Spalten. Keine neuen Tokens oder Komponenten; 250 und 280 sind die vorhandenen Spaltenbreiten. DESIGN.md K25 und 4.6, Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: Wunsch des Nutzers.
+
 ## 21.12.2026: Preset für leistungsschwache Rechner
 
 - **Was**: Unter TRX-Steuerung steht direkt unter „Verbinden“/„Trennen“ die Überschrift „Leistungsschwache Rechner“ (Stil wie „Pluto“) mit der Taste „Preset“ (K1, in allen Sprachen gleich) und einem Hinweis. Ein Klick stellt Abtastrate 0,768 MS/s, Sendepuffer 500 ms, Resolution coarse, QTOC-Decode aus, Transcription aus und alle Memory-Receiver aus (gespeichert bleiben sie). Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.

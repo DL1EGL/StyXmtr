@@ -831,10 +831,18 @@ ApplicationWindow {
     Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
     Component { id: userComp; UserColumns {} }
     // The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
-    // (Theme.userColumnCount, before always four) of equal width side by side, each one group of the left and right column as chosen
-    // under Settings > User (Theme.userColumns); the same group may stand in several
-    // columns and beside the sidebar. A Loader per column like the places of the
-    // columns, which hand key and first to their group; "" leaves a column empty.
+    // (Theme.userColumnCount, before always four) side by side, each up to three groups
+    // of the left and right column as chosen under Settings > User-Btn
+    // (Theme.userColumns, three places since 21 Dec 2026); the same group may stand in
+    // several columns and beside the sidebar. Within a column the groups stand one
+    // below the other like in the columns: empty places are skipped, 6 px above every
+    // group but the first (window.groupTop). A Loader per group like the places of
+    // the columns, which hand key and first to their group.
+    // Width: an equal share each, or with Theme.userFixedWidth the standard width of
+    // the groups (21 Dec 2026): 250 like the Bedienspalte, 280 with a memory receiver
+    // like the left column, the columns from the left, the rest stays free.
+    readonly property int userStandardWidth: 250
+    readonly property int userMemoryRxWidth: 280
     component UserColumns: RowLayout {
         id: userColumns
         objectName: "userColumns"
@@ -842,21 +850,42 @@ ApplicationWindow {
         // An equal share each, set explicitly: an empty column has no width of its
         // own, and a group's implicit width would win otherwise.
         readonly property int count: Theme.userColumnCount
-        readonly property real columnWidth: Math.max(0, (width - (count - 1) * spacing) / count)
+        readonly property real shareWidth: Math.max(0, (width - (count - 1) * spacing) / count)
         Repeater {
             model: Theme.userColumnsShown
-            delegate: Loader {
-                required property string modelData
+            delegate: ColumnLayout {
+                id: userColumn
+                required property var modelData
                 required property int index
-                readonly property string key: modelData
-                readonly property bool first: true
+                readonly property var order: modelData.filter(key => key !== "" && window.groupComponent(key) !== null)
+                readonly property real columnWidth: !Theme.userFixedWidth ? userColumns.shareWidth
+                    : order.some(key => /^memoryRx[1-8]$/.test(key)) ? window.userMemoryRxWidth
+                    : window.userStandardWidth
                 objectName: "userColumn_" + (index + 1)
-                Layout.preferredWidth: userColumns.columnWidth
-                Layout.minimumWidth: userColumns.columnWidth
-                Layout.maximumWidth: userColumns.columnWidth
+                spacing: 0
+                Layout.preferredWidth: columnWidth
+                Layout.minimumWidth: columnWidth
+                Layout.maximumWidth: columnWidth
                 Layout.alignment: Qt.AlignTop
-                sourceComponent: key !== "" ? window.groupComponent(key) : null
+                Repeater {
+                    model: userColumn.order
+                    delegate: Loader {
+                        required property string modelData
+                        required property int index
+                        readonly property string key: modelData
+                        readonly property bool first: index === 0
+                        objectName: "userPlace_" + (userColumn.index + 1) + "_" + (index + 1)
+                        Layout.fillWidth: true
+                        Layout.topMargin: window.groupTop(userColumn.order, key)
+                        sourceComponent: window.groupComponent(key)
+                    }
+                }
             }
+        }
+        // With the standard width the columns start on the left; the rest stays free.
+        Item {
+            visible: Theme.userFixedWidth
+            Layout.fillWidth: true
         }
     }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }

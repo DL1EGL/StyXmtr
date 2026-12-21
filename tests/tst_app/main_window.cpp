@@ -755,7 +755,22 @@ void TstApp::mainWindowUserArea() {
     QCOMPARE(store->property("userColumnCount2").toInt(), 3);
     const QStringList defaults{QStringLiteral("receive"), QStringLiteral("transmit"), QStringLiteral("audio"),
                                QString(), QString()};
-    QCOMPARE(theme->property("userColumns").toStringList(), defaults);
+    // Each column three places (since 21 Dec 2026); the factory fills the first.
+    const auto userColumnsNow = [&]() {
+        QList<QStringList> out;
+        for (const QVariant& column : theme->property("userColumns").toList()) {
+            out << column.toStringList();
+        }
+        return out;
+    };
+    {
+        const QList<QStringList> now = userColumnsNow();
+        QCOMPARE(now.size(), 5);
+        for (int i = 0; i < 5; ++i) {
+            QCOMPARE(now[i], (QStringList{defaults[i], QString(), QString()}));
+        }
+    }
+    QCOMPARE(theme->property("userFixedWidth").toBool(), false);
     QVERIFY(!theme->property("userChoices").toStringList().contains(QStringLiteral("memoryRx")));
     // Single receivers instead, as many as Darstellung shows.
     QCOMPARE(store->property("memoryReceivers").toInt(), 8);
@@ -784,10 +799,12 @@ void TstApp::mainWindowUserArea() {
     QQuickItem* columns = nullptr;
     QTRY_VERIFY((columns = findItemIn(section, QStringLiteral("userColumns"))) != nullptr);
     const auto column = [&](int i) { return findItemIn(columns, QStringLiteral("userColumn_%1").arg(i + 1)); };
-    const auto group = [&](int i) {
-        QQuickItem* loader = column(i);
+    // The group in place p of column i (only the places used have a Loader).
+    const auto groupAt = [&](int i, int p) -> QQuickItem* {
+        QQuickItem* loader = findItemIn(columns, QStringLiteral("userPlace_%1_%2").arg(i + 1).arg(p + 1));
         return loader ? loader->property("item").value<QQuickItem*>() : nullptr;
     };
+    const auto group = [&](int i) { return groupAt(i, 0); };
     // Three from the factory, the fourth not there.
     for (int i = 0; i < 3; ++i) {
         QTRY_VERIFY(group(i) != nullptr);
@@ -864,7 +881,7 @@ void TstApp::mainWindowUserArea() {
         QTRY_VERIFY(column(1) && std::abs(column(1)->width() - column(0)->width()) <= 1.0);
         QVERIFY(column(0)->width() > columns->width() / 2 - 20);
         // A column keeps its group while hidden.
-        QCOMPARE(theme->property("userColumns").toStringList().value(2), QStringLiteral("vfo"));
+        QCOMPARE(userColumnsNow().value(2).value(0), QStringLiteral("vfo"));
     }
     // A single receiver: its window of the one MemoryRxColumn, MR2, which then fetches
     // its views even with its own group folded away.
@@ -890,6 +907,61 @@ void TstApp::mainWindowUserArea() {
         QTRY_COMPARE(rxColumn->property("extraViews").toInt(), 0);
     }
     QVERIFY(store->setProperty("memoryReceivers", 8));
+    // Up to three groups per column, one below the other (requested by the author,
+    // 21 Dec 2026): empty places are skipped, 6 px between two groups, a group once
+    // per column (choosing it again swaps), in several columns allowed.
+    {
+        QVERIFY(store->setProperty("userColumnCount1", 3));
+        store->setProperty("userColumns1", QString());
+        const auto putAt = [&](int i, const char* key, int p) {
+            QVERIFY(QMetaObject::invokeMethod(theme, "setUserPlace", Q_ARG(QVariant, i), Q_ARG(QVariant, p),
+                                              Q_ARG(QVariant, QString::fromLatin1(key))));
+        };
+        putAt(0, "vfo", 2);
+        QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("receive++vfo,transmit,audio,,"));
+        QTRY_VERIFY(groupAt(0, 1) && groupAt(0, 1)->objectName() == QLatin1String("sidebarGroup_vfo"));
+        QCOMPARE(group(0)->objectName(), QStringLiteral("sidebarGroup_receive"));
+        QQuickItem* upper = findItemIn(columns, QStringLiteral("userPlace_1_1"));
+        QQuickItem* lower = findItemIn(columns, QStringLiteral("userPlace_1_2"));
+        QVERIFY(upper && lower);
+        QTRY_COMPARE(lower->y(), upper->y() + upper->height() + 6.0);
+        // Again in the same column: swaps with the place it held.
+        putAt(0, "receive", 2);
+        QCOMPARE(userColumnsNow().value(0), (QStringList{QStringLiteral("vfo"), QString(), QStringLiteral("receive")}));
+        putAt(0, "audio", 1);
+        QCOMPARE(store->property("userColumns1").toString(), QStringLiteral("vfo+audio+receive,transmit,audio,,"));
+        QTRY_VERIFY(groupAt(0, 2) && groupAt(0, 2)->objectName() == QLatin1String("sidebarGroup_receive"));
+        QCOMPARE(groupAt(0, 1)->objectName(), QStringLiteral("sidebarGroup_audio"));
+        // Settings > User-Btn: three boxes per column, the stored choice shown.
+        auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+        QVERIFY(dialog);
+        QQuickItem* third = nullptr;
+        QTRY_VERIFY((third = findItem(dialog->contentItem(), QStringLiteral("userColumnBox_1_3"))) != nullptr);
+        QTRY_COMPARE(third->property("currentValue").toString(), QStringLiteral("receive"));
+        QCOMPARE(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_2_2"))->property("currentText").toString(),
+                 QStringLiteral("–"));
+        QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_1_4")));
+        // Standard width: 250 like the Bedienspalte, 280 with a memory receiver, the
+        // columns from the left; off again, an equal share.
+        QQuickItem* fixed = findItem(dialog->contentItem(), QStringLiteral("userFixedWidthBox"));
+        QVERIFY(fixed);
+        QVERIFY(!fixed->property("checked").toBool());
+        QVERIFY(QMetaObject::invokeMethod(theme, "setUserFixedWidth", Q_ARG(QVariant, true)));
+        QCOMPARE(store->property("userFixedWidth1").toBool(), true);
+        QTRY_VERIFY(fixed->property("checked").toBool());
+        putAt(1, "memoryRx2", 1);
+        QTRY_COMPARE(column(0)->width(), 250.0);
+        QTRY_COMPARE(column(1)->width(), 280.0);
+        QTRY_COMPARE(column(2)->width(), 250.0);
+        QCOMPARE(column(0)->mapToItem(columns, QPointF(0, 0)).x(), 0.0);
+        QCOMPARE(column(1)->mapToItem(columns, QPointF(0, 0)).x(), 262.0);
+        QCOMPARE(column(2)->mapToItem(columns, QPointF(0, 0)).x(), 554.0);
+        QVERIFY(QMetaObject::invokeMethod(fixed, "toggle"));
+        QVERIFY(QMetaObject::invokeMethod(fixed, "toggled"));
+        QTRY_COMPARE(store->property("userFixedWidth1").toBool(), false);
+        QTRY_VERIFY(std::abs(column(1)->width() - column(0)->width()) <= 1.0);
+        QTRY_VERIFY(std::abs(column(2)->width() - column(0)->width()) <= 1.0);
+    }
     QVERIFY(store->setProperty("userColumnCount1", 3));
     store->setProperty("userColumns1", QString());
     QVERIFY(QMetaObject::invokeMethod(userButton, "clicked"));
@@ -1001,7 +1073,9 @@ void TstApp::mainWindowNamedLayouts() {
         QTRY_VERIFY(dialog->isVisible());
         const auto clickOn = [&](QQuickItem* target) {
             QVERIFY(target != nullptr);
-            QTRY_VERIFY(target->isVisible());
+            // Visible and laid out inside the window (a page just switched to still moves).
+            QTRY_VERIFY(target->isVisible() &&
+                        target->mapToScene(QPointF(0, target->height())).y() < dialog->height());
             QTest::mouseClick(dialog, Qt::LeftButton, {},
                               target->mapToScene(QPointF(target->width() / 2, target->height() / 2)).toPoint());
         };
