@@ -48,6 +48,10 @@ struct Calibration {
     std::vector<double> runs;
     double scatterDb = 0.0;
     bool usable = true;
+    // "weak" if even the strongest gain leaves too much headroom, "strong" if even
+    // the weakest leaves too little; empty when the stepping met the target.
+    std::string headroomMiss;
+    double chosenHeadroomDb = 0.0;
     std::vector<std::string> notes;
     // Noise along the transponder relative to noiseDbfsPerHz, mean of the runs;
     // empty if the runs did not measure inside the transponder.

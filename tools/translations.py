@@ -41,6 +41,24 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Def#1 : tout empilé. Def#2 et Def#3 : un affichage en haut, les zones en dessous avec leur propre défilement. Les trois layouts standard sont figés. Enregistrez sous un nouveau nom, puis tout se modifie sur cette page ; une disposition propre garde chaque modification aussitôt. Au démarrage, la disposition active à la fermeture s’applique.',
         'Def#1: tutto in colonna. Def#2 e Def#3: una visualizzazione in alto, sotto le aree con scorrimento proprio. I tre layout standard sono fissi. Salvi con un nuovo nome, poi tutto su questa pagina si può cambiare; un layout proprio conserva subito ogni modifica. All’avvio vale il layout attivo all’uscita.',
         'Def#1: tudo empilhado. Def#2 e Def#3: um ecrã em cima, por baixo as áreas com deslocamento próprio. Os três layouts padrão são fixos. Guarde com um nome novo e tudo nesta página passa a poder ser alterado; um layout próprio guarda cada alteração de imediato. No arranque vale o layout ativo ao sair.'),
+    'Signal schwach: Bei %1 dB Verstärkung bleiben %2 dB Luft (Ziel %3 dB). Empfang geht trotzdem.': (
+        'Weak signal: at %1 dB gain, %2 dB headroom remains (target %3 dB). Reception still works.',
+        'Señal débil: con %1 dB de ganancia quedan %2 dB de margen (objetivo %3 dB). La recepción funciona igual.',
+        'Signal faible : à %1 dB de gain, il reste %2 dB de marge (cible %3 dB). La réception fonctionne quand même.',
+        'Segnale debole: con %1 dB di guadagno restano %2 dB di margine (obiettivo %3 dB). La ricezione funziona comunque.',
+        'Sinal fraco: com %1 dB de ganho restam %2 dB de margem (alvo %3 dB). A receção funciona na mesma.'),
+    'Signal stark: Schon bei %1 dB Verstärkung nur %2 dB Luft (Ziel %3 dB). Ein Dämpfungsglied hilft.': (
+        'Strong signal: even at %1 dB gain only %2 dB headroom (target %3 dB). An attenuator helps.',
+        'Señal fuerte: ya con %1 dB de ganancia solo %2 dB de margen (objetivo %3 dB). Un atenuador ayuda.',
+        'Signal fort : dès %1 dB de gain, seulement %2 dB de marge (cible %3 dB). Un atténuateur aide.',
+        'Segnale forte: già con %1 dB di guadagno solo %2 dB di margine (obiettivo %3 dB). Un attenuatore aiuta.',
+        'Sinal forte: já com %1 dB de ganho só %2 dB de margem (alvo %3 dB). Um atenuador ajuda.'),
+    'Messung unruhig: Die Läufe streuen um %1 dB (Grenze %2 dB). Besser später noch einmal kalibrieren.': (
+        'Unsteady measurement: the runs scatter by %1 dB (limit %2 dB). Better calibrate again later.',
+        'Medición inestable: las pasadas varían %1 dB (límite %2 dB). Mejor calibre de nuevo más tarde.',
+        'Mesure instable : les passes varient de %1 dB (limite %2 dB). Mieux vaut recalibrer plus tard.',
+        'Misura instabile: le passate variano di %1 dB (limite %2 dB). Meglio ricalibrare più tardi.',
+        'Medição instável: as passagens variam %1 dB (limite %2 dB). Melhor calibrar de novo mais tarde.'),
     'Standard-Layout': ('Standard layout', 'Layout estándar', 'Layout standard', 'Layout standard', 'Layout padrão'),
     'Kopie anlegen': ('Make a copy', 'Crear copia', 'Créer une copie', 'Crea copia', 'Criar cópia'),
     '„%1“ ist ein Standard-Layout und lässt sich nicht ändern. Legen Sie zuerst eine eigene Kopie an: unter „Layout“ einen Namen eintippen und „Speichern“ klicken. Die Kopie können Sie dann nach Belieben anpassen.': (

@@ -440,6 +440,13 @@ private Q_SLOTS:
         QCOMPARE(written.get("noise_floor_rate_hz").asDouble(), 1'344'000.0);
         QCOMPARE(written.get("rx_sample_rate_hz").asDouble(), 1'344'000.0); // the rest stays
         QCOMPARE(result.asValue().get("steps").items().size(), std::size_t(2));
+        // The headroom verdict the settings page turns into a translated note.
+        const double off = result.chosenHeadroomDb - device::kPeakHeadroomDb;
+        QCOMPARE(result.headroomMiss, std::string(off > 3.0 ? "weak" : off < -3.0 ? "strong" : ""));
+        QCOMPARE(result.asValue().get("headroom_miss").asString(), result.headroomMiss);
+        QCOMPARE(result.asValue().get("headroom_target_db").asDouble(), device::kPeakHeadroomDb);
+        QCOMPARE(result.asValue().get("scatter_limit_db").asDouble(), device::kScatterLimitDb);
+        QCOMPARE(result.notes.empty(), result.headroomMiss.empty() && result.usable);
         // The noise along the transponder is measured and stored. Its shape is
         // not checked here: the synthetic beacons have wide skirts
         // (rauschprofilIgnoriertSignale checks the shape on plain noise).

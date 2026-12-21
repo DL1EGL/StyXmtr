@@ -61,6 +61,10 @@ Value Calibration::asValue() const {
     out.set("headroom_db", Value::number(roundTo(headroomDb, 1)));
     out.set("scatter_db", Value::number(roundTo(scatterDb, 2)));
     out.set("usable", Value::boolean(usable));
+    out.set("scatter_limit_db", Value::number(kScatterLimitDb));
+    out.set("headroom_miss", Value::string(headroomMiss));
+    out.set("chosen_headroom_db", Value::number(roundTo(chosenHeadroomDb, 1)));
+    out.set("headroom_target_db", Value::number(kPeakHeadroomDb));
     out.set("noise_profile", Value::string(profile.text()));
     std::vector<Value> noteList;
     for (const std::string& note : notes) {
@@ -131,9 +135,17 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
         }
         headroom = chosen->headroomDb;
         gain = chosen->gainDb;
-        if (std::abs(headroom - kPeakHeadroomDb) > 3.0) {
-            result.notes.push_back("Die Staffelung trifft es nicht genauer: " + numtext::fixed(headroom, 1) +
-                                   " dB Luft statt der angestrebten " + numtext::fixed(kPeakHeadroomDb, 0) + " dB.");
+        result.chosenHeadroomDb = headroom;
+        if (headroom - kPeakHeadroomDb > 3.0) {
+            result.headroomMiss = "weak";
+            result.notes.push_back("Signal schwach: Bei " + numtext::fixed(gain, 0) + " dB Verstärkung bleiben " +
+                                   numtext::fixed(headroom, 1) + " dB Luft (Ziel " +
+                                   numtext::fixed(kPeakHeadroomDb, 0) + " dB). Empfang geht trotzdem.");
+        } else if (kPeakHeadroomDb - headroom > 3.0) {
+            result.headroomMiss = "strong";
+            result.notes.push_back("Signal stark: Schon bei " + numtext::fixed(gain, 0) + " dB Verstärkung nur " +
+                                   numtext::fixed(headroom, 1) + " dB Luft (Ziel " +
+                                   numtext::fixed(kPeakHeadroomDb, 0) + " dB). Ein Dämpfungsglied hilft.");
         }
     } else {
         gain = *options.gainDb;
@@ -185,10 +197,9 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
     }
     result.usable = result.scatterDb <= kScatterLimitDb;
     if (!result.usable) {
-        result.notes.push_back("Die Läufe streuen um " + numtext::fixed(result.scatterDb, 2) + " dB (mehr als " +
-                               numtext::fixed(kScatterLimitDb, 1) +
-                               "), weil die Belegung des Transponders schwankt gerade. Das ist eine Momentaufnahme, "
-                               "keine Kalibrierung.");
+        result.notes.push_back("Messung unruhig: Die Läufe streuen um " + numtext::fixed(result.scatterDb, 2) +
+                               " dB (Grenze " + numtext::fixed(kScatterLimitDb, 1) +
+                               " dB). Besser später noch einmal kalibrieren.");
     }
     return result;
 }

@@ -1239,6 +1239,22 @@ ApplicationWindow {
                 readonly property var cal: dialog.radio.calibration || ({})
                 readonly property var report: cal.report || ({})
                 readonly property bool hasReport: report.gain_db !== undefined
+                // The notes of the measurement, built here so they are translated.
+                readonly property var reportNotes: {
+                    const out = []
+                    if (report.headroom_miss === "weak")
+                        out.push(qsTr("Signal schwach: Bei %1 dB Verstärkung bleiben %2 dB Luft (Ziel %3 dB). Empfang geht trotzdem.")
+                                 .arg(Theme.num(report.gain_db || 0, 0)).arg(Theme.num(report.chosen_headroom_db || 0, 1))
+                                 .arg(Theme.num(report.headroom_target_db || 0, 0)))
+                    else if (report.headroom_miss === "strong")
+                        out.push(qsTr("Signal stark: Schon bei %1 dB Verstärkung nur %2 dB Luft (Ziel %3 dB). Ein Dämpfungsglied hilft.")
+                                 .arg(Theme.num(report.gain_db || 0, 0)).arg(Theme.num(report.chosen_headroom_db || 0, 1))
+                                 .arg(Theme.num(report.headroom_target_db || 0, 0)))
+                    if (report.usable === false)
+                        out.push(qsTr("Messung unruhig: Die Läufe streuen um %1 dB (Grenze %2 dB). Besser später noch einmal kalibrieren.")
+                                 .arg(Theme.num(report.scatter_db || 0, 2)).arg(Theme.num(report.scatter_limit_db || 0, 1)))
+                    return out
+                }
                 // The noise floor is measured through the filters of one sample rate
                 // and only holds for it.
                 readonly property real rateNow: dialog.radio.sampleRateHz !== undefined
@@ -1485,7 +1501,7 @@ ApplicationWindow {
                             Label { text: Theme.num(trxPage.report.scatter_db || 0, 2) + " dB"; color: Theme.text; font.pixelSize: 12 }
                         }
                         Repeater {
-                            model: trxPage.report.notes || []
+                            model: trxPage.reportNotes
                             delegate: Label {
                                 required property string modelData
                                 Layout.fillWidth: true
