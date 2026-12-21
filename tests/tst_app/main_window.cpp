@@ -984,7 +984,7 @@ void TstApp::mainWindowNamedLayouts() {
     QCOMPARE(theme->property("currentLayoutName").toString(), def3);
     QCOMPARE(theme->property("layout").toInt(), 2);
     QCOMPARE(store->property("pointerStep").toInt(), 100);
-    QCOMPARE(store->property("sidebarRight2").toString(), QStringLiteral("instrumentsTx,vfo,audio,transmit,,,"));
+    QCOMPARE(store->property("sidebarRight2").toString(), QStringLiteral("clockUtc,instrumentsTx,vfo,audio,transmit,,"));
     QVERIFY(theme->property("layoutLocked").toBool());
     // Back to Def#1.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));

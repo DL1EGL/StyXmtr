@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Def#3 rechte Spalte mit Uhr
+
+- **Was**: Im Standard-Layout „Layout StyXmtr Def#3“ hat die rechte Spalte jetzt die Reihenfolge Clock UTC, Instrument TX, VFO, Audio, Transmit (bisher Instrument TX, VFO, Audio, Transmit ohne Uhr). Keine neuen Tokens oder Komponenten.
+- **Warum**: Wunsch des Nutzers.
+
 ## 20.12.2026: Hinweis beim Klick auf ein gesperrtes Element im Standard-Layout
 
 - **Was**: Gilt eines der Standard-Layouts Def#1 bis Def#3, öffnet ein Klick auf eine gesperrte Einstellung der Seiten „Darstellung“ und „User-Btn“ einen Hinweis im Stil der Rückfrage beim Schließen (K21): das Layout sei fest, zuerst eine eigene Kopie anlegen, die sich dann frei anpassen lässt. Knöpfe „Kopie anlegen“ (springt zum Namensfeld unter „Layout“) und „Abbrechen“. Keine neuen Tokens; Aufbau und Farben wie K21. DESIGN.md, Handbuch in sechs Sprachen, Übersetzungen.

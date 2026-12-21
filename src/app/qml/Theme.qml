@@ -175,7 +175,7 @@ QtObject {
             instrumentNames: true, instrumentSwitch: false, meterStyle: "continuous", meterInertia: "strong",
             memoryReceivers: 2, fullScreen: false, panelRow1Exclusive: true, panelRow2Exclusive: true,
             sidebarOrder: "", sidebarLeft: "callsign,instrumentsRx,bandMode,receive,memoryRx,,",
-            sidebarRight: "instrumentsTx,vfo,audio,transmit,,,",
+            sidebarRight: "clockUtc,instrumentsTx,vfo,audio,transmit,,",
             userColumns: "", userColumnCount: 3,
             hiddenModes: "LSB,LSB-D,USB-D,CW-R,CW-D,CW-R-D,AM,FM,WFM", clockShown: false } }
     ]
