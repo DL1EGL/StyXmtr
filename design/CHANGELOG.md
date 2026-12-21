@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: RADE V2 zeigt die Abstimmrichtung
+
+- **Was**: Im Bereich FreeDV steht ohne Einrasten statt „sucht“ jetzt „verstimmt, VFO höher“ oder „verstimmt, VFO tiefer“, wenn RADE V2 ein Signal 32 bis etwa 90 Hz neben der Sollfrequenz erkennt. Der Hinweis darunter lautet „Beide Seiten brauchen dieselbe Fassung, V1 oder V2.“ statt „V2 ist noch ein Versuch.“ Keine neuen Tokens oder Komponenten. Handbuch in sechs Sprachen, Übersetzungen.
+- **Warum**: FreeDV hat RADE V2 freigegeben; rade_c 2.0.0 liefert die Abstimmrichtung (Wunsch des Nutzers).
+
 ## 21.12.2026: Hinweise unter „Empfang kalibrieren“ brechen um
 
 - **Was**: Der Hinweis „Kalibriert bei … MS/s, eingestellt sind … MS/s …“ und die übrigen umbrechenden Zeilen unter „Empfang kalibrieren“ (Fehler, Messhinweise, „Zuletzt übernommen“) bleiben in der linken Spalte (380 px) und brechen dort um, wie schon der Zustand der Taktkorrektur. Bisher machte ihr ungebrochener Text die linke Spalte breiter und schob die Erklärung rechts aus der Flucht. Keine neuen Tokens oder Komponenten.

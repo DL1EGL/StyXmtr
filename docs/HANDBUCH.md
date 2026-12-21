@@ -19,7 +19,7 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 ### Was StyXmtr kann
 
 * **Empfang** in USB, LSB, CW, CW-R, AM, N-FM, den Datenarten USB-D, LSB-D, CW-D und CW-R-D,
-  dazu RADE V1 und V2 (digitale Sprache von FreeDV, noch experimentell) und
+  dazu RADE V1 und V2 (digitale Sprache von FreeDV) und
   UKW-Rundfunk (WFM, nur hören).
 * **Großer Wasserfall** mit Bandplan, DX-Spots und Speichermarken, dazu eine
   Detailansicht rund um den VFO und für den Ton.
@@ -1341,13 +1341,21 @@ Stimme in ein Datensignal und packt sie beim Empfänger wieder aus. Wählen Sie
 **RADE** oder **RADE V2** und sprechen Sie wie in SSB. Beide Seiten brauchen
 dieselbe Fassung.
 
-**Hinweis:** RADE V1 und V2 sind in StyXmtr noch experimentell. Rechnen Sie
-damit, dass nicht jede Verbindung klappt und sich Verhalten und Bedienung in
-kommenden Versionen ändern.
+**Hinweis:** FreeDV hat RADE V1 und V2 im Dezember 2026 als feste
+Wellenformen freigegeben. StyXmtr rechnet mit rade_c 2.0.0, der offiziellen
+C-Fassung. Gegen das fertige FreeDV 3.0 ist StyXmtr noch nicht geprüft, denn
+das Programm erscheint erst noch.
 
 Im Empfang zeigt der Bereich, ob RADE eingerastet ist, dazu Frequenzablage und
 Rauschabstand. RADE braucht deutlich mehr Leistung als ein Ton, um sicher
 anzukommen.
+
+RADE V2 rastet nur ein, wenn das Signal höchstens etwa 31 Hz neben der
+Sollfrequenz liegt. Liegt es weiter daneben, bis etwa 90 Hz, zeigt der Bereich
+*verstimmt, VFO höher* oder *verstimmt, VFO tiefer*. Drehen Sie den VFO in diese
+Richtung, bis RADE einrastet. Ab etwa 94 Hz Ablage kann V2 auf einem falschen
+Träger einrasten, die Sprache ist dann unverständlich. Auf QO-100 hält die
+Bakenkorrektur die Ablage meist weit darunter.
 
 Auf QO-100 springt StyXmtr mit RADE und RADE V2 auf die Anruffrequenz
 10489,640 MHz, mit VFO A und ohne Split. Verlassen Sie in RADE den

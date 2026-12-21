@@ -21,7 +21,7 @@ lui.
 ### Che cosa sa fare StyXmtr
 
 * **Ricezione** in USB, LSB, CW, CW-R, AM, N-FM, nei modi dati USB-D, LSB-D, CW-D e
-  CW-R-D, inoltre RADE V1 e V2 (voce digitale di FreeDV, ancora sperimentale)
+  CW-R-D, inoltre RADE V1 e V2 (voce digitale di FreeDV)
   e radiodiffusione FM (WFM, solo ascolto).
 * **Grande cascata** con band plan, spot DX e indicatori delle memorie, più
   una vista di dettaglio attorno al VFO e dell'audio.
@@ -1335,13 +1335,22 @@ un segnale dati e la spacchetta di nuovo al ricevitore. Scelga **RADE** o
 **RADE V2** e parli come in SSB. Entrambi i lati devono usare la stessa
 versione.
 
-**Nota:** in StyXmtr RADE V1 e V2 sono ancora sperimentali. Metta in conto che
-non tutti i collegamenti riescano e che comportamento e uso cambino nelle
-prossime versioni.
+**Nota:** FreeDV ha rilasciato RADE V1 e V2 come forme d'onda definitive
+nel dicembre 2026. StyXmtr calcola con rade_c 2.0.0, la versione C ufficiale.
+StyXmtr non è ancora stato verificato con il FreeDV 3.0 definitivo, perché quel
+programma deve ancora uscire.
 
 In ricezione la sezione indica se RADE è agganciato, insieme allo
 scostamento di frequenza e al rapporto segnale/rumore. RADE ha bisogno di
 molta più potenza di un tono per arrivare con sicurezza.
+
+RADE V2 si aggancia solo se il segnale è al massimo circa 31 Hz fuori dalla
+frequenza attesa. Se è più lontano, fino a circa 90 Hz, la sezione mostra
+*fuori sintonia, VFO più alto* o *fuori sintonia, VFO più basso*. Giri il VFO
+in quella direzione finché RADE si aggancia. Da circa 94 Hz di scostamento V2
+può agganciarsi a una portante sbagliata, e la voce diventa incomprensibile. Su
+QO-100 la correzione con il beacon tiene di solito lo scostamento molto al di
+sotto.
 
 Su QO-100, RADE e RADE V2 la portano sulla frequenza di chiamata
 10489,640 MHz, sul VFO A e senza split. Se in RADE lascia il segmento DIGI del

@@ -238,6 +238,8 @@ Value PlutoRig::radeStatus() {
     out.set("freq_offset_hz", Value::number(std::nearbyint(st.freqOffsetHz * 10.0) / 10.0));
     out.set("snr_db", Value::number(std::nearbyint(st.snrDb * 10.0) / 10.0));
     out.set("eoo_count", Value::integer(st.eooCount));
+    out.set("mistune", Value::integer(st.mistune));
+    out.set("clock_ppm", Value::number(std::nearbyint(st.clockPpm * 10.0) / 10.0));
     out.set("stream_s", Value::number(std::nearbyint(streamS * 1000.0) / 1000.0));
     return out;
 }

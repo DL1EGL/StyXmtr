@@ -19,8 +19,8 @@ del mismo autor, puede unirse a StyXmtr y compartir el equipo.
 ### Qué puede hacer StyXmtr
 
 * **Recepción** en USB, LSB, CW, CW-R, AM, N-FM, los modos de datos USB-D, LSB-D, CW-D y
-  CW-R-D, además de RADE V1 y V2 (voz digital de FreeDV, todavía
-  experimental) y radiodifusión FM (WFM, solo escucha).
+  CW-R-D, además de RADE V1 y V2 (voz digital de FreeDV) y radiodifusión FM (WFM,
+  solo escucha).
 * **Cascada grande** con plan de banda, anuncios DX y marcas de memoria,
   además de una vista de detalle alrededor del VFO y del audio.
 * **Corrección por baliza en QO-100**: El LNB deriva con la temperatura.
@@ -1337,13 +1337,22 @@ RADE es la voz digital de FreeDV. Una red neuronal empaqueta su voz en una
 señal de datos y la desempaqueta de nuevo en el receptor. Elija **RADE** o
 **RADE V2** y hable como en SSB. Ambos lados necesitan la misma versión.
 
-**Nota:** RADE V1 y V2 son todavía experimentales en StyXmtr. Cuente con que no
-todos los contactos funcionen y con que el comportamiento y el manejo cambien
-en próximas versiones.
+**Nota:** FreeDV publicó RADE V1 y V2 como formas de onda fijas en
+diciembre de 2026. StyXmtr trabaja con rade_c 2.0.0, la versión oficial en C.
+StyXmtr aún no se ha comprobado frente al FreeDV 3.0 definitivo, porque ese
+programa todavía no ha salido.
 
 En recepción, la sección muestra si RADE está enganchado, junto con la
 desviación de frecuencia y la relación señal/ruido. RADE necesita bastante
 más potencia que un tono para llegar con seguridad.
+
+RADE V2 solo se engancha si la señal está como mucho unos 31 Hz fuera de la
+frecuencia prevista. Si está más lejos, hasta unos 90 Hz, la sección muestra
+*desintonizado, VFO más alto* o *desintonizado, VFO más bajo*. Gire el VFO en
+esa dirección hasta que RADE se enganche. A partir de unos 94 Hz de desviación,
+V2 puede engancharse a una portadora equivocada y la voz resulta
+incomprensible. En QO-100 la corrección por baliza suele mantener la desviación
+muy por debajo.
 
 En QO-100, RADE y RADE V2 le llevan a la frecuencia de llamada 10489,640
 MHz, con el VFO A y sin split. Si en RADE sale del segmento DIGI del plan de

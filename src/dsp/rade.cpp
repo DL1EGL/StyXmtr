@@ -33,6 +33,8 @@ struct Api {
     void (*rxReset)(void*) = nullptr;
     int (*rxProcess)(void*, const float*, int, float*, int) = nullptr;
     int (*rxStatus)(void*, float*, float*, int*) = nullptr;
+    int (*rxMistune)(void*) = nullptr;
+    float (*rxClockPpm)(void*) = nullptr;
 };
 
 #ifdef _WIN32
@@ -108,7 +110,8 @@ const Loaded& loaded() {
                             bind(lib, a.txSpeech, "rs_tx_speech") && bind(lib, a.txFinish, "rs_tx_finish") &&
                             bind(lib, a.rxOpenMode, "rs_rx_open_mode") && bind(lib, a.rxClose, "rs_rx_close") &&
                             bind(lib, a.rxReset, "rs_rx_reset") && bind(lib, a.rxProcess, "rs_rx_process") &&
-                            bind(lib, a.rxStatus, "rs_rx_status");
+                            bind(lib, a.rxStatus, "rs_rx_status") && bind(lib, a.rxMistune, "rs_rx_mistune") &&
+                            bind(lib, a.rxClockPpm, "rs_rx_clock_ppm");
             if (!ok) {
                 reasons += (reasons.empty() ? "" : "; ") + place.string() + ": Funktionen fehlen";
                 continue;
@@ -249,7 +252,7 @@ Status RadeRx::status() {
         return {};
     }
     const int sync = api().rxStatus(handle_, &offset, &snr, &eoo);
-    return {sync != 0, double(offset), double(snr), eoo};
+    return {sync != 0, double(offset), double(snr), eoo, api().rxMistune(handle_), double(api().rxClockPpm(handle_))};
 }
 
 void RadeRx::reset() {

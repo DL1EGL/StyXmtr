@@ -27,7 +27,7 @@
 
 namespace styxmtr::dsp::rade {
 
-inline constexpr int kApiVersion = 2;
+inline constexpr int kApiVersion = 3;
 inline constexpr int kModemRateHz = 8'000;
 inline constexpr int kSpeechRateHz = 16'000;
 
@@ -50,6 +50,11 @@ struct Status {
     double freqOffsetHz = 0.0;
     double snrDb = 0.0;
     int eooCount = 0;
+    // V2 only: +1 if the signal sits too high in audio frequency, -1 if too
+    // low (beyond the +/-31 Hz V2 corrects, up to about +/-94 Hz), 0 otherwise.
+    int mistune = 0;
+    // V2 only: receiver sample clock against the transmitter, settles after ~30 s.
+    double clockPpm = 0.0;
 };
 
 class RadeTx {

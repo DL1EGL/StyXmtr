@@ -18,8 +18,8 @@
 set -euo pipefail
 
 RADE_C_URL=https://github.com/freedv/rade_c.git
-# Pinned: the version rade_speech.c was written and measured against.
-RADE_C_COMMIT=c8a3dc156045cae2cd251e1a4be0c304c9ddf2f9
+# Pinned: the release rade_speech.c was written and measured against (v2.0.0).
+RADE_C_COMMIT=9d7a950dd6139d3a054a57a98aa19fae52471f6c
 
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"

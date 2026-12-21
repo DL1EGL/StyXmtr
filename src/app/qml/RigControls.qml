@@ -481,9 +481,13 @@ RowLayout {
                                 objectName: "radeText"
                                 color: Theme.text
                                 readonly property var r: parent.parent.r
+                                // V2 sees a signal more than 31 Hz off and says which way to
+                                // tune (USB: audio too high means the VFO goes up).
                                 text: (r.version === 2 ? "RADE V2" : "RADE") + "  "
                                       + (r.active !== true ? "–"
                                          : r.sync ? root.signedHz(r.freq_offset_hz, 1) + " · " + Theme.num(r.snr_db, 1) + " dB"
+                                         : r.mistune > 0 ? qsTr("verstimmt, VFO höher")
+                                         : r.mistune < 0 ? qsTr("verstimmt, VFO tiefer")
                                          : qsTr("sucht"))
                             }
                         }
@@ -492,7 +496,7 @@ RowLayout {
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
-                            text: qsTr("RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung; V2 ist noch ein Versuch.")
+                            text: qsTr("RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung, V1 oder V2.")
                         }
                     }
                 }

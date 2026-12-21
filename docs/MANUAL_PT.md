@@ -19,7 +19,7 @@ juntar-se ao StyXmtr e partilhar o equipamento.
 ### O que o StyXmtr sabe fazer
 
 * **Receção** em USB, LSB, CW, CW-R, AM, N-FM, nos modos de dados USB-D, LSB-D, CW-D e
-  CW-R-D, e ainda RADE V1 e V2 (voz digital do FreeDV, ainda experimental) e
+  CW-R-D, e ainda RADE V1 e V2 (voz digital do FreeDV) e
   radiodifusão FM (WFM, só escuta).
 * **Cascata grande** com plano de banda, spots DX e marcas de memória, e
   ainda uma vista de detalhe em torno do VFO e do áudio.
@@ -1311,13 +1311,21 @@ RADE é a voz digital do FreeDV. Uma rede neuronal empacota a sua voz num sinal
 de dados e desempacota-a de novo no recetor. Escolha **RADE** ou **RADE V2** e
 fale como em SSB. Os dois lados precisam da mesma versão.
 
-**Nota:** no StyXmtr, RADE V1 e V2 são ainda experimentais. Conte com que nem
-todos os contactos resultem e com que o comportamento e a utilização mudem em
-próximas versões.
+**Nota:** o FreeDV lançou o RADE V1 e o V2 como formas de onda definitivas
+em dezembro de 2026. O StyXmtr calcula com o rade_c 2.0.0, a versão oficial em
+C. O StyXmtr ainda não foi verificado com o FreeDV 3.0 final, porque esse
+programa ainda não saiu.
 
 Na receção, a secção mostra se o RADE está sincronizado, juntamente com o
 desvio de frequência e a relação sinal/ruído. O RADE precisa de bastante mais
 potência do que um tom para chegar com segurança.
+
+O RADE V2 só sincroniza se o sinal estiver no máximo cerca de 31 Hz fora da
+frequência prevista. Se estiver mais longe, até cerca de 90 Hz, a secção mostra
+*desafinado, VFO mais alto* ou *desafinado, VFO mais baixo*. Rode o VFO nesse
+sentido até o RADE sincronizar. A partir de cerca de 94 Hz de desvio, o V2 pode
+sincronizar numa portadora errada, e a voz fica incompreensível. No QO-100, a
+correção pela baliza mantém normalmente o desvio muito abaixo disso.
 
 No QO-100, o RADE e o RADE V2 levam-no à frequência de chamada 10489,640
 MHz, no VFO A e sem split. Se em RADE sair do segmento DIGI do plano de banda

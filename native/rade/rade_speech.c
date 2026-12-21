@@ -2,10 +2,10 @@
   rade_speech - RADE V1 and V2 for StyXmtr: speech in, modem tone out, and
   back again.
 
-  V2 (version 2 of this interface) is not released by FreeDV yet: the network
-  is being retrained, and the waveform may change. The mode is chosen per
-  context with rs_tx_open_mode/rs_rx_open_mode; a context knows only one
-  mode, and V1 and V2 do not understand each other.
+  V1 and V2 are stable waveforms since rade_c v2.0.0: a change to the
+  waveform or the weights comes as a new mode, not as an update. The mode is
+  chosen per context with rs_tx_open_mode/rs_rx_open_mode; a context knows
+  only one mode, and V1 and V2 do not understand each other.
 
   A thin wrapper around rade_c (https://github.com/freedv/rade_c, BSD-2) and
   the FARGAN/LPCNet parts of Opus. rade_c works on vocoder features: to send
@@ -40,7 +40,7 @@
 #endif
 
 /* Version of this interface; the loader checks it (kApiVersion in dsp/rade.cpp). */
-#define RS_VERSION 2
+#define RS_VERSION 3
 
 /* Decoded speech not yet fetched: 1 s at 16 kHz. */
 #define RS_RX_PCM_MAX 16000
@@ -332,6 +332,16 @@ RS_API int rs_rx_status(rs_rx *rx, float *freq_offset_hz, float *snr_db, int *eo
     if (eoo_count) *eoo_count = rx->eoo_count;
     return sync;
 }
+
+/* V2 only, 0 for V1: +1 if the signal sits too high in audio frequency, -1 if
+   too low, 0 otherwise. V2 corrects offsets within +/-31.25 Hz; between that
+   and about +/-94 Hz it detects the offset, refuses to sync and says which
+   way to tune. Held for about 2 s after the last failed attempt. */
+RS_API int rs_rx_mistune(rs_rx *rx) { return rade_mistune(rx->r); }
+
+/* V2 only, 0 for V1: sample clock offset of the receiver against the
+   transmitter in ppm, settles about 30 s after sync. */
+RS_API float rs_rx_clock_ppm(rs_rx *rx) { return rade_clock_offset_ppm(rx->r); }
 
 /* Forget everything: a new receiver in the same memory. */
 RS_API void rs_rx_reset(rs_rx *rx) {

@@ -2257,7 +2257,10 @@ private Q_SLOTS:
 #elif defined(__aarch64__) || defined(__arm__) || defined(_M_ARM64)
         const double txTol = -35.0;
 #else
-        const double txTol = -90.0;
+        // rade_c v2.0.0 sums and vectorises differently than the version the
+        // golden data were made with: -80 and -81 dB (measured), rounding, not a
+        // different waveform (that would be near 0 dB).
+        const double txTol = -75.0;
 #endif
         QVERIFY2(txErr <= txTol, qPrintable(QStringLiteral("Sender %1 dB").arg(txErr)));
 
@@ -2294,11 +2297,12 @@ private Q_SLOTS:
         const double rxErr = relErrorDb(got, want);
         QVERIFY2(std::abs(syncGot - syncWant) <= 2,
                  qPrintable(QStringLiteral("eingerastet %1 statt %2").arg(syncGot).arg(syncWant)));
-#if defined(__aarch64__) || defined(__arm__) || defined(_M_ARM64)
-        // The vocoder also computes differently on ARM: against the x86 data -6 and
-        // -10 dB, against Python with the same ARM library however -139 dB
-        // (measured on the Pi). So what counts here is locking (above) and
-        // the loudness of the speech.
+        // The vocoder is a neural network: the smallest difference in the features
+        // shifts the phase of the speech. So against the golden data what counts
+        // is locking (above) and the loudness of the speech. On ARM the vocoder
+        // lands at -6 and -10 dB against the x86 data, and since rade_c v2.0.0
+        // x86 too at -7 and -14 dB (measured; the receive fixes and faster sums
+        // of that release), while the old library matched to the bit.
         const auto rms = [](const std::vector<float>& v) {
             double sum = 0.0;
             for (float x : v) {
@@ -2308,12 +2312,106 @@ private Q_SLOTS:
         };
         const double loudnessDb = 20.0 * std::log10(rms(got) / rms(want));
         QVERIFY2(std::abs(loudnessDb) < 3.0, qPrintable(QStringLiteral("Lautheit %1 dB").arg(loudnessDb)));
-#else
-        QVERIFY2(rxErr <= r.get("tolerance").get("max").asDouble(),
-                 qPrintable(QStringLiteral("Empfaenger %1 dB").arg(rxErr)));
-#endif
-        qInfo("RADE V%d: Sender %.1f dB, Empfaenger %.1f dB, eingerastet %d/%d Bloecke (Python %d), Bibliothek %s",
-              version, txErr, rxErr, syncGot, int(k), syncWant, dsp::rade::libraryPath().c_str());
+        qInfo("RADE V%d: Sender %.1f dB, Empfaenger %.1f dB, Lautheit %.2f dB, eingerastet %d/%d Bloecke (Python %d), "
+              "Bibliothek %s",
+              version, txErr, rxErr, loudnessDb, syncGot, int(k), syncWant, dsp::rade::libraryPath().c_str());
+    }
+
+    // RADE V2 against a mistuned signal: within about +/-31 Hz it locks and
+    // corrects, beyond that up to about +/-94 Hz it must not lock (the old
+    // library locked at +/-35 Hz onto garbage) and must say which way to tune:
+    // +1 if the signal sits too high in audio frequency.
+    void radeV2Fangbereich_data() {
+        QTest::addColumn<double>("offsetHz");
+        QTest::addColumn<bool>("locks");
+        QTest::newRow("0 Hz") << 0.0 << true;
+        QTest::newRow("+20 Hz") << 20.0 << true;
+        QTest::newRow("-20 Hz") << -20.0 << true;
+        QTest::newRow("+50 Hz") << 50.0 << false;
+        QTest::newRow("-50 Hz") << -50.0 << false;
+        QTest::newRow("+80 Hz") << 80.0 << false;
+        QTest::newRow("-80 Hz") << -80.0 << false;
+    }
+
+    void radeV2Fangbereich() {
+        if (!goldenThere()) {
+            QSKIP("goldene Daten fehlen");
+        }
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        QFETCH(double, offsetHz);
+        QFETCH(bool, locks);
+        const Value& t = manifest().get("cases").get("rade_tx_v2");
+        if (t.isNull()) {
+            QSKIP("keine RADE-Faelle in golden.json");
+        }
+        const auto speech = load<std::int16_t>(t.get("input").asString());
+        dsp::rade::RadeTx tx(2);
+        dsp::FVec modem;
+        for (int round = 0; round < 2; ++round) { // long enough to settle
+            for (std::size_t start = 0; start < speech.size(); start += 320) {
+                const std::vector<std::int16_t> piece(
+                    speech.begin() + std::ptrdiff_t(start),
+                    speech.begin() + std::ptrdiff_t(std::min(start + 320, speech.size())));
+                const dsp::FVec m = tx.speech(piece);
+                modem.insert(modem.end(), m.begin(), m.end());
+            }
+        }
+        // Shift the real modem tone: analytic signal by FFT, mix, real part.
+        const double rate = dsp::rade::kModemRateHz;
+        std::size_t n = 1;
+        while (n < modem.size()) {
+            n *= 2;
+        }
+        dsp::CVec x(n, dsp::cf(0.0f, 0.0f));
+        for (std::size_t i = 0; i < modem.size(); ++i) {
+            x[i] = dsp::cf(modem[i], 0.0f);
+        }
+        dsp::CVec spec = dsp::fftFloat(x);
+        for (std::size_t k = 1; k < n / 2; ++k) {
+            spec[k] *= 2.0f;
+        }
+        for (std::size_t k = n / 2 + 1; k < n; ++k) {
+            spec[k] = dsp::cf(0.0f, 0.0f);
+        }
+        const dsp::CVec analytic = dsp::ifftFloat(spec);
+        dsp::FVec shifted(modem.size());
+        for (std::size_t i = 0; i < modem.size(); ++i) {
+            const double phase = 2.0 * std::numbers::pi * offsetHz * double(i) / rate;
+            const std::complex<double> v(analytic[i].real(), analytic[i].imag());
+            shifted[i] = float((v * std::polar(1.0, phase)).real());
+        }
+
+        dsp::rade::RadeRx rx(2);
+        int syncBlocks = 0;
+        int up = 0;
+        int down = 0;
+        double lockedOffset = 0.0;
+        const std::size_t block = 320; // 40 ms at 8 kHz
+        for (std::size_t start = 0; start < shifted.size(); start += block) {
+            const dsp::FVec piece(shifted.begin() + std::ptrdiff_t(start),
+                                  shifted.begin() + std::ptrdiff_t(std::min(start + block, shifted.size())));
+            rx.process(piece);
+            const dsp::rade::Status s = rx.status();
+            if (s.sync) {
+                ++syncBlocks;
+                lockedOffset = s.freqOffsetHz;
+            }
+            up += s.mistune > 0 ? 1 : 0;
+            down += s.mistune < 0 ? 1 : 0;
+        }
+        const int blocks = int((shifted.size() + block - 1) / block);
+        qInfo("RADE V2 %+.0f Hz: eingerastet %d/%d Bloecke (Ablage %.1f Hz), hoeher %d, tiefer %d", offsetHz,
+              syncBlocks, blocks, lockedOffset, up, down);
+        if (locks) {
+            QVERIFY2(syncBlocks > blocks / 2, "rastet nicht ein");
+            QVERIFY2(std::abs(lockedOffset - offsetHz) < 3.0, "falsche Ablage");
+            QCOMPARE(up + down, 0);
+        } else {
+            QCOMPARE(syncBlocks, 0); // no false lock
+            QVERIFY2(offsetHz > 0.0 ? up > 0 && down == 0 : down > 0 && up == 0, "falsche Richtung");
+        }
     }
 
     // RS(255,223) with errors and erasures, CRC.

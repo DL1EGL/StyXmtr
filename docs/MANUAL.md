@@ -19,7 +19,7 @@ can join StyXmtr and share the device.
 ### What StyXmtr can do
 
 * **Receive** in USB, LSB, CW, CW-R, AM, N-FM, the data modes USB-D, LSB-D, CW-D and
-  CW-R-D, plus RADE V1 and V2 (FreeDV digital voice, still experimental) and
+  CW-R-D, plus RADE V1 and V2 (FreeDV digital voice) and
   FM broadcast (WFM, receive only).
 * **Large waterfall** with band plan, DX spots and memory markers, plus a
   detail view around the VFO and of the audio.
@@ -1305,13 +1305,21 @@ RADE is the digital voice mode of FreeDV. A neural network packs your voice
 into a data signal and unpacks it again at the receiver. Choose **RADE** or
 **RADE V2** and talk as in SSB. Both sides need the same version.
 
-**Note:** RADE V1 and V2 are still experimental in StyXmtr. Expect that not
-every contact will work and that behaviour and operation may change in coming
-versions.
+**Note:** FreeDV released RADE V1 and V2 as fixed waveforms in December
+2026. StyXmtr uses rade_c 2.0.0, the official C version. StyXmtr has not yet
+been checked against the finished FreeDV 3.0, because that program is still to
+come.
 
 On receive, the section shows whether RADE is locked, along with frequency
 offset and signal-to-noise ratio. RADE needs considerably more power than a
 tone to get through reliably.
+
+RADE V2 only locks when the signal is at most about 31 Hz off the expected
+frequency. If it is further off, up to about 90 Hz, the section shows *off
+tune, VFO up* or *off tune, VFO down*. Turn the VFO that way until RADE locks.
+From about 94 Hz off, V2 can lock onto a wrong carrier, and the speech is then
+unintelligible. On QO-100 the beacon correction usually keeps the offset well
+below that.
 
 On QO-100, RADE and RADE V2 take you to the calling frequency 10489.640
 MHz, on VFO A and with split off. If you leave the DIGI segment of the band plan

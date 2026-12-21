@@ -19,8 +19,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 ### Ce que StyXmtr sait faire
 
 * **Réception** en USB, LSB, CW, CW-R, AM, N-FM, les modes de données USB-D, LSB-D, CW-D
-  et CW-R-D, ainsi que RADE V1 et V2 (voix numérique de FreeDV, encore
-  expérimentale) et la radiodiffusion FM (WFM, écoute seule).
+  et CW-R-D, ainsi que RADE V1 et V2 (voix numérique de FreeDV) et la
+  radiodiffusion FM (WFM, écoute seule).
 * **Grande cascade** avec plan de bande, annonces DX et repères de mémoire,
   plus une vue détaillée autour du VFO et du son.
 * **Correction par balise sur QO-100** : le LNB dérive avec la température.
@@ -1373,13 +1373,22 @@ dans un signal de données et la déballe de nouveau à la réception. Choisisse
 **RADE** ou **RADE V2** et parlez comme en BLU. Les deux côtés doivent
 utiliser la même version.
 
-**Remarque :** RADE V1 et V2 sont encore expérimentaux dans StyXmtr.
-Attendez-vous à ce que toutes les liaisons ne réussissent pas et à ce que le
-comportement et l'utilisation changent dans les prochaines versions.
+**Remarque :** FreeDV a publié RADE V1 et V2 comme formes d'onde
+définitives en décembre 2026. StyXmtr calcule avec rade_c 2.0.0, la version C
+officielle. StyXmtr n'a pas encore été vérifié face au FreeDV 3.0 final, car ce
+programme n'est pas encore sorti.
 
 En réception, la section indique si RADE est accroché, ainsi que l'écart de
 fréquence et le rapport signal/bruit. RADE a besoin de nettement plus de
 puissance qu'une tonalité pour passer sûrement.
+
+RADE V2 ne s'accroche que si le signal est au plus à environ 31 Hz de la
+fréquence attendue. S'il est plus loin, jusqu'à environ 90 Hz, la section
+affiche *désaccordé, VFO plus haut* ou *désaccordé, VFO plus bas*. Tournez le
+VFO dans ce sens jusqu'à ce que RADE s'accroche. À partir d'environ 94 Hz
+d'écart, V2 peut s'accrocher sur une mauvaise porteuse, et la voix devient
+incompréhensible. Sur QO-100, la correction par balise garde en général l'écart
+bien en dessous.
 
 Sur QO-100, RADE et RADE V2 vous amènent sur la fréquence d'appel
 10489,640 MHz, sur le VFO A et sans split. Si vous quittez en RADE le segment
