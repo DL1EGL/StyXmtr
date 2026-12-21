@@ -716,10 +716,14 @@ ApplicationWindow {
     // Arrow keys for the frequency: free as long as nothing with focus needs them itself.
     // Blocked only for text fields (cursorPosition), lists (currentIndex), sliders
     // and spin boxes (stepSize) and the divider above the waterfall (fraction).
+    // Also blocked while another window of the program has the focus (settings, side
+    // windows): Qt counts the main window as active as long as one of its own windows
+    // is, so its shortcuts took the arrow keys from the sliders under Settings >
+    // Darstellung (reported 21 Dec 2026). The main window then has no focus item.
     readonly property bool arrowsTune: {
         const item = activeFocusItem
         if (!item)
-            return true
+            return false
         return item.cursorPosition === undefined && item.currentIndex === undefined
                && item.stepSize === undefined && item.fraction === undefined
     }

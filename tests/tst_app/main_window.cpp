@@ -6338,6 +6338,51 @@ void TstApp::mainWindowFooterOpensTrxControl() {
             QTRY_COMPARE_WITH_TIMEOUT(height->property("value").toDouble(), double(before), 2000);
             QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));
         }
+        // Arrow keys (reported 21 Dec 2026, before only the mouse worked): after a click
+        // the slider has the focus, right one step up, left one step down, with the
+        // same result as dragging.
+        {
+            QObject* store = theme->property("store").value<QObject*>();
+            const auto sliderIn = [&](const char* name) -> QQuickItem* {
+                QQuickItem* item = findItem(window->contentItem(), QString::fromLatin1(name));
+                if (item == nullptr || item->inherits("QQuickSlider")) {
+                    return item;
+                }
+                for (QQuickItem* child : item->childItems()) {
+                    if (child->inherits("QQuickSlider")) {
+                        return child;
+                    }
+                }
+                return nullptr;
+            };
+            struct Case {
+                const char* name;
+                const char* key;
+                double step;
+            };
+            for (const Case& c : {Case{"scopeHeightSlider", "scopeHeight", 10.0}, Case{"fineTuneRefSlider", "fineTuneRef", 1.0}}) {
+                QQuickItem* slider = sliderIn(c.name);
+                QVERIFY2(slider != nullptr, c.name);
+                QTRY_VERIFY(slider->isVisible() && slider->isEnabled());
+                const double before = store->property(c.key).toDouble();
+                // Click on the handle: it stays where it is, the slider gets the focus.
+                QQuickItem* handle = slider->property("handle").value<QQuickItem*>();
+                QVERIFY(handle != nullptr);
+                const QPointF at = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2));
+                QTest::mouseClick(slider->window(), Qt::LeftButton, Qt::NoModifier, at.toPoint());
+                QTRY_VERIFY2(slider->hasActiveFocus(), c.name);
+                QObject* radioObject = window->property("radio").value<QObject*>();
+                QVERIFY(radioObject != nullptr);
+                const QVariant stepBefore = radioObject->property("stepHz");
+                QCOMPARE(store->property(c.key).toDouble(), before);
+                QTest::keyClick(slider->window(), Qt::Key_Right);
+                QTRY_COMPARE_WITH_TIMEOUT(store->property(c.key).toDouble(), before + c.step, 2000);
+                QTest::keyClick(slider->window(), Qt::Key_Left);
+                QTRY_COMPARE_WITH_TIMEOUT(store->property(c.key).toDouble(), before, 2000);
+                // The arrow keys of the main window (tuning step, tuning) stay quiet.
+                QCOMPARE(radioObject->property("stepHz"), stepBefore);
+            }
+        }
         QMetaObject::invokeMethod(settings, "close");
     }
 }
