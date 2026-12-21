@@ -5089,6 +5089,20 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY2(state->width() <= 380.5, qPrintable(QString::number(state->width())));
             QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
         }
+        // Receive calibration: the note on another sample rate wraps in the left
+        // column, the explanation stays where the others are.
+        {
+            QQuickItem* note = findItem(window->contentItem(), QStringLiteral("calibrationRateMismatch"));
+            QQuickItem* hint = findItem(window->contentItem(), QStringLiteral("calibrationRowHint"));
+            QQuickItem* other = findItem(window->contentItem(), QStringLiteral("beaconCorrectionRowHint"));
+            QVERIFY(note && hint && other);
+            note->setProperty("visible", true);
+            QTRY_VERIFY(note->isVisible() && note->width() > 0);
+            QTRY_VERIFY2(note->width() <= 380.5, qPrintable(QString::number(note->width())));
+            QTRY_VERIFY2(note->property("lineCount").toInt() >= 2, qPrintable(note->property("text").toString())); // wrapped
+            QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
+            note->setProperty("visible", false);
+        }
         // Two groups below the connection: "Pluto" with the clock correction,
         // then "StyXmtr" with the beacon correction.
         {

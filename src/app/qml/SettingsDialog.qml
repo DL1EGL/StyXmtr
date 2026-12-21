@@ -1425,6 +1425,8 @@ ApplicationWindow {
 
                     Label { text: qsTr("Empfang kalibrieren"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        id: calHint
+                        objectName: "calibrationRow"
                         hint: trxPage.cal.remote
                             ? qsTr("Kalibrierung nur mit „Pluto an diesem PC“. Beim Dienst im Netz erledigt das der Rechner am Pluto.")
                             : qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.")
@@ -1456,6 +1458,8 @@ ApplicationWindow {
                             objectName: "calibrationError"
                             visible: !!trxPage.cal.error
                             Layout.fillWidth: true
+                            Layout.preferredWidth: calHint.leftWidth
+                            Layout.maximumWidth: calHint.leftWidth
                             wrapMode: Text.WordWrap
                             color: Theme.warn
                             font.pixelSize: 12
@@ -1485,6 +1489,8 @@ ApplicationWindow {
                             delegate: Label {
                                 required property string modelData
                                 Layout.fillWidth: true
+                                Layout.preferredWidth: calHint.leftWidth
+                                Layout.maximumWidth: calHint.leftWidth
                                 wrapMode: Text.WordWrap
                                 color: Theme.warn
                                 font.pixelSize: 12
@@ -1501,6 +1507,8 @@ ApplicationWindow {
                             objectName: "calibrationSaved"
                             visible: !!trxPage.cal.saved && !trxPage.cal.applied
                             Layout.fillWidth: true
+                            Layout.preferredWidth: calHint.leftWidth
+                            Layout.maximumWidth: calHint.leftWidth
                             wrapMode: Text.WordWrap
                             color: Theme.dim
                             font.pixelSize: 12
@@ -1514,6 +1522,8 @@ ApplicationWindow {
                             objectName: "calibrationRateMismatch"
                             visible: trxPage.rateMismatch && !trxPage.cal.running
                             Layout.fillWidth: true
+                            Layout.preferredWidth: calHint.leftWidth
+                            Layout.maximumWidth: calHint.leftWidth
                             wrapMode: Text.WordWrap
                             color: Theme.warn
                             font.pixelSize: 12

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Hinweise unter „Empfang kalibrieren“ brechen um
+
+- **Was**: Der Hinweis „Kalibriert bei … MS/s, eingestellt sind … MS/s …“ und die übrigen umbrechenden Zeilen unter „Empfang kalibrieren“ (Fehler, Messhinweise, „Zuletzt übernommen“) bleiben in der linken Spalte (380 px) und brechen dort um, wie schon der Zustand der Taktkorrektur. Bisher machte ihr ungebrochener Text die linke Spalte breiter und schob die Erklärung rechts aus der Flucht. Keine neuen Tokens oder Komponenten.
+- **Warum**: Meldung des Nutzers.
+
 ## 21.12.2026: Def#3 rechte Spalte mit Uhr
 
 - **Was**: Im Standard-Layout „Layout StyXmtr Def#3“ hat die rechte Spalte jetzt die Reihenfolge Clock UTC, Instrument TX, VFO, Audio, Transmit (bisher Instrument TX, VFO, Audio, Transmit ohne Uhr). Keine neuen Tokens oder Komponenten.
