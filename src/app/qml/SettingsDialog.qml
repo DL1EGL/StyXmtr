@@ -741,6 +741,23 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
+                    // Status line below the large frequency display (requested by the
+                    // author, 21 Dec 2026): off, as a list or as tiles. Not part of a
+                    // layout, so never locked.
+                    Label { text: qsTr("Statuszeile"); color: Theme.dim }
+                    ComboBox {
+                        objectName: "statusLineBox"
+                        implicitWidth: 200
+                        textRole: "text"
+                        valueRole: "value"
+                        model: [
+                            { text: qsTr("Aus"), value: "off" },
+                            { text: qsTr("Als Liste"), value: "list" },
+                            { text: qsTr("Als Kacheln"), value: "tiles" }
+                        ]
+                        currentIndex: dialog.indexIn(model, Theme.store.statusLine)
+                        onActivated: index => Theme.store.statusLine = model[index].value
+                    }
                     // The fine tuning view under a heading of its own (requested by the
                     // author, 20 Dec 2026): shown while tuning with 100 Hz or less (19 Dec
                     // 2026, on by default), below it ref. level, range and split. Not

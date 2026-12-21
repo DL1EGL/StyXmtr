@@ -45,6 +45,12 @@ QtObject {
         // Darstellung, requested by the author, 19 Dec 2026; on by default). Like
         // language and colour design not part of a layout, always free to switch.
         property bool fineTuneShown: true
+        // Status line below the large frequency display (Settings > Darstellung,
+        // requested by the author, 21 Dec 2026): "off", "list" or "tiles".
+        // Not part of a layout, so the fixed standard layouts can show it too. Off by
+        // default: in two rows it takes about 40 px, and in layout 2 the lower area
+        // then no longer fits a 1000 px window.
+        property string statusLine: "off"
         // The small band scopes of all memory receivers (Settings > Darstellung >
         // Memory-Receiver, requested by the author, 20 Dec 2026): ref. level, range and
         // the spectrum's share above the waterfall, the defaults of the detail view.

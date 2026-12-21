@@ -1225,6 +1225,68 @@ ApplicationWindow {
     function mhz(hz) {
         return Theme.num((hz / 1e6), 3) + " MHz"
     }
+    // The groups of the status line below the frequency display (StatusStrip, K26):
+    // receive, VFO, transmit, memories, recording. Each item reads its state where the
+    // button for it reads it, so line and buttons never disagree.
+    function statusGroups() {
+        const on = b => b ? "on" : "off"
+        const rx = key => window.rxValue(key, undefined)
+        const tx = window.radio.transmit
+        const txs = tx ? (tx.settings || {}) : {}
+        const vfo = window.radio.vfo || {}
+        const band = (window.radio.band || {}).band || ""
+        const filter = String(rx("filter") || "")
+        const agc = String(rx("agc") || "")
+        const offset = hz => (hz > 0 ? " +" : hz < 0 ? " \u2212" : " ") + Theme.num(Math.abs(hz || 0), 0)
+        const peep = txs.roger_peep
+        const dataMode = !!window.radio.dataAudio
+        const st = window.radio.recorder ? (window.radio.recorder.state || {}) : {}
+        const iq = window.radio.iqRecorder ? (window.radio.iqRecorder.state || {}) : {}
+        const receivers = memoryRxColumn.receivers || []
+        const memories = []
+        for (let i = 0; i < memoryStore.count; ++i)
+            memories.push({ key: "m" + (i + 1), text: "M" + (i + 1), state: on(!!window.memorySlots[i]),
+                            tip: window.memorySlots[i] ? qsTr("Speicher belegt") : qsTr("Speicher frei") })
+        for (let i = 0; i < receivers.length; ++i)
+            memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: on(!!receivers[i] && !!receivers[i].on),
+                            tip: receivers[i] ? (receivers[i].on ? qsTr("Memory-Receiver an") : qsTr("Memory-Receiver aus"))
+                                              : qsTr("Memory-Receiver frei") })
+        return [
+            [
+                { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band") },
+                { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart") },
+                { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter") },
+                { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC" },
+                { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung") },
+                { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre") },
+                { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch" },
+                { key: "afset1", text: "AF-Set 1", state: on(window.radio.afSet === 1), tip: "AF-Set 1" },
+                { key: "afset2", text: "AF-Set 2", state: on(window.radio.afSet === 2), tip: "AF-Set 2" },
+                { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm") },
+                { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)") }
+            ],
+            [
+                { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT" },
+                { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT" },
+                { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO" },
+                { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT" }
+            ],
+            [
+                { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)") },
+                { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR" },
+                { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ" },
+                { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX" },
+                { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep" },
+                { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID" }
+            ],
+            memories,
+            [
+                { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme") },
+                { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme") },
+                { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode" }
+            ]
+        ]
+    }
 
     // -- The groups of the two columns ---------------------------------------
     // Each group a Component, loaded per place (Loader in leftColumn and rightColumn),
@@ -2881,6 +2943,16 @@ ApplicationWindow {
                                 onMoved: v => window.radio.setScope("scope_range", v)
                             }
                         }
+                    }
+                    // Status line below the large frequency display (K26, requested
+                    // by the author, 21 Dec 2026): Settings > Darstellung > Statuszeile.
+                    StatusStrip {
+                        objectName: "statusStrip"
+                        Layout.fillWidth: true
+                        Layout.topMargin: 4
+                        visible: Theme.store.statusLine !== "off"
+                        look: Theme.store.statusLine
+                        groups: window.statusGroups()
                     }
 
                 }

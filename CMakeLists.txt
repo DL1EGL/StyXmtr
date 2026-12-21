@@ -465,6 +465,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/Choices.qml
         src/app/qml/VfoBlock.qml
         src/app/qml/SpotStrip.qml
+        src/app/qml/StatusStrip.qml
         src/app/qml/SplitHandle.qml
         src/app/qml/Instruments.qml
         src/app/qml/MmBeaconPanel.qml
@@ -560,6 +561,7 @@ set_source_files_properties(src/app/qml/PeakHold.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(src/app/qml/VoiceKeyer.qml PROPERTIES QT_RESOURCE_ALIAS VoiceKeyer.qml)
 set_source_files_properties(src/app/qml/VfoBlock.qml PROPERTIES QT_RESOURCE_ALIAS VfoBlock.qml)
 set_source_files_properties(src/app/qml/SpotStrip.qml PROPERTIES QT_RESOURCE_ALIAS SpotStrip.qml)
+set_source_files_properties(src/app/qml/StatusStrip.qml PROPERTIES QT_RESOURCE_ALIAS StatusStrip.qml)
 set_source_files_properties(src/app/qml/SplitHandle.qml PROPERTIES QT_RESOURCE_ALIAS SplitHandle.qml)
 set_source_files_properties(src/app/qml/Instruments.qml PROPERTIES QT_RESOURCE_ALIAS Instruments.qml)
 set_source_files_properties(src/app/qml/MmBeaconPanel.qml PROPERTIES QT_RESOURCE_ALIAS MmBeaconPanel.qml)

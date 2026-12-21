@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 21.12.2026: Statuszeile unter der Frequenzanzeige (K26)
+
+- **Was**: Neue Komponente `StatusStrip` unter der großen Frequenzanzeige: Zustand von 26 Funktionen in fünf Gruppen (Empfang, VFO, Senden, Speicher, Aufnahme), nur Anzeige. Unter Settings > Darstellung „Statuszeile“ Aus (Vorgabe, weil die Zeile zweizeilig etwa 40 px braucht und Layout 2 sonst in 1000 px Fensterhöhe nicht mehr passt), Als Liste (aus in `dim`) oder Als Kacheln (Rahmen 1 px, Radius 3, `accent` wenn an). Stumm in `warn`, Aufnahme in `bad`, QTOC in `good`. 11 px, keine neuen Tokens. Nicht Teil eines Layouts. Handbuch in sechs Sprachen, Übersetzungen, Test.
+- **Warum**: Wunsch des Nutzers; Varianten B (Liste) und C (Kacheln) aus dem Entwurf, beide wählbar.
+
 ## 21.12.2026: Frequenzen mit Leerzeichen, Fußzeile und Downlink in MHz, große Anzeige in kHz
 
 - **Was**: Fußzeile „10 489,800000 MHz  USB“ statt „10.489.800,000 kHz“; unter dem Bandscope „Downlink … MHz, Uplink … MHz“ mit sechs Nachkommastellen statt kHz; die große Frequenzanzeige (K12) in kHz: Dezimalzeichen der Sprache nach der kHz-Stelle, Leerzeichen statt Punkt zwischen den Dreiergruppen davor, dahinter „kHz“ 16 px `dim` 8 px Abstand (`frequencyDisplayUnit`). Neue Funktion `Theme.freq(value, decimals)`: Dreiergruppen mit geschütztem Leerzeichen, Dezimalzeichen aus der Sprache. DESIGN.md K12, Statusleiste und 7.3 angepasst; Handbuch in sechs Sprachen. Keine neuen Tokens.

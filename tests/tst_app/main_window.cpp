@@ -6491,6 +6491,106 @@ void TstApp::mainWindowFooterOpensTrxControl() {
 }
 
 // The language changes without a restart and comes back.
+// Status line below the large frequency display (K26, requested by the author,
+// 21 Dec 2026): list or tiles, chosen under Settings > Darstellung, off hides it.
+// Each entry follows the state its button shows.
+void TstApp::mainWindowStatusLine() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    QQuickWindow* window = mainWindow_->window;
+    QObject* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme != nullptr);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    const QString before = store->property("statusLine").toString();
+    store->setProperty("statusLine", QStringLiteral("list")); // the default; an earlier run may have left another
+    auto* strip = findIn<QQuickItem>(window, QStringLiteral("statusStrip"));
+    QVERIFY(strip != nullptr);
+    QTRY_VERIFY(strip->isVisible());
+    const auto entry = [&](const char* key) {
+        return findIn<QQuickItem>(window, QStringLiteral("status_") + QString::fromLatin1(key));
+    };
+    const auto text = [&](const char* key) {
+        QQuickItem* item = entry(key);
+        if (!item) {
+            return QString();
+        }
+        for (QQuickItem* child : item->childItems()) {
+            if (child->inherits("QQuickText")) {
+                return child->property("text").toString();
+            }
+        }
+        return QString();
+    };
+    const auto colour = [&](const char* key) {
+        QQuickItem* item = entry(key);
+        for (QQuickItem* child : item ? item->childItems() : QList<QQuickItem*>()) {
+            if (child->inherits("QQuickText")) {
+                return child->property("color").value<QColor>();
+            }
+        }
+        return QColor();
+    };
+    // All 26 functions are there; memories and memory receivers one by one.
+    for (const char* key : {"band", "mode", "filter", "agc", "nr", "sql", "notch", "afset1", "afset2", "afmute",
+                            "rxmute", "rit", "xit", "autovfo", "autorit", "micmute", "micnr", "eq", "vox", "peep",
+                            "cwid", "m1", "mr1", "record", "iqrecord", "qtoc"}) {
+        QVERIFY2(entry(key) != nullptr, key);
+    }
+    QTRY_COMPARE(text("mode"), radio.mode());
+    // RIT: off in dim, on in text with its offset.
+    const QColor dim = theme->property("dim").value<QColor>();
+    const QColor normal = theme->property("text").value<QColor>();
+    radio.setVfo(QStringLiteral("rit"), false);
+    QTRY_COMPARE(colour("rit"), dim);
+    QCOMPARE(text("rit"), QStringLiteral("RIT"));
+    radio.setVfo(QStringLiteral("rit_offset"), 120);
+    radio.setVfo(QStringLiteral("rit"), true);
+    QTRY_COMPARE_WITH_TIMEOUT(text("rit"), QStringLiteral("RIT +120"), 3000);
+    QCOMPARE(colour("rit"), normal);
+    // Mic Mute in warn.
+    auto* transmit = radio.property("transmit").value<QObject*>();
+    QVERIFY(transmit != nullptr);
+    transmit->setProperty("micMuted", true);
+    QTRY_COMPARE(colour("micmute"), theme->property("warn").value<QColor>());
+    if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+        QTest::qWait(300);
+        window->grabWindow().save(shots + QStringLiteral("/status_list.png"));
+    }
+    // Tiles: the frame shows the state.
+    store->setProperty("statusLine", QStringLiteral("tiles"));
+    QTRY_COMPARE(strip->property("look").toString(), QStringLiteral("tiles"));
+    QQuickItem* frame = nullptr;
+    QVERIFY(entry("rit") != nullptr);
+    for (QQuickItem* child : entry("rit")->childItems()) {
+        if (child->inherits("QQuickRectangle")) {
+            frame = child;
+        }
+    }
+    QVERIFY(frame != nullptr);
+    QTRY_VERIFY(frame->isVisible());
+    QCOMPARE(QQmlProperty::read(frame, QStringLiteral("border.color")).value<QColor>(),
+             theme->property("accent").value<QColor>());
+    if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+        QTest::qWait(300);
+        window->grabWindow().save(shots + QStringLiteral("/status_tiles.png"));
+    }
+    transmit->setProperty("micMuted", false);
+    radio.setVfo(QStringLiteral("rit"), false);
+    radio.setVfo(QStringLiteral("rit_offset"), 0);
+    // Off: hidden. The choice in the settings writes the same key.
+    store->setProperty("statusLine", QStringLiteral("off"));
+    QTRY_VERIFY(!strip->isVisible());
+    auto* box = findIn<QObject>(window, QStringLiteral("statusLineBox"));
+    QVERIFY(box != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 1)));
+    QTRY_COMPARE(store->property("statusLine").toString(), QStringLiteral("list"));
+    QTRY_VERIFY(strip->isVisible());
+    store->setProperty("statusLine", before);
+}
+
 void TstApp::mainWindowFollowsLanguage() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");

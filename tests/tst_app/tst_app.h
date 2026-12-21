@@ -467,6 +467,7 @@ private Q_SLOTS:
     void mainWindowSettingsTrxControl();
     void mainWindowColorSchemeEditor();
     void mainWindowFooterOpensTrxControl();
+    void mainWindowStatusLine();
     void mainWindowFollowsLanguage();
     void mainWindowWithoutWarnings();
     void scopeSettingsComeBack();
