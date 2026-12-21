@@ -116,6 +116,9 @@ public:
     bool cwKeying();
     // The fixed delay: one TX block plus a reserve for jitter.
     double cwDelayS() const;
+    // How long a sample handed to the TX stream still needs until it is on air:
+    // the Pluto's kernel buffers, two blocks in progress and kRogerTailS.
+    double txInFlightS() const;
     // Edges that arrived too late (since opening).
     std::int64_t cwLateEdges();
 

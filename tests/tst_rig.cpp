@@ -1441,6 +1441,36 @@ private Q_SLOTS:
               meter.get("peak").asDouble(), (long long)status.get("tx_chain_underruns").asInt());
     }
 
+    // CW ID at release (21 Dec 2026): the PTT stays on until the callsign has passed
+    // the Pluto's buffers. Before, it dropped a fixed time after the release and the
+    // last character was cut.
+    void cwIdLastCharacterComplete() {
+        Fixture f(45.0, 0.0, true);
+        call(*f.rig, "open");
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(kDial + 20'000.0))});
+        call(*f.rig, "set_tx", {Value::string("roger_peep"), Value::string("cw_id")});
+        call(*f.rig, "set_tx", {Value::string("cw_id_text"), Value::string("T")});
+        call(*f.rig, "set_tx", {Value::string("cw_id_wpm"), Value::number(20.0)});
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        }
+        QVERIFY(f.rig->transmitting());
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+        const double toneS = 3.0 * 1.2 / 20.0; // "T": one dash
+        const double expected = toneS + f.rig->txInFlightS();
+        const auto released = std::chrono::steady_clock::now();
+        call(*f.rig, "set_ptt", {Value::boolean(false), Value::boolean(true)});
+        QVERIFY(f.rig->transmitting());
+        for (int i = 0; i < 400 && f.rig->transmitting(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+        QVERIFY(!f.rig->transmitting());
+        const double held = std::chrono::duration<double>(std::chrono::steady_clock::now() - released).count();
+        QVERIFY2(held >= expected - 0.02,
+                 qPrintable(QStringLiteral("PTT %1 s gehalten, erwartet mindestens %2 s").arg(held).arg(expected)));
+    }
+
     // RADE in the rig - both versions selectable, the receiver in the
     // chain, modem tone between 1 and 2 kHz is transmitted, and on release
     // the end-of-over frame goes out first, then the PTT drops.

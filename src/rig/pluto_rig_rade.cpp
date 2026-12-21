@@ -16,7 +16,6 @@ namespace {
 
 constexpr double kEndOverMaxS = 2.0;
 constexpr double kEndOverPollS = 0.02;
-constexpr double kRogerTailS = 0.25;
 constexpr int kAudioRateHz = 48'000;
 constexpr int kHandoverRateHz = 16'000;
 
@@ -174,11 +173,8 @@ bool PlutoRig::radeEndOver() {
     if (radeEndThread_.joinable()) {
         radeEndThread_.join();
     }
-    // What is still inside the Pluto after the hand-over: kernel buffers and two in progress.
-    double inFlight = kRogerTailS;
-    if (txPlan_ && txPlan_->sampleRateHz > 0) {
-        inFlight += double(txPlan_->kernelBuffers + 2) * double(txPlan_->bufferSamples) / txPlan_->sampleRateHz;
-    }
+    // What is still inside the Pluto after the hand-over.
+    const double inFlight = txInFlightS();
     radeEndThread_ = std::thread([this, generation, inFlight] {
         threads::nameCurrentThread("plutotrx-rade-eoo");
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration<double>(kEndOverMaxS);

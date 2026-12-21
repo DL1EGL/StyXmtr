@@ -29,6 +29,8 @@ constexpr double kTuneMaxS = 90.0;
 // Like Radio::kOffsetLimitHz: how far the TX offset may reach.
 constexpr double kTxOffsetLimitHz = 100'000.0;
 constexpr double kRogerTailS = 0.25;
+constexpr double kRogerPollS = 0.02;        // how often the peep thread looks whether the tone is through
+constexpr double kRogerPullReserveS = 2.0;  // the longest the tone may wait behind the speech in the chain
 constexpr double kCwHangS = 0.8; // CW_HANG_S: at 12 WpM a word space is 700 ms
 constexpr double kCwKeyMaxDownS = 10.0; // dead-man timer of the CW key
 constexpr double kCwSessionSetupS = 0.05; // reserve for enabling and lead time on the first character
@@ -1008,6 +1010,14 @@ void PlutoRig::cwKeyAt(bool down, std::chrono::steady_clock::time_point t) {
     }
 }
 
+double PlutoRig::txInFlightS() const {
+    double inFlight = kRogerTailS;
+    if (txPlan_ && txPlan_->sampleRateHz > 0) {
+        inFlight += double(txPlan_->kernelBuffers + 2) * double(txPlan_->bufferSamples) / txPlan_->sampleRateHz;
+    }
+    return inFlight;
+}
+
 double PlutoRig::cwDelayS() const {
     double block = 0.0;
     if (txPlan_ && txPlan_->sampleRateHz > 0) {
@@ -1177,13 +1187,33 @@ bool PlutoRig::rogerBegin() {
     if (rogerThread_.joinable()) {
         rogerThread_.join();
     }
-    const double wait = tone->durationS() + kRogerTailS;
-    rogerThread_ = std::thread([this, generation, wait, tone] {
+    // The PTT drops only when the last sample is on air: first the tone has to be
+    // pulled completely into the chain (behind the speech still waiting there), then
+    // it still passes the Pluto's buffers. A fixed time from now cut the CW ID's
+    // last character (21 Dec 2026).
+    const double inFlight = txInFlightS();
+    const double longest = tone->durationS() + kRogerPullReserveS;
+    rogerThread_ = std::thread([this, generation, inFlight, longest, tone] {
         threads::nameCurrentThread("plutotrx-roger");
         {
             std::unique_lock lock(rogerMutex_);
-            if (rogerWake_.wait_for(lock, std::chrono::duration<double>(wait),
-                                    [&] { return rogerGeneration_ != generation || stopping_; })) {
+            const auto cancelled = [&] { return rogerGeneration_ != generation || stopping_; };
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration<double>(longest);
+            for (;;) {
+                {
+                    std::lock_guard t(toneMutex_);
+                    if (tone->done() || roger_ != tone) {
+                        break;
+                    }
+                }
+                if (std::chrono::steady_clock::now() >= deadline) {
+                    break;
+                }
+                if (rogerWake_.wait_for(lock, std::chrono::duration<double>(kRogerPollS), cancelled)) {
+                    return; // cancelled
+                }
+            }
+            if (rogerWake_.wait_for(lock, std::chrono::duration<double>(inFlight), cancelled)) {
                 return; // cancelled
             }
         }
