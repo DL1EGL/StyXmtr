@@ -9,7 +9,7 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
 ## 21.12.2026: Enter-Taste in der Zehnertastatur
 
-- **Was**: Unten rechts neben „Abbrechen“ die Taste „Enter (MHz)“ (K1, `highlighted`, die zuletzt benutzte Einheit in Klammern). Sie übernimmt die Eingabe wie die Eingabetaste der Rechner-Tastatur. Keine neuen Tokens. DESIGN.md K12, Handbuch in sechs Sprachen.
+- **Was**: Unten „Abbrechen“ am linken Rand und am rechten Rand die Taste „Enter (MHz)“, dazwischen frei (K1, `highlighted`, die zuletzt benutzte Einheit in Klammern). Sie übernimmt die Eingabe wie die Eingabetaste der Rechner-Tastatur. Keine neuen Tokens. DESIGN.md K12, Handbuch in sechs Sprachen.
 - **Warum**: Wunsch des Nutzers, für die Eingabe am Touchscreen.
 
 ## 21.12.2026: Zehnertastatur an der großen Frequenzanzeige

@@ -192,8 +192,9 @@ Popup {
                 color: Theme.warn
                 text: root.message
             }
+            // „Abbrechen“ at the left edge, Enter at the right edge, empty between.
             RowLayout {
-                Layout.alignment: Qt.AlignRight
+                Layout.fillWidth: true
                 spacing: 6
                 Button {
                     objectName: "keypadCancel"
@@ -201,6 +202,7 @@ Popup {
                     focusPolicy: Qt.NoFocus
                     onClicked: root.close()
                 }
+                Item { Layout.fillWidth: true }
                 // Enter for a touch screen: applies in the unit marked, like Enter on the keyboard.
                 Button {
                     objectName: "keypadEnter"
