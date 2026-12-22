@@ -207,9 +207,6 @@ QString Midi::labelOf(const midi::Function& function) {
     if (id.startsWith(QLatin1String("memory:"))) {
         return QCoreApplication::translate("styxmtr::app::Midi", "Speicher %1").arg(arg);
     }
-    if (id.startsWith(QLatin1String("store:"))) {
-        return QCoreApplication::translate("styxmtr::app::Midi", "Speicher %1 ablegen").arg(arg);
-    }
     if (id.startsWith(QLatin1String("mr:"))) {
         return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 an/aus").arg(arg);
     }

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: „Speicher ablegen“ entfällt auf MIDI und Konsole
+
+- **Was**: Die Funktionen „Speicher 1 ablegen“ bis „Speicher 10 ablegen“ und ihr Tastenbild „Store M1“ (5.8) entfallen. „Speicher 1“ eine halbe Sekunde halten speichert wie bisher. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers, die Funktion war doppelt.
+
 ## 22.12.2026: VOX-Taste über ihre drei Regler
 
 - **Was**: Die Taste „VOX“ im Bereich Audio ist so breit wie Schwelle, Delay und Anti-VOX darunter zusammen, vorher 80. DESIGN.md K18. Kein Token geändert.

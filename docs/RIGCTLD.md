@@ -210,8 +210,7 @@ function.
 | `level:<name>` | a level or choice from the tables above; a button moves a choice on by one | encoder, absolute (choices also button) |
 | `op:<op>` | a button from the table above, except `TO_VFO` and `MEM_STORE` | button |
 | `mode:<mode>` | the StyXmtr mode, e.g. `mode:USB-D` | button |
-| `memory:1` … `memory:10` | short press recalls, half a second stores | button |
-| `store:1` … `store:10` | store frequency, mode, filter, NR and squelch | button |
+| `memory:1` … `memory:10` | short press recalls, half a second stores frequency, mode, filter, NR and squelch | button |
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
 | `mr:1` … `mr:8` | short press switches the memory receiver on or off, half a second stores the VFO in it | button |

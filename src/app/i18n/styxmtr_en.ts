@@ -4982,69 +4982,64 @@ Microphone: %2</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="211" />
-        <source>Speicher %1 ablegen</source>
-        <translation>Store memory %1</translation>
-    </message>
-    <message>
-        <location filename="../midi.cpp" line="214" />
         <source>MR%1 an/aus</source>
         <translation>MR%1 on/off</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="217" />
+        <location filename="../midi.cpp" line="214" />
         <source>MR%1 Ton an/aus</source>
         <translation>MR%1 audio on/off</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="223" />
+        <location filename="../midi.cpp" line="220" />
         <source>EQ Band %1</source>
         <translation>EQ band %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="235" />
+        <location filename="../midi.cpp" line="232" />
         <source>Note %1, Kanal %2</source>
         <translation>Note %1, channel %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="239" />
+        <location filename="../midi.cpp" line="236" />
         <source>Pitch Bend, Kanal %1</source>
         <translation>Pitch bend, channel %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="241" />
+        <location filename="../midi.cpp" line="238" />
         <source>CC %1, Kanal %2</source>
         <translation>CC %1, channel %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="328" />
-        <location filename="../midi.cpp" line="337" />
-        <location filename="../midi.cpp" line="395" />
-        <location filename="../midi.cpp" line="451" />
+        <location filename="../midi.cpp" line="325" />
+        <location filename="../midi.cpp" line="334" />
+        <location filename="../midi.cpp" line="392" />
+        <location filename="../midi.cpp" line="448" />
         <source>%1 ist nicht angeschlossen.</source>
         <translation>%1 is not connected.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="487" />
+        <location filename="../midi.cpp" line="484" />
         <source>, Wert %1</source>
         <translation>, value %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="583" />
+        <location filename="../midi.cpp" line="580" />
         <source>Bitte einen Namen angeben.</source>
         <translation>Please enter a name.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="586" />
+        <location filename="../midi.cpp" line="583" />
         <source>Es ist noch nichts belegt.</source>
         <translation>Nothing is assigned yet.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="595" />
+        <location filename="../midi.cpp" line="592" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>The folder %1 cannot be created.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="605" />
+        <location filename="../midi.cpp" line="602" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>%1 cannot be written.</translation>
     </message>

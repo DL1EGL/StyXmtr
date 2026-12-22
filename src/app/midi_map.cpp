@@ -236,10 +236,6 @@ std::vector<Function> buildFunctions() {
     for (int key = 1; key <= 10; ++key) {
         add("memory:" + std::to_string(key), "Speicher " + std::to_string(key), "Speicher", true, false, false);
     }
-    for (int key = 1; key <= 10; ++key) {
-        add("store:" + std::to_string(key), "Speicher " + std::to_string(key) + " ablegen", "Speicher", true, false,
-            false);
-    }
     // The memory receivers have a storage of their own, apart from the memory keys.
     for (int n = 1; n <= 8; ++n) {
         const std::string slot = std::to_string(n);
@@ -963,8 +959,6 @@ void Engine::fire(const Binding& binding) {
         rig_.act("mr_toggle", arg);
     } else if (kind == "mr_audio" || kind == "mr_recall") {
         rig_.act(kind, arg);
-    } else if (kind == "store") {
-        rig_.act("memory_store", arg);
     } else if (kind == "switch") {
         const rigctld::Control* c = arg == "SPLIT" ? nullptr : rigctld::findControl(rigctld::Control::Kind::Func, arg);
         const std::string key = arg == "SPLIT" ? "vfo/split" : c != nullptr ? c->key : std::string();

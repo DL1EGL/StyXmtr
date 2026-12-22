@@ -233,9 +233,6 @@ std::string keyLabel(const std::string& id) {
     if (kind == "memory") {
         return "Memory " + arg;
     }
-    if (kind == "store") {
-        return "Store M" + arg;
-    }
     if (kind == "mr" || kind == "mr_audio") {
         return "MR" + arg;
     }

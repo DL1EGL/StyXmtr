@@ -1153,7 +1153,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     'Betriebsart %1': ('Mode %1', 'Modo %1', 'Mode %1', 'Modo %1', 'Modo %1'),
     'Voice-Keyer M%1': ('Voice keyer M%1', 'Manipulador de voz M%1', 'Manipulateur vocal M%1', 'Voice keyer M%1', 'Manipulador de voz M%1'),
     'Speicher %1': ('Memory %1', 'Memoria %1', 'Mémoire %1', 'Memoria %1', 'Memória %1'),
-    'Speicher %1 ablegen': ('Store memory %1', 'Guardar memoria %1', 'Enregistrer mémoire %1', 'Salva memoria %1', 'Guardar memória %1'),
     'EQ Band %1': ('EQ band %1', 'Banda EQ %1', 'Bande EQ %1', 'Banda EQ %1', 'Banda EQ %1'),
     'Note %1, Kanal %2': ('Note %1, channel %2', 'Nota %1, canal %2', 'Note %1, canal %2', 'Nota %1, canale %2', 'Nota %1, canal %2'),
     'Pitch Bend, Kanal %1': ('Pitch bend, channel %1', 'Pitch bend, canal %1', 'Pitch bend, canal %1', 'Pitch bend, canale %1', 'Pitch bend, canal %1'),

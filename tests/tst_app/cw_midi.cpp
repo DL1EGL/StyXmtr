@@ -373,8 +373,9 @@ void TstApp::midiReadsMessagesAndModes() {
             ids.contains(QStringLiteral("level:AF")) && ids.contains(QStringLiteral("op:MEM_UP")));
     QVERIFY(!ids.contains(QStringLiteral("level:STRENGTH"))); // read-only
     QVERIFY(!ids.contains(QStringLiteral("op:TO_VFO")));
-    QVERIFY(!ids.contains(QStringLiteral("op:MEM_STORE"))); // needs E: use store:1..10 instead
-    QVERIFY(ids.contains(QStringLiteral("store:10")) && ids.contains(QStringLiteral("op:TUNE_TWOTONE")));
+    QVERIFY(!ids.contains(QStringLiteral("op:MEM_STORE"))); // needs E: a long press on memory:1..10 stores
+    QVERIFY(!ids.contains(QStringLiteral("store:1"))); // no function of its own any more
+    QVERIFY(ids.contains(QStringLiteral("memory:10")) && ids.contains(QStringLiteral("op:TUNE_TWOTONE")));
 }
 
 // Learning and executing at the stub.
@@ -438,7 +439,6 @@ void TstApp::midiLearnsAndDrives() {
     engine.bind({"vfo", {Kind::Control, 1, 2}, Mode::TwosComplement});
     engine.bind({"voice:2", {Kind::Note, 1, 42}, Mode::Button});
     engine.bind({"step:1000", {Kind::Note, 1, 43}, Mode::Button});
-    engine.bind({"store:3", {Kind::Note, 1, 44}, Mode::Button});
     engine.bind({"op:AF_UP", {Kind::Note, 1, 45}, Mode::Button});
     rig.acted.clear();
     engine.feed(*parse({0x90, 41, 127}));
@@ -447,10 +447,9 @@ void TstApp::midiLearnsAndDrives() {
     engine.feed(*parse({0x90, 42, 127}));
     engine.feed(*parse({0x80, 42, 0})); // voice keyer plays on release
     engine.feed(*parse({0x90, 43, 127}));
-    engine.feed(*parse({0x90, 44, 127}));
     engine.feed(*parse({0x90, 45, 127}));
-    const std::vector<std::string> expected = {"vfo_swap",     "tune_up",        "tune_up", "tune_down",
-                                               "keyer_play 2", "memory_store 3", "af_up"};
+    const std::vector<std::string> expected = {"vfo_swap",  "tune_up",      "tune_up",
+                                               "tune_down", "keyer_play 2", "af_up"};
     QCOMPARE(rig.acted, expected);
     QCOMPARE(rig.values["radio/step"].toInt(), 1000);
 
@@ -476,7 +475,7 @@ void TstApp::midiDrivesTheRadio() {
     // Every fixed name of the list and every group is translatable.
     for (const app::midi::Function& f : app::midi::functions()) {
         const bool composite = f.id.rfind("step:", 0) == 0 || f.id.rfind("mode:", 0) == 0 ||
-                               f.id.rfind("memory:", 0) == 0 || f.id.rfind("store:", 0) == 0 ||
+                               f.id.rfind("memory:", 0) == 0 ||
                                f.id.rfind("mr", 0) == 0 || (f.id.rfind("voice:", 0) == 0 && f.id != "voice:stop") ||
                                (f.id.rfind("level:EQ_", 0) == 0 && f.id != "level:EQ_LOWCUT");
         QVERIFY2(composite || app::Midi::translatable(QString::fromStdString(f.label)), f.label.c_str());
