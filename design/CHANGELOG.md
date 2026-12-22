@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Statuszeile: Kacheln klickbar, doppelter Abstand
+
+- **Was**: Kacheln der Statuszeile (K26) schalten beim Klick wie die Taste ihrer Funktion und nur, wenn auch die Taste bedienbar ist. Band, Mode, Filter, AGC und SQL klicken sich durch ihre Werte, ein belegter Memory-Receiver durch aus, an, Ton gehalten. PTT schaltet um wie die PTT-Taste. Handzeiger über klickbaren Kacheln, kein Hover-Effekt. Die Liste zeigt weiter nur an. Abstand nach oben 16 statt 8 px, nach unten 24 statt 12 px. Keine neuen Tokens. Handbuch in sechs Sprachen, Test.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: Statuszeile in zwei Zeilen nach Gruppen
 
 - **Was**: Die Statuszeile (K26) hat zwei feste Zeilen aus ganzen Gruppen, alphabetisch nach Gruppennamen, die Namen selbst stehen nicht da. Zeile 1: Audio, Band/Mode, Empfang, Memory-Receiver. Zeile 2: Recording, Transmit, Tune (QTOC), VFO. Mic Mute, Mic NR, EQ, AF-Set, AF Mute und RX Mute gehören jetzt zu Audio, PTT zu Transmit, wie ihre Tasten. Reihenfolge in allen Sprachen gleich. Keine neuen Tokens. Handbuch in sechs Sprachen, Test.

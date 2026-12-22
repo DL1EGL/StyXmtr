@@ -6655,6 +6655,132 @@ void TstApp::mainWindowStatusLine() {
         QVERIFY(entry("mr3") != nullptr);
         store->setProperty("memoryReceivers", count);
     }
+    // Tiles take clicks like the buttons, functions with more values step through them
+    // (requested by the author, 22 Dec 2026); the list only shows.
+    {
+        const auto click = [&](const char* key) {
+            QQuickItem* item = entry(key);
+            const QPoint at = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+            QVERIFY2(window->contentItem()->contains(at), key);
+            QTest::mouseClick(window, Qt::LeftButton, {}, at);
+        };
+        const auto rx = [&](const char* key) { return radio.property("rx").toMap().value(QString::fromLatin1(key)); };
+        const auto vfo = [&](const char* key) { return radio.property("vfo").toMap().value(QString::fromLatin1(key)); };
+        // List: no reaction.
+        const QVariant agcBefore = rx("agc");
+        QTRY_VERIFY(entry("agc")->width() > 0);
+        click("agc");
+        QTest::qWait(200);
+        QCOMPARE(rx("agc"), agcBefore);
+        store->setProperty("statusLine", QStringLiteral("tiles"));
+        QTRY_COMPARE(strip->property("look").toString(), QStringLiteral("tiles"));
+        QTest::qWait(100);
+        // Twice the usual gap: 16 above, 24 to the line below.
+        auto* above = findIn<QQuickItem>(window, QStringLiteral("frequencyRow"));
+        QVERIFY(above != nullptr);
+        QCOMPARE(strip->y() - above->y() - above->height(), 16.0);
+        // The tile stays the same item when its state changes.
+        QPointer<QQuickItem> tile = entry("agc");
+        // AGC: off, slow, fast and round again.
+        radio.setRx(QStringLiteral("agc"), QStringLiteral("off"));
+        QTRY_COMPARE_WITH_TIMEOUT(rx("agc").toString(), QStringLiteral("off"), 3000);
+        for (const char* wanted : {"slow", "fast", "off"}) {
+            click("agc");
+            QTRY_COMPARE_WITH_TIMEOUT(rx("agc").toString(), QString::fromLatin1(wanted), 3000);
+        }
+        QVERIFY(!tile.isNull());
+        QCOMPARE(tile.data(), entry("agc"));
+        // Filter: four values, back where it began.
+        const QString filterBefore = rx("filter").toString();
+        QStringList filters;
+        for (int i = 0; i < 4; ++i) {
+            const QString now = rx("filter").toString();
+            click("filter");
+            QTRY_VERIFY_WITH_TIMEOUT(rx("filter").toString() != now, 3000);
+            filters << rx("filter").toString();
+        }
+        QCOMPARE(QSet<QString>(filters.begin(), filters.end()).size(), 4);
+        QCOMPARE(filters.last(), filterBefore);
+        // SQL: off, level, level and voice, off.
+        radio.setRx(QStringLiteral("squelch_on"), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!rx("squelch_on").toBool(), 3000);
+        click("sql");
+        QTRY_VERIFY_WITH_TIMEOUT(rx("squelch_on").toBool() && rx("squelch_mode").toString() == QStringLiteral("level"), 3000);
+        click("sql");
+        QTRY_COMPARE_WITH_TIMEOUT(rx("squelch_mode").toString(), QStringLiteral("voice"), 3000);
+        click("sql");
+        QTRY_VERIFY_WITH_TIMEOUT(!rx("squelch_on").toBool(), 3000);
+        radio.setRx(QStringLiteral("squelch_mode"), QStringLiteral("level"));
+        // On and off.
+        for (const char* key : {"rit", "xit", "split"}) {
+            click(key);
+            QTRY_VERIFY2(vfo(key).toBool(), key);
+            click(key);
+            QTRY_VERIFY2(!vfo(key).toBool(), key);
+        }
+        click("vfob");
+        QTRY_COMPARE_WITH_TIMEOUT(vfo("vfo").toString(), QStringLiteral("b"), 3000);
+        click("vfoa");
+        QTRY_COMPARE_WITH_TIMEOUT(vfo("vfo").toString(), QStringLiteral("a"), 3000);
+        click("micmute");
+        QTRY_VERIFY(transmit->property("micMuted").toBool());
+        click("micmute");
+        QTRY_VERIFY(!transmit->property("micMuted").toBool());
+        // Mode: through all that are offered and back.
+        const QString modeBefore = radio.mode();
+        const int modes = window->property("shownModes").toList().size();
+        QVERIFY(modes > 1);
+        for (int i = 0; i < modes; ++i) {
+            const QString now = radio.mode();
+            click("mode");
+            QTRY_VERIFY_WITH_TIMEOUT(radio.mode() != now, 5000);
+        }
+        QCOMPARE(radio.mode(), modeBefore);
+        // Band: through all in the list and back.
+        const auto band = [&] { return radio.property("band").toMap().value(QStringLiteral("band")).toString(); };
+        const double hzBefore = radio.frequencyHz();
+        const QString bandBefore = band();
+        const int bands = window->property("statusBands").toList().size();
+        QVERIFY(bands > 1);
+        for (int i = 0; i < bands; ++i) {
+            const QString now = band();
+            click("band");
+            QTRY_VERIFY_WITH_TIMEOUT(band() != now, 5000);
+        }
+        QCOMPARE(band(), bandBefore);
+        radio.setFrequency(hzBefore);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), hzBefore, 5000);
+        radio.setMode(modeBefore);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), modeBefore, 5000);
+        // Transmit is locked in this test: PTT takes no click.
+        QVERIFY(!transmit->property("available").toBool());
+        QVERIFY(!entry("ptt")->property("clickable").toBool());
+        // Memory receiver: empty no click; off, on, held, off.
+        auto* column = findIn<QObject>(window, QStringLiteral("memoryRxColumn"));
+        QObject* rxStore = nullptr;
+        for (QObject* child : column->children()) {
+            if (child->property("category").toString() == QStringLiteral("ui/memoryRx")) {
+                rxStore = child;
+            }
+        }
+        QVERIFY(rxStore != nullptr);
+        const QString saved = rxStore->property("receivers").toString();
+        rxStore->setProperty("receivers", QStringLiteral("[]"));
+        QTRY_VERIFY(!entry("mr1")->property("clickable").toBool());
+        rxStore->setProperty("receivers", QStringLiteral("[{\"hz\":%1,\"mode\":\"USB\",\"on\":false}]")
+                                              .arg(radio.frequencyHz(), 0, 'f', 0));
+        QTRY_VERIFY(entry("mr1")->property("clickable").toBool());
+        QVERIFY(column->property("viewsWanted").toBool());
+        click("mr1");
+        QTRY_COMPARE(colour("mr1"), normal);
+        click("mr1");
+        QTRY_COMPARE(column->property("held").toInt(), 0);
+        QTRY_COMPARE(colour("mr1"), theme->property("good").value<QColor>());
+        click("mr1");
+        QTRY_COMPARE(column->property("held").toInt(), -1);
+        QTRY_COMPARE(colour("mr1"), theme->property("placeholder").value<QColor>());
+        rxStore->setProperty("receivers", saved);
+    }
     // Off: hidden. The choice in the settings writes the same key.
     store->setProperty("statusLine", QStringLiteral("off"));
     QTRY_VERIFY(!strip->isVisible());

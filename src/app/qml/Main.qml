@@ -1227,7 +1227,8 @@ ApplicationWindow {
     }
     // The two rows of the status line below the frequency display (StatusStrip, K26),
     // each a list of groups. Each item reads its state where the button for it reads
-    // it, so line and buttons never disagree.
+    // it, so line and buttons never disagree. `can`: a click on the tile works, by the
+    // same rule that enables the button.
     function statusRows() {
         const on = b => b ? "on" : "off"
         const rx = key => window.rxValue(key, undefined)
@@ -1242,6 +1243,8 @@ ApplicationWindow {
         const dataMode = !!window.radio.dataAudio
         const st = window.radio.recorder ? (window.radio.recorder.state || {}) : {}
         const iq = window.radio.iqRecorder ? (window.radio.iqRecorder.state || {}) : {}
+        const txOk = !!tx && tx.available
+        const autoRitOn = !!(window.radio.autoRit || {}).active
         const receivers = memoryRxColumn.receivers || []
         // Memory receivers only, not the memory buttons M1 … Mx: those merely hand their
         // value to the active VFO and have no state (requested by the author, 22 Dec 2026).
@@ -1254,6 +1257,7 @@ ApplicationWindow {
             const running = !!receivers[i] && !!receivers[i].on
             const held = running && memoryRxColumn.held === i
             memories.push({ key: "mr" + (i + 1), text: "MR" + (i + 1), state: held ? "good" : on(running),
+                            can: !!receivers[i],
                             tip: held ? qsTr("Memory-Receiver an, Ton gehalten")
                                       : running ? qsTr("Memory-Receiver an") : qsTr("Memory-Receiver aus") })
         }
@@ -1263,52 +1267,161 @@ ApplicationWindow {
         return [
             [
                 [ // Audio
-                    { key: "afset1", text: "AF-Set 1", state: on(window.radio.afSet === 1), tip: "AF-Set 1" },
-                    { key: "afset2", text: "AF-Set 2", state: on(window.radio.afSet === 2), tip: "AF-Set 2" },
-                    { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm") },
-                    { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)") },
-                    { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)") },
-                    { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR" },
-                    { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ" }
+                    { key: "afset1", text: "AF-Set 1", state: on(window.radio.afSet === 1), tip: "AF-Set 1",
+                      can: true },
+                    { key: "afset2", text: "AF-Set 2", state: on(window.radio.afSet === 2), tip: "AF-Set 2",
+                      can: true },
+                    { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm"),
+                      can: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode },
+                    { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)"),
+                      can: txOk && txs.tx_rx_mute !== undefined },
+                    { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)"),
+                      can: !!tx },
+                    { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR",
+                      can: !!tx },
+                    { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ",
+                      can: !!tx }
                 ],
                 [ // Band/Mode
-                    { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band") },
-                    { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart") }
+                    { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band"),
+                      can: window.vfoUsable && window.statusBands.some(b => b.key !== band) },
+                    { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart"),
+                      can: window.radio.connected && window.shownModes.length > 1 }
                 ],
                 [ // Empfang
-                    { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter") },
-                    { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung") },
-                    { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch" },
-                    { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC" },
-                    { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre") }
+                    { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter"),
+                      can: window.radio.connected && window.radio.rx.filter !== undefined },
+                    { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung"),
+                      can: window.radio.connected && window.radio.rx.nr_mode !== undefined },
+                    { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch",
+                      can: window.radio.connected && window.radio.rx.auto_notch !== undefined },
+                    { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC",
+                      can: window.radio.connected && window.radio.rx.agc !== undefined },
+                    { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre"),
+                      can: window.radio.connected && window.radio.rx.squelch_on !== undefined }
                 ],
                 memories // Memory-Receiver
             ],
             [
                 [ // Recording
-                    { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme") },
-                    { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme") }
+                    { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme"),
+                      can: !!window.radio.recorder && !st.saving },
+                    { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme"),
+                      can: !!iq.available && !iq.playing }
                 ],
                 [ // Transmit, PTT in `tx` while transmitting
-                    { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden") },
-                    { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX" },
-                    { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep" },
-                    { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID" }
+                    { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden"),
+                      can: txOk },
+                    { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX",
+                      can: txOk },
+                    { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep",
+                      can: txOk && peep !== undefined && !tx.vox },
+                    { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID",
+                      can: txOk && txs.cw_id_text !== undefined && !tx.vox && (peep === "cw_id" || String(txs.cw_id_text) !== "") }
                 ],
                 [ // Tune
-                    { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode" }
+                    { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode",
+                      can: true }
                 ],
                 [ // VFO
-                    { key: "vfoa", text: "VFO A", state: on(vfo.vfo === "a"), tip: "VFO A" },
-                    { key: "vfob", text: "VFO B", state: on(vfo.vfo === "b"), tip: "VFO B" },
-                    { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split" },
-                    { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT" },
-                    { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT" },
-                    { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO" },
-                    { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT" }
+                    { key: "vfoa", text: "VFO A", state: on(vfo.vfo === "a"), tip: "VFO A",
+                      can: window.vfoUsable },
+                    { key: "vfob", text: "VFO B", state: on(vfo.vfo === "b"), tip: "VFO B",
+                      can: window.vfoUsable },
+                    { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split",
+                      can: window.vfoUsable },
+                    { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT",
+                      can: window.vfoUsable },
+                    { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT",
+                      can: window.vfoUsable },
+                    { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO",
+                      can: window.vfoUsable && window.qo100 && window.ssb && !autoRitOn },
+                    { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT",
+                      can: window.vfoUsable && ((window.qo100 && window.ssb) || autoRitOn) }
                 ]
             ]
         ]
+    }
+
+    // The modes offered: what is deselected under Settings / Display is missing; the
+    // current mode always stays visible.
+    readonly property var shownModes: ["LSB", "USB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
+        .filter(m => window.radio.modes.indexOf(m) >= 0)
+        .filter(m => Theme.hiddenModes.indexOf(m) < 0 || m === window.radio.mode).sort()
+    readonly property var statusBands: Choices.bands(window.radio.band || {}, window.lastQo100Hz)
+    // A click on a tile of the status line (requested by the author, 22 Dec 2026): what
+    // the button or list of the function does. More than two values: on to the next one,
+    // after the last the first again, in the order of the list.
+    function statusClick(key) {
+        const radio = window.radio
+        const tx = radio.transmit
+        const txs = tx ? (tx.settings || {}) : {}
+        const vfo = radio.vfo || {}
+        const next = (values, now) => values[(values.indexOf(now) + 1) % values.length]
+        const toggleRx = name => radio.setRx(name, !window.rxValue(name, false))
+        const receiver = /^mr([1-8])$/.exec(key)
+        if (receiver) {
+            // Off, on, on with its audio held, off. Without its view (column folded)
+            // nothing can be held.
+            const i = Number(receiver[1]) - 1
+            const entry = memoryRxColumn.receivers[i]
+            if (!entry)
+                return
+            if (!entry.on)
+                memoryRxColumn.switchOn(i, true)
+            else if (memoryRxColumn.held !== i && memoryRxColumn.viewsWanted)
+                memoryRxColumn.held = i
+            else {
+                if (memoryRxColumn.held === i)
+                    memoryRxColumn.held = -1
+                memoryRxColumn.switchOn(i, false)
+            }
+            return
+        }
+        switch (key) {
+        case "afset1": radio.afSet = 1; break
+        case "afset2": radio.afSet = 2; break
+        case "afmute": toggleRx("af_mute"); break
+        case "rxmute": tx.setTx("tx_rx_mute", !txs.tx_rx_mute); break
+        case "micmute": tx.micMuted = !tx.micMuted; break
+        case "micnr": tx.micNr = !tx.micNr; break
+        case "eq": tx.eqOn = !tx.eqOn; break
+        case "band": {
+            const bands = window.statusBands
+            const at = bands.findIndex(b => b.key === (radio.band || {}).band)
+            radio.setFrequency(bands[(at + 1) % bands.length].start_hz)
+            break
+        }
+        case "mode": radio.setMode(next(window.shownModes, radio.mode)); break
+        case "filter": radio.setRx("filter", next(["fil0", "fil1", "fil2", "fil3"], window.rxValue("filter", ""))); break
+        case "nr": radio.setRx("nr_mode", next(["off", "omlsa"], window.rxValue("nr_mode", "off"))); break
+        case "notch": toggleRx("auto_notch"); break
+        case "agc": radio.setRx("agc", next(["off", "slow", "fast"], window.rxValue("agc", "off"))); break
+        case "sql": {
+            // Off, level, level and voice, like the list.
+            const voice = radio.rx.squelch_mode !== undefined
+            const now = !window.rxValue("squelch_on", false) ? "off" : window.rxValue("squelch_mode", "level")
+            const wanted = next(voice ? ["off", "level", "voice"] : ["off", "level"], now)
+            if (wanted !== "off" && voice)
+                radio.setRx("squelch_mode", wanted)
+            radio.setRx("squelch_on", wanted !== "off")
+            break
+        }
+        case "record": radio.recorder.toggleRecord(); break
+        case "iqrecord": radio.iqRecorder.toggleRecord(); break
+        case "ptt": tx.setPtt(!tx.ptt); break
+        case "vox": tx.vox = !tx.vox; break
+        case "peep": tx.setTx("roger_peep", txs.roger_peep === "quindar" ? "off" : "quindar"); break
+        case "cwid": tx.setTx("roger_peep", txs.roger_peep === "cw_id" ? "off" : "cw_id"); break
+        case "qtoc": radio.setQtocDecode(!radio.qtocDecode); break
+        case "vfoa": radio.setVfo("vfo_a"); break
+        case "vfob": radio.setVfo("vfo_b"); break
+        case "split":
+        case "rit":
+        case "xit": radio.setVfo(key, !vfo[key]); break
+        case "autovfo": (radio.autoVfo || {}).state === "listening" ? radio.autoVfoCancel() : radio.autoVfoStart(); break
+        case "autorit": radio.setAutoRit(!(radio.autoRit || {}).active); break
+        }
     }
 
     // -- The groups of the two columns ---------------------------------------
@@ -1449,11 +1562,7 @@ ApplicationWindow {
                     Layout.column: 1
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
-                    // What is deselected under Settings / Display is missing; the
-                    // current mode always stays visible.
-                    readonly property var modes: ["LSB", "USB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D", "CW-R-D", "AM", "FM", "WFM", "RADE", "RADE2"]
-                        .filter(m => window.radio.modes.indexOf(m) >= 0)
-                        .filter(m => Theme.hiddenModes.indexOf(m) < 0 || m === window.radio.mode).sort()
+                    readonly property var modes: window.shownModes
                     model: modes.map(m => "Mode " + m)
                     currentIndex: modes.indexOf(window.radio.mode)
                     enabled: window.radio.connected
@@ -2972,10 +3081,14 @@ ApplicationWindow {
                     StatusStrip {
                         objectName: "statusStrip"
                         Layout.fillWidth: true
-                        Layout.topMargin: 4
+                        // Twice the usual gap above (4 spacing + 12 = 16) and below
+                        // (12 + 12 = 24 to the line) (requested by the author, 22 Dec 2026).
+                        Layout.topMargin: 12
+                        Layout.bottomMargin: 12
                         visible: Theme.store.statusLine !== "off"
                         look: Theme.store.statusLine
                         rows: window.statusRows()
+                        onClicked: key => window.statusClick(key)
                     }
 
                 }

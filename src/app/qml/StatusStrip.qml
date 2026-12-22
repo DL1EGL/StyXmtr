@@ -1,8 +1,9 @@
 // Status line below the large frequency display (requested by the author,
 // 21 Dec 2026): the state of the receive, VFO, transmit, memory receiver and recording
-// functions at a glance, display only. Two looks, chosen under Settings >
+// functions at a glance. Two looks, chosen under Settings >
 // Darstellung: "list" (names in a row, what is off in `dim`) and "tiles" (each
-// name in a small frame, the frame `accent` while on). Groups are separated by
+// name in a small frame, the frame `accent` while on). A click on a tile works like
+// the button of the function (since 22 Dec 2026), the list only shows. Groups are separated by
 // " · " like the status bar. Rows of whole groups (since 22 Dec 2026); a row too long
 // for the window wraps instead of cutting off.
 import QtQuick
@@ -13,10 +14,26 @@ Column {
     id: root
     // "list" or "tiles".
     property string look: "list"
-    // Rows of groups of items {key, text, state, tip}; state: "on", "off", "warn"
+    // Rows of groups of items {key, text, state, tip, can}; state: "on", "off", "warn"
     // (something is muted), "rec" (recording), "tx" (transmitting) or "good"
     // (a decoder runs, a memory receiver holds the audio).
+    // `can`: the tile takes a click.
     property var rows: []
+    signal clicked(string key)
+    // The items by key, and which stand where: a list of keys per row, "" for the dot
+    // between two groups. As a string, so that a new state keeps the tiles: rebuilt
+    // under the pointer they would lose the click and the tooltip.
+    readonly property var entries: {
+        const out = {}
+        for (const groups of rows || [])
+            for (const items of groups)
+                for (const item of items)
+                    out[item.key] = item
+        return out
+    }
+    readonly property string arrangement: JSON.stringify((rows || []).map(
+        groups => groups.filter(items => items.length > 0)
+                        .reduce((keys, items) => keys.concat(keys.length > 0 ? [""] : [], items.map(item => item.key)), [])))
     spacing: 4
     readonly property real rowHeight: look === "tiles" ? 18 : 16
 
@@ -42,7 +59,7 @@ Column {
     }
 
     Repeater {
-        model: root.rows || []
+        model: JSON.parse(root.arrangement)
         delegate: Flow {
             id: row
             required property var modelData
@@ -51,27 +68,15 @@ Column {
             width: root.width
             spacing: root.look === "tiles" ? 4 : 10
             Repeater {
-                // Flattened: an item per entry, a separator before every group but the first.
-                model: {
-                    const out = []
-                    const groups = row.modelData || []
-                    for (let g = 0; g < groups.length; ++g) {
-                        const items = groups[g] || []
-                        if (items.length === 0)
-                            continue
-                        if (out.length > 0)
-                            out.push({ key: "sep" + g, text: "·", state: "sep", tip: "" })
-                        for (const item of items)
-                            out.push(item)
-                    }
-                    return out
-                }
+                model: row.modelData
                 delegate: Item {
                     id: entry
-                    required property var modelData
-                    readonly property bool separator: modelData.state === "sep"
+                    required property string modelData
+                    readonly property bool separator: modelData === ""
+                    readonly property var item: root.entries[modelData] || ({ text: "·", state: "off", tip: "", can: false })
                     readonly property bool tile: root.look === "tiles" && !separator
-                    objectName: separator ? "" : "status_" + modelData.key
+                    readonly property bool clickable: tile && !!item.can
+                    objectName: separator ? "" : "status_" + modelData
                     width: label.implicitWidth + (tile ? 12 : 0)
                     height: root.rowHeight
                     Rectangle {
@@ -80,19 +85,29 @@ Column {
                         radius: 3
                         color: "transparent"
                         border.width: 1
-                        border.color: root.frameColor(entry.modelData.state)
+                        border.color: root.frameColor(entry.item.state)
                     }
                     Text {
                         id: label
                         anchors.centerIn: parent
-                        text: entry.modelData.text
-                        color: entry.separator ? Theme.dim : root.textColor(entry.modelData.state)
+                        text: entry.item.text
+                        color: entry.separator ? Theme.dim : root.textColor(entry.item.state)
                         font.pixelSize: 11
                     }
-                    HoverHandler { id: hover; enabled: !entry.separator && entry.modelData.tip !== "" }
-                    ToolTip.visible: hover.hovered
+                    HoverHandler {
+                        id: hover
+                        enabled: !entry.separator
+                        cursorShape: entry.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    }
+                    TapHandler {
+                        enabled: entry.clickable
+                        gesturePolicy: TapHandler.ReleaseWithinBounds
+                        longPressThreshold: 0 // a slow click counts too
+                        onTapped: root.clicked(entry.modelData)
+                    }
+                    ToolTip.visible: hover.hovered && ToolTip.text !== ""
                     ToolTip.delay: 600
-                    ToolTip.text: entry.modelData.tip || ""
+                    ToolTip.text: entry.item.tip || ""
                 }
             }
         }
