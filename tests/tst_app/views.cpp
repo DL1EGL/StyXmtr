@@ -505,6 +505,25 @@ void TstApp::lnbAndCalibrationAreKept() {
     QVERIFY(!radio.errorText().isEmpty());
     radio.setLnbMhz(QString());
     QVERIFY(!radio.lnbMhz().isValid());
+    // TX converter: remembered, a change lowers the maximum power but never raises
+    // it; what does not lead to 2 m or 70 cm is rejected.
+    const QVariant powerWas = radio.powerMaxDbm();
+    QVERIFY(!radio.txConverterMhz().isValid());
+    radio.setPowerMaxDbm(0.0);
+    radio.setTxConverterMhz(1968.0);
+    QCOMPARE(radio.txConverterMhz().toDouble(), 1968.0);
+    QCOMPARE(radio.powerMaxDbm().toDouble(), -20.0);
+    radio.setPowerMaxDbm(-10.0);
+    radio.setTxConverterMhz(1968.0); // unchanged: the power stays
+    QCOMPARE(radio.powerMaxDbm().toDouble(), -10.0);
+    radio.setTxConverterMhz(2400.0);
+    QCOMPARE(radio.txConverterMhz().toDouble(), 1968.0);
+    QVERIFY(radio.errorText().contains(QStringLiteral("TX-Konverter")));
+    radio.setPowerMaxDbm(-30.0);
+    radio.setTxConverterMhz(QString());
+    QVERIFY(!radio.txConverterMhz().isValid());
+    QCOMPARE(radio.powerMaxDbm().toDouble(), -30.0);
+    radio.setPowerMaxDbm(powerWas.isValid() ? powerWas : QVariant(std::nan("")));
     // Offset compensation: per check box and value, remembered; too large is rejected.
     QVERIFY(!radio.rxOffsetOn() && !radio.txOffsetOn());
     radio.setRxOffsetHz(500);

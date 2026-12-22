@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <stdexcept>
 
+#include "core/bands.h"
 #include "core/callsign.h"
 #include "core/pluto_uri.h"
 #include "core/qo100.h"
@@ -189,7 +190,8 @@ double Config::effectiveTxLoHz(std::optional<double> uplinkHz) const {
     }
     return qo100::planTxLo(number("tx_sample_rate_hz"), number("tx_lo_guard_hz"), 0.8, text("tx_lo_placement"),
                            uplinkHz)
-        .loHz;
+               .loHz -
+           txConverterLoHz();
 }
 
 std::vector<std::string> Config::problems() const {
@@ -241,6 +243,9 @@ std::vector<std::string> Config::problemsPtt() const {
     }
     if (number("tx_power_dbm_limit") < number("ptt_off_dbm")) {
         out.emplace_back("tx_power_dbm_limit liegt unter der PTT-Schwelle, so kommt die PTT nie");
+    }
+    if (const auto veto = bands::txConverterVeto(txConverterLoHz())) {
+        out.push_back(*veto);
     }
     const double buffer = number("tx_buffer_ms");
     if (!(kTxBufferMsMin <= buffer && buffer <= kTxBufferMsMax)) {

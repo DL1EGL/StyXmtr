@@ -932,7 +932,7 @@ Le grand affichage montre la fréquence de réception. Devant figure le VFO acti
 d'un chiffre, vous accordez exactement cette position. Un clic sur un chiffre
 fait de sa position le pas d'accord pour la molette sur la cascade, et il est
 alors souligné. L'affichage compte en kHz et écrit l'unité après les chiffres. Les trois chiffres après la virgule sont les hertz, et une espace sépare les groupes de trois devant : `10 489 750,000 kHz`. En dessous figure en MHz la fréquence sur laquelle vous émettez, et
-sur QO-100 aussi la liaison montante. Le pied de fenêtre montre lui aussi la fréquence en MHz, avec six décimales.
+sur QO-100 aussi la liaison montante. Si un convertisseur TX est saisi, la fréquence sur laquelle le Pluto lui-même émet figure derrière. Le pied de fenêtre montre lui aussi la fréquence en MHz, avec six décimales.
 
 Un clic dans la moitié supérieure d'un chiffre monte la fréquence de cette
 position, un clic dans la moitié inférieure la descend. La position devient
@@ -2219,6 +2219,21 @@ convertisseur. Pour QO-100, c'est ici que va l'oscillateur du LNB, tel qu'il est
 inscrit sur le LNB, en général 9750, parfois 10000 ou 10600. Vide, c'est la
 valeur de la configuration qui s'applique. Si le Pluto est connecté, StyXmtr se
 reconnecte brièvement après une modification, jamais au milieu d'une émission.
+
+Si vous émettez sur QO-100 par un convertisseur élévateur, saisissez son oscillateur
+comme convertisseur TX. Avec une entrée sur 70 cm, c'est en général 1968 MHz, sur 2 m
+2256 MHz. Le Pluto émet alors sur 432 ou 144 MHz, et le convertisseur porte le signal
+à 2400 MHz. Vous réglez et lisez toujours la liaison descendante, et les limites de
+bande et la protection de la balise restent les mêmes. Si le champ reste vide, le
+Pluto émet lui-même sur 2400 MHz. StyXmtr refuse les valeurs qui ne mènent pas sur
+2 m ou 70 cm.
+
+À chaque modification du convertisseur TX, StyXmtr abaisse la puissance maximale à
+−20 dBm si elle était plus élevée. Vérifiez quelle puissance l'entrée du convertisseur
+demande et supporte, et n'augmentez qu'ensuite. Si le convertisseur passe en émission
+par +12 V sur la ligne FI, cette tension ne doit pas atteindre le Pluto. La correction
+par balise ne compense que la réception. Si l'oscillateur du convertisseur est décalé,
+corrigez-le avec l'offset TX ou avec QTOC.
 
 **Indicatif** est votre propre indicatif, 3 à 10 caractères parmi lettres,
 chiffres, / et -. QTOC l'envoie dans le signal de mesure (section 7.1). Si le

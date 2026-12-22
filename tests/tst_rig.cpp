@@ -3386,6 +3386,107 @@ private Q_SLOTS:
         QVERIFY(refused);
     }
 
+    // QO-100 through an up-converter: the display keeps the downlink, the Pluto
+    // transmits on the uplink minus the oscillator. A direct band stays direct,
+    // also where its LO would suit the other one (13 cm holds the uplink itself).
+    void txConverterMovesOnlyThePluto_data() {
+        QTest::addColumn<double>("converterMhz");
+        QTest::addColumn<double>("rateHz");
+        QTest::newRow("70 cm") << 1968.0 << 1'344'000.0;
+        QTest::newRow("2 m") << 2256.0 << 1'344'000.0;
+        // Here the LO changes sides within the transponder.
+        QTest::newRow("70 cm, kleine Rate") << 1968.0 << 768'000.0;
+    }
+    void txConverterMovesOnlyThePluto() {
+        QFETCH(double, converterMhz);
+        QFETCH(double, rateHz);
+        const double converter = converterMhz * 1e6;
+        Fixture f(45.0, 0.0, true, rateHz, {{"tx_converter_lo_hz", converter}});
+        call(*f.rig, "open");
+        const std::vector<std::pair<double, double>> steps = {
+            {10'489'700'000.0, 2'400'200'000.0 - converter}, {432'200'000.0, 432'200'000.0},
+            {10'489'700'000.0, 2'400'200'000.0 - converter}, {2'400'200'000.0, 2'400'200'000.0},
+            {10'489'960'000.0, 2'400'460'000.0 - converter}, {10'489'600'000.0, 2'400'100'000.0 - converter},
+        };
+        // A refusal names its step instead of ending the program.
+        std::string refusal;
+        const auto step = [&](const char* name, std::vector<Value> args) {
+            try {
+                call(*f.rig, name, std::move(args));
+            } catch (const std::exception& error) {
+                refusal += std::string(name) + ": " + error.what() + "; ";
+            }
+        };
+        for (const auto& [dial, atPluto] : steps) {
+            step("set_frequency", {Value::integer(std::int64_t(dial))});
+            step("set_rig_mode", {Value::string("USB")});
+            QCOMPARE(double(call(*f.rig, "tx_frequency_hz").asInt()), dial);
+            {
+                std::lock_guard lock(f.txMutex);
+                f.txLast.clear();
+            }
+            // PTT first: the tone then comes at once. On its own TX tune listens before
+            // transmitting, and right after a band change it still hears the old band.
+            step("set_ptt", {Value::boolean(true)});
+            step("set_tx", {Value::string("tx_tune"), Value::boolean(true)});
+            for (int i = 0; i < 200 && !f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            QVERIFY2(f.rig->transmitting(),
+                     (std::to_string(dial) + " " + refusal + call(*f.rig, "tx_settings").get("tx_tune_note").asString()).c_str());
+            QVERIFY2(refusal.empty(), (std::to_string(dial) + " " + refusal).c_str());
+            const std::vector<std::complex<float>> block = lastToneBlock(f);
+            const double lo = f.backend->loHz(true);
+            step("set_tx", {Value::string("tx_tune"), Value::boolean(false)});
+            step("set_ptt", {Value::boolean(false)});
+            for (int i = 0; i < 200 && f.rig->transmitting(); ++i) {
+                std::this_thread::sleep_for(std::chrono::milliseconds(25));
+            }
+            QVERIFY2(refusal.empty(), (std::to_string(dial) + " " + refusal).c_str());
+            QVERIFY(!f.rig->transmitting());
+            QVERIFY(!block.empty());
+            // The tune tone sits 1 kHz above the carrier.
+            std::complex<double> acc(0.0, 0.0);
+            double total = 0.0;
+            for (std::size_t n = 0; n < block.size(); ++n) {
+                acc += std::complex<double>(block[n]) *
+                       std::polar(1.0, -2.0 * std::numbers::pi * (atPluto + 1'000.0 - lo) * double(n) / rateHz);
+                total += std::norm(std::complex<double>(block[n]));
+            }
+            const double share = std::norm(acc) / double(block.size()) / total;
+            QVERIFY2(share > 0.9, (std::to_string(dial) + " LO " + std::to_string(lo) + " " + std::to_string(share)).c_str());
+        }
+        // The guards keep working on the satellite's frequencies.
+        for (const double dial : {10'489'750'000.0, 10'490'200'000.0}) {
+            bool refused = false;
+            try {
+                // Outside the received window already the tuning is refused.
+                call(*f.rig, "set_frequency", {Value::integer(std::int64_t(dial))});
+                call(*f.rig, "set_ptt", {Value::boolean(true)});
+            } catch (const std::exception&) {
+                refused = true;
+            }
+            QVERIFY2(refused, std::to_string(dial).c_str());
+            QVERIFY(!f.rig->transmitting());
+        }
+    }
+
+    // An oscillator that does not fit must not reach the transmitter.
+    void txConverterThatDoesNotFitNeverKeys() {
+        Fixture f(45.0, 0.0, true, 0.0, {{"tx_converter_lo_hz", 1'104'000'000.0}});
+        call(*f.rig, "open");
+        call(*f.rig, "set_frequency", {Value::integer(10'489'700'000)});
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+        try {
+            call(*f.rig, "set_ptt", {Value::boolean(true)});
+        } catch (const std::exception&) {
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        QVERIFY(!f.rig->transmitting());
+        std::lock_guard lock(f.txMutex);
+        QCOMPARE(f.txLoud, std::int64_t(0));
+    }
+
     void txOffsetOutOfRangeIsRefused() {
         Fixture f(45.0, 0.0, true);
         call(*f.rig, "open");

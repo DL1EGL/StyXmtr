@@ -907,7 +907,7 @@ La grande indicazione mostra la frequenza di ricezione. Davanti compare quale VF
 mouse sopra una cifra sintonizza esattamente quella posizione. Un clic su una
 cifra fa della sua posizione il passo di sintonia per la rotella sulla
 cascata, e la cifra risulta sottolineata. L'indicazione conta in kHz e scrive l'unità dopo le cifre. Le tre cifre dopo la virgola sono gli hertz, e uno spazio separa i gruppi di tre davanti: `10 489 750,000 kHz`. Sotto si legge in MHz su quale frequenza
-trasmette, e su QO-100 anche l'uplink. Anche il piè di finestra mostra la frequenza in MHz, con sei decimali.
+trasmette, e su QO-100 anche l'uplink. Se è inserito un convertitore TX, segue anche la frequenza su cui trasmette il Pluto stesso. Anche il piè di finestra mostra la frequenza in MHz, con sei decimali.
 
 Un clic nella metà superiore di una cifra alza la frequenza di quella
 posizione, un clic nella metà inferiore la abbassa. La posizione diventa
@@ -2145,6 +2145,20 @@ convertitore. Per QO-100 qui va l'oscillatore del LNB, come è scritto sul LNB,
 di solito 9750, in alcuni 10000 o 10600. Se vuoto, vale il valore della
 configurazione. Se il Pluto è collegato, StyXmtr si ricollega brevemente dopo
 una modifica, mai nel mezzo di una trasmissione.
+
+Se trasmette su QO-100 con un up-converter, inserisca il suo oscillatore come
+convertitore TX. Con ingresso su 70 cm è di solito 1968 MHz, su 2 m 2256 MHz. Il Pluto
+trasmette allora su 432 o 144 MHz, e il convertitore porta il segnale a 2400 MHz. Si
+sintonizza e si legge sempre il downlink, e i limiti di banda e la protezione del
+beacon restano invariati. Se il campo resta vuoto, il Pluto stesso trasmette su
+2400 MHz. StyXmtr rifiuta i valori che non portano su 2 m o 70 cm.
+
+A ogni modifica del convertitore TX, StyXmtr abbassa la potenza massima a −20 dBm se
+era più alta. Verifichi quanta potenza richiede e sopporta l'ingresso del convertitore,
+e solo allora la aumenti. Se il convertitore passa in trasmissione con +12 V sulla
+linea IF, questa tensione non deve arrivare al Pluto. La correzione con il beacon
+compensa solo la ricezione. Se l'oscillatore del convertitore è spostato, lo corregga
+con l'offset TX o con QTOC.
 
 **Nominativo** è il suo nominativo, da 3 a 10 caratteri tra lettere, cifre, / e
 -. QTOC lo invia nel segnale di misura (sezione 7.1). Se il campo resta vuoto,

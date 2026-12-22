@@ -474,6 +474,22 @@ private Q_SLOTS:
             }
             return text;
         };
+        // Up-converter on QO-100: only oscillators that put the whole uplink on
+        // 2 m or 70 cm; the LO of the Pluto lies that much lower.
+        for (const double mhz : {0.0, 1968.0, 1967.998, 2256.0}) {
+            QVERIFY2(!bands::txConverterVeto(mhz * 1e6), QByteArray::number(mhz));
+            Value converter = Value::map();
+            converter.set("tx_converter_lo_hz", Value::number(mhz * 1e6));
+            const core::Config config = core::Config::fromDict(converter);
+            QVERIFY(config.problemsPtt().empty());
+            QVERIFY(std::abs(core::Config().effectiveTxLoHz() - config.effectiveTxLoHz() - mhz * 1e6) < 0.5);
+        }
+        for (const double mhz : {-1968.0, 432.0, 1104.0, 1971.0, 2257.0, 2400.0, 2832.0}) {
+            QVERIFY2(bands::txConverterVeto(mhz * 1e6).has_value(), QByteArray::number(mhz));
+            Value converter = Value::map();
+            converter.set("tx_converter_lo_hz", Value::number(mhz * 1e6));
+            QCOMPARE(core::Config::fromDict(converter).problemsPtt().size(), std::size_t(1));
+        }
         const auto keyOf = [](const std::optional<bands::DirectBand>& band) {
             return band ? Value::string(band->key) : Value::null();
         };

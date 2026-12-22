@@ -1628,7 +1628,7 @@ ApplicationWindow {
                     Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "band"
-                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. Verbindet kurz neu.")
+                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Eine Änderung senkt die Höchstleistung auf −20 dBm. Verbindet kurz neu.")
                               .arg(String(Math.round(dialog.radio.configLnbMhz)))
                         GridLayout {
                             objectName: "bandTable"
@@ -1663,12 +1663,18 @@ ApplicationWindow {
                             }
                             Label { Layout.row: 5; Layout.column: 0; text: qsTr("13cm/3cm (QO-100)"); color: Theme.text }
                             TextField {
+                                objectName: "txConverterField"
                                 Layout.row: 5
                                 Layout.column: 1
                                 implicitWidth: 120
-                                enabled: false
-                                ToolTip.visible: hovered
-                                ToolTip.text: qsTr("Pluto sendet direkt auf 2400 MHz, kein Sende-Konverter nötig")
+                                horizontalAlignment: Text.AlignRight
+                                text: dialog.radio.txConverterMhz !== undefined && dialog.radio.txConverterMhz !== null
+                                      ? String(Number(dialog.radio.txConverterMhz)).replace(".", Theme.locale.decimalPoint) : ""
+                                validator: RegularExpressionValidator { regularExpression: /^$|^\d{4}([.,]\d{1,6})?$/ }
+                                onEditingFinished: {
+                                    const raw = text.trim().replace(",", ".")
+                                    dialog.radio.txConverterMhz = raw === "" ? "" : Number(raw)
+                                }
                             }
                             TextField {
                                 id: lnbField

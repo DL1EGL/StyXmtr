@@ -5251,6 +5251,17 @@ void TstApp::mainWindowSettingsTrxControl() {
         QTRY_VERIFY(lnb->isVisible() && calibrate->isVisible());
         QCOMPARE(lnb->property("placeholderText").toString().remove(QRegularExpression(QStringLiteral("\\D"))),
                  QStringLiteral("9750"));
+        // The TX converter of QO-100 can be entered, the other bands stay closed.
+        {
+            QQuickItem* converter = findItem(window->contentItem(), QStringLiteral("txConverterField"));
+            QVERIFY(converter && converter->isVisible() && converter->isEnabled());
+            QCOMPARE(converter->property("text").toString(), QString());
+            converter->setProperty("text", QStringLiteral("1967,998500"));
+            QVERIFY(converter->property("acceptableInput").toBool());
+            converter->setProperty("text", QStringLiteral("432"));
+            QVERIFY(!converter->property("acceptableInput").toBool());
+            converter->setProperty("text", QString());
+        }
         // The LNB to the Hz: six decimals of MHz, not seven.
         {
             const QVariant before = lnb->property("text");
@@ -6942,6 +6953,21 @@ void TstApp::mainWindowFollowsLanguage() {
         QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz(, Uplink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz)?"));
     QTRY_VERIFY2(downUp.match(txLine->property("text").toString()).hasMatch(),
                  qPrintable(txLine->property("text").toString()));
+    // With an up-converter also what the Pluto itself transmits on.
+    {
+        auto& radio = *mainWindow_->radio;
+        const QVariant powerWas = radio.powerMaxDbm();
+        const auto text = [txLine] { return txLine->property("text").toString(); };
+        QVERIFY(!text().contains(QStringLiteral("Pluto")));
+        radio.setTxConverterMhz(1968.0);
+        const QRegularExpression withPluto(QStringLiteral(", Uplink 2\u00a0400,(\\d{6}) MHz, Pluto 432,\\1 MHz"));
+        QTRY_VERIFY2_WITH_TIMEOUT(withPluto.match(text()).hasMatch(), qPrintable(text()), 15000);
+        radio.setTxConverterMhz(QString());
+        radio.setPowerMaxDbm(powerWas.isValid() ? powerWas : QVariant(std::nan("")));
+        QTRY_VERIFY2_WITH_TIMEOUT(radio.connected() && downUp.match(text()).hasMatch() &&
+                                      !text().contains(QStringLiteral("Pluto")),
+                                  qPrintable(text()), 15000);
+    }
     // The large display in kHz: the decimal sign of the language after the kHz digit,
     // spaces between the groups before it, "kHz" after the digits.
     auto* unit = findIn<QQuickItem>(window, QStringLiteral("frequencyDisplayUnit"));

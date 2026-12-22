@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: TX-Konverter für QO-100
+
+- **Was**: Unter *Bänder und Konverter* ist das Feld TX-Konverter in der Zeile QO-100 bedienbar, gleiches Feld wie der LNB daneben. Mit Konverter zeigt die Zeile unter dem Bandscope hinter dem Uplink auch die Frequenz am Pluto („, Pluto 432,200000 MHz“). Ob sie den Uplink zeigt, richtet sich jetzt nach der Sendefrequenz, nicht nach dem Empfangsband (Split über zwei Bänder). Keine neuen Tokens. DESIGN.md, Handbuch in sechs Sprachen, Test.
+- **Warum**: Wunsch eines Nutzers; sein Aufwärtsmischer braucht den Pluto auf 432 MHz.
+
 ## 22.12.2026: Statuszeile springt nicht mehr
 
 - **Was**: Jedes Element der Statuszeile (K26) ist in Liste und Kacheln so breit wie sein längster möglicher Text (Band, Mode, Filter, AGC, RIT/XIT mit ±2500, Record mit Zeit), der Text steht links. Bei laufender Aufnahme steht „Record 3:12“ ohne Punkt davor, sonst rückte der Name zur Seite. Keine neuen Tokens. DESIGN.md K26, Test.

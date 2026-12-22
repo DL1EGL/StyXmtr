@@ -48,7 +48,11 @@ public:
     std::string redactedUri() const;
 
     double effectiveRxLoHz(double beaconOffsetHz = 0.0, std::optional<double> rateHz = {}) const;
+    // The LO at the Pluto: with an up-converter that much below the uplink.
     double effectiveTxLoHz(std::optional<double> uplinkHz = {}) const;
+    // Oscillator of the external up-converter on QO-100, 0 = the Pluto transmits
+    // the uplink itself.
+    double txConverterLoHz() const { return number("tx_converter_lo_hz"); }
 
     // What blocks transmitting. Checks connection, PTT and PTT output; the
     // checks of the chains (audio, TX chain, VOX, filter) are not included yet.

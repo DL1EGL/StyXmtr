@@ -51,5 +51,11 @@ bool loFits(double hz, double loHz, double rateHz, double guardHz);
 std::pair<double, double> occupiedHz(const std::string& mode);
 // Reason why transmitting is not allowed here; empty = allowed.
 std::optional<std::string> txVeto(double hz, const std::string& mode = "USB");
+// QO-100 through an external up-converter: the Pluto transmits on the uplink minus
+// the oscillator of the converter. Reason why this oscillator does not work, empty =
+// fine. The whole uplink has to land on 2 m or 70 cm, the usual inputs of such
+// converters; an oscillator above the uplink would invert the sideband.
+// 0 = no converter.
+std::optional<std::string> txConverterVeto(double loHz);
 
 } // namespace styxmtr::bands

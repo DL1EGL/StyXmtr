@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "core/numtext.h"
+#include "core/qo100.h"
 
 namespace styxmtr::bands {
 
@@ -130,6 +131,20 @@ std::optional<std::string> txVeto(double hz, const std::string& mode) {
                band->label();
     }
     return std::nullopt;
+}
+
+std::optional<std::string> txConverterVeto(double loHz) {
+    if (loHz == 0.0) {
+        return std::nullopt;
+    }
+    for (const char* key : {"2m", "70cm"}) {
+        const DirectBand& band = bandByKey(key);
+        if (band.contains(qo100::kNbUplinkLow - loHz) && band.contains(qo100::kNbUplinkHigh - loHz)) {
+            return std::nullopt;
+        }
+    }
+    return "Der TX-Konverter " + gText(loHz / 1e6) +
+           " MHz passt nicht: Der Pluto muss damit auf 2 m oder 70 cm senden (üblich sind 2256 oder 1968 MHz)";
 }
 
 } // namespace styxmtr::bands

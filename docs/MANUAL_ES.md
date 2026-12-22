@@ -903,7 +903,7 @@ La indicación grande muestra la frecuencia de recepción. Delante aparece qué 
 ratón sobre una cifra sintoniza exactamente esa posición. Un clic en una cifra
 convierte su posición en el paso de sintonía para la rueda sobre la cascada, y
 queda subrayada. La indicación cuenta en kHz y escribe la unidad detrás. Las tres cifras tras la coma son los hercios, y un espacio separa los grupos de tres delante: `10 489 750,000 kHz`. Debajo se ve en MHz en qué frecuencia transmite, y en QO-100
-también el enlace ascendente. El pie de la ventana también muestra la frecuencia en MHz, con seis decimales.
+también el enlace ascendente. Si hay un conversor TX introducido, detrás figura también la frecuencia en la que transmite el propio Pluto. El pie de la ventana también muestra la frecuencia en MHz, con seis decimales.
 
 Un clic en la mitad superior de una cifra sube la frecuencia en esa
 posición, un clic en la mitad inferior la baja. La posición pasa a ser
@@ -2147,6 +2147,19 @@ aquí va el oscilador del LNB, tal como figura en el LNB, normalmente 9750, en
 algunos 10000 o 10600. Si está vacío, rige el valor de la configuración. Si el
 Pluto está conectado, StyXmtr se reconecta brevemente tras un cambio, nunca en
 mitad de una transmisión.
+
+Si transmite en QO-100 con un conversor elevador, introduzca su oscilador como
+conversor TX. Con entrada en 70 cm suele ser 1968 MHz, en 2 m 2256 MHz. El Pluto
+transmite entonces en 432 o 144 MHz, y el conversor lleva la señal a 2400 MHz. Se
+sigue sintonizando y mostrando el enlace descendente, y los límites de banda y la
+protección de la baliza no cambian. Si el campo queda vacío, el propio Pluto
+transmite en 2400 MHz. StyXmtr rechaza los valores que no llevan a 2 m o 70 cm.
+
+Con cada cambio del conversor TX, StyXmtr baja la potencia máxima a −20 dBm si era
+mayor. Compruebe cuánta potencia necesita y soporta la entrada del conversor, y solo
+entonces súbala. Si el conversor pasa a transmisión con +12 V en la línea de FI, esa
+tensión no debe llegar al Pluto. La corrección por baliza solo compensa la recepción.
+Si el oscilador del conversor está desviado, corríjalo con el offset TX o con QTOC.
 
 **Indicativo** es su propio indicativo, de 3 a 10 caracteres entre letras,
 cifras, / y -. QTOC lo envía en la señal de medida (apartado 7.1). Si el campo

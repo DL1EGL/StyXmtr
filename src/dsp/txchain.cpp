@@ -99,12 +99,11 @@ TxChain::TxChain(double deviceRateHz, double loHz, const std::string& mode, cons
     selectInterpolator();
 }
 
-// On QO-100 the uplink, on a direct band the displayed frequency itself.
-double TxChain::rfHz(double downlinkHz) {
+double TxChain::rfHz(double downlinkHz) const {
     if (!bands::isQo100(downlinkHz)) {
         return downlinkHz;
     }
-    return qo100::downlinkToUplink(downlinkHz);
+    return qo100::downlinkToUplink(downlinkHz) - config_.txConverterLoHz();
 }
 
 void TxChain::setMode(const std::string& mode) {
@@ -166,7 +165,7 @@ double TxChain::tune(double downlinkHz, double offsetHz) {
         throw std::invalid_argument("Senden auf " + numtext::fixed(downlinkHz / 1e6, 6) + " MHz: " + *veto);
     }
     const double tunedHz = downlinkHz + offsetHz;
-    const double shift = (direct ? tunedHz : qo100::downlinkToUplink(tunedHz)) - lo_;
+    const double shift = (direct ? tunedHz : qo100::downlinkToUplink(tunedHz) - config_.txConverterLoHz()) - lo_;
     const double limit = deviceRate_ / 2.0 * kNcoUsableFraction;
     if (std::abs(shift) > limit) {
         std::string way;
@@ -176,8 +175,9 @@ double TxChain::tune(double downlinkHz, double offsetHz) {
             try {
                 const qo100::LoPlan other = qo100::planTxLo(deviceRate_, config_.number("tx_lo_guard_hz"), 0.8, "auto",
                                                             qo100::downlinkToUplink(tunedHz));
-                if (std::abs(other.loHz - lo_) > 0.5) {
-                    way = ". Mit dem LO " + other.side + " (" + numtext::fixed(other.loHz / 1e6, 3) +
+                const double otherLo = other.loHz - config_.txConverterLoHz();
+                if (std::abs(otherLo - lo_) > 0.5) {
+                    way = ". Mit dem LO " + other.side + " (" + numtext::fixed(otherLo / 1e6, 3) +
                           " MHz) waere sie erreichbar; dafuer ist der Sendestrom neu zu starten (set_lo_hz)";
                 }
             } catch (const std::invalid_argument&) {

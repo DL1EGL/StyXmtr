@@ -106,6 +106,9 @@ class Radio : public QObject {
     // as in the configuration (configLnbMhz). Applies on the next open.
     Q_PROPERTY(QVariant lnbMhz READ lnbMhz WRITE setLnbMhz NOTIFY stationChanged)
     Q_PROPERTY(double configLnbMhz READ configLnbMhz CONSTANT)
+    // The TX converter of QO-100: oscillator of an external up-converter in MHz.
+    // Empty (invalid) = none, the Pluto transmits on 2400 MHz itself.
+    Q_PROPERTY(QVariant txConverterMhz READ txConverterMhz WRITE setTxConverterMhz NOTIFY stationChanged)
     // Offset compensation (as in SDR Console): a fixed correction for receive
     // and transmit in Hz, each with a checkbox. Applies on the next open; a
     // standing connection is rebuilt for it.
@@ -335,6 +338,11 @@ public:
     QVariant lnbMhz() const;
     void setLnbMhz(const QVariant& mhz);
     double configLnbMhz() const;
+    QVariant txConverterMhz() const;
+    // A change lowers the maximum power to kConverterPowerMaxDbm: what follows the
+    // Pluto is a different chain now, and the old setting says nothing about it.
+    void setTxConverterMhz(const QVariant& mhz);
+    static constexpr double kConverterPowerMaxDbm = -20.0;
     bool rxOffsetOn() const;
     int rxOffsetHz() const;
     bool txOffsetOn() const;

@@ -204,6 +204,8 @@ std::string PlutoRig::txLoCheck(double hz) {
     }
     double lo = 0.0;
     std::string side = "fest";
+    // The LO plans of QO-100 are in uplink frequencies, the LO is the one of the Pluto.
+    const double converter = config_.txConverterLoHz();
     if (const std::optional<bands::DirectBand> band = bands::directBand(hz)) {
         // Direct band: the LO stays as long as the frequency is well
         // reachable from it, otherwise next to the frequency. A manually set
@@ -219,7 +221,7 @@ std::string PlutoRig::txLoCheck(double hz) {
         lo = config_.number("tx_lo_hz");
     } else if (config_.text("tx_lo_placement") == "auto" &&
                qo100::keepTxLo(config_.number("tx_sample_rate_hz"), config_.number("tx_lo_guard_hz"), 0.8,
-                               txchain_->loHz(), qo100::downlinkToUplink(hz))) {
+                               txchain_->loHz() + converter, qo100::downlinkToUplink(hz))) {
         // Hysteresis: the running LO is still sufficient, so no restart of the TX stream.
         return {};
     } else {
@@ -227,7 +229,7 @@ std::string PlutoRig::txLoCheck(double hz) {
             const qo100::LoPlan plan = qo100::planTxLo(config_.number("tx_sample_rate_hz"),
                                                        config_.number("tx_lo_guard_hz"), 0.8,
                                                        config_.text("tx_lo_placement"), qo100::downlinkToUplink(hz));
-            lo = plan.loHz;
+            lo = plan.loHz - converter;
             side = plan.side;
         } catch (const std::invalid_argument&) {
             return {};

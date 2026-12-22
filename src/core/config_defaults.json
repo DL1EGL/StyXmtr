@@ -55,6 +55,7 @@
  "tx_drive_dbfs": -6.0,
  "tx_fir_gain_db": 0,
  "tx_lo_hz": 0.0,
+ "tx_converter_lo_hz": 0.0,
  "tx_lo_guard_hz": 25000.0,
  "tx_lo_placement": "auto",
  "tx_power_dbm": -20.0,

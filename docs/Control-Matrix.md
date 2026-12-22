@@ -29,6 +29,7 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 |---|---|---|---|---|---|---|---|
 | ConnectionPanel, Settings "TRX control" | "Simulated transponder" / "Pluto on this PC" / "PlutoTRX service on the network", "Connect" / "Disconnect"; status bar "Connect" / "Disconnect" (M `connectToggle`) | `connectLocal` / `connectTo`, connected `close` | URI, address, token (`local/uri`, `remote/*`) | device or backend (Iio, Synth, Remote) | RX/TX | ConnectionPanel.qml:33-110; R:1101, 1117 | opens anew |
 | ComboBox `sampleRateChoice`, Settings | "Sample rate" | `Radio::setSampleRateHz` → `applySampleRate` | `rx_/tx_sample_rate_hz` (0.768/1.344/2.304/3.072 MS/s), INI `rig/sample_rate_hz` | AD9361 rate and FIR (`fir.cpp:162-176`), decimator, TX interpolator, QO-100 LO position | RX/TX/QO-100 | SD:578-596; R:1172-1178, 1232-1245 | reconnect |
+| TextField `txConverterField`, Settings | "QO-100 TX converter" (up-converter, MHz) | `setTxConverterMhz` → `applyStation` | `tx_converter_lo_hz` (2 m: 2254.49-2256.005, 70 cm: 1960.49-1970.005 MHz), `station/tx_converter_mhz`; a change lowers `tx/power_max_dbm` to −20 | TX LO at the Pluto (uplink minus converter) | TX/QO-100 | SD, RS, PT:`txLoCheck` | reconnect |
 | TextField `lnbField`, Settings | "QO-100 RX converter" (LNB, MHz) | `setLnbMhz` → `applyStation` | `lnb_lo_hz` (9000-11000 MHz), `station/lnb_mhz` | RX LO plan and IF calculation | QO-100 RX | SD:438-452; RS:118-138, 191-193; PB:252-258 | reconnect |
 | CheckBox + TextField, Settings | "RX offset" | `setRxOffsetOn` / `setOffset` → `applyStation` | `rx_offset_hz` (±100 000) | acts like a higher LNB oscillator → RX LO plan | QO-100 RX | SD:478-500; RS:169-188, 194; PB:253, 257 | reconnect, only when the effective value changes |
 | CheckBox `beaconCorrection`, Settings | "Beacon correction" | `setBeaconCorrection` → `set_beacon_correction` (not connected: `applyStation`) | `beacon_correction` (on by default) | off: no beacon offset in chain, waterfall and fine tracking (PLL, RADE); measuring, S9 reference and MM beacon keep running | QO-100 RX | SettingsDialog.qml; RS: `setBeaconCorrection`; `pluto_rig_beacon.cpp` | immediate (since 05.12.2026) |
@@ -210,7 +211,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 
 ### Controls without effect or not connected
 
-1. **Nine converter fields** on the TRX control tab (2 m to 13 cm, QO-100 TX) are `enabled: false` and have no handler (SD:419-437, tooltip SD:426 "coming later").
+1. **Eight converter fields** on the TRX control tab (2 m to 13 cm) are `enabled: false` and have no handler (SD:419-437, tooltip SD:426 "coming later").
 2. **"Speed" in the Waterfall panel** only changes the row rate of the UI. The rig stays on "mid" (R:2036-2049, 2070). So rigctld `L SPEED` and MIDI `level:SPEED` only affect the display as well.
 3. The marker is always shown while the FreeDV area exists (the check box `radeCalling` was removed on 14 Dec 2026). Since 3 December `setMode` always jumps to the calling frequency (R:1908-1913).
 4. **The Band, Mode and Audio tabs in RigControls** (RC:190-227, 457-482, 631-654) can no longer be reached, because `showTabs: false` (M:470, 1277) and no button opens them (comment M:348-349). Their elements (for example volume RC:197, squelch RC:205, `rigAfMute`) are dead code in the main window.

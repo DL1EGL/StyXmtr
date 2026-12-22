@@ -887,7 +887,7 @@ The large display shows the receive frequency. In front of it you see which VFO 
 digit you tune exactly that position. A click on a digit makes its position
 the tuning step for the mouse wheel on the waterfall, and it is then
 underlined. The display counts in kHz and writes the unit after the digits. The three places after the decimal point are the hertz, and a space separates the groups of three before it: `10 489 750.000 kHz`. Below it you see in MHz which frequency you transmit on, and on QO-100
-also the uplink. The footer shows the frequency in MHz as well, with six decimals.
+also the uplink. If a TX converter is entered, the frequency the Pluto itself transmits on follows. The footer shows the frequency in MHz as well, with six decimals.
 
 A click in the upper half of a digit tunes up by that position, a click in
 the lower half tunes down. The position becomes the tuning step as well.
@@ -2088,6 +2088,19 @@ where the LNB oscillator goes, as printed on the LNB, usually 9750, on some
 10000 or 10600. If empty, the value from the configuration applies. If the Pluto
 is connected, StyXmtr reconnects briefly after a change, never in the middle of
 a transmission.
+
+If you transmit on QO-100 through an up-converter, enter its oscillator as the TX
+converter. With an input on 70 cm this is usually 1968 MHz, on 2 m 2256 MHz. The
+Pluto then transmits on 432 or 144 MHz, and the converter moves the signal to
+2400 MHz. You still tune and read the downlink, and the band limits and the beacon
+guard apply as before. If the field stays empty, the Pluto itself transmits on
+2400 MHz. StyXmtr rejects values that do not lead to 2 m or 70 cm.
+
+With every change of the TX converter, StyXmtr lowers the maximum power to −20 dBm if
+it was higher. Check how much power the input of the converter needs and tolerates,
+and only then raise it. If the converter is keyed by +12 V on the IF line, this
+voltage must not reach the Pluto. The beacon correction only evens out reception. If
+the oscillator of the converter is off, correct that with the TX offset or with QTOC.
 
 **Callsign** is your own callsign, 3 to 10 characters of letters, digits, / and
 -. QTOC sends it in the measuring signal (section 7.1). If the field stays

@@ -95,7 +95,9 @@ public:
     const SsbModulator& modulator() const { return *modulator_; }
     const Interpolator& interpolator() const { return *interpolator_; }
     const Alc* alc() const { return alc_.get(); }
-    static double rfHz(double downlinkHz);
+    // The frequency at the Pluto's output: on QO-100 the uplink, minus the
+    // oscillator of an up-converter; on a direct band the displayed one.
+    double rfHz(double downlinkHz) const;
 
 private:
     CVec ssb(const FVec& audio, bool bypassSpeech);

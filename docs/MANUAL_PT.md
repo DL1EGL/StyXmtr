@@ -886,7 +886,7 @@ A indicação grande mostra a frequência de receção. À frente aparece qual V
 algarismo sintoniza exatamente essa posição. Um clique num algarismo faz da
 sua posição o passo de sintonia para a roda do rato na cascata, e ele fica
 sublinhado. A indicação conta em kHz e escreve a unidade a seguir aos algarismos. Os três algarismos depois da vírgula são os hertz, e um espaço separa os grupos de três à frente: `10 489 750,000 kHz`. Por baixo vê em MHz em que frequência emite e, no QO-100, também o
-uplink. O rodapé da janela também mostra a frequência em MHz, com seis casas decimais.
+uplink. Se houver um conversor TX introduzido, segue-se também a frequência em que o próprio Pluto emite. O rodapé da janela também mostra a frequência em MHz, com seis casas decimais.
 
 Um clique na metade superior de um algarismo sobe a frequência nessa
 posição, um clique na metade inferior desce-a. A posição passa também a ser
@@ -2103,6 +2103,19 @@ QO-100 é aqui que vai o oscilador do LNB, tal como está escrito no LNB,
 normalmente 9750, em alguns 10000 ou 10600. Se estiver vazio, vale o valor da
 configuração. Se o Pluto estiver ligado, o StyXmtr volta a ligar-se brevemente
 após uma alteração, nunca a meio de uma emissão.
+
+Se emitir no QO-100 através de um conversor elevador, introduza o oscilador dele como
+conversor TX. Com entrada em 70 cm é normalmente 1968 MHz, em 2 m 2256 MHz. O Pluto
+emite então em 432 ou 144 MHz, e o conversor passa o sinal para 2400 MHz. Continua a
+sintonizar e a ler o downlink, e os limites de banda e a proteção do farol não mudam.
+Se o campo ficar vazio, o próprio Pluto emite em 2400 MHz. O StyXmtr rejeita valores
+que não levem a 2 m ou 70 cm.
+
+A cada alteração do conversor TX, o StyXmtr baixa a potência máxima para −20 dBm se
+estava mais alta. Verifique quanta potência a entrada do conversor precisa e suporta, e
+só depois a aumente. Se o conversor passar a emissão com +12 V na linha de FI, essa
+tensão não pode chegar ao Pluto. A correção pelo farol só compensa a receção. Se o
+oscilador do conversor estiver desviado, corrija-o com o offset TX ou com o QTOC.
 
 **Indicativo** é o seu próprio indicativo, de 3 a 10 caracteres entre letras,
 algarismos, / e -. O QTOC envia-o no sinal de medida (secção 7.1). Se o campo

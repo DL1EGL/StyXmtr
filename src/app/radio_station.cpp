@@ -28,6 +28,7 @@
 #include <string>
 #include <utility>
 
+#include "core/bands.h"
 #include "core/config.h"
 #include "core/numtext.h"
 #include "core/xo_clock.h"
@@ -50,6 +51,7 @@ namespace {
 const std::string kLog = "plutotrx.app";
 const QString kLastConnection = QStringLiteral("connection/last");
 const QString kLnbMhz = QStringLiteral("station/lnb_mhz");
+const QString kTxConverterMhz = QStringLiteral("station/tx_converter_mhz");
 const QString kCalGain = QStringLiteral("calibration/gain_db");
 const QString kCalNoise = QStringLiteral("calibration/noise_dbfs_per_hz");
 const QString kCalRate = QStringLiteral("calibration/rate_hz");
@@ -155,6 +157,41 @@ double Radio::configLnbMhz() const {
     } catch (const std::exception&) {
         return 9750.0;
     }
+}
+
+QVariant Radio::txConverterMhz() const {
+    bool ok = false;
+    const double mhz = QSettings().value(kTxConverterMhz).toDouble(&ok);
+    return ok && std::isfinite(mhz) && mhz > 0.0 ? QVariant(mhz) : QVariant();
+}
+
+void Radio::setTxConverterMhz(const QVariant& mhz) {
+    const QVariant before = txConverterMhz();
+    bool ok = false;
+    const double value = mhz.toDouble(&ok);
+    if (!mhz.isValid() || !ok || !std::isfinite(value) || mhz.toString().trimmed().isEmpty()) {
+        QSettings().remove(kTxConverterMhz);
+    } else if (const auto veto = bands::txConverterVeto(value * 1e6); veto || value <= 0.0) {
+        setError(QString::fromStdString(veto.value_or("Der TX-Konverter muss größer als 0 MHz sein")) +
+                 QLatin1Char('.'));
+        Q_EMIT stationChanged(); // the field shows the remembered value again
+        return;
+    } else {
+        QSettings().setValue(kTxConverterMhz, value);
+    }
+    if (txConverterMhz() == before) {
+        Q_EMIT stationChanged();
+        return;
+    }
+    const QVariant power = powerMaxDbm();
+    if (!power.isValid() || power.toDouble() > kConverterPowerMaxDbm) {
+        QSettings().setValue(QStringLiteral("tx/power_max_dbm"), kConverterPowerMaxDbm);
+        Q_EMIT powerMaxDbmChanged();
+    }
+    Q_EMIT stationChanged();
+    log::info(kLog, "TX-Konverter " +
+                        (txConverterMhz().isValid() ? txConverterMhz().toString().toStdString() + " MHz" : "aus"));
+    reconnectForSettings();
 }
 
 // -- Offset compensation --------------------------------------------------------
@@ -380,6 +417,9 @@ void Radio::setMode2r2t(bool on) {
 void Radio::applyStation(Value& config) const {
     if (const QVariant lnb = lnbMhz(); lnb.isValid()) {
         config.set("lnb_lo_hz", Value::number(lnb.toDouble() * 1e6));
+    }
+    if (const QVariant converter = txConverterMhz(); converter.isValid()) {
+        config.set("tx_converter_lo_hz", Value::number(converter.toDouble() * 1e6));
     }
     config.set("rx_offset_hz", Value::number(rxOffsetOn() ? rxOffsetHz() : 0));
     config.set("tx_offset_hz", Value::number(txOffsetOn() ? txOffsetHz() : 0));

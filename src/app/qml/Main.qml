@@ -2879,11 +2879,16 @@ ApplicationWindow {
                             color: window.dim
                             font.pixelSize: 12
                             // On a direct band the transmit frequency is the displayed one.
-                            readonly property bool direct: !!(window.radio.band || {}).direct
+                            // Of the transmit frequency, not of the receive band: in split they differ.
+                            readonly property bool direct: window.radio.txFrequencyHz < 1e10
+                            // With an up-converter also what the Pluto itself transmits on.
+                            readonly property real converterMhz: Number(window.radio.txConverterMhz || 0)
                             // In MHz with all six decimals (requested by the author, 21 Dec 2026).
                             text: window.radio.txFrequencyHz > 0
                                   ? "Downlink " + Theme.freq(window.radio.txFrequencyHz / 1e6, 6) + " MHz"
                                     + (direct ? "" : ", Uplink " + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6, 6) + " MHz")
+                                    + (direct || converterMhz === 0 ? "" : ", Pluto "
+                                       + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6 - converterMhz, 6) + " MHz")
                                     + (window.radio.transmit.allowed ? "" : "  ·  " + qsTr("Senden gesperrt"))
                                   : " "
                         }
