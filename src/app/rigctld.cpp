@@ -496,6 +496,10 @@ const std::vector<Control>& controls() {
         func("MIC_MUTE", "mic/muted");
         func("EQ", "eq/on");
         func("KEYER_REPEAT", "keyer/repeat");
+        // The buttons Roger beep and CW ID (Audio): only one of them at a time.
+        func("ROGER", "peep/quindar");
+        func("CW_ID", "peep/cw_id");
+        func("QTOC_DECODE", "tune/qtoc_decode"); // the check box beside QTOC
         // The beacon fixed by hand (1) or searched automatically (0), read-only;
         // G BEACON_AUTO switches back to automatic.
         func("BEACON_PINNED", "beacon/pinned");

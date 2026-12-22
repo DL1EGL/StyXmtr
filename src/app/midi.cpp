@@ -57,6 +57,10 @@ const char* const kTexts[] = {
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Hochpass"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Mute-Tiefe"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Roger-Peep"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Roger-Peep-Art"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "CW-ID"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "QTOC-Decode"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Memory-Receiver"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Roger-Peep-Pegel"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "CW-ID-Pegel"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Tune-Signal"),
@@ -103,8 +107,8 @@ const char* const kTexts[] = {
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "EQ flach"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Speicher auf"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Speicher ab"),
-    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "TX-Offset abgleichen"),
-    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "TX-Offset übernehmen"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "QTOC senden"),
+    QT_TRANSLATE_NOOP("styxmtr::app::Midi", "QTOC Apply"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Lautstärke +5 %"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "Lautstärke −5 %"),
     QT_TRANSLATE_NOOP("styxmtr::app::Midi", "AF-Set 1"),
@@ -205,6 +209,12 @@ QString Midi::labelOf(const midi::Function& function) {
     }
     if (id.startsWith(QLatin1String("store:"))) {
         return QCoreApplication::translate("styxmtr::app::Midi", "Speicher %1 ablegen").arg(arg);
+    }
+    if (id.startsWith(QLatin1String("mr:"))) {
+        return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 an/aus (lang: Ton halten)").arg(arg);
+    }
+    if (id.startsWith(QLatin1String("mr_"))) {
+        return QString::fromStdString(function.label); // "VFO > MR1", the same in every language
     }
     if (id.startsWith(QLatin1String("level:EQ_")) && arg.mid(3).toInt() > 0) {
         return QCoreApplication::translate("styxmtr::app::Midi", "EQ Band %1").arg(arg.mid(3));

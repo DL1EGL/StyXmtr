@@ -167,11 +167,7 @@ ColumnLayout {
             // the main receiver (requested by the author, 16 Dec 2026). The
             // pointer still rests here; it plays the receiver again only after
             // leaving and coming back.
-            onClicked: {
-                column.recall(win.receiver)
-                column.held = -1
-                column.hovered = -1
-            }
+            onClicked: column.recallToVfo(win.index)
             ToolTip.visible: hovered
             ToolTip.delay: 600
             ToolTip.text: qsTr("Empfänger auf den VFO übernehmen")

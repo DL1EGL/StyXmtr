@@ -412,6 +412,11 @@ public:
     QVariantMap registration() const { return registration_; }
     QVariantMap sMeter() const { return sMeter_; }
     QVariantMap panelsShown() const { return panelsShown_; }
+    // The memory receivers the window shows, MR1 first: {hz, mode, on, held},
+    // an empty map for an empty one. The window keeps them and reports here, so
+    // that MIDI and the console can show them.
+    QVariantList memoryReceivers() const { return memoryReceivers_; }
+    Q_INVOKABLE void setMemoryReceivers(const QVariantList& receivers) { memoryReceivers_ = receivers; }
     QVariantMap beaconText() const { return beaconText_; }
     QVariantMap multimedia() const { return multimedia_; }
     // Stored files of the multimedia beacon, newest first (at most 200):
@@ -626,6 +631,9 @@ Q_SIGNALS:
     void memoriesStored();
     // A button on MIDI or the console wants to expand or collapse a display.
     void panelToggleRequested(const QString& key);
+    // A button on MIDI or the console for memory receiver index (0 = MR1):
+    // "toggle", "hold" (audio), "store" (VFO > MR) or "recall" (MR > VFO).
+    void memoryReceiverRequested(int index, const QString& action);
     void mutedChanged();
     void devicesChanged();
     void deviceNoticeChanged();
@@ -658,6 +666,7 @@ private:
     // Before audio_ and transmit_: both pass audio to it, it lives longer than they do.
     std::unique_ptr<Recorder> recorder_;
     QVariantMap panelsShown_;
+    QVariantList memoryReceivers_;
     std::unique_ptr<IqRecorder> iqRecorder_;
     std::unique_ptr<Transcriber> transcriber_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();

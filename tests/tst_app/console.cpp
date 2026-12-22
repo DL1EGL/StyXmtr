@@ -258,6 +258,42 @@ void TstApp::consoleShowsPagesAndFaces() {
         QVERIFY(QString::fromStdString(vk.value).startsWith(QStringLiteral("4")));
         QVERIFY(QString::fromStdString(vk.value).endsWith(QStringLiteral(" s")));
         QVERIFY(faceOf(engine, rig, &four).value.empty());
+        // Memory receiver: name, frequency, orange while it is on; the top line says
+        // that its audio is held.
+        {
+            const Binding mr{"mr:2", {Kind::Console, 1, kKey1}, Mode::Button};
+            const Binding store{"mr_store:2", {Kind::Console, 1, kKey1}, Mode::Button};
+            const Binding recall{"mr_recall:2", {Kind::Console, 1, kKey1}, Mode::Button};
+            QVERIFY(faceOf(engine, rig, &mr).value.empty());
+            QVERIFY(faceOf(engine, rig, &mr).tone == Tone::Off);
+            QVariantMap receiver{{QStringLiteral("hz"), 145500000.0}, {QStringLiteral("on"), true}};
+            rig.values["mr/2"] = receiver;
+            const Face on = faceOf(engine, rig, &mr);
+            QCOMPARE(QString::fromStdString(on.title), QStringLiteral("Memory RX"));
+            QCOMPARE(QString::fromStdString(on.label), QStringLiteral("MR2"));
+            QCOMPARE(QString::fromStdString(on.value), QStringLiteral("145.500"));
+            QVERIFY(on.tone == Tone::On);
+            receiver.insert(QStringLiteral("held"), true);
+            rig.values["mr/2"] = receiver;
+            const Face held = faceOf(engine, rig, &mr);
+            QCOMPARE(QString::fromStdString(held.title), QStringLiteral("Audio held"));
+            QCOMPARE(QString::fromStdString(faceOf(engine, rig, &store).label), QStringLiteral("VFO > MR2"));
+            QCOMPARE(QString::fromStdString(faceOf(engine, rig, &recall).value), QStringLiteral("145.500"));
+            if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+                const Binding decode{"switch:QTOC_DECODE", {Kind::Console, 1, kKey1}, Mode::Button};
+                for (const auto& [name, shot] :
+                     {std::pair{"console_mr.jpg", on}, std::pair{"console_mr_held.jpg", held},
+                      std::pair{"console_mr_store.jpg", faceOf(engine, rig, &store)},
+                      std::pair{"console_mr_recall.jpg", faceOf(engine, rig, &recall)},
+                      std::pair{"console_qtoc_decode.jpg", faceOf(engine, rig, &decode)}}) {
+                    const std::vector<std::uint8_t> jpg = app::Console::render(shot);
+                    QFile out(shots + QStringLiteral("/") + QString::fromLatin1(name));
+                    if (out.open(QIODevice::WriteOnly)) {
+                        out.write(reinterpret_cast<const char*>(jpg.data()), qint64(jpg.size()));
+                    }
+                }
+            }
+        }
         // Date, UTC and local time: English, without device.
         {
             const Binding date{"op:CLOCK_DATE", {Kind::Console, 1, kKey1}, Mode::Button};

@@ -872,6 +872,21 @@ void TstApp::rigctldControlsReachTheRadio() {
     QVERIFY(ask(socket, "G TX_CAL_APPLY").startsWith("RPRT -"));
     QVERIFY(!txValue("tx_tune").toBool());
 
+    // Roger beep and CW ID exclude each other; without a callsign no CW ID. QTOC-Decode
+    // is the check box beside QTOC.
+    QCOMPARE(ask(socket, "U ROGER 1"), QByteArray("RPRT 0\n"));
+    QCOMPARE(txValue("roger_peep").toString(), QStringLiteral("quindar"));
+    QCOMPARE(ask(socket, "u ROGER"), QByteArray("1\n"));
+    QCOMPARE(ask(socket, "u CW_ID"), QByteArray("0\n"));
+    QVERIFY(ask(socket, "U CW_ID 1").startsWith("RPRT -"));
+    QCOMPARE(txValue("roger_peep").toString(), QStringLiteral("quindar"));
+    QCOMPARE(ask(socket, "U ROGER 0"), QByteArray("RPRT 0\n"));
+    QCOMPARE(txValue("roger_peep").toString(), QStringLiteral("off"));
+    const bool decodeWas = radio.qtocDecode();
+    QCOMPARE(ask(socket, decodeWas ? "U QTOC_DECODE 0" : "U QTOC_DECODE 1"), QByteArray("RPRT 0\n"));
+    QCOMPARE(radio.qtocDecode(), !decodeWas);
+    radio.setQtocDecode(decodeWas);
+
     // The list names the rig's band buttons.
     socket.write("\\dump_controls\n");
     QByteArray dump;

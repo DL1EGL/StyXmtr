@@ -1903,6 +1903,42 @@ void TstApp::mainWindowMemoryRxListens() {
         QTRY_COMPARE(column->property("extraViews").toInt(), 0);
         QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     }
+    // The same from a MIDI button: a long press lets go and holds again, a short one
+    // switches off and on, holding one that is off switches it on.
+    {
+        app::Midi* midi = radio.midi();
+        const auto bindingsWas = midi->engine().bindings();
+        const app::midi::Element key{app::midi::Kind::Note, 1, 90};
+        const auto press = [&](const char* function, int ms) {
+            midi->engine().bind({function, key, app::midi::Mode::Button});
+            midi->inject(0x90, 90, 127);
+            QTest::qWait(ms);
+            midi->inject(0x80, 90, 0);
+        };
+        press("mr:1", 700);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+        press("mr:1", 700);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
+        QVERIFY(radio.memoryReceivers().value(0).toMap().value(QStringLiteral("held")).toBool());
+        press("mr:1", 20);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
+        QVERIFY(!radio.memoryReceivers().value(0).toMap().value(QStringLiteral("on")).toBool());
+        press("mr:1", 700);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 5000);
+        // VFO > MR3 and MR3 > VFO; an empty receiver has nothing to switch.
+        press("mr:3", 20);
+        QVERIFY(radio.memoryReceivers().value(2).toMap().isEmpty());
+        const double hz = radio.frequencyHz();
+        press("mr_store:3", 20);
+        QTRY_COMPARE(radio.memoryReceivers().value(2).toMap().value(QStringLiteral("hz")).toDouble(), hz);
+        radio.setFrequency(hz + 3000.0);
+        QTRY_COMPARE(radio.frequencyHz(), hz + 3000.0);
+        press("mr_recall:3", 20);
+        QTRY_COMPARE(radio.frequencyHz(), hz);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000); // the speaker is back at the main receiver
+        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 2)));
+        midi->engine().setBindings(bindingsWas);
+    }
     // Switched off: back to the main receiver.
     QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);

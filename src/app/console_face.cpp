@@ -31,7 +31,7 @@ const std::map<std::string, std::string> kOps = {
     {"MEM_UP", "Memory up"},
     {"MEM_DOWN", "Memory down"},
     {"TX_CAL", "QTOC"},
-    {"TX_CAL_APPLY", "Apply offset"},
+    {"TX_CAL_APPLY", "QTOC apply"},
     {"AF_UP", "AF UP"},
     {"AF_DOWN", "AF DOWN"},
     {"AF_SET1", "AF-Set 1"},
@@ -103,6 +103,9 @@ const std::map<std::string, std::string> kSwitches = {
     {"VOX", "VOX"},
     {"EQ", "EQ"},
     {"KEYER_REPEAT", "Keyer repeat"},
+    {"ROGER", "Roger beep"},
+    {"CW_ID", "CW ID"},
+    {"QTOC_DECODE", "QTOC decode"},
 };
 
 const std::map<std::string, std::string> kChoices = {
@@ -233,6 +236,15 @@ std::string keyLabel(const std::string& id) {
     if (kind == "store") {
         return "Store M" + arg;
     }
+    if (kind == "mr") {
+        return "MR" + arg;
+    }
+    if (kind == "mr_store") {
+        return "VFO > MR" + arg;
+    }
+    if (kind == "mr_recall") {
+        return "MR" + arg + " > VFO";
+    }
     if (kind == "offset") {
         return arg + " offset";
     }
@@ -275,6 +287,9 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
         face.title = kind == "memory" ? "Memory" : "Voice Keyer";
         face.label = "M" + arg; // also in gray without a device
     }
+    if (kind == "mr") {
+        face.title = "Memory RX";
+    }
     if (!rig.reading().connected) {
         face.tone = Tone::Offline;
         return face;
@@ -284,7 +299,7 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
     const bool on = lit.value_or(false);
 
     // Whatever transmits while lit lights up red (as in the plugin).
-    const bool sends = id == "ptt_hold" || id == "ptt_toggle" || id == "switch:TX_TUNE" ||
+    const bool sends = id == "ptt_hold" || id == "ptt_toggle" || id == "switch:TX_TUNE" || id == "op:TX_CAL" ||
                        id.rfind("op:TUNE_", 0) == 0 || id == "op:REC_PLAY" || (kind == "voice" && arg != "stop");
     if (id == "ptt_hold" || id == "ptt_toggle") {
         if (on) {
@@ -337,6 +352,17 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
         const long long hz = memoryHz(rig.control("memory/slots").toString().toStdString(), std::stoi(arg));
         if (hz > 0) {
             face.value = memoryMHz(hz, decimalPoint());
+        }
+    } else if (kind == "mr" || kind == "mr_recall") {
+        // The frequency the receiver holds; none if it is empty. While its audio is
+        // held, the small line at the top says so.
+        const QVariantMap receiver = rig.control("mr/" + arg).toMap();
+        const double hz = receiver.value(QStringLiteral("hz")).toDouble();
+        if (hz > 0.0) {
+            face.value = memoryMHz(std::llround(hz), decimalPoint());
+        }
+        if (kind == "mr" && receiver.value(QStringLiteral("held")).toBool()) {
+            face.title = "Audio held";
         }
     } else if (kind == "voice") {
         // "Voice Keyer" small, "M1" large, below it small the length of the recording.

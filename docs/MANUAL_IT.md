@@ -1657,6 +1657,12 @@ successiva. Alcune si comportano come sul dialpad della console Logitech:
 * **Voice keyer da M1 a M8**: una pressione breve riproduce la memoria. Se
   tieni premuto mezzo secondo, parte la registrazione. La pressione
   successiva sullo stesso tasto la termina.
+* **MR1 a MR8**: una pressione breve accende o spegne il ricevitore Memory. Se
+  tieni premuto mezzo secondo, il suo audio resta nell'altoparlante; tieni premuto
+  di nuovo per rilasciarlo. Un ricevitore spento si accende. *VFO > MR1* e
+  *MR1 > VFO* funzionano come i pulsanti della finestra (sezione 6.4).
+* **Roger beep**, **CW ID** e **QTOC-Decode** si accendono e si spengono.
+  *Trasmetti QTOC* avvia la misura o la interrompe, *QTOC Apply* applica il valore.
 * **PTT (tenere premuto)** trasmette solo finché il tasto è giù, al massimo per quanto permette il timer PTT di fila (di fabbrica 5 minuti, sezione
   10). Se qualcuno stacca il cavo, StyXmtr rilascia subito il PTT. Con
   `--no-tx` StyXmtr non trasmette nemmeno via MIDI.
@@ -1764,6 +1770,9 @@ I tasti si comportano come con il plugin (paragrafo 9.5.2):
   registra.
 * **RIT e XIT**: una pressione breve commuta, tenere premuto porta lo
   scostamento a 0.
+* **MR1 a MR8**: una pressione breve commuta il ricevitore Memory, tenere premuto
+  ne mantiene l'audio. Il tasto mostra la frequenza e in alto «Audio held» finché
+  l'audio è mantenuto.
 * **PTT (tenuto)** trasmette finché il tasto è giù. **PTT (a ritenuta)**
   trasmette alla prima pressione e riceve alla seconda. Entrambi tornano in ricezione al più tardi con il timer PTT (sezione 10).
 * Gli interruttori si accendono in arancione finché sono attivi, trasmissione

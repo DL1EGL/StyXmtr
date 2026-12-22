@@ -477,7 +477,7 @@ void TstApp::midiDrivesTheRadio() {
     for (const app::midi::Function& f : app::midi::functions()) {
         const bool composite = f.id.rfind("step:", 0) == 0 || f.id.rfind("mode:", 0) == 0 ||
                                f.id.rfind("memory:", 0) == 0 || f.id.rfind("store:", 0) == 0 ||
-                               (f.id.rfind("voice:", 0) == 0 && f.id != "voice:stop") ||
+                               f.id.rfind("mr", 0) == 0 || (f.id.rfind("voice:", 0) == 0 && f.id != "voice:stop") ||
                                (f.id.rfind("level:EQ_", 0) == 0 && f.id != "level:EQ_LOWCUT");
         QVERIFY2(composite || app::Midi::translatable(QString::fromStdString(f.label)), f.label.c_str());
         QVERIFY2(app::Midi::translatable(QString::fromStdString(f.group)), f.group.c_str());
@@ -667,6 +667,22 @@ void TstApp::midiHoldsAndTunes() {
     engine.feed(*parse({0x80, 31, 0}), t + milliseconds(5700));
     QCOMPARE(rig.acted.size(), std::size_t(1)); // holding and releasing do nothing any more
     rig.values.erase("keyer/recording");
+
+    // Memory receiver MR2: short = on/off on release, long = hold its audio.
+    engine.bind({"mr:2", {Kind::Note, 1, 32}, Mode::Button});
+    engine.bind({"mr_store:2", {Kind::Note, 1, 33}, Mode::Button});
+    engine.bind({"mr_recall:2", {Kind::Note, 1, 34}, Mode::Button});
+    t += milliseconds(9000);
+    rig.acted.clear();
+    engine.feed(*parse({0x90, 32, 127}), t);
+    QVERIFY(rig.acted.empty());
+    engine.feed(*parse({0x80, 32, 0}), t + milliseconds(200));
+    engine.feed(*parse({0x90, 32, 127}), t + milliseconds(1000));
+    engine.tick(t + milliseconds(1550));
+    engine.feed(*parse({0x80, 32, 0}), t + milliseconds(1700));
+    engine.feed(*parse({0x90, 33, 127}), t + milliseconds(1800));
+    engine.feed(*parse({0x90, 34, 127}), t + milliseconds(1900));
+    QCOMPARE(rig.acted, (std::vector<std::string>{"mr_toggle 2", "mr_hold 2", "mr_store 2", "mr_recall 2"}));
 
     // PTT: only while held.
     engine.bind({"ptt_hold", {Kind::Note, 1, 70}, Mode::Button});

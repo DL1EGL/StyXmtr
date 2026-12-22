@@ -170,6 +170,48 @@ ColumnLayout {
                 radio.setRx(key, entry[key])
         }
     }
+    // MR > VFO by button: the VFO now is where the receiver was, so the speaker goes
+    // back to the main receiver.
+    function recallToVfo(index) {
+        if (!receivers[index])
+            return
+        recall(receivers[index])
+        held = -1
+        hovered = -1
+    }
+    // MIDI and the console: what the shown receivers hold, and their buttons.
+    readonly property var reported: receivers.slice(0, shownCount).map(
+        (r, i) => r ? { hz: r.hz, mode: r.mode || "", on: !!r.on, held: held === i } : {})
+    onReportedChanged: radio.setMemoryReceivers(reported)
+    // Long press there: hold the audio of this receiver or let go. One that is off is
+    // switched on; the column unfolds, because without its view nothing is held.
+    function toggleHold(index) {
+        if (held === index) {
+            held = -1
+            return
+        }
+        if (!receivers[index])
+            return
+        if (!receivers[index].on)
+            switchOn(index, true)
+        if (!viewsWanted) {
+            showWanted()
+            receiversOpen = true
+        }
+        if (viewsWanted)
+            held = index
+    }
+    Connections {
+        target: root.radio
+        function onMemoryReceiverRequested(index, action) {
+            switch (action) {
+            case "toggle": root.switchOn(index, !(root.receivers[index] && root.receivers[index].on)); break
+            case "hold": root.toggleHold(index); break
+            case "store": root.storeVfo(index); break
+            case "recall": root.recallToVfo(index); break
+            }
+        }
+    }
     // Bring the rig in line with the receivers: open what is on, shown and new or
     // changed, close what is off, empty or hidden.
     function sync() {

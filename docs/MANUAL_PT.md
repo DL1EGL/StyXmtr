@@ -1630,6 +1630,12 @@ Algumas comportam-se como no dialpad da consola Logitech:
   segundo, o StyXmtr guarda lá frequência e modo.
 * **Voice keyer M1 a M8**: um toque curto reproduz a memória. Se mantiver
   meio segundo, começa a gravação. O toque seguinte na mesma tecla termina-a.
+* **MR1 a MR8**: um toque curto liga ou desliga o recetor Memory. Se mantiver
+  meio segundo, o seu áudio fica no altifalante; mantenha outra vez para o soltar.
+  Um recetor desligado liga-se. *VFO > MR1* e *MR1 > VFO* funcionam como os botões
+  da janela (secção 6.4).
+* **Roger beep**, **CW ID** e **QTOC-Decode** ligam e desligam. *Transmitir QTOC*
+  inicia a medição ou interrompe-a, *QTOC Apply* assume o valor.
 * **PTT (manter)** só transmite enquanto a tecla estiver em baixo, no máximo o que o temporizador PTT permitir seguido (de fábrica 5 minutos, secção 10).
   Se alguém puxar o cabo, o StyXmtr larga o PTT de imediato. Com `--no-tx` o
   StyXmtr também não transmite por MIDI.
@@ -1735,6 +1741,9 @@ As teclas comportam-se como com o plugin (secção 9.5.2):
   frequência e modo.
 * **Voice keyer M1 a M8**: um toque curto reproduz, manter grava.
 * **RIT e XIT**: um toque curto comuta, manter põe o desvio a 0.
+* **MR1 a MR8**: um toque curto comuta o recetor Memory, manter retém o seu áudio.
+  A tecla mostra a frequência e, em cima, «Audio held» enquanto o áudio está
+  retido.
 * **PTT (manter)** emite enquanto a tecla está em baixo. **PTT (fixo)** emite
   ao primeiro toque e recebe ao segundo. Ambos voltam à receção o mais tardar com o temporizador PTT (secção 10).
 * Os interruptores acendem-se a laranja enquanto estão ligados; emissão e

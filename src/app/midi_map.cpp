@@ -41,7 +41,7 @@ const std::map<std::string, std::string> kLevelLabels = {
     {"PRESENCE", "Präsenz"},
     {"HIGHPASS", "Hochpass"},
     {"RX_MUTE_DEPTH", "Mute-Tiefe"},
-    {"ROGER_PEEP", "Roger-Peep"},
+    {"ROGER_PEEP", "Roger-Peep-Art"},
     {"ROGER_LEVEL", "Roger-Peep-Pegel"},
     {"CW_ID_LEVEL", "CW-ID-Pegel"},
     {"TUNE_SIGNAL", "Tune-Signal"},
@@ -80,6 +80,9 @@ const std::map<std::string, std::string> kSwitchLabels = {
     {"MIC_MUTE", "Mic-Mute"},
     {"EQ", "EQ"},
     {"KEYER_REPEAT", "Voice-Keyer Wiederholen"},
+    {"ROGER", "Roger-Peep"},
+    {"CW_ID", "CW-ID"},
+    {"QTOC_DECODE", "QTOC-Decode"},
 };
 
 const std::map<std::string, std::string> kOpLabels = {
@@ -95,8 +98,8 @@ const std::map<std::string, std::string> kOpLabels = {
     {"EQ_FLAT", "EQ flach"},
     {"MEM_UP", "Speicher auf"},
     {"MEM_DOWN", "Speicher ab"},
-    {"TX_CAL", "TX-Offset abgleichen"},
-    {"TX_CAL_APPLY", "TX-Offset übernehmen"},
+    {"TX_CAL", "QTOC senden"},
+    {"TX_CAL_APPLY", "QTOC Apply"},
     {"AF_UP", "Lautstärke +5 %"},
     {"AF_DOWN", "Lautstärke −5 %"},
     {"AF_SET1", "AF-Set 1"},
@@ -138,7 +141,7 @@ std::string groupOf(const std::string& key) {
     if (area == "tx") {
         return "Senden";
     }
-    if (area == "mic" || area == "vox" || area == "eq") {
+    if (area == "mic" || area == "vox" || area == "eq" || area == "peep") {
         return "Audio";
     }
     if (area == "scope") {
@@ -146,6 +149,9 @@ std::string groupOf(const std::string& key) {
     }
     if (area == "keyer") {
         return "Voice-Keyer";
+    }
+    if (area == "tune") {
+        return "Tune";
     }
     return "VFO";
 }
@@ -233,6 +239,13 @@ std::vector<Function> buildFunctions() {
     for (int key = 1; key <= 10; ++key) {
         add("store:" + std::to_string(key), "Speicher " + std::to_string(key) + " ablegen", "Speicher", true, false,
             false);
+    }
+    // The memory receivers have a storage of their own, apart from the memory keys.
+    for (int n = 1; n <= 8; ++n) {
+        const std::string slot = std::to_string(n);
+        add("mr:" + slot, "MR" + slot + " an/aus (lang: Ton halten)", "Memory-Receiver", true, false, false);
+        add("mr_store:" + slot, "VFO > MR" + slot, "Memory-Receiver", true, false, false);
+        add("mr_recall:" + slot, "MR" + slot + " > VFO", "Memory-Receiver", true, false, false);
     }
     return out;
 }
@@ -472,10 +485,11 @@ int dynKeepStepFor(double rate, int below) {
 // Buttons with a long press: memories (short = recall, long = store) and voice
 // keyer M1 to M8 (short = play, long = record). They trigger only on release.
 // Buttons with short and long: memories (recall/store), voice keyer (play/
-// record), RIT and XIT (toggle/offset to 0 like the button in StyXmtr).
+// record), RIT and XIT (toggle/offset to 0 like the button in StyXmtr), memory
+// receivers (on or off/hold the audio).
 bool isLongKey(const std::string& function) {
     return function.rfind("memory:", 0) == 0 || (function.rfind("voice:", 0) == 0 && function != "voice:stop") ||
-           function == "switch:RIT" || function == "switch:XIT";
+           function.rfind("mr:", 0) == 0 || function == "switch:RIT" || function == "switch:XIT";
 }
 
 std::string argOf(const std::string& function) {
@@ -904,10 +918,14 @@ void Engine::button(const Binding& binding, bool pressed, Clock::time_point now)
 
 // Long press: frequency and mode onto this memory key; for the voice keyer the
 // recording into this memory; for RIT/XIT the offset to 0 (the switch stays
-// as it is).
+// as it is); for a memory receiver its audio is held or let go.
 void Engine::storeLong(const Binding& binding) {
     if (binding.function == "switch:RIT" || binding.function == "switch:XIT") {
         rig_.setControl(binding.function == "switch:RIT" ? "vfo/rit_offset" : "vfo/xit_offset", QVariant(0));
+        return;
+    }
+    if (binding.function.rfind("mr:", 0) == 0) {
+        rig_.act("mr_hold", argOf(binding.function));
         return;
     }
     const bool voice = binding.function.rfind("voice:", 0) == 0;
@@ -944,6 +962,10 @@ void Engine::fire(const Binding& binding) {
         }
     } else if (kind == "memory") {
         rig_.act("memory_recall", arg);
+    } else if (kind == "mr") {
+        rig_.act("mr_toggle", arg);
+    } else if (kind == "mr_store" || kind == "mr_recall") {
+        rig_.act(kind, arg);
     } else if (kind == "store") {
         rig_.act("memory_store", arg);
     } else if (kind == "switch") {
@@ -1067,6 +1089,9 @@ std::optional<bool> Engine::lit(const Binding& binding) {
     if (kind == "memory") {
         return rig_.control("memory/active").toInt() == std::stoi(arg);
     }
+    if (kind == "mr") {
+        return rig_.control("mr/" + arg).toMap().value(QStringLiteral("on")).toBool();
+    }
     if (kind == "voice" && arg != "stop") {
         const int slot = std::stoi(arg);
         return rig_.control("keyer/playing").toInt() == slot || rig_.control("keyer/recording").toInt() == slot;
@@ -1077,25 +1102,17 @@ std::optional<bool> Engine::lit(const Binding& binding) {
     if (kind == "step") {
         return vfoStepShown() == std::stoi(arg);
     }
-    static const std::map<std::string, std::string> stateOps = {{"op:REC", "record/recording"},
-                                                                {"op:REC_PLAY", "record/playing"},
-                                                                {"op:IQ_REC", "iq/recording"},
-                                                                {"op:IQ_PLAY", "iq/playing"},
-                                                                {"op:SHOW_BEACON", "panel/beacon"},
-                                                                {"op:SHOW_DETAIL", "panel/detail"},
-                                                                {"op:SHOW_MM", "panel/mmbeacon"},
-                                                                {"op:SHOW_SPLOT", "panel/sMeter"},
-                                                                {"op:SHOW_AUDIO", "panel/audioPanel"},
-                                                                {"op:SHOW_RX", "panel/rxPanel"},
-                                                                {"op:SHOW_FREEDV", "panel/freedvPanel"},
-                                                                {"op:SHOW_MEMORY", "panel/memories"},
-                                                                {"op:SHOW_RECORDING", "panel/recordingPanel"},
-                                                                {"op:SHOW_TX", "panel/txPanel"},
-                                                                {"op:SHOW_TUNE", "panel/tune"},
-                                                                {"op:SHOW_KEYER", "panel/voiceKeyer"},
-                                                                {"op:SHOW_SCOPE", "panel/scopePanel"},
-                                                                {"op:NEXT_DISPLAY", "panel/next1"},
-                                                                {"op:NEXT_SECTION", "panel/next2"}};
+    static const std::map<std::string, std::string> stateOps = {
+        {"op:REC", "record/recording"},        {"op:TX_CAL", "txcal/running"},
+        {"op:REC_PLAY", "record/playing"},     {"op:IQ_REC", "iq/recording"},
+        {"op:IQ_PLAY", "iq/playing"},          {"op:SHOW_BEACON", "panel/beacon"},
+        {"op:SHOW_DETAIL", "panel/detail"},    {"op:SHOW_MM", "panel/mmbeacon"},
+        {"op:SHOW_SPLOT", "panel/sMeter"},     {"op:SHOW_AUDIO", "panel/audioPanel"},
+        {"op:SHOW_RX", "panel/rxPanel"},       {"op:SHOW_FREEDV", "panel/freedvPanel"},
+        {"op:SHOW_MEMORY", "panel/memories"},  {"op:SHOW_RECORDING", "panel/recordingPanel"},
+        {"op:SHOW_TX", "panel/txPanel"},       {"op:SHOW_TUNE", "panel/tune"},
+        {"op:SHOW_KEYER", "panel/voiceKeyer"}, {"op:SHOW_SCOPE", "panel/scopePanel"},
+        {"op:NEXT_DISPLAY", "panel/next1"},    {"op:NEXT_SECTION", "panel/next2"}};
     if (const auto op = stateOps.find(id); op != stateOps.end()) {
         return rig_.control(op->second).toBool();
     }

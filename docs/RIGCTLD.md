@@ -145,6 +145,8 @@ Numbers snap to the step of the slider. A value outside the range answers
 | `MIC_MUTE` | Mic mute |
 | `EQ` | Microphone EQ |
 | `KEYER_REPEAT` | Voice keyer repeat |
+| `ROGER`, `CW_ID` | Roger beep, CW ID; one at a time, refused with VOX, `CW_ID` also without a callsign |
+| `QTOC_DECODE` | QTOC-Decode |
 | `BEACON_PINNED` | Beacon set by hand (1) or searched automatically (0); read only, `G BEACON_AUTO` goes back to automatic |
 | `TX_CAL_RUNNING` | the TX offset calibration is running (1); read only, `G TX_CAL` starts and aborts |
 
@@ -212,6 +214,9 @@ function.
 | `store:1` … `store:10` | store frequency and mode | button |
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
+| `mr:1` … `mr:8` | short press switches the memory receiver on or off, half a second holds its audio or lets go | button |
+| `mr_store:1` … `mr_store:8` | VFO > MR | button |
+| `mr_recall:1` … `mr_recall:8` | MR > VFO | button |
 | `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 15 minutes, factory 5) | button |
 | `ptt_toggle` | first press transmits, second receives (like the PTT button); the same maximum transmit time, with 0 StyXmtr's 900 s watchdog | button |
 

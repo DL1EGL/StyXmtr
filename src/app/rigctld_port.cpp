@@ -143,6 +143,12 @@ public:
         if (area == "panel") {
             return radio_.panelsShown().value(QString::fromStdString(key)); // current1/2 as text
         }
+        if (area == "mr") {
+            return radio_.memoryReceivers().value(QString::fromStdString(key).toInt() - 1); // {hz, mode, on, held}
+        }
+        if (area == "tune" && key == "qtoc_decode") {
+            return radio_.qtocDecode();
+        }
         if (area == "memory" && key == "slots") {
             // The assigned memory buttons as "n:hz:mode", separated by
             // spaces; "0" = none. For the labels on the keypad.
@@ -173,6 +179,10 @@ public:
         }
         if (area == "tx") {
             return tx->settings().value(name);
+        }
+        if (area == "peep") {
+            const QVariant peep = tx->settings().value(QStringLiteral("roger_peep"));
+            return peep.isValid() ? QVariant(peep.toString() == name) : QVariant();
         }
         if (area == "scope") {
             return radio_.scope().value(name);
@@ -286,6 +296,10 @@ public:
             tx->keyerOptions(repeat, pause);
             return Outcome::Ok;
         }
+        if (area == "tune" && key == "qtoc_decode") {
+            radio_.setQtocDecode(value.toBool());
+            return Outcome::Ok;
+        }
         if (area == "radio" && key == "step") {
             radio_.setStepHz(value.toInt());
             return radio_.stepHz() == value.toInt() ? Outcome::Ok : Outcome::Rejected;
@@ -315,6 +329,9 @@ public:
             }
             tx->setTx(name, value);
             return tx->note().isEmpty() ? Outcome::Ok : Outcome::Rejected;
+        }
+        if (area == "peep") {
+            return this->setPeep(name, value.toBool());
         }
         if (area == "scope") {
             if (!radio_.scope().contains(name)) {
@@ -396,6 +413,10 @@ public:
         if (action.rfind("panel_", 0) == 0) {
             Q_EMIT radio_.panelToggleRequested(QString::fromStdString(action.substr(6)));
             return Outcome::Ok;
+        }
+        // Memory receivers like their buttons; the window keeps them.
+        if (action.rfind("mr_", 0) == 0) {
+            return this->memoryReceiver(number - 1, QString::fromStdString(action.substr(3)));
         }
         // AF set like the buttons under AF; works without a device, too.
         if (action == "af_set1" || action == "af_set2") {
@@ -616,6 +637,43 @@ private:
             }
         }
         return result;
+    }
+
+    // Roger beep ("quindar") or CW ID on or off, by the rules of the buttons in
+    // the window: neither with VOX, the CW ID only with a callsign.
+    rigctld::Outcome setPeep(const QString& kind, bool on) {
+        using rigctld::Outcome;
+        Transmit* tx = radio_.transmit();
+        const QVariantMap settings = tx->settings();
+        const QString now = settings.value(QStringLiteral("roger_peep")).toString();
+        if (now.isEmpty()) {
+            return Outcome::Unavailable;
+        }
+        if (on == (now == kind)) {
+            return Outcome::Ok;
+        }
+        const bool callsign = !settings.value(QStringLiteral("cw_id_text")).toString().isEmpty();
+        if (on && (tx->vox() || (kind == QLatin1String("cw_id") && !callsign))) {
+            return Outcome::Rejected;
+        }
+        tx->setTx(QStringLiteral("roger_peep"), on ? kind : QStringLiteral("off"));
+        return tx->note().isEmpty() ? Outcome::Ok : Outcome::Rejected;
+    }
+
+    // A button of memory receiver index (from 0): only one the window shows, an
+    // empty one can only take the VFO.
+    rigctld::Outcome memoryReceiver(int index, const QString& action) {
+        const QVariantList receivers = radio_.memoryReceivers();
+        if (index < 0 || index >= receivers.size()) {
+            return rigctld::Outcome::Unavailable;
+        }
+        const bool store = action == QLatin1String("store");
+        const bool tunes = store || action == QLatin1String("recall");
+        if ((!store && receivers[index].toMap().isEmpty()) || (tunes && !radio_.connected())) {
+            return rigctld::Outcome::Rejected;
+        }
+        Q_EMIT radio_.memoryReceiverRequested(index, action);
+        return rigctld::Outcome::Ok;
     }
 
     // What a memory button stores besides frequency and mode - in the order of

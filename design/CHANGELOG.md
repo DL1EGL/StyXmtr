@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Memory-Receiver, Roger-Peep, CW-ID und QTOC auf MIDI und Konsole
+
+- **Was**: Neue Tastenbilder nach 5.8: MR1 bis MR8 mit Titel „Memory RX“ und Frequenz, orange solange an, Titel „Audio held“ solange der Ton gehalten wird; dazu „VFO > MR1“, „MR1 > VFO“, „Roger beep“, „CW ID“, „QTOC decode“. „Apply offset“ heißt auf der Taste jetzt „QTOC apply“, „QTOC“ ist rot, solange es sendet oder misst. In der Funktionsliste heißen „TX-Offset abgleichen/übernehmen“ jetzt „QTOC senden“ und „QTOC Apply“, die Auswahl Roger-Peep heißt „Roger-Peep-Art“. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: User-Btn-Spalten werden mit dem Fenster auch wieder schmaler
 
 - **Was**: Ohne „Bedienelemente behalten ihre Standardbreite“ haben die Spalten im User-Btn-Bereich dieselbe kleine Vorzugsbreite, keine Mindestbreite und teilen sich die Breite gleichmäßig. Vorher war ihr Anteil zugleich die Mindestbreite und kam aus der aktuellen Breite. Kein Token geändert.
