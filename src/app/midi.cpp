@@ -211,7 +211,10 @@ QString Midi::labelOf(const midi::Function& function) {
         return QCoreApplication::translate("styxmtr::app::Midi", "Speicher %1 ablegen").arg(arg);
     }
     if (id.startsWith(QLatin1String("mr:"))) {
-        return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 an/aus (lang: Ton halten)").arg(arg);
+        return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 an/aus").arg(arg);
+    }
+    if (id.startsWith(QLatin1String("mr_audio:"))) {
+        return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 Ton an/aus").arg(arg);
     }
     if (id.startsWith(QLatin1String("mr_"))) {
         return QString::fromStdString(function.label); // "VFO > MR1", the same in every language

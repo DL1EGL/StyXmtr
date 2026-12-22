@@ -1275,37 +1275,37 @@ Microfono: %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="256" />
+        <location filename="../qml/MemoryRxColumn.qml" line="254" />
         <source>Nicht verbunden</source>
         <translation>Non connesso</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="258" />
+        <location filename="../qml/MemoryRxColumn.qml" line="256" />
         <source>Der Dienst kennt keine Memory-Receiver</source>
         <translation>Il servizio non supporta i ricevitori Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="261" />
+        <location filename="../qml/MemoryRxColumn.qml" line="259" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Fuori dalla gamma di ricezione</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="262" />
+        <location filename="../qml/MemoryRxColumn.qml" line="260" />
         <source>Ruht beim Senden</source>
         <translation>In pausa durante la trasmissione</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="263" />
+        <location filename="../qml/MemoryRxColumn.qml" line="261" />
         <source>WFM gibt es im Memory-Receiver nicht</source>
         <translation>WFM non è disponibile nel ricevitore Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="264" />
+        <location filename="../qml/MemoryRxColumn.qml" line="262" />
         <source>Wartet auf den Empfang …</source>
         <translation>In attesa della ricezione …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="285" />
+        <location filename="../qml/MemoryRxColumn.qml" line="283" />
         <source>Memory-Receiver</source>
         <translation>Ricevitori Memory</translation>
     </message>
@@ -4992,59 +4992,64 @@ Microfono: %2</translation>
     </message>
     <message>
         <location filename="../midi.cpp" line="214" />
-        <source>MR%1 an/aus (lang: Ton halten)</source>
-        <translation>MR%1 on/off (lungo: mantieni audio)</translation>
+        <source>MR%1 an/aus</source>
+        <translation>MR%1 on/off</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="220" />
+        <location filename="../midi.cpp" line="217" />
+        <source>MR%1 Ton an/aus</source>
+        <translation>MR%1 audio on/off</translation>
+    </message>
+    <message>
+        <location filename="../midi.cpp" line="223" />
         <source>EQ Band %1</source>
         <translation>Banda EQ %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="232" />
+        <location filename="../midi.cpp" line="235" />
         <source>Note %1, Kanal %2</source>
         <translation>Nota %1, canale %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="236" />
+        <location filename="../midi.cpp" line="239" />
         <source>Pitch Bend, Kanal %1</source>
         <translation>Pitch bend, canale %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="238" />
+        <location filename="../midi.cpp" line="241" />
         <source>CC %1, Kanal %2</source>
         <translation>CC %1, canale %2</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="325" />
-        <location filename="../midi.cpp" line="334" />
-        <location filename="../midi.cpp" line="392" />
-        <location filename="../midi.cpp" line="448" />
+        <location filename="../midi.cpp" line="328" />
+        <location filename="../midi.cpp" line="337" />
+        <location filename="../midi.cpp" line="395" />
+        <location filename="../midi.cpp" line="451" />
         <source>%1 ist nicht angeschlossen.</source>
         <translation>%1 non è collegato.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="484" />
+        <location filename="../midi.cpp" line="487" />
         <source>, Wert %1</source>
         <translation>, valore %1</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="580" />
+        <location filename="../midi.cpp" line="583" />
         <source>Bitte einen Namen angeben.</source>
         <translation>Inserire un nome.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="583" />
+        <location filename="../midi.cpp" line="586" />
         <source>Es ist noch nichts belegt.</source>
         <translation>Non è ancora assegnato nulla.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="592" />
+        <location filename="../midi.cpp" line="595" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Impossibile creare la cartella %1.</translation>
     </message>
     <message>
-        <location filename="../midi.cpp" line="602" />
+        <location filename="../midi.cpp" line="605" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Impossibile scrivere %1.</translation>
     </message>

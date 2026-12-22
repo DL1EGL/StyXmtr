@@ -236,7 +236,7 @@ std::string keyLabel(const std::string& id) {
     if (kind == "store") {
         return "Store M" + arg;
     }
-    if (kind == "mr") {
+    if (kind == "mr" || kind == "mr_audio") {
         return "MR" + arg;
     }
     if (kind == "mr_store") {
@@ -287,8 +287,8 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
         face.title = kind == "memory" ? "Memory" : "Voice Keyer";
         face.label = "M" + arg; // also in gray without a device
     }
-    if (kind == "mr") {
-        face.title = "Memory RX";
+    if (kind == "mr" || kind == "mr_audio") {
+        face.title = kind == "mr" ? "Memory RX" : "Audio";
     }
     if (!rig.reading().connected) {
         face.tone = Tone::Offline;
@@ -353,16 +353,14 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
         if (hz > 0) {
             face.value = memoryMHz(hz, decimalPoint());
         }
+    } else if (kind == "mr_audio") {
+        face.value = on ? "ON" : "OFF";
     } else if (kind == "mr" || kind == "mr_recall") {
-        // The frequency the receiver holds; none if it is empty. While its audio is
-        // held, the small line at the top says so.
+        // The frequency the receiver holds; none if it is empty.
         const QVariantMap receiver = rig.control("mr/" + arg).toMap();
         const double hz = receiver.value(QStringLiteral("hz")).toDouble();
         if (hz > 0.0) {
             face.value = memoryMHz(std::llround(hz), decimalPoint());
-        }
-        if (kind == "mr" && receiver.value(QStringLiteral("held")).toBool()) {
-            face.title = "Audio held";
         }
     } else if (kind == "voice") {
         // "Voice Keyer" small, "M1" large, below it small the length of the recording.

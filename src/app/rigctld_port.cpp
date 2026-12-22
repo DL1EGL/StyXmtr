@@ -661,7 +661,7 @@ private:
     }
 
     // A button of memory receiver index (from 0): only one the window shows, an
-    // empty one can only take the VFO.
+    // empty one can only take the VFO, one that is off has no audio.
     rigctld::Outcome memoryReceiver(int index, const QString& action) {
         const QVariantList receivers = radio_.memoryReceivers();
         if (index < 0 || index >= receivers.size()) {
@@ -669,7 +669,9 @@ private:
         }
         const bool store = action == QLatin1String("store");
         const bool tunes = store || action == QLatin1String("recall");
-        if ((!store && receivers[index].toMap().isEmpty()) || (tunes && !radio_.connected())) {
+        const QVariantMap receiver = receivers[index].toMap();
+        const bool silent = action == QLatin1String("audio") && !receiver.value(QStringLiteral("on")).toBool();
+        if ((!store && receiver.isEmpty()) || silent || (tunes && !radio_.connected())) {
             return rigctld::Outcome::Rejected;
         }
         Q_EMIT radio_.memoryReceiverRequested(index, action);

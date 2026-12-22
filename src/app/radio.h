@@ -632,7 +632,7 @@ Q_SIGNALS:
     // A button on MIDI or the console wants to expand or collapse a display.
     void panelToggleRequested(const QString& key);
     // A button on MIDI or the console for memory receiver index (0 = MR1):
-    // "toggle", "hold" (audio), "store" (VFO > MR) or "recall" (MR > VFO).
+    // "toggle", "audio" (hold it or let go), "store" (VFO > MR) or "recall" (MR > VFO).
     void memoryReceiverRequested(int index, const QString& action);
     void mutedChanged();
     void devicesChanged();

@@ -1663,10 +1663,10 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
 * **Voice keyer M1 a M8**: una pulsación corta reproduce la memoria. Si la
   mantiene medio segundo, empieza la grabación. La siguiente pulsación en la
   misma tecla la termina.
-* **MR1 a MR8**: una pulsación corta enciende o apaga el receptor Memory. Si la
-  mantiene medio segundo, su audio se queda en el altavoz; manténgala otra vez
-  para soltarlo. Un receptor apagado se enciende. *VFO > MR1* y *MR1 > VFO*
-  funcionan como los botones de la ventana (sección 6.4).
+* **MR1 a MR8 sí/no** conmuta el receptor Memory. **MR1 a MR8 audio sí/no** deja
+  su audio en el altavoz; la siguiente pulsación lo suelta. Solo funciona mientras
+  el receptor está encendido. *VFO > MR1* y *MR1 > VFO* funcionan como los botones
+  de la ventana (sección 6.4).
 * **Roger beep**, **CW ID** y **QTOC-Decode** se encienden y se apagan. *Enviar
   QTOC* inicia la medición o la cancela, *QTOC Apply* adopta el valor.
 * **PTT (mantener)** transmite solo mientras la tecla está pulsada, como mucho lo que permite el temporizador PTT seguido (de fábrica 5 minutos,
@@ -1779,9 +1779,8 @@ Las teclas se comportan como con el plugin (apartado 9.5.2):
   graba.
 * **RIT y XIT**: una pulsación corta conmuta, mantener pone el desplazamiento
   a 0.
-* **MR1 a MR8**: una pulsación corta conmuta el receptor Memory, mantener retiene
-  su audio. La tecla muestra la frecuencia y arriba «Audio held» mientras el audio
-  está retenido.
+* **MR1 a MR8**: la tecla *sí/no* muestra la frecuencia y se ilumina mientras el
+  receptor Memory está encendido. La tecla *audio sí/no* muestra ON u OFF.
 * **PTT (mantener)** transmite mientras la tecla está abajo. **PTT
   (enclavado)** transmite con la primera pulsación y recibe con la segunda.
   Ambos vuelven a recepción como muy tarde con el temporizador PTT (sección 10).

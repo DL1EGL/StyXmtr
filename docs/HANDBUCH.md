@@ -1666,10 +1666,10 @@ Logitech-Konsole:
 * **Voice-Keyer M1 bis M8**: Kurz drücken spielt den Speicher ab. Halten Sie
   eine halbe Sekunde, beginnt die Aufnahme. Der nächste Druck auf dieselbe
   Taste beendet sie.
-* **MR1 bis MR8**: Kurz drücken schaltet den Memory-Receiver an oder aus. Halten
-  Sie eine halbe Sekunde, bleibt sein Ton im Lautsprecher, noch einmal halten
-  gibt ihn wieder frei. Ein ausgeschalteter Empfänger geht dabei an. *VFO > MR1*
-  und *MR1 > VFO* arbeiten wie die Tasten im Fenster (Abschnitt 6.4).
+* **MR1 bis MR8 an/aus** schaltet den Memory-Receiver. **MR1 bis MR8 Ton an/aus**
+  hält seinen Ton im Lautsprecher, der nächste Druck gibt ihn wieder frei. Das
+  geht nur, solange der Empfänger an ist. *VFO > MR1* und *MR1 > VFO* arbeiten
+  wie die Tasten im Fenster (Abschnitt 6.4).
 * **Roger-Peep**, **CW-ID** und **QTOC-Decode** schalten an und aus. *QTOC senden*
   startet die Messung oder bricht sie ab, *QTOC Apply* übernimmt den Wert.
 * **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange am Stück, wie der PTT-Timer erlaubt (ab Werk 5 Minuten, Abschnitt
@@ -1778,9 +1778,8 @@ Die Tasten verhalten sich wie mit dem Plugin (Abschnitt 9.5.2):
   und Betriebsart dort ab.
 * **Voice-Keyer M1 bis M8**: kurz drücken spielt ab, halten nimmt auf.
 * **RIT und XIT**: kurz drücken schaltet, halten setzt die Ablage auf 0.
-* **MR1 bis MR8**: kurz drücken schaltet den Memory-Receiver, halten hält seinen
-  Ton. Die Taste zeigt die Frequenz und oben „Audio held“, solange der Ton
-  gehalten wird.
+* **MR1 bis MR8**: Die Taste *an/aus* zeigt die Frequenz und leuchtet, solange der
+  Memory-Receiver an ist. Die Taste *Ton an/aus* zeigt ON oder OFF.
 * **PTT (halten)** sendet, solange die Taste unten ist. **PTT (rastend)**
   sendet beim ersten Druck und empfängt beim zweiten. Beide gehen spätestens mit dem PTT-Timer auf Empfang (Abschnitt 10).
 * Schalter leuchten orange, solange sie an sind, Senden und Tune rot.

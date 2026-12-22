@@ -183,17 +183,15 @@ ColumnLayout {
     readonly property var reported: receivers.slice(0, shownCount).map(
         (r, i) => r ? { hz: r.hz, mode: r.mode || "", on: !!r.on, held: held === i } : {})
     onReportedChanged: radio.setMemoryReceivers(reported)
-    // Long press there: hold the audio of this receiver or let go. One that is off is
-    // switched on; the column unfolds, because without its view nothing is held.
-    function toggleHold(index) {
+    // Audio there: hold the audio of this receiver or let go, like the speaker button.
+    // The column unfolds, because without its view nothing is held.
+    function toggleAudio(index) {
         if (held === index) {
             held = -1
             return
         }
-        if (!receivers[index])
+        if (!receivers[index] || !receivers[index].on)
             return
-        if (!receivers[index].on)
-            switchOn(index, true)
         if (!viewsWanted) {
             showWanted()
             receiversOpen = true
@@ -206,7 +204,7 @@ ColumnLayout {
         function onMemoryReceiverRequested(index, action) {
             switch (action) {
             case "toggle": root.switchOn(index, !(root.receivers[index] && root.receivers[index].on)); break
-            case "hold": root.toggleHold(index); break
+            case "audio": root.toggleAudio(index); break
             case "store": root.storeVfo(index); break
             case "recall": root.recallToVfo(index); break
             }

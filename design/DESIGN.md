@@ -954,7 +954,7 @@ Oscilloscope (`WaveItem`): background `traceBackground`, grid of 10 × 8 divisio
 
 ### 5.8 Console key image (MX Creative Console)
 
-118 × 118 RGB, background by state (3.5), no rounding, no frame. Text white bold, margin 6. Without a title: label from the top to the middle + 4, value below; the largest font that fits (label up to 30 or 24 px, value up to 26, at least 10). With a title (memory keys, memory receivers; a receiver whose audio is held has „Audio held“ there instead of „Memory RX“): title and value small (14 to 9 px, 18 high each), middle large up to 44. Page number 12 px normal `#c8c8c8` at the bottom right. Output JPEG, quality 90 → 75 → 60 → 45, until at most 4075 bytes.
+118 × 118 RGB, background by state (3.5), no rounding, no frame. Text white bold, margin 6. Without a title: label from the top to the middle + 4, value below; the largest font that fits (label up to 30 or 24 px, value up to 26, at least 10). With a title (memory keys, memory receivers „Memory RX“ and „Audio“): title and value small (14 to 9 px, 18 high each), middle large up to 44. Page number 12 px normal `#c8c8c8` at the bottom right. Output JPEG, quality 90 → 75 → 60 → 45, until at most 4075 bytes.
 
 ### 5.9 Update rates
 

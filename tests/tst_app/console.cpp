@@ -258,10 +258,11 @@ void TstApp::consoleShowsPagesAndFaces() {
         QVERIFY(QString::fromStdString(vk.value).startsWith(QStringLiteral("4")));
         QVERIFY(QString::fromStdString(vk.value).endsWith(QStringLiteral(" s")));
         QVERIFY(faceOf(engine, rig, &four).value.empty());
-        // Memory receiver: name, frequency, orange while it is on; the top line says
-        // that its audio is held.
+        // Memory receiver: name, frequency, orange while it is on; the audio
+        // button likewise while its audio is held.
         {
             const Binding mr{"mr:2", {Kind::Console, 1, kKey1}, Mode::Button};
+            const Binding audio{"mr_audio:2", {Kind::Console, 1, kKey1}, Mode::Button};
             const Binding store{"mr_store:2", {Kind::Console, 1, kKey1}, Mode::Button};
             const Binding recall{"mr_recall:2", {Kind::Console, 1, kKey1}, Mode::Button};
             QVERIFY(faceOf(engine, rig, &mr).value.empty());
@@ -273,10 +274,15 @@ void TstApp::consoleShowsPagesAndFaces() {
             QCOMPARE(QString::fromStdString(on.label), QStringLiteral("MR2"));
             QCOMPARE(QString::fromStdString(on.value), QStringLiteral("145.500"));
             QVERIFY(on.tone == Tone::On);
+            QVERIFY(faceOf(engine, rig, &audio).tone == Tone::Off);
+            QCOMPARE(QString::fromStdString(faceOf(engine, rig, &audio).value), QStringLiteral("OFF"));
             receiver.insert(QStringLiteral("held"), true);
             rig.values["mr/2"] = receiver;
-            const Face held = faceOf(engine, rig, &mr);
-            QCOMPARE(QString::fromStdString(held.title), QStringLiteral("Audio held"));
+            const Face held = faceOf(engine, rig, &audio);
+            QCOMPARE(QString::fromStdString(held.title), QStringLiteral("Audio"));
+            QCOMPARE(QString::fromStdString(held.label), QStringLiteral("MR2"));
+            QCOMPARE(QString::fromStdString(held.value), QStringLiteral("ON"));
+            QVERIFY(held.tone == Tone::On);
             QCOMPARE(QString::fromStdString(faceOf(engine, rig, &store).label), QStringLiteral("VFO > MR2"));
             QCOMPARE(QString::fromStdString(faceOf(engine, rig, &recall).value), QStringLiteral("145.500"));
             if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {

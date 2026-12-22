@@ -1619,10 +1619,10 @@ dialpad of the Logitech console:
   second and StyXmtr stores frequency and mode there.
 * **Voice keyer M1 to M8**: a short press plays the memory. Hold it for half
   a second and recording starts. The next press on the same button ends it.
-* **MR1 to MR8**: a short press switches the memory receiver on or off. Hold it
-  for half a second and its audio stays in the speaker; hold it again to let go.
-  A receiver that is off comes on. *VFO > MR1* and *MR1 > VFO* work like the
-  buttons in the window (section 6.4).
+* **MR1 to MR8 on/off** switches the memory receiver. **MR1 to MR8 audio on/off**
+  keeps its audio in the speaker; the next press lets go. That works only while
+  the receiver is on. *VFO > MR1* and *MR1 > VFO* work like the buttons in the
+  window (section 6.4).
 * **Roger beep**, **CW ID** and **QTOC-Decode** switch on and off. *Send QTOC*
   starts the measurement or aborts it, *QTOC Apply* takes over the value.
 * **PTT (hold)** transmits only while the button is down, for no longer in a row than the PTT timer allows (5 minutes from the factory,
@@ -1731,9 +1731,8 @@ The keys behave as with the plugin (section 9.5.2):
   frequency and mode there.
 * **Voice keyer M1 to M8**: a short press plays, holding records.
 * **RIT and XIT**: a short press switches, holding sets the offset to 0.
-* **MR1 to MR8**: a short press switches the memory receiver, holding holds its
-  audio. The key shows the frequency, and "Audio held" at the top while the audio
-  is held.
+* **MR1 to MR8**: the *on/off* key shows the frequency and lights up while the
+  memory receiver is on. The *audio on/off* key shows ON or OFF.
 * **PTT (hold)** transmits while the key is down. **PTT (latch)** transmits on
   the first press and receives on the second. Both go back to receive with the PTT timer at the latest (section 10).
 * Switches light up orange while they are on, transmit and tune red.

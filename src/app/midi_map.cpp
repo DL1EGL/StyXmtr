@@ -243,7 +243,8 @@ std::vector<Function> buildFunctions() {
     // The memory receivers have a storage of their own, apart from the memory keys.
     for (int n = 1; n <= 8; ++n) {
         const std::string slot = std::to_string(n);
-        add("mr:" + slot, "MR" + slot + " an/aus (lang: Ton halten)", "Memory-Receiver", true, false, false);
+        add("mr:" + slot, "MR" + slot + " an/aus", "Memory-Receiver", true, false, false);
+        add("mr_audio:" + slot, "MR" + slot + " Ton an/aus", "Memory-Receiver", true, false, false);
         add("mr_store:" + slot, "VFO > MR" + slot, "Memory-Receiver", true, false, false);
         add("mr_recall:" + slot, "MR" + slot + " > VFO", "Memory-Receiver", true, false, false);
     }
@@ -485,11 +486,10 @@ int dynKeepStepFor(double rate, int below) {
 // Buttons with a long press: memories (short = recall, long = store) and voice
 // keyer M1 to M8 (short = play, long = record). They trigger only on release.
 // Buttons with short and long: memories (recall/store), voice keyer (play/
-// record), RIT and XIT (toggle/offset to 0 like the button in StyXmtr), memory
-// receivers (on or off/hold the audio).
+// record), RIT and XIT (toggle/offset to 0 like the button in StyXmtr).
 bool isLongKey(const std::string& function) {
     return function.rfind("memory:", 0) == 0 || (function.rfind("voice:", 0) == 0 && function != "voice:stop") ||
-           function.rfind("mr:", 0) == 0 || function == "switch:RIT" || function == "switch:XIT";
+           function == "switch:RIT" || function == "switch:XIT";
 }
 
 std::string argOf(const std::string& function) {
@@ -918,14 +918,10 @@ void Engine::button(const Binding& binding, bool pressed, Clock::time_point now)
 
 // Long press: frequency and mode onto this memory key; for the voice keyer the
 // recording into this memory; for RIT/XIT the offset to 0 (the switch stays
-// as it is); for a memory receiver its audio is held or let go.
+// as it is).
 void Engine::storeLong(const Binding& binding) {
     if (binding.function == "switch:RIT" || binding.function == "switch:XIT") {
         rig_.setControl(binding.function == "switch:RIT" ? "vfo/rit_offset" : "vfo/xit_offset", QVariant(0));
-        return;
-    }
-    if (binding.function.rfind("mr:", 0) == 0) {
-        rig_.act("mr_hold", argOf(binding.function));
         return;
     }
     const bool voice = binding.function.rfind("voice:", 0) == 0;
@@ -964,7 +960,7 @@ void Engine::fire(const Binding& binding) {
         rig_.act("memory_recall", arg);
     } else if (kind == "mr") {
         rig_.act("mr_toggle", arg);
-    } else if (kind == "mr_store" || kind == "mr_recall") {
+    } else if (kind == "mr_audio" || kind == "mr_store" || kind == "mr_recall") {
         rig_.act(kind, arg);
     } else if (kind == "store") {
         rig_.act("memory_store", arg);
@@ -1089,8 +1085,9 @@ std::optional<bool> Engine::lit(const Binding& binding) {
     if (kind == "memory") {
         return rig_.control("memory/active").toInt() == std::stoi(arg);
     }
-    if (kind == "mr") {
-        return rig_.control("mr/" + arg).toMap().value(QStringLiteral("on")).toBool();
+    if (kind == "mr" || kind == "mr_audio") {
+        const QVariantMap receiver = rig_.control("mr/" + arg).toMap();
+        return receiver.value(kind == "mr" ? QStringLiteral("on") : QStringLiteral("held")).toBool();
     }
     if (kind == "voice" && arg != "stop") {
         const int slot = std::stoi(arg);

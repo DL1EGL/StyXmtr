@@ -1713,9 +1713,9 @@ Certaines se comportent comme sur le dialpad de la console Logitech :
 * **Voice keyer M1 à M8** : un appui court joue la mémoire. Maintenez une
   demi-seconde et l'enregistrement commence. L'appui suivant sur la même
   touche l'arrête.
-* **MR1 à MR8** : un appui court allume ou éteint le récepteur Memory. Maintenez
-  une demi-seconde et son audio reste dans le haut-parleur ; maintenez encore pour
-  le libérer. Un récepteur éteint s'allume alors. *VFO > MR1* et *MR1 > VFO*
+* **MR1 à MR8 marche/arrêt** commute le récepteur Memory. **MR1 à MR8 son
+  marche/arrêt** garde son audio dans le haut-parleur ; l'appui suivant le libère.
+  Cela ne marche que tant que le récepteur est allumé. *VFO > MR1* et *MR1 > VFO*
   fonctionnent comme les boutons de la fenêtre (section 6.4).
 * **Roger beep**, **CW ID** et **QTOC-Decode** s'allument et s'éteignent. *Émettre
   QTOC* lance la mesure ou l'interrompt, *QTOC Apply* reprend la valeur.
@@ -1835,9 +1835,8 @@ Les touches se comportent comme avec le plugin (section 9.5.2) :
 * **Manipulateur vocal M1 à M8** : un appui court lit, un appui long
   enregistre.
 * **RIT et XIT** : un appui court commute, un appui long remet le décalage à 0.
-* **MR1 à MR8** : un appui court commute le récepteur Memory, un appui long garde
-  son audio. La touche affiche la fréquence, et « Audio held » en haut tant que
-  l'audio est gardé.
+* **MR1 à MR8** : la touche *marche/arrêt* affiche la fréquence et s'allume tant que
+  le récepteur Memory est en marche. La touche *son marche/arrêt* affiche ON ou OFF.
 * **PTT (maintenu)** émet tant que la touche est enfoncée. **PTT (verrouillé)**
   émet au premier appui et repasse en réception au second. Les deux reviennent en réception au plus tard avec la minuterie PTT (section 10).
 * Les interrupteurs s'allument en orange tant qu'ils sont actifs, l'émission

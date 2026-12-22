@@ -214,7 +214,8 @@ function.
 | `store:1` … `store:10` | store frequency and mode | button |
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
-| `mr:1` … `mr:8` | short press switches the memory receiver on or off, half a second holds its audio or lets go | button |
+| `mr:1` … `mr:8` | memory receiver on or off | button |
+| `mr_audio:1` … `mr_audio:8` | hold the audio of the memory receiver or let go; only while it is on | button |
 | `mr_store:1` … `mr_store:8` | VFO > MR | button |
 | `mr_recall:1` … `mr_recall:8` | MR > VFO | button |
 | `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 15 minutes, factory 5) | button |
