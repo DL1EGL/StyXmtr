@@ -6540,6 +6540,34 @@ void TstApp::mainWindowStatusLine() {
         QVERIFY2(entry(key) != nullptr, key);
     }
     QVERIFY(entry("m1") == nullptr); // memory buttons have no state
+    // Two rows of whole groups in alphabetical order of their names (requested by the
+    // author, 22 Dec 2026): Audio, Band/Mode, Empfang, Memory-Receiver / Recording,
+    // Transmit, Tune, VFO. All eight receivers on show, so both rows are at their longest.
+    const QVariant receiverCount = store->property("memoryReceivers");
+    store->setProperty("memoryReceivers", 8);
+    QTRY_VERIFY(entry("mr8") != nullptr);
+    const QList<QStringList> expectedRows{
+        {"afset1", "afset2", "afmute", "rxmute", "micmute", "micnr", "eq", "band", "mode", "filter", "nr", "notch",
+         "agc", "sql", "mr1", "mr2", "mr3", "mr4", "mr5", "mr6", "mr7", "mr8"},
+        {"record", "iqrecord", "ptt", "vox", "peep", "cwid", "qtoc", "vfoa", "vfob", "split", "rit", "xit", "autovfo",
+         "autorit"}};
+    for (int r = 0; r < expectedRows.size(); ++r) {
+        auto* row = findIn<QQuickItem>(window, QStringLiteral("statusRow%1").arg(r + 1));
+        QVERIFY(row != nullptr);
+        QTRY_VERIFY(row->width() > 0); // laid out
+        QTRY_COMPARE(row->height(), 16.0); // on one line, nothing wrapped
+        QStringList keys;
+        double right = 0;
+        for (QQuickItem* child : row->childItems()) {
+            right = std::max(right, child->x() + child->width());
+            if (child->objectName().startsWith(QStringLiteral("status_"))) {
+                keys << child->objectName().mid(7);
+            }
+        }
+        QCOMPARE(keys, expectedRows.at(r));
+        qInfo() << "status row" << r + 1 << "right" << right << "of" << row->width() << "height" << row->height();
+    }
+    store->setProperty("memoryReceivers", receiverCount);
     QTRY_COMPARE(text("mode"), radio.mode());
     // VFO A/B and split as on the buttons; PTT in dim while receiving.
     radio.setVfo(QStringLiteral("vfo_a"));
@@ -6586,6 +6614,10 @@ void TstApp::mainWindowStatusLine() {
     if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
         QTest::qWait(300);
         window->grabWindow().save(shots + QStringLiteral("/status_tiles.png"));
+        for (int r = 1; r <= 2; ++r) {
+            auto* row = findIn<QQuickItem>(window, QStringLiteral("statusRow%1").arg(r));
+            qInfo() << "tiles row" << r << "height" << row->height() << "of width" << row->width();
+        }
     }
     transmit->setProperty("micMuted", false);
     radio.setVfo(QStringLiteral("rit"), false);

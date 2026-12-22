@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Statuszeile in zwei Zeilen nach Gruppen
+
+- **Was**: Die Statuszeile (K26) hat zwei feste Zeilen aus ganzen Gruppen, alphabetisch nach Gruppennamen, die Namen selbst stehen nicht da. Zeile 1: Audio, Band/Mode, Empfang, Memory-Receiver. Zeile 2: Recording, Transmit, Tune (QTOC), VFO. Mic Mute, Mic NR, EQ, AF-Set, AF Mute und RX Mute gehören jetzt zu Audio, PTT zu Transmit, wie ihre Tasten. Reihenfolge in allen Sprachen gleich. Keine neuen Tokens. Handbuch in sechs Sprachen, Test.
+- **Warum**: Wunsch des Nutzers; die Funktionen sollen logisch verteilt sein.
+
 ## 22.12.2026: Statuszeile ohne Speichertasten M1 bis Mx
 
 - **Was**: Die Speicher M1 bis Mx stehen nicht mehr in der Statuszeile (K26), die Memory-Receiver MR1 bis MRn bleiben. Handbuch in sechs Sprachen, Übersetzung, Test.

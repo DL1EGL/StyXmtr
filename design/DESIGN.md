@@ -804,15 +804,23 @@ Content: a RowLayout of one to five columns side by side (`Theme.userColumnCount
 
 ### K26 Status line (StatusStrip)
 
-Since 21 Dec 2026 (requested by the author): a line below the large frequency display (K12) that shows the state of 26 functions, display only (no click). Settings > Darstellung > „Statuszeile“: „Aus“ (default: in two rows the line takes about 40 px, and in layout 2 the lower area then no longer fits a 1000 px window), „Als Liste“ or „Als Kacheln“ (`Theme.store.statusLine` „off“, „list“, „tiles“; part of the layout since 21 Dec 2026, `layoutKeysCommon`, „off“ in the three standard layouts). Main.qml `statusGroups()` builds five groups, each item reading its state where its button reads it:
+Since 21 Dec 2026 (requested by the author): a line below the large frequency display (K12) that shows the state of 26 functions, display only (no click). Settings > Darstellung > „Statuszeile“: „Aus“ (default: in two rows the line takes about 40 px, and in layout 2 the lower area then no longer fits a 1000 px window), „Als Liste“ or „Als Kacheln“ (`Theme.store.statusLine` „off“, „list“, „tiles“; part of the layout since 21 Dec 2026, `layoutKeysCommon`, „off“ in the three standard layouts). Main.qml `statusRows()` builds two rows of whole groups, each item reading its state where its button reads it. Since 22 Dec 2026 (requested by the author; before, five groups in one flow) the groups stand in alphabetical order of their names, which are not shown; the names are those of the operating column and its areas, the order is the same in every language:
 
-1. Receive: band („QO-100“, band key, „RX“ for general), mode, „FIL n“, „AGC Off/Slow/Fast“, „NR“, „SQL“, „Auto notch“, „AF-Set 1“, „AF-Set 2“, „AF Mute“, „RX Mute“
-2. VFO: „VFO A“ and „VFO B“ (on = active), „Split“, „PTT“ (`tx` while transmitting; since 21 Dec 2026), „RIT“ and „XIT“ (with the offset while on, „RIT +120“), „Auto-VFO“, „Auto-RIT“
-3. Transmit: „Mic Mute“, „Mic NR“, „EQ“, „VOX“, „Roger beep“, „CW ID“
-4. Memory receivers (the memory buttons M1 … Mx are not shown since 22 Dec 2026, requested by the author: they only hand their value to the active VFO and have no state): „MR1“ … „MRn“ (only as many as set under Darstellung > Memory-Receiver, `shownCount`; on only while switched on, filled or not; `good` while it holds the audio, „Ton dieses Empfängers halten“, `memoryRxColumn.held`)
-5. Recording: „Record“ (while recording „● Record 3:12“), „IQ Record“, „QTOC“
+Row 1:
 
-Everything 11 px normal; a `Flow` that wraps instead of cutting off, spacing 10 (list) or 4 (tiles), top margin 4. Between groups „·“ in `dim`. Colors by state: on `text`, off `dim` (list) or `placeholder` (tiles), muted (AF Mute, RX Mute, Mic Mute) `warn`, recording `bad`, PTT while transmitting `tx`, QTOC decoding and a memory receiver holding the audio `good`. Tiles: each name in a frame 1 px, radius 3, padding 6 left and right, height 18, frame `accent` while on, `border` while off, otherwise the state color. Tooltip with the full name after 600 ms. objectNames `statusStrip`, `status_<key>` (band, mode, filter, agc, nr, sql, notch, afset1, afset2, afmute, rxmute, rit, xit, autovfo, autorit, micmute, micnr, eq, vox, peep, cwid, mr1…, record, iqrecord, qtoc), settings `statusLineBox`.
+1. Audio: „AF-Set 1“, „AF-Set 2“, „AF Mute“, „RX Mute“, „Mic Mute“, „Mic NR“, „EQ“
+2. Band/Mode: band („QO-100“, band key, „RX“ for general), mode
+3. Empfang: „FIL n“, „NR“, „Auto notch“, „AGC Off/Slow/Fast“, „SQL“
+4. Memory-Receiver (the memory buttons M1 … Mx are not shown since 22 Dec 2026, requested by the author: they only hand their value to the active VFO and have no state): „MR1“ … „MRn“ (only as many as set under Darstellung > Memory-Receiver, `shownCount`; on only while switched on, filled or not; `good` while it holds the audio, „Ton dieses Empfängers halten“, `memoryRxColumn.held`)
+
+Row 2:
+
+1. Recording: „Record“ (while recording „● Record 3:12“), „IQ Record“
+2. Transmit: „PTT“ (`tx` while transmitting), „VOX“, „Roger beep“, „CW ID“
+3. Tune: „QTOC“
+4. VFO: „VFO A“ and „VFO B“ (on = active), „Split“, „RIT“ and „XIT“ (with the offset while on, „RIT +120“), „Auto-VFO“, „Auto-RIT“
+
+Everything 11 px normal; each row a `Flow` (`statusRow1`, `statusRow2`), 4 apart, that wraps in a narrow window instead of cutting off, spacing 10 (list) or 4 (tiles), top margin 4. Between groups „·“ in `dim`. Colors by state: on `text`, off `dim` (list) or `placeholder` (tiles), muted (AF Mute, RX Mute, Mic Mute) `warn`, recording `bad`, PTT while transmitting `tx`, QTOC decoding and a memory receiver holding the audio `good`. Tiles: each name in a frame 1 px, radius 3, padding 6 left and right, height 18, frame `accent` while on, `border` while off, otherwise the state color. Tooltip with the full name after 600 ms. objectNames `statusStrip`, `status_<key>` (band, mode, filter, agc, nr, sql, notch, afset1, afset2, afmute, rxmute, rit, xit, autovfo, autorit, micmute, micnr, eq, vox, peep, cwid, mr1…, record, iqrecord, qtoc), settings `statusLineBox`.
 
 ### K23 Gradient bar (GradientBar)
 

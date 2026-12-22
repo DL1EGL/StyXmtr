@@ -1225,10 +1225,10 @@ ApplicationWindow {
     function mhz(hz) {
         return Theme.num((hz / 1e6), 3) + " MHz"
     }
-    // The groups of the status line below the frequency display (StatusStrip, K26):
-    // receive, VFO, transmit, memory receivers, recording. Each item reads its state where the
-    // button for it reads it, so line and buttons never disagree.
-    function statusGroups() {
+    // The two rows of the status line below the frequency display (StatusStrip, K26),
+    // each a list of groups. Each item reads its state where the button for it reads
+    // it, so line and buttons never disagree.
+    function statusRows() {
         const on = b => b ? "on" : "off"
         const rx = key => window.rxValue(key, undefined)
         const tx = window.radio.transmit
@@ -1257,45 +1257,56 @@ ApplicationWindow {
                             tip: held ? qsTr("Memory-Receiver an, Ton gehalten")
                                       : running ? qsTr("Memory-Receiver an") : qsTr("Memory-Receiver aus") })
         }
+        // Two rows of whole groups, the groups in alphabetical order of their names, which
+        // are not shown (requested by the author, 22 Dec 2026). The names are those of the
+        // operating column and its areas; the order is the same in every language.
         return [
             [
-                { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band") },
-                { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart") },
-                { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter") },
-                { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC" },
-                { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung") },
-                { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre") },
-                { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch" },
-                { key: "afset1", text: "AF-Set 1", state: on(window.radio.afSet === 1), tip: "AF-Set 1" },
-                { key: "afset2", text: "AF-Set 2", state: on(window.radio.afSet === 2), tip: "AF-Set 2" },
-                { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm") },
-                { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)") }
+                [ // Audio
+                    { key: "afset1", text: "AF-Set 1", state: on(window.radio.afSet === 1), tip: "AF-Set 1" },
+                    { key: "afset2", text: "AF-Set 2", state: on(window.radio.afSet === 2), tip: "AF-Set 2" },
+                    { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm") },
+                    { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)") },
+                    { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)") },
+                    { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR" },
+                    { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ" }
+                ],
+                [ // Band/Mode
+                    { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band") },
+                    { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart") }
+                ],
+                [ // Empfang
+                    { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter") },
+                    { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung") },
+                    { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch" },
+                    { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC" },
+                    { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre") }
+                ],
+                memories // Memory-Receiver
             ],
             [
-                // VFO A/B, split and PTT (requested by the author, 21 Dec 2026); PTT in
-                // `tx` while transmitting.
-                { key: "vfoa", text: "VFO A", state: on(vfo.vfo === "a"), tip: "VFO A" },
-                { key: "vfob", text: "VFO B", state: on(vfo.vfo === "b"), tip: "VFO B" },
-                { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split" },
-                { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden") },
-                { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT" },
-                { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT" },
-                { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO" },
-                { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT" }
-            ],
-            [
-                { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)") },
-                { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR" },
-                { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ" },
-                { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX" },
-                { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep" },
-                { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID" }
-            ],
-            memories,
-            [
-                { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme") },
-                { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme") },
-                { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode" }
+                [ // Recording
+                    { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme") },
+                    { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme") }
+                ],
+                [ // Transmit, PTT in `tx` while transmitting
+                    { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden") },
+                    { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX" },
+                    { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep" },
+                    { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID" }
+                ],
+                [ // Tune
+                    { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode" }
+                ],
+                [ // VFO
+                    { key: "vfoa", text: "VFO A", state: on(vfo.vfo === "a"), tip: "VFO A" },
+                    { key: "vfob", text: "VFO B", state: on(vfo.vfo === "b"), tip: "VFO B" },
+                    { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split" },
+                    { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT" },
+                    { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT" },
+                    { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO" },
+                    { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT" }
+                ]
             ]
         ]
     }
@@ -2964,7 +2975,7 @@ ApplicationWindow {
                         Layout.topMargin: 4
                         visible: Theme.store.statusLine !== "off"
                         look: Theme.store.statusLine
-                        groups: window.statusGroups()
+                        rows: window.statusRows()
                     }
 
                 }
