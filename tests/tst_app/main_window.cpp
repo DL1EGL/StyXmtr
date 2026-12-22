@@ -5395,6 +5395,21 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY2(state->width() <= 380.5, qPrintable(QString::number(state->width())));
             QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
         }
+        // Receive calibration follows the kind of connection right away: after a start
+        // with the service on the network and a switch to the Pluto at this PC the
+        // button stayed locked (author, 22 Dec 2026).
+        {
+            QQuickItem* hint = findItem(window->contentItem(), QStringLiteral("calibrationRowHint"));
+            QVERIFY(hint && radio.remoteAddress().isEmpty());
+            QTRY_VERIFY(calibrate->isEnabled());
+            const QString localHint = hint->property("text").toString();
+            radio.setRemote(QStringLiteral("127.0.0.1:1"), QString());
+            QVERIFY(!calibrate->isEnabled());
+            QVERIFY(hint->property("text").toString() != localHint);
+            radio.setRemote({}, {});
+            QVERIFY(calibrate->isEnabled());
+            QCOMPARE(hint->property("text").toString(), localHint);
+        }
         // Receive calibration: the note on another sample rate wraps in the left
         // column, the explanation stays where the others are.
         {

@@ -424,6 +424,11 @@ void Radio::setRemote(const QString& address, const QString& token) {
     remoteAddress_ = address.trimmed();
     token_ = token.trimmed();
     Q_EMIT targetChanged();
+    // calibration() says whether the Pluto is at this PC. Without this the settings
+    // kept the calibration locked after a start with the service on the network and
+    // a switch to the local Pluto (22 Dec 2026).
+    calibrationError_.clear();
+    Q_EMIT calibrationChanged();
 }
 
 QString Radio::savedLocalUri() const {
