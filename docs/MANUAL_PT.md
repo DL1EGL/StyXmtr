@@ -895,16 +895,22 @@ o passo de sintonia.
 Se mantiver o botão do rato premido sobre o mostrador, abre-se ao fim de
 pouco menos de um segundo um teclado numérico. O campo já mostra a frequência
 do VFO, marcada a azul. Se começar a escrever, o primeiro algarismo substitui
-a frequência marcada. Para apenas a alterar, **⌫** apaga o último algarismo e
-continua a escrever a partir daí. **MHz**, **kHz** e **Hz** escolhem a
+a frequência marcada. Para a alterar, clique no sítio que quer mudar ou vá lá
+com as setas. Os algarismos novos entram no cursor, **⌫** apaga o algarismo
+antes dele e Delete o que vem a seguir. **MHz**, **kHz** e **Hz** escolhem a
 unidade, também antes do primeiro algarismo. O StyXmtr converte o número do
 campo, por isso a frequência mantém-se. Só **Enter**, em baixo à direita, ou a
 tecla Enter do computador a aplicam. Assim, 144,3 em **MHz** e **Enter**
 sintoniza 144,300 MHz. A unidade escolhida aparece na tecla Enter, e o StyXmtr
 lembra-a para a próxima vez, em conjunto com a unidade ao lado do campo de
-frequência do grupo VFO. **C** apaga toda a entrada, e Esc ou **Cancelar**
-fecham o teclado. Pode arrastar o teclado com o rato pela sua barra de título.
-Da próxima vez abre de novo no centro. Se a frequência estiver fora do que o
+frequência do grupo VFO. **Copiar** põe o que está marcado na área de
+transferência ou, se nada estiver marcado, toda a entrada. **Colar** insere no
+cursor uma frequência da área de transferência. Os espaços não atrapalham, o
+ponto e a vírgula contam como separador decimal e, se vier uma unidade a
+seguir, o StyXmtr escolhe-a também. Ctrl+C e Ctrl+V também funcionam, no Mac
+Cmd+C e Cmd+V. **C** apaga toda a entrada, e Esc ou **Cancelar** fecham o
+teclado. Pode arrastar o teclado com o rato pela sua barra de título. Da
+próxima vez abre de novo no centro. Se a frequência estiver fora do que o
 StyXmtr consegue receber, o teclado fica aberto e avisa.
 
 As setas também sintonizam. **Esquerda** e **direita** deslocam o sublinhado

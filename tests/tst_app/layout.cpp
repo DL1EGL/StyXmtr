@@ -1,4 +1,6 @@
 // tst_app: Layout 2, the S-meter and the manual screenshots.
+#include <QClipboard>
+#include <QGuiApplication>
 #include <QRegularExpression>
 #include <cmath>
 #include "tst_app.h"
@@ -614,24 +616,54 @@ void TstApp::frequencyKeypad() {
         }
         return text.replace(QLatin1Char('.'), separator);
     };
+    QQuickItem* field = findItem(pad, QStringLiteral("frequencyKeypadEntry"));
+    QVERIFY(field != nullptr);
+    // The pad has its size and stands in the middle of the window.
+    QVERIFY(keypad->property("width").toDouble() > 200.0);
+    QCOMPARE(keypad->property("x").toDouble(),
+             double(qMax(0, qRound((window->width() - keypad->property("implicitWidth").toDouble()) / 2)))); 
     QCOMPARE(entry(), mhzText(radio.frequencyHz()));
-    QVERIFY(keypad->property("untouched").toBool());
-    QVERIFY(findItem(pad, QStringLiteral("frequencyKeypadMark"))->isVisible());
-    // Another unit rewrites it, the frequency stays; ⌫ starts editing it.
+    QCOMPARE(field->property("selectedText").toString(), entry());
+    QVERIFY(field->hasActiveFocus());
+    // Another unit rewrites it, the frequency stays, still selected.
     const double vfo = radio.frequencyHz();
     press(QStringLiteral("keypadUnit_khz"));
     QCOMPARE(keypad->property("unit").toString(), QStringLiteral("khz"));
     QCOMPARE(QString(entry()).replace(separator, QStringLiteral(".")).toDouble() * 1e3, vfo);
     press(QStringLiteral("keypadUnit_hz"));
-    QCOMPARE(entry(), QString::number(qint64(vfo)));
+    const QString hzText = QString::number(qint64(vfo));
+    QCOMPARE(entry(), hzText);
+    QCOMPARE(field->property("selectedText").toString(), entry());
+    // Edited in the middle (reported by the author, 22 Dec 2026): the cursor
+    // before the last two digits, ⌫ takes the digit before it, a pad key goes in there.
+    QVERIFY(field->setProperty("cursorPosition", hzText.size() - 2));
+    QCOMPARE(field->property("selectedText").toString(), QString());
     press(QStringLiteral("keypadErase"));
-    QVERIFY(!keypad->property("untouched").toBool());
-    QVERIFY(!findItem(pad, QStringLiteral("frequencyKeypadMark"))->isVisible());
     press(QStringLiteral("keypadDigit5"));
-    QCOMPARE(entry(), QString::number(qint64(vfo)).chopped(1) + QLatin1Char('5'));
+    QString edited = hzText;
+    edited[edited.size() - 3] = QLatin1Char('5');
+    QCOMPARE(entry(), edited);
+    QCOMPARE(field->property("cursorPosition").toInt(), hzText.size() - 2);
+    // The same with the keyboard: End, two to the left, Backspace, a digit, Del.
+    QTest::keyClick(window, Qt::Key_End);
+    QTest::keyClick(window, Qt::Key_Left);
+    QTest::keyClick(window, Qt::Key_Left);
+    QTest::keyClick(window, Qt::Key_Backspace);
+    QTest::keyClick(window, Qt::Key_7);
+    QTest::keyClick(window, Qt::Key_Delete);
+    edited[edited.size() - 3] = QLatin1Char('7');
+    edited.remove(edited.size() - 2, 1);
+    QCOMPARE(entry(), edited);
+    QTest::keyClick(window, Qt::Key_End);
+    QTest::keyClick(window, Qt::Key_0);
+    edited += QLatin1Char('0');
+    QCOMPARE(entry(), edited);
+    // Letters do not go in.
+    QTest::keyClick(window, Qt::Key_A);
+    QCOMPARE(entry(), edited);
     press(QStringLiteral("keypadEnter"));
     QTRY_VERIFY(!keypad->property("visible").toBool());
-    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), std::floor(vfo / 10) * 10 + 5, 3000);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), edited.toDouble(), 3000);
     // The unit chosen is remembered: the next time in Hz. The first digit replaces
     // the marked frequency.
     open();
@@ -686,6 +718,48 @@ void TstApp::frequencyKeypad() {
     press(QStringLiteral("keypadEnter"));
     QTRY_VERIFY(!keypad->property("visible").toBool());
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 1'448'500'000.0, 3000);
+    // Copy and paste (requested by the author, 22 Dec 2026): „Kopieren“ takes the
+    // selection, or the whole entry; „Einfügen“ puts the clipboard at the cursor.
+    open();
+    QClipboard* clipboard = QGuiApplication::clipboard();
+    const QString opened = entry();
+    QVERIFY(field->setProperty("cursorPosition", 0));
+    press(QStringLiteral("keypadCopy"));
+    QCOMPARE(clipboard->text(), opened);
+    press(QStringLiteral("keypadClear"));
+    QCOMPARE(entry(), QString());
+    press(QStringLiteral("keypadPaste"));
+    QCOMPARE(entry(), opened);
+    QVERIFY(field->setProperty("cursorPosition", 0));
+    QVERIFY(QMetaObject::invokeMethod(field, "select", Q_ARG(int, 0), Q_ARG(int, 2)));
+    press(QStringLiteral("keypadCopy"));
+    QCOMPARE(clipboard->text(), opened.left(2));
+    // With spaces and a unit, as the frequency display or a log writes it: the unit is chosen.
+    clipboard->setText(QStringLiteral("10 489 620,5 kHz"));
+    QVERIFY(QMetaObject::invokeMethod(field, "selectAll"));
+    press(QStringLiteral("keypadPaste"));
+    QCOMPARE(keypad->property("unit").toString(), QStringLiteral("khz"));
+    QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
+    // No frequency: the entry stays, the pad says so. Ctrl+V does the same.
+    clipboard->setText(QStringLiteral("DL1EGL"));
+    QTest::keySequence(window, QKeySequence::Paste);
+    QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
+    QVERIFY(!keypad->property("message").toString().isEmpty());
+    clipboard->setText(QStringLiteral("10.489.620"));
+    press(QStringLiteral("keypadPaste"));
+    QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
+    press(QStringLiteral("keypadEnter"));
+    QTRY_VERIFY(!keypad->property("visible").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 10'489'620'500.0, 3000);
+    // A point as separator in any language, and MHz.
+    open();
+    clipboard->setText(QStringLiteral("144.300 MHz"));
+    press(QStringLiteral("keypadPaste"));
+    QCOMPARE(keypad->property("unit").toString(), QStringLiteral("mhz"));
+    QCOMPARE(entry(), QStringLiteral("144") + separator + QStringLiteral("300"));
+    press(QStringLiteral("keypadEnter"));
+    QTRY_VERIFY(!keypad->property("visible").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 144'300'000.0, 3000);
     // Dragged by its title bar, the pad follows the mouse and stays in the window;
     // it opens in the middle again.
     open();

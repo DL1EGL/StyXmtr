@@ -1,7 +1,11 @@
 // Ten-key pad for the frequency, opened by a long press on the large
 // frequency display (requested by the author, 21 Dec 2026). It opens with the
-// frequency of the VFO in the entry, marked like selected text: the first digit
-// replaces it, ⌫ starts editing it (requested by the author, 22 Dec 2026).
+// frequency of the VFO in the entry, selected: the first digit replaces it
+// (requested by the author, 22 Dec 2026). The entry is a text field with a
+// cursor (since 22 Dec 2026, reported by the author: the frequency could not be
+// edited): a click or the arrow keys place the cursor, digits go in there, ⌫ and
+// Del remove before and after it. „Kopieren“ and „Einfügen“ (and Ctrl+C, Ctrl+V)
+// use the clipboard; a pasted frequency may carry spaces and its unit.
 // MHz, kHz and Hz choose the unit, also before the first digit; the entry is
 // rewritten in the new unit, so the frequency stays. Enter on the keyboard and
 // the Enter button right of „Abbrechen“ (for a touch screen) apply it; the unit
@@ -28,15 +32,15 @@ Popup {
     // The frequency to tune to, in Hz.
     signal entered(double hz)
 
-    property string entry: ""
+    // The entry: the text of the field.
+    property alias entry: input.text
     property string message: ""
     // The frequency of the VFO, in Hz: the entry when the pad opens.
     property double vfoHz: 0
     // The unit chosen on the pad.
     property string unit: "mhz"
-    // The entry is still the frequency of the VFO, marked: the first digit replaces it.
-    property bool untouched: false
     readonly property var unitScale: ({ hz: 1, khz: 1e3, mhz: 1e6 })
+    readonly property int maxLength: 14
     // The decimal separator of the language, as Theme.num writes it.
     readonly property string separator: Theme.num(1.5, 1).charAt(1)
 
@@ -50,12 +54,15 @@ Popup {
     onAboutToShow: {
         unit = entryStore.unit in unitScale ? entryStore.unit : "mhz"
         entry = format(vfoHz, unit)
-        untouched = entry !== ""
+        input.selectAll()
         message = ""
         x = Math.max(0, Math.round((parent.width - implicitWidth) / 2))
         y = Math.max(0, Math.round((parent.height - implicitHeight) / 2))
     }
-    onOpened: content.forceActiveFocus()
+    onOpened: {
+        input.forceActiveFocus()
+        input.selectAll()
+    }
 
     // A frequency as the entry in a unit: without grouping, the decimals
     // down to the hertz, trailing zeros left out.
@@ -75,9 +82,15 @@ Popup {
     function choose(newUnit) {
         message = ""
         const hz = valueHz()
+        const allSelected = entry !== "" && input.selectedText === entry
         unit = newUnit
-        if (hz > 0)
+        if (hz > 0) {
             entry = format(hz, newUnit)
+            if (allSelected)
+                input.selectAll()
+            else
+                input.cursorPosition = entry.length
+        }
     }
 
     // What the Pluto receives directly and the QO-100 downlink via the LNB,
@@ -85,28 +98,73 @@ Popup {
     function reachableHz(hz) {
         return (hz >= 70e6 && hz <= 6e9) || (hz >= 10.45e9 && hz <= 10.5e9)
     }
+    // Text in place of the selection, or at the cursor.
+    function put(text) {
+        const from = input.selectionStart, to = input.selectionEnd
+        entry = entry.slice(0, from) + text + entry.slice(to)
+        input.cursorPosition = from + text.length
+    }
+    // A digit or the separator ("sep") at the cursor, in place of the selection.
     function type(key) {
         message = ""
-        if (untouched) {
-            entry = ""
-            untouched = false
-        }
+        const rest = entry.slice(0, input.selectionStart) + entry.slice(input.selectionEnd)
         if (key === "sep") {
-            if (entry.indexOf(separator) < 0)
-                entry = (entry === "" ? "0" : entry) + separator
-        } else if (entry.length < 14) {
-            entry += key
+            if (rest.indexOf(separator) >= 0)
+                return
+            put(input.selectionStart === 0 ? "0" + separator : separator)
+        } else if (rest.length < maxLength) {
+            put(key)
         }
     }
+    // ⌫: the selection, or the character before the cursor.
     function erase() {
         message = ""
-        untouched = false
-        entry = entry.slice(0, -1)
+        if (input.selectedText === "" && input.cursorPosition > 0)
+            input.select(input.cursorPosition - 1, input.cursorPosition)
+        put("")
     }
     function clear() {
         message = ""
-        untouched = false
         entry = ""
+    }
+    // „Kopieren“: the selection, or the whole entry.
+    function copy() {
+        message = ""
+        if (input.selectedText !== "") {
+            input.copy()
+            return
+        }
+        input.selectAll()
+        input.copy()
+        input.deselect()
+        input.cursorPosition = entry.length
+    }
+    // „Einfügen“: the clipboard, read through a hidden field. Spaces go (also the
+    // narrow ones of the frequency display), „.“ and „,“ become the separator; a
+    // unit at the end (Hz, kHz, MHz) is chosen. Anything else, or more than one
+    // separator, is no frequency: the entry stays and the pad says so.
+    function paste() {
+        clipboardProbe.text = ""
+        clipboardProbe.paste()
+        let text = clipboardProbe.text.replace(/[\s\u00a0\u202f]+/g, "")
+        clipboardProbe.text = ""
+        const unitMatch = /(mhz|khz|hz)$/i.exec(text)
+        if (unitMatch)
+            text = text.slice(0, -unitMatch[1].length)
+        text = text.replace(/[.,]/g, separator)
+        const rest = entry.slice(0, input.selectionStart) + entry.slice(input.selectionEnd)
+        if (!/^[0-9]*$/.test(text.replace(separator, "")) || text.split(separator).length > 2 || text === ""
+                || (text.indexOf(separator) >= 0 && rest.indexOf(separator) >= 0)
+                || rest.length + text.length > maxLength) {
+            message = qsTr("In der Zwischenablage steht keine Frequenz.")
+            return
+        }
+        message = ""
+        if (unitMatch) {
+            entry = ""
+            unit = unitMatch[1].toLowerCase()
+        }
+        put(text.charAt(0) === separator && input.selectionStart === 0 ? "0" + text : text)
     }
     function apply() {
         const hz = valueHz()
@@ -121,8 +179,16 @@ Popup {
         close()
     }
 
+    // Keys in the field: digits and the separator through type(), Backspace
+    // through erase(), Enter applies, Ctrl+C and Ctrl+V like the two buttons.
+    // Cursor keys, Del, Home, End, Shift for selecting and Ctrl+X, Ctrl+A stay
+    // with the field; other characters are dropped.
     function key(event) {
-        if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9) {
+        if (event.matches(StandardKey.Paste)) {
+            paste()
+        } else if (event.matches(StandardKey.Copy)) {
+            copy()
+        } else if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9 && !(event.modifiers & Qt.ControlModifier)) {
             type(String(event.key - Qt.Key_0))
         } else if (event.key === Qt.Key_Comma || event.key === Qt.Key_Period) {
             type("sep")
@@ -130,7 +196,10 @@ Popup {
             erase()
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
             apply()
+        } else if (event.text.length === 1 && event.text >= " " && !(event.modifiers & Qt.ControlModifier)) {
+            // a letter or other sign: not part of a frequency
         } else {
+            message = ""
             return
         }
         event.accepted = true
@@ -145,8 +214,6 @@ Popup {
     ColumnLayout {
         id: content
         spacing: 0
-        focus: true
-        Keys.onPressed: event => root.key(event)
         Rectangle {
             objectName: "frequencyKeypadTitleBar"
             Layout.fillWidth: true
@@ -156,6 +223,12 @@ Popup {
             color: Theme.shadow
             topLeftRadius: 4
             topRightRadius: 4
+            // Reads the clipboard for „Einfügen“; never shown. Here and not beside
+            // the content: a second child would leave the popup without a size.
+            TextInput {
+                id: clipboardProbe
+                visible: false
+            }
             // Dragging the title bar moves the pad, within the window. Measured in
             // the scene: the bar moves along with the pad.
             DragHandler {
@@ -193,25 +266,37 @@ Popup {
                 color: Theme.field
                 border.color: Theme.border
                 radius: 4
-                Rectangle {
-                    objectName: "frequencyKeypadMark"
-                    visible: root.untouched
-                    anchors.fill: entryText
-                    anchors.margins: -2
-                    color: Theme.highlight
-                    radius: 2
-                }
+                // An example in the unit chosen while the field is empty.
                 Label {
-                    id: entryText
-                    objectName: "frequencyKeypadEntry"
+                    objectName: "frequencyKeypadExample"
+                    visible: root.entry === ""
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Fonts.mono
                     font.pixelSize: 24
-                    color: root.entry === "" ? Theme.dim : root.untouched ? Theme.highlightText : Theme.text
-                    text: root.entry !== "" ? root.entry
-                        : ({ hz: Theme.num(10489750000, 0), khz: Theme.num(10489750, 0), mhz: Theme.num(10489.75, 3) })[root.unit] || ""
+                    color: Theme.dim
+                    text: ({ hz: Theme.num(10489750000, 0), khz: Theme.num(10489750, 0), mhz: Theme.num(10489.75, 3) })[root.unit] || ""
+                }
+                TextInput {
+                    id: input
+                    objectName: "frequencyKeypadEntry"
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignRight
+                    clip: true
+                    font.family: Fonts.mono
+                    font.pixelSize: 24
+                    color: Theme.text
+                    selectionColor: Theme.highlight
+                    selectedTextColor: Theme.highlightText
+                    selectByMouse: true
+                    // Keep the selection while a key of the pad is clicked.
+                    persistentSelection: true
+                    focus: true
+                    Keys.onPressed: event => root.key(event)
                 }
             }
             RowLayout {
@@ -255,6 +340,24 @@ Popup {
                         text: "C"
                         onClicked: root.clear()
                     }
+                }
+            }
+            // The clipboard, for a touch screen as well (requested by the author, 22 Dec 2026).
+            RowLayout {
+                Layout.preferredWidth: keysRow.implicitWidth
+                spacing: 6
+                Key {
+                    objectName: "keypadCopy"
+                    Layout.fillWidth: true
+                    text: qsTr("Kopieren")
+                    enabled: root.entry !== ""
+                    onClicked: root.copy()
+                }
+                Key {
+                    objectName: "keypadPaste"
+                    Layout.fillWidth: true
+                    text: qsTr("Einfügen")
+                    onClicked: root.paste()
                 }
             }
             Label {

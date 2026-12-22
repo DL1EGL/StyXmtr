@@ -895,16 +895,22 @@ the lower half tunes down. The position becomes the tuning step as well.
 Hold the mouse button down on the display, and after a little under a second
 a ten-key pad opens. The field already holds the frequency of the VFO, marked
 in blue. Just start typing and the first digit replaces the marked frequency.
-To change it instead, **⌫** erases the last digit and you type on from there.
-**MHz**, **kHz** and **Hz** choose the unit, also before the first digit.
-StyXmtr converts the number in the field, so the frequency stays the same.
-Only **Enter** at the bottom right, or your computer's Enter key, applies it.
-So 144.3 in **MHz** and **Enter** tunes to 144.300 MHz. The unit chosen is
-named on the Enter key, and StyXmtr remembers it for next time, together with
-the unit next to the frequency field in the VFO group. **C** erases the whole
-entry, and Esc or **Cancel** close the pad. You can drag the pad by its title
-bar with the mouse. The next time it opens in the middle again. If the
-frequency is outside what StyXmtr can receive, the pad stays open and says so.
+To change it instead, click where you want to change it or go there with the
+arrow keys. New digits go in at the cursor, **⌫** erases the digit before it,
+Del the one after it. **MHz**, **kHz** and **Hz** choose the unit, also before
+the first digit. StyXmtr converts the number in the field, so the frequency
+stays the same. Only **Enter** at the bottom right, or your computer's Enter
+key, applies it. So 144.3 in **MHz** and **Enter** tunes to 144.300 MHz. The
+unit chosen is named on the Enter key, and StyXmtr remembers it for next time,
+together with the unit next to the frequency field in the VFO group. **Copy**
+puts the selection on the clipboard, or the whole entry if nothing is
+selected. **Paste** inserts a frequency from the clipboard at the cursor.
+Spaces do no harm, a point or a comma counts as the decimal separator, and if
+a unit follows, StyXmtr chooses it as well. Ctrl+C and Ctrl+V work too, Cmd+C
+and Cmd+V on the Mac. **C** erases the whole entry, and Esc or **Cancel** close
+the pad. You can drag the pad by its title bar with the mouse. The next time
+it opens in the middle again. If the frequency is outside what StyXmtr can
+receive, the pad stays open and says so.
 
 The arrow keys tune as well. **Left** and **right** move the underline by one
 position, **up** and **down** change the frequency by exactly that step. This

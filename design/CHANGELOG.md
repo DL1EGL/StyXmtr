@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Zehnertastatur mit Cursor, Kopieren und Einfügen
+
+- **Was**: Das Eingabefeld der Zehnertastatur (K12) ist ein Textfeld mit Cursor. Klick, Pfeiltasten, Pos1 und Ende setzen ihn, Ziffern gehen an der Cursorstelle hinein, ⌫ und Entf löschen davor und dahinter. Die übernommene VFO-Frequenz ist ausgewählt (Fusion-Auswahl `highlight`/`highlightText`), statt eines eigenen Kastens. Unter den Tasten stehen „Kopieren“ und „Einfügen“ (K1), auch Strg+C und Strg+V; Einfügen versteht Leerzeichen, Punkt oder Komma und eine Einheit am Ende. Keine neuen Tokens.
+- **Warum**: Fehlermeldung des Nutzers: Die übernommene Frequenz ließ sich nicht bearbeiten. Kopieren und Einfügen auf seinen Wunsch.
+
 ## 22.12.2026: Statusbereich über der Frequenz, Zehnertastatur, User-Btn mittig
 
 - **Was**: Die Statuszeile (K26) heißt jetzt Statusbereich und steht zwischen Bandscope und großer Frequenzanzeige, 16 px Abstand nach oben und unten. Die Auswahl heißt „Aus“, „Status“ (Liste) und „Interaktiv“ (Kacheln). Die Zehnertastatur (K12) öffnet mit der Frequenz des VFO, markiert wie ausgewählter Text in `highlight`/`highlightText`; die erste Ziffer ersetzt sie, ⌫ bearbeitet sie. MHz, kHz und Hz wählen die Einheit, auch vor der ersten Ziffer, und rechnen die Eingabe um; nur Enter übernimmt. Die Titelleiste verschiebt die Tastatur im Fenster. Im Bereich User-Btn (K25) stehen die Spalten mit Standardbreite mittig, links und rechts gleich viel frei. Keine neuen Tokens.

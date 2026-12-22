@@ -919,14 +919,20 @@ Abstimmschritt.
 Halten Sie die Maustaste auf der Anzeige gedrückt, öffnet sich nach knapp
 einer Sekunde eine Zehnertastatur. Im Feld steht schon die Frequenz des VFO,
 blau markiert. Tippen Sie einfach los, ersetzt die erste Ziffer die markierte
-Frequenz. Wollen Sie sie nur ändern, löscht **⌫** die letzte Stelle, und Sie
-tippen ab dort weiter. **MHz**, **kHz** und **Hz** wählen die Einheit, gern
-auch vor der ersten Ziffer. Die Zahl im Feld rechnet StyXmtr dabei um, die
-Frequenz bleibt dieselbe. Übernommen wird sie erst mit **Enter** unten rechts
-oder mit der Eingabetaste Ihres Rechners. 144,3 in **MHz** und **Enter**
-stimmt also auf 144,300 MHz ab. Die gewählte Einheit steht auf der
+Frequenz. Zum Ändern klicken Sie an die Stelle, die Sie ändern wollen, oder
+gehen mit den Pfeiltasten dorthin. Neue Ziffern landen am Cursor, **⌫** löscht
+die Ziffer davor, Entf die dahinter. **MHz**, **kHz** und **Hz** wählen die
+Einheit, gern auch vor der ersten Ziffer. Die Zahl im Feld rechnet StyXmtr
+dabei um, die Frequenz bleibt dieselbe. Übernommen wird sie erst mit **Enter**
+unten rechts oder mit der Eingabetaste Ihres Rechners. 144,3 in **MHz** und
+**Enter** stimmt also auf 144,300 MHz ab. Die gewählte Einheit steht auf der
 Enter-Taste, und StyXmtr merkt sie sich fürs nächste Mal, gemeinsam mit der
-Einheit neben dem Frequenzfeld in der Gruppe VFO. **C** löscht die ganze
+Einheit neben dem Frequenzfeld in der Gruppe VFO. **Kopieren** legt das
+Markierte in die Zwischenablage, ist nichts markiert, die ganze Eingabe.
+**Einfügen** setzt eine Frequenz aus der Zwischenablage am Cursor ein.
+Leerzeichen stören dabei nicht, Punkt und Komma gelten als Dezimalzeichen,
+und steht eine Einheit dahinter, wählt StyXmtr sie gleich mit. Strg+C und
+Strg+V gehen auch, auf dem Mac Cmd+C und Cmd+V. **C** löscht die ganze
 Eingabe, Esc oder **Abbrechen** schließen die Tastatur. An ihrer Titelleiste
 können Sie die Tastatur mit der Maus verschieben. Beim nächsten Öffnen steht
 sie wieder in der Mitte. Liegt die Frequenz außerhalb dessen, was StyXmtr

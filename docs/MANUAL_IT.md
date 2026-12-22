@@ -916,17 +916,23 @@ anche il passo di sintonia.
 Tenendo premuto il tasto del mouse sull'indicazione, dopo poco meno di un
 secondo si apre un tastierino numerico. Nel campo c'è già la frequenza del
 VFO, evidenziata in blu. Se comincia a digitare, la prima cifra sostituisce la
-frequenza evidenziata. Per modificarla soltanto, **⌫** cancella l'ultima cifra
-e Lei prosegue da lì. **MHz**, **kHz** e **Hz** scelgono l'unità, anche prima
-della prima cifra. StyXmtr converte il numero nel campo, quindi la frequenza
-resta la stessa. Solo **Invio**, in basso a destra, o il tasto Invio del
-computer la applicano. Così 144,3 in **MHz** e **Invio** sintonizza
+frequenza evidenziata. Per modificarla, clicchi nel punto da cambiare o ci
+arrivi con i tasti freccia. Le nuove cifre entrano al cursore, **⌫** cancella
+la cifra prima, Canc quella dopo. **MHz**, **kHz** e **Hz** scelgono l'unità,
+anche prima della prima cifra. StyXmtr converte il numero nel campo, quindi la
+frequenza resta la stessa. Solo **Invio**, in basso a destra, o il tasto Invio
+del computer la applicano. Così 144,3 in **MHz** e **Invio** sintonizza
 144,300 MHz. L'unità scelta è scritta sul tasto Invio, e StyXmtr la ricorda
 per la volta successiva, insieme all'unità accanto al campo della frequenza
-nel gruppo VFO. **C** cancella tutto l'inserimento, Esc o **Annulla** chiudono
-il tastierino. Può trascinare il tastierino con il mouse dalla sua barra del
-titolo. Alla prossima apertura torna al centro. Se la frequenza è fuori da ciò
-che StyXmtr può ricevere, il tastierino resta aperto e lo dice.
+nel gruppo VFO. **Copia** mette negli appunti la parte evidenziata o, se non è
+evidenziato nulla, tutto l'inserimento. **Incolla** inserisce al cursore una
+frequenza dagli appunti. Gli spazi non danno fastidio, il punto e la virgola
+valgono come separatore decimale e, se segue un'unità, StyXmtr sceglie anche
+quella. Funzionano anche Ctrl+C e Ctrl+V, sul Mac Cmd+C e Cmd+V. **C**
+cancella tutto l'inserimento, Esc o **Annulla** chiudono il tastierino. Può
+trascinare il tastierino con il mouse dalla sua barra del titolo. Alla
+prossima apertura torna al centro. Se la frequenza è fuori da ciò che StyXmtr
+può ricevere, il tastierino resta aperto e lo dice.
 
 Anche i tasti freccia sintonizzano. **Sinistra** e **destra** spostano la
 sottolineatura di una posizione, **su** e **giù** cambiano la frequenza

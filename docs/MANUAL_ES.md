@@ -912,17 +912,23 @@ también el paso de sintonía.
 Si mantiene pulsado el botón del ratón sobre la indicación, al cabo de casi
 un segundo se abre un teclado numérico. En el campo ya está la frecuencia del
 VFO, marcada en azul. Si empieza a teclear, la primera cifra sustituye la
-frecuencia marcada. Si solo quiere cambiarla, **⌫** borra la última cifra y
-usted sigue tecleando desde ahí. **MHz**, **kHz** y **Hz** eligen la unidad,
-también antes de la primera cifra. StyXmtr convierte el número del campo, así
-que la frecuencia no cambia. Solo **Intro**, abajo a la derecha, o la tecla
-Intro del ordenador la aplican. Así, 144,3 en **MHz** e **Intro** sintoniza
-144,300 MHz. La unidad elegida aparece en la tecla Intro, y StyXmtr la
-recuerda para la próxima vez, junto con la unidad que hay al lado del campo de
-frecuencia del grupo VFO. **C** borra toda la entrada, y Esc o **Cancelar**
-cierran el teclado. Puede arrastrar el teclado con el ratón por su barra de
-título. La próxima vez se abre de nuevo en el centro. Si la frecuencia queda
-fuera de lo que StyXmtr puede recibir, el teclado sigue abierto y lo indica.
+frecuencia marcada. Para cambiarla, haga clic en el punto que quiera cambiar o
+llegue a él con las flechas. Las cifras nuevas entran en el cursor, **⌫** borra
+la cifra anterior y Supr la siguiente. **MHz**, **kHz** y **Hz** eligen la
+unidad, también antes de la primera cifra. StyXmtr convierte el número del
+campo, así que la frecuencia no cambia. Solo **Intro**, abajo a la derecha, o
+la tecla Intro del ordenador la aplican. Así, 144,3 en **MHz** e **Intro**
+sintoniza 144,300 MHz. La unidad elegida aparece en la tecla Intro, y StyXmtr
+la recuerda para la próxima vez, junto con la unidad que hay al lado del campo
+de frecuencia del grupo VFO. **Copiar** pone lo marcado en el portapapeles o,
+si no hay nada marcado, toda la entrada. **Pegar** inserta en el cursor una
+frecuencia del portapapeles. Los espacios no molestan, el punto y la coma
+valen como separador decimal y, si detrás hay una unidad, StyXmtr la elige
+también. Ctrl+C y Ctrl+V también sirven, en el Mac Cmd+C y Cmd+V. **C** borra
+toda la entrada, y Esc o **Cancelar** cierran el teclado. Puede arrastrar el
+teclado con el ratón por su barra de título. La próxima vez se abre de nuevo
+en el centro. Si la frecuencia queda fuera de lo que StyXmtr puede recibir, el
+teclado sigue abierto y lo indica.
 
 Las flechas también sintonizan. **Izquierda** y **derecha** mueven el subrayado
 una posición, **arriba** y **abajo** cambian la frecuencia exactamente en ese

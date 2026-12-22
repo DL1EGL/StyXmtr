@@ -941,18 +941,24 @@ aussi le pas d'accord.
 Si vous maintenez le bouton de la souris enfoncé sur l'affichage, un pavé
 numérique s'ouvre au bout d'un peu moins d'une seconde. Le champ contient déjà
 la fréquence du VFO, marquée en bleu. Si vous commencez à taper, le premier
-chiffre remplace la fréquence marquée. Pour simplement la modifier, **⌫**
-efface le dernier chiffre et vous continuez à taper à partir de là. **MHz**,
+chiffre remplace la fréquence marquée. Pour la modifier, cliquez à l'endroit
+à changer ou allez-y avec les flèches. Les nouveaux chiffres s'insèrent au
+curseur, **⌫** efface le chiffre avant lui, Suppr celui d'après. **MHz**,
 **kHz** et **Hz** choisissent l'unité, même avant le premier chiffre. StyXmtr
 convertit le nombre du champ, la fréquence reste donc la même. Seule
 **Entrée**, en bas à droite, ou la touche Entrée de l'ordinateur l'applique.
 Ainsi, 144,3 en **MHz** puis **Entrée** règle 144,300 MHz. L'unité choisie est
 écrite sur la touche Entrée, et StyXmtr la retient pour la fois suivante, avec
-l'unité à côté du champ de fréquence du groupe VFO. **C** efface toute la
-saisie, et Échap ou **Annuler** ferment le pavé. Vous pouvez déplacer le pavé
-à la souris par sa barre de titre. À la prochaine ouverture, il revient au
-centre. Si la fréquence est en dehors de ce que StyXmtr peut recevoir, le pavé
-reste ouvert et le signale.
+l'unité à côté du champ de fréquence du groupe VFO. **Copier** met la
+sélection dans le presse-papiers, ou toute la saisie si rien n'est
+sélectionné. **Coller** insère au curseur une fréquence du presse-papiers. Les
+espaces ne gênent pas, le point et la virgule comptent comme séparateur
+décimal, et si une unité suit, StyXmtr la choisit aussi. Ctrl+C et Ctrl+V
+fonctionnent aussi, Cmd+C et Cmd+V sur Mac. **C** efface toute la saisie, et
+Échap ou **Annuler** ferment le pavé. Vous pouvez déplacer le pavé à la souris
+par sa barre de titre. À la prochaine ouverture, il revient au centre. Si la
+fréquence est en dehors de ce que StyXmtr peut recevoir, le pavé reste ouvert
+et le signale.
 
 Les flèches accordent aussi. **Gauche** et **droite** déplacent le soulignement
 d'une position, **haut** et **bas** changent la fréquence d'exactement ce pas.

@@ -1325,6 +1325,7 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Noch kein Rufzeichen (nur RADE V2)": ("No callsign yet (RADE V2 only)", "Aún sin indicativo (solo RADE V2)", "Pas encore d'indicatif (RADE V2 seulement)", "Ancora nessun nominativo (solo RADE V2)", "Ainda sem indicativo (só RADE V2)"),
     "Enter (%1)": ("Enter (%1)", "Intro (%1)", "Entrée (%1)", "Invio (%1)", "Enter (%1)"),
     "Frequenz eingeben": ("Enter frequency", "Introducir frecuencia", "Saisir la fréquence", "Inserisci frequenza", "Introduzir frequência"),
+    "In der Zwischenablage steht keine Frequenz.": ("The clipboard holds no frequency.", "El portapapeles no contiene ninguna frecuencia.", "Le presse-papiers ne contient aucune fréquence.", "Negli appunti non c’è nessuna frequenza.", "A área de transferência não contém nenhuma frequência."),
     "%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.": ("%1 MHz is outside what StyXmtr can receive.", "%1 MHz está fuera de lo que StyXmtr puede recibir.", "%1 MHz est en dehors de ce que StyXmtr peut recevoir.", "%1 MHz è fuori da ciò che StyXmtr può ricevere.", "%1 MHz está fora do que o StyXmtr consegue receber."),
     "zuletzt %1": ("last %1", "último %1", "dernier %1", "ultimo %1", "último %1"),
     "verstimmt, VFO höher": ("off tune, VFO up", "desintonizado, VFO más alto", "désaccordé, VFO plus haut", "fuori sintonia, VFO più alto", "desafinado, VFO mais alto"),
