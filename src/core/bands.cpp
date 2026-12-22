@@ -137,7 +137,8 @@ std::optional<std::string> txConverterVeto(double loHz) {
     if (loHz == 0.0) {
         return std::nullopt;
     }
-    for (const char* key : {"2m", "70cm"}) {
+    // A named string, no temporary: GCC 13 and later warn about a dangling reference otherwise.
+    for (const std::string key : {"2m", "70cm"}) {
         const DirectBand& band = bandByKey(key);
         if (band.contains(qo100::kNbUplinkLow - loHz) && band.contains(qo100::kNbUplinkHigh - loHz)) {
             return std::nullopt;
