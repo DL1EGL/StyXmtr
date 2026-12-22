@@ -5,7 +5,10 @@
 // cursor (since 22 Dec 2026, reported by the author: the frequency could not be
 // edited): a click or the arrow keys place the cursor, digits go in there, ⌫ and
 // Del remove before and after it. „Kopieren“ and „Einfügen“ (and Ctrl+C, Ctrl+V)
-// use the clipboard; a pasted frequency may carry spaces and its unit.
+// use the clipboard; a pasted frequency may carry spaces and its unit. The right
+// mouse button on the entry opens a menu with Cut, Copy, Paste and Select all
+// (reported by the author, 22 Dec 2026: copy and paste did not go with the mouse;
+// Qt 6.8 gives a text field no menu of its own).
 // MHz, kHz and Hz choose the unit, also before the first digit; the entry is
 // rewritten in the new unit, so the frequency stays. Enter on the keyboard and
 // the Enter button right of „Abbrechen“ (for a touch screen) apply it; the unit
@@ -138,6 +141,13 @@ Popup {
         input.copy()
         input.deselect()
         input.cursorPosition = entry.length
+    }
+    // „Ausschneiden“ in the menu: the selection into the clipboard and out of the entry.
+    function cut() {
+        if (input.selectedText === "")
+            return
+        copy()
+        put("")
     }
     // „Einfügen“: the clipboard, read through a hidden field. Spaces go (also the
     // narrow ones of the frequency display), „.“ and „,“ become the separator; a
@@ -297,6 +307,46 @@ Popup {
                     persistentSelection: true
                     focus: true
                     Keys.onPressed: event => root.key(event)
+                    // The right mouse button: the menu, at the pointer. A MouseArea that
+                    // takes only that button, so the field keeps its selection.
+                    MouseArea {
+                        objectName: "frequencyKeypadMenuArea"
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        cursorShape: Qt.IBeamCursor
+                        onClicked: (mouse) => {
+                            input.forceActiveFocus()
+                            editMenu.popup(input, mouse.x, mouse.y)
+                        }
+                    }
+                }
+                Menu {
+                    id: editMenu
+                    objectName: "frequencyKeypadMenu"
+                    MenuItem {
+                        objectName: "frequencyKeypadCut"
+                        text: qsTr("Ausschneiden")
+                        enabled: input.selectedText !== ""
+                        onTriggered: root.cut()
+                    }
+                    MenuItem {
+                        objectName: "frequencyKeypadMenuCopy"
+                        text: qsTr("Kopieren")
+                        enabled: root.entry !== ""
+                        onTriggered: root.copy()
+                    }
+                    MenuItem {
+                        objectName: "frequencyKeypadMenuPaste"
+                        text: qsTr("Einfügen")
+                        onTriggered: root.paste()
+                    }
+                    MenuItem {
+                        objectName: "frequencyKeypadSelectAll"
+                        text: qsTr("Alles auswählen")
+                        enabled: root.entry !== ""
+                        onTriggered: input.selectAll()
+                    }
+                    onClosed: input.forceActiveFocus()
                 }
             }
             RowLayout {

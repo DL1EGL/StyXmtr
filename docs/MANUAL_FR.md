@@ -954,7 +954,7 @@ sélection dans le presse-papiers, ou toute la saisie si rien n'est
 sélectionné. **Coller** insère au curseur une fréquence du presse-papiers. Les
 espaces ne gênent pas, le point et la virgule comptent comme séparateur
 décimal, et si une unité suit, StyXmtr la choisit aussi. Ctrl+C et Ctrl+V
-fonctionnent aussi, Cmd+C et Cmd+V sur Mac. **C** efface toute la saisie, et
+fonctionnent aussi, Cmd+C et Cmd+V sur Mac. Un clic droit dans le champ ouvre un menu avec **Couper**, **Copier**, **Coller** et **Tout sélectionner**. **C** efface toute la saisie, et
 Échap ou **Annuler** ferment le pavé. Vous pouvez déplacer le pavé à la souris
 par sa barre de titre. À la prochaine ouverture, il revient au centre. Si la
 fréquence est en dehors de ce que StyXmtr peut recevoir, le pavé reste ouvert

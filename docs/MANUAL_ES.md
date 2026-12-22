@@ -924,7 +924,7 @@ de frecuencia del grupo VFO. **Copiar** pone lo marcado en el portapapeles o,
 si no hay nada marcado, toda la entrada. **Pegar** inserta en el cursor una
 frecuencia del portapapeles. Los espacios no molestan, el punto y la coma
 valen como separador decimal y, si detrás hay una unidad, StyXmtr la elige
-también. Ctrl+C y Ctrl+V también sirven, en el Mac Cmd+C y Cmd+V. **C** borra
+también. Ctrl+C y Ctrl+V también sirven, en el Mac Cmd+C y Cmd+V. Con el botón derecho del ratón en el campo se abre un menú con **Cortar**, **Copiar**, **Pegar** y **Seleccionar todo**. **C** borra
 toda la entrada, y Esc o **Cancelar** cierran el teclado. Puede arrastrar el
 teclado con el ratón por su barra de título. La próxima vez se abre de nuevo
 en el centro. Si la frecuencia queda fuera de lo que StyXmtr puede recibir, el

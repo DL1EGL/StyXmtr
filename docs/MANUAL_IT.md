@@ -928,7 +928,7 @@ nel gruppo VFO. **Copia** mette negli appunti la parte evidenziata o, se non è
 evidenziato nulla, tutto l'inserimento. **Incolla** inserisce al cursore una
 frequenza dagli appunti. Gli spazi non danno fastidio, il punto e la virgola
 valgono come separatore decimale e, se segue un'unità, StyXmtr sceglie anche
-quella. Funzionano anche Ctrl+C e Ctrl+V, sul Mac Cmd+C e Cmd+V. **C**
+quella. Funzionano anche Ctrl+C e Ctrl+V, sul Mac Cmd+C e Cmd+V. Con il tasto destro del mouse nel campo si apre un menu con **Taglia**, **Copia**, **Incolla** e **Seleziona tutto**. **C**
 cancella tutto l'inserimento, Esc o **Annulla** chiudono il tastierino. Può
 trascinare il tastierino con il mouse dalla sua barra del titolo. Alla
 prossima apertura torna al centro. Se la frequenza è fuori da ciò che StyXmtr

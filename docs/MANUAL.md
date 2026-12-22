@@ -907,7 +907,7 @@ puts the selection on the clipboard, or the whole entry if nothing is
 selected. **Paste** inserts a frequency from the clipboard at the cursor.
 Spaces do no harm, a point or a comma counts as the decimal separator, and if
 a unit follows, StyXmtr chooses it as well. Ctrl+C and Ctrl+V work too, Cmd+C
-and Cmd+V on the Mac. **C** erases the whole entry, and Esc or **Cancel** close
+and Cmd+V on the Mac. A right click in the field opens a menu with **Cut**, **Copy**, **Paste** and **Select all**. **C** erases the whole entry, and Esc or **Cancel** close
 the pad. You can drag the pad by its title bar with the mouse. The next time
 it opens in the middle again. If the frequency is outside what StyXmtr can
 receive, the pad stays open and says so.

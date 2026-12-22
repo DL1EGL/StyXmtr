@@ -718,10 +718,53 @@ void TstApp::frequencyKeypad() {
     press(QStringLiteral("keypadEnter"));
     QTRY_VERIFY(!keypad->property("visible").toBool());
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 1'448'500'000.0, 3000);
+    // With the mouse (reported by the author, 22 Dec 2026: only the keyboard
+    // worked): a real click on „Kopieren“ and on „Einfügen“.
+    const auto click = [&](const char* name) {
+        QQuickItem* key = findItem(pad, QString::fromLatin1(name));
+        QVERIFY2(key != nullptr, name);
+        QTest::mouseClick(window, Qt::LeftButton, {}, key->mapToScene(QPointF(key->width() / 2, key->height() / 2)).toPoint());
+    };
+    open();
+    QClipboard* clipboard = QGuiApplication::clipboard();
+    clipboard->setText(QStringLiteral("nothing yet"));
+    const QString mouseOpened = entry();
+    click("keypadCopy");
+    QTRY_COMPARE(clipboard->text(), mouseOpened);
+    click("keypadClear");
+    QCOMPARE(entry(), QString());
+    click("keypadPaste");
+    QTRY_COMPARE(entry(), mouseOpened);
+    // Selected with the mouse, then „Kopieren“: only that part.
+    const QPoint fieldEnd = field->mapToScene(QPointF(field->width() - 2, field->height() / 2)).toPoint();
+    QTest::mouseClick(window, Qt::LeftButton, {}, fieldEnd); // cursor at the end
+    QTRY_COMPARE(field->property("selectedText").toString(), QString());
+    QVERIFY(QMetaObject::invokeMethod(field, "select", Q_ARG(int, 0), Q_ARG(int, 3)));
+    click("keypadCopy");
+    QTRY_COMPARE(clipboard->text(), mouseOpened.left(3));
+    // The right mouse button opens the menu and keeps the selection; its items do the same.
+    auto* menu = keypad->findChild<QObject*>(QStringLiteral("frequencyKeypadMenu"));
+    QVERIFY(menu != nullptr);
+    QTest::mouseClick(window, Qt::RightButton, {}, fieldEnd);
+    QTRY_VERIFY(menu->property("visible").toBool());
+    QCOMPARE(field->property("selectedText").toString(), mouseOpened.left(3));
+    const auto menuItem = [&](const char* name) { return keypad->findChild<QObject*>(QString::fromLatin1(name)); };
+    QObject* selectAll = menuItem("frequencyKeypadSelectAll");
+    QVERIFY(selectAll != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(selectAll, "triggered"));
+    QTRY_COMPARE(field->property("selectedText").toString(), mouseOpened);
+    QVERIFY(QMetaObject::invokeMethod(menuItem("frequencyKeypadCut"), "triggered"));
+    QCOMPARE(entry(), QString());
+    QCOMPARE(clipboard->text(), mouseOpened);
+    QVERIFY(QMetaObject::invokeMethod(menuItem("frequencyKeypadMenuPaste"), "triggered"));
+    QCOMPARE(entry(), mouseOpened);
+    QMetaObject::invokeMethod(menu, "close");
+    QTRY_VERIFY(!menu->property("visible").toBool());
+    QMetaObject::invokeMethod(keypad, "close");
+    QTRY_VERIFY(!keypad->property("visible").toBool());
     // Copy and paste (requested by the author, 22 Dec 2026): „Kopieren“ takes the
     // selection, or the whole entry; „Einfügen“ puts the clipboard at the cursor.
     open();
-    QClipboard* clipboard = QGuiApplication::clipboard();
     const QString opened = entry();
     QVERIFY(field->setProperty("cursorPosition", 0));
     press(QStringLiteral("keypadCopy"));
@@ -793,6 +836,12 @@ void TstApp::frequencyKeypad() {
         open();
         QTest::qWait(300);
         window->grabWindow().save(shots + QStringLiteral("/keypad.png"));
+        QQuickItem* shotField = findItem(pad, QStringLiteral("frequencyKeypadEntry"));
+        QTest::mouseClick(window, Qt::RightButton, {},
+                          shotField->mapToScene(QPointF(shotField->width() - 40, shotField->height() / 2)).toPoint());
+        QTest::qWait(300);
+        window->grabWindow().save(shots + QStringLiteral("/keypad_menu.png"));
+        QMetaObject::invokeMethod(keypad->findChild<QObject*>(QStringLiteral("frequencyKeypadMenu")), "close");
         QMetaObject::invokeMethod(keypad, "close");
     }
 }

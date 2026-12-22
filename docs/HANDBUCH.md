@@ -932,7 +932,7 @@ Markierte in die Zwischenablage, ist nichts markiert, die ganze Eingabe.
 **Einfügen** setzt eine Frequenz aus der Zwischenablage am Cursor ein.
 Leerzeichen stören dabei nicht, Punkt und Komma gelten als Dezimalzeichen,
 und steht eine Einheit dahinter, wählt StyXmtr sie gleich mit. Strg+C und
-Strg+V gehen auch, auf dem Mac Cmd+C und Cmd+V. **C** löscht die ganze
+Strg+V gehen auch, auf dem Mac Cmd+C und Cmd+V. Mit der rechten Maustaste im Feld öffnet sich ein Menü mit **Ausschneiden**, **Kopieren**, **Einfügen** und **Alles auswählen**. **C** löscht die ganze
 Eingabe, Esc oder **Abbrechen** schließen die Tastatur. An ihrer Titelleiste
 können Sie die Tastatur mit der Maus verschieben. Beim nächsten Öffnen steht
 sie wieder in der Mitte. Liegt die Frequenz außerhalb dessen, was StyXmtr

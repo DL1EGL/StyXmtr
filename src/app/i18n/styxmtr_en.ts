@@ -488,37 +488,49 @@
 <context>
     <name>FrequencyKeypad</name>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="159" />
+        <location filename="../qml/FrequencyKeypad.qml" line="169" />
         <source>In der Zwischenablage steht keine Frequenz.</source>
         <translation>The clipboard holds no frequency.</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="175" />
+        <location filename="../qml/FrequencyKeypad.qml" line="185" />
         <source>%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.</source>
         <translation>%1 MHz is outside what StyXmtr can receive.</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="255" />
+        <location filename="../qml/FrequencyKeypad.qml" line="265" />
         <source>Frequenz eingeben</source>
         <translation>Enter frequency</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="352" />
+        <location filename="../qml/FrequencyKeypad.qml" line="325" />
+        <source>Ausschneiden</source>
+        <translation>Cut</translation>
+    </message>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="331" />
+        <location filename="../qml/FrequencyKeypad.qml" line="399" />
         <source>Kopieren</source>
         <translation>Copy</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="359" />
+        <location filename="../qml/FrequencyKeypad.qml" line="337" />
+        <location filename="../qml/FrequencyKeypad.qml" line="406" />
         <source>Einfügen</source>
         <translation>Paste</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="386" />
+        <location filename="../qml/FrequencyKeypad.qml" line="342" />
+        <source>Alles auswählen</source>
+        <translation>Select all</translation>
+    </message>
+    <message>
+        <location filename="../qml/FrequencyKeypad.qml" line="433" />
         <source>Enter (%1)</source>
         <translation>Enter (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="377" />
+        <location filename="../qml/FrequencyKeypad.qml" line="424" />
         <source>Abbrechen</source>
         <translation>Cancel</translation>
     </message>

@@ -908,7 +908,7 @@ transferência ou, se nada estiver marcado, toda a entrada. **Colar** insere no
 cursor uma frequência da área de transferência. Os espaços não atrapalham, o
 ponto e a vírgula contam como separador decimal e, se vier uma unidade a
 seguir, o StyXmtr escolhe-a também. Ctrl+C e Ctrl+V também funcionam, no Mac
-Cmd+C e Cmd+V. **C** apaga toda a entrada, e Esc ou **Cancelar** fecham o
+Cmd+C e Cmd+V. Com o botão direito do rato no campo abre-se um menu com **Cortar**, **Copiar**, **Colar** e **Selecionar tudo**. **C** apaga toda a entrada, e Esc ou **Cancelar** fecham o
 teclado. Pode arrastar o teclado com o rato pela sua barra de título. Da
 próxima vez abre de novo no centro. Se a frequência estiver fora do que o
 StyXmtr consegue receber, o teclado fica aberto e avisa.

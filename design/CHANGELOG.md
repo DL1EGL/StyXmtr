@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Zehnertastatur: Menü der rechten Maustaste
+
+- **Was**: Ein Rechtsklick ins Eingabefeld der Zehnertastatur (K12) öffnet ein Menü mit Ausschneiden, Kopieren, Einfügen und Alles auswählen, gebaut wie im Schlüsselfeld; die Auswahl bleibt dabei stehen. Keine neuen Tokens.
+- **Warum**: Fehlermeldung des Nutzers: Kopieren und Einfügen ging nur mit der Tastatur, nicht mit der Maus.
+
 ## 22.12.2026: Zehnertastatur mit Cursor, Kopieren und Einfügen
 
 - **Was**: Das Eingabefeld der Zehnertastatur (K12) ist ein Textfeld mit Cursor. Klick, Pfeiltasten, Pos1 und Ende setzen ihn, Ziffern gehen an der Cursorstelle hinein, ⌫ und Entf löschen davor und dahinter. Die übernommene VFO-Frequenz ist ausgewählt (Fusion-Auswahl `highlight`/`highlightText`), statt eines eigenen Kastens. Unter den Tasten stehen „Kopieren“ und „Einfügen“ (K1), auch Strg+C und Strg+V; Einfügen versteht Leerzeichen, Punkt oder Komma und eine Einheit am Ende. Keine neuen Tokens.
