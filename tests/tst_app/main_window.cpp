@@ -6555,12 +6555,37 @@ void TstApp::mainWindowFooterOpensTrxControl() {
                 QVERIFY2(slider != nullptr, c.name);
                 QTRY_VERIFY(slider->isVisible() && slider->isEnabled());
                 const double before = store->property(c.key).toDouble();
+                // Scrolled into view first: on the Mac (taller font) the second slider lies
+                // below the visible part of the page.
+                for (QQuickItem* up = slider->parentItem(); up != nullptr; up = up->parentItem()) {
+                    if (up->inherits("QQuickFlickable")) {
+                        const double y =
+                            slider->mapToItem(up->property("contentItem").value<QQuickItem*>(), QPointF(0, 0)).y();
+                        const double most = std::max(0.0, up->property("contentHeight").toDouble() - up->height());
+                        up->setProperty("contentY", std::clamp(y - up->height() / 2, 0.0, most));
+                        break;
+                    }
+                }
+                QTest::qWait(50);
                 // Click on the handle: it stays where it is, the slider gets the focus.
                 QQuickItem* handle = slider->property("handle").value<QQuickItem*>();
                 QVERIFY(handle != nullptr);
                 const QPointF at = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2));
+                QVERIFY2(slider->window()->contentItem()->contains(at),
+                         qPrintable(QStringLiteral("%1 at %2,%3, window %4 x %5")
+                                        .arg(QLatin1String(c.name)).arg(at.x()).arg(at.y())
+                                        .arg(slider->window()->width()).arg(slider->window()->height())));
                 QTest::mouseClick(slider->window(), Qt::LeftButton, Qt::NoModifier, at.toPoint());
-                QTRY_VERIFY2(slider->hasActiveFocus(), c.name);
+                QTRY_VERIFY2(slider->hasActiveFocus(), [&] {
+                    QQuickItem* focused = slider->window()->activeFocusItem();
+                    return QStringLiteral("%1: focus on %2 %3, policy %4, value %5")
+                                          .arg(QLatin1String(c.name))
+                                          .arg(focused ? QString::fromLatin1(focused->metaObject()->className()) : QStringLiteral("-"))
+                                          .arg(focused ? focused->objectName() : QString())
+                                          .arg(slider->property("focusPolicy").toInt())
+                                          .arg(slider->property("value").toDouble())
+                        .toLocal8Bit();
+                }().constData());
                 QObject* radioObject = window->property("radio").value<QObject*>();
                 QVERIFY(radioObject != nullptr);
                 const QVariant stepBefore = radioObject->property("stepHz");
@@ -6593,6 +6618,11 @@ void TstApp::mainWindowStatusLine() {
     QVERIFY(store != nullptr);
     const QString before = store->property("statusLine").toString();
     store->setProperty("statusLine", QStringLiteral("list")); // the default; an earlier run may have left another
+    // Wide enough for the whole page: at the start size the page is wider than the
+    // window, and on the Mac (wider font) tiles at the end of a row lie outside it.
+    const QSize sizeBefore = window->size();
+    window->resize(1600 + window->property("memoryColumnWidth").toInt(), sizeBefore.height());
+    const auto restoreSize = qScopeGuard([&] { window->resize(sizeBefore); });
     auto* strip = findIn<QQuickItem>(window, QStringLiteral("statusStrip"));
     QVERIFY(strip != nullptr);
     QTRY_VERIFY(strip->isVisible());
