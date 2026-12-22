@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Statuszeile ohne Speichertasten M1 bis Mx
+
+- **Was**: Die Speicher M1 bis Mx stehen nicht mehr in der Statuszeile (K26), die Memory-Receiver MR1 bis MRn bleiben. Handbuch in sechs Sprachen, Übersetzung, Test.
+- **Warum**: Wunsch des Nutzers; die Tasten übergeben ihren Wert nur an den aktiven VFO und haben keinen Zustand.
+
 ## 21.12.2026: Statuszeile zeigt nur die eingestellten Memory-Receiver
 
 - **Was**: Die Statuszeile (K26) zeigt nur MR1 bis MRn bis zur unter Darstellung > Memory-Receiver eingestellten Anzahl (`shownCount`), nicht alle acht. Handbuch in sechs Sprachen, Test.

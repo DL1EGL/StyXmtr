@@ -6536,9 +6536,10 @@ void TstApp::mainWindowStatusLine() {
     // All 26 functions are there; memories and memory receivers one by one.
     for (const char* key : {"band", "mode", "filter", "agc", "nr", "sql", "notch", "afset1", "afset2", "afmute",
                             "rxmute", "vfoa", "vfob", "split", "ptt", "rit", "xit", "autovfo", "autorit", "micmute", "micnr", "eq", "vox", "peep",
-                            "cwid", "m1", "mr1", "record", "iqrecord", "qtoc"}) {
+                            "cwid", "mr1", "record", "iqrecord", "qtoc"}) {
         QVERIFY2(entry(key) != nullptr, key);
     }
+    QVERIFY(entry("m1") == nullptr); // memory buttons have no state
     QTRY_COMPARE(text("mode"), radio.mode());
     // VFO A/B and split as on the buttons; PTT in dim while receiving.
     radio.setVfo(QStringLiteral("vfo_a"));

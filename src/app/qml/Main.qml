@@ -1226,7 +1226,7 @@ ApplicationWindow {
         return Theme.num((hz / 1e6), 3) + " MHz"
     }
     // The groups of the status line below the frequency display (StatusStrip, K26):
-    // receive, VFO, transmit, memories, recording. Each item reads its state where the
+    // receive, VFO, transmit, memory receivers, recording. Each item reads its state where the
     // button for it reads it, so line and buttons never disagree.
     function statusGroups() {
         const on = b => b ? "on" : "off"
@@ -1243,10 +1243,9 @@ ApplicationWindow {
         const st = window.radio.recorder ? (window.radio.recorder.state || {}) : {}
         const iq = window.radio.iqRecorder ? (window.radio.iqRecorder.state || {}) : {}
         const receivers = memoryRxColumn.receivers || []
+        // Memory receivers only, not the memory buttons M1 … Mx: those merely hand their
+        // value to the active VFO and have no state (requested by the author, 22 Dec 2026).
         const memories = []
-        for (let i = 0; i < memoryStore.count; ++i)
-            memories.push({ key: "m" + (i + 1), text: "M" + (i + 1), state: on(!!window.memorySlots[i]),
-                            tip: window.memorySlots[i] ? qsTr("Speicher belegt") : qsTr("Speicher frei") })
         // A memory receiver counts as on only while switched on, filled or not does
         // not matter; holding its audio („Ton dieses Empfängers halten“) shows it in
         // `good` (requested by the author, 21 Dec 2026). Only as many as set under

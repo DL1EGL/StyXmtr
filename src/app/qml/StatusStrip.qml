@@ -1,5 +1,5 @@
 // Status line below the large frequency display (requested by the author,
-// 21 Dec 2026): the state of the receive, VFO, transmit, memory and recording
+// 21 Dec 2026): the state of the receive, VFO, transmit, memory receiver and recording
 // functions at a glance, display only. Two looks, chosen under Settings >
 // Darstellung: "list" (names in a row, what is off in `dim`) and "tiles" (each
 // name in a small frame, the frame `accent` while on). Groups are separated by

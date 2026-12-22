@@ -1569,8 +1569,6 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Statuszeile": ("Status line", "Línea de estado", "Ligne d’état", "Riga di stato", "Linha de estado"),
     "Als Liste": ("As a list", "Como lista", "En liste", "Come elenco", "Como lista"),
     "Als Kacheln": ("As tiles", "Como mosaicos", "En tuiles", "Come riquadri", "Como mosaicos"),
-    "Speicher belegt": ("Memory in use", "Memoria ocupada", "Mémoire occupée", "Memoria occupata", "Memória ocupada"),
-    "Speicher frei": ("Memory empty", "Memoria libre", "Mémoire libre", "Memoria libera", "Memória livre"),
     "Memory-Receiver an": ("Memory receiver on", "Receptor Memory activado", "Récepteur Memory activé", "Ricevitore Memory acceso", "Recetor Memory ligado"),
     "Memory-Receiver aus": ("Memory receiver off", "Receptor Memory desactivado", "Récepteur Memory désactivé", "Ricevitore Memory spento", "Recetor Memory desligado"),
     "Memory-Receiver an, Ton gehalten": ("Memory receiver on, audio held", "Receptor Memory activado, audio retenido", "Récepteur Memory activé, son maintenu", "Ricevitore Memory acceso, audio trattenuto", "Recetor Memory ligado, áudio retido"),
