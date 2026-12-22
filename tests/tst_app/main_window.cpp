@@ -1377,6 +1377,51 @@ void TstApp::mainWindowScaleBesideFrequency() {
         } else {
             QVERIFY(l.right() <= f.left() && f.right() <= r.left());
         }
+        // One below the other, left block flush left, right block flush right with the row
+        // (requested by the author, 22 Dec 2026).
+        const auto rect = [&](const char* name) {
+            auto* item = findIn<QQuickItem>(window, QString::fromLatin1(name));
+            return item ? item->mapRectToScene(QRectF(0, 0, item->width(), item->height())) : QRectF();
+        };
+        // The list shows the mode in effect, also after the zoom steps arrived.
+        auto* modeChoice = findIn<QQuickItem>(window, QStringLiteral("scopeModeChoice"));
+        auto* modeBox = findIn<QQuickItem>(modeChoice, QStringLiteral("choiceBox"));
+        QVERIFY(modeBox != nullptr);
+        QTRY_VERIFY_WITH_TIMEOUT(modeBox->property("count").toInt() > 2, 3000);
+        QCOMPARE(modeChoice->property("value").toString(), QStringLiteral("fixed"));
+        QTRY_COMPARE(modeBox->property("currentIndex").toInt(), 1);
+        // In a wide window all stands beside the frequency.
+        const QSize sizeBefore = window->size();
+        window->resize(1600 + window->property("memoryColumnWidth").toInt(), sizeBefore.height());
+        auto* frequencyRow = findIn<QQuickItem>(window, QStringLiteral("frequencyRow"));
+        QTRY_VERIFY_WITH_TIMEOUT(!frequencyRow->property("narrow").toBool(), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(rect("scopeLeft").right() <= rect("frequency").left()
+                                     && rect("frequency").right() <= rect("scopeRight").left(),
+                                 3000);
+        QVERIFY(std::abs(rect("scopeLeft").center().y() - rect("frequency").center().y()) <= 1.0);
+        QVERIFY(std::abs(rect("scopeRight").center().y() - rect("frequency").center().y()) <= 1.0);
+        qInfo() << "frequency row needs" << left->implicitWidth() + freq->implicitWidth() + right->implicitWidth() + 32
+                << "room" << frequencyRow->property("room").toDouble() << "at window width" << window->width();
+        if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+            QTest::qWait(300);
+            window->grabWindow().save(shots + QStringLiteral("/frequency_row.png"));
+        }
+        const QRectF row = rect("frequencyRow");
+        const QRectF mode = rect("scopeModeChoice");
+        const QRectF second = rect(radio.scope().value(QStringLiteral("scope_mode")).toString() == QStringLiteral("center")
+                                       ? "spanBox"
+                                       : "edgeBox");
+        const QRectF ref = rect("scopeRefSlider");
+        const QRectF range = rect("scopeRangeSlider");
+        QVERIFY(mode.bottom() <= second.top() && ref.bottom() <= range.top());
+        QCOMPARE(mode.left(), row.left());
+        QCOMPARE(second.left(), row.left());
+        QCOMPARE(second.width(), mode.width());
+        QCOMPARE(ref.right(), row.right());
+        QCOMPARE(range.right(), row.right());
+        window->resize(sizeBefore);
+        QTRY_COMPARE(window->size(), sizeBefore);
+        QTest::qWait(100);
         // On Air is shown only in the status line (to save space).
         QVERIFY(findIn<QQuickItem>(window, QStringLiteral("onAirLeft")) == nullptr);
         QVERIFY(findIn<QQuickItem>(window, QStringLiteral("onAirRight")) == nullptr);

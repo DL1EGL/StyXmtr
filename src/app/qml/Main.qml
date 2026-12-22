@@ -2886,7 +2886,9 @@ ApplicationWindow {
                         }
                     }
                     // Large frequency display as central as possible; mode and edges on the
-                    // left, ref. level and range on the right (moved here from the Waterfall tab).
+                    // left, ref. level and range on the right (moved here from the Waterfall
+                    // tab), one below the other and flush with the edges of the bandscope
+                    // (requested by the author, 22 Dec 2026; before side by side).
                     // If the row does not fit next to the sidebar (1280 px, on the Mac with the
                     // wider SF font), the frequency stands alone on top and the controls go
                     // below it on the left and right. Otherwise the row pushed the sidebar
@@ -2913,25 +2915,33 @@ ApplicationWindow {
                         columns: narrow ? 3 : 5
                         readonly property var sc: window.radio.scope || ({})
                         readonly property bool fixed: window.scopeValue("scope_mode", "fixed") === "fixed"
-                        // Width of the label of Span or Kanten (edges): the longer of the two.
-                        readonly property int swapLabelWidth: Math.ceil(Math.max(swapMeasure.advanceWidth(qsTr("Span")),
+                        // Width of the labels of Modus, Span and Kanten (edges): the longest, so
+                        // the boxes stand in line. The same for Ref.-Pegel and Umfang.
+                        readonly property int swapLabelWidth: Math.ceil(Math.max(swapMeasure.advanceWidth(qsTr("Modus")),
+                                                                                 swapMeasure.advanceWidth(qsTr("Span")),
                                                                                  swapMeasure.advanceWidth(qsTr("Kanten")))) + 2
+                        readonly property int scaleLabelWidth: Math.ceil(Math.max(swapMeasure.advanceWidth(qsTr("Ref.-Pegel")),
+                                                                                  swapMeasure.advanceWidth(qsTr("Umfang")))) + 2
+                        // Span and Kanten as wide as Modus.
+                        readonly property int swapBoxWidth: scopeModeChoice.implicitWidth - swapLabelWidth - scopeModeChoice.spacing
                         FontMetrics { id: swapMeasure }
                         function has(key) { return window.radio.connected && sc[key] !== undefined }
 
-                        RowLayout {
+                        ColumnLayout {
                             id: scopeLeft
                             objectName: "scopeLeft"
                             Layout.row: frequencyRow.narrow ? 1 : 0
                             Layout.column: 0
-                            spacing: 8
+                            Layout.alignment: Qt.AlignLeft | Qt.AlignVCenter
+                            spacing: 4
                             // Mode and zoom in one list: FIX x2 to FIX x16 set FIX with
                             // that zoom, FIX alone sets zoom 1x. Only the steps the service
                             // offers (scope_zooms); the Zoom list in Bandscope shows the same.
                             CtlChoice {
+                                id: scopeModeChoice
                                 objectName: "scopeModeChoice"
                                 label: qsTr("Modus")
-                                labelWidth: -1
+                                labelWidth: frequencyRow.swapLabelWidth
                                 boxWidth: 136
                                 readonly property string zoom: window.scopeValue("scope_zoom", "1x")
                                 options: [["center", "CENT (centre)"], ["fixed", "FIX (fixed edges)"]].concat(
@@ -2956,7 +2966,7 @@ ApplicationWindow {
                                 // Same width as "Kanten": otherwise FIX/CENT changed the
                                 // width of the row and thus of the waterfall.
                                 labelWidth: frequencyRow.swapLabelWidth
-                                boxWidth: 100
+                                boxWidth: frequencyRow.swapBoxWidth
                                 // Only what fits into the sampled window; the rig reports it
                                 // depending on the sample rate.
                                 options: {
@@ -2975,7 +2985,7 @@ ApplicationWindow {
                                 visible: frequencyRow.fixed
                                 label: qsTr("Kanten")
                                 labelWidth: frequencyRow.swapLabelWidth
-                                boxWidth: 100
+                                boxWidth: frequencyRow.swapBoxWidth
                                 options: [1, 2, 3, 4, 5, 6, 7].map(n => ["edge" + n, "Edge " + n])
                                 value: window.scopeValue("scope_edge", "edge1")
                                 available: frequencyRow.has("scope_edge")
@@ -3047,28 +3057,35 @@ ApplicationWindow {
                             Layout.column: 3
                             Layout.fillWidth: true
                         }
-                        RowLayout {
+                        ColumnLayout {
                             id: scopeRight
                             objectName: "scopeRight"
                             Layout.row: frequencyRow.narrow ? 1 : 0
                             Layout.column: frequencyRow.narrow ? 2 : 4
-                            spacing: 8
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            spacing: 4
                             CtlSlider {
+                                objectName: "scopeRefSlider"
+                                uniform: true // as high as the lists on the left
                                 label: qsTr("Ref.-Pegel")
-                                // As wide as the word: on the Mac (SF) 58 px did not fit.
-                                labelWidth: -1
+                                // As wide as the longer word: on the Mac (SF) 58 px did not fit.
+                                labelWidth: frequencyRow.scaleLabelWidth
                                 sliderWidth: 70
                                 valueWidth: 52
+                                valueAlign: Text.AlignRight
                                 from: -20; to: 40; stepSize: 0.5; decimals: 1; signed: true; unit: " dB"
                                 value: window.scopeValue("scope_ref", 0)
                                 available: frequencyRow.has("scope_ref")
                                 onMoved: v => window.radio.setScope("scope_ref", v)
                             }
                             CtlSlider {
+                                objectName: "scopeRangeSlider"
+                                uniform: true // as high as the lists on the left
                                 label: qsTr("Umfang")
-                                labelWidth: -1
+                                labelWidth: frequencyRow.scaleLabelWidth
                                 sliderWidth: 70
-                                valueWidth: 40
+                                valueWidth: 52
+                                valueAlign: Text.AlignRight
                                 from: 20; to: 90; stepSize: 1; unit: " dB" // 1 dB: dragging the S9 line sets whole dB
                                 value: window.scopeValue("scope_range", 60)
                                 available: frequencyRow.has("scope_range")

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Modus/Kanten und Ref.-Pegel/Umfang untereinander
+
+- **Was**: Links neben der großen Frequenzanzeige stehen Modus und Kanten (bzw. Span) untereinander, linksbündig, beide Listen gleich breit. Rechts stehen Ref.-Pegel und Umfang untereinander, rechtsbündig, Werte rechts ausgerichtet. Abstand 4. Die Frequenz rutscht dadurch erst bei deutlich schmalerem Fenster in eine eigene Zeile. Dabei behoben: Die Liste Modus zeigte nach dem Verbinden „CENT“, obwohl FIX galt (CtlChoice setzt die Auswahl nach einer neuen Liste wieder auf den Wert). Keine neuen Tokens. DESIGN.md 4.4, Test.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: Statuszeile: Kacheln klickbar, doppelter Abstand
 
 - **Was**: Kacheln der Statuszeile (K26) schalten beim Klick wie die Taste ihrer Funktion und nur, wenn auch die Taste bedienbar ist. Band, Mode, Filter, AGC und SQL klicken sich durch ihre Werte, ein belegter Memory-Receiver durch aus, an, Ton gehalten. PTT schaltet um wie die PTT-Taste. Handzeiger über klickbaren Kacheln, kein Hover-Effekt. Die Liste zeigt weiter nur an. Abstand nach oben 16 statt 8 px, nach unten 24 statt 12 px. Keine neuen Tokens. Handbuch in sechs Sprachen, Test.

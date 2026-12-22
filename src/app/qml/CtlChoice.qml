@@ -48,6 +48,10 @@ RowLayout {
         model: root.options.map(o => root.prefix + o[1])
         displayText: currentIndex >= 0 ? currentText : root.prefix + (root.value === undefined ? "–" : String(root.value))
         onActivated: function (index) { root.chosen(root.options[index][0]) }
+        // A new model sets the first entry. If the value keeps its place in the list,
+        // the Binding below does not fire: Modus showed CENT instead of FIX once the
+        // zoom steps had arrived from the rig.
+        onModelChanged: currentIndex = root.indexOfValue(root.value)
     }
     // When the list closes, the selection gives up the focus: otherwise it kept it
     // after choosing, and the next arrow key switched e.g. ANT RX1 to RX2 instead
