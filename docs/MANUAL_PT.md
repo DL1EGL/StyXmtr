@@ -960,8 +960,8 @@ recomeça aí.
 
 ### 6.4 Secção Memory
 
-As teclas de memória **M1**, **M2** e assim por diante guardam frequência, modo, filtro e NR. Uma tecla ocupada mostra a sua frequência, e a cascata mostra uma marca
-com uma linha nesse ponto. Um clique numa tecla ocupada sintoniza lá e repõe filtro e NR como estavam ao guardar.
+As teclas de memória **M1**, **M2** e assim por diante guardam frequência, modo, filtro, NR e SQL. Uma tecla ocupada mostra a sua frequência, e a cascata mostra uma marca
+com uma linha nesse ponto. Um clique numa tecla ocupada sintoniza lá e repõe filtro, NR e SQL como estavam ao guardar.
 
 Para guardar, prima **Set** e depois a tecla, ou mantenha a tecla premida
 cerca de um segundo. Se já estiver ocupada, o
@@ -976,17 +976,16 @@ Um recetor Memory permite-lhe acompanhar com os olhos e os ouvidos uma frequênc
 
 ![Dois recetores Memory: MR1 no farol CW inferior, MR2 no farol central. Neste momento ouve-se MR2, por isso o seu botão do altifalante está verde.](images/pt/memory_rx.png)
 
-Para ocupar um recetor, sintonize o VFO e clique em **VFO > MR** por baixo do recetor pretendido. O StyXmtr escreve nele a frequência, o modo, o filtro e o NR e liga-o. De cima para baixo, cada recetor mostra:
+Para ocupar um recetor, sintonize o VFO e mantenha premido cerca de um segundo o botão **MR1** (até **MR8**) do recetor pretendido. O StyXmtr guarda nele a frequência, o modo, o filtro, o NR e o SQL e liga-o. O SQL guardado vale então também para o áudio deste recetor. O que lá estava guardado é substituído. De cima para baixo, cada recetor mostra:
 
-- uma linha com frequência, modo, filtro e valor S.
 - enquanto está ligado, um pequeno Bandscope: espetro e cascata ±3 kHz em torno da sua frequência, como a metade esquerda da secção Detalhe, com o filtro. Para isso o StyXmtr calcula um recetor próprio, e a receção principal não dá por nada. O nível de referência, a amplitude e a divisão ajustam-se para todos os recetores de uma vez em *Definições > Aparência > Recetores Memory*; os controlos do Bandscope grande não os alteram. As cores, a suavização e Levels vêm do Bandscope grande. O Bandscope tem sempre 85 píxeis de altura. Se nem todos os recetores couberem na janela, a coluna desliza com a janela.
-- uma fila de quatro botões. Bem à esquerda, **MR1**: um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Mantenha-o premido cerca de um segundo e o recetor fica de novo vazio. Ao lado, **VFO > MR** escreve nele o VFO. O botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor, e volta a ouvir a receção principal.
+- uma fila de três botões. Bem à esquerda, o botão largo **MR1**. Quando há uma frequência guardada, o botão mostra-a. Um clique desliga o recetor e volta a ligá-lo, e os seus dados ficam. Um toque longo guarda de novo o VFO. Deixe o rato sobre o botão para ver o modo, o filtro, o NR e o SQL. O botão do altifalante mantém o seu áudio, mais sobre isso em «Ouvir». À direita, **MR > VFO** sintoniza o VFO no recetor, e volta a ouvir a receção principal.
 
 Se precisar de menos recetores, escolha um número menor em **Definições > Aparência**, em **Número de recetores Memory**. A coluna mostra então apenas de MR1 até esse número. Os recetores ocultos descansam, mas mantêm a frequência e as definições, e regressam assim que aumentar o número.
 
 Cada recetor ligado custa alguma capacidade de cálculo, num PC Windows comum cerca de 3 % de um núcleo de CPU. Um desligado não custa nada, mesmo que ainda guarde uma frequência. Enquanto não ouvir um recetor, o StyXmtr só calcula para ele o valor S, a S/N e o Bandscope. O áudio com desmodulador e NR só o calcula quando estiver a ouvir. Se o computador ficar apertado, desligue os recetores de que não precisa nesse momento.
 
-A coluna desliza com o resto da janela principal através da sua barra de deslocamento; não tem uma própria. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Se os recetores estiverem à direita, é o botão à direita sobre o Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como com **VFO > MR**. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
+A coluna desliza com o resto da janela principal através da sua barra de deslocamento; não tem uma própria. Um clique no cabeçalho «Recetores Memory» recolhe os recetores. Se precisar do espaço, recolha a coluna inteira com o botão **<** à esquerda por cima do Bandscope. Se os recetores estiverem à direita, é o botão à direita sobre o Bandscope. Em ambos os casos os recetores continuam a funcionar e volta a ouvir a receção principal. Com **>** expande a coluna de novo, tal como ao guardar um recetor por MIDI ou pela consola. Enquanto a coluna estiver expandida, a janela principal fica 297 píxeis mais larga, para que tudo o resto mantenha o espaço habitual.
 
 **Ouvir:** Enquanto o ponteiro estiver sobre um recetor ligado, ouve-o em vez da receção principal, e o seu botão do altifalante fica verde. Afaste o rato e a receção principal volta. Com o botão do altifalante mantém o áudio, mesmo que o rato continue a andar. Um segundo clique liberta-o, e o botão do altifalante de outro recetor toma o lugar. Num ecrã tátil basta tocar no botão do altifalante. O volume e o AF Mute funcionam como na receção principal.
 
@@ -1633,7 +1632,7 @@ Algumas comportam-se como no dialpad da consola Logitech:
 * **MR1 a MR8 ligar/desligar** comuta o recetor Memory. **MR1 a MR8 áudio
   ligar/desligar** mantém o seu áudio no altifalante; o toque seguinte solta-o. Só
   funciona enquanto o recetor está ligado. *VFO > MR1* e *MR1 > VFO* funcionam como
-  os botões da janela (secção 6.4).
+  o toque longo em MR1 e o botão MR > VFO da janela (secção 6.4).
 * **Roger beep**, **CW ID** e **QTOC-Decode** ligam e desligam. *Transmitir QTOC*
   inicia a medição ou interrompe-a, *QTOC Apply* assume o valor.
 * **PTT (manter)** só transmite enquanto a tecla estiver em baixo, no máximo o que o temporizador PTT permitir seguido (de fábrica 5 minutos, secção 10).

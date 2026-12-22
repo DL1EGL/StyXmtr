@@ -33,6 +33,8 @@ struct AuxSetup {
     std::string filterPreset; // empty: the chain's default for the mode
     std::optional<double> filterWidthHz;
     double nrPercent = 0.0; // 0 = off
+    std::optional<double> squelchDb; // S/N threshold, empty = no level squelch
+    bool squelchVoice = false;       // opens on speech only
     double fmDeviationHz = 2'500.0;
     std::string ifWindow = "hann";
 };

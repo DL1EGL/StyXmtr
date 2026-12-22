@@ -542,6 +542,13 @@ QtObject {
     function num(value, decimals) {
         return Number(value).toLocaleString(locale, "f", decimals)
     }
+    // The squelch a memory key or memory receiver holds, for its tooltip:
+    // "  SQL Level 20 %", empty while off or not stored.
+    function squelchText(entry) {
+        if (!entry.squelch_on)
+            return ""
+        return "  SQL " + (entry.squelch_mode === "voice" ? "Level&Voice" : "Level") + " " + (entry.squelch || 0) + " %"
+    }
     // Frequencies: groups of three before the decimal sign separated by a space
     // (no-break) instead of the language's dot or comma, the decimal sign from the
     // language: "10 489 750,000" (requested by the author, 21 Dec 2026).

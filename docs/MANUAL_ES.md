@@ -979,9 +979,9 @@ estación, Auto-RIT empieza de nuevo allí.
 
 ### 6.4 Sección Memory
 
-Las teclas de memoria **M1**, **M2**, etc. guardan frecuencia, modo, filtro y NR. Una
+Las teclas de memoria **M1**, **M2**, etc. guardan frecuencia, modo, filtro, NR y SQL. Una
 tecla ocupada muestra su frecuencia, y la cascada muestra una marca con una
-línea en ese punto. Un clic en una tecla ocupada sintoniza allí y deja filtro y NR como estaban al guardar.
+línea en ese punto. Un clic en una tecla ocupada sintoniza allí y deja filtro, NR y SQL como estaban al guardar.
 
 Para guardar, pulse **Set** y luego la tecla, o mantenga pulsada la tecla
 alrededor de un segundo. Si ya estaba ocupada, StyXmtr
@@ -996,17 +996,16 @@ Un receptor Memory le permite vigilar y escuchar una frecuencia mientras el VFO 
 
 ![Dos receptores Memory: MR1 en la baliza CW inferior, MR2 en la baliza central. Ahora se oye MR2, por eso su botón del altavoz está en verde.](images/es/memory_rx.png)
 
-Para ocupar un receptor, sintonice el VFO y haga clic en **VFO > MR** debajo del receptor que desee. StyXmtr guarda en él la frecuencia, el modo, el filtro y el NR y lo enciende. De arriba abajo, cada receptor muestra:
+Para ocupar un receptor, sintonice el VFO y mantenga pulsado cerca de un segundo el botón **MR1** (hasta **MR8**) del receptor que desee. StyXmtr guarda en él la frecuencia, el modo, el filtro, el NR y el SQL y lo enciende. El SQL guardado vale entonces también para el audio de este receptor. Lo que hubiera guardado antes se sobrescribe. De arriba abajo, cada receptor muestra:
 
-- una línea con frecuencia, modo, filtro y valor S.
 - mientras está encendido, un pequeño Bandscope: espectro y cascada ±3 kHz alrededor de su frecuencia, como la mitad izquierda de la sección Detalle, con el filtro. Para ello StyXmtr calcula un receptor propio, y la recepción principal no se entera de nada. El nivel de referencia, el rango y el reparto se ajustan para todos los receptores a la vez en *Ajustes > Apariencia > Receptores Memory*; los reguladores del Bandscope grande no les afectan. Los colores, el suavizado y Levels vienen del Bandscope grande. El Bandscope mide siempre 85 píxeles de alto. Si no caben todos los receptores en la ventana, la columna se desplaza con la ventana.
-- una fila de cuatro botones. A la izquierda del todo, **MR1**: un clic apaga el receptor y lo vuelve a encender, y sus datos se conservan. Si lo mantiene pulsado cerca de un segundo, el receptor queda vacío. Al lado, **VFO > MR** escribe el VFO en él. El botón del altavoz fija su audio, más sobre ello en «Escuchar». A la derecha, **MR > VFO** sintoniza el VFO en el receptor, y vuelve a oír la recepción principal.
+- una fila de tres botones. A la izquierda del todo, el botón ancho **MR1**. Si hay una frecuencia guardada, aparece en el botón. Un clic apaga el receptor y lo vuelve a encender, y sus datos se conservan. Una pulsación larga guarda de nuevo el VFO. Deje el ratón sobre el botón para ver el modo, el filtro, el NR y el SQL. El botón del altavoz fija su audio, más sobre ello en «Escuchar». A la derecha, **MR > VFO** sintoniza el VFO en el receptor, y vuelve a oír la recepción principal.
 
 Si necesita menos receptores, elija un número menor en **Ajustes > Apariencia**, en **Número de receptores Memory**. La columna muestra entonces solo de MR1 hasta ese número. Los receptores ocultos descansan, pero conservan su frecuencia y sus ajustes, y vuelven en cuanto sube el número.
 
 Cada receptor encendido cuesta algo de potencia de cálculo, en un PC con Windows corriente unos 3 % de un núcleo de CPU. Uno apagado no cuesta nada, aunque guarde todavía una frecuencia. Mientras no escucha un receptor, StyXmtr solo calcula su valor S, la S/N y el Bandscope. El audio con demodulador y NR lo calcula solo cuando usted escucha. Si su ordenador va justo, apague los receptores que no necesite en ese momento.
 
-La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. Si los receptores están a la derecha, es el botón de la derecha sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también con **VFO > MR**. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
+La columna se desplaza con el resto de la ventana principal mediante su barra de desplazamiento; no tiene una propia. Un clic en el encabezado «Receptores Memory» pliega los receptores. Si necesita el espacio, pliegue toda la columna con el botón **<** a la izquierda sobre el Bandscope. Si los receptores están a la derecha, es el botón de la derecha sobre el Bandscope. En ambos casos los receptores siguen funcionando y vuelve a oír la recepción principal. Con **>** despliega la columna de nuevo, y también al guardar un receptor por MIDI o la consola. Mientras la columna está desplegada, la ventana principal es 297 píxeles más ancha, así todo lo demás conserva su espacio habitual.
 
 **Escuchar:** Mientras el puntero está sobre un receptor encendido, lo oye en lugar de la recepción principal, y su botón del altavoz se pone verde. Si aparta el ratón, vuelve la recepción principal. Con el botón del altavoz fija el audio aunque el ratón siga moviéndose. Un segundo clic lo libera, y el botón del altavoz de otro receptor toma el relevo. En una pantalla táctil basta con tocar el botón del altavoz. El volumen y AF Mute funcionan como en la recepción principal.
 
@@ -1665,8 +1664,8 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
   misma tecla la termina.
 * **MR1 a MR8 sí/no** conmuta el receptor Memory. **MR1 a MR8 audio sí/no** deja
   su audio en el altavoz; la siguiente pulsación lo suelta. Solo funciona mientras
-  el receptor está encendido. *VFO > MR1* y *MR1 > VFO* funcionan como los botones
-  de la ventana (sección 6.4).
+  el receptor está encendido. *VFO > MR1* y *MR1 > VFO* funcionan como la
+  pulsación larga en MR1 y el botón MR > VFO de la ventana (sección 6.4).
 * **Roger beep**, **CW ID** y **QTOC-Decode** se encienden y se apagan. *Enviar
   QTOC* inicia la medición o la cancela, *QTOC Apply* adopta el valor.
 * **PTT (mantener)** transmite solo mientras la tecla está pulsada, como mucho lo que permite el temporizador PTT seguido (de fábrica 5 minutos,

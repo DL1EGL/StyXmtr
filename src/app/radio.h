@@ -433,7 +433,8 @@ public:
     QVariantList auxSlots() const { return auxSlots_; }
     bool auxAvailable() const;
     // memory: a memory key as MemoryKeys stores it ({hz, mode, filter,
-    // filter_width, nr_mode, nr_level}). An open slot takes the new values.
+    // filter_width, nr_mode, nr_level, squelch, squelch_mode, squelch_on}). An open
+    // slot takes the new values.
     Q_INVOKABLE void auxOpen(int slot, const QVariantMap& memory);
     Q_INVOKABLE void auxClose(int slot);
     // Half width of the IF the windows show, in Hz.

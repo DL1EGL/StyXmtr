@@ -46,7 +46,7 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 | TextField `frequencyEntry`, VFO panel | placeholder | Enter → `setFrequency(entryHz)`, Esc clears | frequency | RX NCO/LO | RX/TX | VB:92-115 | immediate |
 | ComboBox `frequencyUnit`, VFO panel | "Hz / kHz / MHz" | only `entryStore.unit` | unit of the entry | none | – | VB:116-123 | – |
 | SpotStrip label (spot or M mark) | DX call / "M1…" | `tune(hz)` → `setFrequency` | frequency | RX NCO/LO | RX/TX | SpotStrip.qml:105-113; M:762 | immediate |
-| Memory key "M n", Memory panel | "M n" | `recall`: `setFrequency`, `setMode`, `setRx(filter, filter_width, nr_mode, nr_level)`; long press = store | frequency, mode, filter, NR | NCO, demod, channel filter, NR | RX/TX | MemoryKeys.qml:71-81, 152-187 | immediate |
+| Memory key "M n", Memory panel | "M n" | `recall`: `setFrequency`, `setMode`, `setRx(filter, filter_width, nr_mode, nr_level, squelch, squelch_mode, squelch_on)`; long press = store | frequency, mode, filter, NR, SQL | NCO, demod, channel filter, NR | RX/TX | MemoryKeys.qml:71-81, 152-187 | immediate |
 | Buttons "Set", "+", "−", "Clr", Memory panel | same | UI/memory list only | – | none | – | MemoryKeys.qml:91-146 | – |
 | Click into the IF half, Detail panel | – | `setFrequency` (rounded to 10 Hz) | frequency | RX NCO | RX/TX | DetailView.qml:129-139 | immediate |
 | Mouse wheel in the IF half, Detail panel | – | `setFrequency(± 10 Hz)` | frequency | RX NCO | RX/TX | DetailView.qml:141-144 | immediate |

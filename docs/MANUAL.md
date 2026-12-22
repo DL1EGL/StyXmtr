@@ -959,9 +959,9 @@ different station, Auto-RIT starts over there.
 
 ### 6.4 Memory section
 
-The memory keys **M1**, **M2** and so on store frequency, mode, filter and NR. An
+The memory keys **M1**, **M2** and so on store frequency, mode, filter, NR and SQL. An
 occupied key shows its frequency, and the waterfall shows a marker with a
-line at that spot. A click on an occupied key tunes there and sets filter and NR back to how they were when you stored it.
+line at that spot. A click on an occupied key tunes there and sets filter, NR and SQL back to how they were when you stored it.
 
 To store, press **Set** and then the key, or hold the key down for about a
 second. If it was already occupied, StyXmtr
@@ -975,17 +975,16 @@ A memory receiver keeps a frequency in view and in your ear while the VFO is som
 
 ![Two memory receivers: MR1 on the lower CW beacon, MR2 on the middle beacon. MR2 is being heard right now, which is why its speaker button is green.](images/en/memory_rx.png)
 
-To fill a receiver, tune the VFO and click **VFO > MR** under the receiver you want. StyXmtr writes frequency, mode, filter and NR into it and switches it on. From top to bottom each receiver shows:
+To fill a receiver, tune the VFO and hold the button **MR1** (up to **MR8**) of the receiver you want for about a second. StyXmtr stores frequency, mode, filter, NR and SQL in it and switches it on. The stored SQL then also applies to the audio of this receiver. Anything stored there before is overwritten. From top to bottom each receiver shows:
 
-- a line with frequency, mode, filter and S value.
 - while it is on, a small band scope: spectrum and waterfall ±3 kHz around its frequency, like the left half of the Detail panel, with the filter. StyXmtr runs a receiver of its own for this, and the main receiver does not notice. You set reference level, range and split for all receivers together under *Settings > Appearance > Memory receivers*; the controls of the large band scope do not affect them. Colors, smoothing and levels come from the large band scope. The band scope is always 85 pixels high. If not all receivers fit into the window, the column scrolls with the window.
-- a row of four buttons. On the far left, **MR1**: a click switches the receiver off and on again, and its data stay. Hold it for about a second and the receiver is empty again. Next to it, **VFO > MR** writes the VFO into it. The speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
+- a row of three buttons. On the far left, the wide button **MR1**. Once a frequency is stored, the button shows it. A click switches the receiver off and on again, and its data stay. A long press stores the VFO anew. Rest the mouse on the button to see mode, filter, NR and SQL. The speaker button holds its audio, see "Listening". On the right, **MR > VFO** tunes the VFO to the receiver, and you hear the main receiver again.
 
 If you need fewer receivers, choose a smaller number under **Settings > Appearance** in **Number of memory receivers**. The column then shows only MR1 up to that number. Hidden receivers rest but keep their frequency and settings, and they're back as soon as you raise the number.
 
 Every receiver that is on costs some computing power, on a typical Windows PC about 3 % of one CPU core. A receiver that is off costs nothing, even if it still holds a frequency. While you are not listening to a receiver, StyXmtr only computes its S value, S/N and band scope. It computes the audio with demodulator and NR only when you listen. If your computer runs short, switch off the receivers you do not need at the moment.
 
-The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. If the receivers stand on the right, it is the button at the right above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does **VFO > MR**. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
+The column scrolls with the rest of the main window through its scroll bar; it has none of its own. A click on the header "Memory receivers" folds the receivers away. If you need the room, fold the whole column with the **<** button at the left above the band scope. If the receivers stand on the right, it is the button at the right above the band scope. Either way the receivers keep running and you hear the main receiver again. **>** brings the column back, and so does storing a receiver by MIDI or the console. While the column is shown the main window is 297 pixels wider, so everything else keeps its usual place.
 
 **Listening:** While the pointer rests on a receiver that is on, you hear it instead of the main receiver, and its speaker button turns green. Move the mouse away and the main receiver is back. The speaker button holds the audio even when the mouse moves on. A second click lets it go, and the speaker button of another receiver takes over. On a touchscreen, just tap the speaker button. Volume and AF Mute work as for the main receiver.
 
@@ -1621,8 +1620,8 @@ dialpad of the Logitech console:
   a second and recording starts. The next press on the same button ends it.
 * **MR1 to MR8 on/off** switches the memory receiver. **MR1 to MR8 audio on/off**
   keeps its audio in the speaker; the next press lets go. That works only while
-  the receiver is on. *VFO > MR1* and *MR1 > VFO* work like the buttons in the
-  window (section 6.4).
+  the receiver is on. *VFO > MR1* and *MR1 > VFO* work like the long
+  press on MR1 and the button MR > VFO in the window (section 6.4).
 * **Roger beep**, **CW ID** and **QTOC-Decode** switch on and off. *Send QTOC*
   starts the measurement or aborts it, *QTOC Apply* takes over the value.
 * **PTT (hold)** transmits only while the button is down, for no longer in a row than the PTT timer allows (5 minutes from the factory,

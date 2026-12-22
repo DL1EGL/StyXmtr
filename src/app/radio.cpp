@@ -1908,11 +1908,13 @@ void Radio::auxOpen(int slot, const QVariantMap& memory) {
         return v.isValid() && !v.isNull() ? fromVariant(v) : Value::null();
     };
     const bool done = attempt([&] {
-        client_->call("aux_open",
-                      {Value::integer(slot), fromVariant(memory.value(QStringLiteral("hz"))),
-                       fromVariant(memory.value(QStringLiteral("mode"))), value("filter"), value("filter_width"),
-                       value("nr_mode"),
-                       memory.contains(QStringLiteral("nr_level")) ? value("nr_level") : Value::number(50.0)});
+        client_->call(
+            "aux_open",
+            {Value::integer(slot), fromVariant(memory.value(QStringLiteral("hz"))),
+             fromVariant(memory.value(QStringLiteral("mode"))), value("filter"), value("filter_width"),
+             value("nr_mode"), memory.contains(QStringLiteral("nr_level")) ? value("nr_level") : Value::number(50.0),
+             value("squelch_on"), memory.contains(QStringLiteral("squelch")) ? value("squelch") : Value::number(0.0),
+             memory.contains(QStringLiteral("squelch_mode")) ? value("squelch_mode") : Value::string("level")});
     });
     auxOpen_[std::size_t(slot)] = done;
     updateViewTimer();

@@ -575,7 +575,7 @@ private:
     }
 
     // The memory buttons belong to the window (settings ui/memories, slots as a
-    // JSON list of {hz, mode, filter, filter_width, nr_mode, nr_level} or null).
+    // JSON list of {hz, mode} and memoryRxKeys(), or null).
     static QJsonArray memorySlots() {
         return QJsonDocument::fromJson(QSettings().value(QStringLiteral("ui/memories/slots")).toString().toUtf8())
             .array();
@@ -682,12 +682,14 @@ private:
     // recall (the filter slot resets the width). Like rxKeys in
     // MemoryKeys.qml.
     static const QStringList& memoryRxKeys() {
-        static const QStringList keys = {QStringLiteral("filter"), QStringLiteral("filter_width"),
-                                         QStringLiteral("nr_mode"), QStringLiteral("nr_level")};
+        static const QStringList keys = {QStringLiteral("filter"),    QStringLiteral("filter_width"),
+                                         QStringLiteral("nr_mode"),   QStringLiteral("nr_level"),
+                                         QStringLiteral("squelch"),   QStringLiteral("squelch_mode"),
+                                         QStringLiteral("squelch_on")};
         return keys;
     }
 
-    // Frequency, mode, filter and NR onto a memory button (from 0), like Set + button in the
+    // Frequency, mode, filter, NR and squelch onto a memory button (from 0), like Set + button in the
     // window. The memory store belongs to the window: it fetches the list via memoriesStored.
     rigctld::Outcome store(int index) {
         if (index < 0 || index >= 50) {

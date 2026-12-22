@@ -237,6 +237,8 @@ void AuxReceivers::build(Slot& slot, const AuxContext& context) {
         slot.chain->setFilterPreset(setup.filterPreset, setup.filterWidthHz);
     }
     slot.chain->setNr(setup.nrPercent);
+    slot.chain->setSquelchDb(setup.squelchDb);
+    slot.chain->setSquelchVoice(setup.squelchVoice);
     slot.chain->setFmDeviation(setup.fmDeviationHz);
     slot.detail->setIfWindow(setup.ifWindow);
     slot.changed = false;

@@ -1,6 +1,5 @@
-// One memory receiver (MR1 … MR8) as the column shows it: the button "MR1"
-// (on top or first in the row), a line with frequency, mode, filter and S value,
-// the small band scope and the row "VFO > MR | speaker | MR > VFO". Taken out of
+// One memory receiver (MR1 … MR8) as the column shows it: the small band scope
+// and the row "MR1 with its frequency | speaker | MR > VFO". Taken out of
 // MemoryRxColumn (18 Dec 2026) so that the area User-Btn can show a single
 // receiver; storage, audio and the link to the rig stay with the column.
 import QtQuick
@@ -42,14 +41,6 @@ ColumnLayout {
         }
     }
 
-    Label {
-        objectName: "memoryRxInfo"
-        visible: !!win.receiver
-        Layout.fillWidth: true
-        elide: Text.ElideRight
-        color: win.on ? Theme.text : Theme.dim
-        text: column.infoText(win.receiver, win.entry)
-    }
     Trace {
         objectName: "memoryRxTrace"
         visible: win.on
@@ -99,37 +90,22 @@ ColumnLayout {
             text: win.note
         }
     }
-    // VFO > MR | speaker | MR > VFO, three of equal width like the pairs of the
-    // sidebar (order requested by the author, 16 Dec 2026). In the layout
-    // "Eine Tastenreihe" MR | VFO > MR | speaker | MR > VFO in shares 3 : 4 : 2 : 4,
-    // the two with text the widest (requested by the author, 17 Dec 2026).
+    // MR1 with its frequency | speaker | MR > VFO. MR1 stores the VFO by a long press,
+    // so it has the place of the button "VFO > MR" as well (requested by the author,
+    // 22 Dec 2026).
     RowLayout {
         id: buttonRow
         Layout.fillWidth: true
         spacing: 6
-        // One row of buttons, MR1 first (since 18 Dec 2026 the only layout, requested
-        // by the author; "MR oben" over the whole width is gone). One share of the
-        // row: MR 3, VFO > MR 4, speaker 2, MR > VFO 4 (Fusion's 80 px minimum of a
-        // Button would win otherwise).
+        // Shares of the row as before: MR 3 + 4 and the gap between, speaker 2,
+        // MR > VFO 4 (Fusion's 80 px minimum of a Button would win otherwise).
         readonly property real share: (width - 3 * spacing) / 13
         MrButton {
             objectName: "memoryRxButton"
             column: win.column
             slot: win.index
             receiver: win.receiver
-            Layout.preferredWidth: 3 * buttonRow.share
-        }
-        Button {
-            objectName: "memoryRxStore"
-            text: "VFO > MR"
-            Layout.fillWidth: true
-            Layout.preferredWidth: 1
-            enabled: column.radio.connected
-            focusPolicy: Qt.NoFocus
-            onClicked: column.storeVfo(win.index)
-            ToolTip.visible: hovered
-            ToolTip.delay: 600
-            ToolTip.text: qsTr("VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)")
+            Layout.preferredWidth: 7 * buttonRow.share + buttonRow.spacing
         }
         // Holds the audio of this receiver, a second press lets go; the button
         // on another receiver takes it over. Only the speaker, no text
@@ -181,34 +157,44 @@ ColumnLayout {
         implicitHeight: 1
         color: Theme.border
     }
-    // "MR1": a click switches the receiver on and off, a long press empties it;
-    // highlighted while it is on. First in the row of buttons.
+    // "MR1  10.489,750": a click switches the receiver on and off, a long press stores
+    // the VFO in it and switches it on; highlighted while it is on. First in the row.
     component MrButton: Button {
+        id: mr
         required property var column
         required property int slot
         required property var receiver
-        text: "MR" + (slot + 1)
+        readonly property bool receiverOn: !!receiver && !!receiver.on
+        text: "MR" + (slot + 1) + (receiver ? "  " + column.mhz(receiver.hz) : "")
         checkable: true
-        checked: !!receiver && !!receiver.on
+        checked: receiverOn
         highlighted: checked
-        enabled: !!receiver
+        // Usable even when empty: a long press stores the VFO.
+        enabled: !!receiver || column.radio.connected
         focusPolicy: Qt.NoFocus // arrow keys keep tuning
         // After a long press, releasing does not switch as well.
         property bool held: false
         onPressed: held = false
         onPressAndHold: {
             held = true
-            column.clear(slot)
+            if (column.radio.connected)
+                column.storeVfo(slot)
         }
         onClicked: {
-            if (held) {
+            if (held)
                 held = false
-                return
-            }
-            column.switchOn(slot, checked)
+            else
+                column.switchOn(slot, !receiverOn)
+        }
+        // The button flips itself on release; it shows the receiver, also when that
+        // did not change (empty, or just stored by a long press).
+        onReleased: Qt.callLater(showReceiver)
+        function showReceiver() {
+            checked = Qt.binding(() => mr.receiverOn)
         }
         ToolTip.visible: hovered
         ToolTip.delay: 600
-        ToolTip.text: qsTr("Klick: Empfänger an/aus. Lang: leeren")
+        ToolTip.text: (receiver ? column.infoText(receiver) + "\n" : "")
+                      + qsTr("Klick: Empfänger an/aus. Lang: VFO speichern (Frequenz, Modus, Filter, NR, SQL)")
     }
 }

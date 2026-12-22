@@ -3,7 +3,7 @@
 // frequency to the right of its name. A click tunes there; with Set pressed it
 // stores frequency and mode. A long press on any key also stores them, even
 // without Set (like M1-M8 in the Logitech plugin). 8 to 50 keys (before 10 to 50).
-// Filter (slot and width) and NR (kind and strength) are stored as well;
+// Filter (slot and width), NR (kind and strength) and squelch are stored as well;
 // recalling restores them after the mode.
 import QtQuick
 import QtQuick.Controls
@@ -33,12 +33,13 @@ RowLayout {
     }
     // The receive settings a memory key takes along - recalled in this order:
     // the filter slot resets the width, so the width comes afterwards.
-    readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level"]
-    // In the data modes the rig manages filter and NR itself (DATA_MEMO): there a
+    readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level",
+                                    "squelch", "squelch_mode", "squelch_on"]
+    // In the data modes the rig manages filter, NR and squelch itself (DATA_MEMO): there a
     // key neither stores nor restores them (a RADE key with 400 Hz from CW
     // kept RADE from ever locking).
     readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
-    // Store frequency, mode, filter and NR in key index (Set or long press).
+    // Store frequency, mode, filter, NR and squelch in key index (Set or long press).
     function storeAt(index) {
         const list = slots.slice()
         while (list.length <= index)
@@ -64,8 +65,8 @@ RowLayout {
         save(list)
         clearArmed = false
     }
-    // Recall: first frequency and mode, then filter and NR. Older keys without
-    // this data leave filter and NR as they are.
+    // Recall: first frequency and mode, then filter, NR and squelch. Older keys
+    // without this data leave them as they are.
     function recall(slot) {
         radio.setFrequency(slot.hz, true) // jump: a zoomed bandscope follows
         if (slot.mode && slot.mode !== radio.mode)
@@ -165,8 +166,8 @@ RowLayout {
                 ToolTip.delay: 600
                 ToolTip.text: (slot ? root.mhz(slot.hz) + " MHz  " + slot.mode
                                       + (slot.filter ? "  " + slot.filter.toUpperCase() + " " + slot.filter_width + " Hz" : "")
-                                      + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + "\n" : "")
-                              + qsTr("Lang drücken = speichern (Frequenz, Modus, Filter, NR)")
+                                      + (slot.nr_mode ? "  NR " + slot.nr_mode : "") + Theme.squelchText(slot) + "\n" : "")
+                              + qsTr("Lang drücken = speichern (Frequenz, Modus, Filter, NR, SQL)")
                 onPressed: held = false
                 onPressAndHold: {
                     held = true

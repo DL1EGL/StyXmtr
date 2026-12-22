@@ -1586,6 +1586,14 @@ Value PlutoRig::auxCall(const std::string& name, const Args& args) {
             const Value level = args.orDefault(6, "nr_level", Value::number(50.0));
             setup.nrPercent = std::clamp(finiteNumber(level, "nr_level"), 0.0, 100.0);
         }
+        // Squelch as set_rx takes it: on/off, threshold 0-100 %, kind.
+        const Value squelchOn = args.orDefault(7, "squelch_on", Value::null());
+        if (!squelchOn.isNull() && truthy(squelchOn)) {
+            const Value percent = args.orDefault(8, "squelch", Value::number(0.0));
+            setup.squelchDb = squelchThresholdDb(finiteNumber(percent, "squelch"));
+            const Value kind = args.orDefault(9, "squelch_mode", Value::string("level"));
+            setup.squelchVoice = oneOf(kind, kSquelchModes, "Squelch-Art") == "voice";
+        }
         {
             std::lock_guard lock(mutex_);
             setup.fmDeviationHz = rx_.fmDeviation;

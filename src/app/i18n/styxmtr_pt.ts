@@ -1262,50 +1262,50 @@ Microfone: %2</translation>
 <context>
     <name>MemoryKeys</name>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="120" />
+        <location filename="../qml/MemoryKeys.qml" line="121" />
         <source>Kurz + Speichertaste: einzeln löschen. Lang: alle löschen</source>
         <translation>Curto + tecla de memória: apagar uma. Longo: apagar todas</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="169" />
-        <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR)</source>
-        <translation>Manter premido = guardar (frequência, modo, filtro, NR)</translation>
+        <location filename="../qml/MemoryKeys.qml" line="170" />
+        <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR, SQL)</source>
+        <translation>Manter premido = guardar (frequência, modo, filtro, NR, SQL)</translation>
     </message>
 </context>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="254" />
+        <location filename="../qml/MemoryRxColumn.qml" line="249" />
         <source>Nicht verbunden</source>
         <translation>Não ligado</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="256" />
+        <location filename="../qml/MemoryRxColumn.qml" line="251" />
         <source>Der Dienst kennt keine Memory-Receiver</source>
         <translation>O serviço não suporta recetores Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="259" />
+        <location filename="../qml/MemoryRxColumn.qml" line="254" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Fora da gama de receção</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="260" />
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
         <source>Ruht beim Senden</source>
         <translation>Em pausa durante a transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="261" />
+        <location filename="../qml/MemoryRxColumn.qml" line="256" />
         <source>WFM gibt es im Memory-Receiver nicht</source>
         <translation>WFM não existe no recetor Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="262" />
+        <location filename="../qml/MemoryRxColumn.qml" line="257" />
         <source>Wartet auf den Empfang …</source>
         <translation>À espera da receção …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="283" />
+        <location filename="../qml/MemoryRxColumn.qml" line="276" />
         <source>Memory-Receiver</source>
         <translation>Recetores Memory</translation>
     </message>
@@ -1313,29 +1313,24 @@ Microfone: %2</translation>
 <context>
     <name>MemoryRxWindow</name>
     <message>
-        <location filename="../qml/MemoryRxWindow.qml" line="132" />
-        <source>VFO in diesen Empfänger schreiben (Frequenz, Modus, Filter, NR)</source>
-        <translation>Escrever o VFO neste recetor (frequência, modo, filtro, NR)</translation>
-    </message>
-    <message>
-        <location filename="../qml/MemoryRxWindow.qml" line="157" />
+        <location filename="../qml/MemoryRxWindow.qml" line="133" />
         <source>Ton wieder freigeben</source>
         <translation>Libertar o áudio de novo</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxWindow.qml" line="157" />
+        <location filename="../qml/MemoryRxWindow.qml" line="133" />
         <source>Ton dieses Empfängers halten</source>
         <translation>Manter o áudio deste recetor</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxWindow.qml" line="173" />
+        <location filename="../qml/MemoryRxWindow.qml" line="149" />
         <source>Empfänger auf den VFO übernehmen</source>
         <translation>Passar o recetor para o VFO</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxWindow.qml" line="212" />
-        <source>Klick: Empfänger an/aus. Lang: leeren</source>
-        <translation>Clique: recetor ligado/desligado. Longo: esvaziar</translation>
+        <location filename="../qml/MemoryRxWindow.qml" line="198" />
+        <source>Klick: Empfänger an/aus. Lang: VFO speichern (Frequenz, Modus, Filter, NR, SQL)</source>
+        <translation>Clique: recetor ligado/desligado. Longo: guardar o VFO (frequência, modo, filtro, NR, SQL)</translation>
     </message>
 </context>
 <context>

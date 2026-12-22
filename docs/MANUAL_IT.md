@@ -983,9 +983,9 @@ Auto-RIT ricomincia lì da capo.
 
 ### 6.4 Sezione Memory
 
-I tasti memoria **M1**, **M2** e così via memorizzano frequenza, modo, filtro e NR. Un
+I tasti memoria **M1**, **M2** e così via memorizzano frequenza, modo, filtro, NR e SQL. Un
 tasto occupato mostra la sua frequenza, e la cascata mostra un indicatore con
-una linea in quel punto. Un clic su un tasto occupato sintonizza lì e riporta filtro e NR come erano al momento della memorizzazione.
+una linea in quel punto. Un clic su un tasto occupato sintonizza lì e riporta filtro, NR e SQL come erano al momento della memorizzazione.
 
 Per memorizzare prema **Set** e poi il tasto, oppure tenga premuto il tasto
 per circa un secondo. Se era già occupato, StyXmtr lo
@@ -1000,17 +1000,16 @@ Un ricevitore Memory Le permette di tenere d'occhio e d'orecchio una frequenza m
 
 ![Due ricevitori Memory: MR1 sul faro CW inferiore, MR2 sul faro centrale. In questo momento si sente MR2, per questo il suo pulsante dell'altoparlante è verde.](images/it/memory_rx.png)
 
-Per occupare un ricevitore, sintonizzi il VFO e faccia clic su **VFO > MR** sotto il ricevitore desiderato. StyXmtr vi scrive frequenza, modo, filtro e NR e lo accende. Dall'alto in basso ogni ricevitore mostra:
+Per occupare un ricevitore, sintonizzi il VFO e tenga premuto per circa un secondo il pulsante **MR1** (fino a **MR8**) del ricevitore desiderato. StyXmtr vi memorizza frequenza, modo, filtro, NR e SQL e lo accende. Lo SQL memorizzato vale allora anche per l'audio di questo ricevitore. Ciò che era già memorizzato viene sovrascritto. Dall'alto in basso ogni ricevitore mostra:
 
-- una riga con frequenza, modo, filtro e valore S.
 - finché è acceso, un piccolo Bandscope: spettro e cascata ±3 kHz attorno alla sua frequenza, come la metà sinistra della sezione Dettaglio, con il filtro. Per farlo StyXmtr calcola un ricevitore a parte, e la ricezione principale non se ne accorge. Livello di riferimento, ampiezza e ripartizione si regolano per tutti i ricevitori insieme in *Impostazioni > Aspetto > Ricevitori Memory*; i cursori del Bandscope grande non li influenzano. Colori, smussamento e Levels vengono dal Bandscope grande. Il Bandscope è sempre alto 85 pixel. Se non tutti i ricevitori entrano nella finestra, la colonna scorre con la finestra.
-- una fila di quattro pulsanti. Tutto a sinistra **MR1**: un clic spegne il ricevitore e lo riaccende, i suoi dati restano. Se lo tiene premuto per circa un secondo, il ricevitore torna vuoto. Accanto, **VFO > MR** vi scrive il VFO. Il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare». A destra **MR > VFO** sintonizza il VFO sul ricevitore, e sente di nuovo la ricezione principale.
+- una fila di tre pulsanti. Tutto a sinistra il pulsante largo **MR1**. Se è memorizzata una frequenza, il pulsante la mostra. Un clic spegne il ricevitore e lo riaccende, i suoi dati restano. Una pressione lunga memorizza di nuovo il VFO. Lasci il mouse sul pulsante per vedere modo, filtro, NR e SQL. Il pulsante dell'altoparlante mantiene il suo audio, ne parliamo in «Ascoltare». A destra **MR > VFO** sintonizza il VFO sul ricevitore, e sente di nuovo la ricezione principale.
 
 Se Le servono meno ricevitori, scelga un numero più piccolo in **Impostazioni > Aspetto**, alla voce **Numero di ricevitori Memory**. La colonna mostra allora solo da MR1 fino a quel numero. I ricevitori nascosti riposano, ma mantengono frequenza e impostazioni e tornano non appena aumenta il numero.
 
 Ogni ricevitore acceso costa un po' di potenza di calcolo, su un normale PC Windows circa il 3 % di un core della CPU. Uno spento non costa nulla, anche se conserva ancora una frequenza. Finché non ascolta un ricevitore, StyXmtr calcola per lui solo il valore S, il S/N e il Bandscope. L'audio con demodulatore e NR lo calcola solo quando Lei ascolta. Se il computer è al limite, spenga i ricevitori che al momento non Le servono.
 
-La colonna scorre con il resto della finestra principale tramite la sua barra di scorrimento; non ne ha una propria. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. Se i ricevitori stanno a destra, è il tasto a destra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come con **VFO > MR**. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
+La colonna scorre con il resto della finestra principale tramite la sua barra di scorrimento; non ne ha una propria. Un clic sull'intestazione «Ricevitori Memory» chiude i ricevitori. Se Le serve spazio, chiuda l'intera colonna con il pulsante **<** a sinistra sopra il Bandscope. Se i ricevitori stanno a destra, è il tasto a destra sopra il Bandscope. In entrambi i casi i ricevitori continuano a funzionare e sente di nuovo la ricezione principale. Con **>** riapre la colonna, così come memorizzando un ricevitore via MIDI o console. Finché la colonna è aperta, la finestra principale è più larga di 297 pixel, così tutto il resto mantiene il suo spazio abituale.
 
 **Ascoltare:** Finché il puntatore resta su un ricevitore acceso, lo sente al posto della ricezione principale, e il suo pulsante dell'altoparlante diventa verde. Se sposta il mouse, torna la ricezione principale. Con il pulsante dell'altoparlante mantiene l'audio anche quando il mouse si sposta. Un secondo clic lo rilascia, e il pulsante dell'altoparlante di un altro ricevitore subentra. Su uno schermo touch basta toccare il pulsante dell'altoparlante. Volume e AF Mute valgono come per la ricezione principale.
 
@@ -1659,8 +1658,8 @@ successiva. Alcune si comportano come sul dialpad della console Logitech:
   successiva sullo stesso tasto la termina.
 * **MR1 a MR8 on/off** commuta il ricevitore Memory. **MR1 a MR8 audio on/off**
   ne tiene l'audio nell'altoparlante; la pressione successiva lo rilascia. Funziona
-  solo finché il ricevitore è acceso. *VFO > MR1* e *MR1 > VFO* funzionano come i
-  pulsanti della finestra (sezione 6.4).
+  solo finché il ricevitore è acceso. *VFO > MR1* e *MR1 > VFO* funzionano come la
+  pressione lunga su MR1 e il pulsante MR > VFO della finestra (sezione 6.4).
 * **Roger beep**, **CW ID** e **QTOC-Decode** si accendono e si spengono.
   *Trasmetti QTOC* avvia la misura o la interrompe, *QTOC Apply* applica il valore.
 * **PTT (tenere premuto)** trasmette solo finché il tasto è giù, al massimo per quanto permette il timer PTT di fila (di fabbrica 5 minuti, sezione

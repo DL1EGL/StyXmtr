@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Memory-Receiver mit breiter MR-Taste
+
+- **Was**: „VFO > MR“ entfällt im Fenster. Die Taste „MR1“ ist so breit wie bisher „MR1“ und „VFO > MR“ zusammen und zeigt die gespeicherte Frequenz („MR1  10.489,750“). Ein langer Druck speichert den VFO, statt den Empfänger zu leeren. Die Zeile mit Frequenz, Betriebsart, Filter und S-Wert über dem Bandscope entfällt, Betriebsart, Filter, NR und SQL stehen im Hinweis der Taste. Memory-Tasten und Memory-Receiver speichern jetzt auch SQL. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: Memory-Receiver, Roger-Peep, CW-ID und QTOC auf MIDI und Konsole
 
 - **Was**: Neue Tastenbilder nach 5.8: MR1 bis MR8 mit Titel „Memory RX“ und Frequenz, orange solange an; MR1 bis MR8 mit Titel „Audio“ und ON/OFF, orange solange der Ton gehalten wird; dazu „VFO > MR1“, „MR1 > VFO“, „Roger beep“, „CW ID“, „QTOC decode“. „Apply offset“ heißt auf der Taste jetzt „QTOC apply“, „QTOC“ ist rot, solange es sendet oder misst. In der Funktionsliste heißen „TX-Offset abgleichen/übernehmen“ jetzt „QTOC senden“ und „QTOC Apply“, die Auswahl Roger-Peep heißt „Roger-Peep-Art“. Kein Token geändert.

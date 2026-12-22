@@ -663,6 +663,46 @@ private Q_SLOTS:
         audio->close();
     }
 
+    // The squelch stored in a memory receiver mutes its audio: on a free frequency closed,
+    // the same without squelch lets the noise through, and a strong carrier opens it.
+    void auxReceiverHasItsOwnSquelch() {
+        const double kAuxDial = kDial + 20'000.0;
+        Fixture f;
+        device::SynthSignal other;
+        other.downlinkHz = kAuxDial + 1500.0;
+        other.snrDb = 45.0;
+        f.extra.push_back(other);
+        call(*f.rig, "open");
+        const auto open = [&](int slot, double hz, bool on) {
+            call(*f.rig, "aux_open",
+                 {Value::integer(slot), Value::integer(std::int64_t(hz)), Value::string("USB"), Value::null(),
+                  Value::null(), Value::null(), Value::number(50.0), Value::boolean(on), Value::number(50.0),
+                  Value::string("level")});
+        };
+        const auto level = [&](int slot) {
+            auxListen(*f.rig, slot, 1.5);
+            const std::vector<double> heard = auxListen(*f.rig, slot, 0.5);
+            return heard.empty() ? -1.0 : rms(heard);
+        };
+        open(0, kAuxDial + 40'000.0, false);
+        const double noise = level(0);
+        open(0, kAuxDial + 40'000.0, true);
+        const double closed = level(0);
+        QVERIFY2(noise > 1e-3, std::to_string(noise).c_str());
+        QVERIFY2(closed >= 0.0 && closed < 1e-6, std::to_string(closed).c_str());
+        open(0, kAuxDial, true);
+        auxListen(*f.rig, 0, 0.5);
+        const double carrier = rms(auxListen(*f.rig, 0, 0.5));
+        QVERIFY2(carrier > 0.05, std::to_string(carrier).c_str());
+        // The main receiver's own squelch stays as it was.
+        QVERIFY(!call(*f.rig, "rx_settings").get("squelch_on").asBool());
+        QVERIFY_THROWS_EXCEPTION(rig::RigException,
+                                 call(*f.rig, "aux_open",
+                                      {Value::integer(0), Value::integer(std::int64_t(kAuxDial)), Value::string("USB"),
+                                       Value::null(), Value::null(), Value::null(), Value::number(50.0),
+                                       Value::boolean(true), Value::number(50.0), Value::string("xyz")}));
+    }
+
     // A memory receiver nobody listens to only measures (17 Dec 2026): S/N, level and
     // IF view as before, but no audio path. Fetching its audio switches that on again.
     // The S/N is compared after 1.5 s with a receiver heard from the start: later the

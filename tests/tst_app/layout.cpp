@@ -74,7 +74,11 @@ void TstApp::layoutTwo() {
         radio.setMode(QStringLiteral("USB"));
         QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
         const qlonglong first = std::llround(radio.frequencyHz());
-        // Filter and NR are stored too.
+        // Filter, NR and squelch are stored too.
+        radio.setRx(QStringLiteral("squelch"), 35);
+        radio.setRx(QStringLiteral("squelch_mode"), QStringLiteral("voice"));
+        radio.setRx(QStringLiteral("squelch_on"), true);
+        QTRY_VERIFY(radio.rx().value(QStringLiteral("squelch_on")).toBool());
         radio.setRx(QStringLiteral("filter"), QStringLiteral("fil3"));
         radio.setRx(QStringLiteral("filter_width"), 1700);
         radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("omlsa"));
@@ -91,6 +95,10 @@ void TstApp::layoutTwo() {
         radio.setRx(QStringLiteral("filter"), QStringLiteral("fil1"));
         radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
         radio.setRx(QStringLiteral("nr_level"), 20);
+        radio.setRx(QStringLiteral("squelch"), 0);
+        radio.setRx(QStringLiteral("squelch_mode"), QStringLiteral("level"));
+        radio.setRx(QStringLiteral("squelch_on"), false);
+        QTRY_VERIFY(!radio.rx().value(QStringLiteral("squelch_on")).toBool());
         QTRY_COMPARE(radio.rx().value(QStringLiteral("filter")).toString(), QStringLiteral("fil1"));
         QMetaObject::invokeMethod(mem[1], "pressed");
         QMetaObject::invokeMethod(mem[1], "clicked"); // a short click tunes
@@ -99,6 +107,12 @@ void TstApp::layoutTwo() {
         QTRY_COMPARE(radio.rx().value(QStringLiteral("filter_width")).toInt(), 1700);
         QCOMPARE(radio.rx().value(QStringLiteral("nr_mode")).toString(), QStringLiteral("omlsa"));
         QCOMPARE(radio.rx().value(QStringLiteral("nr_level")).toInt(), 70);
+        QTRY_VERIFY(radio.rx().value(QStringLiteral("squelch_on")).toBool());
+        QCOMPARE(radio.rx().value(QStringLiteral("squelch")).toInt(), 35);
+        QCOMPARE(radio.rx().value(QStringLiteral("squelch_mode")).toString(), QStringLiteral("voice"));
+        radio.setRx(QStringLiteral("squelch"), 0);
+        radio.setRx(QStringLiteral("squelch_mode"), QStringLiteral("level"));
+        radio.setRx(QStringLiteral("squelch_on"), false);
         // Set still exists: Set, then a button.
         radio.setFrequency(double(first + 40'000));
         QTRY_COMPARE(std::llround(radio.frequencyHz()), first + 40'000);
@@ -1021,8 +1035,8 @@ void TstApp::manualShots() {
         shootItem(column, QStringLiteral("memory_rx"),
                   windows.at(1)->mapToItem(column, QPointF(0, windows.at(1)->height())).y());
         column->setProperty("held", -1);
-        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
-        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1)));
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant())));
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant())));
     }
     // The side bar down to below PTT, without the area buttons below it (separate image in
     // 4.4).

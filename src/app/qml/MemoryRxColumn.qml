@@ -4,13 +4,11 @@
 // keys (requested by the author, 16 Dec 2026). Settings > Darstellung chooses how
 // many are shown, MR1 up to MR8 (17 Dec 2026); the hidden ones rest on the rig
 // and keep what they hold.
-// One receiver from top to bottom: the button "MR1" over the whole width (a click
-// switches the receiver on and off, a long press empties it), a line with
-// frequency, mode, filter and S value, a small band scope (the IF ±3 kHz like the
-// left half of the detail view, only while it is on; fixed ref. level 0 and range
-// 60 dB, its height a share of the window) and the row
-// "VFO > MR | speaker | MR > VFO". VFO > MR stores the VFO in the receiver and switches
-// it on; the speaker button holds its audio, in good while it is heard.
+// One receiver from top to bottom: a small band scope (the IF ±3 kHz like the left
+// half of the detail view, only while it is on) and the row
+// "MR1 with its frequency | speaker | MR > VFO". A click on MR1 switches the receiver
+// on and off, a long press stores the VFO in it and switches it on; the speaker
+// button holds its audio, in good while it is heard.
 // Each receiver listens through one of the rig's auxiliary receivers (aux_open,
 // slot = MR number - 1). The column scrolls with the page.
 // Audio: while the pointer rests on a receiver that is on, the speaker plays it
@@ -50,7 +48,8 @@ ColumnLayout {
     readonly property real traceHeight: 85
     // Height of the header "Memory-Receiver", for placing the column (Main.qml).
     readonly property real headerHeight: receiversHeader.height
-    // Per receiver {hz, mode, filter, filter_width, nr_mode, nr_level, on} or null.
+    // Per receiver {hz, mode, filter, filter_width, nr_mode, nr_level, squelch,
+    // squelch_mode, squelch_on, on} or null.
     readonly property var receivers: {
         let list = []
         try {
@@ -113,10 +112,12 @@ ColumnLayout {
     }
     // The receive settings a receiver takes along, recalled in this order: the
     // filter slot resets the width, so the width comes afterwards. In the data
-    // modes the rig manages filter and NR itself.
-    readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level"]
+    // modes the rig manages filter, NR and squelch itself.
+    readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level",
+                                    "squelch", "squelch_mode", "squelch_on"]
     readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
-    // VFO > MR: frequency, mode, filter and NR of the VFO into receiver index, which
+    // Long press on "MR1", "VFO > MR" on MIDI and the console: frequency, mode, filter,
+    // NR and squelch of the VFO into receiver index, which
     // is switched on.
     function storeVfo(index) {
         const entry = { hz: radio.frequencyHz, mode: radio.mode, on: true }
@@ -152,13 +153,7 @@ ColumnLayout {
                 root.save(root.receivers.map(r => r ? Object.assign({}, r, { on: false }) : null))
         }
     }
-    // Long press on "MR1": empty.
-    function clear(index) {
-        const list = receivers.slice()
-        list[index] = null
-        save(list)
-    }
-    // MR > VFO: frequency and mode, then filter and NR (not in the data modes).
+    // MR > VFO: frequency and mode, then filter, NR and squelch (not in the data modes).
     function recall(entry) {
         radio.setFrequency(entry.hz, true)
         if (entry.mode && entry.mode !== radio.mode)
@@ -262,17 +257,15 @@ ColumnLayout {
         default: return qsTr("Wartet auf den Empfang …")
         }
     }
-    // "10 489,750 MHz  USB  FIL 2 2700 Hz  S7": frequency, mode, filter, S value.
-    function infoText(r, aux) {
-        if (!r)
-            return ""
-        let text = Theme.num(r.hz / 1e6, 3) + " MHz  " + (r.mode || "")
-        if (r.filter)
-            text += "  FIL " + String(r.filter).slice(-1) + (r.filter_width ? " " + r.filter_width + " Hz" : "")
-        const sm = r.on && aux ? aux.s_meter : null
-        if (sm && sm.s !== undefined)
-            text += "  " + (sm.plus_db > 0 ? "S9+" + sm.plus_db : "S" + Math.round(sm.s))
-        return text
+    // The frequency on the button "MR1", as on the memory keys: "10.489,750".
+    function mhz(hz) {
+        return Theme.num(hz / 1e6, 3)
+    }
+    // For its tooltip: "10.489,750 MHz  USB  FIL 2 2700 Hz  NR 2  SQL Level 20 %".
+    function infoText(r) {
+        return mhz(r.hz) + " MHz  " + (r.mode || "")
+               + (r.filter ? "  FIL " + String(r.filter).slice(-1) + (r.filter_width ? " " + r.filter_width + " Hz" : "") : "")
+               + (r.nr_mode ? "  NR " + r.nr_mode : "") + Theme.squelchText(r)
     }
 
     // The group header of the right column (GroupToggle, K11a), 12 px bold `dim`, as

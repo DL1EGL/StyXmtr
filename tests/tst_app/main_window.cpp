@@ -1587,9 +1587,9 @@ void TstApp::mainWindowMemoryMarkers() {
 }
 
 // The memory receivers MR1 … MR8 in the column at the left edge: always all eight,
-// with their own storage. VFO > MR fills one and switches it on, the button "MR1"
-// switches it on and off, a long press empties it; each listens through an
-// auxiliary receiver of the rig (synth:).
+// with their own storage. A long press on the button "MR1" stores the VFO and switches
+// it on, a click switches it on and off; each listens through an auxiliary receiver
+// of the rig (synth:).
 void TstApp::mainWindowMemoryRxWindows() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -1619,24 +1619,53 @@ void TstApp::mainWindowMemoryRxWindows() {
     QCOMPARE(windows.size(), 8);
     const auto button = [&](int i) { return findItem(windows.at(i), QStringLiteral("memoryRxButton")); };
     const auto trace = [&](int i) { return findItem(windows.at(i), QStringLiteral("memoryRxTrace")); };
-    // Empty: the button "MR1" stands, disabled, no band scope.
+    // Empty: the button "MR1" stands without a frequency, no band scope. A click on
+    // it does nothing, no button "VFO > MR" and no line above it any more.
     for (int i = 0; i < 8; ++i) {
         QVERIFY(button(i) && button(i)->isVisible());
         QCOMPARE(button(i)->property("text").toString(), QStringLiteral("MR%1").arg(i + 1));
-        QVERIFY(!button(i)->isEnabled());
+        QVERIFY(button(i)->isEnabled());
         QVERIFY(!trace(i)->isVisible());
+        QVERIFY(!findItem(windows.at(i), QStringLiteral("memoryRxStore")));
+        QVERIFY(!findItem(windows.at(i), QStringLiteral("memoryRxInfo")));
     }
     const auto press = [&](QQuickItem* item) {
         QVERIFY(item && item->isVisible());
         QTest::mouseClick(window, Qt::LeftButton, {},
                           item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
+    const auto hold = [&](QQuickItem* item) {
+        const QPoint at = item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint();
+        QTest::mousePress(window, Qt::LeftButton, {}, at);
+        QTest::qWait(1200);
+        QTest::mouseRelease(window, Qt::LeftButton, {}, at);
+        QTest::qWait(50);
+    };
+    const auto shownHz = [](double hz) { return QLocale().toString(hz / 1e6, 'f', 3); };
+    press(button(0));
+    QTest::qWait(50);
+    QVERIFY(!button(0)->property("checked").toBool());
     const auto slot = [&](int i) { return radio.auxSlots().value(i).toMap(); };
     const double center = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
-    // VFO > MR at MR1: the VFO goes into it, it switches on and shows the IF.
+    // Long press on MR1: the VFO goes into it, it switches on and shows the IF; the
+    // button shows the frequency.
     radio.setFrequency(center + 5000.0);
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
-    press(findItem(windows.at(0), QStringLiteral("memoryRxStore")));
+    radio.setMode(QStringLiteral("USB")); // a data mode stores no filter, NR and squelch
+    radio.setRx(QStringLiteral("squelch"), 40);
+    radio.setRx(QStringLiteral("squelch_on"), true);
+    QTRY_VERIFY(radio.rx().value(QStringLiteral("squelch_on")).toBool());
+    hold(button(0));
+    {
+        const QVariantMap held = column->property("receivers").value<QJSValue>().toVariant().toList().value(0).toMap();
+        QVERIFY(held.value(QStringLiteral("squelch_on")).toBool());
+        QCOMPARE(held.value(QStringLiteral("squelch")).toInt(), 40);
+        QCOMPARE(held.value(QStringLiteral("squelch_mode")).toString(), QStringLiteral("level"));
+    }
+    radio.setRx(QStringLiteral("squelch_on"), false);
+    QTRY_VERIFY(!radio.rx().value(QStringLiteral("squelch_on")).toBool());
+    QCOMPARE(button(0)->property("text").toString(), QStringLiteral("MR1  ") + shownHz(center + 5000.0));
+    QVERIFY(button(0)->property("checked").toBool());
     QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
     QCOMPARE(slot(0).value(QStringLiteral("freq_hz")).toDouble(), center + 5000.0);
     QTRY_VERIFY_WITH_TIMEOUT(trace(0)->isVisible(), 3000);
@@ -1644,17 +1673,14 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTRY_VERIFY_WITH_TIMEOUT(
         !slot(0).value(QStringLiteral("view")).toMap().value(QStringLiteral("if_points")).toByteArray().isEmpty(),
         5000);
-    // VFO > MR at the left, the speaker in the middle, MR > VFO at the right.
+    // MR1 at the left, the speaker in the middle, MR > VFO at the right.
     {
         const auto left = [&](const char* name) {
             return findItem(windows.at(0), QString::fromLatin1(name))->mapToItem(windows.at(0), QPointF(0, 0)).x();
         };
-        QVERIFY(left("memoryRxStore") < left("memoryRxAf"));
+        QVERIFY(left("memoryRxButton") < left("memoryRxAf"));
         QVERIFY(left("memoryRxAf") < left("memoryRxRecall"));
     }
-    QQuickItem* info = findItem(windows.at(0), QStringLiteral("memoryRxInfo"));
-    QVERIFY(info && info->isVisible());
-    QVERIFY(info->property("text").toString().contains(QStringLiteral("MHz")));
     // MR2 outside the window of the Pluto: the band scope says so.
     QVariantMap far;
     far.insert(QStringLiteral("hz"), center + 2e6);
@@ -1670,6 +1696,10 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 9000.0, 3000);
     press(findItem(windows.at(0), QStringLiteral("memoryRxRecall")));
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 5000.0, 3000);
+    QTRY_VERIFY(radio.rx().value(QStringLiteral("squelch_on")).toBool()); // its squelch comes along
+    QCOMPARE(radio.rx().value(QStringLiteral("squelch")).toInt(), 40);
+    radio.setRx(QStringLiteral("squelch"), 0);
+    radio.setRx(QStringLiteral("squelch_on"), false);
     // The memory keys do not touch the receivers.
     QQuickItem* keys = findItem(window->contentItem(), QStringLiteral("memoryKeys"));
     QVERIFY(keys);
@@ -1681,19 +1711,17 @@ void TstApp::mainWindowMemoryRxWindows() {
     QTRY_VERIFY_WITH_TIMEOUT(!slot(0).value(QStringLiteral("open")).toBool(), 3000);
     QVERIFY(!trace(0)->isVisible());
     QVERIFY(button(0)->isEnabled());
-    QVERIFY(info->isVisible()); // the data stay
+    QCOMPARE(button(0)->property("text").toString(), QStringLiteral("MR1  ") + shownHz(center + 5000.0)); // kept
     press(button(0));
     QTRY_COMPARE_WITH_TIMEOUT(slot(0).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
-    // A long press on "MR2" empties it.
-    {
-        QQuickItem* b = button(1);
-        const QPoint at = b->mapToScene(QPointF(b->width() / 2, b->height() / 2)).toPoint();
-        QTest::mousePress(window, Qt::LeftButton, {}, at);
-        QTest::qWait(1200);
-        QTest::mouseRelease(window, Qt::LeftButton, {}, at);
-    }
-    QTRY_VERIFY_WITH_TIMEOUT(!button(1)->isEnabled(), 3000);
-    QTRY_VERIFY_WITH_TIMEOUT(!slot(1).value(QStringLiteral("open")).toBool(), 3000);
+    // A long press on a receiver that is on: the new frequency, still on.
+    radio.setFrequency(center + 7000.0);
+    QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), center + 7000.0, 3000);
+    hold(button(1));
+    QCOMPARE(button(1)->property("text").toString(), QStringLiteral("MR2  ") + shownHz(center + 7000.0));
+    QVERIFY(button(1)->property("checked").toBool());
+    QTRY_COMPARE_WITH_TIMEOUT(slot(1).value(QStringLiteral("freq_hz")).toDouble(), center + 7000.0, 5000);
+    QTRY_COMPARE_WITH_TIMEOUT(slot(1).value(QStringLiteral("state")).toString(), QStringLiteral("receiving"), 5000);
     // All eight on: the list scrolls.
     for (int i = 0; i < 8; ++i) {
         QVariantMap m;
@@ -1756,7 +1784,7 @@ void TstApp::mainWindowMemoryRxWindows() {
     }
     // Emptied again for the next tests.
     for (int i = 0; i < 8; ++i) {
-        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, i)));
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, i), Q_ARG(QVariant, QVariant())));
     }
     QTRY_VERIFY_WITH_TIMEOUT(
         [&] {
@@ -1793,8 +1821,7 @@ void TstApp::mainWindowMemoryRxListens() {
     QVERIFY(win);
     QQuickItem* trace = findItem(win, QStringLiteral("memoryRxTrace"));
     QQuickItem* af = findItem(win, QStringLiteral("memoryRxAf"));
-    QQuickItem* info = findItem(win, QStringLiteral("memoryRxInfo"));
-    QVERIFY(trace && af && info);
+    QVERIFY(trace && af);
     // The note in the spectrum: only while AF holds the receiver (17 Dec 2026).
     QQuickItem* note = findItem(window->contentItem(), QStringLiteral("memoryRxHeldNote"));
     QVERIFY(note);
@@ -1813,8 +1840,6 @@ void TstApp::mainWindowMemoryRxListens() {
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 2000);
     QTRY_VERIFY_WITH_TIMEOUT(af->property("heard").toBool(), 2000);
     QVERIFY(!note->isVisible()); // the pointer alone shows no note
-    // The S value only with a reading from the rig, then as "S7" or "S9+10".
-    QTRY_VERIFY_WITH_TIMEOUT(info->property("text").toString().contains(QStringLiteral("MHz")), 2000);
     QTest::mouseMove(window, outside);
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000);
     // AF holds it after the pointer leaves, a second press lets go; a click on the
@@ -1941,15 +1966,15 @@ void TstApp::mainWindowMemoryRxListens() {
         press("mr_recall:3");
         QTRY_COMPARE(radio.frequencyHz(), hz);
         QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 2000); // the speaker is back at the main receiver
-        QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 2)));
+        QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 2), Q_ARG(QVariant, QVariant())));
         midi->engine().setBindings(bindingsWas);
     }
     // Switched off: back to the main receiver.
     QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
     QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), -1, 3000);
     QVERIFY(!af->property("checked").toBool());
-    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
-    QTRY_VERIFY_WITH_TIMEOUT(!info->isVisible(), 3000);
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant())));
+    QTRY_VERIFY_WITH_TIMEOUT(radio.memoryReceivers().value(0).toMap().isEmpty(), 3000);
 }
 
 // The fold button of the memory column: the mirror image of the one of the right
@@ -2091,8 +2116,8 @@ void TstApp::mainWindowMemoryRxToggle() {
             2000);
         QTRY_VERIFY_WITH_TIMEOUT(radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
         // One row of buttons (since 18 Dec 2026 the only layout): MR1 first in the row,
-        // shares 3 : 4 : 2 : 4, so VFO > MR and MR > VFO are the widest and the speaker
-        // the narrowest.
+        // then the speaker and MR > VFO. MR1 is as wide as the former MR1 and VFO > MR
+        // together (22 Dec 2026): 7 shares and a gap, 2, 4, rounded to whole pixels.
         QQuickItem* first = nullptr;
         for (QQuickItem* c : list->childItems()) {
             if (c->objectName() == QLatin1String("memoryRxWindow")) {
@@ -2104,33 +2129,25 @@ void TstApp::mainWindowMemoryRxToggle() {
         QQuickItem* inRow = findItem(first, QStringLiteral("memoryRxButton"));
         QVERIFY(inRow);
         QTRY_VERIFY_WITH_TIMEOUT(inRow->isVisible(), 2000);
-        QCOMPARE(inRow->property("text").toString(), QStringLiteral("MR1"));
+        QVERIFY(inRow->property("text").toString().startsWith(QStringLiteral("MR1  ")));
         QVERIFY(inRow->property("checked").toBool());
-        QQuickItem* store1 = findItem(first, QStringLiteral("memoryRxStore"));
         QQuickItem* af = findItem(first, QStringLiteral("memoryRxAf"));
         QQuickItem* recall = findItem(first, QStringLiteral("memoryRxRecall"));
         const auto x = [](QQuickItem* it) { return it->mapToScene(QPointF(0, 0)).x(); };
-        QTRY_VERIFY_WITH_TIMEOUT(x(inRow) < x(store1), 2000);
-        QVERIFY(x(store1) < x(af));
+        QTRY_VERIFY_WITH_TIMEOUT(x(inRow) < x(af), 2000);
         QVERIFY(x(af) < x(recall));
-        QCOMPARE(inRow->mapToScene(QPointF(0, 0)).y(), store1->mapToScene(QPointF(0, 0)).y());
-        const QByteArray widths = QStringLiteral("MR %1 store %2 af %3 recall %4")
-                                      .arg(inRow->width())
-                                      .arg(store1->width())
-                                      .arg(af->width())
-                                      .arg(recall->width())
-                                      .toUtf8();
-        QVERIFY2(store1->width() > inRow->width(), widths.constData());
-        QVERIFY2(inRow->width() > af->width(), widths.constData());
-        QCOMPARE(store1->width(), recall->width());
-        // Shares 3 : 4 : 2 : 4 of the row.
-        QVERIFY2(std::abs(inRow->width() * 4 - store1->width() * 3) <= 4, widths.constData());
-        QVERIFY2(std::abs(af->width() * 3 - inRow->width() * 2) <= 4, widths.constData());
+        QCOMPARE(inRow->mapToScene(QPointF(0, 0)).y(), recall->mapToScene(QPointF(0, 0)).y());
+        const QByteArray widths =
+            QStringLiteral("MR %1 af %2 recall %3").arg(inRow->width()).arg(af->width()).arg(recall->width()).toUtf8();
+        QVERIFY2(std::abs(af->width() * 2 - recall->width()) <= 3, widths.constData());
+        QVERIFY2(std::abs((inRow->width() - 6) * 4 - recall->width() * 7) <= 12, widths.constData());
+        // The frequency fits on the button.
+        QVERIFY2(inRow->implicitWidth() <= inRow->width(), widths.constData());
         QCOMPARE(x(recall) + recall->width() - x(inRow), first->width());
     }
     // All emptied: the button stays.
-    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0)));
-    QVERIFY(QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1)));
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant())));
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant())));
     QTRY_VERIFY_WITH_TIMEOUT(!radio.auxSlots().value(1).toMap().value(QStringLiteral("open")).toBool(), 3000);
     QVERIFY(toggle->isVisible());
 }
@@ -2173,8 +2190,8 @@ void TstApp::mainWindowLowLoadPreset() {
     // Back as before also when a check fails, so that the tests after it find the
     // rate and buffer of the configuration.
     const auto restore = qScopeGuard([&] {
-        QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 0));
-        QMetaObject::invokeMethod(column, "clear", Q_ARG(QVariant, 1));
+        QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant()));
+        QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant()));
         radio.setQtocDecode(false);
         radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("mid"));
         QSignalSpy back(&radio, &app::Radio::connectedChanged);

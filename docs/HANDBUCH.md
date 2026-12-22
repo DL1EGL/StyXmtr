@@ -987,8 +987,8 @@ auf eine andere Station, beginnt Auto-RIT dort von vorn.
 
 ### 6.4 Bereich Memory
 
-Die Speichertasten **M1**, **M2** und so weiter merken sich Frequenz, Betriebsart, Filter und NR. Eine belegte Taste zeigt ihre Frequenz, und im Wasserfall steht
-eine Marke mit Linie an dieser Stelle. Ein Klick auf eine belegte Taste stimmt dorthin ab und stellt Filter und NR wieder so ein, wie sie beim Speichern standen.
+Die Speichertasten **M1**, **M2** und so weiter merken sich Frequenz, Betriebsart, Filter, NR und SQL. Eine belegte Taste zeigt ihre Frequenz, und im Wasserfall steht
+eine Marke mit Linie an dieser Stelle. Ein Klick auf eine belegte Taste stimmt dorthin ab und stellt Filter, NR und SQL wieder so ein, wie sie beim Speichern standen.
 
 Zum Speichern drücken Sie **Set** und dann die Taste, oder Sie halten die
 Taste etwa eine Sekunde lang gedrückt. War sie schon belegt,
@@ -1003,17 +1003,16 @@ Mit einem Memory-Receiver behalten Sie eine Frequenz im Blick und im Ohr, währe
 
 ![Zwei Memory-Receiver: MR1 auf der unteren CW-Bake, MR2 auf der mittleren Bake. MR2 ist gerade zu hören, deshalb ist seine Lautsprechertaste grün.](images/de/memory_rx.png)
 
-So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und klicken Sie unter dem gewünschten Empfänger auf **VFO > MR**. StyXmtr schreibt Frequenz, Modus, Filter und NR hinein und schaltet ihn ein. Jeder Empfänger zeigt von oben nach unten:
+So belegen Sie einen Empfänger: Stimmen Sie den VFO ab und halten Sie unter dem gewünschten Empfänger die Taste **MR1** (bis **MR8**) etwa eine Sekunde gedrückt. StyXmtr speichert Frequenz, Modus, Filter, NR und SQL darin und schaltet ihn ein. Die gespeicherte SQL gilt dann auch für den Ton dieses Empfängers. War schon etwas gespeichert, wird es überschrieben. Jeder Empfänger zeigt von oben nach unten:
 
-- eine Zeile mit Frequenz, Betriebsart, Filter und S-Wert.
 - solange er an ist, ein kleines Bandscope: Spektrum und Wasserfall ±3 kHz um seine Frequenz, so wie die linke Hälfte des Bereichs Detail, mit Filter. Dafür rechnet StyXmtr einen eigenen Empfänger mit, der Hauptempfang merkt davon nichts. Ref.-Pegel, Umfang und Aufteilung stellen Sie für alle Empfänger zusammen unter *Einstellungen > Darstellung > Memory-Receiver* ein, die Regler am großen Bandscope wirken nicht darauf. Farben, Glättung und Levels kommen vom großen Bandscope. Das Bandscope ist immer 85 Pixel hoch. Passen nicht alle Empfänger ins Fenster, rollt die Spalte mit dem Fenster.
-- eine Reihe mit vier Tasten. Ganz links **MR1**: Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Halten Sie die Taste etwa eine Sekunde gedrückt, ist der Empfänger wieder leer. Daneben schreibt **VFO > MR** den VFO hinein. Die Taste mit dem Lautsprecher hält den Ton fest, mehr dazu unter „Hören“. Rechts stimmt **MR > VFO** den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
+- eine Reihe mit drei Tasten. Ganz links die breite Taste **MR1**. Ist eine Frequenz gespeichert, steht sie auf der Taste. Ein Klick schaltet den Empfänger aus und wieder ein, die Daten bleiben dabei stehen. Ein langer Druck speichert den VFO neu. Betriebsart, Filter, NR und SQL sehen Sie, wenn Sie mit der Maus auf der Taste stehen bleiben. Die Taste mit dem Lautsprecher hält den Ton fest, mehr dazu unter „Hören“. Rechts stimmt **MR > VFO** den VFO auf den Empfänger ab, und Sie hören wieder den Hauptempfang.
 
 Brauchen Sie weniger Empfänger, stellen Sie unter **Einstellungen > Darstellung** bei **Anzahl der Memory-Receiver** eine kleinere Zahl ein. Die Spalte zeigt dann nur MR1 bis zu dieser Zahl. Ausgeblendete Empfänger ruhen, behalten aber Frequenz und Einstellungen und sind wieder da, sobald Sie die Zahl erhöhen.
 
 Jeder eingeschaltete Empfänger kostet etwas Rechenleistung, auf einem üblichen Windows-PC rund 3 % eines CPU-Kerns. Ein ausgeschalteter kostet nichts, auch wenn er noch eine Frequenz gespeichert hat. Solange Sie einen Empfänger nicht hören, rechnet StyXmtr für ihn nur S-Wert, S/N und Bandscope. Den Ton mit Demodulator und NR rechnet er erst, wenn Sie zuhören. Wird Ihr Rechner knapp, schalten Sie die Empfänger aus, die Sie gerade nicht brauchen.
 
-Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. Stehen die Empfänger rechts, ist es die Taste rechts über dem Bandscope. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso mit **VFO > MR**. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
+Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigene hat sie nicht. Ein Klick auf die Überschrift „Memory-Receiver“ klappt die Empfänger ein. Brauchen Sie den Platz, klappen Sie die ganze Spalte mit der Taste **<** links über dem Bandscope ein. Stehen die Empfänger rechts, ist es die Taste rechts über dem Bandscope. In beiden Fällen laufen die Empfänger weiter, und Sie hören wieder den Hauptempfang. Mit **>** klappen Sie die Spalte wieder aus, ebenso, wenn Sie über MIDI oder die Konsole einen Empfänger speichern. Solange die Spalte ausgeklappt ist, ist das Hauptfenster 297 Pixel breiter. So behält alles andere seinen gewohnten Platz.
 
 **Hören:** Solange der Mauszeiger über einem eingeschalteten Empfänger steht, hören Sie ihn statt des Hauptempfangs. Der Lautsprecher auf seiner Lautsprechertaste wird dann grün. Ziehen Sie die Maus weg, ist wieder der Hauptempfang da. Mit der Lautsprechertaste halten Sie den Ton fest, auch wenn die Maus weiterwandert. Ein zweiter Klick darauf gibt ihn frei, die Lautsprechertaste eines anderen Empfängers übernimmt. Am Touchscreen tippen Sie einfach auf die Lautsprechertaste. Lautstärke und AF-Mute gelten wie beim Hauptempfang.
 
@@ -1669,7 +1668,7 @@ Logitech-Konsole:
 * **MR1 bis MR8 an/aus** schaltet den Memory-Receiver. **MR1 bis MR8 Ton an/aus**
   hält seinen Ton im Lautsprecher, der nächste Druck gibt ihn wieder frei. Das
   geht nur, solange der Empfänger an ist. *VFO > MR1* und *MR1 > VFO* arbeiten
-  wie die Tasten im Fenster (Abschnitt 6.4).
+  wie im Fenster der lange Druck auf MR1 und die Taste MR > VFO (Abschnitt 6.4).
 * **Roger-Peep**, **CW-ID** und **QTOC-Decode** schalten an und aus. *QTOC senden*
   startet die Messung oder bricht sie ab, *QTOC Apply* übernimmt den Wert.
 * **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange am Stück, wie der PTT-Timer erlaubt (ab Werk 5 Minuten, Abschnitt
