@@ -245,7 +245,6 @@ std::vector<Function> buildFunctions() {
         const std::string slot = std::to_string(n);
         add("mr:" + slot, "MR" + slot + " an/aus", "Memory-Receiver", true, false, false);
         add("mr_audio:" + slot, "MR" + slot + " Ton an/aus", "Memory-Receiver", true, false, false);
-        add("mr_store:" + slot, "VFO > MR" + slot, "Memory-Receiver", true, false, false);
         add("mr_recall:" + slot, "MR" + slot + " > VFO", "Memory-Receiver", true, false, false);
     }
     return out;
@@ -483,13 +482,13 @@ int dynKeepStepFor(double rate, int below) {
     return step;
 }
 
-// Buttons with a long press: memories (short = recall, long = store) and voice
-// keyer M1 to M8 (short = play, long = record). They trigger only on release.
-// Buttons with short and long: memories (recall/store), voice keyer (play/
-// record), RIT and XIT (toggle/offset to 0 like the button in StyXmtr).
+// Buttons with short and long: memories (recall/store), memory receivers (on and
+// off/store the VFO), voice keyer M1 to M8 (play/record), RIT and XIT (toggle/
+// offset to 0 like the button in StyXmtr). The short press triggers on release.
 bool isLongKey(const std::string& function) {
-    return function.rfind("memory:", 0) == 0 || (function.rfind("voice:", 0) == 0 && function != "voice:stop") ||
-           function == "switch:RIT" || function == "switch:XIT";
+    return function.rfind("memory:", 0) == 0 || function.rfind("mr:", 0) == 0 ||
+           (function.rfind("voice:", 0) == 0 && function != "voice:stop") || function == "switch:RIT" ||
+           function == "switch:XIT";
 }
 
 std::string argOf(const std::string& function) {
@@ -849,8 +848,9 @@ void Engine::run(const Binding& binding, const Message& message, Clock::time_poi
 }
 
 // Buttons: press and release. Most trigger on press and repeat while held where
-// that makes sense; memory keys and voice keyer M1-M8 trigger only on release
-// (short = recall/play, long = store/record), PTT transmits only while held.
+// that makes sense; memory keys, memory receivers and voice keyer M1-M8 trigger
+// only on release (short = recall/toggle/play, long = store/record), PTT
+// transmits only while held.
 void Engine::button(const Binding& binding, bool pressed, Clock::time_point now) {
     const std::string& id = binding.function;
     const auto heldIt = std::find_if(held_.begin(), held_.end(),
@@ -916,16 +916,17 @@ void Engine::button(const Binding& binding, bool pressed, Clock::time_point now)
     }
 }
 
-// Long press: frequency and mode onto this memory key; for the voice keyer the
-// recording into this memory; for RIT/XIT the offset to 0 (the switch stays
-// as it is).
+// Long press: the VFO onto this memory key or into this memory receiver, like
+// in the window; for the voice keyer the recording into this memory; for RIT/XIT
+// the offset to 0 (the switch stays as it is).
 void Engine::storeLong(const Binding& binding) {
     if (binding.function == "switch:RIT" || binding.function == "switch:XIT") {
         rig_.setControl(binding.function == "switch:RIT" ? "vfo/rit_offset" : "vfo/xit_offset", QVariant(0));
         return;
     }
     const bool voice = binding.function.rfind("voice:", 0) == 0;
-    rig_.act(voice ? "keyer_record" : "memory_store", argOf(binding.function));
+    const bool receiver = binding.function.rfind("mr:", 0) == 0;
+    rig_.act(voice ? "keyer_record" : receiver ? "mr_store" : "memory_store", argOf(binding.function));
 }
 
 // What a button does when triggered.
@@ -960,7 +961,7 @@ void Engine::fire(const Binding& binding) {
         rig_.act("memory_recall", arg);
     } else if (kind == "mr") {
         rig_.act("mr_toggle", arg);
-    } else if (kind == "mr_audio" || kind == "mr_store" || kind == "mr_recall") {
+    } else if (kind == "mr_audio" || kind == "mr_recall") {
         rig_.act(kind, arg);
     } else if (kind == "store") {
         rig_.act("memory_store", arg);

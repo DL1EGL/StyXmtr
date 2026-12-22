@@ -1275,37 +1275,37 @@ Microphone: %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="249" />
+        <location filename="../qml/MemoryRxColumn.qml" line="248" />
         <source>Nicht verbunden</source>
         <translation>Not connected</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="251" />
+        <location filename="../qml/MemoryRxColumn.qml" line="250" />
         <source>Der Dienst kennt keine Memory-Receiver</source>
         <translation>The service has no memory receivers</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="254" />
+        <location filename="../qml/MemoryRxColumn.qml" line="253" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Outside the receive range</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="255" />
+        <location filename="../qml/MemoryRxColumn.qml" line="254" />
         <source>Ruht beim Senden</source>
         <translation>Paused while transmitting</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="256" />
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
         <source>WFM gibt es im Memory-Receiver nicht</source>
         <translation>WFM is not available in a memory receiver</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="257" />
+        <location filename="../qml/MemoryRxColumn.qml" line="256" />
         <source>Wartet auf den Empfang …</source>
         <translation>Waiting for reception …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="276" />
+        <location filename="../qml/MemoryRxColumn.qml" line="275" />
         <source>Memory-Receiver</source>
         <translation>Memory receivers</translation>
     </message>

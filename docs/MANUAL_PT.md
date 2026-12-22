@@ -1626,13 +1626,14 @@ Algumas comportam-se como no dialpad da consola Logitech:
 * **Conjunto AF 1** e **Conjunto AF 2** mudam altifalante e microfone (ponto
   4.1). A tecla do conjunto ativo acende-se se o aparelho tiver LED.
 * **Memória 1 a 10**: um toque curto chama a memória. Se mantiver meio
-  segundo, o StyXmtr guarda lá frequência e modo.
+  segundo, o StyXmtr guarda lá frequência, modo, filtro, NR e SQL.
 * **Voice keyer M1 a M8**: um toque curto reproduz a memória. Se mantiver
   meio segundo, começa a gravação. O toque seguinte na mesma tecla termina-a.
-* **MR1 a MR8 ligar/desligar** comuta o recetor Memory. **MR1 a MR8 áudio
+* **MR1 a MR8 ligar/desligar**: um toque curto comuta o recetor Memory. Se mantiver
+  meio segundo, guarda o VFO, como na janela. **MR1 a MR8 áudio
   ligar/desligar** mantém o seu áudio no altifalante; o toque seguinte solta-o. Só
-  funciona enquanto o recetor está ligado. *VFO > MR1* e *MR1 > VFO* funcionam como
-  o toque longo em MR1 e o botão MR > VFO da janela (secção 6.4).
+  funciona enquanto o recetor está ligado. *MR1 > VFO* funciona como
+  o botão MR > VFO da janela (secção 6.4).
 * **Roger beep**, **CW ID** e **QTOC-Decode** ligam e desligam. *Transmitir QTOC*
   inicia a medição ou interrompe-a, *QTOC Apply* assume o valor.
 * **PTT (manter)** só transmite enquanto a tecla estiver em baixo, no máximo o que o temporizador PTT permitir seguido (de fábrica 5 minutos, secção 10).
@@ -1737,11 +1738,11 @@ atribuição pelo modelo escolhido.
 As teclas comportam-se como com o plugin (secção 9.5.2):
 
 * **Memória**: um toque curto recupera, manter meio segundo guarda lá
-  frequência e modo.
+  frequência, modo, filtro, NR e SQL.
 * **Voice keyer M1 a M8**: um toque curto reproduz, manter grava.
 * **RIT e XIT**: um toque curto comuta, manter põe o desvio a 0.
 * **MR1 a MR8**: a tecla *ligar/desligar* mostra a frequência e acende-se enquanto o
-  recetor Memory está ligado. A tecla *áudio ligar/desligar* mostra ON ou OFF.
+  recetor Memory está ligado. Mantê-la meio segundo guarda o VFO. A tecla *áudio ligar/desligar* mostra ON ou OFF.
 * **PTT (manter)** emite enquanto a tecla está em baixo. **PTT (fixo)** emite
   ao primeiro toque e recebe ao segundo. Ambos voltam à receção o mais tardar com o temporizador PTT (secção 10).
 * Os interruptores acendem-se a laranja enquanto estão ligados; emissão e

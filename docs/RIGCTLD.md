@@ -211,12 +211,11 @@ function.
 | `op:<op>` | a button from the table above, except `TO_VFO` and `MEM_STORE` | button |
 | `mode:<mode>` | the StyXmtr mode, e.g. `mode:USB-D` | button |
 | `memory:1` … `memory:10` | short press recalls, half a second stores | button |
-| `store:1` … `store:10` | store frequency and mode | button |
+| `store:1` … `store:10` | store frequency, mode, filter, NR and squelch | button |
 | `voice:1` … `voice:8` | short press plays, half a second records, next press stops recording | button |
 | `voice:stop` | stop the voice keyer | button |
-| `mr:1` … `mr:8` | memory receiver on or off | button |
+| `mr:1` … `mr:8` | short press switches the memory receiver on or off, half a second stores the VFO in it | button |
 | `mr_audio:1` … `mr_audio:8` | hold the audio of the memory receiver or let go; only while it is on | button |
-| `mr_store:1` … `mr_store:8` | VFO > MR | button |
 | `mr_recall:1` … `mr_recall:8` | MR > VFO | button |
 | `ptt_hold` | transmit while held, at most the maximum transmit time (Settings > TRX control, 0 to 15 minutes, factory 5) | button |
 | `ptt_toggle` | first press transmits, second receives (like the PTT button); the same maximum transmit time, with 0 StyXmtr's 900 s watchdog | button |

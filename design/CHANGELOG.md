@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: „VFO > MR“ entfällt auch auf MIDI und Konsole
+
+- **Was**: Die Funktionen „VFO > MR1“ bis „VFO > MR8“ und ihr Tastenbild (5.8) entfallen. Die Taste „MR1 an/aus“ schaltet jetzt beim Loslassen, eine halbe Sekunde gehalten speichert sie den VFO, wie die Memory-Tasten. Tastenbilder von MR, Ton und „MR1 > VFO“ unverändert. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers, im Fenster gibt es „VFO > MR“ seit heute nicht mehr.
+
 ## 22.12.2026: Memory-Receiver mit breiter MR-Taste
 
 - **Was**: „VFO > MR“ entfällt im Fenster. Die Taste „MR1“ ist so breit wie bisher „MR1“ und „VFO > MR“ zusammen und zeigt die gespeicherte Frequenz („MR1  10.489,750“). Ein langer Druck speichert den VFO, statt den Empfänger zu leeren. Die Zeile mit Frequenz, Betriebsart, Filter und S-Wert über dem Bandscope entfällt, Betriebsart, Filter, NR und SQL stehen im Hinweis der Taste. Memory-Tasten und Memory-Receiver speichern jetzt auch SQL. Kein Token geändert.

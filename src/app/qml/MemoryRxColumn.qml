@@ -116,9 +116,8 @@ ColumnLayout {
     readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level",
                                     "squelch", "squelch_mode", "squelch_on"]
     readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
-    // Long press on "MR1", "VFO > MR" on MIDI and the console: frequency, mode, filter,
-    // NR and squelch of the VFO into receiver index, which
-    // is switched on.
+    // Long press on "MR1", in the window, on MIDI and the console: frequency, mode,
+    // filter, NR and squelch of the VFO into receiver index, which is switched on.
     function storeVfo(index) {
         const entry = { hz: radio.frequencyHz, mode: radio.mode, on: true }
         const rx = dataModes.indexOf(radio.mode) >= 0 ? {} : (radio.rx || {})

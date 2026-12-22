@@ -1661,14 +1661,15 @@ Logitech-Konsole:
 * **AF-Set 1** und **AF-Set 2** schalten Lautsprecher und Mikrofon um
   (Abschnitt 4.1). Die Taste des gültigen Sets leuchtet, wenn das Gerät LEDs hat.
 * **Speicher 1 bis 10**: Kurz drücken ruft den Speicher ab. Halten Sie eine
-  halbe Sekunde, legt StyXmtr Frequenz und Betriebsart dort ab.
+  halbe Sekunde, legt StyXmtr Frequenz, Betriebsart, Filter, NR und SQL dort ab.
 * **Voice-Keyer M1 bis M8**: Kurz drücken spielt den Speicher ab. Halten Sie
   eine halbe Sekunde, beginnt die Aufnahme. Der nächste Druck auf dieselbe
   Taste beendet sie.
-* **MR1 bis MR8 an/aus** schaltet den Memory-Receiver. **MR1 bis MR8 Ton an/aus**
+* **MR1 bis MR8 an/aus**: Kurz drücken schaltet den Memory-Receiver. Halten Sie
+  eine halbe Sekunde, speichert er wie im Fenster den VFO. **MR1 bis MR8 Ton an/aus**
   hält seinen Ton im Lautsprecher, der nächste Druck gibt ihn wieder frei. Das
-  geht nur, solange der Empfänger an ist. *VFO > MR1* und *MR1 > VFO* arbeiten
-  wie im Fenster der lange Druck auf MR1 und die Taste MR > VFO (Abschnitt 6.4).
+  geht nur, solange der Empfänger an ist. *MR1 > VFO* arbeitet wie
+  die Taste MR > VFO im Fenster (Abschnitt 6.4).
 * **Roger-Peep**, **CW-ID** und **QTOC-Decode** schalten an und aus. *QTOC senden*
   startet die Messung oder bricht sie ab, *QTOC Apply* übernimmt den Wert.
 * **PTT (halten)** sendet nur, solange die Taste unten ist, höchstens so lange am Stück, wie der PTT-Timer erlaubt (ab Werk 5 Minuten, Abschnitt
@@ -1773,12 +1774,12 @@ ersetzt die ganze Belegung durch die gewählte Vorlage.
 
 Die Tasten verhalten sich wie mit dem Plugin (Abschnitt 9.5.2):
 
-* **Speicher**: kurz drücken ruft ab, eine halbe Sekunde halten legt Frequenz
-  und Betriebsart dort ab.
+* **Speicher**: kurz drücken ruft ab, eine halbe Sekunde halten legt Frequenz,
+  Betriebsart, Filter, NR und SQL dort ab.
 * **Voice-Keyer M1 bis M8**: kurz drücken spielt ab, halten nimmt auf.
 * **RIT und XIT**: kurz drücken schaltet, halten setzt die Ablage auf 0.
 * **MR1 bis MR8**: Die Taste *an/aus* zeigt die Frequenz und leuchtet, solange der
-  Memory-Receiver an ist. Die Taste *Ton an/aus* zeigt ON oder OFF.
+  Memory-Receiver an ist. Eine halbe Sekunde halten speichert den VFO. Die Taste *Ton an/aus* zeigt ON oder OFF.
 * **PTT (halten)** sendet, solange die Taste unten ist. **PTT (rastend)**
   sendet beim ersten Druck und empfängt beim zweiten. Beide gehen spätestens mit dem PTT-Timer auf Empfang (Abschnitt 10).
 * Schalter leuchten orange, solange sie an sind, Senden und Tune rot.

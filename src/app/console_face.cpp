@@ -239,9 +239,6 @@ std::string keyLabel(const std::string& id) {
     if (kind == "mr" || kind == "mr_audio") {
         return "MR" + arg;
     }
-    if (kind == "mr_store") {
-        return "VFO > MR" + arg;
-    }
     if (kind == "mr_recall") {
         return "MR" + arg + " > VFO";
     }

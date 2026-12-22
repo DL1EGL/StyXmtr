@@ -217,7 +217,7 @@ QString Midi::labelOf(const midi::Function& function) {
         return QCoreApplication::translate("styxmtr::app::Midi", "MR%1 Ton an/aus").arg(arg);
     }
     if (id.startsWith(QLatin1String("mr_"))) {
-        return QString::fromStdString(function.label); // "VFO > MR1", the same in every language
+        return QString::fromStdString(function.label); // "MR1 > VFO", the same in every language
     }
     if (id.startsWith(QLatin1String("level:EQ_")) && arg.mid(3).toInt() > 0) {
         return QCoreApplication::translate("styxmtr::app::Midi", "EQ Band %1").arg(arg.mid(3));

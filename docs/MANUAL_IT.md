@@ -1652,14 +1652,15 @@ successiva. Alcune si comportano come sul dialpad della console Logitech:
 * **Set AF 1** e **Set AF 2** commutano altoparlante e microfono (paragrafo
   4.1). Il tasto del set attivo si accende se l'apparecchio ha i LED.
 * **Memoria da 1 a 10**: una pressione breve richiama la memoria. Se tieni
-  premuto mezzo secondo, StyXmtr vi salva frequenza e modo.
+  premuto mezzo secondo, StyXmtr vi salva frequenza, modo, filtro, NR e SQL.
 * **Voice keyer da M1 a M8**: una pressione breve riproduce la memoria. Se
   tieni premuto mezzo secondo, parte la registrazione. La pressione
   successiva sullo stesso tasto la termina.
-* **MR1 a MR8 on/off** commuta il ricevitore Memory. **MR1 a MR8 audio on/off**
+* **MR1 a MR8 on/off**: una pressione breve commuta il ricevitore Memory. Se tieni
+  premuto mezzo secondo, salva il VFO, come nella finestra. **MR1 a MR8 audio on/off**
   ne tiene l'audio nell'altoparlante; la pressione successiva lo rilascia. Funziona
-  solo finché il ricevitore è acceso. *VFO > MR1* e *MR1 > VFO* funzionano come la
-  pressione lunga su MR1 e il pulsante MR > VFO della finestra (sezione 6.4).
+  solo finché il ricevitore è acceso. *MR1 > VFO* funziona come il
+  pulsante MR > VFO della finestra (sezione 6.4).
 * **Roger beep**, **CW ID** e **QTOC-Decode** si accendono e si spengono.
   *Trasmetti QTOC* avvia la misura o la interrompe, *QTOC Apply* applica il valore.
 * **PTT (tenere premuto)** trasmette solo finché il tasto è giù, al massimo per quanto permette il timer PTT di fila (di fabbrica 5 minuti, sezione
@@ -1764,13 +1765,13 @@ l'assegnazione con il modello scelto.
 I tasti si comportano come con il plugin (paragrafo 9.5.2):
 
 * **Memoria**: una pressione breve richiama, tenere premuto mezzo secondo vi
-  salva frequenza e modo.
+  salva frequenza, modo, filtro, NR e SQL.
 * **Voice keyer M1 a M8**: una pressione breve riproduce, tenere premuto
   registra.
 * **RIT e XIT**: una pressione breve commuta, tenere premuto porta lo
   scostamento a 0.
 * **MR1 a MR8**: il tasto *on/off* mostra la frequenza e si illumina finché il
-  ricevitore Memory è acceso. Il tasto *audio on/off* mostra ON o OFF.
+  ricevitore Memory è acceso. Tenerlo premuto mezzo secondo salva il VFO. Il tasto *audio on/off* mostra ON o OFF.
 * **PTT (tenuto)** trasmette finché il tasto è giù. **PTT (a ritenuta)**
   trasmette alla prima pressione e riceve alla seconda. Entrambi tornano in ricezione al più tardi con il timer PTT (sezione 10).
 * Gli interruttori si accendono in arancione finché sono attivi, trasmissione

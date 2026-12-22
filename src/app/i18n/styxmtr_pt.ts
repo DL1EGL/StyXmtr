@@ -1275,37 +1275,37 @@ Microfone: %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="249" />
+        <location filename="../qml/MemoryRxColumn.qml" line="248" />
         <source>Nicht verbunden</source>
         <translation>Não ligado</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="251" />
+        <location filename="../qml/MemoryRxColumn.qml" line="250" />
         <source>Der Dienst kennt keine Memory-Receiver</source>
         <translation>O serviço não suporta recetores Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="254" />
+        <location filename="../qml/MemoryRxColumn.qml" line="253" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Fora da gama de receção</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="255" />
+        <location filename="../qml/MemoryRxColumn.qml" line="254" />
         <source>Ruht beim Senden</source>
         <translation>Em pausa durante a transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="256" />
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
         <source>WFM gibt es im Memory-Receiver nicht</source>
         <translation>WFM não existe no recetor Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="257" />
+        <location filename="../qml/MemoryRxColumn.qml" line="256" />
         <source>Wartet auf den Empfang …</source>
         <translation>À espera da receção …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="276" />
+        <location filename="../qml/MemoryRxColumn.qml" line="275" />
         <source>Memory-Receiver</source>
         <translation>Recetores Memory</translation>
     </message>

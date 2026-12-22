@@ -1275,37 +1275,37 @@ Microphone : %2</translation>
 <context>
     <name>MemoryRxColumn</name>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="249" />
+        <location filename="../qml/MemoryRxColumn.qml" line="248" />
         <source>Nicht verbunden</source>
         <translation>Non connecté</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="251" />
+        <location filename="../qml/MemoryRxColumn.qml" line="250" />
         <source>Der Dienst kennt keine Memory-Receiver</source>
         <translation>Le service ne connaît pas les récepteurs Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="254" />
+        <location filename="../qml/MemoryRxColumn.qml" line="253" />
         <source>Außerhalb des Empfangsbereichs</source>
         <translation>Hors de la plage de réception</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="255" />
+        <location filename="../qml/MemoryRxColumn.qml" line="254" />
         <source>Ruht beim Senden</source>
         <translation>En pause pendant l'émission</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="256" />
+        <location filename="../qml/MemoryRxColumn.qml" line="255" />
         <source>WFM gibt es im Memory-Receiver nicht</source>
         <translation>WFM n'existe pas dans le récepteur Memory</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="257" />
+        <location filename="../qml/MemoryRxColumn.qml" line="256" />
         <source>Wartet auf den Empfang …</source>
         <translation>En attente de la réception …</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryRxColumn.qml" line="276" />
+        <location filename="../qml/MemoryRxColumn.qml" line="275" />
         <source>Memory-Receiver</source>
         <translation>Récepteurs Memory</translation>
     </message>

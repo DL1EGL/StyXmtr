@@ -1708,14 +1708,15 @@ Certaines se comportent comme sur le dialpad de la console Logitech :
 * **Jeu AF 1** et **Jeu AF 2** basculent haut-parleur et microphone (paragraphe
   4.1). La touche du jeu actif s'allume si l'appareil a des LED.
 * **Mémoire 1 à 10** : un appui court rappelle la mémoire. Maintenez une
-  demi-seconde et StyXmtr y enregistre fréquence et mode.
+  demi-seconde et StyXmtr y enregistre fréquence, mode, filtre, NR et SQL.
 * **Voice keyer M1 à M8** : un appui court joue la mémoire. Maintenez une
   demi-seconde et l'enregistrement commence. L'appui suivant sur la même
   touche l'arrête.
-* **MR1 à MR8 marche/arrêt** commute le récepteur Memory. **MR1 à MR8 son
+* **MR1 à MR8 marche/arrêt** : un appui court commute le récepteur Memory. Maintenez
+  une demi-seconde et il enregistre le VFO, comme dans la fenêtre. **MR1 à MR8 son
   marche/arrêt** garde son audio dans le haut-parleur ; l'appui suivant le libère.
-  Cela ne marche que tant que le récepteur est allumé. *VFO > MR1* et *MR1 > VFO*
-  fonctionnent comme l'appui long sur MR1 et le bouton MR > VFO de la fenêtre (section 6.4).
+  Cela ne marche que tant que le récepteur est allumé. *MR1 > VFO*
+  fonctionne comme le bouton MR > VFO de la fenêtre (section 6.4).
 * **Roger beep**, **CW ID** et **QTOC-Decode** s'allument et s'éteignent. *Émettre
   QTOC* lance la mesure ou l'interrompt, *QTOC Apply* reprend la valeur.
 * **PTT (maintenir)** n'émet que tant que la touche est enfoncée, au plus ce que permet la minuterie PTT d'affilée (5 minutes en usine, section 10). Si
@@ -1830,12 +1831,13 @@ toute l'affectation par le modèle choisi.
 Les touches se comportent comme avec le plugin (section 9.5.2) :
 
 * **Mémoire** : un appui court rappelle, un appui d'une demi-seconde y
-  enregistre fréquence et mode.
+  enregistre fréquence, mode, filtre, NR et SQL.
 * **Manipulateur vocal M1 à M8** : un appui court lit, un appui long
   enregistre.
 * **RIT et XIT** : un appui court commute, un appui long remet le décalage à 0.
 * **MR1 à MR8** : la touche *marche/arrêt* affiche la fréquence et s'allume tant que
-  le récepteur Memory est en marche. La touche *son marche/arrêt* affiche ON ou OFF.
+  le récepteur Memory est en marche. Un appui d'une demi-seconde enregistre le VFO.
+  La touche *son marche/arrêt* affiche ON ou OFF.
 * **PTT (maintenu)** émet tant que la touche est enfoncée. **PTT (verrouillé)**
   émet au premier appui et repasse en réception au second. Les deux reviennent en réception au plus tard avec la minuterie PTT (section 10).
 * Les interrupteurs s'allument en orange tant qu'ils sont actifs, l'émission

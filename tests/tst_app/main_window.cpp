@@ -1934,10 +1934,10 @@ void TstApp::mainWindowMemoryRxListens() {
         app::Midi* midi = radio.midi();
         const auto bindingsWas = midi->engine().bindings();
         const app::midi::Element key{app::midi::Kind::Note, 1, 90};
-        const auto press = [&](const char* function) {
+        const auto press = [&](const char* function, int holdMs = 20) {
             midi->engine().bind({function, key, app::midi::Mode::Button});
             midi->inject(0x90, 90, 127);
-            QTest::qWait(20);
+            QTest::qWait(holdMs);
             midi->inject(0x80, 90, 0);
         };
         press("mr_audio:1");
@@ -1955,11 +1955,11 @@ void TstApp::mainWindowMemoryRxListens() {
         QVERIFY(radio.memoryReceivers().value(0).toMap().value(QStringLiteral("on")).toBool());
         press("mr_audio:1");
         QTRY_COMPARE_WITH_TIMEOUT(radio.auxListening(), 0, 5000);
-        // VFO > MR3 and MR3 > VFO; an empty receiver has nothing to switch.
+        // An empty receiver has nothing to switch; MR3 held stores the VFO, then MR3 > VFO.
         press("mr:3");
         QVERIFY(radio.memoryReceivers().value(2).toMap().isEmpty());
         const double hz = radio.frequencyHz();
-        press("mr_store:3");
+        press("mr:3", 700);
         QTRY_COMPARE(radio.memoryReceivers().value(2).toMap().value(QStringLiteral("hz")).toDouble(), hz);
         radio.setFrequency(hz + 3000.0);
         QTRY_COMPARE(radio.frequencyHz(), hz + 3000.0);

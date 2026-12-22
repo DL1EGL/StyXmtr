@@ -668,20 +668,25 @@ void TstApp::midiHoldsAndTunes() {
     QCOMPARE(rig.acted.size(), std::size_t(1)); // holding and releasing do nothing any more
     rig.values.erase("keyer/recording");
 
-    // Memory receiver MR2: one button each, all at once on the press.
+    // Memory receiver MR2: short switches it on release, half a second stores the
+    // VFO once and does not switch; audio and MR > VFO act on the press.
     engine.bind({"mr:2", {Kind::Note, 1, 32}, Mode::Button});
     engine.bind({"mr_audio:2", {Kind::Note, 1, 35}, Mode::Button});
-    engine.bind({"mr_store:2", {Kind::Note, 1, 33}, Mode::Button});
     engine.bind({"mr_recall:2", {Kind::Note, 1, 34}, Mode::Button});
     t += milliseconds(9000);
     rig.acted.clear();
     engine.feed(*parse({0x90, 32, 127}), t);
-    engine.tick(t + milliseconds(1000)); // held: nothing more
-    engine.feed(*parse({0x80, 32, 0}), t + milliseconds(1100));
-    engine.feed(*parse({0x90, 35, 127}), t + milliseconds(1200));
-    engine.feed(*parse({0x90, 33, 127}), t + milliseconds(1800));
-    engine.feed(*parse({0x90, 34, 127}), t + milliseconds(1900));
-    QCOMPARE(rig.acted, (std::vector<std::string>{"mr_toggle 2", "mr_audio 2", "mr_store 2", "mr_recall 2"}));
+    QVERIFY(rig.acted.empty());
+    engine.feed(*parse({0x80, 32, 0}), t + milliseconds(200));
+    QCOMPARE(rig.acted, std::vector<std::string>{"mr_toggle 2"});
+    engine.feed(*parse({0x90, 32, 127}), t + milliseconds(1000));
+    engine.tick(t + milliseconds(1550));
+    engine.tick(t + milliseconds(2500)); // still held: nothing more
+    engine.feed(*parse({0x80, 32, 0}), t + milliseconds(2600));
+    engine.feed(*parse({0x90, 35, 127}), t + milliseconds(2700));
+    engine.feed(*parse({0x90, 34, 127}), t + milliseconds(2800));
+    QCOMPARE(rig.acted, (std::vector<std::string>{"mr_toggle 2", "mr_store 2", "mr_audio 2", "mr_recall 2"}));
+    QVERIFY(app::midi::findFunction("mr_store:2") == nullptr); // no function of its own any more
 
     // PTT: only while held.
     engine.bind({"ptt_hold", {Kind::Note, 1, 70}, Mode::Button});

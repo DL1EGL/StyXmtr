@@ -263,7 +263,6 @@ void TstApp::consoleShowsPagesAndFaces() {
         {
             const Binding mr{"mr:2", {Kind::Console, 1, kKey1}, Mode::Button};
             const Binding audio{"mr_audio:2", {Kind::Console, 1, kKey1}, Mode::Button};
-            const Binding store{"mr_store:2", {Kind::Console, 1, kKey1}, Mode::Button};
             const Binding recall{"mr_recall:2", {Kind::Console, 1, kKey1}, Mode::Button};
             QVERIFY(faceOf(engine, rig, &mr).value.empty());
             QVERIFY(faceOf(engine, rig, &mr).tone == Tone::Off);
@@ -283,13 +282,11 @@ void TstApp::consoleShowsPagesAndFaces() {
             QCOMPARE(QString::fromStdString(held.label), QStringLiteral("MR2"));
             QCOMPARE(QString::fromStdString(held.value), QStringLiteral("ON"));
             QVERIFY(held.tone == Tone::On);
-            QCOMPARE(QString::fromStdString(faceOf(engine, rig, &store).label), QStringLiteral("VFO > MR2"));
             QCOMPARE(QString::fromStdString(faceOf(engine, rig, &recall).value), QStringLiteral("145.500"));
             if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
                 const Binding decode{"switch:QTOC_DECODE", {Kind::Console, 1, kKey1}, Mode::Button};
                 for (const auto& [name, shot] :
                      {std::pair{"console_mr.jpg", on}, std::pair{"console_mr_held.jpg", held},
-                      std::pair{"console_mr_store.jpg", faceOf(engine, rig, &store)},
                       std::pair{"console_mr_recall.jpg", faceOf(engine, rig, &recall)},
                       std::pair{"console_qtoc_decode.jpg", faceOf(engine, rig, &decode)}}) {
                     const std::vector<std::uint8_t> jpg = app::Console::render(shot);
@@ -479,6 +476,16 @@ void TstApp::consoleAssignsLearnsAndKeepsTemplates() {
     QTest::qWait(700);
     console.deliver({kKey1 + 2, false, 0, 0});
     QCOMPARE(rig.acted, std::vector<std::string>{"memory_store 3"});
+    // Memory receiver: short switches it, long stores the VFO in it.
+    QVERIFY(!console.assign(kKey1 + 7, QStringLiteral("mr_store:2"))); // no function of its own any more
+    QVERIFY(console.assign(kKey1 + 7, QStringLiteral("mr:2")));
+    rig.acted.clear();
+    const auto mrAt = app::midi::Clock::now();
+    console.deliver({kKey1 + 7, true, 0, 0}, mrAt);
+    console.deliver({kKey1 + 7, false, 0, 0}, mrAt + std::chrono::milliseconds(100));
+    console.deliver({kKey1 + 7, true, 0, 0}, mrAt + std::chrono::milliseconds(1000));
+    console.deliver({kKey1 + 7, false, 0, 0}, mrAt + std::chrono::milliseconds(1800));
+    QCOMPARE(rig.acted, (std::vector<std::string>{"mr_toggle 2", "mr_store 2"}));
     // RIT: short toggles, long sets the offset to 0 and leaves the switch.
     QVERIFY(console.assign(kKey1 + 7, QStringLiteral("switch:RIT")));
     rig.values["vfo/rit"] = false;

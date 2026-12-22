@@ -1658,14 +1658,15 @@ opción. Algunas se comportan como en el dialpad de la consola Logitech:
 * **Juego AF 1** y **Juego AF 2** cambian altavoz y micrófono (apartado 4.1). La
   tecla del juego activo se ilumina si el aparato tiene LED.
 * **Memoria 1 a 10**: una pulsación corta recupera la memoria. Si la mantiene
-  medio segundo, StyXmtr guarda allí frecuencia y modo.
+  medio segundo, StyXmtr guarda allí frecuencia, modo, filtro, NR y SQL.
 * **Voice keyer M1 a M8**: una pulsación corta reproduce la memoria. Si la
   mantiene medio segundo, empieza la grabación. La siguiente pulsación en la
   misma tecla la termina.
-* **MR1 a MR8 sí/no** conmuta el receptor Memory. **MR1 a MR8 audio sí/no** deja
+* **MR1 a MR8 sí/no**: una pulsación corta conmuta el receptor Memory. Si la
+  mantiene medio segundo, guarda el VFO, como en la ventana. **MR1 a MR8 audio sí/no** deja
   su audio en el altavoz; la siguiente pulsación lo suelta. Solo funciona mientras
-  el receptor está encendido. *VFO > MR1* y *MR1 > VFO* funcionan como la
-  pulsación larga en MR1 y el botón MR > VFO de la ventana (sección 6.4).
+  el receptor está encendido. *MR1 > VFO* funciona como el
+  botón MR > VFO de la ventana (sección 6.4).
 * **Roger beep**, **CW ID** y **QTOC-Decode** se encienden y se apagan. *Enviar
   QTOC* inicia la medición o la cancela, *QTOC Apply* adopta el valor.
 * **PTT (mantener)** transmite solo mientras la tecla está pulsada, como mucho lo que permite el temporizador PTT seguido (de fábrica 5 minutos,
@@ -1773,13 +1774,13 @@ asignación por la plantilla elegida.
 Las teclas se comportan como con el plugin (apartado 9.5.2):
 
 * **Memoria**: una pulsación corta recupera, mantener medio segundo guarda
-  allí frecuencia y modo.
+  allí frecuencia, modo, filtro, NR y SQL.
 * **Manipulador de voz M1 a M8**: una pulsación corta reproduce, mantener
   graba.
 * **RIT y XIT**: una pulsación corta conmuta, mantener pone el desplazamiento
   a 0.
 * **MR1 a MR8**: la tecla *sí/no* muestra la frecuencia y se ilumina mientras el
-  receptor Memory está encendido. La tecla *audio sí/no* muestra ON u OFF.
+  receptor Memory está encendido. Mantenerla medio segundo guarda el VFO. La tecla *audio sí/no* muestra ON u OFF.
 * **PTT (mantener)** transmite mientras la tecla está abajo. **PTT
   (enclavado)** transmite con la primera pulsación y recibe con la segunda.
   Ambos vuelven a recepción como muy tarde con el temporizador PTT (sección 10).
