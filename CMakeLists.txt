@@ -2,7 +2,7 @@
 # The contract (contract/) comes from AdalmPluto and is the benchmark.
 
 cmake_minimum_required(VERSION 3.24)
-project(StyxMTR VERSION 0.8.1 LANGUAGES C CXX)
+project(StyxMTR VERSION 0.8.2 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -54,7 +54,7 @@ target_include_directories(styxmtr_base PUBLIC src)
 # The version with pre-release tag: a beta runs for 90 days from its build date
 # (core/licensing). The build date counts from configuring - a
 # release is configured from scratch (tools/build_windows.cmd, installer).
-set(STYXMTR_PRERELEASE "b43" CACHE STRING "Vorabkennung (leer = Vollversion)")
+set(STYXMTR_PRERELEASE "b0" CACHE STRING "Vorabkennung (leer = Vollversion)")
 string(TIMESTAMP STYXMTR_BUILD_DATE "%Y-%m-%d" UTC)
 target_compile_definitions(styxmtr_base PUBLIC
     STYXMTR_VERSION="${PROJECT_VERSION}${STYXMTR_PRERELEASE}"
