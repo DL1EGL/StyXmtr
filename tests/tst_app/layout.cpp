@@ -912,6 +912,30 @@ void TstApp::layoutTwoGrowsToFit() {
     QTRY_COMPARE(window->height(), window->minimumHeight());
     QVERIFY(QMetaObject::invokeMethod(item("area2Button_audioPanel"), "clicked"));
     QTRY_VERIFY(item("area2_audioPanel")->isVisible());
+    // The four groups (microphone, equalizer, VOX, RX-Mute) stand 28 apart like the
+    // groups in the Bandscope section.
+    {
+        QQuickItem* rxMute = findItem(item("area2_audioPanel"), QStringLiteral("rxMuteButton"));
+        QVERIFY(rxMute != nullptr);
+        QQuickItem* grid = rxMute->parentItem()->parentItem();
+        QTRY_VERIFY(grid->width() > 0.0);
+        QTest::qWait(100);
+        std::map<int, double> rightOf; // left edge of a group -> its right edge
+        for (QQuickItem* child : grid->childItems()) {
+            if (child->isVisible() && child->width() > 0.0) {
+                double& right = rightOf[int(std::lround(child->x()))];
+                right = std::max(right, child->x() + child->width());
+            }
+        }
+        QCOMPARE(rightOf.size(), std::size_t(4));
+        for (auto next = std::next(rightOf.begin()); next != rightOf.end(); ++next) {
+            const double gap = next->first - std::prev(next)->second;
+            QVERIFY2(std::abs(gap - 28.0) <= 1.0, qPrintable(QStringLiteral("gap %1").arg(gap)));
+        }
+        if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+            window->grabWindow().save(shots + QStringLiteral("/audio_panel.png"));
+        }
+    }
     QTRY_VERIFY2(window->height() >= cap ||
                      bottomOf("area2Buttons") + item("area2_audioPanel")->height() <= window->height() + 1,
                  qPrintable(QStringLiteral("height %1 cap %2 bar %3 area %4")

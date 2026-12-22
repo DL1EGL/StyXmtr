@@ -90,7 +90,7 @@ RowLayout {
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: false // otherwise the preset buttons would stretch across the full width
         columns: 4
-        columnSpacing: 40 // spacing between the groups
+        columnSpacing: 28 // between the groups, as in the Bandscope section
         rowSpacing: 6
 
         // -- Row 1: headings ---------------------------------------------------

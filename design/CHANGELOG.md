@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Bereich Audio enger
+
+- **Was**: Die Abstände Mikrofon zu Equalizer, Equalizer zu VOX und VOX zu RX-Mute sind so groß wie zwischen den Gruppen im Bereich Bandscope, 28 statt 40. DESIGN.md K18. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: Bereich Memory in einer Reihe, ohne „Set“
 
 - **Was**: Die Taste „Set“ entfällt, gespeichert wird mit langem Druck auf M1 … Mn. „Clr“, „+“ und „−“ stehen in derselben Reihe vor den M-Tasten, Abstand 6 (vorher 4, zweizeilig). DESIGN.md K1, K13, 7.2, die sechs Handbücher. Kein Token geändert.
