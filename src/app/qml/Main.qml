@@ -1228,10 +1228,12 @@ ApplicationWindow {
     // The two rows of the status line below the frequency display (StatusStrip, K26),
     // each a list of groups. Each item reads its state where the button for it reads
     // it, so line and buttons never disagree. `can`: a click on the tile works, by the
-    // same rule that enables the button.
+    // same rule that enables the button. `widest`: the longest texts of an item whose
+    // text changes; its place is as wide as they need, so nothing beside it moves.
     function statusRows() {
         const on = b => b ? "on" : "off"
         const rx = key => window.rxValue(key, undefined)
+        const bandName = key => key === "qo100" ? "QO-100" : key === "general" ? "RX" : key
         const tx = window.radio.transmit
         const txs = tx ? (tx.settings || {}) : {}
         const vfo = window.radio.vfo || {}
@@ -1283,19 +1285,23 @@ ApplicationWindow {
                       can: !!tx }
                 ],
                 [ // Band/Mode
-                    { key: "band", text: band === "qo100" ? "QO-100" : band === "general" ? "RX" : band, state: band ? "on" : "off", tip: qsTr("Band"),
+                    { key: "band", text: bandName(band), state: band ? "on" : "off", tip: qsTr("Band"),
+                      widest: window.statusBands.map(b => bandName(b.key)).concat(["RX"]),
                       can: window.vfoUsable && window.statusBands.some(b => b.key !== band) },
                     { key: "mode", text: window.radio.mode || "–", state: window.radio.mode ? "on" : "off", tip: qsTr("Betriebsart"),
+                      widest: window.shownModes,
                       can: window.radio.connected && window.shownModes.length > 1 }
                 ],
                 [ // Empfang
                     { key: "filter", text: filter ? "FIL " + filter.replace("fil", "") : "FIL", state: on(filter !== ""), tip: qsTr("Filter"),
+                      widest: ["FIL 0"],
                       can: window.radio.connected && window.radio.rx.filter !== undefined },
                     { key: "nr", text: "NR", state: on(String(rx("nr_mode") || "off") !== "off"), tip: qsTr("Rauschminderung"),
                       can: window.radio.connected && window.radio.rx.nr_mode !== undefined },
                     { key: "notch", text: "Auto notch", state: on(!!rx("auto_notch")), tip: "Auto notch",
                       can: window.radio.connected && window.radio.rx.auto_notch !== undefined },
                     { key: "agc", text: "AGC " + (agc === "slow" ? "Slow" : agc === "fast" ? "Fast" : "Off"), state: on(agc === "slow" || agc === "fast"), tip: "AGC",
+                      widest: ["AGC Off", "AGC Slow", "AGC Fast"],
                       can: window.radio.connected && window.radio.rx.agc !== undefined },
                     { key: "sql", text: "SQL", state: on(!!rx("squelch_on")), tip: qsTr("Rauschsperre"),
                       can: window.radio.connected && window.radio.rx.squelch_on !== undefined }
@@ -1304,7 +1310,8 @@ ApplicationWindow {
             ],
             [
                 [ // Recording
-                    { key: "record", text: st.recording ? "● Record " + (st.elapsed || "0:00") : "Record", state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme"),
+                    { key: "record", text: "Record" + (st.recording ? " " + (st.elapsed || "0:00") : ""), state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme"),
+                      widest: ["Record 00:00"],
                       can: !!window.radio.recorder && !st.saving },
                     { key: "iqrecord", text: "IQ Record", state: iq.recording ? "rec" : "off", tip: qsTr("IQ-Aufnahme"),
                       can: !!iq.available && !iq.playing }
@@ -1331,8 +1338,10 @@ ApplicationWindow {
                     { key: "split", text: "Split", state: on(!!vfo.split), tip: "Split",
                       can: window.vfoUsable },
                     { key: "rit", text: "RIT" + (vfo.rit ? offset(vfo.rit_offset) : ""), state: on(!!vfo.rit), tip: "RIT",
+                      widest: ["RIT" + offset(2500), "RIT" + offset(-2500)],
                       can: window.vfoUsable },
                     { key: "xit", text: "XIT" + (vfo.xit ? offset(vfo.xit_offset) : ""), state: on(!!vfo.xit), tip: "XIT",
+                      widest: ["XIT" + offset(2500), "XIT" + offset(-2500)],
                       can: window.vfoUsable },
                     { key: "autovfo", text: "Auto-VFO", state: on((window.radio.autoVfo || {}).state === "listening"), tip: "Auto-VFO",
                       can: window.vfoUsable && window.qo100 && window.ssb && !autoRitOn },

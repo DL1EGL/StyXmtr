@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Statuszeile springt nicht mehr
+
+- **Was**: Jedes Element der Statuszeile (K26) ist in Liste und Kacheln so breit wie sein längster möglicher Text (Band, Mode, Filter, AGC, RIT/XIT mit ±2500, Record mit Zeit), der Text steht links. Bei laufender Aufnahme steht „Record 3:12“ ohne Punkt davor, sonst rückte der Name zur Seite. Keine neuen Tokens. DESIGN.md K26, Test.
+- **Warum**: Wunsch des Nutzers; bei neuen Werten rückten die Elemente daneben hin und her.
+
 ## 22.12.2026: Modus/Kanten und Ref.-Pegel/Umfang untereinander
 
 - **Was**: Links neben der großen Frequenzanzeige stehen Modus und Kanten (bzw. Span) untereinander, linksbündig, beide Listen gleich breit. Rechts stehen Ref.-Pegel und Umfang untereinander, rechtsbündig, Werte rechts ausgerichtet. Abstand 4. Die Frequenz rutscht dadurch erst bei deutlich schmalerem Fenster in eine eigene Zeile. Dabei behoben: Die Liste Modus zeigte nach dem Verbinden „CENT“, obwohl FIX galt (CtlChoice setzt die Auswahl nach einer neuen Liste wieder auf den Wert). Keine neuen Tokens. DESIGN.md 4.4, Test.

@@ -14,10 +14,12 @@ Column {
     id: root
     // "list" or "tiles".
     property string look: "list"
-    // Rows of groups of items {key, text, state, tip, can}; state: "on", "off", "warn"
+    // Rows of groups of items {key, text, state, tip, can, widest}; state: "on", "off", "warn"
     // (something is muted), "rec" (recording), "tx" (transmitting) or "good"
     // (a decoder runs, a memory receiver holds the audio).
-    // `can`: the tile takes a click.
+    // `can`: the tile takes a click. `widest`: the longest texts the item may show; it
+    // always takes that much room, so a new value moves nothing (requested by the
+    // author, 22 Dec 2026).
     property var rows: []
     signal clicked(string key)
     // The items by key, and which stand where: a list of keys per row, "" for the dot
@@ -37,6 +39,17 @@ Column {
     spacing: 4
     readonly property real rowHeight: look === "tiles" ? 18 : 16
 
+    FontMetrics {
+        id: metrics
+        font.pixelSize: 11
+    }
+    // The widest digit: "1" may be narrower than "8", and a running time must not jitter.
+    readonly property string wideDigit: "0123456789".split("").reduce(
+        (a, b) => metrics.advanceWidth(b) > metrics.advanceWidth(a) ? b : a)
+    function textWidth(item) {
+        return Math.ceil(Math.max(...[item.text].concat(item.widest || [])
+            .map(text => metrics.advanceWidth(String(text).replace(/[0-9]/g, wideDigit))))) + 1 // drawn, a text may reach 1 px past its advance
+    }
     function textColor(state) {
         switch (state) {
         case "on": return Theme.text
@@ -77,7 +90,7 @@ Column {
                     readonly property bool tile: root.look === "tiles" && !separator
                     readonly property bool clickable: tile && !!item.can
                     objectName: separator ? "" : "status_" + modelData
-                    width: label.implicitWidth + (tile ? 12 : 0)
+                    width: root.textWidth(item) + (tile ? 12 : 0)
                     height: root.rowHeight
                     Rectangle {
                         visible: entry.tile
@@ -89,7 +102,9 @@ Column {
                     }
                     Text {
                         id: label
-                        anchors.centerIn: parent
+                        // On the left, so the name keeps its place when a value follows it.
+                        x: entry.tile ? 6 : 0
+                        anchors.verticalCenter: parent.verticalCenter
                         text: entry.item.text
                         color: entry.separator ? Theme.dim : root.textColor(entry.item.state)
                         font.pixelSize: 11

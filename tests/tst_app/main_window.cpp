@@ -6735,6 +6735,69 @@ void TstApp::mainWindowStatusLine() {
         }
         QVERIFY(!tile.isNull());
         QCOMPARE(tile.data(), entry("agc"));
+        // A new value moves nothing, neither as a list nor as tiles (requested by the
+        // author, 22 Dec 2026).
+        const auto places = [&] {
+            QStringList out;
+            for (int r = 1; r <= 2; ++r) {
+                auto* line = findIn<QQuickItem>(window, QStringLiteral("statusRow%1").arg(r));
+                for (QQuickItem* child : line->childItems()) {
+                    double textX = 0;
+                    for (QQuickItem* part : child->childItems()) {
+                        if (part->inherits("QQuickText")) {
+                            textX = part->x();
+                            if (part->width() > child->width() + 0.5) {
+                                out << QStringLiteral("too wide: %1 %2 > %3").arg(child->objectName()).arg(part->width()).arg(child->width());
+                            }
+                        }
+                    }
+                    if (child->width() > 0) {
+                        out << QStringLiteral("%1 %2 %3 %4 %5").arg(child->objectName()).arg(child->x()).arg(child->y())
+                                   .arg(child->width()).arg(textX);
+                    }
+                }
+            }
+            return out;
+        };
+        const QString modeStart = radio.mode();
+        for (const char* look : {"list", "tiles"}) {
+            store->setProperty("statusLine", QString::fromLatin1(look));
+            QTRY_COMPARE(strip->property("look").toString(), QString::fromLatin1(look));
+            QTest::qWait(100);
+            const QStringList placesBefore = places();
+            QVERIFY2(placesBefore.filter(QStringLiteral("too wide")).isEmpty(),
+                     qPrintable(placesBefore.filter(QStringLiteral("too wide")).join(QStringLiteral(", "))));
+            const auto still = [&](const char* what) {
+                QTest::qWait(50);
+                QVERIFY2(places() == placesBefore, what);
+            };
+            for (const char* value : {"slow", "fast", "off"}) {
+                radio.setRx(QStringLiteral("agc"), QString::fromLatin1(value));
+                QTRY_COMPARE_WITH_TIMEOUT(rx("agc").toString(), QString::fromLatin1(value), 3000);
+                still("agc");
+            }
+            for (const int hz : {-2500, 5, 2500}) {
+                for (const char* key : {"rit", "xit"}) {
+                    radio.setVfo(QString::fromLatin1(key) + QStringLiteral("_offset"), hz);
+                    radio.setVfo(QString::fromLatin1(key), true);
+                    QTRY_VERIFY_WITH_TIMEOUT(text(key).size() > 4, 3000);
+                    still(key);
+                }
+            }
+            for (const char* key : {"rit", "xit"}) {
+                radio.setVfo(QString::fromLatin1(key), false);
+                QTRY_COMPARE_WITH_TIMEOUT(text(key).size(), 3, 3000);
+                radio.setVfo(QString::fromLatin1(key) + QStringLiteral("_offset"), 0);
+                still(key);
+            }
+            for (const QVariant& mode : window->property("shownModes").toList()) {
+                radio.setMode(mode.toString());
+                QTRY_COMPARE_WITH_TIMEOUT(text("mode"), mode.toString(), 5000);
+                still("mode");
+            }
+            radio.setMode(modeStart);
+            QTRY_COMPARE_WITH_TIMEOUT(text("mode"), modeStart, 5000);
+        }
         // Filter: four values, back where it began.
         const QString filterBefore = rx("filter").toString();
         QStringList filters;
