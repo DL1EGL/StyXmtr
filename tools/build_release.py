@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +79,26 @@ def version() -> str:
                          env={**os.environ, "PATH": str(QT_BIN) + os.pathsep + os.environ["PATH"]}, check=True)
     text = (out.stdout or out.stderr).strip().split()
     return text[-1]
+
+
+def run_iscc(command: list[str], attempts: int = 3, pause: float = 5.0) -> None:
+    """Run Inno Setup; again only if the fresh setup.exe was locked while it was written.
+
+    That happened with 0.8.1b34 and b38 ("Resource update error: EndUpdateResource"),
+    presumably the virus scanner; the next attempt went through. Any other error ends
+    the build at once.
+    """
+    for attempt in range(1, attempts + 1):
+        done = subprocess.run(command, capture_output=True, text=True, errors="replace")
+        output = done.stdout + done.stderr
+        if output.strip():
+            print(output.strip(), flush=True)
+        if done.returncode == 0:
+            return
+        if "EndUpdateResource" not in output or attempt == attempts:
+            raise SystemExit(f"Inno Setup ist gescheitert (Code {done.returncode}, Versuch {attempt} von {attempts})")
+        print(f"   Setup-Datei gesperrt, Versuch {attempt + 1} von {attempts} in {pause:.0f} s", flush=True)
+        time.sleep(pause)
 
 
 def main() -> int:
@@ -165,8 +186,8 @@ def main() -> int:
 
     print("== Installer (Inno Setup)")
     iscc = find_iscc()
-    subprocess.run([str(iscc), "/Q", f"/DAppVersion={ver}", f"/DBundleDir={BUNDLE}", f"/DOutputDir={DIST}",
-                    str(ROOT / "packaging" / "windows" / "styxmtr.iss")], check=True)
+    run_iscc([str(iscc), "/Q", f"/DAppVersion={ver}", f"/DBundleDir={BUNDLE}", f"/DOutputDir={DIST}",
+              str(ROOT / "packaging" / "windows" / "styxmtr.iss")])
     setup = DIST / f"StyXmtr-{ver}-win64-setup.exe"
     if not setup.is_file():
         raise SystemExit(f"Installer fehlt: {setup}")
