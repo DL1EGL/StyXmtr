@@ -745,7 +745,7 @@ An 8 px grip area on the dividing line, in it a 2 px line `accent`, visible with
 
 ### K18 EQ strip and low cut line (AudioPanel)
 
-The four groups microphone, equalizer, VOX and RX-Mute with Roger-Peep and CW-ID stand 28 apart, like the groups in the Bandscope section (requested by the author, 22 Dec 2026; before 40).
+The four groups microphone, equalizer, VOX and RX-Mute with Roger-Peep and CW-ID stand 28 apart, like the groups in the Bandscope section (requested by the author, 22 Dec 2026; before 40). The button "VOX" is as wide as threshold, delay and anti-VOX below it together, so that they are seen to belong together (requested by the author, 22 Dec 2026).
 
 Vertical sliders per band, 30 wide, 134 high, value 10 px above (AudioPanel.qml:36, 60, 67). Between Low Cut (high-pass) and the EQ bands a vertical line 1 px `border` over the full height, with 2 px margin on each side (AudioPanel.qml:316-323). EQ off: band sliders at opacity 0.55.
 

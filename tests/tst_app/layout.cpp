@@ -932,8 +932,18 @@ void TstApp::layoutTwoGrowsToFit() {
             const double gap = next->first - std::prev(next)->second;
             QVERIFY2(std::abs(gap - 28.0) <= 1.0, qPrintable(QStringLiteral("gap %1").arg(gap)));
         }
+        // The button VOX spans its three sliders.
+        QQuickItem* vox = findItem(grid, QStringLiteral("voxPanelButton"));
+        QQuickItem* strips = findItem(grid, QStringLiteral("voxStrips"));
+        QVERIFY(vox != nullptr && strips != nullptr);
+        QVERIFY(std::abs(vox->x() - strips->x()) <= 1.0);
+        QVERIFY2(std::abs(vox->width() - strips->width()) <= 1.0,
+                 qPrintable(QStringLiteral("%1 / %2").arg(vox->width()).arg(strips->width())));
         if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
-            window->grabWindow().save(shots + QStringLiteral("/audio_panel.png"));
+            const auto shot = item("area2_audioPanel")->grabToImage();
+            QSignalSpy ready(shot.data(), &QQuickItemGrabResult::ready);
+            QVERIFY(ready.wait(3000));
+            QVERIFY(shot->saveToFile(shots + QStringLiteral("/audio_panel.png")));
         }
     }
     QTRY_VERIFY2(window->height() >= cap ||

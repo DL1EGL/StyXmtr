@@ -198,10 +198,11 @@ RowLayout {
         }
 
         // VOX on/off like EQ; switches together with the button in the sidebar,
-        // both are bound to tx.vox.
+        // both are bound to tx.vox. As wide as threshold, delay and anti-VOX below it,
+        // so that they are seen to belong together.
         Button {
             objectName: "voxPanelButton"
-            Layout.alignment: Qt.AlignLeft
+            Layout.fillWidth: true
             text: "VOX"
             checkable: true
             checked: root.tx ? root.tx.vox : false

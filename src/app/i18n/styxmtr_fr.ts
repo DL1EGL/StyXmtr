@@ -18,38 +18,38 @@
         <translation>CW ID</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="266" />
+        <location filename="../qml/AudioPanel.qml" line="267" />
         <source>Keine CW-ID mit VOX</source>
         <translation>Pas de CW ID avec VOX</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="267" />
+        <location filename="../qml/AudioPanel.qml" line="268" />
         <source>Keine CW-ID ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
         <translation>Pas de CW ID sans indicatif (Paramètres &gt; Contrôle TRX)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="268" />
+        <location filename="../qml/AudioPanel.qml" line="269" />
         <source>CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
         <translation>CW ID marche/arrêt (propre indicatif en Morse au relâchement du PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="312" />
+        <location filename="../qml/AudioPanel.qml" line="313" />
         <source>Verstärkung</source>
         <translation>Gain</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="412" />
+        <location filename="../qml/AudioPanel.qml" line="413" />
         <source>Mute-Tiefe</source>
         <translation>Prof. mute</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="425" />
+        <location filename="../qml/AudioPanel.qml" line="426" />
         <source>Peep-Pegel</source>
         <translation>Niveau bip</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="329" />
-        <location filename="../qml/AudioPanel.qml" line="392" />
+        <location filename="../qml/AudioPanel.qml" line="330" />
+        <location filename="../qml/AudioPanel.qml" line="393" />
         <source>aus</source>
         <translation>arrêt</translation>
     </message>
@@ -74,82 +74,82 @@
         <translation>Écouter le micro (après NR, EQ, gain) sans émettre. Casque nécessaire, sinon larsen</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="213" />
+        <location filename="../qml/AudioPanel.qml" line="214" />
         <source>VOX an/aus (wie Seitenleiste)</source>
         <translation>VOX marche/arrêt (comme la barre latérale)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="231" />
+        <location filename="../qml/AudioPanel.qml" line="232" />
         <source>RX beim Senden leiser (Ducking)</source>
         <translation>Baisser la RX en émission (ducking)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="248" />
+        <location filename="../qml/AudioPanel.qml" line="249" />
         <source>Kein Roger-Peep mit VOX</source>
         <translation>Pas de roger beep avec la VOX</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="249" />
+        <location filename="../qml/AudioPanel.qml" line="250" />
         <source>Roger-Peep an/aus (Ton nach Loslassen der PTT, USB/LSB)</source>
         <translation>Roger beep marche/arrêt (son après relâchement du PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="374" />
+        <location filename="../qml/AudioPanel.qml" line="375" />
         <source>VOX-Schwelle</source>
         <translation>Seuil VOX</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="385" />
+        <location filename="../qml/AudioPanel.qml" line="386" />
         <source>PTT-Nachlauf nach letztem Laut</source>
         <translation>Maintien du PTT après le dernier son</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="396" />
+        <location filename="../qml/AudioPanel.qml" line="397" />
         <source>Je höher, desto lauter muss das Mikro gegenüber dem Empfang sein (0 = aus)</source>
         <translation>Plus c'est haut, plus le micro doit dominer la réception (0 = arrêt)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="417" />
+        <location filename="../qml/AudioPanel.qml" line="418" />
         <source>RX-Dämpfung beim Senden: 0 % = keine, 100 % = stumm</source>
         <translation>Atténuation RX en émission : 0 % = aucune, 100 % = muet</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="431" />
+        <location filename="../qml/AudioPanel.qml" line="432" />
         <source>Roger-Peep-Lautstärke</source>
         <translation>Volume du roger beep</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="469" />
+        <location filename="../qml/AudioPanel.qml" line="470" />
         <source>Mic NR: Störgeräusche entfernen (+32 ms Verzögerung)</source>
         <translation>Mic NR : supprimer les bruits parasites (+32 ms de retard)</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="369" />
+        <location filename="../qml/AudioPanel.qml" line="370" />
         <source>Schwelle</source>
         <translation>Seuil</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="380" />
+        <location filename="../qml/AudioPanel.qml" line="381" />
         <source>Delay</source>
         <translation>Délai</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="439" />
+        <location filename="../qml/AudioPanel.qml" line="440" />
         <source>ID-Pegel</source>
         <translation>Niveau ID</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="444" />
+        <location filename="../qml/AudioPanel.qml" line="445" />
         <source>CW-ID-Lautstärke</source>
         <translation>Volume du CW ID</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="468" />
+        <location filename="../qml/AudioPanel.qml" line="469" />
         <source>Mic NR geht nicht: %1</source>
         <translation>Mic NR indisponible : %1</translation>
     </message>
     <message>
-        <location filename="../qml/AudioPanel.qml" line="484" />
+        <location filename="../qml/AudioPanel.qml" line="485" />
         <source>Name des Presets</source>
         <translation>Nom du préréglage</translation>
     </message>

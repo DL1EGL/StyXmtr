@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: VOX-Taste über ihre drei Regler
+
+- **Was**: Die Taste „VOX“ im Bereich Audio ist so breit wie Schwelle, Delay und Anti-VOX darunter zusammen, vorher 80. DESIGN.md K18. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers, damit man sieht, was zusammengehört.
+
 ## 22.12.2026: Bereich Audio enger
 
 - **Was**: Die Abstände Mikrofon zu Equalizer, Equalizer zu VOX und VOX zu RX-Mute sind so groß wie zwischen den Gruppen im Bereich Bandscope, 28 statt 40. DESIGN.md K18. Kein Token geändert.
