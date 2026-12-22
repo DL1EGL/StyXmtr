@@ -113,15 +113,26 @@ void TstApp::layoutTwo() {
         radio.setRx(QStringLiteral("squelch"), 0);
         radio.setRx(QStringLiteral("squelch_mode"), QStringLiteral("level"));
         radio.setRx(QStringLiteral("squelch_on"), false);
-        // Set still exists: Set, then a button.
+        // No Set any more: a long press stores. Clr, + and − stand in the row of the keys.
         radio.setFrequency(double(first + 40'000));
         QTRY_COMPARE(std::llround(radio.frequencyHz()), first + 40'000);
-        keys->setProperty("armed", true);
         QMetaObject::invokeMethod(mem[2], "pressed");
+        QMetaObject::invokeMethod(mem[2], "pressAndHold");
         QMetaObject::invokeMethod(mem[2], "clicked");
         QCOMPARE(slotHz(2), first + 40'000);
-        QVERIFY(!keys->property("armed").toBool());
-        QVERIFY(findItem(keys, QStringLiteral("memorySet")) != nullptr);
+        QVERIFY(findItem(keys, QStringLiteral("memorySet")) == nullptr);
+        {
+            double right = -1.0;
+            for (const char* name : {"memoryClear", "memoryPlus", "memoryMinus"}) {
+                QQuickItem* b = findItem(keys, QString::fromLatin1(name));
+                QVERIFY(b != nullptr);
+                const QPointF at = b->mapToItem(keys, QPointF(0, 0));
+                QCOMPARE(at.y(), mem[0]->mapToItem(keys, QPointF(0, 0)).y());
+                QVERIFY(at.x() > right);
+                right = at.x() + b->width();
+            }
+            QVERIFY(mem[0]->mapToItem(keys, QPointF(0, 0)).x() > right);
+        }
         // A short click on an empty button does nothing.
         QMetaObject::invokeMethod(mem[4], "pressed");
         QMetaObject::invokeMethod(mem[4], "clicked");

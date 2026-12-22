@@ -1010,8 +1010,7 @@ station, Auto-RIT recommence là-bas.
 Les touches mémoire **M1**, **M2** et ainsi de suite retiennent fréquence, mode, filtre, NR et SQL. Une touche occupée affiche sa fréquence, et la cascade montre un repère
 avec une ligne à cet endroit. Un clic sur une touche occupée y accorde et remet filtre, NR et SQL tels qu'ils étaient à la mémorisation.
 
-Pour mémoriser, appuyez sur **Set** puis sur la touche, ou maintenez la
-touche enfoncée environ une seconde. Si elle était déjà
+Pour mémoriser, maintenez la touche enfoncée environ une seconde. Si elle était déjà
 occupée, StyXmtr l'écrase. Un appui court sur **Clr** suivi d'une touche efface seulement cette
 touche. Maintenez **Clr** enfoncé environ une seconde, et StyXmtr efface
 toutes les mémoires. Avec

@@ -1262,12 +1262,12 @@ Micrófono: %2</translation>
 <context>
     <name>MemoryKeys</name>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="121" />
+        <location filename="../qml/MemoryKeys.qml" line="97" />
         <source>Kurz + Speichertaste: einzeln löschen. Lang: alle löschen</source>
         <translation>Corto + tecla de memoria: borrar una. Largo: borrar todas</translation>
     </message>
     <message>
-        <location filename="../qml/MemoryKeys.qml" line="170" />
+        <location filename="../qml/MemoryKeys.qml" line="150" />
         <source>Lang drücken = speichern (Frequenz, Modus, Filter, NR, SQL)</source>
         <translation>Mantener pulsado = guardar (frecuencia, modo, filtro, NR, SQL)</translation>
     </message>

@@ -1,8 +1,7 @@
-// The memory keys: Set and Clr on the left, + and − to their right, then the
-// keys M1 … Mn, which start at the height of Set. An assigned key shows the
-// frequency to the right of its name. A click tunes there; with Set pressed it
-// stores frequency and mode. A long press on any key also stores them, even
-// without Set (like M1-M8 in the Logitech plugin). 8 to 50 keys (before 10 to 50).
+// The memory keys in one row: Clr, + and −, then the keys M1 … Mn, which wrap
+// below M1. An assigned key shows the frequency to the right of its name. A click
+// tunes there, a long press stores frequency and mode (like M1-M8 in the Logitech
+// plugin; the button Set is gone since 22 Dec 2026). 8 to 50 keys (before 10 to 50).
 // Filter (slot and width), NR (kind and strength) and squelch are stored as well;
 // recalling restores them after the mode.
 import QtQuick
@@ -23,7 +22,6 @@ RowLayout {
             return []
         }
     }
-    property bool armed: false
     // Clr short press: the next memory key pressed is cleared.
     property bool clearArmed: false
     spacing: 10
@@ -39,7 +37,7 @@ RowLayout {
     // key neither stores nor restores them (a RADE key with 400 Hz from CW
     // kept RADE from ever locking).
     readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
-    // Store frequency, mode, filter, NR and squelch in key index (Set or long press).
+    // Store frequency, mode, filter, NR and squelch in key index (long press).
     function storeAt(index) {
         const list = slots.slice()
         while (list.length <= index)
@@ -52,7 +50,6 @@ RowLayout {
         }
         list[index] = entry
         save(list)
-        armed = false
         clearArmed = false
     }
     // Clear only key index (Clr, then the key).
@@ -82,30 +79,9 @@ RowLayout {
         return Theme.num((hz / 1e6), 3)
     }
 
-    GridLayout {
+    Row {
         Layout.alignment: Qt.AlignTop
-        columns: 2
-        columnSpacing: 4
-        rowSpacing: 6 // like the buttons on the right
-        Button {
-            objectName: "memorySet"
-            text: "Set"
-            checkable: true
-            checked: root.armed
-            highlighted: checked
-            implicitWidth: 52
-            onClicked: {
-                root.armed = checked
-                if (checked)
-                    root.clearArmed = false
-            }
-        }
-        Button {
-            text: "+"
-            implicitWidth: 36
-            enabled: root.store.count < 50
-            onClicked: root.store.count = Math.min(50, root.store.count + 1)
-        }
+        spacing: 6
         // Clr short: clear the next memory key; Clr long: clear all
         // (previously a click cleared all).
         Button {
@@ -123,7 +99,6 @@ RowLayout {
             onPressAndHold: {
                 held = true
                 root.save([])
-                root.armed = false
                 root.clearArmed = false
             }
             onClicked: {
@@ -133,9 +108,14 @@ RowLayout {
                     return
                 }
                 root.clearArmed = checked
-                if (checked)
-                    root.armed = false
             }
+        }
+        Button {
+            objectName: "memoryPlus"
+            text: "+"
+            implicitWidth: 36
+            enabled: root.store.count < 50
+            onClicked: root.store.count = Math.min(50, root.store.count + 1)
         }
         Button {
             objectName: "memoryMinus"
@@ -178,8 +158,6 @@ RowLayout {
                         held = false
                     } else if (root.clearArmed) {
                         root.clearAt(index)
-                    } else if (root.armed) {
-                        root.storeAt(index)
                     } else if (slot) {
                         root.recall(slot)
                     }

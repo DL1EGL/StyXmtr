@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Bereich Memory in einer Reihe, ohne „Set“
+
+- **Was**: Die Taste „Set“ entfällt, gespeichert wird mit langem Druck auf M1 … Mn. „Clr“, „+“ und „−“ stehen in derselben Reihe vor den M-Tasten, Abstand 6 (vorher 4, zweizeilig). DESIGN.md K1, K13, 7.2, die sechs Handbücher. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers.
+
 ## 22.12.2026: „VFO > MR“ entfällt auch auf MIDI und Konsole
 
 - **Was**: Die Funktionen „VFO > MR1“ bis „VFO > MR8“ und ihr Tastenbild (5.8) entfallen. Die Taste „MR1 an/aus“ schaltet jetzt beim Loslassen, eine halbe Sekunde gehalten speichert sie den VFO, wie die Memory-Tasten. Tastenbilder von MR, Ton und „MR1 > VFO“ unverändert. Kein Token geändert.

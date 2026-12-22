@@ -990,8 +990,7 @@ auf eine andere Station, beginnt Auto-RIT dort von vorn.
 Die Speichertasten **M1**, **M2** und so weiter merken sich Frequenz, Betriebsart, Filter, NR und SQL. Eine belegte Taste zeigt ihre Frequenz, und im Wasserfall steht
 eine Marke mit Linie an dieser Stelle. Ein Klick auf eine belegte Taste stimmt dorthin ab und stellt Filter, NR und SQL wieder so ein, wie sie beim Speichern standen.
 
-Zum Speichern drücken Sie **Set** und dann die Taste, oder Sie halten die
-Taste etwa eine Sekunde lang gedrückt. War sie schon belegt,
+Zum Speichern halten Sie die Taste etwa eine Sekunde lang gedrückt. War sie schon belegt,
 überschreibt StyXmtr sie. Ein kurzer Druck auf **Clr** und danach auf eine Taste löscht nur diese
 Taste. Halten Sie **Clr** etwa eine Sekunde gedrückt, löscht StyXmtr alle
 Speicher. Mit **+**

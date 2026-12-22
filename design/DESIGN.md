@@ -533,7 +533,7 @@ In the code: `Button`. Surface 80 × 24 (grows with the text), padding 4, radius
 In every state an inner light edge: a rectangle inset by 1 px, radius 2, stroke `#1effffff`.
 
 ```qml
-Button { text: qsTr("Set") }
+Button { text: "Clr" }
 Button { text: "VFO A"; checkable: true; highlighted: checked }   // choice button
 ```
 
@@ -703,6 +703,8 @@ Digits mono bold 40 px in `frequency` (at 0 Hz `frequencyZero`), without letter 
 Section { title: qsTr("Memory"); showHeader: false; showTitle: true
           MemoryKeys { … } }
 ```
+
+The section Memory is one row: Clr, + and − (spacing 6), 10, then the keys M1 … Mn (spacing 6), which wrap below M1. A long press on a key stores, there is no button „Set“ (requested by the author, 22 Dec 2026; before Set | + over Clr | −).
 
 ### K14 Status bar, On Air, hint row, ToolTip
 
@@ -1059,7 +1061,7 @@ No touch variant: no layout of its own, no finger sizes. The mouse wheel handlin
 
 ### 7.2 Labels
 
-- Buttons: a noun or a technical abbreviation, not a verb in the infinitive ("Auto notch", "Roger beep", "AF Mute", "Set", "Clr").
+- Buttons: a noun or a technical abbreviation, not a verb in the infinitive ("Auto notch", "Roger beep", "AF Mute", "Clr").
 - **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Transcription (also `Copy` and `Clear` in its window), Tune, MM beacon, Detail, status bar ("Connect", "Disconnect", "Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
 - Technical abbreviations and device terms are the same in all languages: "MIC", "AF", "PTT", "VFO A", "S/N", "PO", "ALC".
 - A state in the title in parentheses: "Audio (AF-Set 1)".

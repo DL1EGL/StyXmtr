@@ -166,7 +166,7 @@ Numbers snap to the step of the slider. A value outside the range answers
 | `TX_CAL_APPLY` | apply the suggested TX offset and start the check run; refused without a result |
 | `EQ_FLAT` | EQ flat |
 | `MEM_UP`, `MEM_DOWN` | next or previous memory key that holds a frequency, round the list; starts from the key in use, else from the one recalled last |
-| `MEM_STORE` | store frequency and mode on the memory key chosen with `E` (like Set + key in the window) |
+| `MEM_STORE` | store frequency, mode, filter, NR and squelch on the memory key chosen with `E` (like a long press in the window) |
 | `AF_UP`, `AF_DOWN` | volume up or down by 5 %, within 0 to 200 % |
 | `AF_SET1`, `AF_SET2` | switch to AF set 1 or 2 (speaker, microphone and their audio settings) |
 | `TUNE_SINE`, `TUNE_TWOTONE`, `TUNE_PULSE`, `TUNE_NOISE`, `TUNE_SPEECH` | tune with the 1000 Hz tone, two tones, the pulse tone, noise from 0 to 3000 Hz or speech-shaped noise; if tune already runs with that signal, it stops |

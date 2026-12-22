@@ -689,7 +689,7 @@ private:
         return keys;
     }
 
-    // Frequency, mode, filter, NR and squelch onto a memory button (from 0), like Set + button in the
+    // Frequency, mode, filter, NR and squelch onto a memory button (from 0), like a long press in the
     // window. The memory store belongs to the window: it fetches the list via memoriesStored.
     rigctld::Outcome store(int index) {
         if (index < 0 || index >= 50) {

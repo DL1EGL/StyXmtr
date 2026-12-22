@@ -47,7 +47,7 @@ Eine eigene Touch-Oberfläche gibt es nicht (siehe [Signalablaufplan.md](Signala
 | ComboBox `frequencyUnit`, Bereich VFO | „Hz / kHz / MHz“ | nur `entryStore.unit` | Einheit der Eingabe | keine | – | VB:116-123 | – |
 | SpotStrip-Label (Spot oder M-Marke) | DX-Call / „M1…“ | `tune(hz)` → `setFrequency` | Frequenz | RX-NCO/LO | RX/TX | SpotStrip.qml:105-113; M:762 | sofort |
 | Memory-Taste „M n“, Bereich Memory | „M n“ | `recall`: `setFrequency`, `setMode`, `setRx(filter, filter_width, nr_mode, nr_level, squelch, squelch_mode, squelch_on)`; lang = speichern | Frequenz, Mode, Filter, NR, SQL | NCO, Demod, Kanalfilter, NR | RX/TX | MemoryKeys.qml:71-81, 152-187 | sofort |
-| Buttons „Set“, „+“, „−“, „Clr“, Bereich Memory | dto. | nur UI/Speicherliste | – | keine | – | MemoryKeys.qml:91-146 | – |
+| Buttons „Clr“, „+“, „−“, Bereich Memory | dto. | nur UI/Speicherliste | – | keine | – | MemoryKeys.qml:91-146 | – |
 | Klick in die ZF-Hälfte, Bereich Detail | – | `setFrequency` (auf 10 Hz gerundet) | Frequenz | RX-NCO | RX/TX | DetailView.qml:129-139 | sofort |
 | Mausrad in der ZF-Hälfte, Bereich Detail | – | `setFrequency(± 10 Hz)` | Frequenz | RX-NCO | RX/TX | DetailView.qml:141-144 | sofort |
 | Buttons „VFO A“ / „VFO B“, Bereich VFO | „VFO A“, „VFO B“ | `setVfo("vfo_a"/"vfo_b")` → `vfoSelect` | aktiver VFO | NCO, ggf. LO; TX folgt | RX/TX | VB:131-156; R:2087; PB:85-87, 187-210 | sofort |

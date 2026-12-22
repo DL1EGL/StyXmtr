@@ -987,8 +987,7 @@ I tasti memoria **M1**, **M2** e così via memorizzano frequenza, modo, filtro, 
 tasto occupato mostra la sua frequenza, e la cascata mostra un indicatore con
 una linea in quel punto. Un clic su un tasto occupato sintonizza lì e riporta filtro, NR e SQL come erano al momento della memorizzazione.
 
-Per memorizzare prema **Set** e poi il tasto, oppure tenga premuto il tasto
-per circa un secondo. Se era già occupato, StyXmtr lo
+Per memorizzare tenga premuto il tasto per circa un secondo. Se era già occupato, StyXmtr lo
 sovrascrive. Un tocco breve su **Clr** seguito da un tasto cancella solo quel tasto. Se
 tiene premuto **Clr** per circa un secondo, StyXmtr cancella tutte le
 memorie. Con **+** e

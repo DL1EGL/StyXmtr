@@ -963,8 +963,7 @@ The memory keys **M1**, **M2** and so on store frequency, mode, filter, NR and S
 occupied key shows its frequency, and the waterfall shows a marker with a
 line at that spot. A click on an occupied key tunes there and sets filter, NR and SQL back to how they were when you stored it.
 
-To store, press **Set** and then the key, or hold the key down for about a
-second. If it was already occupied, StyXmtr
+To store, hold the key down for about a second. If it was already occupied, StyXmtr
 overwrites it. A short press on **Clr** followed by a key clears only that key. Hold
 **Clr** down for about a second, and StyXmtr clears all memories. With **+** and **−** you
 set how many keys there are, from 8 to 50.

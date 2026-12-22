@@ -963,8 +963,7 @@ recomeça aí.
 As teclas de memória **M1**, **M2** e assim por diante guardam frequência, modo, filtro, NR e SQL. Uma tecla ocupada mostra a sua frequência, e a cascata mostra uma marca
 com uma linha nesse ponto. Um clique numa tecla ocupada sintoniza lá e repõe filtro, NR e SQL como estavam ao guardar.
 
-Para guardar, prima **Set** e depois a tecla, ou mantenha a tecla premida
-cerca de um segundo. Se já estiver ocupada, o
+Para guardar, mantenha a tecla premida cerca de um segundo. Se já estiver ocupada, o
 StyXmtr substitui-a. Um toque curto em **Clr** seguido de uma tecla apaga só essa tecla. Se
 mantiver **Clr** premido cerca de um segundo, o StyXmtr apaga todas as
 memórias. Com **+** e
