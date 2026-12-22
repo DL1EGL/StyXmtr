@@ -3379,7 +3379,9 @@ ApplicationWindow {
                     Layout.fillHeight: true
                     // 150 instead of 160: with the line below the buttons fixed, area 2 stuck
                     // out by 3 px on the Mac (taller font) at a window height of 1000 px.
-                    Layout.minimumHeight: 150
+                    // 140 since 22 Dec 2026: with mode/edges beside the frequency it stuck
+                    // out by 1 px there again.
+                    Layout.minimumHeight: 140
                     contentWidth: availableWidth
                     clip: true
                     rightPadding: ScrollBar.vertical.visible ? ScrollBar.vertical.width + 6 : 0

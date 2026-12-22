@@ -6642,7 +6642,22 @@ void TstApp::mainWindowStatusLine() {
         auto* row = findIn<QQuickItem>(window, QStringLiteral("statusRow%1").arg(r + 1));
         QVERIFY(row != nullptr);
         QTRY_VERIFY(row->width() > 0); // laid out
-        QTRY_COMPARE(row->height(), 16.0); // on one line, nothing wrapped
+        // On one line when the entries fit, else wrapped (the Mac and Linux have wider
+        // fonts than Windows, the test window is narrow).
+        double need = 0;
+        int count = 0;
+        for (QQuickItem* child : row->childItems()) {
+            if (child->objectName().startsWith(QStringLiteral("status_")) && child->isVisible()) {
+                need += child->width();
+                ++count;
+            }
+        }
+        need += row->property("spacing").toDouble() * std::max(0, count - 1);
+        if (need <= row->width()) {
+            QTRY_COMPARE(row->height(), 16.0); // on one line, nothing wrapped
+        } else {
+            QVERIFY2(row->height() > 16.0, qPrintable(QStringLiteral("need %1 of %2").arg(need).arg(row->width())));
+        }
         QStringList keys;
         double right = 0;
         for (QQuickItem* child : row->childItems()) {

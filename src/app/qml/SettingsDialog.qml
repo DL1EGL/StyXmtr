@@ -694,6 +694,8 @@ ApplicationWindow {
                         Slider {
                             id: scopeHeightSlider
                             objectName: "scopeHeightSlider"
+                            // A click gives the focus, for the arrow keys (macOS: Tab only otherwise).
+                            focusPolicy: Qt.StrongFocus
                             enabled: !Theme.layoutLocked
                             Layout.preferredWidth: 200 // as wide as the combo boxes of the page
                             from: 200; to: 900; stepSize: 10

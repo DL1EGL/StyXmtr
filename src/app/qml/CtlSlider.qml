@@ -55,6 +55,9 @@ RowLayout {
     }
     Slider {
         id: slider
+        // A click gives the focus, for the arrow keys: on macOS Qt Quick Controls take
+        // it only by Tab otherwise (tst_app on the Mac, 22 Dec 2026).
+        focusPolicy: Qt.StrongFocus
         implicitWidth: root.sliderWidth
         Layout.fillWidth: root.stretch
         Layout.minimumWidth: root.stretch ? root.minimumSliderWidth : -1

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Bereich 2 mindestens 140 px, Schieberegler fokussierbar per Klick
+
+- **Was**: Bereich 2 von Layout 2 ist mindestens 140 statt 150 px hoch. Die Schieberegler der Einstellungen (CtlSlider und „Höhe des Bandscope“) nehmen den Fokus auch per Mausklick (`focusPolicy: Qt.StrongFocus`). Kein Token geändert.
+- **Warum**: Am Mac ragte Bereich 2 bei 1000 px Fensterhöhe 1 px hinaus (höhere Schrift, Modus/Kanten neben der Frequenz). Unter macOS nehmen Qt-Schieberegler den Fokus sonst nur per Tab, dann wirkten die Pfeiltasten nach einem Klick nicht.
+
 ## 22.12.2026: Zehnertastatur ohne Knöpfe Kopieren und Einfügen
 
 - **Was**: Die Reihe mit „Kopieren“ und „Einfügen“ unter den Tasten entfällt. Die Zwischenablage geht über Strg+C, Strg+V und das Menü der rechten Maustaste im Eingabefeld. Kein Token geändert.
