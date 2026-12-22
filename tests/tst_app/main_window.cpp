@@ -831,6 +831,22 @@ void TstApp::mainWindowUserArea() {
         QTRY_VERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
         QVERIFY(column(i)->mapToScene(QPointF(0, 0)).x() > column(i - 1)->mapToScene(QPointF(0, 0)).x());
     }
+    // A wider window widens the columns, a narrower one narrows them again (reported by
+    // the author, 22 Dec 2026: they grew but never shrank).
+    {
+        const QSize sizeBefore = window->size();
+        const auto restoreSize = qScopeGuard([&] { window->resize(sizeBefore); });
+        QTRY_VERIFY(column(4)->width() > 50.0);
+        const double narrow = column(0)->width();
+        window->resize(sizeBefore.width() + 500, sizeBefore.height());
+        QTRY_VERIFY2(column(0)->width() > narrow + 50.0, qPrintable(QString::number(column(0)->width())));
+        window->resize(sizeBefore);
+        QTRY_VERIFY2(std::abs(column(0)->width() - narrow) <= 1.0,
+                     qPrintable(QStringLiteral("%1 instead of %2").arg(column(0)->width()).arg(narrow)));
+        for (int i = 1; i < 5; ++i) {
+            QTRY_VERIFY(std::abs(column(i)->width() - column(0)->width()) <= 1.0);
+        }
+    }
     const auto put = [&](int i, const char* key) {
         QVERIFY(QMetaObject::invokeMethod(theme, "setUserColumn", Q_ARG(QVariant, i),
                                           Q_ARG(QVariant, QString::fromLatin1(key))));

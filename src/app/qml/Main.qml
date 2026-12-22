@@ -864,10 +864,6 @@ ApplicationWindow {
             Layout.maximumWidth: Number.POSITIVE_INFINITY
             Layout.alignment: Qt.AlignTop
             spacing: 12 // like the main column to the sidebar
-            // An equal share each, set explicitly: an empty column has no width of its
-            // own, and a group's implicit width would win otherwise.
-            readonly property int count: Theme.userColumnCount
-            readonly property real shareWidth: Math.max(0, (width - (count - 1) * spacing) / count)
             Repeater {
                 model: Theme.userColumnsShown
                 delegate: ColumnLayout {
@@ -875,14 +871,20 @@ ApplicationWindow {
                     required property var modelData
                     required property int index
                     readonly property var order: modelData.filter(key => key !== "" && window.groupComponent(key) !== null)
-                    readonly property real columnWidth: !Theme.userFixedWidth ? userColumns.shareWidth
-                        : order.some(key => /^memoryRx[1-8]$/.test(key)) ? window.userMemoryRxWidth
-                        : window.userStandardWidth
+                    readonly property real columnWidth: order.some(key => /^memoryRx[1-8]$/.test(key))
+                                                        ? window.userMemoryRxWidth : window.userStandardWidth
                     objectName: "userColumn_" + (index + 1)
                     spacing: 0
-                    Layout.preferredWidth: columnWidth
-                    Layout.minimumWidth: columnWidth
-                    Layout.maximumWidth: columnWidth
+                    // Without the tick an equal share each: the same small preferred width
+                    // for all, no minimum, and the layout spreads the rest evenly. An empty
+                    // column has no width of its own, and a group's implicit width would win
+                    // otherwise. Until 22 Dec 2026 the share was the minimum width, taken from
+                    // the current width: the columns grew with the window but never shrank
+                    // again (reported by the author).
+                    Layout.fillWidth: !Theme.userFixedWidth
+                    Layout.preferredWidth: Theme.userFixedWidth ? columnWidth : 1
+                    Layout.minimumWidth: Theme.userFixedWidth ? columnWidth : 0
+                    Layout.maximumWidth: Theme.userFixedWidth ? columnWidth : Number.POSITIVE_INFINITY
                     Layout.alignment: Qt.AlignTop
                     Repeater {
                         model: userColumn.order

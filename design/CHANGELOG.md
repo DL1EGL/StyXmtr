@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: User-Btn-Spalten werden mit dem Fenster auch wieder schmaler
+
+- **Was**: Ohne „Bedienelemente behalten ihre Standardbreite“ haben die Spalten im User-Btn-Bereich dieselbe kleine Vorzugsbreite, keine Mindestbreite und teilen sich die Breite gleichmäßig. Vorher war ihr Anteil zugleich die Mindestbreite und kam aus der aktuellen Breite. Kein Token geändert.
+- **Warum**: Fehlerbericht des Nutzers: Die Spalten wuchsen mit einem breiteren Fenster, wurden beim Verkleinern aber nicht wieder schmaler.
+
 ## 22.12.2026: Bereich 2 mindestens 140 px, Schieberegler fokussierbar per Klick
 
 - **Was**: Bereich 2 von Layout 2 ist mindestens 140 statt 150 px hoch. Die Schieberegler der Einstellungen (CtlSlider und „Höhe des Bandscope“) nehmen den Fokus auch per Mausklick (`focusPolicy: Qt.StrongFocus`). Kein Token geändert.
