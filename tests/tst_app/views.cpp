@@ -505,14 +505,14 @@ void TstApp::lnbAndCalibrationAreKept() {
     QVERIFY(!radio.errorText().isEmpty());
     radio.setLnbMhz(QString());
     QVERIFY(!radio.lnbMhz().isValid());
-    // TX converter: remembered, a change lowers the maximum power but never raises
-    // it; what does not lead to 2 m or 70 cm is rejected.
+    // TX converter: remembered, a change leaves the maximum power as it is (requested
+    // by the author, 22 Dec 2026); what does not lead to 2 m or 70 cm is rejected.
     const QVariant powerWas = radio.powerMaxDbm();
     QVERIFY(!radio.txConverterMhz().isValid());
     radio.setPowerMaxDbm(0.0);
     radio.setTxConverterMhz(1968.0);
     QCOMPARE(radio.txConverterMhz().toDouble(), 1968.0);
-    QCOMPARE(radio.powerMaxDbm().toDouble(), -20.0);
+    QCOMPARE(radio.powerMaxDbm().toDouble(), 0.0);
     radio.setPowerMaxDbm(-10.0);
     radio.setTxConverterMhz(1968.0); // unchanged: the power stays
     QCOMPARE(radio.powerMaxDbm().toDouble(), -10.0);

@@ -718,37 +718,28 @@ void TstApp::frequencyKeypad() {
     press(QStringLiteral("keypadEnter"));
     QTRY_VERIFY(!keypad->property("visible").toBool());
     QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), 1'448'500'000.0, 3000);
-    // With the mouse (reported by the author, 22 Dec 2026: only the keyboard
-    // worked): a real click on „Kopieren“ and on „Einfügen“.
-    const auto click = [&](const char* name) {
-        QQuickItem* key = findItem(pad, QString::fromLatin1(name));
-        QVERIFY2(key != nullptr, name);
-        QTest::mouseClick(window, Qt::LeftButton, {}, key->mapToScene(QPointF(key->width() / 2, key->height() / 2)).toPoint());
-    };
+    // No keys „Kopieren“ and „Einfügen“ (requested by the author, 22 Dec 2026):
+    // Ctrl+C, Ctrl+V and the menu of the right mouse button do it.
     open();
+    QVERIFY(findItem(pad, QStringLiteral("keypadCopy")) == nullptr);
+    QVERIFY(findItem(pad, QStringLiteral("keypadPaste")) == nullptr);
     QClipboard* clipboard = QGuiApplication::clipboard();
     clipboard->setText(QStringLiteral("nothing yet"));
     const QString mouseOpened = entry();
-    click("keypadCopy");
-    QTRY_COMPARE(clipboard->text(), mouseOpened);
-    click("keypadClear");
-    QCOMPARE(entry(), QString());
-    click("keypadPaste");
-    QTRY_COMPARE(entry(), mouseOpened);
-    // Selected with the mouse, then „Kopieren“: only that part.
+    // Selected with the mouse, then the menu of the right mouse button: it keeps the
+    // selection, and „Kopieren“ there takes only that part.
     const QPoint fieldEnd = field->mapToScene(QPointF(field->width() - 2, field->height() / 2)).toPoint();
     QTest::mouseClick(window, Qt::LeftButton, {}, fieldEnd); // cursor at the end
     QTRY_COMPARE(field->property("selectedText").toString(), QString());
     QVERIFY(QMetaObject::invokeMethod(field, "select", Q_ARG(int, 0), Q_ARG(int, 3)));
-    click("keypadCopy");
-    QTRY_COMPARE(clipboard->text(), mouseOpened.left(3));
-    // The right mouse button opens the menu and keeps the selection; its items do the same.
     auto* menu = keypad->findChild<QObject*>(QStringLiteral("frequencyKeypadMenu"));
     QVERIFY(menu != nullptr);
     QTest::mouseClick(window, Qt::RightButton, {}, fieldEnd);
     QTRY_VERIFY(menu->property("visible").toBool());
     QCOMPARE(field->property("selectedText").toString(), mouseOpened.left(3));
     const auto menuItem = [&](const char* name) { return keypad->findChild<QObject*>(QString::fromLatin1(name)); };
+    QVERIFY(QMetaObject::invokeMethod(menuItem("frequencyKeypadMenuCopy"), "triggered"));
+    QCOMPARE(clipboard->text(), mouseOpened.left(3));
     QObject* selectAll = menuItem("frequencyKeypadSelectAll");
     QVERIFY(selectAll != nullptr);
     QVERIFY(QMetaObject::invokeMethod(selectAll, "triggered"));
@@ -762,25 +753,25 @@ void TstApp::frequencyKeypad() {
     QTRY_VERIFY(!menu->property("visible").toBool());
     QMetaObject::invokeMethod(keypad, "close");
     QTRY_VERIFY(!keypad->property("visible").toBool());
-    // Copy and paste (requested by the author, 22 Dec 2026): „Kopieren“ takes the
-    // selection, or the whole entry; „Einfügen“ puts the clipboard at the cursor.
+    // Ctrl+C takes the selection, or the whole entry; Ctrl+V puts the clipboard
+    // at the cursor.
     open();
     const QString opened = entry();
     QVERIFY(field->setProperty("cursorPosition", 0));
-    press(QStringLiteral("keypadCopy"));
+    QTest::keySequence(window, QKeySequence::Copy);
     QCOMPARE(clipboard->text(), opened);
     press(QStringLiteral("keypadClear"));
     QCOMPARE(entry(), QString());
-    press(QStringLiteral("keypadPaste"));
+    QTest::keySequence(window, QKeySequence::Paste);
     QCOMPARE(entry(), opened);
     QVERIFY(field->setProperty("cursorPosition", 0));
     QVERIFY(QMetaObject::invokeMethod(field, "select", Q_ARG(int, 0), Q_ARG(int, 2)));
-    press(QStringLiteral("keypadCopy"));
+    QTest::keySequence(window, QKeySequence::Copy);
     QCOMPARE(clipboard->text(), opened.left(2));
     // With spaces and a unit, as the frequency display or a log writes it: the unit is chosen.
     clipboard->setText(QStringLiteral("10 489 620,5 kHz"));
     QVERIFY(QMetaObject::invokeMethod(field, "selectAll"));
-    press(QStringLiteral("keypadPaste"));
+    QTest::keySequence(window, QKeySequence::Paste);
     QCOMPARE(keypad->property("unit").toString(), QStringLiteral("khz"));
     QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
     // No frequency: the entry stays, the pad says so. Ctrl+V does the same.
@@ -789,7 +780,7 @@ void TstApp::frequencyKeypad() {
     QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
     QVERIFY(!keypad->property("message").toString().isEmpty());
     clipboard->setText(QStringLiteral("10.489.620"));
-    press(QStringLiteral("keypadPaste"));
+    QTest::keySequence(window, QKeySequence::Paste);
     QCOMPARE(entry(), QStringLiteral("10489620") + separator + QStringLiteral("5"));
     press(QStringLiteral("keypadEnter"));
     QTRY_VERIFY(!keypad->property("visible").toBool());
@@ -797,7 +788,7 @@ void TstApp::frequencyKeypad() {
     // A point as separator in any language, and MHz.
     open();
     clipboard->setText(QStringLiteral("144.300 MHz"));
-    press(QStringLiteral("keypadPaste"));
+    QTest::keySequence(window, QKeySequence::Paste);
     QCOMPARE(keypad->property("unit").toString(), QStringLiteral("mhz"));
     QCOMPARE(entry(), QStringLiteral("144") + separator + QStringLiteral("300"));
     press(QStringLiteral("keypadEnter"));

@@ -1428,7 +1428,7 @@ ApplicationWindow {
                     // the TX guard, set when connecting.
                     Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu.")
+                        hint: qsTr("Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = 0 dBm. Änderung verbindet kurz neu.")
                         RowLayout {
                             id: powerMaxRow
                             spacing: 8
@@ -1629,7 +1629,7 @@ ApplicationWindow {
                     Label { text: qsTr("Bänder und Konverter"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "band"
-                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Eine Änderung senkt die Höchstleistung auf −20 dBm. Verbindet kurz neu.")
+                        hint: qsTr("Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Verbindet kurz neu.")
                               .arg(String(Math.round(dialog.radio.configLnbMhz)))
                         GridLayout {
                             objectName: "bandTable"

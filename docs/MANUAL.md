@@ -902,12 +902,13 @@ the first digit. StyXmtr converts the number in the field, so the frequency
 stays the same. Only **Enter** at the bottom right, or your computer's Enter
 key, applies it. So 144.3 in **MHz** and **Enter** tunes to 144.300 MHz. The
 unit chosen is named on the Enter key, and StyXmtr remembers it for next time,
-together with the unit next to the frequency field in the VFO group. **Copy**
+together with the unit next to the frequency field in the VFO group. Ctrl+C
 puts the selection on the clipboard, or the whole entry if nothing is
-selected. **Paste** inserts a frequency from the clipboard at the cursor.
-Spaces do no harm, a point or a comma counts as the decimal separator, and if
-a unit follows, StyXmtr chooses it as well. Ctrl+C and Ctrl+V work too, Cmd+C
-and Cmd+V on the Mac. A right click in the field opens a menu with **Cut**, **Copy**, **Paste** and **Select all**. **C** erases the whole entry, and Esc or **Cancel** close
+selected. Ctrl+V inserts a frequency from the clipboard at the cursor; on the
+Mac use Cmd+C and Cmd+V. Spaces do no harm, a point or a comma counts as the
+decimal separator, and if a unit follows, StyXmtr chooses it as well. With the
+mouse, right-click in the field: a menu opens with **Cut**, **Copy**,
+**Paste** and **Select all**. **C** erases the whole entry, and Esc or **Cancel** close
 the pad. You can drag the pad by its title bar with the mouse. The next time
 it opens in the middle again. If the frequency is outside what StyXmtr can
 receive, the pad stays open and says so.
@@ -2051,7 +2052,7 @@ through a faster network. A problem report (chapter 15) names processor, memory
 and load.
 
 Next comes **Maximum power**: this is what the Pluto transmits at 100 % of PWR
-and TX tune power, from −35 to 0 dBm. If empty, the value from the configuration
+and TX tune power, from −35 to 0 dBm. If the field is empty, 0 dBm
 applies. It is the limit the transmit path takes over when connecting and then
 holds on to. If the Pluto is connected, StyXmtr reconnects briefly after a
 change, never in the middle of a transmission. Next to the field you see which
@@ -2106,9 +2107,9 @@ Pluto then transmits on 432 or 144 MHz, and the converter moves the signal to
 guard apply as before. If the field stays empty, the Pluto itself transmits on
 2400 MHz. StyXmtr rejects values that do not lead to 2 m or 70 cm.
 
-With every change of the TX converter, StyXmtr lowers the maximum power to −20 dBm if
-it was higher. Check how much power the input of the converter needs and tolerates,
-and only then raise it. If the converter is keyed by +12 V on the IF line, this
+A change of the TX converter leaves the maximum power as it is. So before the first
+over, check how much power the input of the converter needs and tolerates, and set
+the maximum power to suit it. If the converter is keyed by +12 V on the IF line, this
 voltage must not reach the Pluto. The beacon correction only evens out reception. If
 the oscillator of the converter is off, correct that with the TX offset or with QTOC.
 

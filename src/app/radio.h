@@ -295,8 +295,11 @@ public:
     void setPowerMaxDbm(const QVariant& dbm);
     static constexpr double kPowerMaxLowDbm = -35.0;
     static constexpr double kPowerMaxHighDbm = 0.0;
+    // An empty field: 0 dBm, whatever the configuration says (requested by the
+    // author, 22 Dec 2026; before, the configuration's -20 dBm).
+    static constexpr double kDefaultPowerMaxDbm = 0.0;
     // Defaults for the first setup.
-    static constexpr double kFirstRunPowerMaxDbm = 0.0; // previously -12
+    static constexpr double kFirstRunPowerMaxDbm = kDefaultPowerMaxDbm; // previously -12
     static constexpr double kFirstRunTxBufferMs = 300.0;
     // FreeDV on QO-100: calling frequency and DIGI segment of the band plan
     // (downlink, as displayed).
@@ -339,10 +342,9 @@ public:
     void setLnbMhz(const QVariant& mhz);
     double configLnbMhz() const;
     QVariant txConverterMhz() const;
-    // A change lowers the maximum power to kConverterPowerMaxDbm: what follows the
-    // Pluto is a different chain now, and the old setting says nothing about it.
+    // A change leaves the maximum power as it is (requested by the author, 22 Dec 2026;
+    // for a few hours it was lowered to -20 dBm).
     void setTxConverterMhz(const QVariant& mhz);
-    static constexpr double kConverterPowerMaxDbm = -20.0;
     bool rxOffsetOn() const;
     int rxOffsetHz() const;
     bool txOffsetOn() const;

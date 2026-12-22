@@ -183,11 +183,6 @@ void Radio::setTxConverterMhz(const QVariant& mhz) {
         Q_EMIT stationChanged();
         return;
     }
-    const QVariant power = powerMaxDbm();
-    if (!power.isValid() || power.toDouble() > kConverterPowerMaxDbm) {
-        QSettings().setValue(QStringLiteral("tx/power_max_dbm"), kConverterPowerMaxDbm);
-        Q_EMIT powerMaxDbmChanged();
-    }
     Q_EMIT stationChanged();
     log::info(kLog, "TX-Konverter " +
                         (txConverterMhz().isValid() ? txConverterMhz().toString().toStdString() + " MHz" : "aus"));

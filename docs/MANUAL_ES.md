@@ -920,11 +920,13 @@ campo, así que la frecuencia no cambia. Solo **Intro**, abajo a la derecha, o
 la tecla Intro del ordenador la aplican. Así, 144,3 en **MHz** e **Intro**
 sintoniza 144,300 MHz. La unidad elegida aparece en la tecla Intro, y StyXmtr
 la recuerda para la próxima vez, junto con la unidad que hay al lado del campo
-de frecuencia del grupo VFO. **Copiar** pone lo marcado en el portapapeles o,
-si no hay nada marcado, toda la entrada. **Pegar** inserta en el cursor una
-frecuencia del portapapeles. Los espacios no molestan, el punto y la coma
-valen como separador decimal y, si detrás hay una unidad, StyXmtr la elige
-también. Ctrl+C y Ctrl+V también sirven, en el Mac Cmd+C y Cmd+V. Con el botón derecho del ratón en el campo se abre un menú con **Cortar**, **Copiar**, **Pegar** y **Seleccionar todo**. **C** borra
+de frecuencia del grupo VFO. Ctrl+C pone lo marcado en el portapapeles o,
+si no hay nada marcado, toda la entrada. Ctrl+V inserta en el cursor una
+frecuencia del portapapeles; en el Mac use Cmd+C y Cmd+V. Los espacios no
+molestan, el punto y la coma valen como separador decimal y, si detrás hay una
+unidad, StyXmtr la elige también. Con el ratón, use el botón derecho en el
+campo: se abre un menú con **Cortar**, **Copiar**, **Pegar** y
+**Seleccionar todo**. **C** borra
 toda la entrada, y Esc o **Cancelar** cierran el teclado. Puede arrastrar el
 teclado con el ratón por su barra de título. La próxima vez se abre de nuevo
 en el centro. Si la frecuencia queda fuera de lo que StyXmtr puede recibir, el
@@ -2107,8 +2109,8 @@ conecte el Pluto directamente por USB o por una red más rápida. Un informe de
 errores (capítulo 15) indica procesador, memoria y carga.
 
 Sigue la **Potencia máxima**: es lo que transmite el Pluto al 100 % de PWR
-y de potencia TX-Tune, de −35 a 0 dBm. Si está vacío, rige el valor de la
-configuración. Es el límite que la vía de transmisión adopta al conectar y que
+y de potencia TX-Tune, de −35 a 0 dBm. Si el campo está vacío, rigen
+0 dBm. Es el límite que la vía de transmisión adopta al conectar y que
 después mantiene. Si el Pluto está conectado, StyXmtr se reconecta brevemente
 tras un cambio, nunca en mitad de una transmisión. Junto al campo se ve qué
 valor rige en este momento. Una instalación nueva introduce 0 dBm. Desde la 0.7.1b10, StyXmtr transmite más fuerte que antes con la misma potencia máxima, unos 12 dB más a 0,768 MS/s y unos 6 dB más a 1,344 MS/s y por encima. Si hay un amplificador tras el Pluto, compruebe la potencia antes de la primera transmisión.
@@ -2164,9 +2166,9 @@ sigue sintonizando y mostrando el enlace descendente, y los límites de banda y 
 protección de la baliza no cambian. Si el campo queda vacío, el propio Pluto
 transmite en 2400 MHz. StyXmtr rechaza los valores que no llevan a 2 m o 70 cm.
 
-Con cada cambio del conversor TX, StyXmtr baja la potencia máxima a −20 dBm si era
-mayor. Compruebe cuánta potencia necesita y soporta la entrada del conversor, y solo
-entonces súbala. Si el conversor pasa a transmisión con +12 V en la línea de FI, esa
+Un cambio del conversor TX deja la potencia máxima como está. Por eso, antes de la
+primera transmisión, compruebe cuánta potencia necesita y soporta la entrada del
+conversor y ajuste la potencia máxima en consecuencia. Si el conversor pasa a transmisión con +12 V en la línea de FI, esa
 tensión no debe llegar al Pluto. La corrección por baliza solo compensa la recepción.
 Si el oscilador del conversor está desviado, corríjalo con el offset TX o con QTOC.
 

@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Zehnertastatur ohne Knöpfe Kopieren und Einfügen
+
+- **Was**: Die Reihe mit „Kopieren“ und „Einfügen“ unter den Tasten entfällt. Die Zwischenablage geht über Strg+C, Strg+V und das Menü der rechten Maustaste im Eingabefeld. Kein Token geändert.
+- **Warum**: Wunsch des Nutzers: Tastenkürzel und rechte Maustaste reichen.
+
+## 22.12.2026: Höchstleistung leer = 0 dBm, TX-Konverter senkt sie nicht mehr
+
+- **Was**: Hinweistexte unter TRX-Steuerung: Höchstleistung „Leer = 0 dBm“ statt „Leer = Konfigurationswert“; beim TX-Konverter entfällt „Eine Änderung senkt die Höchstleistung auf −20 dBm.“ Kein Element, keine Farbe, kein Token geändert.
+- **Warum**: Wunsch des Nutzers: 0 dBm als Grundwert, die Absenkung beim Konverter (vom Vormittag) entfällt.
+
 ## 22.12.2026: Zehnertastatur: Menü der rechten Maustaste
 
 - **Was**: Ein Rechtsklick ins Eingabefeld der Zehnertastatur (K12) öffnet ein Menü mit Ausschneiden, Kopieren, Einfügen und Alles auswählen, gebaut wie im Schlüsselfeld; die Auswahl bleibt dabei stehen. Keine neuen Tokens.

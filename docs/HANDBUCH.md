@@ -927,12 +927,13 @@ dabei um, die Frequenz bleibt dieselbe. Übernommen wird sie erst mit **Enter**
 unten rechts oder mit der Eingabetaste Ihres Rechners. 144,3 in **MHz** und
 **Enter** stimmt also auf 144,300 MHz ab. Die gewählte Einheit steht auf der
 Enter-Taste, und StyXmtr merkt sie sich fürs nächste Mal, gemeinsam mit der
-Einheit neben dem Frequenzfeld in der Gruppe VFO. **Kopieren** legt das
-Markierte in die Zwischenablage, ist nichts markiert, die ganze Eingabe.
-**Einfügen** setzt eine Frequenz aus der Zwischenablage am Cursor ein.
-Leerzeichen stören dabei nicht, Punkt und Komma gelten als Dezimalzeichen,
-und steht eine Einheit dahinter, wählt StyXmtr sie gleich mit. Strg+C und
-Strg+V gehen auch, auf dem Mac Cmd+C und Cmd+V. Mit der rechten Maustaste im Feld öffnet sich ein Menü mit **Ausschneiden**, **Kopieren**, **Einfügen** und **Alles auswählen**. **C** löscht die ganze
+Einheit neben dem Frequenzfeld in der Gruppe VFO. Strg+C legt das Markierte in die Zwischenablage, ist nichts
+markiert, die ganze Eingabe. Strg+V setzt eine Frequenz aus der Zwischenablage
+am Cursor ein, auf dem Mac nehmen Sie Cmd+C und Cmd+V. Leerzeichen stören
+dabei nicht, Punkt und Komma gelten als Dezimalzeichen, und steht eine Einheit
+dahinter, wählt StyXmtr sie gleich mit. Mit der Maus geht es über die rechte
+Maustaste im Feld: Dort öffnet sich ein Menü mit **Ausschneiden**,
+**Kopieren**, **Einfügen** und **Alles auswählen**. **C** löscht die ganze
 Eingabe, Esc oder **Abbrechen** schließen die Tastatur. An ihrer Titelleiste
 können Sie die Tastatur mit der Maus verschieben. Beim nächsten Öffnen steht
 sie wieder in der Mitte. Liegt die Frequenz außerhalb dessen, was StyXmtr
@@ -2109,7 +2110,7 @@ Verbindung: Binden Sie den Pluto direkt per USB oder über ein schnelleres Netz
 an. Ein Fehlerbericht (Kapitel 15) nennt Prozessor, Arbeitsspeicher und Last.
 
 Es folgt die **Höchstleistung**: so viel sendet der Pluto bei 100 % von PWR
-und Tune-PWR, von −35 bis 0 dBm. Leer gilt der Wert aus der Konfiguration. Sie
+und Tune-PWR, von −35 bis 0 dBm. Bleibt das Feld leer, gelten 0 dBm. Sie
 ist die Grenze, die der Sendezweig beim Verbinden übernimmt und danach festhält.
 Ist der Pluto verbunden, verbindet StyXmtr nach einer Änderung kurz neu, nie
 mitten in einer Sendung. Neben dem Feld steht, welcher Wert gerade gilt. Eine
@@ -2169,9 +2170,9 @@ Der Pluto sendet dann auf 432 oder 144 MHz, und der Mischer setzt das Signal auf
 und Bakenschutz gelten unverändert. Bleibt das Feld leer, sendet der Pluto selbst auf
 2400 MHz. Werte, die nicht auf 2 m oder 70 cm führen, lehnt StyXmtr ab.
 
-Bei jeder Änderung des TX-Konverters senkt StyXmtr die Höchstleistung auf −20 dBm,
-wenn sie höher stand. Prüfen Sie, wie viel Leistung der Eingang des Mischers braucht
-und verträgt, und erhöhen Sie erst dann. Schaltet der Mischer über +12 V auf der
+Eine Änderung des TX-Konverters lässt die Höchstleistung, wie sie ist. Prüfen Sie
+deshalb vor dem ersten Durchgang, wie viel Leistung der Eingang des Mischers braucht
+und verträgt, und stellen Sie die Höchstleistung passend ein. Schaltet der Mischer über +12 V auf der
 ZF-Leitung auf Senden, darf diese Spannung nicht an den Pluto gelangen. Die
 Bakenkorrektur gleicht nur den Empfang aus. Liegt der Oszillator des Mischers daneben,
 korrigieren Sie das mit dem TX-Offset oder mit QTOC.

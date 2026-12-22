@@ -949,12 +949,13 @@ convertit le nombre du champ, la fréquence reste donc la même. Seule
 **Entrée**, en bas à droite, ou la touche Entrée de l'ordinateur l'applique.
 Ainsi, 144,3 en **MHz** puis **Entrée** règle 144,300 MHz. L'unité choisie est
 écrite sur la touche Entrée, et StyXmtr la retient pour la fois suivante, avec
-l'unité à côté du champ de fréquence du groupe VFO. **Copier** met la
+l'unité à côté du champ de fréquence du groupe VFO. Ctrl+C met la
 sélection dans le presse-papiers, ou toute la saisie si rien n'est
-sélectionné. **Coller** insère au curseur une fréquence du presse-papiers. Les
-espaces ne gênent pas, le point et la virgule comptent comme séparateur
-décimal, et si une unité suit, StyXmtr la choisit aussi. Ctrl+C et Ctrl+V
-fonctionnent aussi, Cmd+C et Cmd+V sur Mac. Un clic droit dans le champ ouvre un menu avec **Couper**, **Copier**, **Coller** et **Tout sélectionner**. **C** efface toute la saisie, et
+sélectionné. Ctrl+V insère au curseur une fréquence du presse-papiers ; sur
+Mac, prenez Cmd+C et Cmd+V. Les espaces ne gênent pas, le point et la virgule
+comptent comme séparateur décimal, et si une unité suit, StyXmtr la choisit
+aussi. À la souris, faites un clic droit dans le champ : un menu s'ouvre avec
+**Couper**, **Copier**, **Coller** et **Tout sélectionner**. **C** efface toute la saisie, et
 Échap ou **Annuler** ferment le pavé. Vous pouvez déplacer le pavé à la souris
 par sa barre de titre. À la prochaine ouverture, il revient au centre. Si la
 fréquence est en dehors de ce que StyXmtr peut recevoir, le pavé reste ouvert
@@ -2179,8 +2180,8 @@ plus rapide. Un rapport d'erreur (chapitre 15) indique processeur, mémoire et
 charge.
 
 Vient ensuite la **Puissance maximale** : c'est ce qu'émet le Pluto à 100 % de
-PWR et de la puissance TX-Tune, de −35 à 0 dBm. Vide, c'est la valeur
-de la configuration qui s'applique. C'est la limite que la voie d'émission
+PWR et de la puissance TX-Tune, de −35 à 0 dBm. Si le champ est vide,
+c'est 0 dBm qui s'applique. C'est la limite que la voie d'émission
 reprend à la connexion et conserve ensuite. Si le Pluto est connecté, StyXmtr se
 reconnecte brièvement après une modification, jamais au milieu d'une émission. À
 côté du champ, vous voyez quelle valeur est en vigueur. Une nouvelle installation inscrit 0 dBm. Depuis la 0.7.1b10, StyXmtr émet plus fort qu'avant à puissance maximale égale, d'environ 12 dB à 0,768 MS/s et d'environ 6 dB à 1,344 MS/s et au-delà. Si un amplificateur suit le Pluto, vérifiez la puissance avant votre première émission.
@@ -2238,9 +2239,9 @@ bande et la protection de la balise restent les mêmes. Si le champ reste vide, 
 Pluto émet lui-même sur 2400 MHz. StyXmtr refuse les valeurs qui ne mènent pas sur
 2 m ou 70 cm.
 
-À chaque modification du convertisseur TX, StyXmtr abaisse la puissance maximale à
-−20 dBm si elle était plus élevée. Vérifiez quelle puissance l'entrée du convertisseur
-demande et supporte, et n'augmentez qu'ensuite. Si le convertisseur passe en émission
+Une modification du convertisseur TX laisse la puissance maximale telle quelle.
+Avant la première émission, vérifiez donc quelle puissance l'entrée du convertisseur
+demande et supporte, et réglez la puissance maximale en conséquence. Si le convertisseur passe en émission
 par +12 V sur la ligne FI, cette tension ne doit pas atteindre le Pluto. La correction
 par balise ne compense que la réception. Si l'oscillateur du convertisseur est décalé,
 corrigez-le avec l'offset TX ou avec QTOC.

@@ -4,9 +4,10 @@
 // (requested by the author, 22 Dec 2026). The entry is a text field with a
 // cursor (since 22 Dec 2026, reported by the author: the frequency could not be
 // edited): a click or the arrow keys place the cursor, digits go in there, ⌫ and
-// Del remove before and after it. „Kopieren“ and „Einfügen“ (and Ctrl+C, Ctrl+V)
-// use the clipboard; a pasted frequency may carry spaces and its unit. The right
-// mouse button on the entry opens a menu with Cut, Copy, Paste and Select all
+// Del remove before and after it. Ctrl+C and Ctrl+V use the clipboard (the keys
+// „Kopieren“ and „Einfügen“ went again, requested by the author, 22 Dec 2026); a
+// pasted frequency may carry spaces and its unit. The right mouse button on the
+// entry opens a menu with Cut, Copy, Paste and Select all
 // (reported by the author, 22 Dec 2026: copy and paste did not go with the mouse;
 // Qt 6.8 gives a text field no menu of its own).
 // MHz, kHz and Hz choose the unit, also before the first digit; the entry is
@@ -390,24 +391,6 @@ Popup {
                         text: "C"
                         onClicked: root.clear()
                     }
-                }
-            }
-            // The clipboard, for a touch screen as well (requested by the author, 22 Dec 2026).
-            RowLayout {
-                Layout.preferredWidth: keysRow.implicitWidth
-                spacing: 6
-                Key {
-                    objectName: "keypadCopy"
-                    Layout.fillWidth: true
-                    text: qsTr("Kopieren")
-                    enabled: root.entry !== ""
-                    onClicked: root.copy()
-                }
-                Key {
-                    objectName: "keypadPaste"
-                    Layout.fillWidth: true
-                    text: qsTr("Einfügen")
-                    onClicked: root.paste()
                 }
             }
             Label {

@@ -262,6 +262,14 @@ void TstApp::powerMaxSetsTheTop() {
         // 0 % on the slider (for the dBm display of Tune PWR): PTT threshold -40 dBm plus 3 dB.
         QCOMPARE(radio.transmit()->meter().value(QStringLiteral("power_min_dbm")).toDouble(), -37.0);
         radio.close();
+        // Empty: 0 dBm, not the configuration's -20 dBm (requested by the author, 22 Dec 2026).
+        radio.setPowerMaxDbm(std::numeric_limits<double>::quiet_NaN());
+        QVERIFY(!radio.powerMaxDbm().isValid());
+        radio.open();
+        QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.transmit()->meter().value(QStringLiteral("power_max_dbm")).toDouble(), 0.0,
+                                  5000);
+        radio.close();
     }
     QSettings().remove(QStringLiteral("tx/power_max_dbm"));
 }

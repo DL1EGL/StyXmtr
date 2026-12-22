@@ -485,12 +485,12 @@ namespace {
 const QString kPowerMaxKey = QStringLiteral("tx/power_max_dbm");
 
 // The maximum power into the configuration: limit and power at the same time, so that
-// 100 % of power and Tune PWR are exactly this value (as in PlutoTRX).
+// 100 % of power and Tune PWR are exactly this value (as in PlutoTRX). An empty field
+// gives 0 dBm (Radio::kDefaultPowerMaxDbm), not the configuration's value.
 void applyPowerMax(Value& config, const QVariant& dbm) {
-    if (dbm.isValid()) {
-        config.set("tx_power_dbm_limit", Value::number(dbm.toDouble()));
-        config.set("tx_power_dbm", Value::number(dbm.toDouble()));
-    }
+    const double value = dbm.isValid() ? dbm.toDouble() : app::Radio::kDefaultPowerMaxDbm;
+    config.set("tx_power_dbm_limit", Value::number(value));
+    config.set("tx_power_dbm", Value::number(value));
 }
 
 const QString kTxBufferKey = QStringLiteral("tx/buffer_ms");

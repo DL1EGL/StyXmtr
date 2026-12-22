@@ -488,49 +488,47 @@
 <context>
     <name>FrequencyKeypad</name>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="169" />
+        <location filename="../qml/FrequencyKeypad.qml" line="170" />
         <source>In der Zwischenablage steht keine Frequenz.</source>
         <translation>Negli appunti non c’è nessuna frequenza.</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="185" />
+        <location filename="../qml/FrequencyKeypad.qml" line="186" />
         <source>%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.</source>
         <translation>%1 MHz è fuori da ciò che StyXmtr può ricevere.</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="265" />
+        <location filename="../qml/FrequencyKeypad.qml" line="266" />
         <source>Frequenz eingeben</source>
         <translation>Inserisci frequenza</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="325" />
+        <location filename="../qml/FrequencyKeypad.qml" line="329" />
         <source>Ausschneiden</source>
         <translation>Taglia</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="331" />
-        <location filename="../qml/FrequencyKeypad.qml" line="399" />
+        <location filename="../qml/FrequencyKeypad.qml" line="335" />
         <source>Kopieren</source>
         <translation>Copia</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="337" />
-        <location filename="../qml/FrequencyKeypad.qml" line="406" />
+        <location filename="../qml/FrequencyKeypad.qml" line="341" />
         <source>Einfügen</source>
         <translation>Incolla</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="342" />
+        <location filename="../qml/FrequencyKeypad.qml" line="346" />
         <source>Alles auswählen</source>
         <translation>Seleziona tutto</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="433" />
+        <location filename="../qml/FrequencyKeypad.qml" line="419" />
         <source>Enter (%1)</source>
         <translation>Invio (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/FrequencyKeypad.qml" line="424" />
+        <location filename="../qml/FrequencyKeypad.qml" line="410" />
         <source>Abbrechen</source>
         <translation>Annulla</translation>
     </message>
@@ -2306,11 +2304,6 @@ Microfono: %2</translation>
         <translation>Frequenza di campionamento del Pluto. Cascata: circa 80 %. Parsimoniosa: meno carico, su QO-100 non tutto il transponder. Ampia/molto ampia: più di 2 m, 70 cm e bande superiori, ma molta potenza di calcolo (Raspberry Pi: spesso troppa). Cambiarla riconnette brevemente.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1431" />
-        <source>Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = Konfigurationswert. Änderung verbindet kurz neu.</source>
-        <translation>Potenza di uscita del Pluto al 100 % di Potenza/Potenza TX-Tune, da −35 a 0 dBm. Vuoto = valore della configurazione. Cambiarla riconnette brevemente.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1472" />
         <source>Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.</source>
         <translation>Solo per Pluto con firmware 2r2t (fw_setenv mode 2r2t, riavvio). Con spunta: scelta antenna RX1/RX2, TX1/TX2 per banda nella barra laterale. Senza: RX1/TX1. Riconnette brevemente.</translation>
@@ -3102,11 +3095,6 @@ Microfono: %2</translation>
         <translation>StyXmtr</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1632" />
-        <source>Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Eine Änderung senkt die Höchstleistung auf −20 dBm. Verbindet kurz neu.</source>
-        <translation>LO del convertitore: vuoto = nessun convertitore. LNB QO-100: oscillatore come stampato (di solito 9750, anche 10000 o 10600 MHz). Vuoto = %1 MHz (configurazione). Ricerca beacon solo ±600 kHz, inserire qui un altro tipo di LO. TX QO-100: oscillatore di un up-converter per 2 m o 70 cm (ad es. 1968 MHz), vuoto = il Pluto trasmette su 2400 MHz. Una modifica abbassa la potenza massima a −20 dBm. Riconnette brevemente.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1793" />
         <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.</source>
         <translation>Timer PTT: durata massima di trasmissione continua (predefinito 5 min, al massimo 15), vale per tutte le sorgenti PTT. Tempo residuo nella barra PTT sotto Strumenti. 0 = spento, nessuna sorveglianza. Vale subito.</translation>
@@ -3642,6 +3630,16 @@ Microfono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1703" />
         <source>Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.</source>
         <translation>Nominativo (3–10 caratteri: A–Z, 0–9, / e -). Viene inviato nel segnale di misura QTOC, così StyXmtr riconosce il proprio eco. Vuoto = nominativo registrato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1431" />
+        <source>Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = 0 dBm. Änderung verbindet kurz neu.</source>
+        <translation>Potenza di uscita del Pluto al 100 % di Potenza/Potenza TX-Tune, da −35 a 0 dBm. Vuoto = 0 dBm. Cambiarla riconnette brevemente.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1632" />
+        <source>Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Verbindet kurz neu.</source>
+        <translation>LO del convertitore: vuoto = nessun convertitore. LNB QO-100: oscillatore come stampato (di solito 9750, anche 10000 o 10600 MHz). Vuoto = %1 MHz (configurazione). Ricerca beacon solo ±600 kHz, inserire qui un altro tipo di LO. TX QO-100: oscillatore di un up-converter per 2 m o 70 cm (ad es. 1968 MHz), vuoto = il Pluto trasmette su 2400 MHz. Riconnette brevemente.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1731" />
