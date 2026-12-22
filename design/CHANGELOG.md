@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 22.12.2026: Statusbereich über der Frequenz, Zehnertastatur, User-Btn mittig
+
+- **Was**: Die Statuszeile (K26) heißt jetzt Statusbereich und steht zwischen Bandscope und großer Frequenzanzeige, 16 px Abstand nach oben und unten. Die Auswahl heißt „Aus“, „Status“ (Liste) und „Interaktiv“ (Kacheln). Die Zehnertastatur (K12) öffnet mit der Frequenz des VFO, markiert wie ausgewählter Text in `highlight`/`highlightText`; die erste Ziffer ersetzt sie, ⌫ bearbeitet sie. MHz, kHz und Hz wählen die Einheit, auch vor der ersten Ziffer, und rechnen die Eingabe um; nur Enter übernimmt. Die Titelleiste verschiebt die Tastatur im Fenster. Im Bereich User-Btn (K25) stehen die Spalten mit Standardbreite mittig, links und rechts gleich viel frei. Keine neuen Tokens.
+- **Warum**: Wunsch des Nutzers. „Statuszeile“ hieß auch die Leiste ganz unten; die Einheit ließ sich vorher erst nach der Eingabe wählen; die Spalten klebten links.
+
 ## 22.12.2026: TX-Konverter für QO-100
 
 - **Was**: Unter *Bänder und Konverter* ist das Feld TX-Konverter in der Zeile QO-100 bedienbar, gleiches Feld wie der LNB daneben. Mit Konverter zeigt die Zeile unter dem Bandscope hinter dem Uplink auch die Frequenz am Pluto („, Pluto 432,200000 MHz“). Ob sie den Uplink zeigt, richtet sich jetzt nach der Sendefrequenz, nicht nach dem Empfangsband (Split über zwei Bänder). Keine neuen Tokens. DESIGN.md, Handbuch in sechs Sprachen, Test.

@@ -1,10 +1,14 @@
 // Ten-key pad for the frequency, opened by a long press on the large
-// frequency display (requested by the author, 21 Dec 2026). Digits and the
-// decimal separator go into the entry; MHz, kHz and Hz apply it in that unit,
-// like the unit next to the entry field of the VFO group, and Enter applies it
-// in the unit last used there (same setting, ui/frequencyEntry), and so does the
-// Enter button right of „Abbrechen“, for a touch screen. Built like the
-// confirmation K21: a small window inside the window with a title bar.
+// frequency display (requested by the author, 21 Dec 2026). It opens with the
+// frequency of the VFO in the entry, marked like selected text: the first digit
+// replaces it, ⌫ starts editing it (requested by the author, 22 Dec 2026).
+// MHz, kHz and Hz choose the unit, also before the first digit; the entry is
+// rewritten in the new unit, so the frequency stays. Enter on the keyboard and
+// the Enter button right of „Abbrechen“ (for a touch screen) apply it; the unit
+// is remembered like the one next to the entry field of the VFO group (same
+// setting, ui/frequencyEntry). Built like the confirmation K21: a small window
+// inside the window with a title bar, which moves the pad when dragged
+// (requested by the author, 22 Dec 2026).
 import QtQuick
 import QtCore
 import QtQuick.Controls
@@ -15,7 +19,6 @@ Popup {
     id: root
     objectName: "frequencyKeypad"
     parent: Overlay.overlay
-    anchors.centerIn: parent
     modal: true
     focus: true
     padding: 0
@@ -27,6 +30,13 @@ Popup {
 
     property string entry: ""
     property string message: ""
+    // The frequency of the VFO, in Hz: the entry when the pad opens.
+    property double vfoHz: 0
+    // The unit chosen on the pad.
+    property string unit: "mhz"
+    // The entry is still the frequency of the VFO, marked: the first digit replaces it.
+    property bool untouched: false
+    readonly property var unitScale: ({ hz: 1, khz: 1e3, mhz: 1e6 })
     // The decimal separator of the language, as Theme.num writes it.
     readonly property string separator: Theme.num(1.5, 1).charAt(1)
 
@@ -36,10 +46,38 @@ Popup {
         property string unit: "mhz"
     }
 
-    onOpened: {
-        entry = ""
+    // In the middle of the window every time it opens.
+    onAboutToShow: {
+        unit = entryStore.unit in unitScale ? entryStore.unit : "mhz"
+        entry = format(vfoHz, unit)
+        untouched = entry !== ""
         message = ""
-        content.forceActiveFocus()
+        x = Math.max(0, Math.round((parent.width - implicitWidth) / 2))
+        y = Math.max(0, Math.round((parent.height - implicitHeight) / 2))
+    }
+    onOpened: content.forceActiveFocus()
+
+    // A frequency as the entry in a unit: without grouping, the decimals
+    // down to the hertz, trailing zeros left out.
+    function format(hz, unit) {
+        if (!(hz > 0))
+            return ""
+        let text = Theme.freq(hz / unitScale[unit], ({ hz: 0, khz: 3, mhz: 6 })[unit]).split(Theme.groupSpace).join("")
+        if (text.indexOf(separator) >= 0)
+            text = text.replace(/0+$/, "").replace(new RegExp("\\" + separator + "$"), "")
+        return text
+    }
+    function valueHz() {
+        const value = Number(entry.replace(separator, "."))
+        return entry === "" || !isFinite(value) ? 0 : Math.round(value * unitScale[unit])
+    }
+    // Another unit: the entry is rewritten in it, so the frequency stays.
+    function choose(newUnit) {
+        message = ""
+        const hz = valueHz()
+        unit = newUnit
+        if (hz > 0)
+            entry = format(hz, newUnit)
     }
 
     // What the Pluto receives directly and the QO-100 downlink via the LNB,
@@ -49,6 +87,10 @@ Popup {
     }
     function type(key) {
         message = ""
+        if (untouched) {
+            entry = ""
+            untouched = false
+        }
         if (key === "sep") {
             if (entry.indexOf(separator) < 0)
                 entry = (entry === "" ? "0" : entry) + separator
@@ -58,13 +100,18 @@ Popup {
     }
     function erase() {
         message = ""
+        untouched = false
         entry = entry.slice(0, -1)
     }
-    function apply(unit) {
-        const value = Number(entry.replace(separator, "."))
-        if (entry === "" || !isFinite(value) || value <= 0)
+    function clear() {
+        message = ""
+        untouched = false
+        entry = ""
+    }
+    function apply() {
+        const hz = valueHz()
+        if (hz <= 0)
             return
-        const hz = Math.round(value * ({ hz: 1, khz: 1e3, mhz: 1e6 })[unit])
         entryStore.unit = unit
         if (!reachableHz(hz)) {
             message = qsTr("%1 MHz liegt außerhalb dessen, was StyXmtr empfangen kann.").arg(Theme.num(hz / 1e6, 6))
@@ -82,7 +129,7 @@ Popup {
         } else if (event.key === Qt.Key_Backspace) {
             erase()
         } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            apply(entryStore.unit)
+            apply()
         } else {
             return
         }
@@ -109,6 +156,23 @@ Popup {
             color: Theme.shadow
             topLeftRadius: 4
             topRightRadius: 4
+            // Dragging the title bar moves the pad, within the window. Measured in
+            // the scene: the bar moves along with the pad.
+            DragHandler {
+                id: titleDrag
+                objectName: "frequencyKeypadDrag"
+                target: null
+                property point from
+                onActiveChanged: if (active) from = Qt.point(root.x, root.y)
+                onCentroidChanged: {
+                    if (!active)
+                        return
+                    const dx = centroid.scenePosition.x - centroid.scenePressPosition.x
+                    const dy = centroid.scenePosition.y - centroid.scenePressPosition.y
+                    root.x = Math.max(0, Math.min(root.parent.width - root.width, Math.round(from.x + dx)))
+                    root.y = Math.max(0, Math.min(root.parent.height - root.height, Math.round(from.y + dy)))
+                }
+            }
             Label {
                 anchors.left: parent.left
                 anchors.leftMargin: 10
@@ -121,23 +185,33 @@ Popup {
         ColumnLayout {
             Layout.margins: 12
             spacing: 10
-            // The entry, right-aligned like a calculator; empty: an example in the last unit.
+            // The entry, right-aligned like a calculator; empty: an example in the unit
+            // chosen. The frequency of the VFO stands marked like selected text.
             Rectangle {
                 Layout.preferredWidth: keysRow.implicitWidth
                 implicitHeight: 40
                 color: Theme.field
                 border.color: Theme.border
                 radius: 4
+                Rectangle {
+                    objectName: "frequencyKeypadMark"
+                    visible: root.untouched
+                    anchors.fill: entryText
+                    anchors.margins: -2
+                    color: Theme.highlight
+                    radius: 2
+                }
                 Label {
+                    id: entryText
                     objectName: "frequencyKeypadEntry"
                     anchors.right: parent.right
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Fonts.mono
                     font.pixelSize: 24
-                    color: root.entry === "" ? Theme.dim : Theme.text
+                    color: root.entry === "" ? Theme.dim : root.untouched ? Theme.highlightText : Theme.text
                     text: root.entry !== "" ? root.entry
-                        : ({ hz: Theme.num(10489750000, 0), khz: Theme.num(10489750, 0), mhz: Theme.num(10489.75, 3) })[entryStore.unit] || ""
+                        : ({ hz: Theme.num(10489750000, 0), khz: Theme.num(10489750, 0), mhz: Theme.num(10489.75, 3) })[root.unit] || ""
                 }
             }
             RowLayout {
@@ -160,7 +234,7 @@ Popup {
                     Key { objectName: "keypadDigit0"; text: "0"; onClicked: root.type("0") }
                     Key { objectName: "keypadErase"; text: "⌫"; onClicked: root.erase() }
                 }
-                // The units apply the entry, like Enter in the field of the VFO group.
+                // The units choose the unit, also before the first digit; Enter applies.
                 ColumnLayout {
                     Layout.alignment: Qt.AlignTop
                     spacing: 6
@@ -171,16 +245,15 @@ Popup {
                             objectName: "keypadUnit_" + modelData[0]
                             implicitWidth: 72
                             text: modelData[1]
-                            highlighted: entryStore.unit === modelData[0]
-                            enabled: root.entry !== ""
-                            onClicked: root.apply(modelData[0])
+                            highlighted: root.unit === modelData[0]
+                            onClicked: root.choose(modelData[0])
                         }
                     }
                     Key {
                         objectName: "keypadClear"
                         implicitWidth: 72
                         text: "C"
-                        onClicked: { root.entry = ""; root.message = "" }
+                        onClicked: root.clear()
                     }
                 }
             }
@@ -203,14 +276,14 @@ Popup {
                     onClicked: root.close()
                 }
                 Item { Layout.fillWidth: true }
-                // Enter for a touch screen: applies in the unit marked, like Enter on the keyboard.
+                // Enter for a touch screen: applies in the unit chosen, like Enter on the keyboard.
                 Button {
                     objectName: "keypadEnter"
                     highlighted: true
-                    text: qsTr("Enter (%1)").arg(({ hz: "Hz", khz: "kHz", mhz: "MHz" })[entryStore.unit] || "")
+                    text: qsTr("Enter (%1)").arg(({ hz: "Hz", khz: "kHz", mhz: "MHz" })[root.unit] || "")
                     focusPolicy: Qt.NoFocus
                     enabled: root.entry !== ""
-                    onClicked: root.apply(entryStore.unit)
+                    onClicked: root.apply()
                 }
             }
         }

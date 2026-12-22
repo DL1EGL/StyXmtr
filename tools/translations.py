@@ -1566,9 +1566,8 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
     "Relais prüfen": ("Test relay", "Probar relé", "Tester le relais", "Prova relè", "Testar relé"),
     "Klick gehört? Dann schaltet das Relais.": ("Heard a click? Then the relay switches.", "¿Has oído un clic? Entonces el relé conmuta.", "Un clic entendu ? Alors le relais commute.", "Sentito un clic? Allora il relè commuta.", "Ouviu um clique? Então o relé comuta."),
     # Status line below the frequency display (21 Dec 2026).
-    "Statuszeile": ("Status line", "Línea de estado", "Ligne d’état", "Riga di stato", "Linha de estado"),
-    "Als Liste": ("As a list", "Como lista", "En liste", "Come elenco", "Como lista"),
-    "Als Kacheln": ("As tiles", "Como mosaicos", "En tuiles", "Come riquadri", "Como mosaicos"),
+    "Statusbereich": ("Status area", "Área de estado", "Zone d’état", "Area di stato", "Área de estado"),
+    "Interaktiv": ("Interactive", "Interactivo", "Interactif", "Interattivo", "Interativo"),
     "Memory-Receiver an": ("Memory receiver on", "Receptor Memory activado", "Récepteur Memory activé", "Ricevitore Memory acceso", "Recetor Memory ligado"),
     "Memory-Receiver aus": ("Memory receiver off", "Receptor Memory desactivado", "Récepteur Memory désactivé", "Ricevitore Memory spento", "Recetor Memory desligado"),
     "Memory-Receiver an, Ton gehalten": ("Memory receiver on, audio held", "Receptor Memory activado, audio retenido", "Récepteur Memory activé, son maintenu", "Ricevitore Memory acceso, audio trattenuto", "Recetor Memory ligado, áudio retido"),

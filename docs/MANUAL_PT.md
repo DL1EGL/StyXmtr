@@ -893,15 +893,19 @@ posição, um clique na metade inferior desce-a. A posição passa também a ser
 o passo de sintonia.
 
 Se mantiver o botão do rato premido sobre o mostrador, abre-se ao fim de
-pouco menos de um segundo um teclado numérico. Escreva a frequência com os
-algarismos e o separador decimal e termine com **MHz**, **kHz** ou **Hz**,
-como com a unidade ao lado do campo de frequência do grupo VFO. Assim, 144,3
-e **MHz** sintoniza 144,300 MHz. **Enter**, em baixo à direita, usa a última unidade
-usada, marcada a azul e escrita na tecla; serve para ecrãs táteis. O teclado
-do computador também funciona, e a sua tecla Enter faz o mesmo. **⌫** apaga o último
-algarismo, **C** toda a entrada, e Esc ou **Cancelar** fecham o teclado. Se a
-frequência estiver fora do que o StyXmtr consegue receber, o teclado fica
-aberto e avisa.
+pouco menos de um segundo um teclado numérico. O campo já mostra a frequência
+do VFO, marcada a azul. Se começar a escrever, o primeiro algarismo substitui
+a frequência marcada. Para apenas a alterar, **⌫** apaga o último algarismo e
+continua a escrever a partir daí. **MHz**, **kHz** e **Hz** escolhem a
+unidade, também antes do primeiro algarismo. O StyXmtr converte o número do
+campo, por isso a frequência mantém-se. Só **Enter**, em baixo à direita, ou a
+tecla Enter do computador a aplicam. Assim, 144,3 em **MHz** e **Enter**
+sintoniza 144,300 MHz. A unidade escolhida aparece na tecla Enter, e o StyXmtr
+lembra-a para a próxima vez, em conjunto com a unidade ao lado do campo de
+frequência do grupo VFO. **C** apaga toda a entrada, e Esc ou **Cancelar**
+fecham o teclado. Pode arrastar o teclado com o rato pela sua barra de título.
+Da próxima vez abre de novo no centro. Se a frequência estiver fora do que o
+StyXmtr consegue receber, o teclado fica aberto e avisa.
 
 As setas também sintonizam. **Esquerda** e **direita** deslocam o sublinhado
 uma posição, **cima** e **baixo** mudam a frequência exatamente nesse passo.
@@ -1902,7 +1906,7 @@ baixo, para o valor mais próximo. Com 1 kHz, 10.489.751,600 kHz passa a
 10.489.752,000 kHz. **Desligado** esconde a indicação e um clique sintoniza ao
 hertz, como antes. De fábrica: «Ligado, passos de 1 Hz».
 
-A **Linha de estado** fica por baixo da indicação grande de frequência e mostra num relance o que está ajustado. Na primeira linha estão AF-Set 1 e 2, AF Mute, RX Mute, Mic Mute, Mic NR e EQ, depois banda e modo, a seguir filtro, NR, Auto notch, AGC e SQL e, no fim, tantos recetores Memory quantos definiu em **Recetores Memory**. Na segunda linha seguem-se Record e IQ Record, depois PTT, VOX, Roger beep e CW ID, a seguir QTOC e, no fim, VFO A e VFO B, Split, RIT e XIT com o seu desvio, Auto-VFO e Auto-RIT. Um ponto separa os grupos. Se a janela for estreita, uma linha quebra. O que está ligado aparece claro, o que está desligado a cinzento. O que está silenciado aparece a laranja, uma gravação em curso e PTT ao emitir a vermelho e o descodificador QTOC a verde. Um recetor Memory só conta como ligado enquanto estiver ligado. Se retiver o áudio, aparece a verde. Escolha **Como lista**, **Como mosaicos** ou **Desligado**. Como mosaicos, cada nome fica numa pequena moldura que fica azul assim que a função está ligada. Pode clicar nos mosaicos; comutam como o botão da função. Se uma função tiver vários valores, cada clique passa ao seguinte e, depois do último, recomeça. Isto vale para banda, modo, filtro, AGC e SQL. Um recetor Memory ocupado passa de desligado a ligado, depois a áudio retido e de novo a desligado. **PTT** emite ao primeiro clique e para ao segundo. O que não for possível no momento não reage ao clique. Como lista, a linha só mostra. A linha de estado faz parte do layout. Nos três layouts padrão está desligada; pode ligá-la numa cópia própria. Assim o seu layout habitual não se desloca.
+A **Área de estado** fica entre o Bandscope e a indicação grande de frequência e mostra num relance o que está ajustado. Na primeira linha estão AF-Set 1 e 2, AF Mute, RX Mute, Mic Mute, Mic NR e EQ, depois banda e modo, a seguir filtro, NR, Auto notch, AGC e SQL e, no fim, tantos recetores Memory quantos definiu em **Recetores Memory**. Na segunda linha seguem-se Record e IQ Record, depois PTT, VOX, Roger beep e CW ID, a seguir QTOC e, no fim, VFO A e VFO B, Split, RIT e XIT com o seu desvio, Auto-VFO e Auto-RIT. Um ponto separa os grupos. Se a janela for estreita, uma linha quebra. O que está ligado aparece claro, o que está desligado a cinzento. O que está silenciado aparece a laranja, uma gravação em curso e PTT ao emitir a vermelho e o descodificador QTOC a verde. Um recetor Memory só conta como ligado enquanto estiver ligado. Se retiver o áudio, aparece a verde. Escolha **Estado**, **Interativo** ou **Desligado**. Com **Interativo**, cada nome fica numa pequena moldura que fica azul assim que a função está ligada. Pode clicar nos mosaicos; comutam como o botão da função. Se uma função tiver vários valores, cada clique passa ao seguinte e, depois do último, recomeça. Isto vale para banda, modo, filtro, AGC e SQL. Um recetor Memory ocupado passa de desligado a ligado, depois a áudio retido e de novo a desligado. **PTT** emite ao primeiro clique e para ao segundo. O que não for possível no momento não reage ao clique. Com **Estado**, a área só mostra. A área de estado faz parte do layout. Nos três layouts padrão está desligada; pode ligá-la numa cópia própria. Assim o seu layout habitual não se desloca.
 
 Sob o título **Coluna de comando** vêm **Instrumentos**, **Indicadores de nível** e **Inércia dos indicadores**. A secção 4.2 explica o que fazem Instrumentos, Indicadores de nível e Inércia. Depois vêm **Ecrã inteiro**, **Fila de painéis 1**, **Fila de painéis 2**, **Ordem da coluna esquerda** e **Ordem da coluna direita**.
 
@@ -2223,7 +2227,7 @@ já estiver no pedal no arranque ou ao ligar o adaptador, o StyXmtr só emite
 depois de o soltar uma vez. Se desligar o adaptador, o StyXmtr volta de
 imediato à receção.
 
-Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica na fila de painéis 2, entre Tune e Voice-Keyer, e abre uma área com colunas lado a lado. Em **Número de colunas** define quantas são, de uma a cinco; de fábrica três. Normalmente as colunas dividem a largura por igual. Se marcar **Os controlos mantêm a sua largura padrão**, cada coluna fica tão larga como a coluna direita, e com um recetor Memory tão larga como a esquerda. As colunas começam então à esquerda e o espaço à sua direita fica livre. Cada coluna tem três posições, umas por baixo das outras. Para cada posição escolhe um dos grupos que também podem estar na coluna esquerda ou direita, por exemplo VFO, Audio ou Transmit, ou um único recetor Memory. Com **–** uma posição fica vazia e os grupos de baixo sobem. Numa coluna cada grupo aparece só uma vez: se escolher um que já lá está, as duas posições trocam. Já o mesmo grupo pode aparecer em várias colunas e ao mesmo tempo numa coluna lateral; todos mostram o mesmo. Os recetores Memory não aparecem na lista como grupo inteiro, mas um a um: **Recetor Memory MR1**, **MR2** e assim por diante, tantos quantos indicar **Número de recetores Memory** em Aparência. Com 4 encontra de MR1 a MR4. Um recetor mostra na área User o mesmo que na sua coluna e funciona da mesma forma. Uma coluna que oculte guarda a sua escolha para mais tarde. De fábrica, Receção, Transmit e Audio ficam lado a lado, um grupo por coluna. Cada disposição guarda a sua própria escolha e a caixa.
+Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica na fila de painéis 2, entre Tune e Voice-Keyer, e abre uma área com colunas lado a lado. Em **Número de colunas** define quantas são, de uma a cinco; de fábrica três. Normalmente as colunas dividem a largura por igual. Se marcar **Os controlos mantêm a sua largura padrão**, cada coluna fica tão larga como a coluna direita, e com um recetor Memory tão larga como a esquerda. As colunas ficam então ao centro, com o mesmo espaço livre à esquerda e à direita. Cada coluna tem três posições, umas por baixo das outras. Para cada posição escolhe um dos grupos que também podem estar na coluna esquerda ou direita, por exemplo VFO, Audio ou Transmit, ou um único recetor Memory. Com **–** uma posição fica vazia e os grupos de baixo sobem. Numa coluna cada grupo aparece só uma vez: se escolher um que já lá está, as duas posições trocam. Já o mesmo grupo pode aparecer em várias colunas e ao mesmo tempo numa coluna lateral; todos mostram o mesmo. Os recetores Memory não aparecem na lista como grupo inteiro, mas um a um: **Recetor Memory MR1**, **MR2** e assim por diante, tantos quantos indicar **Número de recetores Memory** em Aparência. Com 4 encontra de MR1 a MR4. Um recetor mostra na área User o mesmo que na sua coluna e funciona da mesma forma. Uma coluna que oculte guarda a sua escolha para mais tarde. De fábrica, Receção, Transmit e Audio ficam lado a lado, um grupo por coluna. Cada disposição guarda a sua própria escolha e a caixa.
 
 Em **Interfaces** liga a saída rigctld e a partilha com o LogRunner, com
 endereço e chave para copiar. **MIDI** configura um controlador MIDI

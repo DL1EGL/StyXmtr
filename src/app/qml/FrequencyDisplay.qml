@@ -41,6 +41,7 @@ Row {
     }
     FrequencyKeypad {
         id: keypad
+        vfoHz: root.hz
         onEntered: hz => root.digitTuned(hz)
     }
 

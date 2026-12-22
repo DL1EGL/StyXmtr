@@ -840,50 +840,68 @@ ApplicationWindow {
     // the columns, which hand key and first to their group.
     // Width: an equal share each, or with Theme.userFixedWidth the standard width of
     // the groups (21 Dec 2026): 250 like the Bedienspalte, 280 with a memory receiver
-    // like the left column, the columns from the left, the rest stays free.
+    // like the left column; the columns stand in the middle, the rest stays free
+    // in equal parts left and right (requested by the author, 22 Dec 2026; before
+    // the columns started on the left).
     readonly property int userStandardWidth: 250
     readonly property int userMemoryRxWidth: 280
+    // With the standard width the columns stand in the middle: the free room goes
+    // in equal parts to the two fillers, which take no spacing; when the columns
+    // do not fit, they start on the left as before.
     component UserColumns: RowLayout {
-        id: userColumns
         objectName: "userColumns"
-        spacing: 12 // like the main column to the sidebar
-        // An equal share each, set explicitly: an empty column has no width of its
-        // own, and a group's implicit width would win otherwise.
-        readonly property int count: Theme.userColumnCount
-        readonly property real shareWidth: Math.max(0, (width - (count - 1) * spacing) / count)
-        Repeater {
-            model: Theme.userColumnsShown
-            delegate: ColumnLayout {
-                id: userColumn
-                required property var modelData
-                required property int index
-                readonly property var order: modelData.filter(key => key !== "" && window.groupComponent(key) !== null)
-                readonly property real columnWidth: !Theme.userFixedWidth ? userColumns.shareWidth
-                    : order.some(key => /^memoryRx[1-8]$/.test(key)) ? window.userMemoryRxWidth
-                    : window.userStandardWidth
-                objectName: "userColumn_" + (index + 1)
-                spacing: 0
-                Layout.preferredWidth: columnWidth
-                Layout.minimumWidth: columnWidth
-                Layout.maximumWidth: columnWidth
-                Layout.alignment: Qt.AlignTop
-                Repeater {
-                    model: userColumn.order
-                    delegate: Loader {
-                        required property string modelData
-                        required property int index
-                        readonly property string key: modelData
-                        readonly property bool first: index === 0
-                        objectName: "userPlace_" + (userColumn.index + 1) + "_" + (index + 1)
-                        Layout.fillWidth: true
-                        Layout.topMargin: window.groupTop(userColumn.order, key)
-                        sourceComponent: window.groupComponent(key)
+        spacing: 0
+        Item {
+            objectName: "userColumnsLeft"
+            visible: Theme.userFixedWidth
+            Layout.fillWidth: true
+        }
+        RowLayout {
+            id: userColumns
+            objectName: "userColumnsInner"
+            Layout.fillWidth: !Theme.userFixedWidth
+            // Not capped by the columns' maximum width, which follows the width itself.
+            Layout.maximumWidth: Number.POSITIVE_INFINITY
+            Layout.alignment: Qt.AlignTop
+            spacing: 12 // like the main column to the sidebar
+            // An equal share each, set explicitly: an empty column has no width of its
+            // own, and a group's implicit width would win otherwise.
+            readonly property int count: Theme.userColumnCount
+            readonly property real shareWidth: Math.max(0, (width - (count - 1) * spacing) / count)
+            Repeater {
+                model: Theme.userColumnsShown
+                delegate: ColumnLayout {
+                    id: userColumn
+                    required property var modelData
+                    required property int index
+                    readonly property var order: modelData.filter(key => key !== "" && window.groupComponent(key) !== null)
+                    readonly property real columnWidth: !Theme.userFixedWidth ? userColumns.shareWidth
+                        : order.some(key => /^memoryRx[1-8]$/.test(key)) ? window.userMemoryRxWidth
+                        : window.userStandardWidth
+                    objectName: "userColumn_" + (index + 1)
+                    spacing: 0
+                    Layout.preferredWidth: columnWidth
+                    Layout.minimumWidth: columnWidth
+                    Layout.maximumWidth: columnWidth
+                    Layout.alignment: Qt.AlignTop
+                    Repeater {
+                        model: userColumn.order
+                        delegate: Loader {
+                            required property string modelData
+                            required property int index
+                            readonly property string key: modelData
+                            readonly property bool first: index === 0
+                            objectName: "userPlace_" + (userColumn.index + 1) + "_" + (index + 1)
+                            Layout.fillWidth: true
+                            Layout.topMargin: window.groupTop(userColumn.order, key)
+                            sourceComponent: window.groupComponent(key)
+                        }
                     }
                 }
             }
         }
-        // With the standard width the columns start on the left; the rest stays free.
         Item {
+            objectName: "userColumnsRight"
             visible: Theme.userFixedWidth
             Layout.fillWidth: true
         }
@@ -2899,6 +2917,20 @@ ApplicationWindow {
                             text: waterfall.rows > 0 ? window.mhz(waterfall.highHz) : ""
                         }
                     }
+                    // Status area between the band scope and the large frequency display
+                    // (K26, requested by the author, 21 Dec 2026; until 22 Dec 2026 below
+                    // the frequency display, called „Statuszeile“): Settings > Darstellung
+                    // > Statusbereich. 16 px gap above and below (4 spacing + 12).
+                    StatusStrip {
+                        objectName: "statusStrip"
+                        Layout.fillWidth: true
+                        Layout.topMargin: 12
+                        Layout.bottomMargin: 12
+                        visible: Theme.store.statusLine !== "off"
+                        look: Theme.store.statusLine
+                        rows: window.statusRows()
+                        onClicked: key => window.statusClick(key)
+                    }
                     // Large frequency display as central as possible; mode and edges on the
                     // left, ref. level and range on the right (moved here from the Waterfall
                     // tab), one below the other and flush with the edges of the bandscope
@@ -3107,21 +3139,6 @@ ApplicationWindow {
                             }
                         }
                     }
-                    // Status line below the large frequency display (K26, requested
-                    // by the author, 21 Dec 2026): Settings > Darstellung > Statuszeile.
-                    StatusStrip {
-                        objectName: "statusStrip"
-                        Layout.fillWidth: true
-                        // Twice the usual gap above (4 spacing + 12 = 16) and below
-                        // (12 + 12 = 24 to the line) (requested by the author, 22 Dec 2026).
-                        Layout.topMargin: 12
-                        Layout.bottomMargin: 12
-                        visible: Theme.store.statusLine !== "off"
-                        look: Theme.store.statusLine
-                        rows: window.statusRows()
-                        onClicked: key => window.statusClick(key)
-                    }
-
                 }
 
                 // -- Detail -------------------------------------------------

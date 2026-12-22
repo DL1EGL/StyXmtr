@@ -741,10 +741,11 @@ ApplicationWindow {
                         currentIndex: dialog.indexIn(model, Theme.store.pointerStep)
                         onActivated: Theme.store.pointerStep = currentValue
                     }
-                    // Status line below the large frequency display (requested by the
-                    // author, 21 Dec 2026): off, as a list or as tiles. Part of the
-                    // layout, locked in the standard layouts like the boxes above.
-                    Label { text: qsTr("Statuszeile"); color: Theme.dim }
+                    // Status area above the large frequency display (requested by the
+                    // author, 21 Dec 2026): off, „Status“ (a list) or „Interaktiv“ (tiles;
+                    // names since 22 Dec 2026, before „Als Liste“ and „Als Kacheln“). Part
+                    // of the layout, locked in the standard layouts like the boxes above.
+                    Label { text: qsTr("Statusbereich"); color: Theme.dim }
                     ComboBox {
                         objectName: "statusLineBox"
                         enabled: !Theme.layoutLocked
@@ -753,8 +754,8 @@ ApplicationWindow {
                         valueRole: "value"
                         model: [
                             { text: qsTr("Aus"), value: "off" },
-                            { text: qsTr("Als Liste"), value: "list" },
-                            { text: qsTr("Als Kacheln"), value: "tiles" }
+                            { text: qsTr("Status"), value: "list" },
+                            { text: qsTr("Interaktiv"), value: "tiles" }
                         ]
                         currentIndex: dialog.indexIn(model, Theme.store.statusLine)
                         onActivated: index => Theme.store.statusLine = model[index].value

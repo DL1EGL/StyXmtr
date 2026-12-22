@@ -1,4 +1,6 @@
 // tst_app: The main window: loads without warnings, and its controls work.
+#include <QSignalSpy>
+#include <QQuickItemGrabResult>
 #include <QClipboard>
 #include <QDateTime>
 #include <QDir>
@@ -942,7 +944,8 @@ void TstApp::mainWindowUserArea() {
                  QStringLiteral("–"));
         QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_1_4")));
         // Standard width: 250 like the Bedienspalte, 280 with a memory receiver, the
-        // columns from the left; off again, an equal share.
+        // columns in the middle, as far from the left edge as from the right
+        // (requested by the author, 22 Dec 2026); off again, an equal share.
         QQuickItem* fixed = findItem(dialog->contentItem(), QStringLiteral("userFixedWidthBox"));
         QVERIFY(fixed);
         QVERIFY(!fixed->property("checked").toBool());
@@ -953,9 +956,37 @@ void TstApp::mainWindowUserArea() {
         QTRY_COMPARE(column(0)->width(), 250.0);
         QTRY_COMPARE(column(1)->width(), 280.0);
         QTRY_COMPARE(column(2)->width(), 250.0);
-        QCOMPARE(column(0)->mapToItem(columns, QPointF(0, 0)).x(), 0.0);
-        QCOMPARE(column(1)->mapToItem(columns, QPointF(0, 0)).x(), 262.0);
-        QCOMPARE(column(2)->mapToItem(columns, QPointF(0, 0)).x(), 554.0);
+        const double left = column(0)->mapToItem(columns, QPointF(0, 0)).x();
+        QCOMPARE(column(1)->mapToItem(columns, QPointF(0, 0)).x(), left + 262.0);
+        QCOMPARE(column(2)->mapToItem(columns, QPointF(0, 0)).x(), left + 554.0);
+        // Room left: equally on both sides. None (a narrow window): from the left, as before.
+        const double right = columns->width() - (left + 554.0 + 250.0);
+        if (right >= 0) {
+            QVERIFY2(std::abs(left - right) <= 1.0, qPrintable(QStringLiteral("%1 %2").arg(left).arg(right)));
+        } else {
+            QCOMPARE(left, 0.0);
+        }
+        // One column leaves room in any window of this test: it goes to both sides equally.
+        QVERIFY(store->setProperty("userColumnCount1", 1));
+        QTRY_VERIFY(column(1) == nullptr || !column(1)->isVisible());
+        QVERIFY2(columns->width() > 300.0, qPrintable(QString::number(columns->width())));
+        const auto sides = [&] {
+            const double l = column(0)->mapToItem(columns, QPointF(0, 0)).x();
+            return QPointF(l, columns->width() - (l + column(0)->width()));
+        };
+        QTRY_VERIFY2(sides().x() > 20.0 && std::abs(sides().x() - sides().y()) <= 1.0,
+                     qPrintable(QStringLiteral("%1 %2").arg(sides().x()).arg(sides().y())));
+        QCOMPARE(column(0)->width(), 250.0);
+        QVERIFY(store->setProperty("userColumnCount1", 3));
+        QTRY_COMPARE(column(2)->width(), 250.0);
+        if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+            // The area itself: it may stand below the visible part of the page.
+            const QSharedPointer<QQuickItemGrabResult> grab = columns->grabToImage();
+            QVERIFY(grab);
+            QSignalSpy ready(grab.data(), &QQuickItemGrabResult::ready);
+            QVERIFY(ready.wait(3000));
+            grab->image().save(shots + QStringLiteral("/user_fixed.png"));
+        }
         QVERIFY(QMetaObject::invokeMethod(fixed, "toggle"));
         QVERIFY(QMetaObject::invokeMethod(fixed, "toggled"));
         QTRY_COMPARE(store->property("userFixedWidth1").toBool(), false);
@@ -6731,10 +6762,16 @@ void TstApp::mainWindowStatusLine() {
         store->setProperty("statusLine", QStringLiteral("tiles"));
         QTRY_COMPARE(strip->property("look").toString(), QStringLiteral("tiles"));
         QTest::qWait(100);
-        // Twice the usual gap: 16 above, 24 to the line below.
-        auto* above = findIn<QQuickItem>(window, QStringLiteral("frequencyRow"));
-        QVERIFY(above != nullptr);
+        // Between the band scope and the large frequency display (requested by the
+        // author, 22 Dec 2026), 16 px from the band edges above and from the
+        // frequency row below.
+        auto* below = findIn<QQuickItem>(window, QStringLiteral("frequencyRow"));
+        auto* txLine = findIn<QQuickItem>(window, QStringLiteral("txLine"));
+        QVERIFY(below != nullptr && txLine != nullptr);
+        QQuickItem* above = txLine->parentItem();
+        QCOMPARE(strip->parentItem(), below->parentItem());
         QCOMPARE(strip->y() - above->y() - above->height(), 16.0);
+        QCOMPARE(below->y() - strip->y() - strip->height(), 16.0);
         // The tile stays the same item when its state changes.
         QPointer<QQuickItem> tile = entry("agc");
         // AGC: off, slow, fast and round again.
@@ -6908,6 +6945,11 @@ void TstApp::mainWindowStatusLine() {
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 1)));
     QTRY_COMPARE(store->property("statusLine").toString(), QStringLiteral("list"));
     QTRY_VERIFY(strip->isVisible());
+    // „Status“ and „Interaktiv“ (requested by the author, 22 Dec 2026).
+    QTRY_COMPARE(box->property("currentText").toString(), QStringLiteral("Status"));
+    QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 2)));
+    QTRY_COMPARE(store->property("statusLine").toString(), QStringLiteral("tiles"));
+    QTRY_COMPARE(box->property("currentText").toString(), QStringLiteral("Interaktiv"));
     store->setProperty("statusLine", before);
 }
 
