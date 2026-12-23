@@ -545,7 +545,7 @@ void applySampleRate(Value& config, const QVariant& hz) {
 }
 
 const QString kRelayPortKey = QStringLiteral("ptt/relay_port");
-const QString kRelayChannelKey = QStringLiteral("ptt/relay_channel");
+const QString kRelayCountKey = QStringLiteral("ptt/relay_count");
 const QString kHidRelayBoardKey = QStringLiteral("ptt/hidrelay_board");
 const QString kHidRelayChannelKey = QStringLiteral("ptt/hidrelay_channel");
 
@@ -555,10 +555,10 @@ int storedHidRelayChannel() {
     return ok && channel >= 1 && channel <= device::kHidRelayChannelMax ? channel : 1;
 }
 
-int storedRelayChannel() {
+int storedRelayCount() {
     bool ok = false;
-    const int channel = QSettings().value(kRelayChannelKey, 1).toInt(&ok);
-    return ok && channel >= 1 && channel <= device::kRelayChannelMax ? channel : 1;
+    const int count = QSettings().value(kRelayCountKey, 1).toInt(&ok);
+    return ok && count >= 1 && count <= device::kRelayChannelMax ? count : 1;
 }
 
 // The USB relay (PTT control) into the configuration - only if selected. The
@@ -568,7 +568,7 @@ void applyPttRelay(Value& config) {
     if (!port.isEmpty()) {
         config.set("ptt_output", Value::string("usbrelay"));
         config.set("ptt_relay_port", Value::string(port.toStdString()));
-        config.set("ptt_relay_channel", Value::integer(storedRelayChannel()));
+        config.set("ptt_relay_count", Value::integer(storedRelayCount()));
         return;
     }
     const QString board = QSettings().value(kHidRelayBoardKey).toString().trimmed();
@@ -713,15 +713,15 @@ QVariantList Radio::pttHidRelayBoards() const {
     return out;
 }
 
-int Radio::pttRelayChannel() const {
-    return storedRelayChannel();
+int Radio::pttRelayCount() const {
+    return storedRelayCount();
 }
 
-void Radio::setPttRelayChannel(int channel) {
-    const int before = pttRelayChannel();
-    QSettings().setValue(kRelayChannelKey, std::clamp(channel, 1, device::kRelayChannelMax));
+void Radio::setPttRelayCount(int count) {
+    const int before = pttRelayCount();
+    QSettings().setValue(kRelayCountKey, std::clamp(count, 1, device::kRelayChannelMax));
     Q_EMIT pttRelayChanged();
-    if (pttRelayChannel() != before && !pttRelayPort().isEmpty() && remoteAddress_.isEmpty()) {
+    if (pttRelayCount() != before && !pttRelayPort().isEmpty() && remoteAddress_.isEmpty()) {
         reconnectForSettings();
     }
 }
@@ -760,7 +760,7 @@ QString Radio::pttRelayCheck() {
     try {
         device::UsbRelayOptions options;
         options.port = port.toStdString();
-        options.channel = pttRelayChannel();
+        options.count = pttRelayCount();
         device::UsbRelayPtt relay(options);
         relay.set(true);
         std::this_thread::sleep_for(std::chrono::milliseconds(500));

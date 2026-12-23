@@ -296,9 +296,9 @@ std::vector<std::string> Config::problemsPttOutput() const {
     if (mio < 0 || mio >= 54) {
         out.push_back("ptt_mio_pin " + std::to_string(mio) + " gibt es nicht, nur MIO0 bis MIO53");
     }
-    const std::int64_t channel = integer("ptt_relay_channel");
-    if (channel < 1 || channel > 8) {
-        out.push_back("ptt_relay_channel " + std::to_string(channel) + " gibt es nicht, nur 1 bis 8");
+    const std::int64_t relays = integer("ptt_relay_count");
+    if (relays < 1 || relays > 8) {
+        out.push_back("ptt_relay_count " + std::to_string(relays) + " gibt es nicht, nur 1 bis 8");
     }
     const std::int64_t hidChannel = integer("ptt_hidrelay_channel");
     if (hidChannel < 1 || hidChannel > 8) {

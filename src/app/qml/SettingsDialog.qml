@@ -1902,7 +1902,8 @@ ApplicationWindow {
                     spacing: 8
                     Label { text: qsTr("USB-Relais (CH340)"); color: Theme.text; font.bold: true }
                     HintRow {
-                        hint: qsTr("Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig).")
+                        objectName: "pttRelayRow"
+                        hint: qsTr("Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Hat das Modul mehrere Relais, schalten alle gemeinsam. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig).")
                         warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
                         CheckBox {
                             objectName: "pttRelayEnabled"
@@ -1941,13 +1942,15 @@ ApplicationWindow {
                                 text: qsTr("Suchen")
                                 onClicked: pttPage.refresh()
                             }
-                            Label { text: qsTr("Kanal"); color: Theme.dim }
-                            SpinBox {
-                                objectName: "pttRelayChannel"
-                                from: 1
-                                to: 8
-                                value: dialog.radio.pttRelayChannel
-                                onValueModified: dialog.radio.pttRelayChannel = value
+                            // All relays of the module switch together (requested by the
+                            // author, 23 Dec 2026).
+                            Label { text: qsTr("Anzahl Relais"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "pttRelayCount"
+                                Layout.preferredWidth: 90
+                                model: [1, 2, 4, 8]
+                                currentIndex: model.indexOf(dialog.radio.pttRelayCount)
+                                onActivated: index => dialog.radio.pttRelayCount = model[index]
                             }
                             Item { width: 1; height: 1 }
                         }
@@ -1990,6 +1993,7 @@ ApplicationWindow {
                         topPadding: 8
                     }
                     HintRow {
+                        objectName: "pttHidRelayRow"
                         hint: qsTr("Relais mit ATtiny45 (USB-HID, „USBRelay1“ bis „USBRelay8“), erkannt an der Seriennummer. Wie beim CH340: 30 ms Vorlauf, schaltet nie unter HF. Meldet seinen Zustand: zieht es nicht an, sendet StyXmtr nicht. Nur ein USB-Relais zugleich. Linux: udev-Regel aus install.sh. Nicht im Netz (RemoteRig).")
                         warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
                         CheckBox {

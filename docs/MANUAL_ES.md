@@ -2384,17 +2384,18 @@ fuera de él pasa a USB. Además, el cambio a RADE o RADE V2 ya no salta a la
 frecuencia de llamada 10489,640 MHz; la frecuencia se mantiene.
 
 **Control de PTT** está pensado para un relé USB con chip CH340, como el
-LCUS-1. Su contacto manipula un amplificador o un secuenciador. Marque *PTT
+LCUS-1, el LCUS-2 o el LCUS-4. Su contacto manipula un amplificador o un secuenciador. Marque *PTT
 mediante relé USB*. En *Puerto* suele bastar *Automático*: StyXmtr toma entonces
 el único CH340 conectado. Si hay varios, por ejemplo un manipulador CW con el
 mismo chip, elija el correcto en la lista o escríbalo (Windows `COM7`, Linux
-`/dev/ttyUSB0`). El *Canal* solo cuenta en placas con varios relés. *Probar
-relé* cierra el relé medio segundo sin transmitir. Para ello el Pluto debe
-estar desconectado.
+`/dev/ttyUSB0`). En *N.º de relés* indique cuántos relés tiene el
+módulo: 1, 2, 4 u 8. Al transmitir conmutan todos a la vez. *Probar relé* los
+cierra medio segundo sin transmitir.
 
 ![Ajustes, página Control de PTT.](images/es/settings_ptt.png)
 
-Al transmitir, primero se cierra el relé y 30 ms después llega la potencia. Al
+Al transmitir, primero se cierra el relé y 30 ms después llega la potencia. Con
+varios relés, los 30 ms cuentan desde el último. Al
 soltar, primero el Pluto queda en silencio y luego se abre el relé. Así el
 contacto nunca conmuta con RF. El firmware PlutoDVB2 sigue manipulando su
 propia salida PTT según la potencia. En red (RemoteRig) este ajuste no se

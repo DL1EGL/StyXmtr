@@ -2380,17 +2380,18 @@ a banda stretta da 10489,500 a 10490,000 MHz. Solo fuori diventa USB. Inoltre il
 frequenza di chiamata 10489,640 MHz; la frequenza resta.
 
 **Controllo PTT** è pensato per un relè USB con chip CH340, per esempio
-l'LCUS-1. Il suo contatto commuta un amplificatore o un sequencer. Spunti *PTT
+l'LCUS-1, l'LCUS-2 o l'LCUS-4. Il suo contatto commuta un amplificatore o un sequencer. Spunti *PTT
 tramite relè USB*. In *Porta* di solito basta *Automatica*: StyXmtr prende
 allora l'unico CH340 collegato. Se ce ne sono più d'uno, per esempio un keyer
 CW con lo stesso chip, scelga quello giusto dall'elenco o lo digiti (Windows
-`COM7`, Linux `/dev/ttyUSB0`). Il *Canale* conta solo sulle schede con più
-relè. *Prova relè* chiude il relè per mezzo secondo senza trasmettere. Per
-farlo il Pluto deve essere scollegato.
+`COM7`, Linux `/dev/ttyUSB0`). In *N. di relè* imposti quanti relè ha il
+modulo: 1, 2, 4 o 8. In trasmissione commutano tutti insieme. *Prova relè* li
+chiude per mezzo secondo senza trasmettere.
 
 ![Impostazioni, pagina Controllo PTT.](images/it/settings_ptt.png)
 
-In trasmissione il relè si chiude per primo e la potenza arriva 30 ms dopo. Al
+In trasmissione il relè si chiude per primo e la potenza arriva 30 ms dopo. Con
+più relè i 30 ms contano dall'ultimo. Al
 rilascio il Pluto diventa prima muto, poi il relè si apre. Così il contatto non
 commuta mai sotto RF. Il firmware PlutoDVB2 continua a commutare la propria
 uscita PTT in base alla potenza. In rete (RemoteRig) questa impostazione non

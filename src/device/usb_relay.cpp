@@ -92,16 +92,16 @@ std::string UsbRelayPtt::resolvePort(const std::string& wanted) {
 }
 
 UsbRelayPtt::UsbRelayPtt(UsbRelayOptions options) : options_(std::move(options)) {
-    relayFrame(options_.channel, false); // checks the channel
+    relayFrame(options_.count, false); // checks the number of relays
     if (options_.sink) {
         resolved_ = "Test";
-        write(relayFrame(options_.channel, false));
+        writeAll(false);
         return;
     }
     // Try right away and bring it to idle; if the module is missing, report only when keying.
     try {
         ensureOpen();
-        write(relayFrame(options_.channel, false));
+        writeAll(false);
     } catch (const std::exception& error) {
         port_.reset();
         log::warning(log::kRig, std::string("PTT über USB-Relais: ") + error.what() + " - neuer Versuch beim Tasten");
@@ -169,7 +169,7 @@ void UsbRelayPtt::ensureOpen() {
     fcntl(port->fd, F_SETFL, fcntl(port->fd, F_GETFL) & ~O_NONBLOCK);
 #endif
     port_ = std::move(port);
-    log::info(log::kRig, "PTT über USB-Relais an " + resolved_ + ", Kanal " + std::to_string(options_.channel));
+    log::info(log::kRig, "PTT über USB-Relais an " + resolved_ + ", Relais: " + std::to_string(options_.count));
 }
 
 void UsbRelayPtt::write(const std::vector<std::uint8_t>& bytes) {
@@ -198,12 +198,33 @@ void UsbRelayPtt::write(const std::vector<std::uint8_t>& bytes) {
 #endif
 }
 
+void UsbRelayPtt::writeAll(bool on) {
+    for (int channel = 1; channel <= options_.count; ++channel) {
+        if (channel > 1 && options_.gapS > 0.0) {
+            std::this_thread::sleep_for(std::chrono::duration<double>(options_.gapS));
+        }
+        write(relayFrame(channel, on));
+    }
+}
+
 void UsbRelayPtt::set(bool keyed) {
     if (closed_) {
         throw DeviceError("schon geschlossen");
     }
     ensureOpen();
-    write(relayFrame(options_.channel, keyed));
+    try {
+        writeAll(keyed);
+    } catch (...) {
+        if (keyed) { // some may have pulled in already: none stays so
+            try {
+                ensureOpen();
+                writeAll(false);
+            } catch (const std::exception& error) {
+                log::error(log::kRig, std::string("USB-Relais nach einem Fehler nicht gelöst: ") + error.what());
+            }
+        }
+        throw;
+    }
     if (keyed && options_.settleS > 0.0) {
         std::this_thread::sleep_for(std::chrono::duration<double>(options_.settleS));
     }
@@ -211,7 +232,7 @@ void UsbRelayPtt::set(bool keyed) {
 
 std::string UsbRelayPtt::describe() const {
     const std::string where = resolved_.empty() ? options_.port : resolved_;
-    return "USB-Relais " + where + " Kanal " + std::to_string(options_.channel);
+    return "USB-Relais " + where + (options_.count > 1 ? " (" + std::to_string(options_.count) + " Relais)" : "");
 }
 
 void UsbRelayPtt::close() {
@@ -221,7 +242,7 @@ void UsbRelayPtt::close() {
     closed_ = true;
     try {
         if (port_ || options_.sink) {
-            write(relayFrame(options_.channel, false));
+            writeAll(false);
         }
     } catch (const std::exception& error) {
         log::error(log::kRig, std::string("USB-Relais beim Schliessen nicht gelöst: ") + error.what());

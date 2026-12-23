@@ -2387,17 +2387,19 @@ beim Wechsel auf RADE oder RADE V2 dann nicht mehr auf die Anruffrequenz
 10489,640 MHz, die Frequenz bleibt stehen.
 
 **PTT-Steuerung** ist für ein USB-Relais mit CH340-Chip gedacht, etwa das
-LCUS-1. Sein Kontakt tastet eine Endstufe oder einen Sequenzer. Setzen Sie den
+LCUS-1, LCUS-2 oder LCUS-4. Der Kontakt tastet eine Endstufe oder einen Sequenzer. Setzen Sie den
 Haken bei *PTT über USB-Relais*. Unter *Schnittstelle* bleibt meist
 *Automatisch* stehen, dann nimmt StyXmtr den einen gesteckten CH340. Stecken
 mehrere, etwa ein CW-Keyer mit demselben Chip, wählen Sie den richtigen aus der
-Liste oder tippen ihn ein (Windows `COM7`, Linux `/dev/ttyUSB0`). Der *Kanal*
-zählt nur bei Platinen mit mehreren Relais. *Relais prüfen* lässt das Relais
-eine halbe Sekunde anziehen, ohne zu senden. Dafür muss der Pluto getrennt sein.
+Liste oder tippen ihn ein (Windows `COM7`, Linux `/dev/ttyUSB0`). Unter
+*Anzahl Relais* stellen Sie ein, wie viele Relais das Modul hat: 1, 2, 4 oder 8.
+Beim Senden schalten alle gemeinsam. *Relais prüfen* lässt sie eine halbe Sekunde
+anziehen, ohne zu senden.
 
 ![Einstellungen, Seite PTT-Steuerung.](images/de/settings_ptt.png)
 
-Beim Senden zieht das Relais zuerst an, 30 ms später kommt die Leistung. Beim
+Beim Senden zieht zuerst das Relais an, 30 ms später kommt die Leistung. Bei
+mehreren Relais zählen die 30 ms ab dem letzten. Beim
 Loslassen wird erst der Pluto stumm, dann fällt das Relais ab. So schaltet der
 Kontakt nie unter HF. Die PlutoDVB2-Firmware tastet ihren eigenen PTT-Ausgang
 weiter nach der Leistung. Im Netz (RemoteRig) gilt die Einstellung nicht.

@@ -5878,6 +5878,19 @@ void TstApp::mainWindowSettingsTrxControl() {
             Q_EMIT radio.pttRelayChanged();
             QTRY_VERIFY(enabled->property("checked").toBool());
             QVERIFY(!radio.pttRelayCheck().isEmpty()); // COM250 does not exist
+            // All relays of a module switch together: how many it has.
+            QQuickItem* count = findItem(window->contentItem(), QStringLiteral("pttRelayCount"));
+            QVERIFY(count != nullptr);
+            QCOMPARE(count->property("currentText").toString(), QStringLiteral("1"));
+            // The explanations of both relays stay in line.
+            QQuickItem* hint = findItem(window->contentItem(), QStringLiteral("pttRelayRowHint"));
+            QQuickItem* hidHint = findItem(window->contentItem(), QStringLiteral("pttHidRelayRowHint"));
+            QVERIFY(hint && hidHint);
+            QTRY_COMPARE(hint->mapToScene(QPointF(0, 0)).x(), hidHint->mapToScene(QPointF(0, 0)).x());
+            QSettings().setValue(QStringLiteral("ptt/relay_count"), 4);
+            Q_EMIT radio.pttRelayChanged();
+            QTRY_COMPARE(count->property("currentText").toString(), QStringLiteral("4"));
+            QSettings().remove(QStringLiteral("ptt/relay_count"));
             QSettings().remove(QStringLiteral("ptt/relay_port"));
             Q_EMIT radio.pttRelayChanged();
             QTRY_VERIFY(!enabled->property("checked").toBool());

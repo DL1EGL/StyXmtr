@@ -2321,17 +2321,18 @@ then no longer jumps to the calling frequency 10489.640 MHz; the frequency
 stays where it is.
 
 **PTT control** is meant for a USB relay with a CH340 chip, such as the
-LCUS-1. Its contact keys an amplifier or a sequencer. Tick *PTT via USB relay*.
+LCUS-1, LCUS-2 or LCUS-4. Its contact keys an amplifier or a sequencer. Tick *PTT via USB relay*.
 *Port* can usually stay on *Automatic*; StyXmtr then takes the one CH340 that
 is plugged in. If there are several, say a CW keyer with the same chip, pick the
 right one from the list or type it in (Windows `COM7`, Linux `/dev/ttyUSB0`).
-*Channel* only matters on boards with several relays. *Test relay* closes the
-relay for half a second without transmitting. The Pluto must be disconnected
-for that.
+Under *Relay count* set how many relays the module has: 1, 2, 4 or 8.
+When you transmit, all of them switch together. *Test relay* closes them for half
+a second without transmitting.
 
 ![Settings, PTT control page.](images/en/settings_ptt.png)
 
-When you transmit, the relay closes first and the power follows 30 ms later.
+When you transmit, the relay closes first and the power follows 30 ms later. With
+several relays the 30 ms count from the last one.
 When you let go, the Pluto goes silent first, then the relay opens. So the
 contact never switches under RF. The PlutoDVB2 firmware keeps keying its own
 PTT output by power. Over the network (RemoteRig) this setting does not apply.

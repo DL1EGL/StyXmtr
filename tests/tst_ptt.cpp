@@ -12,6 +12,7 @@
 #include <functional>
 #include <future>
 #include <thread>
+#include <utility>
 
 #include "core/config.h"
 #include "device/backend.h"
@@ -467,7 +468,6 @@ private Q_SLOTS:
     void relais_ruht_beim_start_tastet_und_loest_beim_schliessen() {
         std::vector<std::vector<std::uint8_t>> sent;
         device::UsbRelayOptions options;
-        options.channel = 1;
         options.settleS = 0.0;
         options.sink = [&](const std::vector<std::uint8_t>& bytes) { sent.push_back(bytes); };
         {
@@ -484,6 +484,61 @@ private Q_SLOTS:
             QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
         }
         QCOMPARE(sent.size(), std::size_t(5)); // the destructor sends nothing twice
+    }
+
+    void relais_schalten_alle_gemeinsam() {
+        // Modules with 2, 4 and 8 relays (23 Dec 2026): every one gets its command.
+        using Frames = std::vector<std::vector<std::uint8_t>>;
+        const auto all = [](int count, bool on) {
+            Frames out;
+            for (int channel = 1; channel <= count; ++channel) {
+                out.push_back(device::relayFrame(channel, on));
+            }
+            return out;
+        };
+        for (const int count : {2, 4, 8}) {
+            Frames sent;
+            device::UsbRelayOptions options;
+            options.count = count;
+            options.settleS = 0.0;
+            options.gapS = 0.0;
+            options.sink = [&](const std::vector<std::uint8_t>& bytes) { sent.push_back(bytes); };
+            const auto taken = [&] { return std::exchange(sent, {}); };
+            device::UsbRelayPtt ptt(options);
+            QCOMPARE(taken(), all(count, false)); // at rest first
+            ptt.set(true);
+            QCOMPARE(taken(), all(count, true));
+            ptt.set(false);
+            QCOMPARE(taken(), all(count, false));
+            ptt.set(true);
+            taken();
+            ptt.close();
+            QCOMPARE(taken(), all(count, false));
+        }
+        // The third of four fails: keying fails and none stays pulled in.
+        Frames sent;
+        bool broken = false;
+        device::UsbRelayOptions options;
+        options.count = 4;
+        options.settleS = 0.0;
+        options.gapS = 0.0;
+        options.sink = [&](const std::vector<std::uint8_t>& bytes) {
+            if (broken && bytes == device::relayFrame(3, true)) {
+                throw device::DeviceError("Test");
+            }
+            sent.push_back(bytes);
+        };
+        device::UsbRelayPtt ptt(options);
+        broken = true;
+        sent.clear();
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
+        Frames expected = all(2, true);
+        for (const auto& frame : all(4, false)) {
+            expected.push_back(frame);
+        }
+        QCOMPARE(sent, expected);
+        options.count = 9;
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, device::UsbRelayPtt{options});
     }
 
     void relais_wartet_nach_dem_tasten() {
@@ -777,14 +832,14 @@ private Q_SLOTS:
     void relais_konfiguration() {
         const core::Config defaults;
         QCOMPARE(defaults.text("ptt_relay_port"), std::string("auto"));
-        QCOMPARE(defaults.integer("ptt_relay_channel"), std::int64_t(1));
+        QCOMPARE(defaults.integer("ptt_relay_count"), std::int64_t(1));
         Value data = Value::map();
         data.set("ptt_output", Value::string("usbrelay"));
-        data.set("ptt_relay_channel", Value::integer(9));
+        data.set("ptt_relay_count", Value::integer(9));
         const auto problems = core::Config::fromDict(data).problemsPttOutput();
         QCOMPARE(problems.size(), std::size_t(1));
-        QCOMPARE(problems.front(), std::string("ptt_relay_channel 9 gibt es nicht, nur 1 bis 8"));
-        data.set("ptt_relay_channel", Value::integer(1));
+        QCOMPARE(problems.front(), std::string("ptt_relay_count 9 gibt es nicht, nur 1 bis 8"));
+        data.set("ptt_relay_count", Value::integer(1));
         QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());
     }
 

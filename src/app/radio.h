@@ -96,7 +96,7 @@ class Radio : public QObject {
     // as "COM7". Applies on the next open and only when computing here (on the
     // network the service does the keying).
     Q_PROPERTY(QString pttRelayPort READ pttRelayPort WRITE setPttRelayPort NOTIFY pttRelayChanged)
-    Q_PROPERTY(int pttRelayChannel READ pttRelayChannel WRITE setPttRelayChannel NOTIFY pttRelayChanged)
+    Q_PROPERTY(int pttRelayCount READ pttRelayCount WRITE setPttRelayCount NOTIFY pttRelayChanged)
     // The same for a USB relay with an ATtiny45 (HID, 21 Dec 2026): pttHidRelayBoard
     // empty = off, "auto" or the board's serial. Only one of the two relays: choosing
     // one switches the other off.
@@ -326,8 +326,8 @@ public:
     static QVariantList sampleRateChoices();
     QString pttRelayPort() const;
     void setPttRelayPort(const QString& port);
-    int pttRelayChannel() const;
-    void setPttRelayChannel(int channel);
+    int pttRelayCount() const;
+    void setPttRelayCount(int count);
     // Plugged-in CH340 ports.
     Q_INVOKABLE QStringList pttRelayPorts() const;
     // Pull in the relay for half a second (without RF). Empty = fine, otherwise the error.

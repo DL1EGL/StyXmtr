@@ -207,7 +207,7 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
     if (output == "usbrelay") {
         UsbRelayOptions options;
         options.port = config.text("ptt_relay_port");
-        options.channel = static_cast<int>(config.integer("ptt_relay_channel"));
+        options.count = static_cast<int>(config.integer("ptt_relay_count"));
         return std::make_unique<UsbRelayPtt>(options);
     }
     if (output == "hidrelay") {

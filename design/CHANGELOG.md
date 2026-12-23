@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: USB-Relais (CH340), „Anzahl Relais“ statt „Kanal“
+
+- **Was**: In Einstellungen > PTT-Steuerung steht beim CH340-Relais statt des Zahlenfelds „Kanal“ die Auswahl „Anzahl Relais“ mit 1, 2, 4 und 8 (ComboBox, 90 breit). Beim Senden schalten alle Relais des Moduls gemeinsam. Beim TINY45 bleibt „Kanal“.
+- **Warum**: Wunsch des Nutzers, Module mit 2 und 4 Relais sollen alle zugleich schalten.
+
 ## 23.12.2026: Downlink und Uplink mit gruppierten Nachkommastellen
 
 - **Was**: In der Zeile unter dem Bandscope stehen auch die Nachkommastellen in Dreiergruppen mit geschütztem Leerzeichen, „Downlink 10 489,800 000 MHz, Uplink 2 400,300 000 MHz“, ebenso die Pluto-Frequenz bei einem TX-Konverter (`Theme.freq` mit drittem Argument). Die Fußzeile bleibt ohne Gruppen.

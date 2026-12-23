@@ -2465,17 +2465,18 @@ qu'en dehors que le mode devient USB. De plus, le passage en RADE ou RADE V2 ne
 saute plus sur la fréquence d'appel 10489,640 MHz ; la fréquence reste.
 
 **Commande PTT** est prévu pour un relais USB à puce CH340, par exemple le
-LCUS-1. Son contact commute un amplificateur ou un séquenceur. Cochez *PTT par
+LCUS-1, le LCUS-2 ou le LCUS-4. Son contact commute un amplificateur ou un séquenceur. Cochez *PTT par
 relais USB*. Sous *Port*, *Automatique* suffit en général : StyXmtr prend alors
 le seul CH340 branché. S'il y en a plusieurs, par exemple un manipulateur CW
 avec la même puce, choisissez le bon dans la liste ou saisissez-le (Windows
-`COM7`, Linux `/dev/ttyUSB0`). Le *Canal* ne compte que sur les cartes à
-plusieurs relais. *Tester le relais* le fait coller une demi-seconde sans
-émettre. Le Pluto doit être déconnecté pour cela.
+`COM7`, Linux `/dev/ttyUSB0`). Sous *Nb de relais*, indiquez combien de
+relais possède le module : 1, 2, 4 ou 8. En émission, tous commutent ensemble.
+*Tester le relais* les fait coller une demi-seconde sans émettre.
 
 ![Paramètres, page Commande PTT.](images/fr/settings_ptt.png)
 
-En émission, le relais colle d'abord, la puissance suit 30 ms plus tard. Au
+En émission, le relais colle d'abord, la puissance suit 30 ms plus tard. Avec
+plusieurs relais, les 30 ms comptent à partir du dernier. Au
 relâchement, le Pluto devient d'abord muet, puis le relais retombe. Le contact
 ne commute donc jamais sous HF. Le firmware PlutoDVB2 continue de commuter sa
 propre sortie PTT selon la puissance. En réseau (RemoteRig), ce réglage ne

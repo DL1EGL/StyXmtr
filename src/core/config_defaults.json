@@ -74,7 +74,7 @@
  "ptt_mio_pin": 0,
  "ptt_mio_active_high": true,
  "ptt_relay_port": "auto",
- "ptt_relay_channel": 1,
+ "ptt_relay_count": 1,
  "ptt_hidrelay_board": "auto",
  "ptt_hidrelay_channel": 1,
  "ptt_ssh_user": "root",
