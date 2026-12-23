@@ -15,7 +15,8 @@ namespace {
 constexpr double kCoarseBeaconRangeHz = 20.0;
 const std::vector<std::string> kKnownModes = {"USB",    "LSB", "CW", "CW-R", "USB-D", "LSB-D", "CW-D",
                                               "CW-R-D", "AM",  "FM", "RADE", "RADE2", "WFM"};
-// How long RADE holds back when there is no per-second measurement with its own hold-back.
+// How long RADE holds back when there is no per-second measurement with its own hold-back,
+// and always in USB-D and LSB-D.
 constexpr double kPllVoiceDelayS = 0.15;
 // CW-D and CW-R-D: CW offset like CW and CW-R, but the audio goes unprocessed to a
 // program (decoder, MorseKeyer), like USB-D.
@@ -348,16 +349,25 @@ void RxChain::measure(const CVec& iq, std::optional<std::int64_t> index) {
 // only in RADE, and only with a position index (_fine_apply).
 // In RADE the hold-back does not depend on the source (PLL_VOICE_DELAY_S): if the
 // loop drops out, only the origin of the values changes and the corrector keeps its
-// reserve; the other modes do not wait.
+// reserve. USB-D and LSB-D wait too: without it the correction lags about 0.1 s behind
+// the wobble of the LNB, and HamDRM lost a third of its segments at an S/N of 7 dB
+// (measured over QO-100, 23 December 2026). The other modes do not wait.
 CVec RxChain::fineApply(const CVec& z, std::size_t sizeIn, std::optional<std::int64_t> index) {
     if (!index) {
         return z;
     }
     const bool voice = mode_ == "RADE" || mode_ == "RADE2";
-    const double delay = voice ? (fineDelayS_ && *fineDelayS_ > 0.0 ? *fineDelayS_ : kPllVoiceDelayS) : 0.0;
+    const bool data = mode_ == "USB-D" || mode_ == "LSB-D";
+    const double delay = voice  ? (fineDelayS_ && *fineDelayS_ > 0.0 ? *fineDelayS_ : kPllVoiceDelayS)
+                         : data ? kPllVoiceDelayS
+                                : 0.0;
     auto track = pllSource_ ? pllSource_() : nullptr;
     if (!track && voice && fineSource_ && fineDelayS_ && *fineDelayS_ > 0.0) {
         track = fineSource_();
+    }
+    if (!track && data && fine_ && fineKey_ == delay) {
+        // The loop has dropped out: keep the hold-back, otherwise the audio would jump.
+        return (*fine_)(z, *index, std::int64_t(sizeIn), beaconOffsetHz_, {});
     }
     if (!track) {
         fine_.reset();

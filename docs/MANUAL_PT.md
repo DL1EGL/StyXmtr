@@ -1628,6 +1628,12 @@ esbatidos e bloqueados, tal como o Voice-Keyer. Os seus ajustes mantêm-se e
 voltam a valer assim que escolher, por exemplo, USB. PWR, ALC e o temporizador
 de PTT continuam a atuar.
 
+No QO-100 o áudio recebido chega em USB-D e LSB-D 0,15 s mais tarde do que em USB
+e LSB. O StyXmtr espera esse tempo até ter a correção da baliza para esse preciso
+momento. Assim desaparece quase todo o tremor do LNB, e o HamDRM recebe-se com
+menos S/N. No WSJT-X o valor *DT* sobe cerca de 0,15 s, o que não afeta a
+descodificação.
+
 Ao mudar para USB-D ou LSB-D, o StyXmtr desliga RIT, XIT e o squelch (SQL).
 Depois pode voltar a ligar RIT e XIT, se precisar.
 

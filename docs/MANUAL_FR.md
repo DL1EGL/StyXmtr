@@ -1709,6 +1709,12 @@ verrouillés dans les modes de données, tout comme le Voice-Keyer. Leurs valeur
 sont conservées et s'appliquent de nouveau dès que vous choisissez par exemple
 USB. PWR, l'ALC et la minuterie PTT agissent toujours.
 
+Sur QO-100, le son reçu arrive en USB-D et LSB-D 0,15 s plus tard qu'en USB et
+LSB. StyXmtr attend ce temps jusqu'à disposer de la correction de balise pour ce
+moment précis. Le tremblement du LNB disparaît ainsi presque entièrement, et
+HamDRM passe avec moins de S/N. Dans WSJT-X, la valeur *DT* augmente d'environ
+0,15 s, ce qui ne gêne pas le décodage.
+
 Quand vous passez en USB-D ou LSB-D, StyXmtr coupe RIT, XIT et le squelch
 (SQL). Vous pouvez ensuite rallumer RIT et XIT si vous en avez besoin.
 

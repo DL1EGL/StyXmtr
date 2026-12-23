@@ -6,8 +6,8 @@
 // for exactly this moment is available, and then rotates it by the difference
 // between the measurement (linear between track points) and the correction the
 // NCO had already applied when computing this chunk.
-// With a locked PLL this runs in every mode (hold-back 0); without one, only in
-// RADE with the raw measurements.
+// With a locked PLL this runs in every mode (hold-back 0, in USB-D, LSB-D and RADE
+// 0.15 s); without one, only in RADE with the raw measurements.
 #pragma once
 
 #include <cstdint>

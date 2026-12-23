@@ -1619,6 +1619,12 @@ locked in the data modes, and so is the voice keyer. Their settings are kept
 and apply again as soon as you choose USB, for example. PWR, ALC and the PTT
 timer still work.
 
+On QO-100 the receive audio in USB-D and LSB-D arrives 0.15 s later than in USB
+and LSB. StyXmtr waits that long until the beacon correction for that very
+moment is available. This removes almost all of the LNB's jitter, and HamDRM
+gets through with less S/N. In WSJT-X the *DT* value rises by about 0.15 s,
+which does not affect decoding.
+
 When you switch to USB-D or LSB-D, StyXmtr turns off RIT, XIT and the squelch
 (SQL). You can turn RIT and XIT back on afterwards if you need them.
 

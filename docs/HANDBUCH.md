@@ -1665,6 +1665,12 @@ Datenbetriebsarten blass gezeichnet und gesperrt, ebenso der Voice-Keyer. Ihre
 Einstellungen bleiben erhalten und gelten wieder, sobald Sie zum Beispiel USB
 wählen. Weiter wirken PWR, ALC und der PTT-Timer.
 
+Auf QO-100 kommt der Empfangston in USB-D und LSB-D 0,15 s später als in USB
+und LSB. So lange wartet StyXmtr, bis die Bakenkorrektur für genau diesen Moment
+vorliegt. Das Zittern des LNB verschwindet damit fast ganz, und HamDRM kommt
+schon mit weniger S/N an. In WSJT-X steigt der Wert *DT* um rund 0,15 s, das
+stört die Decodierung nicht.
+
 Beim Wechsel in USB-D oder LSB-D schaltet StyXmtr RIT, XIT und die
 Rauschsperre (SQL) aus. RIT und XIT können Sie danach wieder einschalten, wenn
 Sie sie brauchen.

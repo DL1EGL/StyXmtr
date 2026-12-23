@@ -2991,6 +2991,93 @@ private Q_SLOTS:
         }
     }
 
+    // USB-D and LSB-D hold the audio back until the beacon correction for the very moment
+    // is there; USB does not wait and keeps part of the wobble. If the loop drops out, the
+    // hold-back stays and the audio goes on without a gap.
+    void datenartenWartenAufDieBakenkorrektur() {
+        const double rate = 768'000.0;
+        const std::size_t block = 65'536; // as the device delivers it, 85 ms
+        Value dict = Value::map();
+        dict.set("lnb_lo_hz", Value::number(qo100::kLnbLoNominal));
+        const double dial = 10'489'630'000.0;
+        const double lo = qo100::downlinkToIf(dial, qo100::kLnbLoNominal, 0.0) - 50'000.0;
+        const auto wobble = [](double t) { return 2.0 * std::sin(2.0 * std::numbers::pi * 3.0 * t); };
+        struct Heard {
+            double spreadHz = 0.0; // of the frequency in steps of 50 ms
+            double dip = 0.0;      // lowest level against the mean, after the loop dropped out
+        };
+        const auto hear = [&](const char* mode, double toneHz) {
+            dsp::RxChain chain(rate, lo, core::Config::fromDict(dict), mode);
+            chain.tune(dial);
+            using Track = std::vector<std::pair<double, double>>;
+            std::shared_ptr<const Track> track = std::make_shared<Track>(Track{{0.0, 0.0}});
+            chain.setPllSource([&track] { return track; });
+            Track points{{0.0, 0.0}};
+            double phase = 0.0;
+            std::vector<float> audio;
+            const int blocks = 60;
+            const int dropped = 48;
+            std::size_t droppedAt = 0;
+            for (int b = 0; b < blocks; ++b) {
+                dsp::CVec iq(block);
+                const double first = double(b) * double(block);
+                for (std::size_t i = 0; i < block; ++i) {
+                    const double e = b < dropped ? wobble((first + double(i)) / rate) : 0.0;
+                    const double f = qo100::downlinkToIf(dial + toneHz, qo100::kLnbLoNominal, e) - lo;
+                    phase = std::fmod(phase + 2.0 * std::numbers::pi * f / rate, 2.0 * std::numbers::pi);
+                    iq[i] = dsp::cf(std::polar(0.01, phase));
+                }
+                if (b == dropped) {
+                    track.reset();
+                    droppedAt = audio.size();
+                }
+                const auto out = chain(iq, std::int64_t(first));
+                audio.insert(audio.end(), out.begin(), out.end());
+                // What the loop has measured is known only after the block.
+                for (std::size_t i = 256; i <= block; i += 256) {
+                    points.emplace_back(first + double(i), wobble((first + double(i)) / rate));
+                }
+                if (b < dropped) {
+                    track = std::make_shared<Track>(points);
+                }
+            }
+            // Frequency against 1000 Hz from the phase, 50 ms apart.
+            const std::size_t step = 2'400;
+            const auto at = [&](std::size_t start) {
+                std::complex<double> sum = 0.0;
+                for (std::size_t i = 0; i < step; ++i) {
+                    sum += double(audio[start + i]) *
+                           std::polar(1.0, -2.0 * std::numbers::pi * 1'000.0 * double(start + i) / 48'000.0);
+                }
+                return sum / double(step);
+            };
+            Heard heard;
+            double square = 0.0;
+            int n = 0;
+            for (std::size_t start = 96'000; start + 2 * step < droppedAt; start += step) {
+                const double hz = std::arg(at(start + step) * std::conj(at(start))) / (2.0 * std::numbers::pi * 0.05);
+                square += hz * hz;
+                ++n;
+            }
+            heard.spreadHz = std::sqrt(square / double(n));
+            const double mean = std::abs(at(droppedAt - 2 * step));
+            heard.dip = 1.0;
+            for (std::size_t start = droppedAt - step; start + step <= audio.size(); start += 480) {
+                heard.dip = std::min(heard.dip, std::abs(at(start)) / mean);
+            }
+            return heard;
+        };
+        const Heard usb = hear("USB", 1'000.0);
+        const Heard usbD = hear("USB-D", 1'000.0);
+        const Heard lsbD = hear("LSB-D", -1'000.0);
+        qInfo("Rest des Wackelns: USB %.3f Hz, USB-D %.3f Hz, LSB-D %.3f Hz; tiefster Pegel %.2f / %.2f", usb.spreadHz,
+              usbD.spreadHz, lsbD.spreadHz, usbD.dip, lsbD.dip);
+        QVERIFY(usb.spreadHz > 0.1);
+        QVERIFY(usbD.spreadHz < 0.05);
+        QVERIFY(lsbD.spreadHz < 0.05);
+        QVERIFY(usbD.dip > 0.8 && lsbD.dip > 0.8);
+    }
+
     // The loop's cross-check: a measurement smeared by an LNB that moves within the
     // block must not restart a loop that follows the beacon; a loop that sits on
     // another line hundreds of hertz away must still restart.
