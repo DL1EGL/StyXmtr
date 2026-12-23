@@ -939,7 +939,7 @@ Le grand affichage montre la fréquence de réception. Devant figure le VFO acti
 d'un chiffre, vous accordez exactement cette position. Un clic sur un chiffre
 fait de sa position le pas d'accord pour la molette sur la cascade, et il est
 alors souligné. L'affichage compte en kHz et écrit l'unité après les chiffres. Les trois chiffres après la virgule sont les hertz, et une espace sépare les groupes de trois devant : `10 489 750,000 kHz`. En dessous figure en MHz la fréquence sur laquelle vous émettez, et
-sur QO-100 aussi la liaison montante. Si un convertisseur TX est saisi, la fréquence sur laquelle le Pluto lui-même émet figure derrière. Le pied de fenêtre montre lui aussi la fréquence en MHz, avec six décimales.
+sur QO-100 aussi la liaison montante. Si un convertisseur TX est saisi, la fréquence sur laquelle le Pluto lui-même émet figure derrière. Sur cette ligne, les décimales sont elles aussi groupées par trois : `10 489,750 000 MHz`. Le pied de fenêtre montre lui aussi la fréquence en MHz, avec six décimales.
 
 Un clic dans la moitié supérieure d'un chiffre monte la fréquence de cette
 position, un clic dans la moitié inférieure la descend. La position devient

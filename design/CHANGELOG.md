@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Downlink und Uplink mit gruppierten Nachkommastellen
+
+- **Was**: In der Zeile unter dem Bandscope stehen auch die Nachkommastellen in Dreiergruppen mit geschütztem Leerzeichen, „Downlink 10 489,800 000 MHz, Uplink 2 400,300 000 MHz“, ebenso die Pluto-Frequenz bei einem TX-Konverter (`Theme.freq` mit drittem Argument). Die Fußzeile bleibt ohne Gruppen.
+- **Warum**: Wunsch des Nutzers, besser ablesbar.
+
 ## 23.12.2026: HamDRM, „Eigene Sendung mitlesen“ unter Send
 
 - **Was**: Der Haken „Eigene Sendung mitlesen“ steht in „Zum Senden“ direkt unter `Send` statt unter der Liste „Empfangen“ (4.8).

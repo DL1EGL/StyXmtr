@@ -913,7 +913,7 @@ La grande indicazione mostra la frequenza di ricezione. Davanti compare quale VF
 mouse sopra una cifra sintonizza esattamente quella posizione. Un clic su una
 cifra fa della sua posizione il passo di sintonia per la rotella sulla
 cascata, e la cifra risulta sottolineata. L'indicazione conta in kHz e scrive l'unità dopo le cifre. Le tre cifre dopo la virgola sono gli hertz, e uno spazio separa i gruppi di tre davanti: `10 489 750,000 kHz`. Sotto si legge in MHz su quale frequenza
-trasmette, e su QO-100 anche l'uplink. Se è inserito un convertitore TX, segue anche la frequenza su cui trasmette il Pluto stesso. Anche il piè di finestra mostra la frequenza in MHz, con sei decimali.
+trasmette, e su QO-100 anche l'uplink. Se è inserito un convertitore TX, segue anche la frequenza su cui trasmette il Pluto stesso. In questa riga anche i decimali sono in gruppi di tre: `10 489,750 000 MHz`. Anche il piè di finestra mostra la frequenza in MHz, con sei decimali.
 
 Un clic nella metà superiore di una cifra alza la frequenza di quella
 posizione, un clic nella metà inferiore la abbassa. La posizione diventa

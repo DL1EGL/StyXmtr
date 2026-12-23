@@ -909,7 +909,7 @@ La indicación grande muestra la frecuencia de recepción. Delante aparece qué 
 ratón sobre una cifra sintoniza exactamente esa posición. Un clic en una cifra
 convierte su posición en el paso de sintonía para la rueda sobre la cascada, y
 queda subrayada. La indicación cuenta en kHz y escribe la unidad detrás. Las tres cifras tras la coma son los hercios, y un espacio separa los grupos de tres delante: `10 489 750,000 kHz`. Debajo se ve en MHz en qué frecuencia transmite, y en QO-100
-también el enlace ascendente. Si hay un conversor TX introducido, detrás figura también la frecuencia en la que transmite el propio Pluto. El pie de la ventana también muestra la frecuencia en MHz, con seis decimales.
+también el enlace ascendente. Si hay un conversor TX introducido, detrás figura también la frecuencia en la que transmite el propio Pluto. En esta línea también los decimales van en grupos de tres: `10 489,750 000 MHz`. El pie de la ventana también muestra la frecuencia en MHz, con seis decimales.
 
 Un clic en la mitad superior de una cifra sube la frecuencia en esa
 posición, un clic en la mitad inferior la baja. La posición pasa a ser

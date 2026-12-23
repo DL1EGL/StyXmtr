@@ -7272,11 +7272,13 @@ void TstApp::mainWindowFollowsLanguage() {
     QCOMPARE(settingsButton->property("text").toString(), QStringLiteral("Settings"));
     QTRY_VERIFY2(germanKhz.match(statusFrequency->property("text").toString()).hasMatch(),
                  qPrintable(statusFrequency->property("text").toString()));
-    // Downlink and uplink below the band scope in MHz, grouped the same way.
+    // Downlink and uplink below the band scope in MHz, grouped the same way, and the
+    // decimals too: 10 489,800 000 (since 23 Dec 2026).
     auto* txLine = findIn<QObject>(window, QStringLiteral("txLine"));
     QVERIFY(txLine != nullptr);
     const QRegularExpression downUp(
-        QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz(, Uplink \\d{1,3}(\u00a0\\d{3})*,\\d{6} MHz)?"));
+        QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz(, Uplink "
+                       "\\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz)?"));
     QTRY_VERIFY2(downUp.match(txLine->property("text").toString()).hasMatch(),
                  qPrintable(txLine->property("text").toString()));
     // With an up-converter also what the Pluto itself transmits on.
@@ -7286,7 +7288,7 @@ void TstApp::mainWindowFollowsLanguage() {
         const auto text = [txLine] { return txLine->property("text").toString(); };
         QVERIFY(!text().contains(QStringLiteral("Pluto")));
         radio.setTxConverterMhz(1968.0);
-        const QRegularExpression withPluto(QStringLiteral(", Uplink 2\u00a0400,(\\d{6}) MHz, Pluto 432,\\1 MHz"));
+        const QRegularExpression withPluto(QStringLiteral(", Uplink 2\u00a0400,(\\d{3}\u00a0\\d{3}) MHz, Pluto 432,\\1 MHz"));
         QTRY_VERIFY2_WITH_TIMEOUT(withPluto.match(text()).hasMatch(), qPrintable(text()), 15000);
         radio.setTxConverterMhz(QString());
         radio.setPowerMaxDbm(powerWas.isValid() ? powerWas : QVariant(std::nan("")));

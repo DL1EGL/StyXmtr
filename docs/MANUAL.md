@@ -893,7 +893,7 @@ The large display shows the receive frequency. In front of it you see which VFO 
 digit you tune exactly that position. A click on a digit makes its position
 the tuning step for the mouse wheel on the waterfall, and it is then
 underlined. The display counts in kHz and writes the unit after the digits. The three places after the decimal point are the hertz, and a space separates the groups of three before it: `10 489 750.000 kHz`. Below it you see in MHz which frequency you transmit on, and on QO-100
-also the uplink. If a TX converter is entered, the frequency the Pluto itself transmits on follows. The footer shows the frequency in MHz as well, with six decimals.
+also the uplink. If a TX converter is entered, the frequency the Pluto itself transmits on follows. In this line the decimals are in groups of three as well: `10 489.750 000 MHz`. The footer shows the frequency in MHz as well, with six decimals.
 
 A click in the upper half of a digit tunes up by that position, a click in
 the lower half tunes down. The position becomes the tuning step as well.

@@ -917,7 +917,7 @@ Die große Anzeige zeigt die Empfangsfrequenz. Davor steht, welcher VFO gerade a
 Ziffer stimmen Sie genau diese Stelle. Ein Klick auf eine Ziffer macht ihre
 Stelle zum Abstimmschritt für das Mausrad am Wasserfall. Sie ist dann
 unterstrichen. Die Anzeige rechnet in kHz und schreibt die Einheit dahinter. Die drei Stellen nach dem Komma sind die Hertz, die Dreiergruppen davor trennt ein Leerzeichen: `10 489 750,000 kHz`. Darunter steht in MHz, auf welcher Frequenz Sie senden, auf QO-100
-zusätzlich der Uplink. Ist ein TX-Konverter eingetragen, steht dahinter auch, auf welcher Frequenz der Pluto selbst sendet. Auch die Fußzeile zeigt die Frequenz in MHz, mit sechs Nachkommastellen.
+zusätzlich der Uplink. Ist ein TX-Konverter eingetragen, steht dahinter auch, auf welcher Frequenz der Pluto selbst sendet. In dieser Zeile stehen auch die Nachkommastellen in Dreiergruppen: `10 489,750 000 MHz`. Auch die Fußzeile zeigt die Frequenz in MHz, mit sechs Nachkommastellen.
 
 Ein Klick in die obere Hälfte einer Ziffer stimmt um diese Stelle nach oben,
 ein Klick in die untere Hälfte nach unten. Die Stelle wird dabei zum

@@ -892,7 +892,7 @@ A indicação grande mostra a frequência de receção. À frente aparece qual V
 algarismo sintoniza exatamente essa posição. Um clique num algarismo faz da
 sua posição o passo de sintonia para a roda do rato na cascata, e ele fica
 sublinhado. A indicação conta em kHz e escreve a unidade a seguir aos algarismos. Os três algarismos depois da vírgula são os hertz, e um espaço separa os grupos de três à frente: `10 489 750,000 kHz`. Por baixo vê em MHz em que frequência emite e, no QO-100, também o
-uplink. Se houver um conversor TX introduzido, segue-se também a frequência em que o próprio Pluto emite. O rodapé da janela também mostra a frequência em MHz, com seis casas decimais.
+uplink. Se houver um conversor TX introduzido, segue-se também a frequência em que o próprio Pluto emite. Nesta linha, também as casas decimais estão em grupos de três: `10 489,750 000 MHz`. O rodapé da janela também mostra a frequência em MHz, com seis casas decimais.
 
 Um clique na metade superior de um algarismo sobe a frequência nessa
 posição, um clique na metade inferior desce-a. A posição passa também a ser

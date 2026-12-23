@@ -585,14 +585,17 @@ QtObject {
     }
     // Frequencies: groups of three before the decimal sign separated by a space
     // (no-break) instead of the language's dot or comma, the decimal sign from the
-    // language: "10 489 750,000" (requested by the author, 21 Dec 2026).
+    // language: "10 489 750,000" (requested by the author, 21 Dec 2026). With `grouped`
+    // the decimals too: "10 489,750 000" (requested by the author, 23 Dec 2026).
     readonly property string groupSpace: "\u00a0"
-    function freq(value, decimals) {
+    function freq(value, decimals, grouped) {
         const fixed = Math.abs(Number(value)).toFixed(decimals)
         const point = fixed.indexOf(".")
         const whole = (point < 0 ? fixed : fixed.slice(0, point)).replace(/\B(?=(\d{3})+(?!\d))/g, groupSpace)
+        const decimalPart = point < 0 ? "" : fixed.slice(point + 1)
         return (Number(value) < 0 ? "\u2212" : "") + whole
-               + (point < 0 ? "" : locale.decimalPoint + fixed.slice(point + 1))
+               + (point < 0 ? "" : locale.decimalPoint
+                  + (grouped ? decimalPart.replace(/(\d{3})(?=\d)/g, "$1" + groupSpace) : decimalPart))
     }
 
     // The colours of LogRunner (frontend/src/app.css, dark and light): surface,

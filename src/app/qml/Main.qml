@@ -2917,12 +2917,12 @@ ApplicationWindow {
                             readonly property bool direct: window.radio.txFrequencyHz < 1e10
                             // With an up-converter also what the Pluto itself transmits on.
                             readonly property real converterMhz: Number(window.radio.txConverterMhz || 0)
-                            // In MHz with all six decimals (requested by the author, 21 Dec 2026).
+                            // In MHz with all six decimals in groups of three (requested by the author).
                             text: window.radio.txFrequencyHz > 0
-                                  ? "Downlink " + Theme.freq(window.radio.txFrequencyHz / 1e6, 6) + " MHz"
-                                    + (direct ? "" : ", Uplink " + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6, 6) + " MHz")
+                                  ? "Downlink " + Theme.freq(window.radio.txFrequencyHz / 1e6, 6, true) + " MHz"
+                                    + (direct ? "" : ", Uplink " + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6, 6, true) + " MHz")
                                     + (direct || converterMhz === 0 ? "" : ", Pluto "
-                                       + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6 - converterMhz, 6) + " MHz")
+                                       + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6 - converterMhz, 6, true) + " MHz")
                                     + (window.radio.transmit.allowed ? "" : "  ·  " + qsTr("Senden gesperrt"))
                                   : " "
                         }

@@ -1106,7 +1106,7 @@ No touch variant: no layout of its own, no finger sizes. The mouse wheel handlin
 
 - QML formats every displayed number with `Theme.num(value, decimals)` (Theme.qml:59-62). Dates, times, sorting and the decimal sign in fields use `Theme.locale`. When the language changes, all displays recompute at once.
 - C++ sets `QLocale::setDefault` when the language changes (translations.cpp:40); drawn texts (frequency scale, peaks, file sizes) use `QLocale()`.
-- Frequencies in the large frequency display (K12), the downlink/uplink line below the band scope („Downlink 10 489,800000 MHz, Uplink 2 400,300000 MHz“, MHz with six decimals) and the status bar group with a no-break space instead of the language's thousands separator; the decimal sign follows the language (`Theme.freq(value, decimals)`, requested by the author, 21 Dec 2026). Input fields accept the spaces.
+- Frequencies in the large frequency display (K12), the downlink/uplink line below the band scope („Downlink 10 489,800 000 MHz, Uplink 2 400,300 000 MHz“, MHz with six decimals, in this line since 23 Dec 2026 in groups of three as well: third argument of `Theme.freq`) and the status bar group with a no-break space instead of the language's thousands separator; the decimal sign follows the language (`Theme.freq(value, decimals)`, requested by the author, 21 Dec 2026). Input fields accept the spaces.
 - Exceptions, on purpose: file names, network protocols (HSModem spots) and the error report keep the point; internal keys.
 - Input fields accept point and comma; the placeholder shows the format of the language.
 - Unit with a space after the number ("0 dB", "0,768 MS/s"). Exception: percent directly at the number ("100%", CtlSlider.qml:15).
