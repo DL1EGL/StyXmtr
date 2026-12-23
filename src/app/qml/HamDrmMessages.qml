@@ -1,0 +1,100 @@
+// Short messages over HamDRM (KONZEPT_StyXmtr_HAMDRM.md, H8): the list, newest first,
+// and below it the text to send. One click sends one message, nothing goes out by
+// itself, and Enter does not send either.
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import StyxMTR
+
+ColumnLayout {
+    id: root
+    objectName: "hamdrmMessages"
+    required property var hamdrm
+    required property bool idle           // the station can send now
+    required property var clock           // seconds -> "0:22"
+    readonly property string text: field.text.trim()
+    // Depends on the format too, hence the second part.
+    readonly property real seconds: text !== "" && hamdrm.txFormat ? hamdrm.messageSeconds(text) : 0
+    spacing: 6
+
+    Connections {
+        target: root.hamdrm
+        function onMessageSent() { field.clear() }
+    }
+
+    Label { text: qsTr("Nachrichten"); color: Theme.dim; font.pixelSize: 11 }
+    Rectangle {
+        Layout.fillWidth: true
+        implicitHeight: 4 * Theme.controlRow + 8
+        color: "transparent"
+        border.color: Theme.border
+        radius: 4
+        ListView {
+            id: list
+            objectName: "hamdrmMessageList"
+            anchors.fill: parent
+            anchors.margins: 4
+            clip: true
+            model: root.hamdrm.messages
+            ScrollBar.vertical: ScrollBar {}
+            delegate: RowLayout {
+                id: row
+                required property var modelData
+                width: list.width - 12
+                spacing: 12
+                // 2026-12-23 14:05 UTC  DL1EGL
+                Label {
+                    Layout.leftMargin: 4
+                    Layout.alignment: Qt.AlignTop
+                    color: Theme.dim
+                    font.pixelSize: 12
+                    textFormat: Text.PlainText
+                    text: row.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC  "
+                          + (row.modelData.own ? "TX" : row.modelData.callsign || "?")
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    textFormat: Text.PlainText // from the air
+                    color: row.modelData.own ? Theme.dim : Theme.text
+                    font.pixelSize: 12
+                    text: row.modelData.text
+                }
+            }
+        }
+        Label {
+            anchors.centerIn: parent
+            visible: list.count === 0
+            color: Theme.dim
+            font.pixelSize: 12
+            text: qsTr("Noch keine Nachrichten.")
+        }
+    }
+    RowLayout {
+        spacing: 6
+        TextField {
+            id: field
+            objectName: "hamdrmMessageText"
+            Layout.fillWidth: true
+            maximumLength: root.hamdrm.maxMessage
+            placeholderText: qsTr("Nachricht, höchstens %1 Zeichen").arg(maximumLength)
+        }
+        Label {
+            objectName: "hamdrmMessageLength"
+            visible: root.seconds > 0
+            color: Theme.dim
+            font.pixelSize: 12
+            text: qsTr("Sendedauer %1 min").arg(root.clock(root.seconds))
+        }
+        Button {
+            objectName: "hamdrmMessageSend"
+            implicitWidth: 90
+            text: "Send"
+            enabled: root.idle && root.text !== ""
+            onClicked: root.hamdrm.sendMessage(root.text)
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Sendet den Text als kleine Textdatei, mit Mode, QAM und Width von oben. EasyPal zeigt ihn auch an. Stop oben bricht ab.")
+        }
+    }
+}

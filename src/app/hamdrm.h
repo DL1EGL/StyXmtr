@@ -22,6 +22,10 @@
 // from here, that is shown, and resend() sends them, for all who asked together. Both
 // only on the operator's click. "Repeat" waits meanwhile and goes on afterwards.
 //
+// Messages: a short text goes out as a small text file, the way EasyPal does it
+// (sendMessage()). Received text files up to kMaxMessageBytes are shown as messages
+// too, besides being stored. The list lasts until the program ends.
+//
 // Threads: feed() from the audio thread, everything else from the event loop. The
 // audio thread never waits: if the receiver falls behind, the oldest audio is
 // dropped and counted. Pictures are decoded in the receiver's thread or in pool_,
@@ -88,13 +92,16 @@ class HamDrm : public QObject {
     // station (like problem, but only what concerns the station, not the pictures)
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
     // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
-    // "request", "resend"), name, index, count,
+    // "request", "resend", "message"), name, index, count,
     // positionS, lengthS, nextS (until the next round), limited (ALC or limiter acts);
     // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
     Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)
     // Segments of own pictures that others asked for, the latest first: name, callsigns,
     // missing, total, seconds
     Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
+    // Messages, newest first: utc (QDateTime), callsign, text, own
+    Q_PROPERTY(QVariantList messages READ messages NOTIFY messagesChanged)
+    Q_PROPERTY(int maxMessage READ maxMessage CONSTANT)
     // Pictures and files to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
@@ -110,6 +117,10 @@ public:
     static constexpr qint64 kMaxOwnBytes = 100'000'000;
     static constexpr double kBetweenS = 2.0; // from one picture to the next
     static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
+
+    static constexpr int kMaxMessage = 200;                // characters to send
+    static constexpr std::size_t kMaxMessageBytes = 1'000; // received; what is longer is only a file
+    static constexpr int kMaxMessages = 100;
 
     // The way to the transmitter, from Radio.
     struct Station {
@@ -157,6 +168,10 @@ public:
     QVariantMap sendInfo() const { return sendInfo_; }
     QVariantMap sending() const { return sending_; }
     QVariantList requests() const { return requests_; }
+    QVariantList messages() const { return messages_; }
+    int maxMessage() const { return kMaxMessage; }
+    // How long this text takes to send, in seconds.
+    Q_INVOKABLE double messageSeconds(const QString& text) const;
     QVariantList sendFiles() const { return sendFiles_; }
     bool repeat() const { return repeat_; }
     void setRepeat(bool on);
@@ -190,6 +205,8 @@ public Q_SLOTS:
     void requestMissing();
     // Sends the segments of requests()[0].
     void resend();
+    // Sends one message, also between two rounds of `repeat`.
+    void sendMessage(const QString& text);
     // USB-D or LSB-D, whichever fits.
     void switchMode();
 
@@ -202,6 +219,8 @@ Q_SIGNALS:
     void sendInfoChanged();
     void sendingChanged();
     void requestsChanged();
+    void messagesChanged();
+    void messageSent(); // it went out completely
 
 private:
     // An own picture, ready to send.
@@ -227,7 +246,7 @@ private:
         bool newFile = false;
     };
 
-    enum class Job { Picture, Request, Resend };
+    enum class Job { Picture, Request, Resend, Message };
     // A picture as it went out. A request names only its number.
     struct Sent {
         int transportId = 0;
@@ -245,6 +264,7 @@ private:
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
     void showRequests();
+    void addMessage(const QDateTime& utc, const QString& callsign, const QString& text, bool own);
     void setPicture(const QImage& image, const QVariantMap& info);
     void saveSendList() const;
 
@@ -294,6 +314,8 @@ private:
     QStringList round_;           // paths still to send in this round
     std::deque<Sent> sent_;       // the last one asked for first
     QVariantList requests_;
+    QVariantList messages_;
+    QString messageText_;         // the one being sent
     dsp::hamdrm::Gap gap_;
     int requestNumber_ = 0;       // transport ID of the next request, 0 to 2
     Job job_ = Job::Picture;

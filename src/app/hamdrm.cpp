@@ -162,6 +162,12 @@ std::string airName(const QString& path, const sstvimage::Prepared& file, const 
            file.extension;
 }
 
+// Date and time as EasyPal names its messages. A new one each time, so that the
+// receiver does not take it for the last message once more.
+std::string messageName() {
+    return QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyMMddHHmmss")).toStdString() + "-.txt";
+}
+
 // What goes on the air for a file of the list: the file as it is.
 sstvimage::Prepared prepareFile(const QString& extension, const QByteArray& bytes) {
     sstvimage::Prepared out;
@@ -479,6 +485,9 @@ void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& p
             }
             path = out.fileName();
         }
+    }
+    if (extension == QLatin1String("txt") && file.data.size() <= kMaxMessageBytes) {
+        addMessage(utc, callsign, datafile::decodeText(file.data, qsizetype(kMaxMessageBytes)), false);
     }
     if (path.isEmpty()) {
         log::warning(kLog, "Nicht gespeichert: " + error.toStdString());
@@ -913,6 +922,33 @@ void HamDrm::resend() {
     transmit(Job::Resend, sent.modem, sent.file, sent.name, sent.missing);
 }
 
+void HamDrm::addMessage(const QDateTime& utc, const QString& callsign, const QString& text, bool own) {
+    messages_.prepend(QVariantMap{{QStringLiteral("utc"), utc},
+                                  {QStringLiteral("callsign"), callsign},
+                                  {QStringLiteral("text"), text},
+                                  {QStringLiteral("own"), own}});
+    messages_.resize(std::min(messages_.size(), qsizetype(kMaxMessages)));
+    Q_EMIT messagesChanged();
+}
+
+double HamDrm::messageSeconds(const QString& text) const {
+    const std::size_t bytes = datafile::encodeText(text.simplified().left(kMaxMessage)).size();
+    return bytes == 0 ? 0.0 : dsp::hamdrm::txSeconds(modemFormat(bytes), messageName(), bytes);
+}
+
+void HamDrm::sendMessage(const QString& text) {
+    const QString line = text.simplified().left(kMaxMessage);
+    if (line.isEmpty() || !beginExtra()) {
+        return;
+    }
+    dsp::hamdrm::TxFile file;
+    file.name = messageName();
+    file.callsign = sender_.station().callsign.toStdString();
+    file.data = datafile::encodeText(line);
+    messageText_ = line;
+    transmit(Job::Message, modemFormat(file.data.size()), file, QString::fromStdString(file.name));
+}
+
 void HamDrm::stopSending() {
     finishSending({});
     if (playing_ && sender_.stop) {
@@ -964,9 +1000,10 @@ void HamDrm::transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::ha
                       const std::vector<int>& only) {
     job_ = job;
     sending_[QStringLiteral("phase")] = QStringLiteral("preparing");
-    sending_[QStringLiteral("kind")] = job == Job::Request  ? QStringLiteral("request")
-                                       : job == Job::Resend ? QStringLiteral("resend")
-                                                            : QStringLiteral("picture");
+    sending_[QStringLiteral("kind")] = job == Job::Request   ? QStringLiteral("request")
+                                       : job == Job::Resend  ? QStringLiteral("resend")
+                                       : job == Job::Message ? QStringLiteral("message")
+                                                             : QStringLiteral("picture");
     sending_[QStringLiteral("name")] = name;
     sending_[QStringLiteral("limited")] = false;
     Q_EMIT sendingChanged();
@@ -1006,7 +1043,7 @@ void HamDrm::transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::ha
                     finishSending(QStringLiteral("refused"));
                     return;
                 }
-                if (job_ == Job::Picture) {
+                if (job_ == Job::Picture || job_ == Job::Message) {
                     // The same picture again: who asked for what stays.
                     const bool known = std::any_of(sent_.begin(), sent_.end(),
                                                    [&](const Sent& s) { return s.transportId == sent.transportId; });
@@ -1042,6 +1079,10 @@ void HamDrm::played(bool complete) {
             done->callsigns.clear();
         }
         showRequests();
+    }
+    if (job_ == Job::Message) {
+        addMessage(QDateTime::currentDateTimeUtc(), sender_.station().callsign, messageText_, true);
+        Q_EMIT messageSent();
     }
     if (job_ != Job::Picture && !resume_) {
         finishSending({});

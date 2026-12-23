@@ -543,6 +543,82 @@ void TstApp::hamdrmNamesFilesItself() {
     QVERIFY(!fits(QStringLiteral("txt"), std::vector<std::uint8_t>(kMaxBytes + 1, 'a')));
 }
 
+// A short text from one station to the other, and one from EasyPal.
+void TstApp::hamdrmExchangesMessages() {
+    using namespace app::datafile;
+    // Windows-1252 as long as it goes, as EasyPal needs it, otherwise UTF-8; both are read.
+    const QString german = QStringLiteral("Grüße ÄÖß 73 €");
+    QCOMPARE(encodeText(german).size(), std::size_t(german.size()));
+    QCOMPARE(decodeText(encodeText(german), 100), german);
+    const QString polish = QStringLiteral("Dziękuję, żegnaj");
+    QVERIFY(encodeText(polish).size() > std::size_t(polish.size()));
+    QCOMPARE(decodeText(encodeText(polish), 100), polish);
+    // From the air: no control characters, nothing that turns the text around, no more than allowed.
+    QCOMPARE(decodeText({'a', 7, '\r', '\n', 'b', 0xE2, 0x80, 0xAE, 'c'}, 100), QStringLiteral("a b c"));
+    QCOMPARE(decodeText(std::vector<std::uint8_t>(900, 'x'), 50).size(), qsizetype(50));
+
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir to;
+    app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                                 300};
+    std::vector<std::vector<std::int16_t>> played;
+    app::HamDrm sender;
+    sender.setSender({[&] { return station; },
+                      [&](std::vector<std::int16_t> pcm) {
+                          played.push_back(std::move(pcm));
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    const QSignalSpy sent(&sender, &app::HamDrm::messageSent);
+    const auto phase = [&] { return sender.sending().value(QStringLiteral("phase")).toString(); };
+    const auto first = [](const app::HamDrm& h) { return h.messages().constFirst().toMap(); };
+
+    // Not without text, nor in the wrong mode.
+    QCOMPARE(sender.messageSeconds(QStringLiteral("  ")), 0.0);
+    sender.sendMessage(QStringLiteral(" \n "));
+    station.mode = QStringLiteral("USB");
+    sender.sendMessage(german);
+    QCOMPARE(phase(), QString());
+    station.mode = QStringLiteral("USB-D");
+
+    // Broken off: it is not among the messages.
+    sender.sendMessage(german);
+    QTRY_COMPARE(phase(), QStringLiteral("sending"));
+    QCOMPARE(sender.sending().value(QStringLiteral("kind")).toString(), QStringLiteral("message"));
+    sender.stopSending();
+    sender.played(false);
+    QVERIFY(sender.messages().isEmpty() && sent.isEmpty());
+
+    // Sent, with the duration that was announced.
+    sender.sendMessage(german);
+    QTRY_COMPARE(phase(), QStringLiteral("sending"));
+    const double seconds = sender.sending().value(QStringLiteral("lengthS")).toDouble();
+    QVERIFY(std::abs(seconds - sender.messageSeconds(german)) < 0.5);
+    sender.played(true);
+    QCOMPARE(sent.size(), qsizetype(1));
+    QCOMPARE(phase(), QString());
+    QCOMPARE(first(sender).value(QStringLiteral("text")).toString(), german);
+    QVERIFY(first(sender).value(QStringLiteral("own")).toBool());
+
+    // At the other station: shown, and stored as a text file.
+    app::HamDrm receiver;
+    receiver.setFolderSource([&] { return to.path(); });
+    receiver.start();
+    std::string pcm;
+    for (const std::int16_t v : played.back()) {
+        for (int k = 0; k < 3; ++k) { // 16 to 48 kHz
+            pcm.append(reinterpret_cast<const char*>(&v), 2);
+        }
+    }
+    play(receiver, pcm + std::string(192'000, '\0'));
+    QTRY_COMPARE_WITH_TIMEOUT(receiver.messages().size(), qsizetype(1), 20'000);
+    QCOMPARE(first(receiver).value(QStringLiteral("text")).toString(), german);
+    QCOMPARE(first(receiver).value(QStringLiteral("callsign")).toString(), QStringLiteral("DL1EGL"));
+    QVERIFY(!first(receiver).value(QStringLiteral("own")).toBool());
+    QTRY_COMPARE(receiver.received().size(), qsizetype(1));
+    QCOMPARE(receiver.received().constFirst().toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("TXT"));
+}
+
 // One file of every kind from the disk over the audio to the disk of the other
 // station, byte for byte. What is not on the list or does not fit stays here.
 void TstApp::hamdrmSendsFiles() {
@@ -671,6 +747,13 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!item("hamdrmSend")->isEnabled());
     QVERIFY(!item("hamdrmSendNote")->property("text").toString().isEmpty());
 
+    // A message needs a text and a station that can send.
+    QVERIFY(item("hamdrmMessages")->isVisible());
+    QVERIFY(!item("hamdrmMessageLength")->isVisible());
+    item("hamdrmMessageText")->setProperty("text", QStringLiteral("599, danke für das Bild, 73"));
+    QTRY_VERIFY(item("hamdrmMessageLength")->isVisible());
+    QVERIFY(!item("hamdrmMessageSend")->isEnabled());
+
     // Nothing missing and nobody asking.
     QVERIFY(!item("hamdrmRequest")->isEnabled());
     QVERIFY(!item("hamdrmResend")->isVisible());
@@ -765,7 +848,7 @@ void TstApp::manualShotHamdrm() {
         {[hz] {
              return app::HamDrm::Station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), hz, 300};
          },
-         [](std::vector<std::int16_t>) { return false; }, [] {}, [] { return 0.0; }, [](const QString&) {}});
+         [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 0.0; }, [](const QString&) {}});
     // One picture from before in the list.
     QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("HamDRM")));
     QVERIFY(QFile::copy(card("alt.jpg", QStringLiteral("F4XYZ"), Qt::darkRed, Qt::gray),
@@ -783,24 +866,39 @@ void TstApp::manualShotHamdrm() {
     QVERIFY(source.open(QIODevice::ReadOnly));
     const QByteArray bytes = source.readAll();
     const app::sstvimage::Prepared small = app::sstvimage::prepare({bytes.begin(), bytes.end()}, 320, 0.6);
+    const auto audio = [](const dsp::hamdrm::TxFile& file, std::size_t quarters) {
+        const dsp::hamdrm::Transmission sent = dsp::hamdrm::transmission({'A', 2.5, 4, false, 0}, file, {});
+        std::string pcm;
+        for (std::size_t i = 0; i + 1 < sent.audio.size() * quarters / 4; ++i) {
+            for (int k = 0; k < 3; ++k) {
+                const float next = sent.audio[i + 1];
+                const auto v = std::int16_t(
+                    std::lround(20'000.0 * double(sent.audio[i] + (next - sent.audio[i]) * float(k) / 3.0F)));
+                char out[2];
+                std::memcpy(out, &v, 2);
+                pcm.append(out, 2);
+            }
+        }
+        return pcm;
+    };
+    // An answer from G4ABC, one message back, then the picture.
+    hamdrm->start();
+    dsp::hamdrm::TxFile message;
+    message.name = "261223091000-.txt";
+    message.callsign = "G4ABC";
+    message.data = app::datafile::encodeText(QStringLiteral("599 in IO91, nice picture! One from me follows."));
+    play(*hamdrm, audio(message, 4) + std::string(192'000, '\0'));
+    QTRY_COMPARE_WITH_TIMEOUT(hamdrm->messages().size(), qsizetype(1), 20'000);
+    hamdrm->sendMessage(QStringLiteral("Thank you, I am ready. 73"));
+    QTRY_COMPARE(hamdrm->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    hamdrm->played(true);
+    QTRY_COMPARE(hamdrm->messages().size(), qsizetype(2));
+
     dsp::hamdrm::TxFile file;
     file.name = "g4abc.jp2";
     file.callsign = "G4ABC";
     file.data = small.data;
-    const dsp::hamdrm::Transmission sent = dsp::hamdrm::transmission({'A', 2.5, 4, false, 0}, file, {});
-    std::string pcm;
-    for (std::size_t i = 0; i < sent.audio.size() * 3 / 4; ++i) {
-        for (int k = 0; k < 3; ++k) {
-            const float next = sent.audio[i + 1];
-            const auto v = std::int16_t(
-                std::lround(20'000.0 * double(sent.audio[i] + (next - sent.audio[i]) * float(k) / 3.0F)));
-            char out[2];
-            std::memcpy(out, &v, 2);
-            pcm.append(out, 2);
-        }
-    }
-    hamdrm->start();
-    play(*hamdrm, pcm);
+    play(*hamdrm, audio(file, 3));
 
     QQuickItem* section = findItem(window->contentItem(), QStringLiteral("hamdrmSection"));
     QVERIFY(section != nullptr);

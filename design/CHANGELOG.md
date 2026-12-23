@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM mit kurzen Nachrichten
+
+- **Was**: Unter den vier Spalten steht über die ganze Breite eine Liste der Nachrichten, darunter ein Eingabefeld mit Sendedauer und `Send` (4.8, HamDrmMessages.qml). Farben, Größen und Bausteine sind die vorhandenen.
+- **Warum**: Kurze Zeilen rund ums Bild gehen so ohne Wechsel der Betriebsart. Die vier Spalten bleiben, wie der Nutzer sie vorgegeben hat.
+
 ## 23.12.2026: HamDRM überträgt kleine Dateien
 
 - **Was**: Die Spalten „Bilder zum Senden“ und „Empfangene Bilder“ heißen „Zum Senden“ und „Empfangen“. Dateien stehen mit ihrer Endung in der Liste, statt eines Bildes erscheint ein Satz (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.

@@ -25,4 +25,11 @@ QString extensionOf(const QString& name);
 // others are text without zero bytes. Neither empty nor larger than kMaxBytes.
 bool fits(const QString& extension, const std::vector<std::uint8_t>& data);
 
+// Short messages are small text files. EasyPal sends and shows them in Windows-1252
+// (measured 23 Dec 2026, UTF-8 comes out garbled there), so that is used where the
+// characters allow it, otherwise UTF-8.
+std::vector<std::uint8_t> encodeText(const QString& text);
+// Either of the two, as one line without control characters, at most `length` long.
+QString decodeText(const std::vector<std::uint8_t>& data, qsizetype length);
+
 } // namespace styxmtr::app::datafile

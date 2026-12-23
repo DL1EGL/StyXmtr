@@ -23,6 +23,11 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'Nachrichten': ('Messages', 'Mensajes', 'Messages', 'Messaggi', 'Mensagens'),
+    'Nachricht, höchstens %1 Zeichen': ('Message, %1 characters at most', 'Mensaje, %1 caracteres como máximo', 'Message, %1 caractères au plus', 'Messaggio, al massimo %1 caratteri', 'Mensagem, no máximo %1 caracteres'),
+    'Noch keine Nachrichten.': ('No messages yet.', 'Aún no hay mensajes.', 'Pas encore de message.', 'Ancora nessun messaggio.', 'Ainda não há mensagens.'),
+    'sendet Nachricht, noch %1 min': ('sending message, %1 min left', 'transmitiendo mensaje, faltan %1 min', 'émission du message, encore %1 min', 'trasmette il messaggio, ancora %1 min', 'a transmitir mensagem, faltam %1 min'),
+    'Sendet den Text als kleine Textdatei, mit Mode, QAM und Width von oben. EasyPal zeigt ihn auch an. Stop oben bricht ab.': ('Sends the text as a small text file, with Mode, QAM and Width from above. EasyPal shows it too. Stop above breaks off.', 'Transmite el texto como un pequeño archivo de texto, con Mode, QAM y Width de arriba. EasyPal también lo muestra. Stop, arriba, interrumpe.', 'Émet le texte comme petit fichier texte, avec Mode, QAM et Width ci-dessus. EasyPal l’affiche aussi. Stop, plus haut, interrompt.', 'Trasmette il testo come piccolo file di testo, con Mode, QAM e Width qui sopra. Anche EasyPal lo mostra. Stop, in alto, interrompe.', 'Transmite o texto como um pequeno ficheiro de texto, com Mode, QAM e Width de cima. O EasyPal também o mostra. Stop, em cima, interrompe.'),
     'Nichts angehakt.': ('Nothing ticked.', 'Nada marcado.', 'Rien n’est coché.', 'Niente selezionato.', 'Nada marcado.'),
     'Zum Senden': ('To send', 'Para transmitir', 'À émettre', 'Da trasmettere', 'Para transmitir'),
     'Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.': ('Nothing in the list yet. Add takes pictures and files.', 'Aún no hay nada en la lista. Add añade imágenes y archivos.', 'La liste est encore vide. Add y ajoute des images et des fichiers.', 'La lista è ancora vuota. Add aggiunge immagini e file.', 'A lista ainda está vazia. Add acrescenta imagens e ficheiros.'),

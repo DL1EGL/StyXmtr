@@ -1530,6 +1530,18 @@ estación ajena, así que mírelo bien antes de abrirlo. EasyPal y QSSTV
 aceptan los cinco tipos. EasyPal muestra él mismo los textos y puede
 abrir otros archivos enseguida con el programa asignado.
 
+**Mensajes.** Debajo de las cuatro columnas se escriben textos cortos, por ejemplo
+«599, gracias por la imagen, 73», de hasta 200 caracteres. **Send**, a la derecha,
+transmite el texto una vez; la tecla Intro no transmite. Incluso una frase tarda algo
+más de 20 segundos, porque el preámbulo y la cabecera duran siempre lo mismo. Los
+mensajes propios figuran en la lista con «TX». **Stop**, arriba, interrumpe; el texto
+se queda entonces en el campo.
+
+EasyPal muestra sus mensajes, y lo que allí sale con *Send Text* aparece en StyXmtr.
+Las letras con acento llegan bien. Los alfabetos que EasyPal no conoce, como el
+cirílico, solo los lee StyXmtr. Los mensajes recibidos se guardan también como `.txt`
+en `HamDRM/Files`. La lista queda vacía al cerrar el programa.
+
 **Segmentos que faltan.** Si su imagen tiene huecos, **Request missing** los
 pide a la estación emisora. Para ello StyXmtr sale brevemente al aire. A la inversa, **Resend** aparece cuando otra
 estación necesita segmentos de una de sus imágenes, con el indicativo, la

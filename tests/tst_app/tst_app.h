@@ -401,6 +401,7 @@ private Q_SLOTS:
     void hamdrmKeepsOnlyPicturesOfOthers();
     void hamdrmNamesFilesItself();
     void hamdrmSendsFiles();
+    void hamdrmExchangesMessages();
     void hamdrmPanelShowsLists();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();

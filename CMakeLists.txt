@@ -514,6 +514,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/TunePanel.qml
         src/app/qml/RecordingPanel.qml
         src/app/qml/HamDrmPanel.qml
+        src/app/qml/HamDrmMessages.qml
         src/app/qml/HamDrmPicture.qml
         src/app/qml/HamDrmWindow.qml
         src/app/qml/SegmentStrip.qml
@@ -583,6 +584,7 @@ set_source_files_properties(src/app/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Ma
 set_source_files_properties(src/app/qml/TunePanel.qml PROPERTIES QT_RESOURCE_ALIAS TunePanel.qml)
 set_source_files_properties(src/app/qml/RecordingPanel.qml PROPERTIES QT_RESOURCE_ALIAS RecordingPanel.qml)
 set_source_files_properties(src/app/qml/HamDrmPanel.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmPanel.qml)
+set_source_files_properties(src/app/qml/HamDrmMessages.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmMessages.qml)
 set_source_files_properties(src/app/qml/HamDrmPicture.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmPicture.qml)
 set_source_files_properties(src/app/qml/HamDrmWindow.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmWindow.qml)
 set_source_files_properties(src/app/qml/SegmentStrip.qml PROPERTIES QT_RESOURCE_ALIAS SegmentStrip.qml)
