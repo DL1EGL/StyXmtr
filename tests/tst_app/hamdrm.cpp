@@ -1,8 +1,11 @@
 // Digital SSTV in the program (app/hamdrm.h) and its panel.
 #include "app/hamdrm.h"
 
+#include <QElapsedTimer>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <cstring>
+#include <mutex>
 
 #include "tst_app.h"
 
@@ -49,7 +52,256 @@ QStringList picturesIn(const QTemporaryDir& dir) {
     return QDir(dir.filePath(QStringLiteral("HAMDRM"))).entryList(QDir::Files);
 }
 
+// A rig that keys when asked, records the PTT and the transmit audio.
+class ToneRig : public app::RigClient {
+public:
+    bool keys = true; // false: accepts the PTT, but does not go on the air
+    void open() override {}
+    wire::Value call(const std::string& name, std::vector<wire::Value> args) override {
+        wire::Value out = wire::Value::map();
+        const std::lock_guard lock(mutex);
+        if (name == "set_ptt") {
+            keyed = keys && args.at(0).asBool();
+            if (!args.at(0).asBool()) {
+                roger = args.at(1).asBool();
+            }
+        } else if (name == "read_state") {
+            out.set("tx", wire::Value::boolean(keyed));
+        }
+        return out;
+    }
+    wire::Value get(const std::string&) override { return {}; }
+    bool has(const std::string& name) const override { return name == "set_tx"; }
+    std::string readAudio(double) override { return {}; }
+    void writeTx(const std::string& pcm, int rate) override {
+        const std::lock_guard lock(mutex);
+        sent += pcm;
+        rateHz = rate;
+    }
+    void close() override {}
+    std::mutex mutex;
+    std::string sent;
+    int rateHz = 0;
+    bool keyed = false;
+    bool roger = false;
+};
+
+QString pictureFile(const QTemporaryDir& dir, const char* name, const QSize& size) {
+    QImage picture(size, QImage::Format_RGB32);
+    for (int y = 0; y < size.height(); ++y) {
+        for (int x = 0; x < size.width(); ++x) {
+            picture.setPixel(x, y, qRgb(x % 256, y % 256, 90));
+        }
+    }
+    const QString path = dir.filePath(QString::fromUtf8(name));
+    picture.save(path);
+    return path;
+}
+
 } // namespace
+
+// A finished signal: keyed by itself, sample for sample, without a microphone and
+// without the audio of the input, released without a roger beep.
+void TstApp::toneReplacesTheInput() {
+    app::Transmit tx(true, true, true);
+    ToneRig rig;
+    tx.attach(&rig, nullptr);
+    std::vector<std::int16_t> tone(16'000);
+    for (std::size_t i = 0; i < tone.size(); ++i) {
+        tone[i] = std::int16_t(i + 1);
+    }
+    QSignalSpy ended(&tx, &app::Transmit::toneEnded);
+    QVERIFY(!tx.playTone(tone)); // not in a voice mode
+    tx.setDataMode(true);
+    QElapsedTimer clock;
+    clock.start();
+    QVERIFY(tx.playTone(tone));
+    QVERIFY(tx.ptt());
+    QVERIFY(!tx.playTone(tone)); // one at a time
+    while (ended.isEmpty() && clock.elapsed() < 10'000) {
+        tx.feedMic(std::vector<std::int16_t>(app::AudioIn::kChunk, -7));
+        QTest::qWait(20);
+    }
+    QCOMPARE(ended.size(), 1);
+    QVERIFY(ended.first().first().toBool());
+    QVERIFY(clock.elapsed() >= 1'000);
+    QVERIFY(!tx.ptt() && !rig.keyed && !rig.roger);
+    QCOMPARE(rig.rateHz, 16'000);
+    QCOMPARE(rig.sent.size(), 2 * tone.size());
+    QVERIFY(std::memcmp(rig.sent.data(), tone.data(), rig.sent.size()) == 0);
+
+    // Broken off by the PTT button, by leaving the data mode, by the rig (PTT timer).
+    const auto starts = [&] {
+        rig.sent.clear();
+        ended.clear();
+        return tx.playTone(std::vector<std::int16_t>(160'000, 5)) && QTest::qWaitFor([&] {
+                   const std::lock_guard lock(rig.mutex);
+                   return !rig.sent.empty();
+               });
+    };
+    const auto brokenOff = [&] { return ended.size() == 1 && !ended.first().first().toBool() && !tx.ptt(); };
+    QVERIFY(starts());
+    tx.setPtt(false);
+    QVERIFY(brokenOff() && !rig.keyed);
+    QVERIFY(starts());
+    tx.setDataMode(false);
+    QVERIFY(brokenOff() && !rig.keyed);
+    tx.setDataMode(true);
+    QVERIFY(starts());
+    {
+        const std::lock_guard lock(rig.mutex);
+        rig.keyed = false;
+    }
+    tx.poll(1);
+    QVERIFY(brokenOff());
+    // The rig never goes on the air: nothing is sent.
+    rig.keys = false;
+    rig.sent.clear();
+    ended.clear();
+    QVERIFY(tx.playTone(tone));
+    QTRY_COMPARE_WITH_TIMEOUT(ended.size(), 1, 8'000);
+    QVERIFY(brokenOff());
+    QVERIFY(rig.sent.empty());
+    tx.detach();
+}
+
+// From the picture on the disk to the audio, read back by the own receiver; then
+// Repeat, Stop and everything that must keep it from sending.
+void TstApp::hamdrmSendsPictures() {
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    app::HamDrm hamdrm;
+    app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                                 900};
+    hamdrm.setFrequencySource([&] { return station.frequencyHz; });
+    std::vector<std::vector<std::int16_t>> played;
+    int stops = 0;
+    hamdrm.setSender({[&] { return station; },
+                      [&](std::vector<std::int16_t> pcm) {
+                          played.push_back(std::move(pcm));
+                          return true;
+                      },
+                      [&] { ++stops; }, [] { return 1.0; }, [&](const QString& mode) { station.mode = mode; }});
+    const auto info = [&](const char* key) { return hamdrm.sendInfo().value(QLatin1String(key)); };
+    const auto now = [&](const char* key) { return hamdrm.sending().value(QLatin1String(key)); };
+    QCOMPARE(info("problem").toString(), QStringLiteral("none"));
+    hamdrm.send();
+    QCOMPARE(now("phase").toString(), QString());
+
+    const QString first = pictureFile(dir, "Straße 1.png", {900, 600});
+    const QString second = pictureFile(dir, "zwei.jpg", {100, 80});
+    QFile text(dir.filePath(QStringLiteral("text.jpg")));
+    QVERIFY(text.open(QIODevice::WriteOnly) && text.write("no picture") > 0);
+    text.close();
+    hamdrm.setTxFormat(QStringLiteral("qam"), 64);
+    hamdrm.setTxFormat(QStringLiteral("qam"), 5); // does not exist
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 64);
+    hamdrm.addSendFiles(
+        {QUrl::fromLocalFile(first), QUrl::fromLocalFile(text.fileName()), QUrl::fromLocalFile(second)});
+    QTRY_VERIFY(!info("preparing").toBool());
+    QCOMPARE(info("count").toInt(), 2);
+    QCOMPARE(info("failed").toString(), QStringLiteral("text.jpg"));
+    QCOMPARE(info("problem").toString(), QString());
+    const double promised = info("seconds").toDouble();
+
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(1));
+    QCOMPARE(now("phase").toString(), QStringLiteral("sending"));
+    QCOMPARE(now("name").toString(), QStringLiteral("Straße 1.png"));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
+    // The unreadable one is passed over, each after the short pause.
+    QTRY_COMPARE_WITH_TIMEOUT(played.size(), std::size_t(2), 10'000);
+    QCOMPARE(now("name").toString(), QStringLiteral("zwei.jpg"));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QString());
+    QCOMPARE(now("error").toString(), QString());
+    QVERIFY(std::abs(double(played[0].size() + played[1].size()) / 16'000.0 - promised) < 0.01);
+    std::vector<QSize> sizes;
+    for (const std::vector<std::int16_t>& pcm : played) {
+        dsp::hamdrm::Receiver receiver(16'000);
+        receiver.onFile([&](const dsp::hamdrm::File& file) {
+            QCOMPARE(file.callsign, std::string("DL1EGL"));
+            sizes.push_back(app::sstvimage::decode(file.data).image.size());
+        });
+        std::vector<float> audio(pcm.size() + 32'000, 0.0F);
+        for (std::size_t i = 0; i < pcm.size(); ++i) {
+            audio[i] = float(pcm[i]) / 32'768.0F;
+        }
+        receiver.feed(audio.data(), audio.size());
+    }
+    QCOMPARE(sizes, (std::vector<QSize>{{320, 213}, {100, 80}}));
+
+    // Repeat waits; unticking it ends the waiting. Stop stops the transmitter too.
+    hamdrm.setSendChecked(0, false);
+    hamdrm.setSendChecked(1, false);
+    hamdrm.setRepeat(true);
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(3));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
+    QVERIFY(now("nextS").toDouble() > 200.0);
+    hamdrm.setRepeat(false);
+    QTRY_COMPARE(now("phase").toString(), QString());
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(4));
+    hamdrm.stopSending();
+    QCOMPARE(stops, 1);
+    hamdrm.played(false);
+    QCOMPARE(now("phase").toString(), QString());
+    QCOMPARE(now("error").toString(), QString());
+
+    // What keeps it from sending.
+    const auto because = [&](const auto& change) {
+        const app::HamDrm::Station before = station;
+        change();
+        hamdrm.stationChanged();
+        hamdrm.send();
+        const QString why = info("problem").toString();
+        station = before;
+        hamdrm.stationChanged();
+        return why;
+    };
+    QCOMPARE(because([&] { station.connected = false; }), QStringLiteral("disconnected"));
+    QCOMPARE(because([&] { station.txAllowed = false; }), QStringLiteral("locked"));
+    QCOMPARE(because([&] { station.callsign.clear(); }), QStringLiteral("callsign"));
+    QCOMPARE(because([&] { station.onAir = true; }), QStringLiteral("busy"));
+    QCOMPARE(because([&] { station.pttLimitS = 5; }), QStringLiteral("tooLong"));
+    QCOMPARE(because([&] { station.mode = QStringLiteral("LSB"); }), QStringLiteral("mode"));
+    QCOMPARE(info("problem").toString(), QString());
+    QCOMPARE(played.size(), std::size_t(4));
+    station.mode = QStringLiteral("LSB");
+    hamdrm.stationChanged();
+    hamdrm.switchMode();
+    QCOMPARE(station.mode, QStringLiteral("LSB-D"));
+    station.mode = QStringLiteral("USB-D");
+    // Changing the mode during a picture breaks it off.
+    hamdrm.stationChanged();
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(5));
+    station.mode = QStringLiteral("CW");
+    hamdrm.stationChanged();
+    QCOMPARE(stops, 2);
+    QCOMPARE(now("error").toString(), QStringLiteral("mode"));
+    hamdrm.played(false);
+
+    // QO-100 outside the digital range; short wave has settings of its own.
+    QVERIFY(!info("offRange").toBool());
+    station.mode = QStringLiteral("USB-D");
+    station.frequencyHz = 10'489'648'000.0;
+    hamdrm.stationChanged();
+    QVERIFY(info("offRange").toBool());
+    station.frequencyHz = 14'233'000.0;
+    hamdrm.stationChanged();
+    QVERIFY(!info("offRange").toBool());
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("mode")).toString(), QStringLiteral("E"));
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("rs")).toInt(), 2);
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 4);
+    station.frequencyHz = 10'489'600'000.0;
+    hamdrm.stationChanged();
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("mode")).toString(), QStringLiteral("A"));
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 64);
+}
 
 // From the receive audio to the file on the disk, segments shown on the way.
 void TstApp::hamdrmReceivesAPicture() {
@@ -169,26 +421,31 @@ void TstApp::hamdrmPanelShowsLists() {
     const auto item = [&](const char* name) { return findItem(panel, QLatin1String(name)); };
 
     // Two pictures to send, the second one unticked; everything is remembered.
-    QCOMPARE(hamdrm->txMode(), QStringLiteral("A"));
+    const auto mode = [](const app::HamDrm& h) { return h.txFormat().value(QStringLiteral("mode")).toString(); };
+    QCOMPARE(mode(*hamdrm), QStringLiteral("A"));
     const QUrl first = QUrl::fromLocalFile(dir.filePath(QStringLiteral("QSL-Card.jpg")));
     const QUrl second = QUrl::fromLocalFile(dir.filePath(QStringLiteral("Testbild.png")));
     hamdrm->addSendFiles({first, second, first});
     QTRY_COMPARE(item("hamdrmSendList")->property("count").toInt(), 2);
     hamdrm->setSendChecked(1, false);
-    hamdrm->setTxMode(QStringLiteral("E"));
+    hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E"));
     QVERIFY(!item("hamdrmRepeatMinutes")->isEnabled());
     hamdrm->setRepeat(true);
     hamdrm->setRepeatMinutes(10);
     QTRY_VERIFY(item("hamdrmRepeatMinutes")->isEnabled());
     {
         const app::HamDrm again;
-        QCOMPARE(again.txMode(), QStringLiteral("E"));
+        QCOMPARE(mode(again), QStringLiteral("E"));
         QVERIFY(again.repeat());
         QCOMPARE(again.repeatMinutes(), 10);
         QCOMPARE(again.sendFiles().size(), 2);
         QVERIFY(again.sendFiles().first().toMap().value(QStringLiteral("checked")).toBool());
         QVERIFY(!again.sendFiles().last().toMap().value(QStringLiteral("checked")).toBool());
     }
+
+    // Not ready to send: the panel says so and offers what is missing.
+    QVERIFY(!item("hamdrmSend")->isEnabled());
+    QVERIFY(!item("hamdrmSendNote")->property("text").toString().isEmpty());
 
     // Receive starts and shows the picture in the panel and in the large window.
     QVERIFY(item("hamdrmPictureNote")->isVisible());

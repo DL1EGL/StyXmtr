@@ -1,14 +1,17 @@
 #include "app/sstv_image.h"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <iterator>
 #include <memory>
 #include <string_view>
+#include <utility>
 
 #include <QBuffer>
 #include <QByteArray>
 #include <QImageReader>
+#include <QPainter>
 
 #include "openjpeg.h"
 
@@ -311,6 +314,150 @@ Picture decodeStart(const std::vector<std::uint8_t>& data) {
         return decodeWithQt(data, format, "jpeg");
     }
     return failed(format, Error::Damaged);
+}
+
+namespace {
+
+struct Sink {
+    std::vector<std::uint8_t> data;
+    std::size_t at = 0;
+};
+
+OPJ_SIZE_T writeSink(void* buffer, OPJ_SIZE_T bytes, void* user) {
+    Sink& s = *static_cast<Sink*>(user);
+    if (s.data.size() < s.at + bytes) {
+        s.data.resize(s.at + bytes);
+    }
+    std::memcpy(s.data.data() + s.at, buffer, bytes);
+    s.at += bytes;
+    return bytes;
+}
+
+OPJ_OFF_T skipSink(OPJ_OFF_T bytes, void* user) {
+    static_cast<Sink*>(user)->at += std::size_t(bytes);
+    return bytes;
+}
+
+OPJ_BOOL seekSink(OPJ_OFF_T position, void* user) {
+    static_cast<Sink*>(user)->at = std::size_t(position);
+    return OPJ_TRUE;
+}
+
+std::vector<std::uint8_t> encodeJpeg2000(const QImage& picture, double bitsPerPixel) {
+    constexpr OPJ_UINT32 kComponents = 3;
+    constexpr int kLayers = 5;
+    const auto width = OPJ_UINT32(picture.width());
+    const auto height = OPJ_UINT32(picture.height());
+    std::array<opj_image_cmptparm_t, kComponents> comps{};
+    for (opj_image_cmptparm_t& c : comps) {
+        c.dx = c.dy = 1;
+        c.w = width;
+        c.h = height;
+        c.prec = 8;
+    }
+    const std::unique_ptr<opj_image_t, ImageDeleter> image(
+        opj_image_create(kComponents, comps.data(), OPJ_CLRSPC_SRGB));
+    const std::unique_ptr<opj_codec_t, CodecDeleter> codec(opj_create_compress(OPJ_CODEC_JP2));
+    const std::unique_ptr<opj_stream_t, StreamDeleter> stream(opj_stream_create(OPJ_J2K_STREAM_CHUNK_SIZE, OPJ_FALSE));
+    if (!image || !codec || !stream) {
+        return {};
+    }
+    image->x1 = width;
+    image->y1 = height;
+    for (int y = 0; y < picture.height(); ++y) {
+        const auto* line = reinterpret_cast<const QRgb*>(picture.constScanLine(y));
+        for (int x = 0; x < picture.width(); ++x) {
+            const std::size_t at = std::size_t(y) * width + std::size_t(x);
+            image->comps[0].data[at] = qRed(line[x]);
+            image->comps[1].data[at] = qGreen(line[x]);
+            image->comps[2].data[at] = qBlue(line[x]);
+        }
+    }
+    opj_cparameters_t parameters;
+    opj_set_default_encoder_parameters(&parameters);
+    parameters.irreversible = 1;
+    parameters.tcp_mct = 1;
+    parameters.cp_disto_alloc = 1;
+    parameters.prog_order = OPJ_LRCP; // layer by layer: blurred first, then sharper
+    parameters.tcp_numlayers = kLayers;
+    for (int layer = 0; layer < kLayers; ++layer) {
+        parameters.tcp_rates[layer] = float(24.0 / bitsPerPixel * double(1 << (kLayers - 1 - layer)));
+    }
+    // Small pictures have no room for six resolutions.
+    while (parameters.numresolution > 1 && (std::min(width, height) >> (parameters.numresolution - 1)) < 4) {
+        --parameters.numresolution;
+    }
+    Sink sink;
+    opj_stream_set_user_data(stream.get(), &sink, nullptr);
+    opj_stream_set_write_function(stream.get(), writeSink);
+    opj_stream_set_skip_function(stream.get(), skipSink);
+    opj_stream_set_seek_function(stream.get(), seekSink);
+    if (opj_setup_encoder(codec.get(), &parameters, image.get()) != OPJ_TRUE ||
+        opj_start_compress(codec.get(), image.get(), stream.get()) != OPJ_TRUE ||
+        opj_encode(codec.get(), stream.get()) != OPJ_TRUE || opj_end_compress(codec.get(), stream.get()) != OPJ_TRUE) {
+        return {};
+    }
+    return std::move(sink.data);
+}
+
+} // namespace
+
+Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel) {
+    Prepared out;
+    const Format format = formatOf(file.data(), file.size());
+    QImage image;
+    if (format == Format::Jpeg || format == Format::Png || format == Format::Gif || format == Format::Bmp) {
+        // The own picture from the own disk: the reader's own limit on memory applies,
+        // and a photo from a telephone is turned the right way up.
+        QByteArray bytes(reinterpret_cast<const char*>(file.data()), qsizetype(file.size()));
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::ReadOnly);
+        QImageReader reader(&buffer);
+        reader.setAutoTransform(true);
+        const QSize size = reader.size();
+        if (size.isValid() && std::max(size.width(), size.height()) > 2 * longestSide) {
+            reader.setScaledSize(
+                size.scaled(2 * longestSide, 2 * longestSide, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
+        }
+        image = reader.read();
+        out.error = image.isNull() ? Error::Damaged : Error::None;
+    } else {
+        const Picture picture = decode(file);
+        image = picture.image;
+        out.error = picture.error;
+    }
+    if (out.error != Error::None) {
+        return out;
+    }
+    const auto budget = [&](const QSize& size) {
+        return std::size_t(double(size.width()) * double(size.height()) * bitsPerPixel / 8.0);
+    };
+    if ((format == Format::Jpeg || format == Format::Jpeg2000) &&
+        std::max(image.width(), image.height()) <= longestSide && file.size() <= budget(image.size())) {
+        out.data = file;
+        out.extension = format == Format::Jpeg ? "jpg" : "jp2";
+    } else {
+        if (std::max(image.width(), image.height()) > longestSide) {
+            image = image.scaled(
+                image.size().scaled(longestSide, longestSide, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)),
+                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        }
+        if (image.hasAlphaChannel()) {
+            QImage opaque(image.size(), QImage::Format_RGB32);
+            opaque.fill(Qt::white);
+            QPainter(&opaque).drawImage(0, 0, image);
+            image = opaque;
+        }
+        out.data = encodeJpeg2000(image.convertToFormat(QImage::Format_RGB32), bitsPerPixel);
+        out.extension = "jp2";
+        if (out.data.empty()) {
+            out.error = Error::Damaged;
+            return out;
+        }
+    }
+    out.width = image.width();
+    out.height = image.height();
+    return out;
 }
 
 } // namespace styxmtr::app::sstvimage

@@ -13,6 +13,7 @@
 #include "app/settings_file.h"
 #include "core/config.h"
 #include "base/log.h"
+#include "base/threads.h"
 
 namespace styxmtr::app {
 
@@ -274,7 +275,7 @@ void Transmit::setMicDeviceName(const std::string& name) {
 void Transmit::micLost() {
     const QString name = micDevice();
     log::warning(kLog, "Mikrofon '" + name.toStdString() + "' ist weg");
-    if (ptt_ || pttWanted_ || voxKeyed_) {
+    if (!toneActive_ && (ptt_ || pttWanted_ || voxKeyed_)) {
         voxKeyed_ = false;
         applyPtt(false, true);
         setNote(QStringLiteral("Mikrofon '%1' abgezogen - PTT freigegeben").arg(name));
@@ -328,6 +329,7 @@ void Transmit::setVoxDelayS(double seconds) {
 }
 
 void Transmit::detach() {
+    stopTone();
     keyer_->stop();
     if (Recorder* recorder = recorder_.load()) {
         recorder->cancelPlayback();
@@ -632,7 +634,10 @@ void Transmit::setNote(const QString& text) {
 
 // Keying - always from the event loop. `fromUser`: own keying aborts the
 // voice keyer, as in LogRunner.
-void Transmit::applyPtt(bool on, bool fromUser) {
+void Transmit::applyPtt(bool on, bool fromUser, bool withRoger) {
+    if (fromUser) {
+        stopTone();
+    }
     if (fromUser && keyer_->active()) {
         keyer_->stop();
         Q_EMIT keyerChanged();
@@ -648,7 +653,7 @@ void Transmit::applyPtt(bool on, bool fromUser) {
         // On release with roger: the rig appends the roger beep if it is
         // configured (otherwise it was always dropped).
         // No roger beep with VOX: every pause in speech would otherwise beep.
-        const bool roger = !voxOn_;
+        const bool roger = !voxOn_ && withRoger;
         client_->call("set_ptt", on ? std::vector<Value>{Value::boolean(true)}
                                     : std::vector<Value>{Value::boolean(false), Value::boolean(roger)});
         pttWanted_ = on;
@@ -864,6 +869,7 @@ void Transmit::refreshSettings() {
 
 void Transmit::poll(int count) {
     micLevel_ = micLevelRaw_.load();
+    bool toneDropped = false;
     if (available_) {
         std::lock_guard lock(clientMutex_);
         if (client_ != nullptr) {
@@ -874,6 +880,7 @@ void Transmit::poll(int count) {
                     rigKeyed_ = keyed;
                     Q_EMIT onAirChanged();
                 }
+                toneDropped = toneActive_ && toneKeyed_ && !keyed; // the PTT timer, or a refusal
                 if (ptt_ && !keyed && !pttWanted_) {
                     ptt_ = false;
                     Q_EMIT pttChanged();
@@ -894,6 +901,9 @@ void Transmit::poll(int count) {
             } catch (const std::exception&) {
             }
         }
+    }
+    if (toneDropped) {
+        stopTone();
     }
     Q_EMIT meterChanged();
     Q_EMIT keyerChanged();
@@ -956,6 +966,11 @@ void Transmit::onDataChunk(const std::vector<std::int16_t>& raw) {
     if (!pttWanted_) {
         return;
     }
+    writePcm(chunk);
+}
+
+// 16 bit little endian to the rig; false if there is none any more.
+bool Transmit::writePcm(const std::vector<std::int16_t>& chunk) {
     std::string pcm(chunk.size() * 2, '\0');
     for (std::size_t i = 0; i < chunk.size(); ++i) {
         const auto v = static_cast<std::uint16_t>(chunk[i]);
@@ -969,10 +984,132 @@ void Transmit::onDataChunk(const std::vector<std::int16_t>& raw) {
         } catch (const std::exception&) {
         }
     }
+    return client_ != nullptr;
+}
+
+// -- A finished signal ----------------------------------------------------------
+
+void Transmit::setDataMode(bool on) {
+    if (!on) {
+        stopTone();
+    }
+    dataMode_ = on;
+}
+
+bool Transmit::playTone(std::vector<std::int16_t> pcm) {
+    if (!available_ || !dataMode_ || pcm.empty() || toneActive_ || onAir()) {
+        return false;
+    }
+    toneSeconds_ = 0.0;
+    toneKeyed_ = false;
+    toneActive_ = true; // before the PTT: the input must not get a word in
+    applyPtt(true, false);
+    if (!pttWanted_) {
+        toneActive_ = false;
+        return false;
+    }
+    tone_ = std::move(pcm);
+    toneStop_ = false;
+    toneThread_ = std::thread(&Transmit::toneLoop, this, ++toneRun_);
+    return true;
+}
+
+void Transmit::stopTone() {
+    if (toneActive_) {
+        toneFinished(toneRun_, false);
+    }
+}
+
+void Transmit::toneFinished(std::uint64_t run, bool complete) {
+    if (run != toneRun_ || !toneActive_) {
+        return;
+    }
+    {
+        const std::lock_guard lock(toneMutex_);
+        toneStop_ = true;
+    }
+    toneWake_.notify_all();
+    if (toneThread_.joinable()) {
+        toneThread_.join();
+    }
+    applyPtt(false, false, false);
+    toneActive_ = false;
+    micLevelRaw_ = -120.0;
+    Q_EMIT toneEnded(complete);
+}
+
+void Transmit::toneLoop(std::uint64_t run) {
+    threads::nameCurrentThread("plutotrx-tx-tone");
+    using Clock = std::chrono::steady_clock;
+    using Seconds = std::chrono::duration<double>;
+    constexpr Seconds kKeyWithin{5.0};
+    constexpr Seconds kAfterKeying{0.15}; // the rig empties its audio once when it keys
+    constexpr double kAheadS = 0.3;       // against stalls here and on the network; the rig holds 1 s
+    constexpr std::size_t kBlock = AudioIn::kRateHz / 50;
+    // False: broken off, whoever did it also joins this thread.
+    const auto waitUntil = [this](Clock::time_point when) {
+        std::unique_lock lock(toneMutex_);
+        return !toneWake_.wait_until(lock, when, [this] { return toneStop_; });
+    };
+    const auto after = [](Clock::time_point from, Seconds span) {
+        return from + std::chrono::duration_cast<Clock::duration>(span);
+    };
+    const auto finish = [this, run](bool complete) {
+        QMetaObject::invokeMethod(this, [this, run, complete] { toneFinished(run, complete); }, Qt::QueuedConnection);
+    };
+    const Clock::time_point asked = Clock::now();
+    while (!toneKeyed_) {
+        if (!waitUntil(after(Clock::now(), Seconds{0.05}))) {
+            return;
+        }
+        try {
+            const std::lock_guard lock(clientMutex_);
+            toneKeyed_ = client_ != nullptr && client_->call("read_state").get("tx").asBool();
+        } catch (const std::exception&) {
+            // not yet, the time limit decides
+        }
+        if (!toneKeyed_ && Clock::now() - asked > kKeyWithin) {
+            log::warning(kLog, "Fertiger Ton: das Rig ging nicht auf Sendung");
+            finish(false);
+            return;
+        }
+    }
+    const Clock::time_point begun = after(Clock::now(), kAfterKeying);
+    for (std::size_t at = 0; at < tone_.size(); at += kBlock) {
+        const double seconds = double(at) / AudioIn::kRateHz;
+        if (!waitUntil(after(begun, Seconds{seconds - kAheadS}))) {
+            return;
+        }
+        std::vector<std::int16_t> chunk(tone_.begin() + std::ptrdiff_t(at),
+                                        tone_.begin() + std::ptrdiff_t(std::min(at + kBlock, tone_.size())));
+        double sum = 0.0;
+        for (const std::int16_t sample : chunk) {
+            sum += double(sample) * double(sample) / (32768.0 * 32768.0);
+        }
+        micLevelRaw_ = 10.0 * std::log10(std::max(sum / double(chunk.size()), 1e-12));
+        toneSeconds_ = std::max(0.0, seconds - kAheadS);
+        if (!writePcm(chunk)) {
+            finish(false);
+            return;
+        }
+    }
+    const double length = double(tone_.size()) / AudioIn::kRateHz;
+    if (waitUntil(after(begun, Seconds{length + VoiceKeyer::kTailS}))) {
+        toneSeconds_ = length;
+        finish(true);
+    }
 }
 
 // In the microphone thread: level, voice keyer, VOX, passing on.
 void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
+    if (toneActive_) {
+        // A finished signal is on the air, the input stays out.
+        if (AudioOut* speaker = speaker_.load()) {
+            std::vector<std::int16_t> played(chunk.size(), 0); // let the tap run along (anti-VOX)
+            speaker->takeMonitor(played.data(), played.size());
+        }
+        return;
+    }
     if (dataMode_) {
         onDataChunk(chunk);
         return;

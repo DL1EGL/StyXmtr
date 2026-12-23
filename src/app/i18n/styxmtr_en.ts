@@ -536,102 +536,223 @@
 <context>
     <name>HamDrmPanel</name>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="57" />
-        <source>Mode zum Senden: A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr ihn selbst.</source>
-        <translation>Mode for sending: A is the fastest, B copes better with multipath, E best. When receiving, StyXmtr recognises it by itself.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="69" />
+        <location filename="../qml/HamDrmPanel.qml" line="370" />
         <source>Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
         <translation>Looks for digital SSTV pictures in the receive audio. Set USB, switch NR and auto notch off. Reception pauses while you transmit.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="77" />
+        <location filename="../qml/HamDrmPanel.qml" line="388" />
         <source>Empfang aus</source>
         <translation>Reception off</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="78" />
+        <location filename="../qml/HamDrmPanel.qml" line="389" />
         <source>empfängt</source>
         <translation>receiving</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="78" />
+        <location filename="../qml/HamDrmPanel.qml" line="389" />
         <source>sucht</source>
         <translation>searching</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="97" />
+        <location filename="../qml/HamDrmPanel.qml" line="130" />
         <source>Bilder zum Senden</source>
         <translation>Pictures to send</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="147" />
+        <location filename="../qml/HamDrmPanel.qml" line="31" />
+        <source>Ohne Rig kein Senden.</source>
+        <translation>No transmitting without a rig.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="32" />
+        <source>Senden ist gesperrt.</source>
+        <translation>Transmitting is locked.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="33" />
+        <source>Das eigene Rufzeichen fehlt in den Einstellungen.</source>
+        <translation>The own callsign is missing in the settings.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="34" />
+        <source>Senden geht in USB-D und LSB-D.</source>
+        <translation>Sending works in USB-D and LSB-D.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="35" />
+        <source>Es wird schon gesendet.</source>
+        <translation>Already transmitting.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="36" />
+        <source>Länger als der PTT-Timer erlaubt: %1 min.</source>
+        <translation>Longer than the PTT timer allows: %1 min.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="37" />
+        <source>Kein Bild angehakt.</source>
+        <translation>No picture ticked.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="38" />
+        <source>Sendung abgebrochen.</source>
+        <translation>Transmission broken off.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="39" />
+        <source>Das Rig hat nicht auf Sendung geschaltet.</source>
+        <translation>The rig did not switch to transmit.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="83" />
+        <source>Senden mit</source>
+        <translation>Send with</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="89" />
+        <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst. Kurzwelle merkt sich eigene Einstellungen.</source>
+        <translation>A is the fastest, B copes better with multipath, E best. When receiving, StyXmtr recognises the mode by itself. Short wave remembers its own settings.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="96" />
+        <source>4 kommt am sichersten an. 16 und 64 sind schneller, brauchen aber ein deutlich stärkeres Signal.</source>
+        <translation>4 gets through most reliably. 16 and 64 are faster but need a much stronger signal.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="103" />
+        <source>Breite des Signals</source>
+        <translation>Width of the signal</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="110" />
+        <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit.</source>
+        <translation>Error protection across the whole picture: RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return. Without RS the picture grows while it is being received.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="117" />
+        <source>Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.</source>
+        <translation>Longer side of the picture sent. Smaller pictures stay as they are.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="124" />
+        <source>Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.</source>
+        <translation>How strongly the picture is compressed. High looks better and takes longer.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="180" />
         <source>Noch keine Bilder. Add nimmt welche auf.</source>
         <translation>No pictures yet. Add puts some in.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="155" />
+        <location filename="../qml/HamDrmPanel.qml" line="188" />
         <source>Wiederholen</source>
         <translation>Repeat</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="171" />
+        <location filename="../qml/HamDrmPanel.qml" line="204" />
         <source>Abstand zwischen zwei Sendungen</source>
         <translation>Interval between two transmissions</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="190" />
+        <location filename="../qml/HamDrmPanel.qml" line="223" />
         <source>Nimmt das markierte Bild aus der Liste. Die Datei bleibt.</source>
         <translation>Takes the marked picture off the list. The file stays.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="197" />
+        <location filename="../qml/HamDrmPanel.qml" line="239" />
+        <source>Sendet die angehakten Bilder nacheinander. Stop bricht sofort ab.</source>
+        <translation>Sends the ticked pictures one after the other. Stop ends it at once.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="249" />
+        <source>Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.</source>
+        <translation>Switches to the data mode HAMDRM sends in.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="260" />
+        <location filename="../qml/HamDrmPanel.qml" line="264" />
+        <source>wird vorbereitet</source>
+        <translation>preparing</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="261" />
+        <source>Bild %1 von %2, noch %3 min</source>
+        <translation>Picture %1 of %2, %3 min left</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="263" />
+        <source>nächste Sendung in %1 min</source>
+        <translation>next transmission in %1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="265" />
+        <source>Sendedauer %1 min</source>
+        <translation>Duration %1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="275" />
+        <source>ALC oder Begrenzer greift ein, das verschlechtert das Signal.</source>
+        <translation>ALC or limiter is acting, which degrades the signal.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="278" />
+        <source>„%1“ lässt sich nicht lesen.</source>
+        <translation>“%1” cannot be read.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="280" />
+        <source>Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.</source>
+        <translation>Outside the digital range 10489.580 to 10489.650 MHz.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="286" />
         <source>Empfangene Bilder</source>
         <translation>Received pictures</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="233" />
+        <location filename="../qml/HamDrmPanel.qml" line="322" />
         <source>Noch nichts empfangen.</source>
         <translation>Nothing received yet.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="244" />
+        <location filename="../qml/HamDrmPanel.qml" line="333" />
         <source>Öffnet den Ordner mit den empfangenen Bildern.</source>
         <translation>Opens the folder with the received pictures.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="254" />
+        <location filename="../qml/HamDrmPanel.qml" line="343" />
         <source>Bild nicht gespeichert: %1</source>
         <translation>Picture not saved: %1</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="255" />
+        <location filename="../qml/HamDrmPanel.qml" line="344" />
         <source>„%1“ ist kein Bild und wurde verworfen.</source>
         <translation>“%1” is not a picture and was discarded.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="256" />
+        <location filename="../qml/HamDrmPanel.qml" line="345" />
         <source>Der Rechner kommt nicht mit: %1 s Ton verloren.</source>
         <translation>The computer cannot keep up: %1 s of audio lost.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="263" />
+        <location filename="../qml/HamDrmPanel.qml" line="352" />
         <source>Aktuelles Bild</source>
         <translation>Current picture</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="276" />
+        <location filename="../qml/HamDrmPanel.qml" line="379" />
         <source>Zeigt das Bild groß in einem eigenen Fenster.</source>
         <translation>Shows the picture large in a window of its own.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="282" />
+        <location filename="../qml/HamDrmPanel.qml" line="408" />
         <source>Bilder zum Senden wählen</source>
         <translation>Choose pictures to send</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="284" />
+        <location filename="../qml/HamDrmPanel.qml" line="410" />
         <source>Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</source>
         <translation>Pictures (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</translation>
     </message>
@@ -5193,29 +5314,29 @@ Microphone: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="316" />
+        <location filename="../radio.cpp" line="332" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>The key could not be saved (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="321" />
+        <location filename="../radio.cpp" line="337" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>The key belongs to another callsign.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="322" />
+        <location filename="../radio.cpp" line="338" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>The key is not valid here.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="723" />
-        <location filename="../radio.cpp" line="761" />
+        <location filename="../radio.cpp" line="740" />
+        <location filename="../radio.cpp" line="778" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No USB relay selected.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="726" />
-        <location filename="../radio.cpp" line="764" />
+        <location filename="../radio.cpp" line="743" />
+        <location filename="../radio.cpp" line="781" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>The connection to the Pluto is being set up. Check again in a moment.</translation>
     </message>

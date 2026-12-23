@@ -204,6 +204,68 @@ private Q_SLOTS:
         }
     }
 
+    // An own picture for sending: scaled down, as large as asked for, readable, and
+    // recognisable from its first half.
+    void vorbereiten() {
+        QImage large(1'000, 700, QImage::Format_RGB32);
+        for (int y = 0; y < large.height(); ++y) {
+            for (int x = 0; x < large.width(); ++x) {
+                large.setPixel(x, y, qRgb(x / 4, y / 3, (x / 50 + y / 50) % 2 * 200));
+            }
+        }
+        const sstvimage::Prepared p = sstvimage::prepare(saved(large, "png"), 320, 0.6);
+        QCOMPARE(p.error, Error::None);
+        QCOMPARE(QSize(p.width, p.height), QSize(320, 224));
+        QCOMPARE(p.extension, std::string("jp2"));
+        const double budget = 320.0 * 224.0 * 0.6 / 8.0;
+        QVERIFY2(double(p.data.size()) < budget * 1.05 && double(p.data.size()) > budget * 0.7,
+                 std::to_string(p.data.size()).c_str());
+        const QImage wanted = large.scaled(320, 224, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        const auto error = [&](const QImage& got) {
+            double sum = 0.0;
+            for (int y = 0; y < 224; ++y) {
+                for (int x = 0; x < 320; ++x) {
+                    sum += std::abs(qRed(got.pixel(x, y)) - qRed(wanted.pixel(x, y)));
+                }
+            }
+            return sum / (320.0 * 224.0);
+        };
+        const Picture whole = sstvimage::decode(p.data);
+        QCOMPARE(whole.image.size(), QSize(320, 224));
+        QVERIFY(error(whole.image) < 8.0);
+        const Picture half = sstvimage::decodeStart(
+            Bytes(p.data.begin(), p.data.begin() + std::ptrdiff_t(p.data.size() / 2)));
+        QCOMPARE(half.image.size(), QSize(320, 224));
+        QVERIFY(error(half.image) < 20.0);
+        // More bits, more bytes.
+        QVERIFY(sstvimage::prepare(saved(large, "png"), 320, 1.2).data.size() > p.data.size());
+    }
+
+    void vorbereitenSonderfaelle() {
+        // Small enough already: the very same bytes.
+        const sstvimage::Prepared again = sstvimage::prepare(sstvimage::prepare(saved(small(), "png"), 320, 2.0).data,
+                                                             320, 3.0);
+        QCOMPARE(again.extension, std::string("jp2"));
+        QCOMPARE(again.data, sstvimage::prepare(saved(small(), "png"), 320, 2.0).data);
+        // Transparent becomes white, tiny pictures work, damaged ones say so.
+        QImage clear(40, 30, QImage::Format_ARGB32);
+        clear.fill(Qt::transparent);
+        const Picture white = sstvimage::decode(sstvimage::prepare(saved(clear, "png"), 320, 1.0).data);
+        QVERIFY(qGray(white.image.pixel(20, 15)) > 250);
+        for (const QSize size : {QSize(1, 1), QSize(5, 3), QSize(3'000, 2)}) {
+            QImage tiny(size, QImage::Format_RGB32);
+            tiny.fill(Qt::red);
+            const sstvimage::Prepared p = sstvimage::prepare(saved(tiny, "png"), 320, 1.0);
+            QCOMPARE(p.error, Error::None);
+            QCOMPARE(sstvimage::decode(p.data).image.size(), QSize(p.width, p.height));
+        }
+        QCOMPARE(sstvimage::prepare({1, 2, 3}, 320, 1.0).error, Error::NotAPicture);
+        QCOMPARE(sstvimage::prepare({}, 320, 1.0).error, Error::NotAPicture);
+        Bytes cut = saved(small(), "png");
+        cut.resize(40);
+        QVERIFY(sstvimage::prepare(cut, 320, 1.0).error != Error::None);
+    }
+
     // Bytes changed at random: an error or a wrong picture, nothing else.
     void beschaedigt() {
         std::mt19937 rng(4711);

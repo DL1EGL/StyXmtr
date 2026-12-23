@@ -125,6 +125,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/detail.cpp
     src/dsp/notch.cpp
     src/dsp/hamdrm.cpp
+    src/dsp/hamdrm_tx.cpp
 )
 # The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
 # third_party/freedv_text/README.md.
@@ -140,6 +141,7 @@ target_link_libraries(styxmtr_dsp PUBLIC styxmtr_core ${CMAKE_DL_LIBS})
 # page "Über" shows): third_party/onair_hamdrm/README.md.
 add_library(styxmtr_onair_hamdrm STATIC
     third_party/onair_hamdrm/src/hfdig/hfdig_hamdrm.cpp
+    third_party/onair_hamdrm/src/hfdig/hfdig_hamdrm_tx.cpp
     third_party/onair_hamdrm/src/drm/drm_defs.cpp
     third_party/onair_hamdrm/src/drm/drm_fec.cpp
     third_party/onair_hamdrm/src/drm/drm_fft.cpp

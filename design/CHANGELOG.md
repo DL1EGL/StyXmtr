@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HAMDRM sendet
+
+- **Was**: Die erste Spalte heißt „Senden mit“ und hat sechs Auswahllisten: Mode, QAM, Width, RS, Size, Quality. In der zweiten Spalte kommen `Send` (beim Senden `Stop`), bei Bedarf `USB-D` oder `LSB-D` zum Umschalten sowie je eine Zeile für Dauer und Hinweise dazu. `Receive` und die Messwerte sind aus der ersten Spalte unter das aktuelle Bild gewandert (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.
+- **Warum**: StyXmtr sendet jetzt digitale SSTV-Bilder. Links steht nur noch, was fürs Senden gilt, rechts nur noch, was zum Empfang gehört.
+
 ## 23.12.2026: Bereich HAMDRM mit eigenem Fenster
 
 - **Was**: Neuer Bereich „HAMDRM“ in Panel-Reihe 2 mit vier Spalten (Mode und Empfang, Bilder zum Senden, empfangene Bilder, aktuelles Bild), neues Fenster für das große Bild (4.3, 4.8). Neuer Baustein K27: Bild mit Segmentstreifen. Neues Symbol `hamdrm`. Der Hinweis zu „Preset“ nennt HAMDRM mit. Keine neue Farbe, keine neue Größe.

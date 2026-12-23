@@ -394,6 +394,8 @@ private Q_SLOTS:
     void modelDownloadLive();
     void transcriptionAsksBeforeDownloading();
     void transcriptionNotOnThePi();
+    void toneReplacesTheInput();
+    void hamdrmSendsPictures();
     void hamdrmReceivesAPicture();
     void hamdrmKeepsOnlyPicturesOfOthers();
     void hamdrmNamesFilesItself();

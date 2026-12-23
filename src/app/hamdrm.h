@@ -1,5 +1,5 @@
 // Digital SSTV (HAMDRM) in the program: receives pictures from the receive audio
-// and keeps the list of pictures to send.
+// and sends own ones.
 //
 // The receive audio is tapped where the recorder and the transcription get it. The
 // demodulator (dsp/hamdrm.h) runs in a thread of its own; while a file arrives it
@@ -11,6 +11,12 @@
 // While PTT is pressed and for kAfterTxS afterwards nothing goes in, so that the own
 // picture coming back from the satellite does not end up among the received ones.
 //
+// Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
+// so the panel knows how long it takes. send() then makes the audio of one whole
+// transmission and hands it to the transmitter (setSender()), one PTT per picture.
+// Nothing is ever sent without the operator: only send() starts it, and "Repeat"
+// goes on until stopSending().
+//
 // Threads: feed() from the audio thread, everything else from the event loop. The
 // audio thread never waits: if the receiver falls behind, the oldest audio is
 // dropped and counted. Pictures are decoded in the receiver's thread or in pool_,
@@ -19,14 +25,18 @@
 
 #include <QDateTime>
 #include <QImage>
+#include <QMap>
 #include <QObject>
 #include <QString>
+#include <QStringList>
 #include <QThreadPool>
+#include <QTimer>
 #include <QUrl>
 #include <QVariantList>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -39,6 +49,7 @@
 
 #include "app/sstv_image.h"
 #include "dsp/hamdrm.h"
+#include "dsp/hamdrm_tx.h"
 
 namespace styxmtr::app {
 
@@ -59,8 +70,19 @@ class HamDrm : public QObject {
     // path (empty while it arrives), partial, error ("", "unsupported", "tooLarge",
     // "damaged"), loading, empty (nothing to show)
     Q_PROPERTY(QVariantMap pictureInfo READ pictureInfo NOTIFY pictureChanged)
-    // "A", "B" or "E", for transmitting; the receiver recognises the mode itself
-    Q_PROPERTY(QString txMode READ txMode WRITE setTxMode NOTIFY sendSettingsChanged)
+    // How to send, remembered separately for short wave and for everything above:
+    // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4), size (pixels
+    // of the longer side), quality ("low", "normal", "high")
+    Q_PROPERTY(QVariantMap txFormat READ txFormat NOTIFY sendSettingsChanged)
+    // Before sending: count, seconds (all ticked pictures), longestS, preparing, failed
+    // (name of a picture that cannot be read), problem ("" or why it cannot be sent:
+    // "disconnected", "locked", "callsign", "mode", "busy", "tooLong", "none"),
+    // dataMode (the mode it needs), offRange (QO-100: outside the digital range)
+    Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
+    // While sending: phase ("", "preparing", "sending", "waiting"), name, index, count,
+    // positionS, lengthS, nextS (until the next round), limited (ALC or limiter acts);
+    // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
+    Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)
     // Pictures to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
@@ -73,6 +95,26 @@ public:
     static constexpr int kMaxListed = 200;
     static constexpr int kMaxSendFiles = 100;
     static constexpr qint64 kMaxFileBytes = 8'000'000;
+    static constexpr qint64 kMaxOwnBytes = 100'000'000;
+    static constexpr double kBetweenS = 2.0; // from one picture to the next
+
+    // The way to the transmitter, from Radio.
+    struct Station {
+        bool connected = false;
+        bool txAllowed = false;
+        bool onAir = false;
+        QString mode;
+        QString callsign;
+        double frequencyHz = 0.0;
+        int pttLimitS = 0; // 0 = none
+    };
+    struct Sender {
+        std::function<Station()> station;
+        std::function<bool(std::vector<std::int16_t>)> play; // false: refused
+        std::function<void()> stop;
+        std::function<double()> seconds; // played so far
+        std::function<void(const QString&)> setMode;
+    };
 
     explicit HamDrm(QObject* parent = nullptr);
     ~HamDrm() override;
@@ -80,6 +122,14 @@ public:
     void setFrequencySource(std::function<double()> source) { frequency_ = std::move(source); }
     // The folder of the recordings; the pictures go into HAMDRM below it.
     void setFolderSource(std::function<QString()> source);
+
+    void setSender(Sender sender);
+    // Mode, frequency, connection or PTT have changed.
+    void stationChanged();
+    // The transmitter is done with what play() gave it, or was broken off.
+    void played(bool complete);
+    // ALC or limiter reduce the signal by this much, in dB.
+    void reduced(double db);
 
     // Receive audio (16 bit little endian, 48 kHz) - from the audio thread.
     void feed(const std::string& pcm);
@@ -90,8 +140,9 @@ public:
     QVariantList received() const { return received_; }
     QImage picture() const { return picture_; }
     QVariantMap pictureInfo() const { return pictureInfo_; }
-    QString txMode() const { return txMode_; }
-    void setTxMode(const QString& mode);
+    QVariantMap txFormat() const;
+    QVariantMap sendInfo() const { return sendInfo_; }
+    QVariantMap sending() const { return sending_; }
     QVariantList sendFiles() const { return sendFiles_; }
     bool repeat() const { return repeat_; }
     void setRepeat(bool on);
@@ -116,6 +167,12 @@ public Q_SLOTS:
     void addSendFiles(const QList<QUrl>& files);
     void setSendChecked(int index, bool on);
     void removeSendFile(int index);
+    void setTxFormat(const QString& key, const QVariant& value);
+    // Sends the ticked pictures one after the other, and again if `repeat` is on.
+    void send();
+    void stopSending();
+    // USB-D or LSB-D, whichever fits.
+    void switchMode();
 
 Q_SIGNALS:
     void stateChanged();
@@ -123,8 +180,24 @@ Q_SIGNALS:
     void pictureChanged();
     void sendFilesChanged();
     void sendSettingsChanged();
+    void sendInfoChanged();
+    void sendingChanged();
 
 private:
+    // An own picture, ready to send.
+    struct Ready {
+        sstvimage::Prepared picture;
+        QString path;
+    };
+    struct Format {
+        QString mode;
+        int qam = 4;
+        double khz = 2.5;
+        int rs = 1;
+        int size = 320;
+        QString quality = QStringLiteral("normal");
+    };
+
     // What the receiver's thread hands to the event loop.
     struct Report {
         dsp::hamdrm::Status status;
@@ -138,6 +211,18 @@ private:
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture);
     void setPicture(const QImage& image, const QVariantMap& info);
     void saveSendList() const;
+
+    bool shortWave() const;
+    const Format& format() const { return formats_[shortWave() ? 1 : 0]; }
+    dsp::hamdrm::TxFormat modemFormat() const;
+    QString readyKey(const QString& path) const;
+    QStringList ticked() const;
+    void updateSendInfo();
+    QString problem() const;
+    void nextPicture();
+    void nextRound();
+    void finishSending(const QString& error);
+    void showProgress();
 
     std::function<double()> frequency_;
     std::function<QString()> folder_;
@@ -163,7 +248,19 @@ private:
     QImage picture_;
     QVariantMap pictureInfo_;
     int showing_ = 0; // counts the requests to show(), so that a late one is dropped
-    QString txMode_ = QStringLiteral("A");
+    std::array<Format, 2> formats_; // above 30 MHz, short wave
+    Sender sender_;
+    QMap<QString, Ready> ready_;  // by readyKey()
+    QStringList inWork_;          // readyKey() of the pictures being prepared
+    QVariantMap sendInfo_;
+    QVariantMap sending_;
+    QStringList round_;           // paths still to send in this round
+    int sendRun_ = 0;             // counts send() and its end: late results are dropped
+    bool shortWaveShown_ = false;
+    QString stationShown_;
+    bool playing_ = false;        // the transmitter has a picture
+    QDateTime nextRound_;
+    QTimer progress_;
     QVariantList sendFiles_;
     bool repeat_ = false;
     int repeatMinutes_ = 5;

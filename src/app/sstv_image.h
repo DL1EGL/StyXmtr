@@ -1,4 +1,5 @@
-// Pictures received by digital SSTV: from the bytes of the file to a QImage.
+// Pictures of digital SSTV: from the bytes of a received file to a QImage, and from
+// an own picture to a file small enough to send.
 //
 // The bytes come from the air, so nothing in them is trusted: the format is told
 // from the content and never from the name, only the formats below reach a decoder,
@@ -9,6 +10,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 #include <vector>
 
 #include <QImage>
@@ -39,5 +41,19 @@ Picture decode(const std::vector<std::uint8_t>& data);
 // The beginning of a file that is still arriving: JPEG 2000 comes blurred and gets
 // sharper, JPEG comes from the top. Other formats and too few bytes: an error.
 Picture decodeStart(const std::vector<std::uint8_t>& data);
+
+// The file as it goes on the air: its bytes and the extension that belongs to them.
+struct Prepared {
+    std::vector<std::uint8_t> data; // empty if there is an error
+    std::string extension;
+    int width = 0;
+    int height = 0;
+    Error error = Error::None;
+};
+
+// Scales the picture down to `longestSide` (never up) and compresses it to about
+// `bitsPerPixel` as JPEG 2000, coarse to fine, so that the receiver sees something
+// early. A JPEG or JPEG 2000 file that is small enough already stays as it is.
+Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel);
 
 } // namespace styxmtr::app::sstvimage

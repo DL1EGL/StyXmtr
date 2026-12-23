@@ -199,6 +199,22 @@ Radio::Radio(Value config, Options options, QObject* parent)
     hamdrm_->setFolderSource([this] { return recorder_->folder(); });
     connect(recorder_.get(), &Recorder::settingsChanged, hamdrm_.get(), &HamDrm::refresh);
     connect(transmit_.get(), &Transmit::pttChanged, this, [this] { hamdrm_->setTransmitting(transmit_->ptt()); });
+    hamdrm_->setSender({[this] {
+                            return HamDrm::Station{connected_,        transmit_->available(), transmit_->onAir(), mode_,
+                                                   txCallsign(),      frequencyHz_,           pttLimitS()};
+                        },
+                        [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
+                        [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
+                        [this](const QString& mode) { setMode(mode); }});
+    connect(transmit_.get(), &Transmit::toneEnded, hamdrm_.get(), &HamDrm::played);
+    connect(transmit_.get(), &Transmit::meterChanged, hamdrm_.get(),
+            [this] { hamdrm_->reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
+    connect(transmit_.get(), &Transmit::onAirChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(transmit_.get(), &Transmit::availableChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(this, &Radio::connectedChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(this, &Radio::stateChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(this, &Radio::stationChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(this, &Radio::callsignChanged, hamdrm_.get(), &HamDrm::stationChanged);
     // I/Q recording: in the rig; here only whether it is possible and where to.
     iqRecorder_->setFolderSource([this] { return recorder_->folder(); });
     iqRecorder_->setCall([this](const std::string& name, std::vector<Value> args) {
@@ -619,6 +635,7 @@ void Radio::applyLowLoadPreset() {
     setQtocDecode(false);
     transcriber_->stop();
     hamdrm_->stop();
+    hamdrm_->setSender({}); // its way to the transmitter goes through this object
     Q_EMIT lowLoadPresetApplied();
     // Not less load, but more reserve against gaps when the computer falls behind.
     // Both restart the same reconnect timer, so the rig reconnects once.

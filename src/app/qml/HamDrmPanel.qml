@@ -1,7 +1,7 @@
 // Digital SSTV (HAMDRM), four columns as laid out by the author (23 Dec 2026):
-// mode and reception, the pictures to send with Repeat, the received pictures, and
-// the picture arriving right now with its segments. The mode counts for sending
-// only, the receiver recognises it by itself.
+// how to send, the pictures to send with Repeat and Send, the received pictures, and
+// the picture arriving right now with its segments and Receive. The first column
+// counts for sending only, the receiver recognises all of it by itself.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
@@ -16,6 +16,30 @@ RowLayout {
     property var pictureWindow
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property int listHeight: 152
+    readonly property var format: hamdrm.txFormat
+    readonly property var info: hamdrm.sendInfo
+    readonly property var tx: hamdrm.sending
+    readonly property bool sending: tx.phase !== ""
+    // 94 -> "1:34"
+    function clock(seconds) {
+        const s = Math.max(0, Math.round(seconds))
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0")
+    }
+    // Why nothing can be sent, in words.
+    function reason(problem) {
+        switch (problem) {
+        case "disconnected": return qsTr("Ohne Rig kein Senden.")
+        case "locked": return qsTr("Senden ist gesperrt.")
+        case "callsign": return qsTr("Das eigene Rufzeichen fehlt in den Einstellungen.")
+        case "mode": return qsTr("Senden geht in USB-D und LSB-D.")
+        case "busy": return qsTr("Es wird schon gesendet.")
+        case "tooLong": return qsTr("Länger als der PTT-Timer erlaubt: %1 min.").arg(clock(info.longestS))
+        case "none": return info.preparing ? "" : qsTr("Kein Bild angehakt.")
+        case "aborted": return qsTr("Sendung abgebrochen.")
+        case "refused": return qsTr("Das Rig hat nicht auf Sendung geschaltet.")
+        }
+        return problem
+    }
     readonly property int offsetHz: Math.round(st.offsetHz || 0) // whole Hz, no "-0"
     // The marked picture among those to send; by path, as the list is rebuilt on every change.
     property string markedPath: ""
@@ -37,58 +61,67 @@ RowLayout {
         radius: 4
     }
 
-    // -- Mode and reception --------------------------------------------------
+    // -- How to send ---------------------------------------------------------
+    component FormatChoice: CtlChoice {
+        id: choice
+        required property string key
+        property string hint
+        labelWidth: 56
+        boxWidth: 84
+        value: root.format[key]
+        onChosen: v => root.hamdrm.setTxFormat(key, v)
+        HoverHandler { id: choiceHover }
+        ToolTip.visible: choiceHover.hovered
+        ToolTip.delay: 600
+        ToolTip.text: choice.hint
+    }
     ColumnLayout {
         Layout.fillWidth: false
         Layout.preferredWidth: 150
         Layout.alignment: Qt.AlignTop
         spacing: 6
-        CtlChoice {
+        Label { text: qsTr("Senden mit"); color: Theme.dim; font.pixelSize: 11 }
+        FormatChoice {
             objectName: "hamdrmMode"
+            key: "mode"
             label: "Mode"
-            labelWidth: -1
-            boxWidth: 60
             options: [["A", "A"], ["B", "B"], ["E", "E"]]
-            value: root.hamdrm.txMode
-            onChosen: v => root.hamdrm.txMode = v
-            HoverHandler { id: modeHover }
-            ToolTip.visible: modeHover.hovered
-            ToolTip.delay: 600
-            ToolTip.text: qsTr("Mode zum Senden: A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr ihn selbst.")
+            hint: qsTr("A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst. Kurzwelle merkt sich eigene Einstellungen.")
         }
-        Button {
-            objectName: "hamdrmReceive"
-            implicitWidth: 120
-            checkable: true
-            checked: !!root.st.running
-            highlighted: checked
-            text: "Receive"
-            onClicked: root.st.running ? root.hamdrm.stop() : root.hamdrm.start()
-            ToolTip.visible: hovered
-            ToolTip.delay: 600
-            ToolTip.text: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
+        FormatChoice {
+            objectName: "hamdrmQam"
+            key: "qam"
+            label: "QAM"
+            options: [[4, "4"], [16, "16"], [64, "64"]]
+            hint: qsTr("4 kommt am sichersten an. 16 und 64 sind schneller, brauchen aber ein deutlich stärkeres Signal.")
         }
-        Label {
-            objectName: "hamdrmSignal"
-            Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            color: root.st.running && root.st.signal === "receiving" ? Theme.good : Theme.dim
-            font.pixelSize: 12
-            text: !root.st.running ? qsTr("Empfang aus")
-                : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
+        FormatChoice {
+            objectName: "hamdrmKhz"
+            key: "khz"
+            label: "Width"
+            options: [[2.3, Theme.num(2.3, 1) + " kHz"], [2.5, Theme.num(2.5, 1) + " kHz"]]
+            hint: qsTr("Breite des Signals")
         }
-        Label {
-            objectName: "hamdrmDetails"
-            Layout.fillWidth: true
-            visible: text !== ""
-            wrapMode: Text.WordWrap
-            color: Theme.dim
-            font.pixelSize: 12
-            text: !root.st.running || !root.st.mode ? ""
-                : [root.st.mode + (root.st.qam > 0 ? ", " + root.st.qam + "-QAM" : ""),
-                   Theme.num(root.st.bandwidthKhz, 1) + " kHz",
-                   "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
-                   (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"].join("\n")
+        FormatChoice {
+            objectName: "hamdrmRs"
+            key: "rs"
+            label: "RS"
+            options: [[0, "off"], [1, "RS1"], [2, "RS2"], [3, "RS3"], [4, "RS4"]]
+            hint: qsTr("Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit.")
+        }
+        FormatChoice {
+            objectName: "hamdrmSize"
+            key: "size"
+            label: "Size"
+            options: [320, 480, 640, 800].map(n => [n, n + " px"])
+            hint: qsTr("Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.")
+        }
+        FormatChoice {
+            objectName: "hamdrmQuality"
+            key: "quality"
+            label: "Quality"
+            options: [["low", "Low"], ["normal", "Normal"], ["high", "High"]]
+            hint: qsTr("Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.")
         }
     }
 
@@ -190,6 +223,62 @@ RowLayout {
                 ToolTip.text: qsTr("Nimmt das markierte Bild aus der Liste. Die Datei bleibt.")
             }
         }
+        RowLayout {
+            spacing: 6
+            Button {
+                objectName: "hamdrmSend"
+                implicitWidth: 90
+                text: root.sending ? "Stop" : "Send"
+                checkable: true
+                checked: root.sending
+                highlighted: checked
+                enabled: root.sending || (!root.info.problem && !root.info.preparing)
+                onClicked: root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Sendet die angehakten Bilder nacheinander. Stop bricht sofort ab.")
+            }
+            Button {
+                objectName: "hamdrmSwitchMode"
+                implicitWidth: 90
+                visible: !root.sending && root.info.problem === "mode"
+                text: root.info.dataMode
+                onClicked: root.hamdrm.switchMode()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.")
+            }
+        }
+        Label {
+            objectName: "hamdrmSendState"
+            Layout.fillWidth: true
+            visible: text !== ""
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            color: root.tx.phase === "sending" ? Theme.good : Theme.dim
+            font.pixelSize: 12
+            text: root.tx.phase === "preparing" ? qsTr("wird vorbereitet")
+                : root.tx.phase === "sending" ? qsTr("Bild %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
+                                                    .arg(root.clock(root.tx.lengthS - root.tx.positionS))
+                : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
+                : root.info.preparing ? qsTr("wird vorbereitet")
+                : root.info.count > 0 ? qsTr("Sendedauer %1 min").arg(root.clock(root.info.seconds)) : ""
+        }
+        Label {
+            objectName: "hamdrmSendNote"
+            Layout.fillWidth: true
+            visible: text !== ""
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            color: Theme.warn
+            font.pixelSize: 12
+            text: root.tx.limited ? qsTr("ALC oder Begrenzer greift ein, das verschlechtert das Signal.")
+                : root.tx.error ? root.reason(root.tx.error)
+                : root.sending ? ""
+                : root.info.failed ? qsTr("„%1“ lässt sich nicht lesen.").arg(root.info.failed)
+                : root.info.problem && root.hamdrm.sendFiles.length > 0 ? root.reason(root.info.problem)
+                : root.info.offRange ? qsTr("Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.") : ""
+        }
     }
 
     // -- Received pictures ---------------------------------------------------
@@ -266,14 +355,51 @@ RowLayout {
             hamdrm: root.hamdrm
             pictureHeight: root.listHeight - 34 // strip and line below it, so the rows end level
         }
-        Button {
-            objectName: "hamdrmLarge"
-            implicitWidth: 90
-            text: "Large"
-            onClicked: root.pictureWindow.open()
-            ToolTip.visible: hovered
-            ToolTip.delay: 600
-            ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
+        RowLayout {
+            spacing: 6
+            Button {
+                objectName: "hamdrmReceive"
+                implicitWidth: 90
+                checkable: true
+                checked: !!root.st.running
+                highlighted: checked
+                text: "Receive"
+                onClicked: root.st.running ? root.hamdrm.stop() : root.hamdrm.start()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
+            }
+            Button {
+                objectName: "hamdrmLarge"
+                implicitWidth: 90
+                text: "Large"
+                onClicked: root.pictureWindow.open()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
+            }
+        }
+        Label {
+            objectName: "hamdrmSignal"
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: root.st.running && root.st.signal === "receiving" ? Theme.good : Theme.dim
+            font.pixelSize: 12
+            text: !root.st.running ? qsTr("Empfang aus")
+                : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
+        }
+        Label {
+            objectName: "hamdrmDetails"
+            Layout.fillWidth: true
+            visible: text !== ""
+            wrapMode: Text.WordWrap
+            color: Theme.dim
+            font.pixelSize: 12
+            text: !root.st.running || !root.st.mode ? ""
+                : [root.st.mode + (root.st.qam > 0 ? ", " + root.st.qam + "-QAM" : ""),
+                   Theme.num(root.st.bandwidthKhz, 1) + " kHz",
+                   "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
+                   (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"].join(" · ")
         }
     }
 

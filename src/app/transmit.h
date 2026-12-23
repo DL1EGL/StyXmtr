@@ -18,9 +18,14 @@
 #include <QtQml/qqmlregistration.h>
 
 #include <atomic>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
+#include <cstdint>
 #include <memory>
 #include <mutex>
+#include <thread>
+#include <vector>
 
 #include "app/audio_in.h"
 #include "app/audio_out.h"
@@ -117,7 +122,17 @@ public:
     void detach();
     // USB-D/LSB-D: the input goes out unchanged - without +20 dB, equalizer,
     // gain, Mic Mute, VOX and voice keyer.
-    void setDataMode(bool on) { dataMode_ = on; }
+    void setDataMode(bool on);
+    // A finished signal instead of the input (digital SSTV), 16 kHz, data modes only.
+    // Keys by itself and releases at the end, both without a roger beep. It runs on a
+    // clock of its own, so it needs no microphone; until the end the input is shut
+    // out. PTT by the operator, leaving the data mode and stopTone() break it off.
+    // False if the rig refuses, note() then says why. toneEnded() follows always.
+    bool playTone(std::vector<std::int16_t> pcm);
+    void stopTone();
+    bool toneActive() const { return toneActive_; }
+    // Seconds of it that are on the air so far.
+    double toneSeconds() const { return toneSeconds_; }
     // Fixed level of the data path in dB, instead of the controls of the AF set.
     void setDataGainDb(double db) { dataGain_ = std::pow(10.0, db / 20.0); }
     double dataGain() const { return dataGain_; }
@@ -220,11 +235,16 @@ Q_SIGNALS:
     void eqChanged();
     void eqPresetsChanged();
     void noteChanged();
+    // complete: played to the end; otherwise it was broken off.
+    void toneEnded(bool complete);
 
 private:
     void onChunk(const std::vector<std::int16_t>& chunk);
     void onDataChunk(const std::vector<std::int16_t>& chunk);
-    void applyPtt(bool on, bool fromUser);
+    void applyPtt(bool on, bool fromUser, bool withRoger = true);
+    bool writePcm(const std::vector<std::int16_t>& chunk);
+    void toneLoop(std::uint64_t run);
+    void toneFinished(std::uint64_t run, bool complete);
     void setNote(const QString& text);
     void refreshSettings();
     void startMic();
@@ -276,6 +296,15 @@ private:
     std::atomic<bool> micMonitor_{false};
     std::unique_ptr<dsp::Interpolator> monitorUp_; // 16 -> 48 kHz, only in the microphone thread
     std::atomic<double> micLevelRaw_{-120.0};
+    std::thread toneThread_;
+    std::vector<std::int16_t> tone_; // the thread's while it runs
+    std::mutex toneMutex_;
+    std::condition_variable toneWake_;
+    bool toneStop_ = false;       // under toneMutex_
+    std::uint64_t toneRun_ = 0;   // event loop: an ending reported late is dropped
+    std::atomic<bool> toneActive_{false};
+    std::atomic<bool> toneKeyed_{false}; // the rig has been seen transmitting
+    std::atomic<double> toneSeconds_{0.0};
     bool available_ = false;
     bool ptt_ = false;
     bool rigKeyed_ = false;

@@ -1,15 +1,20 @@
-// Decodes HAMDRM (digital SSTV) from a recording, WAV or MP3, without a device.
+// Decodes HAMDRM (digital SSTV) from a recording, WAV or MP3, without a device, or
+// writes the audio of a transmission to a WAV file.
 //
 //   styxmtr-hamdrm-file <recording> [--out <folder>]
+//   styxmtr-hamdrm-file --send <file> <new.wav> <callsign> <mode> <kHz> <QAM> <normal|high> <RS 0-4>
 //
 // Prints what was received. With --out it writes the files into the folder; an
 // existing file is never overwritten, the new one gets a number. Exit code 0 if
 // at least one file is complete, otherwise 1.
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -20,6 +25,7 @@
 #include "app/sstv_image.h"
 #include "core/numtext.h"
 #include "dsp/hamdrm.h"
+#include "dsp/hamdrm_tx.h"
 
 using namespace styxmtr;
 namespace fs = std::filesystem;
@@ -51,14 +57,54 @@ const char* pictureError(app::sstvimage::Error error) {
     return "not a picture";
 }
 
+int send(const QStringList& args) {
+    std::ifstream in(fs::path(args[2].toStdWString()), std::ios::binary);
+    dsp::hamdrm::TxFile file;
+    file.name = fs::path(args[2].toStdWString()).filename().string();
+    file.callsign = args[4].toStdString();
+    file.data.assign(std::istreambuf_iterator<char>(in), {});
+    dsp::hamdrm::TxFormat format;
+    format.mode = args[5].isEmpty() ? ' ' : args[5][0].toLatin1();
+    format.bandwidthKhz = args[6].toDouble();
+    format.qam = args[7].toInt();
+    format.highProtection = args[8] == QLatin1String("high");
+    format.reedSolomon = args[9].toInt();
+    try {
+        const dsp::hamdrm::Transmission t = dsp::hamdrm::transmission(format, file);
+        std::vector<std::int16_t> pcm;
+        pcm.reserve(t.audio.size());
+        for (const float v : t.audio) {
+            pcm.push_back(std::int16_t(std::lround(double(v) * 32'767.0)));
+        }
+        app::audiofile::WavWriter out;
+        if (!out.open(fs::path(args[3].toStdWString()), dsp::hamdrm::kTxRateHz) || !out.write(pcm.data(), pcm.size()) ||
+            !out.close()) {
+            std::fprintf(stderr, "cannot write the WAV file\n");
+            return 2;
+        }
+        std::printf("%zu bytes, %d segments, %s s, peak %s dB over mean\n", file.data.size(), t.segments,
+                    numtext::fixed(t.seconds, 1).c_str(), numtext::fixed(t.crestDb, 1).c_str());
+        return 0;
+    } catch (const std::invalid_argument& why) {
+        std::fprintf(stderr, "%s\n", why.what());
+        return 2;
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
     const QStringList args = app.arguments();
+    if (args.size() == 10 && args[1] == QLatin1String("--send")) {
+        return send(args);
+    }
     const bool toFolder = args.size() == 4 && args[2] == QLatin1String("--out");
     if (args.size() != 2 && !toFolder) {
-        std::fprintf(stderr, "usage: styxmtr-hamdrm-file <recording> [--out <folder>]\n");
+        std::fprintf(stderr,
+                     "usage: styxmtr-hamdrm-file <recording> [--out <folder>]\n"
+                     "       styxmtr-hamdrm-file --send <file> <new.wav> <callsign> <A|B|E> <2.3|2.5> <4|16|64> "
+                     "<normal|high> <RS 0-4>\n");
         return 2;
     }
     constexpr int kRate = 48'000;

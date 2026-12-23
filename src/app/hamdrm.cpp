@@ -11,8 +11,10 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <exception>
+#include <type_traits>
 #include <utility>
 
 #include "app/recorder.h"
@@ -93,12 +95,85 @@ QVariantMap entryOf(const QFileInfo& file) {
             {QStringLiteral("callsign"), match.captured(2)}};
 }
 
+constexpr double kShortWaveHz = 30e6;
+constexpr double kQo100LowHz = 10'489.5e6;
+constexpr double kQo100HighHz = 10'490.0e6;
+constexpr double kDigitalLowHz = 10'489.580e6; // AMSAT band plan: digital, at most 2.7 kHz
+constexpr double kDigitalHighHz = 10'489.650e6;
+constexpr double kSignalWidthHz = 2'900.0;
+
+QString settingKey(bool shortWave, const QString& key) {
+    return (shortWave ? QStringLiteral("hamdrm/txShortWave/") : QStringLiteral("hamdrm/tx/")) + key;
+}
+
+// Whether a value is one of those the panel offers.
+bool allowed(const QString& key, const QVariant& value) {
+    if (key == QLatin1String("mode")) {
+        return QStringList{QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("E")}.contains(value.toString());
+    }
+    if (key == QLatin1String("quality")) {
+        return QStringList{QStringLiteral("low"), QStringLiteral("normal"), QStringLiteral("high")}.contains(
+            value.toString());
+    }
+    if (key == QLatin1String("khz")) {
+        return value.toDouble() == 2.3 || value.toDouble() == 2.5;
+    }
+    const int number = value.toInt();
+    if (key == QLatin1String("qam")) {
+        return number == 4 || number == 16 || number == 64;
+    }
+    if (key == QLatin1String("rs")) {
+        return number >= 0 && number <= 4;
+    }
+    return key == QLatin1String("size") && (number == 320 || number == 480 || number == 640 || number == 800);
+}
+
+double bitsPerPixel(const QString& quality) {
+    return quality == QLatin1String("low") ? 0.3 : quality == QLatin1String("high") ? 1.0 : 0.6;
+}
+
+// QO-100 beside the range for digital modes; other bands have no fixed one here.
+bool offDigitalRange(const HamDrm::Station& s) {
+    const double low = s.mode.startsWith(QLatin1String("LSB")) ? s.frequencyHz - kSignalWidthHz : s.frequencyHz;
+    return s.connected && s.frequencyHz >= kQo100LowHz && s.frequencyHz <= kQo100HighHz &&
+           (low < kDigitalLowHz || low + kSignalWidthHz > kDigitalHighHz);
+}
+
+// The name on the air: the own one, and four digits from content and settings.
+// Receivers put segments together by a number made from the name, so the same
+// picture in another size must not come under the same name.
+std::string airName(const QString& path, const sstvimage::Prepared& file, const dsp::hamdrm::TxFormat& format) {
+    QByteArray all(reinterpret_cast<const char*>(file.data.data()), qsizetype(file.data.size()));
+    all += QByteArray::number(int(format.mode)) + ' ' + QByteArray::number(format.qam) + ' ' +
+           QByteArray::number(format.bandwidthKhz) + ' ' + QByteArray::number(format.reedSolomon);
+    const auto digits = QString::number(qChecksum(all), 16).rightJustified(4, QLatin1Char('0'));
+    return (QFileInfo(path).completeBaseName().left(40) + QLatin1Char('-') + digits + QLatin1Char('.')).toStdString() +
+           file.extension;
+}
+
 } // namespace
 
 HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     pool_.setMaxThreadCount(1);
     const QSettings settings;
-    setTxMode(settings.value(QStringLiteral("hamdrm/txMode"), txMode_).toString());
+    // Short wave needs more: mode E and RS2 got through where A and B did not.
+    formats_[0].mode = QStringLiteral("A");
+    formats_[1].mode = QStringLiteral("E");
+    formats_[1].rs = 2;
+    for (std::size_t i = 0; i < formats_.size(); ++i) {
+        const auto read = [&](const char* key, auto& value) {
+            const QVariant stored = settings.value(settingKey(i == 1, QLatin1String(key)));
+            if (stored.isValid() && allowed(QLatin1String(key), stored)) {
+                value = stored.value<std::decay_t<decltype(value)>>();
+            }
+        };
+        read("mode", formats_[i].mode);
+        read("qam", formats_[i].qam);
+        read("khz", formats_[i].khz);
+        read("rs", formats_[i].rs);
+        read("size", formats_[i].size);
+        read("quality", formats_[i].quality);
+    }
     setRepeat(settings.value(QStringLiteral("hamdrm/repeat"), false).toBool());
     setRepeatMinutes(settings.value(QStringLiteral("hamdrm/repeatMinutes"), repeatMinutes_).toInt());
     const QStringList paths = settings.value(QStringLiteral("hamdrm/sendFiles")).toStringList();
@@ -110,11 +185,17 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
                                       {QStringLiteral("checked"), checked.contains(path)}};
         }
     }
+    progress_.setInterval(250);
+    connect(&progress_, &QTimer::timeout, this, &HamDrm::showProgress);
+    connect(this, &HamDrm::sendFilesChanged, this, &HamDrm::updateSendInfo);
+    connect(this, &HamDrm::sendSettingsChanged, this, &HamDrm::updateSendInfo);
     setPicture({}, {});
     take({});
+    finishSending({});
 }
 
 HamDrm::~HamDrm() {
+    ++sendRun_;
     stop();
     pool_.waitForDone();
 }
@@ -432,15 +513,6 @@ void HamDrm::openFolder() const {
     }
 }
 
-void HamDrm::setTxMode(const QString& mode) {
-    const QString wanted = mode == QLatin1String("B") || mode == QLatin1String("E") ? mode : QStringLiteral("A");
-    if (wanted != txMode_) {
-        txMode_ = wanted;
-        QSettings().setValue(QStringLiteral("hamdrm/txMode"), txMode_);
-        Q_EMIT sendSettingsChanged();
-    }
-}
-
 void HamDrm::setRepeat(bool on) {
     if (on != repeat_) {
         repeat_ = on;
@@ -509,6 +581,359 @@ void HamDrm::saveSendList() const {
     QSettings settings;
     settings.setValue(QStringLiteral("hamdrm/sendFiles"), paths);
     settings.setValue(QStringLiteral("hamdrm/sendChecked"), checked);
+}
+
+// -- Sending ---------------------------------------------------------------------
+
+void HamDrm::setSender(Sender sender) {
+    sender_ = std::move(sender);
+    updateSendInfo();
+}
+
+bool HamDrm::shortWave() const {
+    const double hz = frequency_ ? frequency_() : 0.0;
+    return hz > 0.0 && hz < kShortWaveHz;
+}
+
+QVariantMap HamDrm::txFormat() const {
+    const Format& f = format();
+    return {{QStringLiteral("mode"), f.mode}, {QStringLiteral("qam"), f.qam},   {QStringLiteral("khz"), f.khz},
+            {QStringLiteral("rs"), f.rs},     {QStringLiteral("size"), f.size}, {QStringLiteral("quality"), f.quality}};
+}
+
+void HamDrm::setTxFormat(const QString& key, const QVariant& value) {
+    if (!allowed(key, value) || txFormat().value(key) == value) {
+        return;
+    }
+    Format& f = formats_[shortWave() ? 1 : 0];
+    if (key == QLatin1String("mode")) {
+        f.mode = value.toString();
+    } else if (key == QLatin1String("qam")) {
+        f.qam = value.toInt();
+    } else if (key == QLatin1String("khz")) {
+        f.khz = value.toDouble();
+    } else if (key == QLatin1String("rs")) {
+        f.rs = value.toInt();
+    } else if (key == QLatin1String("size")) {
+        f.size = value.toInt();
+    } else {
+        f.quality = value.toString();
+    }
+    QSettings().setValue(settingKey(shortWave(), key), value);
+    Q_EMIT sendSettingsChanged();
+}
+
+dsp::hamdrm::TxFormat HamDrm::modemFormat() const {
+    const Format& f = format();
+    return {f.mode.at(0).toLatin1(), f.khz, f.qam, false, f.rs};
+}
+
+QStringList HamDrm::ticked() const {
+    QStringList paths;
+    for (const QVariant& entry : sendFiles_) {
+        const QVariantMap file = entry.toMap();
+        if (file.value(QStringLiteral("checked")).toBool()) {
+            paths << file.value(QStringLiteral("path")).toString();
+        }
+    }
+    return paths;
+}
+
+// A changed file or another size is another picture.
+QString HamDrm::readyKey(const QString& path) const {
+    const QFileInfo file(path);
+    return QStringLiteral("%1|%2|%3|%4|%5")
+        .arg(path)
+        .arg(file.lastModified().toMSecsSinceEpoch())
+        .arg(file.size())
+        .arg(format().size)
+        .arg(format().quality);
+}
+
+// Why nothing can be sent now; "" if it can.
+QString HamDrm::problem() const {
+    const Station s = sender_.station ? sender_.station() : Station();
+    if (!s.connected) {
+        return QStringLiteral("disconnected");
+    }
+    if (!s.txAllowed) {
+        return QStringLiteral("locked");
+    }
+    if (s.callsign.isEmpty()) {
+        return QStringLiteral("callsign");
+    }
+    if (s.mode != QLatin1String("USB-D") && s.mode != QLatin1String("LSB-D")) {
+        return QStringLiteral("mode");
+    }
+    return s.onAir && !playing_ ? QStringLiteral("busy") : QString();
+}
+
+void HamDrm::updateSendInfo() {
+    const QStringList paths = ticked();
+    QStringList keys;
+    double seconds = 0.0;
+    double longest = 0.0;
+    int count = 0;
+    bool preparing = false;
+    QString failed;
+    for (const QString& path : paths) {
+        const QString key = readyKey(path);
+        keys << key;
+        const auto found = ready_.constFind(key);
+        if (found == ready_.constEnd()) {
+            preparing = true;
+            if (!inWork_.contains(key)) {
+                inWork_ << key;
+                pool_.start([this, path, key, size = format().size, bits = bitsPerPixel(format().quality)] {
+                    Ready ready;
+                    ready.path = path;
+                    QFile file(path);
+                    if (file.size() > kMaxOwnBytes) {
+                        ready.picture.error = sstvimage::Error::TooLarge;
+                    } else if (!file.open(QIODevice::ReadOnly)) {
+                        ready.picture.error = sstvimage::Error::Damaged;
+                    } else {
+                        const QByteArray bytes = file.readAll();
+                        ready.picture = sstvimage::prepare({bytes.begin(), bytes.end()}, size, bits);
+                    }
+                    QMetaObject::invokeMethod(
+                        this,
+                        [this, key, ready] {
+                            inWork_.removeAll(key);
+                            ready_.insert(key, ready);
+                            updateSendInfo();
+                        },
+                        Qt::QueuedConnection);
+                });
+            }
+        } else if (found->picture.error != sstvimage::Error::None) {
+            failed = failed.isEmpty() ? QFileInfo(path).fileName() : failed;
+        } else {
+            const double length = dsp::hamdrm::txSeconds(modemFormat(), airName(path, found->picture, modemFormat()),
+                                                         found->picture.data.size());
+            seconds += length;
+            longest = std::max(longest, length);
+            ++count;
+        }
+    }
+    ready_.removeIf([&](const auto& entry) { return !keys.contains(entry.key()); });
+
+    const Station s = sender_.station ? sender_.station() : Station();
+    QString why = problem();
+    if (why.isEmpty() && s.pttLimitS > 0 && longest > s.pttLimitS) {
+        why = QStringLiteral("tooLong");
+    }
+    if (why.isEmpty() && count == 0) {
+        why = QStringLiteral("none");
+    }
+    const bool lower = s.mode == QLatin1String("LSB") || s.mode == QLatin1String("LSB-D");
+    const QVariantMap info{{QStringLiteral("count"), count},
+                           {QStringLiteral("seconds"), seconds},
+                           {QStringLiteral("longestS"), longest},
+                           {QStringLiteral("preparing"), preparing},
+                           {QStringLiteral("failed"), failed},
+                           {QStringLiteral("problem"), why},
+                           {QStringLiteral("dataMode"), lower ? QStringLiteral("LSB-D") : QStringLiteral("USB-D")},
+                           {QStringLiteral("offRange"), offDigitalRange(s)}};
+    if (info != sendInfo_) {
+        sendInfo_ = info;
+        Q_EMIT sendInfoChanged();
+    }
+}
+
+void HamDrm::stationChanged() {
+    const QString why = problem();
+    if (playing_ && !why.isEmpty()) {
+        stopSending(); // the mode was changed or the rig is gone
+        sending_[QStringLiteral("error")] = why;
+        Q_EMIT sendingChanged();
+    }
+    // Short wave has its own settings.
+    if (const bool now = shortWave(); now != shortWaveShown_) {
+        shortWaveShown_ = now;
+        Q_EMIT sendSettingsChanged();
+        return;
+    }
+    // Every step of the dial comes here; look at the files only if it matters.
+    const Station s = sender_.station ? sender_.station() : Station();
+    const QString summary = why + s.mode + QString::number(s.pttLimitS) +
+                            (offDigitalRange(s) ? QLatin1Char('!') : QLatin1Char(' '));
+    if (summary != stationShown_) {
+        stationShown_ = summary;
+        updateSendInfo();
+    }
+}
+
+void HamDrm::switchMode() {
+    if (sender_.setMode) {
+        sender_.setMode(sendInfo_.value(QStringLiteral("dataMode")).toString());
+    }
+}
+
+void HamDrm::send() {
+    updateSendInfo();
+    const QString why = sendInfo_.value(QStringLiteral("problem")).toString();
+    if (!sending_.value(QStringLiteral("phase")).toString().isEmpty() || !why.isEmpty() ||
+        sendInfo_.value(QStringLiteral("preparing")).toBool()) {
+        return;
+    }
+    finishSending({});
+    nextRound();
+}
+
+void HamDrm::stopSending() {
+    finishSending({});
+    if (playing_ && sender_.stop) {
+        sender_.stop();
+    }
+}
+
+void HamDrm::finishSending(const QString& error) {
+    ++sendRun_;
+    round_.clear();
+    progress_.stop();
+    sending_ = {{QStringLiteral("phase"), QString()}, {QStringLiteral("error"), error}};
+    Q_EMIT sendingChanged();
+}
+
+// The ticked pictures from the first one on.
+void HamDrm::nextRound() {
+    round_ = ticked();
+    sending_ = {{QStringLiteral("phase"), QStringLiteral("preparing")},
+                {QStringLiteral("count"), round_.size()},
+                {QStringLiteral("index"), 0},
+                {QStringLiteral("error"), QString()}};
+    nextPicture();
+}
+
+void HamDrm::nextPicture() {
+    const auto ready = round_.isEmpty() ? ready_.constEnd() : ready_.constFind(readyKey(round_.first()));
+    if (ready == ready_.constEnd()) {
+        finishSending(QStringLiteral("aborted")); // unticked or changed meanwhile
+        return;
+    }
+    const QString path = round_.takeFirst();
+    sending_[QStringLiteral("index")] = sending_.value(QStringLiteral("index")).toInt() + 1;
+    if (ready->picture.error != sstvimage::Error::None) {
+        played(true); // the panel names it, the others go out
+        return;
+    }
+    const dsp::hamdrm::TxFormat modem = modemFormat();
+    dsp::hamdrm::TxFile file;
+    file.name = airName(path, ready->picture, modem);
+    file.callsign = sender_.station().callsign.toStdString();
+    file.data = ready->picture.data;
+    sending_[QStringLiteral("phase")] = QStringLiteral("preparing");
+    sending_[QStringLiteral("name")] = QFileInfo(path).fileName();
+    sending_[QStringLiteral("limited")] = false;
+    Q_EMIT sendingChanged();
+    pool_.start([this, modem, file, run = sendRun_] {
+        std::vector<std::int16_t> pcm;
+        double seconds = 0.0;
+        QString error;
+        try {
+            const dsp::hamdrm::Transmission t = dsp::hamdrm::transmission(modem, file);
+            seconds = t.seconds;
+            pcm.reserve(t.audio.size());
+            for (const float v : t.audio) {
+                pcm.push_back(std::int16_t(std::lround(double(v) * 32'767.0)));
+            }
+        } catch (const std::exception& failure) {
+            error = QString::fromUtf8(failure.what());
+        }
+        QMetaObject::invokeMethod(
+            this,
+            [this, run, seconds, error, pcm = std::move(pcm)]() mutable {
+                if (run != sendRun_) {
+                    return;
+                }
+                const int limit = sender_.station().pttLimitS;
+                const QString why = !error.isEmpty()               ? error
+                                    : limit > 0 && seconds > limit ? QStringLiteral("tooLong")
+                                                                   : problem();
+                if (!why.isEmpty()) {
+                    finishSending(why);
+                    return;
+                }
+                playing_ = true;
+                if (!sender_.play(std::move(pcm))) {
+                    playing_ = false;
+                    finishSending(QStringLiteral("refused"));
+                    return;
+                }
+                sending_[QStringLiteral("phase")] = QStringLiteral("sending");
+                sending_[QStringLiteral("lengthS")] = seconds;
+                sending_[QStringLiteral("positionS")] = 0.0;
+                progress_.start();
+                Q_EMIT sendingChanged();
+            },
+            Qt::QueuedConnection);
+    });
+}
+
+void HamDrm::played(bool complete) {
+    playing_ = false;
+    if (sending_.value(QStringLiteral("phase")).toString().isEmpty()) {
+        return; // stopped by the operator
+    }
+    if (!complete) {
+        finishSending(QStringLiteral("aborted"));
+        return;
+    }
+    progress_.stop();
+    if (round_.isEmpty() && !repeat_) {
+        finishSending({});
+        return;
+    }
+    const double pause = round_.isEmpty() ? repeatMinutes_ * 60.0 : kBetweenS;
+    nextRound_ = QDateTime::currentDateTimeUtc().addMSecs(qint64(pause * 1000.0));
+    sending_[QStringLiteral("phase")] = QStringLiteral("waiting");
+    progress_.start();
+    showProgress();
+}
+
+void HamDrm::showProgress() {
+    if (sending_.value(QStringLiteral("phase")).toString() == QLatin1String("sending")) {
+        sending_[QStringLiteral("positionS")] = sender_.seconds();
+        Q_EMIT sendingChanged();
+        return;
+    }
+    const bool newRound = round_.isEmpty();
+    const double left = double(QDateTime::currentDateTimeUtc().msecsTo(nextRound_)) / 1000.0;
+    sending_[QStringLiteral("nextS")] = std::max(0.0, left);
+    if (newRound && !repeat_) {
+        finishSending({});
+        return;
+    }
+    if (left > 0.0) {
+        Q_EMIT sendingChanged();
+        return;
+    }
+    // Not into the own voice and not into a picture that is arriving.
+    const QString why = problem();
+    const bool arriving = running_ && state_.value(QStringLiteral("signal")).toString() == QLatin1String("receiving");
+    if (why == QLatin1String("busy") || (newRound && arriving)) {
+        Q_EMIT sendingChanged();
+        return;
+    }
+    if (!why.isEmpty()) {
+        finishSending(why);
+        return;
+    }
+    progress_.stop();
+    if (newRound) {
+        nextRound();
+    } else {
+        nextPicture();
+    }
+}
+
+void HamDrm::reduced(double db) {
+    constexpr double kNoticeableDb = 0.5;
+    if (playing_ && db > kNoticeableDb && !sending_.value(QStringLiteral("limited")).toBool()) {
+        sending_[QStringLiteral("limited")] = true;
+        Q_EMIT sendingChanged();
+    }
 }
 
 } // namespace styxmtr::app

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstdint>
 #include <cstring>
 #include <random>
@@ -12,7 +13,12 @@
 #include <string>
 #include <vector>
 
+#include "core/config.h"
+#include "dect2/hfdig/hfdig_hamdrm_tx.h"
 #include "dsp/hamdrm.h"
+#include "dsp/hamdrm_tx.h"
+#include "dsp/txchain.h"
+#include "dsp/upconv.h"
 #include "hfdig/hfdig_hamdrm_int.h"
 
 using namespace styxmtr::dsp;
@@ -107,6 +113,8 @@ class TestHamdrm : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    void initTestCase() { Q_INIT_RESOURCE(core_resources); }
+
     void dateien_data() {
         QTest::addColumn<QString>("name");
         QTest::addColumn<char>("mode");
@@ -294,6 +302,186 @@ private Q_SLOTS:
         }
         QVERIFY(partly);
         QCOMPARE(most > 0, readable);
+    }
+
+    // Our Reed-Solomon coder against the files made by QSSTV's, byte for byte.
+    void reedSolomonSenden_data() { reedSolomon_data(); }
+
+    void reedSolomonSenden() {
+        QFETCH(int, level);
+        QFETCH(int, dataBytes);
+        QFile file(QStringLiteral(STYXMTR_TEST_DATA_DIR "/hamdrm/rs%1.bin").arg(level));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray wanted = file.readAll();
+        QVERIFY(dect2::hamdrmRsEncode(payload(600), "jp2", dataBytes) ==
+                std::vector<std::uint8_t>(wanted.begin(), wanted.end()));
+    }
+
+    // Every format we can send comes back from our own receiver, also with noise.
+    void senden_data() {
+        QTest::addColumn<char>("mode");
+        QTest::addColumn<int>("qam");
+        for (const char mode : {'A', 'B', 'E'}) {
+            for (const int qam : {4, 16, 64}) {
+                QTest::addRow("%c %d", mode, qam) << mode << qam;
+            }
+        }
+    }
+
+    void senden() {
+        QFETCH(char, mode);
+        QFETCH(int, qam);
+        int rs = 0;
+        for (const double khz : {2.3, 2.5}) {
+            for (const bool high : {true, false}) {
+                const hamdrm::TxFormat format{mode, khz, qam, high, rs++};
+                const std::string where = std::to_string(khz) + (high ? " high RS" : " normal RS") +
+                                          std::to_string(rs - 1);
+                const std::vector<std::uint8_t> content = payload(1'500);
+                const hamdrm::Transmission t = hamdrm::transmission(format, {"Bild 1 äß/x.jpg", "DL1EGL/P12", content});
+                QVERIFY2(std::abs(t.seconds - hamdrm::txSeconds(format, "Bild 1 äß/x.jpg", 1'500)) < 0.01,
+                         where.c_str());
+                const auto peak = std::max_element(t.audio.begin(), t.audio.end(),
+                                                   [](float a, float b) { return std::abs(a) < std::abs(b); });
+                // The envelope is what is limited; the audio stays just below it.
+                QVERIFY(std::abs(double(*peak)) < hamdrm::kTxPeak + 1e-4);
+                QVERIFY(std::abs(double(*peak)) > hamdrm::kTxPeak * 0.8);
+                QVERIFY2(t.crestDb < 10.0, std::to_string(t.crestDb).c_str());
+                FVec noisy = t.audio;
+                addNoise(noisy, qam == 4 ? 14.0 : qam == 16 ? 20.0 : 28.0);
+                for (const auto& r : {receive(t.audio, 16'000.0, 960), receive(noisy, 16'000.0, 960)}) {
+                    QVERIFY2(r.files.size() == 1, where.c_str());
+                    QVERIFY2(r.files.front().data == content, where.c_str());
+                    QCOMPARE(r.files.front().name, std::string("Bild_1______x.jpg"));
+                    QCOMPARE(r.files.front().callsign, std::string("DL1EGL_P1"));
+                    QCOMPARE(r.status.mode, mode);
+                    QCOMPARE(r.status.bandwidthKhz, khz);
+                    QCOMPARE(r.status.qam, qam);
+                    QCOMPARE(r.status.highProtection, high);
+                    QCOMPARE(r.status.transportId, t.transportId);
+                }
+            }
+        }
+    }
+
+    // Through the transmit chain as in USB-D: neither ALC nor limiter may act, and the
+    // data passband (up to 2.8 kHz) must leave the outer carriers alone.
+    void sendekette_data() { senden_data(); }
+
+    void sendekette() {
+        try {
+            QFETCH(char, mode);
+            QFETCH(int, qam);
+            const std::vector<std::uint8_t> content = payload(400);
+            const hamdrm::Transmission t = hamdrm::transmission({mode, 2.5, qam, false, 0},
+                                                                {"a.jp2", "N0CALL", content});
+            const double alone = receive(t.audio, 16'000.0, 960).status.snrDb;
+
+            constexpr double kRate = 576'000.0;
+            styxmtr::wire::Value dict = styxmtr::wire::Value::map();
+            dict.set("lnb_lo_hz", styxmtr::wire::Value::number(9'750e6));
+            const styxmtr::core::Config config = styxmtr::core::Config::fromDict(dict);
+            TxChain chain(kRate, 145'400'000.0, "USB", config);
+            chain.setPassband(100.0, 2'800.0, "wide");
+            chain.audio().setCompLevel(0);
+            chain.audio().setClip(0.0);
+            chain.audio().setPresence(0.0);
+            chain.audio().setHighpass(0.0);
+            chain.tune(145'500'000.0);
+            Interpolator up(16'000.0, 3, 3'400.0);
+            CVec audio;
+            for (const float v : t.audio) {
+                audio.emplace_back(v, 0.0F);
+            }
+            const CVec wide = up(audio);
+            // Back to audio at 48 kHz: down by the NCO, twelve samples averaged into one.
+            FVec heard;
+            constexpr double kOffHz = 40.0; // the receiver is tuned that much too low
+            const double step = -2.0 * kPi * (chain.ncoShiftHz() - kOffHz) / kRate;
+            std::complex<double> sum;
+            std::size_t n = 0;
+            double alc = 0.0;
+            double peak = 0.0;
+            for (std::size_t at = 0; at < wide.size(); at += 576) {
+                FVec part;
+                for (std::size_t i = at; i < std::min(wide.size(), at + 576); ++i) {
+                    part.push_back(wide[i].real());
+                }
+                for (const cf& v : chain(part)) {
+                    sum += std::complex<double>(v) * std::polar(1.0, std::fmod(step * double(n), 2.0 * kPi));
+                    if (++n % 12 == 0) {
+                        heard.push_back(float(sum.real() / 12.0));
+                        sum = 0.0;
+                    }
+                }
+                const auto [blockPeak, blockAlc] = chain.readMeter();
+                peak = std::max(peak, blockPeak);
+                alc = std::max(alc, blockAlc);
+            }
+            const auto r = receive(heard, 48'000.0, 960);
+            const std::string where = "ALC " + std::to_string(alc) + " dB, peak " + std::to_string(peak) + ", S/N " +
+                                      std::to_string(alone) + " -> " + std::to_string(r.status.snrDb) + " dB";
+            qInfo("%c %d: %s", mode, qam, where.c_str());
+            QVERIFY2(alc < 0.1, where.c_str());
+            QVERIFY2(r.files.size() == 1 && r.files.front().data == content, where.c_str());
+            QVERIFY2(r.status.snrDb > 22.0, where.c_str());
+            QVERIFY2(std::abs(r.status.offsetHz - kOffHz) < 2.0, std::to_string(r.status.offsetHz).c_str());
+            // And with noise and a sound card 50 ppm off on top.
+            FVec worse = atRate(heard, 8'000.0 * (1.0 + 50e-6));
+            addNoise(worse, qam == 4 ? 0.0 : qam == 16 ? 8.0 : 14.0); // over 24 kHz: 9 dB more in 3 kHz
+            const auto w = receive(worse, 48'000.0, 960);
+            QVERIFY2(w.files.size() == 1 && w.files.front().data == content, std::to_string(w.status.snrDb).c_str());
+        } catch (const std::exception& error) {
+            QFAIL(error.what());
+        }
+    }
+
+    // Only chosen segments: they complete a reception that has the rest.
+    void nachsenden() {
+        const hamdrm::TxFormat format{'B', 2.5, 16, false, 0};
+        const std::vector<std::uint8_t> content = payload(20'000);
+        const hamdrm::TxFile file{"test.jp2", "N0CALL", content};
+        const hamdrm::Transmission whole = hamdrm::transmission(format, file);
+        FVec holed = whole.audio;
+        const std::size_t middle = holed.size() / 2;
+        std::fill(holed.begin() + std::ptrdiff_t(middle), holed.begin() + std::ptrdiff_t(middle + 48'000), 0.0F);
+        Receiver receiver(16'000.0);
+        std::vector<File> files;
+        receiver.onFile([&](const File& f) { files.push_back(f); });
+        const auto play = [&](const FVec& x) {
+            for (std::size_t at = 0; at < x.size(); at += 960) {
+                receiver.feed(&x[at], std::min(std::size_t(960), x.size() - at));
+            }
+            const FVec pause(32'000, 0.0F);
+            receiver.feed(pause.data(), pause.size());
+        };
+        play(holed);
+        QVERIFY(files.empty());
+        const std::vector<int> missing = receiver.status().missing;
+        QVERIFY(!missing.empty() && missing.size() < 20);
+        const hamdrm::Transmission rest = hamdrm::transmission(format, file, missing);
+        QVERIFY(rest.seconds < whole.seconds);
+        QCOMPARE(rest.transportId, whole.transportId);
+        play(rest.audio);
+        QCOMPARE(files.size(), std::size_t(1));
+        QVERIFY(files.front().data == content);
+    }
+
+    void sendenLehntAb() {
+        const auto refused = [](const hamdrm::TxFormat& format, const std::vector<std::uint8_t>& data) {
+            try {
+                hamdrm::transmission(format, {"a.jpg", "N0CALL", data});
+            } catch (const std::invalid_argument&) {
+                return true;
+            }
+            return false;
+        };
+        QVERIFY(refused({}, {}));
+        QVERIFY(refused({}, std::vector<std::uint8_t>(2'000'001)));
+        QVERIFY(refused({'C'}, payload(10)));
+        QVERIFY(refused({'A', 2.4}, payload(10)));
+        QVERIFY(refused({'A', 2.5, 8}, payload(10)));
+        QVERIFY(refused({'A', 2.5, 4, false, 5}, payload(10)));
     }
 
     // Mode E must not stay on a lock that is whole carriers off, wherever the

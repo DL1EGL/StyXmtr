@@ -1,6 +1,6 @@
 # onair_hamdrm
 
-The HAMDRM receiver (digital SSTV as QSSTV and EasyPal send it) from OnAir SDR,
+The HAMDRM receiver and transmitter (digital SSTV as QSSTV and EasyPal send it) from OnAir SDR,
 commit 92de7d7bc19bbe61d4dfc526ca31a04842665b8c (23 December 2026):
 https://github.com/adswill/OnAir-SDR
 
@@ -25,11 +25,20 @@ Reed-Solomon file wrapper is QSSTV's use of the code by Phil Karn KA9Q.
 - `src/drm/drm_fec.cpp`: changed. `std::popcount` instead of a gcc builtin, for MSVC.
 - `include/dect2/hfdig/hfdig_rx.h`, `include/dect2/common/ring.h`: cut down to
   what the receiver needs.
+- `src/hfdig/hfdig_hamdrm_tx.cpp`, `include/dect2/hfdig/hfdig_hamdrm_tx.h`: made
+  from OnAir's test transmitter `core/src/hfdig/hfdig_hamdrm_gen.cpp`. The
+  modulator is OnAir's. New: exactly one transmission, segments in QSSTV's order,
+  chosen segments only, the transport ID from the name, the Reed-Solomon coder.
 - Everything else: unchanged, in OnAir's folder layout.
-- Left out: the test transmitter, so `makeHamdrmTx()`, `hamdrmSegmentBytes()`,
+- Left out: the endless test signal, so `makeHamdrmTx()`, `hamdrmSegmentBytes()`,
   `hamdrmBodySegments()` and `hamdrmTestPicture()` are declared but not defined.
 
 `tests/data/hamdrm` holds OnAir's test recordings, made with QSSTV's own
 transmitter. `rs1.bin` to `rs4.bin` (QSSTV's Reed-Solomon coder) and
 `a25q64n_rs2.wav` (QSSTV-Experimental 10.3) are not from OnAir. The rest of
-StyXmtr uses only `src/dsp/hamdrm.h`; the test of the Reed-Solomon decoder looks inside.
+StyXmtr uses only `src/dsp/hamdrm.h` and `src/dsp/hamdrm_tx.h`; the test of the
+Reed-Solomon coder and decoder looks inside.
+
+QSSTV reads the number of filling bytes in a Reed-Solomon file as a signed byte. If
+it is 128 or more, that many zeros too few are cut off the end; our files share this
+with QSSTV's own, and pictures do not mind.
