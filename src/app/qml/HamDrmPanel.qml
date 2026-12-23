@@ -117,6 +117,43 @@ ColumnLayout {
         radius: 4
     }
 
+    // The picture of a row in the lists; for a file or an unreadable picture its extension.
+    component Preview: Rectangle {
+        id: preview
+        property string path
+        property color textColor: Theme.dim
+        function load() { small.image = root.hamdrm.thumbnail(path) }
+        width: 48
+        height: 32
+        radius: 2
+        color: "transparent"
+        border.color: Theme.border
+        onPathChanged: load()
+        PictureView {
+            id: small
+            objectName: "hamdrmPreview"
+            anchors.fill: parent
+            anchors.margins: 1
+        }
+        Label {
+            objectName: "hamdrmPreviewKind"
+            anchors.centerIn: parent
+            visible: small.empty
+            textFormat: Text.PlainText
+            color: preview.textColor
+            font.pixelSize: 11
+            text: preview.path.substring(preview.path.lastIndexOf(".") + 1).substring(0, 4).toUpperCase()
+        }
+        Connections {
+            target: root.hamdrm
+            function onThumbnailReady(path) {
+                if (path === preview.path)
+                    preview.load()
+            }
+        }
+    }
+    readonly property int listRow: 36 // three of them fill a list
+
     // -- How to send ---------------------------------------------------------
     component FormatChoice: CtlChoice {
         id: choice
@@ -214,15 +251,16 @@ ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 4
                     clip: true
-                    model: root.hamdrm.sendFiles
+                    // By number: a tick changes the row and does not scroll the list back.
+                    model: root.hamdrm.sendFiles.length
                     ScrollBar.vertical: ScrollBar {}
                     delegate: Rectangle {
                         id: sendRow
-                        required property var modelData
                         required property int index
+                        readonly property var modelData: root.hamdrm.sendFiles[index] || ({ path: "", name: "" })
                         readonly property bool chosen: index === root.markedIndex
                         width: sendList.width - 12
-                        height: Theme.controlRow
+                        height: root.listRow
                         radius: 2
                         color: chosen ? Theme.highlight : "transparent"
                         CtlCheck {
@@ -235,16 +273,29 @@ ColumnLayout {
                             value: !!sendRow.modelData.checked
                             onToggled: on => root.hamdrm.setSendChecked(sendRow.index, on)
                         }
-                        Label {
-                            anchors.left: parent.left
+                        Item {
+                            anchors.fill: parent
                             anchors.leftMargin: 28 // 4, the box of 18 and 6
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideMiddle
-                            textFormat: Text.PlainText
-                            color: sendRow.chosen ? Theme.highlightText : Theme.text
-                            font.pixelSize: 12
-                            text: sendRow.modelData.name
+                            Preview {
+                                id: sendPreview
+                                anchors.verticalCenter: parent.verticalCenter
+                                path: sendRow.modelData.path
+                                textColor: sendRow.chosen ? Theme.highlightText : Theme.dim
+                            }
+                            Label {
+                                objectName: "hamdrmSendName"
+                                anchors.left: sendPreview.right
+                                anchors.leftMargin: 6
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                wrapMode: Text.WrapAnywhere
+                                maximumLineCount: 2
+                                elide: Text.ElideRight
+                                textFormat: Text.PlainText
+                                color: sendRow.chosen ? Theme.highlightText : Theme.text
+                                font.pixelSize: 12
+                                text: sendRow.modelData.name
+                            }
                             TapHandler { onTapped: root.markedPath = sendRow.chosen ? "" : sendRow.modelData.path }
                         }
                     }
@@ -427,18 +478,30 @@ ColumnLayout {
                         required property var modelData
                         readonly property bool chosen: modelData.path === root.hamdrm.pictureInfo.path
                         width: receivedList.width - 12
-                        height: Theme.controlRow
+                        height: root.listRow
                         radius: 2
                         color: chosen ? Theme.highlight : "transparent"
+                        Preview {
+                            id: receivedPreview
+                            anchors.left: parent.left
+                            anchors.leftMargin: 2
+                            anchors.verticalCenter: parent.verticalCenter
+                            path: receivedRow.modelData.path
+                            textColor: receivedRow.chosen ? Theme.highlightText : Theme.dim
+                        }
                         Label {
-                            anchors.fill: parent
-                            anchors.leftMargin: 4
-                            verticalAlignment: Text.AlignVCenter
+                            objectName: "hamdrmReceivedText"
+                            anchors.left: receivedPreview.right
+                            anchors.leftMargin: 6
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             color: receivedRow.chosen ? Theme.highlightText : Theme.text
                             font.pixelSize: 12
-                            // 2026-12-23 14:05 UTC  DL1EGL
-                            text: receivedRow.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC  "
+                            fontSizeMode: Text.HorizontalFit // the font of Linux is wider
+                            minimumPixelSize: 11
+                            // 2026-12-23 14:05 UTC, below it DL1EGL
+                            text: receivedRow.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC\n"
                                   + [receivedRow.modelData.callsign, receivedRow.modelData.kind].filter(part => !!part).join("  ")
                         }
                         TapHandler { onTapped: root.hamdrm.show(receivedRow.modelData.path) }

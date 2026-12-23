@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM, Vorschaubilder in den Listen
+
+- **Was**: „Zum Senden“ und „Empfangen“ zeigen in jeder Zeile links ein Vorschaubild (Rahmen 48 × 32, 1 px `border`, Radius 2), rechts daneben die bisherigen Angaben, jetzt zweizeilig. Dateien zeigen dort ihre Endung in 11 px `dim`. Die Zeilen sind 36 statt `controlRow` hoch, die Listen bleiben 118 hoch und zeigen drei Einträge. Beim Setzen eines Hakens springt die Liste nicht mehr nach oben.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: HamDRM, „Wiederholen“ ist zurück
 
 - **Was**: Unter „Automatisch nachsenden“ stehen wieder der Haken „Wiederholen“ und die Minutenauswahl (90 breit, 1 bis 60 min), beide gemerkt. Ohne „Wiederholen“ verliert ein Eintrag unter „Zum Senden“ seinen Haken, sobald er vollständig gesendet ist. Der Bildrahmen behält seine Höhe von 118, auch wenn Spalte 2 länger ist.

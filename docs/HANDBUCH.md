@@ -1501,7 +1501,8 @@ Rufzeichen. Was weder Bild noch erlaubte Datei ist, wird verworfen. Während Sie
 Empfang. Nach jedem Programmstart ist Receive aus.
 
 **Senden.** **Add …** nimmt Bilder in die Liste auf, gesendet werden die mit
-Haken. StyXmtr verkleinert sie vorher und zeigt die Sendedauer in der Taste
+Haken. Beide Listen zeigen zu jedem Bild eine kleine Vorschau, bei Dateien die
+Endung. StyXmtr verkleinert die Bilder vorher und zeigt die Sendedauer in der Taste
 **Send** an. Send sendet eins nach dem anderen, **Stop** bricht sofort ab.
 Was gesendet ist, verliert seinen Haken und geht beim nächsten Send nicht noch
 einmal hinaus. Mit **Wiederholen** bleiben die Haken stehen, und die Runde beginnt

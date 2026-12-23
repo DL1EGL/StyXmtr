@@ -402,10 +402,11 @@ std::vector<std::uint8_t> encodeJpeg2000(const QImage& picture, double bitsPerPi
 
 } // namespace
 
-Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel) {
-    Prepared out;
+namespace {
+
+// An own picture, read no larger than needed for `longestSide`.
+Picture readOwn(const std::vector<std::uint8_t>& file, int longestSide) {
     const Format format = formatOf(file.data(), file.size());
-    QImage image;
     if (format == Format::Jpeg || format == Format::Png || format == Format::Gif || format == Format::Bmp) {
         // The own picture from the own disk: the reader's own limit on memory applies,
         // and a photo from a telephone is turned the right way up.
@@ -419,13 +420,29 @@ Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double 
             reader.setScaledSize(
                 size.scaled(2 * longestSide, 2 * longestSide, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)));
         }
-        image = reader.read();
-        out.error = image.isNull() ? Error::Damaged : Error::None;
-    } else {
-        const Picture picture = decode(file);
-        image = picture.image;
-        out.error = picture.error;
+        const QImage image = reader.read();
+        return {image, format, image.isNull() ? Error::Damaged : Error::None};
     }
+    return decode(file);
+}
+
+} // namespace
+
+QImage thumbnail(const std::vector<std::uint8_t>& file, const QSize& box, bool own) {
+    const QImage image = (own ? readOwn(file, std::max(box.width(), box.height())) : decode(file)).image;
+    if (image.isNull() || (image.width() <= box.width() && image.height() <= box.height())) {
+        return image;
+    }
+    return image.scaled(image.size().scaled(box, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)), Qt::IgnoreAspectRatio,
+                        Qt::SmoothTransformation);
+}
+
+Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel) {
+    Prepared out;
+    const Picture picture = readOwn(file, longestSide);
+    const Format format = picture.format;
+    QImage image = picture.image;
+    out.error = picture.error;
     if (out.error != Error::None) {
         return out;
     }

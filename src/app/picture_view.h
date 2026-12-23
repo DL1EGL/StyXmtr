@@ -15,11 +15,13 @@ class PictureView : public QQuickPaintedItem {
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(QImage image READ image WRITE setImage NOTIFY imageChanged)
+    Q_PROPERTY(bool empty READ empty NOTIFY imageChanged)
 
 public:
     explicit PictureView(QQuickItem* parent = nullptr) : QQuickPaintedItem(parent) {}
 
     QImage image() const { return image_; }
+    bool empty() const { return image_.isNull(); }
     void setImage(const QImage& image) {
         image_ = image;
         update();

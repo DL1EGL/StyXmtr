@@ -42,6 +42,10 @@ Picture decode(const std::vector<std::uint8_t>& data);
 // sharper, JPEG comes from the top. Other formats and too few bytes: an error.
 Picture decodeStart(const std::vector<std::uint8_t>& data);
 
+// Small, to fit into `box`, null if it cannot be read. `own`: a file from the own disk,
+// which may be a large photo; one from the air keeps the limits of decode().
+QImage thumbnail(const std::vector<std::uint8_t>& file, const QSize& box, bool own);
+
 // The file as it goes on the air: its bytes and the extension that belongs to them.
 struct Prepared {
     std::vector<std::uint8_t> data; // empty if there is an error

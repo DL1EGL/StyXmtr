@@ -113,6 +113,8 @@ QVariantMap entryOf(const QFileInfo& file) {
             {QStringLiteral("kind"), datafile::extensionOf(file.fileName()).toUpper()}};
 }
 
+constexpr QSize kThumbnailBox(144, 96); // 48 x 32 in the lists, sharp up to a scale of 300 %
+
 constexpr double kQo100LowHz = 10'489.5e6;
 constexpr double kQo100HighHz = 10'490.0e6;
 
@@ -180,6 +182,8 @@ sstvimage::Prepared prepareFile(const QString& extension, const QByteArray& byte
 
 HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     pool_.setMaxThreadCount(1);
+    thumbnailPool_.setMaxThreadCount(1);
+    thumbnailPool_.setThreadPriority(QThread::LowPriority);
     // Not every station from 0 on: two that ask with the same number are taken for one.
     requestNumber_ = QRandomGenerator::global()->bounded(3);
     const QSettings settings;
@@ -219,6 +223,8 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
 HamDrm::~HamDrm() {
     ++sendRun_;
     stop();
+    thumbnailPool_.clear();
+    thumbnailPool_.waitForDone();
     pool_.waitForDone();
 }
 
@@ -802,6 +808,41 @@ void HamDrm::show(const QString& path) {
             },
             Qt::QueuedConnection);
     });
+}
+
+QImage HamDrm::thumbnail(const QString& path) {
+    if (path.isEmpty() || !datafile::extensionOf(path).isEmpty()) {
+        return {}; // stored, never opened
+    }
+    const QFileInfo info(path);
+    const QString key =
+        QStringLiteral("%1|%2|%3").arg(path).arg(info.lastModified().toMSecsSinceEpoch()).arg(info.size());
+    if (const QImage* known = thumbnails_.object(key)) {
+        return *known;
+    }
+    if (thumbnailsInWork_.contains(key)) {
+        return {};
+    }
+    thumbnailsInWork_ << key;
+    // What the program stored itself came from the air, wherever it is listed.
+    const bool own = info.absolutePath() != QFileInfo(pictureFolder()).absoluteFilePath();
+    thumbnailPool_.start([this, path, key, own] {
+        QImage image;
+        QFile file(path);
+        if (file.size() <= (own ? kMaxOwnBytes : kMaxFileBytes) && file.open(QIODevice::ReadOnly)) {
+            const QByteArray bytes = file.readAll();
+            image = sstvimage::thumbnail({bytes.begin(), bytes.end()}, kThumbnailBox, own);
+        }
+        QMetaObject::invokeMethod(
+            this,
+            [this, path, key, image] {
+                thumbnailsInWork_.removeAll(key);
+                thumbnails_.insert(key, new QImage(image)); // also a null one: not tried again
+                Q_EMIT thumbnailReady(path);
+            },
+            Qt::QueuedConnection);
+    });
+    return {};
 }
 
 void HamDrm::openFolder() const {

@@ -1168,17 +1168,45 @@ void TstApp::hamdrmPanelShowsLists() {
         QVERIFY(!again.sendFiles().last().toMap().value(QStringLiteral("checked")).toBool());
     }
 
+    // Each row shows its picture, a file its extension; a tick does not scroll the list.
+    const auto rowOf = [&](const char* list, int index) {
+        QQuickItem* found = nullptr;
+        QMetaObject::invokeMethod(item(list), "itemAtIndex", Q_RETURN_ARG(QQuickItem*, found), Q_ARG(int, index));
+        return found;
+    };
+    const auto preview = [&](const char* list, int index) {
+        QQuickItem* line = rowOf(list, index);
+        return line ? findItem(line, QStringLiteral("hamdrmPreview"))->property("image").value<QImage>().size()
+                    : QSize();
+    };
+    {
+        const QUrl photo = QUrl::fromLocalFile(pictureFile(dir, "Foto.png", {900, 600}));
+        const QUrl text = QUrl::fromLocalFile(dir.filePath(QStringLiteral("Log.adi")));
+        hamdrm->addSendFiles({photo, text});
+        QQuickItem* list = item("hamdrmSendList");
+        QTRY_COMPARE(list->property("count").toInt(), 4);
+        QCOMPARE(list->height(), 110.0); // three rows of 36
+        QMetaObject::invokeMethod(list, "positionViewAtEnd");
+        QTRY_COMPARE(preview("hamdrmSendList", 2), QSize(144, 96));
+        const QQuickItem* kind = findItem(rowOf("hamdrmSendList", 3), QStringLiteral("hamdrmPreviewKind"));
+        QVERIFY(kind->isVisible());
+        QCOMPARE(kind->property("text").toString(), QStringLiteral("ADI"));
+        const double y = list->property("contentY").toDouble();
+        QVERIFY(y > 0.0);
+        hamdrm->setSendChecked(3, false);
+        QTest::qWait(50);
+        QCOMPARE(list->property("contentY").toDouble(), y);
+        hamdrm->removeSendFile(3);
+        hamdrm->removeSendFile(2);
+        QTRY_COMPARE(list->property("count").toInt(), 2);
+    }
+
     // Real clicks: on the name of the second one, then on Remove.
     const auto click = [&](const QQuickItem* target, double x) {
         QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
                           target->mapToScene(QPointF(x, target->height() / 2.0)).toPoint());
     };
-    const auto row = [&](int index) {
-        QQuickItem* found = nullptr;
-        QMetaObject::invokeMethod(item("hamdrmSendList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem*, found),
-                                  Q_ARG(int, index));
-        return found;
-    };
+    const auto row = [&](int index) { return rowOf("hamdrmSendList", index); };
     QTRY_VERIFY(row(1) != nullptr);
     QVERIFY(!item("hamdrmRemove")->isEnabled());
     click(row(1), 60.0);
@@ -1234,6 +1262,10 @@ void TstApp::hamdrmPanelShowsLists() {
     play(*hamdrm, pcm.substr(pcm.size() / 2));
     QTRY_COMPARE_WITH_TIMEOUT(item("hamdrmReceivedList")->property("count").toInt(), 1, 20'000);
     QTRY_VERIFY(!item("hamdrmPictureNote")->isVisible());
+    QTRY_VERIFY(!preview("hamdrmReceivedList", 0).isEmpty());
+    const QQuickItem* line = findItem(rowOf("hamdrmReceivedList", 0), QStringLiteral("hamdrmReceivedText"));
+    QVERIFY(!line->property("truncated").toBool());
+    QVERIFY(line->property("contentWidth").toDouble() <= line->width());
     // Complete before the last segment: no count any more, the strip is full.
     const auto note = [&] { return item("hamdrmFileNote")->property("text").toString(); };
     const auto count = [&] { return item("hamdrmFileCount")->property("text").toString(); };

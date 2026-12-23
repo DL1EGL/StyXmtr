@@ -1541,7 +1541,8 @@ fichier autorisé est rejeté. Pendant que vous émettez, la réception s'interr
 démarrage du programme, Receive est coupé.
 
 **Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
-sont émises. StyXmtr les réduit d'abord et affiche la durée d'émission dans la
+sont émises. Les deux listes montrent un petit aperçu de chaque image, et
+l'extension pour les fichiers. StyXmtr réduit d'abord les images et affiche la durée d'émission dans la
 touche **Send**. Send les émet l'une après l'autre, **Stop** arrête aussitôt.
 Ce qui a été émis est décoché, et le prochain Send ne l'émet pas une seconde fois.
 Avec **Répéter**, les coches restent et la série recommence après le délai réglé,

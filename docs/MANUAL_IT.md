@@ -1495,7 +1495,8 @@ trasmette, la ricezione si ferma. Dopo ogni avvio del programma Receive è
 spento.
 
 **Trasmettere.** **Add …** mette immagini nell'elenco; vanno in onda quelle
-spuntate. StyXmtr prima le riduce e mostra la durata nel pulsante **Send**. Send
+spuntate. Entrambi gli elenchi mostrano una piccola anteprima di ogni immagine, per
+i file l'estensione. StyXmtr prima riduce le immagini e mostra la durata nel pulsante **Send**. Send
 le trasmette una dopo l'altra, **Stop** interrompe subito. Ciò che è stato trasmesso
 perde la spunta, e il prossimo Send non lo ripete. Con **Ripeti** le spunte restano e
 il giro ricomincia dopo il tempo impostato, finché non preme Stop. Se Receive è

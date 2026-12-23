@@ -38,6 +38,7 @@
 // never in the event loop: a damaged one can take seconds.
 #pragma once
 
+#include <QCache>
 #include <QDateTime>
 #include <QImage>
 #include <QMap>
@@ -132,6 +133,7 @@ public:
     static constexpr double kAfterTxS = 1.0;
     static constexpr double kMaxBacklogS = 10.0;
     static constexpr int kMaxListed = 200;
+    static constexpr int kMaxThumbnails = 300; // kept in memory, about 60 kB each
     static constexpr int kMaxSendFiles = 100;
     static constexpr qint64 kMaxFileBytes = 8'000'000;
     static constexpr qint64 kMaxOwnBytes = 100'000'000;
@@ -208,6 +210,9 @@ public:
     // How long this text takes to send, in seconds.
     Q_INVOKABLE double messageSeconds(const QString& text) const;
     QVariantList sendFiles() const { return sendFiles_; }
+    // The small picture for a row of one of the lists. Null while it is still being read
+    // (thumbnailReady() follows) and for what is no readable picture.
+    Q_INVOKABLE QImage thumbnail(const QString& path);
     bool repeat() const { return repeat_; }
     void setRepeat(bool on);
     int repeatMinutes() const { return repeatMinutes_; }
@@ -261,6 +266,7 @@ Q_SIGNALS:
     void receivedChanged();
     void pictureChanged();
     void sendFilesChanged();
+    void thumbnailReady(const QString& path);
     void sendSettingsChanged();
     void repeatChanged();
     void monitorChanged();
@@ -410,7 +416,10 @@ private:
     bool autoResend_ = false;
     std::int64_t autoResendAtMs_ = 0;  // steady clock, when to send again; 0 = nothing pending
     int resendId_ = 0;                 // transport ID of the picture being repeated
+    QCache<QString, QImage> thumbnails_{kMaxThumbnails}; // by path, time and size of the file
+    QStringList thumbnailsInWork_;                       // the same keys
     QThreadPool pool_;
+    QThreadPool thumbnailPool_; // apart, so that a transmission never waits for the lists
 };
 
 } // namespace styxmtr::app

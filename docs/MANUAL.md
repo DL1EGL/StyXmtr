@@ -1461,7 +1461,8 @@ callsign. Anything that is neither a picture nor a permitted file is discarded. 
 you transmit. After each program start, Receive is off.
 
 **Sending.** **Add …** puts pictures on the list, those with a tick are sent.
-StyXmtr scales them down first and shows in the **Send** button how long the
+Both lists show a small preview of every picture, for files the extension.
+StyXmtr scales the pictures down first and shows in the **Send** button how long the
 transmission takes. Send sends one after the other, **Stop** ends it at once.
 Whatever has been sent loses its tick, so the next Send does not send it again. With
 **Repeat** the ticks stay and the round starts again after the time you set, until

@@ -241,6 +241,31 @@ private Q_SLOTS:
         QVERIFY(sstvimage::prepare(saved(large, "png"), 320, 1.2).data.size() > p.data.size());
     }
 
+    // For the rows of the lists: fits into the box, a small one stays, junk gives nothing.
+    void vorschau() {
+        const auto file = [](const QSize& size) {
+            QImage image(size, QImage::Format_RGB32);
+            image.fill(Qt::darkGreen);
+            QByteArray bytes;
+            QBuffer buffer(&bytes);
+            buffer.open(QIODevice::WriteOnly);
+            image.save(&buffer, "PNG");
+            return Bytes(bytes.begin(), bytes.end());
+        };
+        const QSize box(144, 96);
+        for (const bool own : {true, false}) {
+            QCOMPARE(sstvimage::thumbnail(file({900, 600}), box, own).size(), QSize(144, 96));
+            QCOMPARE(sstvimage::thumbnail(file({300, 900}), box, own).size(), QSize(32, 96));
+            QCOMPARE(sstvimage::thumbnail(file({4000, 2}), box, own).size(), QSize(144, 1));
+            QCOMPARE(sstvimage::thumbnail(file({40, 30}), box, own).size(), QSize(40, 30));
+            QVERIFY(sstvimage::thumbnail(Bytes{1, 2, 3}, box, own).isNull());
+        }
+        // Larger than a picture from the air may be, but fine as an own photo.
+        const Bytes large = file({5000, 4000});
+        QCOMPARE(sstvimage::thumbnail(large, box, true).size(), QSize(120, 96));
+        QVERIFY(sstvimage::thumbnail(large, box, false).isNull());
+    }
+
     void vorbereitenSonderfaelle() {
         // Small enough already: the very same bytes.
         const sstvimage::Prepared again = sstvimage::prepare(sstvimage::prepare(saved(small(), "png"), 320, 2.0).data,
