@@ -1654,9 +1654,21 @@ le coupez, les segments déjà reçus sont perdus.
 Le LNB de votre parabole se déplace avec la température, parfois de plusieurs
 kHz. Sans parade, toutes les stations dériveraient lentement dans la cascade.
 StyXmtr cherche donc, après l'ouverture, les balises du transpondeur et suit
-la balise centrale. Il mesure de combien elle s'écarte de sa place prévue et
-retire cet écart en réception, comme un GPS qui recale sans cesse sa position
-sur un phare.
+la balise centrale. Il mesure de combien elle s'écarte de sa valeur nominale de
+10489,750 MHz et retire cet écart en réception, comme un GPS qui recale sans
+cesse sa position sur un phare.
+
+Outre la dérive de l'oscillateur local (LO) du LNB, d'autres écarts de fréquence
+apparaissent sur le trajet de transmission. StyXmtr les compense de la même
+manière :
+
+* **Vieillissement de l'OCXO dans le transpondeur du satellite :** il décale la
+  fréquence d'environ -170 Hz (état 12/2026) par rapport à la valeur nominale de
+  8089,50 MHz.
+* **Décalage Doppler :** le satellite se déplace lentement autour de sa position
+  nominale. Cela donne environ ±30 Hz, avec une période d'un jour sidéral.
+
+*Source : Hans J. Hartfuss - DL2MDQ*
 
 À gauche, vous voyez la **Balise centrale** en spectre et cascade. Si la
 recherche se trompe, cliquez sur la balise. Elle est alors *fixée*, et

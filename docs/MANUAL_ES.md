@@ -1605,9 +1605,21 @@ desactivarlo se pierden los segmentos ya recibidos.
 El LNB de su parábola se desplaza con la temperatura, a veces varios kHz. Sin
 remedio, todas las estaciones irían derivando lentamente por la cascada. Por
 eso StyXmtr busca tras abrir las balizas del transpondedor y sigue la baliza
-central. Mide cuánto se aparta de su posición prevista y elimina esa
-desviación en recepción, como un navegador que contrasta continuamente su
+central. Mide cuánto se aparta de su valor nominal de 10489,750 MHz y elimina
+esa desviación en recepción, como un navegador que contrasta continuamente su
 posición con un faro.
+
+Además de la deriva del oscilador local (LO) del LNB, hay otras desviaciones de
+frecuencia que surgen en el trayecto de transmisión. StyXmtr las compensa del
+mismo modo:
+
+* **Envejecimiento del OCXO en el transpondedor del satélite:** desplaza la
+  frecuencia unos -170 Hz (a fecha de 12/2026) respecto al valor nominal de
+  8089,50 MHz.
+* **Desplazamiento Doppler:** el satélite se mueve lentamente en torno a su
+  posición nominal. Eso supone unos ±30 Hz, con un periodo de un día sidéreo.
+
+*Fuente: Hans J. Hartfuss - DL2MDQ*
 
 A la izquierda ve la **Baliza central** en espectro y cascada. Si la búsqueda
 se equivoca, haga clic en la baliza. Queda entonces *fijada*, y **Auto** la

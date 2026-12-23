@@ -1568,9 +1568,20 @@ discards the segments received so far.
 The LNB on your dish wanders with temperature, sometimes by several kHz.
 Without a remedy, every station would slowly drift through the waterfall.
 StyXmtr therefore searches for the transponder's beacons after opening and
-follows the middle beacon. It measures how far the beacon is from where it
-should be and removes that offset on receive, like a satnav that keeps
-checking its position against a lighthouse.
+follows the middle beacon. It measures how far the beacon is from its nominal
+frequency of 10489.750 MHz and removes that offset on receive, like a satnav
+that keeps checking its position against a lighthouse.
+
+Besides the drift of the LNB's local oscillator (LO), there are other frequency
+deviations that arise along the transmission path. StyXmtr compensates for them
+in the same way:
+
+* **Ageing of the OCXO in the satellite transponder:** it shifts the frequency by
+  about -170 Hz (as of 12/2026) from the nominal value of 8089.50 MHz.
+* **Doppler shift:** the satellite moves slowly around its nominal position. This
+  adds about ±30 Hz, with a period of one sidereal day.
+
+*Source: Hans J. Hartfuss - DL2MDQ*
 
 On the left you see the **Middle beacon** in spectrum and waterfall. If the
 search is off, click on the beacon. It is then *pinned*, and **Auto** releases

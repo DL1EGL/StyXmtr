@@ -1602,9 +1602,21 @@ perdono i segmenti già ricevuti.
 Il LNB della Sua parabola si sposta con la temperatura, a volte di diversi
 kHz. Senza rimedio tutte le stazioni deriverebbero lentamente nella cascata.
 Per questo StyXmtr, dopo l'apertura, cerca i fari del transponder e segue il
-faro centrale. Misura di quanto si discosta dalla posizione prevista ed
-elimina questo scostamento in ricezione, come un navigatore che verifica di
-continuo la propria posizione su un faro marittimo.
+faro centrale. Misura di quanto si discosta dal valore nominale di
+10489,750 MHz ed elimina questo scostamento in ricezione, come un navigatore che
+verifica di continuo la propria posizione su un faro marittimo.
+
+Oltre alla deriva dell'oscillatore locale (LO) dell'LNB ci sono altri
+scostamenti di frequenza che nascono lungo il percorso di trasmissione. StyXmtr
+li compensa allo stesso modo:
+
+* **Invecchiamento dell'OCXO nel transponder del satellite:** sposta la frequenza
+  di circa -170 Hz (dato di 12/2026) rispetto al valore nominale di 8089,50 MHz.
+* **Spostamento Doppler:** il satellite si muove lentamente attorno alla sua
+  posizione nominale. Ne risultano circa ±30 Hz, con un periodo di un giorno
+  siderale.
+
+*Fonte: Hans J. Hartfuss - DL2MDQ*
 
 A sinistra vede il **Faro centrale** in spettro e cascata. Se la ricerca
 sbaglia, faccia clic sul faro. Risulta allora *fissato*, e **Auto** lo libera

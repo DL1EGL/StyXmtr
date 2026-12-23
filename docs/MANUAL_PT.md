@@ -1574,9 +1574,19 @@ perdem-se os segmentos já recebidos.
 O LNB da sua parabólica desloca-se com a temperatura, por vezes vários kHz.
 Sem remédio, todas as estações derivariam lentamente pela cascata. Por isso o
 StyXmtr procura, depois de abrir, os faróis do transponder e segue o farol
-central. Mede quanto ele se afasta da posição prevista e retira esse desvio
-na receção, como um GPS que confere continuamente a sua posição por um farol
-marítimo.
+central. Mede quanto ele se afasta do valor nominal de 10489,750 MHz e retira
+esse desvio na receção, como um GPS que confere continuamente a sua posição por
+um farol marítimo.
+
+Além da deriva do oscilador local (LO) do LNB, há outros desvios de frequência
+que surgem no percurso de transmissão. O StyXmtr compensa-os da mesma forma:
+
+* **Envelhecimento do OCXO no transponder do satélite:** desloca a frequência
+  cerca de -170 Hz (dados de 12/2026) em relação ao valor nominal de 8089,50 MHz.
+* **Desvio Doppler:** o satélite move-se lentamente em torno da sua posição
+  nominal. Daí resultam cerca de ±30 Hz, com um período de um dia sideral.
+
+*Fonte: Hans J. Hartfuss - DL2MDQ*
 
 À esquerda vê o **Farol central** em espetro e cascata. Se a procura se
 enganar, clique no farol. Fica então *fixado*, e **Auto** liberta-o de novo.

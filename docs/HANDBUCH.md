@@ -1612,9 +1612,19 @@ empfangenen Segmente verloren.
 Der LNB an Ihrer Schüssel wandert mit der Temperatur, manchmal um einige kHz.
 Ohne Gegenmittel würden alle Stationen langsam durch den Wasserfall ziehen.
 StyXmtr sucht deshalb nach dem Öffnen die Baken des Transponders und verfolgt
-die mittlere Bake. Es misst, wie weit sie von ihrem Sollplatz abweicht, und
-rechnet diese Abweichung im Empfang heraus, wie ein Navi, das die eigene
-Position ständig am Leuchtturm abgleicht.
+die mittlere Bake. Es misst, wie weit sie von ihrem Sollwert 10489,750 MHz
+abweicht, und rechnet diese Abweichung im Empfang heraus.
+
+Neben der Drift des LNB-Oszillators (LO) gibt es weitere Frequenzabweichungen,
+die auf dem Übertragungsweg entstehen. Auch sie gleicht StyXmtr auf diese Weise
+aus:
+
+* **Alterung des OCXO im Satelliten-Transponder:** Sie verschiebt die Frequenz um
+  etwa -170 Hz (Stand 12.2026) gegenüber dem Sollwert von 8089,50 MHz.
+* **Doppler-Verschiebung:** Der Satellit bewegt sich langsam um seine
+  Sollposition. Das ergibt etwa ±30 Hz, periodisch mit einem siderischen Tag.
+
+*Quelle: Hans J. Hartfuss - DL2MDQ*
 
 Links sehen Sie die **Mittlere Bake** in Spektrum und Wasserfall. Liegt die
 Suche daneben, klicken Sie auf die Bake. Sie ist dann *festgelegt*, und
