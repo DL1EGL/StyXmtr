@@ -171,5 +171,6 @@ The style is in `.clang-format`. `python tools/format.py` formats `src`, `tests`
 - `third_party/miniaudio/miniaudio.h` 0.11.22 by David Reid, public domain or MIT-0 (version in `VERSION.txt`).
 - `third_party/rtmidi` (RtMidi) and `third_party/hidapi` (hidapi 0.16.0), each with its license file.
 - `third_party/onnxruntime`: the C API headers of ONNX Runtime 1.32.0.
+- `third_party/onair_hamdrm`: the HAMDRM receiver of OnAir SDR, GPL-3.0-or-later with an attribution that must stay on the page "Über" (its `README.md`). Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
 
 The full list for the packages is in `packaging/THIRD-PARTY-NOTICES.txt`.

@@ -1,0 +1,107 @@
+// Decodes HAMDRM (digital SSTV) from a recording, WAV or MP3, without a device.
+//
+//   styxmtr-hamdrm-file <recording> [--out <folder>]
+//
+// Prints what was received. With --out it writes the files into the folder; an
+// existing file is never overwritten, the new one gets a number. Exit code 0 if
+// at least one file is complete, otherwise 1.
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include <QCoreApplication>
+#include <QStringList>
+
+#include "app/audio_file.h"
+#include "core/numtext.h"
+#include "dsp/hamdrm.h"
+
+using namespace styxmtr;
+namespace fs = std::filesystem;
+
+namespace {
+
+fs::path freePath(const fs::path& folder, const std::string& name) {
+    fs::path path = folder / name;
+    for (int n = 2; fs::exists(path); ++n) {
+        path = folder /
+               (fs::path(name).stem().string() + "-" + std::to_string(n) + fs::path(name).extension().string());
+    }
+    return path;
+}
+
+} // namespace
+
+int main(int argc, char** argv) {
+    QCoreApplication app(argc, argv);
+    const QStringList args = app.arguments();
+    const bool toFolder = args.size() == 4 && args[2] == QLatin1String("--out");
+    if (args.size() != 2 && !toFolder) {
+        std::fprintf(stderr, "usage: styxmtr-hamdrm-file <recording> [--out <folder>]\n");
+        return 2;
+    }
+    constexpr int kRate = 48'000;
+    app::audiofile::Reader reader;
+    const std::string why = reader.open(fs::path(args[1].toStdWString()), kRate);
+    if (!why.empty()) {
+        std::fprintf(stderr, "%s\n", why.c_str());
+        return 2;
+    }
+    const fs::path folder = toFolder ? fs::path(args[3].toStdWString()) : fs::path();
+    int files = 0;
+    bool writeFailed = false;
+    dsp::hamdrm::Receiver receiver(kRate);
+    receiver.onFile([&](const dsp::hamdrm::File& f) {
+        ++files;
+        std::printf("%s  %zu bytes  %s  from %s\n", f.name.c_str(), f.data.size(), f.mime.c_str(),
+                    f.callsign.empty() ? "?" : f.callsign.c_str());
+        if (!toFolder) {
+            return;
+        }
+        std::error_code ec;
+        fs::create_directories(folder, ec);
+        std::ofstream out(freePath(folder, f.name), std::ios::binary);
+        out.write(reinterpret_cast<const char*>(f.data.data()), std::streamsize(f.data.size()));
+        out.close();
+        if (!out) {
+            std::fprintf(stderr, "cannot write %s\n", f.name.c_str());
+            writeFailed = true;
+        }
+    });
+    std::array<std::int16_t, 4'800> pcm{};
+    std::vector<float> x;
+    const auto feed = [&](std::size_t n) {
+        x.assign(n, 0.0F);
+        for (std::size_t i = 0; i < n; ++i) {
+            x[i] = float(pcm[i]) / 32'768.0F;
+        }
+        receiver.feed(x.data(), n);
+    };
+    while (const std::size_t n = reader.read(pcm.data(), pcm.size())) {
+        feed(n);
+    }
+    const dsp::hamdrm::Status s = receiver.status();
+    // The receiver decodes a frame only when the symbols after it are in.
+    pcm.fill(0);
+    for (int i = 0; i < 20; ++i) {
+        feed(pcm.size());
+    }
+    if (s.mode == '\0') {
+        std::printf("no HAMDRM signal found\n");
+        return writeFailed ? 2 : 1;
+    }
+    const dsp::hamdrm::Status end = receiver.status();
+    std::printf("mode %c, %s kHz, %d-QAM, %s protection, S/N %s dB, offset %s Hz, frames %llu good %llu bad\n", s.mode,
+                numtext::fixed(s.bandwidthKhz, 1).c_str(), s.qam, s.highProtection ? "high" : "normal",
+                numtext::fixed(s.snrDb, 1).c_str(), numtext::fixed(s.offsetHz, 1).c_str(),
+                static_cast<unsigned long long>(end.framesOk), static_cast<unsigned long long>(end.framesBad));
+    if (!end.fileDone && end.segmentsReceived > 0) {
+        std::printf("incomplete: %s, %d of %s segments\n", end.name.empty() ? "?" : end.name.c_str(),
+                    end.segmentsReceived, end.segmentsTotal > 0 ? std::to_string(end.segmentsTotal).c_str() : "?");
+    }
+    return writeFailed ? 2 : files > 0 ? 0 : 1;
+}

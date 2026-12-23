@@ -1,7 +1,7 @@
 StyXmtr – Hinweise zu Bestandteilen Dritter
 ==============================================
 
-Stand: 10. Dezember 2026.
+Stand: 23. Dezember 2026.
 
 StyXmtr selbst steht unter der GNU General Public License, Version 3 oder
 (nach Ihrer Wahl) jede spätere Version (licenses/GPL-3.0.txt),
@@ -160,6 +160,19 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Lizenz: MIT – Wortlaut in licenses/GTCRN-LICENSE.txt,
     https://github.com/Xiaobin-Rong/gtcrn. Unverändert. Das Modell
     unterdrückt in Mic NR Störgeräusche am Mikrofon.
+
+    HAMDRM-Empfänger (digitales SSTV) aus OnAir SDR, Commit 92de7d7b
+    Copyright © 2026 Kristijonas Adomaitis und OnAir contributors
+    Lizenz: GPL 3 oder später (licenses/GPL-3.0.txt) mit zusätzlichen
+    Bedingungen nach Abschnitt 7(b), Wortlaut in
+    licenses/OnAir-ADDITIONAL-TERMS.md.
+    Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
+    OnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md
+    Geändert (23.12.2026): Ein Einrasten ohne gültige Rahmen wird verworfen,
+    zwei Header sind gekürzt, eine Stelle ist für MSVC angepasst.
+    Das Format folgt QSSTV 9.5.8 von Johan Maes ON4QZ. Dessen DRM-Teil
+    stammt aus Dream (TU Darmstadt, Volker Fischer und andere) und RXAMADRM
+    (Ties Bos PA0MBO), die Reed-Solomon-Sicherung von Phil Karn KA9Q (alle GPL).
 
     mdns.h (mjansson/mdns)
     Lizenz: Public Domain (Unlicense) – Wortlaut in licenses/mdns-LICENSE.txt

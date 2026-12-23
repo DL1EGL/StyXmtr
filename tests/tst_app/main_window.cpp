@@ -6199,6 +6199,14 @@ void TstApp::mainWindowSettingsTrxControl() {
         QQuickItem* license = findItem(window->contentItem(), QStringLiteral("aboutLicense"));
         QVERIFY(license != nullptr);
         QVERIFY(license->property("text").toString().contains(QStringLiteral("github.com/DL1EGL/StyXmtr")));
+        // The attribution OnAir's license terms require, word for word.
+        QQuickItem* onAir = findItem(window->contentItem(), QStringLiteral("aboutOnAir"));
+        QVERIFY(onAir != nullptr);
+        QVERIFY(onAir->isVisible());
+        QCOMPARE(onAir->property("text").toString(),
+                 QStringLiteral("Based on OnAir by Kristijonas Adomaitis - https://on-air.dev\n"
+                                "OnAir contributors: "
+                                "https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md"));
         // Registration: why, above the state.
         QQuickItem* why = findItem(window->contentItem(), QStringLiteral("registrationWhy"));
         QVERIFY(why != nullptr);

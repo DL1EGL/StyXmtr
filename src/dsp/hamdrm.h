@@ -1,0 +1,75 @@
+// HAMDRM receiver (digital SSTV as QSSTV and EasyPal send it): audio in, files
+// out. The demodulator is OnAir's (third_party/onair_hamdrm); this is the only
+// place that knows it. Here are the conversion from the audio rate to the 8 kHz
+// it works at, and file names that are safe to write to disk.
+//
+// Not thread safe: feed() and the queries belong to one thread.
+#pragma once
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "dsp/types.h"
+
+namespace styxmtr::dsp::hamdrm {
+
+struct File {
+    std::uint64_t id = 0; // grows with every file
+    std::string name;     // as sent, after safeFileName(); never empty
+    std::string callsign; // empty if it was not received
+    std::string mime;     // "image/jpeg" ..., from the content
+    int transmissions = 0;
+    std::vector<std::uint8_t> data;
+};
+
+struct Status {
+    enum class State { Searching, Receiving, Ended };
+    State state = State::Searching;
+    // Of the current or the last signal; '\0' and 0 as long as unknown.
+    char mode = '\0'; // 'A', 'B', 'E'
+    double bandwidthKhz = 0.0;
+    int qam = 0;
+    bool highProtection = false;
+    double snrDb = 0.0;
+    double offsetHz = 0.0;
+    std::uint64_t framesOk = 0;
+    std::uint64_t framesBad = 0;
+    // The current or the last file.
+    std::string name;
+    std::string callsign;
+    int segmentsTotal = 0; // 0 = not known yet
+    int segmentsReceived = 0;
+    std::vector<int> missing; // at most 64 numbers
+    bool fileDone = false;
+};
+
+// A name from the air is untrusted: no folders, no drive or stream (":"), no
+// device name of Windows, no leading or trailing dots, printable ASCII only.
+std::string safeFileName(const std::string& name);
+
+class Receiver {
+public:
+    // Any rate from 8 kHz on whose ratio to 8 kHz is not too odd (48000, 44100,
+    // 16000, 12000, 11025 ...); otherwise std::invalid_argument.
+    explicit Receiver(double rateHz);
+    ~Receiver();
+    Receiver(const Receiver&) = delete;
+    Receiver& operator=(const Receiver&) = delete;
+
+    void feed(const float* samples, std::size_t count);
+    // After tuning: forgets the signal, keeps files and received segments.
+    void reset();
+    Status status() const;
+    // Called from feed() for every completed file.
+    void onFile(std::function<void(const File&)> callback);
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+};
+
+} // namespace styxmtr::dsp::hamdrm

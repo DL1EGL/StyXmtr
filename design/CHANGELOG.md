@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Pflichthinweis von OnAir auf „Über“
+
+- **Was**: Unter „Mitgeliefert“ stehen zwei weitere Zeilen in 12 px `dim`: der Hinweis auf OnAir und auf seine Mitwirkenden, englisch und in allen Sprachen gleich. Kein Token geändert.
+- **Warum**: Der HAMDRM-Empfänger stammt aus OnAir SDR. Dessen Lizenzbedingungen verlangen den Hinweis wörtlich an dieser Stelle.
+
 ## 22.12.2026: „Speicher ablegen“ entfällt auf MIDI und Konsole
 
 - **Was**: Die Funktionen „Speicher 1 ablegen“ bis „Speicher 10 ablegen“ und ihr Tastenbild „Store M1“ (5.8) entfallen. „Speicher 1“ eine halbe Sekunde halten speichert wie bisher. Kein Token geändert.

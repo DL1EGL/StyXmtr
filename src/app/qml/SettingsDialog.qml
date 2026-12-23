@@ -3340,6 +3340,16 @@ ApplicationWindow {
                             font.pixelSize: 12
                             text: qsTr("Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“.")
                         }
+                        // Required word for word by third_party/onair_hamdrm/ADDITIONAL-TERMS.md:
+                        // not translated, not shortened, always visible.
+                        Label {
+                            objectName: "aboutOnAir"
+                            Layout.fillWidth: true
+                            wrapMode: Text.Wrap
+                            color: Theme.dim
+                            font.pixelSize: 12
+                            text: "Based on OnAir by Kristijonas Adomaitis - https://on-air.dev\nOnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md"
+                        }
                     }
 
                     // Bug reports have a tab of their own.

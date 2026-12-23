@@ -124,6 +124,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/spectrum.cpp
     src/dsp/detail.cpp
     src/dsp/notch.cpp
+    src/dsp/hamdrm.cpp
 )
 # The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
 # third_party/freedv_text/README.md.
@@ -135,7 +136,22 @@ else()
     target_compile_options(styxmtr_freedv_text PRIVATE -w)
 endif()
 target_link_libraries(styxmtr_dsp PUBLIC styxmtr_core ${CMAKE_DL_LIBS})
-target_link_libraries(styxmtr_dsp PRIVATE styxmtr_freedv_text)
+# The HAMDRM receiver of OnAir SDR (GPL-3.0-or-later with an attribution that the
+# page "Über" shows): third_party/onair_hamdrm/README.md.
+add_library(styxmtr_onair_hamdrm STATIC
+    third_party/onair_hamdrm/src/hfdig/hfdig_hamdrm.cpp
+    third_party/onair_hamdrm/src/drm/drm_defs.cpp
+    third_party/onair_hamdrm/src/drm/drm_fec.cpp
+    third_party/onair_hamdrm/src/drm/drm_fft.cpp
+    third_party/onair_hamdrm/src/drm/drm_tables.cpp)
+target_include_directories(styxmtr_onair_hamdrm SYSTEM PUBLIC third_party/onair_hamdrm/include)
+if(MSVC)
+    target_compile_options(styxmtr_onair_hamdrm PRIVATE /W0 /wd4244 /utf-8)
+    target_compile_definitions(styxmtr_onair_hamdrm PRIVATE _USE_MATH_DEFINES _CRT_SECURE_NO_WARNINGS)
+else()
+    target_compile_options(styxmtr_onair_hamdrm PRIVATE -w)
+endif()
+target_link_libraries(styxmtr_dsp PRIVATE styxmtr_freedv_text styxmtr_onair_hamdrm)
 target_compile_options(styxmtr_dsp PRIVATE ${STYXMTR_WARNINGS})
 if(WIN32)
     target_compile_definitions(styxmtr_dsp PRIVATE _CRT_SECURE_NO_WARNINGS)
@@ -607,6 +623,12 @@ target_link_libraries(styxmtr-transcribe-file PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-transcribe-file PRIVATE src)
 target_compile_options(styxmtr-transcribe-file PRIVATE ${STYXMTR_WARNINGS})
 
+# Decodes digital SSTV (HAMDRM) from a recording, without a device.
+add_executable(styxmtr-hamdrm-file tools/hamdrm_file.cpp)
+target_link_libraries(styxmtr-hamdrm-file PRIVATE styxmtr_ui)
+target_include_directories(styxmtr-hamdrm-file PRIVATE src)
+target_compile_options(styxmtr-hamdrm-file PRIVATE ${STYXMTR_WARNINGS})
+
 # Translates lines of text as the transcription does, for comparing with the
 # reference (tools/export_opus_mt.py) and for timing.
 add_executable(styxmtr-translate-text tools/translate_text.cpp)
@@ -656,7 +678,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
-foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation)
+foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})
