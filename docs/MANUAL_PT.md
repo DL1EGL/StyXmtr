@@ -1443,8 +1443,10 @@ ruído na imagem como na SSTV analógica. A secção tem quatro colunas: Transmi
 com, Para transmitir, Recebido e Imagem atual. Também ficheiros pequenos podem
 ir por aqui.
 
-**Nota:** até agora o HamDRM está testado no computador, em troca com o EasyPal
-e o QSSTV. Faltam os testes por rádio.
+**Nota:** a transmissão está testada pelo QO-100. Uma imagem, uma mensagem e um
+ficheiro chegaram completos através de um WebSDR. A troca com o EasyPal e o QSSTV
+está testada no computador. Faltam a receção e o pedido de segmentos com uma
+segunda estação por rádio.
 
 ![A secção HamDRM. À esquerda as definições para transmitir, à direita uma imagem a chegar.](images/pt/hamdrm.png)
 
@@ -1479,7 +1481,7 @@ transmissão. No QO-100 a secção avisa se estiver fora de 10489,580 a
 | QAM | 4 chega com mais segurança. 16 e 64 são mais rápidos, mas precisam de um sinal bem mais forte |
 | Width | largura do sinal, 2,3 ou 2,5 kHz |
 | RS | proteção contra erros em toda a imagem. RS1 repõe até 12 % de segmentos perdidos, RS2 25 %, RS3 37 %, RS4 50 %. Em troca, a transmissão demora mais |
-| Size | lado maior da imagem, de 320 a 800 píxeis. As imagens mais pequenas ficam como estão |
+| Size | lado maior da imagem, de 320 a 1280 píxeis. As imagens mais pequenas ficam como estão. Com 1280 píxeis uma imagem demora muito: pouco mais de sete minutos com 4-QAM, mais do que o temporizador PTT permite de fábrica, e pouco mais de três minutos com 16-QAM, no modo A com RS1 e *Normal* |
 | Quality | *High* fica melhor e demora mais |
 
 De fábrica estão A, 4-QAM e RS1. Assim, uma imagem típica de 320 píxeis demora
@@ -1493,6 +1495,11 @@ Se faltar alguma coisa, o **Resend** ajuda.
 Tenha atenção ao nível. O sinal tem picos altos e não tolera saturação. Se a
 secção avisar que o ALC ou o limitador está a atuar, baixe a potência. No QO-100
 vale a regra de sempre: não mais forte do que o farol.
+
+No QO-100 transmita em USB-D. Em LSB-D o seu sinal fica abaixo da frequência
+definida, e quem escuta ali em USB não recebe nada. Para o modo A com 4-QAM a
+outra estação precisa de cerca de 5 dB de S/N; a partir de 7 dB, no teste chegou
+uma imagem completa.
 
 **Ficheiros.** Além de imagens, **Add …** aceita `.txt`, `.adi`, `.csv`, `.gpx` e
 `.pdf`. Saem sem alterações; Size e Quality só valem para imagens. Tenha atenção à
@@ -1508,7 +1515,8 @@ abrir logo os outros ficheiros com o programa associado.
 «599, obrigado pela imagem, 73», até 200 caracteres. **Send**, à direita, transmite o
 texto uma vez; a tecla Enter não transmite. Mesmo uma frase demora pouco mais de 20
 segundos, porque o preâmbulo e o cabeçalho têm sempre a mesma duração. As mensagens
-próprias aparecem na lista com «TX». **Stop**, em cima, interrompe; o texto fica então
+próprias aparecem na lista com «TX». Tem três linhas de altura,
+a mais recente está em cima e a barra de deslocamento leva às anteriores. **Stop**, em cima, interrompe; o texto fica então
 no campo.
 
 O EasyPal mostra as suas mensagens, e o que de lá sai com *Send Text* aparece no

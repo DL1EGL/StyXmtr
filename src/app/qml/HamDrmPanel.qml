@@ -16,7 +16,7 @@ ColumnLayout {
     // The large picture (HamDrmWindow in Main.qml), one per program.
     property var pictureWindow
     readonly property var st: hamdrm ? hamdrm.state : ({})
-    readonly property int listHeight: 152
+    readonly property int frameHeight: 118 // both lists and the picture
     readonly property var format: hamdrm.txFormat
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
@@ -59,7 +59,7 @@ ColumnLayout {
     }
     component ListFrame: Rectangle {
         Layout.fillWidth: true
-        implicitHeight: root.listHeight
+        implicitHeight: root.frameHeight
         color: "transparent"
         border.color: Theme.border
         radius: 4
@@ -120,7 +120,7 @@ ColumnLayout {
                 objectName: "hamdrmSize"
                 key: "size"
                 label: "Size"
-                options: [320, 480, 640, 800].map(n => [n, n + " px"])
+                options: [320, 480, 640, 800, 854, 960, 1024, 1280].map(n => [n, n + " px"])
                 hint: qsTr("Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.")
             }
             FormatChoice {
@@ -390,7 +390,7 @@ ColumnLayout {
             HamDrmPicture {
                 Layout.fillWidth: true
                 hamdrm: root.hamdrm
-                pictureHeight: root.listHeight - 34 // strip and line below it, so the rows end level
+                pictureHeight: root.frameHeight
             }
             RowLayout {
                 spacing: 6

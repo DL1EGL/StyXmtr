@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QLinearGradient>
 #include <QPainter>
+#include <QQmlProperty>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <cstring>
@@ -619,6 +620,119 @@ void TstApp::hamdrmExchangesMessages() {
     QCOMPARE(receiver.received().constFirst().toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("TXT"));
 }
 
+// The list of messages: three lines high, a scroll bar as soon as there are more, and
+// back to the newest message with every new one, wherever it was scrolled to.
+void TstApp::hamdrmMessageListFollows() {
+    QQmlApplicationEngine engine;
+    engine.loadData(R"(
+import QtQuick
+import QtQuick.Window
+import StyxMTR
+Window {
+    width: 800; height: 300; visible: true
+    property QtObject source: QtObject {
+        property var messages: []
+        property var txFormat: ({})
+        property int maxMessage: 200
+        signal messageSent()
+        function messageSeconds(text) { return 0 }
+    }
+    function add(text) {
+        source.messages = [{ utc: new Date(), own: false, callsign: "DL1EGL", text: text }].concat(source.messages)
+    }
+    HamDrmMessages { width: 800; hamdrm: source; idle: true; clock: (s) => "" }
+})");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    QQuickItem* list = findItem(window->contentItem(), QStringLiteral("hamdrmMessageList"));
+    QVERIFY(list != nullptr);
+    const auto number = [&](const char* name) { return list->property(name).toDouble(); };
+    const auto add = [&](const QString& text) {
+        QMetaObject::invokeMethod(window, "add", Q_ARG(QVariant, QVariant(text)));
+    };
+    for (int n = 1; n <= 3; ++n) {
+        add(QStringLiteral("Nachricht %1").arg(n));
+    }
+    QTRY_VERIFY(number("contentHeight") > 0.0);
+    QTRY_COMPARE(number("count"), 3.0);
+    // Three single lines fit, a fourth does not.
+    const double lineHeight = number("contentHeight") / 3.0;
+    QVERIFY(number("contentHeight") <= list->height());
+    QVERIFY(list->height() < 4.0 * lineHeight);
+    auto* bar = QQmlProperty(list, QStringLiteral("ScrollBar.vertical"), qmlContext(list)).read().value<QQuickItem*>();
+    QVERIFY(bar != nullptr);
+    QCOMPARE(bar->property("policy").toInt(), 0); // as needed
+    for (int n = 4; n <= 20; ++n) {
+        add(QStringLiteral("Nachricht %1").arg(n));
+    }
+    QTRY_COMPARE(bar->property("policy").toInt(), 2); // always on
+    QTRY_VERIFY(bar->isVisible());
+    const auto top = [&] { return number("contentY") - number("originY"); };
+    QTRY_COMPARE(top(), 0.0);
+    QMetaObject::invokeMethod(list, "positionViewAtEnd");
+    QTRY_VERIFY(top() > 5.0 * lineHeight);
+    add(QStringLiteral("die neueste"));
+    QTRY_COMPARE(top(), 0.0);
+}
+
+// The largest size, 1280 pixels: a photo full of detail comes back complete in 16-QAM,
+// and in 4-QAM the PTT timer as delivered (5 minutes) keeps it from being sent.
+void TstApp::hamdrmSendsLargePictures() {
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    QImage photo(1'920, 1'280, QImage::Format_RGB32);
+    std::uint32_t noise = 1;
+    for (int y = 0; y < photo.height(); ++y) {
+        for (int x = 0; x < photo.width(); ++x) {
+            noise = noise * 1'664'525U + 1'013'904'223U;
+            const int v = int(noise >> 25U);
+            photo.setPixel(x, y, qRgb((x / 16 + v) & 255, (y / 8 + v) & 255, ((x + y) / 16 + v) & 255));
+        }
+    }
+    const QString path = dir.filePath(QStringLiteral("photo.png"));
+    QVERIFY(photo.save(path));
+    app::HamDrm hamdrm;
+    std::vector<std::int16_t> pcm;
+    hamdrm.setSender({[] {
+                          return app::HamDrm::Station{
+                              true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                              300};
+                      },
+                      [&](std::vector<std::int16_t> samples) {
+                          pcm = std::move(samples);
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    const auto info = [&](const char* key) { return hamdrm.sendInfo().value(QLatin1String(key)); };
+    for (const int size : {854, 960, 1'024, 1'280}) {
+        hamdrm.setTxFormat(QStringLiteral("size"), size);
+        QCOMPARE(hamdrm.txFormat().value(QStringLiteral("size")).toInt(), size);
+    }
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("size")).toInt(), 1'280);
+    hamdrm.setTxFormat(QStringLiteral("size"), 1'281); // does not exist
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("size")).toInt(), 1'280);
+    hamdrm.addSendFiles({QUrl::fromLocalFile(path)});
+    QTRY_VERIFY(!info("preparing").toBool() && info("count").toInt() == 1);
+    qInfo("1280 px: 4-QAM %.0f s", info("seconds").toDouble());
+    QVERIFY(info("seconds").toDouble() > 300.0);
+    QCOMPARE(info("problem").toString(), QStringLiteral("tooLong"));
+    hamdrm.setTxFormat(QStringLiteral("qam"), 16);
+    qInfo("1280 px: 16-QAM %.0f s", info("seconds").toDouble());
+    QCOMPARE(info("problem").toString(), QString());
+    hamdrm.send();
+    QTRY_VERIFY_WITH_TIMEOUT(!pcm.empty(), 30'000);
+    QSize size;
+    dsp::hamdrm::Receiver receiver(16'000);
+    receiver.onFile([&](const dsp::hamdrm::File& file) { size = app::sstvimage::decode(file.data).image.size(); });
+    std::vector<float> audio(pcm.size() + 32'000, 0.0F);
+    std::transform(pcm.begin(), pcm.end(), audio.begin(), [](std::int16_t v) { return float(v) / 32'768.0F; });
+    receiver.feed(audio.data(), audio.size());
+    QCOMPARE(size, QSize(1'280, 853));
+    hamdrm.played(true);
+    QSettings().remove(QStringLiteral("hamdrm"));
+}
+
 // One file of every kind from the disk over the audio to the disk of the other
 // station, byte for byte. What is not on the list or does not fit stays here.
 void TstApp::hamdrmSendsFiles() {
@@ -719,6 +833,14 @@ void TstApp::hamdrmPanelShowsLists() {
     QQuickItem* panel = findItem(section, QStringLiteral("hamdrmPanel"));
     QVERIFY(panel != nullptr);
     const auto item = [&](const char* name) { return findItem(panel, QLatin1String(name)); };
+
+    // The frames of both lists and of the picture begin and end level.
+    const auto frame = [&](const char* name) {
+        const QQuickItem* box = item(name)->parentItem();
+        return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
+    };
+    QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmPicture"));
+    QCOMPARE(frame("hamdrmReceivedList"), frame("hamdrmPicture"));
 
     // Two pictures to send, the second one unticked; everything is remembered.
     const auto mode = [](const app::HamDrm& h) { return h.txFormat().value(QStringLiteral("mode")).toString(); };

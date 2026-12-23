@@ -1436,8 +1436,10 @@ exactly as it was sent, or with gaps you can ask for again. There is no noise
 in the picture as with analogue SSTV. The section has four columns: Send with,
 To send, Received and Current picture. Small files can go this way too.
 
-**Note:** So far HamDRM has been tested on the computer, exchanging pictures with
-EasyPal and QSSTV. Tests over the air are still to come.
+**Note:** Sending has been tested over QO-100. A picture, a message and a file
+arrived complete via a WebSDR. The exchange with EasyPal and QSSTV has been
+tested on the computer. Receiving and requesting segments with a second station
+over the air are still to come.
 
 ![The HamDRM section. On the left the settings for sending, on the right a picture that is just arriving.](images/en/hamdrm.png)
 
@@ -1471,7 +1473,7 @@ you send it. On QO-100 the section warns you when you are outside 10489.580 to
 | QAM | 4 gets through most reliably. 16 and 64 are faster but need a much stronger signal |
 | Width | width of the signal, 2.3 or 2.5 kHz |
 | RS | error protection across the whole picture. RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return |
-| Size | longer side of the picture, 320 to 800 pixels. Smaller pictures stay as they are |
+| Size | longer side of the picture, 320 to 1280 pixels. Smaller pictures stay as they are. At 1280 pixels a picture takes long: a good seven minutes with 4-QAM, which is longer than the PTT timer allows as delivered, a good three minutes with 16-QAM, in mode A with RS1 and *Normal* |
 | Quality | *High* looks better and takes longer |
 
 The factory settings are A, 4-QAM and RS1. With these, a typical picture of 320
@@ -1485,6 +1487,11 @@ is missing, **Resend** helps.
 Watch the level. The signal has high peaks and does not tolerate overdriving.
 If the section reports that ALC or limiter is acting, reduce the power. On
 QO-100 the usual rule applies: no louder than the beacon.
+
+On QO-100, send in USB-D. In LSB-D your signal lies below the frequency you set,
+and anyone listening there in USB receives nothing. For mode A with 4-QAM the
+other station needs about 5 dB S/N; from 7 dB a picture arrived complete in the
+test.
 
 **Files.** Besides pictures, **Add …** also takes `.txt`, `.adi`, `.csv`, `.gpx` and
 `.pdf`. They go out unchanged, Size and Quality only apply to pictures. Keep an
@@ -1500,7 +1507,8 @@ once with the program set for them.
 the picture, 73", up to 200 characters. **Send** to the right of it sends the text
 once, the Enter key does not send. Even one sentence takes a good 20 seconds, because
 lead-in and header are always the same length. Your own messages are in the list with
-"TX". **Stop** above breaks off, the text then stays in the field.
+"TX". It is three lines high with the newest at the top; the scroll bar takes you to
+older ones. **Stop** above breaks off, the text then stays in the field.
 
 EasyPal shows your messages, and what goes out there with *Send Text* appears in
 StyXmtr. Accented letters arrive correctly. Scripts EasyPal does not know, such as

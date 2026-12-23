@@ -400,6 +400,8 @@ private Q_SLOTS:
     void hamdrmFillsGapsOnRequest();
     void hamdrmKeepsOnlyPicturesOfOthers();
     void hamdrmNamesFilesItself();
+    void hamdrmMessageListFollows();
+    void hamdrmSendsLargePictures();
     void hamdrmSendsFiles();
     void hamdrmExchangesMessages();
     void hamdrmPanelShowsLists();

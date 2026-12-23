@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Rahmen in HamDRM gleich hoch
+
+- **Was**: „Zum Senden“ und „Empfangen“ sind 118 statt 152 hoch, genau wie der Rahmen von „Aktuelles Bild“ (4.8). Segmentstreifen und Textzeile stehen darunter.
+- **Warum**: Wunsch des Nutzers, die drei Rahmen sollen auf einer Linie enden.
+
+## 23.12.2026: Nachrichtenliste in HamDRM nur noch drei Zeilen hoch
+
+- **Was**: Die Liste der Nachrichten zeigt drei Zeilen statt der Höhe von vier `controlRow`. Gibt es mehr, steht rechts dauerhaft eine Scrollleiste. Jede neue Nachricht holt die Liste zur neuesten Zeile zurück, die weiter oben steht (4.8).
+- **Warum**: Wunsch des Nutzers, der Bereich soll weniger Platz brauchen.
+
+## 23.12.2026: HamDRM mit bis zu 1280 px
+
+- **Was**: Die Auswahl `Size` im Bereich HamDRM bietet zusätzlich 854, 960, 1024 und 1280 px (4.8). Breite und Baustein bleiben gleich.
+- **Warum**: Wunsch des Nutzers nach höherer Auflösung. 854 x 480, 960 x 540, 1024 x 576 und 1280 x 720 sind gängige Größen im Format 16:9.
+
 ## 23.12.2026: Sonderfrequenzen als eigene Seite
 
 - **Was**: Neue Einstellungsseite „Sonderfrequenzen“ mit der Tabelle der grünen Marken über dem Wasserfall: Haken, Frequenz, Marke, Beschreibung (4.6). Die Werte lassen sich ändern, eigene Zeilen hinzufügen. Ab Werk stehen dort WSJT-X, FreeDV, HamDRM, BC und EM. Die festen Marken FreeDV, BC und EC entfallen. Farben, Größen und Bausteine sind die vorhandenen.

@@ -136,7 +136,7 @@ bool allowed(const QString& key, const QVariant& value) {
     if (key == QLatin1String("rs")) {
         return number >= 0 && number <= 4;
     }
-    return key == QLatin1String("size") && (number == 320 || number == 480 || number == 640 || number == 800);
+    return key == QLatin1String("size") && QList<int>{320, 480, 640, 800, 854, 960, 1'024, 1'280}.contains(number);
 }
 
 double bitsPerPixel(const QString& quality) {

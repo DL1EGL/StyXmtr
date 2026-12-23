@@ -17,15 +17,19 @@ ColumnLayout {
     readonly property real seconds: text !== "" && hamdrm.txFormat ? hamdrm.messageSeconds(text) : 0
     spacing: 6
 
+    FontMetrics { id: line; font.family: empty.font.family; font.pixelSize: 12 } // for the height, three lines of the list
+
     Connections {
         target: root.hamdrm
+        // Always to the newest message, also after scrolling by hand.
+        function onMessagesChanged() { Qt.callLater(list.positionViewAtBeginning) }
         function onMessageSent() { field.clear() }
     }
 
     Label { text: qsTr("Nachrichten"); color: Theme.dim; font.pixelSize: 11 }
     Rectangle {
         Layout.fillWidth: true
-        implicitHeight: 4 * Theme.controlRow + 8
+        implicitHeight: 3 * Math.ceil(line.height) + 8
         color: "transparent"
         border.color: Theme.border
         radius: 4
@@ -36,7 +40,9 @@ ColumnLayout {
             anchors.margins: 4
             clip: true
             model: root.hamdrm.messages
-            ScrollBar.vertical: ScrollBar {}
+            ScrollBar.vertical: ScrollBar {
+                policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
+            }
             delegate: RowLayout {
                 id: row
                 required property var modelData
@@ -63,6 +69,7 @@ ColumnLayout {
             }
         }
         Label {
+            id: empty
             anchors.centerIn: parent
             visible: list.count === 0
             color: Theme.dim
