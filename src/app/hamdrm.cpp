@@ -292,6 +292,7 @@ void HamDrm::setTransmitting(bool on) {
                    s.frequencyHz <= kQo100HighHz;
     }
     transmitting_ = on;
+    autoAtMs_ = 0; // counted anew afterwards
 }
 
 void HamDrm::start() {
@@ -322,6 +323,8 @@ void HamDrm::stop() {
     if (worker_.joinable()) {
         worker_.join();
     }
+    autoAtMs_ = 0;
+    state_[QStringLiteral("autoS")] = 0;
     if (running_.exchange(false)) {
         state_[QStringLiteral("running")] = false;
         state_[QStringLiteral("own")] = false;
@@ -462,6 +465,7 @@ void HamDrm::take(const Report& report) {
     state_[QStringLiteral("own")] = report.own;
     gap_ = report.gap;
     state_[QStringLiteral("missing")] = int(gap_.missing.size());
+    updateAutoRequest(report);
     if (showsOwn_ && !report.own) {
         // Nothing new since: the result of the own transmission stays to be read.
         state_[QStringLiteral("signal")] = QStringLiteral("searching");
@@ -504,6 +508,69 @@ void HamDrm::take(const Report& report) {
     if (!report.start.isNull() && pictureInfo_.value(QStringLiteral("partial")).toBool()) {
         setPicture(report.start, arriving);
     }
+    Q_EMIT stateChanged();
+}
+
+// Called with every report, four times a second. Asks for the missing segments once the
+// transmission is over, the frequency still the same and the station free.
+void HamDrm::updateAutoRequest(const Report& report) {
+    const auto pending = [this](std::int64_t at) {
+        autoAtMs_ = at;
+        state_[QStringLiteral("autoS")] = at == 0 ? 0 : int(std::max<std::int64_t>(1, (at - nowMs() + 999) / 1'000));
+    };
+    const Station s = sender_.station ? sender_.station() : Station();
+    const bool receiving = report.status.state == dsp::hamdrm::Status::State::Receiving;
+    if (receiving && !report.own) {
+        autoHz_ = s.frequencyHz;
+    }
+    const std::array<int, 3> picture{gap_.transportId, gap_.segmentBytes, gap_.segmentsTotal};
+    if (!gap_.missing.empty() && picture != autoPicture_) {
+        autoPicture_ = picture;
+        autoCount_ = 0;
+        autoNotBeforeMs_ = 0;
+    }
+    const QString phase = sending_.value(QStringLiteral("phase")).toString();
+    if (!autoRequest_ || !running_ || report.own || receiving || transmitting_ || gap_.missing.empty() ||
+        autoCount_ >= kMaxAutoRequests || std::abs(s.frequencyHz - autoHz_) > kAutoToleranceHz ||
+        !problem().isEmpty() || (!phase.isEmpty() && phase != QLatin1String("waiting"))) {
+        pending(0);
+        return;
+    }
+    const std::int64_t now = nowMs();
+    if (gap_.missing.size() == autoMissing_ && now < autoNotBeforeMs_) {
+        pending(0); // nothing new came since the last request
+        return;
+    }
+    if (autoAtMs_ == 0) {
+        const double wait = autoTiming_.waitS + autoTiming_.spreadS * QRandomGenerator::global()->generateDouble();
+        pending(now + std::int64_t(wait * 1'000.0));
+        return;
+    }
+    pending(autoAtMs_);
+    if (now >= autoAtMs_) {
+        pending(0);
+        ++autoCount_;
+        log::info(kLog, "Fehlende Segmente automatisch angefordert, " + std::to_string(autoCount_) + ". Mal");
+        requestMissing();
+    }
+}
+
+void HamDrm::setAutoRequest(bool on) {
+    if (on == autoRequest_) {
+        return;
+    }
+    autoRequest_ = on;
+    autoAtMs_ = 0;
+    autoCount_ = 0;
+    state_[QStringLiteral("autoS")] = 0;
+    Q_EMIT autoRequestChanged();
+    Q_EMIT stateChanged();
+}
+
+void HamDrm::cancelAutoRequest() {
+    autoAtMs_ = 0;
+    autoCount_ = kMaxAutoRequests;
+    state_[QStringLiteral("autoS")] = 0;
     Q_EMIT stateChanged();
 }
 
@@ -991,6 +1058,9 @@ void HamDrm::requestMissing() {
     if (gap.missing.empty() || !beginExtra()) {
         return;
     }
+    autoAtMs_ = 0; // asked by hand: no second one right behind it
+    autoMissing_ = gap.missing.size();
+    autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
     // In the format of the picture: the sender was heard with it, so it hears it too.
     const dsp::hamdrm::TxFormat modem{gap.mode, gap.bandwidthKhz, gap.qam, gap.highProtection, 0};
     dsp::hamdrm::TxFile file;
@@ -1039,6 +1109,9 @@ void HamDrm::sendMessage(const QString& text) {
 }
 
 void HamDrm::stopSending() {
+    if (job_ == Job::Request && !sending_.value(QStringLiteral("phase")).toString().isEmpty()) {
+        cancelAutoRequest(); // stopped by hand, so not once more
+    }
     finishSending({});
     if (playing_ && sender_.stop) {
         sender_.stop();
@@ -1153,6 +1226,9 @@ void HamDrm::transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::ha
 
 void HamDrm::played(bool complete) {
     playing_ = false;
+    if (job_ == Job::Request) { // the time for an answer counts from its end
+        autoNotBeforeMs_ = nowMs() + std::int64_t(autoTiming_.answerS * 1'000.0);
+    }
     if (sending_.value(QStringLiteral("phase")).toString().isEmpty()) {
         return; // stopped by the operator
     }

@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Add und Remove in HamDRM direkt unter der Liste
+
+- **Was**: In „Zum Senden“ stehen `Add …` und `Remove` direkt unter der Liste, „Wiederholen“ folgt darunter vor `Send` (4.8).
+- **Warum**: Wunsch des Nutzers. Beide Tasten gehören zur Liste.
+
+## 23.12.2026: Hinweis „Experimentelle Funktion“ in HamDRM
+
+- **Was**: Unter dem Eingabefeld der Nachrichten steht dauerhaft ein Hinweis in `dim` über die ganze Breite, wie in Transcription (4.8).
+- **Warum**: Wunsch des Nutzers.
+
+## 23.12.2026: HamDRM fordert fehlende Segmente auf Wunsch selbst an
+
+- **Was**: Haken „Automatisch anfordern“ unter `Request missing` in Spalte 4 (CtlCheck, nach jedem Start aus). Der Countdown steht in der Zustandszeile von Spalte 2, `Send` heißt solange `Stop` (4.8). Spalte 4 wird um eine Zeile höher. Die Regel „nichts ohne Klick“ gilt weiter für `Resend` und ohne den Haken.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: Spalten im Bereich HamDRM wachsen nicht mehr mit
 
 - **Was**: „Zum Senden“, „Empfangen“ und „Aktuelles Bild“ sind fest 216 breit (4.8). Vorher teilten sie sich die Fensterbreite. 216 passt auch ins schmalste Fenster. Die Nachrichten darunter gehen weiter über die ganze Breite.

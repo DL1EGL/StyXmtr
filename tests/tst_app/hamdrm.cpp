@@ -446,6 +446,47 @@ void TstApp::hamdrmFillsGapsOnRequest() {
                  qPrintable(QStringLiteral("%1 %2, %3 s").arg(b.missing()).arg(c.missing()).arg(length)));
     QVERIFY(b.sent.empty() && b.hamdrm.received().isEmpty());
 
+    // Without a click only with the tick, on the frequency of the picture, twice at most.
+    const std::string quiet(48'000, '\0');
+    const auto pending = [&] { return b.hamdrm.state().value(QStringLiteral("autoS")).toInt(); };
+    const auto listens = [&](int ms) {
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < ms) {
+            play(b.hamdrm, quiet);
+            QTest::qWait(50);
+        }
+    };
+    QVERIFY(!b.hamdrm.autoRequest()); // off after every start
+    b.hamdrm.setAutoTiming({0.3, 0.1, 1.0});
+    listens(600);
+    QVERIFY(b.sent.empty() && pending() == 0);
+    b.station.frequencyHz += 1'000.0; // tuned away meanwhile
+    b.hamdrm.setAutoRequest(true);
+    listens(600);
+    QVERIFY(b.sent.empty() && pending() == 0);
+    b.station.frequencyHz -= 1'000.0;
+    listens(150);
+    QVERIFY(pending() > 0);
+    b.hamdrm.cancelAutoRequest(); // Stop
+    listens(600);
+    QVERIFY(b.sent.empty() && pending() == 0);
+    b.hamdrm.setAutoRequest(false);
+    b.hamdrm.setAutoRequest(true);
+    listens(800);
+    QCOMPARE(b.sent.size(), std::size_t(1));
+    QCOMPARE(b.now("kind"), QStringLiteral("request"));
+    b.hamdrm.played(true);
+    listens(600); // the answer may still come
+    QCOMPARE(b.sent.size(), std::size_t(1));
+    listens(1'500);
+    QCOMPARE(b.sent.size(), std::size_t(2));
+    b.hamdrm.played(true);
+    listens(2'000);
+    QCOMPARE(b.sent.size(), std::size_t(2));
+    b.hamdrm.setAutoRequest(false);
+    b.sent.clear();
+
     // Asking takes the mode for data, too.
     b.station.mode = QStringLiteral("USB");
     b.hamdrm.requestMissing();
@@ -1008,6 +1049,10 @@ void TstApp::hamdrmPanelShowsLists() {
     // Nothing missing and nobody asking.
     QVERIFY(!item("hamdrmRequest")->isEnabled());
     QVERIFY(!item("hamdrmResend")->isVisible());
+    QMetaObject::invokeMethod(item("hamdrmAutoRequest"), "toggled", Q_ARG(bool, true));
+    QVERIFY(hamdrm->autoRequest());
+    QVERIFY(!app::HamDrm().autoRequest()); // not remembered
+    hamdrm->setAutoRequest(false);
 
     // Receive starts and shows the picture in the panel and in the large window.
     QVERIFY(item("hamdrmPictureNote")->isVisible());

@@ -39,7 +39,7 @@ lui.
 * **Transcription** (sperimentale): StyXmtr scrive ciò che si dice su QO-100
   e, se lo desidera, lo traduce in tedesco o in inglese. Tutto viene calcolato
   sul suo computer.
-* **HamDRM**: trasmettere e ricevere immagini digitali e piccoli file, come EasyPal e QSSTV.
+* **HamDRM** (sperimentale): trasmettere e ricevere immagini digitali e piccoli file, come EasyPal e QSSTV.
   Le parti mancanti si possono richiedere di nuovo.
 * **Beacon multimediale** di AMSAT-DL: spot DX, bollettini e file.
 * **Uscita per WSJT-X e FreeDV** nel protocollo di `rigctld` di Hamlib, con
@@ -1470,7 +1470,7 @@ Non c'è rumore nell'immagine come nella SSTV analogica. La sezione ha quattro
 colonne: Trasmettere con, Da trasmettere, Ricevuto e Immagine attuale. Anche
 piccoli file possono viaggiare così.
 
-**Nota:** la trasmissione è provata via QO-100. Un'immagine, un messaggio e un
+**Nota:** HamDRM è sperimentale. La trasmissione è provata via QO-100. Un'immagine, un messaggio e un
 file sono arrivati completi attraverso un WebSDR. Lo scambio con EasyPal e QSSTV
 è provato al computer. Mancano ancora la ricezione e la richiesta di segmenti con
 una seconda stazione via radio.
@@ -1508,7 +1508,7 @@ trasmissione. Su QO-100 la sezione avvisa se si trova fuori da 10489,580 a
 | Scelta | Effetto |
 |---|---|
 | Mode | A è il più veloce, B regge meglio i percorsi multipli, E meglio di tutti |
-| QAM | 4 arriva con più sicurezza. 16 e 64 sono più veloci, ma richiedono un segnale molto più forte |
+| QAM | 4 arriva con più sicurezza e basta da quasi 6 dB di S/N. 16 e 64 sono più veloci, ma richiedono di più: 16 da 11 dB, 64 da 16 dB, sempre in modo A |
 | Width | larghezza del segnale, 2,3 o 2,5 kHz |
 | RS | protezione dagli errori su tutta l'immagine. RS1 recupera fino al 12 % di segmenti persi, RS2 il 25 %, RS3 il 37 %, RS4 il 50 %. In cambio la trasmissione dura di più |
 | Size | lato più lungo dell'immagine, da 320 a 1280 pixel. Le immagini più piccole restano come sono. Con 1280 pixel un'immagine dura a lungo: poco più di sette minuti con 4-QAM, più di quanto permetta il timer PTT di fabbrica, e poco più di tre minuti con 16-QAM, in modo A con RS1 e *Normal* |
@@ -1528,8 +1528,9 @@ la potenza. Su QO-100 vale la solita regola: non più forte del faro.
 
 Su QO-100 trasmetta in USB-D. In LSB-D il suo segnale sta sotto la frequenza
 impostata, e chi ascolta lì in USB non riceve nulla. Per il modo A con 4-QAM
-l'altra stazione ha bisogno di circa 5 dB di S/N; da 7 dB, nella prova
-un'immagine è arrivata completa.
+l'altra stazione ha bisogno di quasi 6 dB di S/N; via radio un'immagine è
+arrivata completa con 7 dB. Su QO-100 è meglio usare 4-QAM: per 64-QAM il Suo
+segnale dovrebbe essere più forte di oltre 10 dB e supererebbe quasi sempre il faro.
 
 **Leggere la propria trasmissione.** QO-100 è un satellite duplex, quindi può guardare
 sé stesso. Spunti **Leggere la propria trasmissione** e attivi Receive. Mentre
@@ -1567,6 +1568,15 @@ chiede alla stazione che trasmette. Per farlo StyXmtr va brevemente in onda. Vic
 un'altra stazione ha bisogno di segmenti di una sua immagine, con nominativo,
 numero e durata sotto. Se chiedono più stazioni, StyXmtr riunisce le richieste
 e un solo rinvio serve a tutte. StyXmtr non rinvia mai nulla da solo.
+
+**Richiedere automaticamente.** Con questa casella StyXmtr chiede i segmenti
+mancanti senza un clic. Dopo la fine della trasmissione aspetta da 5 a 10 secondi e
+mostra il conto alla rovescia; **Stop** lo annulla. L'attesa cambia un poco ogni
+volta, perché più stazioni non trasmettano insieme. Per ogni immagine partono al
+massimo due richieste, la seconda non prima di un minuto se non è arrivato nulla di
+nuovo. Se nel frattempo ha cambiato frequenza, StyXmtr non trasmette. Ascolti
+comunque la frequenza: lì StyXmtr riconosce solo HamDRM, non un collegamento in SSB.
+Attivi la casella solo mentre è alla stazione. A ogni avvio è disattivata.
 
 Si possono rinviare segmenti delle ultime otto immagini dall'avvio del
 programma. Lasci Receive acceso finché l'immagine non è completa: spegnendolo si

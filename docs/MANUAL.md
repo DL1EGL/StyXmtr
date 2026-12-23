@@ -37,7 +37,7 @@ can join StyXmtr and share the device.
 * **Transcription** (experimental): StyXmtr writes down what is said on QO-100
   and translates it into German or English if you like. Your own computer does
   the work.
-* **HamDRM**: send and receive pictures and small files digitally, as EasyPal and QSSTV do.
+* **HamDRM** (experimental): send and receive pictures and small files digitally, as EasyPal and QSSTV do.
   Missing parts can be requested again.
 * **Multimedia beacon** from AMSAT-DL: DX spots, bulletins and files.
 * **Output for WSJT-X and FreeDV** in the protocol of Hamlib's `rigctld`, with
@@ -1436,7 +1436,7 @@ exactly as it was sent, or with gaps you can ask for again. There is no noise
 in the picture as with analogue SSTV. The section has four columns: Send with,
 To send, Received and Current picture. Small files can go this way too.
 
-**Note:** Sending has been tested over QO-100. A picture, a message and a file
+**Note:** HamDRM is experimental. Sending has been tested over QO-100. A picture, a message and a file
 arrived complete via a WebSDR. The exchange with EasyPal and QSSTV has been
 tested on the computer. Receiving and requesting segments with a second station
 over the air are still to come.
@@ -1472,7 +1472,7 @@ you send it. On QO-100 the section warns you when you are outside 10489.580 to
 | Choice | Effect |
 |---|---|
 | Mode | A is the fastest, B copes better with multipath, E best |
-| QAM | 4 gets through most reliably. 16 and 64 are faster but need a much stronger signal |
+| QAM | 4 gets through most reliably and works from just under 6 dB S/N. 16 and 64 are faster but need more: 16 from 11 dB, 64 from 16 dB, each in mode A |
 | Width | width of the signal, 2.3 or 2.5 kHz |
 | RS | error protection across the whole picture. RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return |
 | Size | longer side of the picture, 320 to 1280 pixels. Smaller pictures stay as they are. At 1280 pixels a picture takes long: a good seven minutes with 4-QAM, which is longer than the PTT timer allows as delivered, a good three minutes with 16-QAM, in mode A with RS1 and *Normal* |
@@ -1492,8 +1492,9 @@ QO-100 the usual rule applies: no louder than the beacon.
 
 On QO-100, send in USB-D. In LSB-D your signal lies below the frequency you set,
 and anyone listening there in USB receives nothing. For mode A with 4-QAM the
-other station needs about 5 dB S/N; from 7 dB a picture arrived complete in the
-test.
+other station needs just under 6 dB S/N; over the air a picture arrived complete
+at 7 dB. On QO-100 it is best to use 4-QAM: for 64-QAM your signal would have to be
+a good 10 dB stronger and would then mostly be above the beacon.
 
 **Monitoring your own transmission.** QO-100 is a duplex satellite, so you can watch
 yourself. Tick **Monitor own transmission** and switch Receive on. While you send,
@@ -1531,6 +1532,15 @@ station needs segments of one of your pictures, with callsign, number and
 duration below it. If several stations ask, StyXmtr combines the requests, so
 that one repetition helps them all. StyXmtr never sends anything again by
 itself.
+
+**Request automatically.** With this box ticked StyXmtr asks for missing segments
+without a click. After the end of the transmission it waits 5 to 10 seconds and
+shows the countdown, **Stop** cancels it. The wait differs a little each time, so
+that several stations do not transmit at once. At most two requests go out for one
+picture, the second after a minute at the earliest if nothing new has come. If you
+have changed frequency in the meantime, StyXmtr does not transmit. Do listen to the
+frequency all the same: StyXmtr only recognises HamDRM there, not an SSB contact.
+Tick the box only while you are at the station. It is off after every program start.
 
 You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off

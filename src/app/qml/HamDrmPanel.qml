@@ -22,6 +22,7 @@ ColumnLayout {
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
     readonly property bool sending: tx.phase !== ""
+    readonly property bool counting: (st.autoS || 0) > 0 // to a request without a click
     // Room for a request or for sending segments again: idle or between two rounds.
     readonly property bool idle: (tx.phase === "" || tx.phase === "waiting") && !info.station
     readonly property var asked: hamdrm.requests.length > 0 ? hamdrm.requests[0] : null
@@ -103,7 +104,7 @@ ColumnLayout {
                 key: "qam"
                 label: "QAM"
                 options: [[4, "4"], [16, "16"], [64, "64"]]
-                hint: qsTr("4 kommt am sichersten an. 16 und 64 sind schneller, brauchen aber ein deutlich stärkeres Signal.")
+                hint: qsTr("4 kommt am sichersten an und reicht ab knapp 6 dB S/N. 16 und 64 sind schneller, brauchen aber mehr: 16 ab 11 dB, 64 ab 16 dB.")
             }
             FormatChoice {
                 objectName: "hamdrmKhz"
@@ -193,6 +194,25 @@ ColumnLayout {
             }
             RowLayout {
                 spacing: 6
+                Button {
+                    objectName: "hamdrmAdd"
+                    implicitWidth: 90
+                    text: "Add …"
+                    onClicked: addDialog.open()
+                }
+                Button {
+                    objectName: "hamdrmRemove"
+                    implicitWidth: 90
+                    text: "Remove"
+                    enabled: root.markedIndex >= 0
+                    onClicked: root.hamdrm.removeSendFile(root.markedIndex)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.")
+                }
+            }
+            RowLayout {
+                spacing: 6
                 CtlCheck {
                     objectName: "hamdrmRepeat"
                     label: qsTr("Wiederholen")
@@ -217,33 +237,15 @@ ColumnLayout {
             RowLayout {
                 spacing: 6
                 Button {
-                    objectName: "hamdrmAdd"
-                    implicitWidth: 90
-                    text: "Add …"
-                    onClicked: addDialog.open()
-                }
-                Button {
-                    objectName: "hamdrmRemove"
-                    implicitWidth: 90
-                    text: "Remove"
-                    enabled: root.markedIndex >= 0
-                    onClicked: root.hamdrm.removeSendFile(root.markedIndex)
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.")
-                }
-            }
-            RowLayout {
-                spacing: 6
-                Button {
                     objectName: "hamdrmSend"
                     implicitWidth: 90
-                    text: root.sending ? "Stop" : "Send"
+                    text: root.sending || root.counting ? "Stop" : "Send"
                     checkable: true
-                    checked: root.sending
+                    checked: root.sending || root.counting
                     highlighted: checked
-                    enabled: root.sending || (!root.info.problem && !root.info.preparing)
-                    onClicked: root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
+                    enabled: root.sending || root.counting || (!root.info.problem && !root.info.preparing)
+                    // The countdown first; a running repetition stays.
+                    onClicked: root.counting ? root.hamdrm.cancelAutoRequest() : root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
                     ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
@@ -290,7 +292,8 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 color: root.tx.phase === "sending" ? Theme.good : Theme.dim
                 font.pixelSize: 12
-                text: root.tx.phase === "preparing" ? qsTr("wird vorbereitet")
+                text: root.counting ? qsTr("fordert Segmente an in %1 s").arg(root.st.autoS)
+                    : root.tx.phase === "preparing" ? qsTr("wird vorbereitet")
                     : root.tx.phase === "sending" && root.tx.kind === "request"
                       ? qsTr("fordert Segmente an, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
                     : root.tx.phase === "sending" && root.tx.kind === "resend"
@@ -440,6 +443,17 @@ ColumnLayout {
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.")
             }
+            CtlCheck {
+                objectName: "hamdrmAutoRequest"
+                label: qsTr("Automatisch anfordern")
+                labelWidth: labelImplicitWidth
+                value: root.hamdrm.autoRequest
+                onToggled: on => root.hamdrm.autoRequest = on
+                HoverHandler { id: autoHover }
+                ToolTip.visible: autoHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.")
+            }
             Label {
                 objectName: "hamdrmSignal"
                 Layout.fillWidth: true
@@ -475,6 +489,13 @@ ColumnLayout {
         hamdrm: root.hamdrm
         idle: root.idle
         clock: root.clock
+    }
+    Label {
+        objectName: "hamdrmHint"
+        Layout.fillWidth: true
+        wrapMode: Text.WordWrap
+        color: Theme.dim
+        text: qsTr("Experimentelle Funktion. Senden und Mitlesen der eigenen Sendung sind über QO-100 geprüft. Der Empfang fremder Stationen und das Nachfordern fehlender Segmente sind über Funk noch nicht geprüft.")
     }
 
     FileDialog {

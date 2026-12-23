@@ -48,6 +48,7 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
+#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -75,7 +76,8 @@ class HamDrm : public QObject {
     // rejected (name of the last file that was neither a picture nor allowed), file (what
     // arrives is a file by its name), error (saving failed),
     // missing (segments that can be asked for, 0 = none), own (this is the own
-    // transmission coming back, see monitor)
+    // transmission coming back, see monitor), autoS (seconds until the missing segments
+    // are asked for without a click, 0 = nothing pending)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // Received pictures and files, newest first: path, name, utc (QDateTime), callsign,
     // kind ("PDF" and so on, empty for a picture)
@@ -112,6 +114,9 @@ class HamDrm : public QObject {
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
     // Shows the own transmission coming back from QO-100, remembered; needs Receive
     Q_PROPERTY(bool monitor READ monitor WRITE setMonitor NOTIFY monitorChanged)
+    // Asks for missing segments without a click. Off after every start: it makes the
+    // station transmit, so somebody has to be there who wants it now.
+    Q_PROPERTY(bool autoRequest READ autoRequest WRITE setAutoRequest NOTIFY autoRequestChanged)
     Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY sendSettingsChanged)
 
 public:
@@ -123,11 +128,21 @@ public:
     static constexpr qint64 kMaxFileBytes = 8'000'000;
     static constexpr qint64 kMaxOwnBytes = 100'000'000;
     static constexpr double kBetweenS = 2.0; // from one picture to the next
+    static constexpr int kMaxAutoRequests = 2;       // for one picture, then the operator decides
+    static constexpr double kAutoToleranceHz = 100.0; // still the frequency the picture came on
     static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
 
     static constexpr int kMaxMessage = 200;                // characters to send
     static constexpr std::size_t kMaxMessageBytes = 1'000; // received; what is longer is only a file
     static constexpr int kMaxMessages = 100;
+
+    // Waiting before a request without a click: after the transmission has ended, with
+    // chance added so that several stations do not ask at once, and for an answer.
+    struct AutoTiming {
+        double waitS = 5.0;
+        double spreadS = 5.0;
+        double answerS = 60.0;
+    };
 
     // The way to the transmitter, from Radio.
     struct Station {
@@ -184,6 +199,9 @@ public:
     void setRepeat(bool on);
     bool monitor() const { return monitor_; }
     void setMonitor(bool on);
+    bool autoRequest() const { return autoRequest_; }
+    void setAutoRequest(bool on);
+    void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; } // for tests
     int repeatMinutes() const { return repeatMinutes_; }
     void setRepeatMinutes(int minutes);
     bool running() const { return running_; }
@@ -212,6 +230,8 @@ public Q_SLOTS:
     void stopSending();
     // Asks for the missing segments of the picture received last.
     void requestMissing();
+    // Drops a pending request; for this picture none follows without a click.
+    void cancelAutoRequest();
     // Sends the segments of requests()[0].
     void resend();
     // Sends one message, also between two rounds of `repeat`.
@@ -226,6 +246,7 @@ Q_SIGNALS:
     void sendFilesChanged();
     void sendSettingsChanged();
     void monitorChanged();
+    void autoRequestChanged();
     void sendInfoChanged();
     void sendingChanged();
     void requestsChanged();
@@ -278,6 +299,7 @@ private:
     void work();
     void take(const Report& report);
     void leaveOwn(bool receiving);
+    void updateAutoRequest(const Report& report);
     void takeOwnFile(const sstvimage::Picture& picture);
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
@@ -350,6 +372,14 @@ private:
     QVariantList sendFiles_;
     bool repeat_ = false;
     bool monitor_ = false;
+    bool autoRequest_ = false;
+    AutoTiming autoTiming_;
+    std::int64_t autoAtMs_ = 0;        // steady clock, when to ask; 0 = nothing pending
+    std::int64_t autoNotBeforeMs_ = 0; // the answer to the last request may still come
+    std::array<int, 3> autoPicture_{};  // which picture autoCount_ is about
+    int autoCount_ = 0;
+    std::size_t autoMissing_ = 0;      // missing when last asked
+    double autoHz_ = 0.0;              // where the picture was heard
     int repeatMinutes_ = 5;
     QThreadPool pool_;
 };

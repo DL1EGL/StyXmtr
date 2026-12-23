@@ -37,7 +37,7 @@ del mismo autor, puede unirse a StyXmtr y compartir el equipo.
 * **Transcription** (experimental): StyXmtr escribe lo que se dice en QO-100
   y, si lo desea, lo traduce al alemán o al inglés. Todo se calcula en su
   ordenador.
-* **HamDRM**: transmitir y recibir imágenes digitales y archivos pequeños, como EasyPal y QSSTV.
+* **HamDRM** (experimental): transmitir y recibir imágenes digitales y archivos pequeños, como EasyPal y QSSTV.
   Las partes que falten se pueden volver a pedir.
 * **Baliza multimedia** de AMSAT-DL: anuncios DX, boletines y archivos.
 * **Salida para WSJT-X y FreeDV** con el protocolo de `rigctld` de Hamlib,
@@ -1472,7 +1472,7 @@ hay ruido en la imagen como en la SSTV analógica. La sección tiene cuatro
 columnas: Transmitir con, Para transmitir, Recibido e Imagen actual. También
 pueden ir así archivos pequeños.
 
-**Nota:** La transmisión está probada por QO-100. Una imagen, un mensaje y un
+**Nota:** HamDRM es experimental. La transmisión está probada por QO-100. Una imagen, un mensaje y un
 archivo llegaron completos a través de un WebSDR. El intercambio con EasyPal y
 QSSTV está probado en el ordenador. Faltan la recepción y la petición de
 segmentos con una segunda estación por radio.
@@ -1510,7 +1510,7 @@ transmitirla. En QO-100 la sección avisa si está fuera de 10489,580 a
 | Selección | Efecto |
 |---|---|
 | Mode | A es el más rápido, B soporta mejor el multitrayecto, E el que más |
-| QAM | 4 es el que llega con más seguridad. 16 y 64 son más rápidos, pero necesitan una señal bastante más fuerte |
+| QAM | 4 es el que llega con más seguridad y basta con casi 6 dB de S/N. 16 y 64 son más rápidos, pero necesitan más: 16 desde 11 dB, 64 desde 16 dB, siempre en modo A |
 | Width | ancho de la señal, 2,3 o 2,5 kHz |
 | RS | protección contra errores en toda la imagen. RS1 repone hasta un 12 % de segmentos perdidos, RS2 un 25 %, RS3 un 37 %, RS4 un 50 %. A cambio, la transmisión dura más |
 | Size | lado mayor de la imagen, de 320 a 1280 píxeles. Las imágenes más pequeñas se quedan como están. Con 1280 píxeles una imagen tarda mucho: algo más de siete minutos con 4-QAM, más de lo que permite de fábrica el temporizador PTT, y algo más de tres minutos con 16-QAM, en modo A con RS1 y *Normal* |
@@ -1530,8 +1530,9 @@ vale lo de siempre: no más fuerte que la baliza.
 
 En QO-100 transmita en USB-D. En LSB-D su señal queda por debajo de la frecuencia
 ajustada, y quien escuche allí en USB no recibe nada. Para el modo A con 4-QAM la
-otra estación necesita unos 5 dB de S/N; a partir de 7 dB, en la prueba llegó una
-imagen completa.
+otra estación necesita casi 6 dB de S/N; por radio llegó una imagen completa con
+7 dB. En QO-100 lo mejor es 4-QAM: para 64-QAM su señal tendría que ser más de 10 dB
+más fuerte y quedaría casi siempre por encima de la baliza.
 
 **Leer la transmisión propia.** QO-100 es un satélite dúplex, así que puede
 observarse a sí mismo. Marque **Leer la transmisión propia** y active Receive. Al
@@ -1571,6 +1572,15 @@ estación necesita segmentos de una de sus imágenes, con el indicativo, la
 cantidad y la duración debajo. Si preguntan varias estaciones, StyXmtr reúne
 las peticiones y un solo reenvío sirve a todas. StyXmtr nunca reenvía nada por
 sí mismo.
+
+**Pedir automáticamente.** Con esta casilla StyXmtr pide los segmentos que faltan
+sin que haga clic. Tras el final de la transmisión espera de 5 a 10 segundos y
+muestra la cuenta atrás; **Stop** la cancela. La espera varía un poco cada vez, para
+que no transmitan varias estaciones a la vez. Por imagen salen como mucho dos
+peticiones, la segunda al cabo de un minuto como pronto si no ha llegado nada nuevo.
+Si entretanto ha cambiado de frecuencia, StyXmtr no transmite. Aun así, escuche la
+frecuencia: StyXmtr solo reconoce allí HamDRM, no un contacto en SSB. Active la
+casilla solo mientras esté en la estación. Tras cada inicio está desactivada.
 
 Se pueden reenviar segmentos de las últimas ocho imágenes desde el inicio del
 programa. Deje Receive activado hasta que la imagen esté completa: al

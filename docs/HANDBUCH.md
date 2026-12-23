@@ -37,7 +37,7 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **Transcription** (experimentell): StyXmtr schreibt mit, was auf QO-100
   gesprochen wird, und übersetzt es auf Wunsch ins Deutsche oder Englische.
   Gerechnet wird auf Ihrem Rechner.
-* **HamDRM**: Bilder und kleine Dateien digital senden und empfangen, so wie EasyPal und QSSTV.
+* **HamDRM** (experimentell): Bilder und kleine Dateien digital senden und empfangen, so wie EasyPal und QSSTV.
   Fehlende Teile lassen sich nachfordern.
 * **Multimedia-Bake** von AMSAT-DL: DX-Spots, Bulletins und Dateien.
 * **Ausgang für WSJT-X und FreeDV** im Protokoll von Hamlibs `rigctld`, mit
@@ -1478,7 +1478,7 @@ nachfordern können. Rauschen im Bild wie bei analogem SSTV gibt es nicht. Der
 Bereich hat vier Spalten: Senden mit, Zum Senden, Empfangen und Aktuelles Bild.
 Auch kleine Dateien gehen auf diesem Weg.
 
-**Hinweis:** Das Senden ist über QO-100 geprüft. Ein Bild, eine Nachricht und
+**Hinweis:** HamDRM ist experimentell. Das Senden ist über QO-100 geprüft. Ein Bild, eine Nachricht und
 eine Datei kamen über einen WebSDR vollständig an. Mit EasyPal und QSSTV ist der
 Austausch am Rechner geprüft. Empfang und Nachfordern mit einer zweiten Station
 über Funk stehen noch aus.
@@ -1515,7 +1515,7 @@ Senden. Auf QO-100 warnt der Bereich, wenn Sie außerhalb von 10489,580 bis
 | Auswahl | Wirkung |
 |---|---|
 | Mode | A ist am schnellsten, B hält Mehrwege besser aus, E am besten |
-| QAM | 4 kommt am sichersten an. 16 und 64 sind schneller, brauchen aber ein deutlich stärkeres Signal |
+| QAM | 4 kommt am sichersten an und reicht ab knapp 6 dB S/N. 16 und 64 sind schneller, brauchen aber mehr: 16 ab 11 dB, 64 ab 16 dB, jeweils in Mode A |
 | Width | Breite des Signals, 2,3 oder 2,5 kHz |
 | RS | Fehlerschutz über das ganze Bild. RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger |
 | Size | längere Seite des Bildes, 320 bis 1280 Pixel. Kleinere Bilder bleiben, wie sie sind. Mit 1280 Pixeln dauert ein Bild lange: mit 4-QAM gut sieben Minuten, also länger als der PTT-Timer ab Werk erlaubt, mit 16-QAM gut drei Minuten, in Mode A mit RS1 und *Normal* |
@@ -1535,8 +1535,9 @@ Sie die Leistung zurück. Auf QO-100 gilt wie immer: nicht lauter als die Bake.
 
 Auf QO-100 senden Sie in USB-D. In LSB-D liegt Ihr Signal unterhalb der
 eingestellten Frequenz, und wer dort in USB zuhört, empfängt nichts. Für Mode A
-mit 4-QAM braucht die Gegenstation rund 5 dB S/N, ab 7 dB kam im Test ein Bild
-vollständig an.
+mit 4-QAM braucht die Gegenstation knapp 6 dB S/N, über Funk kam ein Bild mit
+7 dB vollständig an. Nehmen Sie auf QO-100 am besten 4-QAM: Für 64-QAM müsste Ihr
+Signal gut 10 dB stärker sein und läge dann meist über der Bake.
 
 **Eigene Sendung mitlesen.** QO-100 ist ein Duplexsatellit, Sie können sich also
 selbst zusehen. Setzen Sie den Haken **Eigene Sendung mitlesen** und schalten Sie
@@ -1575,6 +1576,16 @@ der sendenden Station an. Dafür geht StyXmtr kurz auf Sendung. Umgekehrt ersche
 Station Segmente eines Ihrer Bilder braucht. Darunter stehen Rufzeichen, Anzahl
 und Dauer. Fragen mehrere Stationen, fasst StyXmtr die Wünsche zusammen, eine
 Nachsendung hilft dann allen. Von selbst sendet StyXmtr nie etwas nach.
+
+**Automatisch anfordern.** Mit diesem Haken fordert StyXmtr fehlende Segmente
+ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 10 Sekunden und zeigt den
+Countdown an, **Stop** bricht ab. Die Wartezeit ist jedes Mal etwas anders, damit
+nicht mehrere Stationen gleichzeitig senden. Je Bild gehen höchstens zwei
+Anforderungen hinaus, die zweite frühestens nach einer Minute, wenn nichts Neues
+kam. Haben Sie inzwischen die Frequenz gewechselt, sendet StyXmtr nicht. Hören Sie
+trotzdem auf die Frequenz: StyXmtr erkennt dort nur HamDRM, kein Gespräch in SSB.
+Schalten Sie den Haken nur ein, solange Sie an der Station sind. Nach jedem
+Programmstart ist er aus.
 
 Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie
 Receive an, bis das Bild vollständig ist: Beim Ausschalten gehen die schon

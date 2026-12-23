@@ -38,7 +38,7 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 * **Transcription** (expérimentale) : StyXmtr écrit ce qui est dit sur QO-100
   et le traduit, si vous le souhaitez, en allemand ou en anglais. Tout est
   calculé sur votre ordinateur.
-* **HamDRM** : émettre et recevoir des images numériques et de petits fichiers,
+* **HamDRM** (expérimental) : émettre et recevoir des images numériques et de petits fichiers,
   comme EasyPal et QSSTV. Les parties manquantes peuvent être redemandées.
 * **Balise multimédia** d'AMSAT-DL : annonces DX, bulletins et fichiers.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
@@ -1516,7 +1516,7 @@ pouvez redemander. Il n'y a pas de bruit dans l'image comme en SSTV analogique.
 La section a quatre colonnes : Émettre avec, À émettre, Reçu et Image actuelle.
 De petits fichiers peuvent aussi passer par là.
 
-**Remarque :** l'émission est testée via QO-100. Une image, un message et un
+**Remarque :** HamDRM est expérimental. L'émission est testée via QO-100. Une image, un message et un
 fichier sont arrivés complets par un WebSDR. L'échange avec EasyPal et QSSTV est
 testé sur ordinateur. La réception et la demande de segments avec une deuxième
 station sur l'air restent à tester.
@@ -1553,7 +1553,7 @@ l'émission. Sur QO-100, la section vous avertit si vous êtes en dehors de
 | Choix | Effet |
 |---|---|
 | Mode | A est le plus rapide, B supporte mieux les trajets multiples, E le mieux |
-| QAM | 4 passe le plus sûrement. 16 et 64 sont plus rapides, mais demandent un signal nettement plus fort |
+| QAM | 4 passe le plus sûrement et suffit à partir de presque 6 dB de S/N. 16 et 64 sont plus rapides, mais demandent plus : 16 à partir de 11 dB, 64 à partir de 16 dB, chaque fois en mode A |
 | Width | largeur du signal, 2,3 ou 2,5 kHz |
 | RS | protection sur toute l'image. RS1 remplace jusqu'à 12 % de segments perdus, RS2 25 %, RS3 37 %, RS4 50 %. En contrepartie, l'émission dure plus longtemps |
 | Size | grand côté de l'image, de 320 à 1280 pixels. Les images plus petites restent telles quelles. En 1280 pixels, une image prend longtemps : un peu plus de sept minutes en 4-QAM, donc plus que ce que permet la minuterie PTT d'origine, et un peu plus de trois minutes en 16-QAM, en mode A avec RS1 et *Normal* |
@@ -1574,8 +1574,9 @@ balise.
 
 Sur QO-100, émettez en USB-D. En LSB-D, votre signal se trouve sous la fréquence
 réglée, et qui écoute là en USB ne reçoit rien. Pour le mode A en 4-QAM, l'autre
-station a besoin d'environ 5 dB de S/N ; à partir de 7 dB, une image est arrivée
-complète lors du test.
+station a besoin de presque 6 dB de S/N ; sur l'air, une image est arrivée complète
+à 7 dB. Sur QO-100, prenez de préférence 4-QAM : pour 64-QAM, votre signal devrait
+être plus fort de plus de 10 dB et dépasserait alors le plus souvent la balise.
 
 **Lire sa propre émission.** QO-100 est un satellite duplex, vous pouvez donc vous
 regarder. Cochez **Lire ma propre émission** et activez Receive. Pendant l'émission,
@@ -1616,6 +1617,16 @@ demande à la station émettrice. StyXmtr passe pour cela brièvement en émissi
 station a besoin de segments d'une de vos images, avec l'indicatif, le nombre et
 la durée en dessous. Si plusieurs stations demandent, StyXmtr réunit les demandes et
 un seul renvoi les sert toutes. StyXmtr ne renvoie jamais rien de lui-même.
+
+**Demander automatiquement.** Avec cette case, StyXmtr demande les segments
+manquants sans clic. Après la fin de l'émission, il attend 5 à 10 secondes et
+affiche le compte à rebours ; **Stop** l'annule. L'attente varie un peu à chaque
+fois, pour que plusieurs stations n'émettent pas en même temps. Deux demandes au
+plus partent par image, la seconde au plus tôt après une minute si rien de nouveau
+n'est arrivé. Si vous avez changé de fréquence entre-temps, StyXmtr n'émet pas.
+Écoutez tout de même la fréquence : StyXmtr n'y reconnaît que HamDRM, pas un contact
+en SSB. Ne cochez la case que lorsque vous êtes à la station. Elle est décochée à
+chaque démarrage.
 
 Le renvoi est possible pour les huit dernières images depuis le démarrage du
 programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
