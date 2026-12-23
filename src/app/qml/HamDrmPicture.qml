@@ -12,7 +12,9 @@ ColumnLayout {
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property var info: hamdrm ? hamdrm.pictureInfo : ({})
     // The strip belongs to the file on the air, not to an older picture from the list.
-    readonly property bool live: !!info.partial || !info.path
+    readonly property bool live: !!info.partial || !info.path || (complete && st.path === info.path)
+    // With RS a file is complete before its last segment is in.
+    readonly property bool complete: !!st.done
     spacing: 6
 
     Rectangle {
@@ -51,23 +53,34 @@ ColumnLayout {
     SegmentStrip {
         objectName: "hamdrmSegments"
         Layout.fillWidth: true
-        segments: root.live && root.st.segments ? root.st.segments : ""
+        segments: !root.live || !root.st.segments ? ""
+                : root.complete ? "1".repeat(Math.max(root.st.total, root.st.segments.length))
+                : root.st.segments
     }
-    Label {
-        objectName: "hamdrmFileNote"
+    // Name and count apart: in a narrow column the name gives way, never the count.
+    RowLayout {
         Layout.fillWidth: true
-        elide: Text.ElideMiddle
-        color: Theme.dim
-        font.pixelSize: 12
-        textFormat: Text.PlainText // name and callsign come from the air
-        text: {
-            if (!root.live)
-                return String(root.info.path).split(/[\\/]/).pop()
-            if (!root.st.received)
-                return ""
-            const count = root.st.total > 0 ? qsTr("%1 von %2 Segmenten").arg(root.st.received).arg(root.st.total)
-                                            : qsTr("%1 Segmente").arg(root.st.received)
-            return [root.info.own ? qsTr("Eigene Sendung") : root.st.callsign, root.st.name, count].filter(part => !!part).join("  ·  ")
+        spacing: 0
+        Label {
+            objectName: "hamdrmFileNote"
+            Layout.fillWidth: true
+            Layout.maximumWidth: Math.ceil(implicitWidth)
+            elide: root.live ? Text.ElideRight : Text.ElideMiddle
+            color: Theme.dim
+            font.pixelSize: 12
+            textFormat: Text.PlainText // name and callsign come from the air
+            text: !root.live ? String(root.info.path).split(/[\\/]/).pop()
+                : !root.st.received ? ""
+                : [root.info.own ? qsTr("Eigene Sendung") : root.st.callsign, root.st.name].filter(part => !!part).join("  ·  ")
+        }
+        Label {
+            objectName: "hamdrmFileCount"
+            color: Theme.dim
+            font.pixelSize: 12
+            text: !root.live || !root.st.received ? ""
+                : "  ·  " + (root.complete ? qsTr("vollständig")
+                             : root.st.total > 0 ? qsTr("%1 von %2 Segmenten").arg(root.st.received).arg(root.st.total)
+                             : qsTr("%1 Segmente").arg(root.st.received))
         }
     }
 }

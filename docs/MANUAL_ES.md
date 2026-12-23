@@ -1484,6 +1484,8 @@ segmentos con una segunda estación por radio.
 Debajo de la imagen, una franja muestra cada segmento que ya ha llegado. Si la
 otra estación transmite sin RS, la imagen también va creciendo, primero borrosa
 y luego nítida. **Large** la muestra grande en una ventana propia.
+Cuando ha llegado todo, debajo de la franja pone «completo» y la franja está toda
+en verde. Con RS eso ocurre antes de que llegue el último segmento.
 
 Las imágenes terminadas están en la carpeta `HamDRM`, junto a las grabaciones
 (apartado 7.7); **Folder** la abre. StyXmtr forma el nombre del archivo con la

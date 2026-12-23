@@ -1528,6 +1528,8 @@ station sur l'air restent à tester.
 largeur. Sous l'image, une bande montre chaque segment déjà arrivé. Si l'autre
 station émet sans RS, l'image apparaît au fil de la réception, d'abord floue,
 puis nette. **Large** la montre en grand dans sa propre fenêtre.
+Quand tout est arrivé, « complet » s'affiche sous la bande, et la bande est
+entièrement verte. Avec RS, c'est le cas avant même le dernier segment.
 
 Les images terminées se trouvent dans le dossier `HamDRM`, à côté des
 enregistrements (section 7.7) ; **Folder** l'ouvre. StyXmtr compose le nom du

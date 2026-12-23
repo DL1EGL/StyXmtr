@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Spalten im Bereich HamDRM wachsen nicht mehr mit
+
+- **Was**: „Zum Senden“, „Empfangen“ und „Aktuelles Bild“ sind fest 216 breit (4.8). Vorher teilten sie sich die Fensterbreite. 216 passt auch ins schmalste Fenster. Die Nachrichten darunter gehen weiter über die ganze Breite.
+- **Warum**: Wunsch des Nutzers. In einem breiten Fenster wurden die Rahmen unnötig lang.
+
+## 23.12.2026: Fertige HamDRM-Datei steht als vollständig da
+
+- **Was**: Ist eine Datei fertig, steht unter dem Segmentstreifen „vollständig“ statt „116 von 131 Segmenten“, und der Streifen ist ganz `good` (K27). Das gilt für mitgelesene und fremde Sendungen. Ältere Bilder aus der Liste zeigen weiter ihren Dateinamen.
+- **Warum**: Wunsch des Nutzers. Mit RS ist ein Bild fertig, bevor alle Segmente da sind. Die Zahl sah dann nach einem Bild mit Lücken aus.
+
 ## 23.12.2026: Wirkungslose Elemente in den Datenarten ausgegraut
 
 - **Was**: In USB-D, LSB-D, CW-D und CW-R-D sind alle Elemente gesperrt und mit Deckkraft 0,55 gezeichnet, die dort nichts bewirken: Mikrofon, EQ, VOX, RX Mute, Roger beep und CW ID im Bereich Audio, Kompressor bis Hochpass im Bereich Transmit, der Voice-Keyer und die passenden Tasten der Spalten (6.6). Der Wert 0,55 ist der vorhandene der EQ-Regler.

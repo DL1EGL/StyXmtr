@@ -1448,6 +1448,8 @@ over the air are still to come.
 itself. Below the picture a strip shows every segment that is already there. If
 the other station sends without RS, the picture grows along with it, blurred at
 first, then sharp. **Large** shows it in a window of its own.
+Once everything has arrived, the line below the strip says "complete" and the
+strip is all green. With RS this happens before the last segment is in.
 
 Finished pictures are in the folder `HamDRM` next to the recordings (section
 7.7), **Folder** opens it. StyXmtr makes the file name from time, frequency and

@@ -1455,6 +1455,8 @@ segunda estação por rádio.
 largura. Por baixo da imagem, uma faixa mostra cada segmento que já chegou. Se a
 outra estação transmitir sem RS, a imagem também vai crescendo, primeiro
 desfocada, depois nítida. **Large** mostra-a em grande numa janela própria.
+Quando tudo chegou, aparece «completo» por baixo da faixa, e a faixa fica toda
+verde. Com RS isso acontece antes de chegar o último segmento.
 
 As imagens terminadas ficam na pasta `HamDRM`, junto das gravações (secção 7.7);
 **Folder** abre-a. O StyXmtr forma o nome do ficheiro com a hora, a frequência e

@@ -944,6 +944,25 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(panel != nullptr);
     const auto item = [&](const char* name) { return findItem(panel, QLatin1String(name)); };
 
+    // Lists and picture keep their width whatever the window has.
+    const auto widths = [&] {
+        QList<double> all;
+        for (const char* name : {"hamdrmSendList", "hamdrmReceivedList", "hamdrmPicture"}) {
+            const QQuickItem* box = item(name)->parentItem();
+            const double right = box->mapToItem(panel, QPointF(box->width(), 0.0)).x();
+            all << (right <= panel->width() ? box->width() : -right);
+        }
+        return all;
+    };
+    const QList<double> same(3, panel->property("columnWidth").toDouble());
+    window->resize(window->minimumWidth(), 1000);
+    QTest::qWait(200);
+    const double narrow = panel->width();
+    QTRY_COMPARE(widths(), same);
+    window->resize(1600, 1000);
+    QTRY_VERIFY(panel->width() > narrow + 100);
+    QTRY_COMPARE(widths(), same);
+
     // The frames of both lists and of the picture begin and end level.
     const auto frame = [&](const char* name) {
         const QQuickItem* box = item(name)->parentItem();
@@ -997,7 +1016,7 @@ void TstApp::hamdrmPanelShowsLists() {
     const std::string pcm = receiveAudio("a25q64n_rs2.wav");
     play(*hamdrm, pcm.substr(0, pcm.size() / 2));
     QTRY_VERIFY(item("hamdrmSegments")->property("segments").toString().contains(QLatin1Char('1')));
-    QTRY_VERIFY(item("hamdrmFileNote")->property("text").toString().contains(QStringLiteral("Segment")));
+    QTRY_VERIFY(item("hamdrmFileCount")->property("text").toString().contains(QStringLiteral("Segment")));
     const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
     if (!shots.isEmpty()) {
         QTest::qWait(400);
@@ -1006,6 +1025,22 @@ void TstApp::hamdrmPanelShowsLists() {
     play(*hamdrm, pcm.substr(pcm.size() / 2));
     QTRY_COMPARE_WITH_TIMEOUT(item("hamdrmReceivedList")->property("count").toInt(), 1, 20'000);
     QTRY_VERIFY(!item("hamdrmPictureNote")->isVisible());
+    // Complete before the last segment: no count any more, the strip is full.
+    const auto note = [&] { return item("hamdrmFileNote")->property("text").toString(); };
+    const auto count = [&] { return item("hamdrmFileCount")->property("text").toString(); };
+    const auto strip = [&] { return item("hamdrmSegments")->property("segments").toString(); };
+    QTRY_VERIFY(count().endsWith(QStringLiteral("vollständig")));
+    QVERIFY(!item("hamdrmFileCount")->property("truncated").toBool());
+    QCOMPARE(strip(), QString(hamdrm->state().value(QStringLiteral("total")).toInt(), QLatin1Char('1')));
+    // An older picture from the list has its file name and no strip.
+    const QString path = hamdrm->pictureInfo().value(QStringLiteral("path")).toString();
+    const QString older = QFileInfo(path).dir().filePath(QStringLiteral("20260101_120000UTC_10489630kHz_DL0ABC.jp2"));
+    QVERIFY(QFile::copy(path, older));
+    hamdrm->show(older);
+    QTRY_COMPARE(note(), QFileInfo(older).fileName());
+    QVERIFY(strip().isEmpty() && count().isEmpty());
+    hamdrm->show(path);
+    QTRY_VERIFY(count().endsWith(QStringLiteral("vollständig")));
     auto* large = window->findChild<QQuickWindow*>(QStringLiteral("hamdrmWindow"));
     QVERIFY(large != nullptr && !large->isVisible());
     QMetaObject::invokeMethod(item("hamdrmLarge"), "clicked");

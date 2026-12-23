@@ -17,6 +17,7 @@ ColumnLayout {
     property var pictureWindow
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property int frameHeight: 118 // both lists and the picture
+    readonly property int columnWidth: 216 // fits the narrowest window
     readonly property var format: hamdrm.txFormat
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
@@ -50,10 +51,12 @@ ColumnLayout {
     readonly property int markedIndex: hamdrm.sendFiles.findIndex(file => file.path === markedPath)
     spacing: 12
 
-    // The three wide columns share the room evenly.
+    // The three wide columns do not grow with the window. They only give way on a screen
+    // too small for the page next to the memory column.
     component Column: ColumnLayout {
         Layout.fillWidth: true
-        Layout.preferredWidth: 1
+        Layout.preferredWidth: root.columnWidth
+        Layout.maximumWidth: root.columnWidth
         Layout.alignment: Qt.AlignTop
         spacing: 6
     }
@@ -462,6 +465,7 @@ ColumnLayout {
                        (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"].join(" · ")
             }
         }
+        Item { Layout.fillWidth: true } // takes the rest
     }
 
     // -- Messages -------------------------------------------------------------

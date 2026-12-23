@@ -492,6 +492,9 @@ void HamDrm::take(const Report& report) {
     state_[QStringLiteral("done")] = s.fileDone;
     state_[QStringLiteral("segments")] = segments;
     state_[QStringLiteral("droppedS")] = droppedS_.load();
+    if (report.own || report.newFile) {
+        state_[QStringLiteral("path")] = QString();
+    }
     const QVariantMap arriving = report.own ? ownInfo(true) : infoOf({}, true, sstvimage::Error::None);
     if (report.newFile) {
         state_[QStringLiteral("rejected")] = QString();
@@ -570,6 +573,7 @@ void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& p
         log::warning(kLog, "Nicht gespeichert: " + error.toStdString());
     }
     state_[QStringLiteral("error")] = path.isEmpty() ? (error.isEmpty() ? name : error) : QString();
+    state_[QStringLiteral("path")] = path; // the file the segments belong to
     ++showing_;
     setPicture(picture.image, infoOf(path, false, isFile ? sstvimage::Error::None : picture.error));
     Q_EMIT stateChanged();
