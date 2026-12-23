@@ -370,12 +370,12 @@ void TstApp::layoutTwo() {
     QTRY_VERIFY(shown("area1_detail"));
 
     // Area 2: each button on its own; with many open the area scrolls.
-    for (const char* key :
-         {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel", "scopePanel"}) {
+    for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel",
+                            "hamdrmPanel", "scopePanel"}) {
         click(QByteArray("area2Button_").append(key).constData());
     }
     for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel",
-                            "scopePanel", "memories", "voiceKeyer"}) {
+                            "hamdrmPanel", "scopePanel", "memories", "voiceKeyer"}) {
         QTRY_VERIFY2(shown(QByteArray("area2_").append(key).constData()), key);
     }
     // Area 2 has headings per sub-area, area 1 does not.
@@ -401,7 +401,7 @@ void TstApp::layoutTwo() {
     // Measured is the bottom edge of the lowest visible control.
     QTest::qWait(800);
     for (const char* key : {"audioPanel", "rxPanel", "memories", "txPanel", "tune", "voiceKeyer", "recordingPanel",
-                            "transcriptionPanel", "scopePanel"}) {
+                            "transcriptionPanel", "hamdrmPanel", "scopePanel"}) {
         QQuickItem* sec = item(QByteArray("area2_").append(key).constData());
         double lowest = 0;
         std::function<void(QQuickItem*)> walk = [&](QQuickItem* it) {
@@ -646,7 +646,7 @@ void TstApp::frequencyKeypad() {
     // The pad has its size and stands in the middle of the window.
     QVERIFY(keypad->property("width").toDouble() > 200.0);
     QCOMPARE(keypad->property("x").toDouble(),
-             double(qMax(0, qRound((window->width() - keypad->property("implicitWidth").toDouble()) / 2)))); 
+             double(qMax(0, qRound((window->width() - keypad->property("implicitWidth").toDouble()) / 2))));
     QCOMPARE(entry(), mhzText(radio.frequencyHz()));
     QCOMPARE(field->property("selectedText").toString(), entry());
     QVERIFY(field->hasActiveFocus());

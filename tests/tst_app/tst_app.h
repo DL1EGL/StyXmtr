@@ -394,6 +394,10 @@ private Q_SLOTS:
     void modelDownloadLive();
     void transcriptionAsksBeforeDownloading();
     void transcriptionNotOnThePi();
+    void hamdrmReceivesAPicture();
+    void hamdrmKeepsOnlyPicturesOfOthers();
+    void hamdrmNamesFilesItself();
+    void hamdrmPanelShowsLists();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void audioDevicesFollowPlugging();

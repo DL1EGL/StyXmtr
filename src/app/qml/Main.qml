@@ -246,6 +246,11 @@ ApplicationWindow {
         id: transcriptionWindow
         transcriber: window.radio.transcriber
     }
+    // The picture of the digital SSTV in large, likewise one window.
+    HamDrmWindow {
+        id: hamdrmWindow
+        hamdrm: window.radio.hamdrm
+    }
     // The preset for weak computers stops the transcription; its window goes with it.
     Connections {
         target: window.radio
@@ -661,6 +666,7 @@ ApplicationWindow {
         property bool scopePanel: false
         property bool recordingPanel: false
         property bool transcriptionPanel: false
+        property bool hamdrmPanel: false
         // Layout 1: beacon sync and MM beacon as areas of their own (in layout 2 they
         // belong to area 1, uiState.area1).
         property bool beaconPanel: false
@@ -765,7 +771,7 @@ ApplicationWindow {
         audioPanel: "audio", rxPanel: "receive", freedvPanel: "freedv",
         memories: "memory", txPanel: "transmit", tune: "tune",
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
-        recordingPanel: "recording", transcriptionPanel: "transcription",
+        recordingPanel: "recording", transcriptionPanel: "transcription", hamdrmPanel: "hamdrm",
         userPanel: "user"
     })
     // Radio.deviceNotice in words: which of the sound cards went or came back.
@@ -814,6 +820,7 @@ ApplicationWindow {
         { key: "userPanel", label: "User-Btn", button: "User-Btn", comp: userComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
+        { key: "hamdrmPanel", label: "HAMDRM", button: "HAMDRM", comp: hamdrmComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
     ].filter(i => !i.tab || tabAvailable(i.tab)))
@@ -910,6 +917,7 @@ ApplicationWindow {
     }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
+    Component { id: hamdrmComp; HamDrmPanel { hamdrm: window.radio.hamdrm; pictureWindow: hamdrmWindow } }
     // A tab of Gerät bedienen as an area of its own.
     Component {
         id: rigTabComp
@@ -983,6 +991,7 @@ ApplicationWindow {
         { key: "userPanel", button: "User-Btn" },
         { key: "recordingPanel", button: "Recording" },
         { key: "transcriptionPanel", button: "Transcription" },
+        { key: "hamdrmPanel", button: "HAMDRM" },
         { key: "sMeter", button: "S-Plot" }
     ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
@@ -3257,6 +3266,23 @@ ApplicationWindow {
                         recorder: window.radio.recorder
                         iqRecorder: window.radio.iqRecorder
                         tx: window.radio.transmit
+                    }
+                }
+
+                // -- Digital SSTV (layout 1) ---------------------------------
+                Section {
+                    objectName: "hamdrmSection"
+                    Layout.fillWidth: true
+                    title: "HAMDRM"
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.hamdrmPanel
+                    onToggled: o => uiState.hamdrmPanel = o
+                    HamDrmPanel {
+                        Layout.fillWidth: true
+                        hamdrm: window.radio.hamdrm
+                        pictureWindow: hamdrmWindow
                     }
                 }
 

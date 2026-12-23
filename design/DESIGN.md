@@ -378,14 +378,14 @@ Lines: separators 1 px `border`; focus frame 1 px `highlightedOutline`; frame of
 
 ### 3.10 Icons (`icon`)
 
-15 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
+16 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
 
 - Grid 24 × 24, `fill="none"`, `stroke="#000"`, `stroke-width="2"`, round caps and joins. Line icons in the style of Feather/Lucide, but drawn for this project.
 - Exceptions: `recording.svg` with a filled inner circle, `waterfall.svg` with three lines at `stroke-opacity` 0.9 / 0.6 / 0.35.
 - Rendered as PNG 16, 32 (@2x), 48 (@3x), black with alpha only (that way the Pi needs no Qt SVG, CMakeLists.txt:248-249; tool tools/render_icons.qml).
 - Shown at **16 × 16**, tinted through `icon.color: palette.buttonText`. One use in `good` instead of `buttonText`: `audio` on the speaker button of the memory receiver that is heard (K24; until 16 Dec 2026 evening as `IconImage` in its title); there it always stands as the only content of the button, in `buttonText` otherwise.
 
-Files: audio, beacon_sync, detail, freedv, memory, mm_beacon, receive, recording, s_plot, transcription, transmit, tune, user, voice_keyer, waterfall. `transcription.svg` (13 Dec 2026): a short sound wave on the left, three lines of text on the right. `user.svg` (18 Dec 2026, for „User-Btn“, K25): a rectangle 19 × 17, radius 2, split by three vertical lines into four columns.
+Files: audio, beacon_sync, detail, freedv, hamdrm, memory, mm_beacon, receive, recording, s_plot, transcription, transmit, tune, user, voice_keyer, waterfall. `transcription.svg` (13 Dec 2026): a short sound wave on the left, three lines of text on the right. `user.svg` (18 Dec 2026, for „User-Btn“, K25): a rectangle 19 × 17, radius 2, split by three vertical lines into four columns. `hamdrm.svg` (23 Dec 2026): a picture with a line of hills, below it three short dashes for the segments.
 
 ### 3.11 Motion and timing (`motion`, `tooltipDelayMs`)
 
@@ -443,7 +443,7 @@ The default on a new installation (since 19 Dec 2026, requested by the author; `
 ### 4.3 Sections, docking, windows
 
 - No docking, no detachable windows. Sections lie below each other in the main column and are opened and closed with the section buttons. When collapsed, their content stays and is only invisible.
-- Windows of their own exist for the settings (since 5 Dec 2026, 4.6) and for **lists that run alongside the main window**: the DX spots, the history and the viewer of the MM beacon, and the text of the transcription (since 13 Dec 2026, 4.7). Nothing else gets a window of its own. The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
+- Windows of their own exist for the settings (since 5 Dec 2026, 4.6) and for **lists that run alongside the main window**: the DX spots, the history and the viewer of the MM beacon, and the text of the transcription (since 13 Dec 2026, 4.7), and for the picture of the digital SSTV in large (requested by the author, 23 Dec 2026, 4.8). Nothing else gets a window of its own. The other dialogs are modal `Popup`s in the overlay of the main window (start window, beacon text); choosing files and folders uses the system dialogs (QtQuick.Dialogs).
 - A window of its own is a `SideWindow` (SideWindow.qml): an `ApplicationWindow` with the palette of the program, like the settings window (SettingsDialog.qml:32-44), background `window`. A plain `Window` gets the light Fusion palette, its buttons come out light in the dark theme.
 
 ### 4.4 Sizing behavior
@@ -509,6 +509,19 @@ Experimental, only for QO-100 (KONZEPT_StyXmtr_Transkription.md in the LogRunner
 - The hint „Experimentelle Funktion …“ (since T5 also: nothing goes onto the internet except the one-time download of the models) in `dim`, always there, wrapping over the full width.
 
 **Window** „Transkription“, 820 × 560, at least 480 × 240, margin 10, spacing 6 (TranscriptionWindow.qml). One window for the whole program, whichever panel opens it; closing it switches the transcription off. Columns UTC (mono, 40), kHz (mono, right-aligned, as wide as „10.489.999,9“), „Sprache“ (code in capitals, `dim`, 50; a line of the own transmission with `Own TX` reads „TX DE“, in the text file and the clipboard too), „Text“ (`text`, wrapping, callsigns and locators bold). A translation stands in the row below in `dim`, its language code in the column „Sprache“, the text in the column „Text“, callsigns bold there too; text and translation 4 apart like the rows. The newest line at the bottom; the list follows it unless scrolled up. A change of frequency by more than 1 kHz gets a line of its own: 1 px `border`, the new frequency in `dim`, 6 above. Empty: „Noch nichts erkannt.“ centred in `dim`. At the bottom „%1 Durchgänge“ in `dim`, `Copy` (shows `Copied` for 2 s, 6.6) and `Clear`, 90 wide, 8 apart. ScrollBar 20 wide, always visible on overflow (R15). Size and place in `ui/transcriptionWindow`.
+
+### 4.8 HAMDRM (panel and window)
+
+Digital SSTV (KONZEPT_StyXmtr_HAMDRM.md in the LogRunner folder of the author). The layout in four columns is the author's (23 Dec 2026).
+
+**Panel** in panel row 2, button and title `HAMDRM` in every language; in layout 1 a section with a title like Recording (HamDrmPanel.qml). Four columns side by side, 12 apart, aligned to the top, rows 6 apart. The first is 150 wide, the other three share the rest evenly and have a heading in 11 px `dim`:
+
+1. The choice `Mode` (`A`, `B`, `E`; 60 wide), for sending only; the receiver recognises the mode itself. Below it `Receive` (120 wide, selected while it runs, off after every start). Then the state „sucht“ or „empfängt“ (`good`), and in `dim` one below the other mode and QAM, bandwidth, S/N and offset.
+2. „Bilder zum Senden“: file list (frame like the file list of the MM beacon, radius 4, 152 high, rows `controlRow`), in every row a tick and the name; a click on the name marks the row (`highlight`, `highlightText`). Below it „Wiederholen“ with the interval in minutes (1 to 60, disabled while „Wiederholen“ is off), then `Add …` and `Remove` (90 wide). `Remove` takes the marked picture off the list and leaves the file.
+3. „Empfangene Bilder“: list, newest first, time in UTC and callsign; a click shows the picture in column 4, whose row is marked. Below it `Folder` (90 wide), and only when there is something to say one line in `warn`: not saved, not a picture, computer too slow.
+4. „Aktuelles Bild“: the picture (K27) and `Large` (90 wide), which opens the window.
+
+**Window** „HAMDRM“, 820 × 560, at least 480 × 240, margin 10 (HamDrmWindow.qml): K27 over the whole area. One window for the whole program; it shows what column 4 shows. Closing it does not end the reception.
 
 ---
 
@@ -829,6 +842,12 @@ Everything 11 px normal; each row a `Flow` (`statusRow1`, `statusRow2`), 4 apart
 
 objectNames `statusStrip`, `status_<key>` (band, mode, filter, agc, nr, sql, notch, afset1, afset2, afmute, rxmute, rit, xit, autovfo, autorit, micmute, micnr, eq, vox, peep, cwid, mr1…, record, iqrecord, qtoc), settings `statusLineBox`.
 
+### K27 Received picture with segments (HamDrmPicture, SegmentStrip)
+
+In the code: `HamDrmPicture` (picture, strip, line of text, 6 apart), `SegmentStrip`, `PictureView`. The picture stands in a frame 1 px `border`, radius 4, inner margin 4, as large as fits with its proportions, at most four times enlarged. Without a picture a sentence in its middle, `dim`, in `warn` when the picture cannot be shown. A JPEG 2000 or JPEG without Reed-Solomon shows while it arrives, first blurred, then sharper.
+
+The strip is 12 high and has one box per segment from left to right: `good` = received, `border` = still missing. 1 px apart, without a gap below 4 px per box; with more segments than half the width in pixels a box stands for several and is `good` once all are there. It grows with the segments heard until their number is known. It belongs to the file on the air: with an older picture from the list it is empty and keeps its room. The line below in 12 px `dim`, shortened in the middle: callsign, name from the air, „4 von 19 Segmenten“; for a picture from the list its file name. Texts from the air are always `PlainText`.
+
 ### K23 Gradient bar (GradientBar)
 
 In the code: `GradientBar.qml`. Only in the program, not in the toolkit (11.15). A bar 24 high, as wide as its place, radius 2, frame 1 px `border`, that shows the colors of a scheme mixed from left (weak signal) to right (strong signal): one segment per pair of neighboring colors, each a horizontal two-stop gradient, all segments equally wide, exactly as the displays mix the colors (linear in RGB, 3.4). Its colors are user data, not design colors.
@@ -1044,6 +1063,7 @@ Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~
 | `ui/sections` | open sections, division spectrum/waterfall | Main.qml:293 |
 | `ui/memoryRx` | the memory receivers MR1 … MR8 (K24), JSON `receivers` (frequency, mode, filter, NR, squelch, on); column shown, receivers unfolded (`shown`, `receiversOpen`). How many are shown is in `ui` (`memoryReceivers`) | MemoryRxColumn.qml, Theme.qml |
 | `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
+| `hamdrm`, `ui/hamdrmWindow` | mode for sending, pictures to send with their ticks, Repeat and interval; size and place of the window. Whether the reception ran is not remembered | hamdrm.cpp, HamDrmWindow.qml |
 | `ui/transcription`, `ui/transcriptionWindow` | model, language, Save text, Own TX; size and place of the window. Whether the transcription ran is not remembered: after a start it is off, so that no large model loads unasked | TranscriptionWindow.qml |
 
 ### 6.8 Touch

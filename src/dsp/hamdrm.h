@@ -45,6 +45,17 @@ struct Status {
     int segmentsReceived = 0;
     std::vector<int> missing; // at most 64 numbers
     bool fileDone = false;
+    int transportId = -1; // tells one file from the next
+};
+
+// The current file while it arrives.
+struct Progress {
+    // One entry per segment, 1 = received; up to the highest one heard as long as
+    // the total is not known.
+    std::vector<std::uint8_t> segments;
+    // The file from its first byte up to the first gap. Empty with Reed-Solomon,
+    // which spreads the bytes over the whole file, and once the file is complete.
+    std::vector<std::uint8_t> start;
 };
 
 // A name from the air is untrusted: no folders, no drive or stream (":"), no
@@ -64,6 +75,7 @@ public:
     // After tuning: forgets the signal, keeps files and received segments.
     void reset();
     Status status() const;
+    Progress progress() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 

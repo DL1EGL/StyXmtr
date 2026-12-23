@@ -36,5 +36,8 @@ struct Picture {
 
 Format formatOf(const std::uint8_t* data, std::size_t size);
 Picture decode(const std::vector<std::uint8_t>& data);
+// The beginning of a file that is still arriving: JPEG 2000 comes blurred and gets
+// sharper, JPEG comes from the top. Other formats and too few bytes: an error.
+Picture decodeStart(const std::vector<std::uint8_t>& data);
 
 } // namespace styxmtr::app::sstvimage

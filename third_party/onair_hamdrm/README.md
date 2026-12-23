@@ -21,6 +21,7 @@ Reed-Solomon file wrapper is QSSTV's use of the code by Phil Karn KA9Q.
 - `src/hfdig/hfdig_hamdrm.cpp`: changed. A lock that yields two frames without a
   valid FAC and no packet is given up. Without this, mode E sometimes stayed
   locked 225 Hz off and lost the whole transmission. The places say "StyXmtr:".
+- The same file and its header: `partial()` added, for showing a file while it arrives.
 - `src/drm/drm_fec.cpp`: changed. `std::popcount` instead of a gcc builtin, for MSVC.
 - `include/dect2/hfdig/hfdig_rx.h`, `include/dect2/common/ring.h`: cut down to
   what the receiver needs.

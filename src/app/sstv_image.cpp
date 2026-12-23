@@ -157,7 +157,7 @@ Error checkCodeStreams(const std::vector<std::uint8_t>& data) {
     return Error::None;
 }
 
-Picture decodeJpeg2000(const std::vector<std::uint8_t>& data) {
+Picture decodeJpeg2000(const std::vector<std::uint8_t>& data, bool whole) {
     constexpr Format kFormat = Format::Jpeg2000;
     if (const Error error = checkCodeStreams(data); error != Error::None) {
         return failed(kFormat, error);
@@ -179,6 +179,7 @@ Picture decodeJpeg2000(const std::vector<std::uint8_t>& data) {
     opj_set_default_decoder_parameters(&parameters);
     opj_image_t* header = nullptr;
     const bool headerRead = opj_setup_decoder(codec.get(), &parameters) == OPJ_TRUE &&
+                            opj_decoder_set_strict_mode(codec.get(), whole ? OPJ_TRUE : OPJ_FALSE) == OPJ_TRUE &&
                             opj_read_header(stream.get(), codec.get(), &header) == OPJ_TRUE;
     const std::unique_ptr<opj_image_t, ImageDeleter> image(header);
     if (!headerRead || !image || image->x1 <= image->x0 || image->y1 <= image->y0) {
@@ -190,8 +191,9 @@ Picture decodeJpeg2000(const std::vector<std::uint8_t>& data) {
     if (image->numcomps < 1 || image->numcomps > 4) {
         return failed(kFormat, Error::Damaged);
     }
+    // The rest of the file is missing while it arrives, so there is no end to read.
     if (opj_decode(codec.get(), stream.get(), image.get()) != OPJ_TRUE ||
-        opj_end_decompress(codec.get(), stream.get()) != OPJ_TRUE) {
+        (whole && opj_end_decompress(codec.get(), stream.get()) != OPJ_TRUE)) {
         return failed(kFormat, Error::Damaged);
     }
 
@@ -291,13 +293,24 @@ Picture decode(const std::vector<std::uint8_t>& data) {
     case Format::Bmp:
         return decodeWithQt(data, format, "bmp");
     case Format::Jpeg2000:
-        return decodeJpeg2000(data);
+        return decodeJpeg2000(data, true);
     case Format::Avif:
         return failed(format, Error::Unsupported);
     case Format::Unknown:
         break;
     }
     return failed(Format::Unknown, Error::NotAPicture);
+}
+
+Picture decodeStart(const std::vector<std::uint8_t>& data) {
+    const Format format = formatOf(data.data(), data.size());
+    if (format == Format::Jpeg2000) {
+        return decodeJpeg2000(data, false);
+    }
+    if (format == Format::Jpeg) {
+        return decodeWithQt(data, format, "jpeg");
+    }
+    return failed(format, Error::Damaged);
 }
 
 } // namespace styxmtr::app::sstvimage

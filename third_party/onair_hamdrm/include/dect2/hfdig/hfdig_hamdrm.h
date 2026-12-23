@@ -78,6 +78,10 @@ public:
     void reset() override;                            // the signal is forgotten; segments already received and finished files stay
     void feedAudio(const float* x, size_t n) override;
     void telemetry(HfdigHamdrmTelemetry& out) const;  // the receiver thread, between feedAudio() calls
+    // StyXmtr: what is there of the current file. segments: one entry per body segment, 1 received
+    // (as far as the total is not known, up to the highest number heard). start: the body without a
+    // gap from its beginning, empty for Reed-Solomon files and once the file is done.
+    void partial(std::vector<uint8_t>& segments, std::vector<uint8_t>& start) const;
     void setLogCallback(std::function<void(const std::string&)> cb);   // "transmission ended ... missing ...", "received ..."
     void clearFiles();                                // drops the partly received files too
     // the receiver thread: the finished files from a results file, or none (the user's Clear)

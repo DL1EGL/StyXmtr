@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Bereich HAMDRM mit eigenem Fenster
+
+- **Was**: Neuer Bereich „HAMDRM“ in Panel-Reihe 2 mit vier Spalten (Mode und Empfang, Bilder zum Senden, empfangene Bilder, aktuelles Bild), neues Fenster für das große Bild (4.3, 4.8). Neuer Baustein K27: Bild mit Segmentstreifen. Neues Symbol `hamdrm`. Der Hinweis zu „Preset“ nennt HAMDRM mit. Keine neue Farbe, keine neue Größe.
+- **Warum**: StyXmtr empfängt digitales SSTV. Aufteilung, eigenes Fenster und die Anzeige der Segmente sind Wunsch des Nutzers.
+
 ## 23.12.2026: Pflichthinweis von OnAir auf „Über“
 
 - **Was**: Unter „Mitgeliefert“ stehen zwei weitere Zeilen in 12 px `dim`: der Hinweis auf OnAir und auf seine Mitwirkenden, englisch und in allen Sprachen gleich. Kein Token geändert.

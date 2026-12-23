@@ -131,6 +131,34 @@ private Q_SLOTS:
         QVERIFY(distance(p.image.pixelColor(30, 200), QColor(23, 213, 150)) < 25);
     }
 
+    // The beginning of a file that is still arriving: from a tenth on there is a
+    // picture, and it comes closer to the whole one the more is there.
+    void teilbild() {
+        const Bytes whole = fromFile("received.jp2");
+        const QImage target = sstvimage::decode(whole).image;
+        QVERIFY(!target.isNull());
+        double before = 1e9;
+        for (const int percent : {10, 25, 50, 100}) {
+            const Bytes start(whole.begin(), whole.begin() + std::ptrdiff_t(whole.size()) * percent / 100);
+            const QImage part = sstvimage::decodeStart(start).image;
+            QCOMPARE(part.size(), target.size());
+            double sum = 0.0;
+            for (int y = 0; y < target.height(); y += 8) {
+                for (int x = 0; x < target.width(); x += 8) {
+                    sum += distance(part.pixelColor(x, y), target.pixelColor(x, y));
+                }
+            }
+            QVERIFY2(sum < before, qPrintable(QString::number(percent)));
+            before = sum;
+        }
+        QCOMPARE(before, 0.0);
+        // Every length: a picture or none, never anything worse.
+        for (std::size_t n = 0; n < whole.size(); n += 7) {
+            (void)sstvimage::decodeStart(Bytes(whole.begin(), whole.begin() + std::ptrdiff_t(n)));
+        }
+        QCOMPARE(sstvimage::decodeStart(fromArray("GIF89a")).error, Error::Damaged);
+    }
+
     void unbekannt() {
         QCOMPARE(sstvimage::decode({}).error, Error::NotAPicture);
         QCOMPARE(sstvimage::decode(fromArray("MZ this is no picture")).error, Error::NotAPicture);

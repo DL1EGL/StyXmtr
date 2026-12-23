@@ -256,6 +256,46 @@ private Q_SLOTS:
         QFAIL("never complete");
     }
 
+    // What is there while a file arrives: the segments one by one, and the bytes from
+    // the beginning up to the first gap; none of these with Reed-Solomon.
+    void zwischenstand_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<bool>("readable");
+        QTest::newRow("without RS") << QStringLiteral("b25q64n_s") << true;
+        QTest::newRow("with RS") << QStringLiteral("a25q64n_rs2") << false;
+    }
+
+    void zwischenstand() {
+        QFETCH(QString, name);
+        QFETCH(bool, readable);
+        const FVec x = recording(name);
+        const std::vector<std::uint8_t> content = payload(700);
+        Receiver receiver(8'000.0);
+        QVERIFY(receiver.progress().segments.empty());
+        std::size_t most = 0;
+        bool partly = false;
+        for (std::size_t at = 0; at < x.size(); at += 480) {
+            receiver.feed(&x[at], std::min(std::size_t(480), x.size() - at));
+            const hamdrm::Progress p = receiver.progress();
+            const Status s = receiver.status();
+            QCOMPARE(int(std::count(p.segments.begin(), p.segments.end(), std::uint8_t(1))), s.segmentsReceived);
+            if (s.segmentsTotal > 0) {
+                QCOMPARE(int(p.segments.size()), s.segmentsTotal);
+            }
+            most = std::max(most, p.start.size());
+            if (readable && !p.start.empty()) {
+                QVERIFY(p.start.size() <= content.size());
+                QVERIFY(std::equal(p.start.begin(), p.start.end(), content.begin()));
+            }
+            partly = partly || (s.segmentsReceived > 0 && !s.fileDone);
+            if (s.fileDone) {
+                QVERIFY(p.start.empty());
+            }
+        }
+        QVERIFY(partly);
+        QCOMPARE(most > 0, readable);
+    }
+
     // Mode E must not stay on a lock that is whole carriers off, wherever the
     // transmission starts in the search window.
     void modusErastetNeuEin() {

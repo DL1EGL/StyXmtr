@@ -317,7 +317,7 @@ TOOLTIP = {"short": (300, "Main.qml:1687"), "normal": (600, "Meter.qml:67"), "lo
 ICON = {
     "grid": 24, "stroke": 2, "linecap": "round", "linejoin": "round", "fill": "none", "color": "#000000 (Quelle), eingefaerbt mit palette.buttonText",
     "renderPx": [16, 32, 48], "displayPx": 16,
-    "files": ["audio", "beacon_sync", "detail", "freedv", "memory", "mm_beacon", "receive", "recording", "s_plot", "transmit", "tune", "voice_keyer", "waterfall", "transcription"],
+    "files": ["audio", "beacon_sync", "detail", "freedv", "memory", "mm_beacon", "receive", "recording", "s_plot", "transmit", "tune", "voice_keyer", "waterfall", "transcription", "hamdrm"],
 }
 
 

@@ -670,6 +670,24 @@ void HfdigHamdrm::reset() {
 }
 void HfdigHamdrm::feedAudio(const float* x, size_t n) { p_->feed(x, n); }
 void HfdigHamdrm::telemetry(HfdigHamdrmTelemetry& out) const { p_->fill(out); }
+// StyXmtr: added, see the header.
+void HfdigHamdrm::partial(std::vector<uint8_t>& segments, std::vector<uint8_t>& start) const {
+    segments.clear();
+    start.clear();
+    if (!p_->haveCur) return;
+    const auto it = p_->files.find(p_->cur);
+    if (it == p_->files.end()) return;
+    const FileRx& f = it->second;
+    const int known = f.segs.empty() ? 0 : f.segs.rbegin()->first + 1;
+    segments.assign((size_t)std::max(0, f.total > 0 ? f.total : known), 0);
+    for (const auto& s : f.segs) if ((size_t)s.first < segments.size()) segments[(size_t)s.first] = 1;
+    if (f.done || !f.haveHeader || rsDataBytes(f.hdr.name) != 0) return;
+    int next = 0;
+    for (const auto& s : f.segs) {
+        if (s.first != next++) break;
+        start.insert(start.end(), s.second.begin(), s.second.end());
+    }
+}
 void HfdigHamdrm::setLogCallback(std::function<void(const std::string&)> cb) { p_->log = std::move(cb); }
 void HfdigHamdrm::clearFiles() { p_->files.clear(); p_->haveCur = false; }
 void HfdigHamdrm::setHistory(std::vector<std::shared_ptr<const HamdrmFile>> h) {

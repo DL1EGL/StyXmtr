@@ -2202,6 +2202,8 @@ void TstApp::mainWindowLowLoadPreset() {
     radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("vfine"));
     radio.setQtocDecode(true);
     QVERIFY(radio.qtocDecode());
+    radio.hamdrm()->start();
+    QVERIFY(radio.hamdrm()->running());
 
     QSignalSpy connects(&radio, &app::Radio::connectedChanged);
     QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
@@ -2211,6 +2213,7 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(kept.value(1).toMap().contains(QStringLiteral("hz")));
     QVERIFY(!radio.qtocDecode());
     QVERIFY(!radio.transcriber()->running());
+    QVERIFY(!radio.hamdrm()->running());
     QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
     QCOMPARE(radio.txBufferMs().toDouble(), app::Radio::kTxBufferHighMs);
     QCOMPARE(QSettings().value(QStringLiteral("scope/scope_resolution")).toString(), QStringLiteral("coarse"));

@@ -222,8 +222,15 @@ Status Receiver::status() const {
         s.segmentsReceived = t.segHave;
         s.missing = t.missing;
         s.fileDone = t.fileDone;
+        s.transportId = t.transportId;
     }
     return s;
+}
+
+Progress Receiver::progress() const {
+    Progress p;
+    impl_->decoder.partial(p.segments, p.start);
+    return p;
 }
 
 void Receiver::onFile(std::function<void(const File&)> callback) {
