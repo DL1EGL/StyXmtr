@@ -1189,7 +1189,7 @@ se fait à la puissance TX-Tune. Commencez plutôt bas : l'écho peut rester sou
 le bruit. Au démarrage, StyXmtr coupe RIT, Auto-RIT et NR pour qu'ils ne
 faussent pas la mesure. La compensation d'offset reste telle quelle : on mesure
 ce qui manque encore en plus. USB devient USB-D et LSB devient LSB-D, pour que
-le signal de mesure sorte sans ALC. Une fois le passage terminé, StyXmtr remet
+le signal de mesure sorte sans compresseur. Une fois le passage terminé, StyXmtr remet
 le mode, RIT, Auto-RIT et NR comme avant.
 
 À quelle distance de la balise centrale (10489,750 MHz) peut-on utiliser QTOC ?
@@ -1575,6 +1575,14 @@ réglée, et qui écoute là en USB ne reçoit rien. Pour le mode A en 4-QAM, l'
 station a besoin d'environ 5 dB de S/N ; à partir de 7 dB, une image est arrivée
 complète lors du test.
 
+**Lire sa propre émission.** QO-100 est un satellite duplex, vous pouvez donc vous
+regarder. Cochez **Lire ma propre émission** et activez Receive. Pendant l'émission,
+« Image actuelle » montre ce qui revient du satellite, avec segments et S/N. Vous
+réglez ainsi la puissance : si le S/N est juste suffisant, augmentez un peu, mais
+restez sous la balise. Rien n'est enregistré. S'il y avait avant une image avec des
+trous, elle est de nouveau là après l'émission. Sur les autres bandes, la case est
+sans effet. Le S/N est celui de votre station ; chez l'autre, il peut différer.
+
 **Fichiers.** En plus des images, **Add …** accepte `.txt`, `.adi`, `.csv`, `.gpx` et
 `.pdf`. Ils partent tels quels ; Size et Quality ne concernent que les images.
 Surveillez la durée : 20 ko demandent déjà environ une minute et demie en A et
@@ -1695,6 +1703,11 @@ et du Jeu AF 2 n'agissent pas non plus ici. Un niveau fixe s'applique à la
 place : sous la sortie et sous l'entrée se trouve un champ **Niveau** en dB,
 de −30 à +12 dB, 0 dB par défaut. Le niveau pour WSJT-X se règle donc là, et
 non avec le volume.
+
+Pour que cela se voie tout de suite, ces touches et réglages sont estompés et
+verrouillés dans les modes de données, tout comme le Voice-Keyer. Leurs valeurs
+sont conservées et s'appliquent de nouveau dès que vous choisissez par exemple
+USB. PWR, l'ALC et la minuterie PTT agissent toujours.
 
 Quand vous passez en USB-D ou LSB-D, StyXmtr coupe RIT, XIT et le squelch
 (SQL). Vous pouvez ensuite rallumer RIT et XIT si vous en avez besoin.
@@ -2743,7 +2756,7 @@ petit programme de référence en Python, `tools/qtoc_reference.py` (section
 | Trame | 141 périodes = 4371 chips, avec montée et descente du filtre 4379 chips = 4,379 s |
 | Un passage | une trame ; ensuite l'émetteur reste passé en émission 1 s sans signal |
 
-StyXmtr émet le signal audio en USB-D, donc sans égaliseur, compresseur ni ALC,
+StyXmtr émet le signal audio en USB-D, donc sans égaliseur ni compresseur,
 sur la fréquence réglée dans la partie SSB de QO-100 ou dans la plage des modes
 numériques (montée de 2400,080 à 2400,150 MHz, jusqu'à 2700 Hz de largeur de
 bande). En LSB-D il se trouve en miroir en dessous. Un récepteur n'a rien à

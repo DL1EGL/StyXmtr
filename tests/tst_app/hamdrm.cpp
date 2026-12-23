@@ -519,6 +519,116 @@ void TstApp::hamdrmKeepsOnlyPicturesOfOthers() {
     QVERIFY(picturesIn(dir).isEmpty());
 }
 
+// The own transmission back from the satellite: shown, but neither stored nor listed; a
+// picture of another station with gaps is there again afterwards and can be asked for.
+void TstApp::hamdrmMonitorsItself() {
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    app::HamDrm hamdrm;
+    app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                                 0};
+    std::vector<std::vector<std::int16_t>> sent;
+    hamdrm.setFolderSource([&] { return dir.path(); });
+    hamdrm.setSender({[&] { return station; },
+                      [&](std::vector<std::int16_t> pcm) {
+                          sent.push_back(std::move(pcm));
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    const auto state = [&](const char* key) { return hamdrm.state().value(QLatin1String(key)); };
+    const auto info = [&](const char* key) { return hamdrm.pictureInfo().value(QLatin1String(key)); };
+    const auto onAir = [](const std::vector<std::int16_t>& pcm) {
+        std::string out;
+        for (std::size_t i = 0; i + 1 < pcm.size(); ++i) {
+            for (int k = 0; k < 3; ++k) {
+                const auto v = std::int16_t(pcm[i] + (pcm[i + 1] - pcm[i]) * k / 3);
+                char bytes[2];
+                std::memcpy(bytes, &v, 2);
+                out.append(bytes, 2);
+            }
+        }
+        return out;
+    };
+    const std::string silence(std::size_t(2) * 48'000, '\0');
+    // One transmission heard while it goes out, with the delay of the satellite.
+    const auto transmitted = [&] {
+        const std::size_t before = sent.size();
+        hamdrm.send();
+        if (!QTest::qWaitFor([&] { return sent.size() == before + 1; }, 20'000)) {
+            return false;
+        }
+        hamdrm.setTransmitting(true);
+        play(hamdrm, silence.substr(0, 24'000) + onAir(sent.back()));
+        hamdrm.setTransmitting(false);
+        play(hamdrm, silence.substr(0, 48'000));
+        hamdrm.played(true);
+        QTest::qWait(int(app::HamDrm::kAfterTxS * 1000) + 100);
+        play(hamdrm, silence);
+        return true;
+    };
+    hamdrm.addSendFiles({QUrl::fromLocalFile(pictureFile(dir, "bild.png", {900, 600}))});
+    QTRY_VERIFY(!hamdrm.sendInfo().value(QStringLiteral("preparing")).toBool());
+    hamdrm.start();
+    QVERIFY(!hamdrm.monitor()); // off as delivered
+    QVERIFY(transmitted());
+    QVERIFY(hamdrm.picture().isNull() && !state("own").toBool());
+
+    hamdrm.setMonitor(true);
+    QVERIFY(app::HamDrm().monitor()); // remembered
+    station.frequencyHz = 145'500'000.0; // no satellite, no duplex
+    QVERIFY(transmitted());
+    QVERIFY(hamdrm.picture().isNull());
+
+    station.frequencyHz = 10'489'600'000.0;
+    QVERIFY(transmitted());
+    QTRY_COMPARE_WITH_TIMEOUT(hamdrm.picture().size(), QSize(320, 213), 20'000);
+    QTRY_VERIFY(!state("own").toBool()); // over, but still to be read
+    QVERIFY(info("own").toBool() && !info("partial").toBool());
+    QVERIFY(state("done").toBool()); // with RS1 before the last segment is in
+    QVERIFY(state("total").toInt() > 0 && state("snrDb").toDouble() > 20.0);
+    QCOMPARE(state("missing").toInt(), 0);
+    QVERIFY(hamdrm.received().isEmpty() && picturesIn(dir).isEmpty());
+
+    // The own message is in the list once, as the own one.
+    hamdrm.sendMessage(QStringLiteral("73"));
+    QTRY_COMPARE(sent.size(), std::size_t(4));
+    hamdrm.setTransmitting(true);
+    play(hamdrm, onAir(sent.back()));
+    hamdrm.played(true);
+    hamdrm.setTransmitting(false);
+    play(hamdrm, silence);
+    QTRY_VERIFY(state("file").toBool() && state("done").toBool());
+    QCOMPARE(hamdrm.messages().size(), qsizetype(1));
+    QVERIFY(hamdrm.messages().first().toMap().value(QStringLiteral("own")).toBool());
+    QVERIFY(hamdrm.received().isEmpty());
+
+    // Half a picture of another station, then an own transmission: the half one is back.
+    QTest::qWait(int(app::HamDrm::kAfterTxS * 1000) + 100);
+    const std::string other = receiveAudio("a25q64n_rs2.wav");
+    QVERIFY(!other.empty());
+    play(hamdrm, other.substr(0, other.size() / 2) + silence);
+    QTRY_VERIFY(state("missing").toInt() > 0);
+    QVERIFY(!info("own").toBool());
+    const int missing = state("missing").toInt();
+    const QString segments = state("segments").toString();
+    QVERIFY(transmitted());
+    QTRY_VERIFY(!info("own").toBool());
+    QCOMPARE(state("missing").toInt(), missing);
+    QTRY_COMPARE(state("segments").toString(), segments);
+    // A request is not monitored, so the picture it is about stays.
+    hamdrm.requestMissing();
+    QTRY_COMPARE(hamdrm.sending().value(QStringLiteral("kind")).toString(), QStringLiteral("request"));
+    QTRY_COMPARE(sent.size(), std::size_t(6));
+    hamdrm.setTransmitting(true);
+    play(hamdrm, onAir(sent.back()));
+    QVERIFY(!info("own").toBool() && !state("own").toBool());
+    QVERIFY(hamdrm.requests().isEmpty());
+    hamdrm.setTransmitting(false);
+    hamdrm.played(true);
+    hamdrm.stop();
+    QSettings().remove(QStringLiteral("hamdrm"));
+}
+
 // Nothing from the air gets into a path.
 void TstApp::hamdrmNamesFilesItself() {
     const QDateTime utc(QDate(2026, 12, 23), QTime(14, 5, 9), QTimeZone::UTC);
@@ -956,6 +1066,7 @@ void TstApp::manualShotHamdrm() {
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
+    window->setFlag(Qt::WindowTransparentForInput); // no tooltip where the mouse happens to be
     window->resize(1280 + window->property("memoryColumnWidth").toInt(), 1000);
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");

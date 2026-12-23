@@ -1164,7 +1164,7 @@ bei Ihnen. Gesendet wird mit Tune-PWR. Fangen Sie lieber niedrig an: Das Echo
 darf unter dem Rauschen liegen. Beim Start schaltet StyXmtr RIT, Auto-RIT und
 NR aus, damit sie die Messung nicht verfälschen. Die Offset-Kompensation
 bleibt, wie sie ist: Gemessen wird, was darüber hinaus noch fehlt. Aus USB wird
-USB-D und aus LSB wird LSB-D, damit das Messsignal ohne ALC hinausgeht. Ist der
+USB-D und aus LSB wird LSB-D, damit das Messsignal ohne Kompressor hinausgeht. Ist der
 Lauf zu Ende, stellt StyXmtr Betriebsart, RIT, Auto-RIT und NR wieder so ein
 wie vorher.
 
@@ -1536,6 +1536,15 @@ eingestellten Frequenz, und wer dort in USB zuhört, empfängt nichts. Für Mode
 mit 4-QAM braucht die Gegenstation rund 5 dB S/N, ab 7 dB kam im Test ein Bild
 vollständig an.
 
+**Eigene Sendung mitlesen.** QO-100 ist ein Duplexsatellit, Sie können sich also
+selbst zusehen. Setzen Sie den Haken **Eigene Sendung mitlesen** und schalten Sie
+Receive an. Beim Senden zeigt „Aktuelles Bild“ dann, was vom Satelliten
+zurückkommt, mit Segmenten und S/N. Daran stellen Sie die Leistung ein: Reicht das
+S/N knapp, geben Sie etwas mehr, bleiben Sie aber unter der Bake. Gespeichert wird
+davon nichts. Lag vorher ein Bild mit Lücken da, steht es nach der Sendung wieder
+dort. Auf anderen Bändern wirkt der Haken nicht. Das S/N gilt für Ihre eigene
+Station, bei der Gegenstation kann es anders sein.
+
 **Dateien.** Neben Bildern nimmt **Add …** auch `.txt`, `.adi`, `.csv`, `.gpx` und
 `.pdf` auf. Sie gehen unverändert hinaus, Size und Quality gelten nur für Bilder.
 Behalten Sie die Sendedauer im Blick: Schon 20 kB brauchen mit A und 4-QAM rund
@@ -1650,6 +1659,11 @@ von AF-Set 1 und AF-Set 2 wirken hier nicht. Es gilt ein fester Pegel: Unter
 dem Ausgang und unter dem Eingang steht je ein Feld **Pegel** in dB, von −30
 bis +12 dB, ab Werk 0 dB. Den Pegel für WSJT-X stellen Sie also dort ein, nicht
 mit der Lautstärke.
+
+Damit Sie das gleich sehen, sind diese Tasten und Regler in den
+Datenbetriebsarten blass gezeichnet und gesperrt, ebenso der Voice-Keyer. Ihre
+Einstellungen bleiben erhalten und gelten wieder, sobald Sie zum Beispiel USB
+wählen. Weiter wirken PWR, ALC und der PTT-Timer.
 
 Beim Wechsel in USB-D oder LSB-D schaltet StyXmtr RIT, XIT und die
 Rauschsperre (SQL) aus. RIT und XIT können Sie danach wieder einschalten, wenn
@@ -2662,7 +2676,7 @@ kleines Referenzprogramm in Python, `tools/qtoc_reference.py` (Abschnitt 16.8).
 | Rahmen | 141 Perioden = 4371 Chips, mit Ein- und Ausschwingen 4379 Chips = 4,379 s |
 | Ein Lauf | ein Rahmen, danach bleibt der Sender 1 s ohne Signal getastet |
 
-StyXmtr sendet das NF-Signal in USB-D, also ohne Equalizer, Kompressor und ALC,
+StyXmtr sendet das NF-Signal in USB-D, also ohne Equalizer und Kompressor,
 auf der eingestellten Frequenz im SSB-Teil von QO-100 oder im Bereich für
 digitale Betriebsarten (Uplink 2400,080 bis 2400,150 MHz, bis 2700 Hz
 Bandbreite). In LSB-D liegt es spiegelbildlich darunter. Ein Empfänger muss

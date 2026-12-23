@@ -10,6 +10,9 @@
 //
 // While PTT is pressed and for kAfterTxS afterwards nothing goes in, so that the own
 // picture coming back from the satellite does not end up among the received ones.
+// With `monitor` a second receiver listens to it on QO-100, only for the display: the
+// picture, its segments and the S/N. It is neither stored nor listed, a message does
+// not appear twice, and what another station has sent so far stays as it is.
 //
 // Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
 // so the panel knows how long it takes. send() then makes the audio of one whole
@@ -71,7 +74,8 @@ class HamDrm : public QObject {
     // yet), done, segments (one character per segment, "1" = received), droppedS,
     // rejected (name of the last file that was neither a picture nor allowed), file (what
     // arrives is a file by its name), error (saving failed),
-    // missing (segments that can be asked for, 0 = none)
+    // missing (segments that can be asked for, 0 = none), own (this is the own
+    // transmission coming back, see monitor)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // Received pictures and files, newest first: path, name, utc (QDateTime), callsign,
     // kind ("PDF" and so on, empty for a picture)
@@ -79,7 +83,8 @@ class HamDrm : public QObject {
     // The picture shown: the one arriving, the last one or the one chosen in the list
     Q_PROPERTY(QImage picture READ picture NOTIFY pictureChanged)
     // path (empty while it arrives), partial, error ("", "unsupported", "tooLarge",
-    // "damaged"), loading, empty (nothing to show), file (no picture, a file of the list)
+    // "damaged"), loading, empty (nothing to show), file (no picture, a file of the list),
+    // own (the own transmission, never stored)
     Q_PROPERTY(QVariantMap pictureInfo READ pictureInfo NOTIFY pictureChanged)
     // How to send, remembered:
     // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4), size (pixels
@@ -105,6 +110,8 @@ class HamDrm : public QObject {
     // Pictures and files to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
+    // Shows the own transmission coming back from QO-100, remembered; needs Receive
+    Q_PROPERTY(bool monitor READ monitor WRITE setMonitor NOTIFY monitorChanged)
     Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY sendSettingsChanged)
 
 public:
@@ -175,6 +182,8 @@ public:
     QVariantList sendFiles() const { return sendFiles_; }
     bool repeat() const { return repeat_; }
     void setRepeat(bool on);
+    bool monitor() const { return monitor_; }
+    void setMonitor(bool on);
     int repeatMinutes() const { return repeatMinutes_; }
     void setRepeatMinutes(int minutes);
     bool running() const { return running_; }
@@ -216,6 +225,7 @@ Q_SIGNALS:
     void pictureChanged();
     void sendFilesChanged();
     void sendSettingsChanged();
+    void monitorChanged();
     void sendInfoChanged();
     void sendingChanged();
     void requestsChanged();
@@ -244,6 +254,12 @@ private:
         dsp::hamdrm::Gap gap;
         QImage start; // the picture so far, null if there is nothing new
         bool newFile = false;
+        bool own = false; // from the receiver of the own transmission
+    };
+    // What the display showed before the own transmission.
+    struct View {
+        QImage picture;
+        QVariantMap info;
     };
 
     enum class Job { Picture, Request, Resend, Message };
@@ -261,6 +277,8 @@ private:
 
     void work();
     void take(const Report& report);
+    void leaveOwn(bool receiving);
+    void takeOwnFile(const sstvimage::Picture& picture);
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
     void showRequests();
@@ -286,6 +304,7 @@ private:
 
     std::atomic<bool> running_{false};
     std::atomic<bool> transmitting_{false};
+    std::atomic<bool> watched_{false}; // the current or last own transmission is monitored
     std::atomic<std::int64_t> txEndMs_{0}; // steady clock, end of the last PTT
     std::atomic<double> droppedS_{0.0};
 
@@ -293,7 +312,8 @@ private:
     std::condition_variable wake_;
     struct Chunk {
         std::string pcm;
-        bool own = false; // arrived during PTT or within kAfterTxS after it
+        bool own = false;     // arrived during PTT or within kAfterTxS after it
+        bool watched = false; // and is monitored
     };
     std::deque<Chunk> queue_;     // under mutex_
     std::size_t queuedBytes_ = 0; // under mutex_
@@ -304,6 +324,8 @@ private:
     QVariantList received_;
     QImage picture_;
     QVariantMap pictureInfo_;
+    bool showsOwn_ = false; // state_ and the segments are of the own transmission
+    View before_;
     int showing_ = 0; // counts the requests to show(), so that a late one is dropped
     Format format_;
     Sender sender_;
@@ -327,6 +349,7 @@ private:
     QTimer progress_;
     QVariantList sendFiles_;
     bool repeat_ = false;
+    bool monitor_ = false;
     int repeatMinutes_ = 5;
     QThreadPool pool_;
 };

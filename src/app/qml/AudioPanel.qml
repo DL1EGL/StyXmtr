@@ -15,6 +15,14 @@ import StyxMTR
 RowLayout {
     id: root
     property var tx
+    // USB-D, LSB-D, CW-D, CW-R-D: the audio of the data program goes out unprocessed, so
+    // nothing here has an effect but the VU meter. Disabled and dimmed (DESIGN.md 6.6).
+    property bool dataMode: false
+    readonly property real shade: dataMode ? 0.55 : 1.0
+    HoverHandler { id: panelHover }
+    ToolTip.visible: dataMode && panelHover.hovered
+    ToolTip.delay: 600
+    ToolTip.text: qsTr("Datenmodi: ohne Wirkung, der Ton geht unbearbeitet hinaus")
     readonly property bool txUsable: !!tx && tx.available
     readonly property var txSettings: tx ? tx.settings : ({})
     function txValue(key, fallback) {
@@ -133,6 +141,8 @@ RowLayout {
         // -- Row 2: buttons ----------------------------------------------------
         Button {
             objectName: "micBoostButton"
+            enabled: !root.dataMode
+            opacity: root.shade
             text: "+20 dB"
             checkable: true
             checked: root.tx ? root.tx.micBoost : false
@@ -147,6 +157,8 @@ RowLayout {
         // flush with 3,15k, the preset selection fills the rest.
         RowLayout {
             objectName: "eqButtonRow"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.fillWidth: true
             spacing: 6
             Button {
@@ -207,7 +219,8 @@ RowLayout {
             checkable: true
             checked: root.tx ? root.tx.vox : false
             highlighted: checked
-            enabled: !!root.tx && root.tx.available
+            enabled: !!root.tx && root.tx.available && !root.dataMode
+            opacity: root.shade
             onClicked: root.tx.vox = checked
             ToolTip.visible: hovered
             ToolTip.delay: 600
@@ -215,6 +228,9 @@ RowLayout {
         }
         // RX-Mute and Roger-Peep on/off like VOX and EQ.
         RowLayout {
+            objectName: "muteRogerButtons"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.alignment: Qt.AlignLeft
             Layout.fillWidth: false
             spacing: 6
@@ -308,6 +324,8 @@ RowLayout {
                 Label { Layout.alignment: Qt.AlignHCenter; font.pixelSize: 10; color: Theme.text; text: "dBFS" }
             }
             Strip {
+                enabled: !root.dataMode
+                opacity: root.shade
                 Layout.alignment: Qt.AlignTop
                 sliderName: "micGainSlider"
                 name: qsTr("Verstärkung")
@@ -322,7 +340,8 @@ RowLayout {
         RowLayout {
             objectName: "micEq"
             Layout.alignment: Qt.AlignTop
-            opacity: root.tx && root.tx.eqOn ? 1.0 : 0.55
+            enabled: !root.dataMode
+            opacity: root.tx && root.tx.eqOn && !root.dataMode ? 1.0 : 0.55
             spacing: 2
             Strip {
                 sliderName: "eqLowCut"
@@ -363,6 +382,8 @@ RowLayout {
         // VOX: threshold, delay, anti-VOX.
         RowLayout {
             objectName: "voxStrips"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.alignment: Qt.AlignTop
             spacing: 8
             Strip {
@@ -404,6 +425,8 @@ RowLayout {
         // as in the button row above.
         RowLayout {
             objectName: "muteRogerStrips"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             spacing: 6
             Strip {
@@ -453,6 +476,8 @@ RowLayout {
         // VOX no longer triggers on it.
         Button {
             objectName: "micNrButton"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.alignment: Qt.AlignTop | Qt.AlignLeft
             text: "Mic NR"
             checkable: true
@@ -474,6 +499,8 @@ RowLayout {
         // name field fills the rest.
         RowLayout {
             objectName: "eqPresetRow"
+            enabled: !root.dataMode
+            opacity: root.shade
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
             spacing: 6

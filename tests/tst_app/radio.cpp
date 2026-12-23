@@ -498,6 +498,88 @@ void TstApp::pttNamesTail() {
     radio.setStationCallsign(callsignBefore);
 }
 
+// What has no effect in the data modes is disabled and dimmed there (requested by the
+// author, 23 Dec 2026), stays set and comes back in USB. What still works stays usable.
+void TstApp::dataModesGreyOutTransmit() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    resetUiSettings();
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->resize(1600, 1000);
+    const auto item = [&](const char* name) { return findIn<QQuickItem>(window, QLatin1String(name)); };
+    // Opacity over all parents: the shade sits on the row, not on every button.
+    const auto shade = [](const QQuickItem* at) {
+        double value = 1.0;
+        for (; at != nullptr; at = at->parentItem()) {
+            value *= at->opacity();
+        }
+        return value;
+    };
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setMode(QStringLiteral("USB"));
+    app::Transmit* tx = radio.transmit();
+    QTRY_VERIFY_WITH_TIMEOUT(tx->settings().contains(QStringLiteral("tx_highpass")), 5000);
+    const bool eqBefore = tx->eqOn();
+    tx->setEqOn(true);
+    const std::vector<const char*> without{
+        "micBoostButton", "eqButton",        "eqPresetBox",     "micMonitorButton", "voxPanelButton",
+        "rxMuteButton",   "rogerPeepButton", "micGainSlider",   "eqBand3",          "voxThreshold",
+        "voxDelaySlider", "antiVoxBox",      "rxMuteDepth",     "rogerLevel",       "cwIdLevel",
+        "micNrButton",    "eqPresetName",    "compLevelSlider", "tbwChoice",        "highpassChoice",
+        "micGain",        "micMuteButton",   "voxButton",       "rogerButton",      "voiceKeyer"};
+    const std::vector<const char*> with{"rfPowerSlider", "rxTxButton", "afGain", "micVu"};
+    for (const char* name : without) {
+        QVERIFY2(item(name) != nullptr, name);
+        QTRY_VERIFY2_WITH_TIMEOUT(item(name)->isEnabled(), name, 3000);
+        QVERIFY2(shade(item(name)) > 0.99, name);
+    }
+    const auto tile = [&](const QString& key) {
+        QVariant rows;
+        QMetaObject::invokeMethod(window, "statusRows", Q_RETURN_ARG(QVariant, rows));
+        for (const QVariant& row : rows.toList()) {
+            for (const QVariant& group : row.toList()) {
+                for (const QVariant& cell : group.toList()) {
+                    if (cell.toMap().value(QStringLiteral("key")).toString() == key) {
+                        return cell.toMap();
+                    }
+                }
+            }
+        }
+        return QVariantMap();
+    };
+    QCOMPARE(tile(QStringLiteral("eq")).value(QStringLiteral("state")).toString(), QStringLiteral("on"));
+    for (const char* mode : {"USB-D", "LSB-D"}) {
+        radio.setMode(QString::fromLatin1(mode));
+        QTRY_VERIFY(radio.dataAudio());
+        for (const char* name : without) {
+            QTRY_VERIFY2_WITH_TIMEOUT(!item(name)->isEnabled(), name, 3000);
+            // Once, not twice: the row and the button must not both dim.
+            QVERIFY2(std::abs(shade(item(name)) - 0.55) < 0.01, name);
+        }
+        for (const char* name : with) {
+            QVERIFY2(item(name) != nullptr, name);
+            QVERIFY2(item(name)->isEnabled() && shade(item(name)) > 0.99, name);
+        }
+        for (const char* key : {"rxmute", "micmute", "micnr", "eq", "vox", "peep", "cwid"}) {
+            const QVariantMap cell = tile(QLatin1String(key));
+            QVERIFY2(!cell.isEmpty() && !cell.value(QStringLiteral("can")).toBool(), key);
+            QCOMPARE(cell.value(QStringLiteral("state")).toString(), QStringLiteral("off"));
+        }
+        QVERIFY(tx->eqOn()); // only locked, not changed
+    }
+    radio.setMode(QStringLiteral("USB"));
+    for (const char* name : without) {
+        QTRY_VERIFY2_WITH_TIMEOUT(item(name)->isEnabled(), name, 3000);
+        QVERIFY2(shade(item(name)) > 0.99, name);
+    }
+    tx->setEqOn(eqBefore);
+}
+
 // Roger peep: the button next to VOX shows the real state, and the selection under
 // Transmit follows the value, also after it was operated by hand. On again means
 // Quindar again. Transmit values need the TX enable; nothing is ever keyed.

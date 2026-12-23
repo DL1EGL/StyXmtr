@@ -826,7 +826,7 @@ ApplicationWindow {
     ].filter(i => !i.tab || tabAvailable(i.tab)))
     Component { id: detailComp; DetailView { radio: window.radio } }
     Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
-    Component { id: audioComp; AudioPanel { tx: window.radio.transmit } }
+    Component { id: audioComp; AudioPanel { tx: window.radio.transmit; dataMode: window.radio.dataAudio } }
     Component {
         id: memoryComp
         MemoryKeys {
@@ -835,7 +835,7 @@ ApplicationWindow {
         }
     }
     Component { id: tuneComp; TunePanel { tx: window.radio.transmit; radio: window.radio } }
-    Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit } }
+    Component { id: voiceKeyerComp; VoiceKeyer { tx: window.radio.transmit; dataMode: window.radio.dataAudio } }
     Component { id: userComp; UserColumns {} }
     // The area "User-Btn" (requested by the author, 18 Dec 2026): one to five columns
     // (Theme.userColumnCount, before always four) side by side, each up to three groups
@@ -1304,14 +1304,14 @@ ApplicationWindow {
                       can: true },
                     { key: "afmute", text: "AF Mute", state: !dataMode && !!rx("af_mute") ? "warn" : "off", tip: qsTr("Empfangston stumm"),
                       can: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode },
-                    { key: "rxmute", text: "RX Mute", state: txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)"),
-                      can: txOk && txs.tx_rx_mute !== undefined },
-                    { key: "micmute", text: "Mic Mute", state: tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)"),
-                      can: !!tx },
-                    { key: "micnr", text: "Mic NR", state: on(!!tx && tx.micNr), tip: "Mic NR",
-                      can: !!tx },
-                    { key: "eq", text: "EQ", state: on(!!tx && tx.eqOn), tip: "EQ",
-                      can: !!tx }
+                    { key: "rxmute", text: "RX Mute", state: !dataMode && txs.tx_rx_mute ? "warn" : "off", tip: qsTr("RX beim Senden leiser (Ducking)"),
+                      can: txOk && txs.tx_rx_mute !== undefined && !dataMode },
+                    { key: "micmute", text: "Mic Mute", state: !dataMode && tx && tx.micMuted ? "warn" : "off", tip: qsTr("Mikro stumm (VOX tastet nicht)"),
+                      can: !!tx && !dataMode },
+                    { key: "micnr", text: "Mic NR", state: on(!dataMode && !!tx && tx.micNr), tip: "Mic NR",
+                      can: !!tx && !dataMode },
+                    { key: "eq", text: "EQ", state: on(!dataMode && !!tx && tx.eqOn), tip: "EQ",
+                      can: !!tx && !dataMode }
                 ],
                 [ // Band/Mode
                     { key: "band", text: bandName(band), state: band ? "on" : "off", tip: qsTr("Band"),
@@ -1348,12 +1348,12 @@ ApplicationWindow {
                 [ // Transmit, PTT in `tx` while transmitting
                     { key: "ptt", text: "PTT", state: tx && tx.onAir ? "tx" : "off", tip: qsTr("Senden"),
                       can: txOk },
-                    { key: "vox", text: "VOX", state: on(!!tx && tx.vox), tip: "VOX",
-                      can: txOk },
-                    { key: "peep", text: "Roger beep", state: on(peep === "quindar"), tip: "Roger beep",
-                      can: txOk && peep !== undefined && !tx.vox },
-                    { key: "cwid", text: "CW ID", state: on(peep === "cw_id"), tip: "CW ID",
-                      can: txOk && txs.cw_id_text !== undefined && !tx.vox && (peep === "cw_id" || String(txs.cw_id_text) !== "") }
+                    { key: "vox", text: "VOX", state: on(!dataMode && !!tx && tx.vox), tip: "VOX",
+                      can: txOk && !dataMode },
+                    { key: "peep", text: "Roger beep", state: on(!dataMode && peep === "quindar"), tip: "Roger beep",
+                      can: txOk && peep !== undefined && !tx.vox && !dataMode },
+                    { key: "cwid", text: "CW ID", state: on(!dataMode && peep === "cw_id"), tip: "CW ID",
+                      can: txOk && txs.cw_id_text !== undefined && !tx.vox && !dataMode && (peep === "cw_id" || String(txs.cw_id_text) !== "") }
                 ],
                 [ // Tune
                     { key: "qtoc", text: "QTOC", state: window.radio.qtocDecode ? "good" : "off", tip: "QTOC-Decode",
@@ -1871,6 +1871,9 @@ ApplicationWindow {
                 stretch: true; valueAlign: Text.AlignRight
                 from: -20; to: 30; stepSize: 1; unit: " dB"
                 value: window.radio.transmit.micGainDb
+                // No effect in the data modes (DESIGN.md 6.6).
+                available: !window.radio.dataAudio
+                opacity: available ? 1.0 : 0.55
                 onMoved: v => window.radio.transmit.micGainDb = Math.round(v)
             }
             // Mute as buttons side by side, half as wide as VFO A and
@@ -1892,6 +1895,7 @@ ApplicationWindow {
                 text: "AF Mute"
                 // Not a toggle button: the blue frame shows the actual state.
                 enabled: window.radio.connected && window.radio.rx.af_mute !== undefined && !dataMode
+                opacity: dataMode ? 0.55 : 1.0
                 ToolTip.visible: hovered && dataMode
                 ToolTip.delay: 300
                 ToolTip.text: qsTr("Datenmodi: AF Mute wirkungslos")
@@ -1907,6 +1911,8 @@ ApplicationWindow {
                 readonly property bool muted: !!tx && tx.micMuted
                 Layout.fillWidth: true
                 text: "Mic Mute"
+                enabled: !window.radio.dataAudio
+                opacity: enabled ? 1.0 : 0.55
                 // Not a toggle button: the blue frame shows the actual state.
                 checked: muted
                 highlighted: muted
@@ -1967,6 +1973,8 @@ ApplicationWindow {
             // the Audio area. Own grid, so that the group "Transmit" folds it.
             GridLayout {
             objectName: "voxRow"
+            enabled: !window.radio.dataAudio // no effect in the data modes (DESIGN.md 6.6)
+            opacity: enabled ? 1.0 : 0.55
             visible: sidebarGroups.transmit
             // 6 px below PWR, like the button rows.
             Layout.topMargin: -4
@@ -3195,6 +3203,7 @@ ApplicationWindow {
                     AudioPanel {
                         Layout.fillWidth: true
                         tx: window.radio.transmit
+                        dataMode: window.radio.dataAudio
                     }
                 }
 
@@ -3226,6 +3235,7 @@ ApplicationWindow {
                     VoiceKeyer {
                         Layout.fillWidth: true
                         tx: window.radio.transmit
+                        dataMode: window.radio.dataAudio
                     }
                 }
 

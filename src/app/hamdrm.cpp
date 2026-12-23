@@ -85,6 +85,12 @@ QVariantMap infoOf(const QString& path, bool partial, sstvimage::Error error, bo
             {QStringLiteral("file"), !datafile::extensionOf(path).isEmpty()}};
 }
 
+QVariantMap ownInfo(bool partial) {
+    QVariantMap info = infoOf({}, partial, sstvimage::Error::None);
+    info[QStringLiteral("own")] = true;
+    return info;
+}
+
 QStringList pictureFilters() {
     return {QStringLiteral("*.jp2"), QStringLiteral("*.jpg"), QStringLiteral("*.png"),
             QStringLiteral("*.gif"), QStringLiteral("*.bmp"), QStringLiteral("*.avif")};
@@ -200,6 +206,7 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     read("size", format_.size);
     read("quality", format_.quality);
     setRepeat(settings.value(QStringLiteral("hamdrm/repeat"), false).toBool());
+    monitor_ = settings.value(QStringLiteral("hamdrm/monitor"), false).toBool();
     setRepeatMinutes(settings.value(QStringLiteral("hamdrm/repeatMinutes"), repeatMinutes_).toInt());
     const QStringList paths = settings.value(QStringLiteral("hamdrm/sendFiles")).toStringList();
     const QStringList checked = settings.value(QStringLiteral("hamdrm/sendChecked")).toStringList();
@@ -261,7 +268,7 @@ void HamDrm::feed(const std::string& pcm) {
     {
         const std::lock_guard lock(mutex_);
         const bool own = transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000);
-        queue_.push_back({pcm, own});
+        queue_.push_back({pcm, own, own && watched_});
         queuedBytes_ += pcm.size();
         const auto limit = std::size_t(kMaxBacklogS * kFeedRateHz * 2);
         while (queuedBytes_ > limit && queue_.size() > 1) {
@@ -277,6 +284,13 @@ void HamDrm::setTransmitting(bool on) {
     if (!on && transmitting_) {
         txEndMs_ = nowMs();
     }
+    if (on) {
+        // Only HamDRM, only through the satellite. A request goes out because a picture
+        // of another station is on the display with gaps: it stays there.
+        const Station s = sender_.station ? sender_.station() : Station();
+        watched_ = monitor_ && playing_ && job_ != Job::Request && s.frequencyHz >= kQo100LowHz &&
+                   s.frequencyHz <= kQo100HighHz;
+    }
     transmitting_ = on;
 }
 
@@ -291,6 +305,7 @@ void HamDrm::start() {
         stopWanted_ = false;
     }
     droppedS_ = 0.0;
+    showsOwn_ = false;
     running_ = true;
     worker_ = std::thread(&HamDrm::work, this);
     state_[QStringLiteral("rejected")] = QString();
@@ -309,6 +324,7 @@ void HamDrm::stop() {
     }
     if (running_.exchange(false)) {
         state_[QStringLiteral("running")] = false;
+        state_[QStringLiteral("own")] = false;
         state_[QStringLiteral("signal")] = QStringLiteral("searching");
         Q_EMIT stateChanged();
     }
@@ -337,10 +353,16 @@ void HamDrm::work() {
             QMetaObject::invokeMethod(
                 this, [this, file, picture, extension] { takeFile(file, picture, extension); }, Qt::QueuedConnection);
         });
+        // For the own transmission a new one each time, so that every one starts empty.
+        std::unique_ptr<dsp::hamdrm::Receiver> monitor;
+        struct Shown {
+            int file = -1;
+            std::size_t bytes = 0;
+        };
+        Shown shownOther;
+        Shown shownOwn;
         std::vector<float> samples;
         bool wasOwn = false;
-        int file = -1;
-        std::size_t shownBytes = 0;
         std::size_t unreported = 0;
         Clock::time_point nextPicture{};
         while (true) {
@@ -358,18 +380,34 @@ void HamDrm::work() {
             if (chunk.own) {
                 if (!wasOwn) {
                     receiver.reset(); // the signal is cut here; segments stay
+                    monitor.reset();
                 }
                 wasOwn = true;
-                continue;
+                if (!chunk.watched) {
+                    continue;
+                }
+                if (!monitor) {
+                    monitor = std::make_unique<dsp::hamdrm::Receiver>(kFeedRateHz);
+                    monitor->onFile([this](const dsp::hamdrm::File& file) {
+                        const sstvimage::Picture picture = sstvimage::decode(file.data);
+                        QMetaObject::invokeMethod(
+                            this, [this, picture] { takeOwnFile(picture); }, Qt::QueuedConnection);
+                    });
+                    shownOwn = {};
+                }
+            } else {
+                wasOwn = false;
+                monitor.reset();
             }
-            wasOwn = false;
+            dsp::hamdrm::Receiver& ear = chunk.own ? *monitor : receiver;
+            Shown& shown = chunk.own ? shownOwn : shownOther;
             samples.resize(chunk.pcm.size() / 2);
             for (std::size_t i = 0; i < samples.size(); ++i) {
                 std::int16_t value = 0;
                 std::memcpy(&value, chunk.pcm.data() + 2 * i, 2);
                 samples[i] = float(value) / 32'768.0F;
             }
-            receiver.feed(samples.data(), samples.size());
+            ear.feed(samples.data(), samples.size());
 
             unreported += samples.size();
             if (unreported < kReportEvery) {
@@ -377,19 +415,20 @@ void HamDrm::work() {
             }
             unreported = 0;
             Report report;
-            report.status = receiver.status();
-            dsp::hamdrm::Progress progress = receiver.progress();
+            report.own = chunk.own;
+            report.status = ear.status();
+            dsp::hamdrm::Progress progress = ear.progress();
             report.segments = std::move(progress.segments);
             report.gap = receiver.gap();
-            if (report.status.transportId != file && report.status.transportId >= 0) {
-                file = report.status.transportId;
+            if (report.status.transportId != shown.file && report.status.transportId >= 0) {
+                shown.file = report.status.transportId;
                 report.newFile = !report.status.fileDone;
-                shownBytes = 0;
+                shown.bytes = 0;
             }
-            if (progress.start.size() > shownBytes && Clock::now() >= nextPicture) {
+            if (progress.start.size() > shown.bytes && Clock::now() >= nextPicture) {
                 const Clock::time_point begun = Clock::now();
                 report.start = sstvimage::decodeStart(progress.start).image;
-                shownBytes = progress.start.size();
+                shown.bytes = progress.start.size();
                 const Clock::time_point ready = Clock::now();
                 nextPicture = ready + std::max(kPictureEvery, 10 * (ready - begun));
             }
@@ -411,6 +450,25 @@ void HamDrm::work() {
 void HamDrm::take(const Report& report) {
     using State = dsp::hamdrm::Status::State;
     const dsp::hamdrm::Status& s = report.status;
+    if (!running_) {
+        showsOwn_ = false;
+    } else if (report.own && !showsOwn_) {
+        showsOwn_ = true;
+        before_ = {picture_, pictureInfo_};
+        setPicture({}, ownInfo(true));
+    } else if (!report.own && showsOwn_) {
+        leaveOwn(s.state == State::Receiving);
+    }
+    state_[QStringLiteral("own")] = report.own;
+    gap_ = report.gap;
+    state_[QStringLiteral("missing")] = int(gap_.missing.size());
+    if (showsOwn_ && !report.own) {
+        // Nothing new since: the result of the own transmission stays to be read.
+        state_[QStringLiteral("signal")] = QStringLiteral("searching");
+        state_[QStringLiteral("droppedS")] = droppedS_.load();
+        Q_EMIT stateChanged();
+        return;
+    }
     QString segments;
     segments.reserve(qsizetype(report.segments.size()));
     for (const std::uint8_t there : report.segments) {
@@ -434,17 +492,36 @@ void HamDrm::take(const Report& report) {
     state_[QStringLiteral("done")] = s.fileDone;
     state_[QStringLiteral("segments")] = segments;
     state_[QStringLiteral("droppedS")] = droppedS_.load();
-    gap_ = report.gap;
-    state_[QStringLiteral("missing")] = int(gap_.missing.size());
+    const QVariantMap arriving = report.own ? ownInfo(true) : infoOf({}, true, sstvimage::Error::None);
     if (report.newFile) {
         state_[QStringLiteral("rejected")] = QString();
-        setPicture({}, infoOf({}, true, sstvimage::Error::None));
+        setPicture({}, arriving);
     }
     // Whoever looks at an older picture keeps it until the next file begins.
     if (!report.start.isNull() && pictureInfo_.value(QStringLiteral("partial")).toBool()) {
-        setPicture(report.start, infoOf({}, true, sstvimage::Error::None));
+        setPicture(report.start, arriving);
     }
     Q_EMIT stateChanged();
+}
+
+// The own transmission is over. Its result stays on the display until another station is
+// heard, unless a picture with gaps was there before: that one comes back at once.
+void HamDrm::leaveOwn(bool receiving) {
+    if (!receiving && gap_.missing.empty()) {
+        return;
+    }
+    showsOwn_ = false;
+    if (pictureInfo_.value(QStringLiteral("own")).toBool()) { // otherwise one from the list was chosen
+        setPicture(before_.picture, before_.info);
+    }
+    before_ = {};
+}
+
+// Complete, only to look at. A file or a message has no picture.
+void HamDrm::takeOwnFile(const sstvimage::Picture& picture) {
+    if (showsOwn_ && pictureInfo_.value(QStringLiteral("own")).toBool()) {
+        setPicture(picture.image, ownInfo(false));
+    }
 }
 
 // `extension`: what it is stored as, empty for what is not kept.
@@ -619,6 +696,14 @@ void HamDrm::setRepeat(bool on) {
         repeat_ = on;
         QSettings().setValue(QStringLiteral("hamdrm/repeat"), on);
         Q_EMIT sendSettingsChanged();
+    }
+}
+
+void HamDrm::setMonitor(bool on) {
+    if (on != monitor_) {
+        monitor_ = on;
+        QSettings().setValue(QStringLiteral("hamdrm/monitor"), on);
+        Q_EMIT monitorChanged();
     }
 }
 
@@ -1125,7 +1210,8 @@ void HamDrm::showProgress() {
     }
     // Not into the own voice and not into a picture that is arriving.
     const QString why = problem();
-    const bool arriving = running_ && state_.value(QStringLiteral("signal")).toString() == QLatin1String("receiving");
+    const bool arriving = running_ && !state_.value(QStringLiteral("own")).toBool() &&
+                          state_.value(QStringLiteral("signal")).toString() == QLatin1String("receiving");
     if (why == QLatin1String("busy") || (newRound && arriving)) {
         Q_EMIT sendingChanged();
         return;

@@ -369,6 +369,17 @@ ColumnLayout {
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern oder Dateien.")
             }
+            CtlCheck {
+                objectName: "hamdrmMonitor"
+                label: qsTr("Eigene Sendung mitlesen")
+                labelWidth: labelImplicitWidth
+                value: root.hamdrm.monitor
+                onToggled: on => root.hamdrm.monitor = on
+                HoverHandler { id: monitorHover }
+                ToolTip.visible: monitorHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
+            }
             Label {
                 objectName: "hamdrmNote"
                 Layout.fillWidth: true
@@ -433,6 +444,8 @@ ColumnLayout {
                 color: root.st.running && root.st.signal === "receiving" ? Theme.good : Theme.dim
                 font.pixelSize: 12
                 text: !root.st.running ? qsTr("Empfang aus")
+                    : root.st.own ? (root.st.signal === "receiving" ? qsTr("liest die eigene Sendung mit")
+                                                                    : qsTr("wartet auf die eigene Sendung"))
                     : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
             }
             Label {

@@ -37,7 +37,8 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             color: root.info.error ? Theme.warn : Theme.dim
             font.pixelSize: 12
-            text: root.info.file ? qsTr("Eine Datei, kein Bild. Folder öffnet ihren Ordner.")
+            text: root.info.own && root.st.file ? qsTr("Eigene Datei oder Nachricht, kein Bild.")
+                : root.info.file ? qsTr("Eine Datei, kein Bild. Folder öffnet ihren Ordner.")
                 : root.info.loading ? qsTr("Bild wird geöffnet …")
                 : root.info.error === "unsupported" ? qsTr("Dieses Bildformat zeigt StyXmtr nicht an. Die Datei liegt im Ordner.")
                 : root.info.error === "tooLarge" ? qsTr("Das Bild ist zu groß zum Anzeigen. Die Datei liegt im Ordner.")
@@ -66,7 +67,7 @@ ColumnLayout {
                 return ""
             const count = root.st.total > 0 ? qsTr("%1 von %2 Segmenten").arg(root.st.received).arg(root.st.total)
                                             : qsTr("%1 Segmente").arg(root.st.received)
-            return [root.st.callsign, root.st.name, count].filter(part => !!part).join("  ·  ")
+            return [root.info.own ? qsTr("Eigene Sendung") : root.st.callsign, root.st.name, count].filter(part => !!part).join("  ·  ")
         }
     }
 }

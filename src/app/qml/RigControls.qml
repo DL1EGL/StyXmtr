@@ -206,6 +206,7 @@ RowLayout {
                             // Like the button in the sidebar: disabled in the data modes.
                             value: !root.radio.dataAudio && !!root.rxValue("af_mute", false)
                             available: root.usable && root.hasRx("af_mute") && !root.radio.dataAudio
+                            opacity: root.radio.dataAudio ? 0.55 : 1.0
                             onToggled: on => root.radio.setRx("af_mute", on)
                         }
                     }
@@ -306,9 +307,17 @@ RowLayout {
                     objectName: "txColumns"
                     visible: root.shown === "tx"
                     spacing: 16
+                    // In the data modes nothing here has an effect except CW WPM, as under
+                    // Audio (DESIGN.md 6.6).
+                    HoverHandler { id: columnsHover }
+                    ToolTip.visible: root.radio.dataAudio && columnsHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Datenmodi: ohne Wirkung, der Ton geht unbearbeitet hinaus")
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right
                         Layout.alignment: Qt.AlignTop
+                        enabled: !root.radio.dataAudio
+                        opacity: root.radio.dataAudio ? 0.55 : 1.0
                         CtlCheck {
                             uniform: true
                             label: qsTr("Kompressor")
@@ -333,6 +342,8 @@ RowLayout {
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right
                         Layout.alignment: Qt.AlignTop
+                        enabled: !root.radio.dataAudio
+                        opacity: root.radio.dataAudio ? 0.55 : 1.0
                         CtlSlider {
                             uniform: true
                             label: qsTr("Clipping")
@@ -354,6 +365,8 @@ RowLayout {
                     ColumnLayout {
                         spacing: 6 // like the buttons on the right
                         Layout.alignment: Qt.AlignTop
+                        enabled: !root.radio.dataAudio
+                        opacity: root.radio.dataAudio ? 0.55 : 1.0
                         CtlChoice {
                             uniform: true
                             objectName: "tbwChoice"

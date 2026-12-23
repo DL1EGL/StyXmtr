@@ -401,6 +401,8 @@ private Q_SLOTS:
     void hamdrmKeepsOnlyPicturesOfOthers();
     void hamdrmNamesFilesItself();
     void hamdrmMessageListFollows();
+    void hamdrmMonitorsItself();
+    void dataModesGreyOutTransmit();
     void hamdrmSendsLargePictures();
     void hamdrmSendsFiles();
     void hamdrmExchangesMessages();

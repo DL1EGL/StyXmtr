@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Wirkungslose Elemente in den Datenarten ausgegraut
+
+- **Was**: In USB-D, LSB-D, CW-D und CW-R-D sind alle Elemente gesperrt und mit Deckkraft 0,55 gezeichnet, die dort nichts bewirken: Mikrofon, EQ, VOX, RX Mute, Roger beep und CW ID im Bereich Audio, Kompressor bis Hochpass im Bereich Transmit, der Voice-Keyer und die passenden Tasten der Spalten (6.6). Der Wert 0,55 ist der vorhandene der EQ-Regler.
+- **Warum**: Wunsch des Nutzers. Der Funker soll sehen, dass eine Einstellung hier keine Wirkung hat. Der geänderte Rahmen allein fällt dafür zu wenig auf.
+
+## 23.12.2026: HamDRM liest die eigene Sendung mit
+
+- **Was**: Haken „Eigene Sendung mitlesen“ unter `Folder` in Spalte 3 (CtlCheck, ab Werk aus). Spalte 4 zeigt dann beim Senden über QO-100 das eigene Signal vom Satelliten, gekennzeichnet mit „Eigene Sendung“ (4.8). Der Haken steht in Spalte 3, weil dort Platz ist und der Bereich so nicht höher wird.
+- **Warum**: Wunsch des Nutzers. QO-100 ist Duplex, am eigenen S/N lässt sich die Leistung einstellen.
+
 ## 23.12.2026: Rahmen in HamDRM gleich hoch
 
 - **Was**: „Zum Senden“ und „Empfangen“ sind 118 statt 152 hoch, genau wie der Rahmen von „Aktuelles Bild“ (4.8). Segmentstreifen und Textzeile stehen darunter.

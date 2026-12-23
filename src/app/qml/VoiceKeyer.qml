@@ -11,6 +11,10 @@ GridLayout {
     required property var tx
     readonly property var k: tx ? tx.keyer : ({})
     readonly property bool usable: tx && tx.available
+    // Does not transmit in the data modes; what is running can still be stopped.
+    property bool dataMode: false
+    enabled: !dataMode || !!k.playing || !!k.recording
+    opacity: enabled ? 1.0 : 0.55
     // Same as between the memory columns (Repeat and Pause closer to
     // M7/M8).
     columnSpacing: 12
@@ -120,6 +124,7 @@ GridLayout {
         wrapMode: Text.WordWrap
         color: Theme.dim
         font.pixelSize: 12
-        text: root.k.note || qsTr("Klick sendet sofort, ● nimmt auf (höchstens 30 s). Ein zweiter Klick bricht ab.")
+        text: root.dataMode ? qsTr("In USB-D, LSB-D, CW-D und CW-R-D sendet der Voice-Keyer nicht.")
+            : root.k.note || qsTr("Klick sendet sofort, ● nimmt auf (höchstens 30 s). Ein zweiter Klick bricht ab.")
     }
 }
