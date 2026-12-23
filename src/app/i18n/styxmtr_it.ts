@@ -536,11 +536,6 @@
 <context>
     <name>HamDrmPanel</name>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="401" />
-        <source>Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
-        <translation>Cerca immagini SSTV digitali nell’audio ricevuto. Imposti USB, disattivi NR e Auto notch. La ricezione si ferma durante la trasmissione.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="429" />
         <source>Empfang aus</source>
         <translation>Ricezione spenta</translation>
@@ -554,11 +549,6 @@
         <location filename="../qml/HamDrmPanel.qml" line="430" />
         <source>sucht</source>
         <translation>in ricerca</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="133" />
-        <source>Bilder zum Senden</source>
-        <translation>Immagini da trasmettere</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="34" />
@@ -592,8 +582,8 @@
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="40" />
-        <source>Kein Bild angehakt.</source>
-        <translation>Nessuna immagine spuntata.</translation>
+        <source>Nichts angehakt.</source>
+        <translation>Niente selezionato.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="41" />
@@ -636,9 +626,54 @@
         <translation>Quanto viene compressa l’immagine. High è più bello e dura di più.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="183" />
-        <source>Noch keine Bilder. Add nimmt welche auf.</source>
-        <translation>Ancora nessuna immagine. Add le aggiunge.</translation>
+        <location filename="../qml/HamDrmPanel.qml" line="264" />
+        <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihren Empfang.</source>
+        <translation>Trasmette solo i segmenti richiesti. Tutti quelli a cui ne manca qualcuno completano così la ricezione.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="291" />
+        <source>Sendung %1 von %2, noch %3 min</source>
+        <translation>trasmissione %1 di %2, ancora %3 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="308" />
+        <source>„%1“ lässt sich nicht senden.</source>
+        <translation>«%1» non si può trasmettere.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="317" />
+        <source>Empfangen</source>
+        <translation>Ricevuto</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="364" />
+        <source>Öffnet den Ordner mit den empfangenen Bildern oder Dateien.</source>
+        <translation>Apre la cartella con le immagini o i file ricevuti.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="374" />
+        <source>Nicht gespeichert: %1</source>
+        <translation>Non salvato: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="375" />
+        <source>„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.</source>
+        <translation>«%1» non è un’immagine né un file ammesso ed è stato scartato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="449" />
+        <source>Bilder und Dateien zum Senden wählen</source>
+        <translation>Scegliere immagini e file da trasmettere</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="451" />
+        <source>Bilder und Dateien (%1)</source>
+        <translation>Immagini e file (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="453" />
+        <source>Dateien (%1)</source>
+        <translation>File (%1)</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="191" />
@@ -651,29 +686,34 @@
         <translation>Intervallo tra due trasmissioni</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="226" />
-        <source>Nimmt das markierte Bild aus der Liste. Die Datei bleibt.</source>
-        <translation>Toglie dall’elenco l’immagine selezionata. Il file resta.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="242" />
-        <source>Sendet die angehakten Bilder nacheinander. Stop bricht sofort ab.</source>
-        <translation>Trasmette le immagini spuntate una dopo l’altra. Stop interrompe subito.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="113" />
         <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.</source>
         <translation>Protezione dagli errori su tutta l’immagine: RS1 recupera fino al 12 % di segmenti persi, RS2 il 25 %, RS3 il 37 %, RS4 il 50 %. In cambio la trasmissione dura di più. Senza RS l’immagine cresce durante la ricezione. Le immagini piccole partono sempre senza RS, altrimenti spesso EasyPal non le mostra.</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="133" />
+        <source>Zum Senden</source>
+        <translation>Da trasmettere</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="183" />
+        <source>Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.</source>
+        <translation>La lista è ancora vuota. Add aggiunge immagini e file.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="226" />
+        <source>Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.</source>
+        <translation>Toglie dalla lista la voce selezionata. Il file resta.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="242" />
+        <source>Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.</source>
+        <translation>Trasmette le voci selezionate una dopo l’altra. Stop interrompe subito.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="252" />
         <source>Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.</source>
         <translation>Passa al modo dati in cui HamDRM trasmette.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="264" />
-        <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihr Bild.</source>
-        <translation>Trasmette solo i segmenti richiesti. Chiunque ne sia privo completa così la propria immagine.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="274" />
@@ -697,11 +737,6 @@
         <translation>rinvio di segmenti, ancora %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="291" />
-        <source>Bild %1 von %2, noch %3 min</source>
-        <translation>Immagine %1 di %2, ancora %3 min</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="293" />
         <source>nächste Sendung in %1 min</source>
         <translation>prossima trasmissione tra %1 min</translation>
@@ -717,39 +752,14 @@
         <translation>Interviene l’ALC o il limitatore, e il segnale peggiora.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="308" />
-        <source>„%1“ lässt sich nicht lesen.</source>
-        <translation>«%1» non si può leggere.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="311" />
         <source>Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.</source>
         <translation>Fuori dal segmento digitale da 10489,580 a 10489,650 MHz.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="317" />
-        <source>Empfangene Bilder</source>
-        <translation>Immagini ricevute</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="353" />
         <source>Noch nichts empfangen.</source>
         <translation>Ancora niente ricevuto.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="364" />
-        <source>Öffnet den Ordner mit den empfangenen Bildern.</source>
-        <translation>Apre la cartella con le immagini ricevute.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="374" />
-        <source>Bild nicht gespeichert: %1</source>
-        <translation>Immagine non salvata: %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="375" />
-        <source>„%1“ ist kein Bild und wurde verworfen.</source>
-        <translation>«%1» non è un’immagine ed è stato scartato.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="376" />
@@ -762,6 +772,11 @@
         <translation>Immagine attuale</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="401" />
+        <source>Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
+        <translation>Cerca immagini SSTV digitali e file nell’audio ricevuto. Imposti USB, disattivi NR e Auto notch. La ricezione si ferma durante la trasmissione.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="410" />
         <source>Zeigt das Bild groß in einem eigenen Fenster.</source>
         <translation>Mostra l’immagine in grande in una finestra propria.</translation>
@@ -772,12 +787,7 @@
         <translation>Chiede alla stazione trasmittente i segmenti mancanti. Va brevemente in trasmissione.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="449" />
-        <source>Bilder zum Senden wählen</source>
-        <translation>Scegliere le immagini da trasmettere</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="451" />
+        <location filename="../qml/HamDrmPanel.qml" line="452" />
         <source>Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</source>
         <translation>Immagini (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</translation>
     </message>
@@ -786,41 +796,51 @@
     <name>HamDrmPicture</name>
     <message>
         <location filename="../qml/HamDrmPicture.qml" line="40" />
+        <source>Eine Datei, kein Bild. Folder öffnet ihren Ordner.</source>
+        <translation>Un file, non un’immagine. Folder apre la sua cartella.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPicture.qml" line="41" />
         <source>Bild wird geöffnet …</source>
         <translation>Apertura dell’immagine …</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="41" />
+        <location filename="../qml/HamDrmPicture.qml" line="42" />
         <source>Dieses Bildformat zeigt StyXmtr nicht an. Die Datei liegt im Ordner.</source>
         <translation>StyXmtr non mostra questo formato. Il file è nella cartella.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="42" />
+        <location filename="../qml/HamDrmPicture.qml" line="43" />
         <source>Das Bild ist zu groß zum Anzeigen. Die Datei liegt im Ordner.</source>
         <translation>L’immagine è troppo grande per essere mostrata. Il file è nella cartella.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="43" />
+        <location filename="../qml/HamDrmPicture.qml" line="44" />
         <source>Das Bild ist beschädigt.</source>
         <translation>L’immagine è danneggiata.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="44" />
+        <location filename="../qml/HamDrmPicture.qml" line="45" />
+        <source>Eine Datei kommt an.</source>
+        <translation>Sta arrivando un file.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPicture.qml" line="46" />
         <source>Das Bild erscheint, sobald genug Segmente da sind.</source>
         <translation>L’immagine appare quando ci sono abbastanza segmenti.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="45" />
-        <source>Noch kein Bild empfangen.</source>
-        <translation>Ancora nessuna immagine ricevuta.</translation>
+        <location filename="../qml/HamDrmPicture.qml" line="47" />
+        <source>Noch nichts empfangen.</source>
+        <translation>Ancora niente ricevuto.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="65" />
+        <location filename="../qml/HamDrmPicture.qml" line="67" />
         <source>%1 von %2 Segmenten</source>
         <translation>%1 di %2 segmenti</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="66" />
+        <location filename="../qml/HamDrmPicture.qml" line="68" />
         <source>%1 Segmente</source>
         <translation>%1 segmenti</translation>
     </message>

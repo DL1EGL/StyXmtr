@@ -546,6 +546,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp
         src/app/sstv_image.h src/app/sstv_image.cpp
+        src/app/data_file.h src/app/data_file.cpp
         src/app/hamdrm.h src/app/hamdrm.cpp src/app/picture_view.h
         src/app/transcriber.h src/app/transcriber.cpp
         src/app/model_download.h src/app/model_download.cpp

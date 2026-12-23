@@ -536,11 +536,6 @@
 <context>
     <name>HamDrmPanel</name>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="401" />
-        <source>Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
-        <translation>Looks for digital SSTV pictures in the receive audio. Set USB, switch NR and auto notch off. Reception pauses while you transmit.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="429" />
         <source>Empfang aus</source>
         <translation>Reception off</translation>
@@ -554,11 +549,6 @@
         <location filename="../qml/HamDrmPanel.qml" line="430" />
         <source>sucht</source>
         <translation>searching</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="133" />
-        <source>Bilder zum Senden</source>
-        <translation>Pictures to send</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="34" />
@@ -592,8 +582,8 @@
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="40" />
-        <source>Kein Bild angehakt.</source>
-        <translation>No picture ticked.</translation>
+        <source>Nichts angehakt.</source>
+        <translation>Nothing ticked.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="41" />
@@ -636,9 +626,54 @@
         <translation>How strongly the picture is compressed. High looks better and takes longer.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="183" />
-        <source>Noch keine Bilder. Add nimmt welche auf.</source>
-        <translation>No pictures yet. Add puts some in.</translation>
+        <location filename="../qml/HamDrmPanel.qml" line="264" />
+        <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihren Empfang.</source>
+        <translation>Sends only the requested segments. Everyone who is missing some of them completes their reception with it.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="291" />
+        <source>Sendung %1 von %2, noch %3 min</source>
+        <translation>transmission %1 of %2, %3 min left</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="308" />
+        <source>„%1“ lässt sich nicht senden.</source>
+        <translation>“%1” cannot be sent.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="317" />
+        <source>Empfangen</source>
+        <translation>Received</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="364" />
+        <source>Öffnet den Ordner mit den empfangenen Bildern oder Dateien.</source>
+        <translation>Opens the folder with the received pictures or files.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="374" />
+        <source>Nicht gespeichert: %1</source>
+        <translation>Not saved: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="375" />
+        <source>„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.</source>
+        <translation>“%1” is neither a picture nor a permitted file and was discarded.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="449" />
+        <source>Bilder und Dateien zum Senden wählen</source>
+        <translation>Choose pictures and files to send</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="451" />
+        <source>Bilder und Dateien (%1)</source>
+        <translation>Pictures and files (%1)</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="453" />
+        <source>Dateien (%1)</source>
+        <translation>Files (%1)</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="191" />
@@ -651,29 +686,34 @@
         <translation>Interval between two transmissions</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="226" />
-        <source>Nimmt das markierte Bild aus der Liste. Die Datei bleibt.</source>
-        <translation>Takes the marked picture off the list. The file stays.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="242" />
-        <source>Sendet die angehakten Bilder nacheinander. Stop bricht sofort ab.</source>
-        <translation>Sends the ticked pictures one after the other. Stop ends it at once.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="113" />
         <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.</source>
         <translation>Error protection across the whole picture: RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return. Without RS the picture grows while it is being received. Small pictures always go out without RS, otherwise EasyPal often does not show them.</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="133" />
+        <source>Zum Senden</source>
+        <translation>To send</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="183" />
+        <source>Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.</source>
+        <translation>Nothing in the list yet. Add takes pictures and files.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="226" />
+        <source>Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.</source>
+        <translation>Takes the marked entry off the list. The file itself stays.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="242" />
+        <source>Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.</source>
+        <translation>Sends the ticked entries one after the other. Stop breaks off at once.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="252" />
         <source>Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.</source>
         <translation>Switches to the data mode HamDRM sends in.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="264" />
-        <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihr Bild.</source>
-        <translation>Sends only the requested segments. Everyone who is missing some of them completes the picture with it.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="274" />
@@ -697,11 +737,6 @@
         <translation>sending segments again, %1 min left</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="291" />
-        <source>Bild %1 von %2, noch %3 min</source>
-        <translation>Picture %1 of %2, %3 min left</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="293" />
         <source>nächste Sendung in %1 min</source>
         <translation>next transmission in %1 min</translation>
@@ -717,39 +752,14 @@
         <translation>ALC or limiter is acting, which degrades the signal.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="308" />
-        <source>„%1“ lässt sich nicht lesen.</source>
-        <translation>“%1” cannot be read.</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="311" />
         <source>Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.</source>
         <translation>Outside the digital range 10489.580 to 10489.650 MHz.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="317" />
-        <source>Empfangene Bilder</source>
-        <translation>Received pictures</translation>
-    </message>
-    <message>
         <location filename="../qml/HamDrmPanel.qml" line="353" />
         <source>Noch nichts empfangen.</source>
         <translation>Nothing received yet.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="364" />
-        <source>Öffnet den Ordner mit den empfangenen Bildern.</source>
-        <translation>Opens the folder with the received pictures.</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="374" />
-        <source>Bild nicht gespeichert: %1</source>
-        <translation>Picture not saved: %1</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="375" />
-        <source>„%1“ ist kein Bild und wurde verworfen.</source>
-        <translation>“%1” is not a picture and was discarded.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="376" />
@@ -762,6 +772,11 @@
         <translation>Current picture</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="401" />
+        <source>Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
+        <translation>Looks for digital SSTV pictures and files in the receive audio. Set USB, switch NR and auto notch off. Reception pauses while you transmit.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="410" />
         <source>Zeigt das Bild groß in einem eigenen Fenster.</source>
         <translation>Shows the picture large in a window of its own.</translation>
@@ -772,12 +787,7 @@
         <translation>Asks the sending station for the missing segments. Transmits briefly.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="449" />
-        <source>Bilder zum Senden wählen</source>
-        <translation>Choose pictures to send</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="451" />
+        <location filename="../qml/HamDrmPanel.qml" line="452" />
         <source>Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</source>
         <translation>Pictures (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</translation>
     </message>
@@ -786,41 +796,51 @@
     <name>HamDrmPicture</name>
     <message>
         <location filename="../qml/HamDrmPicture.qml" line="40" />
+        <source>Eine Datei, kein Bild. Folder öffnet ihren Ordner.</source>
+        <translation>A file, not a picture. Folder opens its folder.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPicture.qml" line="41" />
         <source>Bild wird geöffnet …</source>
         <translation>Opening the picture …</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="41" />
+        <location filename="../qml/HamDrmPicture.qml" line="42" />
         <source>Dieses Bildformat zeigt StyXmtr nicht an. Die Datei liegt im Ordner.</source>
         <translation>StyXmtr does not show this picture format. The file is in the folder.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="42" />
+        <location filename="../qml/HamDrmPicture.qml" line="43" />
         <source>Das Bild ist zu groß zum Anzeigen. Die Datei liegt im Ordner.</source>
         <translation>The picture is too large to show. The file is in the folder.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="43" />
+        <location filename="../qml/HamDrmPicture.qml" line="44" />
         <source>Das Bild ist beschädigt.</source>
         <translation>The picture is damaged.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="44" />
+        <location filename="../qml/HamDrmPicture.qml" line="45" />
+        <source>Eine Datei kommt an.</source>
+        <translation>A file is arriving.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPicture.qml" line="46" />
         <source>Das Bild erscheint, sobald genug Segmente da sind.</source>
         <translation>The picture appears once enough segments are there.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="45" />
-        <source>Noch kein Bild empfangen.</source>
-        <translation>No picture received yet.</translation>
+        <location filename="../qml/HamDrmPicture.qml" line="47" />
+        <source>Noch nichts empfangen.</source>
+        <translation>Nothing received yet.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="65" />
+        <location filename="../qml/HamDrmPicture.qml" line="67" />
         <source>%1 von %2 Segmenten</source>
         <translation>%1 of %2 segments</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPicture.qml" line="66" />
+        <location filename="../qml/HamDrmPicture.qml" line="68" />
         <source>%1 Segmente</source>
         <translation>%1 segments</translation>
     </message>

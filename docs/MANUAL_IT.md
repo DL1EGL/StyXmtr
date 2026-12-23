@@ -39,7 +39,7 @@ lui.
 * **Transcription** (sperimentale): StyXmtr scrive ciò che si dice su QO-100
   e, se lo desidera, lo traduce in tedesco o in inglese. Tutto viene calcolato
   sul suo computer.
-* **HamDRM**: trasmettere e ricevere immagini digitali, come EasyPal e QSSTV.
+* **HamDRM**: trasmettere e ricevere immagini digitali e piccoli file, come EasyPal e QSSTV.
   Le parti mancanti si possono richiedere di nuovo.
 * **Beacon multimediale** di AMSAT-DL: spot DX, bollettini e file.
 * **Uscita per WSJT-X e FreeDV** nel protocollo di `rigctld` di Hamlib, con
@@ -473,7 +473,7 @@ se c'è, e **Exit** a schermo intero.
 | Beacon MM | MM beacon | beacon multimediale | 8.3 |
 | Dettaglio | Detail | spettro e cascata attorno al VFO e dell'audio | 5.4 |
 | FreeDV | FreeDV | RADE V1 e V2 | 7.6 |
-| HamDRM | HamDRM | trasmettere e ricevere immagini digitali | 7.8 |
+| HamDRM | HamDRM | trasmettere e ricevere immagini digitali e piccoli file | 7.8 |
 | Memory | Memory | tasti memoria | 6.4 |
 | Recording | Recording | registrare la ricezione, trasmettere registrazioni, registrare e riprodurre I/Q | 7.7 |
 | Ricezione | Receive | AGC, guadagno RF, filtro, NR, notch, deviazione FM | 5.5 |
@@ -1458,13 +1458,13 @@ il rig gira su un altro computer in rete, come il Pi vicino alla parabola, la ri
 non c'è. StyXmtr riproduce anche altri file WAV con I e Q se la frequenza
 centrale è nel nome, per esempio `10489.550MHz` o `10489550kHz`.
 
-### 7.8 Sezione HamDRM: trasmettere e ricevere immagini
+### 7.8 Sezione HamDRM: trasmettere e ricevere immagini e file
 
 HamDRM è SSTV digitale, come la usano EasyPal e QSSTV. L'immagine arriva o
 esattamente come è stata trasmessa, o con dei buchi che può richiedere di nuovo.
 Non c'è rumore nell'immagine come nella SSTV analogica. La sezione ha quattro
-colonne: Trasmettere con, Immagini da trasmettere, Immagini ricevute e Immagine
-attuale.
+colonne: Trasmettere con, Da trasmettere, Ricevuto e Immagine attuale. Anche
+piccoli file possono viaggiare così.
 
 **Nota:** finora HamDRM è provato al computer, nello scambio con EasyPal e
 QSSTV. Le prove via radio devono ancora arrivare.
@@ -1479,7 +1479,8 @@ nitida. **Large** la mostra grande in una finestra propria.
 
 Le immagini finite stanno nella cartella `HamDRM`, accanto alle registrazioni
 (sezione 7.7); **Folder** la apre. StyXmtr compone il nome del file con ora,
-frequenza e nominativo. Ciò che non è un'immagine viene scartato. Mentre
+frequenza e nominativo. Ciò che non è né un'immagine né un
+file ammesso viene scartato. Mentre
 trasmette, la ricezione si ferma. Dopo ogni avvio del programma Receive è
 spento.
 
@@ -1516,6 +1517,16 @@ qualcosa, aiuta **Resend**.
 Tenga d'occhio il livello. Il segnale ha picchi alti e non sopporta la
 saturazione. Se la sezione segnala che interviene l'ALC o il limitatore, abbassi
 la potenza. Su QO-100 vale la solita regola: non più forte del faro.
+
+**File.** Oltre alle immagini, **Add …** accetta `.txt`, `.adi`, `.csv`, `.gpx` e
+`.pdf`. Partono invariati; Size e Quality valgono solo per le immagini. Tenga
+d'occhio la durata: già 20 kB richiedono con A e 4-QAM circa un minuto e mezzo.
+
+I file ricevuti compaiono nell'elenco con la loro estensione e stanno nella
+cartella `HamDRM/Files`. StyXmtr li salva soltanto e non li apre mai. Un file viene
+da una stazione altrui, quindi lo guardi bene prima di aprirlo. EasyPal e QSSTV
+accettano tutti e cinque i tipi. EasyPal mostra da sé i testi e può aprire
+subito gli altri file con il programma associato.
 
 **Segmenti mancanti.** Se la sua immagine ha dei buchi, **Request missing** li
 chiede alla stazione che trasmette. Per farlo StyXmtr va brevemente in onda. Viceversa, **Resend** compare quando

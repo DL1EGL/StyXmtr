@@ -8,7 +8,10 @@
 #include <QTemporaryDir>
 #include <cstring>
 #include <mutex>
+#include <utility>
+#include <vector>
 
+#include "app/data_file.h"
 #include "tst_app.h"
 
 namespace {
@@ -518,14 +521,104 @@ void TstApp::hamdrmKeepsOnlyPicturesOfOthers() {
 // Nothing from the air gets into a path.
 void TstApp::hamdrmNamesFilesItself() {
     const QDateTime utc(QDate(2026, 12, 23), QTime(14, 5, 9), QTimeZone::UTC);
-    using Format = app::sstvimage::Format;
-    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("dl1egl/p"), Format::Jpeg),
+    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("dl1egl/p"), QStringLiteral("jpg")),
              QStringLiteral("20261223_140509UTC_14233kHz_DL1EGL-P.jpg"));
-    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("..\\..\\x:y"), Format::Png),
+    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("..\\..\\x:y"), QStringLiteral("png")),
              QStringLiteral("20261223_140509UTC_14233kHz_X-Y.png"));
-    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QString(), Format::Jpeg2000),
+    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QString(), QStringLiteral("jp2")),
              QStringLiteral("20261223_140509UTC_14233kHz.jp2"));
-    QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("DL1EGL"), Format::Unknown), QString());
+    // Files: the fixed list, and content that fits.
+    using namespace app::datafile;
+    const auto bytes = [](const char* text) { return std::vector<std::uint8_t>(text, text + std::strlen(text)); };
+    QCOMPARE(extensionOf(QStringLiteral("..\\Log.2026.ADI")), QStringLiteral("adi"));
+    for (const char* name : {"a.exe", "a.txt.exe", "a.html", "a.lz", "txt", ".", ""}) {
+        QCOMPARE(extensionOf(QLatin1String(name)), QString());
+    }
+    QVERIFY(fits(QStringLiteral("pdf"), bytes("%PDF-1.4 ...")));
+    QVERIFY(!fits(QStringLiteral("pdf"), bytes("MZ no PDF")));
+    QVERIFY(fits(QStringLiteral("txt"), bytes("73")));
+    QVERIFY(!fits(QStringLiteral("txt"), {'M', 'Z', 0, 1}));
+    QVERIFY(!fits(QStringLiteral("txt"), {}));
+    QVERIFY(!fits(QStringLiteral("exe"), bytes("73")));
+    QVERIFY(!fits(QStringLiteral("txt"), std::vector<std::uint8_t>(kMaxBytes + 1, 'a')));
+}
+
+// One file of every kind from the disk over the audio to the disk of the other
+// station, byte for byte. What is not on the list or does not fit stays here.
+void TstApp::hamdrmSendsFiles() {
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir from;
+    const QTemporaryDir to;
+    const auto write = [&](const char* name, const QByteArray& content) {
+        const QString path = from.filePath(QLatin1String(name));
+        QFile file(path);
+        return file.open(QIODevice::WriteOnly) && file.write(content) == content.size() ? path : QString();
+    };
+    const std::vector<std::pair<QString, QByteArray>> good{
+        {write("gruß.txt", "Grüße aus JO31\r\n"), "Grüße aus JO31\r\n"},
+        {write("log.adi", "<CALL:6>DL1EGL<EOR>\n"), "<CALL:6>DL1EGL<EOR>\n"},
+        {write("liste.CSV", "call;loc\nDL1EGL;JO31\n"), "call;loc\nDL1EGL;JO31\n"},
+        {write("weg.gpx", "<gpx version=\"1.1\"/>"), "<gpx version=\"1.1\"/>"},
+        {write("blatt.pdf", QByteArray("%PDF-1.4\n\0\x01\xFF", 12)), QByteArray("%PDF-1.4\n\0\x01\xFF", 12)}};
+    app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                                 900};
+    std::vector<std::vector<std::int16_t>> played;
+    app::HamDrm sender;
+    sender.setSender({[&] { return station; },
+                      [&](std::vector<std::int16_t> pcm) {
+                          played.push_back(std::move(pcm));
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    const auto info = [&](const char* key) { return sender.sendInfo().value(QLatin1String(key)); };
+    for (const QString& bad : {write("prog.exe", "MZ"), write("falsch.pdf", "MZ")}) {
+        sender.addSendFiles({QUrl::fromLocalFile(bad)});
+        QTRY_COMPARE(info("failed").toString(), QFileInfo(bad).fileName());
+        QCOMPARE(info("problem").toString(), QStringLiteral("none"));
+        sender.removeSendFile(0);
+    }
+    for (const auto& [path, content] : good) {
+        sender.addSendFiles({QUrl::fromLocalFile(path)});
+    }
+    QTRY_VERIFY(!info("preparing").toBool());
+    QCOMPARE(info("count").toInt(), 5);
+    QCOMPARE(info("failed").toString(), QString());
+    sender.send();
+    for (std::size_t i = 1; i <= good.size(); ++i) {
+        QTRY_COMPARE_WITH_TIMEOUT(played.size(), i, 10'000);
+        sender.played(true);
+    }
+
+    app::HamDrm receiver;
+    receiver.setFolderSource([&] { return to.path(); });
+    receiver.start();
+    for (std::size_t n = 0; n < good.size(); ++n) {
+        std::string pcm;
+        for (const std::int16_t v : played[n]) {
+            for (int k = 0; k < 3; ++k) { // 16 to 48 kHz
+                pcm.append(reinterpret_cast<const char*>(&v), 2);
+            }
+        }
+        play(receiver, pcm + std::string(192'000, '\0'));
+        QTRY_COMPARE_WITH_TIMEOUT(receiver.received().size(), qsizetype(n + 1), 20'000);
+        const QVariantMap shown = receiver.pictureInfo();
+        QVERIFY(shown.value(QStringLiteral("file")).toBool() && shown.value(QStringLiteral("empty")).toBool());
+        QCOMPARE(shown.value(QStringLiteral("error")).toString(), QString());
+        const QFileInfo stored(shown.value(QStringLiteral("path")).toString());
+        QCOMPARE(stored.path(), QFileInfo(receiver.fileFolder()).absoluteFilePath());
+        QCOMPARE(stored.suffix(), QFileInfo(good[n].first).suffix().toLower());
+        QFile file(stored.filePath());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), good[n].second);
+    }
+    QStringList kinds;
+    for (const QVariant& entry : receiver.received()) {
+        QCOMPARE(entry.toMap().value(QStringLiteral("callsign")).toString(), QStringLiteral("DL1EGL"));
+        kinds << entry.toMap().value(QStringLiteral("kind")).toString();
+    }
+    kinds.sort();
+    QCOMPARE(kinds.join(QLatin1Char(' ')), QStringLiteral("ADI CSV GPX PDF TXT"));
+    QVERIFY(picturesIn(to).isEmpty());
 }
 
 // The panel: mode, the pictures to send with Repeat, the lists and the large window.

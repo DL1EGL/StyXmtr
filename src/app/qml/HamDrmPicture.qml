@@ -37,12 +37,14 @@ ColumnLayout {
             wrapMode: Text.WordWrap
             color: root.info.error ? Theme.warn : Theme.dim
             font.pixelSize: 12
-            text: root.info.loading ? qsTr("Bild wird geöffnet …")
+            text: root.info.file ? qsTr("Eine Datei, kein Bild. Folder öffnet ihren Ordner.")
+                : root.info.loading ? qsTr("Bild wird geöffnet …")
                 : root.info.error === "unsupported" ? qsTr("Dieses Bildformat zeigt StyXmtr nicht an. Die Datei liegt im Ordner.")
                 : root.info.error === "tooLarge" ? qsTr("Das Bild ist zu groß zum Anzeigen. Die Datei liegt im Ordner.")
                 : root.info.error ? qsTr("Das Bild ist beschädigt.")
+                : root.info.partial && root.st.file ? qsTr("Eine Datei kommt an.")
                 : root.info.partial ? qsTr("Das Bild erscheint, sobald genug Segmente da sind.")
-                : qsTr("Noch kein Bild empfangen.")
+                : qsTr("Noch nichts empfangen.")
         }
     }
     SegmentStrip {

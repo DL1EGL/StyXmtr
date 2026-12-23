@@ -20,6 +20,7 @@
 #include <type_traits>
 #include <utility>
 
+#include "app/data_file.h"
 #include "app/recorder.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -80,7 +81,8 @@ QVariantMap infoOf(const QString& path, bool partial, sstvimage::Error error, bo
     return {{QStringLiteral("path"), path},
             {QStringLiteral("partial"), partial},
             {QStringLiteral("error"), errorName(error)},
-            {QStringLiteral("loading"), loading}};
+            {QStringLiteral("loading"), loading},
+            {QStringLiteral("file"), !datafile::extensionOf(path).isEmpty()}};
 }
 
 QStringList pictureFilters() {
@@ -101,7 +103,8 @@ QVariantMap entryOf(const QFileInfo& file) {
     return {{QStringLiteral("path"), file.absoluteFilePath()},
             {QStringLiteral("name"), file.fileName()},
             {QStringLiteral("utc"), utc},
-            {QStringLiteral("callsign"), match.captured(2)}};
+            {QStringLiteral("callsign"), match.captured(2)},
+            {QStringLiteral("kind"), datafile::extensionOf(file.fileName()).toUpper()}};
 }
 
 constexpr double kQo100LowHz = 10'489.5e6;
@@ -159,6 +162,18 @@ std::string airName(const QString& path, const sstvimage::Prepared& file, const 
            file.extension;
 }
 
+// What goes on the air for a file of the list: the file as it is.
+sstvimage::Prepared prepareFile(const QString& extension, const QByteArray& bytes) {
+    sstvimage::Prepared out;
+    out.data.assign(bytes.begin(), bytes.end());
+    out.extension = extension.toStdString();
+    if (!datafile::fits(extension, out.data)) {
+        out.data.clear();
+        out.error = sstvimage::Error::Unsupported;
+    }
+    return out;
+}
+
 } // namespace
 
 HamDrm::HamDrm(QObject* parent) : QObject(parent) {
@@ -214,11 +229,12 @@ QString HamDrm::pictureFolder() const {
     return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("HamDRM"));
 }
 
-QString HamDrm::fileName(const QDateTime& utc, double frequencyHz, const QString& callsign, sstvimage::Format format) {
-    const QString extension = extensionOf(format);
-    if (extension.isEmpty()) {
-        return {};
-    }
+QString HamDrm::fileFolder() const {
+    const QString pictures = pictureFolder();
+    return pictures.isEmpty() ? QString() : QDir(pictures).filePath(QStringLiteral("Files"));
+}
+
+QString HamDrm::fileName(const QDateTime& utc, double frequencyHz, const QString& callsign, const QString& extension) {
     // The callsign comes from the air too.
     static const QRegularExpression foreign(QStringLiteral("[^A-Z0-9]+"));
     QString call = callsign.toUpper().replace(foreign, QStringLiteral("-")).left(12);
@@ -307,7 +323,13 @@ void HamDrm::work() {
                 return;
             }
             const sstvimage::Picture picture = sstvimage::decode(file.data);
-            QMetaObject::invokeMethod(this, [this, file, picture] { takeFile(file, picture); }, Qt::QueuedConnection);
+            QString extension = extensionOf(picture.format); // from the content
+            if (extension.isEmpty()) {
+                const QString named = datafile::extensionOf(QString::fromStdString(file.name));
+                extension = datafile::fits(named, file.data) ? named : QString();
+            }
+            QMetaObject::invokeMethod(
+                this, [this, file, picture, extension] { takeFile(file, picture, extension); }, Qt::QueuedConnection);
         });
         std::vector<float> samples;
         bool wasOwn = false;
@@ -399,6 +421,7 @@ void HamDrm::take(const Report& report) {
     state_[QStringLiteral("snrDb")] = s.snrDb;
     state_[QStringLiteral("offsetHz")] = s.offsetHz;
     state_[QStringLiteral("name")] = QString::fromStdString(s.name);
+    state_[QStringLiteral("file")] = !datafile::extensionOf(QString::fromStdString(s.name)).isEmpty();
     state_[QStringLiteral("callsign")] = QString::fromLatin1(s.callsign.data(), qsizetype(s.callsign.size()));
     state_[QStringLiteral("received")] = s.segmentsReceived;
     state_[QStringLiteral("total")] = s.segmentsTotal;
@@ -418,17 +441,19 @@ void HamDrm::take(const Report& report) {
     Q_EMIT stateChanged();
 }
 
-void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture) {
+// `extension`: what it is stored as, empty for what is not kept.
+void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension) {
     const QDateTime utc = QDateTime::currentDateTimeUtc();
     const QString callsign = QString::fromLatin1(file.callsign.data(), qsizetype(file.callsign.size()));
-    const QString name = fileName(utc, frequency_ ? frequency_() : 0.0, callsign, picture.format);
-    if (name.isEmpty()) {
-        log::info(kLog, "Keine Bilddatei, verworfen: " + file.name);
+    if (extension.isEmpty()) {
+        log::info(kLog, "Weder Bild noch erlaubte Datei, verworfen: " + file.name);
         state_[QStringLiteral("rejected")] = QString::fromStdString(file.name);
         Q_EMIT stateChanged();
         return;
     }
-    const QString folder = pictureFolder();
+    const QString name = fileName(utc, frequency_ ? frequency_() : 0.0, callsign, extension);
+    const bool isFile = datafile::extensions().contains(extension);
+    const QString folder = isFile ? fileFolder() : pictureFolder();
     QString error = folder.isEmpty() || !QDir().mkpath(folder) ? folder : QString();
     QString path;
     if (error.isEmpty() && !folder.isEmpty()) {
@@ -456,11 +481,11 @@ void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& p
         }
     }
     if (path.isEmpty()) {
-        log::warning(kLog, "Bild nicht gespeichert: " + error.toStdString());
+        log::warning(kLog, "Nicht gespeichert: " + error.toStdString());
     }
     state_[QStringLiteral("error")] = path.isEmpty() ? (error.isEmpty() ? name : error) : QString();
     ++showing_;
-    setPicture(picture.image, infoOf(path, false, picture.error));
+    setPicture(picture.image, infoOf(path, false, isFile ? sstvimage::Error::None : picture.error));
     Q_EMIT stateChanged();
     refresh();
 }
@@ -524,9 +549,16 @@ void HamDrm::refresh() {
     received_.clear();
     const QString folder = pictureFolder();
     if (!folder.isEmpty()) {
+        constexpr QDir::Filters kReadable = QDir::Files | QDir::Readable;
+        QStringList patterns;
+        for (const QString& extension : datafile::extensions()) {
+            patterns << QStringLiteral("*.") + extension;
+        }
+        QFileInfoList files = QDir(folder).entryInfoList(pictureFilters(), kReadable, QDir::NoSort);
+        files << QDir(fileFolder()).entryInfoList(patterns, kReadable, QDir::NoSort);
         // The names begin with the time, so the newest is the last by name.
-        const QFileInfoList files = QDir(folder).entryInfoList(pictureFilters(), QDir::Files | QDir::Readable,
-                                                               QDir::Name | QDir::Reversed);
+        std::sort(files.begin(), files.end(),
+                  [](const QFileInfo& a, const QFileInfo& b) { return a.fileName() > b.fileName(); });
         for (const QFileInfo& file : files) {
             if (received_.size() >= kMaxListed) {
                 break;
@@ -539,6 +571,10 @@ void HamDrm::refresh() {
 
 void HamDrm::show(const QString& path) {
     const int request = ++showing_;
+    if (!datafile::extensionOf(path).isEmpty()) {
+        setPicture({}, infoOf(path, false, sstvimage::Error::None)); // stored, never opened
+        return;
+    }
     setPicture(picture_, infoOf(path, false, sstvimage::Error::None, true));
     pool_.start([this, path, request] {
         sstvimage::Picture picture;
@@ -563,7 +599,7 @@ void HamDrm::show(const QString& path) {
 }
 
 void HamDrm::openFolder() const {
-    const QString folder = pictureFolder();
+    const QString folder = pictureInfo_.value(QStringLiteral("file")).toBool() ? fileFolder() : pictureFolder();
     if (!folder.isEmpty() && QDir().mkpath(folder) && !qEnvironmentVariableIsSet("STYXMTR_NO_OPEN")) {
         QDesktopServices::openUrl(QUrl::fromLocalFile(folder));
     }
@@ -750,7 +786,10 @@ void HamDrm::updateSendInfo() {
                         ready.picture.error = sstvimage::Error::Damaged;
                     } else {
                         const QByteArray bytes = file.readAll();
-                        ready.picture = sstvimage::prepare({bytes.begin(), bytes.end()}, size, bits);
+                        const QString extension = datafile::extensionOf(path);
+                        ready.picture = extension.isEmpty()
+                                            ? sstvimage::prepare({bytes.begin(), bytes.end()}, size, bits)
+                                            : prepareFile(extension, bytes);
                     }
                     QMetaObject::invokeMethod(
                         this,

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM überträgt kleine Dateien
+
+- **Was**: Die Spalten „Bilder zum Senden“ und „Empfangene Bilder“ heißen „Zum Senden“ und „Empfangen“. Dateien stehen mit ihrer Endung in der Liste, statt eines Bildes erscheint ein Satz (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.
+- **Warum**: Neben Bildern gehen jetzt auch `txt`, `adi`, `csv`, `gpx` und `pdf`. StyXmtr öffnet empfangene Dateien nie selbst.
+
 ## 23.12.2026: Schreibweise HamDRM
 
 - **Was**: Taste, Titel, Fenster und alle Texte heißen jetzt `HamDRM` statt `HAMDRM` (4.8), ebenso der Ordner für die Bilder. Ältere Einträge hier behalten die alte Schreibweise. Kein Token geändert.

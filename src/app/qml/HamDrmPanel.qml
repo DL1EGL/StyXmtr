@@ -37,7 +37,7 @@ RowLayout {
         case "mode": return qsTr("Senden geht in USB-D und LSB-D.")
         case "busy": return qsTr("Es wird schon gesendet.")
         case "tooLong": return qsTr("Länger als der PTT-Timer erlaubt: %1 min.").arg(clock(info.longestS))
-        case "none": return info.preparing ? "" : qsTr("Kein Bild angehakt.")
+        case "none": return info.preparing ? "" : qsTr("Nichts angehakt.")
         case "aborted": return qsTr("Sendung abgebrochen.")
         case "refused": return qsTr("Das Rig hat nicht auf Sendung geschaltet.")
         }
@@ -130,7 +130,7 @@ RowLayout {
 
     // -- Pictures to send ----------------------------------------------------
     Column {
-        Label { text: qsTr("Bilder zum Senden"); color: Theme.dim; font.pixelSize: 11 }
+        Label { text: qsTr("Zum Senden"); color: Theme.dim; font.pixelSize: 11 }
         ListFrame {
             ListView {
                 id: sendList
@@ -180,7 +180,7 @@ RowLayout {
                     wrapMode: Text.WordWrap
                     color: Theme.dim
                     font.pixelSize: 12
-                    text: qsTr("Noch keine Bilder. Add nimmt welche auf.")
+                    text: qsTr("Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.")
                 }
             }
         }
@@ -223,7 +223,7 @@ RowLayout {
                 onClicked: root.hamdrm.removeSendFile(root.markedIndex)
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Nimmt das markierte Bild aus der Liste. Die Datei bleibt.")
+                ToolTip.text: qsTr("Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.")
             }
         }
         RowLayout {
@@ -239,7 +239,7 @@ RowLayout {
                 onClicked: root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Sendet die angehakten Bilder nacheinander. Stop bricht sofort ab.")
+                ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
             }
             Button {
                 objectName: "hamdrmSwitchMode"
@@ -261,7 +261,7 @@ RowLayout {
             onClicked: root.hamdrm.resend()
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihr Bild.")
+            ToolTip.text: qsTr("Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihren Empfang.")
         }
         Label {
             objectName: "hamdrmAsked"
@@ -288,7 +288,7 @@ RowLayout {
                   ? qsTr("fordert Segmente an, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
                 : root.tx.phase === "sending" && root.tx.kind === "resend"
                   ? qsTr("sendet Segmente nach, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
-                : root.tx.phase === "sending" ? qsTr("Bild %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
+                : root.tx.phase === "sending" ? qsTr("Sendung %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
                                                     .arg(root.clock(root.tx.lengthS - root.tx.positionS))
                 : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
                 : root.info.preparing ? qsTr("wird vorbereitet")
@@ -305,7 +305,7 @@ RowLayout {
             text: root.tx.limited ? qsTr("ALC oder Begrenzer greift ein, das verschlechtert das Signal.")
                 : root.tx.error ? root.reason(root.tx.error)
                 : root.sending ? ""
-                : root.info.failed ? qsTr("„%1“ lässt sich nicht lesen.").arg(root.info.failed)
+                : root.info.failed ? qsTr("„%1“ lässt sich nicht senden.").arg(root.info.failed)
                 : root.info.station && (root.asked || root.st.missing > 0) ? root.reason(root.info.station)
                 : root.info.problem && root.hamdrm.sendFiles.length > 0 ? root.reason(root.info.problem)
                 : root.info.offRange ? qsTr("Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.") : ""
@@ -314,7 +314,7 @@ RowLayout {
 
     // -- Received pictures ---------------------------------------------------
     Column {
-        Label { text: qsTr("Empfangene Bilder"); color: Theme.dim; font.pixelSize: 11 }
+        Label { text: qsTr("Empfangen"); color: Theme.dim; font.pixelSize: 11 }
         ListFrame {
             ListView {
                 id: receivedList
@@ -341,7 +341,7 @@ RowLayout {
                         font.pixelSize: 12
                         // 2026-12-23 14:05 UTC  DL1EGL
                         text: receivedRow.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC  "
-                              + receivedRow.modelData.callsign
+                              + [receivedRow.modelData.callsign, receivedRow.modelData.kind].filter(part => !!part).join("  ")
                     }
                     TapHandler { onTapped: root.hamdrm.show(receivedRow.modelData.path) }
                 }
@@ -361,7 +361,7 @@ RowLayout {
             onClicked: root.hamdrm.openFolder()
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern.")
+            ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern oder Dateien.")
         }
         Label {
             objectName: "hamdrmNote"
@@ -371,8 +371,8 @@ RowLayout {
             textFormat: Text.PlainText
             color: Theme.warn
             font.pixelSize: 12
-            text: root.st.error ? qsTr("Bild nicht gespeichert: %1").arg(root.st.error)
-                : root.st.rejected ? qsTr("„%1“ ist kein Bild und wurde verworfen.").arg(root.st.rejected)
+            text: root.st.error ? qsTr("Nicht gespeichert: %1").arg(root.st.error)
+                : root.st.rejected ? qsTr("„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.").arg(root.st.rejected)
                 : root.st.droppedS >= 1 ? qsTr("Der Rechner kommt nicht mit: %1 s Ton verloren.").arg(Theme.num(root.st.droppedS, 0))
                 : ""
         }
@@ -398,7 +398,7 @@ RowLayout {
                 onClicked: root.st.running ? root.hamdrm.stop() : root.hamdrm.start()
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
+                ToolTip.text: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
             }
             Button {
                 objectName: "hamdrmLarge"
@@ -446,9 +446,11 @@ RowLayout {
 
     FileDialog {
         id: addDialog
-        title: qsTr("Bilder zum Senden wählen")
+        title: qsTr("Bilder und Dateien zum Senden wählen")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)")]
+        nameFilters: [qsTr("Bilder und Dateien (%1)").arg("*.jpg *.jpeg *.png *.gif *.bmp *.jp2 *.txt *.adi *.csv *.gpx *.pdf"),
+                      qsTr("Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)"),
+                      qsTr("Dateien (%1)").arg("*.txt *.adi *.csv *.gpx *.pdf")]
         onAccepted: root.hamdrm.addSendFiles(selectedFiles)
     }
 }

@@ -65,15 +65,17 @@ class HamDrm : public QObject {
     // running, signal ("searching", "receiving", "ended"), mode, bandwidthKhz, qam,
     // highProtection, snrDb, offsetHz, name, callsign, received, total (0 = not known
     // yet), done, segments (one character per segment, "1" = received), droppedS,
-    // rejected (name of the last file that was no picture), error (saving failed),
+    // rejected (name of the last file that was neither a picture nor allowed), file (what
+    // arrives is a file by its name), error (saving failed),
     // missing (segments that can be asked for, 0 = none)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
-    // Received pictures, newest first: path, name, utc (QDateTime), callsign
+    // Received pictures and files, newest first: path, name, utc (QDateTime), callsign,
+    // kind ("PDF" and so on, empty for a picture)
     Q_PROPERTY(QVariantList received READ received NOTIFY receivedChanged)
     // The picture shown: the one arriving, the last one or the one chosen in the list
     Q_PROPERTY(QImage picture READ picture NOTIFY pictureChanged)
     // path (empty while it arrives), partial, error ("", "unsupported", "tooLarge",
-    // "damaged"), loading, empty (nothing to show)
+    // "damaged"), loading, empty (nothing to show), file (no picture, a file of the list)
     Q_PROPERTY(QVariantMap pictureInfo READ pictureInfo NOTIFY pictureChanged)
     // How to send, remembered:
     // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4), size (pixels
@@ -93,7 +95,7 @@ class HamDrm : public QObject {
     // Segments of own pictures that others asked for, the latest first: name, callsigns,
     // missing, total, seconds
     Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
-    // Pictures to send: path, name, checked
+    // Pictures and files to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
     Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY sendSettingsChanged)
@@ -162,11 +164,11 @@ public:
     void setRepeatMinutes(int minutes);
     bool running() const { return running_; }
     QString pictureFolder() const;
+    QString fileFolder() const; // below it, for what is no picture
 
-    // Name of a received file: time in UTC, frequency, callsign; the extension follows
-    // the content. Empty if it is no picture.
+    // Name of a received file: time in UTC, frequency, callsign and the extension.
     static QString fileName(const QDateTime& utc, double frequencyHz, const QString& callsign,
-                            sstvimage::Format format);
+                            const QString& extension);
 
 public Q_SLOTS:
     void start();
@@ -175,6 +177,7 @@ public Q_SLOTS:
     void refresh();
     // Shows a picture from the list of received ones.
     void show(const QString& path);
+    // The folder of what is shown.
     void openFolder() const;
     void addSendFiles(const QList<QUrl>& files);
     void setSendChecked(int index, bool on);
@@ -239,7 +242,7 @@ private:
 
     void work();
     void take(const Report& report);
-    void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture);
+    void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
     void showRequests();
     void setPicture(const QImage& image, const QVariantMap& info);

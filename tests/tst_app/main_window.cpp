@@ -5288,8 +5288,12 @@ void TstApp::mainWindowDragS9Line() {
     const double x = waterfall->width() * 0.6;
     const auto at = [&](double y) { return waterfall->mapToScene(QPointF(x, y)).toPoint(); };
     // Over the line the pointer says what dragging does.
-    QTest::mouseMove(window, at(waterfall->s9Y()));
-    QTRY_VERIFY_WITH_TIMEOUT(tip->property("text").toString().startsWith(QStringLiteral("S9")), 2000);
+    // It moves as long as the level settles, so the pointer has to follow it.
+    const auto overLine = [&] {
+        QTest::mouseMove(window, at(waterfall->s9Y()));
+        return tip->property("text").toString().startsWith(QStringLiteral("S9"));
+    };
+    QTRY_VERIFY_WITH_TIMEOUT(overLine(), 5000);
     // Up by a third of its height: the range shrinks, the bottom edge stays.
     const double line = std::round(waterfall->s9Y());
     const double target = std::round(line * 2.0 / 3.0);

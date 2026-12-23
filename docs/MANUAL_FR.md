@@ -38,8 +38,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 * **Transcription** (expérimentale) : StyXmtr écrit ce qui est dit sur QO-100
   et le traduit, si vous le souhaitez, en allemand ou en anglais. Tout est
   calculé sur votre ordinateur.
-* **HamDRM** : émettre et recevoir des images numériques, comme EasyPal et
-  QSSTV. Les parties manquantes peuvent être redemandées.
+* **HamDRM** : émettre et recevoir des images numériques et de petits fichiers,
+  comme EasyPal et QSSTV. Les parties manquantes peuvent être redemandées.
 * **Balise multimédia** d'AMSAT-DL : annonces DX, bulletins et fichiers.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
   avec sa propre voie audio pour les modes de données.
@@ -485,7 +485,7 @@ par exemple que la fréquence tombe sur une balise. Tout à droite apparaissent
 | Détail | Detail | spectre et cascade autour du VFO et du son | 5.4 |
 | Émission | Transmit | puissance, compresseur, bande passante | 7.2 |
 | FreeDV | FreeDV | RADE V1 et V2 | 7.6 |
-| HamDRM | HamDRM | émettre et recevoir des images numériques | 7.8 |
+| HamDRM | HamDRM | émettre et recevoir des images numériques et de petits fichiers | 7.8 |
 | Memory | Memory | touches mémoire | 6.4 |
 | Réception | Receive | CAG, gain HF, filtre, NR, notch, excursion FM | 5.5 |
 | Recording | Recording | enregistrer la réception, émettre des enregistrements, enregistrer et lire l'I/Q | 7.7 |
@@ -1503,13 +1503,13 @@ de la parabole, il n'y a pas de ligne I/Q. StyXmtr lit aussi d'autres fichiers W
 avec I et Q si la fréquence centrale figure dans le nom, par exemple
 `10489.550MHz` ou `10489550kHz`.
 
-### 7.8 Section HamDRM : émettre et recevoir des images
+### 7.8 Section HamDRM : émettre et recevoir des images et des fichiers
 
 HamDRM est de la SSTV numérique, telle que l'utilisent EasyPal et QSSTV. L'image
 arrive soit exactement comme elle a été émise, soit avec des trous que vous
 pouvez redemander. Il n'y a pas de bruit dans l'image comme en SSTV analogique.
-La section a quatre colonnes : Émettre avec, Images à émettre, Images reçues et
-Image actuelle.
+La section a quatre colonnes : Émettre avec, À émettre, Reçu et Image actuelle.
+De petits fichiers peuvent aussi passer par là.
 
 **Remarque :** jusqu'ici, HamDRM est testé sur ordinateur, en échange avec
 EasyPal et QSSTV. Les essais sur l'air restent à faire.
@@ -1524,8 +1524,8 @@ puis nette. **Large** la montre en grand dans sa propre fenêtre.
 
 Les images terminées se trouvent dans le dossier `HamDRM`, à côté des
 enregistrements (section 7.7) ; **Folder** l'ouvre. StyXmtr compose le nom du
-fichier avec l'heure, la fréquence et l'indicatif. Ce qui n'est pas une image est
-rejeté. Pendant que vous émettez, la réception s'interrompt. Après chaque
+fichier avec l'heure, la fréquence et l'indicatif. Ce qui n'est ni une image ni un
+fichier autorisé est rejeté. Pendant que vous émettez, la réception s'interrompt. Après chaque
 démarrage du programme, Receive est coupé.
 
 **Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
@@ -1562,6 +1562,18 @@ Surveillez le niveau. Le signal a des pointes élevées et ne supporte pas la
 saturation. Si la section signale que l'ALC ou le limiteur agit, baissez la
 puissance. Sur QO-100, la règle habituelle s'applique : pas plus fort que la
 balise.
+
+**Fichiers.** En plus des images, **Add …** accepte `.txt`, `.adi`, `.csv`, `.gpx` et
+`.pdf`. Ils partent tels quels ; Size et Quality ne concernent que les images.
+Surveillez la durée : 20 ko demandent déjà environ une minute et demie en A et
+4-QAM.
+
+Les fichiers reçus figurent dans la liste avec leur extension et se trouvent dans
+le dossier `HamDRM/Files`. StyXmtr les enregistre seulement et ne les ouvre jamais.
+Un fichier vient d'une station étrangère, regardez-y donc de près avant de
+l'ouvrir. EasyPal et QSSTV acceptent les cinq types. EasyPal affiche
+lui-même les textes et peut ouvrir aussitôt les autres fichiers avec le programme
+associé.
 
 **Segments manquants.** Si votre image a des trous, **Request missing** les
 demande à la station émettrice. StyXmtr passe pour cela brièvement en émission. À l'inverse, **Resend** apparaît quand une autre

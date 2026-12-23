@@ -259,6 +259,12 @@ private Q_SLOTS:
             QCOMPARE(p.error, Error::None);
             QCOMPARE(sstvimage::decode(p.data).image.size(), QSize(p.width, p.height));
         }
+        // A photo from a telephone, 70 megapixels: more than is taken from the air.
+        QImage photo(10'000, 7'000, QImage::Format_RGB888);
+        photo.fill(Qt::darkGreen);
+        const sstvimage::Prepared scaled = sstvimage::prepare(saved(photo, "jpg"), 800, 1.0);
+        QCOMPARE(scaled.error, Error::None);
+        QCOMPARE(QSize(scaled.width, scaled.height), QSize(800, 560));
         QCOMPARE(sstvimage::prepare({1, 2, 3}, 320, 1.0).error, Error::NotAPicture);
         QCOMPARE(sstvimage::prepare({}, 320, 1.0).error, Error::NotAPicture);
         Bytes cut = saved(small(), "png");
