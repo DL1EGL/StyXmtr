@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QMetaObject>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSettings>
 #include <QTimeZone>
@@ -14,12 +15,15 @@
 #include <cmath>
 #include <cstring>
 #include <exception>
+#include <iterator>
+#include <optional>
 #include <type_traits>
 #include <utility>
 
 #include "app/recorder.h"
 #include "base/log.h"
 #include "base/threads.h"
+#include "dsp/hamdrm_bsr.h"
 
 namespace styxmtr::app {
 
@@ -155,6 +159,8 @@ std::string airName(const QString& path, const sstvimage::Prepared& file, const 
 
 HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     pool_.setMaxThreadCount(1);
+    // Not every station from 0 on: two that ask with the same number are taken for one.
+    requestNumber_ = QRandomGenerator::global()->bounded(3);
     const QSettings settings;
     // Short wave needs more: mode E and RS2 got through where A and B did not.
     formats_[0].mode = QStringLiteral("A");
@@ -298,6 +304,10 @@ void HamDrm::work() {
     try {
         dsp::hamdrm::Receiver receiver(kFeedRateHz);
         receiver.onFile([this](const dsp::hamdrm::File& file) {
+            if (QString::fromStdString(file.name).startsWith(QLatin1String("bsr."), Qt::CaseInsensitive)) {
+                QMetaObject::invokeMethod(this, [this, file] { takeRequest(file); }, Qt::QueuedConnection);
+                return;
+            }
             const sstvimage::Picture picture = sstvimage::decode(file.data);
             QMetaObject::invokeMethod(this, [this, file, picture] { takeFile(file, picture); }, Qt::QueuedConnection);
         });
@@ -344,6 +354,7 @@ void HamDrm::work() {
             report.status = receiver.status();
             dsp::hamdrm::Progress progress = receiver.progress();
             report.segments = std::move(progress.segments);
+            report.gap = receiver.gap();
             if (report.status.transportId != file && report.status.transportId >= 0) {
                 file = report.status.transportId;
                 report.newFile = !report.status.fileDone;
@@ -396,6 +407,8 @@ void HamDrm::take(const Report& report) {
     state_[QStringLiteral("done")] = s.fileDone;
     state_[QStringLiteral("segments")] = segments;
     state_[QStringLiteral("droppedS")] = droppedS_.load();
+    gap_ = report.gap;
+    state_[QStringLiteral("missing")] = int(gap_.missing.size());
     if (report.newFile) {
         state_[QStringLiteral("rejected")] = QString();
         setPicture({}, infoOf({}, true, sstvimage::Error::None));
@@ -452,6 +465,51 @@ void HamDrm::takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& p
     setPicture(picture.image, infoOf(path, false, picture.error));
     Q_EMIT stateChanged();
     refresh();
+}
+
+// Another station asks for segments. If they are of a picture from here, the panel
+// offers to send them; nothing goes out by itself.
+void HamDrm::takeRequest(const dsp::hamdrm::File& file) {
+    const std::optional<dsp::hamdrm::Request> request = dsp::hamdrm::readRequest(file.data);
+    if (!request) {
+        log::info(kLog, "Unlesbare Anforderung von " + file.callsign);
+        return;
+    }
+    const auto found = std::find_if(sent_.begin(), sent_.end(), [&](const Sent& s) {
+        return s.transportId == request->transportId && s.segmentBytes == request->segmentBytes &&
+               request->missing.back() < s.segments;
+    });
+    if (found == sent_.end()) {
+        log::info(kLog, "Anforderung von " + file.callsign + " fuer eine Datei, die nicht von hier ist");
+        return;
+    }
+    Sent sent = std::move(*found);
+    sent_.erase(found);
+    std::vector<int> all;
+    std::set_union(sent.missing.begin(), sent.missing.end(), request->missing.begin(), request->missing.end(),
+                   std::back_inserter(all));
+    sent.missing = std::move(all);
+    const QString callsign = QString::fromLatin1(file.callsign.data(), qsizetype(file.callsign.size()));
+    if (!callsign.isEmpty() && !sent.callsigns.contains(callsign)) {
+        sent.callsigns << callsign;
+    }
+    sent_.push_front(std::move(sent));
+    showRequests();
+}
+
+void HamDrm::showRequests() {
+    requests_.clear();
+    for (const Sent& s : sent_) {
+        if (!s.missing.empty()) {
+            requests_ << QVariantMap{{QStringLiteral("name"), s.name},
+                                     {QStringLiteral("callsigns"), s.callsigns.join(QStringLiteral(", "))},
+                                     {QStringLiteral("missing"), int(s.missing.size())},
+                                     {QStringLiteral("total"), s.segments},
+                                     {QStringLiteral("seconds"),
+                                      dsp::hamdrm::txSeconds(s.modem, s.file.name, s.file.data.size(), s.missing)}};
+        }
+    }
+    Q_EMIT requestsChanged();
 }
 
 void HamDrm::setPicture(const QImage& image, const QVariantMap& info) {
@@ -719,7 +777,8 @@ void HamDrm::updateSendInfo() {
     ready_.removeIf([&](const auto& entry) { return !keys.contains(entry.key()); });
 
     const Station s = sender_.station ? sender_.station() : Station();
-    QString why = problem();
+    const QString station = problem();
+    QString why = station;
     if (why.isEmpty() && s.pttLimitS > 0 && longest > s.pttLimitS) {
         why = QStringLiteral("tooLong");
     }
@@ -733,6 +792,7 @@ void HamDrm::updateSendInfo() {
                            {QStringLiteral("preparing"), preparing},
                            {QStringLiteral("failed"), failed},
                            {QStringLiteral("problem"), why},
+                           {QStringLiteral("station"), station},
                            {QStringLiteral("dataMode"), lower ? QStringLiteral("LSB-D") : QStringLiteral("USB-D")},
                            {QStringLiteral("offRange"), offDigitalRange(s)}};
     if (info != sendInfo_) {
@@ -781,6 +841,46 @@ void HamDrm::send() {
     nextRound();
 }
 
+// Something between the rounds of "Repeat", or on its own. False: not now.
+bool HamDrm::beginExtra() {
+    const QString phase = sending_.value(QStringLiteral("phase")).toString();
+    if (!problem().isEmpty() || (!phase.isEmpty() && phase != QLatin1String("waiting"))) {
+        return false;
+    }
+    if (phase.isEmpty()) {
+        finishSending({}); // an old error goes
+    } else {
+        progress_.stop();
+        resume_ = true;
+    }
+    return true;
+}
+
+void HamDrm::requestMissing() {
+    const dsp::hamdrm::Gap gap = gap_;
+    if (gap.missing.empty() || !beginExtra()) {
+        return;
+    }
+    // In the format of the picture: the sender was heard with it, so it hears it too.
+    const dsp::hamdrm::TxFormat modem{gap.mode, gap.bandwidthKhz, gap.qam, gap.highProtection, 0};
+    dsp::hamdrm::TxFile file;
+    file.name = dsp::hamdrm::kRequestName;
+    file.callsign = sender_.station().callsign.toStdString();
+    file.data = dsp::hamdrm::writeRequest({gap.transportId, gap.segmentBytes, gap.missing, gap.name}, modem);
+    file.transportId = requestNumber_;
+    requestNumber_ = (requestNumber_ + 1) % 3;
+    transmit(Job::Request, modem, file, QString::fromStdString(gap.name));
+}
+
+void HamDrm::resend() {
+    const auto wanted = std::find_if(sent_.begin(), sent_.end(), [](const Sent& s) { return !s.missing.empty(); });
+    if (wanted == sent_.end() || !beginExtra()) {
+        return;
+    }
+    const Sent sent = *wanted;
+    transmit(Job::Resend, sent.modem, sent.file, sent.name, sent.missing);
+}
+
 void HamDrm::stopSending() {
     finishSending({});
     if (playing_ && sender_.stop) {
@@ -791,6 +891,7 @@ void HamDrm::stopSending() {
 void HamDrm::finishSending(const QString& error) {
     ++sendRun_;
     round_.clear();
+    resume_ = false;
     progress_.stop();
     sending_ = {{QStringLiteral("phase"), QString()}, {QStringLiteral("error"), error}};
     Q_EMIT sendingChanged();
@@ -823,17 +924,29 @@ void HamDrm::nextPicture() {
     file.name = airName(path, ready->picture, modem);
     file.callsign = sender_.station().callsign.toStdString();
     file.data = ready->picture.data;
+    transmit(Job::Picture, modem, file, QFileInfo(path).fileName());
+}
+
+// One transmission: made in pool_, then handed to the transmitter.
+void HamDrm::transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::hamdrm::TxFile& file, const QString& name,
+                      const std::vector<int>& only) {
+    job_ = job;
     sending_[QStringLiteral("phase")] = QStringLiteral("preparing");
-    sending_[QStringLiteral("name")] = QFileInfo(path).fileName();
+    sending_[QStringLiteral("kind")] = job == Job::Request  ? QStringLiteral("request")
+                                       : job == Job::Resend ? QStringLiteral("resend")
+                                                            : QStringLiteral("picture");
+    sending_[QStringLiteral("name")] = name;
     sending_[QStringLiteral("limited")] = false;
     Q_EMIT sendingChanged();
-    pool_.start([this, modem, file, run = sendRun_] {
+    pool_.start([this, modem, file, only, name, run = sendRun_] {
         std::vector<std::int16_t> pcm;
+        Sent sent;
         double seconds = 0.0;
         QString error;
         try {
-            const dsp::hamdrm::Transmission t = dsp::hamdrm::transmission(modem, file);
+            const dsp::hamdrm::Transmission t = dsp::hamdrm::transmission(modem, file, only);
             seconds = t.seconds;
+            sent = {t.transportId, t.segments, t.segmentBytes, modem, file, name, {}, {}};
             pcm.reserve(t.audio.size());
             for (const float v : t.audio) {
                 pcm.push_back(std::int16_t(std::lround(double(v) * 32'767.0)));
@@ -843,7 +956,7 @@ void HamDrm::nextPicture() {
         }
         QMetaObject::invokeMethod(
             this,
-            [this, run, seconds, error, pcm = std::move(pcm)]() mutable {
+            [this, run, seconds, error, sent, pcm = std::move(pcm)]() mutable {
                 if (run != sendRun_) {
                     return;
                 }
@@ -860,6 +973,15 @@ void HamDrm::nextPicture() {
                     playing_ = false;
                     finishSending(QStringLiteral("refused"));
                     return;
+                }
+                if (job_ == Job::Picture) {
+                    // The same picture again: who asked for what stays.
+                    const bool known = std::any_of(sent_.begin(), sent_.end(),
+                                                   [&](const Sent& s) { return s.transportId == sent.transportId; });
+                    if (!known) {
+                        sent_.push_front(sent);
+                        sent_.resize(std::min(sent_.size(), kMaxSent));
+                    }
                 }
                 sending_[QStringLiteral("phase")] = QStringLiteral("sending");
                 sending_[QStringLiteral("lengthS")] = seconds;
@@ -881,6 +1003,25 @@ void HamDrm::played(bool complete) {
         return;
     }
     progress_.stop();
+    if (job_ == Job::Resend) {
+        const auto done = std::find_if(sent_.begin(), sent_.end(), [](const Sent& s) { return !s.missing.empty(); });
+        if (done != sent_.end()) {
+            done->missing.clear();
+            done->callsigns.clear();
+        }
+        showRequests();
+    }
+    if (job_ != Job::Picture && !resume_) {
+        finishSending({});
+        return;
+    }
+    if (std::exchange(resume_, false)) {
+        nextRound_ = std::max(nextRound_, QDateTime::currentDateTimeUtc().addMSecs(qint64(kBetweenS * 1000.0)));
+        sending_[QStringLiteral("phase")] = QStringLiteral("waiting");
+        progress_.start();
+        showProgress();
+        return;
+    }
     if (round_.isEmpty() && !repeat_) {
         finishSending({});
         return;

@@ -71,6 +71,15 @@ struct HfdigHamdrmTelemetry {
     std::vector<std::shared_ptr<const HamdrmFile>> history;   // finished files, newest first, up to kHamdrmHistory
 };
 
+// StyXmtr: what a repeat request needs to know about the current file.
+struct HamdrmGap {
+    uint16_t transportId = 0;
+    std::string name;                    // as sent, "" when its header was never received
+    int segmentBytes = 0, segTotal = 0;
+    int mode = -1, occ = -1, qam = -1, prot = -1;   // of the signal that brought it
+    std::vector<int> missing;            // all of them
+};
+
 class HfdigHamdrm : public HfdigDecoder {
 public:
     HfdigHamdrm();
@@ -82,6 +91,7 @@ public:
     // (as far as the total is not known, up to the highest number heard). start: the body without a
     // gap from its beginning, empty for Reed-Solomon files and once the file is done.
     void partial(std::vector<uint8_t>& segments, std::vector<uint8_t>& start) const;
+    bool gap(HamdrmGap& out) const;                   // StyXmtr: false: nothing is missing, or not known yet
     void setLogCallback(std::function<void(const std::string&)> cb);   // "transmission ended ... missing ...", "received ..."
     void clearFiles();                                // drops the partly received files too
     // the receiver thread: the finished files from a results file, or none (the user's Clear)

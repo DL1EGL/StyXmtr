@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HAMDRM fordert fehlende Segmente an
+
+- **Was**: Unter dem aktuellen Bild steht `Request missing`, so breit wie die beiden Tasten darüber. Bittet eine andere Station um Segmente, erscheinen in der zweiten Spalte `Resend` und eine Zeile mit Rufzeichen, Anzahl, Bild und Dauer (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.
+- **Warum**: Fehlen nur ein paar Segmente, muss nicht das ganze Bild noch einmal gesendet werden. Beides löst immer der Funker aus.
+
 ## 23.12.2026: HAMDRM sendet
 
 - **Was**: Die erste Spalte heißt „Senden mit“ und hat sechs Auswahllisten: Mode, QAM, Width, RS, Size, Quality. In der zweiten Spalte kommen `Send` (beim Senden `Stop`), bei Bedarf `USB-D` oder `LSB-D` zum Umschalten sowie je eine Zeile für Dauer und Hinweise dazu. `Receive` und die Messwerte sind aus der ersten Spalte unter das aktuelle Bild gewandert (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.

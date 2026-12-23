@@ -16,6 +16,7 @@
 #include "core/config.h"
 #include "dect2/hfdig/hfdig_hamdrm_tx.h"
 #include "dsp/hamdrm.h"
+#include "dsp/hamdrm_bsr.h"
 #include "dsp/hamdrm_tx.h"
 #include "dsp/txchain.h"
 #include "dsp/upconv.h"
@@ -465,6 +466,62 @@ private Q_SLOTS:
         play(rest.audio);
         QCOMPARE(files.size(), std::size_t(1));
         QVERIFY(files.front().data == content);
+    }
+
+    // The request as QSSTV writes it (compared with its code, 23 Dec 2026).
+    void anforderungFormat() {
+        const auto bytes = [](const std::string& s) { return std::vector<std::uint8_t>(s.begin(), s.end()); };
+        const std::vector<int> gaps{3, 7, 8, 9, 20};
+        const std::string longForm = "4711\nH_OK\n77\n3\n7\n8\n9\n20\n-99\na-12ab.rs1\n11110";
+        QVERIFY(hamdrm::writeRequest({4711, 77, gaps, "a-12ab.rs1"}, {'B', 2.5, 16, false, 1}) == bytes(longForm));
+        const auto r = hamdrm::readRequest(bytes(longForm));
+        QVERIFY(r && r->transportId == 4711 && r->segmentBytes == 77 && r->missing == gaps && r->name == "a-12ab.rs1");
+        // The short form, once with Windows line ends; -1 means "up to".
+        const auto s = hamdrm::readRequest(bytes("4711\r\nH_OK\r\n77\r\n3\r\n7\r\n-1\r\n9\r\n20\r\n-99\r\n"));
+        QVERIFY(s && s->missing == gaps && s->name.empty());
+        for (const char* wrong : {"", "4711", "4711\nH_OK\n77\n-99\n", "4711\nNO\n77\n3\n-99\n",
+                                  "x\nH_OK\n77\n3\n-99\n", "70000\nH_OK\n77\n3\n-99\n", "4711\nH_OK\n0\n3\n-99\n",
+                                  "4711\nH_OK\n77\n5\n3\n-99\n", "4711\nH_OK\n77\n3\n-1\n9999999\n-99\n",
+                                  "4711\nH_OK\n77\n99999999999999\n-99\n", "4711\nH_OK\n77\n3 4\n-99\n"}) {
+            QVERIFY2(!hamdrm::readRequest(bytes(wrong)), wrong);
+        }
+        QVERIFY(!hamdrm::readRequest(std::vector<std::uint8_t>(100'000, '1')));
+    }
+
+    // Requests of two stations under the same number, one after the other, and the
+    // picture they are about stays the current file.
+    void anforderungGleicheNummer() {
+        const hamdrm::TxFormat format{'A', 2.5, 4, false, 0};
+        Receiver receiver(16'000.0);
+        std::vector<File> files;
+        receiver.onFile([&](const File& f) { files.push_back(f); });
+        const auto play = [&](FVec x) {
+            x.resize(x.size() + 32'000, 0.0F);
+            for (std::size_t at = 0; at < x.size(); at += 960) {
+                receiver.feed(&x[at], std::min(std::size_t(960), x.size() - at));
+            }
+        };
+        FVec picture = hamdrm::transmission(format, {"test.jp2", "N0CALL", payload(5'000)}).audio;
+        std::fill(picture.begin() + std::ptrdiff_t(picture.size() / 2),
+                  picture.begin() + std::ptrdiff_t(picture.size() / 2 + 48'000), 0.0F);
+        play(picture);
+        const hamdrm::Gap gap = receiver.gap();
+        QVERIFY(files.empty() && !gap.missing.empty());
+        QCOMPARE(gap.name, std::string("test.jp2"));
+        QCOMPARE(gap.mode, 'A');
+        QCOMPARE(gap.qam, 4);
+        QVERIFY(!gap.highProtection && gap.bandwidthKhz == 2.5);
+        for (const int first : {1, 30}) {
+            const auto data = hamdrm::writeRequest({gap.transportId, gap.segmentBytes, {first, 60}, gap.name}, format);
+            const std::string callsign = "DL" + std::to_string(first);
+            play(hamdrm::transmission(format, {hamdrm::kRequestName, callsign, data, 2}).audio);
+            QVERIFY(!files.empty());
+            QCOMPARE(files.back().callsign, callsign);
+            QVERIFY(files.back().data == data);
+        }
+        QCOMPARE(files.size(), std::size_t(2));
+        QVERIFY(receiver.gap().missing == gap.missing);
+        QCOMPARE(receiver.status().transportId, gap.transportId);
     }
 
     void sendenLehntAb() {

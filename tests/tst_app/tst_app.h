@@ -397,6 +397,7 @@ private Q_SLOTS:
     void toneReplacesTheInput();
     void hamdrmSendsPictures();
     void hamdrmReceivesAPicture();
+    void hamdrmFillsGapsOnRequest();
     void hamdrmKeepsOnlyPicturesOfOthers();
     void hamdrmNamesFilesItself();
     void hamdrmPanelShowsLists();

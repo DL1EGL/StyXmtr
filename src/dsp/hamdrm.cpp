@@ -233,6 +233,24 @@ Progress Receiver::progress() const {
     return p;
 }
 
+Gap Receiver::gap() const {
+    dect2::HamdrmGap from;
+    Gap gap;
+    if (!impl_->decoder.gap(from) || from.mode < 0 || from.occ < 0 || from.qam < 0) {
+        return gap;
+    }
+    gap.transportId = from.transportId;
+    gap.segmentBytes = from.segmentBytes;
+    gap.segmentsTotal = from.segTotal;
+    gap.name = from.name.empty() ? std::string() : safeFileName(from.name);
+    gap.missing = std::move(from.missing);
+    gap.mode = dect2::hamdrmModeName(from.mode)[0];
+    gap.bandwidthKhz = dect2::hamdrmOccupancyKhz(from.occ);
+    gap.qam = dect2::hamdrmQam(from.qam);
+    gap.highProtection = from.prot == 0;
+    return gap;
+}
+
 void Receiver::onFile(std::function<void(const File&)> callback) {
     impl_->callback = std::move(callback);
 }

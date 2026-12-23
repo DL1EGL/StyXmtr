@@ -144,13 +144,13 @@ double crestLimitDb(int qam) {
     return qam == 4 ? 7.0 : 8.0;
 }
 
-double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes) {
+double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes, const std::vector<int>& only) {
     const dect2::HamdrmTxFormat f = formatOf(format);
     if (format.reedSolomon > 0) {
         const auto k = std::size_t(dataBytes(format.reedSolomon));
         bytes = (bytes + 7 + k - 1) / k * 255;
     }
-    return kTxLeadS + kTxTailS + kFrameS * dect2::hamdrmTxFrames(f, bytes, sentName(format, split(name)).size(), {});
+    return kTxLeadS + kTxTailS + kFrameS * dect2::hamdrmTxFrames(f, bytes, sentName(format, split(name)).size(), only);
 }
 
 Transmission transmission(const TxFormat& format, const TxFile& file, const std::vector<int>& only) {
@@ -170,7 +170,8 @@ Transmission transmission(const TxFormat& format, const TxFile& file, const std:
     if (t.segments > 32'767) {
         throw std::invalid_argument("HAMDRM: file empty or too large");
     }
-    t.transportId = dect2::hamdrmTxTransportId(sent);
+    t.segmentBytes = dect2::hamdrmTxSegmentBytes(f);
+    t.transportId = file.transportId >= 0 ? file.transportId : dect2::hamdrmTxTransportId(sent);
     std::vector<std::complex<float>> modem = dect2::hamdrmTransmission(f, sent, plain(file.callsign, kMaxCall),
                                                                        std::uint16_t(t.transportId), body, only);
     limitCrest(modem, crestLimitDb(format.qam));

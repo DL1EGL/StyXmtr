@@ -126,6 +126,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/notch.cpp
     src/dsp/hamdrm.cpp
     src/dsp/hamdrm_tx.cpp
+    src/dsp/hamdrm_bsr.cpp
 )
 # The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
 # third_party/freedv_text/README.md.

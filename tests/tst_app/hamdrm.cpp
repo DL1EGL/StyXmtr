@@ -364,6 +364,121 @@ void TstApp::hamdrmReceivesAPicture() {
     QVERIFY(!hamdrm.running());
 }
 
+// Two stations miss different parts of a picture, ask for them, and one repetition
+// serves both. All of it over the audio, and nothing goes out without a click.
+void TstApp::hamdrmFillsGapsOnRequest() {
+    QSettings().remove(QStringLiteral("hamdrm"));
+    struct Node {
+        explicit Node(const char* callsign)
+            : station{true, true, false, QStringLiteral("USB-D"), QLatin1String(callsign), 10'489'600'000.0, 900} {
+            hamdrm.setFrequencySource([this] { return station.frequencyHz; });
+            hamdrm.setFolderSource([this] { return dir.path(); });
+            hamdrm.setSender({[this] { return station; },
+                              [this](std::vector<std::int16_t> pcm) {
+                                  sent.push_back(std::move(pcm));
+                                  return true;
+                              },
+                              [] {}, [] { return 1.0; }, [](const QString&) {}});
+            hamdrm.start();
+        }
+        QString now(const char* key) const { return hamdrm.sending().value(QLatin1String(key)).toString(); }
+        int missing() const { return hamdrm.state().value(QStringLiteral("missing")).toInt(); }
+        QTemporaryDir dir;
+        app::HamDrm::Station station;
+        std::vector<std::vector<std::int16_t>> sent;
+        app::HamDrm hamdrm;
+    };
+    // 16 to 48 kHz; from `hole` on three seconds are lost.
+    const auto onAir = [](const std::vector<std::int16_t>& pcm, double hole) {
+        std::string out;
+        for (std::size_t i = 0; i < pcm.size() + 32'000; ++i) {
+            const double t = double(i) / 16'000.0;
+            const bool there = i + 1 < pcm.size() && (hole < 0.0 || t < hole || t > hole + 3.0);
+            for (int k = 0; k < 3; ++k) {
+                const auto v = there ? std::int16_t(pcm[i] + (pcm[i + 1] - pcm[i]) * k / 3) : std::int16_t(0);
+                char bytes[2];
+                std::memcpy(bytes, &v, 2);
+                out.append(bytes, 2);
+            }
+        }
+        return out;
+    };
+    Node a("DL1AAA");
+    Node b("DL2BBB");
+    Node c("DL3CCC");
+    a.hamdrm.setTxFormat(QStringLiteral("rs"), 0);
+    a.hamdrm.addSendFiles({QUrl::fromLocalFile(pictureFile(a.dir, "bild.png", {900, 600}))});
+    QTRY_COMPARE(a.hamdrm.sendInfo().value(QStringLiteral("problem")).toString(), QString());
+    QTRY_VERIFY(!a.hamdrm.sendInfo().value(QStringLiteral("preparing")).toBool());
+    a.hamdrm.setRepeat(true);
+    a.hamdrm.send();
+    QTRY_COMPARE(a.sent.size(), std::size_t(1));
+    a.hamdrm.played(true);
+    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
+    const double length = double(a.sent[0].size()) / 16'000.0;
+    QVERIFY(length > 35.0);
+
+    b.hamdrm.requestMissing(); // nothing heard, nothing to ask for
+    play(b.hamdrm, onAir(a.sent[0], length - 12.0));
+    play(c.hamdrm, onAir(a.sent[0], length - 9.0));
+    // The holes are near the end: the run-in repeats what comes first.
+    QTRY_VERIFY2(b.missing() > 0 && c.missing() > 0,
+                 qPrintable(QStringLiteral("%1 %2, %3 s").arg(b.missing()).arg(c.missing()).arg(length)));
+    QVERIFY(b.sent.empty() && b.hamdrm.received().isEmpty());
+
+    // Asking takes the mode for data, too.
+    b.station.mode = QStringLiteral("USB");
+    b.hamdrm.requestMissing();
+    QCOMPARE(b.now("phase"), QString());
+    b.station.mode = QStringLiteral("USB-D");
+    b.hamdrm.requestMissing();
+    QTRY_COMPARE(b.sent.size(), std::size_t(1));
+    QCOMPARE(b.now("kind"), QStringLiteral("request"));
+    b.hamdrm.played(true);
+    QCOMPARE(b.now("phase"), QString());
+    c.hamdrm.requestMissing();
+    QTRY_COMPARE(c.sent.size(), std::size_t(1));
+    c.hamdrm.played(true);
+
+    play(a.hamdrm, onAir(b.sent[0], -1.0));
+    QTRY_COMPARE(a.hamdrm.requests().size(), 1);
+    // The other one hears it too: not its picture, and its own gap stays.
+    const int before = c.missing();
+    play(c.hamdrm, onAir(b.sent[0], -1.0));
+    QTest::qWait(300);
+    QCOMPARE(c.hamdrm.requests().size(), 0);
+    QCOMPARE(c.missing(), before);
+    QCOMPARE(c.hamdrm.state().value(QStringLiteral("rejected")).toString(), QString());
+    play(a.hamdrm, onAir(c.sent[0], -1.0));
+    const auto asked = [&](const char* key) { return a.hamdrm.requests().value(0).toMap().value(QLatin1String(key)); };
+    QTRY_COMPARE(asked("callsigns").toString(), QStringLiteral("DL2BBB, DL3CCC"));
+    QCOMPARE(asked("name").toString(), QStringLiteral("bild.png"));
+    QVERIFY(asked("missing").toInt() > before && asked("missing").toInt() <= before + b.missing());
+    QCOMPARE(a.sent.size(), std::size_t(1)); // no answer by itself
+
+    // Between two rounds of Repeat; it goes on waiting afterwards.
+    const double promised = asked("seconds").toDouble();
+    a.hamdrm.resend();
+    QTRY_COMPARE(a.sent.size(), std::size_t(2));
+    QCOMPARE(a.now("kind"), QStringLiteral("resend"));
+    QVERIFY(std::abs(double(a.sent[1].size()) / 16'000.0 - promised) < 0.01);
+    QVERIFY(a.sent[1].size() < a.sent[0].size());
+    a.hamdrm.played(true);
+    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
+    QVERIFY(a.hamdrm.requests().isEmpty());
+    a.hamdrm.resend(); // nobody asks any more
+    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
+    a.hamdrm.stopSending();
+    a.hamdrm.setRepeat(false);
+
+    for (Node* node : {&b, &c}) {
+        play(node->hamdrm, onAir(a.sent[1], -1.0));
+        QTRY_COMPARE_WITH_TIMEOUT(node->hamdrm.received().size(), 1, 20'000);
+        QCOMPARE(node->hamdrm.picture().size(), QSize(320, 213));
+        QTRY_COMPARE(node->missing(), 0);
+    }
+}
+
 // What is no picture is not kept; the own transmission does not go in at all.
 void TstApp::hamdrmKeepsOnlyPicturesOfOthers() {
     const QTemporaryDir dir;
@@ -447,6 +562,10 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!item("hamdrmSend")->isEnabled());
     QVERIFY(!item("hamdrmSendNote")->property("text").toString().isEmpty());
 
+    // Nothing missing and nobody asking.
+    QVERIFY(!item("hamdrmRequest")->isEnabled());
+    QVERIFY(!item("hamdrmResend")->isVisible());
+
     // Receive starts and shows the picture in the panel and in the large window.
     QVERIFY(item("hamdrmPictureNote")->isVisible());
     QMetaObject::invokeMethod(item("hamdrmReceive"), "clicked");
@@ -468,6 +587,7 @@ void TstApp::hamdrmPanelShowsLists() {
     QMetaObject::invokeMethod(item("hamdrmLarge"), "clicked");
     QTRY_VERIFY(large->isVisible());
     if (!shots.isEmpty()) {
+        window->resize(1600, 1300);
         QTest::qWait(400);
         window->grabWindow().save(shots + QStringLiteral("/hamdrm.png"));
         large->grabWindow().save(shots + QStringLiteral("/hamdrm_window.png"));

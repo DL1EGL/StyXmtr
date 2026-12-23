@@ -27,12 +27,14 @@ struct TxFile {
     std::string name;
     std::string callsign; // the first nine characters go out
     std::vector<std::uint8_t> data;
+    int transportId = -1; // -1: from the name, like QSSTV; requests count 0 to 2
 };
 
 struct Transmission {
     FVec audio;             // -1..1 at kTxRateHz, the highest envelope peak at kTxPeak
     double seconds = 0.0;   // with the silence at both ends
     int segments = 0;       // of the file, with Reed-Solomon
+    int segmentBytes = 0;
     int transportId = 0;
     double crestDb = 0.0;   // envelope of the SSB signal: peak over mean
 };
@@ -46,8 +48,8 @@ double crestLimitDb(int qam);
 inline constexpr double kTxLeadS = 0.4;  // silence while the rig keys
 inline constexpr double kTxTailS = 0.2;
 
-// How long the whole file takes, without making the audio. `bytes`: its size.
-double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes);
+// How long it takes, without making the audio. `bytes`: size of the file.
+double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes, const std::vector<int>& only = {});
 
 // `only`: send just these segments again (numbers from 0), empty = the whole file.
 // Throws std::invalid_argument for an empty file, one that is too large, or a

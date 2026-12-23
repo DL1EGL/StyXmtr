@@ -46,6 +46,7 @@ struct FileRx {
     uint64_t heardIn = 0;                // the lock it was last heard in
     bool done = false;
     uint64_t order = 0;
+    int mode = -1, occ = -1, qam = -1, prot = -1;   // StyXmtr: of the signal that brought it
 };
 
 struct Sym {
@@ -551,8 +552,13 @@ struct HfdigHamdrm::Impl {
             it->second.tid = grp.tid;
         }
         FileRx& f = it->second;
+        // StyXmtr: all stations number their requests 0 .. 2, so the same number in another transmission is another request.
+        // And a request does not take the place of the picture it is about.
+        const bool request = grp.tid <= 2 && (!f.haveHeader || f.hdr.name.rfind("bsr", 0) == 0);
+        if (request && f.heardIn != 0 && f.heardIn != lockNo) { f = FileRx(); f.tid = grp.tid; }
+        f.mode = mode; f.occ = tel.occ; f.qam = tel.qam; f.prot = tel.prot;
         f.order = ++order;
-        cur = grp.tid; haveCur = true;
+        if (!request) { cur = grp.tid; haveCur = true; }
         heardThisLock = true;
         if (f.heardIn != lockNo) { f.heardIn = lockNo; f.transmissions++; }
         if (!callsign.empty()) f.callsign = callsign;
@@ -687,6 +693,20 @@ void HfdigHamdrm::partial(std::vector<uint8_t>& segments, std::vector<uint8_t>& 
         if (s.first != next++) break;
         start.insert(start.end(), s.second.begin(), s.second.end());
     }
+}
+// StyXmtr: added, see the header.
+bool HfdigHamdrm::gap(HamdrmGap& out) const {
+    if (!p_->haveCur) return false;
+    const auto it = p_->files.find(p_->cur);
+    if (it == p_->files.end()) return false;
+    const FileRx& f = it->second;
+    if (f.done || f.total <= 0 || f.segSize <= 0) return false;
+    out = HamdrmGap();
+    out.transportId = f.tid; out.name = f.hdr.name;
+    out.segmentBytes = f.segSize; out.segTotal = f.total;
+    out.mode = f.mode; out.occ = f.occ; out.qam = f.qam; out.prot = f.prot;
+    for (int i = 0; i < f.total; i++) if (!f.segs.count(i)) out.missing.push_back(i);
+    return !out.missing.empty();
 }
 void HfdigHamdrm::setLogCallback(std::function<void(const std::string&)> cb) { p_->log = std::move(cb); }
 void HfdigHamdrm::clearFiles() { p_->files.clear(); p_->haveCur = false; }

@@ -20,6 +20,9 @@ RowLayout {
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
     readonly property bool sending: tx.phase !== ""
+    // Room for a request or for sending segments again: idle or between two rounds.
+    readonly property bool idle: (tx.phase === "" || tx.phase === "waiting") && !info.station
+    readonly property var asked: hamdrm.requests.length > 0 ? hamdrm.requests[0] : null
     // 94 -> "1:34"
     function clock(seconds) {
         const s = Math.max(0, Math.round(seconds))
@@ -249,6 +252,29 @@ RowLayout {
                 ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.")
             }
         }
+        Button {
+            objectName: "hamdrmResend"
+            implicitWidth: 90
+            visible: root.asked !== null
+            enabled: root.idle
+            text: "Resend"
+            onClicked: root.hamdrm.resend()
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihr Bild.")
+        }
+        Label {
+            objectName: "hamdrmAsked"
+            Layout.fillWidth: true
+            visible: root.asked !== null
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            color: Theme.text
+            font.pixelSize: 12
+            text: root.asked ? qsTr("%1 fordert %2 von %3 Segmenten an: %4, %5 min").arg(root.asked.callsigns || "?")
+                                   .arg(root.asked.missing).arg(root.asked.total).arg(root.asked.name)
+                                   .arg(root.clock(root.asked.seconds)) : ""
+        }
         Label {
             objectName: "hamdrmSendState"
             Layout.fillWidth: true
@@ -258,6 +284,10 @@ RowLayout {
             color: root.tx.phase === "sending" ? Theme.good : Theme.dim
             font.pixelSize: 12
             text: root.tx.phase === "preparing" ? qsTr("wird vorbereitet")
+                : root.tx.phase === "sending" && root.tx.kind === "request"
+                  ? qsTr("fordert Segmente an, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
+                : root.tx.phase === "sending" && root.tx.kind === "resend"
+                  ? qsTr("sendet Segmente nach, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
                 : root.tx.phase === "sending" ? qsTr("Bild %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
                                                     .arg(root.clock(root.tx.lengthS - root.tx.positionS))
                 : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
@@ -276,6 +306,7 @@ RowLayout {
                 : root.tx.error ? root.reason(root.tx.error)
                 : root.sending ? ""
                 : root.info.failed ? qsTr("„%1“ lässt sich nicht lesen.").arg(root.info.failed)
+                : root.info.station && (root.asked || root.st.missing > 0) ? root.reason(root.info.station)
                 : root.info.problem && root.hamdrm.sendFiles.length > 0 ? root.reason(root.info.problem)
                 : root.info.offRange ? qsTr("Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.") : ""
         }
@@ -378,6 +409,16 @@ RowLayout {
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
             }
+        }
+        Button {
+            objectName: "hamdrmRequest"
+            implicitWidth: 186 // the two above and their gap
+            enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
+            text: "Request missing"
+            onClicked: root.hamdrm.requestMissing()
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.")
         }
         Label {
             objectName: "hamdrmSignal"

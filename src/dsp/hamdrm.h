@@ -58,6 +58,20 @@ struct Progress {
     std::vector<std::uint8_t> start;
 };
 
+// What is missing of the current file, for asking the sender for it (dsp/hamdrm_bsr.h).
+struct Gap {
+    int transportId = 0;
+    int segmentBytes = 0;
+    int segmentsTotal = 0;
+    std::string name;         // with ".rs1" ...; empty if it was not received
+    std::vector<int> missing; // all, ascending; empty = nothing to ask for
+    // Of the signal that brought it.
+    char mode = 'A';
+    double bandwidthKhz = 2.5;
+    int qam = 4;
+    bool highProtection = false;
+};
+
 // A name from the air is untrusted: no folders, no drive or stream (":"), no
 // device name of Windows, no leading or trailing dots, printable ASCII only.
 std::string safeFileName(const std::string& name);
@@ -76,6 +90,7 @@ public:
     void reset();
     Status status() const;
     Progress progress() const;
+    Gap gap() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 

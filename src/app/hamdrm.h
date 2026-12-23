@@ -17,6 +17,11 @@
 // Nothing is ever sent without the operator: only send() starts it, and "Repeat"
 // goes on until stopSending().
 //
+// Requests: if segments of a picture are missing, requestMissing() asks the sender for
+// them (dsp/hamdrm_bsr.h). If another station asks for segments of a picture sent
+// from here, that is shown, and resend() sends them, for all who asked together. Both
+// only on the operator's click. "Repeat" waits meanwhile and goes on afterwards.
+//
 // Threads: feed() from the audio thread, everything else from the event loop. The
 // audio thread never waits: if the receiver falls behind, the oldest audio is
 // dropped and counted. Pictures are decoded in the receiver's thread or in pool_,
@@ -61,7 +66,8 @@ class HamDrm : public QObject {
     // running, signal ("searching", "receiving", "ended"), mode, bandwidthKhz, qam,
     // highProtection, snrDb, offsetHz, name, callsign, received, total (0 = not known
     // yet), done, segments (one character per segment, "1" = received), droppedS,
-    // rejected (name of the last file that was no picture), error (saving failed)
+    // rejected (name of the last file that was no picture), error (saving failed),
+    // missing (segments that can be asked for, 0 = none)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // Received pictures, newest first: path, name, utc (QDateTime), callsign
     Q_PROPERTY(QVariantList received READ received NOTIFY receivedChanged)
@@ -77,12 +83,17 @@ class HamDrm : public QObject {
     // Before sending: count, seconds (all ticked pictures), longestS, preparing, failed
     // (name of a picture that cannot be read), problem ("" or why it cannot be sent:
     // "disconnected", "locked", "callsign", "mode", "busy", "tooLong", "none"),
-    // dataMode (the mode it needs), offRange (QO-100: outside the digital range)
+    // dataMode (the mode it needs), offRange (QO-100: outside the digital range),
+    // station (like problem, but only what concerns the station, not the pictures)
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
-    // While sending: phase ("", "preparing", "sending", "waiting"), name, index, count,
+    // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
+    // "request", "resend"), name, index, count,
     // positionS, lengthS, nextS (until the next round), limited (ALC or limiter acts);
     // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
     Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)
+    // Segments of own pictures that others asked for, the latest first: name, callsigns,
+    // missing, total, seconds
+    Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
     // Pictures to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
     Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY sendSettingsChanged)
@@ -97,6 +108,7 @@ public:
     static constexpr qint64 kMaxFileBytes = 8'000'000;
     static constexpr qint64 kMaxOwnBytes = 100'000'000;
     static constexpr double kBetweenS = 2.0; // from one picture to the next
+    static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
 
     // The way to the transmitter, from Radio.
     struct Station {
@@ -143,6 +155,7 @@ public:
     QVariantMap txFormat() const;
     QVariantMap sendInfo() const { return sendInfo_; }
     QVariantMap sending() const { return sending_; }
+    QVariantList requests() const { return requests_; }
     QVariantList sendFiles() const { return sendFiles_; }
     bool repeat() const { return repeat_; }
     void setRepeat(bool on);
@@ -171,6 +184,10 @@ public Q_SLOTS:
     // Sends the ticked pictures one after the other, and again if `repeat` is on.
     void send();
     void stopSending();
+    // Asks for the missing segments of the picture received last.
+    void requestMissing();
+    // Sends the segments of requests()[0].
+    void resend();
     // USB-D or LSB-D, whichever fits.
     void switchMode();
 
@@ -182,6 +199,7 @@ Q_SIGNALS:
     void sendSettingsChanged();
     void sendInfoChanged();
     void sendingChanged();
+    void requestsChanged();
 
 private:
     // An own picture, ready to send.
@@ -202,13 +220,29 @@ private:
     struct Report {
         dsp::hamdrm::Status status;
         std::vector<std::uint8_t> segments;
+        dsp::hamdrm::Gap gap;
         QImage start; // the picture so far, null if there is nothing new
         bool newFile = false;
+    };
+
+    enum class Job { Picture, Request, Resend };
+    // A picture as it went out. A request names only its number.
+    struct Sent {
+        int transportId = 0;
+        int segments = 0;
+        int segmentBytes = 0;
+        dsp::hamdrm::TxFormat modem;
+        dsp::hamdrm::TxFile file;
+        QString name;
+        QStringList callsigns;    // who asked
+        std::vector<int> missing; // what they asked for together
     };
 
     void work();
     void take(const Report& report);
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture);
+    void takeRequest(const dsp::hamdrm::File& file);
+    void showRequests();
     void setPicture(const QImage& image, const QVariantMap& info);
     void saveSendList() const;
 
@@ -221,6 +255,9 @@ private:
     QString problem() const;
     void nextPicture();
     void nextRound();
+    bool beginExtra();
+    void transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::hamdrm::TxFile& file, const QString& name,
+                  const std::vector<int>& only = {});
     void finishSending(const QString& error);
     void showProgress();
 
@@ -255,6 +292,12 @@ private:
     QVariantMap sendInfo_;
     QVariantMap sending_;
     QStringList round_;           // paths still to send in this round
+    std::deque<Sent> sent_;       // the last one asked for first
+    QVariantList requests_;
+    dsp::hamdrm::Gap gap_;
+    int requestNumber_ = 0;       // transport ID of the next request, 0 to 2
+    Job job_ = Job::Picture;
+    bool resume_ = false;         // back to waiting for the next round afterwards
     int sendRun_ = 0;             // counts send() and its end: late results are dropped
     bool shortWaveShown_ = false;
     QString stationShown_;
