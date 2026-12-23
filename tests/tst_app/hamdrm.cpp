@@ -237,6 +237,19 @@ void TstApp::hamdrmSendsPictures() {
         receiver.feed(audio.data(), audio.size());
     }
     QCOMPARE(sizes, (std::vector<QSize>{{320, 213}, {100, 80}}));
+    // What went out has lost its tick, the unreadable one has not.
+    const auto ticks = [&] {
+        QString all;
+        for (const QVariant& entry : hamdrm.sendFiles()) {
+            all += entry.toMap().value(QStringLiteral("checked")).toBool() ? QLatin1Char('x') : QLatin1Char('-');
+        }
+        return all;
+    };
+    QCOMPARE(ticks(), QStringLiteral("-x-"));
+    QCOMPARE(info("problem").toString(), QStringLiteral("none"));
+    hamdrm.setSendChecked(0, true);
+    hamdrm.setSendChecked(2, true);
+    QTRY_VERIFY(!info("preparing").toBool());
 
     // A small picture goes out without Reed-Solomon whatever is set, a larger one with it.
     const auto lengthWith = [&](int rs) {
@@ -280,6 +293,43 @@ void TstApp::hamdrmSendsPictures() {
     hamdrm.played(false);
     QCOMPARE(now("phase").toString(), QString());
     QCOMPARE(now("error").toString(), QString());
+    QCOMPARE(ticks(), QStringLiteral("--x")); // broken off: still to be sent
+
+    // Repeat keeps the ticks and begins again, a message in between does not shorten the
+    // wait. Switched off meanwhile it ends, and what went out loses its tick.
+    hamdrm.setRepeat(true);
+    hamdrm.setRepeatMinutes(5);
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(6));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
+    QVERIFY(now("nextS").toDouble() > 200.0);
+    QCOMPARE(ticks(), QStringLiteral("--x"));
+    hamdrm.sendMessage(QStringLiteral("73"));
+    QTRY_COMPARE(played.size(), std::size_t(7));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
+    QVERIFY(now("nextS").toDouble() > 200.0);
+    hamdrm.setRepeat(false);
+    QCOMPARE(ticks(), QStringLiteral("---"));
+    QTRY_COMPARE(now("phase").toString(), QString());
+    hamdrm.setSendChecked(2, true);
+    QTRY_VERIFY(!info("preparing").toBool());
+    hamdrm.setRepeat(true);
+    app::HamDrm::AutoTiming fast;
+    fast.minuteS = 0.1;
+    hamdrm.setAutoTiming(fast);
+    hamdrm.send();
+    QTRY_COMPARE(played.size(), std::size_t(8));
+    hamdrm.played(true);
+    QTRY_COMPARE(played.size(), std::size_t(9));
+    QCOMPARE(now("name").toString(), QStringLiteral("zwei.jpg"));
+    hamdrm.stopSending();
+    hamdrm.played(false);
+    QCOMPARE(ticks(), QStringLiteral("--x")); // Repeat is still on
+    hamdrm.setRepeat(false);
+    QCOMPARE(ticks(), QStringLiteral("--x"));
+    stops = 1;
 
     // What keeps it from sending.
     const auto because = [&](const auto& change) {
@@ -299,7 +349,7 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(because([&] { station.pttLimitS = 5; }), QStringLiteral("tooLong"));
     QCOMPARE(because([&] { station.mode = QStringLiteral("LSB"); }), QStringLiteral("mode"));
     QCOMPARE(info("problem").toString(), QString());
-    QCOMPARE(played.size(), std::size_t(5));
+    QCOMPARE(played.size(), std::size_t(9));
     station.mode = QStringLiteral("LSB");
     hamdrm.stationChanged();
     hamdrm.switchMode();
@@ -308,7 +358,7 @@ void TstApp::hamdrmSendsPictures() {
     // Changing the mode during a picture breaks it off.
     hamdrm.stationChanged();
     hamdrm.send();
-    QTRY_COMPARE(played.size(), std::size_t(6));
+    QTRY_COMPARE(played.size(), std::size_t(10));
     station.mode = QStringLiteral("CW");
     hamdrm.stationChanged();
     QCOMPARE(stops, 2);
@@ -537,6 +587,63 @@ void TstApp::hamdrmFillsGapsOnRequest() {
         QCOMPARE(node->hamdrm.picture().size(), QSize(320, 213));
         QTRY_COMPARE(node->missing(), 0);
     }
+
+    // Sent again without a click only with the tick, on the frequency of the picture, and
+    // three times at most. The two requests take turns, as they differ in their number.
+    const auto resendIn = [&] { return a.hamdrm.state().value(QStringLiteral("autoResendS")).toInt(); };
+    const auto waits = [&](int ms) {
+        QElapsedTimer t;
+        t.start();
+        while (t.elapsed() < ms) {
+            play(a.hamdrm, quiet);
+            QTest::qWait(50);
+        }
+    };
+    std::size_t out = a.sent.size();
+    QVERIFY(!a.hamdrm.autoResend()); // off after every start
+    a.hamdrm.setAutoTiming({0.3, 0.1, 1.0, 0.5});
+    play(a.hamdrm, onAir(b.sent[0], -1.0));
+    QTRY_COMPARE(a.hamdrm.requests().size(), 1);
+    waits(900);
+    QVERIFY(a.sent.size() == out && resendIn() == 0);
+    a.station.frequencyHz += 1'000.0; // tuned away meanwhile
+    a.hamdrm.setAutoResend(true);
+    waits(900);
+    QVERIFY(a.sent.size() == out && resendIn() == 0);
+    a.station.frequencyHz -= 1'000.0;
+    waits(150);
+    QVERIFY(resendIn() > 0);
+    a.hamdrm.cancelAutoResend(); // Stop
+    waits(900);
+    QVERIFY(a.sent.size() == out && resendIn() == 0);
+    QCOMPARE(a.hamdrm.requests().size(), 1); // still there for a click
+    a.hamdrm.setAutoResend(false);
+    a.hamdrm.setAutoResend(true);
+    for (int i = 0; i < app::HamDrm::kMaxAutoResends; ++i) {
+        if (i > 0) {
+            play(a.hamdrm, onAir(i % 2 == 1 ? c.sent[0] : b.sent[0], -1.0));
+            QTRY_COMPARE(a.hamdrm.requests().size(), 1);
+        }
+        waits(1'000);
+        QCOMPARE(a.sent.size(), ++out);
+        QCOMPARE(a.now("kind"), QStringLiteral("resend"));
+        a.hamdrm.played(true);
+        QVERIFY(a.hamdrm.requests().isEmpty());
+    }
+    play(a.hamdrm, onAir(c.sent[0], -1.0));
+    QTRY_COMPARE(a.hamdrm.requests().size(), 1);
+    waits(1'000);
+    QCOMPARE(a.sent.size(), out);
+
+    // Stopped while sending: not once more.
+    a.hamdrm.setAutoResend(false);
+    a.hamdrm.setAutoResend(true);
+    waits(1'000);
+    QCOMPARE(a.sent.size(), ++out);
+    a.hamdrm.stopSending();
+    a.hamdrm.played(false);
+    waits(1'000);
+    QCOMPARE(a.sent.size(), out);
 }
 
 // What is no picture is not kept; the own transmission does not go in at all.
@@ -593,6 +700,10 @@ void TstApp::hamdrmMonitorsItself() {
     // One transmission heard while it goes out, with the delay of the satellite.
     const auto transmitted = [&] {
         const std::size_t before = sent.size();
+        hamdrm.setSendChecked(0, true); // lost with the transmission before
+        if (!QTest::qWaitFor([&] { return !hamdrm.sendInfo().value(QStringLiteral("preparing")).toBool(); }, 20'000)) {
+            return false;
+        }
         hamdrm.send();
         if (!QTest::qWaitFor([&] { return sent.size() == before + 1; }, 20'000)) {
             return false;
@@ -1041,13 +1152,42 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_COMPARE(item("hamdrmSendList")->property("count").toInt(), 2);
     hamdrm->setSendChecked(1, false);
     hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E"));
+    QVERIFY(top("hamdrmRepeat") > top("hamdrmAutoResend"));
+    QVERIFY(!item("hamdrmRepeatMinutes")->isEnabled());
+    hamdrm->setRepeat(true);
+    hamdrm->setRepeatMinutes(10);
+    QTRY_VERIFY(item("hamdrmRepeatMinutes")->isEnabled());
+    QVERIFY(right("hamdrmRepeatMinutes") - item("hamdrmSend")->mapToItem(panel, QPointF()).x() <= same.first());
     {
         const app::HamDrm again;
+        QVERIFY(again.repeat());
+        QCOMPARE(again.repeatMinutes(), 10);
         QCOMPARE(mode(again), QStringLiteral("E"));
         QCOMPARE(again.sendFiles().size(), 2);
         QVERIFY(again.sendFiles().first().toMap().value(QStringLiteral("checked")).toBool());
         QVERIFY(!again.sendFiles().last().toMap().value(QStringLiteral("checked")).toBool());
     }
+
+    // Real clicks: on the name of the second one, then on Remove.
+    const auto click = [&](const QQuickItem* target, double x) {
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          target->mapToScene(QPointF(x, target->height() / 2.0)).toPoint());
+    };
+    const auto row = [&](int index) {
+        QQuickItem* found = nullptr;
+        QMetaObject::invokeMethod(item("hamdrmSendList"), "itemAtIndex", Q_RETURN_ARG(QQuickItem*, found),
+                                  Q_ARG(int, index));
+        return found;
+    };
+    QTRY_VERIFY(row(1) != nullptr);
+    QVERIFY(!item("hamdrmRemove")->isEnabled());
+    click(row(1), 60.0);
+    QTRY_VERIFY(item("hamdrmRemove")->isEnabled());
+    click(item("hamdrmRemove"), 20.0);
+    QTRY_COMPARE(hamdrm->sendFiles().size(), 1);
+    QCOMPARE(hamdrm->sendFiles().first().toMap().value(QStringLiteral("name")).toString(),
+             QStringLiteral("QSL-Card.jpg"));
+    hamdrm->addSendFiles({second});
 
     // Not ready to send: the panel says so and offers what is missing.
     QVERIFY(!item("hamdrmSend")->isEnabled());
@@ -1067,6 +1207,14 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(hamdrm->autoRequest());
     QVERIFY(!app::HamDrm().autoRequest()); // not remembered
     hamdrm->setAutoRequest(false);
+    // Sending again without a click ends with the panel: its Stop has to be in sight.
+    QVERIFY(top("hamdrmAutoResend") > top("hamdrmMonitor"));
+    QMetaObject::invokeMethod(item("hamdrmAutoResend"), "toggled", Q_ARG(bool, true));
+    QVERIFY(hamdrm->autoResend());
+    QVERIFY(!app::HamDrm().autoResend()); // not remembered
+    panel->setVisible(false);
+    QVERIFY(!hamdrm->autoResend());
+    panel->setVisible(true);
 
     // Receive starts and shows the picture in the panel and in the large window.
     QVERIFY(item("hamdrmPictureNote")->isVisible());

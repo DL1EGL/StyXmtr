@@ -26,7 +26,17 @@ ColumnLayout {
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
     readonly property bool sending: tx.phase !== ""
-    readonly property bool counting: (st.autoS || 0) > 0 // to a request without a click
+    // To a request or to sending segments again, both without a click.
+    readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
+    // Segments go out again without a click only while the panel with its Stop is in sight.
+    onVisibleChanged: if (!visible) hamdrm.autoResend = false
+    Component.onDestruction: if (hamdrm) hamdrm.autoResend = false
+    function cancelCountdown() {
+        if ((st.autoResendS || 0) > 0)
+            hamdrm.cancelAutoResend()
+        if ((st.autoS || 0) > 0)
+            hamdrm.cancelAutoRequest()
+    }
     // Room for a request or for sending segments again: idle or between two rounds.
     readonly property bool idle: (tx.phase === "" || tx.phase === "waiting") && !info.station
     readonly property var asked: hamdrm.requests.length > 0 ? hamdrm.requests[0] : null
@@ -263,7 +273,7 @@ ColumnLayout {
                     highlighted: checked
                     enabled: root.sending || root.counting || (!root.info.problem && !root.info.preparing)
                     // The countdown first; a running repetition stays.
-                    onClicked: root.counting ? root.hamdrm.cancelAutoRequest() : root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
+                    onClicked: root.counting ? root.cancelCountdown() : root.sending ? root.hamdrm.stopSending() : root.hamdrm.send()
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
                     ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
@@ -290,6 +300,44 @@ ColumnLayout {
                 ToolTip.visible: monitorHover.hovered
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
+            }
+            CtlCheck {
+                objectName: "hamdrmAutoResend"
+                label: qsTr("Automatisch nachsenden")
+                labelWidth: labelImplicitWidth
+                value: root.hamdrm.autoResend
+                onToggled: on => root.hamdrm.autoResend = on
+                HoverHandler { id: autoResendHover }
+                ToolTip.visible: autoResendHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
+            }
+            RowLayout {
+                spacing: 6
+                CtlCheck {
+                    objectName: "hamdrmRepeat"
+                    label: qsTr("Wiederholen")
+                    labelWidth: labelImplicitWidth
+                    value: root.hamdrm.repeat
+                    onToggled: on => root.hamdrm.repeat = on
+                    HoverHandler { id: repeatHover }
+                    ToolTip.visible: repeatHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Ohne Wiederholen verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
+                }
+                CtlChoice {
+                    objectName: "hamdrmRepeatMinutes"
+                    labelWidth: -1
+                    boxWidth: 90
+                    available: root.hamdrm.repeat
+                    options: [1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"])
+                    value: root.hamdrm.repeatMinutes
+                    onChosen: v => root.hamdrm.repeatMinutes = v
+                    HoverHandler { id: minutesHover }
+                    ToolTip.visible: minutesHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Abstand zwischen zwei Sendungen")
+                }
             }
             Button {
                 objectName: "hamdrmResend"
@@ -322,7 +370,8 @@ ColumnLayout {
                 textFormat: Text.PlainText
                 color: root.tx.phase === "sending" ? Theme.good : Theme.dim
                 font.pixelSize: 12
-                text: root.counting ? qsTr("fordert Segmente an in %1 s").arg(root.st.autoS)
+                text: (root.st.autoResendS || 0) > 0 ? qsTr("sendet Segmente nach in %1 s").arg(root.st.autoResendS)
+                    : root.counting ? qsTr("fordert Segmente an in %1 s").arg(root.st.autoS)
                     : root.tx.phase === "preparing" ? qsTr("wird vorbereitet")
                     : root.tx.phase === "sending" && root.tx.kind === "request"
                       ? qsTr("fordert Segmente an, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
@@ -450,6 +499,7 @@ ColumnLayout {
                 id: picture
                 bare: true
                 Layout.fillWidth: true
+                Layout.fillHeight: false // as high as the lists, however long column 2 is
                 hamdrm: root.hamdrm
                 pictureHeight: root.frameHeight
             }

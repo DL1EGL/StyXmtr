@@ -538,14 +538,14 @@ QO-100 el del transpondedor de banda estrecha, en 2 m, 70 cm, 23 cm y 13 cm
 el plan de banda del DARC para la Región 1 de la IARU. Indica dónde están CW,
 SSB, digitales, balizas, FM, repetidores y satélites.
 
-Sobre la cascada hay además etiquetas verdes: las etiquetas especiales. De
+Sobre la cascada hay además etiquetas verdes: las etiquetas de frecuencia. De
 fábrica son cinco en QO-100: **WSJT-X** en 10489,540 MHz, **FreeDV** en
 10489,640 MHz, **HamDRM** en 10489,630 MHz, **BC** para Broadcast en
 10489,855 MHz y **EM** para Emergency, es decir, emergencias, en 10489,860 MHz.
 Al pasar el ratón por encima, StyXmtr muestra la frecuencia y la descripción. Un
 clic sintoniza allí y ajusta también modo, filtro y NR. De fábrica, WSJT-X y
 HamDRM pasan a USB-D, FreeDV a RADE V2, BC y EM a USB con FIL 1 y NR OM-LSA.
-En *Ajustes > Etiquetas espec.* elige qué etiquetas se ven
+En *Ajustes > Etiquetas frec.* elige qué etiquetas se ven
 y añade las suyas (sección 10).
 
 Con la baliza enganchada, StyXmtr no transmite en ningún punto entre
@@ -1400,7 +1400,7 @@ MHz, con el VFO A y sin split. Si en RADE sale del segmento DIGI del plan de
 banda (10489,580 a 10489,650 MHz), el modo vuelve a USB. En *Ajustes → Control
 del TRX* puede permitir FreeDV en todo el transpondedor NB. Sobre la cascada, la
 franja de anuncios muestra la marca **FreeDV**. Un clic en ella sintoniza
-10489,640 MHz y activa, de fábrica, RADE V2. Puede ocultar la marca en *Ajustes > Etiquetas espec.*. Si ha desmarcado RADE y RADE V2 en *Ajustes > Apariencia*,
+10489,640 MHz y activa, de fábrica, RADE V2. Puede ocultar la marca en *Ajustes > Etiquetas frec.* Si ha desmarcado RADE y RADE V2 en *Ajustes > Apariencia*,
 desaparecen la sección FreeDV y su botón. La marca entonces solo sintoniza.
 
 
@@ -1498,7 +1498,10 @@ Receive está desactivado.
 
 **Transmitir.** **Add …** añade imágenes a la lista; se transmiten las marcadas.
 StyXmtr las reduce antes y muestra la duración en el botón **Send**. Send las
-transmite una tras otra, **Stop** corta al instante.
+transmite una tras otra, **Stop** corta al instante. Lo que ya se ha transmitido
+pierde su marca, y el siguiente Send no lo repite. Con **Repetir** las marcas se
+quedan y la ronda vuelve a empezar tras el tiempo ajustado, hasta que pulse Stop. Si
+Receive está activado y está llegando una imagen, espera a que termine.
 
 Para transmitir, StyXmtr necesita su indicativo de los ajustes. Se transmite en
 USB-D o LSB-D. En cualquier otro modo aparece un botón para
@@ -1570,8 +1573,8 @@ en `HamDRM/Files`. La lista queda vacía al cerrar el programa.
 pide a la estación emisora. Para ello StyXmtr sale brevemente al aire. A la inversa, **Resend** aparece cuando otra
 estación necesita segmentos de una de sus imágenes, con el indicativo, la
 cantidad y la duración debajo. Si preguntan varias estaciones, StyXmtr reúne
-las peticiones y un solo reenvío sirve a todas. StyXmtr nunca reenvía nada por
-sí mismo.
+las peticiones y un solo reenvío sirve a todas. Sin la casilla
+**Reenviar automáticamente**, StyXmtr nunca reenvía nada por sí mismo.
 
 **Pedir automáticamente.** Con esta casilla StyXmtr pide los segmentos que faltan
 sin que haga clic. Tras el final de la transmisión espera de 5 a 10 segundos y
@@ -1581,6 +1584,15 @@ peticiones, la segunda al cabo de un minuto como pronto si no ha llegado nada nu
 Si entretanto ha cambiado de frecuencia, StyXmtr no transmite. Aun así, escuche la
 frecuencia: StyXmtr solo reconoce allí HamDRM, no un contacto en SSB. Active la
 casilla solo mientras esté en la estación. Tras cada inicio está desactivada.
+
+**Reenviar automáticamente.** Con esta casilla StyXmtr envía los segmentos pedidos
+sin que haga clic en **Resend**. Espera hasta que nadie transmita HamDRM durante 12
+segundos, para que todas las estaciones puedan pedir y un solo reenvío sirva a todas.
+La cuenta atrás aparece debajo de **Send**; **Stop** la cancela. Por imagen, StyXmtr
+reenvía como mucho tres veces; después decide usted con **Resend**. Solo funciona con
+Receive activado y en la frecuencia en la que salió la imagen. También aquí: escuche
+la frecuencia y active la casilla solo mientras esté en la estación. Se desactiva al
+cerrar la sección HamDRM y está desactivada tras cada inicio.
 
 Se pueden reenviar segmentos de las últimas ocho imágenes desde el inicio del
 programa. Deje Receive activado hasta que la imagen esté completa: al
@@ -2428,7 +2440,7 @@ cableado sin Pluto. Si el pie ya está sobre el pedal al arrancar o al conectar
 el adaptador, StyXmtr solo transmite después de que lo haya soltado una vez.
 Si desconecta el adaptador, StyXmtr vuelve enseguida a recepción.
 
-En **Etiquetas espec.** está la tabla de las etiquetas verdes sobre la cascada.
+En **Etiquetas frec.** está la tabla de las etiquetas verdes sobre la cascada.
 Cada fila tiene una casilla en **Pantalla**, la **Frecuencia** en kHz,
 **Modo**, **Filtro** y **NR**, la
 **Etiqueta**, es decir, la palabra corta sobre la cascada, y una **Descripción**

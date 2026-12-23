@@ -17,12 +17,15 @@
 // Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
 // so the panel knows how long it takes. send() then makes the audio of one whole
 // transmission and hands it to the transmitter (setSender()), one PTT per picture.
-// Nothing is ever sent without the operator: only send() starts it.
+// Nothing is ever sent without the operator: only send() starts it, or one of the two
+// ticks below, which are off after every start. With "repeat" the round then begins again
+// until stopSending(); without it an entry loses its tick once it has gone out.
 //
 // Requests: if segments of a picture are missing, requestMissing() asks the sender for
 // them (dsp/hamdrm_bsr.h). If another station asks for segments of a picture sent
 // from here, that is shown, and resend() sends them, for all who asked together. Both
-// only on the operator's click, a request also with "autoRequest". Between two pictures
+// only on the operator's click, or without it with "autoRequest" and "autoResend".
+// Between two pictures
 // the rest of them waits meanwhile and goes out afterwards.
 //
 // Messages: a short text goes out as a small text file, the way EasyPal does it
@@ -77,7 +80,8 @@ class HamDrm : public QObject {
     // arrives is a file by its name), error (saving failed),
     // missing (segments that can be asked for, 0 = none), own (this is the own
     // transmission coming back, see monitor), autoS (seconds until the missing segments
-    // are asked for without a click, 0 = nothing pending)
+    // are asked for without a click, 0 = nothing pending), autoResendS (the same until
+    // requested segments are sent again)
     Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
     // Received pictures and files, newest first: path, name, utc (QDateTime), callsign,
     // kind ("PDF" and so on, empty for a picture)
@@ -100,7 +104,7 @@ class HamDrm : public QObject {
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
     // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
     // "request", "resend", "message"), name, index, count,
-    // positionS, lengthS, nextS (until the next picture), limited (ALC or limiter acts);
+    // positionS, lengthS, nextS (until the next picture or round), limited (ALC or limiter acts);
     // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
     Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)
     // Segments of own pictures that others asked for, the latest first: name, callsigns,
@@ -111,11 +115,17 @@ class HamDrm : public QObject {
     Q_PROPERTY(int maxMessage READ maxMessage CONSTANT)
     // Pictures and files to send: path, name, checked
     Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
+    // The ticked entries again after this many minutes, both remembered
+    Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY repeatChanged)
+    Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY repeatChanged)
     // Shows the own transmission coming back from QO-100, remembered; needs Receive
     Q_PROPERTY(bool monitor READ monitor WRITE setMonitor NOTIFY monitorChanged)
     // Asks for missing segments without a click. Off after every start: it makes the
     // station transmit, so somebody has to be there who wants it now.
     Q_PROPERTY(bool autoRequest READ autoRequest WRITE setAutoRequest NOTIFY autoRequestChanged)
+    // Sends requested segments again without a click. Off after every start, for the same
+    // reason, and when the panel closes (HamDrmPanel.qml): Stop has to be in sight.
+    Q_PROPERTY(bool autoResend READ autoResend WRITE setAutoResend NOTIFY autoResendChanged)
 
 public:
     static constexpr int kFeedRateHz = 48'000;
@@ -127,7 +137,8 @@ public:
     static constexpr qint64 kMaxOwnBytes = 100'000'000;
     static constexpr double kBetweenS = 2.0; // from one picture to the next
     static constexpr int kMaxAutoRequests = 2;       // for one picture, then the operator decides
-    static constexpr double kAutoToleranceHz = 100.0; // still the frequency the picture came on
+    static constexpr int kMaxAutoResends = 3;        // for one picture, likewise
+    static constexpr double kAutoToleranceHz = 100.0; // still the frequency of the picture
     static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
 
     static constexpr int kMaxMessage = 200;                // characters to send
@@ -140,6 +151,10 @@ public:
         double waitS = 5.0;
         double spreadS = 5.0;
         double answerS = 60.0;
+        // Before sending segments again: longer than waitS + spreadS, so that all others
+        // have asked by then and one repetition serves them all.
+        double resendS = 12.0;
+        double minuteS = 60.0; // of repeatMinutes
     };
 
     // The way to the transmitter, from Radio.
@@ -193,10 +208,16 @@ public:
     // How long this text takes to send, in seconds.
     Q_INVOKABLE double messageSeconds(const QString& text) const;
     QVariantList sendFiles() const { return sendFiles_; }
+    bool repeat() const { return repeat_; }
+    void setRepeat(bool on);
+    int repeatMinutes() const { return repeatMinutes_; }
+    void setRepeatMinutes(int minutes);
     bool monitor() const { return monitor_; }
     void setMonitor(bool on);
     bool autoRequest() const { return autoRequest_; }
     void setAutoRequest(bool on);
+    bool autoResend() const { return autoResend_; }
+    void setAutoResend(bool on);
     void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; } // for tests
     bool running() const { return running_; }
     QString pictureFolder() const;
@@ -219,7 +240,7 @@ public Q_SLOTS:
     void setSendChecked(int index, bool on);
     void removeSendFile(int index);
     void setTxFormat(const QString& key, const QVariant& value);
-    // Sends the ticked pictures one after the other.
+    // Sends the ticked pictures one after the other, and again if `repeat` is on.
     void send();
     void stopSending();
     // Asks for the missing segments of the picture received last.
@@ -228,7 +249,9 @@ public Q_SLOTS:
     void cancelAutoRequest();
     // Sends the segments of requests()[0].
     void resend();
-    // Sends one message, also between two pictures.
+    // Drops a pending repetition; what is asked for now goes out only on a click.
+    void cancelAutoResend();
+    // Sends one message, also between two pictures or rounds.
     void sendMessage(const QString& text);
     // USB-D or LSB-D, whichever fits.
     void switchMode();
@@ -239,8 +262,10 @@ Q_SIGNALS:
     void pictureChanged();
     void sendFilesChanged();
     void sendSettingsChanged();
+    void repeatChanged();
     void monitorChanged();
     void autoRequestChanged();
+    void autoResendChanged();
     void sendInfoChanged();
     void sendingChanged();
     void requestsChanged();
@@ -288,12 +313,16 @@ private:
         QString name;
         QStringList callsigns;    // who asked
         std::vector<int> missing; // what they asked for together
+        double frequencyHz = 0.0; // where it went out
+        int autoResends = 0;      // segments sent again without a click so far
     };
 
     void work();
     void take(const Report& report);
     void leaveOwn(bool receiving);
     void updateAutoRequest(const Report& report);
+    void updateAutoResend(const Report& report);
+    bool resend(const Sent& wanted);
     void takeOwnFile(const sstvimage::Picture& picture);
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
@@ -307,7 +336,9 @@ private:
     QStringList ticked() const;
     void updateSendInfo();
     QString problem() const;
+    void nextRound();
     void nextPicture();
+    void untickSent();
     bool beginExtra();
     void transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::hamdrm::TxFile& file, const QString& name,
                   const std::vector<int>& only = {});
@@ -349,6 +380,8 @@ private:
     QVariantMap sendInfo_;
     QVariantMap sending_;
     QStringList round_;           // paths still to send in this round
+    QString path_;                // the one on the air
+    QStringList gone_;            // sent completely since send(), still ticked
     std::deque<Sent> sent_;       // the last one asked for first
     QVariantList requests_;
     QVariantList messages_;
@@ -363,6 +396,8 @@ private:
     QDateTime nextAt_;
     QTimer progress_;
     QVariantList sendFiles_;
+    bool repeat_ = false;
+    int repeatMinutes_ = 5;
     bool monitor_ = false;
     bool autoRequest_ = false;
     AutoTiming autoTiming_;
@@ -372,6 +407,9 @@ private:
     int autoCount_ = 0;
     std::size_t autoMissing_ = 0;      // missing when last asked
     double autoHz_ = 0.0;              // where the picture was heard
+    bool autoResend_ = false;
+    std::int64_t autoResendAtMs_ = 0;  // steady clock, when to send again; 0 = nothing pending
+    int resendId_ = 0;                 // transport ID of the picture being repeated
     QThreadPool pool_;
 };
 

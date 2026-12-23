@@ -36,7 +36,7 @@ QtObject {
     // The special frequencies StyXmtr starts with (requested by the author, 23 Dec
     // 2026): green tags above the waterfall (Main.qml, spot strip marks). They
     // replace the fixed tags FreeDV, BC and EC. The operator overrides them and adds
-    // own ones under Settings > Sondermarken (Theme.specialFrequencies). key
+    // own ones under Settings > Frequenzlabels (Theme.specialFrequencies). key
     // marks the rows from here; own rows have none. mode, filter and nr are what a
     // click on the tag also sets, "" leaves the setting as it is.
     readonly property var defaultSpecialFrequencies: [

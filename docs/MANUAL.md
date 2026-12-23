@@ -526,14 +526,14 @@ of the narrowband transponder, on 2 m, 70 cm, 23 cm and 13 cm the DARC band
 plan for IARU Region 1. It shows where CW, SSB, digital, beacons, FM,
 repeaters and satellites are.
 
-Green flags above the waterfall are the special flags. As delivered
+Green flags above the waterfall are the frequency labels. As delivered
 there are five on QO-100: **WSJT-X** on 10489.540 MHz, **FreeDV** on
 10489.640 MHz, **HamDRM** on 10489.630 MHz, **BC** for Broadcast on
 10489.855 MHz and **EM** for Emergency on 10489.860 MHz. Hover over one and
 StyXmtr shows the frequency and the description. A click tunes there
 and also sets mode, filter and NR. As delivered, WSJT-X and HamDRM switch to
 USB-D, FreeDV to RADE V2, BC and EM to USB with FIL 1 and NR OM-LSA. Choose
-which flags appear under *Settings > Special flags*; that is also where
+which flags appear under *Settings > Frequency labels*; that is also where
 you enter your own (section 10).
 
 While the beacon is locked, StyXmtr does not transmit anywhere between
@@ -1365,7 +1365,7 @@ MHz, on VFO A and with split off. If you leave the DIGI segment of the band plan
 *Settings → TRX control* you can allow FreeDV on the whole NB transponder. Above the
 waterfall, the spot strip shows the marker **FreeDV**. A click on it tunes to
 10489.640 MHz and, as delivered, switches RADE V2 on. You can hide the marker
-under *Settings > Special flags*. If you have deselected RADE and RADE V2
+under *Settings > Frequency labels*. If you have deselected RADE and RADE V2
 under *Settings > Appearance*, the FreeDV section and its button are gone. The
 marker then only tunes.
 
@@ -1463,6 +1463,10 @@ you transmit. After each program start, Receive is off.
 **Sending.** **Add …** puts pictures on the list, those with a tick are sent.
 StyXmtr scales them down first and shows in the **Send** button how long the
 transmission takes. Send sends one after the other, **Stop** ends it at once.
+Whatever has been sent loses its tick, so the next Send does not send it again. With
+**Repeat** the ticks stay and the round starts again after the time you set, until
+you press Stop. If Receive is on and a picture is just arriving, it waits until that
+is over.
 
 To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
 LSB-D. In any other mode a button appears that
@@ -1532,8 +1536,8 @@ Cyrillic, are only read by StyXmtr. Received messages are also stored as `.txt` 
 sending station for them. StyXmtr goes on the air briefly to do so. The other way round, **Resend** appears when another
 station needs segments of one of your pictures, with callsign, number and
 duration below it. If several stations ask, StyXmtr combines the requests, so
-that one repetition helps them all. StyXmtr never sends anything again by
-itself.
+that one repetition helps them all. Without the tick
+**Resend automatically** StyXmtr never sends anything again by itself.
 
 **Request automatically.** With this box ticked StyXmtr asks for missing segments
 without a click. After the end of the transmission it waits 5 to 10 seconds and
@@ -1543,6 +1547,15 @@ picture, the second after a minute at the earliest if nothing new has come. If y
 have changed frequency in the meantime, StyXmtr does not transmit. Do listen to the
 frequency all the same: StyXmtr only recognises HamDRM there, not an SSB contact.
 Tick the box only while you are at the station. It is off after every program start.
+
+**Resend automatically.** With this box ticked StyXmtr sends requested segments
+without a click on **Resend**. It waits until nobody has sent HamDRM for 12 seconds,
+so that all stations can ask and one repetition serves them all. The countdown is
+shown below **Send**, **Stop** cancels it. StyXmtr repeats at most three times per
+picture, after that you decide with **Resend**. This only works with Receive on and
+on the frequency the picture went out on. Here too, listen to the frequency, and tick
+the box only while you are at the station. It is cleared when you close the HamDRM
+section, and it is off after every program start.
 
 You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off
@@ -2364,7 +2377,7 @@ already on the pedal at startup or when you plug in the adapter, StyXmtr only
 transmits after you have released it once. Unplug the adapter and StyXmtr goes
 straight back to receive.
 
-**Special flags** holds the table of the green flags above the waterfall.
+**Frequency labels** holds the table of the green flags above the waterfall.
 Each row has a tick under **Display**, the **Frequency** in kHz,
 **Mode**, **Filter** and **NR**, then the **Flag**,
 which is the short word above the waterfall, and a **Description** for the hint

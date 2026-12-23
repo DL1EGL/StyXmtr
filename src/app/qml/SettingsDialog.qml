@@ -576,7 +576,7 @@ ApplicationWindow {
                 { key: "cwTab", text: qsTr("CW-Taste") },
                 { key: "colorSchemesTab", text: qsTr("Farbschemata") },
                 { key: "userTab", text: "User-Btn" }, // before "User" (until 18 Dec 2026)
-                { key: "specialFrequenciesTab", text: qsTr("Sondermarken") }
+                { key: "specialFrequenciesTab", text: qsTr("Frequenzlabels") }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.

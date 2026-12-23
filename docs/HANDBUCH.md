@@ -541,7 +541,7 @@ den des Schmalbandtransponders, auf 2 m, 70 cm, 23 cm und 13 cm den
 DARC-Bandplan der IARU Region 1. Er zeigt, wo CW, SSB, Digital, Baken, FM,
 Relais und Satelliten liegen.
 
-Über dem Wasserfall stehen außerdem grüne Marken, die Sondermarken.
+Über dem Wasserfall stehen außerdem grüne Marken, die Frequenzlabels.
 Ab Werk sind es fünf auf QO-100: **WSJT-X** auf 10489,540 MHz, **FreeDV** auf
 10489,640 MHz, **HamDRM** auf 10489,630 MHz, **BC** für Broadcast auf
 10489,855 MHz und **EM** für Emergency, also Notfunk, auf 10489,860 MHz. Fahren
@@ -549,7 +549,7 @@ Sie mit der Maus darüber, zeigt StyXmtr die Frequenz und die Beschreibung. Ein
 Klick stimmt dorthin ab und stellt auch Mode, Filter und NR ein. Ab Werk
 schalten WSJT-X und HamDRM auf USB-D, FreeDV auf RADE V2, BC und EM auf USB mit
 FIL 1 und NR OM-LSA. Welche Marken zu sehen sind, stellen Sie unter
-*Einstellungen > Sondermarken* ein, dort tragen Sie auch eigene ein
+*Einstellungen > Frequenzlabels* ein, dort tragen Sie auch eigene ein
 (Abschnitt 10).
 
 Ist die Bake eingerastet, sendet StyXmtr nirgends zwischen 10489,745 und
@@ -1406,7 +1406,7 @@ Betriebsart zurück auf USB. Unter *Einstellungen → TRX-Steuerung* lässt sich
 FreeDV für den ganzen NB-Transponder freigeben. Über dem Wasserfall steht im Streifen der Spots
 der Marker **FreeDV**. Ein Klick darauf stimmt auf 10489,640 MHz ab und
 schaltet ab Werk RADE V2 ein. Ausblenden können Sie den Marker unter
-*Einstellungen > Sondermarken*. Haben Sie RADE und RADE V2 unter
+*Einstellungen > Frequenzlabels*. Haben Sie RADE und RADE V2 unter
 *Einstellungen > Darstellung* abgewählt, fehlen der Bereich FreeDV und sein
 Knopf. Der Marker stimmt dann nur noch ab.
 
@@ -1503,6 +1503,10 @@ Empfang. Nach jedem Programmstart ist Receive aus.
 **Senden.** **Add …** nimmt Bilder in die Liste auf, gesendet werden die mit
 Haken. StyXmtr verkleinert sie vorher und zeigt die Sendedauer in der Taste
 **Send** an. Send sendet eins nach dem anderen, **Stop** bricht sofort ab.
+Was gesendet ist, verliert seinen Haken und geht beim nächsten Send nicht noch
+einmal hinaus. Mit **Wiederholen** bleiben die Haken stehen, und die Runde beginnt
+nach der eingestellten Zeit von vorn, bis Sie Stop drücken. Ist Receive an und kommt
+gerade ein Bild herein, wartet sie so lange.
 
 Zum Senden braucht StyXmtr Ihr Rufzeichen aus den Einstellungen. Gesendet wird
 in USB-D oder LSB-D. Steht eine andere Betriebsart an, erscheint
@@ -1574,7 +1578,8 @@ Kyrillisch, liest nur StyXmtr. Empfangene Nachrichten liegen auch als `.txt` in
 der sendenden Station an. Dafür geht StyXmtr kurz auf Sendung. Umgekehrt erscheint **Resend**, wenn eine andere
 Station Segmente eines Ihrer Bilder braucht. Darunter stehen Rufzeichen, Anzahl
 und Dauer. Fragen mehrere Stationen, fasst StyXmtr die Wünsche zusammen, eine
-Nachsendung hilft dann allen. Von selbst sendet StyXmtr nie etwas nach.
+Nachsendung hilft dann allen. Ohne den Haken **Automatisch nachsenden** sendet
+StyXmtr nie etwas von selbst nach.
 
 **Automatisch anfordern.** Mit diesem Haken fordert StyXmtr fehlende Segmente
 ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 10 Sekunden und zeigt den
@@ -1585,6 +1590,16 @@ kam. Haben Sie inzwischen die Frequenz gewechselt, sendet StyXmtr nicht. Hören 
 trotzdem auf die Frequenz: StyXmtr erkennt dort nur HamDRM, kein Gespräch in SSB.
 Schalten Sie den Haken nur ein, solange Sie an der Station sind. Nach jedem
 Programmstart ist er aus.
+
+**Automatisch nachsenden.** Mit diesem Haken schickt StyXmtr angeforderte Segmente
+ohne Klick auf **Resend** hinaus. Es wartet, bis 12 Sekunden lang niemand mehr
+HamDRM sendet, damit alle Stationen anfordern können und eine Nachsendung für alle
+reicht. Den Countdown sehen Sie unter **Send**, **Stop** bricht ab. Je Bild sendet
+StyXmtr höchstens dreimal nach, danach entscheiden Sie selbst mit **Resend**. Das
+geht nur mit eingeschaltetem Receive und auf der Frequenz, auf der das Bild
+hinausging. Auch hier gilt: Hören Sie auf die Frequenz, und schalten Sie den Haken
+nur ein, solange Sie an der Station sind. Er geht aus, sobald Sie den Bereich HamDRM
+schließen, und ist nach jedem Programmstart aus.
 
 Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie
 Receive an, bis das Bild vollständig ist: Beim Ausschalten gehen die schon
@@ -2434,7 +2449,7 @@ Adapter ab, geht StyXmtr sofort auf Empfang.
 
 Unter **User-Btn** stellen Sie den Bereich hinter dem Knopf **User-Btn** zusammen. Der Knopf steht in Panel-Reihe 2 zwischen Tune und Voice-Keyer und klappt einen Bereich mit Spalten nebeneinander auf. Unter **Anzahl der Spalten** legen Sie fest, wie viele es sind, eine bis fünf. Ab Werk sind es drei. Normalerweise teilen sich die Spalten die Breite gleichmäßig. Setzen Sie den Haken bei **Bedienelemente behalten ihre Standardbreite**, wird jede Spalte so breit wie die rechte Spalte, mit einem Memory-Receiver so breit wie die linke. Die Spalten stehen dann in der Mitte, links und rechts bleibt gleich viel Platz frei. Jede Spalte hat drei Plätze untereinander. Für jeden Platz wählen Sie eine der Gruppen, die auch in der linken und rechten Spalte stehen können, etwa VFO, Audio oder Transmit, oder einen einzelnen Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken nach oben. In einer Spalte steht jede Gruppe nur einmal: Wählen Sie eine, die dort schon steht, tauschen die beiden Plätze. In mehreren Spalten darf dieselbe Gruppe dagegen stehen, auch gleichzeitig in einer Seitenspalte; alle zeigen dasselbe. Die Memory-Receiver stehen nicht als ganze Gruppe in der Liste, sondern einzeln: **Memory-Receiver MR1**, **MR2** und so weiter, so viele, wie unter Darstellung bei **Anzahl der Memory-Receiver** eingestellt sind. Steht die Zahl auf 4, finden Sie MR1 bis MR4. Ein Empfänger zeigt im User-Bereich dasselbe wie in seiner Spalte und lässt sich dort genauso bedienen. Eine Spalte, die Sie ausblenden, behält ihre Auswahl für später. Ab Werk stehen Empfang, Transmit und Audio nebeneinander, je eine Gruppe pro Spalte. Jedes Layout merkt sich seine Auswahl und den Haken für sich.
 
-Unter **Sondermarken** steht die Tabelle der grünen Marken über dem
+Unter **Frequenzlabels** steht die Tabelle der grünen Marken über dem
 Wasserfall. Jede Zeile hat einen Haken bei **Anzeige**, die **Frequenz** in
 kHz, dazu **Mode**, **Filter** und **NR**, dann die **Marke**, also das kurze Wort über dem Wasserfall, und eine
 **Beschreibung** für den Hinweis unter der Maus. Alle Werte können Sie

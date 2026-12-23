@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM, „Wiederholen“ ist zurück
+
+- **Was**: Unter „Automatisch nachsenden“ stehen wieder der Haken „Wiederholen“ und die Minutenauswahl (90 breit, 1 bis 60 min), beide gemerkt. Ohne „Wiederholen“ verliert ein Eintrag unter „Zum Senden“ seinen Haken, sobald er vollständig gesendet ist. Der Bildrahmen behält seine Höhe von 118, auch wenn Spalte 2 länger ist.
+- **Warum**: Wunsch des Nutzers.
+
+## 23.12.2026: HamDRM, Haken „Automatisch nachsenden“
+
+- **Was**: Unter „Eigene Sendung mitlesen“ steht der Haken „Automatisch nachsenden“ (CtlCheck wie „Automatisch anfordern“). Angeforderte Segmente gehen damit nach 12 s ohne Klick hinaus, höchstens dreimal je Bild. Die Statuszeile zählt „sendet Segmente nach in 7 s“, `Send` heißt so lange `Stop`. Der Haken ist nach jedem Start aus und geht beim Schließen des Bereichs aus.
+- **Warum**: Wunsch des Nutzers.
+
+## 23.12.2026: „Sondermarken“ heißen „Frequenzlabels“
+
+- **Was**: Die Einstellungsseite und die grünen Marken über dem Wasserfall heißen jetzt „Frequenzlabels“, englisch „Frequency labels“, in den übrigen Sprachen wegen der 120 px breiten Taste abgekürzt („Etiquetas frec.“, „Repères fréq.“, „Etichette freq.“, „Marcas de freq.“). Farbe, Maße und Verhalten bleiben gleich.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: HamDRM ohne Bereichswarnung, Hinweis bei ausgeschaltetem Empfang
 
 - **Was**: Die gelbe Zeile „Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.“ unter `Send` entfällt. Ist `Receive` aus und kein Bild da, steht in „Aktuelles Bild“ und im großen Fenster „Empfang nicht eingeschaltet.“ statt „Noch nichts empfangen.“

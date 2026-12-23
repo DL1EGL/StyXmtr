@@ -556,13 +556,13 @@ de bande du DARC pour la Région 1 de l'IARU. Il montre où se trouvent la CW,
 la BLU, le numérique, les balises, la FM, les relais et les satellites.
 
 Au-dessus de la cascade se trouvent aussi des repères verts, les repères
-spéciaux. À l'origine, il y en a cinq sur QO-100 : **WSJT-X** sur
+de fréquence. À l'origine, il y en a cinq sur QO-100 : **WSJT-X** sur
 10489,540 MHz, **FreeDV** sur 10489,640 MHz, **HamDRM** sur 10489,630 MHz,
 **BC** pour Broadcast sur 10489,855 MHz et **EM** pour Emergency, le trafic
 d'urgence, sur 10489,860 MHz. Au survol de la souris, StyXmtr affiche la
 fréquence et la description. Un clic s'y accorde et règle aussi le mode,
 le filtre et la NR. À l'origine, WSJT-X et HamDRM passent en USB-D, FreeDV en
-RADE V2, BC et EM en USB avec FIL 1 et NR OM-LSA. Sous *Paramètres > Repères spéciaux*, vous choisissez les repères visibles et ajoutez les vôtres
+RADE V2, BC et EM en USB avec FIL 1 et NR OM-LSA. Sous *Paramètres > Repères fréq.*, vous choisissez les repères visibles et ajoutez les vôtres
 (section 10).
 
 Quand la balise est accrochée, StyXmtr n'émet nulle part entre 10489,745 et
@@ -1439,7 +1439,7 @@ Sous *Paramètres → Contrôle TRX*, vous pouvez autoriser FreeDV sur tout le
 transpondeur NB.
 Au-dessus de la cascade, la bande des spots affiche le repère **FreeDV**. Un
 clic dessus règle 10489,640 MHz et active RADE V2 à l'origine. Vous pouvez masquer le repère
-sous *Paramètres > Repères spéciaux*. Si vous avez désélectionné RADE et RADE V2
+sous *Paramètres > Repères fréq.* Si vous avez désélectionné RADE et RADE V2
 dans *Paramètres > Apparence*, la section FreeDV et son bouton disparaissent. Le
 repère ne fait alors plus que régler la fréquence.
 
@@ -1543,6 +1543,10 @@ démarrage du programme, Receive est coupé.
 **Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
 sont émises. StyXmtr les réduit d'abord et affiche la durée d'émission dans la
 touche **Send**. Send les émet l'une après l'autre, **Stop** arrête aussitôt.
+Ce qui a été émis est décoché, et le prochain Send ne l'émet pas une seconde fois.
+Avec **Répéter**, les coches restent et la série recommence après le délai réglé,
+jusqu'à ce que vous appuyiez sur Stop. Si Receive est actif et qu'une image est en
+train d'arriver, elle attend la fin.
 
 Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
 L'émission se fait en USB-D ou LSB-D. Dans un autre mode, une touche apparaît
@@ -1617,7 +1621,8 @@ la fermeture du programme.
 demande à la station émettrice. StyXmtr passe pour cela brièvement en émission. À l'inverse, **Resend** apparaît quand une autre
 station a besoin de segments d'une de vos images, avec l'indicatif, le nombre et
 la durée en dessous. Si plusieurs stations demandent, StyXmtr réunit les demandes et
-un seul renvoi les sert toutes. StyXmtr ne renvoie jamais rien de lui-même.
+un seul renvoi les sert toutes. Sans la case
+**Renvoyer automatiquement**, StyXmtr ne renvoie jamais rien de lui-même.
 
 **Demander automatiquement.** Avec cette case, StyXmtr demande les segments
 manquants sans clic. Après la fin de l'émission, il attend 5 à 10 secondes et
@@ -1628,6 +1633,15 @@ n'est arrivé. Si vous avez changé de fréquence entre-temps, StyXmtr n'émet p
 Écoutez tout de même la fréquence : StyXmtr n'y reconnaît que HamDRM, pas un contact
 en SSB. Ne cochez la case que lorsque vous êtes à la station. Elle est décochée à
 chaque démarrage.
+
+**Renvoyer automatiquement.** Avec cette case, StyXmtr envoie les segments demandés
+sans clic sur **Resend**. Il attend que personne n'émette en HamDRM pendant 12
+secondes, pour que toutes les stations puissent demander et qu'un seul renvoi les
+serve toutes. Le compte à rebours s'affiche sous **Send** ; **Stop** l'annule.
+StyXmtr renvoie au plus trois fois par image, ensuite vous décidez avec **Resend**.
+Cela ne marche qu'avec Receive actif et sur la fréquence où l'image est partie. Là
+aussi, écoutez la fréquence et ne cochez la case que lorsque vous êtes à la station.
+Elle se décoche quand vous fermez la section HamDRM et à chaque démarrage.
 
 Le renvoi est possible pour les huit dernières images depuis le démarrage du
 programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
@@ -2510,7 +2524,7 @@ le câblage sans Pluto. Si le pied est déjà sur la pédale au démarrage ou au
 branchement de l'adaptateur, StyXmtr n'émet qu'après un premier relâchement.
 Si vous débranchez l'adaptateur, StyXmtr repasse aussitôt en réception.
 
-Sous **Repères spéciaux** se trouve le tableau des repères verts au-dessus de la
+Sous **Repères fréq.** se trouve le tableau des repères verts au-dessus de la
 cascade. Chaque ligne comporte une case **Affichage**, la **Fréquence** en kHz,
 **Mode**, **Filtre** et **NR**,
 le **Repère**, c'est-à-dire le mot court au-dessus de la cascade, et une
