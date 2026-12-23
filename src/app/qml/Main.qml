@@ -2404,14 +2404,16 @@ ApplicationWindow {
                             highHz: waterfall.highHz
                             spots: (window.radio.multimedia || {}).spots || []
                             memories: window.memorySlots
-                            // FreeDV calling frequency, always while the FreeDV area exists (RADE
-                            // built in and not deselected). A click tunes there and selects RADE.
+                            // The special frequencies ticked in the settings, on whatever band
+                            // they lie. A click tunes there, the flag FreeDV also selects RADE.
                             // Plus the callsigns QTOC-Decode read in the last 5 s, on the
                             // dial frequency of the station (not the signal centre).
-                            marks: (window.tabAvailable("freedv")
-                                    ? [{ key: "freedv", text: "FreeDV", hz: window.radio.radeCallingHz,
-                                         tip: "FreeDV  " + Theme.num((window.radio.radeCallingHz / 1e6), 3) + " MHz" }]
-                                    : []).concat((window.radio.qtocHeard || []).map(h => ({
+                            marks: Theme.specialFrequencies.map((f, i) => ({
+                                        key: (f.flag.toLowerCase() === "freedv" ? "freedv:" : "special:") + i,
+                                        text: f.flag, hz: f.hz, shown: f.shown && f.flag !== "" && f.hz > 0,
+                                        tip: Theme.num(f.hz / 1e6, f.hz % 1000 ? 6 : 3) + " MHz  " + f.description }))
+                                    .filter(m => m.shown)
+                                    .concat((window.radio.qtocHeard || []).map(h => ({
                                         key: "qtoc:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · QTOC  %2 MHz, C/N0 %3 dBHz").arg(h.callsign)
                                              .arg(Theme.num(h.dial_hz / 1e6, 6)).arg(Theme.num(h.cn0_db_hz, 0)) })))
@@ -2420,13 +2422,6 @@ ApplicationWindow {
                                     .concat(((window.radio.rade || {}).recent || []).map(h => ({
                                         key: "rade:" + h.callsign, text: h.callsign, hz: h.dial_hz,
                                         tip: qsTr("%1 · FreeDV  %2 MHz").arg(h.callsign).arg(Theme.num(h.dial_hz / 1e6, 6)) })))
-                                    // Broadcast and Emergency of the QO-100 plan as tags like FreeDV
-                                    // (requested by the author, 16 Dec 2026; until then white strokes in
-                                    // the band plan strip). A click tunes there.
-                                    .concat(Choices.marksFor((window.radio.band || {}).band).map(m => ({
-                                        key: m[1], text: m[1] === "broadcast" ? "BC" : "EC", hz: m[0],
-                                        tip: Theme.num(m[0] / 1e6, 3) + " MHz  "
-                                             + (m[1] === "broadcast" ? "Broadcast" : "Emergency") })))
                             onTune: hz => window.radio.setFrequency(hz)
                             onMarkChosen: (key, hz) => {
                                 // A QTOC or RADE callsign sits on the dial frequency of that station.
@@ -2435,7 +2430,9 @@ ApplicationWindow {
                                     return
                                 }
                                 const mode = window.radio.mode
-                                if (key === "freedv" && mode !== "RADE" && mode !== "RADE2")
+                                // Without the RADE library or with both modes deselected it only tunes.
+                                if (key.startsWith("freedv:") && window.tabAvailable("freedv")
+                                        && mode !== "RADE" && mode !== "RADE2")
                                     window.radio.setMode(Theme.hiddenModes.indexOf("RADE") >= 0
                                                          && Theme.hiddenModes.indexOf("RADE2") < 0 ? "RADE2" : "RADE")
                                 window.radio.setFrequency(hz)

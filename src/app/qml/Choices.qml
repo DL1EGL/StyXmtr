@@ -33,18 +33,18 @@ QtObject {
         [10489990000, 10490000000, "beacon", ""]
     ]
 
-    // Single frequencies in the QO-100 plan, as in LogRunner's bandplan_regions.py
-    // ("3cm" markers): [Hz, kind]. Shown as tags BC and EC above the waterfall
-    // (Main.qml, spot strip marks).
-    readonly property var qo100Marks: [
-        [10489855000, "broadcast"],
-        [10489860000, "emergency"]
+    // The special frequencies StyXmtr starts with (requested by the author, 23 Dec
+    // 2026): green tags above the waterfall (Main.qml, spot strip marks). They
+    // replace the fixed tags FreeDV, BC and EC. The operator overrides them and adds
+    // own ones under Settings > Sonderfrequenzen (Theme.specialFrequencies). key
+    // marks the rows from here; own rows have none.
+    readonly property var defaultSpecialFrequencies: [
+        { key: "wsjtx", shown: true, hz: 10489540000, flag: "WSJT-X", description: "QO100 FT8, FT4" },
+        { key: "freedv", shown: true, hz: 10489640000, flag: "FreeDV", description: "QO100 RADE1, RADE2" },
+        { key: "hamdrm", shown: true, hz: 10489650000, flag: "HamDRM", description: "QO100 HamDRM" },
+        { key: "broadcast", shown: true, hz: 10489855000, flag: "BC", description: "QO100 Broadcast" },
+        { key: "emergency", shown: true, hz: 10489860000, flag: "EM", description: "QO100 Emergency" }
     ]
-
-    // The lines for the band, empty if there are none.
-    function marksFor(bandKey) {
-        return bandKey === "qo100" ? qo100Marks : []
-    }
 
     // The direct bands according to the DARC band plans (IARU Region 1), as simple
     // as the QO-100 plan (without calling frequencies).

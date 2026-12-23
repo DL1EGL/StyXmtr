@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Sonderfrequenzen als eigene Seite
+
+- **Was**: Neue Einstellungsseite „Sonderfrequenzen“ mit der Tabelle der grünen Marken über dem Wasserfall: Haken, Frequenz, Marke, Beschreibung (4.6). Die Werte lassen sich ändern, eigene Zeilen hinzufügen. Ab Werk stehen dort WSJT-X, FreeDV, HamDRM, BC und EM. Die festen Marken FreeDV, BC und EC entfallen. Farben, Größen und Bausteine sind die vorhandenen.
+- **Warum**: Wunsch des Nutzers. Jeder Funker soll selbst bestimmen, welche Frequenzen er markiert haben will.
+
 ## 23.12.2026: HamDRM mit kurzen Nachrichten
 
 - **Was**: Unter den vier Spalten steht über die ganze Breite eine Liste der Nachrichten, darunter ein Eingabefeld mit Sendedauer und `Send` (4.8, HamDrmMessages.qml). Farben, Größen und Bausteine sind die vorhandenen.

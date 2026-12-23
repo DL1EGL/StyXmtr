@@ -530,10 +530,13 @@ QO-100 o do transponder de banda estreita, em 2 m, 70 cm, 23 cm e 13 cm o
 plano de banda do DARC para a Região 1 da IARU. Mostra onde ficam CW, SSB,
 digitais, faróis, FM, repetidores e satélites.
 
-No QO-100 aparecem ainda duas marcas verdes por cima da cascata, tal como
-*FreeDV*: **BC** em 10489,855 MHz para Broadcast e **EC** em 10489,860 MHz
-para Emergency, ou seja, emergências. Ao passar o rato por cima, o StyXmtr
-mostra a frequência e o nome. Um clique sintoniza lá.
+Por cima da cascata aparecem ainda marcas verdes para as frequências especiais.
+De origem são cinco no QO-100: **WSJT-X** em 10489,540 MHz, **FreeDV** em
+10489,640 MHz, **HamDRM** em 10489,650 MHz, **BC** para Broadcast em
+10489,855 MHz e **EM** para Emergency, ou seja, emergências, em 10489,860 MHz.
+Ao passar o rato por cima, o StyXmtr mostra a frequência e a descrição. Um
+clique sintoniza lá. Em *Definições > Freq. especiais* escolhe que marcas se
+veem e acrescenta as suas (secção 10).
 
 Com o farol sincronizado, o StyXmtr não transmite em ponto nenhum entre
 10489,745 e 10489,755 MHz. Essa faixa pertence ao farol central. Se sintonizar
@@ -1367,8 +1370,9 @@ MHz, no VFO A e sem split. Se em RADE sair do segmento DIGI do plano de banda
 (10489,580 a 10489,650 MHz), o modo volta a USB. Em *Definições → Controlo do
 TRX* pode permitir o FreeDV em todo o transponder NB. Por cima da cascata, a faixa de
 spots mostra a marca **FreeDV**. Um clique nela sintoniza 10489,640 MHz e liga o
-RADE. A marca aparece sempre. Se tiver desmarcado o RADE e o RADE V2 em *Definições
-> Aparência*, desaparecem a secção FreeDV, o seu botão e a marca.
+RADE. Pode ocultar a marca em *Definições > Freq. especiais*. Se tiver
+desmarcado o RADE e o RADE V2 em *Definições > Aparência*, desaparecem a secção
+FreeDV e o seu botão. A marca passa então a sintonizar apenas.
 
 
 ### 7.7 Secção Recording
@@ -2334,6 +2338,16 @@ o pedal está aberto ou premido, para verificar a cablagem sem Pluto. Se o pé
 já estiver no pedal no arranque ou ao ligar o adaptador, o StyXmtr só emite
 depois de o soltar uma vez. Se desligar o adaptador, o StyXmtr volta de
 imediato à receção.
+
+Em **Freq. especiais** está a tabela das marcas verdes por cima da cascata. Cada
+linha tem uma caixa em **Ecrã**, a **Frequência** em kHz, a **Marca**, ou
+seja, a palavra curta por cima da cascata, e uma **Descrição** para o texto que
+aparece sob o rato. Pode alterar todos os valores, também os das cinco linhas
+predefinidas. **Adicionar** cria uma linha sua, com a frequência em que está o
+VFO. Assim que lhe der uma marca, aparece por cima da cascata. O botão **Apagar**
+retira uma linha. **Valores padrão** repõe as cinco linhas predefinidas, as suas
+ficam. Se uma marca se chamar *FreeDV*, um clique nela liga também o RADE. A
+tabela vale para todos os layouts.
 
 Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica na fila de painéis 2, entre Tune e Voice-Keyer, e abre uma área com colunas lado a lado. Em **Número de colunas** define quantas são, de uma a cinco; de fábrica três. Normalmente as colunas dividem a largura por igual. Se marcar **Os controlos mantêm a sua largura padrão**, cada coluna fica tão larga como a coluna direita, e com um recetor Memory tão larga como a esquerda. As colunas ficam então ao centro, com o mesmo espaço livre à esquerda e à direita. Cada coluna tem três posições, umas por baixo das outras. Para cada posição escolhe um dos grupos que também podem estar na coluna esquerda ou direita, por exemplo VFO, Audio ou Transmit, ou um único recetor Memory. Com **–** uma posição fica vazia e os grupos de baixo sobem. Numa coluna cada grupo aparece só uma vez: se escolher um que já lá está, as duas posições trocam. Já o mesmo grupo pode aparecer em várias colunas e ao mesmo tempo numa coluna lateral; todos mostram o mesmo. Os recetores Memory não aparecem na lista como grupo inteiro, mas um a um: **Recetor Memory MR1**, **MR2** e assim por diante, tantos quantos indicar **Número de recetores Memory** em Aparência. Com 4 encontra de MR1 a MR4. Um recetor mostra na área User o mesmo que na sua coluna e funciona da mesma forma. Uma coluna que oculte guarda a sua escolha para mais tarde. De fábrica, Receção, Transmit e Audio ficam lado a lado, um grupo por coluna. Cada disposição guarda a sua própria escolha e a caixa.
 

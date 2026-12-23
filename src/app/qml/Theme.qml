@@ -125,6 +125,9 @@ QtObject {
         // own, off by default.
         property bool userFixedWidth1: false
         property bool userFixedWidth2: false
+        // The table of the special frequencies as JSON, for every layout; empty as long
+        // as the operator has not changed it (then Choices.defaultSpecialFrequencies).
+        property string specialFrequencies: ""
         // Modes that the Mode menu does not offer, comma-separated. The omitted
         // ones are stored, so that a new mode appears by itself.
         property string hiddenModes1: ""
@@ -527,6 +530,37 @@ QtObject {
         if (!shown)
             rest.push(mode)
         store["hiddenModes" + layout] = rest.join(",")
+    }
+    // The special frequencies: [{key, shown, hz, flag, description}], see Choices.
+    readonly property var specialFrequencies: {
+        if (store.specialFrequencies === "")
+            return Choices.defaultSpecialFrequencies
+        try {
+            const list = JSON.parse(store.specialFrequencies)
+            return Array.isArray(list) ? list.filter(e => e && typeof e === "object").map(e => ({
+                key: String(e.key || ""), shown: e.shown !== false, hz: Number(e.hz) || 0,
+                flag: String(e.flag || ""), description: String(e.description || "") }))
+                                       : Choices.defaultSpecialFrequencies
+        } catch (e) {
+            return Choices.defaultSpecialFrequencies
+        }
+    }
+    function setSpecialFrequency(index, field, value) {
+        store.specialFrequencies = JSON.stringify(specialFrequencies.map(
+            (e, i) => i === index ? Object.assign({}, e, { [field]: value }) : e))
+    }
+    function addSpecialFrequency(hz) {
+        store.specialFrequencies = JSON.stringify(specialFrequencies.concat(
+            [{ key: "", shown: true, hz: hz, flag: "", description: "" }]))
+    }
+    function removeSpecialFrequency(index) {
+        store.specialFrequencies = JSON.stringify(specialFrequencies.filter((e, i) => i !== index))
+    }
+    // The rows StyXmtr starts with as delivered again, the own ones stay.
+    function resetSpecialFrequencies() {
+        const own = specialFrequencies.filter(e => e.key === "")
+        store.specialFrequencies = own.length === 0 ? ""
+            : JSON.stringify(Choices.defaultSpecialFrequencies.concat(own))
     }
     // Mixing factor per level (PlutoTRX SMOOTHING); 1 = off. Applies to all spectra.
     readonly property real smoothing: ({ off: 1, low: 0.5, mid: 0.3, high: 0.15 })[store.smoothing] || 0.3

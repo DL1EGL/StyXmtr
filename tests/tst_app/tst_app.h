@@ -445,6 +445,7 @@ private Q_SLOTS:
     void mainWindowLowLoadPreset();
     void mainWindowShowsDeviceNotice();
     void mainWindowFreedvMarker();
+    void mainWindowSpecialFrequencies();
     void mainWindowDxSpotLines();
     void mainWindowSideBarValues();
     void mainWindowCentAndFix();

@@ -1530,8 +1530,8 @@ void TstApp::mainWindowMemoryMarkers() {
         const double bottom = line->y() + line->height();
         const double planTop = plan->isVisible() ? lines->height() - plan->height() : lines->height();
         QCOMPARE(bottom, planTop);
-        // Broadcast and Emergency as tags BC and EC like FreeDV (since 16 Dec 2026; the
-        // strokes in the band plan are gone), on QO-100 while they lie in the view.
+        // The special frequencies BC and EM as tags, on QO-100 while they lie in the view;
+        // the old tag EC is gone (23 Dec 2026).
         if (waterfall->lowHz() < 10'489'855'000.0 && waterfall->highHz() > 10'489'860'000.0) {
             auto* strip = findIn<QQuickItem>(window, QStringLiteral("spotStrip"));
             QVERIFY(strip != nullptr);
@@ -1544,10 +1544,11 @@ void TstApp::mainWindowMemoryMarkers() {
                             tags.insert(c->property("text").toString(), c);
                         }
                     }
-                    return tags.contains(QStringLiteral("BC")) && tags.contains(QStringLiteral("EC"));
+                    return tags.contains(QStringLiteral("BC")) && tags.contains(QStringLiteral("EM"));
                 }(),
                 3000);
-            QVERIFY(tags.value(QStringLiteral("BC"))->x() < tags.value(QStringLiteral("EC"))->x());
+            QVERIFY(tags.value(QStringLiteral("BC"))->x() < tags.value(QStringLiteral("EM"))->x());
+            QVERIFY(!tags.contains(QStringLiteral("EC")));
         }
         QVERIFY(findItem(window->contentItem(), QStringLiteral("bandplanMark")) == nullptr);
         const QColor accent = lines->property("lineColor").value<QColor>();
@@ -2225,8 +2226,8 @@ void TstApp::mainWindowLowLoadPreset() {
                               QStringLiteral("coarse"), 5000);
 }
 
-// FreeDV marker above the waterfall as long as the check box under RADE V2 is set;
-// a click tunes to the calling frequency and sets RADE.
+// FreeDV marker above the waterfall, one of the special frequencies; a click tunes to
+// the calling frequency and sets RADE if RADE is available.
 void TstApp::mainWindowFreedvMarker() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2239,7 +2240,7 @@ void TstApp::mainWindowFreedvMarker() {
         QVERIFY(strip != nullptr);
         const double start = radio.frequencyHz();
         radio.setFrequency(radio.radeCallingHz() - 5000.0);
-        // The FreeDV tag; BC and EC are mark tags as well.
+        // The FreeDV tag; the other special frequencies are mark tags as well.
         auto markLabel = [&]() -> QQuickItem* {
             for (QQuickItem* c : strip->childItems()) {
                 if (c->objectName() == QLatin1String("markLabel") &&
@@ -2249,19 +2250,15 @@ void TstApp::mainWindowFreedvMarker() {
             }
             return nullptr;
         };
-        // Without the RADE library there is no FreeDV area and therefore no marker
-        // (RigControls.qml, tab "freedv").
-        if (!radio.modes().contains(QStringLiteral("RADE")) && !radio.modes().contains(QStringLiteral("RADE2"))) {
-            QTest::qWait(500);
-            QVERIFY(markLabel() == nullptr);
-            radio.setFrequency(start);
-        } else {
+        // Without the RADE library the marker only tunes, the mode stays.
+        const QString modeBefore = radio.mode();
+        {
             QTRY_VERIFY_WITH_TIMEOUT(markLabel() != nullptr, 3000);
             QQuickItem* label = markLabel();
             QCOMPARE(label->property("text").toString(), QStringLiteral("FreeDV"));
             // Vertical line as for the memories, in good with halved channels.
             {
-                // The line under the FreeDV tag (BC and EC have mark lines as well).
+                // The line under the FreeDV tag (the other special frequencies have mark lines as well).
                 QQuickItem* line = nullptr;
                 const auto freedvLine = [&]() -> QQuickItem* {
                     auto* lines = findIn<QQuickItem>(window, QStringLiteral("memoryLines"));
@@ -2284,9 +2281,9 @@ void TstApp::mainWindowFreedvMarker() {
             const bool rade = radio.modes().contains(QStringLiteral("RADE"));
             if (rade) {
                 QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("RADE"), 3000);
+            } else if (!radio.modes().contains(QStringLiteral("RADE2"))) {
+                QCOMPARE(radio.mode(), modeBefore);
             }
-            // Always shown: there is no check box to hide it any more.
-            QVERIFY(findItem(window->contentItem(), QStringLiteral("radeCalling")) == nullptr);
             QVERIFY(markLabel() != nullptr);
             if (rade) {
                 radio.setMode(QStringLiteral("USB"));
@@ -2294,6 +2291,144 @@ void TstApp::mainWindowFreedvMarker() {
             radio.setFrequency(start);
         }
     }
+}
+
+// The special frequencies (settings page 13): five rows with the values the author set.
+// Each tick shows or hides its own tag, every value can be overridden, own rows can be
+// added and removed, and the defaults come back without touching the own rows.
+void TstApp::mainWindowSpecialFrequencies() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    QQuickWindow* window = mainWindow_->window;
+    auto* settings = findIn<QObject>(window, QStringLiteral("settingsDialog"));
+    auto* settingsWindow = qobject_cast<QQuickWindow*>(settings);
+    auto* strip = findIn<QQuickItem>(window, QStringLiteral("spotStrip"));
+    auto* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(settingsWindow && strip && theme);
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    struct Row {
+        qint64 khz;
+        QString flag;
+        QString description;
+    };
+    const QList<Row> rows = {
+        {10489540, QStringLiteral("WSJT-X"), QStringLiteral("QO100 FT8, FT4")},
+        {10489640, QStringLiteral("FreeDV"), QStringLiteral("QO100 RADE1, RADE2")},
+        {10489650, QStringLiteral("HamDRM"), QStringLiteral("QO100 HamDRM")},
+        {10489855, QStringLiteral("BC"), QStringLiteral("QO100 Broadcast")},
+        {10489860, QStringLiteral("EM"), QStringLiteral("QO100 Emergency")},
+    };
+    const QVariant stored = store->property("specialFrequencies");
+    const auto restore = qScopeGuard([&] { store->setProperty("specialFrequencies", stored); });
+    store->setProperty("specialFrequencies", QString());
+    const auto hzOf = [&](const QString& flag) {
+        for (const QVariant& mark : strip->property("marks").toList()) {
+            const QVariantMap map = mark.toMap();
+            if (map.value(QStringLiteral("text")).toString() == flag) {
+                return map.value(QStringLiteral("hz")).toDouble();
+            }
+        }
+        return 0.0;
+    };
+    QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
+    QVERIFY(tabs != nullptr);
+    const int tabBefore = tabs->property("currentIndex").toInt();
+    QMetaObject::invokeMethod(settings, "open");
+    QTRY_VERIFY(settingsWindow->isVisible());
+    tabs->setProperty("currentIndex", 13);
+    const auto item = [&](const char* name, int row) {
+        return findItem(window->contentItem(), QString::fromLatin1(name) + QString::number(row));
+    };
+    const auto text = [&](const char* name, int row) {
+        QQuickItem* field = item(name, row);
+        return field ? field->property("text").toString() : QString();
+    };
+    const auto click = [&](QQuickItem* target) {
+        QTest::mouseClick(settingsWindow, Qt::LeftButton, {},
+                          target->mapToScene(QPointF(target->width() / 2, target->height() / 2)).toPoint());
+    };
+    const auto button = [&](const char* name) {
+        QQuickItem* target = findItem(window->contentItem(), QString::fromLatin1(name));
+        QVERIFY2(target != nullptr, name);
+        click(target);
+    };
+    // Typed like the operator does: select all, type, Enter.
+    const auto type = [&](const char* name, int row, const char* value) {
+        QQuickItem* field = item(name, row);
+        QVERIFY2(field != nullptr, name);
+        field->forceActiveFocus();
+        QVERIFY(QMetaObject::invokeMethod(field, "selectAll"));
+        for (const char* c = value; *c != 0; ++c) {
+            QTest::keyClick(settingsWindow, *c);
+        }
+        QTest::keyClick(settingsWindow, Qt::Key_Return);
+    };
+    QTRY_VERIFY(item("specialShown_", 0) != nullptr && item("specialShown_", 0)->isVisible());
+    QTRY_VERIFY(item("specialShown_", 0)->width() > 0);
+    QTest::qWait(300);
+    // The defaults, and each tick for its own tag.
+    for (int i = 0; i < rows.size(); ++i) {
+        const Row& row = rows.at(i);
+        QCOMPARE(text("specialKhz_", i), QString::number(row.khz));
+        QCOMPARE(text("specialFlag_", i), row.flag);
+        QCOMPARE(text("specialDescription_", i), row.description);
+        QTRY_COMPARE(hzOf(row.flag), static_cast<double>(row.khz) * 1000.0);
+        click(item("specialShown_", i));
+        QTRY_COMPARE(hzOf(row.flag), 0.0);
+        for (const Row& other : rows) {
+            QVERIFY(other.flag == row.flag || hzOf(other.flag) > 0.0);
+        }
+        click(item("specialShown_", i));
+        QTRY_COMPARE(hzOf(row.flag), static_cast<double>(row.khz) * 1000.0);
+    }
+    QVERIFY(item("specialShown_", 5) == nullptr);
+    QCOMPARE(hzOf(QStringLiteral("EC")), 0.0);
+    // Override a default; a comma is a decimal sign, an impossible number does not stay.
+    type("specialKhz_", 0, "10489541,5");
+    type("specialFlag_", 0, "FT8");
+    QTRY_COMPARE(hzOf(QStringLiteral("FT8")), 10'489'541'500.0);
+    QCOMPARE(hzOf(QStringLiteral("WSJT-X")), 0.0);
+    const QString khz = text("specialKhz_", 0);
+    type("specialKhz_", 0, "14");
+    item("specialFlag_", 0)->forceActiveFocus();
+    QTRY_COMPARE(text("specialKhz_", 0), khz);
+    // An own row starts with the frequency of the VFO; it gets a tag once it has a name.
+    const auto vfo = static_cast<double>(std::llround(radio.frequencyHz()));
+    button("specialAdd");
+    QTRY_VERIFY(item("specialFlag_", 5) != nullptr);
+    QTRY_VERIFY(item("specialFlag_", 5)->hasActiveFocus());
+    type("specialFlag_", 5, "OV");
+    QTRY_COMPARE(hzOf(QStringLiteral("OV")), vfo);
+    type("specialDescription_", 5, "Runde");
+    // Removing a row moves the others up, with an open input kept in its own row.
+    item("specialFlag_", 4)->forceActiveFocus();
+    QVERIFY(QMetaObject::invokeMethod(item("specialFlag_", 4), "selectAll"));
+    QTest::keyClick(settingsWindow, 'X');
+    click(item("specialRemove_", 1));
+    QTRY_VERIFY(item("specialShown_", 5) == nullptr);
+    QTRY_COMPARE(text("specialFlag_", 3), QStringLiteral("X"));
+    QCOMPARE(text("specialFlag_", 4), QStringLiteral("OV"));
+    QCOMPARE(text("specialDescription_", 4), QStringLiteral("Runde"));
+    QCOMPARE(hzOf(QStringLiteral("FreeDV")), 0.0);
+    // The defaults come back, the own row stays.
+    button("specialReset");
+    QTRY_COMPARE(hzOf(QStringLiteral("FreeDV")), radio.radeCallingHz());
+    for (int i = 0; i < rows.size(); ++i) {
+        QTRY_COMPARE(text("specialKhz_", i), QString::number(rows.at(i).khz));
+        QCOMPARE(text("specialFlag_", i), rows.at(i).flag);
+    }
+    QCOMPARE(text("specialFlag_", 5), QStringLiteral("OV"));
+    QCOMPARE(hzOf(QStringLiteral("OV")), vfo);
+    // Nothing is left open: the window closes without a question.
+    click(item("specialRemove_", 5));
+    QTRY_COMPARE(store->property("specialFrequencies").toString().contains(QStringLiteral("OV")), false);
+    tabs->setProperty("currentIndex", tabBefore);
+    QVERIFY(!settings->property("hasPendingEdit").toBool());
+    settingsWindow->close();
+    QTRY_VERIFY(!settingsWindow->isVisible());
 }
 
 // DX spots also get a line, in scaleText with halved channels.

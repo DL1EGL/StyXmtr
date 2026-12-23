@@ -212,8 +212,12 @@ ApplicationWindow {
         walk(dialog.contentItem)
     }
     function changedControls() {
-        return controlChanges.changes.filter(c => c.check ? c.item.checked !== c.before
-                                                          : c.item.currentIndex !== c.before)
+        return controlChanges.changes.filter(c => {
+            // undefined: the control is gone (a row of the special frequencies, built
+            // anew when a row is added or removed).
+            const now = c.check ? c.item.checked : c.item.currentIndex
+            return now !== undefined && now !== c.before
+        })
     }
     // Reset like a click: the value is held briefly (Binding), the signal
     // applies it, after that the control's own binding applies again.
@@ -571,7 +575,8 @@ ApplicationWindow {
                 { key: "", text: qsTr("Fehlerbericht") },
                 { key: "cwTab", text: qsTr("CW-Taste") },
                 { key: "colorSchemesTab", text: qsTr("Farbschemata") },
-                { key: "userTab", text: "User-Btn" } // before "User" (until 18 Dec 2026)
+                { key: "userTab", text: "User-Btn" }, // before "User" (until 18 Dec 2026)
+                { key: "specialFrequenciesTab", text: qsTr("Sonderfrequenzen") }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.
@@ -3838,6 +3843,137 @@ ApplicationWindow {
                                         }
                                     }
                                 }
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                }
+            }
+
+            // -- Special frequencies ---------------------------------------------------
+            // The table of the tags above the waterfall (requested by the author, 23 Dec
+            // 2026): the ones StyXmtr starts with, to be overridden, and own ones. Page
+            // 13, so that the numbers of the other pages stay the same. For every layout.
+            SettingsPage {
+                id: specialFrequenciesPage
+                objectName: "specialFrequenciesPage"
+                ColumnLayout {
+                    id: specialColumn
+                    objectName: "specialFrequenciesTable"
+                    readonly property int shownWidth: 60
+                    readonly property int khzWidth: 100
+                    readonly property int flagWidth: 90
+                    width: specialFrequenciesPage.availableWidth
+                    spacing: 8
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: 700
+                        wrapMode: Text.WordWrap
+                        color: Theme.dim
+                        font.pixelSize: 12
+                        text: qsTr("Die angehakten Frequenzen stehen als grüne Marke über dem Wasserfall. Ein Klick auf die Marke stimmt dorthin ab, bei FreeDV schaltet StyXmtr außerdem RADE ein. Alle Werte lassen sich ändern. Gilt für alle Layouts.")
+                    }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.maximumWidth: 700
+                        spacing: 8
+                        Label { Layout.preferredWidth: specialColumn.shownWidth; text: qsTr("Anzeige"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.preferredWidth: specialColumn.khzWidth; text: qsTr("Frequenz (kHz)"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.preferredWidth: specialColumn.flagWidth; text: qsTr("Marke"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.fillWidth: true; text: qsTr("Beschreibung"); color: Theme.dim; font.pixelSize: 12 }
+                    }
+                    Repeater {
+                        id: specialRows
+                        // A number, so that an edit does not build the rows anew.
+                        model: Theme.specialFrequencies.length
+                        delegate: RowLayout {
+                            id: specialRow
+                            required property int index
+                            readonly property var entry: Theme.specialFrequencies[index]
+                                || { key: "", shown: false, hz: 0, flag: "", description: "" }
+                            readonly property string khzText: String(entry.hz / 1000).replace(".", Theme.locale.decimalPoint)
+                            function editFlag() { flagField.forceActiveFocus() }
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: 700
+                            spacing: 8
+                            CheckBox {
+                                objectName: "specialShown_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.shownWidth
+                                Accessible.name: specialRow.entry.flag
+                                checked: specialRow.entry.shown
+                                onToggled: Theme.setSpecialFrequency(specialRow.index, "shown", checked)
+                            }
+                            TextField {
+                                objectName: "specialKhz_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.khzWidth
+                                horizontalAlignment: Text.AlignRight
+                                text: specialRow.khzText
+                                // From 70 MHz, what the Pluto receives, to 99 GHz.
+                                validator: RegularExpressionValidator { regularExpression: /^([7-9]\d{4}|[1-9]\d{5,7})([.,]\d{1,3})?$/ }
+                                onEditingFinished: {
+                                    Theme.setSpecialFrequency(specialRow.index, "hz", Math.round(Number(text.replace(",", ".")) * 1000))
+                                    text = Qt.binding(() => specialRow.khzText)
+                                }
+                                // Left with an invalid number: back to the stored one.
+                                onActiveFocusChanged: if (!activeFocus) text = Qt.binding(() => specialRow.khzText)
+                            }
+                            TextField {
+                                id: flagField
+                                objectName: "specialFlag_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.flagWidth
+                                maximumLength: 12
+                                text: specialRow.entry.flag
+                                onEditingFinished: {
+                                    Theme.setSpecialFrequency(specialRow.index, "flag", text.trim())
+                                    text = Qt.binding(() => specialRow.entry.flag)
+                                }
+                            }
+                            TextField {
+                                objectName: "specialDescription_" + specialRow.index
+                                Layout.fillWidth: true
+                                maximumLength: 60
+                                text: specialRow.entry.description
+                                onEditingFinished: {
+                                    Theme.setSpecialFrequency(specialRow.index, "description", text.trim())
+                                    text = Qt.binding(() => specialRow.entry.description)
+                                }
+                            }
+                            Button {
+                                objectName: "specialRemove_" + specialRow.index
+                                text: qsTr("Löschen")
+                                onClicked: {
+                                    // An open input is applied to its own row before the rows move.
+                                    forceActiveFocus()
+                                    Theme.removeSpecialFrequency(specialRow.index)
+                                }
+                            }
+                        }
+                    }
+                    RowLayout {
+                        spacing: 6
+                        Button {
+                            objectName: "specialAdd"
+                            text: qsTr("Hinzufügen")
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Neue Zeile mit der Frequenz des VFO")
+                            onClicked: {
+                                forceActiveFocus()
+                                Theme.addSpecialFrequency(Math.round(dialog.radio.frequencyHz))
+                                Qt.callLater(() => {
+                                    const row = specialRows.itemAt(specialRows.count - 1)
+                                    if (row)
+                                        row.editFlag()
+                                })
+                            }
+                        }
+                        Button {
+                            objectName: "specialReset"
+                            text: qsTr("Standardwerte")
+                            ToolTip.visible: hovered
+                            ToolTip.text: qsTr("Die fünf vorgegebenen Zeilen wie ab Werk, eigene Zeilen bleiben")
+                            onClicked: {
+                                forceActiveFocus()
+                                Theme.resetSpecialFrequencies()
                             }
                         }
                     }
