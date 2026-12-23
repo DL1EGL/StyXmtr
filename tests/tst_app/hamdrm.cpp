@@ -172,7 +172,7 @@ void TstApp::toneReplacesTheInput() {
 }
 
 // From the picture on the disk to the audio, read back by the own receiver; then
-// Repeat, Stop and everything that must keep it from sending.
+// a message in between, Stop and everything that must keep it from sending.
 void TstApp::hamdrmSendsPictures() {
     QSettings().remove(QStringLiteral("hamdrm"));
     const QTemporaryDir dir;
@@ -259,17 +259,22 @@ void TstApp::hamdrmSendsPictures() {
     hamdrm.setSendChecked(2, true);
     QTRY_VERIFY(!info("preparing").toBool());
 
-    // Repeat waits; unticking it ends the waiting. Stop stops the transmitter too.
-    hamdrm.setRepeat(true);
+    // A message between two pictures; the second one goes out afterwards. Stop stops the
+    // transmitter too.
+    hamdrm.setTxFormat(QStringLiteral("size"), 320);
+    hamdrm.setSendChecked(0, true);
+    QTRY_VERIFY(!info("preparing").toBool());
     hamdrm.send();
     QTRY_COMPARE(played.size(), std::size_t(3));
     hamdrm.played(true);
     QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
-    QVERIFY(now("nextS").toDouble() > 200.0);
-    hamdrm.setRepeat(false);
-    QTRY_COMPARE(now("phase").toString(), QString());
-    hamdrm.send();
+    hamdrm.sendMessage(QStringLiteral("73"));
     QTRY_COMPARE(played.size(), std::size_t(4));
+    QCOMPARE(now("kind").toString(), QStringLiteral("message"));
+    hamdrm.played(true);
+    QCOMPARE(now("phase").toString(), QStringLiteral("waiting"));
+    QTRY_COMPARE_WITH_TIMEOUT(played.size(), std::size_t(5), 10'000);
+    QCOMPARE(now("name").toString(), QStringLiteral("zwei.jpg"));
     hamdrm.stopSending();
     QCOMPARE(stops, 1);
     hamdrm.played(false);
@@ -294,7 +299,7 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(because([&] { station.pttLimitS = 5; }), QStringLiteral("tooLong"));
     QCOMPARE(because([&] { station.mode = QStringLiteral("LSB"); }), QStringLiteral("mode"));
     QCOMPARE(info("problem").toString(), QString());
-    QCOMPARE(played.size(), std::size_t(4));
+    QCOMPARE(played.size(), std::size_t(5));
     station.mode = QStringLiteral("LSB");
     hamdrm.stationChanged();
     hamdrm.switchMode();
@@ -303,7 +308,7 @@ void TstApp::hamdrmSendsPictures() {
     // Changing the mode during a picture breaks it off.
     hamdrm.stationChanged();
     hamdrm.send();
-    QTRY_COMPARE(played.size(), std::size_t(5));
+    QTRY_COMPARE(played.size(), std::size_t(6));
     station.mode = QStringLiteral("CW");
     hamdrm.stationChanged();
     QCOMPARE(stops, 2);
@@ -430,11 +435,10 @@ void TstApp::hamdrmFillsGapsOnRequest() {
     a.hamdrm.addSendFiles({QUrl::fromLocalFile(pictureFile(a.dir, "bild.png", {900, 600}))});
     QTRY_COMPARE(a.hamdrm.sendInfo().value(QStringLiteral("problem")).toString(), QString());
     QTRY_VERIFY(!a.hamdrm.sendInfo().value(QStringLiteral("preparing")).toBool());
-    a.hamdrm.setRepeat(true);
     a.hamdrm.send();
     QTRY_COMPARE(a.sent.size(), std::size_t(1));
     a.hamdrm.played(true);
-    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
+    QCOMPARE(a.now("phase"), QString());
     const double length = double(a.sent[0].size()) / 16'000.0;
     QVERIFY(length > 35.0);
 
@@ -517,7 +521,6 @@ void TstApp::hamdrmFillsGapsOnRequest() {
     QVERIFY(asked("missing").toInt() > before && asked("missing").toInt() <= before + b.missing());
     QCOMPARE(a.sent.size(), std::size_t(1)); // no answer by itself
 
-    // Between two rounds of Repeat; it goes on waiting afterwards.
     const double promised = asked("seconds").toDouble();
     a.hamdrm.resend();
     QTRY_COMPARE(a.sent.size(), std::size_t(2));
@@ -525,12 +528,10 @@ void TstApp::hamdrmFillsGapsOnRequest() {
     QVERIFY(std::abs(double(a.sent[1].size()) / 16'000.0 - promised) < 0.01);
     QVERIFY(a.sent[1].size() < a.sent[0].size());
     a.hamdrm.played(true);
-    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
+    QCOMPARE(a.now("phase"), QString());
     QVERIFY(a.hamdrm.requests().isEmpty());
     a.hamdrm.resend(); // nobody asks any more
-    QCOMPARE(a.now("phase"), QStringLiteral("waiting"));
-    a.hamdrm.stopSending();
-    a.hamdrm.setRepeat(false);
+    QCOMPARE(a.now("phase"), QString());
 
     for (Node* node : {&b, &c}) {
         play(node->hamdrm, onAir(a.sent[1], -1.0));
@@ -962,7 +963,7 @@ void TstApp::hamdrmSendsFiles() {
     QVERIFY(picturesIn(to).isEmpty());
 }
 
-// The panel: mode, the pictures to send with Repeat, the lists and the large window.
+// The panel: mode, the pictures to send, the lists and the large window.
 void TstApp::hamdrmPanelShowsLists() {
     resetUiSettings();
     QSettings().remove(QStringLiteral("hamdrm"));
@@ -1004,13 +1005,18 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_VERIFY(panel->width() > narrow + 100);
     QTRY_COMPARE(widths(), same);
 
-    // The frames of both lists and of the picture begin and end level.
+    // Both lists and the picture stand level, below their buttons.
     const auto frame = [&](const char* name) {
         const QQuickItem* box = item(name)->parentItem();
         return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
     };
-    QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmPicture"));
+    QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmReceivedList"));
     QCOMPARE(frame("hamdrmReceivedList"), frame("hamdrmPicture"));
+    const auto top = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()).y(); };
+    QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmReceivedList"));
+    const double beside = item("hamdrmSwitchMode")->isVisible() ? item("hamdrmSwitchMode")->width() + 6.0 : 0.0;
+    QCOMPARE(item("hamdrmSend")->width() + beside, same.first());
+    QVERIFY(top("hamdrmSend") > top("hamdrmSendList") && top("hamdrmReceive") < top("hamdrmPicture"));
 
     // Two pictures to send, the second one unticked; everything is remembered.
     const auto mode = [](const app::HamDrm& h) { return h.txFormat().value(QStringLiteral("mode")).toString(); };
@@ -1021,15 +1027,9 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_COMPARE(item("hamdrmSendList")->property("count").toInt(), 2);
     hamdrm->setSendChecked(1, false);
     hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E"));
-    QVERIFY(!item("hamdrmRepeatMinutes")->isEnabled());
-    hamdrm->setRepeat(true);
-    hamdrm->setRepeatMinutes(10);
-    QTRY_VERIFY(item("hamdrmRepeatMinutes")->isEnabled());
     {
         const app::HamDrm again;
         QCOMPARE(mode(again), QStringLiteral("E"));
-        QVERIFY(again.repeat());
-        QCOMPARE(again.repeatMinutes(), 10);
         QCOMPARE(again.sendFiles().size(), 2);
         QVERIFY(again.sendFiles().first().toMap().value(QStringLiteral("checked")).toBool());
         QVERIFY(!again.sendFiles().last().toMap().value(QStringLiteral("checked")).toBool());

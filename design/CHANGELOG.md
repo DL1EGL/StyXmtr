@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM, Tasten über den Rahmen, Sendedauer in Send, ohne Wiederholen
+
+- **Was**: `Add …` und `Remove` stehen zwischen der Überschrift „Zum Senden“ und der Liste, `Folder` ebenso bei „Empfangen“, `Receive` und `Large` bei „Aktuelles Bild“. `Send` steht direkt unter der Liste, ist so breit wie sie und nennt die Sendedauer („Send · 0:46 min“), die Zeile „Sendedauer“ darunter entfällt. „Wiederholen“ mit der Minutenauswahl ist weg (4.8). Beide Listen und das Bild sind weiter gleich hoch und liegen auf einer Linie.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: Add und Remove in HamDRM direkt unter der Liste
 
 - **Was**: In „Zum Senden“ stehen `Add …` und `Remove` direkt unter der Liste, „Wiederholen“ folgt darunter vor `Send` (4.8).

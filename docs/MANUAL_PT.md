@@ -1465,10 +1465,8 @@ rejeitado. Enquanto transmite, a receção
 pausa. Depois de cada arranque do programa, o Receive está desligado.
 
 **Transmitir.** **Add …** põe imagens na lista; são transmitidas as assinaladas.
-O StyXmtr reduz primeiro as imagens e mostra a duração. **Send** transmite uma
-após a outra, **Stop** interrompe de imediato. Com **Repetir** a ronda recomeça
-depois do tempo definido, até carregar em Stop. Se o Receive estiver ligado e
-estiver a chegar uma imagem, espera que termine.
+O StyXmtr reduz primeiro as imagens e mostra a duração no botão **Send**. O Send
+transmite uma após a outra, **Stop** interrompe de imediato.
 
 Para transmitir, o StyXmtr precisa do seu indicativo nas definições. A
 transmissão faz-se em USB-D ou LSB-D. Noutro modo aparece um botão para mudar.

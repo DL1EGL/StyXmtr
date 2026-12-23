@@ -1538,10 +1538,8 @@ fichier autorisé est rejeté. Pendant que vous émettez, la réception s'interr
 démarrage du programme, Receive est coupé.
 
 **Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
-sont émises. StyXmtr les réduit d'abord et affiche la durée d'émission. **Send**
-les émet l'une après l'autre, **Stop** arrête aussitôt. Avec **Répéter**, la
-série recommence après le délai réglé, jusqu'à ce que vous appuyiez sur Stop. Si
-Receive est actif et qu'une image est en train d'arriver, elle attend la fin.
+sont émises. StyXmtr les réduit d'abord et affiche la durée d'émission dans la
+touche **Send**. Send les émet l'une après l'autre, **Stop** arrête aussitôt.
 
 Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
 L'émission se fait en USB-D ou LSB-D. Dans un autre mode, une touche apparaît

@@ -205,9 +205,7 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     read("rs", format_.rs);
     read("size", format_.size);
     read("quality", format_.quality);
-    setRepeat(settings.value(QStringLiteral("hamdrm/repeat"), false).toBool());
     monitor_ = settings.value(QStringLiteral("hamdrm/monitor"), false).toBool();
-    setRepeatMinutes(settings.value(QStringLiteral("hamdrm/repeatMinutes"), repeatMinutes_).toInt());
     const QStringList paths = settings.value(QStringLiteral("hamdrm/sendFiles")).toStringList();
     const QStringList checked = settings.value(QStringLiteral("hamdrm/sendChecked")).toStringList();
     for (const QString& path : paths) {
@@ -762,28 +760,11 @@ void HamDrm::openFolder() const {
     }
 }
 
-void HamDrm::setRepeat(bool on) {
-    if (on != repeat_) {
-        repeat_ = on;
-        QSettings().setValue(QStringLiteral("hamdrm/repeat"), on);
-        Q_EMIT sendSettingsChanged();
-    }
-}
-
 void HamDrm::setMonitor(bool on) {
     if (on != monitor_) {
         monitor_ = on;
         QSettings().setValue(QStringLiteral("hamdrm/monitor"), on);
         Q_EMIT monitorChanged();
-    }
-}
-
-void HamDrm::setRepeatMinutes(int minutes) {
-    const int wanted = std::clamp(minutes, 1, 60);
-    if (wanted != repeatMinutes_) {
-        repeatMinutes_ = wanted;
-        QSettings().setValue(QStringLiteral("hamdrm/repeatMinutes"), wanted);
-        Q_EMIT sendSettingsChanged();
     }
 }
 
@@ -1035,10 +1016,15 @@ void HamDrm::send() {
         return;
     }
     finishSending({});
-    nextRound();
+    round_ = ticked();
+    sending_ = {{QStringLiteral("phase"), QStringLiteral("preparing")},
+                {QStringLiteral("count"), round_.size()},
+                {QStringLiteral("index"), 0},
+                {QStringLiteral("error"), QString()}};
+    nextPicture();
 }
 
-// Something between the rounds of "Repeat", or on its own. False: not now.
+// Something between two pictures, or on its own. False: not now.
 bool HamDrm::beginExtra() {
     const QString phase = sending_.value(QStringLiteral("phase")).toString();
     if (!problem().isEmpty() || (!phase.isEmpty() && phase != QLatin1String("waiting"))) {
@@ -1125,16 +1111,6 @@ void HamDrm::finishSending(const QString& error) {
     progress_.stop();
     sending_ = {{QStringLiteral("phase"), QString()}, {QStringLiteral("error"), error}};
     Q_EMIT sendingChanged();
-}
-
-// The ticked pictures from the first one on.
-void HamDrm::nextRound() {
-    round_ = ticked();
-    sending_ = {{QStringLiteral("phase"), QStringLiteral("preparing")},
-                {QStringLiteral("count"), round_.size()},
-                {QStringLiteral("index"), 0},
-                {QStringLiteral("error"), QString()}};
-    nextPicture();
 }
 
 void HamDrm::nextPicture() {
@@ -1253,19 +1229,12 @@ void HamDrm::played(bool complete) {
         finishSending({});
         return;
     }
-    if (std::exchange(resume_, false)) {
-        nextRound_ = std::max(nextRound_, QDateTime::currentDateTimeUtc().addMSecs(qint64(kBetweenS * 1000.0)));
-        sending_[QStringLiteral("phase")] = QStringLiteral("waiting");
-        progress_.start();
-        showProgress();
-        return;
-    }
-    if (round_.isEmpty() && !repeat_) {
+    resume_ = false;
+    if (round_.isEmpty()) {
         finishSending({});
         return;
     }
-    const double pause = round_.isEmpty() ? repeatMinutes_ * 60.0 : kBetweenS;
-    nextRound_ = QDateTime::currentDateTimeUtc().addMSecs(qint64(pause * 1000.0));
+    nextAt_ = QDateTime::currentDateTimeUtc().addMSecs(qint64(kBetweenS * 1000.0));
     sending_[QStringLiteral("phase")] = QStringLiteral("waiting");
     progress_.start();
     showProgress();
@@ -1277,22 +1246,14 @@ void HamDrm::showProgress() {
         Q_EMIT sendingChanged();
         return;
     }
-    const bool newRound = round_.isEmpty();
-    const double left = double(QDateTime::currentDateTimeUtc().msecsTo(nextRound_)) / 1000.0;
+    const double left = double(QDateTime::currentDateTimeUtc().msecsTo(nextAt_)) / 1000.0;
     sending_[QStringLiteral("nextS")] = std::max(0.0, left);
-    if (newRound && !repeat_) {
-        finishSending({});
-        return;
-    }
     if (left > 0.0) {
         Q_EMIT sendingChanged();
         return;
     }
-    // Not into the own voice and not into a picture that is arriving.
     const QString why = problem();
-    const bool arriving = running_ && !state_.value(QStringLiteral("own")).toBool() &&
-                          state_.value(QStringLiteral("signal")).toString() == QLatin1String("receiving");
-    if (why == QLatin1String("busy") || (newRound && arriving)) {
+    if (why == QLatin1String("busy")) { // not into the own voice
         Q_EMIT sendingChanged();
         return;
     }
@@ -1301,11 +1262,7 @@ void HamDrm::showProgress() {
         return;
     }
     progress_.stop();
-    if (newRound) {
-        nextRound();
-    } else {
-        nextPicture();
-    }
+    nextPicture();
 }
 
 void HamDrm::reduced(double db) {

@@ -1,5 +1,5 @@
 // Digital SSTV (HamDRM), four columns as laid out by the author (23 Dec 2026):
-// how to send, the pictures to send with Repeat and Send, the received pictures, and
+// how to send, the pictures to send with Send, the received pictures, and
 // the picture arriving right now with its segments and Receive. The first column
 // counts for sending only, the receiver recognises all of it by itself. Below the
 // columns the short messages (HamDrmMessages.qml).
@@ -139,6 +139,25 @@ ColumnLayout {
         // -- Pictures to send ----------------------------------------------------
         Column {
             Label { text: qsTr("Zum Senden"); color: Theme.dim; font.pixelSize: 11 }
+            RowLayout {
+                spacing: 6
+                Button {
+                    objectName: "hamdrmAdd"
+                    implicitWidth: 90
+                    text: "Add …"
+                    onClicked: addDialog.open()
+                }
+                Button {
+                    objectName: "hamdrmRemove"
+                    implicitWidth: 90
+                    text: "Remove"
+                    enabled: root.markedIndex >= 0
+                    onClicked: root.hamdrm.removeSendFile(root.markedIndex)
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.")
+                }
+            }
             ListFrame {
                 ListView {
                     id: sendList
@@ -195,51 +214,11 @@ ColumnLayout {
             RowLayout {
                 spacing: 6
                 Button {
-                    objectName: "hamdrmAdd"
-                    implicitWidth: 90
-                    text: "Add …"
-                    onClicked: addDialog.open()
-                }
-                Button {
-                    objectName: "hamdrmRemove"
-                    implicitWidth: 90
-                    text: "Remove"
-                    enabled: root.markedIndex >= 0
-                    onClicked: root.hamdrm.removeSendFile(root.markedIndex)
-                    ToolTip.visible: hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.")
-                }
-            }
-            RowLayout {
-                spacing: 6
-                CtlCheck {
-                    objectName: "hamdrmRepeat"
-                    label: qsTr("Wiederholen")
-                    labelWidth: labelImplicitWidth
-                    value: root.hamdrm.repeat
-                    onToggled: on => root.hamdrm.repeat = on
-                }
-                CtlChoice {
-                    objectName: "hamdrmRepeatMinutes"
-                    labelWidth: -1
-                    boxWidth: 90
-                    available: root.hamdrm.repeat
-                    options: [1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"])
-                    value: root.hamdrm.repeatMinutes
-                    onChosen: v => root.hamdrm.repeatMinutes = v
-                    HoverHandler { id: minutesHover }
-                    ToolTip.visible: minutesHover.hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Abstand zwischen zwei Sendungen")
-                }
-            }
-            RowLayout {
-                spacing: 6
-                Button {
                     objectName: "hamdrmSend"
-                    implicitWidth: 90
-                    text: root.sending || root.counting ? "Stop" : "Send"
+                    // As wide as the list, together with USB-D when that is next to it.
+                    implicitWidth: root.columnWidth - (switchMode.visible ? switchMode.width + 6 : 0)
+                    text: root.sending || root.counting ? "Stop"
+                        : root.info.count > 0 ? "Send · " + root.clock(root.info.seconds) + " min" : "Send"
                     checkable: true
                     checked: root.sending || root.counting
                     highlighted: checked
@@ -251,6 +230,7 @@ ColumnLayout {
                     ToolTip.text: qsTr("Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.")
                 }
                 Button {
+                    id: switchMode
                     objectName: "hamdrmSwitchMode"
                     implicitWidth: 90
                     visible: !root.sending && root.info.problem === "mode"
@@ -303,8 +283,7 @@ ColumnLayout {
                     : root.tx.phase === "sending" ? qsTr("Sendung %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
                                                         .arg(root.clock(root.tx.lengthS - root.tx.positionS))
                     : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
-                    : root.info.preparing ? qsTr("wird vorbereitet")
-                    : root.info.count > 0 ? qsTr("Sendedauer %1 min").arg(root.clock(root.info.seconds)) : ""
+                    : root.info.preparing ? qsTr("wird vorbereitet") : ""
             }
             Label {
                 objectName: "hamdrmSendNote"
@@ -327,6 +306,15 @@ ColumnLayout {
         // -- Received pictures ---------------------------------------------------
         Column {
             Label { text: qsTr("Empfangen"); color: Theme.dim; font.pixelSize: 11 }
+            Button {
+                objectName: "hamdrmFolder"
+                implicitWidth: 90
+                text: "Folder"
+                onClicked: root.hamdrm.openFolder()
+                ToolTip.visible: hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern oder Dateien.")
+            }
             ListFrame {
                 ListView {
                     id: receivedList
@@ -366,15 +354,6 @@ ColumnLayout {
                     }
                 }
             }
-            Button {
-                objectName: "hamdrmFolder"
-                implicitWidth: 90
-                text: "Folder"
-                onClicked: root.hamdrm.openFolder()
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern oder Dateien.")
-            }
             CtlCheck {
                 objectName: "hamdrmMonitor"
                 label: qsTr("Eigene Sendung mitlesen")
@@ -404,11 +383,6 @@ ColumnLayout {
         // -- The picture arriving ------------------------------------------------
         Column {
             Label { text: qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
-            HamDrmPicture {
-                Layout.fillWidth: true
-                hamdrm: root.hamdrm
-                pictureHeight: root.frameHeight
-            }
             RowLayout {
                 spacing: 6
                 Button {
@@ -433,9 +407,14 @@ ColumnLayout {
                     ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
                 }
             }
+            HamDrmPicture {
+                Layout.fillWidth: true
+                hamdrm: root.hamdrm
+                pictureHeight: root.frameHeight
+            }
             Button {
                 objectName: "hamdrmRequest"
-                implicitWidth: 186 // the two above and their gap
+                implicitWidth: 186 // the two above the picture and their gap
                 enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
                 text: "Request missing"
                 onClicked: root.hamdrm.requestMissing()

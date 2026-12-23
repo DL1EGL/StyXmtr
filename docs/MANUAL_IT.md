@@ -1493,10 +1493,8 @@ trasmette, la ricezione si ferma. Dopo ogni avvio del programma Receive è
 spento.
 
 **Trasmettere.** **Add …** mette immagini nell'elenco; vanno in onda quelle
-spuntate. StyXmtr prima le riduce e mostra la durata. **Send** le trasmette una
-dopo l'altra, **Stop** interrompe subito. Con **Ripeti** il giro ricomincia dopo
-il tempo impostato, finché non preme Stop. Se Receive è acceso e sta
-arrivando un'immagine, aspetta che finisca.
+spuntate. StyXmtr prima le riduce e mostra la durata nel pulsante **Send**. Send
+le trasmette una dopo l'altra, **Stop** interrompe subito.
 
 Per trasmettere StyXmtr ha bisogno del suo nominativo nelle impostazioni. Si
 trasmette in USB-D o LSB-D. Con un altro modo compare un pulsante per

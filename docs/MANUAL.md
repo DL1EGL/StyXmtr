@@ -1457,10 +1457,8 @@ callsign. Anything that is neither a picture nor a permitted file is discarded. 
 you transmit. After each program start, Receive is off.
 
 **Sending.** **Add …** puts pictures on the list, those with a tick are sent.
-StyXmtr scales them down first and shows how long the transmission takes.
-**Send** sends one after the other, **Stop** ends it at once. With **Repeat**
-the round starts again after the time you set, until you press Stop. If
-Receive is on and a picture is just arriving, it waits until that is over.
+StyXmtr scales them down first and shows in the **Send** button how long the
+transmission takes. Send sends one after the other, **Stop** ends it at once.
 
 To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
 LSB-D. In any other mode a button appears that

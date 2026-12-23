@@ -1499,11 +1499,8 @@ Rufzeichen. Was weder Bild noch erlaubte Datei ist, wird verworfen. Während Sie
 Empfang. Nach jedem Programmstart ist Receive aus.
 
 **Senden.** **Add …** nimmt Bilder in die Liste auf, gesendet werden die mit
-Haken. StyXmtr verkleinert sie vorher und zeigt die Sendedauer an. **Send**
-sendet eins nach dem anderen, **Stop** bricht sofort ab. Mit **Wiederholen**
-beginnt die Runde nach der eingestellten Zeit von vorn, bis Sie Stop drücken.
-Ist Receive an und kommt gerade ein Bild
-herein, wartet sie so lange.
+Haken. StyXmtr verkleinert sie vorher und zeigt die Sendedauer in der Taste
+**Send** an. Send sendet eins nach dem anderen, **Stop** bricht sofort ab.
 
 Zum Senden braucht StyXmtr Ihr Rufzeichen aus den Einstellungen. Gesendet wird
 in USB-D oder LSB-D. Steht eine andere Betriebsart an, erscheint
