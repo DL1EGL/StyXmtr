@@ -25,13 +25,22 @@ dect2::HamdrmTxFormat formatOf(const TxFormat& f) {
     out.qam = f.qam == 4 ? 0 : f.qam == 16 ? 1 : f.qam == 64 ? 2 : -1;
     out.prot = f.highProtection ? 0 : 1;
     if (out.mode < 0 || out.occ < 0 || out.qam < 0 || f.reedSolomon < 0 || f.reedSolomon > 4) {
-        throw std::invalid_argument("HAMDRM: no such format");
+        throw std::invalid_argument("HamDRM: no such format");
     }
     return out;
 }
 
 int dataBytes(int reedSolomon) {
     return 256 - 32 * reedSolomon; // of 255: 224, 192, 160, 128
+}
+
+// Size of the file with Reed-Solomon around it.
+std::size_t sentBytes(const TxFormat& format, std::size_t bytes) {
+    if (format.reedSolomon == 0) {
+        return bytes;
+    }
+    const auto k = std::size_t(dataBytes(format.reedSolomon));
+    return (bytes + 7 + k - 1) / k * 255;
 }
 
 std::string plain(const std::string& text, std::size_t longest) {
@@ -144,19 +153,20 @@ double crestLimitDb(int qam) {
     return qam == 4 ? 7.0 : 8.0;
 }
 
+int txSegments(const TxFormat& format, std::size_t bytes) {
+    return dect2::hamdrmTxSegments(formatOf(format), sentBytes(format, bytes));
+}
+
 double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes, const std::vector<int>& only) {
     const dect2::HamdrmTxFormat f = formatOf(format);
-    if (format.reedSolomon > 0) {
-        const auto k = std::size_t(dataBytes(format.reedSolomon));
-        bytes = (bytes + 7 + k - 1) / k * 255;
-    }
-    return kTxLeadS + kTxTailS + kFrameS * dect2::hamdrmTxFrames(f, bytes, sentName(format, split(name)).size(), only);
+    return kTxLeadS + kTxTailS +
+           kFrameS * dect2::hamdrmTxFrames(f, sentBytes(format, bytes), sentName(format, split(name)).size(), only);
 }
 
 Transmission transmission(const TxFormat& format, const TxFile& file, const std::vector<int>& only) {
     const dect2::HamdrmTxFormat f = formatOf(format);
     if (file.data.empty() || file.data.size() > kMaxBytes) {
-        throw std::invalid_argument("HAMDRM: file empty or too large");
+        throw std::invalid_argument("HamDRM: file empty or too large");
     }
     const Name name = split(file.name);
     const bool rs = format.reedSolomon > 0;
@@ -168,7 +178,7 @@ Transmission transmission(const TxFormat& format, const TxFile& file, const std:
     Transmission t;
     t.segments = dect2::hamdrmTxSegments(f, body.size());
     if (t.segments > 32'767) {
-        throw std::invalid_argument("HAMDRM: file empty or too large");
+        throw std::invalid_argument("HamDRM: file empty or too large");
     }
     t.segmentBytes = dect2::hamdrmTxSegmentBytes(f);
     t.transportId = file.transportId >= 0 ? file.transportId : dect2::hamdrmTxTransportId(sent);

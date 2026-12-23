@@ -563,4 +563,5 @@ private Q_SLOTS:
     void sMeterStaysWhileLocked();
     void manualShots();
     void manualShotTranscription();
+    void manualShotHamdrm();
 };

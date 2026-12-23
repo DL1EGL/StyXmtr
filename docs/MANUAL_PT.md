@@ -37,6 +37,8 @@ juntar-se ao StyXmtr e partilhar o equipamento.
 * **Transcription** (experimental): o StyXmtr escreve o que se diz no QO-100
   e, se quiser, traduz para alemão ou inglês. Tudo é calculado no seu
   computador.
+* **HamDRM**: transmitir e receber imagens digitais, como o EasyPal e o QSSTV.
+  As partes em falta podem voltar a ser pedidas.
 * **Farol multimédia** da AMSAT-DL: spots DX, boletins e ficheiros.
 * **Saída para WSJT-X e FreeDV** no protocolo do `rigctld` do Hamlib, com via
   de áudio própria para os modos de dados.
@@ -458,6 +460,7 @@ se houver, e **Exit** em ecrã inteiro.
 | Detalhe | Detail | espetro e cascata em torno do VFO e do áudio | 5.4 |
 | Farol MM | MM beacon | farol multimédia | 8.3 |
 | FreeDV | FreeDV | RADE V1 e V2 | 7.6 |
+| HamDRM | HamDRM | transmitir e receber imagens digitais | 7.8 |
 | Memory | Memory | teclas de memória | 6.4 |
 | Receção | Receive | CAG, ganho de RF, filtro, NR, notch, desvio FM | 5.5 |
 | Recording | Recording | gravar a receção, transmitir gravações, gravar e reproduzir I/Q | 7.7 |
@@ -487,7 +490,7 @@ O Def#2 é o predefinido numa instalação nova. O **Def#2** e o **Def#3**
 dividem a zona por baixo da cascata em duas partes:
 
 * **Em cima a fila de painéis 1, as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do S-meter. De fábrica só se vê uma de cada vez. Um clique noutro botão muda a visualização, um segundo clique no mesmo fecha-a. As quatro têm então a mesma altura, por isso nada salta ao mudar. Sem a marca em **Fila de painéis 1: Só um painel de cada vez**, várias visualizações ficam umas por baixo das outras, cada uma com a altura de que o seu conteúdo precisa.
-* **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, Memory, Recording,
+* **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, HamDRM, Memory, Recording,
   Transmissão, Transcription, Tune, User-Btn e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
   **Só um painel de cada vez** no capítulo 10). Esta parte
   preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
@@ -1428,6 +1431,73 @@ noutro computador da rede, como o Pi junto à antena, não há linha I/Q. O StyX
 também reproduz outros ficheiros WAV com I e Q se a frequência central estiver
 no nome, por exemplo `10489.550MHz` ou `10489550kHz`.
 
+### 7.8 Secção HamDRM: transmitir e receber imagens
+
+O HamDRM é SSTV digital, tal como o EasyPal e o QSSTV o usam. A imagem chega ou
+exatamente como foi transmitida, ou com falhas que pode voltar a pedir. Não há
+ruído na imagem como na SSTV analógica. A secção tem quatro colunas: Transmitir
+com, Imagens para transmitir, Imagens recebidas e Imagem atual.
+
+**Nota:** até agora o HamDRM está testado no computador, em troca com o EasyPal
+e o QSSTV. Faltam os testes por rádio.
+
+![A secção HamDRM. À esquerda as definições para transmitir, à direita uma imagem a chegar.](images/pt/hamdrm.png)
+
+**Receber.** Selecione USB e desligue NR e Auto notch, ambos prejudicam o sinal.
+**Receive** inicia a procura. O StyXmtr reconhece sozinho o modo, a QAM e a
+largura. Por baixo da imagem, uma faixa mostra cada segmento que já chegou. Se a
+outra estação transmitir sem RS, a imagem também vai crescendo, primeiro
+desfocada, depois nítida. **Large** mostra-a em grande numa janela própria.
+
+As imagens terminadas ficam na pasta `HamDRM`, junto das gravações (secção 7.7);
+**Folder** abre-a. O StyXmtr forma o nome do ficheiro com a hora, a frequência e
+o indicativo. O que não é uma imagem é rejeitado. Enquanto transmite, a receção
+pausa. Depois de cada arranque do programa, o Receive está desligado.
+
+**Transmitir.** **Add …** põe imagens na lista; são transmitidas as assinaladas.
+O StyXmtr reduz primeiro as imagens e mostra a duração. **Send** transmite uma
+após a outra, **Stop** interrompe de imediato. Com **Repetir** a ronda recomeça
+depois do tempo definido, até carregar em Stop. Se o Receive estiver ligado e
+estiver a chegar uma imagem, espera que termine.
+
+Para transmitir, o StyXmtr precisa do seu indicativo nas definições. A
+transmissão faz-se em USB-D ou LSB-D. Noutro modo aparece um botão para mudar.
+O microfone e o roger beep ficam desligados. Se uma imagem demorar mais do que o
+temporizador PTT permite (5 minutos de fábrica), o StyXmtr bloqueia a
+transmissão. No QO-100 a secção avisa se estiver fora de 10489,580 a
+10489,650 MHz.
+
+| Escolha | Efeito |
+|---|---|
+| Mode | A é o mais rápido, B suporta melhor o multipercurso, E ainda melhor |
+| QAM | 4 chega com mais segurança. 16 e 64 são mais rápidos, mas precisam de um sinal bem mais forte |
+| Width | largura do sinal, 2,3 ou 2,5 kHz |
+| RS | proteção contra erros em toda a imagem. RS1 repõe até 12 % de segmentos perdidos, RS2 25 %, RS3 37 %, RS4 50 %. Em troca, a transmissão demora mais |
+| Size | lado maior da imagem, de 320 a 800 píxeis. As imagens mais pequenas ficam como estão |
+| Quality | *High* fica melhor e demora mais |
+
+De fábrica estão A, 4-QAM e RS1. Assim, uma imagem típica de 320 píxeis demora
+pouco menos de um minuto.
+
+O StyXmtr transmite as imagens pequenas sempre sem RS, mesmo que esteja escolhido.
+Com RS, o EasyPal muitas vezes não mostra transmissões tão curtas. Com RS1 no modo
+A, o limite fica em cerca de 3 kB com 4-QAM, 8 kB com 16-QAM e 12 kB com 64-QAM.
+Se faltar alguma coisa, o **Resend** ajuda.
+
+Tenha atenção ao nível. O sinal tem picos altos e não tolera saturação. Se a
+secção avisar que o ALC ou o limitador está a atuar, baixe a potência. No QO-100
+vale a regra de sempre: não mais forte do que o farol.
+
+**Segmentos em falta.** Se a sua imagem tiver falhas, **Request missing** pede-as
+à estação emissora. Para isso o StyXmtr vai brevemente para o ar. Ao contrário, **Resend** aparece quando outra estação precisa
+de segmentos de uma das suas imagens, com o indicativo, a quantidade e a duração
+por baixo. Se várias estações pedirem, o StyXmtr junta os pedidos e um só reenvio
+serve a todas. O StyXmtr nunca reenvia nada sozinho.
+
+É possível reenviar segmentos das últimas oito imagens desde o arranque do
+programa. Deixe o Receive ligado até a imagem estar completa: ao desligá-lo,
+perdem-se os segmentos já recebidos.
+
 ## 8. QO-100: farol e farol multimédia
 
 ### 8.1 Secção Sinc. farol
@@ -2338,6 +2408,9 @@ Com um programa de CW pode emitir em CW-D ou CW-R-D também no QO-100
 **Não é possível escolher a unidade S, dBm ou dBµV**: no QO-100 o farol ainda não
 está sincronizado. Numa banda direta a frequência está abaixo de 144 MHz, onde
 não existe uma referência definida para S9.
+
+**O HamDRM não encontra nenhuma imagem**: verifique se está em USB e se NR e Auto
+notch estão desligados. Se restarem falhas, o Request missing ajuda (secção 7.8).
 
 **«Port … ist auf diesem PC belegt»** ou **«Port … nicht frei»** (porta
 ocupada) na saída rigctld ou na partilha: outro programa já usa a porta, por

@@ -2,6 +2,8 @@
 #include "app/hamdrm.h"
 
 #include <QElapsedTimer>
+#include <QLinearGradient>
+#include <QPainter>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <cstring>
@@ -49,7 +51,7 @@ void play(app::HamDrm& hamdrm, const std::string& pcm) {
 }
 
 QStringList picturesIn(const QTemporaryDir& dir) {
-    return QDir(dir.filePath(QStringLiteral("HAMDRM"))).entryList(QDir::Files);
+    return QDir(dir.filePath(QStringLiteral("HamDRM"))).entryList(QDir::Files);
 }
 
 // A rig that keys when asked, records the PTT and the transmit audio.
@@ -232,9 +234,28 @@ void TstApp::hamdrmSendsPictures() {
     }
     QCOMPARE(sizes, (std::vector<QSize>{{320, 213}, {100, 80}}));
 
-    // Repeat waits; unticking it ends the waiting. Stop stops the transmitter too.
+    // A small picture goes out without Reed-Solomon whatever is set, a larger one with it.
+    const auto lengthWith = [&](int rs) {
+        hamdrm.setTxFormat(QStringLiteral("rs"), rs);
+        return info("seconds").toDouble();
+    };
     hamdrm.setSendChecked(0, false);
     hamdrm.setSendChecked(1, false);
+    QCOMPARE(info("count").toInt(), 1);
+    QCOMPARE(lengthWith(4), lengthWith(0));
+    hamdrm.setSendChecked(2, false);
+    hamdrm.setSendChecked(0, true);
+    hamdrm.setTxFormat(QStringLiteral("size"), 800);
+    hamdrm.setTxFormat(QStringLiteral("quality"), QStringLiteral("high"));
+    QTRY_VERIFY(!info("preparing").toBool());
+    QCOMPARE(info("count").toInt(), 1);
+    QVERIFY(lengthWith(4) > lengthWith(0) + 5.0);
+    hamdrm.setTxFormat(QStringLiteral("rs"), 1);
+    hamdrm.setSendChecked(0, false);
+    hamdrm.setSendChecked(2, true);
+    QTRY_VERIFY(!info("preparing").toBool());
+
+    // Repeat waits; unticking it ends the waiting. Stop stops the transmitter too.
     hamdrm.setRepeat(true);
     hamdrm.send();
     QTRY_COMPARE(played.size(), std::size_t(3));
@@ -285,20 +306,15 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(now("error").toString(), QStringLiteral("mode"));
     hamdrm.played(false);
 
-    // QO-100 outside the digital range; short wave has settings of its own.
+    // QO-100 outside the digital range; other bands have none.
     QVERIFY(!info("offRange").toBool());
     station.mode = QStringLiteral("USB-D");
     station.frequencyHz = 10'489'648'000.0;
     hamdrm.stationChanged();
     QVERIFY(info("offRange").toBool());
-    station.frequencyHz = 14'233'000.0;
+    station.frequencyHz = 144'500'000.0;
     hamdrm.stationChanged();
     QVERIFY(!info("offRange").toBool());
-    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("mode")).toString(), QStringLiteral("E"));
-    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("rs")).toInt(), 2);
-    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 4);
-    station.frequencyHz = 10'489'600'000.0;
-    hamdrm.stationChanged();
     QCOMPARE(hamdrm.txFormat().value(QStringLiteral("mode")).toString(), QStringLiteral("A"));
     QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 64);
 }
@@ -339,7 +355,7 @@ void TstApp::hamdrmReceivesAPicture() {
     QCOMPARE(files.size(), 1);
     static const QRegularExpression name(QStringLiteral("^\\d{8}_\\d{6}UTC_10489980kHz(_[A-Z0-9-]+)?\\.jp2$"));
     QVERIFY2(name.match(files.first()).hasMatch(), qPrintable(files.first()));
-    QFile saved(dir.filePath(QStringLiteral("HAMDRM/")) + files.first());
+    QFile saved(dir.filePath(QStringLiteral("HamDRM/")) + files.first());
     QFile sent(QStringLiteral(STYXMTR_TEST_DIR "/data/sstv/received.jp2"));
     QVERIFY(saved.open(QIODevice::ReadOnly) && sent.open(QIODevice::ReadOnly));
     QCOMPARE(saved.readAll(), sent.readAll());
@@ -348,7 +364,7 @@ void TstApp::hamdrmReceivesAPicture() {
     QVERIFY(std::abs(entry.value(QStringLiteral("utc")).toDateTime().secsTo(QDateTime::currentDateTimeUtc())) < 60);
 
     // From the list, and a damaged file there does no harm.
-    QFile broken(dir.filePath(QStringLiteral("HAMDRM/20200101_000000UTC_14233kHz_DL1EGL.jp2")));
+    QFile broken(dir.filePath(QStringLiteral("HamDRM/20200101_000000UTC_14233kHz_DL1EGL.jp2")));
     QVERIFY(broken.open(QIODevice::WriteOnly) && broken.write("no picture") > 0);
     broken.close();
     hamdrm.refresh();
@@ -594,5 +610,122 @@ void TstApp::hamdrmPanelShowsLists() {
     }
     large->close();
     QVERIFY(hamdrm->running()); // the window is only a view
+    hamdrm->stop();
+}
+
+// Photo of the section for the manual (7.8), like manualShots: only with
+// STYXMTR_MANUAL_SHOTS, language from STYXMTR_SHOT_LANG, light design. A picture made
+// here arrives without RS and is caught at three quarters; no rig is connected.
+void TstApp::manualShotHamdrm() {
+    const QString shots = qEnvironmentVariable("STYXMTR_MANUAL_SHOTS");
+    if (shots.isEmpty()) {
+        QSKIP("nur mit STYXMTR_MANUAL_SHOTS");
+    }
+    QDir().mkpath(shots);
+    resetUiSettings();
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    const auto card = [&](const char* name, const QString& text, const QColor& top, const QColor& bottom) {
+        QImage image(640, 480, QImage::Format_RGB32);
+        QPainter painter(&image);
+        QLinearGradient sky(0, 0, 0, 480);
+        sky.setColorAt(0, top);
+        sky.setColorAt(1, bottom);
+        painter.fillRect(image.rect(), sky);
+        const QColor bars[] = {Qt::white, Qt::yellow, Qt::cyan, Qt::green, Qt::magenta, Qt::red, Qt::blue, Qt::black};
+        for (int i = 0; i < 8; ++i) {
+            painter.fillRect(i * 80, 380, 80, 100, bars[i]);
+        }
+        QFont font = painter.font();
+        font.setPixelSize(110);
+        font.setBold(true);
+        painter.setFont(font);
+        painter.setPen(Qt::white);
+        painter.drawText(QRect(0, 60, 640, 180), Qt::AlignCenter, text);
+        font.setPixelSize(48);
+        painter.setFont(font);
+        painter.drawText(QRect(0, 250, 640, 80), Qt::AlignCenter, QStringLiteral("QO-100 \u00b7 HamDRM"));
+        painter.end();
+        const QString path = dir.filePath(QLatin1String(name));
+        image.save(path);
+        return path;
+    };
+
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->resize(1280 + window->property("memoryColumnWidth").toInt(), 1000);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+    QVERIFY(theme && translations);
+    theme->setProperty("choice", QStringLiteral("hell"));
+    translations->setProperty("language", qEnvironmentVariable("STYXMTR_SHOT_LANG", QStringLiteral("de")));
+
+    app::HamDrm* hamdrm = radio.hamdrm();
+    const double hz = 10'489'600'000.0;
+    hamdrm->setFrequencySource([hz] { return hz; });
+    hamdrm->setSender(
+        {[hz] {
+             return app::HamDrm::Station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), hz, 300};
+         },
+         [](std::vector<std::int16_t>) { return false; }, [] {}, [] { return 0.0; }, [](const QString&) {}});
+    // One picture from before in the list.
+    QVERIFY(QDir(dir.path()).mkpath(QStringLiteral("HamDRM")));
+    QVERIFY(QFile::copy(card("alt.jpg", QStringLiteral("F4XYZ"), Qt::darkRed, Qt::gray),
+                        dir.filePath(QStringLiteral("HamDRM/20261223_091512UTC_10489600kHz_F4XYZ.jpg"))));
+    hamdrm->setFolderSource([&] { return dir.path(); });
+    hamdrm->addSendFiles({QUrl::fromLocalFile(card("QSL-Card.jpg", QStringLiteral("DL1EGL"), Qt::darkBlue, Qt::gray)),
+                          QUrl::fromLocalFile(card("Station.jpg", QStringLiteral("DL1EGL"), Qt::black, Qt::gray))});
+    hamdrm->setSendChecked(1, false);
+    hamdrm->stationChanged();
+    QTRY_VERIFY(!hamdrm->sendInfo().value(QStringLiteral("preparing")).toBool() &&
+                hamdrm->sendInfo().value(QStringLiteral("problem")).toString().isEmpty());
+
+    // The picture arriving.
+    QFile source(card("an.png", QStringLiteral("G4ABC"), QColor(0, 90, 60), QColor(180, 220, 160)));
+    QVERIFY(source.open(QIODevice::ReadOnly));
+    const QByteArray bytes = source.readAll();
+    const app::sstvimage::Prepared small = app::sstvimage::prepare({bytes.begin(), bytes.end()}, 320, 0.6);
+    dsp::hamdrm::TxFile file;
+    file.name = "g4abc.jp2";
+    file.callsign = "G4ABC";
+    file.data = small.data;
+    const dsp::hamdrm::Transmission sent = dsp::hamdrm::transmission({'A', 2.5, 4, false, 0}, file, {});
+    std::string pcm;
+    for (std::size_t i = 0; i < sent.audio.size() * 3 / 4; ++i) {
+        for (int k = 0; k < 3; ++k) {
+            const float next = sent.audio[i + 1];
+            const auto v = std::int16_t(
+                std::lround(20'000.0 * double(sent.audio[i] + (next - sent.audio[i]) * float(k) / 3.0F)));
+            char out[2];
+            std::memcpy(out, &v, 2);
+            pcm.append(out, 2);
+        }
+    }
+    hamdrm->start();
+    play(*hamdrm, pcm);
+
+    QQuickItem* section = findItem(window->contentItem(), QStringLiteral("hamdrmSection"));
+    QVERIFY(section != nullptr);
+    // Alone in its row, so that it stands in view as a whole.
+    for (QQuickItem* item : window->findChildren<QQuickItem*>()) {
+        if (item != section &&
+            QString::fromLatin1(item->metaObject()->className()).startsWith(QStringLiteral("Section"))) {
+            item->setProperty("open", false);
+        }
+    }
+    QMetaObject::invokeMethod(section, "toggled", Q_ARG(bool, true));
+    QTRY_VERIFY(section->isVisible());
+    QTest::qWait(1'500);
+    const QImage image = window->grabWindow();
+    const double ratio = window->effectiveDevicePixelRatio();
+    const QRectF scene = section->mapRectToScene(QRectF(-6, -6, section->width() + 12, section->height() + 12));
+    const QRect cut(int(scene.x() * ratio), int(scene.y() * ratio), int(scene.width() * ratio),
+                    int(scene.height() * ratio));
+    QVERIFY(image.copy(cut.intersected(image.rect())).save(shots + QStringLiteral("/hamdrm.png")));
     hamdrm->stop();
 }

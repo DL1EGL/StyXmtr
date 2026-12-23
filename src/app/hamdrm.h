@@ -1,10 +1,10 @@
-// Digital SSTV (HAMDRM) in the program: receives pictures from the receive audio
+// Digital SSTV (HamDRM) in the program: receives pictures from the receive audio
 // and sends own ones.
 //
 // The receive audio is tapped where the recorder and the transcription get it. The
 // demodulator (dsp/hamdrm.h) runs in a thread of its own; while a file arrives it
 // delivers which segments are there and, where the file allows it, the picture so
-// far. A complete picture goes into the folder HAMDRM below the recordings. Its
+// far. A complete picture goes into the folder HamDRM below the recordings. Its
 // name is made here from time, frequency and callsign; the name from the air is
 // only shown. What is no picture is not kept.
 //
@@ -41,7 +41,6 @@
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
 
-#include <array>
 #include <atomic>
 #include <condition_variable>
 #include <cstdint>
@@ -76,7 +75,7 @@ class HamDrm : public QObject {
     // path (empty while it arrives), partial, error ("", "unsupported", "tooLarge",
     // "damaged"), loading, empty (nothing to show)
     Q_PROPERTY(QVariantMap pictureInfo READ pictureInfo NOTIFY pictureChanged)
-    // How to send, remembered separately for short wave and for everything above:
+    // How to send, remembered:
     // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4), size (pixels
     // of the longer side), quality ("low", "normal", "high")
     Q_PROPERTY(QVariantMap txFormat READ txFormat NOTIFY sendSettingsChanged)
@@ -132,7 +131,7 @@ public:
     ~HamDrm() override;
 
     void setFrequencySource(std::function<double()> source) { frequency_ = std::move(source); }
-    // The folder of the recordings; the pictures go into HAMDRM below it.
+    // The folder of the recordings; the pictures go into HamDRM below it.
     void setFolderSource(std::function<QString()> source);
 
     void setSender(Sender sender);
@@ -208,7 +207,7 @@ private:
         QString path;
     };
     struct Format {
-        QString mode;
+        QString mode = QStringLiteral("A");
         int qam = 4;
         double khz = 2.5;
         int rs = 1;
@@ -246,9 +245,7 @@ private:
     void setPicture(const QImage& image, const QVariantMap& info);
     void saveSendList() const;
 
-    bool shortWave() const;
-    const Format& format() const { return formats_[shortWave() ? 1 : 0]; }
-    dsp::hamdrm::TxFormat modemFormat() const;
+    dsp::hamdrm::TxFormat modemFormat(std::size_t bytes) const;
     QString readyKey(const QString& path) const;
     QStringList ticked() const;
     void updateSendInfo();
@@ -285,7 +282,7 @@ private:
     QImage picture_;
     QVariantMap pictureInfo_;
     int showing_ = 0; // counts the requests to show(), so that a late one is dropped
-    std::array<Format, 2> formats_; // above 30 MHz, short wave
+    Format format_;
     Sender sender_;
     QMap<QString, Ready> ready_;  // by readyKey()
     QStringList inWork_;          // readyKey() of the pictures being prepared
@@ -299,7 +296,6 @@ private:
     Job job_ = Job::Picture;
     bool resume_ = false;         // back to waiting for the next round afterwards
     int sendRun_ = 0;             // counts send() and its end: late results are dropped
-    bool shortWaveShown_ = false;
     QString stationShown_;
     bool playing_ = false;        // the transmitter has a picture
     QDateTime nextRound_;

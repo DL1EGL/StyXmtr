@@ -11,7 +11,7 @@ SideWindow {
     id: root
     objectName: "hamdrmWindow"
     required property var hamdrm
-    title: "HAMDRM"
+    title: "HamDRM"
     width: 820
     height: 560
     minimumWidth: 480

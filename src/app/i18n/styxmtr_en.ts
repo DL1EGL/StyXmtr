@@ -612,8 +612,8 @@
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="92" />
-        <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst. Kurzwelle merkt sich eigene Einstellungen.</source>
-        <translation>A is the fastest, B copes better with multipath, E best. When receiving, StyXmtr recognises the mode by itself. Short wave remembers its own settings.</translation>
+        <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst.</source>
+        <translation>A is the fastest, B copes better with multipath, E best. When receiving, StyXmtr recognises the mode by itself.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="99" />
@@ -624,11 +624,6 @@
         <location filename="../qml/HamDrmPanel.qml" line="106" />
         <source>Breite des Signals</source>
         <translation>Width of the signal</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="113" />
-        <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit.</source>
-        <translation>Error protection across the whole picture: RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return. Without RS the picture grows while it is being received.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="120" />
@@ -666,9 +661,14 @@
         <translation>Sends the ticked pictures one after the other. Stop ends it at once.</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="113" />
+        <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.</source>
+        <translation>Error protection across the whole picture: RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return. Without RS the picture grows while it is being received. Small pictures always go out without RS, otherwise EasyPal often does not show them.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="252" />
-        <source>Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.</source>
-        <translation>Switches to the data mode HAMDRM sends in.</translation>
+        <source>Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.</source>
+        <translation>Switches to the data mode HamDRM sends in.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="264" />
@@ -2576,6 +2576,11 @@ Microphone: %2</translation>
         <translation>Folder for recordings</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1311" />
+        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription und HamDRM aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
+        <translation>Sets StyXmtr to the lowest computing load: sample rate 0.768 MS/s, Resolution coarse, all memory receivers off, QTOC-Decode off, Transcription and HamDRM off, TX buffer 500 ms (more delay when transmitting). Reconnects briefly. To go back, set the values again by hand. RADE needs extra computing power.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1338" />
         <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.</source>
         <translation>Clock correction of the Pluto (−100 to +100 ppm), acts on receive, transmit and sample rate. QO-100: 1 ppm ≈ 0.74 kHz (RX) or 2.4 kHz (TX). The field shows the value in the Pluto. The Pluto keeps it until powered off. StyXmtr writes changes when connecting (never during a transmission). Ticked: on every connect (also 0). Display rounded to about 0.025 ppm. More than 100 ppm off 40 MHz: no transmitting. With GPS: 0. Unlike the RX offset (LNB offset), the clock shifts receive and transmit together.</translation>
@@ -3360,11 +3365,6 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1303" />
         <source>Leistungsschwache Rechner</source>
         <translation>Low-power computers</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1311" />
-        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription und HAMDRM aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
-        <translation>Sets StyXmtr to the lowest computing load: sample rate 0.768 MS/s, Resolution coarse, all memory receivers off, QTOC-Decode off, Transcription and HAMDRM off, TX buffer 500 ms (more delay when transmitting). Reconnects briefly. To go back, set the values again by hand. RADE needs extra computing power.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1489" />

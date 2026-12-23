@@ -1,4 +1,4 @@
-// Digital SSTV (HAMDRM), four columns as laid out by the author (23 Dec 2026):
+// Digital SSTV (HamDRM), four columns as laid out by the author (23 Dec 2026):
 // how to send, the pictures to send with Repeat and Send, the received pictures, and
 // the picture arriving right now with its segments and Receive. The first column
 // counts for sending only, the receiver recognises all of it by itself.
@@ -89,7 +89,7 @@ RowLayout {
             key: "mode"
             label: "Mode"
             options: [["A", "A"], ["B", "B"], ["E", "E"]]
-            hint: qsTr("A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst. Kurzwelle merkt sich eigene Einstellungen.")
+            hint: qsTr("A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst.")
         }
         FormatChoice {
             objectName: "hamdrmQam"
@@ -110,7 +110,7 @@ RowLayout {
             key: "rs"
             label: "RS"
             options: [[0, "off"], [1, "RS1"], [2, "RS2"], [3, "RS3"], [4, "RS4"]]
-            hint: qsTr("Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit.")
+            hint: qsTr("Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.")
         }
         FormatChoice {
             objectName: "hamdrmSize"
@@ -249,7 +249,7 @@ RowLayout {
                 onClicked: root.hamdrm.switchMode()
                 ToolTip.visible: hovered
                 ToolTip.delay: 600
-                ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.")
+                ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.")
             }
         }
         Button {

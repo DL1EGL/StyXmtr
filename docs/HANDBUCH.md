@@ -37,6 +37,8 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **Transcription** (experimentell): StyXmtr schreibt mit, was auf QO-100
   gesprochen wird, und übersetzt es auf Wunsch ins Deutsche oder Englische.
   Gerechnet wird auf Ihrem Rechner.
+* **HamDRM**: Bilder digital senden und empfangen, so wie EasyPal und QSSTV.
+  Fehlende Teile lassen sich nachfordern.
 * **Multimedia-Bake** von AMSAT-DL: DX-Spots, Bulletins und Dateien.
 * **Ausgang für WSJT-X und FreeDV** im Protokoll von Hamlibs `rigctld`, mit
   eigenem Tonweg für die Datenarten.
@@ -470,6 +472,7 @@ erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 | Detail | Detail | Spektrum und Wasserfall um den VFO und vom Ton | 5.4 |
 | Empfang | Receive | AGC, HF-Verstärkung, Filter, NR, Notch, FM-Hub | 5.5 |
 | FreeDV | FreeDV | RADE V1 und V2 | 7.6 |
+| HamDRM | HamDRM | Bilder digital senden und empfangen | 7.8 |
 | Memory | Memory | Speichertasten | 6.4 |
 | MM-Bake | MM beacon | Multimedia-Bake | 8.3 |
 | Recording | Recording | Empfang aufnehmen, Aufnahmen senden, I/Q aufnehmen und abspielen | 7.7 |
@@ -497,7 +500,7 @@ Def#2 ist bei einer neuen Installation die Vorgabe. **Def#2** und **Def#3**
 teilen die Fläche unter dem Wasserfall in zwei Teile:
 
 * **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Ab Werk ist davon immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind dann gleich hoch, damit beim Wechseln nichts springt. Ohne den Haken bei **Panel-Reihe 1: Nur ein Panel zugleich** stehen mehrere Anzeigen untereinander, jede so hoch, wie ihr Inhalt es braucht.
-* **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, Memory, Recording,
+* **Darunter Panel-Reihe 2, die Bedienung:** Audio, Bandscope, Empfang, FreeDV, HamDRM, Memory, Recording,
   Senden, Transcription, Tune, User-Btn und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
   **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
   den Rest des Fensters und rollt für sich. Seine Knopfleiste bleibt dabei
@@ -1462,6 +1465,75 @@ Rig an einem anderen Rechner im Netz, etwa am Pi an der Schüssel, gibt es die Z
 I/Q nicht. Fremde WAV-Dateien mit I und Q spielt StyXmtr ebenfalls, wenn die
 Mittenfrequenz im Dateinamen steht, etwa `10489.550MHz` oder `10489550kHz`.
 
+### 7.8 Bereich HamDRM: Bilder senden und empfangen
+
+HamDRM ist digitales SSTV, so wie es EasyPal und QSSTV benutzen. Das Bild
+kommt entweder genau so an, wie es gesendet wurde, oder mit Lücken, die Sie
+nachfordern können. Rauschen im Bild wie bei analogem SSTV gibt es nicht. Der
+Bereich hat vier Spalten: Senden mit, Bilder zum Senden, Empfangene Bilder und
+Aktuelles Bild.
+
+**Hinweis:** Geprüft ist HamDRM bisher am Rechner, im Austausch mit EasyPal und
+QSSTV. Tests über Funk stehen noch aus.
+
+![Der Bereich HamDRM. Links die Einstellungen fürs Senden, rechts ein Bild, das gerade ankommt.](images/de/hamdrm.png)
+
+**Empfangen.** Stellen Sie USB ein und schalten Sie NR und Auto-Notch aus,
+beide schaden dem Signal. **Receive** startet die Suche. Mode, QAM und Breite
+erkennt StyXmtr selbst. Unter dem Bild zeigt ein Streifen jedes Segment, das
+schon da ist. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
+verwaschen, dann scharf. **Large** zeigt es groß in einem eigenen Fenster.
+
+Fertige Bilder liegen im Ordner `HamDRM` bei den Aufnahmen (Abschnitt 7.7),
+**Folder** öffnet ihn. Den Dateinamen vergibt StyXmtr aus Uhrzeit, Frequenz und
+Rufzeichen. Was kein Bild ist, wird verworfen. Während Sie senden, pausiert der
+Empfang. Nach jedem Programmstart ist Receive aus.
+
+**Senden.** **Add …** nimmt Bilder in die Liste auf, gesendet werden die mit
+Haken. StyXmtr verkleinert sie vorher und zeigt die Sendedauer an. **Send**
+sendet eins nach dem anderen, **Stop** bricht sofort ab. Mit **Wiederholen**
+beginnt die Runde nach der eingestellten Zeit von vorn, bis Sie Stop drücken.
+Ist Receive an und kommt gerade ein Bild
+herein, wartet sie so lange.
+
+Zum Senden braucht StyXmtr Ihr Rufzeichen aus den Einstellungen. Gesendet wird
+in USB-D oder LSB-D. Steht eine andere Betriebsart an, erscheint
+eine Taste zum Umschalten. Mikrofon und Roger-Peep bleiben aus. Dauert ein Bild
+länger als der PTT-Timer erlaubt (ab Werk 5 Minuten), sperrt StyXmtr das
+Senden. Auf QO-100 warnt der Bereich, wenn Sie außerhalb von 10489,580 bis
+10489,650 MHz liegen.
+
+| Auswahl | Wirkung |
+|---|---|
+| Mode | A ist am schnellsten, B hält Mehrwege besser aus, E am besten |
+| QAM | 4 kommt am sichersten an. 16 und 64 sind schneller, brauchen aber ein deutlich stärkeres Signal |
+| Width | Breite des Signals, 2,3 oder 2,5 kHz |
+| RS | Fehlerschutz über das ganze Bild. RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger |
+| Size | längere Seite des Bildes, 320 bis 800 Pixel. Kleinere Bilder bleiben, wie sie sind |
+| Quality | *High* sieht besser aus und dauert länger |
+
+Ab Werk stehen A, 4-QAM und RS1. Ein typisches Bild mit 320 Pixeln braucht so
+knapp eine Minute.
+
+Kleine Bilder schickt StyXmtr immer ohne RS, auch wenn RS gewählt ist. EasyPal
+zeigt so kurze Sendungen mit RS oft nicht an. Mit RS1 liegt die Grenze in Mode A
+bei etwa 3 kB mit 4-QAM, 8 kB mit 16-QAM und 12 kB mit 64-QAM. Fehlt etwas, hilft
+**Resend**.
+
+Achten Sie auf den Pegel. Das Signal hat hohe Spitzen und verträgt keine
+Übersteuerung. Meldet der Bereich, dass ALC oder Begrenzer eingreift, nehmen
+Sie die Leistung zurück. Auf QO-100 gilt wie immer: nicht lauter als die Bake.
+
+**Fehlende Segmente.** Hat Ihr Bild Lücken, fordert **Request missing** sie bei
+der sendenden Station an. Dafür geht StyXmtr kurz auf Sendung. Umgekehrt erscheint **Resend**, wenn eine andere
+Station Segmente eines Ihrer Bilder braucht. Darunter stehen Rufzeichen, Anzahl
+und Dauer. Fragen mehrere Stationen, fasst StyXmtr die Wünsche zusammen, eine
+Nachsendung hilft dann allen. Von selbst sendet StyXmtr nie etwas nach.
+
+Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie
+Receive an, bis das Bild vollständig ist: Beim Ausschalten gehen die schon
+empfangenen Segmente verloren.
+
 ## 8. QO-100: Bake und Multimedia-Bake
 
 ### 8.1 Bereich Baken-Sync.
@@ -2393,6 +2465,9 @@ Mit einem CW-Programm senden Sie CW in CW-D oder CW-R-D auch auf QO-100
 **Die Einheit S, dBm oder dBµV lässt sich nicht wählen**: Auf QO-100 ist die
 Bake noch nicht eingerastet. Auf einem direkten Band liegt die Frequenz unter
 144 MHz, dort gibt es keinen festgelegten Bezug für S9.
+
+**HamDRM findet kein Bild**: Prüfen Sie, ob USB eingestellt ist und NR und
+Auto-Notch aus sind. Bleiben Lücken, hilft Request missing (Abschnitt 7.8).
 
 **„Port … ist auf diesem PC belegt“** oder **„Port … nicht frei“** beim
 rigctld-Ausgang oder bei der Freigabe: Ein anderes Programm benutzt den Port

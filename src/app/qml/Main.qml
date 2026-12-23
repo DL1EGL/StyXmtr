@@ -820,7 +820,7 @@ ApplicationWindow {
         { key: "userPanel", label: "User-Btn", button: "User-Btn", comp: userComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
-        { key: "hamdrmPanel", label: "HAMDRM", button: "HAMDRM", comp: hamdrmComp },
+        { key: "hamdrmPanel", label: "HamDRM", button: "HamDRM", comp: hamdrmComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
     ].filter(i => !i.tab || tabAvailable(i.tab)))
@@ -991,7 +991,7 @@ ApplicationWindow {
         { key: "userPanel", button: "User-Btn" },
         { key: "recordingPanel", button: "Recording" },
         { key: "transcriptionPanel", button: "Transcription" },
-        { key: "hamdrmPanel", button: "HAMDRM" },
+        { key: "hamdrmPanel", button: "HamDRM" },
         { key: "sMeter", button: "S-Plot" }
     ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
@@ -3273,7 +3273,7 @@ ApplicationWindow {
                 Section {
                     objectName: "hamdrmSection"
                     Layout.fillWidth: true
-                    title: "HAMDRM"
+                    title: "HamDRM"
                     visible: !window.layout2 && open
                     showHeader: false
                     showTitle: true

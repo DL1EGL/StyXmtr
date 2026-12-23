@@ -166,7 +166,7 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     https://github.com/Xiaobin-Rong/gtcrn. Unverändert. Das Modell
     unterdrückt in Mic NR Störgeräusche am Mikrofon.
 
-    HAMDRM-Empfänger (digitales SSTV) aus OnAir SDR, Commit 92de7d7b
+    HamDRM-Empfänger und -Sender (digitales SSTV) aus OnAir SDR, Commit 92de7d7b
     Copyright © 2026 Kristijonas Adomaitis und OnAir contributors
     Lizenz: GPL 3 oder später (licenses/GPL-3.0.txt) mit zusätzlichen
     Bedingungen nach Abschnitt 7(b), Wortlaut in
@@ -174,7 +174,10 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
     OnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md
     Geändert (23.12.2026): Ein Einrasten ohne gültige Rahmen wird verworfen,
-    zwei Header sind gekürzt, eine Stelle ist für MSVC angepasst.
+    zwei Header sind gekürzt, eine Stelle ist für MSVC angepasst. Dazu
+    kommen das Teilbild während des Empfangs und das Nachfordern fehlender
+    Segmente. Der Sender ist aus dem Testsender von OnAir entstanden:
+    genau eine Sendung, auch nur einzelne Segmente, mit Reed-Solomon.
     Das Format folgt QSSTV 9.5.8 von Johan Maes ON4QZ. Dessen DRM-Teil
     stammt aus Dream (TU Darmstadt, Volker Fischer und andere) und RXAMADRM
     (Ties Bos PA0MBO), die Reed-Solomon-Sicherung von Phil Karn KA9Q (alle GPL).

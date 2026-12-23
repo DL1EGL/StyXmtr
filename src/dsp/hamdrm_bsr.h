@@ -1,4 +1,4 @@
-// HAMDRM: the request for missing segments ("Bad Segment Report"), a small text file
+// HamDRM: the request for missing segments ("Bad Segment Report"), a small text file
 // that travels as bsr.bin like a picture. One entry per line:
 //
 //   transport ID of the picture, "H_OK", bytes per segment, the missing numbers, -99

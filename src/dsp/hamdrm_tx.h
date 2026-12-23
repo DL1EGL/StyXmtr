@@ -1,4 +1,4 @@
-// HAMDRM (digital SSTV), the transmitting side: a file becomes the audio of one
+// HamDRM (digital SSTV), the transmitting side: a file becomes the audio of one
 // whole transmission, in the format of QSSTV and EasyPal. Made in one go before
 // anything is keyed, so that no load on the computer tears a hole into it, and so
 // that length and level are known beforehand. No Qt. Thread safe: no shared state.
@@ -47,6 +47,9 @@ inline constexpr double kTxPeak = 0.891; // -1 dBFS
 double crestLimitDb(int qam);
 inline constexpr double kTxLeadS = 0.4;  // silence while the rig keys
 inline constexpr double kTxTailS = 0.2;
+
+// How many segments a file of that size becomes.
+int txSegments(const TxFormat& format, std::size_t bytes);
 
 // How long it takes, without making the audio. `bytes`: size of the file.
 double txSeconds(const TxFormat& format, const std::string& name, std::size_t bytes, const std::vector<int>& only = {});

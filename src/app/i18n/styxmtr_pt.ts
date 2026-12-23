@@ -612,8 +612,8 @@
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="92" />
-        <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst. Kurzwelle merkt sich eigene Einstellungen.</source>
-        <translation>A é o mais rápido, B suporta melhor o multipercurso, E ainda melhor. Na receção, o StyXmtr reconhece o modo sozinho. A onda curta guarda definições próprias.</translation>
+        <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst.</source>
+        <translation>A é o mais rápido, B suporta melhor o multipercurso, E ainda melhor. Na receção, o StyXmtr reconhece o modo sozinho.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="99" />
@@ -624,11 +624,6 @@
         <location filename="../qml/HamDrmPanel.qml" line="106" />
         <source>Breite des Signals</source>
         <translation>Largura do sinal</translation>
-    </message>
-    <message>
-        <location filename="../qml/HamDrmPanel.qml" line="113" />
-        <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit.</source>
-        <translation>Proteção contra erros em toda a imagem: RS1 repõe até 12 % de segmentos perdidos, RS2 25 %, RS3 37 %, RS4 50 %. Em troca, a transmissão demora mais. Sem RS, a imagem vai crescendo durante a receção.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="120" />
@@ -666,9 +661,14 @@
         <translation>Transmite as imagens assinaladas uma após a outra. Stop interrompe de imediato.</translation>
     </message>
     <message>
+        <location filename="../qml/HamDrmPanel.qml" line="113" />
+        <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.</source>
+        <translation>Proteção contra erros em toda a imagem: RS1 repõe até 12 % de segmentos perdidos, RS2 25 %, RS3 37 %, RS4 50 %. Em troca, a transmissão demora mais. Sem RS, a imagem vai crescendo durante a receção. As imagens pequenas saem sempre sem RS, caso contrário o EasyPal muitas vezes não as mostra.</translation>
+    </message>
+    <message>
         <location filename="../qml/HamDrmPanel.qml" line="252" />
-        <source>Schaltet auf den Datenbetrieb um, in dem HAMDRM sendet.</source>
-        <translation>Muda para o modo de dados em que o HAMDRM transmite.</translation>
+        <source>Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.</source>
+        <translation>Muda para o modo de dados em que o HamDRM transmite.</translation>
     </message>
     <message>
         <location filename="../qml/HamDrmPanel.qml" line="264" />
@@ -2576,6 +2576,11 @@ Microfone: %2</translation>
         <translation>Pasta para gravações</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1311" />
+        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription und HamDRM aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
+        <translation>Põe o StyXmtr na menor carga de cálculo: taxa de amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados, QTOC-Decode desligado, Transcription e HamDRM desligados, buffer de emissão 500 ms (mais atraso ao emitir). Volta a ligar por instantes. Para voltar atrás, acerte os valores de novo à mão. O RADE precisa de capacidade de cálculo adicional.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1338" />
         <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.</source>
         <translation>Correção do relógio do Pluto (−100 a +100 ppm), atua na receção, emissão e taxa de amostragem. QO-100: 1 ppm ≈ 0,74 kHz (RX) ou 2,4 kHz (TX). O campo mostra o valor no Pluto. O Pluto mantém-no até ser desligado. O StyXmtr escreve as alterações ao ligar (nunca durante uma emissão). Marcado: em cada ligação (também 0). Valor arredondado a cerca de 0,025 ppm. Mais de 100 ppm de desvio de 40 MHz: sem emissão. Com GPS: 0. Ao contrário do offset RX (desvio do LNB), o relógio desloca receção e emissão em conjunto.</translation>
@@ -3360,11 +3365,6 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1303" />
         <source>Leistungsschwache Rechner</source>
         <translation>Computadores pouco potentes</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1311" />
-        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription und HAMDRM aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
-        <translation>Põe o StyXmtr na menor carga de cálculo: taxa de amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados, QTOC-Decode desligado, Transcription e HAMDRM desligados, buffer de emissão 500 ms (mais atraso ao emitir). Volta a ligar por instantes. Para voltar atrás, acerte os valores de novo à mão. O RADE precisa de capacidade de cálculo adicional.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1489" />

@@ -1,4 +1,4 @@
-// HAMDRM receiver (digital SSTV as QSSTV and EasyPal send it): audio in, files
+// HamDRM receiver (digital SSTV as QSSTV and EasyPal send it): audio in, files
 // out. The demodulator is OnAir's (third_party/onair_hamdrm); this is the only
 // place that knows it. Here are the conversion from the audio rate to the 8 kHz
 // it works at, and file names that are safe to write to disk.

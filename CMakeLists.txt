@@ -138,7 +138,7 @@ else()
     target_compile_options(styxmtr_freedv_text PRIVATE -w)
 endif()
 target_link_libraries(styxmtr_dsp PUBLIC styxmtr_core ${CMAKE_DL_LIBS})
-# The HAMDRM receiver of OnAir SDR (GPL-3.0-or-later with an attribution that the
+# The HamDRM receiver of OnAir SDR (GPL-3.0-or-later with an attribution that the
 # page "Über" shows): third_party/onair_hamdrm/README.md.
 add_library(styxmtr_onair_hamdrm STATIC
     third_party/onair_hamdrm/src/hfdig/hfdig_hamdrm.cpp
@@ -653,7 +653,7 @@ target_link_libraries(styxmtr-transcribe-file PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-transcribe-file PRIVATE src)
 target_compile_options(styxmtr-transcribe-file PRIVATE ${STYXMTR_WARNINGS})
 
-# Decodes digital SSTV (HAMDRM) from a recording, without a device.
+# Decodes digital SSTV (HamDRM) from a recording, without a device.
 add_executable(styxmtr-hamdrm-file tools/hamdrm_file.cpp)
 target_link_libraries(styxmtr-hamdrm-file PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-hamdrm-file PRIVATE src)
@@ -720,7 +720,7 @@ foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_transl
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
-# The Reed-Solomon decoder of the HAMDRM receiver is tested directly.
+# The Reed-Solomon decoder of the HamDRM receiver is tested directly.
 target_include_directories(tst_hamdrm SYSTEM PRIVATE third_party/onair_hamdrm/src third_party/onair_hamdrm/include)
 
 # Pictures of digital SSTV, intact and damaged.

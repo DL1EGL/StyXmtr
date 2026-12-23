@@ -1,6 +1,6 @@
 // Which segments of a file have arrived: one box per segment from left to right,
 // filled = received. With more segments than room one box stands for several and is
-// filled once all of them are there. Used by the digital SSTV (HAMDRM).
+// filled once all of them are there. Used by the digital SSTV (HamDRM).
 import QtQuick
 import StyxMTR
 

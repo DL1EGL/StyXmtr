@@ -37,6 +37,8 @@ can join StyXmtr and share the device.
 * **Transcription** (experimental): StyXmtr writes down what is said on QO-100
   and translates it into German or English if you like. Your own computer does
   the work.
+* **HamDRM**: send and receive digital pictures, as EasyPal and QSSTV do.
+  Missing parts can be requested again.
 * **Multimedia beacon** from AMSAT-DL: DX spots, bulletins and files.
 * **Output for WSJT-X and FreeDV** in the protocol of Hamlib's `rigctld`, with
   its own audio path for the data modes.
@@ -455,6 +457,7 @@ is one, and **Exit** in full screen.
 | Beacon sync | middle beacon, offset, state | 8.1 |
 | Detail | spectrum and waterfall around the VFO and of the audio | 5.4 |
 | FreeDV | RADE V1 and V2 | 7.6 |
+| HamDRM | send and receive digital pictures | 7.8 |
 | Memory | memory keys | 6.4 |
 | MM beacon | multimedia beacon | 8.3 |
 | Receive | AGC, RF gain, filter, NR, notch, FM deviation | 5.5 |
@@ -483,7 +486,7 @@ Def#2 is the default on a new installation. **Def#2** and **Def#3** split
 the area below the waterfall into two parts:
 
 * **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. By default only one of them shows at a time. A click on another button switches the display, a second click on the same one closes it. All four are then the same height, so nothing jumps when you switch. Without the tick at **Panel row 1: Only one panel at a time**, several displays stand one below the other, each as high as its content needs.
-* **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, Memory, Recording,
+* **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, HamDRM, Memory, Recording,
   Transmit, Transcription, Tune, User-Btn and Voice-Keyer, as many at once as you like (or only one,
   see **Only one panel at a time** in chapter 10). This part fills
   the rest of the window and scrolls on its own. Its button bar stays in
@@ -1422,6 +1425,74 @@ another computer on the network, such as the Pi at the dish, there is no I/Q
 row. StyXmtr also plays other WAV files with I and Q if the centre frequency is
 in the file name, for example `10489.550MHz` or `10489550kHz`.
 
+### 7.8 HamDRM section: sending and receiving pictures
+
+HamDRM is digital SSTV as EasyPal and QSSTV use it. The picture arrives either
+exactly as it was sent, or with gaps you can ask for again. There is no noise
+in the picture as with analogue SSTV. The section has four columns: Send with,
+Pictures to send, Received pictures and Current picture.
+
+**Note:** So far HamDRM has been tested on the computer, exchanging pictures with
+EasyPal and QSSTV. Tests over the air are still to come.
+
+![The HamDRM section. On the left the settings for sending, on the right a picture that is just arriving.](images/en/hamdrm.png)
+
+**Receiving.** Set USB and switch NR and auto notch off, both harm the signal.
+**Receive** starts the search. StyXmtr recognises mode, QAM and width by
+itself. Below the picture a strip shows every segment that is already there. If
+the other station sends without RS, the picture grows along with it, blurred at
+first, then sharp. **Large** shows it in a window of its own.
+
+Finished pictures are in the folder `HamDRM` next to the recordings (section
+7.7), **Folder** opens it. StyXmtr makes the file name from time, frequency and
+callsign. Anything that is not a picture is discarded. Reception pauses while
+you transmit. After each program start, Receive is off.
+
+**Sending.** **Add …** puts pictures on the list, those with a tick are sent.
+StyXmtr scales them down first and shows how long the transmission takes.
+**Send** sends one after the other, **Stop** ends it at once. With **Repeat**
+the round starts again after the time you set, until you press Stop. If
+Receive is on and a picture is just arriving, it waits until that is over.
+
+To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
+LSB-D. In any other mode a button appears that
+switches over. Microphone and roger beep stay off. If a picture takes longer
+than the PTT timer allows (5 minutes from the factory), StyXmtr does not let
+you send it. On QO-100 the section warns you when you are outside 10489.580 to
+10489.650 MHz.
+
+| Choice | Effect |
+|---|---|
+| Mode | A is the fastest, B copes better with multipath, E best |
+| QAM | 4 gets through most reliably. 16 and 64 are faster but need a much stronger signal |
+| Width | width of the signal, 2.3 or 2.5 kHz |
+| RS | error protection across the whole picture. RS1 makes up for up to 12 % lost segments, RS2 25 %, RS3 37 %, RS4 50 %. The transmission takes longer in return |
+| Size | longer side of the picture, 320 to 800 pixels. Smaller pictures stay as they are |
+| Quality | *High* looks better and takes longer |
+
+The factory settings are A, 4-QAM and RS1. With these, a typical picture of 320
+pixels takes just under a minute.
+
+StyXmtr always sends small pictures without RS, even if RS is selected. EasyPal
+often does not show such short transmissions with RS. With RS1 in mode A the limit
+is at about 3 kB with 4-QAM, 8 kB with 16-QAM and 12 kB with 64-QAM. If something
+is missing, **Resend** helps.
+
+Watch the level. The signal has high peaks and does not tolerate overdriving.
+If the section reports that ALC or limiter is acting, reduce the power. On
+QO-100 the usual rule applies: no louder than the beacon.
+
+**Missing segments.** If your picture has gaps, **Request missing** asks the
+sending station for them. StyXmtr goes on the air briefly to do so. The other way round, **Resend** appears when another
+station needs segments of one of your pictures, with callsign, number and
+duration below it. If several stations ask, StyXmtr combines the requests, so
+that one repetition helps them all. StyXmtr never sends anything again by
+itself.
+
+You can send segments again for the last eight pictures since the program
+started. Leave Receive on until the picture is complete: switching it off
+discards the segments received so far.
+
 ## 8. QO-100: beacon and multimedia beacon
 
 ### 8.1 Beacon sync section
@@ -2323,6 +2394,9 @@ With a CW program you can send CW in CW-D or CW-R-D on QO-100 as well
 **The unit S, dBm or dBµV cannot be selected**: On QO-100 the beacon is
 not locked yet. On a direct band the frequency is below 144 MHz, where no S9
 reference is defined.
+
+**HamDRM finds no picture**: Check that USB is set and that NR and auto notch
+are off. If gaps remain, Request missing helps (section 7.8).
 
 **"Port … ist auf diesem PC belegt"** or **"Port … nicht frei"** (port in
 use) for the rigctld output or the sharing: Another program already uses the

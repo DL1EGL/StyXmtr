@@ -35,13 +35,13 @@ public:
     explicit ToModemRate(double rateHz) {
         const long rate = std::lround(rateHz);
         if (!(rateHz >= kModemRate) || rateHz > 768'000.0 || std::abs(rateHz - double(rate)) > 1e-6) {
-            throw std::invalid_argument("HAMDRM: unsupported audio rate");
+            throw std::invalid_argument("HamDRM: unsupported audio rate");
         }
         const long common = std::gcd(rate, long(kModemRate));
         up_ = int(kModemRate / common);
         down_ = int(rate / common);
         if (up_ > 640) {
-            throw std::invalid_argument("HAMDRM: unsupported audio rate");
+            throw std::invalid_argument("HamDRM: unsupported audio rate");
         }
         if (up_ == 1 && down_ == 1) {
             return;

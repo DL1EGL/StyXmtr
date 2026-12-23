@@ -31,6 +31,11 @@ namespace {
 
 const std::string kLog = "styxmtr.hamdrm";
 
+// Shorter transmissions go out without Reed-Solomon: EasyPal unpacks before the last
+// segments are in and does not try again, so it often loses short ones (measured
+// 23 Dec 2026). It leaves Reed-Solomon away for small pictures itself.
+constexpr int kRsFromSegments = 45;
+
 std::int64_t nowMs() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch())
         .count();
@@ -99,15 +104,14 @@ QVariantMap entryOf(const QFileInfo& file) {
             {QStringLiteral("callsign"), match.captured(2)}};
 }
 
-constexpr double kShortWaveHz = 30e6;
 constexpr double kQo100LowHz = 10'489.5e6;
 constexpr double kQo100HighHz = 10'490.0e6;
 constexpr double kDigitalLowHz = 10'489.580e6; // AMSAT band plan: digital, at most 2.7 kHz
 constexpr double kDigitalHighHz = 10'489.650e6;
 constexpr double kSignalWidthHz = 2'900.0;
 
-QString settingKey(bool shortWave, const QString& key) {
-    return (shortWave ? QStringLiteral("hamdrm/txShortWave/") : QStringLiteral("hamdrm/tx/")) + key;
+QString settingKey(const QString& key) {
+    return QStringLiteral("hamdrm/tx/") + key;
 }
 
 // Whether a value is one of those the panel offers.
@@ -162,24 +166,18 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     // Not every station from 0 on: two that ask with the same number are taken for one.
     requestNumber_ = QRandomGenerator::global()->bounded(3);
     const QSettings settings;
-    // Short wave needs more: mode E and RS2 got through where A and B did not.
-    formats_[0].mode = QStringLiteral("A");
-    formats_[1].mode = QStringLiteral("E");
-    formats_[1].rs = 2;
-    for (std::size_t i = 0; i < formats_.size(); ++i) {
-        const auto read = [&](const char* key, auto& value) {
-            const QVariant stored = settings.value(settingKey(i == 1, QLatin1String(key)));
-            if (stored.isValid() && allowed(QLatin1String(key), stored)) {
-                value = stored.value<std::decay_t<decltype(value)>>();
-            }
-        };
-        read("mode", formats_[i].mode);
-        read("qam", formats_[i].qam);
-        read("khz", formats_[i].khz);
-        read("rs", formats_[i].rs);
-        read("size", formats_[i].size);
-        read("quality", formats_[i].quality);
-    }
+    const auto read = [&](const char* key, auto& value) {
+        const QVariant stored = settings.value(settingKey(QLatin1String(key)));
+        if (stored.isValid() && allowed(QLatin1String(key), stored)) {
+            value = stored.value<std::decay_t<decltype(value)>>();
+        }
+    };
+    read("mode", format_.mode);
+    read("qam", format_.qam);
+    read("khz", format_.khz);
+    read("rs", format_.rs);
+    read("size", format_.size);
+    read("quality", format_.quality);
     setRepeat(settings.value(QStringLiteral("hamdrm/repeat"), false).toBool());
     setRepeatMinutes(settings.value(QStringLiteral("hamdrm/repeatMinutes"), repeatMinutes_).toInt());
     const QStringList paths = settings.value(QStringLiteral("hamdrm/sendFiles")).toStringList();
@@ -213,7 +211,7 @@ void HamDrm::setFolderSource(std::function<QString()> source) {
 
 QString HamDrm::pictureFolder() const {
     const QString base = folder_ ? folder_() : QString();
-    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("HAMDRM"));
+    return base.isEmpty() ? QString() : QDir(base).filePath(QStringLiteral("HamDRM"));
 }
 
 QString HamDrm::fileName(const QDateTime& utc, double frequencyHz, const QString& callsign, sstvimage::Format format) {
@@ -648,13 +646,8 @@ void HamDrm::setSender(Sender sender) {
     updateSendInfo();
 }
 
-bool HamDrm::shortWave() const {
-    const double hz = frequency_ ? frequency_() : 0.0;
-    return hz > 0.0 && hz < kShortWaveHz;
-}
-
 QVariantMap HamDrm::txFormat() const {
-    const Format& f = format();
+    const Format& f = format_;
     return {{QStringLiteral("mode"), f.mode}, {QStringLiteral("qam"), f.qam},   {QStringLiteral("khz"), f.khz},
             {QStringLiteral("rs"), f.rs},     {QStringLiteral("size"), f.size}, {QStringLiteral("quality"), f.quality}};
 }
@@ -663,7 +656,7 @@ void HamDrm::setTxFormat(const QString& key, const QVariant& value) {
     if (!allowed(key, value) || txFormat().value(key) == value) {
         return;
     }
-    Format& f = formats_[shortWave() ? 1 : 0];
+    Format& f = format_;
     if (key == QLatin1String("mode")) {
         f.mode = value.toString();
     } else if (key == QLatin1String("qam")) {
@@ -677,13 +670,18 @@ void HamDrm::setTxFormat(const QString& key, const QVariant& value) {
     } else {
         f.quality = value.toString();
     }
-    QSettings().setValue(settingKey(shortWave(), key), value);
+    QSettings().setValue(settingKey(key), value);
     Q_EMIT sendSettingsChanged();
 }
 
-dsp::hamdrm::TxFormat HamDrm::modemFormat() const {
-    const Format& f = format();
-    return {f.mode.at(0).toLatin1(), f.khz, f.qam, false, f.rs};
+// For a picture of that size.
+dsp::hamdrm::TxFormat HamDrm::modemFormat(std::size_t bytes) const {
+    const Format& f = format_;
+    dsp::hamdrm::TxFormat modem{f.mode.at(0).toLatin1(), f.khz, f.qam, false, f.rs};
+    if (dsp::hamdrm::txSegments(modem, bytes) < kRsFromSegments) {
+        modem.reedSolomon = 0;
+    }
+    return modem;
 }
 
 QStringList HamDrm::ticked() const {
@@ -704,8 +702,8 @@ QString HamDrm::readyKey(const QString& path) const {
         .arg(path)
         .arg(file.lastModified().toMSecsSinceEpoch())
         .arg(file.size())
-        .arg(format().size)
-        .arg(format().quality);
+        .arg(format_.size)
+        .arg(format_.quality);
 }
 
 // Why nothing can be sent now; "" if it can.
@@ -742,7 +740,7 @@ void HamDrm::updateSendInfo() {
             preparing = true;
             if (!inWork_.contains(key)) {
                 inWork_ << key;
-                pool_.start([this, path, key, size = format().size, bits = bitsPerPixel(format().quality)] {
+                pool_.start([this, path, key, size = format_.size, bits = bitsPerPixel(format_.quality)] {
                     Ready ready;
                     ready.path = path;
                     QFile file(path);
@@ -767,8 +765,9 @@ void HamDrm::updateSendInfo() {
         } else if (found->picture.error != sstvimage::Error::None) {
             failed = failed.isEmpty() ? QFileInfo(path).fileName() : failed;
         } else {
-            const double length = dsp::hamdrm::txSeconds(modemFormat(), airName(path, found->picture, modemFormat()),
-                                                         found->picture.data.size());
+            const std::size_t bytes = found->picture.data.size();
+            const dsp::hamdrm::TxFormat modem = modemFormat(bytes);
+            const double length = dsp::hamdrm::txSeconds(modem, airName(path, found->picture, modem), bytes);
             seconds += length;
             longest = std::max(longest, length);
             ++count;
@@ -807,12 +806,6 @@ void HamDrm::stationChanged() {
         stopSending(); // the mode was changed or the rig is gone
         sending_[QStringLiteral("error")] = why;
         Q_EMIT sendingChanged();
-    }
-    // Short wave has its own settings.
-    if (const bool now = shortWave(); now != shortWaveShown_) {
-        shortWaveShown_ = now;
-        Q_EMIT sendSettingsChanged();
-        return;
     }
     // Every step of the dial comes here; look at the files only if it matters.
     const Station s = sender_.station ? sender_.station() : Station();
@@ -919,7 +912,7 @@ void HamDrm::nextPicture() {
         played(true); // the panel names it, the others go out
         return;
     }
-    const dsp::hamdrm::TxFormat modem = modemFormat();
+    const dsp::hamdrm::TxFormat modem = modemFormat(ready->picture.data.size());
     dsp::hamdrm::TxFile file;
     file.name = airName(path, ready->picture, modem);
     file.callsign = sender_.station().callsign.toStdString();

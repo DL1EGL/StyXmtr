@@ -2,6 +2,21 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: Schreibweise HamDRM
+
+- **Was**: Taste, Titel, Fenster und alle Texte heißen jetzt `HamDRM` statt `HAMDRM` (4.8), ebenso der Ordner für die Bilder. Ältere Einträge hier behalten die alte Schreibweise. Kein Token geändert.
+- **Warum**: Wunsch des Autors.
+
+## 23.12.2026: HamDRM sendet kleine Bilder ohne RS
+
+- **Was**: Der Hinweis zu `RS` hat einen Satz mehr: Kleine Bilder gehen immer ohne RS hinaus (4.8). Kein Token geändert.
+- **Warum**: EasyPal zeigt kurze Sendungen mit RS oft nicht an. Wer RS wählt, soll wissen, warum es bei kleinen Bildern nicht greift.
+
+## 23.12.2026: HAMDRM ohne eigene Werte für Kurzwelle
+
+- **Was**: Die sechs Auswahllisten unter „Senden mit“ gelten für alle Bänder, der Hinweis zu `Mode` erwähnt die Kurzwelle nicht mehr (4.8). Kein Token geändert.
+- **Warum**: Der Pluto beginnt bei 70 MHz, die Werte für Kurzwelle waren nie erreichbar.
+
 ## 23.12.2026: HAMDRM fordert fehlende Segmente an
 
 - **Was**: Unter dem aktuellen Bild steht `Request missing`, so breit wie die beiden Tasten darüber. Bittet eine andere Station um Segmente, erscheinen in der zweiten Spalte `Resend` und eine Zeile mit Rufzeichen, Anzahl, Bild und Dauer (4.8). Keine neue Farbe, keine neue Größe, kein neuer Baustein.

@@ -38,6 +38,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 * **Transcription** (expérimentale) : StyXmtr écrit ce qui est dit sur QO-100
   et le traduit, si vous le souhaitez, en allemand ou en anglais. Tout est
   calculé sur votre ordinateur.
+* **HamDRM** : émettre et recevoir des images numériques, comme EasyPal et
+  QSSTV. Les parties manquantes peuvent être redemandées.
 * **Balise multimédia** d'AMSAT-DL : annonces DX, bulletins et fichiers.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
   avec sa propre voie audio pour les modes de données.
@@ -483,6 +485,7 @@ par exemple que la fréquence tombe sur une balise. Tout à droite apparaissent
 | Détail | Detail | spectre et cascade autour du VFO et du son | 5.4 |
 | Émission | Transmit | puissance, compresseur, bande passante | 7.2 |
 | FreeDV | FreeDV | RADE V1 et V2 | 7.6 |
+| HamDRM | HamDRM | émettre et recevoir des images numériques | 7.8 |
 | Memory | Memory | touches mémoire | 6.4 |
 | Réception | Receive | CAG, gain HF, filtre, NR, notch, excursion FM | 5.5 |
 | Recording | Recording | enregistrer la réception, émettre des enregistrements, enregistrer et lire l'I/Q | 7.7 |
@@ -510,7 +513,7 @@ Def#2 est celui par défaut sur une nouvelle installation. **Def#2** et
 **Def#3** partagent la zone sous la cascade en deux parties :
 
 * **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du S-mètre. D'usine, un seul est visible à la fois. Un clic sur un autre bouton change d'affichage, un second clic sur le même le ferme. Les quatre ont alors la même hauteur, rien ne saute quand vous changez. Sans la coche **Rangée de panneaux 1 : Un seul panneau à la fois**, plusieurs affichages se placent les uns sous les autres, chacun aussi haut que son contenu l'exige.
-* **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, Memory, Recording,
+* **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, HamDRM, Memory, Recording,
   Émission, Transcription, Tune, User-Btn et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
   voir **Un seul panneau à la fois** au chapitre 10). Cette
   partie remplit le reste de la fenêtre et défile seule. Sa barre de boutons
@@ -1500,6 +1503,76 @@ de la parabole, il n'y a pas de ligne I/Q. StyXmtr lit aussi d'autres fichiers W
 avec I et Q si la fréquence centrale figure dans le nom, par exemple
 `10489.550MHz` ou `10489550kHz`.
 
+### 7.8 Section HamDRM : émettre et recevoir des images
+
+HamDRM est de la SSTV numérique, telle que l'utilisent EasyPal et QSSTV. L'image
+arrive soit exactement comme elle a été émise, soit avec des trous que vous
+pouvez redemander. Il n'y a pas de bruit dans l'image comme en SSTV analogique.
+La section a quatre colonnes : Émettre avec, Images à émettre, Images reçues et
+Image actuelle.
+
+**Remarque :** jusqu'ici, HamDRM est testé sur ordinateur, en échange avec
+EasyPal et QSSTV. Les essais sur l'air restent à faire.
+
+![La section HamDRM. À gauche les réglages d'émission, à droite une image en cours de réception.](images/fr/hamdrm.png)
+
+**Recevoir.** Réglez USB et coupez NR et Auto notch, les deux nuisent au signal.
+**Receive** lance la recherche. StyXmtr reconnaît lui-même le mode, la QAM et la
+largeur. Sous l'image, une bande montre chaque segment déjà arrivé. Si l'autre
+station émet sans RS, l'image apparaît au fil de la réception, d'abord floue,
+puis nette. **Large** la montre en grand dans sa propre fenêtre.
+
+Les images terminées se trouvent dans le dossier `HamDRM`, à côté des
+enregistrements (section 7.7) ; **Folder** l'ouvre. StyXmtr compose le nom du
+fichier avec l'heure, la fréquence et l'indicatif. Ce qui n'est pas une image est
+rejeté. Pendant que vous émettez, la réception s'interrompt. Après chaque
+démarrage du programme, Receive est coupé.
+
+**Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
+sont émises. StyXmtr les réduit d'abord et affiche la durée d'émission. **Send**
+les émet l'une après l'autre, **Stop** arrête aussitôt. Avec **Répéter**, la
+série recommence après le délai réglé, jusqu'à ce que vous appuyiez sur Stop. Si
+Receive est actif et qu'une image est en train d'arriver, elle attend la fin.
+
+Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
+L'émission se fait en USB-D ou LSB-D. Dans un autre mode, une touche apparaît
+pour basculer. Le micro et le roger beep restent coupés. Si une image dure plus
+longtemps que ne le permet la minuterie PTT (5 minutes en usine), StyXmtr bloque
+l'émission. Sur QO-100, la section vous avertit si vous êtes en dehors de
+10489,580 à 10489,650 MHz.
+
+| Choix | Effet |
+|---|---|
+| Mode | A est le plus rapide, B supporte mieux les trajets multiples, E le mieux |
+| QAM | 4 passe le plus sûrement. 16 et 64 sont plus rapides, mais demandent un signal nettement plus fort |
+| Width | largeur du signal, 2,3 ou 2,5 kHz |
+| RS | protection sur toute l'image. RS1 remplace jusqu'à 12 % de segments perdus, RS2 25 %, RS3 37 %, RS4 50 %. En contrepartie, l'émission dure plus longtemps |
+| Size | grand côté de l'image, de 320 à 800 pixels. Les images plus petites restent telles quelles |
+| Quality | *High* est plus beau et prend plus de temps |
+
+En usine, le réglage est A, 4-QAM et RS1. Une image typique de 320 pixels prend
+ainsi un peu moins d'une minute.
+
+StyXmtr envoie toujours les petites images sans RS, même si RS est choisi. Avec
+RS, EasyPal n'affiche souvent pas des émissions aussi courtes. Avec RS1 en mode A,
+la limite est d'environ 3 ko en 4-QAM, 8 ko en 16-QAM et 12 ko en 64-QAM. S'il
+manque quelque chose, **Resend** aide.
+
+Surveillez le niveau. Le signal a des pointes élevées et ne supporte pas la
+saturation. Si la section signale que l'ALC ou le limiteur agit, baissez la
+puissance. Sur QO-100, la règle habituelle s'applique : pas plus fort que la
+balise.
+
+**Segments manquants.** Si votre image a des trous, **Request missing** les
+demande à la station émettrice. StyXmtr passe pour cela brièvement en émission. À l'inverse, **Resend** apparaît quand une autre
+station a besoin de segments d'une de vos images, avec l'indicatif, le nombre et
+la durée en dessous. Si plusieurs stations demandent, StyXmtr réunit les demandes et
+un seul renvoi les sert toutes. StyXmtr ne renvoie jamais rien de lui-même.
+
+Le renvoi est possible pour les huit dernières images depuis le démarrage du
+programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
+le coupez, les segments déjà reçus sont perdus.
+
 ## 8. QO-100 : balise et balise multimédia
 
 ### 8.1 Section Synchro balise
@@ -2467,6 +2540,10 @@ Avec un programme CW, vous émettez en CW-D ou CW-R-D aussi sur QO-100
 **Impossible de choisir l'unité S, dBm ou dBµV** : sur QO-100, la balise n'est
 pas encore accrochée. Sur une bande directe, la fréquence est inférieure à
 144 MHz, où aucune référence S9 n'est définie.
+
+**HamDRM ne trouve pas d'image** : vérifiez que vous êtes en USB et que NR et
+Auto notch sont coupés. S'il reste des trous, Request missing aide (section
+7.8).
 
 **« Port … ist auf diesem PC belegt »** ou **« Port … nicht frei »** (port
 occupé) pour la sortie rigctld ou le partage : un autre programme utilise déjà

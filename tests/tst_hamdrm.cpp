@@ -1,4 +1,4 @@
-// The HAMDRM receiver (dsp/hamdrm.h) against recordings made with QSSTV's own
+// The HamDRM receiver (dsp/hamdrm.h) against recordings made with QSSTV's own
 // transmitter (tests/data/hamdrm, mostly from OnAir): modes A, B and E, 2.3 and 2.5 kHz,
 // 4/16/64-QAM, both protections, both interleavers and a Reed-Solomon file.
 #include <QtTest>
@@ -342,6 +342,7 @@ private Q_SLOTS:
                 const hamdrm::Transmission t = hamdrm::transmission(format, {"Bild 1 äß/x.jpg", "DL1EGL/P12", content});
                 QVERIFY2(std::abs(t.seconds - hamdrm::txSeconds(format, "Bild 1 äß/x.jpg", 1'500)) < 0.01,
                          where.c_str());
+                QCOMPARE(hamdrm::txSegments(format, 1'500), t.segments);
                 const auto peak = std::max_element(t.audio.begin(), t.audio.end(),
                                                    [](float a, float b) { return std::abs(a) < std::abs(b); });
                 // The envelope is what is limited; the audio stays just below it.

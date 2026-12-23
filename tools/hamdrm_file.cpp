@@ -1,4 +1,4 @@
-// Decodes HAMDRM (digital SSTV) from a recording, WAV or MP3, without a device, or
+// Decodes HamDRM (digital SSTV) from a recording, WAV or MP3, without a device, or
 // writes the audio of a transmission to a WAV file.
 //
 //   styxmtr-hamdrm-file <recording> [--out <folder>]
@@ -160,7 +160,7 @@ int main(int argc, char** argv) {
         feed(pcm.size());
     }
     if (s.mode == '\0') {
-        std::printf("no HAMDRM signal found\n");
+        std::printf("no HamDRM signal found\n");
         return writeFailed ? 2 : 1;
     }
     const dsp::hamdrm::Status end = receiver.status();

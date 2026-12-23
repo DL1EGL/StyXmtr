@@ -172,6 +172,6 @@ The style is in `.clang-format`. `python tools/format.py` formats `src`, `tests`
 - `third_party/rtmidi` (RtMidi) and `third_party/hidapi` (hidapi 0.16.0), each with its license file.
 - `third_party/onnxruntime`: the C API headers of ONNX Runtime 1.32.0.
 - `third_party/openjpeg`: JPEG 2000 for the pictures of digital SSTV, BSD license (its `README.md`).
-- `third_party/onair_hamdrm`: the HAMDRM receiver and transmitter of OnAir SDR, GPL-3.0-or-later with an attribution that must stay on the page "Über" (its `README.md`). Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
+- `third_party/onair_hamdrm`: the HamDRM receiver and transmitter of OnAir SDR, GPL-3.0-or-later with an attribution that must stay on the page "Über" (its `README.md`). Based on OnAir by Kristijonas Adomaitis - https://on-air.dev
 
 The full list for the packages is in `packaging/THIRD-PARTY-NOTICES.txt`.
