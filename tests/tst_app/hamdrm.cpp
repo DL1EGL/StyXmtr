@@ -315,15 +315,13 @@ void TstApp::hamdrmSendsPictures() {
     QCOMPARE(now("error").toString(), QStringLiteral("mode"));
     hamdrm.played(false);
 
-    // QO-100 outside the digital range; other bands have none.
-    QVERIFY(!info("offRange").toBool());
+    // The frequency is up to the operator: outside the digital range of QO-100 it transmits
+    // like inside, without a warning.
     station.mode = QStringLiteral("USB-D");
-    station.frequencyHz = 10'489'648'000.0;
+    station.frequencyHz = 10'489'700'000.0;
     hamdrm.stationChanged();
-    QVERIFY(info("offRange").toBool());
-    station.frequencyHz = 144'500'000.0;
-    hamdrm.stationChanged();
-    QVERIFY(!info("offRange").toBool());
+    QCOMPARE(info("station").toString(), QString());
+    QCOMPARE(info("problem").toString(), QString());
     QCOMPARE(hamdrm.txFormat().value(QStringLiteral("mode")).toString(), QStringLiteral("A"));
     QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 64);
 }
@@ -1072,8 +1070,10 @@ void TstApp::hamdrmPanelShowsLists() {
 
     // Receive starts and shows the picture in the panel and in the large window.
     QVERIFY(item("hamdrmPictureNote")->isVisible());
+    QCOMPARE(item("hamdrmPictureNote")->property("text").toString(), QStringLiteral("Empfang nicht eingeschaltet."));
     QMetaObject::invokeMethod(item("hamdrmReceive"), "clicked");
     QTRY_VERIFY(hamdrm->running());
+    QTRY_COMPARE(item("hamdrmPictureNote")->property("text").toString(), QStringLiteral("Noch nichts empfangen."));
     const std::string pcm = receiveAudio("a25q64n_rs2.wav");
     play(*hamdrm, pcm.substr(0, pcm.size() / 2));
     QTRY_VERIFY(item("hamdrmSegments")->property("segments").toString().contains(QLatin1Char('1')));

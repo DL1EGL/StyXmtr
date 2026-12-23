@@ -115,7 +115,7 @@ ColumnLayout {
     // modes the rig manages filter, NR and squelch itself.
     readonly property var rxKeys: ["filter", "filter_width", "nr_mode", "nr_level",
                                     "squelch", "squelch_mode", "squelch_on"]
-    readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
+    readonly property var dataModes: Choices.dataModes
     // Long press on "MR1", in the window, on MIDI and the console: frequency, mode,
     // filter, NR and squelch of the VFO into receiver index, which is switched on.
     function storeVfo(index) {

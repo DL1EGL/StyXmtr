@@ -58,6 +58,7 @@ ColumnLayout {
                 : root.info.error ? qsTr("Das Bild ist beschädigt.")
                 : root.info.partial && root.st.file ? qsTr("Eine Datei kommt an.")
                 : root.info.partial ? qsTr("Das Bild erscheint, sobald genug Segmente da sind.")
+                : !root.st.running ? qsTr("Empfang nicht eingeschaltet.")
                 : qsTr("Noch nichts empfangen.")
         }
     }

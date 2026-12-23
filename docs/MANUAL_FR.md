@@ -555,13 +555,14 @@ celui du transpondeur bande étroite, sur 2 m, 70 cm, 23 cm et 13 cm le plan
 de bande du DARC pour la Région 1 de l'IARU. Il montre où se trouvent la CW,
 la BLU, le numérique, les balises, la FM, les relais et les satellites.
 
-Des repères verts au-dessus de la cascade signalent aussi les fréquences
-spéciales. À l'origine, il y en a cinq sur QO-100 : **WSJT-X** sur
-10489,540 MHz, **FreeDV** sur 10489,640 MHz, **HamDRM** sur 10489,650 MHz,
+Au-dessus de la cascade se trouvent aussi des repères verts, les repères
+spéciaux. À l'origine, il y en a cinq sur QO-100 : **WSJT-X** sur
+10489,540 MHz, **FreeDV** sur 10489,640 MHz, **HamDRM** sur 10489,630 MHz,
 **BC** pour Broadcast sur 10489,855 MHz et **EM** pour Emergency, le trafic
 d'urgence, sur 10489,860 MHz. Au survol de la souris, StyXmtr affiche la
-fréquence et la description. Un clic s'y accorde. Sous *Paramètres > Fréq.
-spéciales*, vous choisissez les repères visibles et ajoutez les vôtres
+fréquence et la description. Un clic s'y accorde et règle aussi le mode,
+le filtre et la NR. À l'origine, WSJT-X et HamDRM passent en USB-D, FreeDV en
+RADE V2, BC et EM en USB avec FIL 1 et NR OM-LSA. Sous *Paramètres > Repères spéciaux*, vous choisissez les repères visibles et ajoutez les vôtres
 (section 10).
 
 Quand la balise est accrochée, StyXmtr n'émet nulle part entre 10489,745 et
@@ -1437,8 +1438,8 @@ DIGI du plan de bande (10489,580 à 10489,650 MHz), le mode repasse en USB.
 Sous *Paramètres → Contrôle TRX*, vous pouvez autoriser FreeDV sur tout le
 transpondeur NB.
 Au-dessus de la cascade, la bande des spots affiche le repère **FreeDV**. Un
-clic dessus règle 10489,640 MHz et active RADE. Vous pouvez masquer le repère
-sous *Paramètres > Fréq. spéciales*. Si vous avez désélectionné RADE et RADE V2
+clic dessus règle 10489,640 MHz et active RADE V2 à l'origine. Vous pouvez masquer le repère
+sous *Paramètres > Repères spéciaux*. Si vous avez désélectionné RADE et RADE V2
 dans *Paramètres > Apparence*, la section FreeDV et son bouton disparaissent. Le
 repère ne fait alors plus que régler la fréquence.
 
@@ -1547,8 +1548,8 @@ Pour émettre, StyXmtr a besoin de votre indicatif dans les paramètres.
 L'émission se fait en USB-D ou LSB-D. Dans un autre mode, une touche apparaît
 pour basculer. Le micro et le roger beep restent coupés. Si une image dure plus
 longtemps que ne le permet la minuterie PTT (5 minutes en usine), StyXmtr bloque
-l'émission. Sur QO-100, la section vous avertit si vous êtes en dehors de
-10489,580 à 10489,650 MHz.
+l'émission. Vous choisissez vous-même la fréquence ; StyXmtr ne limite pas HamDRM à
+une partie du plan de bande.
 
 | Choix | Effet |
 |---|---|
@@ -2509,15 +2510,19 @@ le câblage sans Pluto. Si le pied est déjà sur la pédale au démarrage ou au
 branchement de l'adaptateur, StyXmtr n'émet qu'après un premier relâchement.
 Si vous débranchez l'adaptateur, StyXmtr repasse aussitôt en réception.
 
-Sous **Fréq. spéciales** se trouve le tableau des repères verts au-dessus de la
+Sous **Repères spéciaux** se trouve le tableau des repères verts au-dessus de la
 cascade. Chaque ligne comporte une case **Affichage**, la **Fréquence** en kHz,
+**Mode**, **Filtre** et **NR**,
 le **Repère**, c'est-à-dire le mot court au-dessus de la cascade, et une
 **Description** pour l'info-bulle. Toutes les valeurs sont modifiables, y
 compris celles des cinq lignes prédéfinies. **Ajouter** crée une ligne à vous,
 avec la fréquence sur laquelle se trouve le VFO. Dès que vous lui donnez un
-repère, elle apparaît au-dessus de la cascade. Le bouton **Supprimer** retire une
+repère, elle apparaît au-dessus de la cascade. Un clic sur le repère
+règle aussi ce que vous choisissez sous **Mode**, **Filtre** et **NR**. Avec
+« – », le réglage reste tel quel. En USB-D, LSB-D, CW-D, CW-R-D et RADE, StyXmtr
+gère lui-même le filtre et la NR, et les deux champs sont grisés. Le bouton **Supprimer** retire une
 ligne. **Valeurs par défaut** rétablit les cinq lignes prédéfinies, les vôtres
-restent. Si un repère s'appelle *FreeDV*, un clic dessus active aussi RADE. Le
+restent. Le
 tableau vaut pour tous les layouts.
 
 Dans **User-Btn**, vous composez la zone derrière le bouton **User-Btn**. Le bouton se trouve dans la rangée de panneaux 2, entre Tune et Voice-Keyer, et ouvre une zone de colonnes côte à côte. **Nombre de colonnes** fixe combien il y en a, d'une à cinq ; en usine trois. Normalement, les colonnes se partagent la largeur à parts égales. Cochez **Les commandes gardent leur largeur standard** et chaque colonne devient aussi large que la colonne droite, avec un récepteur Memory aussi large que la gauche. Les colonnes se placent alors au milieu, avec autant d'espace libre à gauche qu'à droite. Chaque colonne a trois places, l'une sous l'autre. Pour chaque place, vous choisissez l'un des groupes qui peuvent aussi figurer dans la colonne gauche ou droite, par exemple VFO, Audio ou Transmit, ou un seul récepteur Memory. Avec **–**, une place reste vide et les groupes du dessous remontent. Dans une colonne, chaque groupe n'apparaît qu'une fois : si vous en choisissez un qui y est déjà, les deux places s'échangent. Le même groupe peut en revanche figurer dans plusieurs colonnes et en même temps dans une colonne latérale ; tous affichent la même chose. Les récepteurs Memory ne figurent pas dans la liste comme groupe entier, mais un par un : **Récepteur Memory MR1**, **MR2**, etc., autant que l'indique **Nombre de récepteurs Memory** sous Apparence. Avec 4, vous trouvez MR1 à MR4. Un récepteur affiche dans la zone User la même chose que dans sa colonne et s'utilise de la même façon. Une colonne que vous masquez garde son choix pour plus tard. En usine, Réception, Transmit et Audio se suivent côte à côte, un groupe par colonne. Chaque disposition garde son propre choix et sa case.

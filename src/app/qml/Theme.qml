@@ -531,7 +531,7 @@ QtObject {
             rest.push(mode)
         store["hiddenModes" + layout] = rest.join(",")
     }
-    // The special frequencies: [{key, shown, hz, flag, description}], see Choices.
+    // The special frequencies: [{key, shown, hz, mode, filter, nr, flag, description}], see Choices.
     readonly property var specialFrequencies: {
         if (store.specialFrequencies === "")
             return Choices.defaultSpecialFrequencies
@@ -539,6 +539,10 @@ QtObject {
             const list = JSON.parse(store.specialFrequencies)
             return Array.isArray(list) ? list.filter(e => e && typeof e === "object").map(e => ({
                 key: String(e.key || ""), shown: e.shown !== false, hz: Number(e.hz) || 0,
+                // A table from before the column Mode: the flag FreeDV selected RADE.
+                mode: e.mode === undefined ? (String(e.flag).toLowerCase() === "freedv" ? "RADE" : "")
+                                           : String(e.mode),
+                filter: String(e.filter || ""), nr: String(e.nr || ""),
                 flag: String(e.flag || ""), description: String(e.description || "") }))
                                        : Choices.defaultSpecialFrequencies
         } catch (e) {
@@ -551,7 +555,7 @@ QtObject {
     }
     function addSpecialFrequency(hz) {
         store.specialFrequencies = JSON.stringify(specialFrequencies.concat(
-            [{ key: "", shown: true, hz: hz, flag: "", description: "" }]))
+            [{ key: "", shown: true, hz: hz, mode: "", filter: "", nr: "", flag: "", description: "" }]))
     }
     function removeSpecialFrequency(index) {
         store.specialFrequencies = JSON.stringify(specialFrequencies.filter((e, i) => i !== index))

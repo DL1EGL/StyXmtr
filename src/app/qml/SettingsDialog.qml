@@ -576,7 +576,7 @@ ApplicationWindow {
                 { key: "cwTab", text: qsTr("CW-Taste") },
                 { key: "colorSchemesTab", text: qsTr("Farbschemata") },
                 { key: "userTab", text: "User-Btn" }, // before "User" (until 18 Dec 2026)
-                { key: "specialFrequenciesTab", text: qsTr("Sonderfrequenzen") }
+                { key: "specialFrequenciesTab", text: qsTr("Sondermarken") }
             ]
             // Alphabetical in the selected language; "Registrierung" and "Über" at the
             // bottom right, "Fehlerbericht" to their left.
@@ -3860,29 +3860,37 @@ ApplicationWindow {
             // 13, so that the numbers of the other pages stay the same. For every layout.
             SettingsPage {
                 id: specialFrequenciesPage
+                // In a narrow window the table scrolls sideways instead of being cut off.
+                contentWidth: Math.max(availableWidth, 680)
                 objectName: "specialFrequenciesPage"
                 ColumnLayout {
                     id: specialColumn
                     objectName: "specialFrequenciesTable"
-                    readonly property int shownWidth: 60
-                    readonly property int khzWidth: 100
-                    readonly property int flagWidth: 90
-                    width: specialFrequenciesPage.availableWidth
+                    readonly property int shownWidth: 54
+                    readonly property int khzWidth: 96
+                    readonly property int modeWidth: 80
+                    readonly property int filterWidth: 66
+                    readonly property int nrWidth: 84
+                    readonly property int flagWidth: 80
+                    width: specialFrequenciesPage.contentWidth
                     spacing: 8
                     Label {
                         Layout.fillWidth: true
-                        Layout.maximumWidth: 700
+                        Layout.maximumWidth: 900
                         wrapMode: Text.WordWrap
                         color: Theme.dim
                         font.pixelSize: 12
-                        text: qsTr("Die angehakten Frequenzen stehen als grüne Marke über dem Wasserfall. Ein Klick auf die Marke stimmt dorthin ab, bei FreeDV schaltet StyXmtr außerdem RADE ein. Alle Werte lassen sich ändern. Gilt für alle Layouts.")
+                        text: qsTr("Die angehakten Frequenzen stehen als grüne Marke über dem Wasserfall. Ein Klick auf die Marke stimmt dorthin ab und stellt Mode, Filter und NR ein. Bei „–“ bleibt die Einstellung, wie sie ist. In USB-D, LSB-D, CW-D, CW-R-D und RADE regelt StyXmtr Filter und NR selbst. Gilt für alle Layouts.")
                     }
                     RowLayout {
                         Layout.fillWidth: true
-                        Layout.maximumWidth: 700
+                        Layout.maximumWidth: 900
                         spacing: 8
                         Label { Layout.preferredWidth: specialColumn.shownWidth; text: qsTr("Anzeige"); color: Theme.dim; font.pixelSize: 12 }
                         Label { Layout.preferredWidth: specialColumn.khzWidth; text: qsTr("Frequenz (kHz)"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.preferredWidth: specialColumn.modeWidth; text: qsTr("Mode"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.preferredWidth: specialColumn.filterWidth; text: qsTr("Filter"); color: Theme.dim; font.pixelSize: 12 }
+                        Label { Layout.preferredWidth: specialColumn.nrWidth; text: qsTr("NR"); color: Theme.dim; font.pixelSize: 12 }
                         Label { Layout.preferredWidth: specialColumn.flagWidth; text: qsTr("Marke"); color: Theme.dim; font.pixelSize: 12 }
                         Label { Layout.fillWidth: true; text: qsTr("Beschreibung"); color: Theme.dim; font.pixelSize: 12 }
                     }
@@ -3894,11 +3902,13 @@ ApplicationWindow {
                             id: specialRow
                             required property int index
                             readonly property var entry: Theme.specialFrequencies[index]
-                                || { key: "", shown: false, hz: 0, flag: "", description: "" }
+                                || { key: "", shown: false, hz: 0, mode: "", filter: "", nr: "", flag: "", description: "" }
                             readonly property string khzText: String(entry.hz / 1000).replace(".", Theme.locale.decimalPoint)
+                            // There the rig manages filter and NR itself (Main.qml recallMark).
+                            readonly property bool dataMode: Choices.dataModes.indexOf(entry.mode) >= 0
                             function editFlag() { flagField.forceActiveFocus() }
                             Layout.fillWidth: true
-                            Layout.maximumWidth: 700
+                            Layout.maximumWidth: 900
                             spacing: 8
                             CheckBox {
                                 objectName: "specialShown_" + specialRow.index
@@ -3921,6 +3931,34 @@ ApplicationWindow {
                                 // Left with an invalid number: back to the stored one.
                                 onActiveFocusChanged: if (!activeFocus) text = Qt.binding(() => specialRow.khzText)
                             }
+                            ComboBox {
+                                objectName: "specialMode_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.modeWidth
+                                // RADE and RADE2 always, also without their library: a click
+                                // on the tag then only tunes.
+                                readonly property var keys: ["", ...new Set(dialog.radio.modes.concat("RADE", "RADE2"))].sort()
+                                model: keys.map(k => k === "" ? "–" : k)
+                                currentIndex: Math.max(0, keys.indexOf(specialRow.entry.mode))
+                                onActivated: index => Theme.setSpecialFrequency(specialRow.index, "mode", keys[index])
+                            }
+                            ComboBox {
+                                objectName: "specialFilter_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.filterWidth
+                                readonly property var keys: ["", "fil0", "fil1", "fil2", "fil3"]
+                                model: ["–", "FIL 0", "FIL 1", "FIL 2", "FIL 3"]
+                                enabled: !specialRow.dataMode
+                                currentIndex: Math.max(0, keys.indexOf(specialRow.entry.filter))
+                                onActivated: index => Theme.setSpecialFrequency(specialRow.index, "filter", keys[index])
+                            }
+                            ComboBox {
+                                objectName: "specialNr_" + specialRow.index
+                                Layout.preferredWidth: specialColumn.nrWidth
+                                readonly property var keys: ["", "off", "omlsa"]
+                                model: ["–", "Off", "OM-LSA"]
+                                enabled: !specialRow.dataMode
+                                currentIndex: Math.max(0, keys.indexOf(specialRow.entry.nr))
+                                onActivated: index => Theme.setSpecialFrequency(specialRow.index, "nr", keys[index])
+                            }
                             TextField {
                                 id: flagField
                                 objectName: "specialFlag_" + specialRow.index
@@ -3937,6 +3975,8 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 maximumLength: 60
                                 text: specialRow.entry.description
+                                // A long text shows its beginning, not its end.
+                                onTextChanged: if (!activeFocus) cursorPosition = 0
                                 onEditingFinished: {
                                     Theme.setSpecialFrequency(specialRow.index, "description", text.trim())
                                     text = Qt.binding(() => specialRow.entry.description)

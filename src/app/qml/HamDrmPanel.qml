@@ -348,8 +348,7 @@ ColumnLayout {
                     : root.sending ? ""
                     : root.info.failed ? qsTr("„%1“ lässt sich nicht senden.").arg(root.info.failed)
                     : root.info.station && (root.asked || root.st.missing > 0 || messages.text !== "") ? root.reason(root.info.station)
-                    : root.info.problem && root.hamdrm.sendFiles.length > 0 ? root.reason(root.info.problem)
-                    : root.info.offRange ? qsTr("Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.") : ""
+                    : root.info.problem && root.hamdrm.sendFiles.length > 0 ? root.reason(root.info.problem) : ""
             }
         }
 

@@ -16,10 +16,11 @@ void TstApp::layoutTwo() {
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
-    // A window of the usual screen height; the page 1730 wide beside the memory column, so
-    // that the eleven buttons of area 2 (with User-Btn) stay in one row. In a narrower
+    // A window of the usual screen height; the page 1870 wide beside the memory column, so
+    // that the twelve buttons of area 2 (with User-Btn, HamDRM and, where the RADE library
+    // is there, FreeDV) stay in one row. In a narrower
     // window they wrap and area 2 no longer fits into 1000 px.
-    window->resize(1730 + window->property("memoryColumnWidth").toInt(), 1000);
+    window->resize(1870 + window->property("memoryColumnWidth").toInt(), 1000);
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     QVERIFY(theme != nullptr);
     auto* store = theme->property("store").value<QObject*>();

@@ -115,9 +115,6 @@ QVariantMap entryOf(const QFileInfo& file) {
 
 constexpr double kQo100LowHz = 10'489.5e6;
 constexpr double kQo100HighHz = 10'490.0e6;
-constexpr double kDigitalLowHz = 10'489.580e6; // AMSAT band plan: digital, at most 2.7 kHz
-constexpr double kDigitalHighHz = 10'489.650e6;
-constexpr double kSignalWidthHz = 2'900.0;
 
 QString settingKey(const QString& key) {
     return QStringLiteral("hamdrm/tx/") + key;
@@ -147,13 +144,6 @@ bool allowed(const QString& key, const QVariant& value) {
 
 double bitsPerPixel(const QString& quality) {
     return quality == QLatin1String("low") ? 0.3 : quality == QLatin1String("high") ? 1.0 : 0.6;
-}
-
-// QO-100 beside the range for digital modes; other bands have no fixed one here.
-bool offDigitalRange(const HamDrm::Station& s) {
-    const double low = s.mode.startsWith(QLatin1String("LSB")) ? s.frequencyHz - kSignalWidthHz : s.frequencyHz;
-    return s.connected && s.frequencyHz >= kQo100LowHz && s.frequencyHz <= kQo100HighHz &&
-           (low < kDigitalLowHz || low + kSignalWidthHz > kDigitalHighHz);
 }
 
 // The name on the air: the own one, and four digits from content and settings.
@@ -977,8 +967,7 @@ void HamDrm::updateSendInfo() {
                            {QStringLiteral("failed"), failed},
                            {QStringLiteral("problem"), why},
                            {QStringLiteral("station"), station},
-                           {QStringLiteral("dataMode"), lower ? QStringLiteral("LSB-D") : QStringLiteral("USB-D")},
-                           {QStringLiteral("offRange"), offDigitalRange(s)}};
+                           {QStringLiteral("dataMode"), lower ? QStringLiteral("LSB-D") : QStringLiteral("USB-D")}};
     if (info != sendInfo_) {
         sendInfo_ = info;
         Q_EMIT sendInfoChanged();
@@ -994,8 +983,7 @@ void HamDrm::stationChanged() {
     }
     // Every step of the dial comes here; look at the files only if it matters.
     const Station s = sender_.station ? sender_.station() : Station();
-    const QString summary = why + s.mode + QString::number(s.pttLimitS) +
-                            (offDigitalRange(s) ? QLatin1Char('!') : QLatin1Char(' '));
+    const QString summary = why + s.mode + QString::number(s.pttLimitS);
     if (summary != stationShown_) {
         stationShown_ = summary;
         updateSendInfo();

@@ -36,15 +36,19 @@ QtObject {
     // The special frequencies StyXmtr starts with (requested by the author, 23 Dec
     // 2026): green tags above the waterfall (Main.qml, spot strip marks). They
     // replace the fixed tags FreeDV, BC and EC. The operator overrides them and adds
-    // own ones under Settings > Sonderfrequenzen (Theme.specialFrequencies). key
-    // marks the rows from here; own rows have none.
+    // own ones under Settings > Sondermarken (Theme.specialFrequencies). key
+    // marks the rows from here; own rows have none. mode, filter and nr are what a
+    // click on the tag also sets, "" leaves the setting as it is.
     readonly property var defaultSpecialFrequencies: [
-        { key: "wsjtx", shown: true, hz: 10489540000, flag: "WSJT-X", description: "QO100 FT8, FT4" },
-        { key: "freedv", shown: true, hz: 10489640000, flag: "FreeDV", description: "QO100 RADE1, RADE2" },
-        { key: "hamdrm", shown: true, hz: 10489650000, flag: "HamDRM", description: "QO100 HamDRM" },
-        { key: "broadcast", shown: true, hz: 10489855000, flag: "BC", description: "QO100 Broadcast" },
-        { key: "emergency", shown: true, hz: 10489860000, flag: "EM", description: "QO100 Emergency" }
+        { key: "wsjtx", shown: true, hz: 10489540000, mode: "USB-D", filter: "", nr: "", flag: "WSJT-X", description: "QO100 FT8, FT4" },
+        { key: "freedv", shown: true, hz: 10489640000, mode: "RADE2", filter: "", nr: "", flag: "FreeDV", description: "QO100 RADE1, RADE2" },
+        { key: "hamdrm", shown: true, hz: 10489630000, mode: "USB-D", filter: "", nr: "", flag: "HamDRM", description: "QO100 HamDRM" },
+        { key: "broadcast", shown: true, hz: 10489855000, mode: "USB", filter: "fil1", nr: "omlsa", flag: "BC", description: "QO100 Broadcast" },
+        { key: "emergency", shown: true, hz: 10489860000, mode: "USB", filter: "fil1", nr: "omlsa", flag: "EM", description: "QO100 Emergency" }
     ]
+
+    // The modes in which the rig manages filter, NR and squelch itself.
+    readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
 
     // The direct bands according to the DARC band plans (IARU Region 1), as simple
     // as the QO-100 plan (without calling frequencies).

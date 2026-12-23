@@ -541,13 +541,15 @@ den des Schmalbandtransponders, auf 2 m, 70 cm, 23 cm und 13 cm den
 DARC-Bandplan der IARU Region 1. Er zeigt, wo CW, SSB, Digital, Baken, FM,
 Relais und Satelliten liegen.
 
-Über dem Wasserfall stehen außerdem grüne Marken für die Sonderfrequenzen.
+Über dem Wasserfall stehen außerdem grüne Marken, die Sondermarken.
 Ab Werk sind es fünf auf QO-100: **WSJT-X** auf 10489,540 MHz, **FreeDV** auf
-10489,640 MHz, **HamDRM** auf 10489,650 MHz, **BC** für Broadcast auf
+10489,640 MHz, **HamDRM** auf 10489,630 MHz, **BC** für Broadcast auf
 10489,855 MHz und **EM** für Emergency, also Notfunk, auf 10489,860 MHz. Fahren
 Sie mit der Maus darüber, zeigt StyXmtr die Frequenz und die Beschreibung. Ein
-Klick stimmt dorthin ab. Welche Marken zu sehen sind, stellen Sie unter
-*Einstellungen > Sonderfrequenzen* ein, dort tragen Sie auch eigene ein
+Klick stimmt dorthin ab und stellt auch Mode, Filter und NR ein. Ab Werk
+schalten WSJT-X und HamDRM auf USB-D, FreeDV auf RADE V2, BC und EM auf USB mit
+FIL 1 und NR OM-LSA. Welche Marken zu sehen sind, stellen Sie unter
+*Einstellungen > Sondermarken* ein, dort tragen Sie auch eigene ein
 (Abschnitt 10).
 
 Ist die Bake eingerastet, sendet StyXmtr nirgends zwischen 10489,745 und
@@ -1403,8 +1405,8 @@ DIGI-Bereich des Bandplans (10489,580 bis 10489,650 MHz), schaltet die
 Betriebsart zurück auf USB. Unter *Einstellungen → TRX-Steuerung* lässt sich
 FreeDV für den ganzen NB-Transponder freigeben. Über dem Wasserfall steht im Streifen der Spots
 der Marker **FreeDV**. Ein Klick darauf stimmt auf 10489,640 MHz ab und
-schaltet RADE ein. Ausblenden können Sie den Marker unter
-*Einstellungen > Sonderfrequenzen*. Haben Sie RADE und RADE V2 unter
+schaltet ab Werk RADE V2 ein. Ausblenden können Sie den Marker unter
+*Einstellungen > Sondermarken*. Haben Sie RADE und RADE V2 unter
 *Einstellungen > Darstellung* abgewählt, fehlen der Bereich FreeDV und sein
 Knopf. Der Marker stimmt dann nur noch ab.
 
@@ -1506,8 +1508,8 @@ Zum Senden braucht StyXmtr Ihr Rufzeichen aus den Einstellungen. Gesendet wird
 in USB-D oder LSB-D. Steht eine andere Betriebsart an, erscheint
 eine Taste zum Umschalten. Mikrofon und Roger-Peep bleiben aus. Dauert ein Bild
 länger als der PTT-Timer erlaubt (ab Werk 5 Minuten), sperrt StyXmtr das
-Senden. Auf QO-100 warnt der Bereich, wenn Sie außerhalb von 10489,580 bis
-10489,650 MHz liegen.
+Senden. Die Frequenz wählen Sie selbst, StyXmtr
+schränkt HamDRM nicht auf einen Teil des Bandplans ein.
 
 | Auswahl | Wirkung |
 |---|---|
@@ -2432,16 +2434,19 @@ Adapter ab, geht StyXmtr sofort auf Empfang.
 
 Unter **User-Btn** stellen Sie den Bereich hinter dem Knopf **User-Btn** zusammen. Der Knopf steht in Panel-Reihe 2 zwischen Tune und Voice-Keyer und klappt einen Bereich mit Spalten nebeneinander auf. Unter **Anzahl der Spalten** legen Sie fest, wie viele es sind, eine bis fünf. Ab Werk sind es drei. Normalerweise teilen sich die Spalten die Breite gleichmäßig. Setzen Sie den Haken bei **Bedienelemente behalten ihre Standardbreite**, wird jede Spalte so breit wie die rechte Spalte, mit einem Memory-Receiver so breit wie die linke. Die Spalten stehen dann in der Mitte, links und rechts bleibt gleich viel Platz frei. Jede Spalte hat drei Plätze untereinander. Für jeden Platz wählen Sie eine der Gruppen, die auch in der linken und rechten Spalte stehen können, etwa VFO, Audio oder Transmit, oder einen einzelnen Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken nach oben. In einer Spalte steht jede Gruppe nur einmal: Wählen Sie eine, die dort schon steht, tauschen die beiden Plätze. In mehreren Spalten darf dieselbe Gruppe dagegen stehen, auch gleichzeitig in einer Seitenspalte; alle zeigen dasselbe. Die Memory-Receiver stehen nicht als ganze Gruppe in der Liste, sondern einzeln: **Memory-Receiver MR1**, **MR2** und so weiter, so viele, wie unter Darstellung bei **Anzahl der Memory-Receiver** eingestellt sind. Steht die Zahl auf 4, finden Sie MR1 bis MR4. Ein Empfänger zeigt im User-Bereich dasselbe wie in seiner Spalte und lässt sich dort genauso bedienen. Eine Spalte, die Sie ausblenden, behält ihre Auswahl für später. Ab Werk stehen Empfang, Transmit und Audio nebeneinander, je eine Gruppe pro Spalte. Jedes Layout merkt sich seine Auswahl und den Haken für sich.
 
-Unter **Sonderfrequenzen** steht die Tabelle der grünen Marken über dem
+Unter **Sondermarken** steht die Tabelle der grünen Marken über dem
 Wasserfall. Jede Zeile hat einen Haken bei **Anzeige**, die **Frequenz** in
-kHz, die **Marke**, also das kurze Wort über dem Wasserfall, und eine
+kHz, dazu **Mode**, **Filter** und **NR**, dann die **Marke**, also das kurze Wort über dem Wasserfall, und eine
 **Beschreibung** für den Hinweis unter der Maus. Alle Werte können Sie
 überschreiben, auch die der fünf vorgegebenen Zeilen. Mit **Hinzufügen** legen
 Sie eine eigene Zeile an. Sie übernimmt die Frequenz, auf der der VFO gerade
 steht. Sobald Sie ihr eine Marke geben, erscheint sie über dem Wasserfall.
+Was Sie bei **Mode**, **Filter** und **NR** wählen, stellt ein Klick auf die
+Marke gleich mit ein. Steht dort „–“, bleibt die Einstellung, wie sie gerade
+ist. In USB-D, LSB-D, CW-D, CW-R-D und RADE regelt StyXmtr Filter und NR
+selbst, die beiden Felder sind dann grau.
 **Löschen** entfernt eine Zeile. **Standardwerte** holt die fünf vorgegebenen
-Zeilen zurück, Ihre eigenen bleiben stehen. Heißt eine Marke *FreeDV*, schaltet
-ein Klick darauf außerdem RADE ein. Die Tabelle gilt für alle Layouts.
+Zeilen zurück, Ihre eigenen bleiben stehen. Die Tabelle gilt für alle Layouts.
 
 Unter **Schnittstellen** schalten Sie den rigctld-Ausgang und die Freigabe für
 LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet

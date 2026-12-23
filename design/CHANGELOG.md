@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM ohne Bereichswarnung, Hinweis bei ausgeschaltetem Empfang
+
+- **Was**: Die gelbe Zeile „Außerhalb des Digitalbereichs 10489,580 bis 10489,650 MHz.“ unter `Send` entfällt. Ist `Receive` aus und kein Bild da, steht in „Aktuelles Bild“ und im großen Fenster „Empfang nicht eingeschaltet.“ statt „Noch nichts empfangen.“
+- **Warum**: Wunsch des Nutzers. Die Frequenz verantwortet der Funker.
+
+## 23.12.2026: Sondermarken mit Mode, Filter und NR
+
+- **Was**: Die Seite „Sonderfrequenzen“ heißt „Sondermarken“. Ihre Tabelle hat rechts neben der Frequenz drei Auswahllisten „Mode“ (80 breit), „Filter“ (66) und „NR“ (84), „–“ lässt die Einstellung stehen. „Marke“ ist 80 statt 90 breit, „Anzeige“ 54 statt 60, „Frequenz“ 96 statt 100, die Tabelle wächst bis 900 statt 700, unter 680 lässt sich die Seite seitlich schieben. Im Datenbetrieb sind Filter und NR grau. Der Klick auf eine Marke stellt die Werte ein, der Hinweis unter der Maus nennt sie. Dass die Marke FreeDV die Betriebsart umschaltet, steht jetzt als Mode in ihrer Zeile. Ab Werk: WSJT-X (10489540) und HamDRM (jetzt 10489630 statt 10489650) mit USB-D, FreeDV mit RADE2, BC und EM mit USB, FIL 1 und OM-LSA.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: USB-Relais (CH340), „Anzahl Relais“ statt „Kanal“
 
 - **Was**: In Einstellungen > PTT-Steuerung steht beim CH340-Relais statt des Zahlenfelds „Kanal“ die Auswahl „Anzahl Relais“ mit 1, 2, 4 und 8 (ComboBox, 90 breit). Beim Senden schalten alle Relais des Moduls gemeinsam. Beim TINY45 bleibt „Kanal“.

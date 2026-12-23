@@ -95,8 +95,8 @@ class HamDrm : public QObject {
     // Before sending: count, seconds (all ticked pictures), longestS, preparing, failed
     // (name of a picture that cannot be read), problem ("" or why it cannot be sent:
     // "disconnected", "locked", "callsign", "mode", "busy", "tooLong", "none"),
-    // dataMode (the mode it needs), offRange (QO-100: outside the digital range),
-    // station (like problem, but only what concerns the station, not the pictures)
+    // dataMode (the mode it needs), station (like problem,
+    // but only what concerns the station, not the pictures)
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
     // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
     // "request", "resend", "message"), name, index, count,

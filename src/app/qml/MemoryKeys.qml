@@ -36,7 +36,7 @@ RowLayout {
     // In the data modes the rig manages filter, NR and squelch itself (DATA_MEMO): there a
     // key neither stores nor restores them (a RADE key with 400 Hz from CW
     // kept RADE from ever locking).
-    readonly property var dataModes: ["USB-D", "LSB-D", "CW-D", "CW-R-D", "RADE", "RADE2"]
+    readonly property var dataModes: Choices.dataModes
     // Store frequency, mode, filter, NR and squelch in key index (long press).
     function storeAt(index) {
         const list = slots.slice()

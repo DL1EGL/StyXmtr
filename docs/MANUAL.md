@@ -526,12 +526,14 @@ of the narrowband transponder, on 2 m, 70 cm, 23 cm and 13 cm the DARC band
 plan for IARU Region 1. It shows where CW, SSB, digital, beacons, FM,
 repeaters and satellites are.
 
-Green flags above the waterfall mark the special frequencies. As delivered
+Green flags above the waterfall are the special flags. As delivered
 there are five on QO-100: **WSJT-X** on 10489.540 MHz, **FreeDV** on
-10489.640 MHz, **HamDRM** on 10489.650 MHz, **BC** for Broadcast on
+10489.640 MHz, **HamDRM** on 10489.630 MHz, **BC** for Broadcast on
 10489.855 MHz and **EM** for Emergency on 10489.860 MHz. Hover over one and
-StyXmtr shows the frequency and the description. A click tunes there. Choose
-which flags appear under *Settings > Special frequencies*; that is also where
+StyXmtr shows the frequency and the description. A click tunes there
+and also sets mode, filter and NR. As delivered, WSJT-X and HamDRM switch to
+USB-D, FreeDV to RADE V2, BC and EM to USB with FIL 1 and NR OM-LSA. Choose
+which flags appear under *Settings > Special flags*; that is also where
 you enter your own (section 10).
 
 While the beacon is locked, StyXmtr does not transmit anywhere between
@@ -1362,8 +1364,8 @@ MHz, on VFO A and with split off. If you leave the DIGI segment of the band plan
 (10489.580 to 10489.650 MHz) in RADE, the mode goes back to USB. Under
 *Settings → TRX control* you can allow FreeDV on the whole NB transponder. Above the
 waterfall, the spot strip shows the marker **FreeDV**. A click on it tunes to
-10489.640 MHz and switches RADE on. You can hide the marker
-under *Settings > Special frequencies*. If you have deselected RADE and RADE V2
+10489.640 MHz and, as delivered, switches RADE V2 on. You can hide the marker
+under *Settings > Special flags*. If you have deselected RADE and RADE V2
 under *Settings > Appearance*, the FreeDV section and its button are gone. The
 marker then only tunes.
 
@@ -1466,8 +1468,8 @@ To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
 LSB-D. In any other mode a button appears that
 switches over. Microphone and roger beep stay off. If a picture takes longer
 than the PTT timer allows (5 minutes from the factory), StyXmtr does not let
-you send it. On QO-100 the section warns you when you are outside 10489.580 to
-10489.650 MHz.
+you send it. You choose the frequency yourself; StyXmtr does not limit
+HamDRM to a part of the band plan.
 
 | Choice | Effect |
 |---|---|
@@ -2362,14 +2364,18 @@ already on the pedal at startup or when you plug in the adapter, StyXmtr only
 transmits after you have released it once. Unplug the adapter and StyXmtr goes
 straight back to receive.
 
-**Special frequencies** holds the table of the green flags above the waterfall.
-Each row has a tick under **Display**, the **Frequency** in kHz, the **Flag**,
+**Special flags** holds the table of the green flags above the waterfall.
+Each row has a tick under **Display**, the **Frequency** in kHz,
+**Mode**, **Filter** and **NR**, then the **Flag**,
 which is the short word above the waterfall, and a **Description** for the hint
 under the mouse. You can override every value, including those of the five
 preset rows. **Add** creates a row of your own. It takes over the frequency the
 VFO is on. As soon as you give it a flag, it appears above the waterfall.
+A click on the flag also sets what you choose under **Mode**, **Filter** and
+**NR**. With "–" the setting stays as it is. In USB-D, LSB-D, CW-D, CW-R-D and
+RADE, StyXmtr controls filter and NR itself, and the two fields are grey.
 **Delete** removes a row. **Defaults** brings the five preset rows back, your
-own stay. If a flag is called *FreeDV*, a click on it also switches RADE on.
+own stay.
 The table applies to all layouts.
 
 Under **User-Btn** you put together the area behind the **User-Btn** button. The button sits in panel row 2 between Tune and Voice-Keyer and opens an area with columns side by side. **Number of columns** sets how many there are, one to five; from the factory three. Normally the columns share the width equally. Tick **Controls keep their standard width** and each column becomes as wide as the right column, with a memory receiver as wide as the left one. The columns then stand in the middle, with the same free space on the left and right. Each column has three places, one below the other. For each place you pick one of the groups that can also stand in the left and right column, such as VFO, Audio or Transmit, or a single memory receiver. With **–** a place stays empty and the groups below move up. Within a column each group stands only once: pick one that is already there and the two places swap. The same group may stand in several columns, though, and in a side column at the same time; they all show the same. The memory receivers are not in the list as a whole group but one by one: **Memory receiver MR1**, **MR2** and so on, as many as **Number of memory receivers** under Appearance is set to. With 4 there you find MR1 to MR4. A receiver in the User area shows the same as in its column and works the same way. A column you hide keeps its choice for later. From the factory Receive, Transmit and Audio stand side by side, one group per column. Each layout keeps its own choice and tick.

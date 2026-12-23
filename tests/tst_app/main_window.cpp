@@ -2227,7 +2227,7 @@ void TstApp::mainWindowLowLoadPreset() {
 }
 
 // FreeDV marker above the waterfall, one of the special frequencies; a click tunes to
-// the calling frequency and sets RADE if RADE is available.
+// the calling frequency and sets RADE V2 if RADE is available.
 void TstApp::mainWindowFreedvMarker() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
@@ -2278,10 +2278,10 @@ void TstApp::mainWindowFreedvMarker() {
             const QPointF at = label->mapToScene(QPointF(label->width() / 2, label->height() / 2));
             QTest::mouseClick(window, Qt::LeftButton, {}, at.toPoint());
             QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), radio.radeCallingHz(), 3000);
-            const bool rade = radio.modes().contains(QStringLiteral("RADE"));
+            const bool rade = radio.modes().contains(QStringLiteral("RADE2"));
             if (rade) {
-                QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("RADE"), 3000);
-            } else if (!radio.modes().contains(QStringLiteral("RADE2"))) {
+                QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("RADE2"), 3000);
+            } else {
                 QCOMPARE(radio.mode(), modeBefore);
             }
             QVERIFY(markLabel() != nullptr);
@@ -2317,7 +2317,7 @@ void TstApp::mainWindowSpecialFrequencies() {
     const QList<Row> rows = {
         {10489540, QStringLiteral("WSJT-X"), QStringLiteral("QO100 FT8, FT4")},
         {10489640, QStringLiteral("FreeDV"), QStringLiteral("QO100 RADE1, RADE2")},
-        {10489650, QStringLiteral("HamDRM"), QStringLiteral("QO100 HamDRM")},
+        {10489630, QStringLiteral("HamDRM"), QStringLiteral("QO100 HamDRM")},
         {10489855, QStringLiteral("BC"), QStringLiteral("QO100 Broadcast")},
         {10489860, QStringLiteral("EM"), QStringLiteral("QO100 Emergency")},
     };
@@ -2386,6 +2386,91 @@ void TstApp::mainWindowSpecialFrequencies() {
     }
     QVERIFY(item("specialShown_", 5) == nullptr);
     QCOMPARE(hzOf(QStringLiteral("EC")), 0.0);
+    // Mode, filter and NR as delivered (values of the author). What a list sets is
+    // stored in its own row, and a click on the tag applies it.
+    const auto choose = [&](const char* name, int row, int index) {
+        QQuickItem* box = item(name, row);
+        QVERIFY2(box != nullptr && box->isEnabled(), name);
+        box->setProperty("currentIndex", index);
+        QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, index)));
+    };
+    const auto shown = [&](const char* name, int row) {
+        QQuickItem* box = item(name, row);
+        return box ? box->property("displayText").toString() : QString();
+    };
+    const auto modeIndex = [&](const QString& mode) {
+        return static_cast<int>(item("specialMode_", 0)->property("keys").toStringList().indexOf(mode));
+    };
+    QVERIFY(modeIndex(QStringLiteral("RADE")) > 0);
+    QCOMPARE(modeIndex(QStringLiteral("RADE2")), modeIndex(QStringLiteral("RADE")) + 1);
+    for (int i = 0; i < rows.size(); ++i) {
+        const bool voice = i >= 3; // BC and EM; the others are data modes
+        QCOMPARE(shown("specialMode_", i), i == 1  ? QStringLiteral("RADE2")
+                                           : voice ? QStringLiteral("USB")
+                                                   : QStringLiteral("USB-D"));
+        QCOMPARE(shown("specialFilter_", i), voice ? QStringLiteral("FIL 1") : QStringLiteral("–"));
+        QCOMPARE(shown("specialNr_", i), voice ? QStringLiteral("OM-LSA") : QStringLiteral("–"));
+        QCOMPARE(item("specialFilter_", i)->isEnabled(), voice);
+        QCOMPARE(item("specialNr_", i)->isEnabled(), voice);
+    }
+    const auto recall = [&](const char* flag) {
+        for (const QVariant& mark : strip->property("marks").toList()) {
+            const QVariantMap map = mark.toMap();
+            if (map.value(QStringLiteral("text")).toString() == QLatin1String(flag)) {
+                QVERIFY(QMetaObject::invokeMethod(strip, "markChosen",
+                                                  Q_ARG(QString, map.value(QStringLiteral("key")).toString()),
+                                                  Q_ARG(double, map.value(QStringLiteral("hz")).toDouble())));
+                return;
+            }
+        }
+        QFAIL(flag);
+    };
+    const auto rx = [&](const char* key) { return radio.rx().value(QString::fromLatin1(key)).toString(); };
+    const double hzBefore = radio.frequencyHz();
+    const QString modeBefore = radio.mode();
+    radio.setMode(QStringLiteral("USB"));
+    const QString filterBefore = rx("filter");
+    const QString nrBefore = rx("nr_mode");
+    radio.setRx(QStringLiteral("filter"), QStringLiteral("fil2"));
+    radio.setRx(QStringLiteral("nr_mode"), QStringLiteral("off"));
+    recall("EM");
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    QTRY_COMPARE(rx("filter"), QStringLiteral("fil1"));
+    QTRY_COMPARE(rx("nr_mode"), QStringLiteral("omlsa"));
+    choose("specialMode_", 4, 0);
+    choose("specialFilter_", 4, 0);
+    choose("specialNr_", 4, 0);
+    choose("specialMode_", 3, modeIndex(QStringLiteral("LSB")));
+    choose("specialFilter_", 3, 4);
+    choose("specialNr_", 3, 2);
+    QTRY_COMPARE(shown("specialMode_", 3), QStringLiteral("LSB"));
+    QCOMPARE(shown("specialMode_", 4), QStringLiteral("–"));
+    recall("BC");
+    QTRY_COMPARE(radio.frequencyHz(), 10'489'855'000.0);
+    QTRY_COMPARE(radio.mode(), QStringLiteral("LSB"));
+    QTRY_COMPARE(rx("filter"), QStringLiteral("fil3"));
+    QTRY_COMPARE(rx("nr_mode"), QStringLiteral("omlsa"));
+    // "–" everywhere: the click only tunes.
+    recall("EM");
+    QTRY_COMPARE(radio.frequencyHz(), 10'489'860'000.0);
+    QCOMPARE(radio.mode(), QStringLiteral("LSB"));
+    QCOMPARE(rx("filter"), QStringLiteral("fil3"));
+    QCOMPARE(rx("nr_mode"), QStringLiteral("omlsa"));
+    if (const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !shots.isEmpty()) {
+        settingsWindow->grabWindow().save(shots + QStringLiteral("/settings_flags.png"));
+    }
+    // A data mode in the row: filter and NR are grey, the rig manages both itself.
+    choose("specialMode_", 3, modeIndex(QStringLiteral("USB-D")));
+    QTRY_VERIFY(!item("specialFilter_", 3)->isEnabled() && !item("specialNr_", 3)->isEnabled());
+    recall("BC");
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
+    QVERIFY(rx("nr_mode") != QLatin1String("omlsa"));
+    radio.setMode(QStringLiteral("USB"));
+    radio.setRx(QStringLiteral("filter"), filterBefore);
+    radio.setRx(QStringLiteral("nr_mode"), nrBefore);
+    radio.setMode(modeBefore);
+    radio.setFrequency(hzBefore);
+    choose("specialMode_", 3, 0);
     // Override a default; a comma is a decimal sign, an impossible number does not stay.
     type("specialKhz_", 0, "10489541,5");
     type("specialFlag_", 0, "FT8");
@@ -2420,6 +2505,9 @@ void TstApp::mainWindowSpecialFrequencies() {
         QTRY_COMPARE(text("specialKhz_", i), QString::number(rows.at(i).khz));
         QCOMPARE(text("specialFlag_", i), rows.at(i).flag);
     }
+    QTRY_COMPARE(shown("specialMode_", 3), QStringLiteral("USB")); // overridden above
+    QCOMPARE(shown("specialFilter_", 4), QStringLiteral("FIL 1"));
+    QCOMPARE(shown("specialMode_", 5), QStringLiteral("–")); // the own row
     QCOMPARE(text("specialFlag_", 5), QStringLiteral("OV"));
     QCOMPARE(hzOf(QStringLiteral("OV")), vfo);
     // Nothing is left open: the window closes without a question.

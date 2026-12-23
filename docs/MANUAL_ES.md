@@ -538,12 +538,14 @@ QO-100 el del transpondedor de banda estrecha, en 2 m, 70 cm, 23 cm y 13 cm
 el plan de banda del DARC para la Región 1 de la IARU. Indica dónde están CW,
 SSB, digitales, balizas, FM, repetidores y satélites.
 
-Sobre la cascada hay además etiquetas verdes para las frecuencias especiales. De
+Sobre la cascada hay además etiquetas verdes: las etiquetas especiales. De
 fábrica son cinco en QO-100: **WSJT-X** en 10489,540 MHz, **FreeDV** en
-10489,640 MHz, **HamDRM** en 10489,650 MHz, **BC** para Broadcast en
+10489,640 MHz, **HamDRM** en 10489,630 MHz, **BC** para Broadcast en
 10489,855 MHz y **EM** para Emergency, es decir, emergencias, en 10489,860 MHz.
 Al pasar el ratón por encima, StyXmtr muestra la frecuencia y la descripción. Un
-clic sintoniza allí. En *Ajustes > Frec. especiales* elige qué etiquetas se ven
+clic sintoniza allí y ajusta también modo, filtro y NR. De fábrica, WSJT-X y
+HamDRM pasan a USB-D, FreeDV a RADE V2, BC y EM a USB con FIL 1 y NR OM-LSA.
+En *Ajustes > Etiquetas espec.* elige qué etiquetas se ven
 y añade las suyas (sección 10).
 
 Con la baliza enganchada, StyXmtr no transmite en ningún punto entre
@@ -1398,8 +1400,7 @@ MHz, con el VFO A y sin split. Si en RADE sale del segmento DIGI del plan de
 banda (10489,580 a 10489,650 MHz), el modo vuelve a USB. En *Ajustes → Control
 del TRX* puede permitir FreeDV en todo el transpondedor NB. Sobre la cascada, la
 franja de anuncios muestra la marca **FreeDV**. Un clic en ella sintoniza
-10489,640 MHz y activa RADE. Puede ocultar la marca en *Ajustes > Frec.
-especiales*. Si ha desmarcado RADE y RADE V2 en *Ajustes > Apariencia*,
+10489,640 MHz y activa, de fábrica, RADE V2. Puede ocultar la marca en *Ajustes > Etiquetas espec.*. Si ha desmarcado RADE y RADE V2 en *Ajustes > Apariencia*,
 desaparecen la sección FreeDV y su botón. La marca entonces solo sintoniza.
 
 
@@ -1503,8 +1504,8 @@ Para transmitir, StyXmtr necesita su indicativo de los ajustes. Se transmite en
 USB-D o LSB-D. En cualquier otro modo aparece un botón para
 cambiar. El micrófono y el roger beep quedan apagados. Si una imagen dura más de
 lo que permite el temporizador PTT (5 minutos de fábrica), StyXmtr no deja
-transmitirla. En QO-100 la sección avisa si está fuera de 10489,580 a
-10489,650 MHz.
+transmitirla. La frecuencia la elige usted; StyXmtr no limita HamDRM a
+una parte del plan de banda.
 
 | Selección | Efecto |
 |---|---|
@@ -2427,15 +2428,18 @@ cableado sin Pluto. Si el pie ya está sobre el pedal al arrancar o al conectar
 el adaptador, StyXmtr solo transmite después de que lo haya soltado una vez.
 Si desconecta el adaptador, StyXmtr vuelve enseguida a recepción.
 
-En **Frec. especiales** está la tabla de las etiquetas verdes sobre la cascada.
-Cada fila tiene una casilla en **Pantalla**, la **Frecuencia** en kHz, la
+En **Etiquetas espec.** está la tabla de las etiquetas verdes sobre la cascada.
+Cada fila tiene una casilla en **Pantalla**, la **Frecuencia** en kHz,
+**Modo**, **Filtro** y **NR**, la
 **Etiqueta**, es decir, la palabra corta sobre la cascada, y una **Descripción**
 para el texto que aparece bajo el ratón. Puede cambiar todos los valores,
 también los de las cinco filas predefinidas. **Añadir** crea una fila propia con
 la frecuencia en la que está el VFO. En cuanto le ponga una etiqueta, aparece
-sobre la cascada. El botón **Borrar** quita una fila. **Valores iniciales**
-recupera las cinco filas predefinidas y conserva las suyas. Si una etiqueta se
-llama *FreeDV*, un clic en ella activa además RADE. La tabla vale para todos los
+sobre la cascada. Un clic en la etiqueta ajusta también lo que elija en
+**Modo**, **Filtro** y **NR**. Con «–» el ajuste se queda como está. En USB-D,
+LSB-D, CW-D, CW-R-D y RADE, StyXmtr regula el filtro y la NR por sí mismo y los
+dos campos aparecen en gris. El botón **Borrar** quita una fila. **Valores iniciales**
+recupera las cinco filas predefinidas y conserva las suyas. La tabla vale para todos los
 layouts.
 
 En **User-Btn** compone el área que hay detrás del botón **User-Btn**. El botón está en la fila de paneles 2, entre Tune y Voice-Keyer, y abre un área con columnas una al lado de otra. En **Número de columnas** fija cuántas hay, de una a cinco; de fábrica tres. Normalmente las columnas se reparten la anchura por igual. Si marca **Los controles mantienen su anchura estándar**, cada columna es tan ancha como la columna derecha, y con un receptor Memory tan ancha como la izquierda. Las columnas quedan entonces en el centro, con el mismo espacio libre a izquierda y derecha. Cada columna tiene tres posiciones, una debajo de otra. Para cada posición elige uno de los grupos que también pueden ir en la columna izquierda o derecha, por ejemplo VFO, Audio o Transmit, o un solo receptor Memory. Con **–** una posición queda vacía y los grupos de debajo suben. En una columna cada grupo está solo una vez: si elige uno que ya está allí, las dos posiciones se intercambian. En cambio, el mismo grupo puede aparecer en varias columnas y a la vez en una columna lateral; todos muestran lo mismo. Los receptores Memory no aparecen en la lista como grupo entero, sino uno a uno: **Receptor Memory MR1**, **MR2**, etc., tantos como indique **Número de receptores Memory** en Apariencia. Si allí pone 4, encontrará de MR1 a MR4. Un receptor muestra en el área User lo mismo que en su columna y se maneja igual. Una columna que oculte conserva su elección para más tarde. De fábrica están Recepción, Transmit y Audio una al lado de otra, un grupo por columna. Cada disposición guarda su propia elección y la casilla.

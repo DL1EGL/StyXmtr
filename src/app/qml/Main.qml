@@ -787,6 +787,24 @@ ApplicationWindow {
         const name = sectionIcons[key]
         return name ? "qrc:/icons/" + name + ".png" : ""
     }
+    // A click on the tag of a special frequency: mode, frequency, filter and NR, each only
+    // if the row sets it. The mode first, because RADE lands on its calling frequency. In
+    // the data modes the rig manages filter and NR itself. RADE only with its library and
+    // while the modes are not both deselected.
+    function recallMark(mark) {
+        const modeFits = mark.mode !== "" && radio.modes.indexOf(mark.mode) >= 0
+            && (!mark.mode.startsWith("RADE") || tabAvailable("freedv"))
+        const mode = modeFits ? mark.mode : radio.mode
+        if (mode !== radio.mode)
+            radio.setMode(mode)
+        radio.setFrequency(mark.hz)
+        if (Choices.dataModes.indexOf(mode) >= 0)
+            return
+        if (mark.filter !== "")
+            radio.setRx("filter", mark.filter)
+        if (mark.nr !== "")
+            radio.setRx("nr_mode", mark.nr)
+    }
     function tabAvailable(key) { return rigControls.tabs.some(t => t.key === key) }
     // The buttons have the same (English) names in all languages, hence also the
     // same order; the title of the area stays translated (label).
@@ -2413,13 +2431,16 @@ ApplicationWindow {
                             spots: (window.radio.multimedia || {}).spots || []
                             memories: window.memorySlots
                             // The special frequencies ticked in the settings, on whatever band
-                            // they lie. A click tunes there, the flag FreeDV also selects RADE.
+                            // they lie. A click tunes there and sets mode, filter and NR of the row.
                             // Plus the callsigns QTOC-Decode read in the last 5 s, on the
                             // dial frequency of the station (not the signal centre).
                             marks: Theme.specialFrequencies.map((f, i) => ({
-                                        key: (f.flag.toLowerCase() === "freedv" ? "freedv:" : "special:") + i,
+                                        key: "special:" + i,
                                         text: f.flag, hz: f.hz, shown: f.shown && f.flag !== "" && f.hz > 0,
-                                        tip: Theme.num(f.hz / 1e6, f.hz % 1000 ? 6 : 3) + " MHz  " + f.description }))
+                                        tip: Theme.num(f.hz / 1e6, f.hz % 1000 ? 6 : 3) + " MHz  "
+                                             + [f.mode, f.filter.toUpperCase().replace("FIL", "FIL "),
+                                                f.nr === "" ? "" : f.nr === "off" ? "NR Off" : "NR OM-LSA",
+                                                f.description].filter(t => t !== "").join("  ") }))
                                     .filter(m => m.shown)
                                     .concat((window.radio.qtocHeard || []).map(h => ({
                                         key: "qtoc:" + h.callsign, text: h.callsign, hz: h.dial_hz,
@@ -2432,18 +2453,10 @@ ApplicationWindow {
                                         tip: qsTr("%1 · FreeDV  %2 MHz").arg(h.callsign).arg(Theme.num(h.dial_hz / 1e6, 6)) })))
                             onTune: hz => window.radio.setFrequency(hz)
                             onMarkChosen: (key, hz) => {
-                                // A QTOC or RADE callsign sits on the dial frequency of that station.
-                                if (key.startsWith("qtoc:") || key.startsWith("rade:")) {
+                                if (key.startsWith("special:"))
+                                    window.recallMark(Theme.specialFrequencies[Number(key.slice(8))])
+                                else // A QTOC or RADE callsign sits on the dial frequency of that station.
                                     window.radio.setFrequency(hz)
-                                    return
-                                }
-                                const mode = window.radio.mode
-                                // Without the RADE library or with both modes deselected it only tunes.
-                                if (key.startsWith("freedv:") && window.tabAvailable("freedv")
-                                        && mode !== "RADE" && mode !== "RADE2")
-                                    window.radio.setMode(Theme.hiddenModes.indexOf("RADE") >= 0
-                                                         && Theme.hiddenModes.indexOf("RADE2") < 0 ? "RADE2" : "RADE")
-                                window.radio.setFrequency(hz)
                             }
                         }
                         Waterfall {
