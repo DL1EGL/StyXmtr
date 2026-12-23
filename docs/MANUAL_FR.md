@@ -1592,6 +1592,21 @@ restez sous la balise. Rien n'est enregistré. S'il y avait avant une image avec
 trous, elle est de nouveau là après l'émission. Sur les autres bandes, la case est
 sans effet. Le S/N est celui de votre station ; chez l'autre, il peut différer.
 
+**Conseil.** Après une émission lue, StyXmtr sait avec quelle force vous revenez de
+QO-100. Sous « Émettre avec », il propose le procédé le plus rapide qui passe encore
+sûrement. **Apply** règle Mode, QAM et RS en conséquence. Rien ne change tout seul.
+
+| S/N | Conseil |
+|---|---|
+| moins de 8 dB | A, 4-QAM, RS2, le signal est faible |
+| de 8 à 14 dB | A, 4-QAM, RS1 |
+| de 14 à 19 dB | A, 16-QAM, RS1 |
+| à partir de 19 dB | A, 64-QAM, RS1 |
+
+Cela comprend 3 dB de réserve. Si vous changez la puissance ou la bande, la mesure ne
+vaut plus et StyXmtr en demande une nouvelle. Si l'autre station reçoit moins bien que
+vous, prenez plutôt un cran en dessous.
+
 **Fichiers.** En plus des images, **Add …** accepte `.txt`, `.adi`, `.csv`, `.gpx` et
 `.pdf`. Ils partent tels quels ; Size et Quality ne concernent que les images.
 Surveillez la durée : 20 ko demandent déjà environ une minute et demie en A et

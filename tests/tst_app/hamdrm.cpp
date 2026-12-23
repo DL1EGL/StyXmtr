@@ -9,6 +9,7 @@
 #include <QTemporaryDir>
 #include <cstring>
 #include <mutex>
+#include <random>
 #include <utility>
 #include <vector>
 
@@ -52,6 +53,33 @@ void play(app::HamDrm& hamdrm, const std::string& pcm) {
             QTest::qWait(60);
         }
     }
+}
+
+// A transmission at 48 kHz as it comes back from the satellite, with noise; S/N in 3 kHz.
+std::string fromSatellite(double snrDb) {
+    const std::vector<std::uint8_t> content(1'500, 0x5A);
+    const auto sent = dsp::hamdrm::transmission({'A', 2.5, 4, false, 0}, {"a.jpg", "DL1EGL", content}, {});
+    double power = 0.0;
+    for (const float v : sent.audio) {
+        power += double(v) * double(v);
+    }
+    // The noise fills 24 kHz.
+    const double sigma = std::sqrt(power / double(sent.audio.size()) / std::pow(10.0, snrDb / 10.0) * 24.0 / 3.0);
+    std::mt19937 rng(777);
+    std::string pcm;
+    for (std::size_t i = 0; i + 1 < sent.audio.size(); ++i) {
+        for (int k = 0; k < 3; ++k) {
+            const double a = (double(rng()) + 0.5) / 4294967296.0;
+            const double b = (double(rng()) + 0.5) / 4294967296.0;
+            const double noise = sigma * std::sqrt(-2.0 * std::log(a)) * std::cos(2.0 * 3.14159265358979 * b);
+            const double clean = double(sent.audio[i]) + double(sent.audio[i + 1] - sent.audio[i]) * k / 3.0;
+            const auto v = std::int16_t(std::clamp(std::lround(8'000.0 * (clean + noise)), -32'767L, 32'767L));
+            char out[2];
+            std::memcpy(out, &v, 2);
+            pcm.append(out, 2);
+        }
+    }
+    return pcm;
 }
 
 QStringList picturesIn(const QTemporaryDir& dir) {
@@ -740,6 +768,32 @@ void TstApp::hamdrmMonitorsItself() {
     QCOMPARE(state("missing").toInt(), 0);
     QVERIFY(hamdrm.received().isEmpty() && picturesIn(dir).isEmpty());
 
+    // Its S/N gives the recommendation; another power or band makes it void.
+    const auto advice = [&](const char* key) { return hamdrm.advice().value(QLatin1String(key)); };
+    QCOMPARE(advice("state").toString(), QStringLiteral("known"));
+    QVERIFY(advice("snrDb").toDouble() > 20.0);
+    QCOMPARE(advice("qam").toInt(), 64);
+    QVERIFY(!advice("fits").toBool());
+    const QVariantMap format = hamdrm.txFormat();
+    hamdrm.applyAdvice();
+    QVERIFY(advice("fits").toBool());
+    QCOMPARE(hamdrm.txFormat().value(QStringLiteral("qam")).toInt(), 64);
+    for (const char* key : {"mode", "qam", "rs"}) {
+        hamdrm.setTxFormat(QLatin1String(key), format.value(QLatin1String(key)));
+    }
+    station.frequencyHz += 5'000.0; // still the satellite
+    hamdrm.stationChanged();
+    QCOMPARE(advice("state").toString(), QStringLiteral("known"));
+    station.frequencyHz -= 5'000.0;
+    station.power = QStringLiteral("0|50");
+    hamdrm.stationChanged();
+    QCOMPARE(advice("state").toString(), QStringLiteral("unknown"));
+    station.frequencyHz = 145'500'000.0;
+    hamdrm.stationChanged();
+    QVERIFY(advice("state").toString().isEmpty());
+    station.frequencyHz = 10'489'600'000.0;
+    hamdrm.stationChanged();
+
     // The own message is in the list once, as the own one.
     hamdrm.sendMessage(QStringLiteral("73"));
     QTRY_COMPARE(sent.size(), std::size_t(4));
@@ -780,8 +834,20 @@ void TstApp::hamdrmMonitorsItself() {
     QSettings().remove(QStringLiteral("hamdrm"));
 }
 
-// Nothing from the air gets into a path.
+// What the recommendation says at which S/N, and nothing from the air in a path.
 void TstApp::hamdrmNamesFilesItself() {
+    const auto said = [](double snrDb) {
+        const app::HamDrm::Advice a = app::HamDrm::adviseFor(snrDb);
+        return QStringLiteral("%1 RS%2 %3 %4").arg(a.qam).arg(a.rs).arg(a.weak).arg(a.nextQam);
+    };
+    QCOMPARE(said(-2.0), QStringLiteral("4 RS2 1 16"));
+    QCOMPARE(said(7.9), QStringLiteral("4 RS2 1 16"));
+    QCOMPARE(said(8.0), QStringLiteral("4 RS1 0 16"));
+    QCOMPARE(said(13.9), QStringLiteral("4 RS1 0 16"));
+    QCOMPARE(said(14.0), QStringLiteral("16 RS1 0 64"));
+    QCOMPARE(said(19.0), QStringLiteral("64 RS1 0 0"));
+    QVERIFY(std::abs(app::HamDrm::adviseFor(9.8).missingDb - 4.2) < 0.01);
+
     const QDateTime utc(QDate(2026, 12, 23), QTime(14, 5, 9), QTimeZone::UTC);
     QCOMPARE(app::HamDrm::fileName(utc, 14'233'000.0, QStringLiteral("dl1egl/p"), QStringLiteral("jpg")),
              QStringLiteral("20261223_140509UTC_14233kHz_DL1EGL-P.jpg"));
@@ -1294,6 +1360,45 @@ void TstApp::hamdrmPanelShowsLists() {
     }
     large->close();
     QVERIFY(hamdrm->running()); // the window is only a view
+
+    // The recommendation: only through the satellite, after a monitored own transmission.
+    const auto text = [&](const char* name) { return item(name)->property("text").toString(); };
+    QVERIFY(!item("hamdrmAdvice")->isVisible());
+    app::HamDrm::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                                 0};
+    hamdrm->setSender({[&] { return station; }, [](std::vector<std::int16_t>) { return true; }, [] {},
+                       [] { return 1.0; }, [](const QString&) {}});
+    QTRY_VERIFY(item("hamdrmAdviceMissing")->isVisible());
+    QVERIFY(!item("hamdrmApply")->isVisible());
+    hamdrm->setRepeat(false);
+    hamdrm->setMonitor(true);
+    hamdrm->sendMessage(QStringLiteral("Test"));
+    QTRY_COMPARE(hamdrm->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    hamdrm->setTransmitting(true);
+    play(*hamdrm, fromSatellite(10.0));
+    hamdrm->setTransmitting(false);
+    hamdrm->played(true);
+    QTest::qWait(int(app::HamDrm::kAfterTxS * 1000) + 100);
+    play(*hamdrm, std::string(96'000, '\0'));
+    QTRY_VERIFY_WITH_TIMEOUT(item("hamdrmApply")->isVisible(), 20'000);
+    QVERIFY(!item("hamdrmAdviceMissing")->isVisible());
+    const double measured = hamdrm->advice().value(QStringLiteral("snrDb")).toDouble();
+    QVERIFY2(std::abs(measured - 10.0) < 1.5, qPrintable(QString::number(measured)));
+    QCOMPARE(text("hamdrmAdviceText"), QStringLiteral("Empfohlen: A, 4-QAM, RS1"));
+    QVERIFY(text("hamdrmAdviceNext").startsWith(QStringLiteral("Für 16-QAM fehlen ")));
+    for (const char* name : {"hamdrmAdviceSnr", "hamdrmAdviceText", "hamdrmAdviceNext"}) {
+        QVERIFY2(!item(name)->property("truncated").toBool() &&
+                     item(name)->property("contentWidth").toDouble() <= item(name)->width(),
+                 name);
+    }
+    QVERIFY(right("hamdrmApply") < item("hamdrmSendList")->mapToItem(panel, QPointF()).x());
+    QMetaObject::invokeMethod(item("hamdrmApply"), "clicked");
+    QCOMPARE(mode(*hamdrm), QStringLiteral("A")); // was E
+    QTRY_VERIFY(!item("hamdrmApply")->isVisible());
+    QCOMPARE(text("hamdrmAdviceText"), QStringLiteral("Einstellung passt."));
+    station.power = QStringLiteral("0|50");
+    hamdrm->stationChanged();
+    QTRY_VERIFY(item("hamdrmAdviceMissing")->isVisible());
     hamdrm->stop();
 }
 
@@ -1398,9 +1503,17 @@ void TstApp::manualShotHamdrm() {
     message.data = app::datafile::encodeText(QStringLiteral("599 in IO91, nice picture! One from me follows."));
     play(*hamdrm, audio(message, 4) + std::string(192'000, '\0'));
     QTRY_COMPARE_WITH_TIMEOUT(hamdrm->messages().size(), qsizetype(1), 20'000);
+    hamdrm->setMonitor(true);
+    hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E")); // so that there is something to recommend
     hamdrm->sendMessage(QStringLiteral("Thank you, I am ready. 73"));
     QTRY_COMPARE(hamdrm->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    hamdrm->setTransmitting(true);
+    play(*hamdrm, fromSatellite(10.0));
+    hamdrm->setTransmitting(false);
     hamdrm->played(true);
+    QTest::qWait(int(app::HamDrm::kAfterTxS * 1000) + 100);
+    play(*hamdrm, std::string(96'000, '\0'));
+    QTRY_COMPARE(hamdrm->advice().value(QStringLiteral("state")).toString(), QStringLiteral("known"));
     QTRY_COMPARE(hamdrm->messages().size(), qsizetype(2));
 
     dsp::hamdrm::TxFile file;

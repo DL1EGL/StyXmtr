@@ -1511,6 +1511,22 @@ stay below the beacon. None of it is stored. If a picture with gaps was there be
 it is back after the transmission. On other bands the tick has no effect. The S/N is
 that of your own station; at the other station it may differ.
 
+**Recommendation.** After a monitored transmission StyXmtr knows how strong you come
+back from QO-100. Below "Send with" it suggests the fastest way of sending that still
+gets through safely. **Apply** sets Mode, QAM and RS accordingly. Nothing changes by
+itself.
+
+| S/N | Recommendation |
+|---|---|
+| below 8 dB | A, 4-QAM, RS2, the signal is weak |
+| 8 to 14 dB | A, 4-QAM, RS1 |
+| 14 to 19 dB | A, 16-QAM, RS1 |
+| 19 dB and more | A, 64-QAM, RS1 |
+
+This includes 3 dB in reserve. If you change the power or the band, the measurement no
+longer counts and StyXmtr asks for a new one. If the other station hears less well than
+you do, better go one step down.
+
 **Files.** Besides pictures, **Add …** also takes `.txt`, `.adi`, `.csv`, `.gpx` and
 `.pdf`. They go out unchanged, Size and Quality only apply to pictures. Keep an
 eye on the duration: even 20 kB take about a minute and a half with A and 4-QAM.

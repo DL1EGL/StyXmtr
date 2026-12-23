@@ -111,6 +111,11 @@ class HamDrm : public QObject {
     // Segments of own pictures that others asked for, the latest first: name, callsigns,
     // missing, total, seconds
     Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
+    // Which way of sending suits the own signal best on QO-100, from the last monitored own
+    // transmission: state ("" = not on QO-100, "unknown" = nothing measured yet, "known"),
+    // snrDb, utc (QDateTime), mode, qam, rs, fits (already set so), weak, nextQam and
+    // missingDb (what the next faster one needs in addition, 0 = none)
+    Q_PROPERTY(QVariantMap advice READ advice NOTIFY adviceChanged)
     // Messages, newest first: utc (QDateTime), callsign, text, own
     Q_PROPERTY(QVariantList messages READ messages NOTIFY messagesChanged)
     Q_PROPERTY(int maxMessage READ maxMessage CONSTANT)
@@ -159,6 +164,18 @@ public:
         double minuteS = 60.0; // of repeatMinutes
     };
 
+    // What to send with at this S/N (in 3 kHz) on QO-100. Always mode A: B and E need as
+    // much, are slower, and what they are good for, echoes, the satellite does not have.
+    struct Advice {
+        int qam = 4;
+        int rs = 1;
+        bool weak = false;
+        int nextQam = 0; // 0: none faster
+        double missingDb = 0.0;
+    };
+    static constexpr double kReserveDb = 3.0; // above what was measured to be enough
+    static Advice adviseFor(double snrDb);
+
     // The way to the transmitter, from Radio.
     struct Station {
         bool connected = false;
@@ -168,6 +185,7 @@ public:
         QString callsign;
         double frequencyHz = 0.0;
         int pttLimitS = 0; // 0 = none
+        QString power{};   // only compared: with another one the measured S/N is void
     };
     struct Sender {
         std::function<Station()> station;
@@ -205,6 +223,7 @@ public:
     QVariantMap sendInfo() const { return sendInfo_; }
     QVariantMap sending() const { return sending_; }
     QVariantList requests() const { return requests_; }
+    QVariantMap advice() const { return advice_; }
     QVariantList messages() const { return messages_; }
     int maxMessage() const { return kMaxMessage; }
     // How long this text takes to send, in seconds.
@@ -245,6 +264,8 @@ public Q_SLOTS:
     void setSendChecked(int index, bool on);
     void removeSendFile(int index);
     void setTxFormat(const QString& key, const QVariant& value);
+    // Sets mode, QAM and RS as recommended.
+    void applyAdvice();
     // Sends the ticked pictures one after the other, and again if `repeat` is on.
     void send();
     void stopSending();
@@ -275,6 +296,7 @@ Q_SIGNALS:
     void sendInfoChanged();
     void sendingChanged();
     void requestsChanged();
+    void adviceChanged();
     void messagesChanged();
     void messageSent(); // it went out completely
 
@@ -330,6 +352,8 @@ private:
     void updateAutoResend(const Report& report);
     bool resend(const Sent& wanted);
     void takeOwnFile(const sstvimage::Picture& picture);
+    void finishMeasuring();
+    void updateAdvice();
     void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
     void takeRequest(const dsp::hamdrm::File& file);
     void showRequests();
@@ -378,6 +402,12 @@ private:
     QVariantMap pictureInfo_;
     bool showsOwn_ = false; // state_ and the segments are of the own transmission
     View before_;
+    std::vector<double> ownSnr_; // of the own transmission coming in, four a second
+    QString ownPower_;           // it was sent with
+    double measuredDb_ = 0.0;
+    QDateTime measuredAt_; // invalid: nothing measured, or void by now
+    QString measuredPower_;
+    QVariantMap advice_;
     int showing_ = 0; // counts the requests to show(), so that a late one is dropped
     Format format_;
     Sender sender_;

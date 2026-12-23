@@ -1516,6 +1516,21 @@ guardado. Se antes havia uma imagem com falhas, ela volta a estar lá depois da
 transmissão. Noutras bandas a marca não tem efeito. O S/N é o da sua estação; na outra
 pode ser diferente.
 
+**Recomendação.** Depois de uma transmissão lida, o StyXmtr sabe com que força o seu
+sinal volta do QO-100 e propõe, por baixo de «Transmitir com», o modo mais rápido que
+ainda passa com segurança. **Apply** ajusta assim Mode, QAM e RS. Nada muda sozinho.
+
+| S/N | Recomendação |
+|---|---|
+| menos de 8 dB | A, 4-QAM, RS2, o sinal é fraco |
+| de 8 a 14 dB | A, 4-QAM, RS1 |
+| de 14 a 19 dB | A, 16-QAM, RS1 |
+| a partir de 19 dB | A, 64-QAM, RS1 |
+
+Inclui 3 dB de reserva. Se mudar a potência ou a banda, a medição deixa de valer e o
+StyXmtr pede uma nova. Se a outra estação ouvir pior do que a sua, escolha antes um
+degrau abaixo.
+
 **Ficheiros.** Além de imagens, **Add …** aceita `.txt`, `.adi`, `.csv`, `.gpx` e
 `.pdf`. Saem sem alterações; Size e Quality só valem para imagens. Tenha atenção à
 duração: já 20 kB demoram com A e 4-QAM cerca de um minuto e meio.

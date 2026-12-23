@@ -629,122 +629,152 @@
         <translation>El equipo no ha pasado a transmisión.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="143" />
+        <location filename="../qml/HamDrmPanel.qml" line="180" />
         <source>Senden mit</source>
         <translation>Transmitir con</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="149" />
+        <location filename="../qml/HamDrmPanel.qml" line="186" />
         <source>A ist am schnellsten, B hält Mehrwege besser aus, E am besten. Beim Empfang erkennt StyXmtr den Mode selbst.</source>
         <translation>A es el más rápido, B soporta mejor el multitrayecto, E el que más. Al recibir, StyXmtr reconoce el modo por sí mismo.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="163" />
+        <location filename="../qml/HamDrmPanel.qml" line="200" />
         <source>Breite des Signals</source>
         <translation>Ancho de la señal</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="177" />
+        <location filename="../qml/HamDrmPanel.qml" line="214" />
         <source>Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.</source>
         <translation>Lado mayor de la imagen transmitida. Las imágenes más pequeñas se quedan como están.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="184" />
+        <location filename="../qml/HamDrmPanel.qml" line="221" />
         <source>Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.</source>
         <translation>Cuánto se comprime la imagen. High se ve mejor y tarda más.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="306" />
+        <location filename="../qml/HamDrmPanel.qml" line="239" />
+        <source>Für eine Empfehlung einmal mit „Eigene Sendung mitlesen“ senden.</source>
+        <translation>Para una recomendación, transmita una vez con «Leer la transmisión propia».</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="251" />
+        <source>Einstellung passt.</source>
+        <translation>El ajuste es adecuado.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="252" />
+        <source>Empfohlen: %1</source>
+        <translation>Recomendado: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="259" />
+        <source>Signal schwach. Mehr Leistung hilft, aber unter der Bake bleiben.</source>
+        <translation>Señal débil. Más potencia ayuda, pero quédese por debajo de la baliza.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="260" />
+        <source>Für %1-QAM fehlen %2 dB.</source>
+        <translation>Para %1-QAM faltan %2 dB.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="271" />
+        <source>Stellt Mode, QAM und RS wie empfohlen ein. Die Empfehlung lässt 3 dB Reserve und gilt für das S/N an Ihrer Station.</source>
+        <translation>Ajusta Mode, QAM y RS según la recomendación. Deja 3 dB de reserva y vale para la S/N de su estación.</translation>
+    </message>
+    <message>
+        <location filename="../qml/HamDrmPanel.qml" line="408" />
         <source>Automatisch nachsenden</source>
         <translation>Reenviar automáticamente</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="313" />
+        <location filename="../qml/HamDrmPanel.qml" line="415" />
         <source>Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
         <translation>Reenvía los segmentos pedidos al cabo de 12 s sin clic, como mucho tres veces por imagen. Stop cancela. Receive debe estar activado. Activar solo mientras haya alguien en la estación. Desactivado al cerrar la sección y tras cada inicio.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="319" />
+        <location filename="../qml/HamDrmPanel.qml" line="421" />
         <source>Wiederholen</source>
         <translation>Repetir</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="326" />
+        <location filename="../qml/HamDrmPanel.qml" line="428" />
         <source>Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Ohne Wiederholen verliert jeder Eintrag seinen Haken, sobald er gesendet ist.</source>
         <translation>Vuelve a transmitir las entradas marcadas tras el tiempo ajustado, hasta que pulse Stop. Sin Repetir, cada entrada pierde su marca en cuanto se ha transmitido.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="339" />
+        <location filename="../qml/HamDrmPanel.qml" line="441" />
         <source>Abstand zwischen zwei Sendungen</source>
         <translation>Intervalo entre dos transmisiones</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="351" />
+        <location filename="../qml/HamDrmPanel.qml" line="453" />
         <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihren Empfang.</source>
         <translation>Transmite solo los segmentos pedidos. Todos los que no tengan alguno completan así su recepción.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="373" />
+        <location filename="../qml/HamDrmPanel.qml" line="475" />
         <source>sendet Segmente nach in %1 s</source>
         <translation>reenvía segmentos en %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="374" />
+        <location filename="../qml/HamDrmPanel.qml" line="476" />
         <source>fordert Segmente an in %1 s</source>
         <translation>pide segmentos en %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="381" />
+        <location filename="../qml/HamDrmPanel.qml" line="483" />
         <source>sendet Nachricht, noch %1 min</source>
         <translation>transmitiendo mensaje, faltan %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="382" />
+        <location filename="../qml/HamDrmPanel.qml" line="484" />
         <source>Sendung %1 von %2, noch %3 min</source>
         <translation>transmisión %1 de %2, faltan %3 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="398" />
+        <location filename="../qml/HamDrmPanel.qml" line="500" />
         <source>„%1“ lässt sich nicht senden.</source>
         <translation>«%1» no se puede transmitir.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="406" />
+        <location filename="../qml/HamDrmPanel.qml" line="508" />
         <source>Empfangen</source>
         <translation>Recibido</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="414" />
+        <location filename="../qml/HamDrmPanel.qml" line="516" />
         <source>Öffnet den Ordner mit den empfangenen Bildern oder Dateien.</source>
         <translation>Abre la carpeta con las imágenes o los archivos recibidos.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="295" />
+        <location filename="../qml/HamDrmPanel.qml" line="397" />
         <source>Eigene Sendung mitlesen</source>
         <translation>Leer la transmisión propia</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="302" />
+        <location filename="../qml/HamDrmPanel.qml" line="404" />
         <source>Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.</source>
         <translation>Al transmitir por QO-100 muestra lo que vuelve del satélite: imagen, segmentos y S/N. Receive debe estar activado. No se guarda nada.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="463" />
+        <location filename="../qml/HamDrmPanel.qml" line="577" />
         <source>Nicht gespeichert: %1</source>
         <translation>No guardado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="464" />
+        <location filename="../qml/HamDrmPanel.qml" line="578" />
         <source>„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.</source>
         <translation>«%1» no es una imagen ni un archivo permitido y se ha descartado.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="518" />
+        <location filename="../qml/HamDrmPanel.qml" line="632" />
         <source>Automatisch anfordern</source>
         <translation>Pedir automáticamente</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="525" />
+        <location filename="../qml/HamDrmPanel.qml" line="639" />
         <source>Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.</source>
         <translation>Pide los segmentos que faltan sin clic tras el final de una transmisión, como mucho dos veces por imagen. Stop cancela. Activar solo mientras haya alguien en la estación. Desactivado tras cada inicio.</translation>
     </message>
@@ -759,123 +789,123 @@
         <translation>esperando la transmisión propia</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="571" />
+        <location filename="../qml/HamDrmPanel.qml" line="685" />
         <source>Experimentelle Funktion. Senden und Mitlesen der eigenen Sendung sind über QO-100 geprüft. Der Empfang fremder Stationen und das Nachfordern fehlender Segmente sind über Funk noch nicht geprüft.</source>
         <translation>Función experimental. La transmisión y la lectura de la transmisión propia están probadas por QO-100. La recepción de otras estaciones y la petición de segmentos que faltan aún no se han probado por radio.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="576" />
+        <location filename="../qml/HamDrmPanel.qml" line="690" />
         <source>Bilder und Dateien zum Senden wählen</source>
         <translation>Elegir imágenes y archivos para transmitir</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="578" />
+        <location filename="../qml/HamDrmPanel.qml" line="692" />
         <source>Bilder und Dateien (%1)</source>
         <translation>Imágenes y archivos (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="580" />
+        <location filename="../qml/HamDrmPanel.qml" line="694" />
         <source>Dateien (%1)</source>
         <translation>Archivos (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="170" />
+        <location filename="../qml/HamDrmPanel.qml" line="207" />
         <source>Fehlerschutz über das ganze Bild: RS1 ersetzt bis zu 12 % verlorene Segmente, RS2 25 %, RS3 37 %, RS4 50 %. Dafür dauert die Sendung länger. Ohne RS wächst das Bild beim Empfänger mit. Kleine Bilder gehen immer ohne RS hinaus, EasyPal zeigt sie sonst oft nicht an.</source>
         <translation>Protección contra errores en toda la imagen: RS1 repone hasta un 12 % de segmentos perdidos, RS2 un 25 %, RS3 un 37 %, RS4 un 50 %. A cambio, la transmisión dura más. Sin RS, la imagen va creciendo durante la recepción. Las imágenes pequeñas salen siempre sin RS, porque si no EasyPal a menudo no las muestra.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="156" />
+        <location filename="../qml/HamDrmPanel.qml" line="193" />
         <source>4 kommt am sichersten an und reicht ab knapp 6 dB S/N. 16 und 64 sind schneller, brauchen aber mehr: 16 ab 11 dB, 64 ab 16 dB.</source>
         <translation>4 es el que llega con más seguridad y basta con casi 6 dB de S/N. 16 y 64 son más rápidos, pero necesitan más: 16 desde 11 dB, 64 desde 16 dB.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="190" />
+        <location filename="../qml/HamDrmPanel.qml" line="278" />
         <source>Zum Senden</source>
         <translation>Para transmitir</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="259" />
+        <location filename="../qml/HamDrmPanel.qml" line="361" />
         <source>Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.</source>
         <translation>Aún no hay nada en la lista. Add añade imágenes y archivos.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="207" />
+        <location filename="../qml/HamDrmPanel.qml" line="295" />
         <source>Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.</source>
         <translation>Quita de la lista la entrada marcada. El archivo se conserva.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="279" />
+        <location filename="../qml/HamDrmPanel.qml" line="381" />
         <source>Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.</source>
         <translation>Transmite las entradas marcadas una tras otra. Stop interrumpe al instante.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="290" />
+        <location filename="../qml/HamDrmPanel.qml" line="392" />
         <source>Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.</source>
         <translation>Cambia al modo de datos en el que transmite HamDRM.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="361" />
+        <location filename="../qml/HamDrmPanel.qml" line="463" />
         <source>%1 fordert %2 von %3 Segmenten an: %4, %5 min</source>
         <translation>%1 pide %2 de %3 segmentos: %4, %5 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="375" />
-        <location filename="../qml/HamDrmPanel.qml" line="385" />
+        <location filename="../qml/HamDrmPanel.qml" line="477" />
+        <location filename="../qml/HamDrmPanel.qml" line="487" />
         <source>wird vorbereitet</source>
         <translation>preparando</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="377" />
+        <location filename="../qml/HamDrmPanel.qml" line="479" />
         <source>fordert Segmente an, noch %1 min</source>
         <translation>pidiendo segmentos, faltan %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="379" />
+        <location filename="../qml/HamDrmPanel.qml" line="481" />
         <source>sendet Segmente nach, noch %1 min</source>
         <translation>reenviando segmentos, faltan %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="384" />
+        <location filename="../qml/HamDrmPanel.qml" line="486" />
         <source>nächste Sendung in %1 min</source>
         <translation>próxima transmisión en %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="395" />
+        <location filename="../qml/HamDrmPanel.qml" line="497" />
         <source>ALC oder Begrenzer greift ein, das verschlechtert das Signal.</source>
         <translation>Actúa el ALC o el limitador, y eso empeora la señal.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="451" />
+        <location filename="../qml/HamDrmPanel.qml" line="565" />
         <source>Noch nichts empfangen.</source>
         <translation>Aún no se ha recibido nada.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="465" />
+        <location filename="../qml/HamDrmPanel.qml" line="579" />
         <source>Der Rechner kommt nicht mit: %1 s Ton verloren.</source>
         <translation>El ordenador no da abasto: %1 s de audio perdidos.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="472" />
+        <location filename="../qml/HamDrmPanel.qml" line="586" />
         <source>Aktuelles Bild</source>
         <translation>Imagen actual</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="486" />
+        <location filename="../qml/HamDrmPanel.qml" line="600" />
         <source>Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
         <translation>Busca imágenes SSTV digitales y archivos en el audio de recepción. Ponga USB y desactive NR y Auto notch. La recepción se detiene mientras transmite.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="495" />
+        <location filename="../qml/HamDrmPanel.qml" line="609" />
         <source>Zeigt das Bild groß in einem eigenen Fenster.</source>
         <translation>Muestra la imagen en grande en una ventana propia.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="514" />
+        <location filename="../qml/HamDrmPanel.qml" line="628" />
         <source>Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.</source>
         <translation>Pide a la estación emisora los segmentos que faltan. Transmite un momento.</translation>
     </message>
     <message>
-        <location filename="../qml/HamDrmPanel.qml" line="579" />
+        <location filename="../qml/HamDrmPanel.qml" line="693" />
         <source>Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</source>
         <translation>Imágenes (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</translation>
     </message>
@@ -5547,29 +5577,29 @@ Micrófono: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="332" />
+        <location filename="../radio.cpp" line="341" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>No se pudo guardar la clave (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="337" />
+        <location filename="../radio.cpp" line="346" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>La clave pertenece a otro indicativo.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="338" />
+        <location filename="../radio.cpp" line="347" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>La clave no es válida aquí.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="740" />
-        <location filename="../radio.cpp" line="778" />
+        <location filename="../radio.cpp" line="749" />
+        <location filename="../radio.cpp" line="787" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No se ha elegido ningún relé USB.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="743" />
-        <location filename="../radio.cpp" line="781" />
+        <location filename="../radio.cpp" line="752" />
+        <location filename="../radio.cpp" line="790" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>La conexión con el Pluto se está estableciendo. Vuelva a comprobarlo en un momento.</translation>
     </message>

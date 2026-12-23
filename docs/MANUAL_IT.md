@@ -1544,6 +1544,21 @@ faro. Non si salva nulla. Se prima c'era un'immagine con dei buchi, dopo la
 trasmissione è di nuovo lì. Su altre bande la spunta non ha effetto. L'S/N è quello
 della sua stazione; presso l'altra può essere diverso.
 
+**Consiglio.** Dopo una trasmissione letta, StyXmtr sa con che forza lei ritorna da
+QO-100 e propone, sotto «Trasmettere con», il modo più veloce che passa ancora con
+sicurezza. **Apply** imposta così Mode, QAM e RS. Da solo non cambia nulla.
+
+| S/N | Consiglio |
+|---|---|
+| sotto 8 dB | A, 4-QAM, RS2, il segnale è debole |
+| da 8 a 14 dB | A, 4-QAM, RS1 |
+| da 14 a 19 dB | A, 16-QAM, RS1 |
+| da 19 dB | A, 64-QAM, RS1 |
+
+Sono compresi 3 dB di riserva. Se cambia la potenza o la banda, la misura non vale più
+e StyXmtr ne chiede una nuova. Se l'altra stazione riceve peggio di lei, scenda
+piuttosto di un gradino.
+
 **File.** Oltre alle immagini, **Add …** accetta `.txt`, `.adi`, `.csv`, `.gpx` e
 `.pdf`. Partono invariati; Size e Quality valgono solo per le immagini. Tenga
 d'occhio la durata: già 20 kB richiedono con A e 4-QAM circa un minuto e mezzo.

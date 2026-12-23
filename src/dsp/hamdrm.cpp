@@ -1,6 +1,7 @@
 #include "dsp/hamdrm.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numeric>
 #include <stdexcept>
@@ -27,6 +28,27 @@ double besselI0(double x) {
         sum += term;
     }
     return sum;
+}
+
+// The decoder takes the distance to the nearest point for the noise. With many points a
+// wrong one is always near, so a weak signal reads far too good: with 64-QAM 8 dB read
+// 14. Measured with white noise in mode A (23 Dec 2026): S/N in 3 kHz against reading.
+// Modes B and E read up to 1 dB less, so they come out a little too low, never too high.
+double trueSnrDb(int qam, double reading) {
+    constexpr std::array<double, 12> kTrue = {0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24};
+    constexpr std::array<double, 12> kRead4 = {1.5, 3.2, 4.4, 6.0, 7.8, 9.7, 11.6, 13.6, 15.5, 17.4, 19.3, 22.8};
+    constexpr std::array<double, 12> kRead16 = {2.7, 6.0, 7.6, 8.8, 9.9, 11.0, 12.3, 13.8, 15.6, 17.5, 19.5, 23.2};
+    constexpr std::array<double, 12> kRead64 = {6.0, 8.0, 10.5, 12.4, 14.0, 15.3, 16.2, 17.0, 17.8, 18.7, 20.1, 23.6};
+    const std::array<double, 12>& read = qam == 64 ? kRead64 : qam == 16 ? kRead16 : kRead4;
+    if (reading <= read.front()) {
+        return kTrue.front();
+    }
+    for (std::size_t i = 1; i < read.size(); ++i) {
+        if (reading < read[i]) {
+            return kTrue[i - 1] + (kTrue[i] - kTrue[i - 1]) * (reading - read[i - 1]) / (read[i] - read[i - 1]);
+        }
+    }
+    return kTrue.back() + reading - read.back();
 }
 
 // Rational resampling down to 8 kHz with one exact set of taps per phase.
@@ -213,7 +235,7 @@ Status Receiver::status() const {
         s.qam = dect2::hamdrmQam(t.qam);
     }
     s.highProtection = t.prot == 0;
-    s.snrDb = double(t.snrDb);
+    s.snrDb = trueSnrDb(s.qam, double(t.snrDb));
     s.offsetHz = t.offsetHz;
     if (t.haveFile) {
         s.name = t.name.empty() ? std::string() : safeFileName(t.name);

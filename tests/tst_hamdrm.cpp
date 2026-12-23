@@ -116,6 +116,33 @@ class TestHamdrm : public QObject {
 private Q_SLOTS:
     void initTestCase() { Q_INIT_RESOURCE(core_resources); }
 
+    // The S/N shown is the real one, also where the signal is too weak to be read: the
+    // recommendation for sending is built on it.
+    void snrStimmt() {
+        for (const char mode : {'A', 'B', 'E'}) {
+            for (const int qam : {4, 16, 64}) {
+                const hamdrm::TxFormat format{mode, 2.5, qam, false, 0};
+                const std::vector<std::uint8_t> content(std::size_t(qam == 4    ? 1'500
+                                                                    : qam == 16 ? 3'000
+                                                                                : 4'500),
+                                                        0x5A);
+                const hamdrm::Transmission t = hamdrm::transmission(format, {"a.bin", "DL1EGL", content});
+                FVec clean; // 8 kHz, without the silence at both ends
+                for (std::size_t i = 6'400; i + 3'200 < t.audio.size(); i += 2) {
+                    clean.push_back(t.audio[i]);
+                }
+                for (const double wanted : {6.0, 9.0, 13.0, 17.0, 21.0}) {
+                    FVec noisy = clean;
+                    addNoise(noisy, wanted);
+                    const double shown = receive(noisy).status.snrDb;
+                    const std::string where = std::string(1, mode) + ' ' + std::to_string(qam) + "-QAM " +
+                                              std::to_string(wanted) + " dB: " + std::to_string(shown);
+                    QVERIFY2(shown > wanted - 2.0 && shown < wanted + 1.0, where.c_str());
+                }
+            }
+        }
+    }
+
     void dateien_data() {
         QTest::addColumn<QString>("name");
         QTest::addColumn<char>("mode");

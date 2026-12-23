@@ -118,6 +118,10 @@ constexpr QSize kThumbnailBox(144, 96); // 48 x 32 in the lists, sharp up to a s
 constexpr double kQo100LowHz = 10'489.5e6;
 constexpr double kQo100HighHz = 10'490.0e6;
 
+bool onQo100(double hz) {
+    return hz >= kQo100LowHz && hz <= kQo100HighHz;
+}
+
 QString settingKey(const QString& key) {
     return QStringLiteral("hamdrm/tx/") + key;
 }
@@ -215,9 +219,11 @@ HamDrm::HamDrm(QObject* parent) : QObject(parent) {
     connect(&progress_, &QTimer::timeout, this, &HamDrm::showProgress);
     connect(this, &HamDrm::sendFilesChanged, this, &HamDrm::updateSendInfo);
     connect(this, &HamDrm::sendSettingsChanged, this, &HamDrm::updateSendInfo);
+    connect(this, &HamDrm::sendSettingsChanged, this, &HamDrm::updateAdvice);
     setPicture({}, {});
     take({});
     finishSending({});
+    updateAdvice();
 }
 
 HamDrm::~HamDrm() {
@@ -284,8 +290,7 @@ void HamDrm::setTransmitting(bool on) {
         // Only HamDRM, only through the satellite. A request goes out because a picture
         // of another station is on the display with gaps: it stays there.
         const Station s = sender_.station ? sender_.station() : Station();
-        watched_ = monitor_ && playing_ && job_ != Job::Request && s.frequencyHz >= kQo100LowHz &&
-                   s.frequencyHz <= kQo100HighHz;
+        watched_ = monitor_ && playing_ && job_ != Job::Request && onQo100(s.frequencyHz);
     }
     transmitting_ = on;
     autoAtMs_ = 0; // counted anew afterwards
@@ -320,6 +325,7 @@ void HamDrm::stop() {
     if (worker_.joinable()) {
         worker_.join();
     }
+    finishMeasuring();
     autoAtMs_ = 0;
     autoResendAtMs_ = 0;
     state_[QStringLiteral("autoS")] = 0;
@@ -460,6 +466,14 @@ void HamDrm::take(const Report& report) {
         setPicture({}, ownInfo(true));
     } else if (!report.own && showsOwn_) {
         leaveOwn(s.state == State::Receiving);
+    }
+    if (report.own && running_ && s.state == State::Receiving && s.qam > 0) {
+        if (ownSnr_.empty()) {
+            ownPower_ = sender_.station ? sender_.station().power : QString();
+        }
+        ownSnr_.push_back(s.snrDb);
+    } else if (!report.own) {
+        finishMeasuring();
     }
     state_[QStringLiteral("own")] = report.own;
     gap_ = report.gap;
@@ -643,6 +657,73 @@ void HamDrm::leaveOwn(bool receiving) {
 }
 
 // Complete, only to look at. A file or a message has no picture.
+// The own transmission is over: its median S/N counts from now on.
+void HamDrm::finishMeasuring() {
+    constexpr std::size_t kEnough = 8; // two seconds
+    std::vector<double> all = std::exchange(ownSnr_, {});
+    if (all.size() < kEnough) {
+        return;
+    }
+    const auto middle = all.begin() + std::ptrdiff_t(all.size() / 2);
+    std::nth_element(all.begin(), middle, all.end());
+    measuredDb_ = *middle;
+    measuredAt_ = QDateTime::currentDateTimeUtc();
+    measuredPower_ = ownPower_;
+    updateAdvice();
+}
+
+HamDrm::Advice HamDrm::adviseFor(double snrDb) {
+    // Enough for 95 % of the frames with white noise (measured 23 Dec 2026).
+    constexpr double k4 = 5.0 + kReserveDb;
+    constexpr double k16 = 11.0 + kReserveDb;
+    constexpr double k64 = 16.0 + kReserveDb;
+    if (snrDb >= k64) {
+        return {64, 1, false, 0, 0.0};
+    }
+    if (snrDb >= k16) {
+        return {16, 1, false, 64, k64 - snrDb};
+    }
+    const bool weak = snrDb < k4;
+    return {4, weak ? 2 : 1, weak, 16, k16 - snrDb};
+}
+
+// With another power or band the measured S/N says nothing any more.
+void HamDrm::updateAdvice() {
+    const Station s = sender_.station ? sender_.station() : Station();
+    const bool here = onQo100(s.frequencyHz);
+    if (measuredAt_.isValid() && (!here || s.power != measuredPower_)) {
+        measuredAt_ = {};
+    }
+    QVariantMap now{{QStringLiteral("state"), here ? QStringLiteral("unknown") : QString()}};
+    if (measuredAt_.isValid()) {
+        const Advice a = adviseFor(measuredDb_);
+        now = {
+            {QStringLiteral("state"), QStringLiteral("known")},
+            {QStringLiteral("snrDb"), measuredDb_},
+            {QStringLiteral("utc"), measuredAt_},
+            {QStringLiteral("mode"), QStringLiteral("A")},
+            {QStringLiteral("qam"), a.qam},
+            {QStringLiteral("rs"), a.rs},
+            {QStringLiteral("fits"), format_.mode == QLatin1String("A") && format_.qam == a.qam && format_.rs == a.rs},
+            {QStringLiteral("weak"), a.weak},
+            {QStringLiteral("nextQam"), a.nextQam},
+            {QStringLiteral("missingDb"), a.missingDb}};
+    }
+    if (now != advice_) {
+        advice_ = now;
+        Q_EMIT adviceChanged();
+    }
+}
+
+void HamDrm::applyAdvice() {
+    const QVariantMap wanted = advice_; // changes with every value set
+    if (wanted.value(QStringLiteral("state")) == QLatin1String("known")) {
+        for (const char* key : {"mode", "qam", "rs"}) {
+            setTxFormat(QLatin1String(key), wanted.value(QLatin1String(key)));
+        }
+    }
+}
+
 void HamDrm::takeOwnFile(const sstvimage::Picture& picture) {
     if (showsOwn_ && pictureInfo_.value(QStringLiteral("own")).toBool()) {
         setPicture(picture.image, ownInfo(false));
@@ -951,6 +1032,7 @@ void HamDrm::saveSendList() const {
 void HamDrm::setSender(Sender sender) {
     sender_ = std::move(sender);
     updateSendInfo();
+    updateAdvice();
 }
 
 QVariantMap HamDrm::txFormat() const {
@@ -1116,6 +1198,7 @@ void HamDrm::stationChanged() {
         sending_[QStringLiteral("error")] = why;
         Q_EMIT sendingChanged();
     }
+    updateAdvice();
     // Every step of the dial comes here; look at the files only if it matters.
     const Station s = sender_.station ? sender_.station() : Station();
     const QString summary = why + s.mode + QString::number(s.pttLimitS);

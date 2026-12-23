@@ -1552,6 +1552,22 @@ davon nichts. Lag vorher ein Bild mit Lücken da, steht es nach der Sendung wied
 dort. Auf anderen Bändern wirkt der Haken nicht. Das S/N gilt für Ihre eigene
 Station, bei der Gegenstation kann es anders sein.
 
+**Empfehlung.** Nach einer mitgelesenen Sendung weiß StyXmtr, wie stark Sie über
+QO-100 ankommen, und schlägt unter „Senden mit“ das schnellste Verfahren vor, das
+noch sicher durchkommt. **Apply** stellt Mode, QAM und RS so ein. Von allein ändert
+sich nichts.
+
+| S/N | Empfehlung |
+|---|---|
+| unter 8 dB | A, 4-QAM, RS2, das Signal ist schwach |
+| 8 bis 14 dB | A, 4-QAM, RS1 |
+| 14 bis 19 dB | A, 16-QAM, RS1 |
+| ab 19 dB | A, 64-QAM, RS1 |
+
+Darin stecken 3 dB Reserve. Ändern Sie die Sendeleistung oder das Band, gilt die
+Messung nicht mehr, und StyXmtr bittet um eine neue. Hört die Gegenstation schlechter
+als Sie, nehmen Sie lieber eine Stufe weniger.
+
 **Dateien.** Neben Bildern nimmt **Add …** auch `.txt`, `.adi`, `.csv`, `.gpx` und
 `.pdf` auf. Sie gehen unverändert hinaus, Size und Quality gelten nur für Bilder.
 Behalten Sie die Sendedauer im Blick: Schon 20 kB brauchen mit A und 4-QAM rund

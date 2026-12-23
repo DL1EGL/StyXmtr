@@ -34,7 +34,7 @@ struct Status {
     double bandwidthKhz = 0.0;
     int qam = 0;
     bool highProtection = false;
-    double snrDb = 0.0;
+    double snrDb = 0.0; // in 3 kHz
     double offsetHz = 0.0;
     std::uint64_t framesOk = 0;
     std::uint64_t framesBad = 0;

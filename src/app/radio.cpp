@@ -200,8 +200,16 @@ Radio::Radio(Value config, Options options, QObject* parent)
     connect(recorder_.get(), &Recorder::settingsChanged, hamdrm_.get(), &HamDrm::refresh);
     connect(transmit_.get(), &Transmit::pttChanged, this, [this] { hamdrm_->setTransmitting(transmit_->ptt()); });
     hamdrm_->setSender({[this] {
-                            return HamDrm::Station{connected_,        transmit_->available(), transmit_->onAir(), mode_,
-                                                   txCallsign(),      frequencyHz_,           pttLimitS()};
+                            return HamDrm::Station{
+                                connected_,
+                                transmit_->available(),
+                                transmit_->onAir(),
+                                mode_,
+                                txCallsign(),
+                                frequencyHz_,
+                                pttLimitS(),
+                                powerMaxDbm().toString() + QLatin1Char('|') +
+                                    transmit_->settings().value(QStringLiteral("rf_power")).toString()};
                         },
                         [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
                         [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
@@ -211,6 +219,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
             [this] { hamdrm_->reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
     connect(transmit_.get(), &Transmit::onAirChanged, hamdrm_.get(), &HamDrm::stationChanged);
     connect(transmit_.get(), &Transmit::availableChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    connect(transmit_.get(), &Transmit::settingsChanged, hamdrm_.get(), &HamDrm::stationChanged);
     connect(this, &Radio::connectedChanged, hamdrm_.get(), &HamDrm::stationChanged);
     connect(this, &Radio::stateChanged, hamdrm_.get(), &HamDrm::stationChanged);
     connect(this, &Radio::stationChanged, hamdrm_.get(), &HamDrm::stationChanged);

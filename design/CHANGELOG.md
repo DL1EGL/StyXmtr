@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM, Empfehlung für das Sendeverfahren
+
+- **Was**: Unter „Senden mit“ steht auf QO-100 eine Empfehlung aus dem S/N der zuletzt mitgelesenen eigenen Sendung: Messwert mit Uhrzeit, „Empfohlen: A, 4-QAM, RS1“, was zum nächstschnelleren Verfahren fehlt, darunter `Apply` (90 breit). Alles in 12 px, innerhalb der 150 Breite umbrechend. Passt die Einstellung, steht dort nur „Einstellung passt.“ in `good`. Nach einer Änderung von Sendeleistung oder Band verfällt die Messung.
+- **Warum**: Wunsch des Nutzers. Wer sendet, soll nicht raten müssen, welches Verfahren sein Signal trägt.
+
 ## 23.12.2026: HamDRM, Vorschaubilder in den Listen
 
 - **Was**: „Zum Senden“ und „Empfangen“ zeigen in jeder Zeile links ein Vorschaubild (Rahmen 48 × 32, 1 px `border`, Radius 2), rechts daneben die bisherigen Angaben, jetzt zweizeilig. Dateien zeigen dort ihre Endung in 11 px `dim`. Die Zeilen sind 36 statt `controlRow` hoch, die Listen bleiben 118 hoch und zeigen drei Einträge. Beim Setzen eines Hakens springt die Liste nicht mehr nach oben.

@@ -220,6 +220,57 @@ ColumnLayout {
                 options: [["low", "Low"], ["normal", "Normal"], ["high", "High"]]
                 hint: qsTr("Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.")
             }
+            // What suits the own signal, measured on the own transmission from QO-100.
+            component AdviceLine: InfoLine {
+                Layout.preferredWidth: 1 // wraps instead of making the column wider
+                wrapMode: Text.WordWrap
+            }
+            ColumnLayout {
+                objectName: "hamdrmAdvice"
+                readonly property var advice: root.hamdrm.advice
+                readonly property bool known: advice.state === "known"
+                id: adviceBox
+                Layout.fillWidth: true
+                visible: !!advice.state
+                spacing: 0
+                AdviceLine {
+                    objectName: "hamdrmAdviceMissing"
+                    visible: !adviceBox.known
+                    text: qsTr("Für eine Empfehlung einmal mit „Eigene Sendung mitlesen“ senden.")
+                }
+                AdviceLine {
+                    objectName: "hamdrmAdviceSnr"
+                    visible: adviceBox.known
+                    text: adviceBox.known ? "S/N " + Theme.num(adviceBox.advice.snrDb, 1) + " dB, "
+                                            + adviceBox.advice.utc.toISOString().substring(11, 16) + " UTC" : ""
+                }
+                AdviceLine {
+                    objectName: "hamdrmAdviceText"
+                    visible: adviceBox.known
+                    color: adviceBox.advice.fits ? Theme.good : Theme.text
+                    text: !adviceBox.known ? "" : adviceBox.advice.fits ? qsTr("Einstellung passt.")
+                        : qsTr("Empfohlen: %1").arg(adviceBox.advice.mode + ", " + adviceBox.advice.qam + "-QAM, RS" + adviceBox.advice.rs)
+                }
+                AdviceLine {
+                    objectName: "hamdrmAdviceNext"
+                    visible: adviceBox.known && (adviceBox.advice.weak || adviceBox.advice.nextQam > 0)
+                    color: adviceBox.advice.weak ? Theme.warn : Theme.dim
+                    text: !adviceBox.known ? ""
+                        : adviceBox.advice.weak ? qsTr("Signal schwach. Mehr Leistung hilft, aber unter der Bake bleiben.")
+                        : qsTr("Für %1-QAM fehlen %2 dB.").arg(adviceBox.advice.nextQam).arg(Theme.num(adviceBox.advice.missingDb, 1))
+                }
+                Button {
+                    objectName: "hamdrmApply"
+                    Layout.topMargin: 6
+                    implicitWidth: 90
+                    visible: adviceBox.known && !adviceBox.advice.fits
+                    text: "Apply"
+                    onClicked: root.hamdrm.applyAdvice()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Stellt Mode, QAM und RS wie empfohlen ein. Die Empfehlung lässt 3 dB Reserve und gilt für das S/N an Ihrer Station.")
+                }
+            }
         }
 
         // -- Pictures to send ----------------------------------------------------
