@@ -425,6 +425,22 @@ if(NOT _hidapi_type STREQUAL "INTERFACE_LIBRARY")
     target_compile_definitions(styxmtr_hidapi PUBLIC HID_API_NO_EXPORT_DEFINE)
 endif()
 
+# JPEG 2000 for the pictures of digital SSTV, BSD license: third_party/openjpeg/README.md.
+set(STYXMTR_OPENJPEG_NAMES thread bio cio dwt event ht_dec image invert j2k jp2 mct mqc openjpeg opj_clock pi t1
+    t2 tcd tgt function_list opj_malloc sparse_array)
+list(TRANSFORM STYXMTR_OPENJPEG_NAMES PREPEND third_party/openjpeg/src/)
+list(TRANSFORM STYXMTR_OPENJPEG_NAMES APPEND .c)
+add_library(styxmtr_openjpeg STATIC ${STYXMTR_OPENJPEG_NAMES})
+target_include_directories(styxmtr_openjpeg SYSTEM PUBLIC third_party/openjpeg/src)
+target_compile_definitions(styxmtr_openjpeg PUBLIC OPJ_STATIC)
+if(MSVC)
+    target_compile_options(styxmtr_openjpeg PRIVATE /W0 /utf-8)
+    target_compile_definitions(styxmtr_openjpeg PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_compile_options(styxmtr_openjpeg PRIVATE -w)
+    target_link_libraries(styxmtr_openjpeg PUBLIC m)
+endif()
+
 qt_add_library(styxmtr_ui STATIC)
 # The translations (tools/update_translations.cmd) as resource :/i18n.
 qt_add_resources(styxmtr_ui "i18n" PREFIX "/i18n" BASE src/app/i18n FILES
@@ -522,6 +538,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/voice_keyer.h src/app/voice_keyer.cpp
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp
+        src/app/sstv_image.h src/app/sstv_image.cpp
         src/app/transcriber.h src/app/transcriber.cpp
         src/app/model_download.h src/app/model_download.cpp
         src/app/iq_recorder.h src/app/iq_recorder.cpp
@@ -595,6 +612,7 @@ set_source_files_properties(src/app/qml/KeyField.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(src/app/qml/ColorSchemeEditor.qml PROPERTIES QT_RESOURCE_ALIAS ColorSchemeEditor.qml)
 set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_ALIAS ColorSwatch.qml)
 set_source_files_properties(src/app/qml/GradientBar.qml PROPERTIES QT_RESOURCE_ALIAS GradientBar.qml)
+target_link_libraries(styxmtr_ui PRIVATE styxmtr_openjpeg)
 target_link_libraries(styxmtr_ui PUBLIC styxmtr_service styxmtr_miniaudio styxmtr_rtmidi styxmtr_hidapi
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebSockets Qt6::WebEngineQuick)
 if(WIN32)
@@ -689,6 +707,16 @@ foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_transl
         STYXMTR_GOLDEN_DIR="${STYXMTR_GOLDEN_DIR}")
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
+
+# The Reed-Solomon decoder of the HAMDRM receiver is tested directly.
+target_include_directories(tst_hamdrm SYSTEM PRIVATE third_party/onair_hamdrm/src third_party/onair_hamdrm/include)
+
+# Pictures of digital SSTV, intact and damaged.
+add_executable(tst_sstv_image tests/tst_sstv_image.cpp)
+target_link_libraries(tst_sstv_image PRIVATE styxmtr_ui Qt6::Test)
+target_compile_options(tst_sstv_image PRIVATE ${STYXMTR_WARNINGS})
+target_compile_definitions(tst_sstv_image PRIVATE STYXMTR_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
+add_test(NAME tst_sstv_image COMMAND tst_sstv_image ${STYXMTR_TEST_ARGS})
 
 # The UI without a screen: offscreen and software rendering.
 add_executable(tst_app

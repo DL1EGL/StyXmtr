@@ -29,4 +29,6 @@ Reed-Solomon file wrapper is QSSTV's use of the code by Phil Karn KA9Q.
   `hamdrmBodySegments()` and `hamdrmTestPicture()` are declared but not defined.
 
 `tests/data/hamdrm` holds OnAir's test recordings, made with QSSTV's own
-transmitter. The rest of StyXmtr uses only `src/dsp/hamdrm.h`.
+transmitter. `rs1.bin` to `rs4.bin` (QSSTV's Reed-Solomon coder) and
+`a25q64n_rs2.wav` (QSSTV-Experimental 10.3) are not from OnAir. The rest of
+StyXmtr uses only `src/dsp/hamdrm.h`; the test of the Reed-Solomon decoder looks inside.

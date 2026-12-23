@@ -1,5 +1,5 @@
 // The HAMDRM receiver (dsp/hamdrm.h) against recordings made with QSSTV's own
-// transmitter (tests/data/hamdrm, from OnAir): modes A, B and E, 2.3 and 2.5 kHz,
+// transmitter (tests/data/hamdrm, mostly from OnAir): modes A, B and E, 2.3 and 2.5 kHz,
 // 4/16/64-QAM, both protections, both interleavers and a Reed-Solomon file.
 #include <QtTest>
 
@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "dsp/hamdrm.h"
+#include "hfdig/hfdig_hamdrm_int.h"
 
 using namespace styxmtr::dsp;
 using hamdrm::File;
@@ -160,6 +161,99 @@ private Q_SLOTS:
             QVERIFY2(std::abs(r.status.offsetHz) < 3.0, what);
             QVERIFY2(r.status.fileDone && r.status.missing.empty(), what);
         }
+    }
+
+    // Files wrapped by QSSTV's Reed-Solomon coder, 600 bytes each. As many bytes of
+    // every block may be missing as it has parity, wherever they are, or half as many
+    // may be wrong; with one more the file must not pass for good.
+    void reedSolomon_data() {
+        QTest::addColumn<int>("level");
+        QTest::addColumn<int>("dataBytes");
+        QTest::newRow("RS1") << 1 << 224;
+        QTest::newRow("RS2") << 2 << 192;
+        QTest::newRow("RS3") << 3 << 160;
+        QTest::newRow("RS4") << 4 << 128;
+    }
+
+    void reedSolomon() {
+        QFETCH(int, level);
+        QFETCH(int, dataBytes);
+        QFile file(QStringLiteral(STYXMTR_TEST_DATA_DIR "/hamdrm/rs%1.bin").arg(level));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray raw = file.readAll();
+        const std::vector<std::uint8_t> sent(raw.begin(), raw.end());
+        const std::size_t blocks = sent.size() / 255;
+        QCOMPARE(dect2::hamdrm::rsDataBytes("bild.rs" + std::to_string(level)), dataBytes);
+
+        std::mt19937 rng(99);
+        // Changes `count` places of every block; returns whether the file comes back.
+        const auto survives = [&](int count, bool known) {
+            std::vector<std::uint8_t> got = sent;
+            std::vector<std::uint8_t> missing(sent.size(), 0);
+            for (std::size_t b = 0; b < blocks; ++b) {
+                std::vector<std::size_t> places(255);
+                for (std::size_t j = 0; j < 255; ++j) {
+                    places[j] = j;
+                }
+                for (std::size_t j = 0; j < std::size_t(count); ++j) {
+                    std::swap(places[j], places[j + rng() % (255 - j)]);
+                    const std::size_t at = places[j] * blocks + b;
+                    got[at] = std::uint8_t(got[at] ^ (1 + rng() % 255));
+                    missing[at] = known ? 1 : 0;
+                }
+            }
+            std::vector<std::uint8_t> out;
+            std::string extension;
+            return dect2::hamdrm::rsFileDecode(got, missing, dataBytes, out, extension) && out == payload(600) &&
+                   extension == "jp2";
+        };
+        const int parity = 255 - dataBytes;
+        for (int round = 0; round < 50; ++round) {
+            QVERIFY(survives(parity, true));
+            QVERIFY(survives(parity / 2, false));
+            QVERIFY(!survives(parity + 1, true));
+        }
+        QVERIFY(survives(0, true));
+    }
+
+    // The transmission breaks off, one frame later every time. With Reed-Solomon the
+    // file is there before all segments are, without it only with the last one.
+    void abgebrochen_data() {
+        QTest::addColumn<QString>("name");
+        QTest::addColumn<QByteArray>("content");
+        QTest::addColumn<bool>("early");
+        // An excerpt of what QSSTV-Experimental sends, 19 segments with RS2.
+        QFile picture(QStringLiteral(STYXMTR_TEST_DATA_DIR "/sstv/received.jp2"));
+        QVERIFY(picture.open(QIODevice::ReadOnly));
+        QTest::newRow("with RS") << QStringLiteral("a25q64n_rs2") << picture.readAll() << true;
+        const std::vector<std::uint8_t> plain = payload(700);
+        QTest::newRow("without RS") << QStringLiteral("b25q64n_s")
+                                    << QByteArray(reinterpret_cast<const char*>(plain.data()), qsizetype(plain.size()))
+                                    << false;
+    }
+
+    void abgebrochen() {
+        QFETCH(QString, name);
+        QFETCH(QByteArray, content);
+        QFETCH(bool, early);
+        constexpr std::size_t kFrame = 3'200; // 400 ms
+        const FVec x = recording(name);
+        QVERIFY(!x.empty());
+        int most = 0;
+        for (std::size_t end = kFrame; end <= x.size(); end += kFrame) {
+            const Result r = receive(FVec(x.begin(), x.begin() + std::ptrdiff_t(end)));
+            const Status& s = r.status;
+            if (!r.files.empty()) {
+                QVERIFY(r.files.front().data == std::vector<std::uint8_t>(content.begin(), content.end()));
+                QVERIFY(s.fileDone);
+                QVERIFY(most > 0); // it did not complete with the first segment
+                QCOMPARE(s.segmentsReceived < s.segmentsTotal, early);
+                return;
+            }
+            QVERIFY(!s.fileDone);
+            most = s.segmentsReceived;
+        }
+        QFAIL("never complete");
     }
 
     // Mode E must not stay on a lock that is whole carriers off, wherever the

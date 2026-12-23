@@ -107,6 +107,11 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Copyright © 2010–2018 Max-Planck-Society
     Lizenz: BSD 3-Clause – Wortlaut in licenses/pocketfft-LICENSE.md
 
+    OpenJPEG (JPEG 2000), Commit 8314119b, Stand nach 2.5.4
+    Copyright © 2002–2014 Université catholique de Louvain (UCL) und andere
+    Lizenz: BSD 2-Clause – Wortlaut in licenses/openjpeg-LICENSE.txt
+    https://github.com/uclouvain/openjpeg
+
     miniaudio 0.11.22
     Copyright © 2025 David Reid
     Lizenz: wahlweise Public Domain (Unlicense) oder MIT No Attribution (MIT-0)

@@ -17,6 +17,7 @@
 #include <QStringList>
 
 #include "app/audio_file.h"
+#include "app/sstv_image.h"
 #include "core/numtext.h"
 #include "dsp/hamdrm.h"
 
@@ -32,6 +33,22 @@ fs::path freePath(const fs::path& folder, const std::string& name) {
                (fs::path(name).stem().string() + "-" + std::to_string(n) + fs::path(name).extension().string());
     }
     return path;
+}
+
+const char* pictureError(app::sstvimage::Error error) {
+    using app::sstvimage::Error;
+    switch (error) {
+    case Error::Unsupported:
+        return "picture in a format without a decoder here";
+    case Error::TooLarge:
+        return "picture too large";
+    case Error::Damaged:
+        return "damaged picture";
+    case Error::NotAPicture:
+    case Error::None:
+        break;
+    }
+    return "not a picture";
 }
 
 } // namespace
@@ -59,6 +76,12 @@ int main(int argc, char** argv) {
         ++files;
         std::printf("%s  %zu bytes  %s  from %s\n", f.name.c_str(), f.data.size(), f.mime.c_str(),
                     f.callsign.empty() ? "?" : f.callsign.c_str());
+        const app::sstvimage::Picture picture = app::sstvimage::decode(f.data);
+        if (picture.error == app::sstvimage::Error::None) {
+            std::printf("  picture, %d x %d\n", picture.image.width(), picture.image.height());
+        } else {
+            std::printf("  %s\n", pictureError(picture.error));
+        }
         if (!toFolder) {
             return;
         }
