@@ -1452,11 +1452,12 @@ segunda estação por rádio.
 
 **Receber.** Selecione USB e desligue NR e Auto notch, ambos prejudicam o sinal.
 **Receive** inicia a procura. O StyXmtr reconhece sozinho o modo, a QAM e a
-largura. Por baixo da imagem, uma faixa mostra cada segmento que já chegou. Se a
+largura. À direita da imagem, uma barra mostra cada segmento que já chegou. Ao
+lado estão o indicativo, o nome do ficheiro e os dados do sinal, numa janela
+estreita por baixo da imagem. Se a
 outra estação transmitir sem RS, a imagem também vai crescendo, primeiro
 desfocada, depois nítida. **Large** mostra-a em grande numa janela própria.
-Quando tudo chegou, aparece «completo» por baixo da faixa, e a faixa fica toda
-verde. Com RS isso acontece antes de chegar o último segmento.
+Quando tudo chegou, aparece aí «completo», e a barra fica toda verde. Com RS isso acontece antes de chegar o último segmento.
 
 As imagens terminadas ficam na pasta `HamDRM`, junto das gravações (secção 7.7);
 **Folder** abre-a. O StyXmtr forma o nome do ficheiro com a hora, a frequência e

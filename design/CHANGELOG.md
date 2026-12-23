@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 23.12.2026: HamDRM, „Eigene Sendung mitlesen“ unter Send
+
+- **Was**: Der Haken „Eigene Sendung mitlesen“ steht in „Zum Senden“ direkt unter `Send` statt unter der Liste „Empfangen“ (4.8).
+- **Warum**: Wunsch des Nutzers. Er gehört zur eigenen Sendung.
+
+## 23.12.2026: HamDRM, Segmentbalken senkrecht, Signalangaben daneben
+
+- **Was**: In „Aktuelles Bild“ steht `Request missing` direkt unter dem Bild. Die Segmente stehen als senkrechter Balken rechts neben dem Bild (12 breit, von unten nach oben), rechts davon die Angaben zum Signal, eine je Zeile (4.8, K27). Ist dafür kein Platz, stehen sie unter „Automatisch anfordern“. Die drei Rahmen sind dafür 208 statt 216 breit. Das große Fenster bleibt, wie es ist.
+- **Warum**: Wunsch des Nutzers. Mit 216 hätte der Balken im schmalsten Fenster keinen Platz.
+
 ## 23.12.2026: HamDRM, Tasten über den Rahmen, Sendedauer in Send, ohne Wiederholen
 
 - **Was**: `Add …` und `Remove` stehen zwischen der Überschrift „Zum Senden“ und der Liste, `Folder` ebenso bei „Empfangen“, `Receive` und `Large` bei „Aktuelles Bild“. `Send` steht direkt unter der Liste, ist so breit wie sie und nennt die Sendedauer („Send · 0:46 min“), die Zeile „Sendedauer“ darunter entfällt. „Wiederholen“ mit der Minutenauswahl ist weg (4.8). Beide Listen und das Bild sind weiter gleich hoch und liegen auf einer Linie.

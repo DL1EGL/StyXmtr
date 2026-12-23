@@ -1487,11 +1487,11 @@ Austausch am Rechner geprüft. Empfang und Nachfordern mit einer zweiten Station
 
 **Empfangen.** Stellen Sie USB ein und schalten Sie NR und Auto-Notch aus,
 beide schaden dem Signal. **Receive** startet die Suche. Mode, QAM und Breite
-erkennt StyXmtr selbst. Unter dem Bild zeigt ein Streifen jedes Segment, das
-schon da ist. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
+erkennt StyXmtr selbst. Rechts neben dem Bild zeigt ein Balken jedes Segment,
+das schon da ist. Daneben stehen Rufzeichen, Dateiname und die Daten des
+Signals, in einem schmalen Fenster unter dem Bild. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
 verwaschen, dann scharf. **Large** zeigt es groß in einem eigenen Fenster.
-Ist alles angekommen, steht unter dem Streifen „vollständig“, und der Streifen ist
-ganz grün. Mit RS geht das schon, bevor das letzte Segment da ist.
+Ist alles angekommen, steht dort „vollständig“, und der Balken ist ganz grün. Mit RS geht das schon, bevor das letzte Segment da ist.
 
 Fertige Bilder liegen im Ordner `HamDRM` bei den Aufnahmen (Abschnitt 7.7),
 **Folder** öffnet ihn. Den Dateinamen vergibt StyXmtr aus Uhrzeit, Frequenz und

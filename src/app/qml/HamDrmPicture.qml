@@ -1,5 +1,6 @@
 // The picture of the digital SSTV with its frame, below it the segments received so
-// far and one line about the file. In the panel and in the large window (DESIGN.md K26).
+// far and one line about the file: the large window. The panel shows those two beside
+// the picture itself (`bare`) (DESIGN.md K27).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -9,12 +10,22 @@ ColumnLayout {
     id: root
     required property var hamdrm
     property int pictureHeight: 120
+    property bool bare: false // only the picture
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property var info: hamdrm ? hamdrm.pictureInfo : ({})
     // The strip belongs to the file on the air, not to an older picture from the list.
     readonly property bool live: !!info.partial || !info.path || (complete && st.path === info.path)
     // With RS a file is complete before its last segment is in.
     readonly property bool complete: !!st.done
+    readonly property string segments: !live || !st.segments ? ""
+        : complete ? "1".repeat(Math.max(st.total, st.segments.length)) : st.segments
+    // Of the file: from whom, its name and how much of it is there.
+    readonly property string source: !live || !st.received ? "" : info.own ? qsTr("Eigene Sendung") : (st.callsign || "")
+    readonly property string fileName: !live ? String(info.path).split(/[\\/]/).pop() : st.received ? (st.name || "") : ""
+    readonly property string count: !live || !st.received ? ""
+        : complete ? qsTr("vollständig")
+        : st.total > 0 ? qsTr("%1 von %2 Segmenten").arg(st.received).arg(st.total)
+        : qsTr("%1 Segmente").arg(st.received)
     spacing: 6
 
     Rectangle {
@@ -51,36 +62,28 @@ ColumnLayout {
         }
     }
     SegmentStrip {
-        objectName: "hamdrmSegments"
+        visible: !root.bare
         Layout.fillWidth: true
-        segments: !root.live || !root.st.segments ? ""
-                : root.complete ? "1".repeat(Math.max(root.st.total, root.st.segments.length))
-                : root.st.segments
+        segments: root.segments
     }
     // Name and count apart: in a narrow column the name gives way, never the count.
     RowLayout {
+        visible: !root.bare
         Layout.fillWidth: true
         spacing: 0
         Label {
-            objectName: "hamdrmFileNote"
             Layout.fillWidth: true
             Layout.maximumWidth: Math.ceil(implicitWidth)
             elide: root.live ? Text.ElideRight : Text.ElideMiddle
             color: Theme.dim
             font.pixelSize: 12
             textFormat: Text.PlainText // name and callsign come from the air
-            text: !root.live ? String(root.info.path).split(/[\\/]/).pop()
-                : !root.st.received ? ""
-                : [root.info.own ? qsTr("Eigene Sendung") : root.st.callsign, root.st.name].filter(part => !!part).join("  ·  ")
+            text: [root.source, root.fileName].filter(part => !!part).join("  ·  ")
         }
         Label {
-            objectName: "hamdrmFileCount"
             color: Theme.dim
             font.pixelSize: 12
-            text: !root.live || !root.st.received ? ""
-                : "  ·  " + (root.complete ? qsTr("vollständig")
-                             : root.st.total > 0 ? qsTr("%1 von %2 Segmenten").arg(root.st.received).arg(root.st.total)
-                             : qsTr("%1 Segmente").arg(root.st.received))
+            text: root.count ? "  ·  " + root.count : ""
         }
     }
 }

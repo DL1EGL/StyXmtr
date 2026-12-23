@@ -1000,9 +1000,18 @@ void TstApp::hamdrmPanelShowsLists() {
     window->resize(window->minimumWidth(), 1000);
     QTest::qWait(200);
     const double narrow = panel->width();
+    const auto right = [&](const char* name) {
+        return item(name)->mapToItem(panel, QPointF(item(name)->width(), 0.0)).x();
+    };
+    QVERIFY(right("hamdrmSegments") <= narrow && right("hamdrmSegments") > right("hamdrmPicture"));
+    QVERIFY(right("hamdrmSignal") <= narrow);
+    QVERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).y() >
+            item("hamdrmAutoRequest")->mapToItem(panel, QPointF()).y());
     QTRY_COMPARE(widths(), same);
     window->resize(1600, 1000);
     QTRY_VERIFY(panel->width() > narrow + 100);
+    // With room the information about the signal stands to the right of the segments.
+    QTRY_VERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).x() > right("hamdrmSegments"));
     QTRY_COMPARE(widths(), same);
 
     // Both lists and the picture stand level, below their buttons.
@@ -1016,6 +1025,13 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmReceivedList"));
     const double beside = item("hamdrmSwitchMode")->isVisible() ? item("hamdrmSwitchMode")->width() + 6.0 : 0.0;
     QCOMPARE(item("hamdrmSend")->width() + beside, same.first());
+    QVERIFY(top("hamdrmMonitor") > top("hamdrmSend"));
+    QCOMPARE(item("hamdrmMonitor")->mapToItem(panel, QPointF()).x(),
+             item("hamdrmSend")->mapToItem(panel, QPointF()).x());
+    // The segments stand beside the picture, as high as it.
+    const QQuickItem* bar = item("hamdrmSegments");
+    QCOMPARE(QPointF(bar->mapToItem(panel, QPointF()).y(), bar->height()), frame("hamdrmPicture"));
+    QVERIFY(top("hamdrmRequest") < top("hamdrmAutoRequest"));
     QVERIFY(top("hamdrmSend") > top("hamdrmSendList") && top("hamdrmReceive") < top("hamdrmPicture"));
 
     // Two pictures to send, the second one unticked; everything is remembered.

@@ -1525,11 +1525,13 @@ station sur l'air restent à tester.
 
 **Recevoir.** Réglez USB et coupez NR et Auto notch, les deux nuisent au signal.
 **Receive** lance la recherche. StyXmtr reconnaît lui-même le mode, la QAM et la
-largeur. Sous l'image, une bande montre chaque segment déjà arrivé. Si l'autre
+largeur. À droite de l'image, une barre montre chaque segment déjà arrivé. À côté
+figurent l'indicatif, le nom du fichier et les données du signal, sous l'image
+dans une fenêtre étroite. Si l'autre
 station émet sans RS, l'image apparaît au fil de la réception, d'abord floue,
 puis nette. **Large** la montre en grand dans sa propre fenêtre.
-Quand tout est arrivé, « complet » s'affiche sous la bande, et la bande est
-entièrement verte. Avec RS, c'est le cas avant même le dernier segment.
+Quand tout est arrivé, « complet » s'y affiche, et la barre est entièrement
+verte. Avec RS, c'est le cas avant même le dernier segment.
 
 Les images terminées se trouvent dans le dossier `HamDRM`, à côté des
 enregistrements (section 7.7) ; **Folder** l'ouvre. StyXmtr compose le nom du

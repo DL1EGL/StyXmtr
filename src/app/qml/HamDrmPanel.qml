@@ -17,7 +17,11 @@ ColumnLayout {
     property var pictureWindow
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property int frameHeight: 118 // both lists and the picture
-    readonly property int columnWidth: 216 // fits the narrowest window
+    readonly property int columnWidth: 208 // fits the narrowest window
+    // In a narrow window the information about the signal goes below the picture. From
+    // implicit sizes only, as the layout itself depends on it.
+    readonly property bool infoBeside:
+        width - settings.implicitWidth - 3 * (columnWidth + 12) - 6 - 18 >= 110
     readonly property var format: hamdrm.txFormat
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
@@ -61,6 +65,40 @@ ColumnLayout {
         Layout.alignment: Qt.AlignTop
         spacing: 6
     }
+    component InfoLine: Label {
+        Layout.fillWidth: true
+        visible: text !== ""
+        color: Theme.dim
+        font.pixelSize: 12
+        textFormat: Text.PlainText // name and callsign come from the air
+    }
+    Component {
+        id: signalInfo
+        ColumnLayout {
+            spacing: 0
+            InfoLine {
+                objectName: "hamdrmSignal"
+                wrapMode: Text.WordWrap
+                color: root.st.running && root.st.signal === "receiving" ? Theme.good : Theme.dim
+                text: !root.st.running ? qsTr("Empfang aus")
+                    : root.st.own ? (root.st.signal === "receiving" ? qsTr("liest die eigene Sendung mit")
+                                                                    : qsTr("wartet auf die eigene Sendung"))
+                    : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
+            }
+            InfoLine { objectName: "hamdrmFileSource"; elide: Text.ElideRight; text: picture.source }
+            InfoLine { objectName: "hamdrmFileNote"; elide: Text.ElideMiddle; text: picture.fileName }
+            InfoLine { objectName: "hamdrmFileCount"; wrapMode: Text.WordWrap; text: picture.count }
+            InfoLine {
+                objectName: "hamdrmDetails"
+                wrapMode: Text.WordWrap
+                text: !root.st.running || !root.st.mode ? ""
+                    : [root.st.mode + (root.st.qam > 0 ? ", " + root.st.qam + "-QAM" : ""),
+                       "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
+                       Theme.num(root.st.bandwidthKhz, 1) + " kHz · " + (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"
+                      ].join(root.infoBeside ? "\n" : " · ")
+            }
+        }
+    }
     component ListFrame: Rectangle {
         Layout.fillWidth: true
         implicitHeight: root.frameHeight
@@ -87,6 +125,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 12
         ColumnLayout {
+            id: settings
             Layout.fillWidth: false
             Layout.preferredWidth: 150
             Layout.alignment: Qt.AlignTop
@@ -241,6 +280,17 @@ ColumnLayout {
                     ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.")
                 }
             }
+            CtlCheck {
+                objectName: "hamdrmMonitor"
+                label: qsTr("Eigene Sendung mitlesen")
+                labelWidth: labelImplicitWidth
+                value: root.hamdrm.monitor
+                onToggled: on => root.hamdrm.monitor = on
+                HoverHandler { id: monitorHover }
+                ToolTip.visible: monitorHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
+            }
             Button {
                 objectName: "hamdrmResend"
                 implicitWidth: 90
@@ -354,17 +404,6 @@ ColumnLayout {
                     }
                 }
             }
-            CtlCheck {
-                objectName: "hamdrmMonitor"
-                label: qsTr("Eigene Sendung mitlesen")
-                labelWidth: labelImplicitWidth
-                value: root.hamdrm.monitor
-                onToggled: on => root.hamdrm.monitor = on
-                HoverHandler { id: monitorHover }
-                ToolTip.visible: monitorHover.hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
-            }
             Label {
                 objectName: "hamdrmNote"
                 Layout.fillWidth: true
@@ -382,8 +421,9 @@ ColumnLayout {
 
         // -- The picture arriving ------------------------------------------------
         Column {
-            Label { text: qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
+            Label { id: pictureHeading; text: qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
             RowLayout {
+                id: pictureButtons
                 spacing: 6
                 Button {
                     objectName: "hamdrmReceive"
@@ -408,6 +448,8 @@ ColumnLayout {
                 }
             }
             HamDrmPicture {
+                id: picture
+                bare: true
                 Layout.fillWidth: true
                 hamdrm: root.hamdrm
                 pictureHeight: root.frameHeight
@@ -433,32 +475,35 @@ ColumnLayout {
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.")
             }
-            Label {
-                objectName: "hamdrmSignal"
+            Loader {
                 Layout.fillWidth: true
-                wrapMode: Text.WordWrap
-                color: root.st.running && root.st.signal === "receiving" ? Theme.good : Theme.dim
-                font.pixelSize: 12
-                text: !root.st.running ? qsTr("Empfang aus")
-                    : root.st.own ? (root.st.signal === "receiving" ? qsTr("liest die eigene Sendung mit")
-                                                                    : qsTr("wartet auf die eigene Sendung"))
-                    : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
-            }
-            Label {
-                objectName: "hamdrmDetails"
-                Layout.fillWidth: true
-                visible: text !== ""
-                wrapMode: Text.WordWrap
-                color: Theme.dim
-                font.pixelSize: 12
-                text: !root.st.running || !root.st.mode ? ""
-                    : [root.st.mode + (root.st.qam > 0 ? ", " + root.st.qam + "-QAM" : ""),
-                       Theme.num(root.st.bandwidthKhz, 1) + " kHz",
-                       "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
-                       (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"].join(" · ")
+                active: !root.infoBeside
+                visible: active
+                sourceComponent: signalInfo
             }
         }
-        Item { Layout.fillWidth: true } // takes the rest
+        // Beside the picture, level with it: the segments, then what is known of the signal.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.preferredWidth: 12 // takes the rest
+            Layout.alignment: Qt.AlignTop
+            Layout.leftMargin: -6 // 6 from the picture
+            Layout.topMargin: pictureHeading.implicitHeight + pictureButtons.implicitHeight + 12
+            spacing: 6
+            SegmentStrip {
+                objectName: "hamdrmSegments"
+                Layout.alignment: Qt.AlignTop
+                implicitHeight: root.frameHeight
+                vertical: true
+                segments: picture.segments
+            }
+            Loader {
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignTop
+                active: root.infoBeside
+                sourceComponent: signalInfo
+            }
+        }
     }
 
     // -- Messages -------------------------------------------------------------
