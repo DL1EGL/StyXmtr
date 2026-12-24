@@ -1189,6 +1189,30 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_VERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).x() > right("hamdrmSegments"));
     QTRY_COMPARE(widths(), same);
 
+    // The messages: below the columns, with more room to the right of the picture, and
+    // the information about the signal keeps its place in between.
+    const auto corner = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()); };
+    window->resize(window->minimumWidth(), 1000);
+    QTRY_VERIFY(corner("hamdrmMessages").y() > corner("hamdrmMonitor").y());
+    QTRY_COMPARE(corner("hamdrmMessages").x(), 0.0);
+    for (const int wide : {1'920, 3'440}) {
+        window->resize(wide, 1000);
+        QTRY_COMPARE(corner("hamdrmMessages").y(), 0.0);
+        QTRY_VERIFY(corner("hamdrmMessages").x() >= right("hamdrmSegments") + 6.0 + 150.0);
+        QVERIFY(right("hamdrmSignal") < corner("hamdrmMessages").x());
+        QTRY_VERIFY(right("hamdrmMessages") <= panel->width());
+        QVERIFY(item("hamdrmMessages")->width() >= 270.0 && item("hamdrmMessages")->width() <= 648.0);
+        QVERIFY(right("hamdrmMessageSend") <= right("hamdrmMessages"));
+        // The list ends level with the picture.
+        const QQuickItem* list = item("hamdrmMessageList")->parentItem();
+        const QQuickItem* shown = item("hamdrmPicture")->parentItem();
+        QTRY_COMPARE(list->mapToItem(panel, QPointF(0.0, list->height())).y(),
+                     shown->mapToItem(panel, QPointF(0.0, shown->height())).y());
+        QTRY_COMPARE(widths(), same);
+    }
+    window->resize(1600, 1000);
+    QTRY_COMPARE(widths(), same);
+
     // The list and the picture stand level, below their buttons.
     const auto frame = [&](const char* name) {
         const QQuickItem* box = item(name)->parentItem();
@@ -1477,7 +1501,7 @@ void TstApp::manualShotHamdrm() {
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
     window->setFlag(Qt::WindowTransparentForInput); // no tooltip where the mouse happens to be
-    window->resize(1280 + window->property("memoryColumnWidth").toInt(), 1000);
+    window->resize(1920, 1000); // the messages to the right of the picture
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
     QVERIFY(theme && translations);

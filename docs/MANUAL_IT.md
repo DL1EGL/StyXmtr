@@ -1572,12 +1572,13 @@ da una stazione altrui, quindi lo guardi bene prima di aprirlo. EasyPal e QSSTV
 accettano tutti e cinque i tipi. EasyPal mostra da sé i testi e può aprire
 subito gli altri file con il programma associato.
 
-**Messaggi.** Sotto le tre colonne si scrivono brevi testi, per esempio «599,
-grazie per l'immagine, 73», fino a 200 caratteri. **Send**, a destra, trasmette il
+**Messaggi.** A destra dell'immagine attuale si scrivono brevi testi, per esempio «599,
+grazie per l'immagine, 73», fino a 200 caratteri. Se la finestra è troppo stretta, i
+messaggi stanno sotto le tre colonne. **Send**, accanto al campo, trasmette il
 testo una volta; il tasto Invio non trasmette. Anche una frase richiede poco più di
 20 secondi, perché il preambolo e l'intestazione durano sempre lo stesso tempo. I
-propri messaggi compaiono nell'elenco con «TX». È alto tre
-righe, il più recente sta in alto e la barra di scorrimento porta ai precedenti. **Stop**, in alto, interrompe; il
+propri messaggi compaiono nell'elenco con «TX». Il più
+recente sta in alto e la barra di scorrimento porta ai precedenti. **Stop**, sotto Da trasmettere, interrompe; il
 testo resta allora nel campo.
 
 EasyPal mostra i suoi messaggi, e ciò che da lì parte con *Send Text* compare in

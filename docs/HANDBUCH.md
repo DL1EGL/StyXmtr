@@ -1582,12 +1582,12 @@ von einer fremden Station, sehen Sie also genau hin, bevor Sie sie öffnen. Easy
 und QSSTV nehmen alle fünf Arten an. EasyPal zeigt Text selbst an und kann
 andere Dateien gleich mit dem Programm öffnen, das dafür eingestellt ist.
 
-**Nachrichten.** Unter den drei Spalten schreiben Sie kurze Texte, etwa „599, danke
-für das Bild, 73“, bis zu 200 Zeichen. **Send** rechts daneben schickt den Text
-einmal, die Eingabetaste sendet nicht. Auch ein Satz braucht gut 20 Sekunden, weil
+**Nachrichten.** Rechts neben dem aktuellen Bild schreiben Sie kurze Texte, etwa „599,
+danke für das Bild, 73“, bis zu 200 Zeichen. Ist das Fenster dafür zu schmal, stehen
+die Nachrichten unter den drei Spalten. **Send** beim Textfeld schickt den Text einmal, die Eingabetaste sendet nicht. Auch ein Satz braucht gut 20 Sekunden, weil
 Vorlauf und Kopf immer gleich lang sind. Eigene Nachrichten stehen mit „TX“ in der
-Liste. Sie ist drei Zeilen hoch, die neueste steht oben, ältere erreichen Sie über
-die Scrollleiste. **Stop** oben bricht ab, der Text bleibt dann im Feld.
+Liste. Die neueste steht oben, ältere erreichen Sie über
+die Scrollleiste. **Stop** unter Zum Senden bricht ab, der Text bleibt dann im Feld.
 
 EasyPal zeigt Ihre Nachrichten an, und was dort mit *Send Text* hinausgeht, erscheint
 in StyXmtr. Umlaute kommen richtig an. Schriften, die EasyPal nicht kennt, etwa

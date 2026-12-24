@@ -1574,13 +1574,14 @@ estación ajena, así que mírelo bien antes de abrirlo. EasyPal y QSSTV
 aceptan los cinco tipos. EasyPal muestra él mismo los textos y puede
 abrir otros archivos enseguida con el programa asignado.
 
-**Mensajes.** Debajo de las tres columnas se escriben textos cortos, por ejemplo
-«599, gracias por la imagen, 73», de hasta 200 caracteres. **Send**, a la derecha,
+**Mensajes.** A la derecha de la imagen actual se escriben textos cortos, por ejemplo
+«599, gracias por la imagen, 73», de hasta 200 caracteres. Si la ventana es demasiado
+estrecha, los mensajes quedan debajo de las tres columnas. **Send**, junto al campo,
 transmite el texto una vez; la tecla Intro no transmite. Incluso una frase tarda algo
 más de 20 segundos, porque el preámbulo y la cabecera duran siempre lo mismo. Los
-mensajes propios figuran en la lista con «TX». Tiene tres
-líneas de alto, el más reciente está arriba y a los anteriores se llega con la barra
-de desplazamiento. **Stop**, arriba, interrumpe; el texto
+mensajes propios figuran en la lista con «TX». El más
+reciente está arriba y a los anteriores se llega con la barra
+de desplazamiento. **Stop**, en Para transmitir, interrumpe; el texto
 se queda entonces en el campo.
 
 EasyPal muestra sus mensajes, y lo que allí sale con *Send Text* aparece en StyXmtr.

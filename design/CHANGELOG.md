@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 24.12.2026: HamDRM, Nachrichten rechts neben dem aktuellen Bild
+
+- **Was**: Liste, Textfeld und `Send` der Nachrichten stehen rechts neben „Aktuelles Bild“ statt unter den Spalten. Dazwischen bleiben 170 px für die Angaben zum laufenden Empfang frei. Die Liste reicht von den Tasten bis zur Unterkante des Bildes, der Block ist 270 bis 648 breit. Unter 420 Breite steht der Text unter Zeit und Rufzeichen und `Send` unter dem Feld. Ist der Bereich schmaler als etwa 1280, stehen die Nachrichten wie bisher unter den Spalten.
+- **Warum**: Wunsch des Nutzers.
+
 ## 24.12.2026: HamDRM, `Repeat` rechts neben `REQ Ack Auto`
 
 - **Was**: `Repeat` steht in derselben Zeile rechts neben `REQ Ack Auto`, 12 px Abstand. „Eigene Sendung mitlesen“ rückt eine Zeile nach oben.

@@ -1539,12 +1539,12 @@ somebody else's station, so look closely before you open it. EasyPal and QSSTV
 accept all five kinds. EasyPal shows text itself and may open other files at
 once with the program set for them.
 
-**Messages.** Below the three columns you write short texts, such as "599, thanks for
-the picture, 73", up to 200 characters. **Send** to the right of it sends the text
-once, the Enter key does not send. Even one sentence takes a good 20 seconds, because
+**Messages.** To the right of the current picture you write short texts, such as "599,
+thanks for the picture, 73", up to 200 characters. If the window is too narrow for
+that, the messages stand below the three columns. **Send** by the text field sends the text once, the Enter key does not send. Even one sentence takes a good 20 seconds, because
 lead-in and header are always the same length. Your own messages are in the list with
-"TX". It is three lines high with the newest at the top; the scroll bar takes you to
-older ones. **Stop** above breaks off, the text then stays in the field.
+"TX". The newest is at the top; the scroll bar takes you to
+older ones. **Stop** under To send breaks off, the text then stays in the field.
 
 EasyPal shows your messages, and what goes out there with *Send Text* appears in
 StyXmtr. Accented letters arrive correctly. Scripts EasyPal does not know, such as
