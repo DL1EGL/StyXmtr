@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 24.12.2026: HamDRM, gleicher Abstand zwischen allen drei Rahmen
+
+- **Was**: Zwischen „Aktuelles Bild“ und „Nachrichten“ sind es jetzt 12 px wie zwischen „Zum Senden“ und „Aktuelles Bild“, bisher 30. Dafür steht der Segmentbalken im Rahmen an dessen rechter Kante statt daneben. Die frei gewordenen 18 px teilen sich die beiden Spalten (327 statt 318 breit), die Nachrichten sind höchstens 666 statt 648 breit. Zeigt `Folder` die Liste, ist auch der Balken ausgeblendet.
+- **Warum**: Wunsch des Nutzers.
+
 ## 24.12.2026: HamDRM, Angaben zum Empfang im Rahmen „Aktuelles Bild“
 
 - **Was**: Status, Rufzeichen, Dateiname, Segmente und Signaldaten stehen im Rahmen rechts neben dem Bild (120 breit, 6 Abstand) statt rechts vom Segmentbalken. Das Bild rückt dafür nach links. Die 170 px zwischen Balken und Nachrichten entfallen, die Nachrichten rücken heran und stehen schon ab etwa 1110 statt 1280 Breite daneben. Zeigt `Folder` die Liste, sind die Angaben mit dem Bild ausgeblendet.

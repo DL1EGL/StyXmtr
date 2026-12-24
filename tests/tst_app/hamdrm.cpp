@@ -1200,7 +1200,7 @@ void TstApp::hamdrmPanelShowsLists() {
         const QQuickItem* box = item(name)->parentItem();
         return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
     };
-    // The messages: below the columns, with more room to the right of the segments.
+    // The messages: below the columns, with more room to the right of the picture.
     const auto corner = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()); };
     window->resize(window->minimumWidth(), 1000);
     QTRY_VERIFY(corner("hamdrmMessages").y() > corner("hamdrmMonitor").y());
@@ -1208,10 +1208,14 @@ void TstApp::hamdrmPanelShowsLists() {
     for (const int wide : {1'920, 3'440}) {
         window->resize(wide, 1000);
         QTRY_COMPARE(corner("hamdrmMessages").y(), 0.0);
-        QTRY_VERIFY(corner("hamdrmMessages").x() >= right("hamdrmSegments") + 6.0);
+        // The three frames stand equally far apart.
+        const auto left = [&](const char* name) { return item(name)->parentItem()->mapToItem(panel, QPointF()).x(); };
+        const double gap = left("hamdrmPicture") - left("hamdrmSendList") - same.first();
+        QCOMPARE(gap, 12.0);
+        QTRY_COMPARE(left("hamdrmMessageList") - left("hamdrmPicture") - same.first(), gap);
         QTRY_VERIFY(infoInFrame());
         QTRY_VERIFY(right("hamdrmMessages") <= panel->width());
-        QVERIFY(item("hamdrmMessages")->width() >= 270.0 && item("hamdrmMessages")->width() <= 648.0);
+        QVERIFY(item("hamdrmMessages")->width() >= 270.0 && item("hamdrmMessages")->width() <= 666.0);
         QVERIFY(right("hamdrmMessageSend") <= right("hamdrmMessages"));
         // The list is level with the picture and the list to send, and as high.
         QTRY_COMPARE(frame("hamdrmMessageList"), frame("hamdrmPicture"));
@@ -1230,9 +1234,11 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(top("hamdrmMonitor") > top("hamdrmSend"));
     QCOMPARE(item("hamdrmMonitor")->mapToItem(panel, QPointF()).x(),
              item("hamdrmSend")->mapToItem(panel, QPointF()).x());
-    // The segments stand beside the picture, as high as it.
+    // The segments stand in the frame, at its right edge.
     const QQuickItem* bar = item("hamdrmSegments");
-    QCOMPARE(QPointF(bar->mapToItem(panel, QPointF()).y(), bar->height()), frame("hamdrmPicture"));
+    QCOMPARE(QPointF(bar->mapToItem(panel, QPointF()).y() - 4.0, bar->height() + 8.0), frame("hamdrmPicture"));
+    QCOMPARE(right("hamdrmSegments") + 4.0,
+             item("hamdrmPicture")->parentItem()->mapToItem(panel, QPointF()).x() + same.first());
     QVERIFY(top("hamdrmRequest") < top("hamdrmAutoRequest"));
     QVERIFY(top("hamdrmSend") > top("hamdrmSendList") && top("hamdrmReceive") > top("hamdrmPicture"));
     QCOMPARE(top("hamdrmReceive"), top("hamdrmRequest"));

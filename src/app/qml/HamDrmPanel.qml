@@ -19,14 +19,14 @@ ColumnLayout {
     property bool listing: false // column 3 shows the received pictures instead of the picture
     readonly property int frameHeight: 148 // the list and the picture
     readonly property int settingsWidth: 150
-    readonly property int columnWidth: 318 // fits the narrowest window
+    readonly property int columnWidth: 327 // fits the narrowest window
     // The information about the signal stands in the frame, to the right of the picture;
     // on a screen too small for the columns it goes below.
     readonly property int infoWidth: 120
     readonly property bool infoInside: picture.width >= 300
-    // The messages stand to the right of the segments. From fixed sizes only, as the
+    // The messages stand to the right of the picture. From fixed sizes only, as the
     // layout itself depends on it.
-    readonly property real columnsWidth: settingsWidth + 2 * (columnWidth + 12) + 18
+    readonly property real columnsWidth: settingsWidth + 2 * (columnWidth + 12)
     readonly property int messagesMinimum: 270
     readonly property int messagesMaximum: 2 * columnWidth + 12
     readonly property bool messagesBeside: width - columnsWidth >= 12 + messagesMinimum
@@ -187,6 +187,7 @@ ColumnLayout {
         RowLayout {
             Layout.fillWidth: !root.messagesBeside
             Layout.preferredWidth: root.messagesBeside ? root.columnsWidth : -1
+            Layout.maximumWidth: root.columnsWidth
             Layout.alignment: Qt.AlignTop
             spacing: 12
             ColumnLayout {
@@ -516,7 +517,7 @@ ColumnLayout {
 
             // -- The picture arriving ------------------------------------------------
             Column {
-                Label { id: pictureHeading; text: root.listing ? qsTr("Empfangen") : qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
+                Label { text: root.listing ? qsTr("Empfangen") : qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
                 RowLayout {
                     id: pictureButtons
                     spacing: 6
@@ -553,11 +554,20 @@ ColumnLayout {
                         bare: true
                         hamdrm: root.hamdrm
                         pictureHeight: root.frameHeight
-                        sideRoom: root.infoInside ? root.infoWidth + 6 : 0
+                        sideRoom: segmentStrip.width + 6 + (root.infoInside ? root.infoWidth + 6 : 0)
+                    }
+                    // At the right edge of the frame, so the next frame is 12 away like every other.
+                    SegmentStrip {
+                        id: segmentStrip
+                        objectName: "hamdrmSegments"
+                        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 }
+                        visible: !root.listing
+                        vertical: true
+                        segments: picture.segments
                     }
                     Item {
                         objectName: "hamdrmInfo"
-                        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 }
+                        anchors { right: segmentStrip.left; top: parent.top; bottom: parent.bottom; margins: 4; rightMargin: 6 }
                         width: root.infoWidth
                         visible: !root.listing && root.infoInside
                         clip: true
@@ -680,22 +690,6 @@ ColumnLayout {
                     active: !root.infoInside
                     visible: active
                     sourceComponent: signalInfo
-                }
-            }
-            // Beside the picture, level with it: the segments.
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 12 // takes the rest
-                Layout.alignment: Qt.AlignTop
-                Layout.leftMargin: -6 // 6 from the picture
-                Layout.topMargin: pictureHeading.implicitHeight + pictureButtons.implicitHeight + 12
-                spacing: 6
-                SegmentStrip {
-                    objectName: "hamdrmSegments"
-                    Layout.alignment: Qt.AlignTop | Qt.AlignLeft
-                    implicitHeight: root.frameHeight
-                    vertical: true
-                    segments: picture.segments
                 }
             }
         }
