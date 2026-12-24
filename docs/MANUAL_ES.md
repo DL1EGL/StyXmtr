@@ -1482,9 +1482,9 @@ segmentos con una segunda estación por radio.
 
 **Recibir.** Ponga USB y desactive NR y Auto notch, ambos perjudican la señal.
 **Receive** inicia la búsqueda. StyXmtr reconoce por sí mismo modo, QAM y ancho.
-A la derecha de la imagen, una barra muestra cada segmento que ya ha llegado. Al
-lado están el indicativo, el nombre del archivo y los datos de la señal, en una
-ventana estrecha debajo de la imagen. Si la
+A la derecha de la imagen, una barra muestra cada segmento que ya ha llegado. El
+indicativo, el nombre del archivo y los datos de la señal están en el mismo marco
+que la imagen, a su derecha. Si la
 otra estación transmite sin RS, la imagen también va creciendo, primero borrosa
 y luego nítida. **Large** la muestra grande en una ventana propia.
 Cuando ha llegado todo, allí pone «completo» y la barra está toda en verde. Con RS eso ocurre antes de que llegue el último segmento.

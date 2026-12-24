@@ -1453,9 +1453,9 @@ segunda estação por rádio.
 
 **Receber.** Selecione USB e desligue NR e Auto notch, ambos prejudicam o sinal.
 **Receive** inicia a procura. O StyXmtr reconhece sozinho o modo, a QAM e a
-largura. À direita da imagem, uma barra mostra cada segmento que já chegou. Ao
-lado estão o indicativo, o nome do ficheiro e os dados do sinal, numa janela
-estreita por baixo da imagem. Se a
+largura. À direita da imagem, uma barra mostra cada segmento que já chegou. O
+indicativo, o nome do ficheiro e os dados do sinal estão na mesma moldura que a
+imagem, à sua direita. Se a
 outra estação transmitir sem RS, a imagem também vai crescendo, primeiro
 desfocada, depois nítida. **Large** mostra-a em grande numa janela própria.
 Quando tudo chegou, aparece aí «completo», e a barra fica toda verde. Com RS isso acontece antes de chegar o último segmento.

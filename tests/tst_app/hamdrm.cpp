@@ -1179,18 +1179,28 @@ void TstApp::hamdrmPanelShowsLists() {
         return item(name)->mapToItem(panel, QPointF(item(name)->width(), 0.0)).x();
     };
     QVERIFY(right("hamdrmSegments") <= narrow && right("hamdrmSegments") > right("hamdrmPicture"));
-    QVERIFY(right("hamdrmSignal") <= narrow);
-    QVERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).y() >
-            item("hamdrmAutoRequest")->mapToItem(panel, QPointF()).y());
+    // The information about the signal stands in the frame, between picture and segments.
+    const auto infoInFrame = [&] {
+        const double x = item("hamdrmSignal")->mapToItem(panel, QPointF()).x();
+        const double y = item("hamdrmSignal")->mapToItem(panel, QPointF()).y();
+        const QQuickItem* box = item("hamdrmPicture")->parentItem();
+        const double boxTop = box->mapToItem(panel, QPointF()).y();
+        return x > right("hamdrmPicture") && right("hamdrmSignal") < right("hamdrmSegments") - 12.0 && y > boxTop &&
+               y < boxTop + box->height();
+    };
+    QTRY_VERIFY(infoInFrame());
     QTRY_COMPARE(widths(), same);
     window->resize(1600, 1000);
     QTRY_VERIFY(panel->width() > narrow + 100);
-    // With room the information about the signal stands to the right of the segments.
-    QTRY_VERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).x() > right("hamdrmSegments"));
+    QTRY_VERIFY(infoInFrame());
     QTRY_COMPARE(widths(), same);
 
-    // The messages: below the columns, with more room to the right of the picture, and
-    // the information about the signal keeps its place in between.
+    // Top and height of the frame around a list or the picture.
+    const auto frame = [&](const char* name) {
+        const QQuickItem* box = item(name)->parentItem();
+        return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
+    };
+    // The messages: below the columns, with more room to the right of the segments.
     const auto corner = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()); };
     window->resize(window->minimumWidth(), 1000);
     QTRY_VERIFY(corner("hamdrmMessages").y() > corner("hamdrmMonitor").y());
@@ -1198,26 +1208,20 @@ void TstApp::hamdrmPanelShowsLists() {
     for (const int wide : {1'920, 3'440}) {
         window->resize(wide, 1000);
         QTRY_COMPARE(corner("hamdrmMessages").y(), 0.0);
-        QTRY_VERIFY(corner("hamdrmMessages").x() >= right("hamdrmSegments") + 6.0 + 150.0);
-        QVERIFY(right("hamdrmSignal") < corner("hamdrmMessages").x());
+        QTRY_VERIFY(corner("hamdrmMessages").x() >= right("hamdrmSegments") + 6.0);
+        QTRY_VERIFY(infoInFrame());
         QTRY_VERIFY(right("hamdrmMessages") <= panel->width());
         QVERIFY(item("hamdrmMessages")->width() >= 270.0 && item("hamdrmMessages")->width() <= 648.0);
         QVERIFY(right("hamdrmMessageSend") <= right("hamdrmMessages"));
-        // The list ends level with the picture.
-        const QQuickItem* list = item("hamdrmMessageList")->parentItem();
-        const QQuickItem* shown = item("hamdrmPicture")->parentItem();
-        QTRY_COMPARE(list->mapToItem(panel, QPointF(0.0, list->height())).y(),
-                     shown->mapToItem(panel, QPointF(0.0, shown->height())).y());
+        // The list is level with the picture and the list to send, and as high.
+        QTRY_COMPARE(frame("hamdrmMessageList"), frame("hamdrmPicture"));
+        QCOMPARE(frame("hamdrmMessageList"), frame("hamdrmSendList"));
         QTRY_COMPARE(widths(), same);
     }
     window->resize(1600, 1000);
     QTRY_COMPARE(widths(), same);
 
     // The list and the picture stand level, below their buttons.
-    const auto frame = [&](const char* name) {
-        const QQuickItem* box = item(name)->parentItem();
-        return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
-    };
     QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmPicture"));
     const auto top = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()).y(); };
     QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmPicture"));
@@ -1367,6 +1371,10 @@ void TstApp::hamdrmPanelShowsLists() {
     play(*hamdrm, pcm.substr(0, pcm.size() / 2));
     QTRY_VERIFY(item("hamdrmSegments")->property("segments").toString().contains(QLatin1Char('1')));
     QTRY_VERIFY(item("hamdrmFileCount")->property("text").toString().contains(QStringLiteral("Segment")));
+    QVERIFY(item("hamdrmDetails")->isVisible());
+    // All lines fit into the frame.
+    const QQuickItem* lines = item("hamdrmDetails")->parentItem();
+    QTRY_VERIFY(lines->implicitHeight() <= item("hamdrmInfo")->height());
     const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
     if (!shots.isEmpty()) {
         QTest::qWait(400);

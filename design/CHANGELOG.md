@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 24.12.2026: HamDRM, Angaben zum Empfang im Rahmen „Aktuelles Bild“
+
+- **Was**: Status, Rufzeichen, Dateiname, Segmente und Signaldaten stehen im Rahmen rechts neben dem Bild (120 breit, 6 Abstand) statt rechts vom Segmentbalken. Das Bild rückt dafür nach links. Die 170 px zwischen Balken und Nachrichten entfallen, die Nachrichten rücken heran und stehen schon ab etwa 1110 statt 1280 Breite daneben. Zeigt `Folder` die Liste, sind die Angaben mit dem Bild ausgeblendet.
+- **Warum**: Wunsch des Nutzers.
+
+## 24.12.2026: HamDRM, Nachrichtenliste so hoch wie die Rahmen daneben
+
+- **Was**: Die Liste der Nachrichten rechts neben dem Bild ist 148 hoch und beginnt und endet auf einer Linie mit „Zum Senden“ und „Aktuelles Bild“. Bisher begann sie schon auf Höhe der Tasten.
+- **Warum**: Wunsch des Nutzers.
+
 ## 24.12.2026: HamDRM, Nachrichten rechts neben dem aktuellen Bild
 
 - **Was**: Liste, Textfeld und `Send` der Nachrichten stehen rechts neben „Aktuelles Bild“ statt unter den Spalten. Dazwischen bleiben 170 px für die Angaben zum laufenden Empfang frei. Die Liste reicht von den Tasten bis zur Unterkante des Bildes, der Block ist 270 bis 648 breit. Unter 420 Breite steht der Text unter Zeit und Rufzeichen und `Send` unter dem Feld. Ist der Bereich schmaler als etwa 1280, stehen die Nachrichten wie bisher unter den Spalten.

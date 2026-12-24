@@ -1448,8 +1448,8 @@ over the air are still to come.
 **Receiving.** Set USB and switch NR and auto notch off, both harm the signal.
 **Receive** starts the search. StyXmtr recognises mode, QAM and width by
 itself. To the right of the picture a bar shows every segment that is already
-there. Next to it are callsign, file name and the data of the signal, in a narrow
-window below the picture. If
+there. Callsign, file name and the data of the signal stand in the same frame as
+the picture, to its right. If
 the other station sends without RS, the picture grows along with it, blurred at
 first, then sharp. **Large** shows it in a window of its own.
 Once everything has arrived, it says "complete" there and the bar is all

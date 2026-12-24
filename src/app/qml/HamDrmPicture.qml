@@ -11,6 +11,7 @@ ColumnLayout {
     required property var hamdrm
     property int pictureHeight: 120
     property bool bare: false // only the picture
+    property real sideRoom: 0 // kept free on the right in the frame, for the panel
     readonly property var st: hamdrm ? hamdrm.state : ({})
     readonly property var info: hamdrm ? hamdrm.pictureInfo : ({})
     // The strip belongs to the file on the air, not to an older picture from the list.
@@ -41,12 +42,14 @@ ColumnLayout {
             objectName: "hamdrmPicture"
             anchors.fill: parent
             anchors.margins: 4
+            anchors.rightMargin: 4 + root.sideRoom
             image: root.hamdrm.picture
         }
         Label {
             objectName: "hamdrmPictureNote"
             anchors.centerIn: parent
-            width: parent.width - 16
+            anchors.horizontalCenterOffset: -root.sideRoom / 2
+            width: parent.width - 16 - root.sideRoom
             visible: !!root.info.empty
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap

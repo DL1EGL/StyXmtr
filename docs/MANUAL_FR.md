@@ -1526,9 +1526,9 @@ station sur l'air restent à tester.
 
 **Recevoir.** Réglez USB et coupez NR et Auto notch, les deux nuisent au signal.
 **Receive** lance la recherche. StyXmtr reconnaît lui-même le mode, la QAM et la
-largeur. À droite de l'image, une barre montre chaque segment déjà arrivé. À côté
-figurent l'indicatif, le nom du fichier et les données du signal, sous l'image
-dans une fenêtre étroite. Si l'autre
+largeur. À droite de l'image, une barre montre chaque segment déjà arrivé. L'indicatif,
+le nom du fichier et les données du signal figurent dans le même cadre que l'image,
+à sa droite. Si l'autre
 station émet sans RS, l'image apparaît au fil de la réception, d'abord floue,
 puis nette. **Large** la montre en grand dans sa propre fenêtre.
 Quand tout est arrivé, « complet » s'y affiche, et la barre est entièrement

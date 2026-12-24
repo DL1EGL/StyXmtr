@@ -18,16 +18,18 @@ ColumnLayout {
     readonly property var st: hamdrm ? hamdrm.state : ({})
     property bool listing: false // column 3 shows the received pictures instead of the picture
     readonly property int frameHeight: 148 // the list and the picture
+    readonly property int settingsWidth: 150
     readonly property int columnWidth: 318 // fits the narrowest window
-    // In a narrow window the information about the signal goes below the picture. From
-    // implicit sizes only, as the layout itself depends on it.
-    readonly property real columnsWidth: settings.implicitWidth + 2 * (columnWidth + 12) + 6 + 18
-    readonly property bool infoBeside: width - columnsWidth >= 110
-    // The messages stand to the right of the picture, behind the room kept for that information.
-    readonly property int infoWidth: 170
+    // The information about the signal stands in the frame, to the right of the picture;
+    // on a screen too small for the columns it goes below.
+    readonly property int infoWidth: 120
+    readonly property bool infoInside: picture.width >= 300
+    // The messages stand to the right of the segments. From fixed sizes only, as the
+    // layout itself depends on it.
+    readonly property real columnsWidth: settingsWidth + 2 * (columnWidth + 12) + 18
     readonly property int messagesMinimum: 270
     readonly property int messagesMaximum: 2 * columnWidth + 12
-    readonly property bool messagesBeside: width - columnsWidth >= infoWidth + 12 + messagesMinimum
+    readonly property bool messagesBeside: width - columnsWidth >= 12 + messagesMinimum
     readonly property var format: hamdrm.txFormat
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
@@ -111,7 +113,7 @@ ColumnLayout {
                     : [root.st.mode + (root.st.qam > 0 ? ", " + root.st.qam + "-QAM" : ""),
                        "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
                        Theme.num(root.st.bandwidthKhz, 1) + " kHz · " + (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"
-                      ].join(root.infoBeside ? "\n" : " · ")
+                      ].join(root.infoInside ? "\n" : " · ")
             }
         }
     }
@@ -178,19 +180,19 @@ ColumnLayout {
     GridLayout {
         Layout.fillWidth: true
         Layout.maximumWidth: root.messagesBeside
-            ? root.columnsWidth + root.infoWidth + 12 + root.messagesMaximum : Number.POSITIVE_INFINITY
+            ? root.columnsWidth + 12 + root.messagesMaximum : Number.POSITIVE_INFINITY
         columns: root.messagesBeside ? 2 : 1
         columnSpacing: 12
         rowSpacing: 12
         RowLayout {
             Layout.fillWidth: !root.messagesBeside
-            Layout.preferredWidth: root.messagesBeside ? root.columnsWidth + root.infoWidth : -1
+            Layout.preferredWidth: root.messagesBeside ? root.columnsWidth : -1
             Layout.alignment: Qt.AlignTop
             spacing: 12
             ColumnLayout {
                 id: settings
                 Layout.fillWidth: false
-                Layout.preferredWidth: 150
+                Layout.preferredWidth: root.settingsWidth
                 Layout.alignment: Qt.AlignTop
                 spacing: 6
                 Label { text: qsTr("Senden mit"); color: Theme.dim; font.pixelSize: 11 }
@@ -551,6 +553,19 @@ ColumnLayout {
                         bare: true
                         hamdrm: root.hamdrm
                         pictureHeight: root.frameHeight
+                        sideRoom: root.infoInside ? root.infoWidth + 6 : 0
+                    }
+                    Item {
+                        objectName: "hamdrmInfo"
+                        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 }
+                        width: root.infoWidth
+                        visible: !root.listing && root.infoInside
+                        clip: true
+                        Loader {
+                            width: parent.width
+                            active: root.infoInside
+                            sourceComponent: signalInfo
+                        }
                     }
                     ListFrame {
                         anchors.fill: parent
@@ -662,12 +677,12 @@ ColumnLayout {
                 }
                 Loader {
                     Layout.fillWidth: true
-                    active: !root.infoBeside
+                    active: !root.infoInside
                     visible: active
                     sourceComponent: signalInfo
                 }
             }
-            // Beside the picture, level with it: the segments, then what is known of the signal.
+            // Beside the picture, level with it: the segments.
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 12 // takes the rest
@@ -677,16 +692,10 @@ ColumnLayout {
                 spacing: 6
                 SegmentStrip {
                     objectName: "hamdrmSegments"
-                    Layout.alignment: Qt.AlignTop
+                    Layout.alignment: Qt.AlignTop | Qt.AlignLeft
                     implicitHeight: root.frameHeight
                     vertical: true
                     segments: picture.segments
-                }
-                Loader {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    active: root.infoBeside
-                    sourceComponent: signalInfo
                 }
             }
         }
@@ -697,8 +706,9 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignTop
             beside: root.messagesBeside
-            // Beside the picture the list ends level with it.
-            besideHeight: pictureButtons.implicitHeight + 6 + root.frameHeight
+            // Beside the picture the list is level with it and as high.
+            besideTop: pictureButtons.implicitHeight + 6
+            besideHeight: root.frameHeight
             hamdrm: root.hamdrm
             idle: root.idle
             clock: root.clock

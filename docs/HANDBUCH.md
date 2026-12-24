@@ -1490,8 +1490,8 @@ Austausch am Rechner geprüft. Empfang und Nachfordern mit einer zweiten Station
 **Empfangen.** Stellen Sie USB ein und schalten Sie NR und Auto-Notch aus,
 beide schaden dem Signal. **Receive** startet die Suche. Mode, QAM und Breite
 erkennt StyXmtr selbst. Rechts neben dem Bild zeigt ein Balken jedes Segment,
-das schon da ist. Daneben stehen Rufzeichen, Dateiname und die Daten des
-Signals, in einem schmalen Fenster unter dem Bild. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
+das schon da ist. Rufzeichen, Dateiname und die Daten des
+Signals stehen im selben Rahmen wie das Bild, rechts davon. Sendet die Gegenstation ohne RS, wächst auch das Bild mit, erst
 verwaschen, dann scharf. **Large** zeigt es groß in einem eigenen Fenster.
 Ist alles angekommen, steht dort „vollständig“, und der Balken ist ganz grün. Mit RS geht das schon, bevor das letzte Segment da ist.
 

@@ -13,6 +13,7 @@ ColumnLayout {
     required property bool idle           // the station can send now
     required property var clock           // seconds -> "0:22"
     property bool beside: false          // next to the picture, not below the columns
+    property real besideTop: 0           // free above the list then, where the columns have buttons
     property real besideHeight: 0        // of the list then
     readonly property bool narrow: beside && width < 420 // text and Send in rows of their own
     readonly property string text: field.text.trim()
@@ -32,6 +33,7 @@ ColumnLayout {
     Label { text: qsTr("Nachrichten"); color: Theme.dim; font.pixelSize: 11 }
     Rectangle {
         Layout.fillWidth: true
+        Layout.topMargin: root.beside ? root.besideTop : 0
         implicitHeight: root.beside ? root.besideHeight : 3 * Math.ceil(line.height) + 8
         color: "transparent"
         border.color: Theme.border
