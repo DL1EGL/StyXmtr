@@ -16,6 +16,7 @@ There are two kinds of tools here. Everyone who builds or measures StyXmtr needs
 | `rx_bare.cpp`, `rx_bare.py` | Read the Pluto without service and chain, and measure the block timing. Receive only. |
 | `tx_bare.cpp` | Test whether the network carries the TX stream: pushes zeros with the TX LO off and both transmitters closed, by default with RX running alongside like StyXmtr, at 0.768 to 3.072 MS/s, and reports underflows and the highest clean rate. StyXmtr must not be running. |
 | `hamdrm_file.cpp` → `styxmtr-hamdrm-file` | Decode digital SSTV (HamDRM) from a recording, WAV or MP3, and check the pictures: `styxmtr-hamdrm-file <recording> [--out <folder>]`. |
+| `datalink_file.cpp` → `styxmtr-datalink-file` | The own data mode (`src/dsp/datalink.h`, not in the app yet): decode a recording, `styxmtr-datalink-file <recording> [--out <folder>]`; write the audio of a transmission, `--send <file> <new.wav> <callsign> <stage 0-5>`; count what arrives on a simulated path, `--measure <stage> <bytes> <S/N dB> <tries> [linewidth Hz]`. |
 | `rx_audio_live.cpp` | Measure the application's receive path without the user interface. Never transmits. |
 | `qtoc_reference.py` | QTOC encoder and decoder in Python with numpy, written from chapter 16 of the manual alone: `encode` writes a frame as WAV, `decode` reads frames from the audio of an SSB receiver, `selftest` checks the test values. Never transmits by itself. |
 | `rx_port.cpp`, `tx_port.cpp` | Switch between RX1/RX2 and TX1/TX2 (firmware in 2r2t mode). `tx_port` turns the TX LO off and does not transmit. |

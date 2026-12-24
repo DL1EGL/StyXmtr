@@ -127,6 +127,10 @@ add_library(styxmtr_dsp STATIC
     src/dsp/hamdrm.cpp
     src/dsp/hamdrm_tx.cpp
     src/dsp/hamdrm_bsr.cpp
+    src/dsp/datalink_ldpc.cpp
+    src/dsp/datalink_frame.cpp
+    src/dsp/datalink_tx.cpp
+    src/dsp/datalink.cpp
 )
 # The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
 # third_party/freedv_text/README.md.
@@ -662,6 +666,12 @@ target_link_libraries(styxmtr-hamdrm-file PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-hamdrm-file PRIVATE src)
 target_compile_options(styxmtr-hamdrm-file PRIVATE ${STYXMTR_WARNINGS})
 
+# The own data mode: makes and decodes recordings and measures it, without a device.
+add_executable(styxmtr-datalink-file tools/datalink_file.cpp)
+target_link_libraries(styxmtr-datalink-file PRIVATE styxmtr_ui)
+target_include_directories(styxmtr-datalink-file PRIVATE src)
+target_compile_options(styxmtr-datalink-file PRIVATE ${STYXMTR_WARNINGS})
+
 # Translates lines of text as the transcription does, for comparing with the
 # reference (tools/export_opus_mt.py) and for timing.
 add_executable(styxmtr-translate-text tools/translate_text.cpp)
@@ -711,7 +721,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
-foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm)
+foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm tst_datalink)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})
