@@ -16,6 +16,9 @@
 #include "dsp/datalink.h"
 #include "dsp/datalink_frame.h"
 #include "dsp/datalink_ldpc.h"
+#include "core/config.h"
+#include "dsp/txchain.h"
+#include "dsp/upconv.h"
 #include "dsp/zipread.h"
 
 using namespace styxmtr::dsp;
@@ -71,6 +74,7 @@ class TstDatalink : public QObject {
     Q_OBJECT
 
 private Q_SLOTS:
+    void initTestCase() { Q_INIT_RESOURCE(core_resources); }
     void codesHoldTheirChecks();
     void codesCorrectErrors();
     void formatIsFrozen();
@@ -80,6 +84,7 @@ private Q_SLOTS:
     void soundCardRates_data();
     void soundCardRates();
     void signalIsAsWideAsPromised();
+    void transmitChainKeepsIt();
     void lengthIsKnownBeforehand();
     void missingPartsAtAnotherStage();
     void sameFileOnceMore();
@@ -269,6 +274,56 @@ void TstDatalink::signalIsAsWideAsPromised() {
     QVERIFY2(outside < 1e-4 * inside, qPrintable(QString::number(10.0 * std::log10(outside / inside))));
 }
 
+// Through the transmit chain as in USB-D: neither ALC nor limiter may act, and the data
+// passband (up to 2.8 kHz) must leave the edges alone.
+void TstDatalink::transmitChainKeepsIt() {
+    try {
+        const TxFile file = picture(1'400);
+        const Transmission t = transmission(Stage::Apsk16_3_4, file);
+        constexpr double kRate = 576'000.0;
+        styxmtr::wire::Value dict = styxmtr::wire::Value::map();
+        dict.set("lnb_lo_hz", styxmtr::wire::Value::number(9'750e6));
+        const styxmtr::core::Config config = styxmtr::core::Config::fromDict(dict);
+        TxChain chain(kRate, 145'400'000.0, "USB", config);
+        chain.setPassband(100.0, 2'800.0, "wide");
+        chain.audio().setCompLevel(0);
+        chain.audio().setClip(0.0);
+        chain.audio().setPresence(0.0);
+        chain.audio().setHighpass(0.0);
+        chain.tune(145'500'000.0);
+        Interpolator up(double(kTxRateHz), 3, 3'400.0);
+        const CVec wide = up(CVec(t.audio.begin(), t.audio.end()));
+    // Back to audio at 48 kHz: down by the NCO, twelve samples averaged into one.
+        FVec heard;
+        const double step = -2.0 * kPi * chain.ncoShiftHz() / kRate;
+        cd sum;
+        std::size_t n = 0;
+        double alc = 0.0;
+        for (std::size_t at = 0; at < wide.size(); at += 576) {
+            FVec part;
+            for (std::size_t i = at; i < std::min(wide.size(), at + 576); ++i) {
+                part.push_back(wide[i].real());
+            }
+            for (const cf& v : chain(part)) {
+                sum += cd(v) * std::polar(1.0, std::fmod(step * double(n), 2.0 * kPi));
+                if (++n % 12 == 0) {
+                    heard.push_back(float(sum.real() / 12.0));
+                    sum = 0.0;
+                }
+            }
+            alc = std::max(alc, chain.readMeter().second);
+        }
+        const Heard h = hear(heard, 48'000.0);
+        const QByteArray where = QStringLiteral("ALC %1 dB, S/N %2 dB").arg(alc).arg(h.status.snrDb).toUtf8();
+        qInfo("%s", where.constData());
+        QVERIFY2(alc < 0.1, where.constData());
+        QVERIFY2(h.files.size() == 1 && h.files[0].data == file.data, where.constData());
+        QVERIFY2(h.status.snrDb > 22.0, where.constData());
+    } catch (const std::exception& e) {
+        QFAIL(e.what());
+    }
+}
+
 void TstDatalink::lengthIsKnownBeforehand() {
     for (int stage = 0; stage < kStages; ++stage) {
         for (const int bytes : {1, 200, 1'100, 5'000}) {
@@ -426,5 +481,5 @@ void TstDatalink::wrongInput() {
     }
 }
 
-QTEST_APPLESS_MAIN(TstDatalink)
+QTEST_GUILESS_MAIN(TstDatalink)
 #include "tst_datalink.moc"
