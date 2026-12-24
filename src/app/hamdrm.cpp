@@ -113,7 +113,7 @@ QVariantMap entryOf(const QFileInfo& file) {
             {QStringLiteral("kind"), datafile::extensionOf(file.fileName()).toUpper()}};
 }
 
-constexpr QSize kThumbnailBox(144, 96); // 48 x 32 in the lists, sharp up to a scale of 300 %
+constexpr QSize kThumbnailBox(180, 120); // 60 x 40 in the lists, sharp up to a scale of 300 %
 
 constexpr double kQo100LowHz = 10'489.5e6;
 constexpr double kQo100HighHz = 10'490.0e6;

@@ -1161,17 +1161,17 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(panel != nullptr);
     const auto item = [&](const char* name) { return findItem(panel, QLatin1String(name)); };
 
-    // Lists and picture keep their width whatever the window has.
+    // List and picture keep their width whatever the window has.
     const auto widths = [&] {
         QList<double> all;
-        for (const char* name : {"hamdrmSendList", "hamdrmReceivedList", "hamdrmPicture"}) {
+        for (const char* name : {"hamdrmSendList", "hamdrmPicture"}) {
             const QQuickItem* box = item(name)->parentItem();
             const double right = box->mapToItem(panel, QPointF(box->width(), 0.0)).x();
             all << (right <= panel->width() ? box->width() : -right);
         }
         return all;
     };
-    const QList<double> same(3, panel->property("columnWidth").toDouble());
+    const QList<double> same(2, panel->property("columnWidth").toDouble());
     window->resize(window->minimumWidth(), 1000);
     QTest::qWait(200);
     const double narrow = panel->width();
@@ -1189,15 +1189,14 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_VERIFY(item("hamdrmSignal")->mapToItem(panel, QPointF()).x() > right("hamdrmSegments"));
     QTRY_COMPARE(widths(), same);
 
-    // Both lists and the picture stand level, below their buttons.
+    // The list and the picture stand level, below their buttons.
     const auto frame = [&](const char* name) {
         const QQuickItem* box = item(name)->parentItem();
         return QPointF(box->mapToItem(panel, QPointF()).y(), box->height());
     };
-    QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmReceivedList"));
-    QCOMPARE(frame("hamdrmReceivedList"), frame("hamdrmPicture"));
+    QTRY_COMPARE(frame("hamdrmSendList"), frame("hamdrmPicture"));
     const auto top = [&](const char* name) { return item(name)->mapToItem(panel, QPointF()).y(); };
-    QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmReceivedList"));
+    QVERIFY(top("hamdrmAdd") < top("hamdrmSendList") && top("hamdrmFolder") < top("hamdrmPicture"));
     const double beside = item("hamdrmSwitchMode")->isVisible() ? item("hamdrmSwitchMode")->width() + 6.0 : 0.0;
     QCOMPARE(item("hamdrmSend")->width() + beside, same.first());
     QVERIFY(top("hamdrmMonitor") > top("hamdrmSend"));
@@ -1207,7 +1206,16 @@ void TstApp::hamdrmPanelShowsLists() {
     const QQuickItem* bar = item("hamdrmSegments");
     QCOMPARE(QPointF(bar->mapToItem(panel, QPointF()).y(), bar->height()), frame("hamdrmPicture"));
     QVERIFY(top("hamdrmRequest") < top("hamdrmAutoRequest"));
-    QVERIFY(top("hamdrmSend") > top("hamdrmSendList") && top("hamdrmReceive") < top("hamdrmPicture"));
+    QVERIFY(top("hamdrmSend") > top("hamdrmSendList") && top("hamdrmReceive") > top("hamdrmPicture"));
+    QCOMPARE(top("hamdrmReceive"), top("hamdrmRequest"));
+    QVERIFY(right("hamdrmReceive") < right("hamdrmRequest"));
+    // Folder puts the received pictures in the place of the picture, and back.
+    QVERIFY(item("hamdrmPicture")->isVisible() && !item("hamdrmReceivedList")->isVisible());
+    QMetaObject::invokeMethod(item("hamdrmFolder"), "clicked");
+    QVERIFY(!item("hamdrmPicture")->isVisible() && item("hamdrmReceivedList")->isVisible());
+    QTRY_COMPARE(frame("hamdrmReceivedList"), frame("hamdrmSendList"));
+    QMetaObject::invokeMethod(item("hamdrmFolder"), "clicked");
+    QVERIFY(item("hamdrmPicture")->isVisible() && !item("hamdrmReceivedList")->isVisible());
 
     // Two pictures to send, the second one unticked; everything is remembered.
     const auto mode = [](const app::HamDrm& h) { return h.txFormat().value(QStringLiteral("mode")).toString(); };
@@ -1219,11 +1227,23 @@ void TstApp::hamdrmPanelShowsLists() {
     hamdrm->setSendChecked(1, false);
     hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E"));
     QVERIFY(top("hamdrmRepeat") > top("hamdrmAutoResend"));
-    QVERIFY(!item("hamdrmRepeatMinutes")->isEnabled());
-    hamdrm->setRepeat(true);
-    hamdrm->setRepeatMinutes(10);
-    QTRY_VERIFY(item("hamdrmRepeatMinutes")->isEnabled());
-    QVERIFY(right("hamdrmRepeatMinutes") - item("hamdrmSend")->mapToItem(panel, QPointF()).x() <= same.first());
+    // Repeat begins with "off"; the box shows what counts and sets it.
+    const auto repeatText = [&] {
+        const auto* box = item("hamdrmRepeat")->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
+        return box->property("displayText").toString();
+    };
+    const QString off = repeatText();
+    QVERIFY(!hamdrm->repeat());
+    QVERIFY(!off.contains(QStringLiteral("min")));
+    QMetaObject::invokeMethod(item("hamdrmRepeat"), "chosen", Q_ARG(QVariant, 10));
+    QVERIFY(hamdrm->repeat());
+    QCOMPARE(hamdrm->repeatMinutes(), 10);
+    QTRY_COMPARE(repeatText(), QStringLiteral("10 min"));
+    QMetaObject::invokeMethod(item("hamdrmRepeat"), "chosen", Q_ARG(QVariant, 0));
+    QVERIFY(!hamdrm->repeat());
+    QTRY_COMPARE(repeatText(), off);
+    QMetaObject::invokeMethod(item("hamdrmRepeat"), "chosen", Q_ARG(QVariant, 10));
+    QVERIFY(right("hamdrmRepeat") - item("hamdrmSend")->mapToItem(panel, QPointF()).x() <= same.first());
     {
         const app::HamDrm again;
         QVERIFY(again.repeat());
@@ -1251,9 +1271,9 @@ void TstApp::hamdrmPanelShowsLists() {
         hamdrm->addSendFiles({photo, text});
         QQuickItem* list = item("hamdrmSendList");
         QTRY_COMPARE(list->property("count").toInt(), 4);
-        QCOMPARE(list->height(), 110.0); // three rows of 36
+        QCOMPARE(list->height(), 140.0); // three rows of 46
         QMetaObject::invokeMethod(list, "positionViewAtEnd");
-        QTRY_COMPARE(preview("hamdrmSendList", 2), QSize(144, 96));
+        QTRY_COMPARE(preview("hamdrmSendList", 2), QSize(180, 120));
         const QQuickItem* kind = findItem(rowOf("hamdrmSendList", 3), QStringLiteral("hamdrmPreviewKind"));
         QVERIFY(kind->isVisible());
         QCOMPARE(kind->property("text").toString(), QStringLiteral("ADI"));
@@ -1302,7 +1322,7 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!app::HamDrm().autoRequest()); // not remembered
     hamdrm->setAutoRequest(false);
     // Sending again without a click ends with the panel: its Stop has to be in sight.
-    QVERIFY(top("hamdrmAutoResend") > top("hamdrmMonitor"));
+    QVERIFY(top("hamdrmAutoResend") > top("hamdrmSend") && top("hamdrmMonitor") > top("hamdrmRepeat"));
     QMetaObject::invokeMethod(item("hamdrmAutoResend"), "toggled", Q_ARG(bool, true));
     QVERIFY(hamdrm->autoResend());
     QVERIFY(!app::HamDrm().autoResend()); // not remembered
@@ -1328,10 +1348,16 @@ void TstApp::hamdrmPanelShowsLists() {
     play(*hamdrm, pcm.substr(pcm.size() / 2));
     QTRY_COMPARE_WITH_TIMEOUT(item("hamdrmReceivedList")->property("count").toInt(), 1, 20'000);
     QTRY_VERIFY(!item("hamdrmPictureNote")->isVisible());
+    QMetaObject::invokeMethod(item("hamdrmFolder"), "clicked");
     QTRY_VERIFY(!preview("hamdrmReceivedList", 0).isEmpty());
     const QQuickItem* line = findItem(rowOf("hamdrmReceivedList", 0), QStringLiteral("hamdrmReceivedText"));
     QVERIFY(!line->property("truncated").toBool());
     QVERIFY(line->property("contentWidth").toDouble() <= line->width());
+    if (const QString folder = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !folder.isEmpty()) {
+        window->grabWindow().save(folder + QStringLiteral("/hamdrm_folder.png"));
+    }
+    click(rowOf("hamdrmReceivedList", 0), 80.0); // a choice leads back to the picture
+    QTRY_VERIFY(item("hamdrmPicture")->isVisible() && !item("hamdrmReceivedList")->isVisible());
     // Complete before the last segment: no count any more, the strip is full.
     const auto note = [&] { return item("hamdrmFileNote")->property("text").toString(); };
     const auto count = [&] { return item("hamdrmFileCount")->property("text").toString(); };

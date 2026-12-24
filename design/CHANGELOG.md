@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 24.12.2026: HamDRM in drei Spalten, `Folder` wechselt zur Liste
+
+- **Was**: Die Spalte „Empfangen“ entfällt, „Zum Senden“ und „Aktuelles Bild“ teilen sich ihren Platz (318 statt 208 breit). `Folder` steht links neben `Large` und wechselt im Rahmen zwischen dem Bild und der Liste der empfangenen Bilder. Den Ordner selbst öffnet ein Doppelklick auf das Bild. Unter dem Rahmen stehen `Receive` und `REQ Missing` (bisher `Request missing`), darunter `REQ Auto` (bisher „Automatisch anfordern“). Die Vorschaubilder sind 60 × 40 statt 48 × 32, die Zeilen 46 statt 36, die Rahmen 148 statt 118 hoch, damit weiter drei Einträge hineinpassen.
+- **Warum**: Wunsch des Nutzers. Den Doppelklick gibt es, damit empfangene Dateien erreichbar bleiben.
+
+## 24.12.2026: HamDRM, `REQ Ack Auto` und `Repeat` unter Send
+
+- **Was**: Unter `Send` stehen jetzt der Reihe nach `REQ Ack Auto` (bisher „Automatisch nachsenden“), `Repeat` (bisher „Wiederholen“) und „Eigene Sendung mitlesen“. Der Haken vor `Repeat` entfällt, die Auswahl beginnt mit „Aus“ (ab Werk), danach 1 bis 60 min. `REQ Ack Auto` und `Repeat` heißen in jeder Sprache gleich.
+- **Warum**: Wunsch des Nutzers.
+
 ## 23.12.2026: HamDRM, Empfehlung für das Sendeverfahren
 
 - **Was**: Unter „Senden mit“ steht auf QO-100 eine Empfehlung aus dem S/N der zuletzt mitgelesenen eigenen Sendung: Messwert mit Uhrzeit, „Empfohlen: A, 4-QAM, RS1“, was zum nächstschnelleren Verfahren fehlt, darunter `Apply` (90 breit). Alles in 12 px, innerhalb der 150 Breite umbrechend. Passt die Einstellung, steht dort nur „Einstellung passt.“ in `good`. Nach einer Änderung von Sendeleistung oder Band verfällt die Messung.

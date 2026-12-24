@@ -35,6 +35,8 @@ ColumnLayout {
         color: "transparent"
         border.color: Theme.border
         radius: 4
+        // The way to the files themselves, StyXmtr opens none of them.
+        TapHandler { onDoubleTapped: root.hamdrm.openFolder() }
         PictureView {
             objectName: "hamdrmPicture"
             anchors.fill: parent
@@ -51,7 +53,7 @@ ColumnLayout {
             color: root.info.error ? Theme.warn : Theme.dim
             font.pixelSize: 12
             text: root.info.own && root.st.file ? qsTr("Eigene Datei oder Nachricht, kein Bild.")
-                : root.info.file ? qsTr("Eine Datei, kein Bild. Folder öffnet ihren Ordner.")
+                : root.info.file ? qsTr("Eine Datei, kein Bild. Ein Doppelklick öffnet ihren Ordner.")
                 : root.info.loading ? qsTr("Bild wird geöffnet …")
                 : root.info.error === "unsupported" ? qsTr("Dieses Bildformat zeigt StyXmtr nicht an. Die Datei liegt im Ordner.")
                 : root.info.error === "tooLarge" ? qsTr("Das Bild ist zu groß zum Anzeigen. Die Datei liegt im Ordner.")

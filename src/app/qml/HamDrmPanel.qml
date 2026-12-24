@@ -1,6 +1,6 @@
-// Digital SSTV (HamDRM), four columns as laid out by the author (23 Dec 2026):
-// how to send, the pictures to send with Send, the received pictures, and
-// the picture arriving right now with its segments and Receive. The first column
+// Digital SSTV (HamDRM), three columns as laid out by the author (24 Dec 2026):
+// how to send, the pictures to send with Send, and the picture arriving right now
+// with its segments and Receive, whose place the received pictures take with Folder. The first column
 // counts for sending only, the receiver recognises all of it by itself. Below the
 // columns the short messages (HamDrmMessages.qml).
 import QtQuick
@@ -16,12 +16,13 @@ ColumnLayout {
     // The large picture (HamDrmWindow in Main.qml), one per program.
     property var pictureWindow
     readonly property var st: hamdrm ? hamdrm.state : ({})
-    readonly property int frameHeight: 118 // both lists and the picture
-    readonly property int columnWidth: 208 // fits the narrowest window
+    property bool listing: false // column 3 shows the received pictures instead of the picture
+    readonly property int frameHeight: 148 // the list and the picture
+    readonly property int columnWidth: 318 // fits the narrowest window
     // In a narrow window the information about the signal goes below the picture. From
     // implicit sizes only, as the layout itself depends on it.
     readonly property bool infoBeside:
-        width - settings.implicitWidth - 3 * (columnWidth + 12) - 6 - 18 >= 110
+        width - settings.implicitWidth - 2 * (columnWidth + 12) - 6 - 18 >= 110
     readonly property var format: hamdrm.txFormat
     readonly property var info: hamdrm.sendInfo
     readonly property var tx: hamdrm.sending
@@ -66,7 +67,7 @@ ColumnLayout {
     readonly property int markedIndex: hamdrm.sendFiles.findIndex(file => file.path === markedPath)
     spacing: 12
 
-    // The three wide columns do not grow with the window. They only give way on a screen
+    // The two wide columns do not grow with the window. They only give way on a screen
     // too small for the page next to the memory column.
     component Column: ColumnLayout {
         Layout.fillWidth: true
@@ -123,8 +124,8 @@ ColumnLayout {
         property string path
         property color textColor: Theme.dim
         function load() { small.image = root.hamdrm.thumbnail(path) }
-        width: 48
-        height: 32
+        width: 60
+        height: 40
         radius: 2
         color: "transparent"
         border.color: Theme.border
@@ -152,7 +153,7 @@ ColumnLayout {
             }
         }
     }
-    readonly property int listRow: 36 // three of them fill a list
+    readonly property int listRow: 46 // three of them fill a list
 
     // -- How to send ---------------------------------------------------------
     component FormatChoice: CtlChoice {
@@ -393,6 +394,34 @@ ColumnLayout {
                 }
             }
             CtlCheck {
+                objectName: "hamdrmAutoResend"
+                label: "REQ Ack Auto"
+                labelWidth: labelImplicitWidth
+                value: root.hamdrm.autoResend
+                onToggled: on => root.hamdrm.autoResend = on
+                HoverHandler { id: autoResendHover }
+                ToolTip.visible: autoResendHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
+            }
+            CtlChoice {
+                objectName: "hamdrmRepeat"
+                label: "Repeat"
+                labelWidth: -1
+                boxWidth: 90
+                options: [[0, qsTr("Aus")]].concat([1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"]))
+                value: root.hamdrm.repeat ? root.hamdrm.repeatMinutes : 0
+                onChosen: v => {
+                    if (v > 0)
+                        root.hamdrm.repeatMinutes = v
+                    root.hamdrm.repeat = v > 0
+                }
+                HoverHandler { id: repeatHover }
+                ToolTip.visible: repeatHover.hovered
+                ToolTip.delay: 600
+                ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Mit „Aus“ verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
+            }
+            CtlCheck {
                 objectName: "hamdrmMonitor"
                 label: qsTr("Eigene Sendung mitlesen")
                 labelWidth: labelImplicitWidth
@@ -402,44 +431,6 @@ ColumnLayout {
                 ToolTip.visible: monitorHover.hovered
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
-            }
-            CtlCheck {
-                objectName: "hamdrmAutoResend"
-                label: qsTr("Automatisch nachsenden")
-                labelWidth: labelImplicitWidth
-                value: root.hamdrm.autoResend
-                onToggled: on => root.hamdrm.autoResend = on
-                HoverHandler { id: autoResendHover }
-                ToolTip.visible: autoResendHover.hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
-            }
-            RowLayout {
-                spacing: 6
-                CtlCheck {
-                    objectName: "hamdrmRepeat"
-                    label: qsTr("Wiederholen")
-                    labelWidth: labelImplicitWidth
-                    value: root.hamdrm.repeat
-                    onToggled: on => root.hamdrm.repeat = on
-                    HoverHandler { id: repeatHover }
-                    ToolTip.visible: repeatHover.hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Ohne Wiederholen verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
-                }
-                CtlChoice {
-                    objectName: "hamdrmRepeatMinutes"
-                    labelWidth: -1
-                    boxWidth: 90
-                    available: root.hamdrm.repeat
-                    options: [1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"])
-                    value: root.hamdrm.repeatMinutes
-                    onChosen: v => root.hamdrm.repeatMinutes = v
-                    HoverHandler { id: minutesHover }
-                    ToolTip.visible: minutesHover.hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Abstand zwischen zwei Sendungen")
-                }
             }
             Button {
                 objectName: "hamdrmResend"
@@ -503,89 +494,106 @@ ColumnLayout {
             }
         }
 
-        // -- Received pictures ---------------------------------------------------
+        // -- The picture arriving ------------------------------------------------
         Column {
-            Label { text: qsTr("Empfangen"); color: Theme.dim; font.pixelSize: 11 }
-            Button {
-                objectName: "hamdrmFolder"
-                implicitWidth: 90
-                text: "Folder"
-                onClicked: root.hamdrm.openFolder()
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Öffnet den Ordner mit den empfangenen Bildern oder Dateien.")
+            Label { id: pictureHeading; text: root.listing ? qsTr("Empfangen") : qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
+            RowLayout {
+                id: pictureButtons
+                spacing: 6
+                Button {
+                    objectName: "hamdrmFolder"
+                    implicitWidth: 90
+                    checkable: true
+                    checked: root.listing
+                    highlighted: checked
+                    text: "Folder"
+                    onClicked: root.listing = !root.listing
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Wechselt zwischen dem Bild und der Liste der empfangenen Bilder und Dateien. Ein Doppelklick auf das Bild öffnet den Ordner.")
+                }
+                Button {
+                    objectName: "hamdrmLarge"
+                    implicitWidth: 90
+                    text: "Large"
+                    onClicked: root.pictureWindow.open()
+                    ToolTip.visible: hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
+                }
             }
-            ListFrame {
-                ListView {
-                    id: receivedList
-                    objectName: "hamdrmReceivedList"
+            // The picture or, with Folder, the list of what has been received.
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: root.frameHeight
+                HamDrmPicture {
+                    id: picture
                     anchors.fill: parent
-                    anchors.margins: 4
-                    clip: true
-                    model: root.hamdrm.received
-                    ScrollBar.vertical: ScrollBar {}
-                    delegate: Rectangle {
-                        id: receivedRow
-                        required property var modelData
-                        readonly property bool chosen: modelData.path === root.hamdrm.pictureInfo.path
-                        width: receivedList.width - 12
-                        height: root.listRow
-                        radius: 2
-                        color: chosen ? Theme.highlight : "transparent"
-                        Preview {
-                            id: receivedPreview
-                            anchors.left: parent.left
-                            anchors.leftMargin: 2
-                            anchors.verticalCenter: parent.verticalCenter
-                            path: receivedRow.modelData.path
-                            textColor: receivedRow.chosen ? Theme.highlightText : Theme.dim
+                    visible: !root.listing
+                    bare: true
+                    hamdrm: root.hamdrm
+                    pictureHeight: root.frameHeight
+                }
+                ListFrame {
+                    anchors.fill: parent
+                    visible: root.listing
+                    ListView {
+                        id: receivedList
+                        objectName: "hamdrmReceivedList"
+                        anchors.fill: parent
+                        anchors.margins: 4
+                        clip: true
+                        model: root.hamdrm.received
+                        ScrollBar.vertical: ScrollBar {}
+                        delegate: Rectangle {
+                            id: receivedRow
+                            required property var modelData
+                            readonly property bool chosen: modelData.path === root.hamdrm.pictureInfo.path
+                            width: receivedList.width - 12
+                            height: root.listRow
+                            radius: 2
+                            color: chosen ? Theme.highlight : "transparent"
+                            Preview {
+                                id: receivedPreview
+                                anchors.left: parent.left
+                                anchors.leftMargin: 2
+                                anchors.verticalCenter: parent.verticalCenter
+                                path: receivedRow.modelData.path
+                                textColor: receivedRow.chosen ? Theme.highlightText : Theme.dim
+                            }
+                            Label {
+                                objectName: "hamdrmReceivedText"
+                                anchors.left: receivedPreview.right
+                                anchors.leftMargin: 6
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                elide: Text.ElideRight
+                                color: receivedRow.chosen ? Theme.highlightText : Theme.text
+                                font.pixelSize: 12
+                                fontSizeMode: Text.HorizontalFit // the font of Linux is wider
+                                minimumPixelSize: 11
+                                // 2026-12-23 14:05 UTC, below it DL1EGL
+                                text: receivedRow.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC\n"
+                                      + [receivedRow.modelData.callsign, receivedRow.modelData.kind].filter(part => !!part).join("  ")
+                            }
+                            TapHandler {
+                                onTapped: {
+                                    root.hamdrm.show(receivedRow.modelData.path)
+                                    root.listing = false
+                                }
+                            }
                         }
                         Label {
-                            objectName: "hamdrmReceivedText"
-                            anchors.left: receivedPreview.right
-                            anchors.leftMargin: 6
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            color: receivedRow.chosen ? Theme.highlightText : Theme.text
+                            anchors.centerIn: parent
+                            visible: receivedList.count === 0
+                            color: Theme.dim
                             font.pixelSize: 12
-                            fontSizeMode: Text.HorizontalFit // the font of Linux is wider
-                            minimumPixelSize: 11
-                            // 2026-12-23 14:05 UTC, below it DL1EGL
-                            text: receivedRow.modelData.utc.toISOString().substring(0, 16).replace("T", " ") + " UTC\n"
-                                  + [receivedRow.modelData.callsign, receivedRow.modelData.kind].filter(part => !!part).join("  ")
+                            text: qsTr("Noch nichts empfangen.")
                         }
-                        TapHandler { onTapped: root.hamdrm.show(receivedRow.modelData.path) }
-                    }
-                    Label {
-                        anchors.centerIn: parent
-                        visible: receivedList.count === 0
-                        color: Theme.dim
-                        font.pixelSize: 12
-                        text: qsTr("Noch nichts empfangen.")
                     }
                 }
             }
-            Label {
-                objectName: "hamdrmNote"
-                Layout.fillWidth: true
-                visible: text !== ""
-                wrapMode: Text.WordWrap
-                textFormat: Text.PlainText
-                color: Theme.warn
-                font.pixelSize: 12
-                text: root.st.error ? qsTr("Nicht gespeichert: %1").arg(root.st.error)
-                    : root.st.rejected ? qsTr("„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.").arg(root.st.rejected)
-                    : root.st.droppedS >= 1 ? qsTr("Der Rechner kommt nicht mit: %1 s Ton verloren.").arg(Theme.num(root.st.droppedS, 0))
-                    : ""
-            }
-        }
-
-        // -- The picture arriving ------------------------------------------------
-        Column {
-            Label { id: pictureHeading; text: qsTr("Aktuelles Bild"); color: Theme.dim; font.pixelSize: 11 }
             RowLayout {
-                id: pictureButtons
                 spacing: 6
                 Button {
                     objectName: "hamdrmReceive"
@@ -600,36 +608,19 @@ ColumnLayout {
                     ToolTip.text: qsTr("Sucht im Empfangston nach digitalen SSTV-Bildern und Dateien. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
                 }
                 Button {
-                    objectName: "hamdrmLarge"
-                    implicitWidth: 90
-                    text: "Large"
-                    onClicked: root.pictureWindow.open()
+                    objectName: "hamdrmRequest"
+                    implicitWidth: Math.max(90, implicitContentWidth + leftPadding + rightPadding)
+                    enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
+                    text: "REQ Missing"
+                    onClicked: root.hamdrm.requestMissing()
                     ToolTip.visible: hovered
                     ToolTip.delay: 600
-                    ToolTip.text: qsTr("Zeigt das Bild groß in einem eigenen Fenster.")
+                    ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.")
                 }
-            }
-            HamDrmPicture {
-                id: picture
-                bare: true
-                Layout.fillWidth: true
-                Layout.fillHeight: false // as high as the lists, however long column 2 is
-                hamdrm: root.hamdrm
-                pictureHeight: root.frameHeight
-            }
-            Button {
-                objectName: "hamdrmRequest"
-                implicitWidth: 186 // the two above the picture and their gap
-                enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
-                text: "Request missing"
-                onClicked: root.hamdrm.requestMissing()
-                ToolTip.visible: hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.")
             }
             CtlCheck {
                 objectName: "hamdrmAutoRequest"
-                label: qsTr("Automatisch anfordern")
+                label: "REQ Auto"
                 labelWidth: labelImplicitWidth
                 value: root.hamdrm.autoRequest
                 onToggled: on => root.hamdrm.autoRequest = on
@@ -637,6 +628,19 @@ ColumnLayout {
                 ToolTip.visible: autoHover.hovered
                 ToolTip.delay: 600
                 ToolTip.text: qsTr("Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.")
+            }
+            Label {
+                objectName: "hamdrmNote"
+                Layout.fillWidth: true
+                visible: text !== ""
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+                color: Theme.warn
+                font.pixelSize: 12
+                text: root.st.error ? qsTr("Nicht gespeichert: %1").arg(root.st.error)
+                    : root.st.rejected ? qsTr("„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.").arg(root.st.rejected)
+                    : root.st.droppedS >= 1 ? qsTr("Der Rechner kommt nicht mit: %1 s Ton verloren.").arg(Theme.num(root.st.droppedS, 0))
+                    : ""
             }
             Loader {
                 Layout.fillWidth: true

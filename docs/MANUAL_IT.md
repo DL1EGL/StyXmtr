@@ -1467,8 +1467,8 @@ centrale è nel nome, per esempio `10489.550MHz` o `10489550kHz`.
 
 HamDRM è SSTV digitale, come la usano EasyPal e QSSTV. L'immagine arriva o
 esattamente come è stata trasmessa, o con dei buchi che può richiedere di nuovo.
-Non c'è rumore nell'immagine come nella SSTV analogica. La sezione ha quattro
-colonne: Trasmettere con, Da trasmettere, Ricevuto e Immagine attuale. Anche
+Non c'è rumore nell'immagine come nella SSTV analogica. La sezione ha tre
+colonne: Trasmettere con, Da trasmettere e Immagine attuale. Anche
 piccoli file possono viaggiare così.
 
 **Nota:** HamDRM è sperimentale. La trasmissione è provata via QO-100. Un'immagine, un messaggio e un
@@ -1487,8 +1487,10 @@ l'altra stazione trasmette senza RS, cresce anche l'immagine, prima sfocata, poi
 nitida. **Large** la mostra grande in una finestra propria.
 Quando è arrivato tutto, lì compare «completo» e la barra è tutta verde. Con RS succede già prima dell'ultimo segmento.
 
-Le immagini finite stanno nella cartella `HamDRM`, accanto alle registrazioni
-(sezione 7.7); **Folder** la apre. StyXmtr compone il nome del file con ora,
+**Folder** passa dall'immagine all'elenco delle immagini e dei file ricevuti. Un clic
+su una voce la mostra, un altro su Folder torna indietro senza scegliere. I file
+stanno nella cartella `HamDRM`, accanto alle registrazioni (sezione 7.7). Un doppio
+clic sull'immagine la apre. StyXmtr compone il nome del file con ora,
 frequenza e nominativo. Ciò che non è né un'immagine né un
 file ammesso viene scartato. Mentre
 trasmette, la ricezione si ferma. Dopo ogni avvio del programma Receive è
@@ -1498,8 +1500,9 @@ spento.
 spuntate. Entrambi gli elenchi mostrano una piccola anteprima di ogni immagine, per
 i file l'estensione. StyXmtr prima riduce le immagini e mostra la durata nel pulsante **Send**. Send
 le trasmette una dopo l'altra, **Stop** interrompe subito. Ciò che è stato trasmesso
-perde la spunta, e il prossimo Send non lo ripete. Con **Ripeti** le spunte restano e
-il giro ricomincia dopo il tempo impostato, finché non preme Stop. Se Receive è
+perde la spunta, e il prossimo Send non lo ripete. Se imposta un tempo in
+**Repeat**, le spunte restano e il giro ricomincia dopo quel tempo, finché non preme
+Stop. Di fabbrica Repeat è su «Spento». Se Receive è
 acceso e sta arrivando un'immagine, aspetta che finisca.
 
 Per trasmettere StyXmtr ha bisogno del suo nominativo nelle impostazioni. Si
@@ -1569,7 +1572,7 @@ da una stazione altrui, quindi lo guardi bene prima di aprirlo. EasyPal e QSSTV
 accettano tutti e cinque i tipi. EasyPal mostra da sé i testi e può aprire
 subito gli altri file con il programma associato.
 
-**Messaggi.** Sotto le quattro colonne si scrivono brevi testi, per esempio «599,
+**Messaggi.** Sotto le tre colonne si scrivono brevi testi, per esempio «599,
 grazie per l'immagine, 73», fino a 200 caratteri. **Send**, a destra, trasmette il
 testo una volta; il tasto Invio non trasmette. Anche una frase richiede poco più di
 20 secondi, perché il preambolo e l'intestazione durano sempre lo stesso tempo. I
@@ -1582,14 +1585,14 @@ StyXmtr. Le lettere accentate arrivano correttamente. Gli alfabeti che EasyPal n
 conosce, come il cirillico, li legge solo StyXmtr. I messaggi ricevuti vengono salvati
 anche come `.txt` in `HamDRM/Files`. L'elenco è vuoto dopo la chiusura del programma.
 
-**Segmenti mancanti.** Se la sua immagine ha dei buchi, **Request missing** li
+**Segmenti mancanti.** Se la sua immagine ha dei buchi, **REQ Missing** li
 chiede alla stazione che trasmette. Per farlo StyXmtr va brevemente in onda. Viceversa, **Resend** compare quando
 un'altra stazione ha bisogno di segmenti di una sua immagine, con nominativo,
 numero e durata sotto. Se chiedono più stazioni, StyXmtr riunisce le richieste
 e un solo rinvio serve a tutte. Senza la casella
-**Rinviare automaticamente** StyXmtr non rinvia mai nulla da solo.
+**REQ Ack Auto** StyXmtr non rinvia mai nulla da solo.
 
-**Richiedere automaticamente.** Con questa casella StyXmtr chiede i segmenti
+**REQ Auto.** Con questa casella StyXmtr chiede i segmenti
 mancanti senza un clic. Dopo la fine della trasmissione aspetta da 5 a 10 secondi e
 mostra il conto alla rovescia; **Stop** lo annulla. L'attesa cambia un poco ogni
 volta, perché più stazioni non trasmettano insieme. Per ogni immagine partono al
@@ -1598,7 +1601,7 @@ nuovo. Se nel frattempo ha cambiato frequenza, StyXmtr non trasmette. Ascolti
 comunque la frequenza: lì StyXmtr riconosce solo HamDRM, non un collegamento in SSB.
 Attivi la casella solo mentre è alla stazione. A ogni avvio è disattivata.
 
-**Rinviare automaticamente.** Con questa casella StyXmtr manda i segmenti richiesti
+**REQ Ack Auto.** Con questa casella StyXmtr manda i segmenti richiesti
 senza un clic su **Resend**. Aspetta che per 12 secondi nessuno trasmetta in HamDRM,
 così tutte le stazioni possono chiedere e un solo rinvio serve a tutte. Il conto alla
 rovescia compare sotto **Send**; **Stop** lo annulla. Per ogni immagine StyXmtr
@@ -2578,7 +2581,7 @@ agganciato. Su una banda diretta la frequenza è sotto 144 MHz, dove non esiste
 un riferimento definito per S9.
 
 **HamDRM non trova immagini**: controlli che sia impostato USB e che NR e Auto
-notch siano spenti. Se restano dei buchi, aiuta Request missing (sezione 7.8).
+notch siano spenti. Se restano dei buchi, aiuta REQ Missing (sezione 7.8).
 
 **«Port … ist auf diesem PC belegt»** o **«Port … nicht frei»** (porta
 occupata) per l'uscita rigctld o la condivisione: un altro programma usa già
