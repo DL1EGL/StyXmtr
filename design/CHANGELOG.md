@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 24.12.2026: HamDRM, `Repeat` rechts neben `REQ Ack Auto`
+
+- **Was**: `Repeat` steht in derselben Zeile rechts neben `REQ Ack Auto`, 12 px Abstand. „Eigene Sendung mitlesen“ rückt eine Zeile nach oben.
+- **Warum**: Wunsch des Nutzers.
+
 ## 24.12.2026: HamDRM in drei Spalten, `Folder` wechselt zur Liste
 
 - **Was**: Die Spalte „Empfangen“ entfällt, „Zum Senden“ und „Aktuelles Bild“ teilen sich ihren Platz (318 statt 208 breit). `Folder` steht links neben `Large` und wechselt im Rahmen zwischen dem Bild und der Liste der empfangenen Bilder. Den Ordner selbst öffnet ein Doppelklick auf das Bild. Unter dem Rahmen stehen `Receive` und `REQ Missing` (bisher `Request missing`), darunter `REQ Auto` (bisher „Automatisch anfordern“). Die Vorschaubilder sind 60 × 40 statt 48 × 32, die Zeilen 46 statt 36, die Rahmen 148 statt 118 hoch, damit weiter drei Einträge hineinpassen.

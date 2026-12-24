@@ -393,33 +393,36 @@ ColumnLayout {
                     ToolTip.text: qsTr("Schaltet auf den Datenbetrieb um, in dem HamDRM sendet.")
                 }
             }
-            CtlCheck {
-                objectName: "hamdrmAutoResend"
-                label: "REQ Ack Auto"
-                labelWidth: labelImplicitWidth
-                value: root.hamdrm.autoResend
-                onToggled: on => root.hamdrm.autoResend = on
-                HoverHandler { id: autoResendHover }
-                ToolTip.visible: autoResendHover.hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
-            }
-            CtlChoice {
-                objectName: "hamdrmRepeat"
-                label: "Repeat"
-                labelWidth: -1
-                boxWidth: 90
-                options: [[0, qsTr("Aus")]].concat([1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"]))
-                value: root.hamdrm.repeat ? root.hamdrm.repeatMinutes : 0
-                onChosen: v => {
-                    if (v > 0)
-                        root.hamdrm.repeatMinutes = v
-                    root.hamdrm.repeat = v > 0
+            RowLayout {
+                spacing: 12
+                CtlCheck {
+                    objectName: "hamdrmAutoResend"
+                    label: "REQ Ack Auto"
+                    labelWidth: labelImplicitWidth
+                    value: root.hamdrm.autoResend
+                    onToggled: on => root.hamdrm.autoResend = on
+                    HoverHandler { id: autoResendHover }
+                    ToolTip.visible: autoResendHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
                 }
-                HoverHandler { id: repeatHover }
-                ToolTip.visible: repeatHover.hovered
-                ToolTip.delay: 600
-                ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Mit „Aus“ verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
+                CtlChoice {
+                    objectName: "hamdrmRepeat"
+                    label: "Repeat"
+                    labelWidth: -1
+                    boxWidth: 90
+                    options: [[0, qsTr("Aus")]].concat([1, 2, 3, 5, 10, 15, 20, 30, 60].map(m => [m, m + " min"]))
+                    value: root.hamdrm.repeat ? root.hamdrm.repeatMinutes : 0
+                    onChosen: v => {
+                        if (v > 0)
+                            root.hamdrm.repeatMinutes = v
+                        root.hamdrm.repeat = v > 0
+                    }
+                    HoverHandler { id: repeatHover }
+                    ToolTip.visible: repeatHover.hovered
+                    ToolTip.delay: 600
+                    ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Mit „Aus“ verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
+                }
             }
             CtlCheck {
                 objectName: "hamdrmMonitor"

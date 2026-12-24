@@ -1226,7 +1226,10 @@ void TstApp::hamdrmPanelShowsLists() {
     QTRY_COMPARE(item("hamdrmSendList")->property("count").toInt(), 2);
     hamdrm->setSendChecked(1, false);
     hamdrm->setTxFormat(QStringLiteral("mode"), QStringLiteral("E"));
-    QVERIFY(top("hamdrmRepeat") > top("hamdrmAutoResend"));
+    // Repeat stands to the right of REQ Ack Auto, in the same row.
+    const auto middle = [&](const char* name) { return top(name) + item(name)->height() / 2.0; };
+    QVERIFY(qAbs(middle("hamdrmRepeat") - middle("hamdrmAutoResend")) <= 1.0);
+    QVERIFY(item("hamdrmRepeat")->mapToItem(panel, QPointF()).x() > right("hamdrmAutoResend"));
     // Repeat begins with "off"; the box shows what counts and sets it.
     const auto repeatText = [&] {
         const auto* box = item("hamdrmRepeat")->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
