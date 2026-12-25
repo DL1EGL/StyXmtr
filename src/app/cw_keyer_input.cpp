@@ -224,6 +224,7 @@ void CwKeyerInput::deliver(bool down, ck::Clock::time_point t) {
 
 void CwKeyerInput::readLoop(std::string wanted) {
     threads::nameCurrentThread("styxmtr-cw-keyer");
+    threads::setPriority(threads::Priority::Stream);
     ck::KeyerLink link([this](bool down, ck::Clock::time_point t) { deliver(down, t); });
     ck::FrameDecoder decoder;
     std::unique_ptr<device::ByteStream> stream;

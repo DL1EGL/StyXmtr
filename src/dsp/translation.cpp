@@ -614,6 +614,10 @@ struct MarianModel::Impl {
         try {
             check(api, api->SetIntraOpNumThreads(options, threads), "SetIntraOpNumThreads");
             check(api, api->SetInterOpNumThreads(options, 1), "SetInterOpNumThreads");
+            // Waiting threads sleep instead of spinning: on few cores the spinning
+            // takes the time from the receive chain.
+            check(api, api->AddSessionConfigEntry(options, "session.intra_op.allow_spinning", "0"),
+                  "AddSessionConfigEntry");
             check(api, api->SetSessionGraphOptimizationLevel(options, ORT_ENABLE_ALL),
                   "SetSessionGraphOptimizationLevel");
             check(api, api->CreateSessionFromArray(env, bytes.data(), bytes.size(), options, &session), "Modell laden");

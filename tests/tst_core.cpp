@@ -6,6 +6,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <clocale>
 #include <cmath>
 #include <complex>
@@ -14,9 +15,11 @@
 #include <atomic>
 #include <memory>
 #include <random>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
+#include "base/threads.h"
 #include "core/bands.h"
 #include "core/config.h"
 #include "core/ed25519.h"
@@ -29,6 +32,7 @@
 #include "device/backend.h"
 #include "device/calibrate.h"
 #include "device/synth_backend.h"
+#include "dsp/whisper_runtime.h"
 #include "iq/measure.h"
 #include "iq/recording.h"
 #include "device/fir.h"
@@ -1493,6 +1497,46 @@ private Q_SLOTS:
         socket.write(QByteArray::fromStdString(wire::pack(bad, {})));
         QTRY_COMPARE_WITH_TIMEOUT(socket.state(), QAbstractSocket::UnconnectedState, 5000);
         server.stop();
+    }
+
+    // On Windows the system must really report the priority; elsewhere it stays Normal.
+    void thread_prioritaeten() {
+        using threads::Priority;
+        std::thread([] {
+#ifdef _WIN32
+            for (const Priority wanted :
+                 {Priority::Stream, Priority::Processing, Priority::Background, Priority::Normal}) {
+                threads::setPriority(wanted);
+                QVERIFY(threads::priority() == wanted);
+            }
+            threads::setPriority(Priority::Processing);
+            {
+                const threads::BackgroundScope scope;
+                QVERIFY(threads::priority() == Priority::Background);
+            }
+            QVERIFY(threads::priority() == Priority::Processing);
+            {
+                const threads::BackgroundScope off(false);
+                QVERIFY(threads::priority() == Priority::Processing);
+            }
+            try {
+                const threads::BackgroundScope scope;
+                throw std::runtime_error("x");
+            } catch (const std::runtime_error&) {
+            }
+            QVERIFY(threads::priority() == Priority::Processing);
+#else
+            threads::setPriority(Priority::Stream);
+            QVERIFY(threads::priority() == Priority::Normal);
+#endif
+        }).join();
+    }
+
+    void spracherkennung_laesst_einen_echten_kern_frei() {
+        const int cores = threads::physicalCores();
+        QVERIFY(cores >= 1);
+        QVERIFY(cores <= std::max(1, int(std::thread::hardware_concurrency())));
+        QCOMPARE(dsp::whisper::defaultThreads(), std::clamp(cores - 1, 1, 8));
     }
 };
 

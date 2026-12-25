@@ -230,6 +230,7 @@ void AudioIn::capture(const std::int16_t* in, std::uint32_t frames, std::uint32_
 
 void AudioIn::deliverLoop() {
     threads::nameCurrentThread("plutotrx-mic");
+    threads::setPriority(threads::Priority::Stream);
     std::vector<std::int16_t> chunk(kChunk);
     while (!stopping_) {
         {

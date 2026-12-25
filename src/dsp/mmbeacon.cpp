@@ -9,6 +9,7 @@
 #include "dsp/filters.h"
 #include "dsp/npy.h"
 #include "base/log.h"
+#include "base/threads.h"
 
 namespace styxmtr::dsp::mmbeacon {
 
@@ -546,7 +547,10 @@ void Receiver::run() {
 
 std::vector<hsframe::Frame> Receiver::process(std::int64_t epoch, std::int64_t start, const CVec& data) {
     const auto began = std::chrono::steady_clock::now();
-    const BlockResult result = demodulate(data, outRate_);
+    const BlockResult result = [&] {
+        const threads::BackgroundScope background; // not while holding mutex_ below
+        return demodulate(data, outRate_);
+    }();
     std::vector<hsframe::Frame> fresh;
     {
         std::lock_guard lock(mutex_);

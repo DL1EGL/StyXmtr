@@ -1,7 +1,9 @@
 #include "base/threads.h"
 
+#include <algorithm>
 #include <map>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 #ifdef _WIN32
@@ -149,6 +151,79 @@ void fineTimer() {
         SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
         timeBeginPeriod(1); // released by the system when the process ends
     });
+#endif
+}
+
+void setPriority(Priority priority) {
+#ifdef _WIN32
+    int level = THREAD_PRIORITY_NORMAL;
+    switch (priority) {
+    case Priority::Background:
+        level = THREAD_PRIORITY_BELOW_NORMAL;
+        break;
+    case Priority::Normal:
+        break;
+    case Priority::Processing:
+        level = THREAD_PRIORITY_ABOVE_NORMAL;
+        break;
+    case Priority::Stream:
+        level = THREAD_PRIORITY_HIGHEST;
+        break;
+    }
+    SetThreadPriority(GetCurrentThread(), level);
+#else
+    (void)priority;
+#endif
+}
+
+Priority priority() {
+#ifdef _WIN32
+    const int level = GetThreadPriority(GetCurrentThread());
+    if (level == THREAD_PRIORITY_ERROR_RETURN || level == THREAD_PRIORITY_NORMAL) {
+        return Priority::Normal;
+    }
+    if (level < THREAD_PRIORITY_NORMAL) {
+        return Priority::Background;
+    }
+    return level >= THREAD_PRIORITY_HIGHEST ? Priority::Stream : Priority::Processing;
+#else
+    return Priority::Normal;
+#endif
+}
+
+BackgroundScope::BackgroundScope(bool active) : active_(active), before_(priority()) {
+    if (active_) {
+        setPriority(Priority::Background);
+    }
+}
+
+BackgroundScope::~BackgroundScope() {
+    if (active_) {
+        setPriority(before_);
+    }
+}
+
+int physicalCores() {
+    const int logical = (std::max)(1,
+                                   int(std::thread::hardware_concurrency())); // in brackets: windows.h has a macro max
+#ifdef _WIN32
+    DWORD length = 0;
+    GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &length);
+    std::vector<char> data(length);
+    if (length == 0 ||
+        !GetLogicalProcessorInformationEx(
+            RelationProcessorCore, reinterpret_cast<SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(data.data()), &length)) {
+        return logical;
+    }
+    int cores = 0;
+    for (DWORD at = 0; at < length;) {
+        const auto* entry = reinterpret_cast<const SYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX*>(data.data() + at);
+        ++cores;
+        at += entry->Size;
+    }
+    return std::clamp(cores, 1, logical);
+#else
+    return logical;
 #endif
 }
 

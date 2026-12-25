@@ -186,6 +186,7 @@ void AudioOut::stop() {
 
 void AudioOut::feedLoop() {
     threads::nameCurrentThread("plutotrx-audio-feed");
+    threads::setPriority(threads::Priority::Stream);
     std::vector<std::int16_t> values;
     dsp::FVec loud;
     auto lastArrival = std::chrono::steady_clock::now();

@@ -540,6 +540,7 @@ void TxGuard::stopWatchdog() {
 
 void TxGuard::watch() {
     threads::nameCurrentThread("plutotrx-watchdog");
+    threads::setPriority(threads::Priority::Stream);
     const double heartbeatS = config_.number("heartbeat_timeout_s");
     std::unique_lock lock(watchMutex_);
     while (!watchWake_.wait_for(lock, std::chrono::milliseconds(100), [this] { return watchStop_; })) {

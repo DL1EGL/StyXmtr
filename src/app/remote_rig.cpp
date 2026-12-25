@@ -334,6 +334,7 @@ void RemoteRig::send(const std::string& message) {
 
 void RemoteRig::readLoop() {
     threads::nameCurrentThread("plutotrx-remote-read");
+    threads::setPriority(threads::Priority::Processing);
     wire::FrameReader reader;
     std::string buffer(64 * 1024, '\0');
     const std::string ack = wire::pack(request("ack"), {});

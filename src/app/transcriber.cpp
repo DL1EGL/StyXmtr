@@ -451,10 +451,11 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
     for (const QString& folder : translationFolders) {
         folders.push_back(folder.toStdString());
     }
-    dsp::translation::Translator translator(folders, dsp::whisper::defaultThreads());
+    const int translationThreads = dsp::whisper::defaultThreads();
+    dsp::translation::Translator translator(folders, translationThreads);
 
     bool ownSection = false; // the section being collected is the own transmission
-    auto sink = [this, &translator, &ownSection](const dsp::transcription::Section& section) {
+    auto sink = [this, &translator, translationThreads, &ownSection](const dsp::transcription::Section& section) {
         std::string target;
         {
             std::lock_guard lock(mutex_);
@@ -469,7 +470,11 @@ void Transcriber::work(QString modelPath, QString detectorPath, std::string lang
             // NFKC as the tokenizer of the models expects it ("½", full-width letters).
             const std::string source =
                 QString::fromStdString(section.text).normalized(QString::NormalizationForm_KC).toStdString();
-            translation = QString::fromStdString(translator.translate(source, section.language, target, &why));
+            {
+                // Only when computing alone, as in WhisperEngine::transcribe.
+                const threads::BackgroundScope background(translationThreads == 1);
+                translation = QString::fromStdString(translator.translate(source, section.language, target, &why));
+            }
             translateS = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
             std::lock_guard lock(mutex_);
             translationNote_ = why;

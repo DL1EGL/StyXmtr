@@ -615,6 +615,7 @@ void PlutoRig::close() {
 
 void PlutoRig::rxLoop() {
     threads::nameCurrentThread("plutotrx-rx");
+    threads::setPriority(threads::Priority::Stream);
     while (!stopping_) {
         device::Samples block;
         try {
@@ -641,6 +642,7 @@ void PlutoRig::rxLoop() {
 
 void PlutoRig::dspLoop() {
     threads::nameCurrentThread("plutotrx-dsp");
+    threads::setPriority(threads::Priority::Processing);
     while (!stopping_) {
         device::Samples block;
         {

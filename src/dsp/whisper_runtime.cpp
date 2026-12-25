@@ -4,10 +4,10 @@
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
-#include <thread>
 
 #include "base/dynlib.h"
 #include "base/log.h"
+#include "base/threads.h"
 #include "core/exe_dir.h"
 
 #ifdef _MSC_VER
@@ -209,9 +209,9 @@ fs::path fromUtf8(const std::string& s) {
 } // namespace
 
 int defaultThreads() {
-    const unsigned cores = std::thread::hardware_concurrency();
-    // Leave one core to the receive chain and the user interface.
-    return std::clamp(int(cores) - 1, 1, 8);
+    // Leave one real core to the receive chain and the user interface. The second
+    // thread of a core does not count: it shares the arithmetic units with the first.
+    return std::clamp(threads::physicalCores() - 1, 1, 8);
 }
 
 bool available() {
@@ -302,6 +302,9 @@ transcription::EngineResult WhisperEngine::transcribe(const FVec& audio, const s
         const double seconds = double(audio.size()) / transcription::kRateHz;
         params->audio_ctx = std::min(1500, int(std::ceil(seconds / 30.0 * 1500.0)) + 64);
     }
+    // Only when computing alone: the helper threads of whisper.cpp do not inherit the
+    // priority on Windows, and they would spin while waiting for the lowered one.
+    const threads::BackgroundScope background(impl_->threads == 1);
     const int rc = a.full(impl_->ctx, *params, audio.data(), int(audio.size()));
     a.freeParams(params);
     if (rc != 0) {

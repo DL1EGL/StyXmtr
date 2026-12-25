@@ -77,6 +77,8 @@ Every thread has a name you can see in Task Manager or `top -H`, and its CPU tim
 | `pluto-session` | `service/session.cpp` | one network session; its calls run in a pool of 8 threads |
 | `pluto-log` | `base/log.cpp` | writes the log, so a log line never blocks |
 
+On Windows the threads also differ in priority (`threads::setPriority`), so that a busy computer with few cores delays the right things. The I/Q streams, audio, keying and the TX guard come first, then the receive chain. The beacon search and the multimedia beacon lower themselves while they compute, and so does the transcription where it runs on a single thread. It uses the real cores less one, at most eight.
+
 Short-lived helper threads exist for Auto-VFO, Auto-RIT, the roger peep, the CW hang time and the end of a RADE transmission. `Radio::open` runs in its own thread, because opening the device can take seconds.
 
 ## The user interface

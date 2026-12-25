@@ -314,6 +314,7 @@ void PlutoRig::underflowLoop() {
 // device reports underruns, and every block is a heartbeat for the guard.
 void PlutoRig::txLoop() {
     threads::nameCurrentThread("plutotrx-tx");
+    threads::setPriority(threads::Priority::Stream);
     if (!txchain_ || !guard_ || !txPlan_) {
         // Without chain: only zeros, so that the guard has its heartbeat.
         const device::Samples zeros(static_cast<std::size_t>(txBlock_ > 0 ? txBlock_ : 16'384));
@@ -589,6 +590,7 @@ void PlutoRig::setPtt(bool on, bool roger) {
 // The PTT thread: power up, wait for the lead time, then let the chain start empty.
 void PlutoRig::pttLoop() {
     threads::nameCurrentThread("plutotrx-ptt");
+    threads::setPriority(threads::Priority::Stream);
     std::uint64_t generation = 0;
     while (!stopping_) {
         {
@@ -963,6 +965,7 @@ void PlutoRig::cwEndSession() {
 // Hang time and dead-man timer of the CW key.
 void PlutoRig::cwSessionLoop() {
     threads::nameCurrentThread("plutotrx-cw-key");
+    threads::setPriority(threads::Priority::Stream);
     using Clock = std::chrono::steady_clock;
     const auto span = [](double s) {
         return std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(s));
@@ -1111,6 +1114,7 @@ bool PlutoRig::cwHangBegin() {
     }
     cwHangThread_ = std::thread([this, generation] {
         threads::nameCurrentThread("plutotrx-cw-hang");
+        threads::setPriority(threads::Priority::Stream);
         {
             std::unique_lock lock(cwHangMutex_);
             if (cwHangWake_.wait_for(lock, std::chrono::duration<double>(kCwHangS),

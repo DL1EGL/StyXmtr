@@ -12,6 +12,7 @@
 #include "dsp/mmbeacon.h"
 #include "dsp/npy.h"
 #include "base/log.h"
+#include "base/threads.h"
 
 namespace styxmtr::dsp {
 
@@ -353,6 +354,8 @@ bool BeaconTracker::fineUsable() const {
 // -- Coarse search -------------------------------------------------------------------
 
 void BeaconTracker::coarseSearch(const CVec& iq) {
+    // Costs more than real time and may wait; the tracking of a locked beacon may not.
+    const threads::BackgroundScope background;
     double halfWidth = 0.0;
     if (pinned_ && anchor_) {
         // Pinned: narrow window around the last reliable position, no pattern search.

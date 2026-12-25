@@ -1040,6 +1040,7 @@ void Transmit::toneFinished(std::uint64_t run, bool complete) {
 
 void Transmit::toneLoop(std::uint64_t run) {
     threads::nameCurrentThread("plutotrx-tx-tone");
+    threads::setPriority(threads::Priority::Stream);
     using Clock = std::chrono::steady_clock;
     using Seconds = std::chrono::duration<double>;
     constexpr Seconds kKeyWithin{5.0};
