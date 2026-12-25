@@ -552,6 +552,10 @@ qt_add_qml_module(styxmtr_ui
         src/app/recorder.h src/app/recorder.cpp
         src/app/sstv_image.h src/app/sstv_image.cpp
         src/app/data_file.h src/app/data_file.cpp
+        src/app/bbs_message.h src/app/bbs_message.cpp
+        src/app/bbs_store.h src/app/bbs_store.cpp
+        src/app/bbs_station.h src/app/bbs_station.cpp
+        src/app/bbs_commands.h src/app/bbs_commands.cpp
         src/app/hamdrm.h src/app/hamdrm.cpp src/app/picture_view.h
         src/app/transcriber.h src/app/transcriber.cpp
         src/app/model_download.h src/app/model_download.cpp
@@ -742,6 +746,12 @@ target_link_libraries(tst_sstv_image PRIVATE styxmtr_ui Qt6::Test)
 target_compile_options(tst_sstv_image PRIVATE ${STYXMTR_WARNINGS})
 target_compile_definitions(tst_sstv_image PRIVATE STYXMTR_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
 add_test(NAME tst_sstv_image COMMAND tst_sstv_image ${STYXMTR_TEST_ARGS})
+
+# The BBS: messages, store, commands, and stations talking to each other.
+add_executable(tst_bbs tests/tst_bbs.cpp)
+target_link_libraries(tst_bbs PRIVATE styxmtr_ui Qt6::Test)
+target_compile_options(tst_bbs PRIVATE ${STYXMTR_WARNINGS})
+add_test(NAME tst_bbs COMMAND tst_bbs ${STYXMTR_TEST_ARGS})
 
 # The UI without a screen: offscreen and software rendering.
 add_executable(tst_app
