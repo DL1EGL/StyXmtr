@@ -291,9 +291,11 @@ std::map<std::string, int> parseAntennas(const std::string& text) {
 
 } // namespace
 
-PlutoRig::PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, BackendFactory factory)
+PlutoRig::PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, BackendFactory factory,
+                   RelayFactory relays)
     : config_(std::move(config)), allowTx_(allowTx), onSweep_(std::move(onSweep)),
       factory_(factory ? std::move(factory) : BackendFactory(iioFactory)),
+      relayFactory_(relays ? std::move(relays) : RelayFactory(device::relaySwitchFor)),
       aux_(std::make_unique<AuxReceivers>(config_)) {
     rx_.rfGain = config_.number("rx_gain_db");
     // "qo100:1,2m:2": antenna per band; unknown and broken entries do not count.
@@ -351,6 +353,12 @@ void PlutoRig::open() {
                 log::warning(log::kRig, "Ausgangszustand: " + item.where + " stand auf '" + item.found.value_or("") +
                                             "', jetzt '" + item.wanted + "'");
             }
+        }
+        {
+            // Only now: bringUp briefly opens the same port to bring the relays to rest.
+            std::shared_ptr<device::PttSwitch> relay = relayFactory_(config_);
+            std::lock_guard guard(guardMutex_);
+            relay_ = std::move(relay);
         }
         // Before rate and LOs: the driver derives both from the reference clock.
         log::info(log::kRig, device::applyClockCorrection(*backend_, config_));
@@ -453,6 +461,7 @@ void PlutoRig::open() {
         }
     } catch (const std::exception& error) {
         replaceGuard(nullptr);
+        closeRelay();
         txchain_.reset();
         txPlan_.reset();
         chain_.reset();
@@ -503,6 +512,9 @@ void PlutoRig::open() {
         cwSessionThread_ = std::thread([this] { cwSessionLoop(); });
     }
     open_ = true;
+    if (const auto relay = currentRelay()) {
+        relay->setConnected(true);
+    }
     log::info(log::kRig, "Rig offen: " + describe_);
 }
 
@@ -546,6 +558,9 @@ void PlutoRig::close() {
             log::error(log::kRig, std::string("Stummschalten beim Schliessen: ") + error.what());
         }
     }
+    if (const auto relay = currentRelay()) {
+        relay->setConnected(false); // after the transmitter is silent
+    }
     if (backend_) {
         backend_->stopRx(); // wakes the reader thread
         backend_->stopTx();
@@ -567,6 +582,7 @@ void PlutoRig::close() {
     aux_->stop(); // after the processing thread: nothing feeds it any more
     std::lock_guard lock(mutex_);
     replaceGuard(nullptr);
+    closeRelay();
     if (backend_) {
         backend_->close();
         backend_.reset();
@@ -623,8 +639,13 @@ void PlutoRig::rxLoop() {
         } catch (const device::DeviceError& error) {
             if (!stopping_) {
                 log::error(log::kRig, std::string("Lesefaden beendet: ") + error.what());
-                std::lock_guard lock(mutex_);
-                failure_ = error.what();
+                {
+                    std::lock_guard lock(mutex_);
+                    failure_ = error.what();
+                }
+                if (const auto relay = currentRelay()) {
+                    relay->setConnected(false); // the Pluto is gone
+                }
             }
             return;
         }

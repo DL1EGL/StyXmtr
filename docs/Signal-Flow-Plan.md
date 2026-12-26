@@ -269,7 +269,7 @@ All sources end in `Transmit::setPtt` or `Transmit::applyPtt` (`transmit.cpp:494
 **Keying up**, in thread `plutotrx-ptt`:
 1. `txFollow` → `txLoCheck`. If the TX LO has to move to the other side, the transmit stream restarts, but only while not keyed (`pluto_rig_tx.cpp:198-224`).
 2. `txAudioApply`, then `TxGuard::allowTransmit` with band veto and clock check (`safety.cpp:298-325`).
-3. `keyOn` (`safety.cpp:339-381`): PTT output (GPO, MIO or USB relay with `settleS`), TX LO `powerdown=0` and 20 ms settling, `hardwaregain` to the target power, start the watchdog, wait `ptt_lead_s` (0.05 s).
+3. `keyOn` (`safety.cpp:339-381`): PTT output (GPO, MIO or USB relays on PTT, each with its delay, at least 30 ms), TX LO `powerdown=0` and 20 ms settling, `hardwaregain` to the target power, start the watchdog, wait `ptt_lead_s` (0.05 s).
 4. `flushTxChain(true)`, `txchain_->key(true)`, `txOn_=true`, RX mute through `applyOutput` (`pluto_rig.cpp:1281-1300`, not in data modes).
 
 **Releasing:** first the tails (end of a RADE over, CW hang time 0.8 s, roger beep; `pluto_rig_rade.cpp:142-195`, `pluto_rig_tx.cpp:572-695`), then `pttOff` (`pluto_rig_tx.cpp:483-524`) and `keyOff`: wait `ptt_tail_s` (0.05 s), `hardwaregain` to idle (−40 dB), release the PTT output, stop the watchdog, TX LO off after 250 ms (`safety.cpp:53, 228-257, 383-407`).

@@ -1,8 +1,6 @@
 #include "device/usb_relay.h"
 
-#include <chrono>
 #include <stdexcept>
-#include <thread>
 
 #include "device/backend.h"
 #include "device/serial_lines.h"
@@ -24,9 +22,9 @@
 namespace styxmtr::device {
 
 std::vector<std::uint8_t> relayFrame(int channel, bool on) {
-    if (channel < 1 || channel > kRelayChannelMax) {
+    if (channel < 1 || channel > core::kRelayChannelMax) {
         throw std::invalid_argument("Relais-Kanal " + std::to_string(channel) + " gibt es nicht, nur 1 bis " +
-                                    std::to_string(kRelayChannelMax));
+                                    std::to_string(core::kRelayChannelMax));
     }
     const auto start = std::uint8_t{0xA0};
     const auto address = static_cast<std::uint8_t>(channel);
@@ -91,30 +89,21 @@ std::string UsbRelayPtt::resolvePort(const std::string& wanted) {
     return found.front();
 }
 
-UsbRelayPtt::UsbRelayPtt(UsbRelayOptions options) : options_(std::move(options)) {
-    relayFrame(options_.count, false); // checks the number of relays
+UsbRelayPtt::UsbRelayPtt(UsbRelayOptions options)
+    : RelaySwitch("USB-Relais", options.channels, options.timing), options_(std::move(options)) {
     if (options_.sink) {
         resolved_ = "Test";
-        writeAll(false);
-        return;
     }
-    // Try right away and bring it to idle; if the module is missing, report only when keying.
-    try {
-        ensureOpen();
-        writeAll(false);
-    } catch (const std::exception& error) {
-        port_.reset();
-        log::warning(log::kRig, std::string("PTT über USB-Relais: ") + error.what() + " - neuer Versuch beim Tasten");
-    }
+    rest();
 }
 
 UsbRelayPtt::~UsbRelayPtt() {
     close();
 }
 
-void UsbRelayPtt::ensureOpen() {
+bool UsbRelayPtt::ensureOpen() {
     if (port_ || options_.sink) {
-        return;
+        return false;
     }
     resolved_ = resolvePort(options_.port);
     auto port = std::make_unique<Port>();
@@ -169,7 +158,20 @@ void UsbRelayPtt::ensureOpen() {
     fcntl(port->fd, F_SETFL, fcntl(port->fd, F_GETFL) & ~O_NONBLOCK);
 #endif
     port_ = std::move(port);
-    log::info(log::kRig, "PTT über USB-Relais an " + resolved_ + ", Relais: " + std::to_string(options_.count));
+    log::info(log::kRig, "USB-Relais an " + resolved_ + ", Relais: " + std::to_string(relayCount()));
+    return true;
+}
+
+bool UsbRelayPtt::isOpen() const {
+    return port_ != nullptr || options_.sink;
+}
+
+void UsbRelayPtt::drop() {
+    port_.reset();
+}
+
+void UsbRelayPtt::command(int relay, bool on) {
+    write(relayFrame(relay, on));
 }
 
 void UsbRelayPtt::write(const std::vector<std::uint8_t>& bytes) {
@@ -196,58 +198,6 @@ void UsbRelayPtt::write(const std::vector<std::uint8_t>& bytes) {
     }
     tcdrain(port_->fd);
 #endif
-}
-
-void UsbRelayPtt::writeAll(bool on) {
-    for (int channel = 1; channel <= options_.count; ++channel) {
-        if (channel > 1 && options_.gapS > 0.0) {
-            std::this_thread::sleep_for(std::chrono::duration<double>(options_.gapS));
-        }
-        write(relayFrame(channel, on));
-    }
-}
-
-void UsbRelayPtt::set(bool keyed) {
-    if (closed_) {
-        throw DeviceError("schon geschlossen");
-    }
-    ensureOpen();
-    try {
-        writeAll(keyed);
-    } catch (...) {
-        if (keyed) { // some may have pulled in already: none stays so
-            try {
-                ensureOpen();
-                writeAll(false);
-            } catch (const std::exception& error) {
-                log::error(log::kRig, std::string("USB-Relais nach einem Fehler nicht gelöst: ") + error.what());
-            }
-        }
-        throw;
-    }
-    if (keyed && options_.settleS > 0.0) {
-        std::this_thread::sleep_for(std::chrono::duration<double>(options_.settleS));
-    }
-}
-
-std::string UsbRelayPtt::describe() const {
-    const std::string where = resolved_.empty() ? options_.port : resolved_;
-    return "USB-Relais " + where + (options_.count > 1 ? " (" + std::to_string(options_.count) + " Relais)" : "");
-}
-
-void UsbRelayPtt::close() {
-    if (closed_) {
-        return;
-    }
-    closed_ = true;
-    try {
-        if (port_ || options_.sink) {
-            writeAll(false);
-        }
-    } catch (const std::exception& error) {
-        log::error(log::kRig, std::string("USB-Relais beim Schliessen nicht gelöst: ") + error.what());
-    }
-    port_.reset();
 }
 
 } // namespace styxmtr::device

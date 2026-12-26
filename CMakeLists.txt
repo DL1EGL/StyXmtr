@@ -69,6 +69,7 @@ add_library(styxmtr_core STATIC
     src/core/ed25519.cpp
     src/core/licensing.cpp
     src/core/config.cpp
+    src/core/relay_channels.cpp
     src/core/callsign.cpp
     src/core/pluto_uri.cpp
     src/core/numtext.cpp
@@ -237,6 +238,7 @@ add_library(styxmtr_device STATIC
     src/device/startup.cpp
     src/device/iio_backend.cpp
     src/device/mio.cpp
+    src/device/relay_switch.cpp
     src/device/usb_relay.cpp
     src/device/hid_relay.cpp
     src/device/serial_lines.cpp
@@ -531,6 +533,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/Theme.qml
         src/app/qml/SettingsDialog.qml
         src/app/qml/HintRow.qml
+        src/app/qml/RelayChannels.qml
         src/app/qml/KeyField.qml
         src/app/qml/ColorSchemeEditor.qml
         src/app/qml/ColorSwatch.qml
@@ -633,6 +636,7 @@ set_source_files_properties(src/app/qml/FineTuneView.qml PROPERTIES QT_RESOURCE_
 set_source_files_properties(src/app/qml/RigControls.qml PROPERTIES QT_RESOURCE_ALIAS RigControls.qml)
 set_source_files_properties(src/app/qml/SettingsDialog.qml PROPERTIES QT_RESOURCE_ALIAS SettingsDialog.qml)
 set_source_files_properties(src/app/qml/HintRow.qml PROPERTIES QT_RESOURCE_ALIAS HintRow.qml)
+set_source_files_properties(src/app/qml/RelayChannels.qml PROPERTIES QT_RESOURCE_ALIAS RelayChannels.qml)
 set_source_files_properties(src/app/qml/KeyField.qml PROPERTIES QT_RESOURCE_ALIAS KeyField.qml)
 set_source_files_properties(src/app/qml/ColorSchemeEditor.qml PROPERTIES QT_RESOURCE_ALIAS ColorSchemeEditor.qml)
 set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_ALIAS ColorSwatch.qml)

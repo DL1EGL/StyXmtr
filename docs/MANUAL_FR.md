@@ -2512,29 +2512,46 @@ qu'en dehors que le mode devient USB. De plus, le passage en RADE ou RADE V2 ne
 saute plus sur la fréquence d'appel 10489,640 MHz ; la fréquence reste.
 
 **Commande PTT** est prévu pour un relais USB à puce CH340, par exemple le
-LCUS-1, le LCUS-2 ou le LCUS-4. Son contact commute un amplificateur ou un séquenceur. Cochez *PTT par
+LCUS-1, le LCUS-2 ou le LCUS-4. Chaque relais commute un
+amplificateur ou un séquenceur, ou bien suit la connexion au Pluto. Cochez *PTT par
 relais USB*. Sous *Port*, *Automatique* suffit en général : StyXmtr prend alors
 le seul CH340 branché. S'il y en a plusieurs, par exemple un manipulateur CW
 avec la même puce, choisissez le bon dans la liste ou saisissez-le (Windows
 `COM7`, Linux `/dev/ttyUSB0`). Sous *Nb de relais*, indiquez combien de
-relais possède le module : 1, 2, 4 ou 8. En émission, tous commutent ensemble.
-*Tester le relais* les fait coller une demi-seconde sans émettre.
+relais possède le module : 1, 2, 4 ou 8. En dessous, chaque relais a une ligne avec
+*Événement* et *Délai*. Deux relais peuvent avoir le même événement.
+
+- **PTT** : le relais colle pour émettre. Le délai est le temps entre le collage et la
+  puissance, de 30 à 2000 ms. Si votre amplificateur met plus de temps à commuter,
+  augmentez-le ici. Moins de 30 ms n'est pas possible, le contact en a besoin.
+- **CONNECT** : le relais colle dès que StyXmtr est connecté au Pluto et retombe à la
+  déconnexion. Vous pouvez ainsi allumer l'alimentation de l'amplificateur. Le délai est
+  le temps entre la connexion et le collage, de 0 à 60000 ms.
+
+*Tester le relais* fait coller tous les relais une demi-seconde sans émettre. Si vous
+êtes connecté au Pluto, StyXmtr ne teste que les relais PTT, car les autres sont déjà en
+service.
 
 ![Paramètres, page Commande PTT.](images/fr/settings_ptt.png)
 
-En émission, le relais colle d'abord, la puissance suit 30 ms plus tard. Avec
-plusieurs relais, les 30 ms comptent à partir du dernier. Au
-relâchement, le Pluto devient d'abord muet, puis le relais retombe. Le contact
+En émission, le relais colle d'abord, la puissance ne suit qu'après son délai. Si
+plusieurs relais PTT ont des temps différents, celui au plus long délai colle en premier
+et la puissance les attend tous. Avec 200 et 50 ms, le second colle 150 ms après le
+premier. Si vous relâchez la PTT avant, les relais retombent et aucune puissance ne
+sort. Au
+relâchement, le Pluto devient d'abord muet, puis tous les relais PTT retombent. Le contact
 ne commute donc jamais sous HF. Le firmware PlutoDVB2 continue de commuter sa
 propre sortie PTT selon la puissance. En réseau (RemoteRig), ce réglage ne
-s'applique pas. Si StyXmtr plante en pleine émission, le relais reste collé
-jusqu'à ce que vous le débranchiez de l'USB. Le Pluto lui-même est alors muet.
+s'applique pas. Si vous modifiez un réglage des relais, StyXmtr se reconnecte et les relais
+CONNECT retombent brièvement. Si le module manque à la connexion, StyXmtr réessaie toutes
+les cinq secondes. Si StyXmtr plante, les relais collés le restent
+jusqu'à ce que vous débranchiez le module de l'USB. Le Pluto lui-même est alors muet.
 Sous Linux, l'utilisateur doit faire partie du groupe `dialout` ; sur le
 Raspberry Pi, c'est le cas d'origine.
 
-En dessous se trouve la section **Relais USB (TINY45)**. Elle sert aux cartes relais à ATtiny45 qui se présentent sur le PC comme périphérique USB « USBRelay1 », « USBRelay2 », « USBRelay4 » ou « USBRelay8 ». Le chiffre indique le nombre de relais. Ces cartes n'ont pas besoin de port série. Chacune porte un numéro de série de cinq caractères, et c'est ainsi que StyXmtr les distingue. Cochez *PTT par relais USB (TINY45)*. *Relais* peut en général rester sur *Automatique* ; StyXmtr prend alors la seule carte branchée. S'il y en a plusieurs, choisissez le numéro de série dans la liste. La ligne en dessous montre ce que StyXmtr a trouvé, par exemple « HW348 (2 relais) ». *Canal* choisit le relais sur la carte. Un seul relais USB vaut à la fois : si vous cochez celui-ci, StyXmtr décoche le CH340, et inversement.
+En dessous se trouve la section **Relais USB (TINY45)**. Elle sert aux cartes relais à ATtiny45 qui se présentent sur le PC comme périphérique USB « USBRelay1 », « USBRelay2 », « USBRelay4 » ou « USBRelay8 ». Le chiffre indique le nombre de relais. Ces cartes n'ont pas besoin de port série. Chacune porte un numéro de série de cinq caractères, et c'est ainsi que StyXmtr les distingue. Cochez *PTT par relais USB (TINY45)*. *Relais* peut en général rester sur *Automatique* ; StyXmtr prend alors la seule carte branchée. S'il y en a plusieurs, choisissez le numéro de série dans la liste. La ligne en dessous montre ce que StyXmtr a trouvé, par exemple « HW348 (2 relais) ». *Nb de relais*, *Événement* et *Délai* se règlent comme avec le CH340. Un seul relais USB vaut à la fois : si vous cochez celui-ci, StyXmtr décoche le CH340, et inversement.
 
-L'avance, le maintien et le comportement après un plantage sont les mêmes qu'avec le CH340. Une différence aide en émission : cette carte signale si son relais a collé. StyXmtr le vérifie après la commutation. Si le relais reste ouvert, aucune puissance ne suit et StyXmtr signale l'erreur. *Tester le relais* fait coller le relais une demi-seconde et relit aussi son état. Sous Linux, l'utilisateur doit avoir accès à `/dev/hidraw*`. `install.sh` crée la règle udev nécessaire, donc sur le Raspberry Pi cela fonctionne d'origine.
+Le comportement en émission, à la connexion et après un plantage est le même qu'avec le CH340. Une différence aide en émission : cette carte signale quels relais ont collé. StyXmtr le vérifie après la commutation. Si un relais PTT reste ouvert, aucune puissance ne suit et StyXmtr signale l'erreur. *Tester le relais* relit aussi l'état. Sous Linux, l'utilisateur doit avoir accès à `/dev/hidraw*`. `install.sh` crée la règle udev nécessaire, donc sur le Raspberry Pi cela fonctionne d'origine.
 
 En dessous vient la **pédale**. Elle se branche sur un adaptateur USB-série à
 puce FTDI et passe en émission comme le bouton PTT, y compris en réseau

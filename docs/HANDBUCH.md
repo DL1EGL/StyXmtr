@@ -2434,29 +2434,46 @@ beim Wechsel auf RADE oder RADE V2 dann nicht mehr auf die Anruffrequenz
 10489,640 MHz, die Frequenz bleibt stehen.
 
 **PTT-Steuerung** ist für ein USB-Relais mit CH340-Chip gedacht, etwa das
-LCUS-1, LCUS-2 oder LCUS-4. Der Kontakt tastet eine Endstufe oder einen Sequenzer. Setzen Sie den
+LCUS-1, LCUS-2 oder LCUS-4. Jedes Relais tastet entweder eine Endstufe oder einen
+Sequenzer, oder es schaltet mit der Verbindung zum Pluto. Setzen Sie den
 Haken bei *PTT über USB-Relais*. Unter *Schnittstelle* bleibt meist
 *Automatisch* stehen, dann nimmt StyXmtr den einen gesteckten CH340. Stecken
 mehrere, etwa ein CW-Keyer mit demselben Chip, wählen Sie den richtigen aus der
 Liste oder tippen ihn ein (Windows `COM7`, Linux `/dev/ttyUSB0`). Unter
 *Anzahl Relais* stellen Sie ein, wie viele Relais das Modul hat: 1, 2, 4 oder 8.
-Beim Senden schalten alle gemeinsam. *Relais prüfen* lässt sie eine halbe Sekunde
-anziehen, ohne zu senden.
+Darunter steht für jedes Relais eine Zeile mit *Ereignis* und *Verzögerung*. Zwei
+Relais dürfen dasselbe Ereignis haben.
+
+- **PTT**: Das Relais zieht zum Senden an. Die Verzögerung ist die Zeit vom Anzug
+  bis zur Leistung, 30 bis 2000 ms. Braucht Ihre Endstufe länger zum Umschalten,
+  stellen Sie hier mehr ein. Unter 30 ms geht es nicht, so lange braucht der Kontakt.
+- **CONNECT**: Das Relais zieht an, sobald StyXmtr mit dem Pluto verbunden ist, und
+  fällt beim Trennen ab. Damit schalten Sie etwa die Versorgung der Endstufe ein. Die
+  Verzögerung ist die Zeit vom Verbinden bis zum Anzug, 0 bis 60000 ms.
+
+*Relais prüfen* lässt alle Relais eine halbe Sekunde anziehen, ohne zu senden. Sind
+Sie mit dem Pluto verbunden, prüft StyXmtr nur die PTT-Relais, denn die anderen sind
+schon in Betrieb.
 
 ![Einstellungen, Seite PTT-Steuerung.](images/de/settings_ptt.png)
 
-Beim Senden zieht zuerst das Relais an, 30 ms später kommt die Leistung. Bei
-mehreren Relais zählen die 30 ms ab dem letzten. Beim
-Loslassen wird erst der Pluto stumm, dann fällt das Relais ab. So schaltet der
+Beim Senden zieht zuerst das Relais an, erst nach seiner Verzögerung kommt die
+Leistung. Haben mehrere PTT-Relais verschiedene Zeiten, zieht das mit der längsten
+zuerst an, und die Leistung wartet auf alle. Bei 200 und 50 ms zieht das zweite also
+150 ms nach dem ersten an. Lassen Sie die PTT vorher wieder los, fallen die Relais ab,
+und es geht keine Leistung hinaus. Beim
+Loslassen wird erst der Pluto stumm, dann fallen alle PTT-Relais ab. So schaltet der
 Kontakt nie unter HF. Die PlutoDVB2-Firmware tastet ihren eigenen PTT-Ausgang
 weiter nach der Leistung. Im Netz (RemoteRig) gilt die Einstellung nicht.
-Stürzt StyXmtr mitten in einer Sendung ab, bleibt das Relais angezogen, bis Sie
-es vom USB abziehen. Der Pluto selbst ist dann stumm. Unter Linux muss der
+Ändern Sie etwas an den Relais, verbindet StyXmtr neu, und die CONNECT-Relais fallen
+dabei kurz ab. Fehlt das Modul beim Verbinden, versucht StyXmtr es alle fünf Sekunden
+wieder. Stürzt StyXmtr ab, bleiben angezogene Relais angezogen, bis Sie das Modul
+vom USB abziehen. Der Pluto selbst ist dann stumm. Unter Linux muss der
 Benutzer in der Gruppe `dialout` sein, auf dem Raspberry Pi ist er das ab Werk.
 
-Darunter steht der Abschnitt **USB-Relais (TINY45)**. Er ist für die Relaisplatinen mit einem ATtiny45 gedacht, die sich am PC als USB-Gerät „USBRelay1“, „USBRelay2“, „USBRelay4“ oder „USBRelay8“ melden. Die Ziffer nennt die Zahl der Relais. Diese Platinen brauchen keine serielle Schnittstelle. Jede trägt eine Seriennummer aus fünf Zeichen, daran erkennt StyXmtr sie. Setzen Sie den Haken bei *PTT über USB-Relais (TINY45)*. Unter *Relais* bleibt meist *Automatisch* stehen, dann nimmt StyXmtr die eine gesteckte Platine. Stecken mehrere, wählen Sie die Seriennummer aus der Liste. Die Zeile darunter zeigt, was StyXmtr gefunden hat, etwa „HW348 (2 Relais)“. Der *Kanal* wählt das Relais auf der Platine. Es gilt immer nur ein USB-Relais: Setzen Sie hier den Haken, nimmt StyXmtr ihn beim CH340 weg und umgekehrt.
+Darunter steht der Abschnitt **USB-Relais (TINY45)**. Er ist für die Relaisplatinen mit einem ATtiny45 gedacht, die sich am PC als USB-Gerät „USBRelay1“, „USBRelay2“, „USBRelay4“ oder „USBRelay8“ melden. Die Ziffer nennt die Zahl der Relais. Diese Platinen brauchen keine serielle Schnittstelle. Jede trägt eine Seriennummer aus fünf Zeichen, daran erkennt StyXmtr sie. Setzen Sie den Haken bei *PTT über USB-Relais (TINY45)*. Unter *Relais* bleibt meist *Automatisch* stehen, dann nimmt StyXmtr die eine gesteckte Platine. Stecken mehrere, wählen Sie die Seriennummer aus der Liste. Die Zeile darunter zeigt, was StyXmtr gefunden hat, etwa „HW348 (2 Relais)“. *Anzahl Relais*, *Ereignis* und *Verzögerung* stellen Sie wie beim CH340 ein. Es gilt immer nur ein USB-Relais: Setzen Sie hier den Haken, nimmt StyXmtr ihn beim CH340 weg und umgekehrt.
 
-Vorlauf, Nachlauf und das Verhalten bei einem Absturz sind wie beim CH340. Ein Unterschied hilft beim Senden: Diese Platine meldet, ob ihr Relais angezogen hat. StyXmtr fragt das nach dem Tasten ab. Bleibt das Relais aus, kommt keine Leistung, und StyXmtr meldet den Fehler. *Relais prüfen* zieht das Relais eine halbe Sekunde an und liest seinen Zustand ebenfalls zurück. Unter Linux braucht der Benutzer Zugriff auf `/dev/hidraw*`. Die udev-Regel dafür legt `install.sh` an, auf dem Raspberry Pi also ab Werk.
+Das Verhalten beim Senden, Verbinden und bei einem Absturz ist wie beim CH340. Ein Unterschied hilft beim Senden: Diese Platine meldet, welche Relais angezogen haben. StyXmtr fragt das nach dem Tasten ab. Bleibt ein PTT-Relais aus, kommt keine Leistung, und StyXmtr meldet den Fehler. *Relais prüfen* liest den Zustand ebenfalls zurück. Unter Linux braucht der Benutzer Zugriff auf `/dev/hidraw*`. Die udev-Regel dafür legt `install.sh` an, auf dem Raspberry Pi also ab Werk.
 
 Darunter folgt der **Fußschalter**. Er hängt an einem USB-Seriell-Adapter mit
 FTDI-Chip und tastet wie die PTT-Taste, auch im Netz (RemoteRig). Lesen kann

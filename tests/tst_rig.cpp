@@ -30,6 +30,7 @@
 #include "base/log.h"
 #include "device/iio_backend.h"
 #include "device/synth_backend.h"
+#include "device/usb_relay.h"
 #include "iq/measure.h"
 #include "iq/recording.h"
 #include "iq/wav_iq.h"
@@ -292,6 +293,8 @@ struct Fixture {
     bool rx2 = false;
     bool tx2 = false;
     device::SynthBackend* backend = nullptr;
+    // A USB relay, to be set before open().
+    rig::RelayFactory relays;
 
     // What the TX thread sends: blocks with content, the last values of them.
     std::mutex txMutex;
@@ -358,7 +361,8 @@ struct Fixture {
                     }
                 };
                 return backend;
-            });
+            },
+            [this](const core::Config& c) { return relays ? relays(c) : device::relaySwitchFor(c); });
     }
     ~Fixture() { rig->close(); }
 
@@ -4091,6 +4095,56 @@ private Q_SLOTS:
         QCOMPARE(narrow.get("if_span_hz").asDouble(), dsp::detailIfSpanHz("ssb"));
         QVERIFY(narrow.get("if_points").asString().size() < wide);
         QCOMPARE(narrow.get("audio_span_hz").asDouble(), 6000.0);
+    }
+
+    // USB relay with one relay on CONNECT and one on PTT: the first follows the
+    // connection, also without a transmit branch, the second the transmission and
+    // never closes under power.
+    void relaisFolgtVerbindungUndPtt() {
+        for (const bool allowTx : {false, true}) {
+            std::mutex mutex; // before the rig: its relays still switch when it closes
+            std::map<int, bool> on;
+            std::vector<double> gainAtPull;
+            Fixture f(45.0, 0.0, allowTx);
+            const auto state = [&](int relay) {
+                std::lock_guard lock(mutex);
+                return on[relay];
+            };
+            f.relays = [&](const core::Config&) -> std::unique_ptr<device::PttSwitch> {
+                device::UsbRelayOptions options;
+                options.channels = {{core::RelayEvent::Connect, 100}, {core::RelayEvent::Ptt, 80}};
+                options.sink = [&](const std::vector<std::uint8_t>& bytes) {
+                    std::lock_guard lock(mutex);
+                    on[bytes[1]] = bytes[2] == 0x01;
+                    if (bytes[1] == 2 && bytes[2] == 0x01) {
+                        gainAtPull.push_back(f.backend->txHardwaregainDb());
+                    }
+                };
+                return std::make_unique<device::UsbRelayPtt>(options);
+            };
+            call(*f.rig, "open");
+            QTRY_VERIFY(state(1));
+            QVERIFY(!state(2));
+            if (allowTx) {
+                // The CW key waits for the longer lead instead of losing the first character.
+                // 50 ms PTT lead, 50 ms reserve and what the relay takes beyond its 30 ms.
+                QVERIFY(std::abs(f.rig->cwSessionDelayS() - f.rig->cwDelayS() - 0.15) < 1e-9);
+                call(*f.rig, "set_ptt", {Value::boolean(true)});
+                QTRY_VERIFY_WITH_TIMEOUT(f.rig->transmitting(), 5000);
+                QVERIFY(state(1) && state(2));
+                call(*f.rig, "set_ptt", {Value::boolean(false)});
+                QVERIFY(!state(2));
+                QVERIFY(state(1));
+                std::lock_guard lock(mutex);
+                QCOMPARE(gainAtPull.size(), std::size_t(1));
+                QVERIFY(gainAtPull.front() <= -40.0);
+            }
+            // The test reaches the relay with and without a transmit branch.
+            QVERIFY(call(*f.rig, "ptt_switch_test", {Value::number(0.05)}).asBool());
+            QVERIFY(state(1) && !state(2));
+            f.rig->close();
+            QVERIFY(!state(1) && !state(2));
+        }
     }
 };
 

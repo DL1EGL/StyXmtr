@@ -75,10 +75,13 @@ struct ReadCache {
 // Who provides the device: by default libiio for the uri, in tests and with
 // "synth:" the synthetic transponder.
 using BackendFactory = std::function<std::unique_ptr<device::Backend>(const core::Config&)>;
+using RelayFactory = std::function<std::unique_ptr<device::PttSwitch>(const core::Config&)>;
 
 class PlutoRig : public Rig, public std::enable_shared_from_this<PlutoRig> {
 public:
-    PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, BackendFactory factory = {});
+    // `relays`: tests only, instead of the USB relay from the configuration.
+    PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, BackendFactory factory = {},
+             RelayFactory relays = {});
     ~PlutoRig() override;
 
     Names names() const override;
@@ -482,6 +485,7 @@ private:
     const bool allowTx_;
     SweepSink onSweep_;
     BackendFactory factory_;
+    RelayFactory relayFactory_;
 
     // Settings, chain and display; like the RLock in Python.
     std::recursive_mutex mutex_;
@@ -520,6 +524,11 @@ private:
     // guardMutex_, so that it does not vanish from under their hands during
     // close().
     std::shared_ptr<device::TxGuard> guard_;
+    // The USB relay, from open to close: its relays follow the PTT or the connection,
+    // the latter also without a transmit branch. nullptr without one. Under guardMutex_.
+    std::shared_ptr<device::PttSwitch> relay_;
+    std::shared_ptr<device::PttSwitch> currentRelay() const;
+    void closeRelay();
     mutable std::mutex guardMutex_; // only around the pointer, never around a call
     std::shared_ptr<device::TxGuard> currentGuard() const;
     void replaceGuard(std::shared_ptr<device::TxGuard> next);

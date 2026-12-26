@@ -21,6 +21,7 @@
 
 #include <atomic>
 #include <deque>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -42,6 +43,7 @@ namespace styxmtr::service {
 class Server;
 }
 #include "app/transmit.h"
+#include "core/relay_channels.h"
 #include "app/iq_recorder.h"
 #include "app/hamdrm.h"
 #include "app/transcriber.h"
@@ -91,17 +93,20 @@ class Radio : public QObject {
     Q_PROPERTY(QVariant sampleRateHz READ sampleRateHz WRITE setSampleRateHz NOTIFY sampleRateHzChanged)
     Q_PROPERTY(double configSampleRateHz READ configSampleRateHz CONSTANT)
     Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices CONSTANT)
-    // PTT control (settings): a USB relay with CH340 keys the power amplifier.
+    // PTT control (settings): a USB relay with CH340 keys the power amplifier or
+    // follows the connection to the Pluto.
     // pttRelayPort empty = off (as in the configuration), "auto" or a port such
     // as "COM7". Applies on the next open and only when computing here (on the
     // network the service does the keying).
     Q_PROPERTY(QString pttRelayPort READ pttRelayPort WRITE setPttRelayPort NOTIFY pttRelayChanged)
     Q_PROPERTY(int pttRelayCount READ pttRelayCount WRITE setPttRelayCount NOTIFY pttRelayChanged)
+    // One entry per relay, for both kinds of module: {event ("ptt", "connect"),
+    // delayMs, minMs, maxMs} (core/relay_channels.h).
+    Q_PROPERTY(QVariantList pttRelayChannels READ pttRelayChannels NOTIFY pttRelayChanged)
     // The same for a USB relay with an ATtiny45 (HID, 21 Dec 2026): pttHidRelayBoard
     // empty = off, "auto" or the board's serial. Only one of the two relays: choosing
     // one switches the other off.
     Q_PROPERTY(QString pttHidRelayBoard READ pttHidRelayBoard WRITE setPttHidRelayBoard NOTIFY pttRelayChanged)
-    Q_PROPERTY(int pttHidRelayChannel READ pttHidRelayChannel WRITE setPttHidRelayChannel NOTIFY pttRelayChanged)
     // Bands and converters as in PlutoTRX (settings, TRX control): the RX
     // converter of QO-100, i.e. the LNB oscillator in MHz. Empty (invalid) =
     // as in the configuration (configLnbMhz). Applies on the next open.
@@ -328,18 +333,19 @@ public:
     void setPttRelayPort(const QString& port);
     int pttRelayCount() const;
     void setPttRelayCount(int count);
+    QVariantList pttRelayChannels() const;
+    // index from 0. Out of range: the nearest allowed delay.
+    Q_INVOKABLE void setPttRelayEvent(int index, const QString& event);
+    Q_INVOKABLE void setPttRelayDelay(int index, int ms);
     // Plugged-in CH340 ports.
     Q_INVOKABLE QStringList pttRelayPorts() const;
-    // Pull in the relay for half a second (without RF). Empty = fine, otherwise the error.
+    // Pull in the relays of the chosen module for half a second (without RF); while
+    // connected only those on PTT. Empty = fine, otherwise the error.
     Q_INVOKABLE QString pttRelayCheck();
     QString pttHidRelayBoard() const;
     void setPttHidRelayBoard(const QString& board);
-    int pttHidRelayChannel() const;
-    void setPttHidRelayChannel(int channel);
     // Plugged-in boards with an ATtiny45: {serial, relays} each.
     Q_INVOKABLE QVariantList pttHidRelayBoards() const;
-    // Pull in the relay for half a second (without RF) and read it back. Empty = fine.
-    Q_INVOKABLE QString pttHidRelayCheck();
     QVariant lnbMhz() const;
     void setLnbMhz(const QVariant& mhz);
     double configLnbMhz() const;
@@ -744,6 +750,20 @@ private:
     void applyQtocDecode();
     void pollQtoc();
     void reconnectForSettings();
+    void storeRelayChannels(const std::vector<core::RelayChannel>& channels);
+    // What a relay was set to in this session: its event and the delay per event. Back
+    // to the old event or number of relays ("Verwerfen" in the settings does that), the
+    // old delay applies again instead of the shortest one.
+    struct RelayMemory {
+        core::RelayEvent event = core::RelayEvent::Ptt;
+        std::map<core::RelayEvent, int> delayMs;
+        core::RelayChannel channel(core::RelayEvent wanted) const {
+            const auto known = delayMs.find(wanted);
+            return {wanted, known != delayMs.end() ? known->second : core::relayDelayMinMs(wanted)};
+        }
+    };
+    std::array<RelayMemory, core::kRelayChannelMax> relayMemory_;
+    void rememberRelayChannels();
     void applyFirstRunDefaults();
     void reconnectNow();
     bool detailWanted_ = false;

@@ -1127,7 +1127,14 @@ void TstApp::manualShots() {
     radio.footSwitch()->injectLine(0);
     radio.footSwitch()->setPort(QStringLiteral("COM5"));
     QTRY_VERIFY(radio.footSwitch()->present());
+    // A module with two relays, one for each event. Without the setters: they reconnect.
+    QSettings().setValue(QStringLiteral("ptt/relay_port"), QStringLiteral("COM7"));
+    QSettings().setValue(QStringLiteral("ptt/relay_channels"), QStringLiteral("ptt:100 connect:0"));
+    Q_EMIT radio.pttRelayChanged();
     shoot(QStringLiteral("settings_ptt"), qobject_cast<QQuickWindow*>(settings));
+    QSettings().remove(QStringLiteral("ptt/relay_port"));
+    QSettings().remove(QStringLiteral("ptt/relay_channels"));
+    Q_EMIT radio.pttRelayChanged();
     radio.footSwitch()->setPort(QString());
     // MIDI: a template applied, a message under "Zuletzt".
     QVERIFY(radio.midi()->applyTemplate(QStringLiteral("Korg nanoKONTROL2 (ungeprüft)")));

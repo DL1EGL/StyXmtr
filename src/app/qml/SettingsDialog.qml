@@ -1875,7 +1875,8 @@ ApplicationWindow {
             }
 
             // -- PTT control -----------------------------------------------------
-            // A USB relay with a CH340 or an ATtiny45 keys the power amplifier. Without a relay the
+            // The relays of a USB module with a CH340 or an ATtiny45 follow the PTT or the
+            // connection to the Pluto. Without a relay the
             // PlutoDVB2 firmware keys based on the power, as before.
             SettingsPage {
                 id: pttPage
@@ -1903,8 +1904,8 @@ ApplicationWindow {
                     Label { text: qsTr("USB-Relais (CH340)"); color: Theme.text; font.bold: true }
                     HintRow {
                         objectName: "pttRelayRow"
-                        hint: qsTr("Relais mit 30 ms Vorlauf und Nachlauf bis zum Sendeende, schaltet nie unter HF. Hat das Modul mehrere Relais, schalten alle gemeinsam. Prüfen: 0,5 s Anzug ohne Senden. Nicht im Netz (RemoteRig).")
-                        warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
+                        hint: qsTr("Jedes Relais folgt PTT oder CONNECT, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. Prüfen: 0,5 s Anzug ohne Senden, verbunden nur die PTT-Relais. Nicht im Netz (RemoteRig).")
+                        warning: qsTr("Nach einem Absturz bleiben angezogene Relais bis zum USB-Trennen angezogen, Pluto stumm.")
                         CheckBox {
                             objectName: "pttRelayEnabled"
                             text: qsTr("PTT über USB-Relais")
@@ -1942,8 +1943,6 @@ ApplicationWindow {
                                 text: qsTr("Suchen")
                                 onClicked: pttPage.refresh()
                             }
-                            // All relays of the module switch together (requested by the
-                            // author, 23 Dec 2026).
                             Label { text: qsTr("Anzahl Relais"); color: Theme.dim }
                             ComboBox {
                                 objectName: "pttRelayCount"
@@ -1953,6 +1952,10 @@ ApplicationWindow {
                                 onActivated: index => dialog.radio.pttRelayCount = model[index]
                             }
                             Item { width: 1; height: 1 }
+                        }
+                        RelayChannels {
+                            visible: pttPage.port !== ""
+                            radio: dialog.radio
                         }
                         Label {
                             Layout.fillWidth: true
@@ -1994,8 +1997,8 @@ ApplicationWindow {
                     }
                     HintRow {
                         objectName: "pttHidRelayRow"
-                        hint: qsTr("Relais mit ATtiny45 (USB-HID, „USBRelay1“ bis „USBRelay8“), erkannt an der Seriennummer. Wie beim CH340: 30 ms Vorlauf, schaltet nie unter HF. Meldet seinen Zustand: zieht es nicht an, sendet StyXmtr nicht. Nur ein USB-Relais zugleich. Linux: udev-Regel aus install.sh. Nicht im Netz (RemoteRig).")
-                        warning: qsTr("Absturz beim Senden: Relais zieht bis zum USB-Trennen, Pluto stumm.")
+                        hint: qsTr("Relais mit ATtiny45 (USB-HID, „USBRelay1“ bis „USBRelay8“), erkannt an der Seriennummer. Ereignis und Verzögerung wie beim CH340. Meldet seinen Zustand: zieht ein PTT-Relais nicht an, sendet StyXmtr nicht. Nur ein USB-Relais zugleich. Linux: udev-Regel aus install.sh. Nicht im Netz (RemoteRig).")
+                        warning: qsTr("Nach einem Absturz bleiben angezogene Relais bis zum USB-Trennen angezogen, Pluto stumm.")
                         CheckBox {
                             objectName: "pttHidRelayEnabled"
                             text: qsTr("PTT über USB-Relais (TINY45)")
@@ -2027,15 +2030,20 @@ ApplicationWindow {
                                 text: qsTr("Suchen")
                                 onClicked: pttPage.refresh()
                             }
-                            Label { text: qsTr("Kanal"); color: Theme.dim }
-                            SpinBox {
-                                objectName: "pttHidRelayChannel"
-                                from: 1
-                                to: 8
-                                value: dialog.radio.pttHidRelayChannel
-                                onValueModified: dialog.radio.pttHidRelayChannel = value
+                            Label { text: qsTr("Anzahl Relais"); color: Theme.dim }
+                            ComboBox {
+                                objectName: "pttHidRelayCount"
+                                Layout.preferredWidth: 90
+                                model: [1, 2, 4, 8]
+                                currentIndex: model.indexOf(dialog.radio.pttRelayCount)
+                                onActivated: index => dialog.radio.pttRelayCount = model[index]
                             }
                             Item { width: 1; height: 1 }
+                        }
+                        RelayChannels {
+                            visible: pttPage.hidBoard !== ""
+                            radio: dialog.radio
+                            namePrefix: "pttHidRelay"
                         }
                         Label {
                             objectName: "pttHidRelayFound"
@@ -2054,7 +2062,7 @@ ApplicationWindow {
                                 objectName: "pttHidRelayCheck"
                                 text: qsTr("Relais prüfen")
                                 onClicked: {
-                                    pttPage.hidCheckResult = dialog.radio.pttHidRelayCheck()
+                                    pttPage.hidCheckResult = dialog.radio.pttRelayCheck()
                                     pttPage.hidCheckDone = true
                                 }
                             }

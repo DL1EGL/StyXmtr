@@ -10,6 +10,7 @@
 #include "core/xo_clock.h"
 #include "device/mio.h"
 #include "device/hid_relay.h"
+#include "core/relay_channels.h"
 #include "device/usb_relay.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -158,9 +159,13 @@ std::string GpoPtt::describe() const {
 
 // -- TxGuard ------------------------------------------------------------------
 
-TxGuard::TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm)
-    : backend_(backend), config_(std::move(config)), powerDbm_(std::move(powerDbm)) {
-    gpo_ = pttSwitchFor(backend_, config_);
+TxGuard::TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm,
+                 std::shared_ptr<PttSwitch> pttSwitch)
+    : backend_(backend), config_(std::move(config)), powerDbm_(std::move(powerDbm)), gpo_(std::move(pttSwitch)),
+      ownSwitch_(gpo_ == nullptr) {
+    if (ownSwitch_) {
+        gpo_ = pttSwitchFor(backend_, config_);
+    }
     // StyXmtr's PTT timer (Settings > TRX-Steuerung) replaces watchdog_s; 0 switches
     // the time limit off. Without it (styxmtr-service for LogRunner) watchdog_s applies.
     const wire::Value& timer = config_.values().get("ptt_timer_s");
@@ -180,7 +185,7 @@ TxGuard::~TxGuard() {
     }
     // An SSH connection for the MIO pin is closed along with it (idle level first).
     // A destructor must not throw, otherwise the program terminates here.
-    if (gpo_) {
+    if (gpo_ && ownSwitch_) {
         try {
             gpo_->close();
         } catch (const std::exception& error) {
@@ -204,19 +209,28 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
         options.key = config.text("ptt_ssh_key");
         return std::make_unique<MioPtt>(options);
     }
+    return relaySwitchFor(config);
+}
+
+std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
+    const std::string output = config.text("ptt_output");
+    if (output != "usbrelay" && output != "hidrelay") {
+        return nullptr;
+    }
+    const auto channels = core::parseRelayChannels(config.text("ptt_relay_channels"));
+    if (!channels) {
+        throw DeviceError("ptt_relay_channels ist ungültig: " + config.text("ptt_relay_channels"));
+    }
     if (output == "usbrelay") {
         UsbRelayOptions options;
         options.port = config.text("ptt_relay_port");
-        options.count = static_cast<int>(config.integer("ptt_relay_count"));
+        options.channels = *channels;
         return std::make_unique<UsbRelayPtt>(options);
     }
-    if (output == "hidrelay") {
-        HidRelayOptions options;
-        options.board = config.text("ptt_hidrelay_board");
-        options.channel = static_cast<int>(config.integer("ptt_hidrelay_channel"));
-        return std::make_unique<HidRelayPtt>(options);
-    }
-    return nullptr;
+    HidRelayOptions options;
+    options.board = config.text("ptt_hidrelay_board");
+    options.channels = *channels;
+    return std::make_unique<HidRelayPtt>(options);
 }
 
 void TxGuard::switchLo(bool off) {
@@ -386,6 +400,9 @@ double TxGuard::wantedPower() const {
 }
 
 void TxGuard::refreshPower() {
+    if (leading_) {
+        return; // keyOn reads the power afterwards; waiting for the lock would stall the caller
+    }
     std::lock_guard lock(mutex_);
     if (keyed_) {
         backend_.setTxHardwaregainDb(dbmToHardwaregain(wantedPower()));
@@ -404,16 +421,14 @@ void TxGuard::testSwitch(double seconds) {
     }
     log::info(log::kRig, "PTT-" + gpo_->describe() + ": Prüfung, " + fixed(seconds * 1e3, 0) + " ms an");
     try {
-        gpo_->set(true);
-        std::this_thread::sleep_for(std::chrono::duration<double>(seconds));
+        gpo_->test(seconds);
     } catch (...) {
         releaseSwitch();
         throw;
     }
-    gpo_->set(false);
 }
 
-double TxGuard::keyOn() {
+double TxGuard::keyOn(const std::function<bool()>& wanted) {
     const double lead = config_.number("ptt_lead_s");
     double power = 0.0;
     double gain = 0.0;
@@ -426,11 +441,18 @@ double TxGuard::keyOn() {
             return 0.0;
         }
         if (gpo_) {
+            bool on = false;
+            leading_ = true;
             try {
-                gpo_->set(true);
+                on = gpo_->key(wanted);
+                leading_ = false;
             } catch (const std::exception& error) {
+                leading_ = false;
                 mute();
                 throw SafetyError("PTT-" + gpo_->describe() + " liess sich nicht tasten: " + error.what());
+            }
+            if (!on) {
+                return 0.0; // released during its lead time, no power has flowed
             }
         }
         // From here on the switch may be pulled in: whatever fails now switches

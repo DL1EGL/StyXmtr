@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 26.12.2026: USB-Relais, Ereignis und Verzögerung je Relais
+
+- **Was**: In Einstellungen > PTT-Steuerung steht unter „Anzahl Relais“ je Relais eine Zeile: Nummer (90 breit), „Ereignis“ (ComboBox, 120 breit, `PTT` oder `CONNECT`, in jeder Sprache gleich) und „Verzögerung“ (SpinBox mit „ms“ in `dim`), Abstand 10 waagerecht und 6 senkrecht, darüber eine Kopfzeile in `dim` (RelayChannels.qml). Die Zeilen erscheinen nur beim eingeschalteten Relais. Beim TINY45 steht statt „Kanal“ ebenfalls „Anzahl Relais“ mit denselben Zeilen.
+- **Warum**: Wunsch des Nutzers: Jedes Relais eines Moduls soll entweder der PTT oder der Verbindung zum Pluto folgen, mit eigener Verzögerung. Vorhandene Bausteine, kein neues Token.
+
 ## 24.12.2026: HamDRM, gleicher Abstand zwischen allen drei Rahmen
 
 - **Was**: Zwischen „Aktuelles Bild“ und „Nachrichten“ sind es jetzt 12 px wie zwischen „Zum Senden“ und „Aktuelles Bild“, bisher 30. Dafür steht der Segmentbalken im Rahmen an dessen rechter Kante statt daneben. Die frei gewordenen 18 px teilen sich die beiden Spalten (327 statt 318 breit), die Nachrichten sind höchstens 666 statt 648 breit. Zeigt `Folder` die Liste, ist auch der Balken ausgeblendet.

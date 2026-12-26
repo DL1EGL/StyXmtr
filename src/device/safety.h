@@ -69,15 +69,20 @@ class TxGuard {
 public:
     // `powerDbm`: where the power for keying comes from (front panel
     // control); if not given, tx_power_dbm. It is capped here.
-    TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm = {});
+    // `pttSwitch`: the PTT output if someone else already holds it (the rig: a USB
+    // relay may also follow the connection); it is then not closed here. Otherwise the
+    // guard opens the configured one itself.
+    TxGuard(Backend& backend, core::Config config, std::function<double()> powerDbm = {},
+            std::shared_ptr<PttSwitch> pttSwitch = {});
     ~TxGuard(); // silent and TX guard off
 
     void mute();
     bool isMuted();
     // Throws SafetyError with the reason.
     void allowTransmit(double downlinkHz);
-    // Returns the wait time (lead time) in s.
-    double keyOn();
+    // Returns the wait time (lead time) in s. `wanted`: asked during the lead time of
+    // the PTT switch; if it says no, everything stays off and keyed() is false.
+    double keyOn(const std::function<bool()>& wanted = {});
     void keyOff();
     void refreshPower();
     // Only the PTT switch (such as the USB relay) on for `seconds` and off
@@ -112,9 +117,11 @@ private:
     Backend& backend_;
     const core::Config config_;
     std::function<double()> powerDbm_;
-    std::unique_ptr<PttSwitch> gpo_;
+    std::shared_ptr<PttSwitch> gpo_;
+    const bool ownSwitch_; // close it at the end
     std::recursive_mutex mutex_;
     std::atomic<bool> keyed_{false};
+    std::atomic<bool> leading_{false}; // the PTT switch is in its lead time, power not read yet
     std::optional<double> allowedDownlinkHz_;
     std::chrono::steady_clock::time_point keyT0_{};
     std::atomic<std::int64_t> lastHeartbeatNs_{0};
@@ -135,6 +142,7 @@ private:
 
 // The dedicated PTT pin according to the configuration; nullptr if the
 // firmware keys by the power level (ptt_output = "power").
+std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config); // only a USB relay, otherwise nullptr
 std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& config);
 
 // Records the TX state as found, before it is changed.

@@ -2366,28 +2366,44 @@ then no longer jumps to the calling frequency 10489.640 MHz; the frequency
 stays where it is.
 
 **PTT control** is meant for a USB relay with a CH340 chip, such as the
-LCUS-1, LCUS-2 or LCUS-4. Its contact keys an amplifier or a sequencer. Tick *PTT via USB relay*.
+LCUS-1, LCUS-2 or LCUS-4. Each relay either keys an
+amplifier or a sequencer, or switches with the connection to the Pluto. Tick *PTT via USB relay*.
 *Port* can usually stay on *Automatic*; StyXmtr then takes the one CH340 that
 is plugged in. If there are several, say a CW keyer with the same chip, pick the
 right one from the list or type it in (Windows `COM7`, Linux `/dev/ttyUSB0`).
 Under *Relay count* set how many relays the module has: 1, 2, 4 or 8.
-When you transmit, all of them switch together. *Test relay* closes them for half
-a second without transmitting.
+Below that each relay has a row with *Event* and *Delay*. Two relays may have the
+same event.
+
+- **PTT**: the relay closes for transmitting. The delay is the time from closing to
+  power, 30 to 2000 ms. If your amplifier takes longer to switch over, set more here.
+  Less than 30 ms is not possible, the contact needs that long.
+- **CONNECT**: the relay closes as soon as StyXmtr is connected to the Pluto and opens
+  when you disconnect. Use it to switch on the amplifier's supply, for example. The
+  delay is the time from connecting to closing, 0 to 60000 ms.
+
+*Test relay* closes all relays for half a second without transmitting. While you are
+connected to the Pluto, StyXmtr only tests the PTT relays, because the others are
+already in use.
 
 ![Settings, PTT control page.](images/en/settings_ptt.png)
 
-When you transmit, the relay closes first and the power follows 30 ms later. With
-several relays the 30 ms count from the last one.
-When you let go, the Pluto goes silent first, then the relay opens. So the
+When you transmit, the relay closes first and the power follows only after its delay.
+If several PTT relays have different times, the one with the longest closes first, and
+the power waits for all of them. With 200 and 50 ms, the second closes 150 ms after the
+first. If you let go of the PTT before that, the relays open and no power goes out.
+When you let go, the Pluto goes silent first, then all PTT relays open. So the
 contact never switches under RF. The PlutoDVB2 firmware keeps keying its own
 PTT output by power. Over the network (RemoteRig) this setting does not apply.
-If StyXmtr crashes in the middle of a transmission, the relay stays closed
-until you unplug it from USB. The Pluto itself is silent then. On Linux the
+When you change anything about the relays, StyXmtr reconnects, and the CONNECT relays
+open briefly. If the module is missing when connecting, StyXmtr tries again every five
+seconds. If StyXmtr crashes, closed relays stay closed
+until you unplug the module from USB. The Pluto itself is silent then. On Linux the
 user must be in the `dialout` group; on the Raspberry Pi that is the default.
 
-Below that is the section **USB relay (TINY45)**. It is meant for relay boards with an ATtiny45 that show up on the PC as the USB device “USBRelay1”, “USBRelay2”, “USBRelay4” or “USBRelay8”. The digit is the number of relays. These boards need no serial port. Each carries a serial number of five characters, and that is how StyXmtr tells them apart. Tick *PTT via USB relay (TINY45)*. *Relay* can usually stay on *Automatic*; StyXmtr then takes the one board plugged in. With several, pick the serial number from the list. The line below shows what StyXmtr found, for example “HW348 (2 relays)”. *Channel* picks the relay on the board. Only one USB relay applies at a time: tick this one and StyXmtr unticks the CH340, and the other way round.
+Below that is the section **USB relay (TINY45)**. It is meant for relay boards with an ATtiny45 that show up on the PC as the USB device “USBRelay1”, “USBRelay2”, “USBRelay4” or “USBRelay8”. The digit is the number of relays. These boards need no serial port. Each carries a serial number of five characters, and that is how StyXmtr tells them apart. Tick *PTT via USB relay (TINY45)*. *Relay* can usually stay on *Automatic*; StyXmtr then takes the one board plugged in. With several, pick the serial number from the list. The line below shows what StyXmtr found, for example “HW348 (2 relays)”. Set *Relay count*, *Event* and *Delay* as with the CH340. Only one USB relay applies at a time: tick this one and StyXmtr unticks the CH340, and the other way round.
 
-Lead time, hold and the behaviour after a crash are the same as with the CH340. One difference helps when transmitting: this board reports whether its relay has pulled in. StyXmtr asks after keying. If the relay stays open, no power follows and StyXmtr reports the error. *Test relay* closes the relay for half a second and reads its state back as well. On Linux the user needs access to `/dev/hidraw*`. `install.sh` sets up the udev rule for that, so on the Raspberry Pi it works out of the box.
+Transmitting, connecting and the behaviour after a crash are the same as with the CH340. One difference helps when transmitting: this board reports which relays have pulled in. StyXmtr asks after keying. If a PTT relay stays open, no power follows and StyXmtr reports the error. *Test relay* reads the state back as well. On Linux the user needs access to `/dev/hidraw*`. `install.sh` sets up the udev rule for that, so on the Raspberry Pi it works out of the box.
 
 Below that comes the **foot switch**. It sits on a USB serial adapter with an
 FTDI chip and keys like the PTT button, over the network (RemoteRig) too. The

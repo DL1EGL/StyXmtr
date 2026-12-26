@@ -17,6 +17,7 @@
 #include "core/qo100.h"
 #include "rig/pluto_rig_util.h"
 #include "core/bands.h"
+#include "device/relay_switch.h"
 #include "txcal/safety.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -473,7 +474,8 @@ bool PlutoRig::transmitting() {
 }
 
 std::shared_ptr<device::TxGuard> PlutoRig::newGuard() {
-    auto guard = std::make_shared<device::TxGuard>(*backend_, config_, [this] { return txPowerDbmNow(); });
+    auto guard = std::make_shared<device::TxGuard>(*backend_, config_, [this] { return txPowerDbmNow(); },
+                                                   currentRelay());
     if (const double seconds = pttTimerS_.load(); seconds >= 0.0) {
         guard->setPttLimit(seconds);
     }
@@ -495,6 +497,24 @@ void PlutoRig::setPttTimer(double seconds) {
 std::shared_ptr<device::TxGuard> PlutoRig::currentGuard() const {
     std::lock_guard lock(guardMutex_);
     return guard_;
+}
+
+std::shared_ptr<device::PttSwitch> PlutoRig::currentRelay() const {
+    std::lock_guard lock(guardMutex_);
+    return relay_;
+}
+
+// After the guard, which still releases its relays. A test that is running finishes first.
+void PlutoRig::closeRelay() {
+    std::shared_ptr<device::PttSwitch> relay;
+    {
+        std::lock_guard lock(guardMutex_);
+        relay = std::move(relay_);
+        relay_.reset();
+    }
+    if (relay) {
+        relay->close();
+    }
 }
 
 // An old guard is only destroyed when nobody holds a copy any more
@@ -520,7 +540,13 @@ bool PlutoRig::pttSwitchTest(double seconds) {
     // A copy of our own: close() waits until the test gives it back.
     const std::shared_ptr<device::TxGuard> guard = currentGuard();
     if (guard == nullptr) {
-        return false;
+        // No transmit branch, but the relays are ours all the same (CONNECT).
+        const std::shared_ptr<device::PttSwitch> relay = currentRelay();
+        if (relay == nullptr) {
+            return false;
+        }
+        relay->test(std::clamp(seconds, 0.05, 2.0));
+        return true;
     }
     {
         std::lock_guard lock(pttMutex_);
@@ -625,13 +651,13 @@ void PlutoRig::pttLoop() {
             // The transmitter of the band (antenna selection), not keyed and without mutex_.
             applyTxAntenna();
             guard_->allowTransmit(txHz);
-            // The lead time stays outside the lock.
-            guard_->keyOn();
-            bool still = false;
-            {
+            // The lead time stays outside the lock. A release cuts it short.
+            const auto wanted = [this, generation] {
                 std::lock_guard lock(pttMutex_);
-                still = pttWanted_ && pttGeneration_ == generation;
-            }
+                return !stopping_ && pttWanted_ && pttGeneration_ == generation;
+            };
+            guard_->keyOn(wanted);
+            const bool still = wanted();
             if (!still) {
                 guard_->keyOff(); // released during the lead time
                 continue;
@@ -881,7 +907,10 @@ void PlutoRig::cwRampOut() {
 // -- CW key ---------------------------------------------------------------------------
 
 double PlutoRig::cwSessionDelayS() const {
-    return cwDelayS() + std::max(0.0, config_.number("ptt_lead_s")) + kCwSessionSetupS;
+    // The reserve covers a relay with the minimum lead time; what the user set beyond comes on top.
+    const std::shared_ptr<device::PttSwitch> relay = currentRelay();
+    const double relayS = relay ? std::max(0.0, relay->leadS() - device::kRelaySettleS) : 0.0;
+    return cwDelayS() + std::max(0.0, config_.number("ptt_lead_s")) + relayS + kCwSessionSetupS;
 }
 
 bool PlutoRig::cwKeying() {

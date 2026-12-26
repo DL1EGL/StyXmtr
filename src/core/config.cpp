@@ -1,5 +1,6 @@
 #include "core/numtext.h"
 #include "core/config.h"
+#include "core/relay_channels.h"
 
 #include <QDir>
 #include <QFile>
@@ -296,13 +297,10 @@ std::vector<std::string> Config::problemsPttOutput() const {
     if (mio < 0 || mio >= 54) {
         out.push_back("ptt_mio_pin " + std::to_string(mio) + " gibt es nicht, nur MIO0 bis MIO53");
     }
-    const std::int64_t relays = integer("ptt_relay_count");
-    if (relays < 1 || relays > 8) {
-        out.push_back("ptt_relay_count " + std::to_string(relays) + " gibt es nicht, nur 1 bis 8");
-    }
-    const std::int64_t hidChannel = integer("ptt_hidrelay_channel");
-    if (hidChannel < 1 || hidChannel > 8) {
-        out.push_back("ptt_hidrelay_channel " + std::to_string(hidChannel) + " gibt es nicht, nur 1 bis 8");
+    if (!parseRelayChannels(text("ptt_relay_channels"))) {
+        out.push_back("ptt_relay_channels " + repr("ptt_relay_channels") +
+                      " ist ungültig. Je Relais (1 bis 8) ein Eintrag: ptt:30 bis ptt:2000 oder connect:0 bis "
+                      "connect:60000, durch Leerzeichen getrennt");
     }
     if (output == "mio" && mqttHost().empty()) {
         out.emplace_back("ptt_output 'mio' braucht eine Netzadresse (uri = ip:...) für SSH");

@@ -269,7 +269,7 @@ Alle Quellen enden in `Transmit::setPtt` bzw. `Transmit::applyPtt` (`transmit.cp
 **Einschalten** im Thread `plutotrx-ptt`:
 1. `txFollow` → `txLoCheck`. Muss der TX-LO auf die andere Seite, startet der Sendestrom neu, aber nur ungetastet (`pluto_rig_tx.cpp:198-224`).
 2. `txAudioApply`, dann `TxGuard::allowTransmit` mit Bandveto und Taktprüfung (`safety.cpp:298-325`).
-3. `keyOn` (`safety.cpp:339-381`): PTT-Ausgang (GPO, MIO oder USB-Relais mit `settleS`), TX-LO `powerdown=0` und 20 ms warten, `hardwaregain` auf Sollleistung, Wächter starten, `ptt_lead_s` (0,05 s) warten.
+3. `keyOn` (`safety.cpp:339-381`): PTT-Ausgang (GPO, MIO oder USB-Relais auf PTT, jedes mit seiner Verzögerung, mindestens 30 ms), TX-LO `powerdown=0` und 20 ms warten, `hardwaregain` auf Sollleistung, Wächter starten, `ptt_lead_s` (0,05 s) warten.
 4. `flushTxChain(true)`, `txchain_->key(true)`, `txOn_=true`, RX-Mute über `applyOutput` (`pluto_rig.cpp:1281-1300`, nicht in Datenarten).
 
 **Ausschalten:** Erst die Nachläufe (RADE-Ende, CW-Haltezeit 0,8 s, Roger-Peep; `pluto_rig_rade.cpp:142-195`, `pluto_rig_tx.cpp:572-695`), dann `pttOff` (`pluto_rig_tx.cpp:483-524`) und `keyOff`: `ptt_tail_s` (0,05 s) warten, `hardwaregain` auf Ruhe (−40 dB), PTT-Ausgang lösen, Wächter stoppen, TX-LO nach 250 ms aus (`safety.cpp:53, 228-257, 383-407`).

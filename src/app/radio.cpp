@@ -11,6 +11,7 @@
 #include "core/licensing.h"
 #include "core/qo100.h"
 #include "device/backend.h"
+#include "core/relay_channels.h"
 #include "device/hid_relay.h"
 #include "device/usb_relay.h"
 
@@ -554,37 +555,29 @@ void applySampleRate(Value& config, const QVariant& hz) {
 }
 
 const QString kRelayPortKey = QStringLiteral("ptt/relay_port");
-const QString kRelayCountKey = QStringLiteral("ptt/relay_count");
+const QString kRelayChannelsKey = QStringLiteral("ptt/relay_channels");
 const QString kHidRelayBoardKey = QStringLiteral("ptt/hidrelay_board");
-const QString kHidRelayChannelKey = QStringLiteral("ptt/hidrelay_channel");
 
-int storedHidRelayChannel() {
-    bool ok = false;
-    const int channel = QSettings().value(kHidRelayChannelKey, 1).toInt(&ok);
-    return ok && channel >= 1 && channel <= device::kHidRelayChannelMax ? channel : 1;
-}
-
-int storedRelayCount() {
-    bool ok = false;
-    const int count = QSettings().value(kRelayCountKey, 1).toInt(&ok);
-    return ok && count >= 1 && count <= device::kRelayChannelMax ? count : 1;
+// What each relay does, for both kinds of module. Anything unreadable: one relay on PTT.
+std::vector<core::RelayChannel> storedRelayChannels() {
+    const std::string text = QSettings().value(kRelayChannelsKey).toString().toStdString();
+    return core::parseRelayChannels(text).value_or(std::vector<core::RelayChannel>{core::RelayChannel{}});
 }
 
 // The USB relay (PTT control) into the configuration - only if selected. The
 // settings allow only one; should both be stored, the CH340 wins as before.
 void applyPttRelay(Value& config) {
+    config.set("ptt_relay_channels", Value::string(core::formatRelayChannels(storedRelayChannels())));
     const QString port = QSettings().value(kRelayPortKey).toString().trimmed();
     if (!port.isEmpty()) {
         config.set("ptt_output", Value::string("usbrelay"));
         config.set("ptt_relay_port", Value::string(port.toStdString()));
-        config.set("ptt_relay_count", Value::integer(storedRelayCount()));
         return;
     }
     const QString board = QSettings().value(kHidRelayBoardKey).toString().trimmed();
     if (!board.isEmpty()) {
         config.set("ptt_output", Value::string("hidrelay"));
         config.set("ptt_hidrelay_board", Value::string(board.toStdString()));
-        config.set("ptt_hidrelay_channel", Value::integer(storedHidRelayChannel()));
     }
 }
 } // namespace
@@ -700,17 +693,56 @@ void Radio::setPttHidRelayBoard(const QString& board) {
     }
 }
 
-int Radio::pttHidRelayChannel() const {
-    return storedHidRelayChannel();
+QVariantList Radio::pttRelayChannels() const {
+    QVariantList out;
+    for (const core::RelayChannel& channel : storedRelayChannels()) {
+        out << QVariantMap{{QStringLiteral("event"), QString::fromLatin1(core::relayEventName(channel.event))},
+                           {QStringLiteral("delayMs"), channel.delayMs},
+                           {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
+                           {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
+    }
+    return out;
 }
 
-void Radio::setPttHidRelayChannel(int channel) {
-    const int before = pttHidRelayChannel();
-    QSettings().setValue(kHidRelayChannelKey, std::clamp(channel, 1, device::kHidRelayChannelMax));
+void Radio::rememberRelayChannels() {
+    const std::vector<core::RelayChannel> channels = storedRelayChannels();
+    for (std::size_t i = 0; i < channels.size(); ++i) {
+        relayMemory_[i].event = channels[i].event;
+        relayMemory_[i].delayMs[channels[i].event] = channels[i].delayMs;
+    }
+}
+
+void Radio::storeRelayChannels(const std::vector<core::RelayChannel>& channels) {
+    if (channels == storedRelayChannels()) {
+        return;
+    }
+    QSettings().setValue(kRelayChannelsKey, QString::fromStdString(core::formatRelayChannels(channels)));
     Q_EMIT pttRelayChanged();
-    if (pttHidRelayChannel() != before && !pttHidRelayBoard().isEmpty() && remoteAddress_.isEmpty()) {
+    if (!(pttRelayPort().isEmpty() && pttHidRelayBoard().isEmpty()) && remoteAddress_.isEmpty()) {
         reconnectForSettings();
     }
+}
+
+// Another event has a delay of its own: the two mean different things.
+void Radio::setPttRelayEvent(int index, const QString& event) {
+    std::vector<core::RelayChannel> channels = storedRelayChannels();
+    const auto wanted = core::relayEventFromName(event.toStdString());
+    if (index < 0 || index >= int(channels.size()) || !wanted || channels[std::size_t(index)].event == *wanted) {
+        return;
+    }
+    rememberRelayChannels();
+    channels[std::size_t(index)] = relayMemory_[std::size_t(index)].channel(*wanted);
+    storeRelayChannels(channels);
+}
+
+void Radio::setPttRelayDelay(int index, int ms) {
+    std::vector<core::RelayChannel> channels = storedRelayChannels();
+    if (index < 0 || index >= int(channels.size())) {
+        return;
+    }
+    core::RelayChannel& channel = channels[std::size_t(index)];
+    channel.delayMs = std::clamp(ms, core::relayDelayMinMs(channel.event), core::relayDelayMaxMs(channel.event));
+    storeRelayChannels(channels);
 }
 
 QVariantList Radio::pttHidRelayBoards() const {
@@ -723,16 +755,18 @@ QVariantList Radio::pttHidRelayBoards() const {
 }
 
 int Radio::pttRelayCount() const {
-    return storedRelayCount();
+    return int(storedRelayChannels().size());
 }
 
 void Radio::setPttRelayCount(int count) {
-    const int before = pttRelayCount();
-    QSettings().setValue(kRelayCountKey, std::clamp(count, 1, device::kRelayChannelMax));
-    Q_EMIT pttRelayChanged();
-    if (pttRelayCount() != before && !pttRelayPort().isEmpty() && remoteAddress_.isEmpty()) {
-        reconnectForSettings();
+    std::vector<core::RelayChannel> channels = storedRelayChannels();
+    rememberRelayChannels();
+    const std::size_t wanted = std::size_t(std::clamp(count, 1, core::kRelayChannelMax));
+    for (std::size_t i = channels.size(); i < wanted; ++i) {
+        channels.push_back(relayMemory_[i].channel(relayMemory_[i].event));
     }
+    channels.resize(wanted);
+    storeRelayChannels(channels);
 }
 
 QStringList Radio::pttRelayPorts() const {
@@ -745,17 +779,24 @@ QStringList Radio::pttRelayPorts() const {
 
 QString Radio::pttRelayCheck() {
     const QString port = pttRelayPort();
-    if (port.isEmpty()) {
+    const QString board = pttHidRelayBoard();
+    if (port.isEmpty() && board.isEmpty()) {
         return tr("Kein USB-Relais gewählt.");
     }
     if (busy_) {
         return tr("Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.");
     }
-    // While connected, the TX guard holds the port: then it does the check (there is
+    const std::vector<core::RelayChannel> channels = storedRelayChannels();
+    // While connected, the rig holds the module: then it does the check (there is
     // no button for "disconnect first"). On the network the service does the keying,
     // the relay here is free.
     if (connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
         client_->has("ptt_switch_test")) {
+        if (std::none_of(channels.begin(), channels.end(),
+                         [](const core::RelayChannel& c) { return c.event == core::RelayEvent::Ptt; })) {
+            return tr("Alle Relais stehen auf CONNECT und schalten schon mit der Verbindung. Verbunden lassen sich "
+                      "nur PTT-Relais prüfen.");
+        }
         try {
             const Value tested = client_->call("ptt_switch_test", {Value::number(0.5)});
             if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
@@ -764,52 +805,20 @@ QString Radio::pttRelayCheck() {
         } catch (const std::exception& error) {
             return QString::fromStdString(error.what());
         }
-        // No transmit branch open: nobody holds the port.
+        // Nobody holds the module.
     }
     try {
-        device::UsbRelayOptions options;
-        options.port = port.toStdString();
-        options.count = pttRelayCount();
-        device::UsbRelayPtt relay(options);
-        relay.set(true);
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        relay.set(false);
-        relay.close();
-    } catch (const std::exception& error) {
-        return QString::fromStdString(error.what());
-    }
-    return {};
-}
-
-QString Radio::pttHidRelayCheck() {
-    const QString board = pttHidRelayBoard();
-    if (board.isEmpty()) {
-        return tr("Kein USB-Relais gewählt.");
-    }
-    if (busy_) {
-        return tr("Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.");
-    }
-    // As with the CH340: while connected, the TX guard holds the board and checks.
-    if (connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
-        client_->has("ptt_switch_test")) {
-        try {
-            const Value tested = client_->call("ptt_switch_test", {Value::number(0.5)});
-            if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
-                return {};
-            }
-        } catch (const std::exception& error) {
-            return QString::fromStdString(error.what());
+        if (!port.isEmpty()) {
+            device::UsbRelayOptions options;
+            options.port = port.toStdString();
+            options.channels = channels;
+            device::UsbRelayPtt(options).test(0.5);
+        } else {
+            device::HidRelayOptions options;
+            options.board = board.toStdString();
+            options.channels = channels;
+            device::HidRelayPtt(options).test(0.5); // reads back: throws if a relay did not pull in
         }
-    }
-    try {
-        device::HidRelayOptions options;
-        options.board = board.toStdString();
-        options.channel = pttHidRelayChannel();
-        device::HidRelayPtt relay(options);
-        relay.set(true); // reads back: throws if the relay did not pull in
-        std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        relay.set(false);
-        relay.close();
     } catch (const std::exception& error) {
         return QString::fromStdString(error.what());
     }

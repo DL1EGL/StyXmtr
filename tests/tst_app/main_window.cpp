@@ -5966,7 +5966,7 @@ void TstApp::mainWindowSettingsTrxControl() {
             Q_EMIT radio.pttRelayChanged();
             QTRY_VERIFY(enabled->property("checked").toBool());
             QVERIFY(!radio.pttRelayCheck().isEmpty()); // COM250 does not exist
-            // All relays of a module switch together: how many it has.
+            // How many relays the module has, and a row for each.
             QQuickItem* count = findItem(window->contentItem(), QStringLiteral("pttRelayCount"));
             QVERIFY(count != nullptr);
             QCOMPARE(count->property("currentText").toString(), QStringLiteral("1"));
@@ -5975,10 +5975,44 @@ void TstApp::mainWindowSettingsTrxControl() {
             QQuickItem* hidHint = findItem(window->contentItem(), QStringLiteral("pttHidRelayRowHint"));
             QVERIFY(hint && hidHint);
             QTRY_COMPARE(hint->mapToScene(QPointF(0, 0)).x(), hidHint->mapToScene(QPointF(0, 0)).x());
-            QSettings().setValue(QStringLiteral("ptt/relay_count"), 4);
-            Q_EMIT radio.pttRelayChanged();
+            radio.setPttRelayCount(4);
             QTRY_COMPARE(count->property("currentText").toString(), QStringLiteral("4"));
-            QSettings().remove(QStringLiteral("ptt/relay_count"));
+            // Each relay follows PTT or CONNECT, with a delay of its own; the same for two
+            // relays is fine. PTT never below 30 ms.
+            const auto row = [&](const char* what, int relay) {
+                return findItem(window->contentItem(), QLatin1String(what) + QString::number(relay));
+            };
+            QTRY_VERIFY(row("pttRelayEvent", 4) != nullptr);
+            QQuickItem* event2 = row("pttRelayEvent", 2);
+            QQuickItem* delay2 = row("pttRelayDelay", 2);
+            QVERIFY(event2 && delay2);
+            QVERIFY(event2->isVisible());
+            QVERIFY(!row("pttHidRelayEvent", 2)->isVisible()); // the other module is off
+            QCOMPARE(event2->property("currentText").toString(), QStringLiteral("PTT"));
+            QCOMPARE(delay2->property("value").toInt(), 30);
+            QCOMPARE(delay2->property("from").toInt(), 30);
+            radio.setPttRelayDelay(1, 5);
+            QCOMPARE(delay2->property("value").toInt(), 30);
+            radio.setPttRelayDelay(1, 150);
+            QTRY_COMPARE(delay2->property("value").toInt(), 150);
+            QMetaObject::invokeMethod(event2, "activated", Q_ARG(int, 1));
+            QTRY_COMPARE(event2->property("currentText").toString(), QStringLiteral("CONNECT"));
+            QCOMPARE(row("pttRelayEvent", 2), event2); // the row stays, so does its focus
+            QCOMPARE(delay2->property("from").toInt(), 0);
+            QCOMPARE(delay2->property("value").toInt(), 0);
+            radio.setPttRelayDelay(1, 5000);
+            radio.setPttRelayEvent(2, QStringLiteral("connect"));
+            QCOMPARE(QSettings().value(QStringLiteral("ptt/relay_channels")).toString(),
+                     QStringLiteral("ptt:30 connect:5000 connect:0 ptt:30"));
+            radio.setPttRelayEvent(1, QStringLiteral("ptt"));
+            QTRY_COMPARE(delay2->property("value").toInt(), 150); // the delay it had, not the shortest
+            radio.setPttRelayCount(1);
+            QCOMPARE(radio.pttRelayChannels().size(), 1);
+            radio.setPttRelayCount(4); // back again, as "Verwerfen" does
+            QCOMPARE(QSettings().value(QStringLiteral("ptt/relay_channels")).toString(),
+                     QStringLiteral("ptt:30 ptt:150 connect:0 ptt:30"));
+            radio.setPttRelayCount(1);
+            QSettings().remove(QStringLiteral("ptt/relay_channels"));
             QSettings().remove(QStringLiteral("ptt/relay_port"));
             Q_EMIT radio.pttRelayChanged();
             QTRY_VERIFY(!enabled->property("checked").toBool());
@@ -6000,10 +6034,8 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(radio.pttRelayPort(), QString());
             QTRY_VERIFY(hid->property("checked").toBool());
             QTRY_VERIFY(!enabled->property("checked").toBool());
-            QVERIFY(!radio.pttHidRelayCheck().isEmpty()); // no board plugged in here
-            radio.setPttHidRelayChannel(12);
-            QCOMPARE(radio.pttHidRelayChannel(), 8);
-            radio.setPttHidRelayChannel(1);
+            QVERIFY(!radio.pttRelayCheck().isEmpty()); // no board plugged in here
+            QTRY_VERIFY(findItem(window->contentItem(), QStringLiteral("pttHidRelayEvent1"))->isVisible());
             radio.setPttRelayPort(QStringLiteral("COM250"));
             QCOMPARE(radio.pttHidRelayBoard(), QString());
             QTRY_VERIFY(!hid->property("checked").toBool());

@@ -2426,29 +2426,44 @@ a banda stretta da 10489,500 a 10490,000 MHz. Solo fuori diventa USB. Inoltre il
 frequenza di chiamata 10489,640 MHz; la frequenza resta.
 
 **Controllo PTT** è pensato per un relè USB con chip CH340, per esempio
-l'LCUS-1, l'LCUS-2 o l'LCUS-4. Il suo contatto commuta un amplificatore o un sequencer. Spunti *PTT
+l'LCUS-1, l'LCUS-2 o l'LCUS-4. Ogni relè commuta un
+amplificatore o un sequencer, oppure segue la connessione al Pluto. Spunti *PTT
 tramite relè USB*. In *Porta* di solito basta *Automatica*: StyXmtr prende
 allora l'unico CH340 collegato. Se ce ne sono più d'uno, per esempio un keyer
 CW con lo stesso chip, scelga quello giusto dall'elenco o lo digiti (Windows
 `COM7`, Linux `/dev/ttyUSB0`). In *N. di relè* imposti quanti relè ha il
-modulo: 1, 2, 4 o 8. In trasmissione commutano tutti insieme. *Prova relè* li
-chiude per mezzo secondo senza trasmettere.
+modulo: 1, 2, 4 o 8. Sotto, ogni relè ha una riga con *Evento* e
+*Ritardo*. Due relè possono avere lo stesso evento.
+
+- **PTT**: il relè si chiude per trasmettere. Il ritardo è il tempo dalla chiusura alla
+  potenza, da 30 a 2000 ms. Se il Suo amplificatore impiega di più a commutare, imposti
+  qui un valore maggiore. Meno di 30 ms non è possibile, il contatto ne ha bisogno.
+- **CONNECT**: il relè si chiude appena StyXmtr è connesso al Pluto e si apre alla
+  disconnessione. Serve per esempio ad accendere l'alimentazione dell'amplificatore. Il
+  ritardo è il tempo dalla connessione alla chiusura, da 0 a 60000 ms.
+
+*Prova relè* chiude tutti i relè per mezzo secondo senza trasmettere. Se è connesso al
+Pluto, StyXmtr prova solo i relè PTT, perché gli altri sono già in uso.
 
 ![Impostazioni, pagina Controllo PTT.](images/it/settings_ptt.png)
 
-In trasmissione il relè si chiude per primo e la potenza arriva 30 ms dopo. Con
-più relè i 30 ms contano dall'ultimo. Al
-rilascio il Pluto diventa prima muto, poi il relè si apre. Così il contatto non
+In trasmissione il relè si chiude per primo e la potenza arriva solo dopo il suo
+ritardo. Se più relè PTT hanno tempi diversi, si chiude per primo quello con il più
+lungo e la potenza li aspetta tutti. Con 200 e 50 ms il secondo si chiude 150 ms dopo il
+primo. Se rilascia il PTT prima, i relè si aprono e non esce potenza. Al
+rilascio il Pluto diventa prima muto, poi si aprono tutti i relè PTT. Così il contatto non
 commuta mai sotto RF. Il firmware PlutoDVB2 continua a commutare la propria
 uscita PTT in base alla potenza. In rete (RemoteRig) questa impostazione non
-vale. Se StyXmtr si blocca nel mezzo di una trasmissione, il relè resta chiuso
-finché non lo scollega dall'USB. Il Pluto stesso è allora muto. Su Linux
+vale. Se cambia qualcosa nei relè, StyXmtr si riconnette e i relè CONNECT si aprono per
+un attimo. Se il modulo manca alla connessione, StyXmtr riprova ogni cinque secondi. Se
+StyXmtr si blocca, i relè chiusi restano chiusi
+finché non scollega il modulo dall'USB. Il Pluto stesso è allora muto. Su Linux
 l'utente deve far parte del gruppo `dialout`; sul Raspberry Pi lo è di
 fabbrica.
 
-Sotto c'è la sezione **Relè USB (TINY45)**. È pensata per le schede relè con un ATtiny45 che sul PC compaiono come dispositivo USB «USBRelay1», «USBRelay2», «USBRelay4» o «USBRelay8». La cifra indica il numero di relè. Queste schede non hanno bisogno di una porta seriale. Ognuna ha un numero di serie di cinque caratteri, e da quello StyXmtr le distingue. Spunti *PTT tramite relè USB (TINY45)*. *Relè* di solito può restare su *Automatica*; StyXmtr prende allora l'unica scheda collegata. Se ce ne sono più, scelga il numero di serie dall'elenco. La riga sotto mostra cosa ha trovato StyXmtr, per esempio «HW348 (2 relè)». *Canale* sceglie il relè sulla scheda. Vale un solo relè USB alla volta: se spunta questo, StyXmtr toglie la spunta al CH340, e viceversa.
+Sotto c'è la sezione **Relè USB (TINY45)**. È pensata per le schede relè con un ATtiny45 che sul PC compaiono come dispositivo USB «USBRelay1», «USBRelay2», «USBRelay4» o «USBRelay8». La cifra indica il numero di relè. Queste schede non hanno bisogno di una porta seriale. Ognuna ha un numero di serie di cinque caratteri, e da quello StyXmtr le distingue. Spunti *PTT tramite relè USB (TINY45)*. *Relè* di solito può restare su *Automatica*; StyXmtr prende allora l'unica scheda collegata. Se ce ne sono più, scelga il numero di serie dall'elenco. La riga sotto mostra cosa ha trovato StyXmtr, per esempio «HW348 (2 relè)». *N. di relè*, *Evento* e *Ritardo* si impostano come con il CH340. Vale un solo relè USB alla volta: se spunta questo, StyXmtr toglie la spunta al CH340, e viceversa.
 
-Anticipo, mantenimento e comportamento dopo un blocco sono come con il CH340. Una differenza aiuta in trasmissione: questa scheda segnala se il suo relè si è eccitato. StyXmtr lo controlla dopo la commutazione. Se il relè resta aperto, la potenza non arriva e StyXmtr segnala l'errore. *Prova relè* eccita il relè per mezzo secondo e ne rilegge anche lo stato. Su Linux l'utente ha bisogno di accesso a `/dev/hidraw*`. La regola udev la crea `install.sh`, quindi sul Raspberry Pi funziona di fabbrica.
+Il comportamento in trasmissione, alla connessione e dopo un blocco è come con il CH340. Una differenza aiuta in trasmissione: questa scheda segnala quali relè si sono eccitati. StyXmtr lo controlla dopo la commutazione. Se un relè PTT resta aperto, la potenza non arriva e StyXmtr segnala l'errore. *Prova relè* rilegge anche lo stato. Su Linux l'utente ha bisogno di accesso a `/dev/hidraw*`. La regola udev la crea `install.sh`, quindi sul Raspberry Pi funziona di fabbrica.
 
 Sotto c'è il **pedale**. Si collega a un adattatore USB-seriale con chip FTDI e
 manda in trasmissione come il tasto PTT, anche in rete (RemoteRig). Il PC può

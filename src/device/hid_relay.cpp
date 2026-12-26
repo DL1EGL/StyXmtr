@@ -1,9 +1,8 @@
 #include "device/hid_relay.h"
 
-#include <chrono>
+#include <algorithm>
 #include <cwchar>
 #include <stdexcept>
-#include <thread>
 
 #include "device/backend.h"
 #include "base/log.h"
@@ -63,9 +62,9 @@ std::vector<std::uint8_t> featureReport(hid_device* device) {
 } // namespace
 
 std::vector<std::uint8_t> hidRelayCommand(int channel, bool on) {
-    if (channel < 1 || channel > kHidRelayChannelMax) {
+    if (channel < 1 || channel > core::kRelayChannelMax) {
         throw std::invalid_argument("Relais-Kanal " + std::to_string(channel) + " gibt es nicht, nur 1 bis " +
-                                    std::to_string(kHidRelayChannelMax));
+                                    std::to_string(core::kRelayChannelMax));
     }
     std::vector<std::uint8_t> out(kHidRelayReportSize, 0);
     out[1] = on ? kCommandOn : kCommandOff;
@@ -156,31 +155,21 @@ std::string HidRelayPtt::resolveBoard(const std::string& wanted) {
     return found.front().serial;
 }
 
-HidRelayPtt::HidRelayPtt(HidRelayOptions options) : options_(std::move(options)) {
-    hidRelayCommand(options_.channel, false); // checks the channel
+HidRelayPtt::HidRelayPtt(HidRelayOptions options)
+    : RelaySwitch("USB-Relais (TINY45)", options.channels, options.timing), options_(std::move(options)) {
     if (options_.send) {
         resolved_ = "Test";
-        send(hidRelayCommand(options_.channel, false));
-        return;
     }
-    // Try right away and bring it to idle; if the board is missing, report only when keying.
-    try {
-        ensureOpen();
-        send(hidRelayCommand(options_.channel, false));
-    } catch (const std::exception& error) {
-        handle_.reset();
-        log::warning(log::kRig,
-                     std::string("PTT über USB-Relais (TINY45): ") + error.what() + " - neuer Versuch beim Tasten");
-    }
+    rest();
 }
 
 HidRelayPtt::~HidRelayPtt() {
     close();
 }
 
-void HidRelayPtt::ensureOpen() {
+bool HidRelayPtt::ensureOpen() {
     if (handle_ || options_.send) {
-        return;
+        return false;
     }
 #ifdef STYXMTR_NO_HIDAPI
     throw DeviceError("USB-Relais (TINY45): ohne hidapi gebaut (libudev-dev fehlte)");
@@ -196,9 +185,9 @@ void HidRelayPtt::ensureOpen() {
     if (chosen.path.empty()) {
         throw DeviceError("USB-Relais (TINY45) " + serial + " nicht mehr da");
     }
-    if (options_.channel > chosen.relays) {
-        throw DeviceError("USB-Relais (TINY45) " + serial + " hat nur " + std::to_string(chosen.relays) + " Relais, Kanal " + std::to_string(options_.channel) +
-                          " gibt es dort nicht");
+    if (relayCount() > chosen.relays) {
+        throw DeviceError("USB-Relais (TINY45) " + serial + " hat nur " + std::to_string(chosen.relays) +
+                          " Relais, eingestellt sind " + std::to_string(relayCount()));
     }
     auto handle = std::make_unique<Handle>();
     handle->device = hid_open_path(chosen.path.c_str());
@@ -214,8 +203,26 @@ void HidRelayPtt::ensureOpen() {
     handle->relays = chosen.relays;
     handle_ = std::move(handle);
     resolved_ = serial;
-    log::info(log::kRig, "PTT über USB-Relais (TINY45) " + resolved_ + ", Kanal " + std::to_string(options_.channel));
+    log::info(log::kRig, "USB-Relais (TINY45) " + resolved_ + ", Relais: " + std::to_string(relayCount()));
+    return true;
 #endif
+}
+
+bool HidRelayPtt::isOpen() const {
+    return handle_ != nullptr || options_.send;
+}
+
+void HidRelayPtt::drop() {
+    handle_.reset();
+}
+
+void HidRelayPtt::command(int relay, bool on) {
+    send(hidRelayCommand(relay, on));
+}
+
+std::optional<std::uint8_t> HidRelayPtt::readRelays() {
+    const auto state = readState();
+    return state ? std::optional<std::uint8_t>(state->relays) : std::nullopt;
 }
 
 void HidRelayPtt::send(const std::vector<std::uint8_t>& command) {
@@ -251,51 +258,6 @@ std::optional<HidRelayState> HidRelayPtt::readState() {
     }
     return parseHidRelayReport(featureReport(handle_->device));
 #endif
-}
-
-void HidRelayPtt::set(bool keyed) {
-    if (closed_) {
-        throw DeviceError("schon geschlossen");
-    }
-    ensureOpen();
-    send(hidRelayCommand(options_.channel, keyed));
-    if (keyed && options_.settleS > 0.0) {
-        std::this_thread::sleep_for(std::chrono::duration<double>(options_.settleS));
-    }
-    // Read back: the board says whether the relay pulled in. Unreadable: no check
-    // (as with the CH340); a different answer: not keyed, so no power follows.
-    if (const auto at = keyedAtDevice(); at && *at != keyed) {
-        throw DeviceError("USB-Relais (TINY45) " + resolved_ + " meldet Kanal " + std::to_string(options_.channel) +
-                          (keyed ? " nicht angezogen" : " noch angezogen"));
-    }
-}
-
-std::optional<bool> HidRelayPtt::keyedAtDevice() {
-    const auto state = readState();
-    if (!state) {
-        return std::nullopt;
-    }
-    return (state->relays >> (options_.channel - 1) & 1) != 0;
-}
-
-std::string HidRelayPtt::describe() const {
-    const std::string where = resolved_.empty() ? options_.board : resolved_;
-    return "USB-Relais (TINY45) " + where + " Kanal " + std::to_string(options_.channel);
-}
-
-void HidRelayPtt::close() {
-    if (closed_) {
-        return;
-    }
-    closed_ = true;
-    try {
-        if (handle_ || options_.send) {
-            send(hidRelayCommand(options_.channel, false));
-        }
-    } catch (const std::exception& error) {
-        log::error(log::kRig, std::string("USB-Relais (TINY45) beim Schliessen nicht gelöst: ") + error.what());
-    }
-    handle_.reset();
 }
 
 } // namespace styxmtr::device

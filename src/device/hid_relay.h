@@ -10,9 +10,10 @@
 // - read: feature report, 9 bytes; serial in the first five data bytes, the
 //   state of the relays in data byte 7 (bit 0 = relay 1).
 // Unlike the CH340 board, this one reports its state: after keying, StyXmtr
-// reads it back and refuses to transmit if the relay did not pull in.
+// reads it back and refuses to transmit if a relay did not pull in. Which relay
+// follows the PTT and which the connection: relay_switch.h.
 //
-// The connection opens at the first keying and stays open; on opening and on
+// The device opens at the first switching and stays open; at the start and on
 // closing, "off" is sent. Limitation as with the CH340: if StyXmtr dies while
 // the relay is pulled in, it stays pulled in until the board is unplugged.
 // Linux: the user needs access to /dev/hidraw* (udev rule, install.sh).
@@ -25,14 +26,14 @@
 #include <string>
 #include <vector>
 
-#include "device/ptt_switch.h"
+#include "core/relay_channels.h"
+#include "device/relay_switch.h"
 #include "device/usb_relay.h"
 
 namespace styxmtr::device {
 
 inline constexpr std::uint16_t kHidRelayVendor = 0x16C0;
 inline constexpr std::uint16_t kHidRelayProduct = 0x05DF;
-inline constexpr int kHidRelayChannelMax = 8;
 inline constexpr std::size_t kHidRelayReportSize = 9; // report ID + 8 data bytes
 inline constexpr std::size_t kHidRelaySerialLength = 5;
 
@@ -60,39 +61,38 @@ std::vector<HidRelayBoard> findHidRelays();
 
 struct HidRelayOptions {
     std::string board = kRelayAuto; // "auto": the single board found; otherwise its serial
-    int channel = 1;
-    double settleS = kRelaySettleS;
+    std::vector<core::RelayChannel> channels{core::RelayChannel{}}; // one entry per relay
+    RelayTiming timing;
     // Tests only: instead of the board, send receives each command and state
     // returns the feature report.
     std::function<void(const std::vector<std::uint8_t>&)> send;
     std::function<std::vector<std::uint8_t>()> state;
 };
 
-class HidRelayPtt : public PttSwitch {
+class HidRelayPtt : public RelaySwitch {
 public:
     explicit HidRelayPtt(HidRelayOptions options);
     ~HidRelayPtt() override;
 
-    // Switches and reads back; throws DeviceError if the relay reports otherwise.
-    void set(bool keyed) override;
-    // The state the board reports; nullopt if it cannot be read.
-    std::optional<bool> keyedAtDevice() override;
-    std::string describe() const override;
-    void close() override;
-
     // For the UI: which board "auto" or a serial resolves to (its serial), or why none.
     static std::string resolveBoard(const std::string& wanted);
 
+protected:
+    bool ensureOpen() override;
+    bool isOpen() const override;
+    void drop() override;
+    void command(int relay, bool on) override;
+    std::optional<std::uint8_t> readRelays() override;
+    std::string where() const override { return resolved_.empty() ? options_.board : resolved_; }
+
 private:
     struct Handle;
-    void ensureOpen();
     void send(const std::vector<std::uint8_t>& command);
     std::optional<HidRelayState> readState();
 
     HidRelayOptions options_;
     std::string resolved_;
     std::unique_ptr<Handle> handle_;
-    bool closed_ = false;
 };
 
 } // namespace styxmtr::device
