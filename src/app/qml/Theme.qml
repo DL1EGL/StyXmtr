@@ -359,7 +359,7 @@ QtObject {
     readonly property int sidebarPlaceCount: 7
     function sidebarChoicesOf(lay) {
         const keys = ["instruments", "instrumentsRx", "instrumentsTx", "instrumentsStatus",
-                      "bandMode", "receive", "vfo", "audio", "transmit"]
+                      "bandMode", "receive", "vfo", "audio", "transmit", "gpo"]
         return keys.concat(lay === 2 ? [] : ["panelRow1", "panelRow2"])
             .concat(["clockLocal", "clockUtc", "callsign", "memoryRx"])
     }

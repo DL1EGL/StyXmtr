@@ -14,12 +14,27 @@ int relayDelayMaxMs(RelayEvent event) {
     return event == RelayEvent::Ptt ? kRelayLeadMaxMs : kRelayConnectDelayMaxMs;
 }
 
-const char* relayEventName(RelayEvent event) {
-    return event == RelayEvent::Ptt ? "ptt" : "connect";
+RelayEvent relayGpoEvent(int gpo) {
+    return RelayEvent(int(RelayEvent::Gpo1) + gpo - 1);
+}
+
+int relayGpoOf(RelayEvent event) {
+    return event >= RelayEvent::Gpo1 ? int(event) - int(RelayEvent::Gpo1) + 1 : 0;
+}
+
+std::string relayEventName(RelayEvent event) {
+    const int gpo = relayGpoOf(event);
+    return gpo > 0 ? "gpo" + std::to_string(gpo) : event == RelayEvent::Ptt ? "ptt" : "connect";
+}
+
+std::string relayEventLabel(RelayEvent event) {
+    const int gpo = relayGpoOf(event);
+    return gpo > 0 ? "GPO " + std::to_string(gpo) : event == RelayEvent::Ptt ? "PTT" : "CONNECT";
 }
 
 std::optional<RelayEvent> relayEventFromName(std::string_view name) {
-    for (const RelayEvent event : {RelayEvent::Ptt, RelayEvent::Connect}) {
+    for (int i = 0; i <= int(RelayEvent::Gpo8); ++i) {
+        const RelayEvent event = RelayEvent(i);
         if (name == relayEventName(event)) {
             return event;
         }
@@ -115,7 +130,7 @@ std::string formatRelayModules(const std::vector<RelayModule>& modules) {
     for (const RelayModule& module : modules) {
         out += (out.empty() ? "" : " ") + relayModuleKey(module) + (module.enabled ? "" : " off");
         for (const RelayChannel& channel : module.channels) {
-            out += " " + std::string(relayEventName(channel.event)) + ":" + std::to_string(channel.delayMs);
+            out += " " + relayEventName(channel.event) + ":" + std::to_string(channel.delayMs);
         }
     }
     return out;

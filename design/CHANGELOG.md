@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 26.12.2026: Tastengruppe GPO, Seite IO-Steuerung
+
+- **Was**: Neue Gruppe „GPO“ (K28, GpoButtons.qml) mit acht Tasten, wählbar für die linke und rechte Spalte und für User-Btn. In der Tabelle der USB-Relais kommen beim Ereignis GPO 1 bis GPO 8 dazu. Unter Einstellungen > User-Btn acht Felder für eigene Namen. Die Seite „PTT-Steuerung“ heißt jetzt „IO-Steuerung“ und steht damit weiter vorn in der alphabetischen Leiste.
+- **Warum**: Wunsch des Nutzers: Relais nicht nur mit PTT und CONNECT, sondern auch von Hand schalten, die Tasten frei anordnen und benennen. Vorhandene Bausteine, kein neues Token.
+
 ## 26.12.2026: USB-Relais, eine Tabelle für mehrere Module
 
 - **Was**: In Einstellungen > PTT-Steuerung steht statt der zwei Abschnitte für CH340 und TINY45 eine Tabelle (RelayTable.qml, ersetzt RelayChannels.qml), aufgebaut wie die der Frequenzlabels: Spalten „Aktiv“, „Typ“, „Anschluss“, „Anzahl“, „Relais“, „Ereignis“, „Verzögerung (ms)“ und je Modul ein Knopf „Prüfen“, eine Zeile je Relais. Sie wächst mit den gefundenen Modulen, mehrere lassen sich zugleich einschalten. Ein eingeschaltetes Modul, das nicht steckt, bleibt mit „fehlt“ in `warn` stehen. Darunter „Suchen“ und ein Feld für eine andere Schnittstelle mit „Hinzufügen“. „Automatisch“ entfällt. Die Erklärung steht über der Tabelle statt rechts daneben. Die Rückfrage beim Schließen kennt jetzt auch Zeilen, die erst bei offenem Fenster entstehen.

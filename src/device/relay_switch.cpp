@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <exception>
+#include <iterator>
 #include <stdexcept>
 #include <utility>
 
@@ -118,14 +119,32 @@ void RelaySwitch::requireUsable() const {
     }
 }
 
+bool RelaySwitch::isHeld(const Relay& relay) const {
+    const std::vector<int>& held = units_[relay.unit].held;
+    return std::find(held.begin(), held.end(), relay.number) != held.end();
+}
+
+RelaySwitch::Relays RelaySwitch::present(const Relays& relays) const {
+    Relays out;
+    std::copy_if(relays.begin(), relays.end(), std::back_inserter(out),
+                 [this](const Relay& relay) { return isHeld(relay) || units_[relay.unit].driver->isOpen(); });
+    return out;
+}
+
+void RelaySwitch::letGo(const Relays& relays) {
+    for (const Relay& relay : relays) {
+        std::erase(units_[relay.unit].held, relay.number);
+    }
+}
+
 // After an unplugging the module comes back with all relays at rest: those on
-// CONNECT are pulled in again.
+// CONNECT and on a GPO that is on are pulled in again.
 void RelaySwitch::openUnit(Unit& unit) {
     if (!unit.driver->ensureOpen()) {
         return;
     }
     const std::size_t index = std::size_t(&unit - units_.data());
-    for (const int number : unit.connectUp) {
+    for (const int number : unit.held) {
         switchRelay({index, number}, true);
     }
 }
@@ -251,13 +270,13 @@ void RelaySwitch::test(double seconds, const std::string& module) {
     }
     Relays relays;
     for (const Relay& relay : relaysOn(std::nullopt)) {
-        const bool free = channel(relay).event == core::RelayEvent::Ptt || !connected_;
+        const bool free = !isHeld(relay) && (channel(relay).event != core::RelayEvent::Connect || !connected_);
         if (free && (module.empty() || units_[relay.unit].key == module)) {
             relays.push_back(relay);
         }
     }
     if (relays.empty()) {
-        throw DeviceError("Alle Relais stehen auf CONNECT und haben beim Verbinden schon angezogen");
+        throw DeviceError("Alle Relais sind schon in Betrieb (CONNECT oder GPO)");
     }
     openFor(relays);
     try {
@@ -303,19 +322,11 @@ void RelaySwitch::setConnected(bool connected) {
     std::lock_guard lock(mutex_);
     // All of them, also one whose read-back failed: it may have pulled in after all.
     // Not those of a module that was never there.
-    Relays present;
-    for (const Relay& relay : relays) {
-        const Unit& unit = units_[relay.unit];
-        if (!unit.connectUp.empty() || unit.driver->isOpen()) {
-            present.push_back(relay);
-        }
-    }
-    for (Unit& unit : units_) {
-        unit.connectUp.clear();
-    }
+    const Relays up = present(relays);
+    letGo(relays);
     try {
-        switchOff(present);
-        for (const Relay& relay : present) {
+        switchOff(up);
+        for (const Relay& relay : up) {
             log::info(log::kRig, named(relay) + ": CONNECT aus");
         }
     } catch (const std::exception& error) {
@@ -353,7 +364,7 @@ void RelaySwitch::connectLoop() {
                 waitUntil(Clock::now() + span(timing_.settleS), {});
             }
             verify({relay}, true);
-            units_[relay.unit].connectUp.push_back(relay.number);
+            units_[relay.unit].held.push_back(relay.number);
             log::info(log::kRig, named(relay) + ": CONNECT an");
             reported[relay.unit] = false;
             pending.erase(next);
@@ -365,6 +376,51 @@ void RelaySwitch::connectLoop() {
             }
             next->due = Clock::now() + span(timing_.retryS);
         }
+    }
+}
+
+void RelaySwitch::setGpo(int gpo, bool on, std::optional<int> delayMs) {
+    std::lock_guard lock(mutex_);
+    requireUsable();
+    Relays relays = relaysOn(core::relayGpoEvent(gpo));
+    if (!on) {
+        const Relays up = present(relays);
+        letGo(relays);
+        switchOff(up);
+        verify(up, false);
+        return;
+    }
+    if (delayMs) {
+        std::erase_if(relays, [&](const Relay& relay) { return channel(relay).delayMs != *delayMs; });
+    }
+    openFor(relays);
+    try {
+        for (const Relay& relay : relays) {
+            switchRelay(relay, true);
+        }
+        waitUntil(Clock::now() + span(timing_.settleS), {});
+        verify(relays, true);
+    } catch (...) {
+        letGo(relays);
+        switchOffAfterError(relays);
+        throw;
+    }
+    letGo(relays); // never twice
+    for (const Relay& relay : relays) {
+        units_[relay.unit].held.push_back(relay.number);
+    }
+}
+
+void RelaySwitch::releaseRig() {
+    setConnected(false);
+    std::lock_guard lock(mutex_);
+    if (closed_) {
+        return;
+    }
+    try {
+        switchOff(present(relaysOn(core::RelayEvent::Ptt)));
+    } catch (const std::exception& error) {
+        log::error(log::kRig, std::string("USB-Relais: PTT nicht gelöst: ") + error.what());
     }
 }
 
@@ -388,8 +444,8 @@ std::string RelaySwitch::describe() const {
     for (const Unit& unit : units_) {
         out += (out.empty() ? "" : "; ") + unit.driver->name();
         for (std::size_t i = 0; i < unit.channels.size(); ++i) {
-            out += (i == 0 ? " (" : ", ") + std::to_string(i + 1) +
-                   (unit.channels[i].event == core::RelayEvent::Ptt ? ": PTT" : ": CONNECT");
+            out += (i == 0 ? " (" : ", ") + std::to_string(i + 1) + ": " +
+                   core::relayEventLabel(unit.channels[i].event);
         }
         out += ")";
     }
@@ -403,14 +459,9 @@ void RelaySwitch::close() {
         return;
     }
     closed_ = true;
-    Relays present;
-    for (const Relay& relay : relaysOn(std::nullopt)) {
-        if (units_[relay.unit].driver->isOpen()) {
-            present.push_back(relay);
-        }
-    }
+    letGo(relaysOn(std::nullopt));
     try {
-        switchOff(present);
+        switchOff(present(relaysOn(std::nullopt)));
     } catch (const std::exception& error) {
         log::error(log::kRig, std::string("USB-Relais beim Schliessen nicht gelöst: ") + error.what());
     }

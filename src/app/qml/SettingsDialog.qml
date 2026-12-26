@@ -1,4 +1,4 @@
-// The program settings: display, audio, TRX control, PTT control, interfaces,
+// The program settings: display, audio, TRX control, IO control, interfaces,
 // MIDI, console, CW key, colour schemes, registration, "About" and error report. The configuration
 // file belongs to whoever created it and stays untouched: LNB and calibration
 // from TRX control are kept in the StyXmtr settings and take effect when
@@ -50,7 +50,7 @@ ApplicationWindow {
         instruments: qsTr("Instrumente"), instrumentsRx: qsTr("Instrumente RX"),
         instrumentsTx: qsTr("Instrumente TX"), instrumentsStatus: qsTr("Instrumente Status"),
         bandMode: "Band/Mode", receive: qsTr("Empfang"),
-        vfo: "VFO", audio: "Audio", transmit: "Transmit",
+        vfo: "VFO", audio: "Audio", transmit: "Transmit", gpo: "GPO",
         panelRow1: qsTr("Panel-Reihe 1"), panelRow2: qsTr("Panel-Reihe 2"),
         clockLocal: "Clock Local", clockUtc: "Clock UTC",
         callsign: qsTr("Rufzeichen"), memoryRx: qsTr("Memory-Receiver")
@@ -571,7 +571,7 @@ ApplicationWindow {
                 { key: "", text: qsTr("Darstellung") },
                 { key: "", text: qsTr("Audio") },
                 { key: "trxTab", text: qsTr("TRX-Steuerung") },
-                { key: "pttTab", text: qsTr("PTT-Steuerung") },
+                { key: "pttTab", text: qsTr("IO-Steuerung") }, // "PTT-Steuerung" until 26 Dec 2026,
                 { key: "", text: qsTr("Schnittstellen") },
                 { key: "midiTab", text: qsTr("MIDI") },
                 { key: "consoleTab", text: qsTr("Konsole") },
@@ -1879,9 +1879,9 @@ ApplicationWindow {
                 }
             }
 
-            // -- PTT control -----------------------------------------------------
-            // The relays of the USB modules with a CH340 or an ATtiny45 follow the PTT or
-            // the connection to the Pluto, any number of modules in one table. Without a
+            // -- IO control ------------------------------------------------------
+            // The relays of the USB modules with a CH340 or an ATtiny45 follow the PTT, the
+            // connection to the Pluto or a GPO button, any number of modules in one table. Without a
             // relay the PlutoDVB2 firmware keys based on the power, as before.
             SettingsPage {
                 id: pttPage
@@ -1905,7 +1905,7 @@ ApplicationWindow {
                         wrapMode: Text.WordWrap
                         color: Theme.dim
                         font.pixelSize: 12
-                        text: qsTr("Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT oder CONNECT, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, verbunden nur die PTT-Relais. Nicht im Netz (RemoteRig).")
+                        text: qsTr("Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (RemoteRig) schalten nur die GPO.")
                     }
                     Label {
                         Layout.fillWidth: true
@@ -3701,6 +3701,42 @@ ApplicationWindow {
                                                                 c => c.key === Theme.userColumns[userRow.index][userPlaceRow.index]))
                                             restoreMode: Binding.RestoreNone
                                         }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // The names of the buttons of the group GPO (requested by the author,
+                    // 26 Dec 2026). For every layout, so not locked with a standard one.
+                    Label {
+                        text: qsTr("Tasten der Gruppe GPO"); color: Theme.text; font.bold: true
+                        topPadding: 8
+                    }
+                    HintRow {
+                        objectName: "gpoNameRow"
+                        hint: qsTr("Eigene Bezeichnung der Tasten, leer = GPO 1 bis GPO 8. Gilt für alle Layouts. Welches Relais eine Taste schaltet, steht unter IO-Steuerung.")
+                        Repeater {
+                            model: dialog.radio.gpos.length
+                            delegate: RowLayout {
+                                id: gpoRow
+                                required property int index
+                                spacing: 8
+                                Label {
+                                    Layout.preferredWidth: userRepeater.numberWidth
+                                    horizontalAlignment: Text.AlignRight
+                                    text: gpoRow.index + 1
+                                    color: Theme.text
+                                }
+                                TextField {
+                                    objectName: "gpoName_" + (gpoRow.index + 1)
+                                    readonly property string stored: dialog.radio.gpos[gpoRow.index]?.name ?? ""
+                                    implicitWidth: 200 // as wide as the boxes above
+                                    maximumLength: 30
+                                    placeholderText: "GPO " + (gpoRow.index + 1)
+                                    text: stored
+                                    onEditingFinished: {
+                                        dialog.radio.setGpoName(gpoRow.index + 1, text)
+                                        text = Qt.binding(() => stored)
                                     }
                                 }
                             }

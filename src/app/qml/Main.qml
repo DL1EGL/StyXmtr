@@ -562,6 +562,7 @@ ApplicationWindow {
         property bool instrumentsTx: true
         property bool instrumentsStatus: true
         property bool callsign: true
+        property bool gpo: true
     }
     // The left column unfolded or folded in (button at the left above the band
     // scope), the same for both layouts.
@@ -2139,6 +2140,29 @@ ApplicationWindow {
             }
         }
     }
+    // GPO: the buttons for the USB relays (requested by the author, 26 Dec 2026).
+    Component {
+        id: gpoGroup
+        ColumnLayout {
+            objectName: "sidebarGroup_gpo"
+            spacing: window.columnSpacing
+            GroupToggle {
+                objectName: "groupGpo"
+                buttonHeight: window.buttonHeight
+                // 6 px to its open group, like the button rows.
+                Layout.bottomMargin: open ? -4 : 0
+                title: "GPO"
+                open: sidebarGroups.gpo
+                onOpenToggled: o => sidebarGroups.gpo = o
+            }
+            GpoButtons {
+                objectName: "gpoButtons"
+                visible: sidebarGroups.gpo
+                Layout.fillWidth: true
+                radio: window.radio
+            }
+        }
+    }
     // Areas and tabs as buttons: one click expands, a second one collapses. Two
     // groups like the two button bars of layout 2 (requested by the author, 12 Dec
     // 2026): Panel-Reihe 1 the displays, Panel-Reihe 2 the controls. Layout 1 only;
@@ -2220,6 +2244,7 @@ ApplicationWindow {
         case "clockLocal":
         case "clockUtc": return clockGroup
         case "callsign": return callsignGroup
+        case "gpo": return gpoGroup
         case "panelRow1":
         case "panelRow2": return panelRowGroup
         case "memoryRx": return memoryRxGroup

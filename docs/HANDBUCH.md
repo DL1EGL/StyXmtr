@@ -2174,7 +2174,7 @@ Ganz unten auf der Seite steht die Überschrift **Memory-Receiver**. Unter **Anz
 
 Die Spalten neben dem Wasserfall sind in Gruppen geteilt. Jede Gruppe hat eine Überschrift mit ▾ oder ▸: Instrumente, Band/Mode, Empfang (Filter bis SQL), VFO (Frequenzeingabe bis Auto-RIT), Audio (AF-Set 1 bis Mic Mute) und Transmit (VOX bis PTT). Ein Klick auf die Überschrift klappt die Gruppe zu oder wieder auf. So blenden Sie aus, was Sie gerade nicht brauchen. StyXmtr merkt sich, welche Gruppen offen sind. In der Grundform von Def#1 bekommen auch Panel-Reihe 1 und Panel-Reihe 2 je eine Überschrift und lassen sich zuklappen.
 
-Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, in der Grundform von Def#1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock Local, Clock UTC, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
+Mit **Reihenfolge linke Spalte** und **Reihenfolge rechte Spalte** legen Sie fest, was in den beiden Spalten neben dem Wasserfall steht. Jede Spalte hat sieben Plätze, die 1 oben. Links stehen fest die Nummern, daneben wählen Sie für jeden Platz aus einer Liste: Instrumente, Instrumente RX, Instrumente TX, Instrumente Status, Band/Mode, Empfang, VFO, Audio, Transmit, GPO, in der Grundform von Def#1 dazu Panel-Reihe 1 und Panel-Reihe 2, außerdem Clock Local, Clock UTC, Rufzeichen und Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken dann auf.
 
 In einer Spalte steht jede Gruppe nur einmal. Wählen Sie eine Gruppe, die in derselben Spalte schon auf einem anderen Platz steht, tauschen die beiden ihre Plätze. Links und rechts darf dieselbe Gruppe aber gleichzeitig stehen, etwa VFO auf beiden Seiten. Beide zeigen dann dasselbe, und ein Klick auf die Überschrift klappt die Gruppe auf beiden Seiten zu. Die Memory-Receiver gibt es nur einmal: Wählen Sie sie in einer Spalte, verschwinden sie aus der anderen.
 
@@ -2433,11 +2433,11 @@ NB-Transponder*, gilt der ganze Schmalbandtransponder von 10489,500 bis
 beim Wechsel auf RADE oder RADE V2 dann nicht mehr auf die Anruffrequenz
 10489,640 MHz, die Frequenz bleibt stehen.
 
-**PTT-Steuerung** ist für USB-Relais gedacht. StyXmtr kennt zwei Sorten: Module mit
+**IO-Steuerung** ist für USB-Relais gedacht. StyXmtr kennt zwei Sorten: Module mit
 CH340-Chip, etwa das LCUS-1, LCUS-2 oder LCUS-4, und Platinen mit einem ATtiny45
 (TINY45). Sie dürfen mehrere Module zugleich anschließen, auch beide Sorten gemischt.
-Jedes Relais tastet entweder eine Endstufe oder einen Sequenzer, oder es schaltet mit
-der Verbindung zum Pluto.
+Jedes Relais tastet eine Endstufe oder einen Sequenzer, schaltet mit der Verbindung
+zum Pluto oder gehört zu einer Taste im Hauptfenster.
 
 Alle Module stehen in einer Tabelle, eine Zeile je Relais. Beim Öffnen der Seite und
 mit *Suchen* sieht StyXmtr nach, was am USB steckt, und die Tabelle wächst mit.
@@ -2462,13 +2462,19 @@ haben Sie die Wahl:
 - **CONNECT**: Das Relais zieht an, sobald StyXmtr mit dem Pluto verbunden ist, und
   fällt beim Trennen ab. Damit schalten Sie etwa die Versorgung der Endstufe ein. Die
   Verzögerung ist die Zeit vom Verbinden bis zum Anzug, 0 bis 60000 ms.
+- **GPO 1** bis **GPO 8**: Das Relais folgt der Taste mit diesem Namen. Damit schalten
+  Sie zum Beispiel eine Antenne um oder den Vorverstärker ein. Die Verzögerung ist die
+  Zeit vom Tastendruck bis zum Anzug, 0 bis 60000 ms. Beim Ausschalten fällt das
+  Relais sofort ab. Geben Sie mehreren Relais denselben GPO, schaltet eine Taste alle
+  zusammen.
 
 *Prüfen* lässt die Relais dieses Moduls eine halbe Sekunde anziehen, ohne zu senden.
 So finden Sie auch heraus, welches Modul an welchem Anschluss hängt, der Haken bei
-*Aktiv* muss dafür nicht gesetzt sein. Sind Sie mit dem Pluto verbunden, prüft StyXmtr
-bei einem aktiven Modul nur die PTT-Relais, denn die anderen sind schon in Betrieb.
+*Aktiv* muss dafür nicht gesetzt sein. Relais, die gerade in Betrieb sind, lässt die
+Prüfung aus: CONNECT-Relais, solange der Pluto verbunden ist, und die eines
+eingeschalteten GPO.
 
-![Einstellungen, Seite PTT-Steuerung.](images/de/settings_ptt.png)
+![Einstellungen, Seite IO-Steuerung.](images/de/settings_ptt.png)
 
 Beim Senden zieht zuerst das Relais an, erst nach seiner Verzögerung kommt die
 Leistung. Haben mehrere PTT-Relais verschiedene Zeiten, auch auf verschiedenen
@@ -2477,13 +2483,26 @@ Modulen, zieht das mit der längsten zuerst an, und die Leistung wartet auf alle
 vorher wieder los, fallen die Relais ab, und es geht keine Leistung hinaus. Beim
 Loslassen wird erst der Pluto stumm, dann fallen alle PTT-Relais ab. So schaltet der
 Kontakt nie unter HF. Die PlutoDVB2-Firmware tastet ihren eigenen PTT-Ausgang weiter
-nach der Leistung. Im Netz (RemoteRig) gilt die Einstellung nicht. Ändern Sie etwas an
-den Relais, verbindet StyXmtr neu, und die CONNECT-Relais fallen dabei kurz ab. Fehlt
-beim Verbinden ein Modul mit CONNECT-Relais, versucht StyXmtr es alle fünf Sekunden
-wieder, die anderen Module warten nicht darauf. Fehlt ein Modul mit PTT-Relais, sendet
-StyXmtr nicht. Stürzt StyXmtr ab, bleiben angezogene Relais angezogen, bis Sie das
-Modul vom USB abziehen. Der Pluto selbst ist dann stumm. Unter Linux muss der Benutzer
-in der Gruppe `dialout` sein, auf dem Raspberry Pi ist er das ab Werk.
+nach der Leistung. Im Netz (RemoteRig) schalten PTT und CONNECT nicht, die GPO schon.
+Ändern Sie etwas an den Relais, verbindet StyXmtr neu, und die CONNECT-Relais fallen
+dabei kurz ab. Eingeschaltete GPO gehen dabei aus. Fehlt beim Verbinden ein Modul mit
+CONNECT-Relais, versucht StyXmtr es alle fünf Sekunden wieder, die anderen Module
+warten nicht darauf. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. Stürzt
+StyXmtr ab, bleiben angezogene Relais angezogen, bis Sie das Modul vom USB abziehen.
+Der Pluto selbst ist dann stumm. Unter Linux muss der Benutzer in der Gruppe `dialout`
+sein, auf dem Raspberry Pi ist er das ab Werk.
+
+Die Tasten für die GPO stehen in der Gruppe **GPO**, zwei nebeneinander. Ab Werk zeigt
+StyXmtr sie nicht. Wählen Sie sie unter **Darstellung** bei der Reihenfolge der linken
+oder rechten Spalte aus, oder unter **User-Btn** für eine der Spalten dort. Beides
+geht nur in einem eigenen Layout, nicht in den drei Standard-Layouts. Ein Klick
+schaltet ein, der blaue Rahmen zeigt es an, der nächste Klick schaltet aus. Eine Taste
+ohne Relais bleibt grau.
+
+Die GPO arbeiten auch ohne Verbindung zum Pluto und bleiben an, wenn StyXmtr neu
+verbindet. Beim Start sind immer alle aus, und beim Beenden fallen ihre Relais ab.
+Lässt sich ein Relais nicht schalten, geht die Taste wieder aus, und unten in der
+Statusleiste steht der Grund.
 
 Die Platinen mit **TINY45** melden sich am PC als USB-Gerät „USBRelay1“, „USBRelay2“,
 „USBRelay4“ oder „USBRelay8“ und brauchen keine serielle Schnittstelle. Sie können
@@ -2519,6 +2538,8 @@ sendet StyXmtr erst, nachdem Sie einmal losgelassen haben. Ziehen Sie den
 Adapter ab, geht StyXmtr sofort auf Empfang.
 
 Unter **User-Btn** stellen Sie den Bereich hinter dem Knopf **User-Btn** zusammen. Der Knopf steht in Panel-Reihe 2 zwischen Tune und Voice-Keyer und klappt einen Bereich mit Spalten nebeneinander auf. Unter **Anzahl der Spalten** legen Sie fest, wie viele es sind, eine bis fünf. Ab Werk sind es drei. Normalerweise teilen sich die Spalten die Breite gleichmäßig. Setzen Sie den Haken bei **Bedienelemente behalten ihre Standardbreite**, wird jede Spalte so breit wie die rechte Spalte, mit einem Memory-Receiver so breit wie die linke. Die Spalten stehen dann in der Mitte, links und rechts bleibt gleich viel Platz frei. Jede Spalte hat drei Plätze untereinander. Für jeden Platz wählen Sie eine der Gruppen, die auch in der linken und rechten Spalte stehen können, etwa VFO, Audio oder Transmit, oder einen einzelnen Memory-Receiver. Mit **–** bleibt ein Platz leer, die Gruppen darunter rücken nach oben. In einer Spalte steht jede Gruppe nur einmal: Wählen Sie eine, die dort schon steht, tauschen die beiden Plätze. In mehreren Spalten darf dieselbe Gruppe dagegen stehen, auch gleichzeitig in einer Seitenspalte; alle zeigen dasselbe. Die Memory-Receiver stehen nicht als ganze Gruppe in der Liste, sondern einzeln: **Memory-Receiver MR1**, **MR2** und so weiter, so viele, wie unter Darstellung bei **Anzahl der Memory-Receiver** eingestellt sind. Steht die Zahl auf 4, finden Sie MR1 bis MR4. Ein Empfänger zeigt im User-Bereich dasselbe wie in seiner Spalte und lässt sich dort genauso bedienen. Eine Spalte, die Sie ausblenden, behält ihre Auswahl für später. Ab Werk stehen Empfang, Transmit und Audio nebeneinander, je eine Gruppe pro Spalte. Jedes Layout merkt sich seine Auswahl und den Haken für sich.
+
+Unter **Tasten der Gruppe GPO** geben Sie den acht GPO-Tasten eigene Namen, zum Beispiel „Antenne 2 m“. Lassen Sie ein Feld leer, heißt die Taste weiter GPO 1 bis GPO 8. Die Namen gelten für alle Layouts. Welches Relais eine Taste schaltet, stellen Sie unter **IO-Steuerung** ein.
 
 Unter **Frequenzlabels** steht die Tabelle der grünen Marken über dem
 Wasserfall. Jede Zeile hat einen Haken bei **Anzeige**, die **Frequenz** in

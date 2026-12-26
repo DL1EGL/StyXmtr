@@ -174,6 +174,10 @@ wire::Value fromStored(const QVariant& value) {
     return fromVariant(value);
 }
 
+namespace {
+std::vector<core::RelayModule> storedRelays(); // with the other settings of the relays
+}
+
 Radio::Radio(Value config, Options options, QObject* parent)
     : QObject(parent), config_(std::move(config)), options_(options), recorder_(std::make_unique<Recorder>()),
       iqRecorder_(std::make_unique<IqRecorder>()), transcriber_(std::make_unique<Transcriber>()),
@@ -181,6 +185,20 @@ Radio::Radio(Value config, Options options, QObject* parent)
       transmit_(std::make_unique<Transmit>(options.allowTx, options.nullAudio, options.noAudio)),
       snrDb_(std::numeric_limits<double>::quiet_NaN()) {
     applyFirstRunDefaults();
+    relayHub_ = device::RelayHub::create({}, [this](int gpo, const std::string& error) {
+        QMetaObject::invokeMethod(
+            this,
+            [this, gpo, text = QString::fromStdString(error)] {
+                setError(QStringLiteral("GPO %1: %2").arg(gpo).arg(text));
+                Q_EMIT gpoChanged();
+            },
+            Qt::QueuedConnection);
+    });
+    relayHub_->configure(storedRelays());
+    device::setRelayProvider([hub = std::weak_ptr(relayHub_)](const std::vector<core::RelayModule>& modules) {
+        const auto strong = hub.lock();
+        return strong ? strong->attach(modules) : nullptr;
+    });
     transmit_->setRecorder(recorder_.get());
     recorder_->setFrequencySource([this] { return frequencyHz_; });
     recorder_->setPlayCheck([this]() -> std::string {
@@ -439,6 +457,8 @@ Radio::~Radio() {
         diagnoser_.join();
     }
     close();
+    device::setRelayProvider({});
+    relayHub_->stop(); // the GPOs drop, and it no longer reports here
 }
 
 QString Radio::uri() const {
@@ -573,7 +593,7 @@ core::RelayModule* moduleOf(std::vector<core::RelayModule>& modules, const std::
     return it != modules.end() ? &*it : nullptr;
 }
 
-// The USB relays (PTT control) into the configuration - only if one is switched on.
+// The USB relays (IO control) into the configuration - only if one is switched on.
 void applyPttRelay(Value& config) {
     const std::vector<core::RelayModule> modules = storedRelays();
     if (std::any_of(modules.begin(), modules.end(), [](const core::RelayModule& module) { return module.enabled; })) {
@@ -735,7 +755,7 @@ QVariantList Radio::pttRelays() const {
         });
         QVariantList channels;
         for (const core::RelayChannel& channel : module.channels) {
-            channels << QVariantMap{{QStringLiteral("event"), QString::fromLatin1(core::relayEventName(channel.event))},
+            channels << QVariantMap{{QStringLiteral("event"), QString::fromStdString(core::relayEventName(channel.event))},
                                     {QStringLiteral("delayMs"), channel.delayMs},
                                     {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
                                     {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
@@ -765,10 +785,47 @@ void Radio::storeRelayModule(const core::RelayModule& module) {
         modules.push_back(module);
     }
     QSettings().setValue(kRelaysKey, QString::fromStdString(core::formatRelayModules(modules)));
+    relayHub_->configure(modules);
     Q_EMIT pttRelayChanged();
+    Q_EMIT gpoChanged();
     if (used && remoteAddress_.isEmpty()) {
         reconnectForSettings();
     }
+}
+
+namespace {
+QString gpoNameKey(int number) {
+    return QStringLiteral("gpo/name%1").arg(number);
+}
+} // namespace
+
+QVariantList Radio::gpos() const {
+    QVariantList out;
+    for (int number = 1; number <= core::kGpoCount; ++number) {
+        out << QVariantMap{{QStringLiteral("number"), number},
+                           {QStringLiteral("name"), QSettings().value(gpoNameKey(number)).toString()},
+                           {QStringLiteral("on"), relayHub_->gpo(number)},
+                           {QStringLiteral("assigned"), relayHub_->gpoAssigned(number)}};
+    }
+    return out;
+}
+
+void Radio::setGpo(int number, bool on) {
+    relayHub_->setGpo(number, on);
+    Q_EMIT gpoChanged();
+}
+
+void Radio::setGpoName(int number, const QString& name) {
+    const QString text = name.simplified();
+    if (number < 1 || number > core::kGpoCount) {
+        return;
+    }
+    if (text.isEmpty()) {
+        QSettings().remove(gpoNameKey(number));
+    } else {
+        QSettings().setValue(gpoNameKey(number), text);
+    }
+    Q_EMIT gpoChanged();
 }
 
 void Radio::rememberRelayChannels(const core::RelayModule& module) {
@@ -854,9 +911,11 @@ QString Radio::pttRelayCheck(const QString& key) {
     if (module->enabled && connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
         client_->has("ptt_switch_test")) {
         if (std::none_of(module->channels.begin(), module->channels.end(),
-                         [](const core::RelayChannel& c) { return c.event == core::RelayEvent::Ptt; })) {
-            return tr("Alle Relais stehen auf CONNECT und schalten schon mit der Verbindung. Verbunden lassen sich "
-                      "nur PTT-Relais prüfen.");
+                         [this](const core::RelayChannel& c) {
+                             const int gpo = core::relayGpoOf(c.event);
+                             return c.event == core::RelayEvent::Ptt || (gpo > 0 && !relayHub_->gpo(gpo));
+                         })) {
+            return tr("Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).");
         }
         try {
             const Value tested =
@@ -870,6 +929,10 @@ QString Radio::pttRelayCheck(const QString& key) {
         // Nobody holds the module.
     }
     try {
+        if (module->enabled) {
+            relayHub_->test(0.5, key.toStdString()); // it may hold the module for a GPO
+            return {};
+        }
         module->enabled = true; // also one not in use: to find out which it is
         device::relaySwitchOf({*module})->test(0.5); // a board that answers: throws if a relay did not pull in
     } catch (const std::exception& error) {
@@ -1431,7 +1494,7 @@ void Radio::open() {
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
             warnCalibrationRate(config);
-            applyPttRelay(config); // PTT control, only here: on the network the service does the keying
+            applyPttRelay(config); // IO control, only here: on the network the service does the keying
             if (textOf(config.get("uri")).isEmpty()) {
                 config.set("uri", Value::string("synth:"));
             }

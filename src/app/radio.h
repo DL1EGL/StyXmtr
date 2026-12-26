@@ -48,6 +48,7 @@ class Server;
 }
 #include "app/transmit.h"
 #include "core/relay_channels.h"
+#include "device/relay_hub.h"
 #include "app/iq_recorder.h"
 #include "app/hamdrm.h"
 #include "app/transcriber.h"
@@ -97,13 +98,16 @@ class Radio : public QObject {
     Q_PROPERTY(QVariant sampleRateHz READ sampleRateHz WRITE setSampleRateHz NOTIFY sampleRateHzChanged)
     Q_PROPERTY(double configSampleRateHz READ configSampleRateHz CONSTANT)
     Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices CONSTANT)
-    // PTT control (settings): the USB relay modules with a CH340 or an ATtiny45, those
+    // IO control (settings): the USB relay modules with a CH340 or an ATtiny45, those
     // plugged in and those in use. Per module {key ("ch340:COM7"), kind ("CH340",
     // "TINY45"), id (port or serial, empty = unreadable), found, enabled, fixedCount,
-    // channels: per relay {event ("ptt", "connect"), delayMs, minMs, maxMs}}. Any number
-    // of them at once. Applies on the next open and only when computing here (on the
-    // network the service does the keying).
+    // channels: per relay {event ("ptt", "connect", "gpo1" to "gpo8"), delayMs, minMs,
+    // maxMs}}. Any number of them at once. PTT and CONNECT apply on the next open and only
+    // when computing here (on the network the service does the keying), the GPOs always.
     Q_PROPERTY(QVariantList pttRelays READ pttRelays NOTIFY pttRelayChanged)
+    // The buttons GPO 1 to GPO 8: {number, name (the operator's own, empty = "GPO 1"),
+    // on, assigned (a relay follows it)}. All off at the start; independent of the Pluto.
+    Q_PROPERTY(QVariantList gpos READ gpos NOTIFY gpoChanged)
     // Bands and converters as in PlutoTRX (settings, TRX control): the RX
     // converter of QO-100, i.e. the LNB oscillator in MHz. Empty (invalid) =
     // as in the configuration (configLnbMhz). Applies on the next open.
@@ -327,6 +331,9 @@ public:
     double configSampleRateHz() const;
     static QVariantList sampleRateChoices();
     QVariantList pttRelays() const;
+    QVariantList gpos() const;
+    Q_INVOKABLE void setGpo(int number, bool on);
+    Q_INVOKABLE void setGpoName(int number, const QString& name);
     // Look for the modules. The list only changes its rows here, not while it is edited.
     Q_INVOKABLE void refreshPttRelays();
     struct PttRelayFound {
@@ -613,6 +620,7 @@ Q_SIGNALS:
     void txBufferMsChanged();
     void sampleRateHzChanged();
     void pttRelayChanged();
+    void gpoChanged();
     void stationChanged();
     void xoChanged();
     void radeWholeNbChanged();
@@ -749,6 +757,7 @@ private:
     void applyQtocDecode();
     void pollQtoc();
     void reconnectForSettings();
+    std::shared_ptr<device::RelayHub> relayHub_; // holds the relays, the rig borrows them
     std::vector<PttRelayFound> relaysFound_;
     std::vector<std::pair<core::RelayKind, std::string>> relaysShown_; // the rows of pttRelays
     core::RelayModule relayModule(core::RelayKind kind, const std::string& id) const;

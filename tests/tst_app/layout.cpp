@@ -1129,7 +1129,7 @@ void TstApp::manualShots() {
     QTRY_VERIFY(radio.footSwitch()->present());
     // Three modules, two of them in use. Without the setters: they reconnect.
     QSettings().setValue(QStringLiteral("ptt/relays"),
-                         QStringLiteral("ch340:COM7 ptt:100 connect:0 tiny45:HW348 ptt:30 connect:5000"));
+                         QStringLiteral("ch340:COM7 ptt:100 connect:0 gpo1:0 gpo2:0 tiny45:HW348 ptt:30 connect:5000"));
     radio.setPttRelaysFound({{core::RelayKind::Ch340, "COM7", 0},
                              {core::RelayKind::Ch340, "COM9", 0},
                              {core::RelayKind::Tiny45, "HW348", 2}});

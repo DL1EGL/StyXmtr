@@ -2,6 +2,7 @@
 // the remote side for MIO, a QTcpServer in the test plays the MQTT broker.
 // Callsign, script and SSH call against the reference values from plutotrx (the Python
 // predecessor in the AdalmPluto project).
+#include <atomic>
 #include <QFile>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -26,6 +27,7 @@
 #include "device/mqtt.h"
 #include "device/serial_lines.h"
 #include "device/hid_relay.h"
+#include "device/relay_hub.h"
 #include "device/relay_switch.h"
 #include "device/safety.h"
 #include "device/usb_relay.h"
@@ -1067,6 +1069,179 @@ private Q_SLOTS:
         QVERIFY(ptt.describe().find("COM1") != std::string::npos && ptt.describe().find("COM2") != std::string::npos);
     }
 
+    // -- GPO: relays on a button, held by the hub ------------------------------
+
+    void gpo_unabhaengig_von_ptt_und_verbindung() {
+        TimedRelays a;
+        FakeUsb fake = fakeRelays({{RelayEvent::Ptt, 30}, {RelayEvent::Connect, 0}, {RelayEvent::Gpo1, 0}});
+        fake.sink = a.sink();
+        device::RelaySwitch relays(unitsOf(unitOf(fake)), fake.timing);
+        relays.setGpo(1, true);
+        QVERIFY(a.on(3) && !a.on(1) && !a.on(2));
+        relays.setConnected(true);
+        QTRY_VERIFY(a.on(2));
+        relays.set(true);
+        relays.set(false);
+        QVERIFY(a.on(3) && a.on(2) && !a.on(1));
+        a.take();
+        relays.test(0.0); // the two in use stay out of it
+        for (const auto& entry : a.take()) {
+            QCOMPARE(int(entry.frame[1]), 1);
+        }
+        relays.releaseRig();
+        QVERIFY(a.on(3) && !a.on(2) && !a.on(1));
+        relays.setGpo(2, true); // no relay on it
+        relays.setGpo(1, false);
+        QVERIFY(!a.on(3));
+        relays.setGpo(1, true);
+        relays.close();
+        QVERIFY(!a.on(3));
+    }
+
+    void gpo_bleibt_beim_neuverbinden() {
+        TimedRelays a;
+        std::atomic<int> opened{0};
+        const auto hub = device::RelayHub::create([&](const std::vector<core::RelayModule>& modules) {
+            ++opened;
+            FakeUsb fake = fakeRelays(modules.front().channels);
+            fake.sink = a.sink();
+            return std::make_unique<device::RelaySwitch>(unitsOf(unitOf(fake)), fake.timing);
+        });
+        const auto modules = *core::parseRelayModules("ch340:COM1 ptt:30 connect:0 gpo1:0 gpo1:150 gpo2:0");
+        hub->setGpo(1, true); // nothing set up yet
+        QVERIFY(!hub->gpo(1));
+        hub->configure(modules);
+        QVERIFY(hub->gpoAssigned(1) && hub->gpoAssigned(2) && !hub->gpoAssigned(3) && !hub->gpoAssigned(9));
+        QCOMPARE(opened.load(), 0); // not before somebody needs it
+        // Without a rig, each relay after its own delay.
+        hub->setGpo(1, true);
+        QVERIFY(hub->gpo(1));
+        QTRY_VERIFY(a.on(3));
+        QVERIFY(!a.on(4));
+        QTRY_VERIFY(a.on(4));
+        // The rig comes, goes and comes again.
+        for (int i = 0; i < 2; ++i) {
+            const auto rig = hub->attach(modules);
+            QVERIFY(rig != nullptr);
+            QVERIFY_THROWS_EXCEPTION(device::DeviceError, hub->attach(modules));
+            rig->setConnected(true);
+            QTRY_VERIFY(a.on(2));
+            rig->set(true);
+            QVERIFY(a.on(1));
+            rig->close();
+            QVERIFY(!a.on(1) && !a.on(2));
+            QVERIFY(a.on(3) && a.on(4));
+        }
+        QCOMPARE(opened.load(), 1);
+        // Off at once, also during the delay; then the port is free again.
+        hub->setGpo(1, false);
+        QTRY_VERIFY(!a.on(3) && !a.on(4));
+        hub->setGpo(1, true);
+        QTRY_VERIFY(a.on(3));
+        hub->setGpo(1, false);
+        QTRY_VERIFY(!a.on(3));
+        QTest::qWait(250);
+        QVERIFY(!a.on(4));
+        QVERIFY(hub->attach(*core::parseRelayModules("ch340:COM9 ptt:30")) == nullptr); // not its modules
+        hub->stop();
+    }
+
+    void gpo_neue_einstellung_schaltet_aus() {
+        TimedRelays a;
+        const auto hub = device::RelayHub::create([&](const std::vector<core::RelayModule>& modules) {
+            FakeUsb fake = fakeRelays(modules.front().channels);
+            fake.sink = a.sink();
+            return std::make_unique<device::RelaySwitch>(unitsOf(unitOf(fake)), fake.timing);
+        });
+        const auto before = *core::parseRelayModules("ch340:COM1 ptt:30 gpo1:0");
+        const auto after = *core::parseRelayModules("ch340:COM1 gpo1:0 ptt:30");
+        hub->configure(before);
+        auto rig = hub->attach(before);
+        hub->setGpo(1, true);
+        QTRY_VERIFY(a.on(2));
+        // Another module that is switched off changes nothing.
+        auto more = before;
+        more.push_back(core::parseRelayModules("ch340:COM5 off gpo1:0")->front());
+        hub->configure(more);
+        QVERIFY(hub->gpo(1));
+        hub->configure(after);
+        QVERIFY(!hub->gpo(1));
+        QTRY_VERIFY(!a.on(2)); // although the rig still holds the old ones
+        hub->setGpo(1, true); // waits until the rig lets go
+        QTest::qWait(150);
+        QVERIFY(!a.on(1) && !a.on(2));
+        rig.reset();
+        QTRY_VERIFY(a.on(1));
+        QVERIFY(hub->gpo(1));
+        hub->stop();
+        QVERIFY(!a.on(1));
+    }
+
+    void gpo_fehler_ist_aus() {
+        std::mutex mutex;
+        std::vector<int> failed;
+        std::atomic<bool> gone{true};
+        TimedRelays a;
+        const auto sink = a.sink();
+        const auto hub = device::RelayHub::create(
+            [&](const std::vector<core::RelayModule>& modules) {
+                FakeUsb fake = fakeRelays(modules.front().channels);
+                fake.sink = [&, sink](const std::vector<std::uint8_t>& bytes) {
+                    if (gone) {
+                        throw device::DeviceError("nicht da");
+                    }
+                    sink(bytes);
+                };
+                return std::make_unique<device::RelaySwitch>(unitsOf(unitOf(fake)), fake.timing);
+            },
+            [&](int gpo, const std::string&) {
+                std::lock_guard lock(mutex);
+                failed.push_back(gpo);
+            });
+        const auto count = [&] {
+            std::lock_guard lock(mutex);
+            return failed.size();
+        };
+        hub->configure(*core::parseRelayModules("ch340:COM1 gpo8:0 gpo8:5000"));
+        hub->setGpo(8, true);
+        QTRY_COMPARE(count(), std::size_t(1));
+        QVERIFY(!hub->gpo(8));
+        QTest::qWait(50);
+        QCOMPARE(count(), std::size_t(1)); // cleaning up reports nothing more
+        gone = false;
+        hub->setGpo(8, true); // no retry on its own, but the next press works
+        QTRY_VERIFY(a.on(1));
+        QVERIFY(hub->gpo(8));
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, hub->test(0.0, "ch340:COM9"));
+        hub->test(0.0, "ch340:COM1"); // the second one still waits for its delay
+        QVERIFY(a.on(1));
+        hub->stop();
+        QVERIFY(!a.on(1) && !a.on(2));
+    }
+
+    // The rig gets its relays from the hub as soon as they are its modules.
+    void gpo_das_rig_borgt_die_relais() {
+        TimedRelays a;
+        const auto hub = device::RelayHub::create([&](const std::vector<core::RelayModule>& modules) {
+            FakeUsb fake = fakeRelays(modules.front().channels);
+            fake.sink = a.sink();
+            return std::make_unique<device::RelaySwitch>(unitsOf(unitOf(fake)), fake.timing);
+        });
+        const std::string text = "ch340:COM1 ptt:30 gpo1:0";
+        hub->configure(*core::parseRelayModules(text));
+        device::setRelayProvider([&](const std::vector<core::RelayModule>& modules) { return hub->attach(modules); });
+        Value data = Value::map();
+        data.set("ptt_output", Value::string("usbrelay"));
+        data.set("ptt_relays", Value::string(text));
+        const auto relays = device::relaySwitchFor(core::Config::fromDict(data));
+        device::setRelayProvider({});
+        relays->set(true);
+        QVERIFY(a.on(1));
+        relays->close();
+        QVERIFY(!a.on(1));
+        hub->stop();
+    }
+
     // -- Foot switch on CTS/DSR/DCD -------------------------------------------
 
     void fuss_halten_tastet_und_loest() {
@@ -1250,7 +1425,8 @@ private Q_SLOTS:
              {"ptt:30", "COM7 ptt:30", "ch340: ptt:30", "ch340:COM7", "ch340:COM7 off", "ch340:COM7 ptt",
               "ch340:COM7 ptt:29", "ch340:COM7 ptt:2001", "ch340:COM7 connect:-1", "ch340:COM7 connect:60001",
               "ch340:COM7 tx:30", "ch340:COM7 ptt:3x", "ch340:COM7 ptt:30 off", "off ch340:COM7 ptt:30",
-              "ch340:COM7 ptt:30 ch340:COM7 ptt:30",
+              "ch340:COM7 ptt:30 ch340:COM7 ptt:30", "ch340:COM7 gpo:0", "ch340:COM7 gpo0:0", "ch340:COM7 gpo9:0",
+              "ch340:COM7 gpo1:60001",
               "ch340:COM7 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30"}) {
             data.set("ptt_relays", Value::string(bad));
             const auto problems = core::Config::fromDict(data).problemsPttOutput();
@@ -1262,13 +1438,16 @@ private Q_SLOTS:
             QCOMPARE(core::Config::fromDict(data).problemsPttOutput().size(), std::size_t(1));
             QVERIFY_THROWS_EXCEPTION(device::DeviceError, device::relaySwitchFor(core::Config::fromDict(data)));
         }
-        const std::string text = "ch340:COM7 ptt:30 connect:0 tiny45:HW348 off ptt:2000 ch340:/dev/ttyUSB0 connect:60000";
+        const std::string text = "ch340:COM7 ptt:30 connect:0 gpo1:0 gpo8:60000 tiny45:HW348 off ptt:2000 ch340:/dev/ttyUSB0 connect:60000";
         const auto modules = core::parseRelayModules(text);
         QVERIFY(modules);
         QCOMPARE(modules->size(), std::size_t(3));
         QVERIFY((*modules)[0].channels[1] == (RelayChannel{RelayEvent::Connect, 0}));
         QVERIFY((*modules)[1].kind == core::RelayKind::Tiny45 && !(*modules)[1].enabled);
         QCOMPARE((*modules)[2].id, std::string("/dev/ttyUSB0"));
+        QCOMPARE(core::relayGpoOf((*modules)[0].channels[3].event), 8);
+        QCOMPARE(core::relayGpoOf(RelayEvent::Connect), 0);
+        QVERIFY(core::relayGpoEvent(1) == RelayEvent::Gpo1);
         QCOMPARE(core::formatRelayModules(*modules), text);
         data.set("ptt_relays", Value::string(text));
         QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());

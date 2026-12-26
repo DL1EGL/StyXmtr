@@ -138,8 +138,10 @@ ColumnLayout {
                             objectName: "relayEvent_" + moduleRow.key + "_" + (line.index + 1)
                             Layout.preferredWidth: root.eventWidth
                             enabled: moduleRow.usable
-                            readonly property var events: ["ptt", "connect"]
-                            model: ["PTT", "CONNECT"]
+                            readonly property var events: ["ptt", "connect", "gpo1", "gpo2", "gpo3", "gpo4",
+                                                          "gpo5", "gpo6", "gpo7", "gpo8"]
+                            model: ["PTT", "CONNECT", "GPO 1", "GPO 2", "GPO 3", "GPO 4",
+                                    "GPO 5", "GPO 6", "GPO 7", "GPO 8"]
                             currentIndex: events.indexOf(line.channel.event)
                             onActivated: index => root.radio.setPttRelayEvent(moduleRow.key, line.index, events[index])
                         }

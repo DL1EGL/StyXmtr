@@ -213,6 +213,16 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
     return relaySwitchFor(config);
 }
 
+namespace {
+std::mutex relayProviderMutex;
+RelayProvider relayProvider;
+} // namespace
+
+void setRelayProvider(RelayProvider provider) {
+    std::lock_guard lock(relayProviderMutex);
+    relayProvider = std::move(provider);
+}
+
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
     if (config.text("ptt_output") != "usbrelay") {
         return nullptr;
@@ -221,10 +231,20 @@ std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
     if (!modules) {
         throw DeviceError("ptt_relays ist ungültig: " + config.text("ptt_relays"));
     }
+    RelayProvider provider;
+    {
+        std::lock_guard lock(relayProviderMutex);
+        provider = relayProvider;
+    }
+    if (provider) {
+        if (auto shared = provider(*modules)) {
+            return shared;
+        }
+    }
     return relaySwitchOf(*modules);
 }
 
-std::unique_ptr<PttSwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules) {
+std::unique_ptr<RelaySwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules) {
     std::vector<RelayUnit> units;
     for (const core::RelayModule& module : modules) {
         if (!module.enabled) {

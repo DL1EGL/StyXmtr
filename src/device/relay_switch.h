@@ -1,5 +1,5 @@
-// The USB relays, of one or several modules: which relay follows the PTT and which
-// the connection to the Pluto, and in what order they switch. The drivers
+// The USB relays, of one or several modules: which relay follows the PTT, which the
+// connection to the Pluto and which a GPO button, and in what order they switch. The drivers
 // (usb_relay, hid_relay) only open their module and send it a command.
 //
 // PTT: each relay pulls in its own lead time before the power, never less than
@@ -11,6 +11,9 @@
 // CONNECT: pulls in the set delay after the connection is up and drops when it
 // ends. If a module is missing at that moment, StyXmtr keeps trying; the others do
 // not wait for it.
+//
+// GPO: as setGpo says, independent of the PTT and the connection. The delay from the
+// button to the relay is up to the caller (relay_hub).
 #pragma once
 
 #include <atomic>
@@ -80,10 +83,15 @@ public:
     bool key(const std::function<bool()>& wanted) override;
     double leadS() const override;
     // The relays of a module (its key; empty: of all) for a moment; while connected
-    // only those on PTT, the others are in use.
+    // only those on PTT, the others are in use; one on a GPO that is on never.
     void test(double seconds, const std::string& module) override;
     using PttSwitch::test;
     void setConnected(bool connected) override;
+    // The relays on a GPO (1 to 8), when switching on optionally only those with this
+    // delay. Throws DeviceError; those of a failed "on" are released again.
+    void setGpo(int gpo, bool on, std::optional<int> delayMs = std::nullopt);
+    // PTT and CONNECT relays at rest, the GPOs stay. Never throws.
+    void releaseRig();
     // Whether a PTT relay is pulled in.
     std::optional<bool> keyedAtDevice() override;
     std::string describe() const override;
@@ -97,7 +105,7 @@ private:
         std::unique_ptr<RelayDriver> driver;
         std::vector<core::RelayChannel> channels;
         Clock::time_point lastCommand;
-        std::vector<int> connectUp; // CONNECT relays that are pulled in
+        std::vector<int> held; // CONNECT and GPO relays that are pulled in
     };
     struct Relay {
         std::size_t unit;
@@ -119,6 +127,10 @@ private:
     void switchOffAfterError(const Relays& relays);
     void verify(const Relays& relays, bool on);
     void requireUsable() const;
+    bool isHeld(const Relay& relay) const;
+    // Those that may be pulled in: held, or on a module that is open.
+    Relays present(const Relays& relays) const;
+    void letGo(const Relays& relays); // no longer held
     void connectLoop();
 
     const RelayTiming timing_;

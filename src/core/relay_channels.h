@@ -1,5 +1,5 @@
-// What the relays of the USB relay modules do: each follows either the PTT or the
-// connection to the Pluto (CONNECT), with a delay of its own. Any number of
+// What the relays of the USB relay modules do: each follows the PTT, the connection
+// to the Pluto (CONNECT) or a button (GPO 1 to GPO 8), with a delay of its own. Any number of
 // modules, both kinds side by side.
 //
 // As text, in the configuration (ptt_relays) and in the settings: per module its
@@ -19,15 +19,24 @@ namespace styxmtr::core {
 enum class RelayEvent {
     Ptt,     // pulled in while transmitting
     Connect, // pulled in while the Pluto is connected
+    Gpo1,    // pulled in while the button GPO 1 is on; the others follow in order
+    Gpo2,
+    Gpo3,
+    Gpo4,
+    Gpo5,
+    Gpo6,
+    Gpo7,
+    Gpo8,
 };
 
 inline constexpr int kRelayChannelMax = 8;
+inline constexpr int kGpoCount = 8;
 // PTT: from the relay pulling in to the power. The minimum covers the pull-in time
 // (SRD-05VDC: up to 10 ms) plus USB and the module's microcontroller, so that no
 // contact ever closes under RF.
 inline constexpr int kRelayLeadMinMs = 30;
 inline constexpr int kRelayLeadMaxMs = 2000;
-// CONNECT: from the connection to the relay pulling in.
+// CONNECT and GPO: from the connection or the button to the relay pulling in.
 inline constexpr int kRelayConnectDelayMaxMs = 60'000;
 
 struct RelayChannel {
@@ -39,7 +48,12 @@ struct RelayChannel {
 int relayDelayMinMs(RelayEvent event);
 int relayDelayMaxMs(RelayEvent event);
 
-const char* relayEventName(RelayEvent event); // "ptt", "connect"
+// GPO 1 to 8 as an event and back; 0 for PTT and CONNECT.
+RelayEvent relayGpoEvent(int gpo);
+int relayGpoOf(RelayEvent event);
+
+std::string relayEventName(RelayEvent event);  // "ptt", "connect", "gpo1"
+std::string relayEventLabel(RelayEvent event); // "PTT", "CONNECT", "GPO 1"
 std::optional<RelayEvent> relayEventFromName(std::string_view name);
 
 enum class RelayKind {

@@ -2128,7 +2128,7 @@ No fundo da página está o título **Recetores Memory**. Em **Número de receto
 
 As colunas ao lado da cascata estão divididas em grupos. Cada grupo tem um título com ▾ ou ▸: Instrumentos, Band/Mode, Receção (de Filter a SQL), VFO (da entrada de frequência ao Auto-RIT), Audio (de AF-Set 1 a Mic Mute) e Transmit (de VOX a PTT). Um clique no título fecha o grupo ou volta a abri-lo, assim esconde o que não precisa no momento. O StyXmtr lembra-se de quais grupos estão abertos. Na forma base do Def#1 também a Fila de painéis 1 e a Fila de painéis 2 recebem cada uma um título e podem ser fechadas.
 
-Com **Ordem da coluna esquerda** e **Ordem da coluna direita** define o que fica nas duas colunas ao lado da cascata. Cada coluna tem sete lugares, o 1 em cima. À esquerda estão fixos os números, e ao lado de cada um escolhe numa lista: Instrumentos, Instrumentos RX, Instrumentos TX, Instrumentos de estado, Band/Mode, Receção, VFO, Audio, Transmit, na forma base do Def#1 também Fila de painéis 1 e Fila de painéis 2, e depois Clock Local, Clock UTC, Indicativo e Recetores Memory. Com **–** um lugar fica livre, e os grupos de baixo sobem.
+Com **Ordem da coluna esquerda** e **Ordem da coluna direita** define o que fica nas duas colunas ao lado da cascata. Cada coluna tem sete lugares, o 1 em cima. À esquerda estão fixos os números, e ao lado de cada um escolhe numa lista: Instrumentos, Instrumentos RX, Instrumentos TX, Instrumentos de estado, Band/Mode, Receção, VFO, Audio, Transmit, GPO, na forma base do Def#1 também Fila de painéis 1 e Fila de painéis 2, e depois Clock Local, Clock UTC, Indicativo e Recetores Memory. Com **–** um lugar fica livre, e os grupos de baixo sobem.
 
 Numa coluna cada grupo está só uma vez. Se escolher um grupo que já está noutro lugar da mesma coluna, os dois trocam de lugar. O mesmo grupo pode, porém, estar ao mesmo tempo à esquerda e à direita, por exemplo VFO dos dois lados. Os dois mostram então o mesmo, e um clique no cabeçalho recolhe o grupo dos dois lados. Os recetores Memory existem só uma vez: se os escolher numa coluna, saem da outra.
 
@@ -2378,10 +2378,11 @@ todo o transponder de banda estreita, de 10489,500 a 10490,000 MHz. Só fora
 dele passa a USB. Além disso, a mudança para RADE ou RADE V2 deixa de saltar
 para a frequência de chamada 10489,640 MHz; a frequência mantém-se.
 
-**Controlo de PTT** destina-se a relés USB. O StyXmtr conhece dois tipos: módulos com
-chip CH340, por exemplo o LCUS-1, o LCUS-2 ou o LCUS-4, e placas com um ATtiny45
-(TINY45). Pode ligar vários módulos ao mesmo tempo, também dos dois tipos. Cada relé
-comuta um amplificador ou um sequenciador, ou então segue a ligação ao Pluto.
+**Controlo IO** destina-se a relés USB. O StyXmtr conhece dois tipos: módulos com chip
+CH340, por exemplo o LCUS-1, o LCUS-2 ou o LCUS-4, e placas com um ATtiny45 (TINY45).
+Pode ligar vários módulos ao mesmo tempo, também dos dois tipos. Cada relé comuta um
+amplificador ou um sequenciador, segue a ligação ao Pluto ou pertence a um botão da
+janela principal.
 
 Todos os módulos estão numa tabela, com uma linha por relé. Ao abrir a página e com
 *Procurar*, o StyXmtr vê o que está ligado ao USB e a tabela cresce com isso. Nada
@@ -2405,13 +2406,17 @@ tabela e clique em *Adicionar*. Para o evento pode escolher:
 - **CONNECT**: o relé fecha assim que o StyXmtr está ligado ao Pluto e abre ao desligar.
   Serve, por exemplo, para ligar a alimentação do amplificador. O atraso é o tempo da
   ligação até ao fecho, de 0 a 60000 ms.
+- **GPO 1** a **GPO 8**: o relé segue o botão com esse nome. Assim comuta, por
+  exemplo, uma antena ou liga o pré-amplificador. O atraso é o tempo desde o clique
+  até ao atracamento, de 0 a 60000 ms. Ao desligar, o relé solta logo. Se der o mesmo
+  GPO a vários relés, um botão comuta-os todos juntos.
 
 *Testar* fecha os relés deste módulo meio segundo sem transmitir. Assim descobre
-também que módulo está em que porta; para isso a marca em *Ativo* não é necessária. Se
-estiver ligado ao Pluto, o StyXmtr só testa os relés PTT de um módulo ativo, porque os
-outros já estão em uso.
+também que módulo está em que porta; para isso a marca em *Ativo* não é necessária. O
+teste deixa de fora os relés em uso: os CONNECT enquanto o Pluto está ligado e os de
+um GPO ligado.
 
-![Definições, página Controlo de PTT.](images/pt/settings_ptt.png)
+![Definições, página Controlo IO.](images/pt/settings_ptt.png)
 
 Ao transmitir, o relé fecha primeiro e a potência só chega depois do seu atraso. Se
 vários relés PTT tiverem tempos diferentes, também em módulos diferentes, fecha
@@ -2419,14 +2424,25 @@ primeiro o do mais longo e a potência espera por todos. Com 200 e 50 ms, o segu
 fecha 150 ms depois do primeiro. Se largar o PTT antes disso, os relés abrem e não sai
 potência. Ao largar, o Pluto fica primeiro em silêncio e depois abrem todos os relés
 PTT. Assim o contacto nunca comuta com RF. O firmware PlutoDVB2 continua a comutar a
-sua própria saída PTT pela potência. Em rede (RemoteRig) esta definição não se aplica.
-Se mudar algo nos relés, o StyXmtr volta a ligar e os relés CONNECT abrem por um
-instante. Se ao ligar faltar um módulo com relés CONNECT, o StyXmtr tenta de novo a
-cada cinco segundos e os outros módulos não esperam por ele. Se faltar um módulo com
-relés PTT, o StyXmtr não transmite. Se o StyXmtr falhar, os relés fechados ficam
-fechados até desligar o módulo do USB. O próprio Pluto fica então em silêncio. Em
-Linux o utilizador tem de pertencer ao grupo `dialout`; no Raspberry Pi já é assim de
-origem.
+sua própria saída PTT pela potência. Em rede (RemoteRig) PTT e CONNECT não comutam, os
+GPO sim. Se mudar algo nos relés, o StyXmtr volta a ligar e os relés CONNECT abrem por
+um instante. Os GPO ligados desligam-se. Se ao ligar faltar um módulo com relés
+CONNECT, o StyXmtr tenta de novo a cada cinco segundos e os outros módulos não esperam
+por ele. Se faltar um módulo com relés PTT, o StyXmtr não transmite. Se o StyXmtr
+falhar, os relés fechados ficam fechados até desligar o módulo do USB. O próprio Pluto
+fica então em silêncio. Em Linux o utilizador tem de pertencer ao grupo `dialout`; no
+Raspberry Pi já é assim de origem.
+
+Os botões dos GPO estão no grupo **GPO**, dois por linha. De fábrica o StyXmtr não o
+mostra. Escolha-o em **Aparência**, na ordem da coluna esquerda ou direita, ou em
+**User-Btn** para uma das colunas dessa área. Ambas as coisas só são possíveis num
+layout próprio, não nos três layouts padrão. Um clique liga, a moldura azul mostra-o,
+o clique seguinte desliga. Um botão sem relé fica cinzento.
+
+Os GPO funcionam também sem ligação ao Pluto e continuam ligados quando o StyXmtr
+volta a ligar. No arranque estão sempre todos desligados, e ao sair do programa os
+seus relés soltam. Se um relé não se deixar comutar, o botão desliga-se de novo e a
+barra de estado em baixo indica o motivo.
 
 As placas **TINY45** aparecem no PC como dispositivo USB «USBRelay1», «USBRelay2»,
 «USBRelay4» ou «USBRelay8» e não precisam de porta série. Sabem fazer uma coisa que o
@@ -2474,6 +2490,8 @@ ficam. A
 tabela vale para todos os layouts.
 
 Em **User-Btn** compõe a área por trás do botão **User-Btn**. O botão fica na fila de painéis 2, entre Tune e Voice-Keyer, e abre uma área com colunas lado a lado. Em **Número de colunas** define quantas são, de uma a cinco; de fábrica três. Normalmente as colunas dividem a largura por igual. Se marcar **Os controlos mantêm a sua largura padrão**, cada coluna fica tão larga como a coluna direita, e com um recetor Memory tão larga como a esquerda. As colunas ficam então ao centro, com o mesmo espaço livre à esquerda e à direita. Cada coluna tem três posições, umas por baixo das outras. Para cada posição escolhe um dos grupos que também podem estar na coluna esquerda ou direita, por exemplo VFO, Audio ou Transmit, ou um único recetor Memory. Com **–** uma posição fica vazia e os grupos de baixo sobem. Numa coluna cada grupo aparece só uma vez: se escolher um que já lá está, as duas posições trocam. Já o mesmo grupo pode aparecer em várias colunas e ao mesmo tempo numa coluna lateral; todos mostram o mesmo. Os recetores Memory não aparecem na lista como grupo inteiro, mas um a um: **Recetor Memory MR1**, **MR2** e assim por diante, tantos quantos indicar **Número de recetores Memory** em Aparência. Com 4 encontra de MR1 a MR4. Um recetor mostra na área User o mesmo que na sua coluna e funciona da mesma forma. Uma coluna que oculte guarda a sua escolha para mais tarde. De fábrica, Receção, Transmit e Audio ficam lado a lado, um grupo por coluna. Cada disposição guarda a sua própria escolha e a caixa.
+
+Em **Botões do grupo GPO** dá nomes próprios aos oito botões GPO, por exemplo «Antena 2 m». Se deixar um campo vazio, o botão continua a chamar-se GPO 1 a GPO 8. Os nomes valem para todos os layouts. O relé que um botão comuta define-se em **Controlo IO**.
 
 Em **Interfaces** liga a saída rigctld e a partilha com o LogRunner, com
 endereço e chave para copiar. **MIDI** configura um controlador MIDI

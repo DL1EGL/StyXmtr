@@ -2114,7 +2114,7 @@ At the very bottom of the page is the heading **Memory receivers**. **Number of 
 
 The columns beside the waterfall are split into groups. Each group has a heading with ▾ or ▸: Meters, Band/Mode, Receive (Filter to SQL), VFO (frequency entry to Auto-RIT), Audio (AF-Set 1 to Mic Mute) and Transmit (VOX to PTT). A click on the heading folds the group away or opens it again, so you hide what you do not need right now. StyXmtr remembers which groups are open. In the base form of Def#1, Panel row 1 and Panel row 2 get a heading of their own as well and fold away too.
 
-**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, in the base form of Def#1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
+**Order of the left column** and **Order of the right column** set what stands in the two columns beside the waterfall. Each column has seven places, 1 at the top. The numbers stand fixed on the left, and next to each you choose from a list: Meters, Meters RX, Meters TX, Meters status, Band/Mode, Receive, VFO, Audio, Transmit, GPO, in the base form of Def#1 also Panel row 1 and Panel row 2, and then Clock Local, Clock UTC, Callsign and Memory receivers. **–** leaves a place empty, and the groups below move up.
 
 Within one column each group stands only once. If you choose a group that already stands in another place of the same column, the two swap places. The same group may stand on the left and on the right at once, VFO on both sides for example. Both then show the same thing, and a click on the heading folds the group on both sides. The memory receivers exist only once: choose them in one column and they leave the other.
 
@@ -2365,10 +2365,11 @@ allowed. Only outside it does the mode become USB. Switching to RADE or RADE V2
 then no longer jumps to the calling frequency 10489.640 MHz; the frequency
 stays where it is.
 
-**PTT control** is meant for USB relays. StyXmtr knows two kinds: modules with a CH340
+**IO control** is meant for USB relays. StyXmtr knows two kinds: modules with a CH340
 chip, such as the LCUS-1, LCUS-2 or LCUS-4, and boards with an ATtiny45 (TINY45). You
-can connect several modules at once, and mix both kinds. Each relay either keys an
-amplifier or a sequencer, or switches with the connection to the Pluto.
+can connect several modules at once, and mix both kinds. Each relay keys an amplifier
+or a sequencer, switches with the connection to the Pluto, or belongs to a button in
+the main window.
 
 All modules are in one table, one row per relay. When you open the page or click
 *Search*, StyXmtr looks at what is plugged into USB, and the table grows with it. This
@@ -2392,13 +2393,18 @@ the table and click *Add*. For the event you have the choice:
 - **CONNECT**: the relay closes as soon as StyXmtr is connected to the Pluto and opens
   when you disconnect. Use it to switch on the amplifier's supply, for example. The
   delay is the time from connecting to closing, 0 to 60000 ms.
+- **GPO 1** to **GPO 8**: the relay follows the button of that name. Use it to change
+  over an antenna, for example, or to switch on the preamplifier. The delay is the
+  time from the click to the relay closing, 0 to 60000 ms. When you switch off, the
+  relay opens at once. Give several relays the same GPO and one button switches them
+  all together.
 
 *Test* closes the relays of this module for half a second without transmitting. It
 also tells you which module is on which port; the tick under *Active* does not have to
-be set for that. While you are connected to the Pluto, StyXmtr only tests the PTT
-relays of an active module, because the others are already in use.
+be set for that. The test leaves out relays that are in use at the moment: CONNECT
+relays while the Pluto is connected, and those of a GPO that is on.
 
-![Settings, PTT control page.](images/en/settings_ptt.png)
+![Settings, IO control page.](images/en/settings_ptt.png)
 
 When you transmit, the relay closes first and the power follows only after its delay.
 If several PTT relays have different times, on different modules too, the one with the
@@ -2406,14 +2412,25 @@ longest closes first, and the power waits for all of them. With 200 and 50 ms, t
 second closes 150 ms after the first. If you let go of the PTT before that, the relays
 open and no power goes out. When you let go, the Pluto goes silent first, then all PTT
 relays open. So the contact never switches under RF. The PlutoDVB2 firmware keeps
-keying its own PTT output by power. Over the network (RemoteRig) this setting does not
-apply. When you change anything about the relays, StyXmtr reconnects, and the CONNECT
-relays open briefly. If a module with CONNECT relays is missing when connecting,
-StyXmtr tries again every five seconds, and the other modules do not wait for it. If a
-module with PTT relays is missing, StyXmtr does not transmit. If StyXmtr crashes,
-closed relays stay closed until you unplug the module from USB. The Pluto itself is
-silent then. On Linux the user must be in the `dialout` group; on the Raspberry Pi
-that is the default.
+keying its own PTT output by power. Over the network (RemoteRig) PTT and CONNECT do
+not switch, but the GPOs do. When you change anything about the relays, StyXmtr
+reconnects, and the CONNECT relays open briefly. GPOs that are on go off. If a module
+with CONNECT relays is missing when connecting, StyXmtr tries again every five
+seconds, and the other modules do not wait for it. If a module with PTT relays is
+missing, StyXmtr does not transmit. If StyXmtr crashes, closed relays stay closed
+until you unplug the module from USB. The Pluto itself is silent then. On Linux the
+user must be in the `dialout` group; on the Raspberry Pi that is the default.
+
+The buttons for the GPOs are in the group **GPO**, two side by side. From the factory
+StyXmtr does not show it. Choose it under **Appearance** in the order of the left or
+right column, or under **User-Btn** for one of the columns there. Both only work in a
+layout of your own, not in the three standard layouts. One click switches on, the blue
+frame shows it, the next click switches off. A button without a relay stays grey.
+
+The GPOs also work without a connection to the Pluto and stay on when StyXmtr
+reconnects. At the start all of them are off, and when you quit, their relays open. If
+a relay cannot be switched, the button goes off again and the status bar at the bottom
+gives the reason.
 
 The **TINY45** boards show up on the PC as the USB device “USBRelay1”, “USBRelay2”,
 “USBRelay4” or “USBRelay8” and need no serial port. They can do something the CH340
@@ -2461,6 +2478,8 @@ own stay.
 The table applies to all layouts.
 
 Under **User-Btn** you put together the area behind the **User-Btn** button. The button sits in panel row 2 between Tune and Voice-Keyer and opens an area with columns side by side. **Number of columns** sets how many there are, one to five; from the factory three. Normally the columns share the width equally. Tick **Controls keep their standard width** and each column becomes as wide as the right column, with a memory receiver as wide as the left one. The columns then stand in the middle, with the same free space on the left and right. Each column has three places, one below the other. For each place you pick one of the groups that can also stand in the left and right column, such as VFO, Audio or Transmit, or a single memory receiver. With **–** a place stays empty and the groups below move up. Within a column each group stands only once: pick one that is already there and the two places swap. The same group may stand in several columns, though, and in a side column at the same time; they all show the same. The memory receivers are not in the list as a whole group but one by one: **Memory receiver MR1**, **MR2** and so on, as many as **Number of memory receivers** under Appearance is set to. With 4 there you find MR1 to MR4. A receiver in the User area shows the same as in its column and works the same way. A column you hide keeps its choice for later. From the factory Receive, Transmit and Audio stand side by side, one group per column. Each layout keeps its own choice and tick.
+
+Under **Buttons of the group GPO** you give the eight GPO buttons names of your own, for example "2 m antenna". Leave a field empty and the button keeps its name GPO 1 to GPO 8. The names apply to all layouts. Which relay a button switches is set under **IO control**.
 
 Under **Interfaces** you turn on the rigctld output and the sharing with
 LogRunner, with address and key to copy down. **MIDI** sets up a MIDI controller

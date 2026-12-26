@@ -239,6 +239,7 @@ add_library(styxmtr_device STATIC
     src/device/iio_backend.cpp
     src/device/mio.cpp
     src/device/relay_switch.cpp
+    src/device/relay_hub.cpp
     src/device/usb_relay.cpp
     src/device/hid_relay.cpp
     src/device/serial_lines.cpp
@@ -501,6 +502,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/MeterBar.qml
         src/app/qml/GroupToggle.qml
         src/app/qml/CallsignDisplay.qml
+        src/app/qml/GpoButtons.qml
         src/app/qml/ClockDisplay.qml
         src/app/qml/PeakHold.qml
         src/app/qml/VoiceKeyer.qml
@@ -617,6 +619,7 @@ set_source_files_properties(src/app/qml/Meter.qml PROPERTIES QT_RESOURCE_ALIAS M
 set_source_files_properties(src/app/qml/MeterBar.qml PROPERTIES QT_RESOURCE_ALIAS MeterBar.qml)
 set_source_files_properties(src/app/qml/GroupToggle.qml PROPERTIES QT_RESOURCE_ALIAS GroupToggle.qml)
 set_source_files_properties(src/app/qml/CallsignDisplay.qml PROPERTIES QT_RESOURCE_ALIAS CallsignDisplay.qml)
+set_source_files_properties(src/app/qml/GpoButtons.qml PROPERTIES QT_RESOURCE_ALIAS GpoButtons.qml)
 set_source_files_properties(src/app/qml/ClockDisplay.qml PROPERTIES QT_RESOURCE_ALIAS ClockDisplay.qml)
 set_source_files_properties(src/app/qml/PeakHold.qml PROPERTIES QT_RESOURCE_ALIAS PeakHold.qml)
 set_source_files_properties(src/app/qml/VoiceKeyer.qml PROPERTIES QT_RESOURCE_ALIAS VoiceKeyer.qml)

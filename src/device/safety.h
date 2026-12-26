@@ -142,8 +142,14 @@ private:
     std::thread watchdog_;
 };
 
+class RelaySwitch;
 // The USB relays that are switched on, as one switch. Throws DeviceError if none is.
-std::unique_ptr<PttSwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules);
+std::unique_ptr<RelaySwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules);
+// Who holds the relays of this computer besides the rig (the app: relay_hub, a port can
+// only be open once). Asked first by relaySwitchFor; nullptr: not its modules. Empty
+// takes it back.
+using RelayProvider = std::function<std::unique_ptr<PttSwitch>(const std::vector<core::RelayModule>&)>;
+void setRelayProvider(RelayProvider provider);
 // The same from the configuration; nullptr if ptt_output is something else.
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config);
 // The dedicated PTT pin according to the configuration; nullptr if the

@@ -6040,6 +6040,61 @@ void TstApp::mainWindowSettingsTrxControl() {
             QVERIFY(!radio.addPttRelay(QStringLiteral("COM 251")));
             QVERIFY(radio.addPttRelay(QStringLiteral(" COM251 ")));
             QVERIFY(stored().contains(QStringLiteral("ch340:COM251 ptt:30")));
+            // A relay on a GPO: its button in the group GPO of a column.
+            {
+                auto* store = theme->property("store").value<QObject*>();
+                const QString form = theme->property("layout").toInt() == 2 ? QStringLiteral("2") : QStringLiteral("1");
+                QVERIFY(store);
+                const QByteArray rightKey = (QStringLiteral("sidebarRight") + form).toLatin1();
+                const QByteArray leftKey = (QStringLiteral("sidebarLeft") + form).toLatin1();
+                const QVariant right = store->property(rightKey);
+                const QVariant left = store->property(leftKey);
+                QVERIFY(theme->property("sidebarChoices").toStringList().contains(QStringLiteral("gpo")));
+                QVERIFY(theme->property("userChoices").toStringList().contains(QStringLiteral("gpo")));
+                QVERIFY(QMetaObject::invokeMethod(theme, "setSidebarPlace", Q_ARG(QVariant, QStringLiteral("right")),
+                                                  Q_ARG(QVariant, 1), Q_ARG(QVariant, QStringLiteral("gpo"))));
+                QTRY_VERIFY(item(QStringLiteral("gpoButton_8")) != nullptr);
+                QQuickItem* button = item(QStringLiteral("gpoButton_1"));
+                QVERIFY(!button->isEnabled());
+                QCOMPARE(button->property("text").toString(), QStringLiteral("GPO 1"));
+                const QString com251 = QStringLiteral("ch340:COM251");
+                radio.setPttRelaysFound({{RelayKind::Ch340, "COM251", 0}});
+                QTRY_VERIFY(item(QStringLiteral("relayEvent_") + com251 + QStringLiteral("_1")) != nullptr);
+                QMetaObject::invokeMethod(item(QStringLiteral("relayEvent_") + com251 + QStringLiteral("_1")), "activated",
+                                          Q_ARG(int, 2));
+                QVERIFY(stored().contains(QStringLiteral("ch340:COM251 gpo1:0")));
+                QTRY_VERIFY(button->isEnabled());
+                QVERIFY(!item(QStringLiteral("gpoButton_2"))->isEnabled());
+                // The name from the page User-Btn.
+                QQuickItem* name = item(QStringLiteral("gpoName_1"));
+                QVERIFY(name);
+                name->setProperty("text", QStringLiteral(" PA & LNA "));
+                QMetaObject::invokeMethod(name, "editingFinished");
+                QTRY_COMPARE(button->property("text").toString(), QStringLiteral("PA && LNA"));
+                QCOMPARE(name->property("text").toString(), QStringLiteral("PA & LNA"));
+                // COM251 does not exist: off again, with a message.
+                QMetaObject::invokeMethod(button, "click");
+                QTRY_VERIFY(radio.errorText().startsWith(QStringLiteral("GPO 1: ")));
+                QTRY_VERIFY(!button->property("highlighted").toBool());
+                if (!shots.isEmpty()) {
+                    tabs->setProperty("currentIndex", 12);
+                    QTest::qWait(300);
+                    if (auto* flick = qobject_cast<QQuickItem*>(
+                            item(QStringLiteral("userPage"))->property("contentItem").value<QObject*>())) {
+                        flick->setProperty("contentY", flick->property("contentHeight").toReal() - flick->height());
+                    }
+                    QTest::qWait(300);
+                    qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_user_gpo.png"));
+                    tabs->setProperty("currentIndex", 3);
+                    window->grabWindow().save(shots + QStringLiteral("/main_gpo.png"));
+                }
+                name->setProperty("text", QString());
+                QMetaObject::invokeMethod(name, "editingFinished");
+                QTRY_COMPARE(button->property("text").toString(), QStringLiteral("GPO 1"));
+                QVERIFY(!QSettings().contains(QStringLiteral("gpo/name1")));
+                store->setProperty(rightKey, right);
+                store->setProperty(leftKey, left);
+            }
             // Without an answer from the board there is no serial: shown, but not to be used.
             radio.setPttRelaysFound({{RelayKind::Tiny45, "", 1}});
             QTRY_VERIFY(item(QStringLiteral("relayEnabled_tiny45:")) != nullptr);
@@ -6244,9 +6299,9 @@ void TstApp::mainWindowSettingsTrxControl() {
                     return findItem(page, QStringLiteral("sidebarLeft_%1").arg(place));
                 };
                 const qreal boxX = box(1)->mapToScene(QPointF(0, 0)).x();
-                // "–", four instruments, five groups, two panel rows, Clock Local, Clock UTC,
+                // "–", four instruments, five groups, GPO, two panel rows, Clock Local, Clock UTC,
                 // Rufzeichen, Memory-Receiver.
-                const int choices = 16;
+                const int choices = 17;
                 for (int i = 0; i < keys.size(); ++i) {
                     QQuickItem* b = box(i + 1);
                     QVERIFY2(b != nullptr && b->isVisible(), qPrintable(keys[i]));
@@ -6278,7 +6333,7 @@ void TstApp::mainWindowSettingsTrxControl() {
                 QVERIFY(QMetaObject::invokeMethod(box(7), "activated", Q_ARG(int, 0)));
                 QTRY_COMPARE(box(7)->property("currentValue").toString(), QString());
                 // Memory-Receiver on the right: the left box lets go of it.
-                QVERIFY(QMetaObject::invokeMethod(box(7), "activated", Q_ARG(int, 15)));
+                QVERIFY(QMetaObject::invokeMethod(box(7), "activated", Q_ARG(int, 16)));
                 QTRY_COMPARE(box(7)->property("currentValue").toString(), QStringLiteral("memoryRx"));
                 QTRY_COMPARE(leftBox(1)->property("currentValue").toString(), QString());
                 // Back to the default.
