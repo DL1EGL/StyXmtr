@@ -535,7 +535,7 @@ void PlutoRig::replaceGuard(std::shared_ptr<device::TxGuard> next) {
 // When connected, the guard holds the PTT switch (the USB relay on the COM port):
 // the test therefore goes through it. The lock mutex_ stays free meanwhile, and
 // reception keeps running.
-bool PlutoRig::pttSwitchTest(double seconds) {
+bool PlutoRig::pttSwitchTest(double seconds, const std::string& module) {
     check();
     // A copy of our own: close() waits until the test gives it back.
     const std::shared_ptr<device::TxGuard> guard = currentGuard();
@@ -545,7 +545,7 @@ bool PlutoRig::pttSwitchTest(double seconds) {
         if (relay == nullptr) {
             return false;
         }
-        relay->test(std::clamp(seconds, 0.05, 2.0));
+        relay->test(std::clamp(seconds, 0.05, 2.0), module);
         return true;
     }
     {
@@ -555,7 +555,7 @@ bool PlutoRig::pttSwitchTest(double seconds) {
         }
     }
     try {
-        guard->testSwitch(std::clamp(seconds, 0.05, 2.0));
+        guard->testSwitch(std::clamp(seconds, 0.05, 2.0), module);
     } catch (const device::SafetyError& error) {
         throw refused(error.what());
     }

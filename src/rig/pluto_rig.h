@@ -231,7 +231,7 @@ private:
     void setPtt(bool on, bool roger = false);
     // Tests the PTT switch via the guard that holds it. false: no
     // guard open, the switch is free and can be tested from outside.
-    bool pttSwitchTest(double seconds);
+    bool pttSwitchTest(double seconds, const std::string& module = {}); // module: only that USB relay module
 
     // Transmit (pluto_rig_tx.cpp, rig_parts/transmit.py)
     void initTxSettings();

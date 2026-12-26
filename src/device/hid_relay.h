@@ -11,7 +11,8 @@
 //   state of the relays in data byte 7 (bit 0 = relay 1).
 // Unlike the CH340 board, this one reports its state: after keying, StyXmtr
 // reads it back and refuses to transmit if a relay did not pull in. Which relay
-// follows the PTT and which the connection: relay_switch.h.
+// follows the PTT and which the connection, and several modules side by side:
+// relay_switch.h.
 //
 // The device opens at the first switching and stays open; at the start and on
 // closing, "off" is sent. Limitation as with the CH340: if StyXmtr dies while
@@ -26,9 +27,7 @@
 #include <string>
 #include <vector>
 
-#include "core/relay_channels.h"
 #include "device/relay_switch.h"
-#include "device/usb_relay.h"
 
 namespace styxmtr::device {
 
@@ -61,29 +60,29 @@ std::vector<HidRelayBoard> findHidRelays();
 
 struct HidRelayOptions {
     std::string board = kRelayAuto; // "auto": the single board found; otherwise its serial
-    std::vector<core::RelayChannel> channels{core::RelayChannel{}}; // one entry per relay
-    RelayTiming timing;
+    int relays = 1; // how many are in use; more than the board has is an error
     // Tests only: instead of the board, send receives each command and state
     // returns the feature report.
     std::function<void(const std::vector<std::uint8_t>&)> send;
     std::function<std::vector<std::uint8_t>()> state;
 };
 
-class HidRelayPtt : public RelaySwitch {
+class HidRelayDriver final : public RelayDriver {
 public:
-    explicit HidRelayPtt(HidRelayOptions options);
-    ~HidRelayPtt() override;
+    explicit HidRelayDriver(HidRelayOptions options);
+    ~HidRelayDriver() override;
 
-    // For the UI: which board "auto" or a serial resolves to (its serial), or why none.
+    // Which board "auto" or a serial resolves to (its serial). Throws DeviceError if none.
     static std::string resolveBoard(const std::string& wanted);
 
-protected:
     bool ensureOpen() override;
     bool isOpen() const override;
     void drop() override;
     void command(int relay, bool on) override;
     std::optional<std::uint8_t> readRelays() override;
-    std::string where() const override { return resolved_.empty() ? options_.board : resolved_; }
+    std::string name() const override {
+        return "USB-Relais (TINY45) " + (resolved_.empty() ? options_.board : resolved_);
+    }
 
 private:
     struct Handle;

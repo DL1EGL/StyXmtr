@@ -9,8 +9,9 @@
 #include "core/qo100.h"
 #include "core/xo_clock.h"
 #include "device/mio.h"
-#include "device/hid_relay.h"
 #include "core/relay_channels.h"
+#include "device/hid_relay.h"
+#include "device/relay_switch.h"
 #include "device/usb_relay.h"
 #include "base/log.h"
 #include "base/threads.h"
@@ -213,24 +214,41 @@ std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& co
 }
 
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
-    const std::string output = config.text("ptt_output");
-    if (output != "usbrelay" && output != "hidrelay") {
+    if (config.text("ptt_output") != "usbrelay") {
         return nullptr;
     }
-    const auto channels = core::parseRelayChannels(config.text("ptt_relay_channels"));
-    if (!channels) {
-        throw DeviceError("ptt_relay_channels ist ungültig: " + config.text("ptt_relay_channels"));
+    const auto modules = core::parseRelayModules(config.text("ptt_relays"));
+    if (!modules) {
+        throw DeviceError("ptt_relays ist ungültig: " + config.text("ptt_relays"));
     }
-    if (output == "usbrelay") {
-        UsbRelayOptions options;
-        options.port = config.text("ptt_relay_port");
-        options.channels = *channels;
-        return std::make_unique<UsbRelayPtt>(options);
+    return relaySwitchOf(*modules);
+}
+
+std::unique_ptr<PttSwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules) {
+    std::vector<RelayUnit> units;
+    for (const core::RelayModule& module : modules) {
+        if (!module.enabled) {
+            continue;
+        }
+        RelayUnit unit;
+        unit.key = core::relayModuleKey(module);
+        unit.channels = module.channels;
+        if (module.kind == core::RelayKind::Ch340) {
+            UsbRelayOptions options;
+            options.port = module.id;
+            unit.driver = std::make_unique<UsbRelayDriver>(std::move(options));
+        } else {
+            HidRelayOptions options;
+            options.board = module.id;
+            options.relays = int(module.channels.size());
+            unit.driver = std::make_unique<HidRelayDriver>(std::move(options));
+        }
+        units.push_back(std::move(unit));
     }
-    HidRelayOptions options;
-    options.board = config.text("ptt_hidrelay_board");
-    options.channels = *channels;
-    return std::make_unique<HidRelayPtt>(options);
+    if (units.empty()) {
+        throw DeviceError("Kein USB-Relais eingeschaltet (ptt_relays)");
+    }
+    return std::make_unique<RelaySwitch>(std::move(units));
 }
 
 void TxGuard::switchLo(bool off) {
@@ -411,7 +429,7 @@ void TxGuard::refreshPower() {
 
 // Under the lock: a keyOn during the test waits until the switch is released
 // again, and then keys quite normally.
-void TxGuard::testSwitch(double seconds) {
+void TxGuard::testSwitch(double seconds, const std::string& module) {
     std::lock_guard lock(mutex_);
     if (keyed_) {
         throw SafetyError("Während des Sendens wird nicht geprüft.");
@@ -421,7 +439,7 @@ void TxGuard::testSwitch(double seconds) {
     }
     log::info(log::kRig, "PTT-" + gpo_->describe() + ": Prüfung, " + fixed(seconds * 1e3, 0) + " ms an");
     try {
-        gpo_->test(seconds);
+        gpo_->test(seconds, module);
     } catch (...) {
         releaseSwitch();
         throw;

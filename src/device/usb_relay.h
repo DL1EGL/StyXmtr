@@ -5,8 +5,8 @@
 // A0 <channel> <00 off|01 on> <sum>, i.e. A0 01 01 A2 to key and A0 01 00 A1
 // to unkey. Nothing is read back; the module does not answer.
 //
-// Which relay follows the PTT and which the connection: relay_switch.h. One
-// command per relay, a short pause in between.
+// Which relay follows the PTT and which the connection, and several modules side by
+// side: relay_switch.h. One command per relay, a short pause in between.
 //
 // The port opens at the first switching and stays open. If the module is
 // missing, only keying fails (reception continues). At the start and on closing,
@@ -24,13 +24,11 @@
 #include <string>
 #include <vector>
 
-#include "core/relay_channels.h"
 #include "device/relay_switch.h"
 
 namespace styxmtr::device {
 
 inline constexpr int kRelayBaud = 9600;
-inline const std::string kRelayAuto = "auto";
 
 // The four bytes for channel 1..8, on or off.
 std::vector<std::uint8_t> relayFrame(int channel, bool on);
@@ -41,26 +39,23 @@ std::vector<std::string> findRelayPorts();
 
 struct UsbRelayOptions {
     std::string port = kRelayAuto; // "auto": the single CH340 port found
-    std::vector<core::RelayChannel> channels{core::RelayChannel{}}; // one entry per relay
-    RelayTiming timing;
     // Tests only: instead of the serial port, this function receives the bytes.
     std::function<void(const std::vector<std::uint8_t>&)> sink;
 };
 
-class UsbRelayPtt : public RelaySwitch {
+class UsbRelayDriver final : public RelayDriver {
 public:
-    explicit UsbRelayPtt(UsbRelayOptions options);
-    ~UsbRelayPtt() override;
+    explicit UsbRelayDriver(UsbRelayOptions options);
+    ~UsbRelayDriver() override;
 
-    // For the UI: which port "auto" resolves to, or why none.
+    // Which port "auto" resolves to. Throws DeviceError if none or several.
     static std::string resolvePort(const std::string& wanted);
 
-protected:
     bool ensureOpen() override;
     bool isOpen() const override;
     void drop() override;
     void command(int relay, bool on) override;
-    std::string where() const override { return resolved_.empty() ? options_.port : resolved_; }
+    std::string name() const override { return "USB-Relais " + (resolved_.empty() ? options_.port : resolved_); }
 
 private:
     struct Port;

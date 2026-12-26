@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cwchar>
 #include <stdexcept>
+#include <utility>
 
+#include "core/relay_channels.h"
 #include "device/backend.h"
 #include "base/log.h"
 
@@ -115,7 +117,7 @@ std::vector<HidRelayBoard> findHidRelays() {
 
 // -- the board ---------------------------------------------------------------
 
-struct HidRelayPtt::Handle {
+struct HidRelayDriver::Handle {
 #ifndef STYXMTR_NO_HIDAPI
     hid_device* device = nullptr;
     ~Handle() {
@@ -128,7 +130,7 @@ struct HidRelayPtt::Handle {
     int relays = 0;
 };
 
-std::string HidRelayPtt::resolveBoard(const std::string& wanted) {
+std::string HidRelayDriver::resolveBoard(const std::string& wanted) {
     const auto found = findHidRelays();
     if (found.empty()) {
 #ifdef STYXMTR_NO_HIDAPI
@@ -155,19 +157,11 @@ std::string HidRelayPtt::resolveBoard(const std::string& wanted) {
     return found.front().serial;
 }
 
-HidRelayPtt::HidRelayPtt(HidRelayOptions options)
-    : RelaySwitch("USB-Relais (TINY45)", options.channels, options.timing), options_(std::move(options)) {
-    if (options_.send) {
-        resolved_ = "Test";
-    }
-    rest();
-}
+HidRelayDriver::HidRelayDriver(HidRelayOptions options) : options_(std::move(options)) {}
 
-HidRelayPtt::~HidRelayPtt() {
-    close();
-}
+HidRelayDriver::~HidRelayDriver() = default;
 
-bool HidRelayPtt::ensureOpen() {
+bool HidRelayDriver::ensureOpen() {
     if (handle_ || options_.send) {
         return false;
     }
@@ -185,9 +179,9 @@ bool HidRelayPtt::ensureOpen() {
     if (chosen.path.empty()) {
         throw DeviceError("USB-Relais (TINY45) " + serial + " nicht mehr da");
     }
-    if (relayCount() > chosen.relays) {
+    if (options_.relays > chosen.relays) {
         throw DeviceError("USB-Relais (TINY45) " + serial + " hat nur " + std::to_string(chosen.relays) +
-                          " Relais, eingestellt sind " + std::to_string(relayCount()));
+                          " Relais, eingestellt sind " + std::to_string(options_.relays));
     }
     auto handle = std::make_unique<Handle>();
     handle->device = hid_open_path(chosen.path.c_str());
@@ -203,29 +197,29 @@ bool HidRelayPtt::ensureOpen() {
     handle->relays = chosen.relays;
     handle_ = std::move(handle);
     resolved_ = serial;
-    log::info(log::kRig, "USB-Relais (TINY45) " + resolved_ + ", Relais: " + std::to_string(relayCount()));
+    log::info(log::kRig, name() + " geöffnet");
     return true;
 #endif
 }
 
-bool HidRelayPtt::isOpen() const {
+bool HidRelayDriver::isOpen() const {
     return handle_ != nullptr || options_.send;
 }
 
-void HidRelayPtt::drop() {
+void HidRelayDriver::drop() {
     handle_.reset();
 }
 
-void HidRelayPtt::command(int relay, bool on) {
+void HidRelayDriver::command(int relay, bool on) {
     send(hidRelayCommand(relay, on));
 }
 
-std::optional<std::uint8_t> HidRelayPtt::readRelays() {
+std::optional<std::uint8_t> HidRelayDriver::readRelays() {
     const auto state = readState();
     return state ? std::optional<std::uint8_t>(state->relays) : std::nullopt;
 }
 
-void HidRelayPtt::send(const std::vector<std::uint8_t>& command) {
+void HidRelayDriver::send(const std::vector<std::uint8_t>& command) {
     if (options_.send) {
         options_.send(command);
         return;
@@ -246,7 +240,7 @@ void HidRelayPtt::send(const std::vector<std::uint8_t>& command) {
 #endif
 }
 
-std::optional<HidRelayState> HidRelayPtt::readState() {
+std::optional<HidRelayState> HidRelayDriver::readState() {
     if (options_.state) {
         return parseHidRelayReport(options_.state());
     }

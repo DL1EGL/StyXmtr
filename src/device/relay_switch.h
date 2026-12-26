@@ -1,21 +1,25 @@
-// What all USB relays share: which relay follows the PTT and which the connection
-// to the Pluto, and in what order they switch. The drivers (usb_relay, hid_relay)
-// only open the module and send it a command.
+// The USB relays, of one or several modules: which relay follows the PTT and which
+// the connection to the Pluto, and in what order they switch. The drivers
+// (usb_relay, hid_relay) only open their module and send it a command.
 //
 // PTT: each relay pulls in its own lead time before the power, never less than
-// settleS. The one with the longest lead goes first; power follows once every
-// relay has had its time. After the transmission they all drop at once: the Pluto
-// is already silent then.
+// settleS. Across all modules the one with the longest lead goes first; power
+// follows once every relay has had its time. If one module is missing, nothing is
+// transmitted. After the transmission they all drop at once: the Pluto is already
+// silent then.
 //
 // CONNECT: pulls in the set delay after the connection is up and drops when it
-// ends. If the module is missing at that moment, StyXmtr keeps trying.
+// ends. If a module is missing at that moment, StyXmtr keeps trying; the others do
+// not wait for it.
 #pragma once
 
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -26,6 +30,8 @@
 #include "device/ptt_switch.h"
 
 namespace styxmtr::device {
+
+inline const std::string kRelayAuto = "auto"; // the only module of its kind
 
 inline constexpr double kRelaySettleS = core::kRelayLeadMinMs / 1000.0;
 // Pause between the commands to two relays of a module, so that its microcontroller
@@ -40,63 +46,86 @@ struct RelayTiming {
     double retryS = kRelayRetryS;
 };
 
-class RelaySwitch : public PttSwitch {
+// The driver of one module. Not locked: only its RelaySwitch talks to it. The
+// connection closes with the object, without a command.
+class RelayDriver {
 public:
-    void set(bool keyed) final;
-    bool key(const std::function<bool()>& wanted) final;
-    double leadS() const final;
-    // All relays for a moment; while connected only those on PTT, the others are in use.
-    void test(double seconds) final;
-    void setConnected(bool connected) final;
-    // Whether a PTT relay is pulled in.
-    std::optional<bool> keyedAtDevice() final;
-    std::string describe() const final;
-    void close() final;
-
-protected:
-    using Clock = std::chrono::steady_clock;
-
-    // Throws std::invalid_argument without or with too many relays.
-    RelaySwitch(std::string name, std::vector<core::RelayChannel> channels, RelayTiming timing);
-
-    // At the end of the driver's constructor: everything to rest. If the module is
-    // missing, only a warning: it is reported when keying.
-    void rest();
-
-    // The driver. All of it is called with the lock held. relay counts from 1.
+    virtual ~RelayDriver() = default;
     // Opens the module if needed; true if it was opened just now. Throws DeviceError.
     virtual bool ensureOpen() = 0;
     virtual bool isOpen() const = 0;
     virtual void drop() = 0; // forget the connection, without a command
-    virtual void command(int relay, bool on) = 0;
+    virtual void command(int relay, bool on) = 0; // relay counts from 1
     // The state of all relays, bit 0 = relay 1; nullopt if the module does not say.
     virtual std::optional<std::uint8_t> readRelays() { return std::nullopt; }
-    // Which module, for messages.
-    virtual std::string where() const = 0;
+    // Which module, for messages: "USB-Relais COM7".
+    virtual std::string name() const = 0;
+};
 
-    int relayCount() const { return int(channels_.size()); }
+struct RelayUnit {
+    std::string key; // core::relayModuleKey
+    std::unique_ptr<RelayDriver> driver;
+    std::vector<core::RelayChannel> channels; // one entry per relay
+};
+
+class RelaySwitch final : public PttSwitch {
+public:
+    // Brings every relay to rest. If a module is missing, only a warning: it is
+    // reported when keying. Throws std::invalid_argument without a module or if one
+    // has no or too many relays.
+    explicit RelaySwitch(std::vector<RelayUnit> units, RelayTiming timing = {});
+    ~RelaySwitch() override;
+
+    void set(bool keyed) override;
+    bool key(const std::function<bool()>& wanted) override;
+    double leadS() const override;
+    // The relays of a module (its key; empty: of all) for a moment; while connected
+    // only those on PTT, the others are in use.
+    void test(double seconds, const std::string& module) override;
+    using PttSwitch::test;
+    void setConnected(bool connected) override;
+    // Whether a PTT relay is pulled in.
+    std::optional<bool> keyedAtDevice() override;
+    std::string describe() const override;
+    void close() override;
 
 private:
-    std::vector<int> relaysOn(core::RelayEvent event) const;
-    double relayLeadS(int relay) const;
-    std::vector<int> pttOrder() const; // longest lead first
-    void openModule();
-    void switchRelay(int relay, bool on);
-    // Every relay gets its "off", even if one fails; then the first error is thrown.
-    void switchOff(const std::vector<int>& relays);
-    void switchOffAfterError(const std::vector<int>& relays);
-    void verify(const std::vector<int>& relays, bool on);
+    using Clock = std::chrono::steady_clock;
+
+    struct Unit {
+        std::string key;
+        std::unique_ptr<RelayDriver> driver;
+        std::vector<core::RelayChannel> channels;
+        Clock::time_point lastCommand;
+        std::vector<int> connectUp; // CONNECT relays that are pulled in
+    };
+    struct Relay {
+        std::size_t unit;
+        int number; // from 1
+    };
+    using Relays = std::vector<Relay>;
+
+    const core::RelayChannel& channel(const Relay& relay) const;
+    std::string named(const Relay& relay) const;
+    Relays relaysOn(std::optional<core::RelayEvent> event) const; // nullopt: all
+    double relayLeadS(const Relay& relay) const;
+    Relays pttOrder() const; // longest lead first
+    void openUnit(Unit& unit);
+    void openFor(const Relays& relays);
+    void switchRelay(const Relay& relay, bool on);
+    // Every relay gets its "off", even if one or a whole module fails; then the first
+    // error is thrown.
+    void switchOff(const Relays& relays);
+    void switchOffAfterError(const Relays& relays);
+    void verify(const Relays& relays, bool on);
     void requireUsable() const;
     void connectLoop();
 
-    const std::string name_;
-    const std::vector<core::RelayChannel> channels_;
     const RelayTiming timing_;
 
-    mutable std::mutex mutex_; // the module and everything up to connectUp_
+    mutable std::mutex mutex_; // the modules and everything up to closed_
+    std::vector<Unit> units_;  // their number, keys and channels never change
     bool closed_ = false;
-    Clock::time_point lastCommand_{};
-    std::vector<int> connectUp_; // CONNECT relays that are pulled in
 
     std::mutex connectControl_; // one setConnected at a time
     std::mutex connectMutex_;

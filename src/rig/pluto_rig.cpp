@@ -2123,7 +2123,8 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
         return {};
     }
     if (name == "ptt_switch_test") {
-        return Value::boolean(pttSwitchTest(finiteNumber(args.orDefault(0, "seconds", Value::number(0.5)), "seconds")));
+        return Value::boolean(pttSwitchTest(finiteNumber(args.orDefault(0, "seconds", Value::number(0.5)), "seconds"),
+                                            args.orDefault(1, "module", Value::string("")).asString()));
     }
     if (name == "set_frequency") {
         txCalRefuseWhileRunning("Frequenzwechsel");

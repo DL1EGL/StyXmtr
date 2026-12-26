@@ -26,6 +26,7 @@
 #include "device/mqtt.h"
 #include "device/serial_lines.h"
 #include "device/hid_relay.h"
+#include "device/relay_switch.h"
 #include "device/safety.h"
 #include "device/usb_relay.h"
 #include "memory_backend.h"
@@ -184,9 +185,41 @@ using core::RelayChannel;
 using core::RelayEvent;
 using Frames = std::vector<std::vector<std::uint8_t>>;
 
-// Relays without waiting times; the sink comes from the test.
-device::UsbRelayOptions fakeRelays(std::vector<RelayChannel> channels) {
+// One simulated module of each kind, with its relays.
+struct FakeUsb {
+    std::vector<RelayChannel> channels{RelayChannel{}};
+    device::RelayTiming timing;
+    std::function<void(const std::vector<std::uint8_t>&)> sink;
+};
+struct FakeHid {
+    std::vector<RelayChannel> channels{RelayChannel{}};
+    device::RelayTiming timing;
+    std::function<void(const std::vector<std::uint8_t>&)> send;
+    std::function<std::vector<std::uint8_t>()> state;
+};
+device::RelayUnit unitOf(const FakeUsb& fake, const std::string& port = "COM1") {
     device::UsbRelayOptions options;
+    options.port = port;
+    options.sink = fake.sink;
+    return {"ch340:" + port, std::make_unique<device::UsbRelayDriver>(options), fake.channels};
+}
+device::RelayUnit unitOf(const FakeHid& fake, const std::string& board = "ABC12") {
+    device::HidRelayOptions options;
+    options.board = board;
+    options.relays = int(fake.channels.size());
+    options.send = fake.send;
+    options.state = fake.state;
+    return {"tiny45:" + board, std::make_unique<device::HidRelayDriver>(options), fake.channels};
+}
+template <typename... Units> std::vector<device::RelayUnit> unitsOf(Units&&... units) {
+    std::vector<device::RelayUnit> out;
+    (out.push_back(std::forward<Units>(units)), ...);
+    return out;
+}
+
+// Relays without waiting times; the sink comes from the test.
+FakeUsb fakeRelays(std::vector<RelayChannel> channels) {
+    FakeUsb options;
     options.channels = std::move(channels);
     options.timing.settleS = 0.0;
     options.timing.gapS = 0.0;
@@ -513,11 +546,11 @@ private Q_SLOTS:
 
     void relais_ruht_beim_start_tastet_und_loest_beim_schliessen() {
         std::vector<std::vector<std::uint8_t>> sent;
-        device::UsbRelayOptions options;
+        FakeUsb options;
         options.timing.settleS = 0.0;
         options.sink = [&](const std::vector<std::uint8_t>& bytes) { sent.push_back(bytes); };
         {
-            device::UsbRelayPtt ptt(options);
+            device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
             QCOMPARE(sent.size(), std::size_t(1));
             QCOMPARE(sent.back(), device::relayFrame(1, false)); // at rest first
             ptt.set(true);
@@ -543,10 +576,10 @@ private Q_SLOTS:
         };
         for (const int count : {2, 4, 8}) {
             Frames sent;
-            device::UsbRelayOptions options = fakeRelays(std::vector<RelayChannel>(std::size_t(count)));
+            FakeUsb options = fakeRelays(std::vector<RelayChannel>(std::size_t(count)));
             options.sink = [&](const std::vector<std::uint8_t>& bytes) { sent.push_back(bytes); };
             const auto taken = [&] { return std::exchange(sent, {}); };
-            device::UsbRelayPtt ptt(options);
+            device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
             QCOMPARE(taken(), all(count, false)); // at rest first
             ptt.set(true);
             QCOMPARE(taken(), all(count, true));
@@ -560,14 +593,14 @@ private Q_SLOTS:
         // The third of four fails: keying fails and none stays pulled in.
         Frames sent;
         bool broken = false;
-        device::UsbRelayOptions options = fakeRelays(std::vector<RelayChannel>(4));
+        FakeUsb options = fakeRelays(std::vector<RelayChannel>(4));
         options.sink = [&](const std::vector<std::uint8_t>& bytes) {
             if (broken && bytes == device::relayFrame(3, true)) {
                 throw device::DeviceError("Test");
             }
             sent.push_back(bytes);
         };
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         broken = true;
         sent.clear();
         QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
@@ -577,22 +610,22 @@ private Q_SLOTS:
         }
         QCOMPARE(sent, expected);
         options.channels.resize(9);
-        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, device::UsbRelayPtt{options});
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, (device::RelaySwitch(unitsOf(unitOf(options)), options.timing)));
         options.channels.clear();
-        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, device::UsbRelayPtt{options});
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, (device::RelaySwitch(unitsOf(unitOf(options)), options.timing)));
     }
 
     void relais_loest_die_uebrigen_wenn_eines_klemmt() {
         Frames sent;
         bool broken = false;
-        device::UsbRelayOptions options = fakeRelays(std::vector<RelayChannel>(3));
+        FakeUsb options = fakeRelays(std::vector<RelayChannel>(3));
         options.sink = [&](const std::vector<std::uint8_t>& bytes) {
             if (broken && bytes == device::relayFrame(1, false)) {
                 throw device::DeviceError("Test");
             }
             sent.push_back(bytes);
         };
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         ptt.set(true);
         broken = true;
         sent.clear();
@@ -604,11 +637,11 @@ private Q_SLOTS:
     void relais_vorlauf_je_kanal() {
         // The longest lead pulls in first, power follows once every relay had its time.
         TimedRelays relays;
-        device::UsbRelayOptions options =
+        FakeUsb options =
             fakeRelays({{RelayEvent::Ptt, 60}, {RelayEvent::Connect, 0}, {RelayEvent::Ptt, 200}});
         options.timing.settleS = device::kRelaySettleS;
         options.sink = relays.sink();
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         QVERIFY(std::abs(ptt.leadS() - 0.2) < 1e-9);
         relays.take();
         QVERIFY(ptt.key([] { return true; }));
@@ -629,10 +662,10 @@ private Q_SLOTS:
     void relais_mindestvorlauf_bleibt() {
         // Even if a shorter lead came through, the contact gets its 30 ms.
         TimedRelays relays;
-        device::UsbRelayOptions options;
+        FakeUsb options;
         options.channels = {{RelayEvent::Ptt, 0}, {RelayEvent::Ptt, 0}};
         options.sink = relays.sink();
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         relays.take();
         ptt.set(true);
         const auto power = TimedRelays::Clock::now();
@@ -643,9 +676,9 @@ private Q_SLOTS:
 
     void relais_loslassen_bricht_den_vorlauf_ab() {
         TimedRelays relays;
-        device::UsbRelayOptions options = fakeRelays({{RelayEvent::Ptt, 2000}, {RelayEvent::Ptt, 30}});
+        FakeUsb options = fakeRelays({{RelayEvent::Ptt, 2000}, {RelayEvent::Ptt, 30}});
         options.sink = relays.sink();
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         relays.take();
         QElapsedTimer timer;
         timer.start();
@@ -663,9 +696,9 @@ private Q_SLOTS:
     void relais_loslassen_im_vorlauf_gibt_keine_leistung() {
         testing::MemoryBackend backend;
         TimedRelays relays;
-        device::UsbRelayOptions options = fakeRelays({{RelayEvent::Ptt, 2000}});
+        FakeUsb options = fakeRelays({{RelayEvent::Ptt, 2000}});
         options.sink = relays.sink();
-        const auto ptt = std::make_shared<device::UsbRelayPtt>(options);
+        const auto ptt = std::make_shared<device::RelaySwitch>(unitsOf(unitOf(options)), options.timing);
         Value data = Value::map();
         data.set("uri", Value::string("ip:192.168.2.1"));
         {
@@ -692,10 +725,10 @@ private Q_SLOTS:
 
     void relais_connect_folgt_der_verbindung() {
         TimedRelays relays;
-        device::UsbRelayOptions options =
+        FakeUsb options =
             fakeRelays({{RelayEvent::Connect, 150}, {RelayEvent::Ptt, 30}, {RelayEvent::Connect, 0}});
         options.sink = relays.sink();
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         QVERIFY(!relays.on(1) && !relays.on(2) && !relays.on(3));
         const auto start = TimedRelays::Clock::now();
         ptt.setConnected(true);
@@ -732,7 +765,7 @@ private Q_SLOTS:
     void relais_connect_versucht_es_weiter() {
         TimedRelays relays;
         std::atomic<bool> gone{true};
-        device::UsbRelayOptions options = fakeRelays({{RelayEvent::Connect, 0}});
+        FakeUsb options = fakeRelays({{RelayEvent::Connect, 0}});
         options.timing.retryS = 0.05;
         const auto sink = relays.sink();
         options.sink = [&](const std::vector<std::uint8_t>& bytes) {
@@ -741,7 +774,7 @@ private Q_SLOTS:
             }
             sink(bytes);
         };
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         ptt.setConnected(true);
         QTest::qWait(120);
         QVERIFY(!relays.on(1));
@@ -753,9 +786,9 @@ private Q_SLOTS:
 
     void relais_nur_connect_stoert_das_senden_nicht() {
         TimedRelays relays;
-        device::UsbRelayOptions options = fakeRelays({{RelayEvent::Connect, 0}, {RelayEvent::Connect, 0}});
+        FakeUsb options = fakeRelays({{RelayEvent::Connect, 0}, {RelayEvent::Connect, 0}});
         options.sink = relays.sink();
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         relays.take();
         QCOMPARE(ptt.leadS(), 0.0);
         ptt.set(true);
@@ -770,10 +803,10 @@ private Q_SLOTS:
     }
 
     void relais_wartet_nach_dem_tasten() {
-        device::UsbRelayOptions options;
+        FakeUsb options;
         options.timing.settleS = 0.03;
         options.sink = [](const std::vector<std::uint8_t>&) {};
-        device::UsbRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         QElapsedTimer timer;
         timer.start();
         ptt.set(true);
@@ -815,14 +848,14 @@ private Q_SLOTS:
         for (const bool withId : {false, true}) {
             FakeHidBoard board;
             board.withReportId = withId;
-            device::HidRelayOptions options;
+            FakeHid options;
             options.channels.resize(2);
             options.timing.gapS = 0.0;
             options.timing.settleS = 0.0;
             options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
             options.state = [&] { return board.report(); };
             {
-                device::HidRelayPtt ptt(options);
+                device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
                 QCOMPARE(board.sent.size(), std::size_t(2));
                 QCOMPARE(board.sent.back(), device::hidRelayCommand(2, false)); // at rest first
                 ptt.set(true);
@@ -843,15 +876,15 @@ private Q_SLOTS:
     void tiny_zieht_nicht_an_dann_kein_senden() {
         FakeHidBoard board;
         board.stuck = true;
-        device::HidRelayOptions options;
+        FakeHid options;
         options.timing.settleS = 0.0;
         options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
         options.state = [&] { return board.report(); };
-        device::HidRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
         // Unreadable: no check, as with the CH340.
         options.state = [] { return std::vector<std::uint8_t>{}; };
-        device::HidRelayPtt blind(options);
+        device::RelaySwitch blind(unitsOf(unitOf(options)), options.timing);
         blind.set(true);
         QCOMPARE(blind.keyedAtDevice(), std::optional<bool>());
     }
@@ -859,7 +892,7 @@ private Q_SLOTS:
     void tiny_connect_zieht_an_und_die_ptt_meldet_nur_ihre_relais() {
         std::mutex mutex;
         FakeHidBoard board;
-        device::HidRelayOptions options;
+        FakeHid options;
         options.channels = {{RelayEvent::Connect, 0}, {RelayEvent::Ptt, 30}};
         options.send = [&](const std::vector<std::uint8_t>& c) {
             std::lock_guard lock(mutex);
@@ -873,7 +906,7 @@ private Q_SLOTS:
             std::lock_guard lock(mutex);
             return int(board.relays);
         };
-        device::HidRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         ptt.setConnected(true);
         QTRY_COMPARE(relays(), 1);
         QCOMPARE(ptt.keyedAtDevice(), std::optional<bool>(false));
@@ -888,11 +921,11 @@ private Q_SLOTS:
 
     void tiny_wartet_nach_dem_tasten() {
         FakeHidBoard board;
-        device::HidRelayOptions options;
+        FakeHid options;
         options.timing.settleS = 0.03;
         options.send = [&](const std::vector<std::uint8_t>& c) { board.apply(c); };
         options.state = [&] { return board.report(); };
-        device::HidRelayPtt ptt(options);
+        device::RelaySwitch ptt(unitsOf(unitOf(options)), options.timing);
         QElapsedTimer timer;
         timer.start();
         ptt.set(true);
@@ -902,14 +935,136 @@ private Q_SLOTS:
         QVERIFY(timer.elapsed() < 25);
     }
 
-    void tiny_konfiguration() {
-        const core::Config defaults;
-        QCOMPARE(defaults.text("ptt_hidrelay_board"), std::string("auto"));
-        Value data = Value::map();
-        data.set("ptt_output", Value::string("hidrelay"));
-        QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());
-        data.set("ptt_relay_channels", Value::string("connect:0 ptt:120"));
-        QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());
+    // -- Several modules side by side -------------------------------------------
+
+    void module_gemeinsamer_vorlauf() {
+        // Two CH340 and a TINY45: the longest lead goes first, whatever module it is on,
+        // and the power waits for all of them.
+        TimedRelays a;
+        TimedRelays b;
+        FakeHidBoard board;
+        TimedRelays::Clock::time_point hidAt;
+        FakeUsb first = fakeRelays({{RelayEvent::Ptt, 60}});
+        first.sink = a.sink();
+        FakeUsb second = fakeRelays({{RelayEvent::Connect, 0}, {RelayEvent::Ptt, 200}});
+        second.sink = b.sink();
+        FakeHid third;
+        third.channels = {{RelayEvent::Ptt, 120}};
+        third.send = [&](const std::vector<std::uint8_t>& c) {
+            board.apply(c);
+            hidAt = TimedRelays::Clock::now();
+        };
+        third.state = [&] { return board.report(); };
+        device::RelaySwitch ptt(unitsOf(unitOf(first, "COM1"), unitOf(second, "COM2"), unitOf(third)));
+        QVERIFY(std::abs(ptt.leadS() - 0.2) < 1e-9);
+        a.take();
+        b.take();
+        ptt.set(true);
+        const auto power = TimedRelays::Clock::now();
+        const auto logA = a.take();
+        const auto logB = b.take();
+        QCOMPARE(logA.size(), std::size_t(1));
+        QCOMPARE(logB.size(), std::size_t(1));
+        QCOMPARE(logB[0].frame, device::relayFrame(2, true));
+        QVERIFY(logB[0].at < hidAt && hidAt < logA[0].at);
+        QVERIFY(power - logB[0].at >= std::chrono::milliseconds(200));
+        QVERIFY(power - hidAt >= std::chrono::milliseconds(120));
+        QVERIFY(power - logA[0].at >= std::chrono::milliseconds(60));
+        QCOMPARE(int(board.relays), 1);
+        ptt.set(false);
+        QVERIFY(!a.on(1) && !b.on(2));
+        QCOMPARE(int(board.relays), 0);
+    }
+
+    void module_eines_fehlt_dann_kein_senden() {
+        // The second module is gone: no relay of the first pulls in, nothing is keyed.
+        TimedRelays a;
+        TimedRelays b;
+        bool gone = false;
+        FakeUsb first = fakeRelays(std::vector<RelayChannel>(1));
+        first.sink = a.sink();
+        FakeUsb second = fakeRelays(std::vector<RelayChannel>(1));
+        second.sink = [&, sink = b.sink()](const std::vector<std::uint8_t>& bytes) {
+            if (gone) {
+                throw device::DeviceError("Test");
+            }
+            sink(bytes);
+        };
+        device::RelaySwitch ptt(unitsOf(unitOf(first, "COM1"), unitOf(second, "COM2")), first.timing);
+        gone = true;
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(true));
+        QVERIFY(!a.on(1));
+        // Back again: both follow.
+        gone = false;
+        ptt.set(true);
+        QVERIFY(a.on(1) && b.on(1));
+        // One fails on release: the other drops all the same.
+        gone = true;
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.set(false));
+        QVERIFY(!a.on(1));
+        gone = false;
+        ptt.set(false);
+        QVERIFY(!b.on(1));
+        // A port that does not exist is found missing before anything is switched.
+        a.take();
+        device::UsbRelayOptions missing;
+        missing.port = "COM250";
+        device::RelaySwitch broken(
+            unitsOf(unitOf(first, "COM1"),
+                    device::RelayUnit{"ch340:COM250", std::make_unique<device::UsbRelayDriver>(missing), {{}}}),
+            first.timing);
+        a.take();
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, broken.set(true));
+        for (const auto& entry : a.take()) {
+            QVERIFY(entry.frame != device::relayFrame(1, true));
+        }
+    }
+
+    void module_connect_wartet_nicht_auf_das_fehlende() {
+        TimedRelays a;
+        TimedRelays b;
+        std::atomic<bool> gone{true};
+        FakeUsb first = fakeRelays({{RelayEvent::Connect, 0}});
+        first.timing.retryS = 0.05;
+        first.sink = [&, sink = a.sink()](const std::vector<std::uint8_t>& bytes) {
+            if (gone) {
+                throw device::DeviceError("Test");
+            }
+            sink(bytes);
+        };
+        FakeUsb second = fakeRelays({{RelayEvent::Connect, 80}, {RelayEvent::Ptt, 30}});
+        second.sink = b.sink();
+        device::RelaySwitch ptt(unitsOf(unitOf(first, "COM1"), unitOf(second, "COM2")), first.timing);
+        ptt.setConnected(true);
+        QTRY_VERIFY(b.on(1));
+        QVERIFY(!a.on(1));
+        ptt.set(true); // a missing CONNECT module does not keep the PTT from keying
+        QVERIFY(b.on(2));
+        ptt.set(false);
+        gone = false;
+        QTRY_VERIFY(a.on(1));
+        ptt.setConnected(false);
+        QVERIFY(!a.on(1) && !b.on(1));
+    }
+
+    void module_einzeln_pruefen() {
+        TimedRelays a;
+        TimedRelays b;
+        FakeUsb first = fakeRelays(std::vector<RelayChannel>(2));
+        first.sink = a.sink();
+        FakeUsb second = fakeRelays(std::vector<RelayChannel>(1));
+        second.sink = b.sink();
+        device::RelaySwitch ptt(unitsOf(unitOf(first, "COM1"), unitOf(second, "COM2")), first.timing);
+        a.take();
+        b.take();
+        ptt.test(0.0, "ch340:COM1");
+        QCOMPARE(a.take().size(), std::size_t(4));
+        QVERIFY(b.take().empty());
+        ptt.test(0.0);
+        QCOMPARE(a.take().size(), std::size_t(4));
+        QCOMPARE(b.take().size(), std::size_t(2));
+        QVERIFY_THROWS_EXCEPTION(device::DeviceError, ptt.test(0.0, "ch340:COM9"));
+        QVERIFY(ptt.describe().find("COM1") != std::string::npos && ptt.describe().find("COM2") != std::string::npos);
     }
 
     // -- Foot switch on CTS/DSR/DCD -------------------------------------------
@@ -1087,29 +1242,42 @@ private Q_SLOTS:
 
     void relais_konfiguration() {
         const core::Config defaults;
-        QCOMPARE(defaults.text("ptt_relay_port"), std::string("auto"));
-        QCOMPARE(defaults.text("ptt_relay_channels"), std::string("ptt:30"));
+        QCOMPARE(defaults.text("ptt_relays"), std::string("ch340:auto ptt:30"));
+        QVERIFY(defaults.problemsPttOutput().empty());
         Value data = Value::map();
         data.set("ptt_output", Value::string("usbrelay"));
-        for (const char* bad : {"", "ptt", "ptt:29", "ptt:2001", "connect:-1", "connect:60001", "tx:30", "ptt:3x",
-                                "ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30"}) {
-            data.set("ptt_relay_channels", Value::string(bad));
+        for (const char* bad :
+             {"ptt:30", "COM7 ptt:30", "ch340: ptt:30", "ch340:COM7", "ch340:COM7 off", "ch340:COM7 ptt",
+              "ch340:COM7 ptt:29", "ch340:COM7 ptt:2001", "ch340:COM7 connect:-1", "ch340:COM7 connect:60001",
+              "ch340:COM7 tx:30", "ch340:COM7 ptt:3x", "ch340:COM7 ptt:30 off", "off ch340:COM7 ptt:30",
+              "ch340:COM7 ptt:30 ch340:COM7 ptt:30",
+              "ch340:COM7 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30 ptt:30"}) {
+            data.set("ptt_relays", Value::string(bad));
             const auto problems = core::Config::fromDict(data).problemsPttOutput();
             QVERIFY2(problems.size() == 1, bad);
-            QVERIFY(problems.front().rfind("ptt_relay_channels ", 0) == 0);
+            QVERIFY2(problems.front().rfind("ptt_relays ", 0) == 0, bad);
         }
-        const std::string text = "ptt:30 connect:0 ptt:2000 connect:60000";
-        const auto channels = core::parseRelayChannels(text);
-        QVERIFY(channels);
-        QCOMPARE(channels->size(), std::size_t(4));
-        QVERIFY((*channels)[1] == (RelayChannel{RelayEvent::Connect, 0}));
-        QCOMPARE(core::formatRelayChannels(*channels), text);
-        data.set("ptt_relay_channels", Value::string(text));
+        for (const char* none : {"", "ch340:COM7 off ptt:30"}) { // valid, but nothing to key with
+            data.set("ptt_relays", Value::string(none));
+            QCOMPARE(core::Config::fromDict(data).problemsPttOutput().size(), std::size_t(1));
+            QVERIFY_THROWS_EXCEPTION(device::DeviceError, device::relaySwitchFor(core::Config::fromDict(data)));
+        }
+        const std::string text = "ch340:COM7 ptt:30 connect:0 tiny45:HW348 off ptt:2000 ch340:/dev/ttyUSB0 connect:60000";
+        const auto modules = core::parseRelayModules(text);
+        QVERIFY(modules);
+        QCOMPARE(modules->size(), std::size_t(3));
+        QVERIFY((*modules)[0].channels[1] == (RelayChannel{RelayEvent::Connect, 0}));
+        QVERIFY((*modules)[1].kind == core::RelayKind::Tiny45 && !(*modules)[1].enabled);
+        QCOMPARE((*modules)[2].id, std::string("/dev/ttyUSB0"));
+        QCOMPARE(core::formatRelayModules(*modules), text);
+        data.set("ptt_relays", Value::string(text));
         QVERIFY(core::Config::fromDict(data).problemsPttOutput().empty());
+        data.set("ptt_output", Value::string("power"));
+        QVERIFY(device::relaySwitchFor(core::Config::fromDict(data)) == nullptr);
     }
 
     void relais_fester_port_wird_nicht_gesucht() {
-        QCOMPARE(device::UsbRelayPtt::resolvePort("COM7"), std::string("COM7"));
+        QCOMPARE(device::UsbRelayDriver::resolvePort("COM7"), std::string("COM7"));
     }
 };
 

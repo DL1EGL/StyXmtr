@@ -1,6 +1,6 @@
 // A dedicated PTT output that StyXmtr switches itself: a GPO of the AD9361
-// (gpo), a MIO pin of the Zynq via SSH (mio, Pluto Plus) or a USB relay
-// with CH340 (usbrelay) or an ATtiny45 (hidrelay, HID). With "power"
+// (gpo), a MIO pin of the Zynq via SSH (mio, Pluto Plus) or the USB relays
+// (usbrelay), any number of modules with CH340 or ATtiny45. With "power"
 // the firmware keys by the power level, and there is no such output.
 #pragma once
 
@@ -27,12 +27,15 @@ public:
     }
     // How long keying takes until power may follow, in s.
     virtual double leadS() const { return 0.0; }
-    // On for `seconds` and off again, to try it out. Throws DeviceError.
-    virtual void test(double seconds) {
+    // On for `seconds` and off again, to try it out; `module`: only that part of it, if
+    // it has several (RelaySwitch). Throws DeviceError.
+    virtual void test(double seconds, const std::string& module) {
+        (void)module;
         set(true);
         std::this_thread::sleep_for(std::chrono::duration<double>(seconds));
         set(false);
     }
+    void test(double seconds) { test(seconds, {}); }
     // The Pluto is connected or no longer; for the relays that follow that. Never throws.
     virtual void setConnected(bool connected) { (void)connected; }
     // What is present at the pin, as "keyed yes/no"; nullopt if unknown.

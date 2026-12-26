@@ -18,8 +18,10 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "core/config.h"
+#include "core/relay_channels.h"
 #include "device/backend.h"
 #include "device/ptt_switch.h"
 
@@ -85,10 +87,10 @@ public:
     double keyOn(const std::function<bool()>& wanted = {});
     void keyOff();
     void refreshPower();
-    // Only the PTT switch (such as the USB relay) on for `seconds` and off
-    // again; power and oscillator stay idle. Throws SafetyError if currently
+    // Only the PTT switch (such as the USB relays; `module`: only that one of them) on
+    // for `seconds` and off again; power and oscillator stay idle. Throws SafetyError if currently
     // transmitting or if no switch is configured.
-    void testSwitch(double seconds);
+    void testSwitch(double seconds, const std::string& module = {});
     // Switches to the other transmitter (0 = TX1, 1 = TX2). Only while not keyed,
     // otherwise SafetyError. Afterwards the new one is at the idle value, the old
     // one fully closed.
@@ -140,9 +142,12 @@ private:
     std::thread watchdog_;
 };
 
+// The USB relays that are switched on, as one switch. Throws DeviceError if none is.
+std::unique_ptr<PttSwitch> relaySwitchOf(const std::vector<core::RelayModule>& modules);
+// The same from the configuration; nullptr if ptt_output is something else.
+std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config);
 // The dedicated PTT pin according to the configuration; nullptr if the
 // firmware keys by the power level (ptt_output = "power").
-std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config); // only a USB relay, otherwise nullptr
 std::unique_ptr<PttSwitch> pttSwitchFor(Backend& backend, const core::Config& config);
 
 // Records the TX state as found, before it is changed.

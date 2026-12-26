@@ -1,7 +1,9 @@
 #include "device/usb_relay.h"
 
 #include <stdexcept>
+#include <utility>
 
+#include "core/relay_channels.h"
 #include "device/backend.h"
 #include "device/serial_lines.h"
 #include "base/log.h"
@@ -53,7 +55,7 @@ std::vector<std::string> findRelayPorts() {
 
 // -- the serial port ---------------------------------------------------------
 
-struct UsbRelayPtt::Port {
+struct UsbRelayDriver::Port {
 #ifdef _WIN32
     HANDLE handle = INVALID_HANDLE_VALUE;
     ~Port() {
@@ -71,7 +73,7 @@ struct UsbRelayPtt::Port {
 #endif
 };
 
-std::string UsbRelayPtt::resolvePort(const std::string& wanted) {
+std::string UsbRelayDriver::resolvePort(const std::string& wanted) {
     if (!wanted.empty() && wanted != kRelayAuto) {
         return wanted;
     }
@@ -89,19 +91,11 @@ std::string UsbRelayPtt::resolvePort(const std::string& wanted) {
     return found.front();
 }
 
-UsbRelayPtt::UsbRelayPtt(UsbRelayOptions options)
-    : RelaySwitch("USB-Relais", options.channels, options.timing), options_(std::move(options)) {
-    if (options_.sink) {
-        resolved_ = "Test";
-    }
-    rest();
-}
+UsbRelayDriver::UsbRelayDriver(UsbRelayOptions options) : options_(std::move(options)) {}
 
-UsbRelayPtt::~UsbRelayPtt() {
-    close();
-}
+UsbRelayDriver::~UsbRelayDriver() = default;
 
-bool UsbRelayPtt::ensureOpen() {
+bool UsbRelayDriver::ensureOpen() {
     if (port_ || options_.sink) {
         return false;
     }
@@ -158,23 +152,23 @@ bool UsbRelayPtt::ensureOpen() {
     fcntl(port->fd, F_SETFL, fcntl(port->fd, F_GETFL) & ~O_NONBLOCK);
 #endif
     port_ = std::move(port);
-    log::info(log::kRig, "USB-Relais an " + resolved_ + ", Relais: " + std::to_string(relayCount()));
+    log::info(log::kRig, name() + " geöffnet");
     return true;
 }
 
-bool UsbRelayPtt::isOpen() const {
+bool UsbRelayDriver::isOpen() const {
     return port_ != nullptr || options_.sink;
 }
 
-void UsbRelayPtt::drop() {
+void UsbRelayDriver::drop() {
     port_.reset();
 }
 
-void UsbRelayPtt::command(int relay, bool on) {
+void UsbRelayDriver::command(int relay, bool on) {
     write(relayFrame(relay, on));
 }
 
-void UsbRelayPtt::write(const std::vector<std::uint8_t>& bytes) {
+void UsbRelayDriver::write(const std::vector<std::uint8_t>& bytes) {
     if (options_.sink) {
         options_.sink(bytes);
         return;

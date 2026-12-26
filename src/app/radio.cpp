@@ -13,6 +13,9 @@
 #include "device/backend.h"
 #include "core/relay_channels.h"
 #include "device/hid_relay.h"
+#include "device/relay_switch.h"
+#include "device/safety.h"
+#include "device/serial_lines.h"
 #include "device/usb_relay.h"
 
 #include <QCoreApplication>
@@ -35,7 +38,9 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <set>
 #include <thread>
+#include <tuple>
 
 #include "base/log.h"
 
@@ -554,30 +559,26 @@ void applySampleRate(Value& config, const QVariant& hz) {
     }
 }
 
-const QString kRelayPortKey = QStringLiteral("ptt/relay_port");
-const QString kRelayChannelsKey = QStringLiteral("ptt/relay_channels");
-const QString kHidRelayBoardKey = QStringLiteral("ptt/hidrelay_board");
+const QString kRelaysKey = QStringLiteral("ptt/relays");
 
-// What each relay does, for both kinds of module. Anything unreadable: one relay on PTT.
-std::vector<core::RelayChannel> storedRelayChannels() {
-    const std::string text = QSettings().value(kRelayChannelsKey).toString().toStdString();
-    return core::parseRelayChannels(text).value_or(std::vector<core::RelayChannel>{core::RelayChannel{}});
+// Every USB relay module set up so far, also those switched off (core/relay_channels.h).
+std::vector<core::RelayModule> storedRelays() {
+    return core::parseRelayModules(QSettings().value(kRelaysKey).toString().toStdString())
+        .value_or(std::vector<core::RelayModule>{});
 }
 
-// The USB relay (PTT control) into the configuration - only if selected. The
-// settings allow only one; should both be stored, the CH340 wins as before.
+core::RelayModule* moduleOf(std::vector<core::RelayModule>& modules, const std::string& key) {
+    const auto it = std::find_if(modules.begin(), modules.end(),
+                                 [&](const core::RelayModule& module) { return core::relayModuleKey(module) == key; });
+    return it != modules.end() ? &*it : nullptr;
+}
+
+// The USB relays (PTT control) into the configuration - only if one is switched on.
 void applyPttRelay(Value& config) {
-    config.set("ptt_relay_channels", Value::string(core::formatRelayChannels(storedRelayChannels())));
-    const QString port = QSettings().value(kRelayPortKey).toString().trimmed();
-    if (!port.isEmpty()) {
+    const std::vector<core::RelayModule> modules = storedRelays();
+    if (std::any_of(modules.begin(), modules.end(), [](const core::RelayModule& module) { return module.enabled; })) {
         config.set("ptt_output", Value::string("usbrelay"));
-        config.set("ptt_relay_port", Value::string(port.toStdString()));
-        return;
-    }
-    const QString board = QSettings().value(kHidRelayBoardKey).toString().trimmed();
-    if (!board.isEmpty()) {
-        config.set("ptt_output", Value::string("hidrelay"));
-        config.set("ptt_hidrelay_board", Value::string(board.toStdString()));
+        config.set("ptt_relays", Value::string(core::formatRelayModules(modules)));
     }
 }
 } // namespace
@@ -653,152 +654,213 @@ double Radio::configSampleRateHz() const {
     }
 }
 
-QString Radio::pttRelayPort() const {
-    return QSettings().value(kRelayPortKey).toString().trimmed();
+void Radio::refreshPttRelays() {
+    std::vector<PttRelayFound> found;
+    for (const std::string& port : device::findRelayPorts()) {
+        found.push_back({core::RelayKind::Ch340, port, 0});
+    }
+    for (const auto& board : device::findHidRelays()) {
+        found.push_back({core::RelayKind::Tiny45, board.serial, board.relays});
+    }
+    // Ports entered by hand: another chip, or a fixed name such as /dev/serial/by-path/...
+    std::set<std::string> ports;
+    for (const auto& entry : device::listSerialPorts()) {
+        ports.insert(entry.port);
+    }
+    for (const core::RelayModule& module : storedRelays()) {
+        if (module.kind != core::RelayKind::Ch340) {
+            continue;
+        }
+        const bool there = ports.count(module.id) != 0 ||
+                           (module.id.front() == '/' && QFileInfo::exists(QString::fromStdString(module.id)));
+        const bool known = std::any_of(found.begin(), found.end(), [&](const PttRelayFound& f) {
+            return f.kind == module.kind && f.id == module.id;
+        });
+        if (there && !known) {
+            found.push_back({module.kind, module.id, 0});
+        }
+    }
+    setPttRelaysFound(std::move(found));
 }
 
-void Radio::setPttRelayPort(const QString& port) {
-    const QString before = pttRelayPort();
-    const QString beforeHid = pttHidRelayBoard();
-    const QString wanted = port.trimmed();
-    if (wanted.isEmpty()) {
-        QSettings().remove(kRelayPortKey);
-    } else {
-        QSettings().setValue(kRelayPortKey, wanted);
-        QSettings().remove(kHidRelayBoardKey); // only one relay
+void Radio::setPttRelaysFound(std::vector<PttRelayFound> found) {
+    relaysFound_ = std::move(found);
+    std::vector<std::pair<core::RelayKind, std::string>> shown;
+    for (const PttRelayFound& f : relaysFound_) {
+        shown.emplace_back(f.kind, f.id);
     }
+    for (const core::RelayModule& module : storedRelays()) {
+        if (module.enabled) {
+            shown.emplace_back(module.kind, module.id); // also unplugged: PTT waits for it
+        }
+    }
+    // COM7 before COM10.
+    std::sort(shown.begin(), shown.end(), [](const auto& a, const auto& b) {
+        return std::tuple(a.first, a.second.size(), a.second) < std::tuple(b.first, b.second.size(), b.second);
+    });
+    shown.erase(std::unique(shown.begin(), shown.end()), shown.end());
+    relaysShown_ = std::move(shown);
     Q_EMIT pttRelayChanged();
-    if ((pttRelayPort() != before || pttHidRelayBoard() != beforeHid) && remoteAddress_.isEmpty()) {
-        reconnectForSettings();
-    }
 }
 
-QString Radio::pttHidRelayBoard() const {
-    return QSettings().value(kHidRelayBoardKey).toString().trimmed();
+// A module as it is set up, or as it starts out: switched off, relays on PTT. A board
+// that tells its number of relays always has that many.
+core::RelayModule Radio::relayModule(core::RelayKind kind, const std::string& id) const {
+    std::vector<core::RelayModule> stored = storedRelays();
+    const core::RelayModule* known = moduleOf(stored, core::relayModuleKey(kind, id));
+    core::RelayModule module = known != nullptr ? *known : core::RelayModule{kind, id, false, {core::RelayChannel{}}};
+    for (const PttRelayFound& f : relaysFound_) {
+        if (f.kind == kind && f.id == id && f.relays > 0) {
+            module.channels.resize(std::size_t(std::min(f.relays, core::kRelayChannelMax)));
+        }
+    }
+    return module;
 }
 
-void Radio::setPttHidRelayBoard(const QString& board) {
-    const QString before = pttHidRelayBoard();
-    const QString beforePort = pttRelayPort();
-    const QString wanted = board.trimmed();
-    if (wanted.isEmpty()) {
-        QSettings().remove(kHidRelayBoardKey);
-    } else {
-        QSettings().setValue(kHidRelayBoardKey, wanted);
-        QSettings().remove(kRelayPortKey); // only one relay
+std::optional<core::RelayModule> Radio::shownRelayModule(const QString& key) const {
+    for (const auto& [kind, id] : relaysShown_) {
+        if (!id.empty() && core::relayModuleKey(kind, id) == key.toStdString()) {
+            return relayModule(kind, id);
+        }
     }
-    Q_EMIT pttRelayChanged();
-    if ((pttHidRelayBoard() != before || pttRelayPort() != beforePort) && remoteAddress_.isEmpty()) {
-        reconnectForSettings();
-    }
+    return std::nullopt;
 }
 
-QVariantList Radio::pttRelayChannels() const {
+QVariantList Radio::pttRelays() const {
     QVariantList out;
-    for (const core::RelayChannel& channel : storedRelayChannels()) {
-        out << QVariantMap{{QStringLiteral("event"), QString::fromLatin1(core::relayEventName(channel.event))},
-                           {QStringLiteral("delayMs"), channel.delayMs},
-                           {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
-                           {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
+    for (const auto& [kind, id] : relaysShown_) {
+        const core::RelayModule module = relayModule(kind, id);
+        const auto found = std::find_if(relaysFound_.begin(), relaysFound_.end(), [&, k = kind, &i = id](const auto& f) {
+            return f.kind == k && f.id == i;
+        });
+        QVariantList channels;
+        for (const core::RelayChannel& channel : module.channels) {
+            channels << QVariantMap{{QStringLiteral("event"), QString::fromLatin1(core::relayEventName(channel.event))},
+                                    {QStringLiteral("delayMs"), channel.delayMs},
+                                    {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
+                                    {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
+        }
+        out << QVariantMap{
+            {QStringLiteral("key"), QString::fromStdString(core::relayModuleKey(kind, id))},
+            {QStringLiteral("kind"), kind == core::RelayKind::Ch340 ? QStringLiteral("CH340") : QStringLiteral("TINY45")},
+            {QStringLiteral("id"), QString::fromStdString(id)},
+            {QStringLiteral("found"), found != relaysFound_.end()},
+            {QStringLiteral("enabled"), module.enabled},
+            {QStringLiteral("fixedCount"), kind == core::RelayKind::Tiny45},
+            {QStringLiteral("channels"), channels}};
     }
     return out;
 }
 
-void Radio::rememberRelayChannels() {
-    const std::vector<core::RelayChannel> channels = storedRelayChannels();
-    for (std::size_t i = 0; i < channels.size(); ++i) {
-        relayMemory_[i].event = channels[i].event;
-        relayMemory_[i].delayMs[channels[i].event] = channels[i].delayMs;
+void Radio::storeRelayModule(const core::RelayModule& module) {
+    std::vector<core::RelayModule> modules = storedRelays();
+    core::RelayModule* known = moduleOf(modules, core::relayModuleKey(module));
+    if (known != nullptr && *known == module) {
+        return;
+    }
+    const bool used = module.enabled || (known != nullptr && known->enabled);
+    if (known != nullptr) {
+        *known = module;
+    } else {
+        modules.push_back(module);
+    }
+    QSettings().setValue(kRelaysKey, QString::fromStdString(core::formatRelayModules(modules)));
+    Q_EMIT pttRelayChanged();
+    if (used && remoteAddress_.isEmpty()) {
+        reconnectForSettings();
     }
 }
 
-void Radio::storeRelayChannels(const std::vector<core::RelayChannel>& channels) {
-    if (channels == storedRelayChannels()) {
-        return;
+void Radio::rememberRelayChannels(const core::RelayModule& module) {
+    auto& memory = relayMemory_[core::relayModuleKey(module)];
+    for (std::size_t i = 0; i < module.channels.size(); ++i) {
+        memory[i].event = module.channels[i].event;
+        memory[i].delayMs[module.channels[i].event] = module.channels[i].delayMs;
     }
-    QSettings().setValue(kRelayChannelsKey, QString::fromStdString(core::formatRelayChannels(channels)));
-    Q_EMIT pttRelayChanged();
-    if (!(pttRelayPort().isEmpty() && pttHidRelayBoard().isEmpty()) && remoteAddress_.isEmpty()) {
-        reconnectForSettings();
+}
+
+void Radio::setPttRelayEnabled(const QString& key, bool enabled) {
+    if (auto module = shownRelayModule(key)) {
+        module->enabled = enabled;
+        storeRelayModule(*module);
     }
+}
+
+void Radio::setPttRelayCount(const QString& key, int count) {
+    auto module = shownRelayModule(key);
+    if (!module || module->kind != core::RelayKind::Ch340) {
+        return; // the board with an ATtiny45 says how many it has
+    }
+    rememberRelayChannels(*module);
+    const auto& memory = relayMemory_[key.toStdString()];
+    const std::size_t wanted = std::size_t(std::clamp(count, 1, core::kRelayChannelMax));
+    for (std::size_t i = module->channels.size(); i < wanted; ++i) {
+        module->channels.push_back(memory[i].channel(memory[i].event));
+    }
+    module->channels.resize(wanted);
+    storeRelayModule(*module);
 }
 
 // Another event has a delay of its own: the two mean different things.
-void Radio::setPttRelayEvent(int index, const QString& event) {
-    std::vector<core::RelayChannel> channels = storedRelayChannels();
+void Radio::setPttRelayEvent(const QString& key, int index, const QString& event) {
+    auto module = shownRelayModule(key);
     const auto wanted = core::relayEventFromName(event.toStdString());
-    if (index < 0 || index >= int(channels.size()) || !wanted || channels[std::size_t(index)].event == *wanted) {
+    if (!module || index < 0 || index >= int(module->channels.size()) || !wanted ||
+        module->channels[std::size_t(index)].event == *wanted) {
         return;
     }
-    rememberRelayChannels();
-    channels[std::size_t(index)] = relayMemory_[std::size_t(index)].channel(*wanted);
-    storeRelayChannels(channels);
+    rememberRelayChannels(*module);
+    module->channels[std::size_t(index)] = relayMemory_[key.toStdString()][std::size_t(index)].channel(*wanted);
+    storeRelayModule(*module);
 }
 
-void Radio::setPttRelayDelay(int index, int ms) {
-    std::vector<core::RelayChannel> channels = storedRelayChannels();
-    if (index < 0 || index >= int(channels.size())) {
+void Radio::setPttRelayDelay(const QString& key, int index, int ms) {
+    auto module = shownRelayModule(key);
+    if (!module || index < 0 || index >= int(module->channels.size())) {
         return;
     }
-    core::RelayChannel& channel = channels[std::size_t(index)];
+    core::RelayChannel& channel = module->channels[std::size_t(index)];
     channel.delayMs = std::clamp(ms, core::relayDelayMinMs(channel.event), core::relayDelayMaxMs(channel.event));
-    storeRelayChannels(channels);
+    storeRelayModule(*module);
 }
 
-QVariantList Radio::pttHidRelayBoards() const {
-    QVariantList out;
-    for (const auto& board : device::findHidRelays()) {
-        out << QVariantMap{{QStringLiteral("serial"), QString::fromStdString(board.serial)},
-                           {QStringLiteral("relays"), board.relays}};
+bool Radio::addPttRelay(const QString& port) {
+    std::string id = port.trimmed().toStdString();
+#ifdef _WIN32
+    id = port.trimmed().toUpper().toStdString();
+#endif
+    // As text it has to stay one word (core/relay_channels.h).
+    if (id.empty() || id == device::kRelayAuto || QString::fromStdString(id).contains(QRegularExpression(QStringLiteral("\\s")))) {
+        return false;
     }
-    return out;
+    core::RelayModule module = relayModule(core::RelayKind::Ch340, id);
+    module.enabled = true;
+    storeRelayModule(module);
+    refreshPttRelays();
+    return true;
 }
 
-int Radio::pttRelayCount() const {
-    return int(storedRelayChannels().size());
-}
-
-void Radio::setPttRelayCount(int count) {
-    std::vector<core::RelayChannel> channels = storedRelayChannels();
-    rememberRelayChannels();
-    const std::size_t wanted = std::size_t(std::clamp(count, 1, core::kRelayChannelMax));
-    for (std::size_t i = channels.size(); i < wanted; ++i) {
-        channels.push_back(relayMemory_[i].channel(relayMemory_[i].event));
-    }
-    channels.resize(wanted);
-    storeRelayChannels(channels);
-}
-
-QStringList Radio::pttRelayPorts() const {
-    QStringList out;
-    for (const auto& port : device::findRelayPorts()) {
-        out << QString::fromStdString(port);
-    }
-    return out;
-}
-
-QString Radio::pttRelayCheck() {
-    const QString port = pttRelayPort();
-    const QString board = pttHidRelayBoard();
-    if (port.isEmpty() && board.isEmpty()) {
+QString Radio::pttRelayCheck(const QString& key) {
+    auto module = shownRelayModule(key);
+    if (!module) {
         return tr("Kein USB-Relais gewählt.");
     }
     if (busy_) {
         return tr("Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.");
     }
-    const std::vector<core::RelayChannel> channels = storedRelayChannels();
-    // While connected, the rig holds the module: then it does the check (there is
-    // no button for "disconnect first"). On the network the service does the keying,
-    // the relay here is free.
-    if (connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
+    // While connected, the rig holds the modules in use: then it does the check (there
+    // is no button for "disconnect first"). On the network the service does the keying,
+    // the relays here are free.
+    if (module->enabled && connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
         client_->has("ptt_switch_test")) {
-        if (std::none_of(channels.begin(), channels.end(),
+        if (std::none_of(module->channels.begin(), module->channels.end(),
                          [](const core::RelayChannel& c) { return c.event == core::RelayEvent::Ptt; })) {
             return tr("Alle Relais stehen auf CONNECT und schalten schon mit der Verbindung. Verbunden lassen sich "
                       "nur PTT-Relais prüfen.");
         }
         try {
-            const Value tested = client_->call("ptt_switch_test", {Value::number(0.5)});
+            const Value tested =
+                client_->call("ptt_switch_test", {Value::number(0.5), Value::string(key.toStdString())});
             if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
                 return {};
             }
@@ -808,17 +870,8 @@ QString Radio::pttRelayCheck() {
         // Nobody holds the module.
     }
     try {
-        if (!port.isEmpty()) {
-            device::UsbRelayOptions options;
-            options.port = port.toStdString();
-            options.channels = channels;
-            device::UsbRelayPtt(options).test(0.5);
-        } else {
-            device::HidRelayOptions options;
-            options.board = board.toStdString();
-            options.channels = channels;
-            device::HidRelayPtt(options).test(0.5); // reads back: throws if a relay did not pull in
-        }
+        module->enabled = true; // also one not in use: to find out which it is
+        device::relaySwitchOf({*module})->test(0.5); // a board that answers: throws if a relay did not pull in
     } catch (const std::exception& error) {
         return QString::fromStdString(error.what());
     }

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 26.12.2026: USB-Relais, eine Tabelle für mehrere Module
+
+- **Was**: In Einstellungen > PTT-Steuerung steht statt der zwei Abschnitte für CH340 und TINY45 eine Tabelle (RelayTable.qml, ersetzt RelayChannels.qml), aufgebaut wie die der Frequenzlabels: Spalten „Aktiv“, „Typ“, „Anschluss“, „Anzahl“, „Relais“, „Ereignis“, „Verzögerung (ms)“ und je Modul ein Knopf „Prüfen“, eine Zeile je Relais. Sie wächst mit den gefundenen Modulen, mehrere lassen sich zugleich einschalten. Ein eingeschaltetes Modul, das nicht steckt, bleibt mit „fehlt“ in `warn` stehen. Darunter „Suchen“ und ein Feld für eine andere Schnittstelle mit „Hinzufügen“. „Automatisch“ entfällt. Die Erklärung steht über der Tabelle statt rechts daneben. Die Rückfrage beim Schließen kennt jetzt auch Zeilen, die erst bei offenem Fenster entstehen.
+- **Warum**: Wunsch des Nutzers: mehrere USB-Relais an verschiedenen Schnittstellen, beide Sorten in derselben Tabelle, übersichtlicher. Vorhandene Bausteine, kein neues Token.
+
 ## 26.12.2026: USB-Relais, Ereignis und Verzögerung je Relais
 
 - **Was**: In Einstellungen > PTT-Steuerung steht unter „Anzahl Relais“ je Relais eine Zeile: Nummer (90 breit), „Ereignis“ (ComboBox, 120 breit, `PTT` oder `CONNECT`, in jeder Sprache gleich) und „Verzögerung“ (SpinBox mit „ms“ in `dim`), Abstand 10 waagerecht und 6 senkrecht, darüber eine Kopfzeile in `dim` (RelayChannels.qml). Die Zeilen erscheinen nur beim eingeschalteten Relais. Beim TINY45 steht statt „Kanal“ ebenfalls „Anzahl Relais“ mit denselben Zeilen.

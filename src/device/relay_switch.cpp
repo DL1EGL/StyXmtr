@@ -33,51 +33,80 @@ bool waitUntil(std::chrono::steady_clock::time_point when, const std::function<b
     }
 }
 
-std::string listed(const std::vector<int>& relays) {
-    std::string out;
-    for (const int relay : relays) {
-        out += (out.empty() ? "" : ", ") + std::to_string(relay);
-    }
-    return out;
-}
-
 } // namespace
 
-RelaySwitch::RelaySwitch(std::string name, std::vector<core::RelayChannel> channels, RelayTiming timing)
-    : name_(std::move(name)), channels_(std::move(channels)), timing_(timing) {
-    if (channels_.empty() || channels_.size() > std::size_t(core::kRelayChannelMax)) {
-        throw std::invalid_argument(name_ + ": " + std::to_string(channels_.size()) +
-                                    " Relais gibt es nicht, nur 1 bis " + std::to_string(core::kRelayChannelMax));
+RelaySwitch::RelaySwitch(std::vector<RelayUnit> units, RelayTiming timing) : timing_(timing) {
+    if (units.empty()) {
+        throw std::invalid_argument("kein USB-Relais eingestellt");
+    }
+    for (RelayUnit& unit : units) {
+        if (unit.channels.empty() || unit.channels.size() > std::size_t(core::kRelayChannelMax)) {
+            throw std::invalid_argument(unit.driver->name() + ": " + std::to_string(unit.channels.size()) +
+                                        " Relais gibt es nicht, nur 1 bis " + std::to_string(core::kRelayChannelMax));
+        }
+        units_.push_back({std::move(unit.key), std::move(unit.driver), std::move(unit.channels), {}, {}});
+    }
+    std::lock_guard lock(mutex_);
+    for (std::size_t i = 0; i < units_.size(); ++i) {
+        Relays own;
+        for (const Relay& relay : relaysOn(std::nullopt)) {
+            if (relay.unit == i) {
+                own.push_back(relay);
+            }
+        }
+        try {
+            switchOff(own);
+        } catch (const std::exception& error) {
+            units_[i].driver->drop();
+            log::warning(log::kRig, units_[i].driver->name() + ": " + error.what() + " - neuer Versuch beim Schalten");
+        }
     }
 }
 
-std::vector<int> RelaySwitch::relaysOn(core::RelayEvent event) const {
-    std::vector<int> out;
-    for (int relay = 1; relay <= relayCount(); ++relay) {
-        if (channels_[std::size_t(relay - 1)].event == event) {
-            out.push_back(relay);
+RelaySwitch::~RelaySwitch() {
+    close();
+}
+
+const core::RelayChannel& RelaySwitch::channel(const Relay& relay) const {
+    return units_[relay.unit].channels[std::size_t(relay.number - 1)];
+}
+
+std::string RelaySwitch::named(const Relay& relay) const {
+    return units_[relay.unit].driver->name() + ", Relais " + std::to_string(relay.number);
+}
+
+RelaySwitch::Relays RelaySwitch::relaysOn(std::optional<core::RelayEvent> event) const {
+    Relays out;
+    for (std::size_t unit = 0; unit < units_.size(); ++unit) {
+        for (int number = 1; number <= int(units_[unit].channels.size()); ++number) {
+            const Relay relay{unit, number};
+            if (!event || channel(relay).event == *event) {
+                out.push_back(relay);
+            }
         }
     }
     return out;
 }
 
-double RelaySwitch::relayLeadS(int relay) const {
-    return std::max(channels_[std::size_t(relay - 1)].delayMs / 1000.0, timing_.settleS);
+double RelaySwitch::relayLeadS(const Relay& relay) const {
+    return std::max(channel(relay).delayMs / 1000.0, timing_.settleS);
 }
 
-std::vector<int> RelaySwitch::pttOrder() const {
-    std::vector<int> order = relaysOn(core::RelayEvent::Ptt);
-    std::stable_sort(order.begin(), order.end(), [this](int a, int b) { return relayLeadS(a) > relayLeadS(b); });
+RelaySwitch::Relays RelaySwitch::pttOrder() const {
+    Relays order = relaysOn(core::RelayEvent::Ptt);
+    std::stable_sort(order.begin(), order.end(),
+                     [this](const Relay& a, const Relay& b) { return relayLeadS(a) > relayLeadS(b); });
     return order;
 }
 
 double RelaySwitch::leadS() const {
-    const std::vector<int> order = pttOrder();
-    double at = 0.0;
+    const Relays order = pttOrder();
+    std::vector<double> free(units_.size(), 0.0); // when a module takes its next command
     double ready = 0.0;
-    for (std::size_t i = 0; i < order.size(); ++i) {
-        const double lead = relayLeadS(order[i]);
-        at = i == 0 ? 0.0 : std::max(at + timing_.gapS, relayLeadS(order.front()) - lead);
+    for (const Relay& relay : order) {
+        const double lead = relayLeadS(relay);
+        const double at = std::max(free[relay.unit], relayLeadS(order.front()) - lead);
+        free[relay.unit] = at + timing_.gapS;
         ready = std::max(ready, at + lead);
     }
     return ready;
@@ -91,24 +120,45 @@ void RelaySwitch::requireUsable() const {
 
 // After an unplugging the module comes back with all relays at rest: those on
 // CONNECT are pulled in again.
-void RelaySwitch::openModule() {
-    if (!ensureOpen()) {
+void RelaySwitch::openUnit(Unit& unit) {
+    if (!unit.driver->ensureOpen()) {
         return;
     }
-    for (const int relay : connectUp_) {
-        switchRelay(relay, true);
+    const std::size_t index = std::size_t(&unit - units_.data());
+    for (const int number : unit.connectUp) {
+        switchRelay({index, number}, true);
     }
 }
 
-void RelaySwitch::switchRelay(int relay, bool on) {
-    waitUntil(lastCommand_ + span(timing_.gapS), {});
-    command(relay, on);
-    lastCommand_ = Clock::now();
+void RelaySwitch::openFor(const Relays& relays) {
+    for (const Relay& relay : relays) {
+        openUnit(units_[relay.unit]);
+    }
 }
 
-void RelaySwitch::switchOff(const std::vector<int>& relays) {
+void RelaySwitch::switchRelay(const Relay& relay, bool on) {
+    Unit& unit = units_[relay.unit];
+    waitUntil(unit.lastCommand + span(timing_.gapS), {});
+    unit.driver->command(relay.number, on);
+    unit.lastCommand = Clock::now();
+}
+
+void RelaySwitch::switchOff(const Relays& relays) {
     std::exception_ptr failure;
-    for (const int relay : relays) {
+    std::vector<bool> gone(units_.size(), false);
+    for (const Relay& relay : relays) {
+        if (gone[relay.unit]) {
+            continue;
+        }
+        try {
+            openUnit(units_[relay.unit]);
+        } catch (...) {
+            gone[relay.unit] = true;
+            if (!failure) {
+                failure = std::current_exception();
+            }
+            continue;
+        }
         try {
             switchRelay(relay, false);
         } catch (...) {
@@ -122,41 +172,26 @@ void RelaySwitch::switchOff(const std::vector<int>& relays) {
     }
 }
 
-void RelaySwitch::switchOffAfterError(const std::vector<int>& relays) {
+void RelaySwitch::switchOffAfterError(const Relays& relays) {
     try {
-        openModule();
         switchOff(relays);
     } catch (const std::exception& error) {
-        log::error(log::kRig, name_ + " nach einem Fehler nicht gelöst: " + error.what());
+        log::error(log::kRig, std::string("USB-Relais nach einem Fehler nicht gelöst: ") + error.what());
     }
 }
 
 // Unreadable: no check. A different answer is an error, so no power follows.
-void RelaySwitch::verify(const std::vector<int>& relays, bool on) {
-    const auto state = readRelays();
-    if (!state) {
-        return;
-    }
-    for (const int relay : relays) {
-        if (((*state >> (relay - 1)) & 1) != (on ? 1 : 0)) {
-            throw DeviceError(name_ + " " + where() + " meldet Relais " + std::to_string(relay) +
+void RelaySwitch::verify(const Relays& relays, bool on) {
+    std::vector<std::optional<std::optional<std::uint8_t>>> states(units_.size());
+    for (const Relay& relay : relays) {
+        auto& state = states[relay.unit];
+        if (!state) {
+            state = units_[relay.unit].driver->readRelays();
+        }
+        if (*state && ((**state >> (relay.number - 1)) & 1) != (on ? 1 : 0)) {
+            throw DeviceError(units_[relay.unit].driver->name() + " meldet Relais " + std::to_string(relay.number) +
                               (on ? " nicht angezogen" : " noch angezogen"));
         }
-    }
-}
-
-void RelaySwitch::rest() {
-    std::lock_guard lock(mutex_);
-    std::vector<int> all(channels_.size());
-    for (std::size_t i = 0; i < all.size(); ++i) {
-        all[i] = int(i) + 1;
-    }
-    try {
-        openModule();
-        switchOff(all);
-    } catch (const std::exception& error) {
-        drop();
-        log::warning(log::kRig, name_ + ": " + error.what() + " - neuer Versuch beim Schalten");
     }
 }
 
@@ -167,11 +202,7 @@ void RelaySwitch::set(bool keyed) {
     }
     std::lock_guard lock(mutex_);
     requireUsable();
-    const std::vector<int> relays = relaysOn(core::RelayEvent::Ptt);
-    if (relays.empty()) {
-        return;
-    }
-    openModule();
+    const Relays relays = relaysOn(core::RelayEvent::Ptt);
     switchOff(relays);
     verify(relays, false);
 }
@@ -179,17 +210,18 @@ void RelaySwitch::set(bool keyed) {
 bool RelaySwitch::key(const std::function<bool()>& wanted) {
     std::lock_guard lock(mutex_);
     requireUsable();
-    const std::vector<int> order = pttOrder();
+    const Relays order = pttOrder();
     if (order.empty()) {
         return true; // all on CONNECT: nothing to do for the PTT
     }
-    openModule();
+    // All modules first: if one is missing, no relay of the others pulls in.
+    openFor(order);
     try {
         const auto start = Clock::now();
         const double longest = relayLeadS(order.front());
         auto ready = start;
         bool on = true;
-        for (const int relay : order) {
+        for (const Relay& relay : order) {
             const double lead = relayLeadS(relay);
             on = waitUntil(start + span(longest - lead), wanted);
             if (!on) {
@@ -210,20 +242,26 @@ bool RelaySwitch::key(const std::function<bool()>& wanted) {
     return true;
 }
 
-void RelaySwitch::test(double seconds) {
+void RelaySwitch::test(double seconds, const std::string& module) {
     std::lock_guard lock(mutex_);
     requireUsable();
-    std::vector<int> relays = relaysOn(core::RelayEvent::Ptt);
-    if (!connected_) {
-        const std::vector<int> others = relaysOn(core::RelayEvent::Connect);
-        relays.insert(relays.end(), others.begin(), others.end());
+    if (!module.empty() &&
+        std::none_of(units_.begin(), units_.end(), [&](const Unit& unit) { return unit.key == module; })) {
+        throw DeviceError("USB-Relais " + module + " ist noch nicht übernommen");
+    }
+    Relays relays;
+    for (const Relay& relay : relaysOn(std::nullopt)) {
+        const bool free = channel(relay).event == core::RelayEvent::Ptt || !connected_;
+        if (free && (module.empty() || units_[relay.unit].key == module)) {
+            relays.push_back(relay);
+        }
     }
     if (relays.empty()) {
         throw DeviceError("Alle Relais stehen auf CONNECT und haben beim Verbinden schon angezogen");
     }
-    openModule();
+    openFor(relays);
     try {
-        for (const int relay : relays) {
+        for (const Relay& relay : relays) {
             switchRelay(relay, true);
         }
         waitUntil(Clock::now() + span(timing_.settleS), {});
@@ -239,7 +277,8 @@ void RelaySwitch::test(double seconds) {
 
 void RelaySwitch::setConnected(bool connected) {
     std::lock_guard control(connectControl_);
-    if (connected == connected_ || relaysOn(core::RelayEvent::Connect).empty()) {
+    const Relays relays = relaysOn(core::RelayEvent::Connect);
+    if (connected == connected_ || relays.empty()) {
         return;
     }
     if (connected) {
@@ -262,85 +301,97 @@ void RelaySwitch::setConnected(bool connected) {
     connectThread_.join();
     connected_ = false;
     std::lock_guard lock(mutex_);
-    if (std::exchange(connectUp_, {}).empty() && !isOpen()) {
-        return; // the module was never there
-    }
     // All of them, also one whose read-back failed: it may have pulled in after all.
-    const std::vector<int> relays = relaysOn(core::RelayEvent::Connect);
+    // Not those of a module that was never there.
+    Relays present;
+    for (const Relay& relay : relays) {
+        const Unit& unit = units_[relay.unit];
+        if (!unit.connectUp.empty() || unit.driver->isOpen()) {
+            present.push_back(relay);
+        }
+    }
+    for (Unit& unit : units_) {
+        unit.connectUp.clear();
+    }
     try {
-        openModule();
-        switchOff(relays);
-        log::info(log::kRig, name_ + ": CONNECT aus, Relais " + listed(relays));
+        switchOff(present);
+        for (const Relay& relay : present) {
+            log::info(log::kRig, named(relay) + ": CONNECT aus");
+        }
     } catch (const std::exception& error) {
-        log::error(log::kRig, name_ + ": CONNECT-Relais nicht gelöst: " + error.what());
+        log::error(log::kRig, std::string("USB-Relais: CONNECT nicht gelöst: ") + error.what());
     }
 }
 
 void RelaySwitch::connectLoop() {
     threads::nameCurrentThread("styxmtr-relay");
-    const auto start = Clock::now();
-    // False: disconnected in the meantime.
-    const auto sleepUntil = [this](Clock::time_point when) {
-        std::unique_lock lock(connectMutex_);
-        return !connectWake_.wait_until(lock, when, [this] { return connectStop_; });
+    struct Pending {
+        Relay relay;
+        Clock::time_point due;
     };
-    std::vector<int> order = relaysOn(core::RelayEvent::Connect);
-    const auto delayMs = [this](int relay) { return channels_[std::size_t(relay - 1)].delayMs; };
-    std::stable_sort(order.begin(), order.end(), [&](int a, int b) { return delayMs(a) < delayMs(b); });
-    bool reported = false;
-    for (const int relay : order) {
-        if (!sleepUntil(start + std::chrono::milliseconds(delayMs(relay)))) {
-            return;
+    const auto start = Clock::now();
+    std::vector<Pending> pending;
+    for (const Relay& relay : relaysOn(core::RelayEvent::Connect)) {
+        pending.push_back({relay, start + std::chrono::milliseconds(channel(relay).delayMs)});
+    }
+    std::vector<bool> reported(units_.size(), false);
+    while (!pending.empty()) {
+        const auto next = std::min_element(pending.begin(), pending.end(),
+                                           [](const Pending& a, const Pending& b) { return a.due < b.due; });
+        {
+            std::unique_lock lock(connectMutex_);
+            if (connectWake_.wait_until(lock, next->due, [this] { return connectStop_; })) {
+                return; // disconnected in the meantime
+            }
         }
-        while (true) {
-            try {
-                std::lock_guard lock(mutex_);
-                openModule();
-                switchRelay(relay, true);
-                if (timing_.settleS > 0.0) {
-                    waitUntil(Clock::now() + span(timing_.settleS), {});
-                }
-                verify({relay}, true);
-                connectUp_.push_back(relay);
-                log::info(log::kRig, name_ + " " + where() + ": CONNECT an, Relais " + std::to_string(relay));
-                reported = false;
-                break;
-            } catch (const std::exception& error) {
-                if (!std::exchange(reported, true)) {
-                    log::error(log::kRig, name_ + ": CONNECT-Relais " + std::to_string(relay) +
-                                              " schaltet nicht: " + error.what() + " - StyXmtr versucht es weiter");
-                }
+        const Relay relay = next->relay;
+        try {
+            std::lock_guard lock(mutex_);
+            openUnit(units_[relay.unit]);
+            switchRelay(relay, true);
+            if (timing_.settleS > 0.0) {
+                waitUntil(Clock::now() + span(timing_.settleS), {});
             }
-            if (!sleepUntil(Clock::now() + span(timing_.retryS))) {
-                return;
+            verify({relay}, true);
+            units_[relay.unit].connectUp.push_back(relay.number);
+            log::info(log::kRig, named(relay) + ": CONNECT an");
+            reported[relay.unit] = false;
+            pending.erase(next);
+        } catch (const std::exception& error) {
+            if (!reported[relay.unit]) {
+                log::error(log::kRig, named(relay) + ": CONNECT schaltet nicht: " + error.what() +
+                                          " - StyXmtr versucht es weiter");
+                reported[relay.unit] = true;
             }
+            next->due = Clock::now() + span(timing_.retryS);
         }
     }
 }
 
 std::optional<bool> RelaySwitch::keyedAtDevice() {
     std::lock_guard lock(mutex_);
-    const std::vector<int> relays = relaysOn(core::RelayEvent::Ptt);
-    if (relays.empty()) {
-        return false;
+    bool unknown = false;
+    for (const Relay& relay : relaysOn(core::RelayEvent::Ptt)) {
+        const auto state = units_[relay.unit].driver->readRelays();
+        if (!state) {
+            unknown = true;
+        } else if (((*state >> (relay.number - 1)) & 1) != 0) {
+            return true;
+        }
     }
-    const auto state = readRelays();
-    if (!state) {
-        return std::nullopt;
-    }
-    return std::any_of(relays.begin(), relays.end(), [&](int relay) { return ((*state >> (relay - 1)) & 1) != 0; });
+    return unknown ? std::nullopt : std::optional<bool>(false);
 }
 
 std::string RelaySwitch::describe() const {
     std::lock_guard lock(mutex_);
-    std::string out = name_ + " " + where();
-    const std::vector<int> ptt = relaysOn(core::RelayEvent::Ptt);
-    const std::vector<int> connect = relaysOn(core::RelayEvent::Connect);
-    if (!ptt.empty()) {
-        out += ", PTT: Relais " + listed(ptt);
-    }
-    if (!connect.empty()) {
-        out += ", CONNECT: Relais " + listed(connect);
+    std::string out;
+    for (const Unit& unit : units_) {
+        out += (out.empty() ? "" : "; ") + unit.driver->name();
+        for (std::size_t i = 0; i < unit.channels.size(); ++i) {
+            out += (i == 0 ? " (" : ", ") + std::to_string(i + 1) +
+                   (unit.channels[i].event == core::RelayEvent::Ptt ? ": PTT" : ": CONNECT");
+        }
+        out += ")";
     }
     return out;
 }
@@ -352,18 +403,20 @@ void RelaySwitch::close() {
         return;
     }
     closed_ = true;
-    if (isOpen()) {
-        std::vector<int> all(channels_.size());
-        for (std::size_t i = 0; i < all.size(); ++i) {
-            all[i] = int(i) + 1;
-        }
-        try {
-            switchOff(all);
-        } catch (const std::exception& error) {
-            log::error(log::kRig, name_ + " beim Schliessen nicht gelöst: " + error.what());
+    Relays present;
+    for (const Relay& relay : relaysOn(std::nullopt)) {
+        if (units_[relay.unit].driver->isOpen()) {
+            present.push_back(relay);
         }
     }
-    drop();
+    try {
+        switchOff(present);
+    } catch (const std::exception& error) {
+        log::error(log::kRig, std::string("USB-Relais beim Schliessen nicht gelöst: ") + error.what());
+    }
+    for (Unit& unit : units_) {
+        unit.driver->drop();
+    }
 }
 
 } // namespace styxmtr::device

@@ -1127,14 +1127,15 @@ void TstApp::manualShots() {
     radio.footSwitch()->injectLine(0);
     radio.footSwitch()->setPort(QStringLiteral("COM5"));
     QTRY_VERIFY(radio.footSwitch()->present());
-    // A module with two relays, one for each event. Without the setters: they reconnect.
-    QSettings().setValue(QStringLiteral("ptt/relay_port"), QStringLiteral("COM7"));
-    QSettings().setValue(QStringLiteral("ptt/relay_channels"), QStringLiteral("ptt:100 connect:0"));
-    Q_EMIT radio.pttRelayChanged();
+    // Three modules, two of them in use. Without the setters: they reconnect.
+    QSettings().setValue(QStringLiteral("ptt/relays"),
+                         QStringLiteral("ch340:COM7 ptt:100 connect:0 tiny45:HW348 ptt:30 connect:5000"));
+    radio.setPttRelaysFound({{core::RelayKind::Ch340, "COM7", 0},
+                             {core::RelayKind::Ch340, "COM9", 0},
+                             {core::RelayKind::Tiny45, "HW348", 2}});
     shoot(QStringLiteral("settings_ptt"), qobject_cast<QQuickWindow*>(settings));
-    QSettings().remove(QStringLiteral("ptt/relay_port"));
-    QSettings().remove(QStringLiteral("ptt/relay_channels"));
-    Q_EMIT radio.pttRelayChanged();
+    QSettings().remove(QStringLiteral("ptt/relays"));
+    radio.setPttRelaysFound({});
     radio.footSwitch()->setPort(QString());
     // MIDI: a template applied, a message under "Zuletzt".
     QVERIFY(radio.midi()->applyTemplate(QStringLiteral("Korg nanoKONTROL2 (ungeprüft)")));

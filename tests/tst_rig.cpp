@@ -30,6 +30,7 @@
 #include "base/log.h"
 #include "device/iio_backend.h"
 #include "device/synth_backend.h"
+#include "device/relay_switch.h"
 #include "device/usb_relay.h"
 #include "iq/measure.h"
 #include "iq/recording.h"
@@ -4112,7 +4113,7 @@ private Q_SLOTS:
             };
             f.relays = [&](const core::Config&) -> std::unique_ptr<device::PttSwitch> {
                 device::UsbRelayOptions options;
-                options.channels = {{core::RelayEvent::Connect, 100}, {core::RelayEvent::Ptt, 80}};
+                options.port = "COM1";
                 options.sink = [&](const std::vector<std::uint8_t>& bytes) {
                     std::lock_guard lock(mutex);
                     on[bytes[1]] = bytes[2] == 0x01;
@@ -4120,7 +4121,10 @@ private Q_SLOTS:
                         gainAtPull.push_back(f.backend->txHardwaregainDb());
                     }
                 };
-                return std::make_unique<device::UsbRelayPtt>(options);
+                std::vector<device::RelayUnit> units;
+                units.push_back({"ch340:COM1", std::make_unique<device::UsbRelayDriver>(options),
+                                 {{core::RelayEvent::Connect, 100}, {core::RelayEvent::Ptt, 80}}});
+                return std::make_unique<device::RelaySwitch>(std::move(units));
             };
             call(*f.rig, "open");
             QTRY_VERIFY(state(1));
@@ -4141,6 +4145,9 @@ private Q_SLOTS:
             }
             // The test reaches the relay with and without a transmit branch.
             QVERIFY(call(*f.rig, "ptt_switch_test", {Value::number(0.05)}).asBool());
+            QVERIFY(call(*f.rig, "ptt_switch_test", {Value::number(0.05), Value::string("ch340:COM1")}).asBool());
+            QVERIFY_THROWS_EXCEPTION(std::exception,
+                                     call(*f.rig, "ptt_switch_test", {Value::number(0.05), Value::string("ch340:COM2")}));
             QVERIFY(state(1) && !state(2));
             f.rig->close();
             QVERIFY(!state(1) && !state(2));

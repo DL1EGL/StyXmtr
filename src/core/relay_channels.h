@@ -1,9 +1,12 @@
-// What each relay of a USB relay module does: it follows either the PTT or the
-// connection to the Pluto (CONNECT), each with a delay of its own.
+// What the relays of the USB relay modules do: each follows either the PTT or the
+// connection to the Pluto (CONNECT), with a delay of its own. Any number of
+// modules, both kinds side by side.
 //
-// As text, in the configuration (ptt_relay_channels) and in the settings: one
-// entry per relay, "ptt:30 connect:0 ptt:120". The number of entries is the
-// number of relays on the module.
+// As text, in the configuration (ptt_relays) and in the settings: per module its
+// kind and where it is, then one entry per relay,
+//     ch340:COM7 ptt:30 connect:0 tiny45:HW348 off ptt:120
+// The number of entries is the number of relays on the module. "off": known, but
+// not in use.
 #pragma once
 
 #include <optional>
@@ -39,8 +42,28 @@ int relayDelayMaxMs(RelayEvent event);
 const char* relayEventName(RelayEvent event); // "ptt", "connect"
 std::optional<RelayEvent> relayEventFromName(std::string_view name);
 
-// nullopt if anything is off: unknown event, delay out of range, no or too many relays.
-std::optional<std::vector<RelayChannel>> parseRelayChannels(std::string_view text);
-std::string formatRelayChannels(const std::vector<RelayChannel>& channels);
+enum class RelayKind {
+    Ch340,  // serial port, id = the port ("COM7", "/dev/ttyUSB0") or "auto"
+    Tiny45, // USB HID, id = the board's serial or "auto"
+};
+
+const char* relayKindName(RelayKind kind); // "ch340", "tiny45"
+
+struct RelayModule {
+    RelayKind kind = RelayKind::Ch340;
+    std::string id;
+    bool enabled = true;
+    std::vector<RelayChannel> channels{RelayChannel{}};
+    bool operator==(const RelayModule&) const = default;
+};
+
+// "ch340:COM7": names a module everywhere (settings, rig command, UI).
+std::string relayModuleKey(RelayKind kind, std::string_view id);
+std::string relayModuleKey(const RelayModule& module);
+
+// nullopt if anything is off: unknown kind or event, delay out of range, no or too
+// many relays, the same module twice. An empty text is an empty list.
+std::optional<std::vector<RelayModule>> parseRelayModules(std::string_view text);
+std::string formatRelayModules(const std::vector<RelayModule>& modules);
 
 } // namespace styxmtr::core

@@ -24,7 +24,11 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
+#include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 #include "app/audio_out.h"
 #include "app/audio_watch.h"
@@ -93,20 +97,13 @@ class Radio : public QObject {
     Q_PROPERTY(QVariant sampleRateHz READ sampleRateHz WRITE setSampleRateHz NOTIFY sampleRateHzChanged)
     Q_PROPERTY(double configSampleRateHz READ configSampleRateHz CONSTANT)
     Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices CONSTANT)
-    // PTT control (settings): a USB relay with CH340 keys the power amplifier or
-    // follows the connection to the Pluto.
-    // pttRelayPort empty = off (as in the configuration), "auto" or a port such
-    // as "COM7". Applies on the next open and only when computing here (on the
+    // PTT control (settings): the USB relay modules with a CH340 or an ATtiny45, those
+    // plugged in and those in use. Per module {key ("ch340:COM7"), kind ("CH340",
+    // "TINY45"), id (port or serial, empty = unreadable), found, enabled, fixedCount,
+    // channels: per relay {event ("ptt", "connect"), delayMs, minMs, maxMs}}. Any number
+    // of them at once. Applies on the next open and only when computing here (on the
     // network the service does the keying).
-    Q_PROPERTY(QString pttRelayPort READ pttRelayPort WRITE setPttRelayPort NOTIFY pttRelayChanged)
-    Q_PROPERTY(int pttRelayCount READ pttRelayCount WRITE setPttRelayCount NOTIFY pttRelayChanged)
-    // One entry per relay, for both kinds of module: {event ("ptt", "connect"),
-    // delayMs, minMs, maxMs} (core/relay_channels.h).
-    Q_PROPERTY(QVariantList pttRelayChannels READ pttRelayChannels NOTIFY pttRelayChanged)
-    // The same for a USB relay with an ATtiny45 (HID, 21 Dec 2026): pttHidRelayBoard
-    // empty = off, "auto" or the board's serial. Only one of the two relays: choosing
-    // one switches the other off.
-    Q_PROPERTY(QString pttHidRelayBoard READ pttHidRelayBoard WRITE setPttHidRelayBoard NOTIFY pttRelayChanged)
+    Q_PROPERTY(QVariantList pttRelays READ pttRelays NOTIFY pttRelayChanged)
     // Bands and converters as in PlutoTRX (settings, TRX control): the RX
     // converter of QO-100, i.e. the LNB oscillator in MHz. Empty (invalid) =
     // as in the configuration (configLnbMhz). Applies on the next open.
@@ -329,23 +326,25 @@ public:
     void setSampleRateHz(const QVariant& hz);
     double configSampleRateHz() const;
     static QVariantList sampleRateChoices();
-    QString pttRelayPort() const;
-    void setPttRelayPort(const QString& port);
-    int pttRelayCount() const;
-    void setPttRelayCount(int count);
-    QVariantList pttRelayChannels() const;
+    QVariantList pttRelays() const;
+    // Look for the modules. The list only changes its rows here, not while it is edited.
+    Q_INVOKABLE void refreshPttRelays();
+    struct PttRelayFound {
+        core::RelayKind kind;
+        std::string id;
+        int relays; // 0: the module does not say
+    };
+    void setPttRelaysFound(std::vector<PttRelayFound> found); // refreshPttRelays, and the tests
+    Q_INVOKABLE void setPttRelayEnabled(const QString& key, bool enabled);
+    Q_INVOKABLE void setPttRelayCount(const QString& key, int count);
     // index from 0. Out of range: the nearest allowed delay.
-    Q_INVOKABLE void setPttRelayEvent(int index, const QString& event);
-    Q_INVOKABLE void setPttRelayDelay(int index, int ms);
-    // Plugged-in CH340 ports.
-    Q_INVOKABLE QStringList pttRelayPorts() const;
-    // Pull in the relays of the chosen module for half a second (without RF); while
-    // connected only those on PTT. Empty = fine, otherwise the error.
-    Q_INVOKABLE QString pttRelayCheck();
-    QString pttHidRelayBoard() const;
-    void setPttHidRelayBoard(const QString& board);
-    // Plugged-in boards with an ATtiny45: {serial, relays} each.
-    Q_INVOKABLE QVariantList pttHidRelayBoards() const;
+    Q_INVOKABLE void setPttRelayEvent(const QString& key, int index, const QString& event);
+    Q_INVOKABLE void setPttRelayDelay(const QString& key, int index, int ms);
+    // A serial port that is not in the list, switched on at once. False: not a port name.
+    Q_INVOKABLE bool addPttRelay(const QString& port);
+    // Pull in the relays of a module for half a second (without RF), also of one not in
+    // use; while connected only those on PTT. Empty = fine, otherwise the error.
+    Q_INVOKABLE QString pttRelayCheck(const QString& key);
     QVariant lnbMhz() const;
     void setLnbMhz(const QVariant& mhz);
     double configLnbMhz() const;
@@ -750,7 +749,11 @@ private:
     void applyQtocDecode();
     void pollQtoc();
     void reconnectForSettings();
-    void storeRelayChannels(const std::vector<core::RelayChannel>& channels);
+    std::vector<PttRelayFound> relaysFound_;
+    std::vector<std::pair<core::RelayKind, std::string>> relaysShown_; // the rows of pttRelays
+    core::RelayModule relayModule(core::RelayKind kind, const std::string& id) const;
+    std::optional<core::RelayModule> shownRelayModule(const QString& key) const;
+    void storeRelayModule(const core::RelayModule& module);
     // What a relay was set to in this session: its event and the delay per event. Back
     // to the old event or number of relays ("Verwerfen" in the settings does that), the
     // old delay applies again instead of the shortest one.
@@ -762,8 +765,8 @@ private:
             return {wanted, known != delayMs.end() ? known->second : core::relayDelayMinMs(wanted)};
         }
     };
-    std::array<RelayMemory, core::kRelayChannelMax> relayMemory_;
-    void rememberRelayChannels();
+    std::map<std::string, std::array<RelayMemory, core::kRelayChannelMax>> relayMemory_; // per module key
+    void rememberRelayChannels(const core::RelayModule& module);
     void applyFirstRunDefaults();
     void reconnectNow();
     bool detailWanted_ = false;
