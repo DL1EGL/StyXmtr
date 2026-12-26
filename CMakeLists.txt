@@ -14,7 +14,9 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Test Gui Qml Quick QuickCo
 qt_policy(SET QTP0001 NEW) # QML-Module unter :/qt/qml
 
 # Warnings are errors - as in plutodecim, and without -ffast-math or
-# -march=native, so that all three systems compute the same way.
+# -march=native, so that all three systems compute the same way. One exception:
+# the FIR stages (dsp/resample.cpp, firPoint) use SSE2 on x86-64 and so differ
+# from ARM in the last digits of a float.
 if(MSVC)
     set(STYXMTR_WARNINGS /W4 /WX /permissive- /utf-8)
 else()

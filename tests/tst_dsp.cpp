@@ -734,6 +734,34 @@ private Q_SLOTS:
         QVERIFY_THROWS_EXCEPTION(std::invalid_argument, dsp::autotune::Estimator("CW"));
     }
 
+    // One FIR value for every length (with and without a remainder after the groups
+    // of four) and at odd addresses, against the sum in double precision.
+    void fir_wert_gegen_double() {
+        std::vector<float> taps(260);
+        std::vector<float> re(260);
+        std::vector<float> im(260);
+        for (std::size_t i = 0; i < taps.size(); ++i) {
+            taps[i] = float(std::sin(0.37 * double(i) + 0.2));
+            re[i] = float(std::cos(1.13 * double(i)));
+            im[i] = float(std::sin(2.71 * double(i) + 0.5));
+        }
+        for (std::size_t offset = 0; offset < 4; ++offset) {
+            for (std::size_t size = 0; size <= 250; ++size) {
+                double wantRe = 0.0;
+                double wantIm = 0.0;
+                for (std::size_t j = 0; j < size; ++j) {
+                    wantRe += double(taps[j]) * double(re[offset + j]);
+                    wantIm += double(taps[j]) * double(im[offset + j]);
+                }
+                float gotRe = -1.0f;
+                float gotIm = -1.0f;
+                dsp::firPoint(taps.data(), re.data() + offset, im.data() + offset, size, gotRe, gotIm);
+                QVERIFY2(std::abs(double(gotRe) - wantRe) < 2e-5 && std::abs(double(gotIm) - wantIm) < 2e-5,
+                         qPrintable(QStringLiteral("Laenge %1, Versatz %2").arg(size).arg(offset)));
+            }
+        }
+    }
+
     // The lean intermediate stages (Decimator::build, 17 Dec 2026): the first stage
     // of 768 kS/s to 48 kS/s has 49 instead of 241 taps, the output band is the same
     // as with the contract design, and nothing folds into it.

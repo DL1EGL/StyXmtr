@@ -51,6 +51,12 @@ public:
     static bool on();
 };
 
+// One output value of a FIR stage: taps (already reversed) times the real and the
+// imaginary part, `size` values each, no alignment needed. x86-64 uses SSE2, four
+// values at a time; elsewhere the plain loop runs. The two add up in a different
+// order and so differ in the last digits of a float.
+void firPoint(const float* taps, const float* re, const float* im, std::size_t size, float& outRe, float& outIm);
+
 // Like the C decimator: direct convolution in float, stage by stage.
 class Decimator {
 public:

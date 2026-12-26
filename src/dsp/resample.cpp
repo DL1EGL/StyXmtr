@@ -8,6 +8,13 @@
 #include <string>
 #include <utility>
 
+// SSE2 belongs to every x86-64 processor, so no check at run time is needed.
+// _M_X64 is also set for ARM64EC, where the intrinsics are only emulated.
+#if (defined(_M_X64) && !defined(_M_ARM64EC)) || defined(__SSE2__)
+#define STYXMTR_FIR_SSE2 1
+#include <emmintrin.h>
+#endif
+
 namespace styxmtr::dsp {
 
 // -- NCO ----------------------------------------------------------------------
@@ -69,6 +76,37 @@ CVec Nco::operator()(const CVec& block) {
         out[i] *= start;
     }
     return out;
+}
+
+// -- FIR ------------------------------------------------------------------------
+
+// The compiler must not reorder float additions and therefore computes the plain
+// loop value by value; the four partial sums have to be written out.
+void firPoint(const float* taps, const float* re, const float* im, std::size_t size, float& outRe, float& outIm) {
+    float ar = 0.0f;
+    float ai = 0.0f;
+    std::size_t j = 0;
+#ifdef STYXMTR_FIR_SSE2
+    __m128 sumRe = _mm_setzero_ps();
+    __m128 sumIm = _mm_setzero_ps();
+    for (; j + 4 <= size; j += 4) {
+        const __m128 tap = _mm_loadu_ps(taps + j);
+        sumRe = _mm_add_ps(sumRe, _mm_mul_ps(tap, _mm_loadu_ps(re + j)));
+        sumIm = _mm_add_ps(sumIm, _mm_mul_ps(tap, _mm_loadu_ps(im + j)));
+    }
+    alignas(16) float partRe[4];
+    alignas(16) float partIm[4];
+    _mm_store_ps(partRe, sumRe);
+    _mm_store_ps(partIm, sumIm);
+    ar = (partRe[0] + partRe[1]) + (partRe[2] + partRe[3]);
+    ai = (partIm[0] + partIm[1]) + (partIm[2] + partIm[3]);
+#endif
+    for (; j < size; ++j) {
+        ar += taps[j] * re[j];
+        ai += taps[j] * im[j];
+    }
+    outRe = ar;
+    outIm = ai;
 }
 
 // -- Decimator -------------------------------------------------------------------
@@ -224,12 +262,7 @@ CVec Decimator::operator()(const CVec& block) {
         for (std::size_t i = static_cast<std::size_t>(s.phase); i < n; i += static_cast<std::size_t>(s.factor)) {
             float ar = 0.0f;
             float ai = 0.0f;
-            const float* xr = s.re.data() + i;
-            const float* xi = s.im.data() + i;
-            for (std::size_t j = 0; j < L; ++j) {
-                ar += s.taps[j] * xr[j];
-                ai += s.taps[j] * xi[j];
-            }
+            firPoint(s.taps.data(), s.re.data() + i, s.im.data() + i, L, ar, ai);
             outRe.push_back(ar);
             outIm.push_back(ai);
         }
