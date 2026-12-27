@@ -1596,6 +1596,9 @@ EasyPal and QSSTV do not understand it. Three of the six stages have been tested
 QO-100. At the same power QPSK still arrived complete there when HamDRM already had
 gaps. Requesting missing parts has only been tested on the computer so far.
 
+The method is open. Chapter 17 describes exactly how the signal is built, so that
+other programs can send and read it too.
+
 ![The ALT-Modem section. It is laid out like HamDRM, with only three choices on the left.](images/en/alt_modem.png)
 
 The section is laid out like HamDRM (section 7.8) and works the same way:
@@ -2932,3 +2935,454 @@ It searches ±600 Hz wide (`--search` changes that) and reads frames from about
 25 dB-Hz C/N0.
 
 `selftest` checks the values from 16.7 and reads a noisy frame.
+
+## 17. Appendix: The ALT-Modem
+
+The ALT-Modem (Adaptive LDPC Transfer, section 7.9) is openly documented. With the
+details in this chapter you can build your own transmitter and receiver that works
+together with StyXmtr. The values come from the source code (`src/dsp/datalink*.cpp`).
+A test recomputes the check values in 17.9 with every build.
+
+The method is free. Anyone may rebuild it without asking, in their own programs too.
+Nothing is encrypted, and every block names the callsign of the sender. The source
+code of StyXmtr is public at github.com/DL1EGL/StyXmtr. There you will also find a
+small reference program in Python, `tools/alt_modem_reference.py` (section 17.10).
+
+### 17.1 Overview
+
+| Quantity | Value |
+|---|---|
+| Modulation | one carrier, BPSK, QPSK, 8PSK or 16APSK |
+| Symbol rate | 2100 symbols/s |
+| Pulse shape | root raised cosine, roll-off 0.2, ±12 symbols long |
+| Centre in the audio | 1550 Hz |
+| Occupied bandwidth | 2520 Hz, from 290 to 2810 Hz above the transmit frequency (USB) |
+| Error protection | LDPC at rate 1/2, 2/3 or 3/4, codeword of 16200 or 3240 bits |
+| Transmission | a row of blocks without pauses, 0.50 to 8.65 s per block |
+
+StyXmtr sends the audio in USB-D, that is without equalizer and compressor. In LSB-D
+it is mirrored, and the other station then has to set LSB too. A receiver need not
+know level, stage or carrier phase, everything is in the signal.
+
+This is how a transmission is made: file name and file become a string of bytes, the
+**transfer** (17.2). The sender cuts it into pieces and packs each into a block
+(17.3). The bits of the block are scrambled, given error protection and reordered
+(17.4, 17.5). They become symbols, known symbols for the receiver are added (17.6),
+and the result is the audio (17.7).
+
+Throughout this chapter, numbers of several bytes begin with the highest byte, and
+bytes with the most significant bit. CRC-32 is the checksum that ZIP and PNG use as
+well (polynomial 0x04C11DB7, reflected, start value and final XOR 0xFFFFFFFF).
+
+Fixed random numbers are needed in several places. They come from a small generator
+(xorshift32) that begins with a different seed for each purpose:
+
+```
+next():                                  # 32-bit unsigned, state = seed at first
+    state ^= state << 13
+    state ^= state >> 17
+    state ^= state << 5
+    return state
+```
+
+### 17.2 The transfer
+
+| Bytes | Content |
+|---|---|
+| 1 | length L of the file name, 0 to 80 |
+| L | file name in printable ASCII (0x20 to 0x7E). StyXmtr replaces other characters with "_" and shortens names that are too long before the extension |
+| rest | the file, unchanged |
+
+The transfer has an **id**: the CRC-32 over all its bytes. So the same file with the
+same name always has the same id. All positions in this chapter count from the length
+byte, which has position 0.
+
+StyXmtr accepts files up to 4 MiB (4194304 bytes) and rejects empty ones. It keeps
+pictures (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF) and the extensions `.txt`, `.adi`,
+`.csv`, `.gpx` and `.pdf`. It discards everything else. Its own pictures it usually
+scales down and sends as JPEG 2000.
+
+A **message** is an ordinary file with the extension `.txt`. StyXmtr shows text files
+up to 1000 bytes as messages. The text is UTF-8 or Windows-1252: what is not valid
+UTF-8, StyXmtr reads as Windows-1252. The name is up to you. StyXmtr takes date and
+time in UTC and a hyphen, for example `261227143000-.txt`.
+
+### 17.3 The block
+
+Every block stands on its own. It says which transfer it belongs to and where its
+bytes go. Blocks may therefore arrive in any order, arrive twice, or be sent again
+later at another stage.
+
+The payload of a block:
+
+| Bytes | Content |
+|---|---|
+| 1 | format, always 0x10. Discard other values |
+| 4 | id of the transfer |
+| 3 | length of the whole transfer in bytes |
+| 3 | position of this piece |
+| 2 | length of this piece, at least 1 |
+| 9 | callsign, 12 characters of 6 bits each |
+| … | the piece, then zero bytes up to the fixed size |
+| 4 | CRC-32 over everything before it, including the zero bytes |
+
+In the callsign 0 stands for "no character", ends it and fills up the rest. 1 to 26
+are A to Z, 27 to 36 the digits 0 to 9, 37 is "/". 38 to 63 do not occur, StyXmtr
+skips them. "DL1EGL" gives 4, 12, 28, 5, 7, 12 and six times 0.
+
+How much fits depends on stage and block length. n are the bits of the codeword, k the
+data bits in it. **Piece** is the greatest length of the piece, the payload minus 26:
+
+| Mode number | Mode | n | k | Payload, bytes | Piece, bytes | Symbols | Duration |
+|---|---|---|---|---|---|---|---|
+| 0 | BPSK 1/2 | 16200 | 8100 | 1012 | 986 | 18160 | 8.65 s |
+| 1 | BPSK 1/2 | 3240 | 1620 | 202 | 176 | 3760 | 1.79 s |
+| 2 | QPSK 1/2 | 16200 | 8100 | 1012 | 986 | 9160 | 4.36 s |
+| 3 | QPSK 1/2 | 3240 | 1620 | 202 | 176 | 1960 | 0.93 s |
+| 4 | QPSK 3/4 | 16200 | 12150 | 1518 | 1492 | 9160 | 4.36 s |
+| 5 | QPSK 3/4 | 3240 | 2430 | 303 | 277 | 1960 | 0.93 s |
+| 6 | 8PSK 2/3 | 16200 | 10800 | 1350 | 1324 | 6160 | 2.93 s |
+| 7 | 8PSK 2/3 | 3240 | 2160 | 270 | 244 | 1360 | 0.65 s |
+| 8 | 16APSK 2/3 | 16200 | 10800 | 1350 | 1324 | 4660 | 2.22 s |
+| 9 | 16APSK 2/3 | 3240 | 2160 | 270 | 244 | 1060 | 0.50 s |
+| 10 | 16APSK 3/4 | 16200 | 12150 | 1518 | 1492 | 4660 | 2.22 s |
+| 11 | 16APSK 3/4 | 3240 | 2430 | 303 | 277 | 1060 | 0.50 s |
+
+The payload becomes bits and fills the first of the k data bits. Bits left over at the
+end, because k is not a multiple of 8, are 0.
+
+Which blocks you choose is up to you. StyXmtr sends long blocks at the chosen stage.
+The rest goes out in short blocks, one mode further up in the table (after QPSK 3/4
+that is QPSK 1/2, BPSK 1/2 stays as it is), if together they have fewer symbols than
+one long block.
+
+### 17.4 Scrambling and error protection
+
+First the k data bits are **scrambled**: each bit is XORed with the uppermost bit of
+the next random number, seed 5, starting afresh for every block. The zero bits left
+over at the end are scrambled too.
+
+Then comes the **LDPC code**. It appends m = n − k parity bits to the k data bits. The
+data bits are divided into groups of Z bits each. For every group the table in 17.5
+gives a row of numbers t:
+
+```
+Z = n / 60,   m = n - k,   q = m / Z,   sum[0..m-1] = 0
+for every group g = 0, 1, ...                         # k / Z groups of Z data bits
+    for every number t of group g in the table
+        for z = 0 .. Z-1
+            sum[(t + z * q) mod m] ^= data[g * Z + z]
+parity[0] = sum[0]
+parity[i] = parity[i-1] ^ sum[i]                      # i = 1 .. m-1
+codeword  = data[0..k-1], parity[0..m-1]
+```
+
+For the receiver this means: check i covers all data bits that act on sum[i], plus
+parity[i] and, except for i = 0, parity[i−1]. Together they always give 0.
+
+Finally the n bits are **reordered**, so that a short disturbance hits many places of
+the codeword only a little:
+
+```
+place = [0, 1, ..., n-1],   seed 4
+for i = n-1 down to 1:
+    j = next() mod (i + 1)
+    swap place[i], place[j]
+sent[place[i]] = codeword[i]                          # i = 0 .. n-1
+```
+
+### 17.5 The tables of the six codes
+
+Every group is a row of numbers. The first groups each have a line of their own, then
+follow groups of three numbers, separated by "|". The brackets say how many groups
+have which length. The groups count from left to right and from top to bottom.
+
+```
+n = 16200, k =  8100   (12 x 8, 18 x 3)
+958 2372 3399 3438 3717 4186 5059 6291
+1765 2306 3335 3784 5172 5591 6764 8090
+203 1293 3077 3486 4093 5304 5865 6217
+1118 1261 5679 6174 6299 6390 7162 7870
+262 1144 1626 3198 5617 7633 7790 7990
+1152 1154 3149 4531 4558 4916 5567 6405
+1765 2243 2793 5277 5449 6455 6848 7726
+1075 1081 2730 3133 6101 6111 6452 7908
+2733 3429 3979 4040 4512 4656 6427 6536
+1043 2877 2927 5895 6051 6524 6744 6862
+1264 1678 2855 3062 3638 5470 7546 7710
+1319 1742 2594 4405 5565 5771 7914 7990
+186 851 1265 | 3198 5853 6510 | 206 796 7272 | 559 1058 1351 | 2878 4197 5584
+293 1029 5609 | 2331 2647 4730 | 1633 4252 4937 | 1833 4872 7356 | 6104 6253 6985
+1578 2241 5374 | 780 3729 7519 | 893 4647 5170 | 292 3007 5941 | 1901 3788 5522
+1739 1755 2514 | 3688 4637 7775 | 4876 4916 5450
+```
+
+```
+n = 16200, k = 10800   (4 x 13, 36 x 3)
+281 378 796 1027 2929 2940 3699 4064 4103 4250 4431 4715 5292
+134 2282 2447 2510 2645 3117 3193 3621 4308 4469 4806 4972 5138
+440 871 1442 1715 1846 2323 2725 3417 3536 4379 4688 4774 4793
+229 585 740 784 957 1081 1526 1691 1699 2203 3113 3850 4978
+3456 4568 5247 | 1842 2074 3844 | 2000 2492 2735 | 125 3649 4748 | 296 2511 4917
+3413 3703 4761 | 1838 2687 4355 | 319 2294 2624 | 1742 2506 2590 | 1231 2373 2932
+555 863 3427 | 908 2574 5232 | 141 1497 2542 | 1686 1929 4324 | 2330 3396 4880
+738 4885 5339 | 971 2206 3343 | 2618 4213 5042 | 37 368 3079 | 492 4756 4949
+1075 1234 5365 | 861 1070 2940 | 2824 3607 5051 | 1950 3054 4304 | 1235 3242 4919
+753 3989 4172 | 1797 2163 2741 | 245 1540 1826 | 1936 5028 5298 | 4267 4438 5255
+201 434 2510 | 116 599 727 | 1769 1797 1833 | 632 666 4888 | 1340 1711 3182
+3644 5303 5325
+```
+
+```
+n = 16200, k = 12150   (5 x 12, 40 x 3)
+85 504 544 810 1058 1557 1627 1832 2036 3043 3665 3959
+20 1095 1257 1915 2494 2621 2706 3393 3399 3481 3553 3728
+299 868 1000 1092 1877 2676 2753 3116 3348 3586 3589 3847
+359 530 857 1068 1116 1195 1965 2047 2266 3169 3714 3883
+52 582 1245 1596 2101 2168 2435 2522 2808 2816 3279 3824
+1559 1868 3660 | 69 583 2267 | 146 2256 3740 | 760 3882 4039 | 258 2182 2626
+2187 2564 2783 | 666 2497 2610 | 1337 2635 3256 | 864 1693 3679 | 708 2690 3161
+1225 2451 3825 | 1107 1670 3286 | 364 2234 3307 | 843 1703 3943 | 2507 3714 4046
+1075 1578 3474 | 1452 3606 3913 | 545 1696 3994 | 1298 1931 3412 | 239 1322 2805
+873 1762 3182 | 656 2038 3387 | 1460 1666 2378 | 135 2204 2800 | 351 2059 3489
+3379 3728 3768 | 1500 2556 3343 | 477 3639 3770 | 3482 3599 3730 | 2986 3041 3982
+578 1422 3456 | 1451 3197 3693 | 1574 3745 3832 | 2638 3391 3770 | 2454 2640 3004
+555 957 1029 | 1000 1169 3531 | 1211 3812 3983 | 1897 2599 3988 | 3151 3228 3875
+```
+
+```
+n =  3240, k =  1620   (12 x 8, 18 x 3)
+208 452 669 678 747 826 1009 1251
+355 476 665 754 1032 1121 1364 1610
+53 243 617 696 823 1074 1185 1237
+34 232 301 640 1139 1508 1530 1608
+216 234 628 914 917 969 1122 1289
+346 443 553 1055 1106 1315 1372 1550
+213 218 542 621 1219 1227 1291 1567
+559 672 780 795 911 950 1286 1300
+183 585 587 1192 1221 1313 1334 1363
+242 359 516 871 1134 1150 1578 1615
+37 161 237 245 646 720 909 1354
+556 758 997 1018 1150 1291 1427 1462
+418 1131 1525 | 86 1214 1265 | 139 170 353 | 48 694 1589 | 465 843 1584
+732 902 1329 | 941 1388 1483 | 216 567 690 | 237 1089 1303 | 124 668 1034
+262 1318 1398 | 965 1022 1547 | 196 991 1443 | 204 535 769 | 1050 1070 1117
+596 702 1450 | 143 756 1109 | 261 1511 1605
+```
+
+```
+n =  3240, k =  2160   (4 x 13, 36 x 3)
+41 78 156 207 580 589 739 804 823 850 891 955 1052
+34 442 487 510 525 633 637 721 868 889 966 992 1038
+126 205 244 434 693 743 795 868 919 982 1000 1051 1056
+88 94 269 273 301 337 366 591 652 850 855 963 1025
+344 496 1077 | 162 198 1027 | 99 680 961 | 815 1014 1067 | 60 171 222
+43 188 865 | 53 109 618 | 37 890 1052 | 164 746 779 | 236 293 527
+662 996 1071 | 623 790 929 | 392 441 737 | 180 774 945 | 75 146 738
+359 684 808 | 144 783 885 | 119 371 535 | 448 578 642 | 517 921 1069
+12 974 1010 | 166 467 833 | 56 150 360 | 207 533 989 | 298 994 1045
+171 403 762 | 0 836 912 | 395 981 1044 | 519 817 1066 | 166 668 725
+259 420 950 | 493 883 1037 | 55 401 751 | 364 658 1028 | 669 734 827
+252 376 742
+```
+
+```
+n =  3240, k =  2430   (5 x 12, 40 x 3)
+25 99 109 150 218 312 322 362 416 613 725 794
+16 68 132 259 352 411 524 534 588 656 695 715
+14 42 106 142 159 212 348 370 561 570 604 808
+0 123 209 278 319 332 441 446 560 579 646 763
+31 207 230 238 292 310 453 581 591 668 707 765
+317 750 778 | 16 657 800 | 369 666 731 | 153 217 539 | 218 739 760
+212 618 716 | 278 710 792 | 31 69 389 | 112 336 424 | 163 705 775
+189 672 793 | 35 244 675 | 106 201 670 | 146 262 284 | 303 488 782
+171 642 798 | 464 668 808 | 19 541 770 | 266 585 789 | 392 565 577
+123 184 541 | 231 337 730 | 8 119 165 | 455 553 567 | 56 422 789
+478 754 797 | 410 420 631 | 132 636 809 | 400 536 774 | 228 368 562
+59 125 568 | 204 274 516 | 62 115 555 | 307 533 626 | 316 447 483
+53 511 576 | 154 204 206 | 423 460 763 | 80 497 742 | 44 360 762
+```
+
+### 17.6 The symbols of a block
+
+| Symbols | Part |
+|---|---|
+| 96 | preamble: known QPSK symbols, seed 4024 |
+| 64 | mode number, BPSK |
+| then 90 and 10 in turn | 90 data symbols, 10 pilots, until all n bits are sent |
+
+Every block ends with 10 pilots. The next one follows at once, without a pause.
+
+**Mapping of the bits.** Each symbol takes 1, 2, 3 or 4 bits from `sent`, the first
+being the most significant. The angles in degrees; the magnitude is 1 except with
+16APSK:
+
+```
+BPSK     0: 0       1: 180
+QPSK     00: 45     01: 135     10: 315     11: 225
+8PSK     000: 22.5  001: 67.5   010: 157.5  011: 112.5
+         100: 337.5 101: 292.5  110: 202.5  111: 247.5
+16APSK   0000: 45   0001: 315   0010: 135   0011: 225     r = R
+         0100: 15   0101: 345   0110: 165   0111: 195     r = R
+         1000: 75   1001: 285   1010: 105   1011: 255     r = R
+         1100: 45   1101: 315   1110: 135   1111: 225     r = R / 2.85
+         R = 2.85 * sqrt(16 / (4 + 12 * 2.85^2)) = 1.13170
+```
+
+**Preamble and pilots** are QPSK symbols. Their value from 0 to 3 is the uppermost two
+bits of the next random number. The pilots have seed 3 and run on through the whole
+block: the first 10 values for the first group, the next 10 for the second. Every
+block starts from the beginning again.
+
+**The mode number** m is in the table in 17.3. It is sent as one of twelve Walsh
+sequences. These are sequences of 64 signs, any two of which differ in exactly half of
+the places, so they can be told apart even with a weak signal:
+
+```
+for i = 0 .. 63:                                      # seed 2, m = mode number
+    r      = next() >> 31
+    w      = (number of ones in (m AND i)) mod 2
+    out[i] = -1 if r != w else +1
+```
+
+### 17.7 The waveform
+
+The symbols of all blocks form one row of N symbols. Each is shaped with a root raised
+cosine pulse, and the whole is moved to 1550 Hz:
+
+```
+T = 1 / 2100 s,   b = 0.2
+h(0)            = 1 - b + 4b/pi
+h(+-1/(4b))     = b/sqrt(2) * ((1 + 2/pi) sin(pi/(4b)) + (1 - 2/pi) cos(pi/(4b)))
+h(u) otherwise  = (sin(pi u (1-b)) + 4 b u cos(pi u (1+b))) / (pi u (1 - (4 b u)^2))
+h(u)            = 0  for u < -12 and for u >= 12      (u in symbols)
+
+x(t) = sum over i = 0 .. N-1 of  symbol[i] * h(t/T - 12 - i)
+a(t) = Re( x(t) * exp(j 2 pi * 1550 Hz * t) ) / max |x|       (t = 0 at sample 0)
+```
+
+The row lasts (N + 24) / 2100 seconds, rounded down to whole samples. Before it
+StyXmtr sends 0.4 s of silence, so that the transmitter is certain to be on, and 0.2 s
+after it. The sample rate is up to you, StyXmtr uses 16000 Hz. "max |x|" is the
+highest peak of the envelope, taken over these samples. StyXmtr drives to 0.891 of it
+(−1 dBFS). Do not clip the signal, that costs margin, above all with 16APSK.
+
+### 17.8 Receiving
+
+How a receiver works is up to you. This is how StyXmtr does it, and it is easy to
+rebuild:
+
+1. Mix the audio from 1550 Hz to 0 Hz and filter it with the same root raised cosine
+   pulse. Four samples per symbol are enough.
+2. Look for the preamble: compare with the 96 known symbols at every place. So that a
+   frequency offset does no harm, StyXmtr adds up 8 symbols at a time and then tries
+   offsets up to ±64 Hz in steps of 8 Hz. What counts is the share of the energy that
+   fits the preamble.
+3. Read the mode number: try all twelve sequences. Together with the preamble they
+   also give the offset to within 1 Hz. Now the length of the block is known.
+4. Once the block is complete, find the clock, the exact frequency and its drift from
+   preamble, mode number and pilots. The clock matters: if the sound cards differ by
+   50 ppm, that is already 0.9 symbols at the end of the longest block. StyXmtr makes
+   up for as much as 60 ppm.
+5. Keep estimating the carrier phase from the known symbols and turn it back.
+6. From every data symbol work out a probability for each bit, undo the reordering and
+   decode the LDPC code iteratively (belief propagation).
+7. If that does not work out, the provisional bits help: with them the phase can be
+   estimated better, then decode once more. StyXmtr does this up to four times.
+8. Undo the scrambling, check CRC-32 and format, and write the piece to its position.
+
+Once all bytes of a transfer are there, their CRC-32 must give the id. Otherwise
+discard them. Several transfers may take turns, StyXmtr keeps the last eight. Do not
+trust any number from the block before you have checked it: the length of the piece
+must fit into the block, position plus length into the transfer, and that must not be
+larger than 4 MiB plus the name. The file name can be dangerous too, for example with
+a path in it.
+
+For StyXmtr the two stations together may be at most about 65 Hz off frequency, and
+the frequency may wander by up to 1.5 Hz per second. The next table gives the S/N
+needed in 3 kHz bandwidth. At these values 1500 of 1500 blocks arrived in the
+simulation, with white noise, up to ±30 Hz offset, ±0.5 Hz/s drift and ±20 ppm clock
+error:
+
+| BPSK 1/2 | QPSK 1/2 | QPSK 3/4 | 8PSK 2/3 | 16APSK 2/3 | 16APSK 3/4 |
+|---|---|---|---|---|---|
+| −2.8 dB | 0.3 dB | 3.4 dB | 6.0 dB | 8.3 dB | 10.0 dB |
+
+**Requesting missing parts.** A request is an ordinary transfer with the file name
+`req.alt`. The callsign in the block says who is asking. The file contains:
+
+| Bytes | Content |
+|---|---|
+| 1 | format, always 0x01 |
+| 4 | id of the transfer it is about |
+| 3 | its length in bytes |
+| 3 + 3 each | position and length of every missing part |
+
+There are 1 to 100 parts, ascending, with a gap between them. If there are more gaps,
+the last part reaches to the end of the last gap. StyXmtr sends requests with QPSK
+1/2, or with BPSK 1/2 if the picture came that way. The rule from 17.3 applies to the
+blocks, so short requests go out as a short block in BPSK 1/2. Whoever sent the file
+then sends these bytes in new blocks with the same id, at any stage. StyXmtr goes one
+stage sturdier than before.
+
+### 17.9 Test values
+
+With these values you can check your own transmitter step by step:
+
+```
+QPSK values, seed 4024, 0..23  020113112230022133000120        (preamble)
+QPSK values, seed 3,    0..19  00211031033222013203            (pilots)
+mode symbols, m = 1            +-+-----+-++++++--+--+-++-++++-+
+                               +++---++++-++---++++++-+++--+---
+place[0..5], n = 3240          0 1631 764 2167 1393 2664
+place[0..5], n = 16200         10953 41 4838 1821 857 9892
+CRC-32("123456789")            CBF43926
+
+CRC-32 of the codeword (packed into bytes), data all 0 except first and last bit = 1:
+  n = 16200, k =  8100         70BB044E
+  n = 16200, k = 10800         6963CAEF
+  n = 16200, k = 12150         0CBD54E1
+  n =  3240, k =  1620         0B7E1F5C
+  n =  3240, k =  2160         9F57FE78
+  n =  3240, k =  2430         017AB1F8
+
+file "hallo.txt" with the 5 bytes "Hallo", DL1EGL, one block with mode number 1:
+  transfer                     0968616C6C6F2E74787448616C6C6F
+  id                           09B602CF
+  payload, 202 bytes           1009B602CF00000F000000000F10C7051CC000000000
+                               0968616C6C6F2E74787448616C6C6F, 161 x 00, ACAE8E90
+  sent[0..47]                  000001111100110101110101000010001011011011000100
+  symbols                      3760
+  audio at 16000 Hz            28830 samples, sum of squares 3939.143
+    samples 4000..4005         -0.527524 -0.435602 -0.187894 0.141498 0.439789 0.586853
+
+request for id 9A0B1C2D, 21000 bytes, missing 1404..4211 and 20500..20999:
+                               019A0B1C2D00520800057C000AF80050140001F4
+```
+
+The samples apply to the row alone, without the silence before and after it, computed
+with max |x| = 1 (17.7). They check pulse shape, timing and carrier all at once.
+
+### 17.10 The reference program
+
+`tools/alt_modem_reference.py` is a small encoder and decoder in Python that needs
+only numpy. It was written from this chapter alone, without any part of StyXmtr. We
+have checked it against StyXmtr in both directions.
+
+```
+python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
+python alt_modem_reference.py decode recording.wav --out folder
+python alt_modem_reference.py selftest
+```
+
+`encode` writes a transmission as a WAV file: file, callsign, stage from 0 (BPSK 1/2)
+to 5 (16APSK 3/4). Fed into an SSB transmitter in USB, it is an ALT-Modem transmission
+on the dial frequency. Without `--rate` it has 48000 samples per second.
+
+`decode` reads the audio of an SSB receiver in USB from a mono WAV file. It names
+every block with stage, callsign and position, and with `--out` stores the complete
+files. It is meant for recordings, not for live reception. We read four recordings
+made over QO-100 with both: with QPSK and 8PSK the same files came out, with marginal
+16APSK StyXmtr read one more block in two of them.
+
+`selftest` checks the values from 17.9 and reads a noisy transmission at every stage.

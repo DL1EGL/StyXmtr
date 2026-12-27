@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <map>
 #include <random>
 #include <set>
 #include <stdexcept>
@@ -79,6 +80,7 @@ private Q_SLOTS:
     void codesHoldTheirChecks();
     void codesCorrectErrors();
     void formatIsFrozen();
+    void valuesOfTheManual();
     void piecesSurviveAndDamageShows();
     void everyStageArrives_data();
     void everyStageArrives();
@@ -159,6 +161,99 @@ void TstDatalink::formatIsFrozen() {
         }
     }
     QCOMPARE(crc(bytes), 2'395'376'546U);
+}
+
+// The test values in chapter 17 of the manual, also used by tools/alt_modem_reference.py.
+void TstDatalink::valuesOfTheManual() {
+    const auto hex = [](const std::vector<std::uint8_t>& bytes) {
+        std::string out;
+        for (const std::uint8_t b : bytes) {
+            out += "0123456789ABCDEF"[b >> 4U];
+            out += "0123456789ABCDEF"[b & 15U];
+        }
+        return out;
+    };
+    // The QPSK symbols as the numbers 0 to 3.
+    const auto numbers = [](const auto& symbols, std::size_t count) {
+        std::string out;
+        for (std::size_t i = 0; i < count; ++i) {
+            for (std::size_t v = 0; v < 4; ++v) {
+                if (std::abs(symbols[i] - constellation(2)[v]) < 0.01F) {
+                    out += char('0' + v);
+                }
+            }
+        }
+        return out;
+    };
+    QCOMPARE(numbers(preamble(), 24), std::string("020113112230022133000120"));
+    QCOMPARE(numbers(pilots(), 20), std::string("00211031033222013203"));
+    std::string mode;
+    for (const cf& v : modeSymbols(1)) {
+        mode += v.real() > 0.0F ? '+' : '-';
+    }
+    QCOMPARE(mode, std::string("+-+-----+-++++++--+--+-++-++++-++++---++++-++---++++++-+++--+---"));
+    const auto places = [](int bits) {
+        const auto& place = shuffle(bits);
+        return std::vector<int>(place.begin(), place.begin() + 6);
+    };
+    QCOMPARE(places(3'240), (std::vector<int>{0, 1'631, 764, 2'167, 1'393, 2'664}));
+    QCOMPARE(places(16'200), (std::vector<int>{10'953, 41, 4'838, 1'821, 857, 9'892}));
+
+    // Every code, with only the first and the last data bit set.
+    const std::map<int, std::uint32_t> codewords{{0, 0x70BB044EU}, {1, 0x0B7E1F5CU}, {4, 0x0CBD54E1U},
+                                                 {5, 0x017AB1F8U}, {6, 0x6963CAEFU}, {7, 0x9F57FE78U}};
+    for (const auto& [number, expected] : codewords) {
+        const BlockFormat format = blockFormat(number);
+        Code::Bits data(std::size_t(format.code().k()), 0);
+        data.front() = 1;
+        data.back() = 1;
+        const Code::Bits word = format.code().encode(data);
+        std::vector<std::uint8_t> packed(word.size() / 8, 0);
+        for (std::size_t i = 0; i < word.size(); ++i) {
+            packed[i / 8] = std::uint8_t(packed[i / 8] | (word[i] << (7U - i % 8U)));
+        }
+        QCOMPARE(crc(packed), expected);
+    }
+
+    // A small file in one block, down to the audio.
+    const std::string text = "Hallo";
+    const TxFile file{"hallo.txt", "DL1EGL", {text.begin(), text.end()}};
+    const Transmission t = transmission(Stage::Qpsk1_2, file);
+    std::vector<std::uint8_t> transfer{9};
+    for (const char c : file.name + text) {
+        transfer.push_back(std::uint8_t(c));
+    }
+    QCOMPARE(hex(transfer), std::string("0968616C6C6F2E74787448616C6C6F"));
+    QCOMPARE(t.id, 0x09B602CFU);
+    const BlockFormat format{Stage::Bpsk1_2, true};
+    const std::vector<std::uint8_t> payload = writePiece(format, {t.id, t.bytes, 0, file.callsign, transfer});
+    QCOMPARE(hex(payload),
+             "1009B602CF00000F000000000F10C7051CC000000000" + hex(transfer) + std::string(322, '0') + "ACAE8E90");
+    std::string sent;
+    const CVec symbols = blockSymbols(format, payload);
+    QCOMPARE(int(symbols.size()), 3'760);
+    for (int i = kHead; i < kHead + 48; ++i) {
+        sent += symbols[std::size_t(i)].real() > 0.0F ? '0' : '1';
+    }
+    QCOMPARE(sent, std::string("000001111100110101110101000010001011011011000100"));
+    QCOMPARE(t.blocks, 1);
+    const auto lead = std::size_t(kTxLeadS * kTxRateHz);
+    const std::size_t count = t.audio.size() - lead - std::size_t(kTxTailS * kTxRateHz);
+    QCOMPARE(int(count), 28'830);
+    double energy = 0.0;
+    for (std::size_t i = 0; i < count; ++i) {
+        const double v = double(t.audio[lead + i]) / kTxPeak;
+        energy += v * v;
+    }
+    QVERIFY2(std::abs(energy - 3'939.143) < 0.01, qPrintable(QString::number(energy, 'f', 4)));
+    const std::array<double, 6> expected{-0.527524, -0.435602, -0.187894, 0.141498, 0.439789, 0.586853};
+    for (std::size_t i = 0; i < expected.size(); ++i) {
+        const double v = double(t.audio[lead + 4'000 + i]) / kTxPeak;
+        QVERIFY2(std::abs(v - expected[i]) < 5e-6, qPrintable(QString::number(v, 'f', 6)));
+    }
+
+    QCOMPARE(hex(writeRequest({0x9A0B1C2DU, 21'000, {{1'404, 2'808}, {20'500, 500}}})),
+             std::string("019A0B1C2D00520800057C000AF80050140001F4"));
 }
 
 void TstDatalink::piecesSurviveAndDamageShows() {
