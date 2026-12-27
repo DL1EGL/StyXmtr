@@ -179,6 +179,7 @@ void PlutoRig::qtocLoop() {
         options.searchHz = kSearchHz;
         dsp::PskEchoResult r;
         try {
+            const threads::BackgroundScope background; // a search may wait, the receive chain may not
             r = dsp::findPskEcho(window, windowRate, options);
         } catch (const std::exception& error) {
             log::error(log::kRig, std::string("QTOC-Decode: ") + error.what());

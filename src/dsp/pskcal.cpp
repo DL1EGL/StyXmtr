@@ -2,11 +2,19 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 #include "core/numtext.h"
 #include "dsp/beacontext.h"
 #include "dsp/resample.h"
+
+// GCC and Clang have vector types of their own, for x86 and ARM alike. MSVC
+// needs the intrinsics; SSE2 belongs to every x86-64 processor (see resample.cpp).
+#if !defined(__GNUC__) && defined(_M_X64) && !defined(_M_ARM64EC)
+#define STYXMTR_PSKCAL_SSE2 1
+#include <emmintrin.h>
+#endif
 
 namespace styxmtr::dsp {
 
@@ -329,11 +337,28 @@ CVec excise(const CVec& x) {
 // The capture mixed by -shiftHz, brought down to the work rate and cleared of
 // strong narrowband signals.
 CVec toWork(const CVec& iq, double rateHz, double shiftHz, double& delayS) {
+    // Sine and cosine for one stretch only; every further stretch starts with
+    // its own exact phase, so nothing adds up over the capture.
+    constexpr std::size_t kStretch = 512;
     CVec mixed(iq.size());
     const double step = -2.0 * kPi * shiftHz / rateHz;
-    for (std::size_t i = 0; i < iq.size(); ++i) {
+    const auto turn = [step](std::size_t i) {
         const double phase = std::fmod(step * double(i), 2.0 * kPi);
-        mixed[i] = iq[i] * cf(float(std::cos(phase)), float(std::sin(phase)));
+        return cf(float(std::cos(phase)), float(std::sin(phase)));
+    };
+    std::array<cf, kStretch> table;
+    for (std::size_t i = 0; i < kStretch; ++i) {
+        table[i] = turn(i);
+    }
+    const auto times = [](cf a, cf b) {
+        return cf(a.real() * b.real() - a.imag() * b.imag(), a.real() * b.imag() + a.imag() * b.real());
+    };
+    for (std::size_t from = 0; from < iq.size(); from += kStretch) {
+        const cf start = turn(from);
+        const std::size_t count = std::min(kStretch, iq.size() - from);
+        for (std::size_t i = 0; i < count; ++i) {
+            mixed[from + i] = times(times(iq[from + i], table[i]), start);
+        }
     }
     Decimator decimator(rateHz, kWorkRateHz, kWorkCutoffHz);
     delayS = decimator.delayIn() / rateHz;
@@ -350,129 +375,318 @@ CVec toWork(const CVec& iq, double rateHz, double shiftHz, double& delayS) {
     return excise(work);
 }
 
+// One code period at the work rate.
+constexpr int kPeriodSamples = 124;
+static_assert(kPeriodSamples == int(kPeriodS * kWorkRateHz + 0.5));
+
+// Four floats that are computed together.
+#ifdef STYXMTR_PSKCAL_SSE2
+struct Four {
+    __m128 v;
+};
+inline Four load4(const float* p) {
+    return {_mm_loadu_ps(p)};
+}
+inline void store4(float* p, Four a) {
+    _mm_storeu_ps(p, a.v);
+}
+inline Four operator+(Four a, Four b) {
+    return {_mm_add_ps(a.v, b.v)};
+}
+inline Four operator-(Four a, Four b) {
+    return {_mm_sub_ps(a.v, b.v)};
+}
+inline Four operator*(Four a, Four b) {
+    return {_mm_mul_ps(a.v, b.v)};
+}
+#elif defined(__GNUC__)
+struct Four {
+    float v __attribute__((vector_size(16)));
+};
+inline Four load4(const float* p) {
+    Four out;
+    std::memcpy(&out.v, p, sizeof(out.v));
+    return out;
+}
+inline void store4(float* p, Four a) {
+    std::memcpy(p, &a.v, sizeof(a.v));
+}
+inline Four operator+(Four a, Four b) {
+    return {a.v + b.v};
+}
+inline Four operator-(Four a, Four b) {
+    return {a.v - b.v};
+}
+inline Four operator*(Four a, Four b) {
+    return {a.v * b.v};
+}
+#else
+struct Four {
+    float v[4];
+};
+inline Four load4(const float* p) {
+    return {{p[0], p[1], p[2], p[3]}};
+}
+inline void store4(float* p, Four a) {
+    std::copy_n(a.v, 4, p);
+}
+inline Four operator+(Four a, Four b) {
+    return {{a.v[0] + b.v[0], a.v[1] + b.v[1], a.v[2] + b.v[2], a.v[3] + b.v[3]}};
+}
+inline Four operator-(Four a, Four b) {
+    return {{a.v[0] - b.v[0], a.v[1] - b.v[1], a.v[2] - b.v[2], a.v[3] - b.v[3]}};
+}
+inline Four operator*(Four a, Four b) {
+    return {{a.v[0] * b.v[0], a.v[1] * b.v[1], a.v[2] * b.v[2], a.v[3] * b.v[3]}};
+}
+#endif
+inline Four all4(float x) {
+    const float same[4] = {x, x, x, x};
+    return load4(same);
+}
+
+// The circular correlation of one block with the code, for four neighbouring
+// frequency hypotheses at once. The detector runs this about 25 000 times per
+// pass, so the inverse transform is written out for its one length: 124 = 4 * 31
+// has no common factor, and with the index maps below (Good-Thomas) it falls
+// apart into transforms of 4 and 31 points without twiddle factors in between.
+class CodeCorrelator {
+public:
+    explicit CodeCorrelator(const CDVec& refSpectrum) {
+        for (int k1 = 0; k1 < 4; ++k1) {
+            for (int k2 = 0; k2 < kPrime; ++k2) {
+                const int k = (kPrime * k1 + 4 * k2) % kPeriodSamples;
+                const cd r = std::conj(refSpectrum[std::size_t(k)]) / double(kPeriodSamples);
+                bin_[k1][k2] = k;
+                refRe_[k1][k2] = all4(float(r.real()));
+                refIm_[k1][k2] = all4(float(r.imag()));
+            }
+        }
+        for (int lag = 0; lag < kPeriodSamples; ++lag) {
+            lag_[lag % 4][lag % kPrime] = lag;
+        }
+        for (int j = 0; j < kHalf; ++j) {
+            for (int i = 0; i < kHalf; ++i) {
+                const double phase = 2.0 * kPi * double((i + 1) * (j + 1) % kPrime) / kPrime;
+                cos_[j][i] = all4(float(std::cos(phase)));
+                sin_[j][i] = all4(float(std::sin(phase)));
+            }
+        }
+    }
+
+    // re/im: the block spectrum as coarseSearch lays it out, from the bin 0 of
+    // the first hypothesis on. Adds the powers to sum[lag * 4 + hypothesis].
+    void addPower(const float* re, const float* im, float* sum) const {
+        Four xr[4][kPrime];
+        Four xi[4][kPrime];
+        for (int k2 = 0; k2 < kPrime; ++k2) {
+            Four pr[4];
+            Four pi[4];
+            for (int k1 = 0; k1 < 4; ++k1) {
+                const Four sr = load4(re + 2 * bin_[k1][k2]);
+                const Four si = load4(im + 2 * bin_[k1][k2]);
+                pr[k1] = sr * refRe_[k1][k2] - si * refIm_[k1][k2];
+                pi[k1] = sr * refIm_[k1][k2] + si * refRe_[k1][k2];
+            }
+            const Four evenR = pr[0] + pr[2];
+            const Four evenI = pi[0] + pi[2];
+            const Four oddR = pr[0] - pr[2];
+            const Four oddI = pi[0] - pi[2];
+            const Four sumR = pr[1] + pr[3];
+            const Four sumI = pi[1] + pi[3];
+            const Four difR = pr[1] - pr[3];
+            const Four difI = pi[1] - pi[3];
+            xr[0][k2] = evenR + sumR;
+            xi[0][k2] = evenI + sumI;
+            xr[1][k2] = oddR - difI;
+            xi[1][k2] = oddI + difR;
+            xr[2][k2] = evenR - sumR;
+            xi[2][k2] = evenI - sumI;
+            xr[3][k2] = oddR + difI;
+            xi[3][k2] = oddI - difR;
+        }
+        for (int n1 = 0; n1 < 4; ++n1) {
+            prime(xr[n1], xi[n1], lag_[n1], sum);
+        }
+    }
+
+private:
+    static constexpr int kPrime = 31;
+    static constexpr int kHalf = 15;
+
+    static void add(float* sum, int lag, Four re, Four im) {
+        float* at = sum + std::ptrdiff_t(lag) * 4;
+        store4(at, load4(at) + re * re + im * im);
+    }
+
+    // 31 points: the inputs i and 31 - i share their cosine and sine, and so do
+    // the outputs j and 31 - j.
+    void prime(const Four* xr, const Four* xi, const int* lag, float* sum) const {
+        Four plusR[kHalf];
+        Four plusI[kHalf];
+        Four minusR[kHalf];
+        Four minusI[kHalf];
+        Four totalR = xr[0];
+        Four totalI = xi[0];
+        for (int i = 0; i < kHalf; ++i) {
+            plusR[i] = xr[i + 1] + xr[kPrime - 1 - i];
+            plusI[i] = xi[i + 1] + xi[kPrime - 1 - i];
+            minusR[i] = xr[i + 1] - xr[kPrime - 1 - i];
+            minusI[i] = xi[i + 1] - xi[kPrime - 1 - i];
+            totalR = totalR + plusR[i];
+            totalI = totalI + plusI[i];
+        }
+        add(sum, lag[0], totalR, totalI);
+        for (int j = 0; j < kHalf; ++j) {
+            Four ar = xr[0];
+            Four ai = xi[0];
+            Four br = all4(0.0f);
+            Four bi = br;
+            for (int i = 0; i < kHalf; ++i) {
+                ar = ar + cos_[j][i] * plusR[i];
+                ai = ai + cos_[j][i] * plusI[i];
+                br = br + sin_[j][i] * minusR[i];
+                bi = bi + sin_[j][i] * minusI[i];
+            }
+            add(sum, lag[j + 1], ar - bi, ai + br);
+            add(sum, lag[kPrime - 1 - j], ar + bi, ai - br);
+        }
+    }
+
+    int bin_[4][kPrime] = {};
+    int lag_[4][kPrime] = {};
+    Four refRe_[4][kPrime];
+    Four refIm_[4][kPrime];
+    Four cos_[kHalf][kHalf];
+    Four sin_[kHalf][kHalf];
+};
+
 struct Coarse {
     double prominenceDb = -std::numeric_limits<double>::infinity();
     double peak = 0.0;        // raw correlation power
     bool passes = false;      // prominence at least minProminenceDb
     double frequencyHz = 0.0; // in the baseband of the capture
-    int lag = 0;              // code phase in work samples, 0 .. length-1
+    int lag = 0;              // code phase in work samples, 0 .. kPeriodSamples-1
 };
 
-// Frequencies of the hypotheses: (m + h/2) bins around the segment centre.
-Coarse coarseSearch(const CVec& iq, double rateHz, const PskEchoOptions& o, int length, const CDVec& refSpectrum) {
+Coarse coarseSearch(const CVec& iq, double rateHz, const PskEchoOptions& o, const CDVec& refSpectrum) {
     Coarse best;
-    const double bin = kWorkRateHz / double(length);
+    constexpr int kLength = kPeriodSamples;
+    const double bin = kWorkRateHz / double(kLength);
     const int maxM = int(std::ceil(kSegmentHalfHz / bin));
-    const int hypotheses = 2 * maxM + 1;
+    // The hypotheses lie half a bin apart, in ascending order: number i is
+    // (i / 2 - maxM) bins from the segment centre.
+    const int hypotheses = 2 * (2 * maxM + 1);
+    const int fours = (hypotheses + 3) / 4;
     const int segments = int(std::ceil(std::max(0.0, o.searchHz - kSegmentHalfHz) / (2.0 * kSegmentHalfHz)));
+    const CodeCorrelator correlator(refSpectrum);
+    CDVec halfBin(static_cast<std::size_t>(kLength));
+    for (int n = 0; n < kLength; ++n) {
+        halfBin[std::size_t(n)] = std::polar(1.0, -kPi * double(n) / double(kLength));
+    }
+    // The spectrum of a block and of the same block half a bin lower, bin by bin
+    // in turn and continued periodically: hypothesis i reads bin k at 2 k + i.
+    const std::size_t spread = 2 * std::size_t(kLength) + 4 * std::size_t(fours);
+    FVec spectrumRe(spread);
+    FVec spectrumIm(spread);
+    CDVec block(static_cast<std::size_t>(kLength));
+    FVec row(static_cast<std::size_t>(kLength));
+    FVec sorted(static_cast<std::size_t>(kLength));
     for (int seg = -segments; seg <= segments; ++seg) {
         const double centre = o.expectedHz + 2.0 * kSegmentHalfHz * seg;
         double delay = 0.0;
         const CVec work = toWork(iq, rateHz, centre, delay);
-        const int blocks = int(work.size()) / length;
+        const int blocks = int(work.size()) / kLength;
         if (blocks < 1) {
             continue;
         }
         const int windows = blocks <= kWindowBlocks ? 1 : (blocks - kWindowBlocks + kWindowStep - 1) / kWindowStep + 1;
-        // acc[window][h][m][lag]
-        std::vector<float> acc(std::size_t(windows) * 2 * std::size_t(hypotheses) * std::size_t(length), 0.0f);
-        const auto at = [&](int w, int h, int m, int lag) -> float& {
-            return acc[((std::size_t(w) * 2 + std::size_t(h)) * std::size_t(hypotheses) + std::size_t(m + maxM)) *
-                           std::size_t(length) +
-                       std::size_t(lag)];
-        };
-        CDVec block(static_cast<std::size_t>(length));
-        CDVec product(static_cast<std::size_t>(length));
+        // The windows overlap: summed per window step first, a window is then
+        // the sum of its steps. power[step][four][lag][hypothesis in the four]
+        const int steps = (blocks + kWindowStep - 1) / kWindowStep;
+        const std::size_t perFour = 4 * std::size_t(kLength);
+        FVec power(std::size_t(steps) * std::size_t(fours) * perFour, 0.0f);
         for (int b = 0; b < blocks; ++b) {
-            const int wFirst = std::max(0, (b - kWindowBlocks + kWindowStep) / kWindowStep);
-            const int wLast = std::min(windows - 1, b / kWindowStep);
-            if (wFirst > wLast) {
-                continue;
-            }
             for (int h = 0; h < 2; ++h) {
-                for (int n = 0; n < length; ++n) {
-                    const cf v = work[std::size_t(b * length + n)];
+                for (int n = 0; n < kLength; ++n) {
+                    const cf v = work[std::size_t(b * kLength + n)];
                     const cd x(v.real(), v.imag());
-                    block[std::size_t(n)] = h == 0 ? x : x * std::polar(1.0, -kPi * double(n) / double(length));
+                    block[std::size_t(n)] = h == 0 ? x : x * halfBin[std::size_t(n)];
                 }
-                const CDVec spectrum = fft(block, std::size_t(length));
-                for (int m = -maxM; m <= maxM; ++m) {
-                    for (int k = 0; k < length; ++k) {
-                        const int src = ((k + m) % length + length) % length;
-                        product[std::size_t(k)] = spectrum[std::size_t(src)] * std::conj(refSpectrum[std::size_t(k)]);
-                    }
-                    const CDVec corr = ifft(product);
-                    for (int lag = 0; lag < length; ++lag) {
-                        const float power = float(std::norm(corr[std::size_t(lag)]));
-                        for (int w = wFirst; w <= wLast; ++w) {
-                            at(w, h, m, lag) += power;
-                        }
-                    }
+                const CDVec spectrum = fft(block, std::size_t(kLength));
+                for (std::size_t at = std::size_t(h); at < spread; at += 2) {
+                    const int src = (int(at / 2) - maxM + kLength) % kLength;
+                    spectrumRe[at] = float(spectrum[std::size_t(src)].real());
+                    spectrumIm[at] = float(spectrum[std::size_t(src)].imag());
                 }
+            }
+            float* sums = power.data() + std::size_t(b / kWindowStep) * std::size_t(fours) * perFour;
+            for (int f = 0; f < fours; ++f) {
+                correlator.addPower(spectrumRe.data() + 4 * std::ptrdiff_t(f),
+                                    spectrumIm.data() + 4 * std::ptrdiff_t(f), sums + std::size_t(f) * perFour);
             }
         }
+        const auto at = [&](int w, int i, int lag) {
+            float sum = 0.0f;
+            for (int s = w; s < std::min(steps, w + kWindowBlocks / kWindowStep); ++s) {
+                sum += power[(std::size_t(s) * std::size_t(fours) + std::size_t(i / 4)) * perFour +
+                             std::size_t(lag) * 4 + std::size_t(i % 4)];
+            }
+            return sum;
+        };
         // Each frequency hypothesis against the median over its own code
         // phases: at the right one that is noise (the code has hardly any
         // sidelobes), at a wrong one a loud echo is smeared over all phases,
         // and so is a carrier. A median over the whole window would contain
         // the loud echo itself, and a half-caught echo in the next segment
         // would then stand out more than the right one.
-        std::vector<float> lags(static_cast<std::size_t>(length));
         for (int w = 0; w < windows; ++w) {
-            for (int h = 0; h < 2; ++h) {
-                for (int m = -maxM; m <= maxM; ++m) {
-                    const double offset = (m + 0.5 * h) * bin;
-                    if (std::abs(centre + offset - o.expectedHz) > o.searchHz + bin) {
-                        continue;
-                    }
-                    for (int lag = 0; lag < length; ++lag) {
-                        lags[std::size_t(lag)] = at(w, h, m, lag);
-                    }
-                    std::nth_element(lags.begin(), lags.begin() + length / 2, lags.end());
-                    const double median = std::max(1e-30, double(lags[std::size_t(length / 2)]));
-                    for (int lag = 0; lag < length; ++lag) {
-                        const double v = at(w, h, m, lag);
-                        const double prominence = 10.0 * std::log10(v / median);
-                        // Among the candidates above the threshold the strongest
-                        // correlation wins: shifted by the chip rate (1000 Hz) the
-                        // code still correlates, and with a loud echo that
-                        // neighbour reaches almost the same prominence. Below the
-                        // threshold the prominence decides, for the reason given.
-                        const bool passes = prominence >= o.minProminenceDb;
-                        const bool better = passes != best.passes ? passes
-                                            : passes              ? v > best.peak
-                                                                  : prominence > best.prominenceDb;
-                        if (!better) {
-                            continue;
-                        }
-                        // Parabola through the neighbours half a bin away.
-                        const auto neighbour = [&](int dir) -> double {
-                            int hh = h;
-                            int mm = m;
-                            if (h == 0) {
-                                hh = 1;
-                                mm = dir < 0 ? m - 1 : m;
-                            } else {
-                                hh = 0;
-                                mm = dir < 0 ? m : m + 1;
-                            }
-                            if (mm < -maxM || mm > maxM) {
-                                return std::sqrt(v);
-                            }
-                            return std::sqrt(double(at(w, hh, mm, lag)));
-                        };
-                        const double y0 = neighbour(-1);
-                        const double y1 = std::sqrt(v);
-                        const double y2 = neighbour(1);
-                        const double den = y0 - 2.0 * y1 + y2;
-                        const double frac = den < 0.0 ? std::clamp(0.5 * (y0 - y2) / den, -0.5, 0.5) : 0.0;
-                        best.prominenceDb = prominence;
-                        best.peak = v;
-                        best.passes = passes;
-                        best.frequencyHz = centre + offset + frac * bin / 2.0;
-                        best.lag = lag;
-                    }
+            for (int i = 0; i < hypotheses; ++i) {
+                const double offset = (0.5 * i - maxM) * bin;
+                if (std::abs(centre + offset - o.expectedHz) > o.searchHz + bin) {
+                    continue;
                 }
+                for (int lag = 0; lag < kLength; ++lag) {
+                    row[std::size_t(lag)] = at(w, i, lag);
+                }
+                // The median is the same for the whole row, so only its
+                // strongest code phase can win.
+                const auto top = std::max_element(row.begin(), row.end());
+                const double v = *top;
+                if (best.passes && v <= best.peak) {
+                    continue;
+                }
+                sorted = row;
+                std::nth_element(sorted.begin(), sorted.begin() + kLength / 2, sorted.end());
+                const double median = std::max(1e-30, double(sorted[std::size_t(kLength / 2)]));
+                const double prominence = 10.0 * std::log10(v / median);
+                // Among the candidates above the threshold the strongest
+                // correlation wins: shifted by the chip rate (1000 Hz) the
+                // code still correlates, and with a loud echo that
+                // neighbour reaches almost the same prominence. Below the
+                // threshold the prominence decides, for the reason given.
+                const bool passes = prominence >= o.minProminenceDb;
+                const bool better = passes != best.passes ? passes
+                                    : passes              ? v > best.peak
+                                                          : prominence > best.prominenceDb;
+                if (!better) {
+                    continue;
+                }
+                // Parabola through the neighbours half a bin away.
+                const int lag = int(top - row.begin());
+                const auto neighbour = [&](int j) {
+                    return std::sqrt(j < 0 || j >= hypotheses ? v : double(at(w, j, lag)));
+                };
+                const double y0 = neighbour(i - 1);
+                const double y1 = std::sqrt(v);
+                const double y2 = neighbour(i + 1);
+                const double den = y0 - 2.0 * y1 + y2;
+                const double frac = den < 0.0 ? std::clamp(0.5 * (y0 - y2) / den, -0.5, 0.5) : 0.0;
+                best.prominenceDb = prominence;
+                best.peak = v;
+                best.passes = passes;
+                best.frequencyHz = centre + offset + frac * bin / 2.0;
+                best.lag = lag;
             }
         }
     }
@@ -546,7 +760,7 @@ PskEchoResult refuse(PskEchoResult r, std::string reason) {
 
 PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o) {
     PskEchoResult r;
-    const int length = int(std::lround(kPeriodS * kWorkRateHz));
+    const int length = kPeriodSamples;
     if (double(iq.size()) / rateHz < frameS()) {
         return refuse(r, "Mitschnitt zu kurz für einen ganzen Rahmen");
     }
@@ -554,7 +768,7 @@ PskEchoResult findPskEcho(const CVec& iq, double rateHz, const PskEchoOptions& o
     const CDVec refSpectrum = fft(ref, std::size_t(length));
 
     // 1. Coarse.
-    const Coarse coarse = coarseSearch(iq, rateHz, o, length, refSpectrum);
+    const Coarse coarse = coarseSearch(iq, rateHz, o, refSpectrum);
     r.prominenceDb = coarse.prominenceDb;
     r.frequencyHz = coarse.frequencyHz;
     r.offsetHz = coarse.frequencyHz - o.expectedHz;
