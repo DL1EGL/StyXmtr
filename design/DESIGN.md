@@ -1056,6 +1056,7 @@ Order = order in the QML tree (Qt default, Tab and Shift+Tab). The splitter is r
 
 - **Waterfall/spectrum**: cross cursor; a click tunes to the frequency under the pointer; the mouse wheel tunes in steps.
 - **S9 line in the large band scope** (requested by the author, 18 Dec 2026): a grip of 4 px above and below the line, 8 px like the splitter; over it the cursor is the vertical double arrow and the pointer tooltip names the gesture. Dragging spreads the scale: the bottom edge stays, ref. level and range follow so that S9 sits under the pointer (range in 1 dB, ref. level in 0.5 dB, both within the limits of their controls, which follow; ref. level −20 to +40 dB since 18 Dec 2026 (before ±20, then +30 the same day), at the top as far as the detail view, so that S9 reaches the top edge). With Shift only the ref. level moves. Double click on the line: 0 dB and 60 dB. A press on the line never tunes. While dragging the tooltip shows ref. level and range, the Max Hold line is cleared once after letting go. To the rig at most every 80 ms. The Umfang control steps in 1 dB (was 5). Only where the S9 line is drawn (level scale, 5.4). Main.qml (`s9Grab`), WaterfallItem::s9Drag.
+- **VFO line in the large band scope and in the IF half of the detail view** (VfoDrag.qml; suggested by a user, requested by the author, 27 Dec 2026): a grip of 4 px on either side of the line, over it and while dragging the cursor is the horizontal double arrow. From 4 px of movement on the press is a drag, below that it stays a click. The line stays under the pointer and the VFO follows until the button is released, on the grid of the step of the large frequency display (`Radio::stepHz`; „Frequenz am Mauszeiger“ applies to the click only), to the rig at most every 80 ms, with the last value on release. The scale of the moment of grabbing applies to the whole drag, because on a direct band the LO, and with it the image, may jump. In the band scope the pointer tooltip shows the frequency tuned to, also when it is switched off otherwise; where the S9 line crosses, the S9 line goes first. Not in CENT (there the image moves with the VFO), not on the air, not in RADE (leaving the DIGI segment switches the mode) and not with the VFO lock: then there is no grip, and a drag under way ends where the VFO is. In the detail view the image stands still at the frequency it was grabbed at while line and filter move through it (`TraceItem` `anchorHz`, each waterfall row at its own frequency); an edge without data stays empty, and on release the VFO is in the middle again. The fine tuning view keeps click and wheel only.
 - **Mouse wheel in general** (StepWheel.qml): mouse and touchpad, in whole notches of 120 units; partial steps are accumulated, momentum after letting go (Magic Mouse, trackpad) does not count. On sliders: one step per notch, with Shift ten.
 - **Frequency digits**: upper half +1, lower half −1, the mouse wheel turns the digit.
 - **Long press** (800 ms): RIT/XIT to 0, Clr, memory keys.
@@ -1066,7 +1067,7 @@ Order = order in the QML tree (Qt default, Tab and Shift+Tab). The splitter is r
 
 ### 6.4 Drag and drop
 
-None. Only sliders, splitters and the scroll bar are dragged.
+None. Only sliders, splitters, the scroll bar and the S9 and VFO lines (6.3) are dragged.
 
 ### 6.5 Tooltips
 
@@ -1212,7 +1213,7 @@ Every rule can be checked against the code. The `R` numbers serve as references 
 | Color roles, numbers | qml/Theme.qml | singleton, `dark`, 29 roles, settings `ui`, `num()` and `locale` (7.3) |
 | Palette | Main.qml:83-95 | `palette` of the `ApplicationWindow` from `Theme` |
 | Fonts | ui_fonts.h | `Fonts.mono` (Consolas or the fixed system font) |
-| Building blocks | qml/Ctl*.qml, Meter.qml, Section.qml, FrequencyDisplay.qml, SplitHandle.qml, SpotStrip.qml, HintRow.qml, LinePlot.qml, StepWheel.qml, PeakHold.qml | recurring elements (chapter 5) |
+| Building blocks | qml/Ctl*.qml, Meter.qml, Section.qml, FrequencyDisplay.qml, SplitHandle.qml, SpotStrip.qml, HintRow.qml, LinePlot.qml, StepWheel.qml, VfoDrag.qml, PeakHold.qml | recurring elements (chapter 5) |
 | Custom drawing | waterfall_item.cpp/.h, trace_item.cpp/.h | QQuickPaintedItem with QPainter |
 | Icons | icons/*.svg → PNG at build time | CMakeLists.txt:248-249, tools/render_icons.qml |
 | Texts | i18n/*.ts, translations.cpp | languages, switching at run time |

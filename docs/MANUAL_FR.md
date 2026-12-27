@@ -547,6 +547,17 @@ Un clic accorde sur cette fréquence, et la ligne rouge indique la fréquence
 de réception. La molette de la souris déplace le VFO d'un pas. Cela marche
 aussi avec la Magic Mouse et le trackpad : un cran, un pas.
 
+Vous pouvez aussi **faire glisser** la ligne rouge. Au-dessus d'elle, le pointeur
+devient une double flèche horizontale. Maintenez le bouton gauche de la souris
+enfoncé : la ligne suit le pointeur jusqu'à ce que vous relâchiez, et le son suit
+aussi. La fréquence se cale sur le pas d'accord, c'est-à-dire sur le chiffre
+souligné du grand affichage de fréquence. Sans zoom, chaque pixel couvre quelques
+centaines de hertz. Pour les derniers hertz, zoomez ou utilisez la molette.
+
+En mode CENT, la ligne ne peut pas être déplacée, car l'image y suit le VFO. Elle
+reste aussi en place en émission et en RADE. Si une émission commence pendant le
+déplacement, le VFO reste là où il se trouve à ce moment.
+
 Au-dessus de la cascade, une bande montre les annonces DX de la balise
 multimédia et vos touches mémoire occupées, chacune au-dessus de sa
 fréquence. De chaque étiquette, une ligne pointillée descend verticalement
@@ -731,6 +742,10 @@ montre spectre et cascade, et celle de droite peut aussi montrer la forme
 d'onde. En dessous, vous choisissez ce qui est affiché (*All*, *Spectrum*,
 *Waterfall*, *Spectrogram*, *Waveform*), ainsi que le span, le niveau de
 référence et la plage. Un clic dans la moitié gauche accorde le VFO sur cet endroit.
+Vous pouvez aussi faire glisser la ligne rouge du VFO au milieu, comme dans la
+grande cascade (5.1) et avec le même pas d'accord. L'image reste immobile, et la
+ligne la traverse avec le filtre. Un bord peut rester vide pendant ce temps. Quand
+vous relâchez, le VFO se retrouve au milieu.
 
 Comme dans la grande cascade, une ligne rouge à gauche marque la fréquence de
 réception. Deux lignes rouges en pointillé marquent le début et la fin du

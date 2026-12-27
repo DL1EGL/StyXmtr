@@ -521,6 +521,17 @@ Um clique sintoniza essa frequência, e a linha vermelha mostra a frequência
 de receção. A roda do rato move o VFO um passo. Também funciona com Magic
 Mouse e trackpad: um entalhe, um passo.
 
+Também pode **arrastar** a linha vermelha. Sobre ela, o ponteiro transforma-se
+numa seta dupla horizontal. Mantenha premido o botão esquerdo do rato e a linha
+segue o ponteiro até o soltar, e o áudio também. A frequência ajusta-se ao passo
+de sintonia, ou seja, ao dígito sublinhado do mostrador grande de frequência. Sem
+zoom, cada píxel abrange algumas centenas de hertz. Para os últimos hertz, amplie
+com o zoom ou use a roda do rato.
+
+No modo CENT não é possível arrastar a linha, porque aí a imagem move-se com o
+VFO. Também fica fixa durante a emissão e em RADE. Se uma emissão começar enquanto
+arrasta, o VFO fica onde está nesse momento.
+
 Por cima da cascata, uma faixa mostra os spots DX do farol multimédia e as
 suas teclas de memória ocupadas, cada um por cima da sua frequência. De cada
 etiqueta desce uma linha tracejada vertical até à cascata, também da marca
@@ -691,7 +702,10 @@ receção, ou seja, o que sai do altifalante. Cada metade mostra espetro e
 cascata, e a da direita pode mostrar também a forma de onda. Por baixo
 escolhe o que ver (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*), além do
 span, do nível de referência e da amplitude. Um clique na metade esquerda
-sintoniza o VFO nesse ponto.
+sintoniza o VFO nesse ponto. Também pode arrastar a linha vermelha do VFO ao
+centro, como na cascata grande (5.1) e com o mesmo passo de sintonia. A imagem
+fica parada e a linha atravessa-a com o filtro. Entretanto, uma das margens pode
+ficar vazia. Quando soltar, o VFO volta a estar ao centro.
 
 Como na cascata grande, uma linha vermelha à esquerda marca a frequência de
 receção. Duas linhas vermelhas tracejadas marcam o início e o fim do filtro

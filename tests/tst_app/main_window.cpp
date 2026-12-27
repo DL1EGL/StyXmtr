@@ -3128,6 +3128,41 @@ void TstApp::mainWindowDetailClickTunes() {
         QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), std::round(clicked / 10.0) * 10.0 + 10.0, 3000);
         radio.setFrequency(before);
         QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), before, 3000);
+
+        // The VFO line in the middle can be dragged: the image stays, the line moves
+        // with the pointer; released, the VFO is in the middle again.
+        auto* grab = findIn<QObject>(window, QStringLiteral("detailVfoGrab"));
+        QVERIFY(grab);
+        const int stepBefore = radio.stepHz();
+        radio.setStepHz(10);
+        QTest::qWait(600); // not a double click
+        const double middle = std::round(ifTrace->width() / 2);
+        const double by = std::round(ifTrace->width() / 8);
+        const auto on = [&](double px) { return ifTrace->mapToScene(QPointF(px, ifTrace->height() * 0.9)).toPoint(); };
+        QTest::mouseMove(window, on(middle));
+        QTest::mousePress(window, Qt::LeftButton, {}, on(middle));
+        for (int i = 1; i <= 4; ++i) {
+            QTest::mouseMove(window, on(middle + by * i / 4.0));
+            QTest::qWait(30);
+        }
+        QVERIFY(grab->property("active").toBool());
+        const double target = before + by / ifTrace->width() * 2 * span;
+        const double tolerance = 10 + 2 * 2 * span / ifTrace->width();
+        QTRY_VERIFY_WITH_TIMEOUT(std::abs(radio.frequencyHz() - target) <= tolerance, 3000);
+        QCOMPARE(ifTrace->property("anchorHz").toDouble(), before);
+        const double from = ifTrace->property("viewFrom").toDouble();
+        const double to = ifTrace->property("viewTo").toDouble();
+        const double lineAt = (ifTrace->property("marker").toDouble() - from) / (to - from) * ifTrace->width();
+        QVERIFY2(std::abs(lineAt - (middle + by)) <= 4.0, qPrintable(QString::number(lineAt)));
+        QTest::mouseRelease(window, Qt::LeftButton, {}, on(middle + by));
+        QVERIFY(!grab->property("active").toBool());
+        QCOMPARE(ifTrace->property("marker").toDouble(), 0.5);
+        QCOMPARE(ifTrace->property("anchorHz").toDouble(), 0.0);
+        QVERIFY(std::abs(radio.frequencyHz() - target) <= tolerance);
+        QCOMPARE(std::fmod(radio.frequencyHz(), 10.0), 0.0);
+        radio.setStepHz(stepBefore);
+        radio.setFrequency(before);
+        QTRY_COMPARE_WITH_TIMEOUT(radio.frequencyHz(), before, 3000);
     }
 }
 
@@ -5561,6 +5596,154 @@ void TstApp::mainWindowDragS9Line() {
     QTRY_COMPARE_WITH_TIMEOUT(scope("scope_range"), 60.0, 3000);
     QTRY_COMPARE_WITH_TIMEOUT(scope("scope_ref"), 0.0, 3000);
     QCOMPARE(radio.frequencyHz(), frequency);
+    QTest::mouseMove(window, QPoint(2, 2)); // away again
+}
+
+// Anchored (VFO line dragged in the detail view), a signal stays in its place although
+// the data arrive around a VFO that has moved: curve and waterfall alike.
+void TstApp::traceAnchored() {
+    app::TraceItem trace;
+    trace.setProperty("split", 0.5);
+    trace.setProperty("widthHz", 200.0); // 1 Hz per value and pixel
+    trace.setSize(QSizeF(200, 200));
+    const auto feed = [&](int number, double centre) {
+        QByteArray points(200, char(0));
+        points[100 + int(1000.0 - centre)] = char(-1); // the signal sits at 1000 Hz
+        trace.setProperty("centerHz", centre);
+        trace.setFrame(double(number));
+        trace.setPoints(points);
+        QCoreApplication::processEvents();
+    };
+    for (int i = 0; i < 40; ++i) {
+        feed(i, 1000.0);
+    }
+    for (int i = 40; i < 60; ++i) {
+        feed(i, 1030.0);
+    }
+    const auto draw = [&] {
+        QImage canvas(200, 200, QImage::Format_RGB32);
+        QPainter painter(&canvas);
+        trace.paint(&painter);
+        return canvas;
+    };
+    const auto bright = [](const QImage& image, int x, int y) { return image.pixel(x, y) != image.pixel(20, y); };
+    QImage image = draw(); // as always: around the VFO, the signal jumps
+    QVERIFY(bright(image, 70, 105) && !bright(image, 100, 105));
+    QVERIFY(bright(image, 100, 130));
+    trace.setProperty("anchorHz", 1000.0);
+    image = draw();
+    QVERIFY(bright(image, 100, 105) && !bright(image, 70, 105)); // new rows
+    QVERIFY(bright(image, 100, 130)); // old rows
+    QVERIFY(bright(image, 100, 50) && !bright(image, 70, 50)); // curve
+}
+
+// The VFO line can be dragged in FIX: the frequency follows, a press without
+// movement stays a click, and in CENT, in RADE and with the VFO lock nothing is grabbed.
+void TstApp::mainWindowDragVfoLine() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    QQuickWindow* window = mainWindow_->window;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    auto* grab = findIn<QObject>(window, QStringLiteral("vfoGrab"));
+    QVERIFY(grab);
+    const double before = radio.frequencyHz();
+    const QString modeBefore = radio.mode();
+    const QVariant scopeBefore = radio.scope().value(QStringLiteral("scope_mode"));
+    radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
+    radio.setMode(QStringLiteral("USB"));
+    QTRY_VERIFY_WITH_TIMEOUT(waterfall->hzAt(waterfall->width()) > waterfall->hzAt(0), 5000);
+    const double low = waterfall->hzAt(0);
+    const double perPixel = (waterfall->hzAt(waterfall->width()) - low) / waterfall->width();
+    const double start = std::round(low + perPixel * std::round(waterfall->width() * 0.4));
+    const double y = waterfall->height() * 0.75; // in the waterfall, away from the S9 line
+    const double x = std::round((start - low) / perPixel);
+    const auto at = [&](double px) { return waterfall->mapToScene(QPointF(px, y)).toPoint(); };
+    const auto drag = [&](double by) {
+        QTest::mouseMove(window, at(x));
+        QTest::mousePress(window, Qt::LeftButton, {}, at(x));
+        for (int i = 1; i <= 4; ++i) {
+            QTest::mouseMove(window, at(x + by * i / 4.0));
+            QTest::qWait(30);
+        }
+    };
+    const auto release = [&](double by) { QTest::mouseRelease(window, Qt::LeftButton, {}, at(x + by)); };
+    radio.setFrequency(start);
+    QTRY_COMPARE(radio.frequencyHz(), start);
+
+    // Dragging: the line stays under the pointer and follows before the button is
+    // released, on the grid of the large frequency display, not the step under Darstellung.
+    auto* store =
+        mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme")->property("store").value<QObject*>();
+    const QVariant pointerStep = store->property("pointerStep");
+    const int stepBefore = radio.stepHz();
+    store->setProperty("pointerStep", 100'000);
+    radio.setStepHz(100);
+    const auto lineAt = [&] { return (waterfall->vfoHz() - low) / perPixel; };
+    drag(100);
+    QVERIFY(grab->property("active").toBool());
+    const double reach = 2.0 + 100 / perPixel;
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(lineAt() - (x + 100)) <= reach, 3000);
+    release(100);
+    store->setProperty("pointerStep", pointerStep);
+    radio.setStepHz(stepBefore);
+    QVERIFY(!grab->property("active").toBool());
+    const double dragged = radio.frequencyHz();
+    QVERIFY(std::abs(lineAt() - (x + 100)) <= reach);
+    QCOMPARE(std::fmod(dragged, 100.0), 0.0);
+    QTest::qWait(150);
+    QCOMPARE(radio.frequencyHz(), dragged); // nothing follows the release
+
+    // Without movement it is a click, on the line as well.
+    radio.setFrequency(start);
+    QTest::qWait(600); // not a double click
+    QTest::mouseClick(window, Qt::LeftButton, {}, at(x + 2));
+    QTRY_VERIFY_WITH_TIMEOUT(std::abs(radio.frequencyHz() - waterfall->hzAt(x + 2)) <= perPixel + 1, 3000);
+    QVERIFY(radio.frequencyHz() != start);
+
+    // A press beside the line does not grab it.
+    radio.setFrequency(start - 50 * perPixel);
+    QTest::qWait(600);
+    QTest::mousePress(window, Qt::LeftButton, {}, at(x));
+    QVERIFY(!grab->property("held").toBool());
+    release(0);
+
+    // Locked: VFO lock, RADE and CENT.
+    const auto refuses = [&] {
+        radio.setFrequency(start);
+        return !grab->property("allowed").toBool();
+    };
+    radio.setVfo(QStringLiteral("vfo_lock"), true);
+    QTRY_VERIFY(!grab->property("allowed").toBool());
+    radio.setVfo(QStringLiteral("vfo_lock"), false);
+    QTRY_VERIFY(grab->property("allowed").toBool());
+    radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("center"));
+    QTRY_VERIFY(refuses());
+    radio.setScope(QStringLiteral("scope_mode"), QStringLiteral("fixed"));
+    QTRY_VERIFY(grab->property("allowed").toBool());
+    radio.setMode(QStringLiteral("RADE"));
+    if (radio.mode() == QStringLiteral("RADE")) {
+        QVERIFY(!grab->property("allowed").toBool());
+    }
+    radio.setMode(QStringLiteral("USB"));
+    QTRY_VERIFY(grab->property("allowed").toBool());
+
+    // A lock in the middle of a drag ends it; the release does not tune.
+    radio.setFrequency(start);
+    QTest::qWait(600);
+    drag(60);
+    radio.setVfo(QStringLiteral("vfo_lock"), true);
+    QTRY_VERIFY(!grab->property("active").toBool());
+    const double stopped = radio.frequencyHz();
+    radio.setVfo(QStringLiteral("vfo_lock"), false);
+    release(120);
+    QTest::qWait(150);
+    QCOMPARE(radio.frequencyHz(), stopped);
+
+    radio.setScope(QStringLiteral("scope_mode"), scopeBefore);
+    radio.setMode(modeBefore);
+    radio.setFrequency(before);
     QTest::mouseMove(window, QPoint(2, 2)); // away again
 }
 

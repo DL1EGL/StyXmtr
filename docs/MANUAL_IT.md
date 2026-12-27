@@ -533,6 +533,17 @@ Un clic sintonizza quella frequenza, e la linea rossa indica la frequenza di
 ricezione. La rotella del mouse sposta il VFO di un passo. Funziona anche con
 Magic Mouse e trackpad: uno scatto, un passo.
 
+Può anche **trascinare** la linea rossa. Sopra di essa il puntatore diventa una
+doppia freccia orizzontale. Tenga premuto il tasto sinistro del mouse: la linea
+segue il puntatore finché non lo rilascia, e anche l'audio la segue. La frequenza
+si aggancia al passo di sintonia, cioè alla cifra sottolineata del grande
+indicatore di frequenza. Senza zoom ogni pixel copre qualche centinaio di hertz.
+Per gli ultimi hertz ingrandisca con lo zoom o usi la rotella del mouse.
+
+In modalità CENT la linea non si può trascinare, perché lì l'immagine si sposta
+con il VFO. Resta ferma anche in trasmissione e in RADE. Se una trasmissione
+inizia durante il trascinamento, il VFO resta dove si trova in quel momento.
+
 Sopra la cascata, una striscia mostra gli spot DX del beacon multimediale e i
 Suoi tasti memoria occupati, ciascuno sopra la sua frequenza. Da ogni
 etichetta scende una linea tratteggiata verticale nella cascata, anche dal
@@ -712,7 +723,10 @@ di ricezione stesso, cioè ciò che esce dall'altoparlante. Ogni metà mostra
 spettro e cascata, e quella destra può mostrare anche la forma d'onda. Sotto
 sceglie che cosa vedere (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*),
 oltre a span, livello di riferimento e ampiezza. Un clic nella metà sinistra
-sintonizza il VFO in quel punto.
+sintonizza il VFO in quel punto. Può anche trascinare la linea rossa del VFO al
+centro, come nella cascata grande (5.1) e con lo stesso passo di sintonia.
+L'immagine resta ferma e la linea la attraversa insieme al filtro. Nel frattempo
+un bordo può restare vuoto. Quando rilascia, il VFO torna al centro.
 
 Come nella cascata grande, una linea rossa a sinistra segna la frequenza di
 ricezione. Due linee rosse tratteggiate segnano inizio e fine del filtro scelto

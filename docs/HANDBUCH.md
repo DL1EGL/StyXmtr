@@ -531,6 +531,17 @@ Ein Klick stimmt auf diese Frequenz ab, die rote Linie zeigt die
 Empfangsfrequenz. Das Mausrad bewegt den VFO um einen Schritt. Das klappt auch
 mit Magic Mouse und Trackpad: eine Raste, ein Schritt.
 
+Die rote Linie können Sie auch **ziehen**. Über ihr wird der Mauszeiger zum
+waagerechten Doppelpfeil. Halten Sie die linke Maustaste gedrückt, dann folgt die
+Linie dem Zeiger, bis Sie loslassen, und der Ton geht mit. Die Frequenz rastet
+dabei auf den Abstimmschritt, also auf die unterstrichene Stelle der großen
+Frequenzanzeige. Ohne Zoom überstreicht jeder Pixel einige Hundert Hertz. Für
+die letzten Hertz zoomen Sie hinein oder nehmen das Mausrad.
+
+Im Modus CENT lässt sich die Linie nicht ziehen, denn dort wandert das Bild mit
+dem VFO. Auch beim Senden und in RADE bleibt sie fest. Beginnt eine Sendung
+mitten im Ziehen, bleibt der VFO dort stehen, wo er gerade ist.
+
 Über dem Wasserfall stehen in einem Streifen die DX-Spots aus der
 Multimedia-Bake und Ihre belegten Speichertasten, jeweils über ihrer Frequenz.
 Von jeder Beschriftung führt eine gestrichelte Linie senkrecht in den
@@ -713,7 +724,10 @@ Empfangston selbst, also das, was aus dem Lautsprecher kommt. Jede Hälfte
 zeigt Spektrum und Wasserfall, rechts auf Wunsch auch die Wellenform. Darunter
 wählen Sie, was zu sehen ist (*All*, *Spectrum*, *Waterfall*,
 *Spectrogram*, *Waveform*), sowie Span, Ref.-Pegel und Umfang. Ein Klick links stimmt den
-VFO auf diese Stelle ab. Wie im großen Wasserfall zeigt links eine rote Linie
+VFO auf diese Stelle ab. Die rote VFO-Linie in der Mitte können Sie auch ziehen
+wie im großen Wasserfall (5.1), mit demselben Abstimmschritt. Das Bild bleibt
+dabei stehen, die Linie wandert mit dem Filter hindurch. An einem Rand kann es
+solange leer sein. Lassen Sie los, steht der VFO wieder in der Mitte. Wie im großen Wasserfall zeigt links eine rote Linie
 die Empfangsfrequenz. Zwei rot gestrichelte Linien markieren Anfang und Ende
 des gewählten Filters (FIL 0 bis FIL 3), der Bereich dazwischen ist leicht
 aufgehellt. Der große Wasserfall zeigt nur die VFO-Linie.

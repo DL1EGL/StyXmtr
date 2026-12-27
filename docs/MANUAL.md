@@ -517,6 +517,17 @@ A click tunes to that frequency, and the red line shows the receive
 frequency. The mouse wheel moves the VFO by one step. That also works with a
 Magic Mouse and a trackpad: one notch, one step.
 
+You can also **drag** the red line. Over it the pointer turns into a horizontal
+double arrow. Hold down the left mouse button and the line follows the pointer
+until you let go, and the audio follows too. The frequency snaps to the tuning
+step, which is the underlined digit of the large frequency display. Without zoom,
+each pixel covers a few hundred hertz. For the last few hertz, zoom in or use the
+mouse wheel.
+
+In CENT mode the line cannot be dragged, because there the image moves with the
+VFO. It also stays put while transmitting and in RADE. If a transmission starts
+while you are dragging, the VFO stays where it is at that moment.
+
 Above the waterfall, a strip shows the DX spots from the multimedia beacon and
 your occupied memory keys, each above its frequency. A dashed line runs from
 each label straight down into the waterfall, from the *FreeDV* marker too
@@ -691,7 +702,10 @@ see the receive audio itself, meaning what comes out of the speaker. Each
 half shows spectrum and waterfall, and the right one can also show the
 waveform. Below them you choose what to see (*All*, *Spectrum*, *Waterfall*,
 *Spectrogram*, *Waveform*), plus span, reference level and range. A click on the left half
-tunes the VFO to that spot.
+tunes the VFO to that spot. You can also drag the red VFO line in the middle, as in
+the large waterfall (5.1) and with the same tuning step. The image stands still
+while the line and the filter move through it. One edge may be empty meanwhile.
+When you let go, the VFO is back in the middle.
 
 As in the large waterfall, a red line on the left marks the receive frequency.
 Two dashed red lines mark where the selected filter (FIL 0 to FIL 3) starts

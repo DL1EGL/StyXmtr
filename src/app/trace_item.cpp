@@ -102,6 +102,10 @@ double TraceItem::fractionOf(double level) const {
     return std::clamp(level / std::max(maxLevel_, 1.0), 0.0, 1.0);
 }
 
+double TraceItem::shiftOf(double hz) const {
+    return anchorHz_ > 0.0 && hz > 0.0 && widthHz_ > 0.0 ? (hz - anchorHz_) / widthHz_ : 0.0;
+}
+
 void TraceItem::setPoints(const QByteArray& points) {
     if (points == points_) {
         return;
@@ -172,22 +176,25 @@ void TraceItem::commitRow() {
     if (!fresh) {
         return;
     }
-    if (smoothKey_ != curveKey_) {
+    if (smoothKey_ != curveKey_ || (anchorHz_ > 0.0 && centerHz_ != curveHz_)) {
         curve_.clear();
         curveKey_ = smoothKey_;
     }
+    curveHz_ = centerHz_;
     smoothSpectrum(curve_, points_, smoothing_);
     const int width = int(points_.size());
     if (history_.width() != width) {
         history_ = QImage(width, kHistoryRows, QImage::Format_RGB32);
         history_.fill(palette_[0]);
         stages_.assign(std::size_t(width) * kHistoryRows, 0);
+        rowHz_.assign(kHistoryRows, 0.0);
         next_ = 0;
         rows_ = 0;
     }
     // Backwards into the ring: from next_ to the end the rows then run from new
     // to old, and two image draw calls paint the whole waterfall.
     next_ = (next_ + kHistoryRows - 1) % kHistoryRows;
+    rowHz_[std::size_t(next_)] = centerHz_;
     auto* row = reinterpret_cast<QRgb*>(history_.scanLine(next_));
     std::vector<double> stages = std::vector<double>(static_cast<std::size_t>(width));
     for (int i = 0; i < width; ++i) {
@@ -270,9 +277,29 @@ void TraceItem::paint(QPainter* painter) {
         const int second = shown - first;
         const double srcX = from * history_.width();
         const double srcW = (to - from) * history_.width();
-        painter->drawImage(QRectF(bottom.left(), bottom.top(), bottom.width(), first * rowHeight), history_,
-                           QRectF(srcX, next_, srcW, first));
-        if (second > 0) {
+        if (anchorHz_ > 0.0) {
+            // Rows of the same centre in one go, each block at its own place.
+            painter->save();
+            painter->setClipRect(bottom);
+            const double full = bottom.width() / (to - from);
+            for (int age = 0; age < shown;) {
+                const int row = (next_ + age) % kHistoryRows;
+                const double hz = rowHz_[std::size_t(row)];
+                int count = 1;
+                while (age + count < shown && row + count < kHistoryRows && rowHz_[std::size_t(row + count)] == hz) {
+                    ++count;
+                }
+                painter->drawImage(QRectF(bottom.left() + (shiftOf(hz) - from) * full, bottom.top() + age * rowHeight,
+                                          full, count * rowHeight),
+                                   history_, QRectF(0, row, history_.width(), count));
+                age += count;
+            }
+            painter->restore();
+        } else {
+            painter->drawImage(QRectF(bottom.left(), bottom.top(), bottom.width(), first * rowHeight), history_,
+                               QRectF(srcX, next_, srcW, first));
+        }
+        if (second > 0 && !(anchorHz_ > 0.0)) {
             painter->drawImage(
                 QRectF(bottom.left(), bottom.top() + first * rowHeight, bottom.width(), second * rowHeight), history_,
                 QRectF(srcX, 0, srcW, second));
@@ -291,13 +318,14 @@ void TraceItem::paint(QPainter* painter) {
             const int offset = std::clamp(int(from * total), 0, total - 1);
             const int n = std::max(1, std::min(total - offset, int(std::ceil((to - from) * total))));
             const int pixels = std::max(1, int(top.width()));
+            const int moved = int(std::lround(shiftOf(curveHz_) * total));
             QPolygonF line(pixels);
             QVector<QLineF> fill(pixels);
             for (int px = 0; px < pixels; ++px) {
-                const int lo = offset + int(double(px) * n / pixels);
-                const int hi = std::max(lo + 1, offset + int(double(px + 1) * n / pixels));
+                const int lo = offset - moved + int(double(px) * n / pixels);
+                const int hi = std::max(lo + 1, offset - moved + int(double(px + 1) * n / pixels));
                 float peak = 0.0F;
-                for (int i = lo; i < std::min(hi, offset + n); ++i) {
+                for (int i = std::max(lo, 0); i < std::min({hi, offset - moved + n, total}); ++i) {
                     peak = std::max(peak, curve_[std::size_t(i)]);
                 }
                 const double x = top.left() + px + 0.5;

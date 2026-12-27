@@ -482,6 +482,8 @@ private Q_SLOTS:
     void mainWindowBandPlans();
     void mainWindowScaleInSAndWaveform();
     void mainWindowDragS9Line();
+    void traceAnchored();
+    void mainWindowDragVfoLine();
     void mainWindowDesignsAndSettings();
     void mainWindowSettingsTrxControl();
     void mainWindowColorSchemeEditor();

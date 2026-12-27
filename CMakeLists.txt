@@ -498,6 +498,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/Section.qml
         src/app/qml/CtlSlider.qml
         src/app/qml/StepWheel.qml
+        src/app/qml/VfoDrag.qml
         src/app/qml/CtlCheck.qml
         src/app/qml/CtlChoice.qml
         src/app/qml/Meter.qml
@@ -623,6 +624,7 @@ set_source_files_properties(src/app/qml/ConnectionPanel.qml PROPERTIES QT_RESOUR
 set_source_files_properties(src/app/qml/Section.qml PROPERTIES QT_RESOURCE_ALIAS Section.qml)
 set_source_files_properties(src/app/qml/CtlSlider.qml PROPERTIES QT_RESOURCE_ALIAS CtlSlider.qml)
 set_source_files_properties(src/app/qml/StepWheel.qml PROPERTIES QT_RESOURCE_ALIAS StepWheel.qml)
+set_source_files_properties(src/app/qml/VfoDrag.qml PROPERTIES QT_RESOURCE_ALIAS VfoDrag.qml)
 set_source_files_properties(src/app/qml/CtlCheck.qml PROPERTIES QT_RESOURCE_ALIAS CtlCheck.qml)
 set_source_files_properties(src/app/qml/CtlChoice.qml PROPERTIES QT_RESOURCE_ALIAS CtlChoice.qml)
 set_source_files_properties(src/app/qml/Meter.qml PROPERTIES QT_RESOURCE_ALIAS Meter.qml)

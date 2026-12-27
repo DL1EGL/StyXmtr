@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 27.12.2026: VFO-Linie mit der Maus ziehen
+
+- **Was**: Die VFO-Linie lässt sich im großen Bandscope (nur FIX, auch mit Zoom) und in der linken Hälfte der Detailansicht ziehen (VfoDrag.qml, DESIGN.md 6.3 und 6.4). Sie bleibt unter dem Zeiger, die Frequenz rastet auf den Schritt der großen Frequenzanzeige. Zeiger über der Linie: waagerechter Doppelpfeil, Greifzone 4 px je Seite. Nicht in CENT, nicht beim Senden, nicht in RADE und nicht mit VFO-Sperre. In der Detailansicht bleibt das Bild beim Ziehen stehen. Klick und Mausrad unverändert, kein neues Token.
+- **Warum**: Vorschlag eines Anwenders, vom Nutzer am Gerät erprobt. Eine Fassung mit dem Drehtempo von VFO-DYN hat er verworfen, weil die Linie dem Zeiger davonlief.
+
 ## 27.12.2026: „On Air“ blinkt nicht mehr
 
 - **Was**: „On Air“ in der Statusleiste steht beim Senden ruhig da, Farbe, Schrift und Platz bleiben. Damit gibt es in der Oberfläche keine Animation mehr (R11, 3.11). Die Token `onAirBlink` und `onAirLow` entfallen, `check_tokens.py` meldet jetzt jede Animation.

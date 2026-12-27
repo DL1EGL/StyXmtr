@@ -2634,18 +2634,35 @@ ApplicationWindow {
                                 onTriggered: s9Grab.send()
                             }
 
+                            // Not in CENT: there the image moves with the VFO.
+                            VfoDrag {
+                                id: vfoGrab
+                                objectName: "vfoGrab"
+                                radio: window.radio
+                                usable: !waterfall.centred
+                            }
+
                             MouseArea {
                                 id: pointer
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                preventStealing: s9Grab.active
+                                preventStealing: s9Grab.active || vfoGrab.held
                                 // Grip of the S9 line: 4 px above and below, 8 px like the splitter.
                                 function nearS9(y) {
                                     const line = waterfall.s9Y
                                     return !isNaN(line) && Math.abs(y - line) <= 4
                                 }
                                 readonly property bool overS9: containsMouse && nearS9(mouseY)
-                                cursorShape: s9Grab.active || overS9 ? Qt.SizeVerCursor : Qt.CrossCursor
+                                // Grip of the VFO line, 4 px on either side; the S9 line goes first.
+                                function nearVfo(x) {
+                                    const span = waterfall.highHz - waterfall.lowHz
+                                    return vfoGrab.allowed && span > 0
+                                           && Math.abs(x - (waterfall.vfoHz - waterfall.lowHz) / span * waterfall.width) <= 4
+                                }
+                                readonly property bool overVfo: containsMouse && !overS9 && nearVfo(mouseX)
+                                cursorShape: vfoGrab.active ? Qt.SizeHorCursor
+                                             : s9Grab.active || overS9 ? Qt.SizeVerCursor
+                                             : overVfo ? Qt.SizeHorCursor : Qt.CrossCursor
                                 // Snapped to the step under Darstellung, rounded to the
                                 // nearer one; "Aus" tunes to the whole Hz as before.
                                 function snapped(x) {
@@ -2654,17 +2671,31 @@ ApplicationWindow {
                                 }
                                 onPressed: function (mouse) {
                                     s9Grab.swallow = mouse.button === Qt.LeftButton && nearS9(mouse.y)
+                                    vfoGrab.swallow = false
                                     if (s9Grab.swallow)
                                         s9Grab.begin()
+                                    else if (mouse.button === Qt.LeftButton && nearVfo(mouse.x))
+                                        vfoGrab.begin(mouse.x, waterfall.lowHz, waterfall.highHz, waterfall.width)
                                 }
                                 onPositionChanged: function (mouse) {
                                     if (s9Grab.active)
                                         s9Grab.moveTo(mouse.y, (mouse.modifiers & Qt.ShiftModifier) !== 0)
+                                    else if (vfoGrab.held)
+                                        vfoGrab.moveTo(mouse.x)
                                 }
-                                onReleased: if (s9Grab.active) s9Grab.finish()
-                                onCanceled: if (s9Grab.active) s9Grab.finish()
+                                onReleased: {
+                                    if (s9Grab.active)
+                                        s9Grab.finish()
+                                    if (vfoGrab.held)
+                                        vfoGrab.finish()
+                                }
+                                onCanceled: {
+                                    if (s9Grab.active)
+                                        s9Grab.finish()
+                                    vfoGrab.cancel()
+                                }
                                 onClicked: function (mouse) {
-                                    if (s9Grab.swallow)
+                                    if (s9Grab.swallow || vfoGrab.swallow)
                                         return
                                     const hz = snapped(mouse.x)
                                     if (hz > 0)
@@ -2697,9 +2728,10 @@ ApplicationWindow {
                                 // it shows the new ref. level and range.
                                 ToolTip {
                                     objectName: "pointerFrequency"
-                                    readonly property real hz: pointer.containsMouse ? pointer.snapped(pointer.mouseX) : 0
-                                    readonly property bool aboutS9: s9Grab.active || pointer.overS9
-                                    visible: aboutS9 || (Theme.store.pointerStep > 0 && pointer.containsMouse && hz > 0)
+                                    readonly property real hz: vfoGrab.active ? vfoGrab.hz
+                                                              : pointer.containsMouse ? pointer.snapped(pointer.mouseX) : 0
+                                    readonly property bool aboutS9: s9Grab.active || (!vfoGrab.active && pointer.overS9)
+                                    visible: aboutS9 || vfoGrab.active || (Theme.store.pointerStep > 0 && pointer.containsMouse && hz > 0)
                                     x: Math.max(0, Math.min(pointer.mouseX + 14, pointer.width - width))
                                     y: pointer.mouseY - height - 6 >= 0 ? pointer.mouseY - height - 6 : pointer.mouseY + 20
                                     text: s9Grab.active

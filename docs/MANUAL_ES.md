@@ -529,6 +529,17 @@ Un clic sintoniza esa frecuencia, y la línea roja muestra la frecuencia de
 recepción. La rueda del ratón mueve el VFO un paso. También funciona con Magic
 Mouse y trackpad: un clic de rueda, un paso.
 
+También puede **arrastrar** la línea roja. Sobre ella, el puntero se convierte en
+una flecha doble horizontal. Mantenga pulsado el botón izquierdo del ratón y la
+línea sigue al puntero hasta que lo suelte, y el audio también. La frecuencia se
+ajusta al paso de sintonía, es decir, al dígito subrayado del indicador grande de
+frecuencia. Sin zoom, cada píxel abarca unos cientos de hercios. Para los últimos
+hercios, amplíe con el zoom o use la rueda del ratón.
+
+En el modo CENT la línea no se puede arrastrar, porque allí la imagen se mueve
+con el VFO. Tampoco se mueve al transmitir ni en RADE. Si una transmisión empieza
+mientras arrastra, el VFO se queda donde está en ese momento.
+
 Encima de la cascada, una franja muestra los anuncios DX de la baliza
 multimedia y sus teclas de memoria ocupadas, cada uno sobre su frecuencia.
 De cada rótulo baja una línea discontinua vertical hasta la cascada, también
@@ -707,7 +718,10 @@ recepción, es decir, lo que sale del altavoz. Cada mitad muestra espectro y
 cascada, y la derecha puede mostrar también la forma de onda. Debajo elige
 qué ver (*All*, *Spectrum*, *Waterfall*, *Spectrogram*, *Waveform*), además del span,
 el nivel de referencia y el rango. Un clic en la mitad izquierda sintoniza el
-VFO en ese punto.
+VFO en ese punto. También puede arrastrar la línea roja del VFO en el centro, como
+en la cascada grande (5.1) y con el mismo paso de sintonía. La imagen se queda
+quieta y la línea la recorre junto con el filtro. Mientras tanto, un borde puede
+quedar vacío. Al soltar, el VFO vuelve a estar en el centro.
 
 Como en la cascada grande, una línea roja a la izquierda marca la frecuencia de
 recepción. Dos líneas rojas discontinuas marcan el inicio y el final del filtro

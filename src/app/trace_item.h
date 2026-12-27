@@ -60,6 +60,13 @@ class TraceItem : public QQuickPaintedItem {
     // Detail view); the marker remains a fraction of the whole width.
     Q_PROPERTY(double viewFrom MEMBER viewFrom_ NOTIFY styleChanged)
     Q_PROPERTY(double viewTo MEMBER viewTo_ NOTIFY styleChanged)
+    // Dragging the VFO line in the Detail view: centerHz is the centre of the
+    // delivered data and widthHz their width. With anchorHz > 0 curve and rows are
+    // drawn where they belong around that frequency, however far the VFO has moved
+    // since; 0 = around the VFO as always.
+    Q_PROPERTY(double centerHz MEMBER centerHz_ NOTIFY styleChanged)
+    Q_PROPERTY(double anchorHz MEMBER anchorHz_ NOTIFY styleChanged)
+    Q_PROPERTY(double widthHz MEMBER widthHz_ NOTIFY styleChanged)
     // Colour tracking of the waterfall per frame (PlutoTRX: Detail 0.06); 0 = off
     // (beacon waterfall: the levels apply directly).
     Q_PROPERTY(double adaptRate MEMBER adaptRate_ NOTIFY styleChanged)
@@ -104,6 +111,8 @@ protected:
 
 private:
     double fractionOf(double level) const;
+    // How far data around `hz` lie from the anchor, as a fraction of their width.
+    double shiftOf(double hz) const;
     void schedule();
     void commitRow();
     void paintSpectrogram(QPainter* painter, const QRectF& all, double from, double to);
@@ -146,6 +155,11 @@ private:
     double spanHz_ = 0.0;
     double viewFrom_ = 0.0;
     double viewTo_ = 1.0;
+    double centerHz_ = 0.0;
+    double anchorHz_ = 0.0;
+    double widthHz_ = 0.0;
+    double curveHz_ = 0.0;     // centre of curve_
+    std::vector<double> rowHz_; // centre per row of the ring
     double adaptRate_ = 0.0;
     double adaptFloor_ = 0.0;   // fractions 0..1
     double adaptCeiling_ = 1.0;

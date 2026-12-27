@@ -115,7 +115,14 @@ RowLayout {
                 // the author, 11 Dec 2026), as a reference for the tone height.
                 // From the store, not from the own `view`: all properties of Trace share
                 // one change signal, so writing marker re-ran this binding (binding loop).
-                marker: half.isIf ? 0.5 : store.audioView === "spectrum" ? 1000 / half.dataSpan : -1
+                // While the VFO line is dragged the image stands still at the frequency it
+                // was grabbed at, and the line moves through it.
+                centerHz: half.isIf ? root.radio.frequencyHz : 0
+                anchorHz: vfoDrag.active ? vfoDrag.hz0 : 0
+                widthHz: 2 * half.dataSpan
+                readonly property real dragged: vfoDrag.active
+                                                ? (root.radio.frequencyHz - vfoDrag.hz0) / (2 * half.dataSpan) : 0
+                marker: half.isIf ? 0.5 + dragged : store.audioView === "spectrum" ? 1000 / half.dataSpan : -1
                 markerDashed: !half.isIf
                 // The VFO line red, the filter (FIL 0 to FIL 3) from start to end
                 // dashed red with a light area in between.
@@ -128,8 +135,8 @@ RowLayout {
                 readonly property bool hasFilter: half.isIf && !root.wfm && !!rx
                                                   && rx.filter_low !== undefined && rx.filter_high !== undefined
                                                   && rx.filter_high > rx.filter_low
-                passFrom: hasFilter ? 0.5 + rx.filter_low / (2 * half.dataSpan) : -1
-                passTo: hasFilter ? 0.5 + rx.filter_high / (2 * half.dataSpan) : -1
+                passFrom: hasFilter ? Math.max(0, 0.5 + dragged + rx.filter_low / (2 * half.dataSpan)) : -1
+                passTo: hasFilter ? Math.max(0, 0.5 + dragged + rx.filter_high / (2 * half.dataSpan)) : -1
                 view: half.isIf ? store.ifView : store.audioView
                 spanHz: half.isIf ? 0 : half.span
                 split: half.isIf ? store.ifSplit : store.audioSplit
@@ -148,14 +155,37 @@ RowLayout {
 
                 // Tuning as in PlutoTRX (DetailView tuneAt): crosshair as pointer, a click
                 // tunes to 10 Hz precision, the mouse wheel in 10 Hz steps.
+                VfoDrag {
+                    id: vfoDrag
+                    objectName: half.isIf ? "detailVfoGrab" : ""
+                    radio: root.radio
+                    usable: half.isIf
+                }
                 MouseArea {
                     id: tuneArea
                     objectName: half.isIf ? "detailTuneArea" : ""
                     anchors.fill: parent
                     enabled: half.isIf && root.radio.connected
                     hoverEnabled: true
-                    cursorShape: enabled ? Qt.CrossCursor : Qt.ArrowCursor
+                    preventStealing: vfoDrag.held
+                    // Grip of the VFO line in the middle, 4 px on either side.
+                    function nearVfo(x) { return vfoDrag.allowed && Math.abs(x - width / 2) <= 4 }
+                    cursorShape: !enabled ? Qt.ArrowCursor
+                                 : vfoDrag.active || (containsMouse && nearVfo(mouseX)) ? Qt.SizeHorCursor : Qt.CrossCursor
+                    onPressed: function (mouse) {
+                        vfoDrag.swallow = false
+                        if (nearVfo(mouse.x))
+                            vfoDrag.begin(mouse.x, root.radio.frequencyHz - half.span, root.radio.frequencyHz + half.span, width)
+                    }
+                    onPositionChanged: function (mouse) {
+                        if (vfoDrag.held)
+                            vfoDrag.moveTo(mouse.x)
+                    }
+                    onReleased: if (vfoDrag.held) vfoDrag.finish()
+                    onCanceled: vfoDrag.cancel()
                     onClicked: function (mouse) {
+                        if (vfoDrag.swallow)
+                            return
                         const hz = root.radio.frequencyHz + (mouse.x / width - 0.5) * 2 * half.span
                         root.radio.setFrequency(Math.round(hz / 10) * 10)
                     }
@@ -164,7 +194,7 @@ RowLayout {
                         enabled: tuneArea.enabled
                         onSteps: count => root.radio.setFrequency(Math.round(root.radio.frequencyHz / 10) * 10 + count * 10)
                     }
-                    ToolTip.visible: enabled && containsMouse
+                    ToolTip.visible: enabled && containsMouse && !vfoDrag.active
                     ToolTip.delay: 800
                     ToolTip.text: qsTr("Klick: VFO hierher")
                 }
