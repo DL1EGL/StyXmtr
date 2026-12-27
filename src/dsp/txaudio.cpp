@@ -23,20 +23,6 @@ std::string known(const std::map<std::string, Passband>& bands) {
     return out;
 }
 
-// Keeps only the real part of a convolution computed in complex (float32).
-FVec realFir(Fir& fir, const FVec& x) {
-    CVec in(x.size());
-    for (std::size_t i = 0; i < x.size(); ++i) {
-        in[i] = cf(x[i], 0.0f);
-    }
-    const CVec y = fir(in);
-    FVec out(y.size());
-    for (std::size_t i = 0; i < y.size(); ++i) {
-        out[i] = y[i].real();
-    }
-    return out;
-}
-
 // Like y * python_float in numpy: the factor becomes float32.
 void scale(FVec& y, double gain) {
     const auto g = static_cast<float>(gain);
@@ -207,9 +193,9 @@ FVec TxAudioChain::operator()(const FVec& audio) {
         return {};
     }
     crestInDb = crestFactorDb(audio);
-    FVec y = hp_ ? realFir(*hp_, audio) : audio;
+    FVec y = hp_ ? hp_->real(audio) : audio;
     if (presence_) {
-        y = realFir(*presence_, y);
+        y = presence_->real(y);
     }
     y = compressor_(y);
     if (y.empty()) {
@@ -221,7 +207,7 @@ FVec TxAudioChain::operator()(const FVec& audio) {
     }
     y = clipper_(y);
     scale(y, std::pow(10.0, -kBandpassHeadroomDb / 20.0));
-    y = realFir(*bp_, y);
+    y = bp_->real(y);
     // The safety limiter: the bandpass has raised the peaks again.
     y = limiter_(y);
     crestOutDb = crestFactorDb(y);

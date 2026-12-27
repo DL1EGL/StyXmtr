@@ -92,12 +92,9 @@ void TstApp::micEqReachesTheRig() {
     QSettings().remove(QStringLiteral("mic"));
 }
 
-// Mic NR only computes while someone hears the result: with PTT, VOX or Monitor. On
-// plain receive the level meter shows the unfiltered microphone.
+// Mic NR only computes while someone hears the result: with PTT, Monitor, or VOX once
+// the microphone reaches the threshold. On plain receive the level meter shows the unfiltered microphone.
 void TstApp::micNrPausesOnReceive() {
-    if (!dsp::mic_nr::available()) {
-        QSKIP(qPrintable(QString::fromStdString(dsp::mic_nr::unavailableReason())));
-    }
     QSettings().remove(QStringLiteral("mic"));
     app::Transmit tx(true, true, true);
     CaptureRig rig;
@@ -122,8 +119,23 @@ void TstApp::micNrPausesOnReceive() {
     const double ptt = level();
     tx.setPtt(false);
     const double again = level();
+    // The noise peaks at about -30 dBFS per millisecond.
+    tx.setVoxThresholdDbfs(-20.0);
     tx.setVox(true);
+    const double voxBelow = level();
+    tx.setVoxThresholdDbfs(-40.0);
     const double vox = level();
+    tx.setVoxThresholdDbfs(-20.0);
+    const double voxAgain = level();
+    // The equalizer lifts the noise over the threshold: that counts, too.
+    tx.setEqOn(true);
+    for (int band = 0; band < int(dsp::kMicEqBands.size()); ++band) {
+        tx.setEqGain(band, 12.0);
+    }
+    rig.sent.clear();
+    level();
+    const double voxEq = rmsDb(rig.sent, app::AudioIn::kRateHz) - 20.0 * std::log10(32768.0);
+    tx.setEqOn(false);
     tx.setVox(false);
     tx.setMicMonitor(true);
     const double monitor = level();
@@ -131,9 +143,13 @@ void TstApp::micNrPausesOnReceive() {
     tx.setMicNr(false);
     tx.detach();
     qInfo() << "Rauschen am Mikrofon: Empfang" << receive << "dBFS, PTT" << ptt << ", wieder Empfang" << again
-            << ", VOX" << vox << ", Monitor" << monitor;
+            << ", VOX" << vox << ", VOX unter der Schwelle" << voxBelow << "/" << voxAgain << ", mit EQ" << voxEq
+            << ", Monitor" << monitor;
     QVERIFY2(std::abs(receive + 34.7) < 1.0, "beim Empfang rechnet Mic NR mit");
     QVERIFY2(std::abs(again - receive) < 1.0, "nach dem Senden pausiert Mic NR nicht wieder");
+    QVERIFY2(std::abs(voxBelow - receive) < 1.0, "unter der VOX-Schwelle rechnet Mic NR mit");
+    QVERIFY2(std::abs(voxAgain - receive) < 1.0, "nach der VOX pausiert Mic NR nicht wieder");
+    QVERIFY2(voxEq < receive - 6.0, "Mic NR übersieht, dass der Equalizer das Mikrofon anhebt");
     for (const double filtered : {ptt, vox, monitor}) {
         QVERIFY2(filtered < receive - 6.0, "Mic NR fehlt, obwohl jemand das Ergebnis hört");
     }

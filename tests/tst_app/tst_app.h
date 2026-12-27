@@ -418,6 +418,7 @@ private Q_SLOTS:
     void fillGuardTrimsAtStartAndResetsWhenFull();
     void audioBurstAtStartKeepsOnlyThePrebuffer();
     void waterfallMapsColumnsToFrequency();
+    void waterfallLineMatchesPen();
     void waterfallFollowsTuning();
     void waterfallHoldsPeaks();
     void waterfallLevels();

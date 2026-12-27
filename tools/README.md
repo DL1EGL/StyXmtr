@@ -48,6 +48,7 @@ These tools only run with the sibling projects or with material that is not in t
 | Tool | Needs |
 |---|---|
 | `make_*_vectors.py`, `make_fake_defaults.py` | They import plutotrx, the Python predecessor from the AdalmPluto project, and run with the Python of `../LogRunner/.venv`. They write the reference values to `tests/data/` and `src/`. Those files are a frozen reference: the tests compare against them, and you do not need the tools to regenerate them. |
+| `gen_gtcrn_reference.py` | `pip install onnxruntime numpy`. Writes `tests/data/gtcrn_reference.bin`, against which the network of Mic NR is tested. |
 | `styx_key.py` | The private signing key for registration keys. It is never in the repository. |
 | `sat_tx.py` | `../LogRunner/src` and `../AdalmPluto`. Transmits over QO-100. |
 | `build_release.py`, `build_release_mac.sh`, `build_release_linux.sh` (Pi and x86_64 PC; with `--qt <prefix>` an archive with its own Qt for Linux Mint 22) | Build the release packages in build folders of their own (`build/release-windows`, `-macos`, `-linux`), configured without the development search paths, so no path of the build machine ends up in the programs. They take RADE from `build/rade` or `../AdalmPluto`, ONNX Runtime from `../deps` and, on Windows, LAME from vcpkg, put them next to the programs and point the tests to them. Each script decides for itself what may be missing; `build_release.py`, for example, stops without ONNX Runtime. |
@@ -60,7 +61,7 @@ StyXmtr builds and runs without them. The tests skip what is missing.
 | CMake variable | Content | Default |
 |---|---|---|
 | `STYXMTR_RADE_DEV_DIR` | Folder with `rade_speech.dll/.so/.dylib` (FreeDV RADE), as built by `native/rade/build.sh` into `build/rade/` | `build/rade`, otherwise `../AdalmPluto/plutotrx/native`, if it exists; otherwise empty |
-| `STYXMTR_ORT_DIR` | ONNX Runtime 1.32 from the NuGet package, with one subfolder per platform (Mic NR) | `../deps/onnxruntime-1.32.0` if it exists, otherwise empty |
+| `STYXMTR_ORT_DIR` | ONNX Runtime 1.32 from the NuGet package, with one subfolder per platform (translation) | `../deps/onnxruntime-1.32.0` if it exists, otherwise empty |
 | `STYXMTR_LAME_DLL` | `libmp3lame.dll` for MP3 (Windows only) | `C:/vcpkg/installed/x64-windows/bin/libmp3lame.dll` |
 | `STYXMTR_GOLDEN_DIR` | Golden reference data for `tst_dsp` | `../AdalmPluto/contract/golden` |
 

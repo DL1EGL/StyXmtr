@@ -453,7 +453,7 @@ trennt sie wieder. Eine laufende Sendung endet dabei. Daneben öffnet
 
 Dann folgt die Verbindung mit einem Punkt: grün heißt offen, gelb heißt
 „öffnet gerade“, grau heißt zu. Ein Klick darauf öffnet *TRX-Steuerung*.
-Daneben folgen Frequenz und Betriebsart. Solange Sie senden, blinkt dort ein
+Daneben folgen Frequenz und Betriebsart. Solange Sie senden, steht dort ein
 rotes **On Air**.
 
 Dann kommt der Datenstrom: die Abtastrate, verlorene Blöcke und Aussetzer im

@@ -452,7 +452,7 @@ elegida en *Control del TRX*. Una vez abierta, el botón se llama
 Después viene la conexión con un punto: verde significa
 abierta, amarillo «abriendo», gris cerrada. Un clic en ella abre *Control del
 TRX*. A continuación vienen la frecuencia y el modo. Mientras transmite,
-parpadea ahí un **On Air** rojo.
+aparece ahí un **On Air** rojo.
 
 Luego viene el flujo de datos: la frecuencia de muestreo, los bloques
 perdidos y los cortes de audio. Si estas cifras suben, algo se atasca entre el

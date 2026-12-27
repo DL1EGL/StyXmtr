@@ -466,7 +466,7 @@ réglée dans *Contrôle TRX*. Une fois ouverte, le bouton devient
 Vient ensuite la connexion avec un point : vert signifie ouverte,
 jaune « en cours d'ouverture », gris fermée. Un clic dessus ouvre *Contrôle
 TRX*. Viennent ensuite la fréquence et le mode. Pendant l'émission, un
-**On Air** rouge y clignote.
+**On Air** rouge s'y affiche.
 
 Vient ensuite le flux de données : la fréquence d'échantillonnage, les blocs
 perdus et les coupures du son. Si ces chiffres augmentent, quelque chose

@@ -30,9 +30,13 @@ FVec Limiter::operator()(const FVec& block) {
 
 CVec Limiter::operator()(const CVec& block) {
     const double reserve = 1.0 - threshold_;
+    const double below = surelyBelow(threshold_);
     CVec out = block;
     for (std::size_t i = 0; i < block.size(); ++i) {
         const cd x(block[i]);
+        if (std::norm(x) < below) {
+            continue;
+        }
         const double size = std::abs(x);
         if (size > threshold_) {
             ++limited_;

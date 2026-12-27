@@ -48,6 +48,6 @@ The look of the application is documented in `design/` and that documentation is
 The tools, run from the repository root with any Python 3:
 
 - `design/tokens.json` is never edited by hand. Enter new or changed values in `styleguide/tools/gen_tokens.py` (with the source location `file:line`), then run `python -I styleguide/tools/gen_tokens.py`. That also writes `styleguide/tokens.css`, `tokens.h`, `tokens.qss` and the theme.
-- The design check, `python -I design/check_tokens.py`, must end with "All consistent". It checks that `Theme.qml` matches `tokens.json`, that no color literal appears without a token, that nothing is animated except "On Air", and that the source locations are valid.
+- The design check, `python -I design/check_tokens.py`, must end with "All consistent". It checks that `Theme.qml` matches `tokens.json`, that no color literal appears without a token, that nothing is animated, and that the source locations are valid.
 - New reference screenshots after visible changes: `bash styleguide/tools/refshots.sh build/windows/styxmtr.exe "$(pwd)/design/screenshots"`. It needs a current build and starts the application with a settings folder of its own and without a Pluto.
 - When lines move in the files that `gen_tokens.py` and `DESIGN.md` point to, update the line numbers there as well.

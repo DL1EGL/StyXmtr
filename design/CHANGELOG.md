@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 27.12.2026: „On Air“ blinkt nicht mehr
+
+- **Was**: „On Air“ in der Statusleiste steht beim Senden ruhig da, Farbe, Schrift und Platz bleiben. Damit gibt es in der Oberfläche keine Animation mehr (R11, 3.11). Die Token `onAirBlink` und `onAirLow` entfallen, `check_tokens.py` meldet jetzt jede Animation.
+- **Warum**: Wunsch des Nutzers: Das Blinken ließ das ganze Fenster mit voller Bildrate neu zeichnen und kostete auf schwachen Rechnern Rechenzeit, gerade beim Senden.
+
 ## 27.12.2026: Preset für leistungsschwache Rechner schaltet Mic NR aus
 
 - **Was**: Die Taste „Preset“ unter „Leistungsschwache Rechner“ schaltet zusätzlich Mic NR aus, im gewählten AF-Set. Der Hinweis daneben nennt es. Aussehen unverändert, kein neues Token.

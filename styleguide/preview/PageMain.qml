@@ -318,7 +318,7 @@ Item {
         SgStatusDot { state: "good" }
         ToolButton { font.pixelSize: 12; implicitHeight: 22; text: "synth:" + "  ·  " + "offen" }
         Label { color: Theme.text; font.pixelSize: 12; text: "10489800.000 kHz  USB" }
-        SgOnAir { id: onAir; running: false }
+        SgOnAir { id: onAir }
         Label { color: Theme.dim; font.pixelSize: 12; text: "0.768 MS/s  ·  verloren: DSP 0, Ton 0, Aussetzer 0" }
         Label { color: Theme.good; font.pixelSize: 12; text: "Bake eingerastet  +0,0 Hz  ·  PLL" }
         Item { Layout.fillWidth: true }

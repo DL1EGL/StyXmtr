@@ -7,7 +7,7 @@ Checks (exit code 1 as soon as one fails):
   2. Theme.qml: every color role has the same values as color.theme in tokens.json (R2).
   3. Color literals: every color in the code exists as a token in tokens.json (R1, R7),
      via styleguide/tools/check_colors.py.
-  4. Motion: Behavior/Transition/Animation only in Main.qml ("On Air", R11).
+  4. Motion: no Behavior/Transition/Animation anywhere (R11).
   5. Source references: every "file:line" in tokens.json points to an existing line
      (roughly catches outdated line numbers; the content is not checked).
   6. Numbers: QML formats numbers only via Theme.num / Theme.locale (R16), no
@@ -98,17 +98,12 @@ def check_literals() -> None:
 
 
 def check_motion() -> None:
-    print("4. Animations only for 'On Air'")
+    print("4. No animations")
     pat = re.compile(r"\b(Behavior|Transition|NumberAnimation|ColorAnimation|PropertyAnimation|SequentialAnimation)\b")
     for f in sorted(QML_DIR.glob("*.qml")):
-        if f.name == "Main.qml":
-            continue
         for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if pat.search(line) and not line.strip().startswith("//"):
-                fail(f"{f.name}:{i} animation outside 'On Air': {line.strip()[:80]}")
-    main = (QML_DIR / "Main.qml").read_text(encoding="utf-8")
-    n = len(pat.findall(main))
-    print(f"  Main.qml: {n} animation elements (expected: only the blinker of On Air)")
+                fail(f"{f.name}:{i} animation: {line.strip()[:80]}")
 
 
 def check_sources(tokens: dict) -> None:

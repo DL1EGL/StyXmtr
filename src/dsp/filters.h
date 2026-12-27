@@ -36,6 +36,9 @@ public:
     CVec operator()(const CVec& block);
     // For real inputs (FM audio filter): the convolution is done in complex.
     CDVec process(const CDVec& block);
+    // Real input through real taps: half the FFT work of operator(). Shares the
+    // history with it. Throws std::logic_error if the taps are complex or decimate.
+    FVec real(const FVec& block);
     void reset();
     std::size_t size() const { return taps_.size(); }
     double groupDelay() const { return (double(taps_.size()) - 1.0) / 2.0; }

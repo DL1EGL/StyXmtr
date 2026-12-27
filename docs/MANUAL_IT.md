@@ -454,7 +454,7 @@ Accanto, **Settings** apre le impostazioni.
 
 Segue il collegamento con un punto: verde significa
 aperto, giallo «in apertura», grigio chiuso. Un clic su di esso apre
-*Controllo TRX*. Seguono frequenza e modo. Mentre trasmette, lì lampeggia un
+*Controllo TRX*. Seguono frequenza e modo. Mentre trasmette, lì compare un
 **On Air** rosso.
 
 Poi viene il flusso dati: la frequenza di campionamento, i blocchi persi e le

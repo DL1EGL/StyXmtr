@@ -297,19 +297,18 @@ RADIUS = {
 OPACITY = {
     "meterOff": (0.25, "Meter.qml:61"), "meterRowNoValue": (0.5, "Meter.qml:31"),
     "eqOff": (0.55, "AudioPanel.qml:303"), "frequencyDot": (0.6, "FrequencyDisplay.qml:47"),
-    "splitHandleActive": (0.8, "SplitHandle.qml:34"), "onAirLow": (0.45, "Main.qml:1883-1888"),
+    "splitHandleActive": (0.8, "SplitHandle.qml:34"),
     "scrollHandle": (0.75, "Fusion ScrollBar"),
     "scopeInstruments": (0.75, "Main.qml scopeInstrumentsBox (Hintergrund)"),
     "scopeHeldNote": (0.25, "Main.qml memoryRxHeldNote"),
 }
 
 MOTION = {
-    "onAirBlink": {"from": 1.0, "to": 0.45, "durationMs": 600, "easing": "linear", "loop": "infinite, hin und zurueck je 600 ms", "source": "Main.qml:1883-1888"},
     "scrollBarFade": {"pauseMs": 450, "durationMs": 200, "to": 0.0, "easing": "linear", "source": "Fusion ScrollBar", "note": "nur ohne Ueberlauf; bei Ueberlauf policy AlwaysOn (Main.qml:713, 1395)"},
     "consoleTouchFlashMs": {"value": 700, "source": "SettingsDialog.qml:1355-1359"},
     "copiedHintMs": {"value": 2000, "source": "SettingsDialog.qml:2248"},
     "peakHoldMs": {"value": 20000, "source": "PeakHold.qml:14"},
-    "other": "keine weiteren Animationen, keine Behavior/Transition/States",
+    "other": "keine Animationen, keine Behavior/Transition/States",
 }
 
 TOOLTIP = {"short": (300, "Main.qml:1687"), "normal": (600, "Meter.qml:67"), "long": (800, "SplitHandle.qml:50"), "immediate": (0, "Qt-Vorgabe")}

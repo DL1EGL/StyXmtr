@@ -3614,13 +3614,9 @@ ApplicationWindow {
                             font.bold: true
                             font.pixelSize: 12
                             padding: 2
+                            // Steady: any animation redraws the whole window at the full
+                            // frame rate, just when transmitting needs the CPU.
                             background: Rectangle { color: Theme.bad; radius: 3 }
-                            SequentialAnimation on opacity {
-                                running: window.radio.transmit.onAir
-                                loops: Animation.Infinite
-                                NumberAnimation { to: 0.45; duration: 600 }
-                                NumberAnimation { to: 1.0; duration: 600 }
-                            }
                         }
                         Label {
                             objectName: "streamText"

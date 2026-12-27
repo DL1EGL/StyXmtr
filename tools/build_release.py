@@ -41,7 +41,7 @@ PROGRAMS = ("styxmtr.exe", "styxmtr-service.exe", "styxmtr-calibrate.exe")
 LIBIIO_DIR = Path(os.environ.get("STYXMTR_LIBIIO_SRC") or (Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32"))
 LIBIIO_DLLS = ("libiio.dll", "libxml2.dll", "libusb-1.0.dll", "libserialport-0.dll")
 LAME_DLL = Path(os.environ.get("STYXMTR_LAME_DLL") or "C:/vcpkg/installed/x64-windows/bin/libmp3lame.dll")
-# ONNX Runtime for Mic NR, from the NuGet package Microsoft.ML.OnnxRuntime.
+# ONNX Runtime for the translation, from the NuGet package Microsoft.ML.OnnxRuntime.
 ORT_DLL = Path(os.environ.get("STYXMTR_ORT_DLL") or (ROOT.parent / "deps" / "onnxruntime-1.32.0" / "win-x64" / "onnxruntime.dll"))
 # whisper.cpp for the transcription (portable build, AVX2, no GGML_NATIVE); the
 # models are not shipped but downloaded on request (app/model_download.h).

@@ -734,7 +734,11 @@ private:
     std::thread diagnoser_;
     bool diagnosing_ = false;
     QList<QPair<QString, QString>> diagnosticsState() const; // connection, registration, audio, MIDI, ports
+    void pollWithSweep(bool& due, void (Radio::*poll)());
     QTimer meterTimer_;
+    bool meterDue_ = false; // waits for the next sweep, see pollWithSweep()
+    bool viewsDue_ = false;
+    QElapsedTimer sinceSweep_;
     QTimer viewTimer_; // detail view and beacon view, faster than the meters
     // Remember frequency and mode one second after the last step:
     // every save writes the whole StyXmtr.ini, on the Pi to the SD card

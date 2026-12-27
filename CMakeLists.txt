@@ -114,6 +114,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/mic_eq.cpp
     src/dsp/roger.cpp
     src/dsp/rade.cpp
+    src/dsp/gtcrn.cpp
     src/dsp/mic_denoiser.cpp
     src/dsp/transcription.cpp
     src/dsp/spoken_calls.cpp
@@ -167,7 +168,7 @@ if(WIN32)
     target_compile_definitions(styxmtr_dsp PRIVATE _CRT_SECURE_NO_WARNINGS)
 endif()
 target_include_directories(styxmtr_dsp SYSTEM PRIVATE third_party/pocketfft third_party/onnxruntime third_party/whisper)
-# RADE (FreeDV) and ONNX Runtime (Mic NR) are optional and are loaded only at
+# RADE (FreeDV) and ONNX Runtime (translation) are optional and are loaded only at
 # run time, first from next to the program. During development these two folders
 # are added as a further search location; empty means: none. The default is the
 # folder build/rade (from native/rade/build.sh), otherwise the folder next to the
@@ -192,7 +193,7 @@ if(EXISTS "${CMAKE_SOURCE_DIR}/../deps/onnxruntime-1.32.0")
     set(_styxmtr_ort_default "${CMAKE_SOURCE_DIR}/../deps/onnxruntime-1.32.0")
 endif()
 set(STYXMTR_ORT_DIR "${_styxmtr_ort_default}" CACHE PATH
-    "ONNX Runtime for Mic NR for development (empty = none)")
+    "ONNX Runtime for the translation for development (empty = none)")
 if(STYXMTR_ORT_DIR)
     target_compile_definitions(styxmtr_dsp PRIVATE STYXMTR_ORT_DEV_DIR="${STYXMTR_ORT_DIR}")
 endif()

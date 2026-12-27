@@ -5,6 +5,7 @@
 
 #include <QLocale>
 #include <QPainter>
+#include <QtEndian>
 #include <QPainterPath>
 #include <QQuickWindow>
 
@@ -47,6 +48,55 @@ double quantile(const QByteArray& points, double q) {
     return double(v[k]);
 }
 
+// Lines of width 1 along the axes, with the same smoothing at fractional positions as
+// drawLine(). QPainter sends a smoothed line through its general path renderer, and
+// the few lines of the scale took a third of the frame. Here each line is a small
+// image, a few device pixels wide, with the share of the line in every pixel.
+void axisLine(QPainter* painter, double at, double from, double to, const QColor& color, Qt::Orientation direction) {
+    const QTransform device = painter->deviceTransform(); // only scaled and shifted
+    const bool upright = direction == Qt::Vertical;
+    const QRectF line = device.mapRect(upright ? QRectF(at - 0.5, from, 1.0, to - from)
+                                               : QRectF(from, at - 0.5, to - from, 1.0));
+    const double low = upright ? line.left() : line.top();
+    const double high = upright ? line.right() : line.bottom();
+    const int first = int(std::floor(low));
+    const int across = std::max(1, int(std::ceil(high)) - first);
+    const int start = int(std::lround(upright ? line.top() : line.left()));
+    const int along = int(std::lround(upright ? line.bottom() : line.right())) - start;
+    if (along <= 0) {
+        return;
+    }
+    // The format of QQuickPaintedItem's own image: blending needs no conversion.
+    QImage image(upright ? QSize(across, along) : QSize(along, across), QImage::Format_RGBA8888_Premultiplied);
+    QList<QRgb> shares(across);
+    for (int i = 0; i < across; ++i) {
+        const double part = std::min(high, first + i + 1.0) - std::max(low, double(first + i));
+        QColor shade = color;
+        shade.setAlphaF(float(color.alphaF() * std::clamp(part, 0.0, 1.0)));
+        shares[i] = qToBigEndian(qPremultiply(shade.rgba()) << 8 | quint32(shade.alpha()));
+    }
+    for (int y = 0; y < image.height(); ++y) {
+        auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
+        if (upright) {
+            std::copy(shares.cbegin(), shares.cend(), row);
+        } else {
+            std::fill_n(row, along, shares[y]);
+        }
+    }
+    painter->save();
+    painter->resetTransform();
+    painter->drawImage(upright ? QPoint(first, start) : QPoint(start, first), image);
+    painter->restore();
+}
+
+void uprightLine(QPainter* painter, double x, const QRectF& area, const QColor& color) {
+    axisLine(painter, x, area.top(), area.bottom(), color, Qt::Vertical);
+}
+
+void levelLine(QPainter* painter, double y, double left, double right, const QColor& color) {
+    axisLine(painter, y, left, right, color, Qt::Horizontal);
+}
+
 // A tick spacing that yields about `wanted` divisions: 1, 2 or 5 times 10^n.
 double niceStep(double span, int wanted) {
     const double raw = span / std::max(wanted, 1);
@@ -64,7 +114,7 @@ double niceStep(double span, int wanted) {
 WaterfallItem::WaterfallItem(QQuickItem* parent) : QQuickPaintedItem(parent) {
     setAntialiasing(true);
     setOpaquePainting(true);
-    setFillColor(QColor(4, 6, 18));
+    setFillColor(QColor(6, 10, 26)); // the background, filled before paint()
     // An own scheme was saved or deleted, or the preview changed: take the new colours.
     const auto follow = [this] {
         if (ScopeSchemes::followsSchemes(colors_)) {
@@ -392,7 +442,6 @@ void WaterfallItem::paint(QPainter* painter) {
     const double split = std::round(height() * spectrumFraction_);
     const QRectF top(0, 0, width(), split);
     const QRectF bottom(0, split, width(), height() - split);
-    painter->fillRect(all, QColor(6, 10, 26));
     paintSpectrum(painter, top);
     paintHold(painter, top);
     paintWaterfall(painter, bottom);
@@ -499,8 +548,8 @@ void WaterfallItem::paintLevels(QPainter* painter, const QRectF& area) {
             continue;
         }
         labelled.push_back(y);
-        painter->setPen(QPen(line.anchor ? QColor(255, 200, 87, 150) : QColor(255, 255, 255, 40), 1.0));
-        painter->drawLine(QPointF(area.left() + 30, y), QPointF(area.right(), y));
+        levelLine(painter, y, area.left() + 30, area.right(),
+                  line.anchor ? QColor(255, 200, 87, 150) : QColor(255, 255, 255, 40));
         painter->setPen(line.anchor ? QColor(255, 200, 87) : QColor(170, 180, 200));
         painter->drawText(QRectF(area.left() + 2, y - 7, 28, 14), Qt::AlignLeft | Qt::AlignVCenter, line.text);
     }
@@ -545,7 +594,6 @@ void WaterfallItem::paintPeaks(QPainter* painter, const QRectF& area) {
 }
 
 void WaterfallItem::paintSpectrum(QPainter* painter, const QRectF& area) {
-    painter->fillRect(area, QColor(6, 10, 26));
     // Grid like PlutoTRX: every 6 dB (one S unit), curve colour with 10 %
     // opacity; below 6 px spacing every second line.
     if (rangeDb_ > 0.0) {
@@ -555,10 +603,9 @@ void WaterfallItem::paintSpectrum(QPainter* painter, const QRectF& area) {
         }
         QColor grid = curveColor_;
         grid.setAlphaF(0.10f);
-        painter->setPen(QPen(grid, 1.0));
         for (double db = stepDb; db < rangeDb_; db += stepDb) {
             const double y = std::round(area.top() + area.height() * db / rangeDb_) + 0.5;
-            painter->drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
+            levelLine(painter, y, area.left(), area.right(), grid);
         }
     }
     if (curve_.empty()) {
@@ -693,8 +740,7 @@ void WaterfallItem::paintMarkers(QPainter* painter, const QRectF& area) {
         }
     }
     if (x >= area.left() && x <= area.right()) {
-        painter->setPen(QPen(vfoColor, 1.0));
-        painter->drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()));
+        uprightLine(painter, x, area, vfoColor);
         // The line carries the letter of the active VFO, as in LogRunner:
         // this shows the A/B switch and, in split, which line is receive.
         if (!vfoName_.isEmpty()) {
@@ -766,8 +812,7 @@ void WaterfallItem::paintScale(QPainter* painter, const QRectF& area) {
     const int decimals = step >= 1000.0 ? 0 : (step >= 100.0 ? 1 : 2);
     for (double hz = std::ceil(lowHz_ / step) * step; hz <= highHz_; hz += step) {
         const double x = xOf(hz);
-        painter->setPen(QPen(QColor(60, 75, 100), 1.0));
-        painter->drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()));
+        uprightLine(painter, x, area, QColor(60, 75, 100));
         // As kHz with the last digits - the megahertz are shown in the display.
         const double khz = std::fmod(hz, 1e6) / 1000.0;
         painter->setPen(QColor(170, 185, 210));

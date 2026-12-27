@@ -71,8 +71,8 @@ class Transmit : public QObject {
     Q_PROPERTY(bool micMuted READ micMuted WRITE setMicMuted NOTIFY micChanged)
     // Mic NR: remove noise at the microphone (GTCRN, dsp/mic_denoiser), after
     // the +20 dB, before EQ, level and VOX; saved per AF set. It pauses on receive
-    // while neither VOX nor Monitor needs it (onChunk). micNrNote says why
-    // it does not work (empty = works or never tried).
+    // unless Monitor needs it or the microphone reaches the VOX threshold
+    // (onChunk). micNrNote says why it does not work (empty = works or never tried).
     Q_PROPERTY(bool micNr READ micNr WRITE setMicNr NOTIFY micChanged)
     Q_PROPERTY(QString micNrNote READ micNrNote NOTIFY micChanged)
     // Monitor: listen to the microphone after Mic NR, EQ and gain on the speaker,
@@ -241,6 +241,8 @@ Q_SIGNALS:
 
 private:
     void onChunk(const std::vector<std::int16_t>& chunk);
+    // Whether the unfiltered microphone is loud enough to key the VOX.
+    bool voxMayKey(dsp::FVec audio, double gain);
     void onDataChunk(const std::vector<std::int16_t>& chunk);
     void applyPtt(bool on, bool fromUser, bool withRoger = true);
     bool writePcm(const std::vector<std::int16_t>& chunk);
@@ -290,10 +292,13 @@ private:
     dsp::MicEqCurve presetCurve_; // the curve when eqPreset_ was set
     std::mutex eqMutex_;
     std::unique_ptr<dsp::MicEqualizer> eq_; // under eqMutex_, null = off or flat
+    // The same curve for the unfiltered microphone, see voxMayKey(); under eqMutex_.
+    std::unique_ptr<dsp::MicEqualizer> probeEq_;
     bool micNr_ = false;
     QString micNrNote_;
     std::mutex nrMutex_;
     std::unique_ptr<dsp::mic_nr::MicDenoiser> nr_; // under nrMutex_, null = off
+    std::size_t nrHoldLeft_ = 0; // samples, only in the microphone thread
     std::atomic<bool> micMonitor_{false};
     std::unique_ptr<dsp::Interpolator> monitorUp_; // 16 -> 48 kHz, only in the microphone thread
     std::atomic<double> micLevelRaw_{-120.0};

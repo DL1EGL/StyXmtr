@@ -1,6 +1,5 @@
-// ONNX Runtime (Microsoft, MIT), loaded at run time and shared by everything that
-// runs a network through it: Mic NR (dsp/mic_denoiser.h) and the translation of
-// the transcription (dsp/translation.h). Loaded once per process, on first use;
+// ONNX Runtime (Microsoft, MIT), loaded at run time for the translation of the
+// transcription (dsp/translation.h). Loaded once per process, on first use;
 // a failure is remembered.
 //
 // Search order: STYXMTR_ORT_LIB, next to the executable, in lib/ next to it, on the

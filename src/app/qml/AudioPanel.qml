@@ -485,7 +485,7 @@ RowLayout {
             highlighted: checked
             onClicked: {
                 root.tx.micNr = checked
-                // If it did not work (ONNX Runtime missing), the button shows off again.
+                // If it did not work (damaged model), the button shows off again.
                 checked = Qt.binding(() => root.tx ? root.tx.micNr : false)
             }
             ToolTip.visible: hovered

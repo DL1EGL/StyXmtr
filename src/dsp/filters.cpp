@@ -222,6 +222,37 @@ CDVec Fir::process(const CDVec& block) {
     return out;
 }
 
+FVec Fir::real(const FVec& block) {
+    if (decimation_ != 1 || std::any_of(taps_.begin(), taps_.end(), [](const cd& t) { return t.imag() != 0.0; })) {
+        throw std::logic_error("Fir::real braucht reelle Koeffizienten ohne Dezimierung");
+    }
+    if (block.empty()) {
+        return {};
+    }
+    const std::size_t overlap = taps_.size() - 1;
+    const std::size_t total = overlap + block.size();
+    const std::size_t n = nextPow2(total);
+    DVec data(n, 0.0);
+    for (std::size_t i = 0; i < overlap; ++i) {
+        data[i] = tail_[i].real();
+    }
+    std::copy(block.begin(), block.end(), data.begin() + static_cast<std::ptrdiff_t>(overlap));
+    for (std::size_t i = 0; i < overlap; ++i) {
+        tail_[i] = cd(data[total - overlap + i], 0.0);
+    }
+    CDVec spec = rfft(data);
+    const CDVec& h = shortSpectrum(n);
+    for (std::size_t i = 0; i < spec.size(); ++i) {
+        spec[i] *= h[i];
+    }
+    const DVec y = irfft(spec, n);
+    FVec out(block.size());
+    for (std::size_t i = 0; i < out.size(); ++i) {
+        out[i] = static_cast<float>(y[overlap + i]);
+    }
+    return out;
+}
+
 CVec Fir::operator()(const CVec& block) {
     CDVec in(block.size());
     for (std::size_t i = 0; i < block.size(); ++i) {

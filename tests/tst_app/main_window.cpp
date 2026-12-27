@@ -2208,7 +2208,7 @@ void TstApp::mainWindowLowLoadPreset() {
     radio.hamdrm()->start();
     QVERIFY(radio.hamdrm()->running());
     radio.transmit()->setMicNr(true);
-    QCOMPARE(radio.transmit()->micNr(), dsp::mic_nr::available()); // only with ONNX Runtime
+    QVERIFY(radio.transmit()->micNr());
 
     QSignalSpy connects(&radio, &app::Radio::connectedChanged);
     QVERIFY(QMetaObject::invokeMethod(button, "clicked"));

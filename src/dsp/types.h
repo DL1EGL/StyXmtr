@@ -20,6 +20,12 @@ using CDVec = std::vector<cd>;
 
 inline constexpr double kPi = 3.14159265358979323846;
 
+// Below this |z|^2 the value is certainly not above `threshold`, whatever the
+// rounding: spares the expensive std::abs (hypot) for nearly every TX sample.
+inline double surelyBelow(double threshold) {
+    return threshold * threshold * (1.0 - 1e-12);
+}
+
 // Like np.fft.fft(x, n): x zero-padded (or truncated) to n.
 CDVec fft(const CDVec& x, std::size_t n);
 // Like np.fft.fft on complex64 (numpy 2 then computes in float32).

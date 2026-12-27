@@ -41,7 +41,7 @@ The principles that run through the whole code:
 - **The display shines, the controls step back.** Spectrum and waterfall have a fixed night blue (`#060a1a`), the same in both themes. Everything else is gray.
 - **Color means state.** Blue = on or selected. Red = transmitting or too much. Green = connected, locked. Yellow-orange = in between, attention. This applies everywhere.
 - **The device has the last word.** Toggle buttons show what the device reports, not the last click. That is why they are not `checkable` (Main.qml:1519-1744).
-- **Calm rather than lively.** Exactly one animation: "On Air" blinks while transmitting.
+- **Calm rather than lively.** No animations; "On Air" is steady while transmitting.
 - **Dense but readable.** Base font 12 px, spacing mostly 4 and 6, number columns of fixed width so that nothing jumps while measuring.
 
 Impression: technical, calm, tool-like. No branding in the controls; the logo only appears on the „Über“ (About) tab.
@@ -369,7 +369,6 @@ Lines: separators 1 px `border`; focus frame 1 px `highlightedOutline`; frame of
 | Opacity | Use |
 |---|---|
 | 0.25 | meter box off; note „Memory-Receiver MRn aktiv!“ in the spectrum (`scopeHeldNote`, K24) |
-| 0.45 | "On Air", lowest point while blinking |
 | 0.5 | meter row without a value, disabled color swatch (K22) |
 | 0.55 | EQ sliders with EQ off; elements without effect in the data modes (6.6) |
 | 0.6 | thousands separator |
@@ -389,7 +388,7 @@ Files: audio, beacon_sync, detail, freedv, hamdrm, memory, mm_beacon, receive, r
 
 ### 3.11 Motion and timing (`motion`, `tooltipDelayMs`)
 
-- **The only animation**: "On Air" blinks as long as the rig transmits. Opacity 1.0 → 0.45 in 600 ms, back in 600 ms, endless, linear (Main.qml:1883-1888).
+- **No animation.** "On Air" is steady as long as the rig transmits (requested by the author, 27 Dec 2026; until then it blinked). An animation redraws the whole window at the full frame rate, just when transmitting needs the CPU.
 - ScrollBar: Fusion fades it out in 200 ms after a pause of 450 ms, **but only without overflow**. If the content does not fit into the window, the bar always shows (`policy: AlwaysOn`, Main.qml:713, 1395).
 - Timers without animation: peak hold 20 s (PeakHold.qml:14), console element lights up for 700 ms (SettingsDialog.qml:1398-1402), „Kopiert“ (copied) 2 s (SettingsDialog.qml:2291).
 - Tooltip delay: 300 ms (warnings, AF Mute, Main.qml:1687), 600 ms (meters, buttons, fields, AF-Set), 800 ms (splitter, RIT/XIT), otherwise the Qt default 0.
@@ -730,7 +729,7 @@ The section Memory is one row: Clr, + and − (spacing 6), 10, then the keys M1 
 
 **Status bar**: 26 high, background `shadow`, margin 10 left and right, spacing 18, everything 12 px. Order: "Connect"/"Disconnect" (ToolButton), "Settings", status dot 10 × 10, connection (ToolButton „synth:  ·  offen“), frequency "10 489,800000 MHz  USB" `text` (MHz with six decimals, `Theme.freq`, since 21 Dec 2026), "On Air", stream „0,768 MS/s  ·  verloren: …“ `dim`, rate warnings `warnStrong`, beacon `good` or `dim`, filler, error `warnStrong` (at most 520 wide; without an error, for 8 s „Audiogerät abgezogen: …“ or „Audiogerät angesteckt: …“ after a sound card was plugged out or in (since 16 Dec 2026), otherwise why the last transmission was refused), „Neue Version“, "Exit" (requested by the author, 14 Dec 2026; until then "Settings" stood right after „Neue Version“). "Connect" opens the connection chosen in Settings > TRX-Steuerung, "Disconnect" closes it (the PTT drops with it); disabled while opening. The button „Verbinden“ on that page works the same way: while connected it reads „Trennen“ and closes the connection, also as wide as the wider word, 12 px below the fields above it instead of the column's 6 (requested by the author, 17 Dec 2026; ConnectionPanel.qml `connectButton`). Separator "  ·  " (two spaces, middle dot, two spaces).
 
-**On Air**: white, bold, 12 px, padding 2, background `bad`, radius 3, blinks (3.11). Shown, like the red PTT button, while the rig is on the air (`transmit.onAir`): with the own PTT and also while something else keys it, such as QTOC or a test signal of Tune (since 13 Dec 2026).
+**On Air**: white, bold, 12 px, padding 2, background `bad`, radius 3, steady (3.11). Shown, like the red PTT button, while the rig is on the air (`transmit.onAir`): with the own PTT and also while something else keys it, such as QTOC or a test signal of Tune (since 13 Dec 2026).
 
 **Hint row** (HintRow, settings): controls on the left (at least 380, spacing 8), 24 gap, hint on the right 12 px `dim` wrapping (at least 240), below it a warning 12 px `warn`.
 
@@ -1183,7 +1182,7 @@ Every rule can be checked against the code. The `R` numbers serve as references 
 | R8 | Spacing only from the series in 3.7, sizes from 3.8; control rows 24 high, 6 apart. Rows of buttons and combo boxes are 6 apart everywhere, in the sidebar as in the sections. | review |
 | R9 | Number columns have a fixed width from the text width of the longest value (`TextMetrics`). | review |
 | R10 | Font sizes only from 3.6; set no font family except `Fonts.mono`. | review |
-| R11 | No animations, transitions or hover effects. The only motion: "On Air". | `grep -n "Behavior\|Transition\|NumberAnimation" src/app/qml` returns only Main.qml (On Air) |
+| R11 | No animations, transitions or hover effects. | `grep -n "Behavior\|Transition\|NumberAnimation" src/app/qml` returns nothing |
 | R12 | Fill spectrum and waterfall without antialiasing (31 ms per frame on the Pi, waterfall_item.cpp:471-475). | review |
 | R13 | Every visible text in `qsTr()`; technical abbreviations stay untranslated. Exception: buttons and combo box values in the main window, fixed in English without `qsTr` (7.2). | `tools/translations.py` |
 | R14 | Every setting is remembered (6.7). | review |

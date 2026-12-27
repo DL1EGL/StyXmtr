@@ -439,7 +439,7 @@ settings.
 
 Then comes the connection with a dot: green means open, yellow means
 "opening", grey means closed. A click on it opens *TRX control*. Next come
-frequency and mode. While you transmit, a red **On Air** blinks there.
+frequency and mode. While you transmit, a red **On Air** shows there.
 
 Then comes the data stream: the sample rate, lost blocks and dropouts in the
 audio. If these numbers climb, something is stalling between the Pluto and

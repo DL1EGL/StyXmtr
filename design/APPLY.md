@@ -55,7 +55,7 @@ Whatever has no counterpart (a table, for example; StyXmtr has no data table) yo
 3. **Controls** in the order K1, K6, K8, K10, K3, K2, K4 (the most frequent first). Implement the state tables from DESIGN.md 5 completely: normal, hovered, pressed, focus, selected, disabled.
 4. **Layout building blocks**: Section (K13), status bar (K14), sidebar 250 px wide, spacing 4/6/8/10.
 5. **Displays**: meter, frequency, then the custom drawing surfaces with the fixed display colors.
-6. **Finishing**: texts according to DESIGN.md 7, tooltips, behavior according to 6, only "On Air" animated.
+6. **Finishing**: texts according to DESIGN.md 7, tooltips, behavior according to 6, nothing animated.
 
 ### 1.4 Acceptance
 
@@ -67,7 +67,7 @@ Whatever has no counterpart (a table, for example; StyXmtr has no data table) yo
 - [ ] Labels `dim`, values `text`, base font 12 px.
 - [ ] Meter with a 1 px gap, off 25 %, peak 20 s.
 - [ ] Spectrum `#060a1a`, trace `#78d2eb`, fill 70 % → 22 %; waterfall with 161 steps, newest line at the top.
-- [ ] Only one animation.
+- [ ] No animation.
 - [ ] Both themes photographed side by side and compared with `design/screenshots/`; deviations in a list.
 
 ## 2. Mode B: creating a new app
@@ -102,7 +102,6 @@ Do not port the code; carry over the meaning.
 | Scaling: logical px, Qt HiDPI | automatic | automatic | CSS px, `devicePixelRatio` for the canvas | logical pixels | `FontGlobalScale`, DPI yourself |
 | Tooltips with a delay | `ToolTip.delay` | `QToolTip` (global delay) | `title` or an own tooltip with `setTimeout` | `Tooltip(waitDuration:)` | `IsItemHovered(DelayNormal)` |
 | Persistence `QtCore.Settings` | `Settings` | `QSettings` | `localStorage` | `shared_preferences` | own INI |
-| The only animation, "On Air" | `SequentialAnimation` | `QPropertyAnimation` | `@keyframes` 1.2 s linear alternate | `AnimationController` | time-based alpha |
 
 Record elements that cannot be reproduced as a deviation in the target project, with the reason, for example "Fusion gradient flat in ImGui, because it is not possible without custom drawing".
 

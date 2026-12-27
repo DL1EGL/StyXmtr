@@ -66,26 +66,28 @@ CVec SsbModulator::operator()(const FVec& audio) {
     if (tail_.size() != keep) {
         tail_.assign(keep, cd(0.0, 0.0));
     }
-    CDVec data;
-    data.reserve(keep + audio.size());
-    data.insert(data.end(), tail_.begin(), tail_.end());
-    for (float v : audio) {
-        data.emplace_back(double(v), 0.0);
+    const std::size_t total = keep + audio.size();
+    const std::size_t nfft = std::size_t(1) << npy::ceilLog2(double(total));
+    DVec data(nfft, 0.0);
+    for (std::size_t i = 0; i < keep; ++i) {
+        data[i] = tail_[i].real();
     }
-    if (keep > 0) {
-        tail_.assign(data.end() - std::ptrdiff_t(keep), data.end());
+    std::copy(audio.begin(), audio.end(), data.begin() + std::ptrdiff_t(keep));
+    for (std::size_t i = 0; i < keep; ++i) {
+        tail_[i] = cd(data[total - keep + i], 0.0);
     }
-    const std::size_t nfft = std::size_t(1) << npy::ceilLog2(double(data.size()));
     auto it = spectra_.find(nfft);
     if (it == spectra_.end()) {
         it = spectra_.emplace(nfft, fft(kernel_, nfft)).first;
     }
-    CDVec spectrum = fft(data, nfft);
+    // The audio is real: the upper half of its spectrum mirrors the lower one.
+    const CDVec half = rfft(data);
+    CDVec spectrum(nfft);
     for (std::size_t i = 0; i < nfft; ++i) {
-        spectrum[i] *= it->second[i];
+        spectrum[i] = (i < half.size() ? half[i] : std::conj(half[nfft - i])) * it->second[i];
     }
     const CDVec y = ifft(spectrum);
-    CVec out(data.size() - keep);
+    CVec out(audio.size());
     for (std::size_t i = 0; i < out.size(); ++i) {
         const cd& v = y[keep + i];
         out[i] = cf(float(v.real()), float(v.imag()));

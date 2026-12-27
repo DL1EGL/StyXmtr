@@ -716,15 +716,9 @@ void TstApp::micEqIsRemembered() {
         QVERIFY(!tx.eqOn());
         QVERIFY(!tx.micNr());
         tx.setMicBoost(true);
-        // Mic NR works only with ONNX Runtime, otherwise it stays off and gives the reason.
         tx.setMicNr(true);
-        if (dsp::mic_nr::available()) {
-            QVERIFY2(tx.micNr(), qPrintable(tx.micNrNote()));
-            QVERIFY(tx.micNrNote().isEmpty());
-        } else {
-            QVERIFY(!tx.micNr());
-            QVERIFY(!tx.micNrNote().isEmpty());
-        }
+        QVERIFY2(tx.micNr(), qPrintable(tx.micNrNote()));
+        QVERIFY(tx.micNrNote().isEmpty());
         tx.setEqOn(true);
         tx.setEqLowCut(133);
         tx.setEqGain(3, 4.3);
@@ -736,7 +730,7 @@ void TstApp::micEqIsRemembered() {
     {
         app::Transmit tx(false, true, true);
         QVERIFY(tx.micBoost());
-        QCOMPARE(tx.micNr(), dsp::mic_nr::available());
+        QVERIFY(tx.micNr());
         tx.setMicNr(false);
         QVERIFY(!tx.micNr());
         QVERIFY(!QSettings().value(QStringLiteral("mic/nr")).toBool());
@@ -1294,7 +1288,7 @@ void TstApp::dataModesUseTheirOwnAudio() {
     QCOMPARE(QSettings().value(QStringLiteral("rx_settings/af_gain")).toInt(), 60);
     QCOMPARE(tx->micGainDb(), 5.0);
     QVERIFY(tx->micBoost());
-    QCOMPARE(tx->micNr(), dsp::mic_nr::available()); // Mic NR per AF set, only with ONNX Runtime
+    QVERIFY(tx->micNr()); // Mic NR per AF set
     QCOMPARE(tx->voxThresholdDbfs(), -30.0);
     QVERIFY(tx->eqOn());
     QCOMPARE(tx->eqGains().value(0).toDouble(), 4.0);

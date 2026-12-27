@@ -278,7 +278,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
         }
     });
     meterTimer_.setInterval(200);
-    connect(&meterTimer_, &QTimer::timeout, this, &Radio::poll);
+    connect(&meterTimer_, &QTimer::timeout, this, [this] { pollWithSweep(meterDue_, &Radio::poll); });
     tuneSaveTimer_.setSingleShot(true);
     tuneSaveTimer_.setInterval(1000);
     connect(&tuneSaveTimer_, &QTimer::timeout, this, &Radio::saveTuning);
@@ -290,7 +290,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     qtocTimer_.setInterval(1000);
     connect(&qtocTimer_, &QTimer::timeout, this, &Radio::pollQtoc);
     viewTimer_.setInterval(100);
-    connect(&viewTimer_, &QTimer::timeout, this, &Radio::pollViews);
+    connect(&viewTimer_, &QTimer::timeout, this, [this] { pollWithSweep(viewsDue_, &Radio::pollViews); });
     refreshRegistration();
     rigctldPort_ = makeRigctldPort(*this);
     rigctld_ = std::make_unique<rigctld::Server>(*rigctldPort_);
@@ -2013,6 +2013,19 @@ void Radio::setViewsWanted(bool detail, bool beacon) {
 
 // Detail view every round (100 ms), the beacon view every second one. If the
 // remote end does not know a query, the view stays empty - not a connection error.
+// Meters, Detail and band scope each on a clock of their own meant a frame of the whole
+// window for each of them, 27 per second instead of 12. While sweeps arrive, a poll
+// therefore waits for the next one and shares its frame, by one interval at most.
+void Radio::pollWithSweep(bool& due, void (Radio::*poll)()) {
+    constexpr qint64 kSweepsFlowMs = 150;
+    if (!due && sinceSweep_.isValid() && sinceSweep_.elapsed() < kSweepsFlowMs) {
+        due = true;
+        return;
+    }
+    due = false;
+    (this->*poll)();
+}
+
 void Radio::pollViews() {
     if (!client_ || !connected_) {
         return;
@@ -2601,6 +2614,14 @@ void Radio::deliverSweeps() {
         sweepFrameSeconds_ = numberOr(item.get("frame_s"), 0.0);
         Q_EMIT sweep(QByteArray::fromStdString(points.asString()), numberOr(item.get("low_hz"), 0.0),
                      numberOr(item.get("high_hz"), 0.0));
+    }
+    sinceSweep_.start();
+    // What pollWithSweep() put off, for the same frame.
+    if (std::exchange(viewsDue_, false) && viewTimer_.isActive()) {
+        pollViews();
+    }
+    if (std::exchange(meterDue_, false) && meterTimer_.isActive()) {
+        poll();
     }
 }
 

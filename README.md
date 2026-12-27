@@ -88,7 +88,7 @@ StyXmtr builds and runs without them, and the tests skip what is missing. All of
 
 - **libiio** 0.25/0.26 talks to the Pluto. Install it from your system (on Debian `apt install libiio0`) or name its folder in the environment variable `PLUTOTRX_LIBIIO_DIR`. Without it the program starts anyway, only the real Pluto is unavailable.
 - **RADE** for RADE V1/V2: `rade_speech`, a thin wrapper around FreeDV's rade_c and parts of Opus. `bash native/rade/build.sh` fetches both at pinned versions and builds the library into `build/rade/` (needs git, CMake and autotools; on Windows the MSYS2 MINGW64 shell). A build folder configured after that finds it there by itself; for an existing build folder pass `-DSTYXMTR_RADE_DEV_DIR=<repository>/build/rade`, or put the library next to the program.
-- **ONNX Runtime** 1.32 for the microphone noise filter (Mic NR). The C API headers are in `third_party/onnxruntime`.
+- **ONNX Runtime** 1.32 for the translation of the transcription. The C API headers are in `third_party/onnxruntime`.
 - **LAME** (`libmp3lame`) for MP3 recordings.
 
 The CMake variables for RADE, ONNX Runtime and LAME are listed in [tools/README.md](tools/README.md).

@@ -74,8 +74,12 @@ CVec EnvelopeClipper::operator()(const CVec& z, double threshold, double driveDb
     for (std::size_t i = 0; i < z.size(); ++i) {
         y[i] = cd(z[i]) * gain;
     }
+    const double below = surelyBelow(threshold);
     for (Fir& f : filters_) {
         for (cd& v : y) {
+            if (std::norm(v) < below) {
+                continue;
+            }
             const double size = std::abs(v);
             if (size > threshold) {
                 v *= threshold / size;

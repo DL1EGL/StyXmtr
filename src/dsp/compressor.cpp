@@ -133,10 +133,13 @@ FVec Compressor::operator()(const FVec& audio) {
     for (std::size_t i = 0; i < full; ++i) {
         const double from = curve[i];
         const double to = curve[i + 1];
+        // Linear in dB is a constant factor from sample to sample: two powers per
+        // block instead of one per sample.
+        double gain = std::pow(10.0, (makeup - from) / 20.0);
+        const double ratio = std::pow(10.0, (from - to) / double(block_) / 20.0);
         for (std::size_t k = 0; k < block_; ++k) {
-            const double ramp = double(k) / double(block_);
-            const double gr = from + (to - from) * ramp;
-            out[i * block_ + k] = float(double(x[i * block_ + k]) * std::pow(10.0, (makeup - gr) / 20.0));
+            out[i * block_ + k] = float(double(x[i * block_ + k]) * gain);
+            gain *= ratio;
         }
     }
     return out;

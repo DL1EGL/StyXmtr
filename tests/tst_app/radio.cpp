@@ -32,6 +32,50 @@ void TstApp::waterfallMapsColumnsToFrequency() {
     QCOMPARE(item.hzAt(5000), 3'000.0);
 }
 
+// The lines of the scope are drawn as small images: same colour and same smoothing as a
+// pen of width 1, also between two pixels and on a scaled screen.
+void TstApp::waterfallLineMatchesPen() {
+    for (const double scale : {1.0, 1.25, 1.5, 2.0}) {
+        for (const double hz : {500.5, 500.0, 500.3}) {
+            app::WaterfallItem item;
+            item.setSize(QSizeF(1000, 400));
+            item.setSpectrumFraction(0.5);
+            item.addSweep(QByteArray(1000, char(0)), 0.0, 1'000.0);
+            const auto picture = [&](const std::function<void(QPainter&)>& draw) {
+                QImage image(QSize(int(1000 * scale), int(400 * scale)), QImage::Format_RGBA8888_Premultiplied);
+                image.fill(item.fillColor());
+                QPainter painter(&image);
+                painter.setRenderHint(QPainter::Antialiasing);
+                painter.scale(scale, scale);
+                draw(painter);
+                return image;
+            };
+            const QImage without = picture([&](QPainter& painter) { item.paint(&painter); });
+            item.setVfoHz(hz);
+            const QImage with = picture([&](QPainter& painter) { item.paint(&painter); });
+            const QImage pen = picture([&](QPainter& painter) {
+                painter.setPen(QPen(QColor(255, 80, 60), 1.0));
+                painter.drawLine(QPointF(hz, 0), QPointF(hz, 400));
+            });
+            const int y = int(100 * scale); // in the spectrum, between the labels and the curve
+            const int middle = int(hz * scale);
+            QVERIFY(with.pixelColor(middle, y) != without.pixelColor(middle, y));
+            for (int x = middle - 4; x <= middle + 4; ++x) {
+                if (without.pixelColor(x, y) != item.fillColor()) {
+                    continue; // a line of the scale or the grid lies here
+                }
+                const QColor a = with.pixelColor(x, y);
+                const QColor b = pen.pixelColor(x, y);
+                const int off = std::max(
+                    {std::abs(a.red() - b.red()), std::abs(a.green() - b.green()), std::abs(a.blue() - b.blue())});
+                QVERIFY2(
+                    off <= 3,
+                    qPrintable(QStringLiteral("scale %1, %2 Hz, x %3: off by %4").arg(scale).arg(hz).arg(x).arg(off)));
+            }
+        }
+    }
+}
+
 // CENT: when tuning, the trace moves along, also in small steps that only add up to a
 // column together.
 void TstApp::waterfallFollowsTuning() {

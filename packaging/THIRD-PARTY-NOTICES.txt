@@ -138,7 +138,7 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     https://onnxruntime.ai/. Die Bestandteile Dritter in ONNX Runtime nennt
     licenses/onnxruntime-ThirdPartyNotices.txt. Unverändert, aus dem
     NuGet-Paket Microsoft.ML.OnnxRuntime. StyXmtr lädt die Bibliothek erst,
-    wenn Mic NR eingeschaltet wird.
+    wenn die Übersetzung der Transkription eingeschaltet wird.
 
     whisper.cpp 1.9.6 mit ggml (whisper.dll, ggml*.dll / libwhisper, libggml)
     Copyright © 2023-2026 The ggml authors
@@ -164,7 +164,8 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Copyright © 2024 Rong Xiaobin
     Lizenz: MIT – Wortlaut in licenses/GTCRN-LICENSE.txt,
     https://github.com/Xiaobin-Rong/gtcrn. Unverändert. Das Modell
-    unterdrückt in Mic NR Störgeräusche am Mikrofon.
+    unterdrückt in Mic NR Störgeräusche am Mikrofon; StyXmtr rechnet es
+    selbst (src/dsp/gtcrn.cpp).
 
     HamDRM-Empfänger und -Sender (digitales SSTV) aus OnAir SDR, Commit 92de7d7b
     Copyright © 2026 Kristijonas Adomaitis und OnAir contributors

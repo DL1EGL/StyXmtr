@@ -7,7 +7,7 @@ image per region (original | gallery | difference, deviations in red).
 
 Regions (1280 x 1000, layout 1, main window):
   sidebar    x 984..1260, y 0..974   sidebar (without the ScrollBar column on the right)
-  statusbar  x 0..1280,   y 974..1000 status bar; "On Air" excluded (it blinks)
+  statusbar  x 0..1280,   y 974..1000 status bar; "On Air" excluded
 
 Output: per region the number of differing pixels (channel distance > 0 and > 8)
 and the largest distance. Requires Pillow.
@@ -23,7 +23,7 @@ REGIONS = {
     "sidebar": (984, 0, 1260, 974),
     "statusbar": (0, 974, 1280, 1000),
 }
-# Rectangles that do not count (absolute coordinates): the blinking "On Air".
+# Rectangles that do not count (absolute coordinates): "On Air".
 MASKS = [(275, 976, 325, 998)]
 
 

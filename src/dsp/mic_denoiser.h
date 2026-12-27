@@ -4,24 +4,18 @@
 //
 // The work is done by GTCRN (Xiaobin Rong, MIT, ICASSP 2024), a small network for
 // speech at 16 kHz, as the streaming model gtcrn_simple.onnx: per step one spectrum
-// (FFT 512, hop 256, square-root Hann) and three buffers that the network passes on
-// from step to step. The runtime is ONNX Runtime (Microsoft, MIT); like RADE it is
-// only loaded when needed. If it is missing, Mic NR cannot be selected.
-//
-// Search order: STYXMTR_ORT_LIB, next to the executable, in lib/ next to it, on the
-// Mac in Contents/Frameworks, and finally in the development folder ../deps.
+// (FFT 512, hop 256, square-root Hann) and what the network remembers of the earlier
+// steps. dsp/gtcrn.h computes it, without any library.
 //
 // Measured (synthetic clatter): in speech pauses the 95 % value goes from
-// -15.7 to -43.2 dBFS, speech is 0.5 to 0.9 dB quieter; per 16 ms step 0.6 ms
-// on the PC and 1.5 ms on the Pi 5.
+// -15.7 to -43.2 dBFS, speech is 0.5 to 0.9 dB quieter; per 16 ms step 0.04 ms
+// on the PC.
 #pragma once
 
 #include <cstddef>
-#include <memory>
-#include <stdexcept>
-#include <string>
 #include <vector>
 
+#include "dsp/gtcrn.h"
 #include "dsp/types.h"
 
 namespace styxmtr::dsp::mic_nr {
@@ -39,28 +33,14 @@ inline constexpr std::size_t kDelaySamples = (kFft - kHop) + kHop;
 // speech, level against a filter that ran all along: speech that begins after the
 // resume at most 0.6 dB quieter; resumed in the middle of a word, the first 100 ms
 // are 1 to 1.5 dB quieter in one of twenty cases, without the catching up 15 to 20 dB.
-// More history costs more time at the resume (15 steps here, about 35 ms on a slow
-// dual core).
+// More history costs more time at the resume (15 steps here).
 inline constexpr std::size_t kWarmUpSamples = 3840; // 240 ms
-
-class Unavailable : public std::runtime_error {
-public:
-    using std::runtime_error::runtime_error;
-};
-
-// Whether ONNX Runtime works here, and if not, why (empty = works).
-bool available();
-std::string unavailableReason();
-std::string libraryPath();
 
 class MicDenoiser {
 public:
-    // model: the contents of gtcrn_simple.onnx. Throws Unavailable if the runtime
-    // is missing or the model does not fit.
+    // model: the contents of gtcrn_simple.onnx. Throws std::runtime_error if it is
+    // damaged.
     explicit MicDenoiser(const std::vector<char>& model);
-    ~MicDenoiser();
-    MicDenoiser(const MicDenoiser&) = delete;
-    MicDenoiser& operator=(const MicDenoiser&) = delete;
 
     // Values -1..1 at 16 kHz, in place; the output lags by kDelaySamples. Output
     // has the same length as the input.
@@ -69,14 +49,16 @@ public:
     // Instead of process() while nobody needs the result: only remembers the last
     // kWarmUpSamples and leaves the audio alone. The network does not run.
     void skip(const FVec& audio);
+    // Like skip(), but the audio comes back unfiltered and kDelaySamples late, as if
+    // from process(): switching between the two neither repeats nor drops anything.
+    void skipDelayed(FVec& audio);
     // Resets everything (network buffers, window, reserve, remembered audio).
     void reset();
 
 private:
     void step(); // one step of kHop samples from pending_ to ready_
 
-    struct Session;
-    std::unique_ptr<Session> session_;
+    Gtcrn net_;
     DVec window_;
     DVec frame_;   // the last kFft input samples
     DVec overlap_; // output overlap

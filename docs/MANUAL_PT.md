@@ -441,7 +441,7 @@ uma emissão em curso termina. Ao lado, **Settings** abre as definições.
 
 Segue-se a ligação com um ponto: verde significa aberta,
 amarelo «a abrir», cinzento fechada. Um clique nela abre *Controlo do TRX*.
-Seguem-se a frequência e o modo. Enquanto emite, pisca aí um **On Air**
+Seguem-se a frequência e o modo. Enquanto emite, aparece aí um **On Air**
 vermelho.
 
 Depois vem o fluxo de dados: a taxa de amostragem, os blocos perdidos e as

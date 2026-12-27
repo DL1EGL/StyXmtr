@@ -64,6 +64,9 @@ double isolationFor(int antiPercent) {
 // comparison curve holds its peak this long, then falls this fast.
 constexpr double kAntiVoxHoldS = 0.5;
 constexpr double kAntiVoxReleaseDbPerS = 20.0;
+// Mic NR keeps running this long after the microphone was last at the VOX threshold,
+// so that it does not catch up again at every word or key press.
+constexpr std::size_t kNrHoldSamples = AudioIn::kRateHz;
 
 // Only settings, no states: the tuning aid never runs by itself after startup.
 // The model for Mic NR, read once from the resource.
@@ -144,6 +147,7 @@ Transmit::Transmit(bool allowed, bool nullAudio, bool noAudio, QObject* parent)
     eqCurve_ = eqCurve_.normalised();
     auto eq = std::make_unique<dsp::MicEqualizer>(eqCurve_, double(AudioIn::kRateHz));
     if (eqOn_ && eq->active()) {
+        probeEq_ = std::make_unique<dsp::MicEqualizer>(*eq);
         eq_ = std::move(eq);
     }
     // The preset active last - only if it still exists and the curve still matches.
@@ -382,12 +386,11 @@ void Transmit::setMicMonitor(bool on) {
 
 void Transmit::setMicNr(bool on) {
     applyMicNr(on);
-    QSettings().setValue(kMicNr, micNr_); // what really applies: without ONNX Runtime it stays off
+    QSettings().setValue(kMicNr, micNr_); // what really applies: with a damaged model it stays off
 }
 
-// In the main thread: loading the runtime and model takes a while the first
-// time, which should not happen in the microphone thread. It is always switched
-// on fresh, without the earlier history.
+// In the main thread: reading the model takes a moment, which should not happen in the microphone thread. It is always
+// switched on fresh, without the earlier history.
 void Transmit::applyMicNr(bool on) {
     std::unique_ptr<dsp::mic_nr::MicDenoiser> next;
     QString note;
@@ -395,7 +398,7 @@ void Transmit::applyMicNr(bool on) {
         try {
             const std::vector<char>& model = micNrModel();
             if (model.empty()) {
-                throw dsp::mic_nr::Unavailable("Das Modell fuer Mic NR fehlt im Programm");
+                throw std::runtime_error("Das Modell fuer Mic NR fehlt im Programm");
             }
             next = std::make_unique<dsp::mic_nr::MicDenoiser>(model);
         } catch (const std::exception& error) {
@@ -549,6 +552,7 @@ void Transmit::rebuildEq() {
     {
         std::lock_guard lock(eqMutex_);
         eq_ = eqOn_ && next->active() ? std::move(next) : nullptr;
+        probeEq_ = eq_ ? std::make_unique<dsp::MicEqualizer>(*eq_) : nullptr;
     }
     QSettings settings;
     settings.setValue(kEqOn, eqOn_);
@@ -1101,6 +1105,38 @@ void Transmit::toneLoop(std::uint64_t run) {
     }
 }
 
+// In steps of 1 ms like dsp::Vox, so that nothing that would key slips through.
+bool Transmit::voxMayKey(dsp::FVec audio, double gain) {
+    {
+        std::lock_guard lock(eqMutex_);
+        if (probeEq_) {
+            probeEq_->process(audio);
+        }
+    }
+    double threshold = 0.0;
+    {
+        std::lock_guard lock(voxMutex_);
+        if (!voxDsp_) {
+            return false;
+        }
+        threshold = voxDsp_->state().thresholdDbfs;
+    }
+    constexpr std::size_t block = AudioIn::kRateHz / 1000;
+    const double limit = std::pow(10.0, threshold / 10.0);
+    for (std::size_t begin = 0; begin < audio.size(); begin += block) {
+        const std::size_t end = std::min(audio.size(), begin + block);
+        double sum = 0.0;
+        for (std::size_t i = begin; i < end; ++i) {
+            const double v = std::clamp(double(audio[i]) * gain, -1.0, 1.0);
+            sum += v * v;
+        }
+        if (sum / double(end - begin) >= limit) {
+            return true;
+        }
+    }
+    return false;
+}
+
 // In the microphone thread: level, voice keyer, VOX, passing on.
 void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
     if (toneActive_) {
@@ -1140,13 +1176,22 @@ void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
     // Mic NR before the equalizer and before level and VOX: whatever the neural network
     // recognises as noise then no longer keys the VOX. A file from Recording is
     // already finished and stays as it is.
-    // The network only runs while someone hears the result: on receive it would
-    // take as much of a slow PC as the receive chain. The level meter then
-    // shows the unfiltered microphone.
+    // The network only runs while someone hears the result. The level meter then
+    // shows the unfiltered microphone. With VOX it waits until the unfiltered
+    // microphone reaches the threshold: the network only makes noise quieter, so
+    // below it nothing could key anyway.
     if (!fromFile) {
-        const bool needed = pttWanted_ || voxOn_ || micMonitor_ || replaced;
+        const bool vox = voxOn_ && !replaced;
         std::lock_guard lock(nrMutex_);
-        if (nr_ && !needed) {
+        if (nr_ && vox && voxMayKey(audio, micMuted_ ? 0.0 : gain)) {
+            nrHoldLeft_ = kNrHoldSamples;
+        } else {
+            nrHoldLeft_ -= std::min(nrHoldLeft_, audio.size());
+        }
+        const bool needed = pttWanted_ || micMonitor_ || replaced || (vox && (voxKeyed_ || nrHoldLeft_ > 0));
+        if (nr_ && !needed && vox) {
+            nr_->skipDelayed(audio); // passes through the lookahead of the VOX and may go out
+        } else if (nr_ && !needed) {
             nr_->skip(audio);
         } else if (nr_) {
             try {

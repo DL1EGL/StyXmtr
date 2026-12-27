@@ -345,8 +345,16 @@ CVec TxChain::operator()(const FVec& audio, bool bypassSpeech) {
         }
     }
     CVec out = limiter_(interpolator_->shifted(guided, nco_));
+    // std::abs only for values that can raise the peak; the margin covers the
+    // rounding of the float result.
+    double candidate = peak_ * peak_ * (1.0 - 1e-6);
     for (const cf& v : out) {
-        peak_ = std::max(peak_, double(std::abs(v)));
+        const double re = v.real();
+        const double im = v.imag();
+        if (re * re + im * im >= candidate) {
+            peak_ = std::max(peak_, double(std::abs(v)));
+            candidate = peak_ * peak_ * (1.0 - 1e-6);
+        }
     }
     return out;
 }

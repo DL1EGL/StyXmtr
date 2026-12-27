@@ -13,11 +13,13 @@
 #include <filesystem>
 #include <map>
 #include <memory>
+#include <cstring>
 #include <random>
 
 #include "core/config.h"
 #include "core/qo100.h"
 #include "dsp/autotune.h"
+#include "dsp/gtcrn.h"
 #include "dsp/mic_denoiser.h"
 #include "dsp/mic_eq.h"
 #include "dsp/beacon.h"
@@ -333,13 +335,53 @@ private Q_SLOTS:
         QCOMPARE(engine.requested.back(), std::string("auto"));
     }
 
+    // The network computed here against ONNX Runtime (tools/gen_gtcrn_reference.py):
+    // speech, silence and loud speech, also again after reset().
+    void gtcrnMatchesReference() {
+        QFile modelFile(QStringLiteral(STYXMTR_TEST_DIR "/../src/app/models/gtcrn_simple.onnx"));
+        QVERIFY(modelFile.open(QIODevice::ReadOnly));
+        const QByteArray bytes = modelFile.readAll();
+        const std::vector<char> model(bytes.begin(), bytes.end());
+        QFile referenceFile(QStringLiteral(STYXMTR_TEST_DIR "/data/gtcrn_reference.bin"));
+        QVERIFY(referenceFile.open(QIODevice::ReadOnly));
+        const QByteArray raw = referenceFile.readAll();
+        constexpr std::size_t kValues = 2 * dsp::mic_nr::Gtcrn::kSpectrumBins;
+        std::vector<float> values(std::size_t(raw.size()) / sizeof(float));
+        std::memcpy(values.data(), raw.constData(), values.size() * sizeof(float));
+        const std::size_t steps = values.size() / (2 * kValues);
+        QCOMPARE(steps, std::size_t(60));
+
+        dsp::mic_nr::Gtcrn net(model);
+        std::vector<float> out(kValues);
+        for (int round = 0; round < 2; ++round) {
+            net.reset();
+            double error = 0.0;
+            double power = 0.0;
+            for (std::size_t s = 0; s < steps; ++s) {
+                const float* in = values.data() + 2 * s * kValues;
+                net.step(in, out.data());
+                for (std::size_t i = 0; i < kValues; ++i) {
+                    const double want = in[kValues + i];
+                    error += (out[i] - want) * (out[i] - want);
+                    power += want * want;
+                }
+            }
+            const double db = 10.0 * std::log10(error / power);
+            qInfo("GTCRN gegen ONNX Runtime: %.1f dB", db);
+            QVERIFY2(db < -100.0, qPrintable(QString::number(db)));
+        }
+
+        // A damaged file is refused, at every place it can be cut off.
+        for (const std::size_t size : {std::size_t(0), std::size_t(1'000), model.size() / 2, model.size() - 1}) {
+            const std::vector<char> cut(model.begin(), model.begin() + std::ptrdiff_t(size));
+            QVERIFY_THROWS_EXCEPTION(std::runtime_error, dsp::mic_nr::Gtcrn{cut});
+        }
+    }
+
     // Mic NR: keyboard clatter without speech disappears almost completely,
     // speech without interference stays almost as loud. As much in as out,
     // also in 20 ms blocks that do not divide evenly into the 16 ms step.
     void micNrDaempftKlappernNichtSprache() {
-        if (!dsp::mic_nr::available()) {
-            QSKIP(qPrintable(QString::fromStdString(dsp::mic_nr::unavailableReason())));
-        }
         QFile modelFile(QStringLiteral(STYXMTR_TEST_DIR "/../src/app/models/gtcrn_simple.onnx"));
         QVERIFY(modelFile.open(QIODevice::ReadOnly));
         const QByteArray modelBytes = modelFile.readAll();
@@ -456,6 +498,18 @@ private Q_SLOTS:
         dsp::FVec resumed = slice(middle, middle + kChunk);
         nr.process(resumed);
         QVERIFY(resumed == expected);
+
+        // skipDelayed() is the input kDelaySamples late, also right after process().
+        nr.reset();
+        for (std::size_t i = 0; i < middle; i += kChunk) {
+            dsp::FVec block = slice(i, i + kChunk);
+            nr.process(block);
+        }
+        for (std::size_t i = middle; i < middle + 5 * kChunk; i += kChunk) {
+            dsp::FVec block = slice(i, i + kChunk);
+            nr.skipDelayed(block);
+            QVERIFY(block == slice(i - dsp::mic_nr::kDelaySamples, i - dsp::mic_nr::kDelaySamples + kChunk));
+        }
 
         // Resumed at many places in the speech, the first 100 ms are close to the filter
         // that ran all along; started cold they are not. The median, because at single
@@ -2073,6 +2127,32 @@ private Q_SLOTS:
             QCOMPARE(chain.alc() ? chain.alc()->acted() : 0, c.get("alc_acted").asInt());
         }
         qInfo("%s: %zu Werte, %.1f dB, Laufzeit %.2f ms", qPrintable(name), got.size(), err, chain.latencyS() * 1e3);
+    }
+
+    // Fir::real spares half the FFT work and must give the same values as the
+    // complex path, over blocks of changing length and with a shared history.
+    void realFirMatchesComplex() {
+        const dsp::DVec taps = dsp::bandpass(300.0, 2'700.0, 48'000.0, 801, "kaiser", 8.0);
+        dsp::Fir a(taps);
+        dsp::Fir b(taps);
+        std::mt19937 rng(5);
+        std::uniform_real_distribution<float> noise(-0.5f, 0.5f);
+        for (const std::size_t size : {1'056U, 1U, 480U, 9'000U, 1'056U}) {
+            dsp::FVec x(size);
+            dsp::CVec z(size);
+            for (std::size_t i = 0; i < size; ++i) {
+                x[i] = noise(rng);
+                z[i] = dsp::cf(x[i], 0.0f);
+            }
+            const dsp::FVec got = a.real(x);
+            const dsp::CVec want = b(z);
+            QCOMPARE(got.size(), want.size());
+            for (std::size_t i = 0; i < size; ++i) {
+                QVERIFY(std::abs(got[i] - want[i].real()) < 1e-6f);
+            }
+        }
+        dsp::Fir complexTaps(dsp::bandpassComplex(300.0, 2'700.0, 48'000.0, 101, "kaiser", 8.0));
+        QVERIFY_THROWS_EXCEPTION(std::logic_error, complexTaps.real(dsp::FVec(10, 0.1f)));
     }
 
     // VOX with and without anti-VOX - delayed audio, keying,
