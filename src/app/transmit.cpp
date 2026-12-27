@@ -1140,9 +1140,15 @@ void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
     // Mic NR before the equalizer and before level and VOX: whatever the neural network
     // recognises as noise then no longer keys the VOX. A file from Recording is
     // already finished and stays as it is.
+    // The network only runs while someone hears the result: on receive it would
+    // take as much of a slow PC as the receive chain. The level meter then
+    // shows the unfiltered microphone.
     if (!fromFile) {
+        const bool needed = pttWanted_ || voxOn_ || micMonitor_ || replaced;
         std::lock_guard lock(nrMutex_);
-        if (nr_) {
+        if (nr_ && !needed) {
+            nr_->skip(audio);
+        } else if (nr_) {
             try {
                 nr_->process(audio);
             } catch (const std::exception&) {

@@ -35,6 +35,14 @@ inline constexpr std::size_t kBins = kFft / 2 + 1;
 // number of samples. 512 samples = 32 ms.
 inline constexpr std::size_t kDelaySamples = (kFft - kHop) + kHop;
 
+// How much of the skipped audio process() catches up on after skip(). Measured with
+// speech, level against a filter that ran all along: speech that begins after the
+// resume at most 0.6 dB quieter; resumed in the middle of a word, the first 100 ms
+// are 1 to 1.5 dB quieter in one of twenty cases, without the catching up 15 to 20 dB.
+// More history costs more time at the resume (15 steps here, about 35 ms on a slow
+// dual core).
+inline constexpr std::size_t kWarmUpSamples = 3840; // 240 ms
+
 class Unavailable : public std::runtime_error {
 public:
     using std::runtime_error::runtime_error;
@@ -56,8 +64,12 @@ public:
 
     // Values -1..1 at 16 kHz, in place; the output lags by kDelaySamples. Output
     // has the same length as the input.
+    // After skip(), process() first catches up on the skipped kWarmUpSamples.
     void process(FVec& audio);
-    // Resets everything (network buffers, window, reserve).
+    // Instead of process() while nobody needs the result: only remembers the last
+    // kWarmUpSamples and leaves the audio alone. The network does not run.
+    void skip(const FVec& audio);
+    // Resets everything (network buffers, window, reserve, remembered audio).
     void reset();
 
 private:
@@ -70,6 +82,8 @@ private:
     DVec overlap_; // output overlap
     FVec pending_; // input, not yet a whole step
     FVec ready_;   // finished output
+    FVec skipped_; // the end of what skip() was given
+    bool paused_ = false; // skip() came last
 };
 
 } // namespace styxmtr::dsp::mic_nr

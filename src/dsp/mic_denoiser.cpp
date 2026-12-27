@@ -221,6 +221,8 @@ void MicDenoiser::reset() {
     overlap_.assign(kFft, 0.0);
     pending_.clear();
     ready_.assign(kHop, 0.0f); // one step of reserve, see kDelaySamples
+    skipped_.clear();
+    paused_ = false;
 }
 
 void MicDenoiser::step() {
@@ -259,7 +261,21 @@ void MicDenoiser::step() {
     }
 }
 
+void MicDenoiser::skip(const FVec& audio) {
+    paused_ = true;
+    skipped_.insert(skipped_.end(), audio.begin(), audio.end());
+    if (skipped_.size() > kWarmUpSamples) {
+        skipped_.erase(skipped_.begin(), skipped_.end() - std::ptrdiff_t(kWarmUpSamples));
+    }
+}
+
 void MicDenoiser::process(FVec& audio) {
+    if (paused_) {
+        // Fresh, so that nothing from before the pause comes out, then the history.
+        FVec history = std::move(skipped_);
+        reset();
+        process(history);
+    }
     pending_.insert(pending_.end(), audio.begin(), audio.end());
     while (pending_.size() >= kHop) {
         step();

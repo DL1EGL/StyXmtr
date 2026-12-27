@@ -436,6 +436,57 @@ private Q_SLOTS:
 
         // reset() really starts over: the same input twice, the same result.
         QVERIFY(run(padded) == speechOut);
+
+        // After skip() exactly the last kWarmUpSamples count, nothing from before.
+        const auto slice = [&padded](std::size_t begin, std::size_t end) {
+            return dsp::FVec(padded.begin() + std::ptrdiff_t(begin), padded.begin() + std::ptrdiff_t(end));
+        };
+        const std::size_t middle = (from + speech.size() / 2) / kChunk * kChunk;
+        nr.reset();
+        dsp::FVec history = slice(middle - dsp::mic_nr::kWarmUpSamples, middle);
+        nr.process(history);
+        dsp::FVec expected = slice(middle, middle + kChunk);
+        nr.process(expected);
+        dsp::FVec old(4 * kChunk, 0.5f);
+        nr.process(old);
+        for (std::size_t i = 0; i < middle; i += kChunk) {
+            const dsp::FVec block = slice(i, i + kChunk);
+            nr.skip(block);
+        }
+        dsp::FVec resumed = slice(middle, middle + kChunk);
+        nr.process(resumed);
+        QVERIFY(resumed == expected);
+
+        // Resumed at many places in the speech, the first 100 ms are close to the filter
+        // that ran all along; started cold they are not. The median, because at single
+        // places the network decides differently even when only its step grid is shifted.
+        const auto deviation = [&](bool warm) {
+            std::vector<double> all;
+            for (std::size_t at = from + 4 * kChunk; at + 5 * kChunk <= to; at += 2 * kChunk) {
+                nr.reset();
+                if (warm) {
+                    nr.skip(slice(0, at));
+                }
+                double error = 0.0;
+                double power = 0.0;
+                for (std::size_t i = at; i < at + 5 * kChunk; i += kChunk) {
+                    dsp::FVec block = slice(i, i + kChunk);
+                    nr.process(block);
+                    for (std::size_t j = 0; j < kChunk; ++j) {
+                        error += std::pow(double(block[j]) - double(speechOut[i + j]), 2);
+                        power += std::pow(double(speechOut[i + j]), 2);
+                    }
+                }
+                all.push_back(10.0 * std::log10((error + 1e-12) / (power + 1e-12)));
+            }
+            std::sort(all.begin(), all.end());
+            return all[all.size() / 2];
+        };
+        const double warm = deviation(true);
+        const double cold = deviation(false);
+        qInfo("Nach der Pause, erste 100 ms, Median der Abweichung: %.1f dB, kalt %.1f dB", warm, cold);
+        QVERIFY2(warm < -20.0, "Mic NR findet nach der Pause nicht gleich wieder hinein");
+        QVERIFY2(cold > -10.0, "der kalte Start ist unauffaellig, die Messung taugt nicht");
     }
 
     // Speech squelch: the speech measure of the noise reduction separates noise

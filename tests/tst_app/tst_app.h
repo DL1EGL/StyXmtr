@@ -515,6 +515,7 @@ private Q_SLOTS:
     void dataModesUseTheirOwnAudio();
     void mmBeaconFilesShowSafely();
     void micEqReachesTheRig();
+    void micNrPausesOnReceive();
     void micMonitorPlaysWithoutTransmitting();
     void traceRowsFollowHeight();
     void traceRowInPolish();

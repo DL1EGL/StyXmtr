@@ -70,7 +70,8 @@ class Transmit : public QObject {
     // nothing. Deliberately not saved: after startup the microphone is open.
     Q_PROPERTY(bool micMuted READ micMuted WRITE setMicMuted NOTIFY micChanged)
     // Mic NR: remove noise at the microphone (GTCRN, dsp/mic_denoiser), after
-    // the +20 dB, before EQ, level and VOX; saved per AF set. micNrNote says why
+    // the +20 dB, before EQ, level and VOX; saved per AF set. It pauses on receive
+    // while neither VOX nor Monitor needs it (onChunk). micNrNote says why
     // it does not work (empty = works or never tried).
     Q_PROPERTY(bool micNr READ micNr WRITE setMicNr NOTIFY micChanged)
     Q_PROPERTY(QString micNrNote READ micNrNote NOTIFY micChanged)

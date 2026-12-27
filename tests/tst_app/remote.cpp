@@ -1,6 +1,8 @@
 // tst_app: Remote rig over the network and the rigctld output.
 #include "tst_app.h"
 
+#include <random>
+
 #include "app/aux_feed.h"
 
 namespace {
@@ -87,6 +89,54 @@ void TstApp::micEqReachesTheRig() {
     QVERIFY2(keyerOn - keyerOff > 5.0, "der EQ wirkt nicht auf die Wiedergabe des Voice-Keyers");
     QVERIFY2(std::abs((keyerOn - keyerOff) - (on - off)) < 1.0, "Keyer und Mikrofon laufen durch verschiedene Ketten");
     QVERIFY(QFile::remove(QString::fromStdWString((folder / "m3.wav").wstring())));
+    QSettings().remove(QStringLiteral("mic"));
+}
+
+// Mic NR only computes while someone hears the result: with PTT, VOX or Monitor. On
+// plain receive the level meter shows the unfiltered microphone.
+void TstApp::micNrPausesOnReceive() {
+    if (!dsp::mic_nr::available()) {
+        QSKIP(qPrintable(QString::fromStdString(dsp::mic_nr::unavailableReason())));
+    }
+    QSettings().remove(QStringLiteral("mic"));
+    app::Transmit tx(true, true, true);
+    CaptureRig rig;
+    tx.attach(&rig, nullptr);
+    tx.setMicNr(true);
+    QVERIFY(tx.micNr());
+    std::mt19937 random(5);
+    std::normal_distribution<double> gauss(0.0, 600.0);
+    const auto level = [&] { // of steady noise, after two seconds
+        std::vector<std::int16_t> chunk(app::AudioIn::kChunk);
+        for (int round = 0; round < 100; ++round) {
+            for (auto& s : chunk) {
+                s = std::int16_t(gauss(random));
+            }
+            tx.feedMic(chunk);
+        }
+        tx.poll(0);
+        return tx.micLevelDbfs();
+    };
+    const double receive = level();
+    tx.setPtt(true);
+    const double ptt = level();
+    tx.setPtt(false);
+    const double again = level();
+    tx.setVox(true);
+    const double vox = level();
+    tx.setVox(false);
+    tx.setMicMonitor(true);
+    const double monitor = level();
+    tx.setMicMonitor(false);
+    tx.setMicNr(false);
+    tx.detach();
+    qInfo() << "Rauschen am Mikrofon: Empfang" << receive << "dBFS, PTT" << ptt << ", wieder Empfang" << again
+            << ", VOX" << vox << ", Monitor" << monitor;
+    QVERIFY2(std::abs(receive + 34.7) < 1.0, "beim Empfang rechnet Mic NR mit");
+    QVERIFY2(std::abs(again - receive) < 1.0, "nach dem Senden pausiert Mic NR nicht wieder");
+    for (const double filtered : {ptt, vox, monitor}) {
+        QVERIFY2(filtered < receive - 6.0, "Mic NR fehlt, obwohl jemand das Ergebnis hört");
+    }
     QSettings().remove(QStringLiteral("mic"));
 }
 
