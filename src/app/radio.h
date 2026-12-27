@@ -50,6 +50,7 @@ class Server;
 #include "core/relay_channels.h"
 #include "device/relay_hub.h"
 #include "app/iq_recorder.h"
+#include "app/alt_modem.h"
 #include "app/hamdrm.h"
 #include "app/transcriber.h"
 #include "app/update_check.h"
@@ -218,6 +219,7 @@ class Radio : public QObject {
     Q_PROPERTY(styxmtr::app::IqRecorder* iqRecorder READ iqRecorder CONSTANT)
     Q_PROPERTY(styxmtr::app::Transcriber* transcriber READ transcriber CONSTANT)
     Q_PROPERTY(styxmtr::app::HamDrm* hamdrm READ hamdrm CONSTANT)
+    Q_PROPERTY(styxmtr::app::AltModem* altModem READ altModem CONSTANT)
     // New version on GitHub: check, notice, download.
     Q_PROPERTY(styxmtr::app::UpdateCheck* updates READ updates CONSTANT)
     // MIDI controller: input, learning, assignments.
@@ -516,6 +518,7 @@ public:
     IqRecorder* iqRecorder() const { return iqRecorder_.get(); }
     Transcriber* transcriber() const { return transcriber_.get(); }
     HamDrm* hamdrm() const { return hamdrm_.get(); }
+    AltModem* altModem() const { return altModem_.get(); }
     UpdateCheck* updates() const { return updates_.get(); }
     Midi* midi() const { return midi_.get(); }
     Console* console() const { return console_.get(); }
@@ -687,6 +690,7 @@ private:
     std::unique_ptr<IqRecorder> iqRecorder_;
     std::unique_ptr<Transcriber> transcriber_;
     std::unique_ptr<HamDrm> hamdrm_;
+    std::unique_ptr<AltModem> altModem_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();
     bool iqPlaying_ = false;
     std::unique_ptr<AudioOut> audio_;
@@ -889,6 +893,7 @@ private:
     bool audioCheckPending_ = false;
     QVariantMap deviceNotice_;
     QTimer deviceNoticeTimer_;
+    void connectModem(FileModem& modem);
     void startAudio();
     void applyAfMute();
     double dataLevelDb(const char* key) const;

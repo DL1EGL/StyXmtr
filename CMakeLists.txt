@@ -135,6 +135,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/datalink_frame.cpp
     src/dsp/datalink_tx.cpp
     src/dsp/datalink.cpp
+    src/dsp/datalink_request.cpp
 )
 # The callsign text of RADE V2 from freedv-backend (BSD 2-Clause), unchanged:
 # third_party/freedv_text/README.md.
@@ -482,7 +483,7 @@ qt_add_resources(styxmtr_ui "images" PREFIX "/images" BASE src/app/images FILES
 # Icons of the section buttons as resource :/icons. The source is the SVGs
 # next to them, rendered with tools/render_icons.qml - PNG, so the Pi needs no Qt SVG.
 qt_add_resources(styxmtr_ui "icons" PREFIX "/icons" BASE src/app/icons FILES
-    src/app/icons/audio.png src/app/icons/audio@2x.png src/app/icons/audio@3x.png src/app/icons/beacon_sync.png src/app/icons/beacon_sync@2x.png src/app/icons/beacon_sync@3x.png src/app/icons/detail.png src/app/icons/detail@2x.png src/app/icons/detail@3x.png src/app/icons/freedv.png src/app/icons/freedv@2x.png src/app/icons/freedv@3x.png src/app/icons/memory.png src/app/icons/memory@2x.png src/app/icons/memory@3x.png src/app/icons/mm_beacon.png src/app/icons/mm_beacon@2x.png src/app/icons/mm_beacon@3x.png src/app/icons/receive.png src/app/icons/receive@2x.png src/app/icons/receive@3x.png src/app/icons/s_plot.png src/app/icons/s_plot@2x.png src/app/icons/s_plot@3x.png src/app/icons/transmit.png src/app/icons/transmit@2x.png src/app/icons/transmit@3x.png src/app/icons/tune.png src/app/icons/tune@2x.png src/app/icons/tune@3x.png src/app/icons/voice_keyer.png src/app/icons/voice_keyer@2x.png src/app/icons/voice_keyer@3x.png src/app/icons/waterfall.png src/app/icons/waterfall@2x.png src/app/icons/waterfall@3x.png src/app/icons/recording.png src/app/icons/recording@2x.png src/app/icons/recording@3x.png src/app/icons/transcription.png src/app/icons/transcription@2x.png src/app/icons/transcription@3x.png src/app/icons/hamdrm.png src/app/icons/hamdrm@2x.png src/app/icons/hamdrm@3x.png src/app/icons/user.png src/app/icons/user@2x.png src/app/icons/user@3x.png)
+    src/app/icons/alt_modem.png src/app/icons/alt_modem@2x.png src/app/icons/alt_modem@3x.png src/app/icons/audio.png src/app/icons/audio@2x.png src/app/icons/audio@3x.png src/app/icons/beacon_sync.png src/app/icons/beacon_sync@2x.png src/app/icons/beacon_sync@3x.png src/app/icons/detail.png src/app/icons/detail@2x.png src/app/icons/detail@3x.png src/app/icons/freedv.png src/app/icons/freedv@2x.png src/app/icons/freedv@3x.png src/app/icons/memory.png src/app/icons/memory@2x.png src/app/icons/memory@3x.png src/app/icons/mm_beacon.png src/app/icons/mm_beacon@2x.png src/app/icons/mm_beacon@3x.png src/app/icons/receive.png src/app/icons/receive@2x.png src/app/icons/receive@3x.png src/app/icons/s_plot.png src/app/icons/s_plot@2x.png src/app/icons/s_plot@3x.png src/app/icons/transmit.png src/app/icons/transmit@2x.png src/app/icons/transmit@3x.png src/app/icons/tune.png src/app/icons/tune@2x.png src/app/icons/tune@3x.png src/app/icons/voice_keyer.png src/app/icons/voice_keyer@2x.png src/app/icons/voice_keyer@3x.png src/app/icons/waterfall.png src/app/icons/waterfall@2x.png src/app/icons/waterfall@3x.png src/app/icons/recording.png src/app/icons/recording@2x.png src/app/icons/recording@3x.png src/app/icons/transcription.png src/app/icons/transcription@2x.png src/app/icons/transcription@3x.png src/app/icons/hamdrm.png src/app/icons/hamdrm@2x.png src/app/icons/hamdrm@3x.png src/app/icons/user.png src/app/icons/user@2x.png src/app/icons/user@3x.png)
 # Before qt_add_qml_module: only then does Theme count as a singleton.
 set_source_files_properties(src/app/qml/Theme.qml PROPERTIES QT_RESOURCE_ALIAS Theme.qml QT_QML_SINGLETON_TYPE TRUE)
 set_source_files_properties(src/app/qml/Choices.qml PROPERTIES QT_RESOURCE_ALIAS Choices.qml QT_QML_SINGLETON_TYPE TRUE)
@@ -524,10 +525,13 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/FineTuneView.qml
         src/app/qml/TunePanel.qml
         src/app/qml/RecordingPanel.qml
+        src/app/qml/FileModemPanel.qml
+        src/app/qml/FileModemMessages.qml
+        src/app/qml/FileModemPicture.qml
+        src/app/qml/FileModemWindow.qml
+        src/app/qml/FileModemChoice.qml
         src/app/qml/HamDrmPanel.qml
-        src/app/qml/HamDrmMessages.qml
-        src/app/qml/HamDrmPicture.qml
-        src/app/qml/HamDrmWindow.qml
+        src/app/qml/AltModemPanel.qml
         src/app/qml/SegmentStrip.qml
         src/app/qml/TranscriptionPanel.qml
         src/app/qml/TranscriptionWindow.qml
@@ -564,7 +568,9 @@ qt_add_qml_module(styxmtr_ui
         src/app/bbs_store.h src/app/bbs_store.cpp
         src/app/bbs_station.h src/app/bbs_station.cpp
         src/app/bbs_commands.h src/app/bbs_commands.cpp
-        src/app/hamdrm.h src/app/hamdrm.cpp src/app/picture_view.h
+        src/app/file_modem.h src/app/file_modem.cpp
+        src/app/hamdrm.h src/app/hamdrm.cpp src/app/alt_modem.h src/app/alt_modem.cpp
+        src/app/picture_view.h
         src/app/transcriber.h src/app/transcriber.cpp
         src/app/model_download.h src/app/model_download.cpp
         src/app/iq_recorder.h src/app/iq_recorder.cpp
@@ -599,10 +605,13 @@ qt_add_qml_module(styxmtr_ui
 set_source_files_properties(src/app/qml/Main.qml PROPERTIES QT_RESOURCE_ALIAS Main.qml)
 set_source_files_properties(src/app/qml/TunePanel.qml PROPERTIES QT_RESOURCE_ALIAS TunePanel.qml)
 set_source_files_properties(src/app/qml/RecordingPanel.qml PROPERTIES QT_RESOURCE_ALIAS RecordingPanel.qml)
+set_source_files_properties(src/app/qml/FileModemPanel.qml PROPERTIES QT_RESOURCE_ALIAS FileModemPanel.qml)
+set_source_files_properties(src/app/qml/FileModemMessages.qml PROPERTIES QT_RESOURCE_ALIAS FileModemMessages.qml)
+set_source_files_properties(src/app/qml/FileModemPicture.qml PROPERTIES QT_RESOURCE_ALIAS FileModemPicture.qml)
+set_source_files_properties(src/app/qml/FileModemWindow.qml PROPERTIES QT_RESOURCE_ALIAS FileModemWindow.qml)
+set_source_files_properties(src/app/qml/FileModemChoice.qml PROPERTIES QT_RESOURCE_ALIAS FileModemChoice.qml)
 set_source_files_properties(src/app/qml/HamDrmPanel.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmPanel.qml)
-set_source_files_properties(src/app/qml/HamDrmMessages.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmMessages.qml)
-set_source_files_properties(src/app/qml/HamDrmPicture.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmPicture.qml)
-set_source_files_properties(src/app/qml/HamDrmWindow.qml PROPERTIES QT_RESOURCE_ALIAS HamDrmWindow.qml)
+set_source_files_properties(src/app/qml/AltModemPanel.qml PROPERTIES QT_RESOURCE_ALIAS AltModemPanel.qml)
 set_source_files_properties(src/app/qml/SegmentStrip.qml PROPERTIES QT_RESOURCE_ALIAS SegmentStrip.qml)
 set_source_files_properties(src/app/qml/TranscriptionPanel.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionPanel.qml)
 set_source_files_properties(src/app/qml/TranscriptionWindow.qml PROPERTIES QT_RESOURCE_ALIAS TranscriptionWindow.qml)
@@ -769,7 +778,7 @@ add_executable(tst_app
     tests/tst_app/audio.cpp tests/tst_app/radio.cpp tests/tst_app/main_window.cpp
     tests/tst_app/settings.cpp tests/tst_app/remote.cpp tests/tst_app/cw_midi.cpp
     tests/tst_app/console.cpp tests/tst_app/views.cpp tests/tst_app/layout.cpp
-    tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp)
+    tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp)
 target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test)
 target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:styxmtr-service>"
     STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

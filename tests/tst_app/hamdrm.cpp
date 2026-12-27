@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "app/data_file.h"
+#include "dsp/hamdrm.h"
 #include "tst_app.h"
 
 namespace {
@@ -967,7 +968,7 @@ Window {
     function add(text) {
         source.messages = [{ utc: new Date(), own: false, callsign: "DL1EGL", text: text }].concat(source.messages)
     }
-    HamDrmMessages { width: 800; hamdrm: source; idle: true; clock: (s) => "" }
+    FileModemMessages { width: 800; modem: source; prefix: "hamdrm"; sendHint: ""; idle: true; clock: (s) => "" }
 })");
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());

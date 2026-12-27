@@ -1,169 +1,22 @@
-// Digital SSTV (HamDRM) in the program: receives pictures from the receive audio
-// and sends own ones.
+// Digital SSTV (HamDRM) in the program, as QSSTV and EasyPal send it. Everything a file
+// modem does stands in app/file_modem.h; here is what belongs to HamDRM alone: its
+// receiver (dsp/hamdrm.h), the choice of mode, QAM, width and Reed-Solomon, requests as
+// "Bad Segment Report" (dsp/hamdrm_bsr.h) and the names on the air.
 //
-// The receive audio is tapped where the recorder and the transcription get it. The
-// demodulator (dsp/hamdrm.h) runs in a thread of its own; while a file arrives it
-// delivers which segments are there and, where the file allows it, the picture so
-// far. A complete picture goes into the folder HamDRM below the recordings. Its
-// name is made here from time, frequency and callsign; the name from the air is
-// only shown. What is no picture is not kept.
-//
-// While PTT is pressed and for kAfterTxS afterwards nothing goes in, so that the own
-// picture coming back from the satellite does not end up among the received ones.
-// With `monitor` a second receiver listens to it on QO-100, only for the display: the
-// picture, its segments and the S/N. It is neither stored nor listed, a message does
-// not appear twice, and what another station has sent so far stays as it is.
-//
-// Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
-// so the panel knows how long it takes. send() then makes the audio of one whole
-// transmission and hands it to the transmitter (setSender()), one PTT per picture.
-// Nothing is ever sent without the operator: only send() starts it, or one of the two
-// ticks below, which are off after every start. With "repeat" the round then begins again
-// until stopSending(); without it an entry loses its tick once it has gone out.
-//
-// Requests: if segments of a picture are missing, requestMissing() asks the sender for
-// them (dsp/hamdrm_bsr.h). If another station asks for segments of a picture sent
-// from here, that is shown, and resend() sends them, for all who asked together. Both
-// only on the operator's click, or without it with "autoRequest" and "autoResend".
-// Between two pictures
-// the rest of them waits meanwhile and goes out afterwards.
-//
-// Messages: a short text goes out as a small text file, the way EasyPal does it
-// (sendMessage()). Received text files up to kMaxMessageBytes are shown as messages
-// too, besides being stored. The list lasts until the program ends.
-//
-// Threads: feed() from the audio thread, everything else from the event loop. The
-// audio thread never waits: if the receiver falls behind, the oldest audio is
-// dropped and counted. Pictures are decoded in the receiver's thread or in pool_,
-// never in the event loop: a damaged one can take seconds.
+// Messages are small text files, the way EasyPal does it.
 #pragma once
 
-#include <QCache>
-#include <QDateTime>
-#include <QImage>
-#include <QMap>
-#include <QObject>
-#include <QString>
-#include <QStringList>
-#include <QThreadPool>
-#include <QTimer>
-#include <QUrl>
-#include <QVariantList>
-#include <QVariantMap>
-#include <QtQml/qqmlregistration.h>
-
-#include <array>
-#include <atomic>
-#include <condition_variable>
-#include <cstdint>
-#include <deque>
-#include <functional>
-#include <mutex>
-#include <string>
-#include <thread>
-#include <vector>
-
-#include "app/sstv_image.h"
-#include "dsp/hamdrm.h"
+#include "app/file_modem.h"
 #include "dsp/hamdrm_tx.h"
 
 namespace styxmtr::app {
 
-class HamDrm : public QObject {
+class HamDrm : public FileModem {
     Q_OBJECT
     QML_ELEMENT
     QML_UNCREATABLE("HamDrm kommt aus Radio")
 
-    // running, signal ("searching", "receiving", "ended"), mode, bandwidthKhz, qam,
-    // highProtection, snrDb, offsetHz, name, callsign, received, total (0 = not known
-    // yet), done, segments (one character per segment, "1" = received), droppedS,
-    // rejected (name of the last file that was neither a picture nor allowed), file (what
-    // arrives is a file by its name), error (saving failed),
-    // missing (segments that can be asked for, 0 = none), own (this is the own
-    // transmission coming back, see monitor), autoS (seconds until the missing segments
-    // are asked for without a click, 0 = nothing pending), autoResendS (the same until
-    // requested segments are sent again)
-    Q_PROPERTY(QVariantMap state READ state NOTIFY stateChanged)
-    // Received pictures and files, newest first: path, name, utc (QDateTime), callsign,
-    // kind ("PDF" and so on, empty for a picture)
-    Q_PROPERTY(QVariantList received READ received NOTIFY receivedChanged)
-    // The picture shown: the one arriving, the last one or the one chosen in the list
-    Q_PROPERTY(QImage picture READ picture NOTIFY pictureChanged)
-    // path (empty while it arrives), partial, error ("", "unsupported", "tooLarge",
-    // "damaged"), loading, empty (nothing to show), file (no picture, a file of the list),
-    // own (the own transmission, never stored)
-    Q_PROPERTY(QVariantMap pictureInfo READ pictureInfo NOTIFY pictureChanged)
-    // How to send, remembered:
-    // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4), size (pixels
-    // of the longer side), quality ("low", "normal", "high")
-    Q_PROPERTY(QVariantMap txFormat READ txFormat NOTIFY sendSettingsChanged)
-    // Before sending: count, seconds (all ticked pictures), longestS, preparing, failed
-    // (name of a picture that cannot be read), problem ("" or why it cannot be sent:
-    // "disconnected", "locked", "callsign", "mode", "busy", "tooLong", "none"),
-    // dataMode (the mode it needs), station (like problem,
-    // but only what concerns the station, not the pictures)
-    Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
-    // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
-    // "request", "resend", "message"), name, index, count,
-    // positionS, lengthS, nextS (until the next picture or round), limited (ALC or limiter acts);
-    // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
-    Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)
-    // Segments of own pictures that others asked for, the latest first: name, callsigns,
-    // missing, total, seconds
-    Q_PROPERTY(QVariantList requests READ requests NOTIFY requestsChanged)
-    // Which way of sending suits the own signal best on QO-100, from the last monitored own
-    // transmission: state ("" = not on QO-100, "unknown" = nothing measured yet, "known"),
-    // snrDb, utc (QDateTime), mode, qam, rs, fits (already set so), weak, nextQam and
-    // missingDb (what the next faster one needs in addition, 0 = none)
-    Q_PROPERTY(QVariantMap advice READ advice NOTIFY adviceChanged)
-    // Messages, newest first: utc (QDateTime), callsign, text, own
-    Q_PROPERTY(QVariantList messages READ messages NOTIFY messagesChanged)
-    Q_PROPERTY(int maxMessage READ maxMessage CONSTANT)
-    // Pictures and files to send: path, name, checked
-    Q_PROPERTY(QVariantList sendFiles READ sendFiles NOTIFY sendFilesChanged)
-    // The ticked entries again after this many minutes, both remembered
-    Q_PROPERTY(bool repeat READ repeat WRITE setRepeat NOTIFY repeatChanged)
-    Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY repeatChanged)
-    // Shows the own transmission coming back from QO-100, remembered; needs Receive
-    Q_PROPERTY(bool monitor READ monitor WRITE setMonitor NOTIFY monitorChanged)
-    // Asks for missing segments without a click. Off after every start: it makes the
-    // station transmit, so somebody has to be there who wants it now.
-    Q_PROPERTY(bool autoRequest READ autoRequest WRITE setAutoRequest NOTIFY autoRequestChanged)
-    // Sends requested segments again without a click. Off after every start, for the same
-    // reason, and when the panel closes (HamDrmPanel.qml): Stop has to be in sight.
-    Q_PROPERTY(bool autoResend READ autoResend WRITE setAutoResend NOTIFY autoResendChanged)
-
 public:
-    static constexpr int kFeedRateHz = 48'000;
-    static constexpr double kAfterTxS = 1.0;
-    static constexpr double kMaxBacklogS = 10.0;
-    static constexpr int kMaxListed = 200;
-    static constexpr int kMaxThumbnails = 300; // kept in memory, about 60 kB each
-    static constexpr int kMaxSendFiles = 100;
-    static constexpr qint64 kMaxFileBytes = 8'000'000;
-    static constexpr qint64 kMaxOwnBytes = 100'000'000;
-    static constexpr double kBetweenS = 2.0; // from one picture to the next
-    static constexpr int kMaxAutoRequests = 2;       // for one picture, then the operator decides
-    static constexpr int kMaxAutoResends = 3;        // for one picture, likewise
-    static constexpr double kAutoToleranceHz = 100.0; // still the frequency of the picture
-    static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
-
-    static constexpr int kMaxMessage = 200;                // characters to send
-    static constexpr std::size_t kMaxMessageBytes = 1'000; // received; what is longer is only a file
-    static constexpr int kMaxMessages = 100;
-
-    // Waiting before a request without a click: after the transmission has ended, with
-    // chance added so that several stations do not ask at once, and for an answer.
-    struct AutoTiming {
-        double waitS = 5.0;
-        double spreadS = 5.0;
-        double answerS = 60.0;
-        // Before sending segments again: longer than waitS + spreadS, so that all others
-        // have asked by then and one repetition serves them all.
-        double resendS = 12.0;
-        double minuteS = 60.0; // of repeatMinutes
-    };
-
     // What to send with at this S/N (in 3 kHz) on QO-100. Always mode A: B and E need as
     // much, are slower, and what they are good for, echoes, the satellite does not have.
     struct Advice {
@@ -176,280 +29,23 @@ public:
     static constexpr double kReserveDb = 3.0; // above what was measured to be enough
     static Advice adviseFor(double snrDb);
 
-    // The way to the transmitter, from Radio.
-    struct Station {
-        bool connected = false;
-        bool txAllowed = false;
-        bool onAir = false;
-        QString mode;
-        QString callsign;
-        double frequencyHz = 0.0;
-        int pttLimitS = 0; // 0 = none
-        QString power{};   // only compared: with another one the measured S/N is void
-    };
-    struct Sender {
-        std::function<Station()> station;
-        std::function<bool(std::vector<std::int16_t>)> play; // false: refused
-        std::function<void()> stop;
-        std::function<double()> seconds; // played so far
-        std::function<void(const QString&)> setMode;
-    };
-
     explicit HamDrm(QObject* parent = nullptr);
     ~HamDrm() override;
 
-    void setFrequencySource(std::function<double()> source) { frequency_ = std::move(source); }
-    // The folder of the recordings; the pictures go into HamDRM below it.
-    void setFolderSource(std::function<QString()> source);
-
-    void setSender(Sender sender);
-    // Mode, frequency, connection or PTT have changed.
-    void stationChanged();
-    // The transmitter is done with what play() gave it, or was broken off.
-    void played(bool complete);
-    // ALC or limiter reduce the signal by this much, in dB.
-    void reduced(double db);
-
-    // Receive audio (16 bit little endian, 48 kHz) - from the audio thread.
-    void feed(const std::string& pcm);
-    // PTT of the own station - from the event loop.
-    void setTransmitting(bool on);
-
-    QVariantMap state() const { return state_; }
-    QVariantList received() const { return received_; }
-    QImage picture() const { return picture_; }
-    QVariantMap pictureInfo() const { return pictureInfo_; }
-    QVariantMap txFormat() const;
-    QVariantMap sendInfo() const { return sendInfo_; }
-    QVariantMap sending() const { return sending_; }
-    QVariantList requests() const { return requests_; }
-    QVariantMap advice() const { return advice_; }
-    QVariantList messages() const { return messages_; }
-    int maxMessage() const { return kMaxMessage; }
-    // How long this text takes to send, in seconds.
-    Q_INVOKABLE double messageSeconds(const QString& text) const;
-    QVariantList sendFiles() const { return sendFiles_; }
-    // The small picture for a row of one of the lists. Null while it is still being read
-    // (thumbnailReady() follows) and for what is no readable picture.
-    Q_INVOKABLE QImage thumbnail(const QString& path);
-    bool repeat() const { return repeat_; }
-    void setRepeat(bool on);
-    int repeatMinutes() const { return repeatMinutes_; }
-    void setRepeatMinutes(int minutes);
-    bool monitor() const { return monitor_; }
-    void setMonitor(bool on);
-    bool autoRequest() const { return autoRequest_; }
-    void setAutoRequest(bool on);
-    bool autoResend() const { return autoResend_; }
-    void setAutoResend(bool on);
-    void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; } // for tests
-    bool running() const { return running_; }
-    QString pictureFolder() const;
-    QString fileFolder() const; // below it, for what is no picture
-
-    // Name of a received file: time in UTC, frequency, callsign and the extension.
-    static QString fileName(const QDateTime& utc, double frequencyHz, const QString& callsign,
-                            const QString& extension);
-
-public Q_SLOTS:
-    void start();
-    void stop();
-    // Reads the folder again.
-    void refresh();
-    // Shows a picture from the list of received ones.
-    void show(const QString& path);
-    // The folder of what is shown.
-    void openFolder() const;
-    void addSendFiles(const QList<QUrl>& files);
-    void setSendChecked(int index, bool on);
-    void removeSendFile(int index);
-    void setTxFormat(const QString& key, const QVariant& value);
-    // Sets mode, QAM and RS as recommended.
-    void applyAdvice();
-    // Sends the ticked pictures one after the other, and again if `repeat` is on.
-    void send();
-    void stopSending();
-    // Asks for the missing segments of the picture received last.
-    void requestMissing();
-    // Drops a pending request; for this picture none follows without a click.
-    void cancelAutoRequest();
-    // Sends the segments of requests()[0].
-    void resend();
-    // Drops a pending repetition; what is asked for now goes out only on a click.
-    void cancelAutoResend();
-    // Sends one message, also between two pictures or rounds.
-    void sendMessage(const QString& text);
-    // USB-D or LSB-D, whichever fits.
-    void switchMode();
-
-Q_SIGNALS:
-    void stateChanged();
-    void receivedChanged();
-    void pictureChanged();
-    void sendFilesChanged();
-    void thumbnailReady(const QString& path);
-    void sendSettingsChanged();
-    void repeatChanged();
-    void monitorChanged();
-    void autoRequestChanged();
-    void autoResendChanged();
-    void sendInfoChanged();
-    void sendingChanged();
-    void requestsChanged();
-    void adviceChanged();
-    void messagesChanged();
-    void messageSent(); // it went out completely
+protected:
+    std::unique_ptr<Ear> makeEar(std::function<void(const AirFile&)> onFile) const override;
+    bool isRequest(const std::string& name) const override;
+    std::optional<Request> readRequest(const AirFile& file) const override;
+    // mode ("A", "B", "E"), qam (4, 16, 64), khz (2.3, 2.5), rs (0 to 4)
+    bool allowed(const QString& key, const QVariant& value) const override;
+    Way wayFor(std::size_t bytes) const override;
+    std::string airName(const QString& path, const sstvimage::Prepared& file) const override;
+    // mode, qam, rs, weak, nextQam and missingDb (what the next faster one needs in addition)
+    QVariantMap adviceFor(double snrDb) const override;
+    QStringList adviceKeys() const override;
 
 private:
-    // An own picture, ready to send.
-    struct Ready {
-        sstvimage::Prepared picture;
-        QString path;
-    };
-    struct Format {
-        QString mode = QStringLiteral("A");
-        int qam = 4;
-        double khz = 2.5;
-        int rs = 1;
-        int size = 320;
-        QString quality = QStringLiteral("normal");
-    };
-
-    // What the receiver's thread hands to the event loop.
-    struct Report {
-        dsp::hamdrm::Status status;
-        std::vector<std::uint8_t> segments;
-        dsp::hamdrm::Gap gap;
-        QImage start; // the picture so far, null if there is nothing new
-        bool newFile = false;
-        bool own = false; // from the receiver of the own transmission
-    };
-    // What the display showed before the own transmission.
-    struct View {
-        QImage picture;
-        QVariantMap info;
-    };
-
-    enum class Job { Picture, Request, Resend, Message };
-    // A picture as it went out. A request names only its number.
-    struct Sent {
-        int transportId = 0;
-        int segments = 0;
-        int segmentBytes = 0;
-        dsp::hamdrm::TxFormat modem;
-        dsp::hamdrm::TxFile file;
-        QString name;
-        QStringList callsigns;    // who asked
-        std::vector<int> missing; // what they asked for together
-        double frequencyHz = 0.0; // where it went out
-        int autoResends = 0;      // segments sent again without a click so far
-    };
-
-    void work();
-    void take(const Report& report);
-    void leaveOwn(bool receiving);
-    void updateAutoRequest(const Report& report);
-    void updateAutoResend(const Report& report);
-    bool resend(const Sent& wanted);
-    void takeOwnFile(const sstvimage::Picture& picture);
-    void finishMeasuring();
-    void updateAdvice();
-    void takeFile(const dsp::hamdrm::File& file, const sstvimage::Picture& picture, const QString& extension);
-    void takeRequest(const dsp::hamdrm::File& file);
-    void showRequests();
-    void addMessage(const QDateTime& utc, const QString& callsign, const QString& text, bool own);
-    void setPicture(const QImage& image, const QVariantMap& info);
-    void saveSendList() const;
-
     dsp::hamdrm::TxFormat modemFormat(std::size_t bytes) const;
-    QString readyKey(const QString& path) const;
-    QStringList ticked() const;
-    void updateSendInfo();
-    QString problem() const;
-    void nextRound();
-    void nextPicture();
-    void untickSent();
-    bool beginExtra();
-    void transmit(Job job, const dsp::hamdrm::TxFormat& modem, const dsp::hamdrm::TxFile& file, const QString& name,
-                  const std::vector<int>& only = {});
-    void finishSending(const QString& error);
-    void showProgress();
-
-    std::function<double()> frequency_;
-    std::function<QString()> folder_;
-
-    std::atomic<bool> running_{false};
-    std::atomic<bool> transmitting_{false};
-    std::atomic<bool> watched_{false}; // the current or last own transmission is monitored
-    std::atomic<std::int64_t> txEndMs_{0}; // steady clock, end of the last PTT
-    std::atomic<double> droppedS_{0.0};
-
-    std::mutex mutex_;
-    std::condition_variable wake_;
-    struct Chunk {
-        std::string pcm;
-        bool own = false;     // arrived during PTT or within kAfterTxS after it
-        bool watched = false; // and is monitored
-    };
-    std::deque<Chunk> queue_;     // under mutex_
-    std::size_t queuedBytes_ = 0; // under mutex_
-    bool stopWanted_ = false;     // under mutex_
-    std::thread worker_;
-
-    QVariantMap state_;
-    QVariantList received_;
-    QImage picture_;
-    QVariantMap pictureInfo_;
-    bool showsOwn_ = false; // state_ and the segments are of the own transmission
-    View before_;
-    std::vector<double> ownSnr_; // of the own transmission coming in, four a second
-    QString ownPower_;           // it was sent with
-    double measuredDb_ = 0.0;
-    QDateTime measuredAt_; // invalid: nothing measured, or void by now
-    QString measuredPower_;
-    QVariantMap advice_;
-    int showing_ = 0; // counts the requests to show(), so that a late one is dropped
-    Format format_;
-    Sender sender_;
-    QMap<QString, Ready> ready_;  // by readyKey()
-    QStringList inWork_;          // readyKey() of the pictures being prepared
-    QVariantMap sendInfo_;
-    QVariantMap sending_;
-    QStringList round_;           // paths still to send in this round
-    QString path_;                // the one on the air
-    QStringList gone_;            // sent completely since send(), still ticked
-    std::deque<Sent> sent_;       // the last one asked for first
-    QVariantList requests_;
-    QVariantList messages_;
-    QString messageText_;         // the one being sent
-    dsp::hamdrm::Gap gap_;
-    int requestNumber_ = 0;       // transport ID of the next request, 0 to 2
-    Job job_ = Job::Picture;
-    bool resume_ = false;         // back to waiting for the next picture afterwards
-    int sendRun_ = 0;             // counts send() and its end: late results are dropped
-    QString stationShown_;
-    bool playing_ = false;        // the transmitter has a picture
-    QDateTime nextAt_;
-    QTimer progress_;
-    QVariantList sendFiles_;
-    bool repeat_ = false;
-    int repeatMinutes_ = 5;
-    bool monitor_ = false;
-    bool autoRequest_ = false;
-    AutoTiming autoTiming_;
-    std::int64_t autoAtMs_ = 0;        // steady clock, when to ask; 0 = nothing pending
-    std::int64_t autoNotBeforeMs_ = 0; // the answer to the last request may still come
-    std::array<int, 3> autoPicture_{};  // which picture autoCount_ is about
-    int autoCount_ = 0;
-    std::size_t autoMissing_ = 0;      // missing when last asked
-    double autoHz_ = 0.0;              // where the picture was heard
-    bool autoResend_ = false;
-    std::int64_t autoResendAtMs_ = 0;  // steady clock, when to send again; 0 = nothing pending
-    int resendId_ = 0;                 // transport ID of the picture being repeated
-    QCache<QString, QImage> thumbnails_{kMaxThumbnails}; // by path, time and size of the file
-    QStringList thumbnailsInWork_;                       // the same keys
-    QThreadPool pool_;
-    QThreadPool thumbnailPool_; // apart, so that a transmission never waits for the lists
 };
 
 } // namespace styxmtr::app

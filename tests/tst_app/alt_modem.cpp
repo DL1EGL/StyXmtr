@@ -1,0 +1,463 @@
+// The ALT-Modem in the program (app/alt_modem.h) and its panel. What it shares with
+// HamDRM (app/file_modem.h) is tested in hamdrm.cpp.
+#include "app/alt_modem.h"
+
+#include <QPainter>
+#include <QRegularExpression>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <cstring>
+#include <vector>
+
+#include "app/data_file.h"
+#include "dsp/datalink_request.h"
+#include "tst_app.h"
+
+namespace {
+
+void play(app::FileModem& modem, const std::string& pcm) {
+    constexpr std::size_t kBlock = 1'920; // 20 ms
+    for (std::size_t at = 0; at < pcm.size(); at += kBlock) {
+        modem.feed(pcm.substr(at, kBlock));
+        if (at / kBlock % 50 == 49) {
+            QTest::qWait(20);
+        }
+    }
+}
+
+// 16 to 48 kHz with two seconds of silence behind; from `hole` on three seconds are lost.
+std::string onAir(const std::vector<std::int16_t>& pcm, double hole = -1.0) {
+    std::string out;
+    for (std::size_t i = 0; i < pcm.size() + 32'000; ++i) {
+        const double t = double(i) / 16'000.0;
+        const bool there = i + 1 < pcm.size() && (hole < 0.0 || t < hole || t > hole + 3.0);
+        for (int k = 0; k < 3; ++k) {
+            const auto v = there ? std::int16_t(pcm[i] + (pcm[i + 1] - pcm[i]) * k / 3) : std::int16_t(0);
+            char bytes[2];
+            std::memcpy(bytes, &v, 2);
+            out.append(bytes, 2);
+        }
+    }
+    return out;
+}
+
+struct Node {
+    explicit Node(const char* callsign)
+        : station{true, true, false, QStringLiteral("USB-D"), QLatin1String(callsign), 10'489'600'000.0, 900} {
+        modem.setFrequencySource([this] { return station.frequencyHz; });
+        modem.setFolderSource([this] { return dir.path(); });
+        modem.setSender({[this] { return station; },
+                         [this](std::vector<std::int16_t> pcm) {
+                             sent.push_back(std::move(pcm));
+                             return true;
+                         },
+                         [] {}, [] { return 1.0; }, [](const QString&) {}});
+        modem.start();
+    }
+    QString now(const char* key) const { return modem.sending().value(QLatin1String(key)).toString(); }
+    QVariant state(const char* key) const { return modem.state().value(QLatin1String(key)); }
+    QTemporaryDir dir;
+    app::FileModem::Station station;
+    std::vector<std::vector<std::int16_t>> sent;
+    app::AltModem modem;
+};
+
+QUrl photo(const QTemporaryDir& dir, const char* name) {
+    QImage picture(900, 600, QImage::Format_RGB32);
+    for (int y = 0; y < picture.height(); ++y) {
+        for (int x = 0; x < picture.width(); ++x) {
+            picture.setPixel(x, y, qRgb(x * 7 % 256, y % 256, (x ^ y) % 256));
+        }
+    }
+    const QString path = dir.filePath(QString::fromUtf8(name));
+    picture.save(path);
+    return QUrl::fromLocalFile(path);
+}
+
+} // namespace
+
+// A picture from one station to another with a hole in it: shown on the way, the missing
+// bytes asked for, sent again one stage sturdier, and complete afterwards.
+void TstApp::altModemFillsGapsOnRequest() {
+    QSettings().remove(QStringLiteral("altmodem"));
+    Node a("DL1AAA");
+    Node b("DL2BBB");
+    QCOMPARE(a.modem.txFormat().value(QStringLiteral("stage")).toInt(), 1);
+    a.modem.setTxFormat(QStringLiteral("stage"), 6); // does not exist
+    a.modem.setTxFormat(QStringLiteral("qam"), 4);   // belongs to HamDRM
+    QCOMPARE(a.modem.txFormat().value(QStringLiteral("stage")).toInt(), 1);
+    a.modem.setTxFormat(QStringLiteral("stage"), 3);
+    QCOMPARE(app::AltModem().txFormat().value(QStringLiteral("stage")).toInt(), 3); // remembered
+    a.modem.addSendFiles({photo(a.dir, "Straße.png")});
+    QTRY_VERIFY(!a.modem.sendInfo().value(QStringLiteral("preparing")).toBool());
+    QCOMPARE(a.modem.sendInfo().value(QStringLiteral("problem")).toString(), QString());
+    const double promised = a.modem.sendInfo().value(QStringLiteral("seconds")).toDouble();
+    a.modem.send();
+    QTRY_COMPARE(a.sent.size(), std::size_t(1));
+    QVERIFY(std::abs(double(a.sent[0].size()) / 16'000.0 - promised) < 0.01);
+    a.modem.played(true);
+    QCOMPARE(a.now("phase"), QString());
+
+    int partial = 0;
+    connect(&b.modem, &app::FileModem::pictureChanged, &b.modem, [&] {
+        partial += b.modem.pictureInfo().value(QStringLiteral("partial")).toBool() && !b.modem.picture().isNull();
+    });
+    play(b.modem, onAir(a.sent[0], promised / 2.0));
+    QTRY_VERIFY(b.state("missing").toInt() > 0);
+    QTRY_VERIFY(b.state("signal").toString() != QLatin1String("receiving"));
+    QVERIFY(partial > 0); // what stands before the hole
+    QCOMPARE(b.state("mode").toString(), QStringLiteral("8PSK 2/3"));
+    QCOMPARE(b.state("callsign").toString(), QStringLiteral("DL1AAA"));
+    QCOMPARE(b.state("received").toInt() + b.state("missing").toInt(), b.state("total").toInt());
+    const QString boxes = b.state("segments").toString();
+    QVERIFY(boxes.contains(QLatin1Char('0')) && boxes.startsWith(QLatin1Char('1')) && boxes.endsWith(QLatin1Char('1')));
+    QVERIFY(b.modem.received().isEmpty() && b.sent.empty()); // nothing by itself
+
+    b.modem.requestMissing();
+    QTRY_COMPARE(b.sent.size(), std::size_t(1));
+    QCOMPARE(b.now("kind"), QStringLiteral("request"));
+    QVERIFY(b.sent[0].size() < 16'000 * 4);
+    b.modem.played(true);
+    play(a.modem, onAir(b.sent[0]));
+    QTRY_COMPARE(a.modem.requests().size(), 1);
+    const QVariantMap asked = a.modem.requests().first().toMap();
+    QCOMPARE(asked.value(QStringLiteral("callsigns")).toString(), QStringLiteral("DL2BBB"));
+    QCOMPARE(asked.value(QStringLiteral("name")).toString(), QStringLiteral("Straße.png"));
+    QCOMPARE(asked.value(QStringLiteral("missing")), b.state("missing"));
+    QCOMPARE(asked.value(QStringLiteral("total")), b.state("total"));
+    QCOMPARE(a.sent.size(), std::size_t(1));
+    QVERIFY(a.modem.received().isEmpty()); // a request is not kept
+    // Heard by the one who sent it, or by a third station: nothing happens.
+    play(b.modem, onAir(b.sent[0]));
+    QTest::qWait(200);
+    QVERIFY(b.modem.requests().isEmpty());
+
+    a.modem.resend();
+    QTRY_COMPARE(a.sent.size(), std::size_t(2));
+    QCOMPARE(a.now("kind"), QStringLiteral("resend"));
+    QVERIFY(std::abs(double(a.sent[1].size()) / 16'000.0 - asked.value(QStringLiteral("seconds")).toDouble()) < 0.01);
+    a.modem.played(true);
+    QVERIFY(a.modem.requests().isEmpty());
+    play(b.modem, onAir(a.sent[1]));
+    QTRY_COMPARE(b.modem.received().size(), 1);
+    QCOMPARE(b.state("mode").toString(), QStringLiteral("QPSK 3/4"));
+    QCOMPARE(b.state("missing").toInt(), 0);
+    QCOMPARE(b.modem.picture().size(), QSize(640, 426));
+    QVERIFY(b.modem.pictureFolder().endsWith(QStringLiteral("/ALT-Modem")));
+    QCOMPARE(QDir(b.modem.pictureFolder()).entryList(QDir::Files).size(), 1);
+}
+
+// Text files and messages, in every mode.
+void TstApp::altModemExchangesFilesAndMessages() {
+    QSettings().remove(QStringLiteral("altmodem"));
+    Node a("DL1AAA");
+    Node b("DL2BBB");
+    QFile log(a.dir.filePath(QStringLiteral("log.adi")));
+    QVERIFY(log.open(QIODevice::WriteOnly) && log.write("<CALL:6>DL1EGL<EOR>\n") > 0);
+    log.close();
+    a.modem.addSendFiles({QUrl::fromLocalFile(log.fileName())});
+    QTRY_VERIFY(!a.modem.sendInfo().value(QStringLiteral("preparing")).toBool());
+    a.modem.send();
+    QTRY_COMPARE(a.sent.size(), std::size_t(1));
+    a.modem.played(true);
+    play(b.modem, onAir(a.sent[0]));
+    QTRY_COMPARE(b.modem.received().size(), 1);
+    QCOMPARE(b.modem.received().first().toMap().value(QStringLiteral("kind")).toString(), QStringLiteral("ADI"));
+
+    QCOMPARE(a.modem.stages().size(), 6);
+    for (int stage = 0; stage < a.modem.stages().size(); ++stage) {
+        const QString text = QStringLiteral("Grüße %1, 73").arg(a.modem.stages()[stage]);
+        a.modem.setTxFormat(QStringLiteral("stage"), stage);
+        const double promised = a.modem.messageSeconds(text);
+        a.modem.sendMessage(text);
+        QTRY_COMPARE(a.sent.size(), std::size_t(stage) + 2);
+        QVERIFY(std::abs(double(a.sent.back().size()) / 16'000.0 - promised) < 0.01);
+        a.modem.played(true);
+        play(b.modem, onAir(a.sent.back()));
+        QTRY_COMPARE(b.modem.messages().size(), stage + 1);
+        const QVariantMap newest = b.modem.messages().first().toMap();
+        QCOMPARE(newest.value(QStringLiteral("text")).toString(), text);
+        QCOMPARE(newest.value(QStringLiteral("callsign")).toString(), QStringLiteral("DL1AAA"));
+    }
+}
+
+// What is recommended, and that a monitored own transmission leads to it.
+void TstApp::altModemRecommendsAStage() {
+    using app::AltModem;
+    const auto stage = [](double db) { return AltModem::adviseFor(db).stage; };
+    QVERIFY(AltModem::adviseFor(-3.0).weak && stage(-3.0) == 0);
+    QVERIFY(!AltModem::adviseFor(0.0).weak && stage(0.0) == 0);
+    QCOMPARE(stage(3.0), 1);
+    QCOMPARE(stage(6.0), 2);
+    QCOMPARE(stage(8.4), 3);
+    QCOMPARE(stage(11.0), 4);
+    QCOMPARE(stage(20.0), 5);
+    QCOMPARE(AltModem::adviseFor(8.4).nextStage, 4);
+    QVERIFY(std::abs(AltModem::adviseFor(8.4).missingDb - 1.9) < 0.01);
+    QCOMPARE(AltModem::adviseFor(20.0).nextStage, -1);
+
+    QSettings().remove(QStringLiteral("altmodem"));
+    Node a("DL1AAA");
+    QCOMPARE(a.modem.advice().value(QStringLiteral("state")).toString(), QStringLiteral("unknown"));
+    // The end of a tone that was not from here changes nothing.
+    a.modem.played(true);
+    QCOMPARE(a.now("phase"), QString());
+    a.modem.setMonitor(true);
+    a.modem.sendMessage(QStringLiteral("Test"));
+    QTRY_COMPARE(a.now("phase"), QStringLiteral("sending"));
+    a.modem.setTransmitting(true);
+    play(a.modem, onAir(a.sent[0]));
+    a.modem.setTransmitting(false);
+    a.modem.played(true);
+    QTest::qWait(int(app::FileModem::kAfterTxS * 1000) + 100);
+    play(a.modem, std::string(96'000, '\0'));
+    QTRY_COMPARE(a.modem.advice().value(QStringLiteral("state")).toString(), QStringLiteral("known"));
+    QCOMPARE(a.modem.advice().value(QStringLiteral("stage")).toInt(), 5); // without noise
+    QCOMPARE(a.modem.messages().size(), 1);                               // only as sent, not as heard
+    a.modem.applyAdvice();
+    QCOMPARE(a.modem.txFormat().value(QStringLiteral("stage")).toInt(), 5);
+    QVERIFY(a.modem.advice().value(QStringLiteral("fits")).toBool());
+}
+
+// The panel in both looks of the window: a button, its own names, everything readable.
+void TstApp::altModemPanel() {
+    resetUiSettings();
+    QSettings().remove(QStringLiteral("altmodem"));
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->resize(1920, 1000);
+    app::AltModem* modem = radio.altModem();
+    modem->setFolderSource([&] { return dir.path(); });
+    QQuickItem* section = findItem(window->contentItem(), QStringLiteral("altSection"));
+    QVERIFY(section != nullptr);
+    QMetaObject::invokeMethod(section, "toggled", Q_ARG(bool, true));
+    QTRY_VERIFY(section->isVisible());
+    const auto item = [&](const char* name) { return findItem(section, QLatin1String(name)); };
+    const auto text = [&](const char* name) { return item(name)->property("text").toString(); };
+    for (const char* name :
+         {"altPanel",    "altStage",       "altSize",        "altQuality",     "altAdd",     "altRemove",
+          "altSendList", "altSend",        "altRepeat",      "altAutoResend",  "altMonitor", "altFolder",
+          "altLarge",    "altPicture",     "altSegments",    "altReceive",     "altRequest", "altAutoRequest",
+          "altMessages", "altMessageList", "altMessageText", "altMessageSend", "altHint"}) {
+        QVERIFY2(item(name) != nullptr, name);
+    }
+    QVERIFY(item("altRs") == nullptr && item("altKhz") == nullptr);
+
+    // The choices fit into their column and set what goes out.
+    const auto left = [&](const char* name) { return item(name)->mapToItem(section, QPointF()).x(); };
+    const auto* box = item("altStage")->findChild<QQuickItem*>(QStringLiteral("choiceBox"));
+    QCOMPARE(box->property("displayText").toString(), QStringLiteral("QPSK 1/2"));
+    QCOMPARE(box->property("count").toInt(), 6);
+    for (const char* name : {"altStage", "altSize", "altQuality"}) {
+        QVERIFY2(left(name) + item(name)->width() <= left("altSendList") - 12.0, name);
+    }
+    QMetaObject::invokeMethod(item("altStage"), "chosen", Q_ARG(QVariant, 4));
+    QTRY_COMPARE(box->property("displayText").toString(), QStringLiteral("16APSK 2/3"));
+    QCOMPARE(modem->txFormat().value(QStringLiteral("stage")).toInt(), 4);
+    // Its lists are its own.
+    modem->addSendFiles({photo(dir, "QSL-Card.png")});
+    QTRY_COMPARE(item("altSendList")->property("count").toInt(), 1);
+    QVERIFY(radio.hamdrm()->sendFiles().isEmpty());
+
+    // A picture arrives up to three quarters.
+    app::AltModem sender;
+    std::vector<std::int16_t> sent;
+    sender.setSender({[] {
+                          return app::FileModem::Station{
+                              true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1EGL"), 10'489'600'000.0,
+                              900};
+                      },
+                      [&](std::vector<std::int16_t> pcm) {
+                          sent = std::move(pcm);
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    QTRY_VERIFY(!sender.sendInfo().value(QStringLiteral("preparing")).toBool());
+    sender.send();
+    QTRY_VERIFY(!sent.empty());
+    QMetaObject::invokeMethod(item("altReceive"), "clicked");
+    QTRY_VERIFY(modem->running());
+    const std::string pcm = onAir(sent);
+    play(*modem, pcm.substr(0, sent.size() * 6 * 3 / 4 / 2 * 2));
+    QTRY_VERIFY(text("altFileCount").endsWith(QStringLiteral(" kB")));
+    QTRY_VERIFY(text("altDetails").startsWith(QStringLiteral("16APSK 2/3\nS/N ")));
+    const QQuickItem* lines = item("altDetails")->parentItem();
+    QTRY_VERIFY(lines->implicitHeight() <= item("altInfo")->height());
+    const QString shots = qEnvironmentVariable("STYXMTR_SHOT_DIR");
+    if (!shots.isEmpty()) {
+        QTest::qWait(400);
+        window->grabWindow().save(shots + QStringLiteral("/alt_receiving.png"));
+    }
+    play(*modem, pcm.substr(sent.size() * 6 * 3 / 4 / 2 * 2));
+    QTRY_COMPARE(item("altReceivedList")->property("count").toInt(), 1);
+    QTRY_COMPARE(text("altFileCount"), QStringLiteral("vollständig"));
+    QTRY_VERIFY(!item("altSegments")->property("segments").toString().contains(QLatin1Char('0')));
+
+    // Someone asks for parts of a picture: counted in kB.
+    modem->setSender(
+        {[] {
+             return app::FileModem::Station{
+                 true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL2BBB"), 10'489'600'000.0, 900};
+         },
+         [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 1.0; }, [](const QString&) {}});
+    QTRY_VERIFY(!modem->sendInfo().value(QStringLiteral("preparing")).toBool());
+    modem->send();
+    QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    modem->played(true);
+    // The same picture under the same number, so the received one tells it.
+    dsp::datalink::Receiver ear(48'000);
+    std::vector<float> audio;
+    for (std::size_t i = 0; i + 1 < pcm.size() / 2; i += 2) {
+        std::int16_t v = 0;
+        std::memcpy(&v, pcm.data() + i, 2);
+        audio.push_back(float(v) / 32'768.0F);
+    }
+    ear.feed(audio.data(), audio.size());
+    const dsp::datalink::Status status = ear.status();
+    QVERIFY(status.bytes > 2'000);
+    const dsp::datalink::Transmission wish = dsp::datalink::transmission(
+        dsp::datalink::Stage::Qpsk1_2,
+        {dsp::datalink::kRequestName, "DL3CCC", dsp::datalink::writeRequest({status.id, status.bytes, {{0, 1'500}}})});
+    std::vector<std::int16_t> wishPcm;
+    for (const float v : wish.audio) {
+        wishPcm.push_back(std::int16_t(v * 32'767.0F));
+    }
+    play(*modem, onAir(wishPcm));
+    QTRY_VERIFY(item("altResend")->isVisible());
+    // The decimal sign is that of the system.
+    static const QRegularExpression asked(QStringLiteral("^DL3CCC fordert 1[.,]5 von .* kB an: QSL-Card.png"));
+    QVERIFY2(text("altAsked").contains(asked), qPrintable(text("altAsked")));
+    modem->stop();
+
+    auto* large = window->findChild<QQuickWindow*>(QStringLiteral("altWindow"));
+    QVERIFY(large != nullptr && !large->isVisible());
+    QCOMPARE(large->title(), QStringLiteral("ALT-Modem"));
+    QMetaObject::invokeMethod(item("altLarge"), "clicked");
+    QTRY_VERIFY(large->isVisible());
+    QVERIFY(!window->findChild<QQuickWindow*>(QStringLiteral("hamdrmWindow"))->isVisible());
+    if (!shots.isEmpty()) {
+        QTest::qWait(400);
+        window->grabWindow().save(shots + QStringLiteral("/alt.png"));
+    }
+    large->close();
+}
+
+// Photo of the section for the manual (7.9), as manualShotHamdrm takes that of HamDRM.
+void TstApp::manualShotAltModem() {
+    const QString shots = qEnvironmentVariable("STYXMTR_MANUAL_SHOTS");
+    if (shots.isEmpty()) {
+        QSKIP("nur mit STYXMTR_MANUAL_SHOTS");
+    }
+    QDir().mkpath(shots);
+    resetUiSettings();
+    QSettings().remove(QStringLiteral("altmodem"));
+    const QTemporaryDir dir;
+    const auto card = [&](const char* name, const QString& text, const QColor& top, const QColor& bottom) {
+        QImage image(640, 480, QImage::Format_RGB32);
+        QPainter painter(&image);
+        QLinearGradient sky(0, 0, 0, 480);
+        sky.setColorAt(0, top);
+        sky.setColorAt(1, bottom);
+        painter.fillRect(image.rect(), sky);
+        const QColor bars[] = {Qt::white, Qt::yellow, Qt::cyan, Qt::green, Qt::magenta, Qt::red, Qt::blue, Qt::black};
+        for (int i = 0; i < 8; ++i) {
+            painter.fillRect(i * 80, 380, 80, 100, bars[i]);
+        }
+        QFont font = painter.font();
+        font.setPixelSize(110);
+        font.setBold(true);
+        painter.setFont(font);
+        painter.setPen(Qt::white);
+        painter.drawText(QRect(0, 60, 640, 180), Qt::AlignCenter, text);
+        font.setPixelSize(48);
+        painter.setFont(font);
+        painter.drawText(QRect(0, 250, 640, 80), Qt::AlignCenter, QStringLiteral("QO-100"));
+        painter.end();
+        const QString path = dir.filePath(QLatin1String(name));
+        image.save(path);
+        return path;
+    };
+
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    window->setFlag(Qt::WindowTransparentForInput); // no tooltip where the mouse happens to be
+    window->resize(1920, 1000);                     // the messages to the right of the picture
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+    QVERIFY(theme && translations);
+    theme->setProperty("choice", QStringLiteral("hell"));
+    translations->setProperty("language", qEnvironmentVariable("STYXMTR_SHOT_LANG", QStringLiteral("de")));
+
+    Node other("G4ABC"); // before the list below is remembered
+    app::AltModem* modem = radio.altModem();
+    const auto station = [](const char* callsign) {
+        return app::FileModem::Station{
+            true, true, false, QStringLiteral("USB-D"), QLatin1String(callsign), 10'489'600'000.0, 300};
+    };
+    modem->setFolderSource([&] { return dir.path(); });
+    modem->setSender({[&] { return station("DL1EGL"); }, [](std::vector<std::int16_t>) { return true; }, [] {},
+                      [] { return 0.0; }, [](const QString&) {}});
+    modem->addSendFiles({QUrl::fromLocalFile(card("QSL-Card.jpg", QStringLiteral("DL1EGL"), Qt::darkBlue, Qt::gray)),
+                         QUrl::fromLocalFile(card("Station.jpg", QStringLiteral("DL1EGL"), Qt::black, Qt::gray))});
+    modem->setSendChecked(1, false);
+    QTRY_VERIFY(!modem->sendInfo().value(QStringLiteral("preparing")).toBool() &&
+                modem->sendInfo().value(QStringLiteral("problem")).toString().isEmpty());
+
+    // The other station: a message, then a picture, caught at three quarters.
+    other.modem.setTxFormat(QStringLiteral("stage"), 3);
+    modem->setTxFormat(QStringLiteral("stage"), 1);
+    other.modem.sendMessage(QStringLiteral("599 in IO91, nice picture! One from me follows."));
+    QTRY_COMPARE(other.sent.size(), std::size_t(1));
+    other.modem.played(true);
+    modem->start();
+    play(*modem, onAir(other.sent[0]));
+    QTRY_COMPARE(modem->messages().size(), qsizetype(1));
+    modem->sendMessage(QStringLiteral("Thank you, I am ready. 73"));
+    QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    modem->played(true);
+    QTRY_COMPARE(modem->messages().size(), qsizetype(2));
+    other.modem.addSendFiles(
+        {QUrl::fromLocalFile(card("G4ABC.png", QStringLiteral("G4ABC"), QColor(0, 90, 60), QColor(180, 220, 160)))});
+    QTRY_VERIFY(!other.modem.sendInfo().value(QStringLiteral("preparing")).toBool());
+    other.modem.send();
+    QTRY_COMPARE(other.sent.size(), std::size_t(2));
+    const std::vector<std::int16_t>& all = other.sent[1];
+    const std::string pcm = onAir({all.begin(), all.begin() + std::ptrdiff_t(all.size() * 3 / 4)});
+    // Without the silence behind. The end after a pause, as the picture follows once a second.
+    const std::size_t end = pcm.size() - 32'000 * 6;
+    play(*modem, pcm.substr(0, end - 96'000));
+    QTest::qWait(1'500);
+    play(*modem, pcm.substr(end - 96'000, 96'000));
+
+    QQuickItem* section = findItem(window->contentItem(), QStringLiteral("altSection"));
+    QVERIFY(section != nullptr);
+    // Alone in its row, so that it stands in view as a whole.
+    for (QQuickItem* item : window->findChildren<QQuickItem*>()) {
+        if (item != section &&
+            QString::fromLatin1(item->metaObject()->className()).startsWith(QStringLiteral("Section"))) {
+            item->setProperty("open", false);
+        }
+    }
+    QMetaObject::invokeMethod(section, "toggled", Q_ARG(bool, true));
+    QTRY_VERIFY(section->isVisible());
+    QTest::qWait(1'500);
+    const QImage image = window->grabWindow();
+    const double ratio = window->effectiveDevicePixelRatio();
+    const QRectF scene = section->mapRectToScene(QRectF(-6, -6, section->width() + 12, section->height() + 12));
+    const QRect cut(int(scene.x() * ratio), int(scene.y() * ratio), int(scene.width() * ratio),
+                    int(scene.height() * ratio));
+    QVERIFY(image.copy(cut.intersected(image.rect())).save(shots + QStringLiteral("/alt_modem.png")));
+    modem->stop();
+}

@@ -246,10 +246,18 @@ ApplicationWindow {
         id: transcriptionWindow
         transcriber: window.radio.transcriber
     }
-    // The picture of the digital SSTV in large, likewise one window.
-    HamDrmWindow {
+    // The picture of HamDRM in large, likewise one window, and that of the ALT-Modem.
+    FileModemWindow {
         id: hamdrmWindow
-        hamdrm: window.radio.hamdrm
+        prefix: "hamdrm"
+        title: "HamDRM"
+        modem: window.radio.hamdrm
+    }
+    FileModemWindow {
+        id: altWindow
+        prefix: "alt"
+        title: "ALT-Modem"
+        modem: window.radio.altModem
     }
     // The preset for weak computers stops the transcription; its window goes with it.
     Connections {
@@ -668,6 +676,7 @@ ApplicationWindow {
         property bool recordingPanel: false
         property bool transcriptionPanel: false
         property bool hamdrmPanel: false
+        property bool altPanel: false
         // Layout 1: beacon sync and MM beacon as areas of their own (in layout 2 they
         // belong to area 1, uiState.area1).
         property bool beaconPanel: false
@@ -773,7 +782,7 @@ ApplicationWindow {
         memories: "memory", txPanel: "transmit", tune: "tune",
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
         recordingPanel: "recording", transcriptionPanel: "transcription", hamdrmPanel: "hamdrm",
-        userPanel: "user"
+        altPanel: "alt_modem", userPanel: "user"
     })
     // Radio.deviceNotice in words: which of the sound cards went or came back.
     function deviceNoticeText(notice) {
@@ -840,6 +849,7 @@ ApplicationWindow {
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
         { key: "hamdrmPanel", label: "HamDRM", button: "HamDRM", comp: hamdrmComp },
+        { key: "altPanel", label: "ALT-Modem", button: "ALT-Modem", comp: altComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
     ].filter(i => !i.tab || tabAvailable(i.tab)))
@@ -936,7 +946,8 @@ ApplicationWindow {
     }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
-    Component { id: hamdrmComp; HamDrmPanel { hamdrm: window.radio.hamdrm; pictureWindow: hamdrmWindow } }
+    Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; pictureWindow: hamdrmWindow } }
+    Component { id: altComp; AltModemPanel { modem: window.radio.altModem; pictureWindow: altWindow } }
     // A tab of Gerät bedienen as an area of its own.
     Component {
         id: rigTabComp
@@ -1011,6 +1022,7 @@ ApplicationWindow {
         { key: "recordingPanel", button: "Recording" },
         { key: "transcriptionPanel", button: "Transcription" },
         { key: "hamdrmPanel", button: "HamDRM" },
+        { key: "altPanel", button: "ALT-Modem" },
         { key: "sMeter", button: "S-Plot" }
     ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
@@ -3326,8 +3338,25 @@ ApplicationWindow {
                     onToggled: o => uiState.hamdrmPanel = o
                     HamDrmPanel {
                         Layout.fillWidth: true
-                        hamdrm: window.radio.hamdrm
+                        modem: window.radio.hamdrm
                         pictureWindow: hamdrmWindow
+                    }
+                }
+
+                // -- ALT-Modem (layout 1) ------------------------------------
+                Section {
+                    objectName: "altSection"
+                    Layout.fillWidth: true
+                    title: "ALT-Modem"
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.altPanel
+                    onToggled: o => uiState.altPanel = o
+                    AltModemPanel {
+                        Layout.fillWidth: true
+                        modem: window.radio.altModem
+                        pictureWindow: altWindow
                     }
                 }
 

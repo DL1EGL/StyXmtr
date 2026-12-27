@@ -1,6 +1,6 @@
-// Digital SSTV: the picture in large, in a window of its own (requested by the
-// author, 23 Dec 2026). It follows the panel: the picture that is arriving, the
-// last one or the one chosen in the list. Closing it does not end the reception.
+// The picture of a file modem in large, in a window of its own. It follows the panel: the
+// picture that is arriving, the last one or the one chosen in the list. Closing it does
+// not end the reception.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -9,9 +9,9 @@ import StyxMTR
 
 SideWindow {
     id: root
-    objectName: "hamdrmWindow"
-    required property var hamdrm
-    title: "HamDRM"
+    objectName: root.prefix + "Window"
+    required property var modem
+    required property string prefix // of the object names and the settings
     width: 820
     height: 560
     minimumWidth: 480
@@ -25,7 +25,7 @@ SideWindow {
 
     Settings {
         id: place
-        category: "ui/hamdrmWindow"
+        category: "ui/" + root.prefix + "Window"
         property int x: -1
         property int y: -1
         property int width: 820
@@ -48,9 +48,10 @@ SideWindow {
         place.height = height
     }
 
-    HamDrmPicture {
+    FileModemPicture {
         anchors.fill: parent
         anchors.margins: 10
-        hamdrm: root.hamdrm
+        modem: root.modem
+        prefix: root.prefix
     }
 }
