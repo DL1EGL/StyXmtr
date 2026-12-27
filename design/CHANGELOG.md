@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 27.12.2026: Preset für leistungsschwache Rechner schaltet Mic NR aus
+
+- **Was**: Die Taste „Preset“ unter „Leistungsschwache Rechner“ schaltet zusätzlich Mic NR aus, im gewählten AF-Set. Der Hinweis daneben nennt es. Aussehen unverändert, kein neues Token.
+- **Warum**: Wunsch des Nutzers: Mic NR ist ein neuronales Netz und kostet auf schwachen Rechnern spürbar Rechenzeit.
+
 ## 26.12.2026: Tastengruppe GPO, Seite IO-Steuerung
 
 - **Was**: Neue Gruppe „GPO“ (K28, GpoButtons.qml) mit acht Tasten, wählbar für die linke und rechte Spalte und für User-Btn. In der Tabelle der USB-Relais kommen beim Ereignis GPO 1 bis GPO 8 dazu. Unter Einstellungen > User-Btn acht Felder für eigene Namen. Die Seite „PTT-Steuerung“ heißt jetzt „IO-Steuerung“ und steht damit weiter vorn in der alphabetischen Leiste.

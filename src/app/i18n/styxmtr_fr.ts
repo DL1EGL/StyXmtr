@@ -2806,8 +2806,8 @@ Microphone : %2</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1321" />
-        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription und HamDRM aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
-        <translation>Règle StyXmtr sur la charge de calcul la plus faible : fréquence d’échantillonnage 0,768 MS/s, Resolution coarse, tous les Memory-Receiver éteints, QTOC-Decode éteint, Transcription et HamDRM éteints, tampon d’émission 500 ms (plus de retard à l’émission). Se reconnecte brièvement. Pour revenir, réglez à nouveau les valeurs à la main. RADE demande de la puissance de calcul en plus.</translation>
+        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, HamDRM und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
+        <translation>Règle StyXmtr sur la charge de calcul la plus faible : fréquence d’échantillonnage 0,768 MS/s, Resolution coarse, tous les Memory-Receiver éteints, QTOC-Decode éteint, Transcription, HamDRM et Mic NR éteints, tampon d’émission 500 ms (plus de retard à l’émission). Se reconnecte brièvement. Pour revenir, réglez à nouveau les valeurs à la main. RADE demande de la puissance de calcul en plus.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1348" />
@@ -3488,7 +3488,7 @@ Microphone : %2</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="867" />
-        <location filename="../qml/SettingsDialog.qml" line="3875" />
+        <location filename="../qml/SettingsDialog.qml" line="3879" />
         <source>Löschen</source>
         <translation>Supprimer</translation>
     </message>
@@ -4098,67 +4098,67 @@ Microphone : %2</translation>
         <translation>Boutons du groupe GPO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3721" />
+        <location filename="../qml/SettingsDialog.qml" line="3717" />
         <source>Eigene Bezeichnung der Tasten, leer = GPO 1 bis GPO 8. Gilt für alle Layouts. Welches Relais eine Taste schaltet, steht unter IO-Steuerung.</source>
         <translation>Vos propres noms pour les boutons, vide = GPO 1 à GPO 8. Valable pour tous les layouts. Le relais commuté par un bouton se règle sous Commande IO.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3771" />
+        <location filename="../qml/SettingsDialog.qml" line="3775" />
         <source>Die angehakten Frequenzen stehen als grüne Marke über dem Wasserfall. Ein Klick auf die Marke stimmt dorthin ab und stellt Mode, Filter und NR ein. Bei „–“ bleibt die Einstellung, wie sie ist. In USB-D, LSB-D, CW-D, CW-R-D und RADE regelt StyXmtr Filter und NR selbst. Gilt für alle Layouts.</source>
         <translation>Les fréquences cochées apparaissent sous forme de repère vert au-dessus du waterfall. Un clic sur le repère accorde sur cette fréquence et règle le mode, le filtre et la NR. Avec « – », le réglage reste tel quel. En USB-D, LSB-D, CW-D, CW-R-D et RADE, StyXmtr gère lui-même le filtre et la NR. Valable pour tous les layouts.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3777" />
+        <location filename="../qml/SettingsDialog.qml" line="3781" />
         <source>Anzeige</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3778" />
+        <location filename="../qml/SettingsDialog.qml" line="3782" />
         <source>Frequenz (kHz)</source>
         <translation>Fréquence (kHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3779" />
+        <location filename="../qml/SettingsDialog.qml" line="3783" />
         <source>Mode</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3780" />
+        <location filename="../qml/SettingsDialog.qml" line="3784" />
         <source>Filter</source>
         <translation>Filtre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3781" />
+        <location filename="../qml/SettingsDialog.qml" line="3785" />
         <source>NR</source>
         <translation>NR</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3782" />
+        <location filename="../qml/SettingsDialog.qml" line="3786" />
         <source>Marke</source>
         <translation>Repère</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3783" />
+        <location filename="../qml/SettingsDialog.qml" line="3787" />
         <source>Beschreibung</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3888" />
+        <location filename="../qml/SettingsDialog.qml" line="3892" />
         <source>Hinzufügen</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3890" />
+        <location filename="../qml/SettingsDialog.qml" line="3894" />
         <source>Neue Zeile mit der Frequenz des VFO</source>
         <translation>Nouvelle ligne avec la fréquence du VFO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3903" />
+        <location filename="../qml/SettingsDialog.qml" line="3907" />
         <source>Standardwerte</source>
         <translation>Valeurs par défaut</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3905" />
+        <location filename="../qml/SettingsDialog.qml" line="3909" />
         <source>Die fünf vorgegebenen Zeilen wie ab Werk, eigene Zeilen bleiben</source>
         <translation>Les cinq lignes prédéfinies comme à l’origine, les vôtres restent</translation>
     </message>
@@ -5602,17 +5602,17 @@ Microphone : %2</translation>
         <translation>La clé n’est pas valable ici.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="903" />
+        <location filename="../radio.cpp" line="904" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>Aucun relais USB choisi.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="906" />
+        <location filename="../radio.cpp" line="907" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>La connexion au Pluto est en cours. Vérifiez à nouveau dans un instant.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="918" />
+        <location filename="../radio.cpp" line="919" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Tous les relais de ce module sont déjà en service (CONNECT ou un GPO activé).</translation>
     </message>

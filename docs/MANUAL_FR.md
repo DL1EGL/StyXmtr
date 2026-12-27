@@ -2288,8 +2288,8 @@ Juste sous le bouton **Connecter** se trouve **Ordinateurs peu puissants** avec
 le bouton **Preset**. Il est prévu pour les ordinateurs que StyXmtr pousse à
 leur limite, un ancien portable par exemple. Un clic règle tout sur la charge
 de calcul la plus faible : fréquence d'échantillonnage 0,768 MS/s, Resolution
-coarse, tous les Memory-Receiver éteints, QTOC-Decode éteint et Transcription
-éteinte. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
+coarse, tous les Memory-Receiver éteints, ainsi que QTOC-Decode,
+Transcription, HamDRM et Mic NR. Mic NR ne s'éteint que dans l'AF-Set choisi. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
 mais donne à un ordinateur lent une réserve contre les trous à l'émission ; en
 contrepartie, les autres vous entendent un peu plus tard. Comme la fréquence
 d'échantillonnage change, StyXmtr se reconnecte

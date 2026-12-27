@@ -2159,7 +2159,8 @@ Right below the **Connect** button is **Low-power computers** with the
 button **Preset**. It is meant for computers that StyXmtr pushes to their
 limit, an older notebook for example. One click sets everything to the lowest
 computing load: sample rate 0.768 MS/s, Resolution coarse, all memory
-receivers off, QTOC-Decode off and Transcription off. It sets the TX buffer to
+receivers off, and QTOC-Decode, Transcription, HamDRM and Mic NR off. Mic NR
+goes off only in the selected AF set. The preset sets the TX buffer to
 500 ms. That saves no computing time, but gives a slow computer reserve against
 gaps in the transmission; in return the others hear you a little later.
 Because the sample rate

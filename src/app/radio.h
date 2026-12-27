@@ -589,9 +589,9 @@ public Q_SLOTS:
     void applyTxCalibration();
     void setQtocDecode(bool on);
     // Settings > TRX-Steuerung > Preset: the least load on a weak computer.
-    // Lowest sample rate, largest TX buffer, scope resolution coarse, QTOC decode
-    // and transcription off; the main window switches the memory receivers off on
-    // lowLoadPresetApplied. Rate and buffer reconnect, so they come last.
+    // Lowest sample rate, largest TX buffer, scope resolution coarse, QTOC decode,
+    // transcription, HamDRM and Mic NR off; the main window switches the memory
+    // receivers off on lowLoadPresetApplied. Rate and buffer reconnect, so they come last.
     void applyLowLoadPreset();
     void refreshRegistration();
     void refresh();

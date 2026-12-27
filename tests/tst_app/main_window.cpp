@@ -2190,10 +2190,12 @@ void TstApp::mainWindowLowLoadPreset() {
     QTRY_COMPARE(switchedOn(), 2);
     // Back as before also when a check fails, so that the tests after it find the
     // rate and buffer of the configuration.
+    const bool micNrBefore = radio.transmit()->micNr();
     const auto restore = qScopeGuard([&] {
         QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant()));
         QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant()));
         radio.setQtocDecode(false);
+        radio.transmit()->setMicNr(micNrBefore);
         radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("mid"));
         QSignalSpy back(&radio, &app::Radio::connectedChanged);
         radio.setTxBufferMs(QVariant());
@@ -2205,6 +2207,8 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(radio.qtocDecode());
     radio.hamdrm()->start();
     QVERIFY(radio.hamdrm()->running());
+    radio.transmit()->setMicNr(true);
+    QCOMPARE(radio.transmit()->micNr(), dsp::mic_nr::available()); // only with ONNX Runtime
 
     QSignalSpy connects(&radio, &app::Radio::connectedChanged);
     QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
@@ -2215,6 +2219,8 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(!radio.qtocDecode());
     QVERIFY(!radio.transcriber()->running());
     QVERIFY(!radio.hamdrm()->running());
+    QVERIFY(!radio.transmit()->micNr());
+    QVERIFY(!QSettings().value(QStringLiteral("mic/nr")).toBool());
     QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
     QCOMPARE(radio.txBufferMs().toDouble(), app::Radio::kTxBufferHighMs);
     QCOMPARE(QSettings().value(QStringLiteral("scope/scope_resolution")).toString(), QStringLiteral("coarse"));

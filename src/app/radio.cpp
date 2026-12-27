@@ -659,6 +659,7 @@ void Radio::applyLowLoadPreset() {
     transcriber_->stop();
     hamdrm_->stop();
     hamdrm_->setSender({}); // its way to the transmitter goes through this object
+    transmit_->setMicNr(false); // a neural network, on receive it pauses anyway
     Q_EMIT lowLoadPresetApplied();
     // Not less load, but more reserve against gaps when the computer falls behind.
     // Both restart the same reconnect timer, so the rig reconnects once.
