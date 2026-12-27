@@ -756,6 +756,17 @@ Status Receiver::status() const {
     return s;
 }
 
+std::vector<std::uint8_t> Receiver::start() const {
+    if (impl_->transfers.empty()) {
+        return {};
+    }
+    const Transfer& t = impl_->transfers.back();
+    if (t.done || !t.name()) {
+        return {};
+    }
+    return {t.bytes.begin() + 1 + t.bytes[0], t.bytes.begin() + t.have.front().bytes};
+}
+
 void Receiver::onFile(std::function<void(const File&)> callback) {
     impl_->callback = std::move(callback);
 }

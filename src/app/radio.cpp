@@ -181,7 +181,7 @@ std::vector<core::RelayModule> storedRelays(); // with the other settings of the
 Radio::Radio(Value config, Options options, QObject* parent)
     : QObject(parent), config_(std::move(config)), options_(options), recorder_(std::make_unique<Recorder>()),
       iqRecorder_(std::make_unique<IqRecorder>()), transcriber_(std::make_unique<Transcriber>()),
-      hamdrm_(std::make_unique<HamDrm>()),
+      hamdrm_(std::make_unique<HamDrm>()), altModem_(std::make_unique<AltModem>()),
       transmit_(std::make_unique<Transmit>(options.allowTx, options.nullAudio, options.noAudio)),
       snrDb_(std::numeric_limits<double>::quiet_NaN()) {
     applyFirstRunDefaults();
@@ -218,36 +218,10 @@ Radio::Radio(Value config, Options options, QObject* parent)
     transcriber_->setFolderSource([this] { return recorder_->folder(); });
     transcriber_->setModelFolders({QDir(settingsFolder()).filePath(QStringLiteral("Modelle"))});
     connect(transmit_.get(), &Transmit::pttChanged, this, [this] { transcriber_->setTransmitting(transmit_->ptt()); });
-    // Digital SSTV: the pictures below the recordings; the own transmission stays out.
-    hamdrm_->setFrequencySource([this] { return frequencyHz_; });
-    hamdrm_->setFolderSource([this] { return recorder_->folder(); });
-    connect(recorder_.get(), &Recorder::settingsChanged, hamdrm_.get(), &HamDrm::refresh);
-    connect(transmit_.get(), &Transmit::pttChanged, this, [this] { hamdrm_->setTransmitting(transmit_->ptt()); });
-    hamdrm_->setSender({[this] {
-                            return HamDrm::Station{
-                                connected_,
-                                transmit_->available(),
-                                transmit_->onAir(),
-                                mode_,
-                                txCallsign(),
-                                frequencyHz_,
-                                pttLimitS(),
-                                powerMaxDbm().toString() + QLatin1Char('|') +
-                                    transmit_->settings().value(QStringLiteral("rf_power")).toString()};
-                        },
-                        [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
-                        [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
-                        [this](const QString& mode) { setMode(mode); }});
-    connect(transmit_.get(), &Transmit::toneEnded, hamdrm_.get(), &HamDrm::played);
-    connect(transmit_.get(), &Transmit::meterChanged, hamdrm_.get(),
-            [this] { hamdrm_->reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
-    connect(transmit_.get(), &Transmit::onAirChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(transmit_.get(), &Transmit::availableChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(transmit_.get(), &Transmit::settingsChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(this, &Radio::connectedChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(this, &Radio::stateChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(this, &Radio::stationChanged, hamdrm_.get(), &HamDrm::stationChanged);
-    connect(this, &Radio::callsignChanged, hamdrm_.get(), &HamDrm::stationChanged);
+    // HamDRM and the ALT-Modem: the pictures below the recordings; the own transmission
+    // stays out.
+    connectModem(*hamdrm_);
+    connectModem(*altModem_);
     // I/Q recording: in the rig; here only whether it is possible and where to.
     iqRecorder_->setFolderSource([this] { return recorder_->folder(); });
     iqRecorder_->setCall([this](const std::string& name, std::vector<Value> args) {
@@ -439,6 +413,39 @@ void Radio::setRigctld(bool on, int port) {
     Q_EMIT rigctldChanged();
 }
 
+void Radio::connectModem(FileModem& modem) {
+    modem.setFrequencySource([this] { return frequencyHz_; });
+    modem.setFolderSource([this] { return recorder_->folder(); });
+    connect(recorder_.get(), &Recorder::settingsChanged, &modem, &FileModem::refresh);
+    connect(transmit_.get(), &Transmit::pttChanged, &modem,
+            [this, &modem] { modem.setTransmitting(transmit_->ptt()); });
+    modem.setSender({[this] {
+                         return FileModem::Station{
+                             connected_,
+                             transmit_->available(),
+                             transmit_->onAir(),
+                             mode_,
+                             txCallsign(),
+                             frequencyHz_,
+                             pttLimitS(),
+                             powerMaxDbm().toString() + QLatin1Char('|') +
+                                 transmit_->settings().value(QStringLiteral("rf_power")).toString()};
+                     },
+                     [this](std::vector<std::int16_t> pcm) { return transmit_->playTone(std::move(pcm)); },
+                     [this] { transmit_->stopTone(); }, [this] { return transmit_->toneSeconds(); },
+                     [this](const QString& mode) { setMode(mode); }});
+    connect(transmit_.get(), &Transmit::toneEnded, &modem, &FileModem::played);
+    connect(transmit_.get(), &Transmit::meterChanged, &modem,
+            [this, &modem] { modem.reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
+    connect(transmit_.get(), &Transmit::onAirChanged, &modem, &FileModem::stationChanged);
+    connect(transmit_.get(), &Transmit::availableChanged, &modem, &FileModem::stationChanged);
+    connect(transmit_.get(), &Transmit::settingsChanged, &modem, &FileModem::stationChanged);
+    connect(this, &Radio::connectedChanged, &modem, &FileModem::stationChanged);
+    connect(this, &Radio::stateChanged, &modem, &FileModem::stationChanged);
+    connect(this, &Radio::stationChanged, &modem, &FileModem::stationChanged);
+    connect(this, &Radio::callsignChanged, &modem, &FileModem::stationChanged);
+}
+
 Radio::~Radio() {
     audioWatch_.reset(); // before anything it reports to goes away
     footSwitch_.reset(); // a pressed pedal releases while the rig is still there
@@ -457,6 +464,11 @@ Radio::~Radio() {
         diagnoser_.join();
     }
     close();
+    // Their way to the transmitter goes through this object.
+    for (FileModem* modem : {static_cast<FileModem*>(hamdrm_.get()), static_cast<FileModem*>(altModem_.get())}) {
+        modem->stop();
+        modem->setSender({});
+    }
     device::setRelayProvider({});
     relayHub_->stop(); // the GPOs drop, and it no longer reports here
 }
@@ -658,7 +670,7 @@ void Radio::applyLowLoadPreset() {
     setQtocDecode(false);
     transcriber_->stop();
     hamdrm_->stop();
-    hamdrm_->setSender({}); // its way to the transmitter goes through this object
+    altModem_->stop();
     transmit_->setMicNr(false); // a neural network, on receive it pauses anyway
     Q_EMIT lowLoadPresetApplied();
     // Not less load, but more reserve against gaps when the computer falls behind.
@@ -751,24 +763,24 @@ QVariantList Radio::pttRelays() const {
     QVariantList out;
     for (const auto& [kind, id] : relaysShown_) {
         const core::RelayModule module = relayModule(kind, id);
-        const auto found = std::find_if(relaysFound_.begin(), relaysFound_.end(), [&, k = kind, &i = id](const auto& f) {
-            return f.kind == k && f.id == i;
-        });
+        const auto found = std::find_if(relaysFound_.begin(), relaysFound_.end(),
+                                        [&, k = kind, &i = id](const auto& f) { return f.kind == k && f.id == i; });
         QVariantList channels;
         for (const core::RelayChannel& channel : module.channels) {
-            channels << QVariantMap{{QStringLiteral("event"), QString::fromStdString(core::relayEventName(channel.event))},
-                                    {QStringLiteral("delayMs"), channel.delayMs},
-                                    {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
-                                    {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
+            channels << QVariantMap{
+                {QStringLiteral("event"), QString::fromStdString(core::relayEventName(channel.event))},
+                {QStringLiteral("delayMs"), channel.delayMs},
+                {QStringLiteral("minMs"), core::relayDelayMinMs(channel.event)},
+                {QStringLiteral("maxMs"), core::relayDelayMaxMs(channel.event)}};
         }
-        out << QVariantMap{
-            {QStringLiteral("key"), QString::fromStdString(core::relayModuleKey(kind, id))},
-            {QStringLiteral("kind"), kind == core::RelayKind::Ch340 ? QStringLiteral("CH340") : QStringLiteral("TINY45")},
-            {QStringLiteral("id"), QString::fromStdString(id)},
-            {QStringLiteral("found"), found != relaysFound_.end()},
-            {QStringLiteral("enabled"), module.enabled},
-            {QStringLiteral("fixedCount"), kind == core::RelayKind::Tiny45},
-            {QStringLiteral("channels"), channels}};
+        out << QVariantMap{{QStringLiteral("key"), QString::fromStdString(core::relayModuleKey(kind, id))},
+                           {QStringLiteral("kind"),
+                            kind == core::RelayKind::Ch340 ? QStringLiteral("CH340") : QStringLiteral("TINY45")},
+                           {QStringLiteral("id"), QString::fromStdString(id)},
+                           {QStringLiteral("found"), found != relaysFound_.end()},
+                           {QStringLiteral("enabled"), module.enabled},
+                           {QStringLiteral("fixedCount"), kind == core::RelayKind::Tiny45},
+                           {QStringLiteral("channels"), channels}};
     }
     return out;
 }
@@ -888,7 +900,8 @@ bool Radio::addPttRelay(const QString& port) {
     id = port.trimmed().toUpper().toStdString();
 #endif
     // As text it has to stay one word (core/relay_channels.h).
-    if (id.empty() || id == device::kRelayAuto || QString::fromStdString(id).contains(QRegularExpression(QStringLiteral("\\s")))) {
+    if (id.empty() || id == device::kRelayAuto ||
+        QString::fromStdString(id).contains(QRegularExpression(QStringLiteral("\\s")))) {
         return false;
     }
     core::RelayModule module = relayModule(core::RelayKind::Ch340, id);
@@ -911,16 +924,15 @@ QString Radio::pttRelayCheck(const QString& key) {
     // the relays here are free.
     if (module->enabled && connected() && client_ && dynamic_cast<RemoteRig*>(client_.get()) == nullptr &&
         client_->has("ptt_switch_test")) {
-        if (std::none_of(module->channels.begin(), module->channels.end(),
-                         [this](const core::RelayChannel& c) {
-                             const int gpo = core::relayGpoOf(c.event);
-                             return c.event == core::RelayEvent::Ptt || (gpo > 0 && !relayHub_->gpo(gpo));
-                         })) {
+        if (std::none_of(module->channels.begin(), module->channels.end(), [this](const core::RelayChannel& c) {
+                const int gpo = core::relayGpoOf(c.event);
+                return c.event == core::RelayEvent::Ptt || (gpo > 0 && !relayHub_->gpo(gpo));
+            })) {
             return tr("Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).");
         }
         try {
-            const Value tested =
-                client_->call("ptt_switch_test", {Value::number(0.5), Value::string(key.toStdString())});
+            const Value tested = client_->call("ptt_switch_test",
+                                               {Value::number(0.5), Value::string(key.toStdString())});
             if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
                 return {};
             }
@@ -1408,13 +1420,14 @@ void Radio::startAudio() {
     const bool net = dynamic_cast<RemoteRig*>(client_.get()) != nullptr;
     audio_ = std::make_unique<AudioOut>(
         [client = client_.get(), recorder = recorder_.get(), transcriber = transcriber_.get(), hamdrm = hamdrm_.get(),
-         listen = &auxListen_, aux = AuxFeed()](double timeoutS) mutable {
+         altModem = altModem_.get(), listen = &auxListen_, aux = AuxFeed()](double timeoutS) mutable {
             std::string pcm = client->readAudio(timeoutS);
             // Recording and transcription keep the main receiver, also while a memory
             // receive window is heard.
             recorder->feed(pcm);
             transcriber->feed(pcm);
             hamdrm->feed(pcm);
+            altModem->feed(pcm);
             return aux.replace(*client, listen->load(), std::move(pcm));
         },
         options_.nullAudio, net ? 300 : 120, net ? 1500 : 500, wantedOutput().toStdString());
@@ -1956,7 +1969,8 @@ void Radio::setVfo(const QString& key, const QVariant& value) {
         // A VFO button may move the zoom section (PlutoRig::followZoomAfterVfoJump):
         // remember where it is now, as after a double click on the bar.
         if (scope_.contains(QStringLiteral("scope_zoom_pos"))) {
-            QSettings().setValue(QStringLiteral("scope/scope_zoom_pos"), scope_.value(QStringLiteral("scope_zoom_pos")));
+            QSettings().setValue(QStringLiteral("scope/scope_zoom_pos"),
+                                 scope_.value(QStringLiteral("scope_zoom_pos")));
         }
     }
 }
@@ -2022,9 +2036,9 @@ void Radio::pollViews() {
         // An open detail view keeps its span; the fine tuning view alone asks for its own.
         const double ifView = detailWanted_ ? detailIfViewHz_ : fineIfViewHz_;
         try {
-            detailView_ = toVariant(client_->call("read_detail_view",
-                                                  {Value::integer(waveDivMs_), Value::number(ifView),
-                                                   Value::number(detailAudioViewHz_)}))
+            detailView_ = toVariant(
+                              client_->call("read_detail_view", {Value::integer(waveDivMs_), Value::number(ifView),
+                                                                 Value::number(detailAudioViewHz_)}))
                               .toMap();
             changed = true;
         } catch (const std::exception& error) {
@@ -2865,14 +2879,16 @@ void Radio::noteRadeCallsign() {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
     if (count > radeCallsignCount_ && !callsign.isEmpty()) {
         radeCallsignCount_ = count;
-        const double dialHz = std::round((frequencyHz_ + rade_.value(QStringLiteral("freq_offset_hz")).toDouble()) / 10.0) * 10.0;
+        const double dialHz = std::round((frequencyHz_ + rade_.value(QStringLiteral("freq_offset_hz")).toDouble()) /
+                                         10.0) *
+                              10.0;
         const QVariantMap last = radeHeard_.isEmpty() ? QVariantMap() : radeHeard_.constLast().toMap();
         if (radeSyncLost_ || last.value(QStringLiteral("callsign")).toString() != callsign) {
-            radeHeard_.append(QVariantMap{
-                {QStringLiteral("utc"), QDateTime::currentDateTimeUtc().toString(QStringLiteral("HH:mm"))},
-                {QStringLiteral("frequencyHz"), dialHz},
-                {QStringLiteral("callsign"), callsign},
-                {QStringLiteral("seenMs"), now}});
+            radeHeard_.append(
+                QVariantMap{{QStringLiteral("utc"), QDateTime::currentDateTimeUtc().toString(QStringLiteral("HH:mm"))},
+                            {QStringLiteral("frequencyHz"), dialHz},
+                            {QStringLiteral("callsign"), callsign},
+                            {QStringLiteral("seenMs"), now}});
             while (radeHeard_.size() > kMaxLines) {
                 radeHeard_.removeFirst();
             }

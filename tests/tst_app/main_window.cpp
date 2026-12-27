@@ -956,8 +956,9 @@ void TstApp::mainWindowUserArea() {
         QQuickItem* third = nullptr;
         QTRY_VERIFY((third = findItem(dialog->contentItem(), QStringLiteral("userColumnBox_1_3"))) != nullptr);
         QTRY_COMPARE(third->property("currentValue").toString(), QStringLiteral("receive"));
-        QCOMPARE(findItem(dialog->contentItem(), QStringLiteral("userColumnBox_2_2"))->property("currentText").toString(),
-                 QStringLiteral("–"));
+        QCOMPARE(
+            findItem(dialog->contentItem(), QStringLiteral("userColumnBox_2_2"))->property("currentText").toString(),
+            QStringLiteral("–"));
         QVERIFY(!findItem(dialog->contentItem(), QStringLiteral("userColumnBox_1_4")));
         // Standard width: 250 like the Bedienspalte, 280 with a memory receiver, the
         // columns in the middle, as far from the left edge as from the right
@@ -1103,7 +1104,8 @@ void TstApp::mainWindowNamedLayouts() {
     QCOMPARE(theme->property("currentLayoutName").toString(), def3);
     QCOMPARE(theme->property("layout").toInt(), 2);
     QCOMPARE(store->property("pointerStep").toInt(), 100);
-    QCOMPARE(store->property("sidebarRight2").toString(), QStringLiteral("clockUtc,instrumentsTx,vfo,audio,transmit,,"));
+    QCOMPARE(store->property("sidebarRight2").toString(),
+             QStringLiteral("clockUtc,instrumentsTx,vfo,audio,transmit,,"));
     QVERIFY(theme->property("layoutLocked").toBool());
     // Back to Def#1.
     QVERIFY(QMetaObject::invokeMethod(box, "activated", Q_ARG(int, 0)));
@@ -1121,8 +1123,7 @@ void TstApp::mainWindowNamedLayouts() {
         const auto clickOn = [&](QQuickItem* target) {
             QVERIFY(target != nullptr);
             // Visible and laid out inside the window (a page just switched to still moves).
-            QTRY_VERIFY(target->isVisible() &&
-                        target->mapToScene(QPointF(0, target->height())).y() < dialog->height());
+            QTRY_VERIFY(target->isVisible() && target->mapToScene(QPointF(0, target->height())).y() < dialog->height());
             QTest::mouseClick(dialog, Qt::LeftButton, {},
                               target->mapToScene(QPointF(target->width() / 2, target->height() / 2)).toPoint());
         };
@@ -1442,8 +1443,8 @@ void TstApp::mainWindowScaleBesideFrequency() {
         window->resize(1600 + window->property("memoryColumnWidth").toInt(), sizeBefore.height());
         auto* frequencyRow = findIn<QQuickItem>(window, QStringLiteral("frequencyRow"));
         QTRY_VERIFY_WITH_TIMEOUT(!frequencyRow->property("narrow").toBool(), 3000);
-        QTRY_VERIFY_WITH_TIMEOUT(rect("scopeLeft").right() <= rect("frequency").left()
-                                     && rect("frequency").right() <= rect("scopeRight").left(),
+        QTRY_VERIFY_WITH_TIMEOUT(rect("scopeLeft").right() <= rect("frequency").left() &&
+                                     rect("frequency").right() <= rect("scopeRight").left(),
                                  3000);
         QVERIFY(std::abs(rect("scopeLeft").center().y() - rect("frequency").center().y()) <= 1.0);
         QVERIFY(std::abs(rect("scopeRight").center().y() - rect("frequency").center().y()) <= 1.0);
@@ -1455,9 +1456,9 @@ void TstApp::mainWindowScaleBesideFrequency() {
         }
         const QRectF row = rect("frequencyRow");
         const QRectF mode = rect("scopeModeChoice");
-        const QRectF second = rect(radio.scope().value(QStringLiteral("scope_mode")).toString() == QStringLiteral("center")
-                                       ? "spanBox"
-                                       : "edgeBox");
+        const QRectF second = rect(
+            radio.scope().value(QStringLiteral("scope_mode")).toString() == QStringLiteral("center") ? "spanBox"
+                                                                                                     : "edgeBox");
         const QRectF ref = rect("scopeRefSlider");
         const QRectF range = rect("scopeRangeSlider");
         QVERIFY(mode.bottom() <= second.top() && ref.bottom() <= range.top());
@@ -2207,6 +2208,7 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(radio.qtocDecode());
     radio.hamdrm()->start();
     QVERIFY(radio.hamdrm()->running());
+    radio.altModem()->start();
     radio.transmit()->setMicNr(true);
     QCOMPARE(radio.transmit()->micNr(), dsp::mic_nr::available()); // only with ONNX Runtime
 
@@ -2218,7 +2220,7 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(kept.value(1).toMap().contains(QStringLiteral("hz")));
     QVERIFY(!radio.qtocDecode());
     QVERIFY(!radio.transcriber()->running());
-    QVERIFY(!radio.hamdrm()->running());
+    QVERIFY(!radio.hamdrm()->running() && !radio.altModem()->running());
     QVERIFY(!radio.transmit()->micNr());
     QVERIFY(!QSettings().value(QStringLiteral("mic/nr")).toBool());
     QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
@@ -2230,6 +2232,12 @@ void TstApp::mainWindowLowLoadPreset() {
     QCOMPARE(connects.count(), 2);
     QTRY_COMPARE_WITH_TIMEOUT(radio.scope().value(QStringLiteral("scope_resolution")).toString(),
                               QStringLiteral("coarse"), 5000);
+    // The two modems stop receiving only: they can still send.
+    for (app::FileModem* modem :
+         {static_cast<app::FileModem*>(radio.hamdrm()), static_cast<app::FileModem*>(radio.altModem())}) {
+        modem->stationChanged();
+        QTRY_VERIFY(modem->sendInfo().value(QStringLiteral("station")).toString() != QLatin1String("disconnected"));
+    }
 }
 
 // FreeDV marker above the waterfall, one of the special frequencies; a click tunes to
@@ -2968,7 +2976,8 @@ void TstApp::mainWindowScrollBars() {
         QTRY_VERIFY_WITH_TIMEOUT(bar->x() > 1500, 3000);
         QTest::qWait(50); // let the layout catch up
         // Size remembered for the next start.
-        QTRY_COMPARE_WITH_TIMEOUT(QSettings().value(QStringLiteral("ui/window/width")).toInt(), 1600 + columnWidth, 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(QSettings().value(QStringLiteral("ui/window/width")).toInt(), 1600 + columnWidth,
+                                  3000);
         const QRectF s = sidebar->mapRectToScene(QRectF(0, 0, sidebar->width(), sidebar->height()));
         const QRectF b = bar->mapRectToScene(QRectF(0, 0, bar->width(), bar->height()));
         if (!(s.right() + 8 <= b.left())) {
@@ -3096,7 +3105,7 @@ void TstApp::mainWindowDetailClickTunes() {
             }
             QVERIFY(row->height() < 40);
         }
-        {   // The halves do not overlap.
+        { // The halves do not overlap.
             QQuickItem* a = findItem(window->contentItem(), QStringLiteral("detailIfControls"));
             QQuickItem* b = findItem(window->contentItem(), QStringLiteral("detailAudioControls"));
             QVERIFY(a->mapToScene(QPointF(a->width(), 0)).x() < b->mapToScene(QPointF(0, 0)).x());
@@ -3187,7 +3196,8 @@ void TstApp::mainWindowFineTuneView() {
         QVERIFY(boxItem != nullptr);
         QVERIFY(boxItem->property("checked").toBool());
         // Not part of a layout: free in a standard layout too (requested by the author, 19 Dec 2026).
-        QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
+        QVERIFY(
+            QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
         QVERIFY(theme->property("layoutLocked").toBool());
         QVERIFY(boxItem->isEnabled());
         QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));
@@ -3244,7 +3254,8 @@ void TstApp::mainWindowFineTuneView() {
             QVERIFY(!view->isVisible());
             store->setProperty("fineTuneShown", true);
         }
-        QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
+        QVERIFY(
+            QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Layout StyXmtr Def#1"))));
         QVERIFY(ref->isEnabled() && range->isEnabled() && split->isEnabled());
         QVERIFY(QMetaObject::invokeMethod(theme, "selectLayout", Q_ARG(QVariant, QStringLiteral("Test"))));
         store->setProperty("fineTuneRef", 0.0);
@@ -3301,8 +3312,8 @@ void TstApp::mainWindowFineTuneView() {
     const auto checkSection = [&](const QString& m) {
         const auto [low, high] = sectionOf(m);
         QTRY_COMPARE_WITH_TIMEOUT(view->property("wantedHz").toDouble(), std::max(-low, high), 3000);
-        QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= std::max(-low, high) - 1,
-                                 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= std::max(-low, high) - 1, 5000);
         const double dataSpan = radio.detailView().value(QStringLiteral("if_span_hz")).toDouble();
         QTRY_COMPARE(view->property("lowHz").toDouble(), std::max(low, -dataSpan));
         QCOMPARE(view->property("highHz").toDouble(), std::min(high, dataSpan));
@@ -3996,8 +4007,8 @@ void TstApp::mainWindowFooterError() {
         app::Transmit* transmit = mainWindow_->radio->transmit();
         transmit->keyerPlay(99); // no such memory, or transmitting is locked
         QTRY_VERIFY(!transmit->note().isEmpty());
-        const QString expected =
-            mainWindow_->radio->errorText().isEmpty() ? transmit->note() : mainWindow_->radio->errorText();
+        const QString expected = mainWindow_->radio->errorText().isEmpty() ? transmit->note()
+                                                                           : mainWindow_->radio->errorText();
         QTRY_COMPARE(error->property("text").toString(), expected);
     }
     const QString before = error->property("text").toString();
@@ -4048,7 +4059,8 @@ void TstApp::mainWindowFooterError() {
     auto* connect = findItem(window->contentItem(), QStringLiteral("connectToggle"));
     QVERIFY(connect);
     const QRectF c = connect->mapRectToScene(QRectF(0, 0, connect->width(), connect->height()));
-    QVERIFY2(c.left() >= 0.0 && c.right() <= s.left(), qPrintable(QStringLiteral("%1 %2 %3").arg(c.left()).arg(c.right()).arg(s.left())));
+    QVERIFY2(c.left() >= 0.0 && c.right() <= s.left(),
+             qPrintable(QStringLiteral("%1 %2 %3").arg(c.left()).arg(c.right()).arg(s.left())));
     QVERIFY2(s.right() <= r.left(), qPrintable(QStringLiteral("%1 %2").arg(s.right()).arg(r.left())));
     QVERIFY(e.width() <= r.width());
 }
@@ -4276,8 +4288,8 @@ void TstApp::mainWindowSidebarOrder() {
     // then stands in both columns; VFO leaves the right column.
     setPosition("panelRow1", 0);
     setPosition("panelRow2", 3);
-    const QStringList panels{QStringLiteral("panelRow1"), QStringLiteral("bandMode"),    QStringLiteral("receive"),
-                             QStringLiteral("panelRow2"), QStringLiteral("audio"),       QStringLiteral("instruments"),
+    const QStringList panels{QStringLiteral("panelRow1"), QStringLiteral("bandMode"), QStringLiteral("receive"),
+                             QStringLiteral("panelRow2"), QStringLiteral("audio"),    QStringLiteral("instruments"),
                              QStringLiteral("transmit")};
     QCOMPARE(order(), panels);
     QCOMPARE(leftOrder(), (QStringList{QStringLiteral("memoryRx"), QStringLiteral("panelRow2")}));
@@ -4388,14 +4400,17 @@ void TstApp::mainWindowSidebarOrder() {
         QCOMPARE(callsign->property("horizontalAlignment").toInt(), int(Qt::AlignHCenter));
         // A header for each.
         QTRY_VERIFY(findItemIn(left, QStringLiteral("groupCallsign"))->isVisible());
-        QVERIFY(findItemIn(left, QStringLiteral("groupInstrumentsTx"))->property("text").toString()
+        QVERIFY(findItemIn(left, QStringLiteral("groupInstrumentsTx"))
+                    ->property("text")
+                    .toString()
                     .endsWith(QStringLiteral("Instrumente TX")));
         if (qEnvironmentVariableIsSet("STYXMTR_SHOT")) {
             // One receiver only, so the parts below fit into the window.
             QVERIFY(store->setProperty("memoryReceivers", 1));
             QTest::qWait(300);
             window->grabWindow()
-                .copy(left->mapRectToScene(QRectF(0, 0, left->width(), left->height())).toAlignedRect()
+                .copy(left->mapRectToScene(QRectF(0, 0, left->width(), left->height()))
+                          .toAlignedRect()
                           .adjusted(-4, -24, 4, 4))
                 .save(QDir(qEnvironmentVariable("STYXMTR_SHOT")).filePath(QStringLiteral("left_column_parts.png")));
             QVERIFY(store->setProperty("memoryReceivers", 8));
@@ -4408,16 +4423,16 @@ void TstApp::mainWindowSidebarOrder() {
     QCOMPARE(order(), keys);
     QTRY_VERIFY2(stacked(keys, why), qPrintable(why));
     QTRY_VERIFY(std::abs(top(QStringLiteral("instruments")) - instrumentsTop) <= 0.5);
-    QTRY_VERIFY2(std::abs(bottom(QStringLiteral("rxTxButton")) - bottom(QStringLiteral("sidebarGroup_instruments"))
-                          - pttBottom) <= 0.5,
-                 qPrintable(QStringLiteral("%1 %2 | %3").arg(bottom(QStringLiteral("rxTxButton"))).arg(pttBottom)
-                                .arg([&] {
-                                    QString t;
-                                    for (const QString& k : keys)
-                                        t += k + QLatin1Char(' ') + QString::number(top(block(k))) + QLatin1Char('-')
-                                             + QString::number(bottom(block(k))) + QLatin1Char(' ');
-                                    return t;
-                                }())));
+    QTRY_VERIFY2(
+        std::abs(bottom(QStringLiteral("rxTxButton")) - bottom(QStringLiteral("sidebarGroup_instruments")) -
+                 pttBottom) <= 0.5,
+        qPrintable(QStringLiteral("%1 %2 | %3").arg(bottom(QStringLiteral("rxTxButton"))).arg(pttBottom).arg([&] {
+            QString t;
+            for (const QString& k : keys)
+                t += k + QLatin1Char(' ') + QString::number(top(block(k))) + QLatin1Char('-') +
+                     QString::number(bottom(block(k))) + QLatin1Char(' ');
+            return t;
+        }())));
 }
 
 // Date and time as the group "Clock" (requested by the author, 13 Dec 2026): not
@@ -4610,8 +4625,8 @@ void TstApp::mainWindowSidebarToggle() {
         for (const int rows : {1, 2, 3}) {
             store->setProperty("spotRows", rows);
             // 8 px above the band scope, at least 8 below the window edge.
-            QTRY_COMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y()
-                                - toggle->mapToScene(QPointF(0, toggle->height())).y()),
+            QTRY_COMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y() -
+                                toggle->mapToScene(QPointF(0, toggle->height())).y()),
                          8);
             QVERIFY(qRound(toggle->mapToScene(QPointF(0, 0)).y() - strip->mapToScene(QPointF(0, 0)).y()) >= 8);
             QTRY_VERIFY2(strip->height() >= 8 + toggle->height() + 8,
@@ -4635,7 +4650,8 @@ void TstApp::mainWindowSidebarToggle() {
     const QPointF stripTopRight = strip->mapToScene(QPointF(strip->width(), 0));
     QCOMPARE(qRound(toggleTopRight.x()), qRound(stripTopRight.x()));
     QCOMPARE(qRound(toggleTopRight.y()), qRound(stripTopRight.y()) + 8); // 8 px below the window edge
-    QCOMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y() - toggle->mapToScene(QPointF(0, toggle->height())).y()),
+    QCOMPARE(qRound(strip->mapToScene(QPointF(0, strip->height())).y() -
+                    toggle->mapToScene(QPointF(0, toggle->height())).y()),
              8); // 8 px above the band scope
     QVERIFY(toggleTopRight.x() < sidebar->mapToScene(QPointF(0, 0)).x());
     const qreal wide = strip->width();
@@ -5357,10 +5373,10 @@ void TstApp::mainWindowVfoRow() {
         QTRY_VERIFY2(x(vfoLabel) < x(roleLabel),
                      qPrintable(QStringLiteral("%1 %2").arg(x(vfoLabel)).arg(x(roleLabel))));
         // Within a pixel: macOS rounds the text widths differently (996 / 997 px, b12).
-        QTRY_VERIFY2(std::abs((x(roleLabel) + roleLabel->width()) - (x(display) + display->width())) <= 1.0,
-                     qPrintable(QStringLiteral("%1 / %2")
-                                    .arg(x(roleLabel) + roleLabel->width())
-                                    .arg(x(display) + display->width())));
+        QTRY_VERIFY2(
+            std::abs((x(roleLabel) + roleLabel->width()) - (x(display) + display->width())) <= 1.0,
+            qPrintable(
+                QStringLiteral("%1 / %2").arg(x(roleLabel) + roleLabel->width()).arg(x(display) + display->width())));
         QVERIFY(std::abs(base(vfoLabel) - base(roleLabel)) <= 0.5);
     }
     radio.setVfo(QStringLiteral("split"), false);
@@ -5656,7 +5672,8 @@ void TstApp::mainWindowSettingsTrxControl() {
             note->setProperty("visible", true);
             QTRY_VERIFY(note->isVisible() && note->width() > 0);
             QTRY_VERIFY2(note->width() <= 380.5, qPrintable(QString::number(note->width())));
-            QTRY_VERIFY2(note->property("lineCount").toInt() >= 2, qPrintable(note->property("text").toString())); // wrapped
+            QTRY_VERIFY2(note->property("lineCount").toInt() >= 2,
+                         qPrintable(note->property("text").toString())); // wrapped
             QCOMPARE(hint->mapToScene(QPointF(0, 0)).x(), other->mapToScene(QPointF(0, 0)).x());
             note->setProperty("visible", false);
         }
@@ -5970,9 +5987,8 @@ void TstApp::mainWindowSettingsTrxControl() {
             radio.setPttRelaysFound({}); // whatever is plugged into this computer
             QTRY_VERIFY(item(QStringLiteral("relayNone"))->isVisible());
             QVERIFY(!radio.pttRelayCheck(QStringLiteral("ch340:COM250")).isEmpty()); // not in the list
-            radio.setPttRelaysFound({{RelayKind::Tiny45, "HW348", 2},
-                                     {RelayKind::Ch340, "COM250", 0},
-                                     {RelayKind::Ch340, "COM99", 0}});
+            radio.setPttRelaysFound(
+                {{RelayKind::Tiny45, "HW348", 2}, {RelayKind::Ch340, "COM250", 0}, {RelayKind::Ch340, "COM99", 0}});
             QCOMPARE(radio.pttRelays().size(), 3);
             QTRY_VERIFY(item(QStringLiteral("relayModule_ch340:COM99")) != nullptr);
             QTRY_VERIFY(item(QStringLiteral("relayEvent_tiny45:HW348_2")) != nullptr); // it says so itself
@@ -5981,10 +5997,14 @@ void TstApp::mainWindowSettingsTrxControl() {
             QCOMPARE(stored(), QString()); // seeing them switches nothing on
             // Sorted, one below the other, columns in line.
             const auto at = [&](const QString& name) { return item(name)->mapToScene(QPointF(0, 0)); };
-            QTRY_VERIFY(at(QStringLiteral("relayPort_ch340:COM99")).y() < at(QStringLiteral("relayPort_ch340:COM250")).y());
-            QTRY_VERIFY(at(QStringLiteral("relayPort_ch340:COM250")).y() < at(QStringLiteral("relayPort_tiny45:HW348")).y());
-            QCOMPARE(at(QStringLiteral("relayDelay_ch340:COM99_1")).x(), at(QStringLiteral("relayDelay_tiny45:HW348_2")).x());
-            QCOMPARE(at(QStringLiteral("relayCheck_ch340:COM99")).x(), at(QStringLiteral("relayCheck_tiny45:HW348")).x());
+            QTRY_VERIFY(at(QStringLiteral("relayPort_ch340:COM99")).y() <
+                        at(QStringLiteral("relayPort_ch340:COM250")).y());
+            QTRY_VERIFY(at(QStringLiteral("relayPort_ch340:COM250")).y() <
+                        at(QStringLiteral("relayPort_tiny45:HW348")).y());
+            QCOMPARE(at(QStringLiteral("relayDelay_ch340:COM99_1")).x(),
+                     at(QStringLiteral("relayDelay_tiny45:HW348_2")).x());
+            QCOMPARE(at(QStringLiteral("relayCheck_ch340:COM99")).x(),
+                     at(QStringLiteral("relayCheck_tiny45:HW348")).x());
 
             // Both kinds in use at once, each relay with an event and a delay of its own.
             const QString com = QStringLiteral("ch340:COM250");
@@ -6066,8 +6086,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                 const QString com251 = QStringLiteral("ch340:COM251");
                 radio.setPttRelaysFound({{RelayKind::Ch340, "COM251", 0}});
                 QTRY_VERIFY(item(QStringLiteral("relayEvent_") + com251 + QStringLiteral("_1")) != nullptr);
-                QMetaObject::invokeMethod(item(QStringLiteral("relayEvent_") + com251 + QStringLiteral("_1")), "activated",
-                                          Q_ARG(int, 2));
+                QMetaObject::invokeMethod(item(QStringLiteral("relayEvent_") + com251 + QStringLiteral("_1")),
+                                          "activated", Q_ARG(int, 2));
                 QVERIFY(stored().contains(QStringLiteral("ch340:COM251 gpo1:0")));
                 QTRY_VERIFY(button->isEnabled());
                 QVERIFY(!item(QStringLiteral("gpoButton_2"))->isEnabled());
@@ -6090,7 +6110,8 @@ void TstApp::mainWindowSettingsTrxControl() {
                         flick->setProperty("contentY", flick->property("contentHeight").toReal() - flick->height());
                     }
                     QTest::qWait(300);
-                    qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots + QStringLiteral("/settings_user_gpo.png"));
+                    qobject_cast<QQuickWindow*>(settings)->grabWindow().save(shots +
+                                                                             QStringLiteral("/settings_user_gpo.png"));
                     tabs->setProperty("currentIndex", 3);
                     window->grabWindow().save(shots + QStringLiteral("/main_gpo.png"));
                 }
@@ -6296,8 +6317,13 @@ void TstApp::mainWindowSettingsTrxControl() {
                                        QStringLiteral("receive"),     QStringLiteral("vfo"),
                                        QStringLiteral("audio"),       QStringLiteral("transmit"),
                                        QStringLiteral("panelRow1")};
-                const QStringList leftKeys{QStringLiteral("memoryRx"), QStringLiteral("panelRow2"), QString(),
-                                           QString(), QString(), QString(), QString()};
+                const QStringList leftKeys{QStringLiteral("memoryRx"),
+                                           QStringLiteral("panelRow2"),
+                                           QString(),
+                                           QString(),
+                                           QString(),
+                                           QString(),
+                                           QString()};
                 const auto box = [&](int place) {
                     return findItem(page, QStringLiteral("sidebarOrder_%1").arg(place));
                 };
@@ -6987,7 +7013,8 @@ void TstApp::mainWindowFooterOpensTrxControl() {
                 const char* key;
                 double step;
             };
-            for (const Case& c : {Case{"scopeHeightSlider", "scopeHeight", 10.0}, Case{"fineTuneRefSlider", "fineTuneRef", 1.0}}) {
+            for (const Case& c :
+                 {Case{"scopeHeightSlider", "scopeHeight", 10.0}, Case{"fineTuneRefSlider", "fineTuneRef", 1.0}}) {
                 QQuickItem* slider = sliderIn(c.name);
                 QVERIFY2(slider != nullptr, c.name);
                 QTRY_VERIFY(slider->isVisible() && slider->isEnabled());
@@ -7010,19 +7037,25 @@ void TstApp::mainWindowFooterOpensTrxControl() {
                 const QPointF at = handle->mapToScene(QPointF(handle->width() / 2, handle->height() / 2));
                 QVERIFY2(slider->window()->contentItem()->contains(at),
                          qPrintable(QStringLiteral("%1 at %2,%3, window %4 x %5")
-                                        .arg(QLatin1String(c.name)).arg(at.x()).arg(at.y())
-                                        .arg(slider->window()->width()).arg(slider->window()->height())));
+                                        .arg(QLatin1String(c.name))
+                                        .arg(at.x())
+                                        .arg(at.y())
+                                        .arg(slider->window()->width())
+                                        .arg(slider->window()->height())));
                 QTest::mouseClick(slider->window(), Qt::LeftButton, Qt::NoModifier, at.toPoint());
-                QTRY_VERIFY2(slider->hasActiveFocus(), [&] {
-                    QQuickItem* focused = slider->window()->activeFocusItem();
-                    return QStringLiteral("%1: focus on %2 %3, policy %4, value %5")
-                                          .arg(QLatin1String(c.name))
-                                          .arg(focused ? QString::fromLatin1(focused->metaObject()->className()) : QStringLiteral("-"))
-                                          .arg(focused ? focused->objectName() : QString())
-                                          .arg(slider->property("focusPolicy").toInt())
-                                          .arg(slider->property("value").toDouble())
-                        .toLocal8Bit();
-                }().constData());
+                QTRY_VERIFY2(slider->hasActiveFocus(),
+                             [&] {
+                                 QQuickItem* focused = slider->window()->activeFocusItem();
+                                 return QStringLiteral("%1: focus on %2 %3, policy %4, value %5")
+                                     .arg(QLatin1String(c.name))
+                                     .arg(focused ? QString::fromLatin1(focused->metaObject()->className())
+                                                  : QStringLiteral("-"))
+                                     .arg(focused ? focused->objectName() : QString())
+                                     .arg(slider->property("focusPolicy").toInt())
+                                     .arg(slider->property("value").toDouble())
+                                     .toLocal8Bit();
+                             }()
+                                 .constData());
                 QObject* radioObject = window->property("radio").value<QObject*>();
                 QVERIFY(radioObject != nullptr);
                 const QVariant stepBefore = radioObject->property("stepHz");
@@ -7088,9 +7121,10 @@ void TstApp::mainWindowStatusLine() {
         return QColor();
     };
     // All 26 functions are there; memories and memory receivers one by one.
-    for (const char* key : {"band", "mode", "filter", "agc", "nr", "sql", "notch", "afset1", "afset2", "afmute",
-                            "rxmute", "vfoa", "vfob", "split", "ptt", "rit", "xit", "autovfo", "autorit", "micmute", "micnr", "eq", "vox", "peep",
-                            "cwid", "mr1", "record", "iqrecord", "qtoc"}) {
+    for (const char* key :
+         {"band",   "mode", "filter", "agc",   "nr",   "sql", "notch",  "afset1",   "afset2",  "afmute",
+          "rxmute", "vfoa", "vfob",   "split", "ptt",  "rit", "xit",    "autovfo",  "autorit", "micmute",
+          "micnr",  "eq",   "vox",    "peep",  "cwid", "mr1", "record", "iqrecord", "qtoc"}) {
         QVERIFY2(entry(key) != nullptr, key);
     }
     QVERIFY(entry("m1") == nullptr); // memory buttons have no state
@@ -7100,11 +7134,11 @@ void TstApp::mainWindowStatusLine() {
     const QVariant receiverCount = store->property("memoryReceivers");
     store->setProperty("memoryReceivers", 8);
     QTRY_VERIFY(entry("mr8") != nullptr);
-    const QList<QStringList> expectedRows{
-        {"afset1", "afset2", "afmute", "rxmute", "micmute", "micnr", "eq", "band", "mode", "filter", "nr", "notch",
-         "agc", "sql", "mr1", "mr2", "mr3", "mr4", "mr5", "mr6", "mr7", "mr8"},
-        {"record", "iqrecord", "ptt", "vox", "peep", "cwid", "qtoc", "vfoa", "vfob", "split", "rit", "xit", "autovfo",
-         "autorit"}};
+    const QList<QStringList> expectedRows{{"afset1", "afset2", "afmute", "rxmute", "micmute", "micnr", "eq",  "band",
+                                           "mode",   "filter", "nr",     "notch",  "agc",     "sql",   "mr1", "mr2",
+                                           "mr3",    "mr4",    "mr5",    "mr6",    "mr7",     "mr8"},
+                                          {"record", "iqrecord", "ptt", "vox", "peep", "cwid", "qtoc", "vfoa", "vfob",
+                                           "split", "rit", "xit", "autovfo", "autorit"}};
     for (int r = 0; r < expectedRows.size(); ++r) {
         auto* row = findIn<QQuickItem>(window, QStringLiteral("statusRow%1").arg(r + 1));
         QVERIFY(row != nullptr);
@@ -7277,13 +7311,20 @@ void TstApp::mainWindowStatusLine() {
                         if (part->inherits("QQuickText")) {
                             textX = part->x();
                             if (part->width() > child->width() + 0.5) {
-                                out << QStringLiteral("too wide: %1 %2 > %3").arg(child->objectName()).arg(part->width()).arg(child->width());
+                                out << QStringLiteral("too wide: %1 %2 > %3")
+                                           .arg(child->objectName())
+                                           .arg(part->width())
+                                           .arg(child->width());
                             }
                         }
                     }
                     if (child->width() > 0) {
-                        out << QStringLiteral("%1 %2 %3 %4 %5").arg(child->objectName()).arg(child->x()).arg(child->y())
-                                   .arg(child->width()).arg(textX);
+                        out << QStringLiteral("%1 %2 %3 %4 %5")
+                                   .arg(child->objectName())
+                                   .arg(child->x())
+                                   .arg(child->y())
+                                   .arg(child->width())
+                                   .arg(textX);
                     }
                 }
             }
@@ -7343,7 +7384,8 @@ void TstApp::mainWindowStatusLine() {
         radio.setRx(QStringLiteral("squelch_on"), false);
         QTRY_VERIFY_WITH_TIMEOUT(!rx("squelch_on").toBool(), 3000);
         click("sql");
-        QTRY_VERIFY_WITH_TIMEOUT(rx("squelch_on").toBool() && rx("squelch_mode").toString() == QStringLiteral("level"), 3000);
+        QTRY_VERIFY_WITH_TIMEOUT(rx("squelch_on").toBool() && rx("squelch_mode").toString() == QStringLiteral("level"),
+                                 3000);
         click("sql");
         QTRY_COMPARE_WITH_TIMEOUT(rx("squelch_mode").toString(), QStringLiteral("voice"), 3000);
         click("sql");
@@ -7405,8 +7447,9 @@ void TstApp::mainWindowStatusLine() {
         const QString saved = rxStore->property("receivers").toString();
         rxStore->setProperty("receivers", QStringLiteral("[]"));
         QTRY_VERIFY(!entry("mr1")->property("clickable").toBool());
-        rxStore->setProperty("receivers", QStringLiteral("[{\"hz\":%1,\"mode\":\"USB\",\"on\":false}]")
-                                              .arg(radio.frequencyHz(), 0, 'f', 0));
+        rxStore->setProperty(
+            "receivers",
+            QStringLiteral("[{\"hz\":%1,\"mode\":\"USB\",\"on\":false}]").arg(radio.frequencyHz(), 0, 'f', 0));
         QTRY_VERIFY(entry("mr1")->property("clickable").toBool());
         QVERIFY(column->property("viewsWanted").toBool());
         click("mr1");
@@ -7474,9 +7517,8 @@ void TstApp::mainWindowFollowsLanguage() {
     // decimals too: 10 489,800 000 (since 23 Dec 2026).
     auto* txLine = findIn<QObject>(window, QStringLiteral("txLine"));
     QVERIFY(txLine != nullptr);
-    const QRegularExpression downUp(
-        QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz(, Uplink "
-                       "\\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz)?"));
+    const QRegularExpression downUp(QStringLiteral("^Downlink \\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz(, Uplink "
+                                                   "\\d{1,3}(\u00a0\\d{3})*,\\d{3}\u00a0\\d{3} MHz)?"));
     QTRY_VERIFY2(downUp.match(txLine->property("text").toString()).hasMatch(),
                  qPrintable(txLine->property("text").toString()));
     // With an up-converter also what the Pluto itself transmits on.
@@ -7486,7 +7528,8 @@ void TstApp::mainWindowFollowsLanguage() {
         const auto text = [txLine] { return txLine->property("text").toString(); };
         QVERIFY(!text().contains(QStringLiteral("Pluto")));
         radio.setTxConverterMhz(1968.0);
-        const QRegularExpression withPluto(QStringLiteral(", Uplink 2\u00a0400,(\\d{3}\u00a0\\d{3}) MHz, Pluto 432,\\1 MHz"));
+        const QRegularExpression withPluto(
+            QStringLiteral(", Uplink 2\u00a0400,(\\d{3}\u00a0\\d{3}) MHz, Pluto 432,\\1 MHz"));
         QTRY_VERIFY2_WITH_TIMEOUT(withPluto.match(text()).hasMatch(), qPrintable(text()), 15000);
         radio.setTxConverterMhz(QString());
         radio.setPowerMaxDbm(powerWas.isValid() ? powerWas : QVariant(std::nan("")));
@@ -7503,7 +7546,8 @@ void TstApp::mainWindowFollowsLanguage() {
     QStringList separators;
     std::function<void(QQuickItem*)> collect = [&](QQuickItem* item) {
         for (QQuickItem* child : item->childItems()) {
-            if (child->inherits("QQuickText") && child->isVisible() && child->opacity() > 0.5 && child->opacity() < 0.7) {
+            if (child->inherits("QQuickText") && child->isVisible() && child->opacity() > 0.5 &&
+                child->opacity() < 0.7) {
                 separators << child->property("text").toString();
             }
             collect(child);

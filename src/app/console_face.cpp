@@ -83,6 +83,7 @@ const std::map<std::string, std::string> kPanelNames = {
     {"scopePanel", "Bandscope"},
     {"transcriptionPanel", "Transcription"},
     {"hamdrmPanel", "HamDRM"},
+    {"altPanel", "ALT-Modem"},
 };
 
 const std::map<std::string, std::string> kSwitches = {

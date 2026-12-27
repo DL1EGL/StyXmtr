@@ -407,6 +407,10 @@ private Q_SLOTS:
     void hamdrmSendsFiles();
     void hamdrmExchangesMessages();
     void hamdrmPanelShowsLists();
+    void altModemFillsGapsOnRequest();
+    void altModemExchangesFilesAndMessages();
+    void altModemRecommendsAStage();
+    void altModemPanel();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();
     void audioDevicesFollowPlugging();
@@ -572,4 +576,5 @@ private Q_SLOTS:
     void manualShots();
     void manualShotTranscription();
     void manualShotHamdrm();
+    void manualShotAltModem();
 };

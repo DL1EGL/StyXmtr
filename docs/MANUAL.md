@@ -39,6 +39,7 @@ can join StyXmtr and share the device.
   the work.
 * **HamDRM** (experimental): send and receive pictures and small files digitally, as EasyPal and QSSTV do.
   Missing parts can be requested again.
+* **ALT-Modem** (experimental): exchange pictures and small files between two StyXmtr, faster than with HamDRM or with less signal.
 * **Multimedia beacon** from AMSAT-DL: DX spots, bulletins and files.
 * **Output for WSJT-X and FreeDV** in the protocol of Hamlib's `rigctld`, with
   its own audio path for the data modes.
@@ -458,6 +459,7 @@ is one, and **Exit** in full screen.
 | Detail | spectrum and waterfall around the VFO and of the audio | 5.4 |
 | FreeDV | RADE V1 and V2 | 7.6 |
 | HamDRM | send and receive pictures and small files digitally | 7.8 |
+| ALT-Modem | exchange pictures and small files faster or with less signal, StyXmtr only | 7.9 |
 | Memory | memory keys | 6.4 |
 | MM beacon | multimedia beacon | 8.3 |
 | Receive | AGC, RF gain, filter, NR, notch, FM deviation | 5.5 |
@@ -486,7 +488,7 @@ Def#2 is the default on a new installation. **Def#2** and **Def#3** split
 the area below the waterfall into two parts:
 
 * **Panel row 1 on top, the displays:** Beacon sync, Detail, MM beacon and S-Plot. By default only one of them shows at a time. A click on another button switches the display, a second click on the same one closes it. All four are then the same height, so nothing jumps when you switch. Without the tick at **Panel row 1: Only one panel at a time**, several displays stand one below the other, each as high as its content needs.
-* **Panel row 2 below, the controls:** Audio, Bandscope, Receive, FreeDV, HamDRM, Memory, Recording,
+* **Panel row 2 below, the controls:** ALT-Modem, Audio, Bandscope, Receive, FreeDV, HamDRM, Memory, Recording,
   Transmit, Transcription, Tune, User-Btn and Voice-Keyer, as many at once as you like (or only one,
   see **Only one panel at a time** in chapter 10). This part fills
   the rest of the window and scrolls on its own. Its button bar stays in
@@ -1580,6 +1582,50 @@ You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off
 discards the segments received so far.
 
+### 7.9 ALT-Modem section: faster, or with less signal
+
+ALT stands for **Adaptive LDPC Transfer**. It is StyXmtr's own mode for pictures,
+small files and messages. LDPC is an error protection that satellite television uses
+too: the sender adds enough extra information for the receiver to work out disturbed
+parts by itself. "Adaptive" means that you choose between six stages, from slow and
+safe to fast. What you gain: with the same signal a picture goes out about twice as fast as
+with HamDRM. Or you still get through where HamDRM no longer does.
+
+**Note:** The ALT-Modem is experimental, and the other station needs StyXmtr too.
+EasyPal and QSSTV do not understand it. Three of the six stages have been tested over
+QO-100. At the same power QPSK still arrived complete there when HamDRM already had
+gaps. Requesting missing parts has only been tested on the computer so far.
+
+![The ALT-Modem section. It is laid out like HamDRM, with only three choices on the left.](images/en/alt_modem.png)
+
+The section is laid out like HamDRM (section 7.8) and works the same way:
+**Receive**, the list to send, **Folder**, **Large**, **Repeat**, monitoring your own
+transmission, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too:
+USB or USB-D, NR and auto notch off, and never louder than the beacon.
+Only this is different:
+
+* **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
+* Reception counts in kB instead of segments. The bar divides the file into
+  equal pieces.
+* Missing parts go out one stage safer than the picture, all by themselves. The fast
+  stage was evidently too fast.
+* A picture always grows while it arrives, as soon as its beginning is there.
+* What you receive is in the folder `ALT-Modem`.
+
+| Mode | Recommended at an S/N | Duration of a picture of 640 × 480 pixels, *Normal* |
+|---|---|---|
+| BPSK 1/2 | below 2.3 dB | 3:25 min |
+| QPSK 1/2 | from 2.3 dB | 1:45 min |
+| QPSK 3/4 | from 5.4 dB | 1:10 min |
+| 8PSK 2/3 | from 8 dB | 0:50 min |
+| 16APSK 2/3 | from 10.3 dB | 0:40 min |
+| 16APSK 3/4 | from 12 dB | 0:35 min |
+
+These values include 2 dB in reserve. Below −0.8 dB not even BPSK 1/2 is safe, and only
+more power helps. As delivered, QPSK 1/2, 640 pixels and *Normal* are set. If you monitor your
+own transmission over QO-100, StyXmtr then suggests the right stage, and **Apply**
+sets it.
+
 ## 8. QO-100: beacon and multimedia beacon
 
 ### 8.1 Beacon sync section
@@ -2159,7 +2205,7 @@ Right below the **Connect** button is **Low-power computers** with the
 button **Preset**. It is meant for computers that StyXmtr pushes to their
 limit, an older notebook for example. One click sets everything to the lowest
 computing load: sample rate 0.768 MS/s, Resolution coarse, all memory
-receivers off, and QTOC-Decode, Transcription, HamDRM and Mic NR off. Mic NR
+receivers off, and QTOC-Decode, Transcription, HamDRM, ALT-Modem and Mic NR off. Mic NR
 goes off only in the selected AF set. The preset sets the TX buffer to
 500 ms. That saves no computing time, but gives a slow computer reserve against
 gaps in the transmission; in return the others hear you a little later.

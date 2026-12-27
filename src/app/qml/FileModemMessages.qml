@@ -1,6 +1,6 @@
-// Short messages over HamDRM (KONZEPT_StyXmtr_HAMDRM.md, H8): the list, newest first,
-// and below it the text to send; to the right of the picture or below the columns. One click sends one message, nothing goes out by
-// itself, and Enter does not send either.
+// Short messages over a file modem: the list, newest first, and below it the text to
+// send; to the right of the picture or below the columns. One click sends one message,
+// nothing goes out by itself, and Enter does not send either.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,8 +8,10 @@ import StyxMTR
 
 ColumnLayout {
     id: root
-    objectName: "hamdrmMessages"
-    required property var hamdrm
+    objectName: root.prefix + "Messages"
+    required property var modem
+    required property string prefix       // of the object names
+    required property string sendHint
     required property bool idle           // the station can send now
     required property var clock           // seconds -> "0:22"
     property bool beside: false          // next to the picture, not below the columns
@@ -18,13 +20,13 @@ ColumnLayout {
     readonly property bool narrow: beside && width < 420 // text and Send in rows of their own
     readonly property string text: field.text.trim()
     // Depends on the format too, hence the second part.
-    readonly property real seconds: text !== "" && hamdrm.txFormat ? hamdrm.messageSeconds(text) : 0
+    readonly property real seconds: text !== "" && modem.txFormat ? modem.messageSeconds(text) : 0
     spacing: 6
 
     FontMetrics { id: line; font.family: empty.font.family; font.pixelSize: 12 } // for the height, three lines of the list
 
     Connections {
-        target: root.hamdrm
+        target: root.modem
         // Always to the newest message, also after scrolling by hand.
         function onMessagesChanged() { Qt.callLater(list.positionViewAtBeginning) }
         function onMessageSent() { field.clear() }
@@ -40,11 +42,11 @@ ColumnLayout {
         radius: 4
         ListView {
             id: list
-            objectName: "hamdrmMessageList"
+            objectName: root.prefix + "MessageList"
             anchors.fill: parent
             anchors.margins: 4
             clip: true
-            model: root.hamdrm.messages
+            model: root.modem.messages
             ScrollBar.vertical: ScrollBar {
                 policy: list.contentHeight > list.height ? ScrollBar.AlwaysOn : ScrollBar.AsNeeded
             }
@@ -91,31 +93,31 @@ ColumnLayout {
         rowSpacing: 6
         TextField {
             id: field
-            objectName: "hamdrmMessageText"
+            objectName: root.prefix + "MessageText"
             Layout.fillWidth: true
             Layout.columnSpan: root.narrow ? 2 : 1
-            maximumLength: root.hamdrm.maxMessage
+            maximumLength: root.modem.maxMessage
             placeholderText: qsTr("Nachricht, höchstens %1 Zeichen").arg(maximumLength)
         }
         Label {
             id: duration
-            objectName: "hamdrmMessageLength"
+            objectName: root.prefix + "MessageLength"
             visible: root.seconds > 0
             color: Theme.dim
             font.pixelSize: 12
             text: qsTr("Sendedauer %1 min").arg(root.clock(root.seconds))
         }
         Button {
-            objectName: "hamdrmMessageSend"
+            objectName: root.prefix + "MessageSend"
             Layout.columnSpan: root.narrow && !duration.visible ? 2 : 1
             Layout.alignment: Qt.AlignRight
             implicitWidth: 90
             text: "Send"
             enabled: root.idle && root.text !== ""
-            onClicked: root.hamdrm.sendMessage(root.text)
+            onClicked: root.modem.sendMessage(root.text)
             ToolTip.visible: hovered
             ToolTip.delay: 600
-            ToolTip.text: qsTr("Sendet den Text als kleine Textdatei, mit Mode, QAM und Width aus „Senden mit“. EasyPal zeigt ihn auch an. Stop unter „Zum Senden“ bricht ab.")
+            ToolTip.text: root.sendHint
         }
     }
 }

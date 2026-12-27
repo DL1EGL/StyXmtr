@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 27.12.2026: Bereich ALT-Modem
+
+- **Was**: Neuer Knopf „ALT-Modem“ in Panel-Reihe 2 mit eigenem Bereich und eigenem Fenster (4.9), Symbol `alt_modem`. Aufbau, Maße und Bedienung wie HamDRM, dafür teilen sich beide jetzt dieselben Bausteine (FileModemPanel, FileModemMessages, FileModemPicture, FileModemWindow, FileModemChoice). Anders sind nur die Auswahl „Senden mit“ (Mode, Size, Quality), die Empfehlung und die Zählung in kB. Das Preset für leistungsschwache Rechner schaltet auch das ALT-Modem aus. HamDRM sieht aus wie vorher, kein neues Token.
+- **Warum**: Wunsch des Nutzers: Das eigene Datenverfahren (Adaptive LDPC Transfer) soll einen eigenen Knopf und Bereich bekommen, mit dem Aufbau von HamDRM, soweit er passt.
+
 ## 27.12.2026: Preset für leistungsschwache Rechner schaltet Mic NR aus
 
 - **Was**: Die Taste „Preset“ unter „Leistungsschwache Rechner“ schaltet zusätzlich Mic NR aus, im gewählten AF-Set. Der Hinweis daneben nennt es. Aussehen unverändert, kein neues Token.

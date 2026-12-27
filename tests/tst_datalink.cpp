@@ -16,6 +16,7 @@
 #include "dsp/datalink.h"
 #include "dsp/datalink_frame.h"
 #include "dsp/datalink_ldpc.h"
+#include "dsp/datalink_request.h"
 #include "core/config.h"
 #include "dsp/txchain.h"
 #include "dsp/upconv.h"
@@ -88,6 +89,8 @@ private Q_SLOTS:
     void lengthIsKnownBeforehand();
     void missingPartsAtAnotherStage();
     void sameFileOnceMore();
+    void startGrowsUpToTheGap();
+    void requestsAreRead();
     void twoFilesInTurn();
     void lateEntryAndGap();
     void noiseAndSpeechGiveNothing();
@@ -369,6 +372,51 @@ void TstDatalink::missingPartsAtAnotherStage() {
     QVERIFY(files[0].data == file.data);
     QCOMPARE(files[0].name, file.name);
     QVERIFY(receiver.status().missing.empty());
+}
+
+// What a picture can be shown from while it arrives.
+void TstDatalink::startGrowsUpToTheGap() {
+    const TxFile file = picture(4'000);
+    const Transmission all = transmission(Stage::Qpsk1_2, file);
+    Receiver receiver(kTxRateHz);
+    QVERIFY(receiver.start().empty());
+    const std::size_t half = all.audio.size() / 2;
+    receiver.feed(all.audio.data(), half);
+    const std::vector<std::uint8_t> start = receiver.start();
+    QVERIFY(start.size() > 500 && start.size() < file.data.size());
+    QVERIFY(std::equal(start.begin(), start.end(), file.data.begin()));
+    receiver.feed(all.audio.data() + half, all.audio.size() - half);
+    receiver.feed(FVec(kTxRateHz, 0.0F).data(), kTxRateHz);
+    QVERIFY(receiver.status().fileDone && receiver.start().empty());
+}
+
+void TstDatalink::requestsAreRead() {
+    const Request wish{0xFEDCBA98U, 70'000, {{0, 5}, {900, 1'000}, {69'999, 1}}};
+    const std::vector<std::uint8_t> bytes = writeRequest(wish);
+    QCOMPARE(bytes.size(), std::size_t(26));
+    const std::optional<Request> read = readRequest(bytes);
+    QVERIFY(read && read->id == wish.id && read->bytes == wish.bytes && read->missing == wish.missing);
+    // Too many holes: the last part takes the rest.
+    Request many{1, 100'000, {}};
+    for (int i = 0; i < 300; ++i) {
+        many.missing.push_back({i * 10, 5});
+    }
+    const std::optional<Request> fewer = readRequest(writeRequest(many));
+    QVERIFY(fewer && fewer->missing.size() == kRequestParts);
+    QCOMPARE(fewer->missing.back().from + fewer->missing.back().bytes, 2'995);
+    // From the air: anything may come.
+    QVERIFY(!readRequest({}));
+    QVERIFY(!readRequest(std::vector<std::uint8_t>(14, 0)));
+    for (const std::vector<Range>& bad : std::vector<std::vector<Range>>{
+             {}, {{0, 0}}, {{69'999, 2}}, {{10, 5}, {15, 5}}, {{10, 5}, {0, 5}}, {{0, 0xFFFFFF}}}) {
+        QVERIFY(!readRequest(writeRequest({7, 70'000, bad})));
+    }
+    std::vector<std::uint8_t> cut = bytes;
+    cut.pop_back();
+    QVERIFY(!readRequest(cut));
+    cut = bytes;
+    cut[0] = 2;
+    QVERIFY(!readRequest(cut));
 }
 
 void TstDatalink::sameFileOnceMore() {

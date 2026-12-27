@@ -39,6 +39,7 @@ juntar-se ao StyXmtr e partilhar o equipamento.
   computador.
 * **HamDRM** (experimental): transmitir e receber imagens digitais e ficheiros pequenos, como o EasyPal e o QSSTV.
   As partes em falta podem voltar a ser pedidas.
+* **ALT-Modem** (experimental): trocar imagens e ficheiros pequenos entre dois StyXmtr, mais depressa do que com o HamDRM ou com menos sinal.
 * **Farol multimédia** da AMSAT-DL: spots DX, boletins e ficheiros.
 * **Saída para WSJT-X e FreeDV** no protocolo do `rigctld` do Hamlib, com via
   de áudio própria para os modos de dados.
@@ -461,6 +462,7 @@ se houver, e **Exit** em ecrã inteiro.
 | Farol MM | MM beacon | farol multimédia | 8.3 |
 | FreeDV | FreeDV | RADE V1 e V2 | 7.6 |
 | HamDRM | HamDRM | transmitir e receber imagens digitais e ficheiros pequenos | 7.8 |
+| ALT-Modem | ALT-Modem | trocar imagens e ficheiros pequenos mais depressa ou com menos sinal, só entre StyXmtr | 7.9 |
 | Memory | Memory | teclas de memória | 6.4 |
 | Receção | Receive | CAG, ganho de RF, filtro, NR, notch, desvio FM | 5.5 |
 | Recording | Recording | gravar a receção, transmitir gravações, gravar e reproduzir I/Q | 7.7 |
@@ -490,7 +492,7 @@ O Def#2 é o predefinido numa instalação nova. O **Def#2** e o **Def#3**
 dividem a zona por baixo da cascata em duas partes:
 
 * **Em cima a fila de painéis 1, as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do S-meter. De fábrica só se vê uma de cada vez. Um clique noutro botão muda a visualização, um segundo clique no mesmo fecha-a. As quatro têm então a mesma altura, por isso nada salta ao mudar. Sem a marca em **Fila de painéis 1: Só um painel de cada vez**, várias visualizações ficam umas por baixo das outras, cada uma com a altura de que o seu conteúdo precisa.
-* **Por baixo a fila de painéis 2, os comandos:** Áudio, Bandscope, Receção, FreeDV, HamDRM, Memory, Recording,
+* **Por baixo a fila de painéis 2, os comandos:** ALT-Modem, Áudio, Bandscope, Receção, FreeDV, HamDRM, Memory, Recording,
   Transmissão, Transcription, Tune, User-Btn e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
   **Só um painel de cada vez** no capítulo 10). Esta parte
   preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
@@ -1586,6 +1588,47 @@ desligada depois de cada arranque.
 programa. Deixe o Receive ligado até a imagem estar completa: ao desligá-lo,
 perdem-se os segmentos já recebidos.
 
+### 7.9 Secção ALT-Modem: mais depressa ou com menos sinal
+
+ALT significa **Adaptive LDPC Transfer**. É um modo próprio do StyXmtr para imagens,
+ficheiros pequenos e mensagens. LDPC é uma proteção contra erros que a televisão por
+satélite também usa: o emissor junta tanta informação adicional que o recetor calcula
+sozinho as partes perturbadas. «Adaptive» quer dizer que escolhe entre seis níveis, de
+lento e seguro a rápido. A vantagem: com o mesmo sinal, uma imagem sai cerca de duas vezes mais
+depressa do que com o HamDRM. Ou ainda chega onde o HamDRM já não basta.
+
+**Nota:** O ALT-Modem é experimental, e a outra estação também precisa do StyXmtr. O
+EasyPal e o QSSTV não o entendem. Três dos seis níveis estão testados pelo QO-100. Com
+a mesma potência, o QPSK ainda chegava completo quando o HamDRM já tinha falhas. O pedido
+de partes em falta só foi testado até agora no computador.
+
+![A secção ALT-Modem. Está disposta como o HamDRM, com apenas três escolhas à esquerda.](images/pt/alt_modem.png)
+
+A secção está disposta como o HamDRM (secção 7.8) e usa-se da mesma forma: **Receive**, a
+lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria transmissão, **REQ Missing**,
+**REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
+Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
+
+* **Mode** substitui Mode, QAM, Width e RS. O recetor reconhece o nível sozinho.
+* A receção conta em kB em vez de segmentos. A barra divide o ficheiro em partes iguais.
+* As partes em falta saem automaticamente um nível mais seguro do que a imagem. O nível
+  rápido era, pelos vistos, rápido demais.
+* Uma imagem cresce sempre enquanto chega, assim que o seu início estiver lá.
+* O que recebe está na pasta `ALT-Modem`.
+
+| Mode | Recomendado com uma S/N | Duração de uma imagem de 640 × 480 píxeis, *Normal* |
+|---|---|---|
+| BPSK 1/2 | abaixo de 2,3 dB | 3:25 min |
+| QPSK 1/2 | desde 2,3 dB | 1:45 min |
+| QPSK 3/4 | desde 5,4 dB | 1:10 min |
+| 8PSK 2/3 | desde 8 dB | 0:50 min |
+| 16APSK 2/3 | desde 10,3 dB | 0:40 min |
+| 16APSK 3/4 | desde 12 dB | 0:35 min |
+
+Estes valores incluem 2 dB de reserva. Abaixo de −0,8 dB nem o BPSK 1/2 é seguro, e só
+ajuda mais potência. De fábrica estão QPSK 1/2, 640 píxeis e *Normal*. Se ler a sua própria transmissão pelo QO-100,
+o StyXmtr propõe depois o nível adequado, e **Apply** ajusta-o.
+
 ## 8. QO-100: farol e farol multimédia
 
 ### 8.1 Secção Sinc. farol
@@ -2171,7 +2214,7 @@ Logo abaixo do botão **Ligar** está **Computadores pouco potentes** com o bot�
 **Preset**. Destina-se a computadores que o StyXmtr leva ao limite, por exemplo
 um portátil antigo. Um clique põe tudo na menor carga de cálculo: taxa de
 amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados,
-tal como QTOC-Decode, Transcription, HamDRM e Mic NR. O Mic NR só se desliga
+tal como QTOC-Decode, Transcription, HamDRM, ALT-Modem e Mic NR. O Mic NR só se desliga
 no AF-Set escolhido. O buffer de emissão passa a
 500 ms. Isso não poupa cálculo, mas dá a um computador lento reserva contra
 falhas na emissão; em troca, o seu sinal chega aos outros um pouco mais tarde.

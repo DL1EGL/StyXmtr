@@ -40,6 +40,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
   calculé sur votre ordinateur.
 * **HamDRM** (expérimental) : émettre et recevoir des images numériques et de petits fichiers,
   comme EasyPal et QSSTV. Les parties manquantes peuvent être redemandées.
+* **ALT-Modem** (expérimental) : échanger des images et de petits fichiers entre deux StyXmtr,
+  plus vite qu'avec HamDRM ou avec moins de signal.
 * **Balise multimédia** d'AMSAT-DL : annonces DX, bulletins et fichiers.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
   avec sa propre voie audio pour les modes de données.
@@ -486,6 +488,7 @@ par exemple que la fréquence tombe sur une balise. Tout à droite apparaissent
 | Émission | Transmit | puissance, compresseur, bande passante | 7.2 |
 | FreeDV | FreeDV | RADE V1 et V2 | 7.6 |
 | HamDRM | HamDRM | émettre et recevoir des images numériques et de petits fichiers | 7.8 |
+| ALT-Modem | ALT-Modem | échanger des images et de petits fichiers plus vite ou avec moins de signal, entre StyXmtr seulement | 7.9 |
 | Memory | Memory | touches mémoire | 6.4 |
 | Réception | Receive | CAG, gain HF, filtre, NR, notch, excursion FM | 5.5 |
 | Recording | Recording | enregistrer la réception, émettre des enregistrements, enregistrer et lire l'I/Q | 7.7 |
@@ -513,7 +516,7 @@ Def#2 est celui par défaut sur une nouvelle installation. **Def#2** et
 **Def#3** partagent la zone sous la cascade en deux parties :
 
 * **En haut la rangée de panneaux 1, les affichages :** Synchro balise, Détail, Balise MM et Courbe du S-mètre. D'usine, un seul est visible à la fois. Un clic sur un autre bouton change d'affichage, un second clic sur le même le ferme. Les quatre ont alors la même hauteur, rien ne saute quand vous changez. Sans la coche **Rangée de panneaux 1 : Un seul panneau à la fois**, plusieurs affichages se placent les uns sous les autres, chacun aussi haut que son contenu l'exige.
-* **En dessous la rangée de panneaux 2, les commandes :** Audio, Bandscope, Réception, FreeDV, HamDRM, Memory, Recording,
+* **En dessous la rangée de panneaux 2, les commandes :** ALT-Modem, Audio, Bandscope, Réception, FreeDV, HamDRM, Memory, Recording,
   Émission, Transcription, Tune, User-Btn et Voice-Keyer, autant à la fois que vous voulez (ou un seul,
   voir **Un seul panneau à la fois** au chapitre 10). Cette
   partie remplit le reste de la fenêtre et défile seule. Sa barre de boutons
@@ -1667,6 +1670,50 @@ Le renvoi est possible pour les huit dernières images depuis le démarrage du
 programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
 le coupez, les segments déjà reçus sont perdus.
 
+### 7.9 Section ALT-Modem : plus vite ou avec moins de signal
+
+ALT signifie **Adaptive LDPC Transfer**. C'est un mode propre à StyXmtr pour les images,
+les petits fichiers et les messages. LDPC est une protection contre les erreurs que la
+télévision par satellite utilise aussi : l'émetteur ajoute assez d'informations pour que
+le récepteur recalcule lui-même les parties perturbées. « Adaptive » veut dire que vous
+choisissez entre six niveaux, de lent et sûr à rapide. L'avantage : avec le même signal,
+une image part environ deux fois plus vite qu'avec HamDRM. Ou bien vous passez encore là où HamDRM
+ne suffit plus.
+
+**Remarque :** l'ALT-Modem est expérimental, et l'autre station a aussi besoin de
+StyXmtr. EasyPal et QSSTV ne le comprennent pas. Trois des six niveaux sont testés via
+QO-100. À puissance égale, QPSK y arrivait encore complet quand HamDRM avait déjà des
+trous. La demande de parties manquantes n'est testée jusqu'ici que sur l'ordinateur.
+
+![La section ALT-Modem. Elle est disposée comme HamDRM, avec seulement trois choix à gauche.](images/fr/alt_modem.png)
+
+La section est disposée comme HamDRM (section 7.8) et s'utilise de la même façon :
+**Receive**, la liste à émettre, **Folder**, **Large**, **Repeat**, la lecture de sa propre
+émission, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** et les messages. Ici aussi : USB ou
+USB-D, NR et Auto notch coupés, et jamais plus fort que la balise. Seuls ces points
+changent :
+
+* **Mode** remplace Mode, QAM, Width et RS. Le récepteur reconnaît lui-même le niveau.
+* La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
+* Les parties manquantes partent d'elles-mêmes un niveau plus sûr que l'image. Le niveau
+  rapide était visiblement trop rapide.
+* Une image grandit toujours pendant son arrivée, dès que son début est là.
+* Ce que vous recevez se trouve dans le dossier `ALT-Modem`.
+
+| Mode | Conseillé pour un S/N | Durée d'une image de 640 × 480 pixels, *Normal* |
+|---|---|---|
+| BPSK 1/2 | sous 2,3 dB | 3:25 min |
+| QPSK 1/2 | dès 2,3 dB | 1:45 min |
+| QPSK 3/4 | dès 5,4 dB | 1:10 min |
+| 8PSK 2/3 | dès 8 dB | 0:50 min |
+| 16APSK 2/3 | dès 10,3 dB | 0:40 min |
+| 16APSK 3/4 | dès 12 dB | 0:35 min |
+
+Ces valeurs comprennent 2 dB de réserve. Sous −0,8 dB, même BPSK 1/2 n'est plus sûr, et
+seule une puissance plus élevée aide. À l'origine sont réglés QPSK 1/2, 640 pixels et *Normal*. Si vous
+lisez votre propre émission via QO-100, StyXmtr propose ensuite le bon niveau, et
+**Apply** le règle.
+
 ## 8. QO-100 : balise et balise multimédia
 
 ### 8.1 Section Synchro balise
@@ -2289,7 +2336,7 @@ le bouton **Preset**. Il est prévu pour les ordinateurs que StyXmtr pousse à
 leur limite, un ancien portable par exemple. Un clic règle tout sur la charge
 de calcul la plus faible : fréquence d'échantillonnage 0,768 MS/s, Resolution
 coarse, tous les Memory-Receiver éteints, ainsi que QTOC-Decode,
-Transcription, HamDRM et Mic NR. Mic NR ne s'éteint que dans l'AF-Set choisi. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
+Transcription, HamDRM, ALT-Modem et Mic NR. Mic NR ne s'éteint que dans l'AF-Set choisi. Le tampon d'émission passe à 500 ms. Cela n'économise pas de calcul,
 mais donne à un ordinateur lent une réserve contre les trous à l'émission ; en
 contrepartie, les autres vous entendent un peu plus tard. Comme la fréquence
 d'échantillonnage change, StyXmtr se reconnecte

@@ -102,6 +102,8 @@ public:
     // After tuning: forgets the signal, keeps the parts of files.
     void reset();
     Status status() const;
+    // The current file from its first byte up to the first gap; empty once it is complete.
+    std::vector<std::uint8_t> start() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 
