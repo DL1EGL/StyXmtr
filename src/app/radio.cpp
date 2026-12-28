@@ -175,7 +175,7 @@ wire::Value fromStored(const QVariant& value) {
 }
 
 namespace {
-std::vector<core::RelayModule> storedRelays(); // with the other settings of the relays
+std::vector<core::RelayModule> storedRelays(bool onService = false); // with the other settings of the relays
 }
 
 Radio::Radio(Value config, Options options, QObject* parent)
@@ -194,7 +194,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
             },
             Qt::QueuedConnection);
     });
-    relayHub_->configure(storedRelays());
+    relayHub_->configure(storedRelays()); // the modules at this PC, for the GPO buttons as well
     device::setRelayProvider([hub = std::weak_ptr(relayHub_)](const std::vector<core::RelayModule>& modules) {
         const auto strong = hub.lock();
         return strong ? strong->attach(modules) : nullptr;
@@ -490,9 +490,13 @@ QString Radio::savedToken() const {
 }
 
 void Radio::setRemote(const QString& address, const QString& token) {
+    const bool before = relaysOnService();
     remoteAddress_ = address.trimmed();
     token_ = token.trimmed();
     Q_EMIT targetChanged();
+    if (relaysOnService() != before) {
+        refreshPttRelays(); // the IO settings show the other set of modules
+    }
     // calibration() says whether the Pluto is at this PC. Without this the settings
     // kept the calibration locked after a start with the service on the network and
     // a switch to the local Pluto (22 Dec 2026).
@@ -592,10 +596,13 @@ void applySampleRate(Value& config, const QVariant& hz) {
 }
 
 const QString kRelaysKey = QStringLiteral("ptt/relays");
+// The modules at the computer of the service on the network: a set of their own, with
+// that computer's port names (/dev/ttyUSB0 where this PC says COM7).
+const QString kRelaysNetKey = QStringLiteral("ptt/relays_net");
 
 // Every USB relay module set up so far, also those switched off (core/relay_channels.h).
-std::vector<core::RelayModule> storedRelays() {
-    return core::parseRelayModules(QSettings().value(kRelaysKey).toString().toStdString())
+std::vector<core::RelayModule> storedRelays(bool onService) {
+    return core::parseRelayModules(QSettings().value(onService ? kRelaysNetKey : kRelaysKey).toString().toStdString())
         .value_or(std::vector<core::RelayModule>{});
 }
 
@@ -606,8 +613,7 @@ core::RelayModule* moduleOf(std::vector<core::RelayModule>& modules, const std::
 }
 
 // The USB relays (IO control) into the configuration - only if one is switched on.
-void applyPttRelay(Value& config) {
-    const std::vector<core::RelayModule> modules = storedRelays();
+void applyPttRelay(Value& config, const std::vector<core::RelayModule>& modules) {
     if (std::any_of(modules.begin(), modules.end(), [](const core::RelayModule& module) { return module.enabled; })) {
         config.set("ptt_output", Value::string("usbrelay"));
         config.set("ptt_relays", Value::string(core::formatRelayModules(modules)));
@@ -688,32 +694,52 @@ double Radio::configSampleRateHz() const {
 }
 
 void Radio::refreshPttRelays() {
-    std::vector<PttRelayFound> found;
-    for (const std::string& port : device::findRelayPorts()) {
-        found.push_back({core::RelayKind::Ch340, port, 0});
-    }
-    for (const auto& board : device::findHidRelays()) {
-        found.push_back({core::RelayKind::Tiny45, board.serial, board.relays});
-    }
     // Ports entered by hand: another chip, or a fixed name such as /dev/serial/by-path/...
-    std::set<std::string> ports;
-    for (const auto& entry : device::listSerialPorts()) {
-        ports.insert(entry.port);
+    std::vector<std::string> ports;
+    for (const core::RelayModule& module : storedRelays(relaysOnService())) {
+        if (module.kind == core::RelayKind::Ch340) {
+            ports.push_back(module.id);
+        }
     }
-    for (const core::RelayModule& module : storedRelays()) {
-        if (module.kind != core::RelayKind::Ch340) {
-            continue;
-        }
-        const bool there = ports.count(module.id) != 0 ||
-                           (module.id.front() == '/' && QFileInfo::exists(QString::fromStdString(module.id)));
-        const bool known = std::any_of(found.begin(), found.end(), [&](const PttRelayFound& f) {
-            return f.kind == module.kind && f.id == module.id;
-        });
-        if (there && !known) {
-            found.push_back({module.kind, module.id, 0});
-        }
+    if (relaysOnService()) {
+        setPttRelaysFound(serviceRelays(ports));
+        return;
+    }
+    std::vector<PttRelayFound> found;
+    for (const device::RelayModuleFound& f : device::findRelayModules(ports)) {
+        found.push_back({f.kind, f.id, f.relays});
     }
     setPttRelaysFound(std::move(found));
+}
+
+// What the service finds at its computer. Not connected, or a service that cannot tell
+// (LogRunner's): nothing, the rows then say "fehlt".
+std::vector<Radio::PttRelayFound> Radio::serviceRelays(const std::vector<std::string>& ports) {
+    std::vector<PttRelayFound> found;
+    if (!connected_ || !client_ || !client_->has("ptt_relay_ports")) {
+        return found;
+    }
+    std::vector<Value> asked;
+    for (const std::string& port : ports) {
+        asked.push_back(Value::string(port));
+    }
+    try {
+        const Value answer = client_->call("ptt_relay_ports", {Value::list(std::move(asked))});
+        for (const Value& entry : answer.items()) {
+            const std::string kind = textOf(entry.get("kind")).toStdString();
+            const std::string id = textOf(entry.get("id")).toStdString();
+            const Value relays = entry.get("relays");
+            const int count = relays.isNumber() ? int(relays.asDouble()) : 0;
+            if (kind == core::relayKindName(core::RelayKind::Ch340)) {
+                found.push_back({core::RelayKind::Ch340, id, count});
+            } else if (kind == core::relayKindName(core::RelayKind::Tiny45)) {
+                found.push_back({core::RelayKind::Tiny45, id, count});
+            }
+        }
+    } catch (const std::exception& error) {
+        log::warning(kLog, std::string("USB-Relais am Dienst nicht abgefragt: ") + error.what());
+    }
+    return found;
 }
 
 void Radio::setPttRelaysFound(std::vector<PttRelayFound> found) {
@@ -722,7 +748,7 @@ void Radio::setPttRelaysFound(std::vector<PttRelayFound> found) {
     for (const PttRelayFound& f : relaysFound_) {
         shown.emplace_back(f.kind, f.id);
     }
-    for (const core::RelayModule& module : storedRelays()) {
+    for (const core::RelayModule& module : storedRelays(relaysOnService())) {
         if (module.enabled) {
             shown.emplace_back(module.kind, module.id); // also unplugged: PTT waits for it
         }
@@ -739,7 +765,7 @@ void Radio::setPttRelaysFound(std::vector<PttRelayFound> found) {
 // A module as it is set up, or as it starts out: switched off, relays on PTT. A board
 // that tells its number of relays always has that many.
 core::RelayModule Radio::relayModule(core::RelayKind kind, const std::string& id) const {
-    std::vector<core::RelayModule> stored = storedRelays();
+    std::vector<core::RelayModule> stored = storedRelays(relaysOnService());
     const core::RelayModule* known = moduleOf(stored, core::relayModuleKey(kind, id));
     core::RelayModule module = known != nullptr ? *known : core::RelayModule{kind, id, false, {core::RelayChannel{}}};
     for (const PttRelayFound& f : relaysFound_) {
@@ -786,7 +812,8 @@ QVariantList Radio::pttRelays() const {
 }
 
 void Radio::storeRelayModule(const core::RelayModule& module) {
-    std::vector<core::RelayModule> modules = storedRelays();
+    const bool onService = relaysOnService();
+    std::vector<core::RelayModule> modules = storedRelays(onService);
     core::RelayModule* known = moduleOf(modules, core::relayModuleKey(module));
     if (known != nullptr && *known == module) {
         return;
@@ -797,12 +824,15 @@ void Radio::storeRelayModule(const core::RelayModule& module) {
     } else {
         modules.push_back(module);
     }
-    QSettings().setValue(kRelaysKey, QString::fromStdString(core::formatRelayModules(modules)));
-    relayHub_->configure(modules);
+    QSettings().setValue(onService ? kRelaysNetKey : kRelaysKey,
+                         QString::fromStdString(core::formatRelayModules(modules)));
+    if (!onService) {
+        relayHub_->configure(modules); // the GPO buttons switch the modules at this PC
+    }
     Q_EMIT pttRelayChanged();
     Q_EMIT gpoChanged();
-    if (used && remoteAddress_.isEmpty()) {
-        reconnectForSettings();
+    if (used) {
+        reconnectForSettings(); // the rig, here or at the service, takes them on opening
     }
 }
 
@@ -879,6 +909,9 @@ void Radio::setPttRelayEvent(const QString& key, int index, const QString& event
         module->channels[std::size_t(index)].event == *wanted) {
         return;
     }
+    if (relaysOnService() && core::relayGpoOf(*wanted) > 0) {
+        return; // the GPO buttons only switch modules at this PC
+    }
     rememberRelayChannels(*module);
     module->channels[std::size_t(index)] = relayMemory_[key.toStdString()][std::size_t(index)].channel(*wanted);
     storeRelayModule(*module);
@@ -897,7 +930,9 @@ void Radio::setPttRelayDelay(const QString& key, int index, int ms) {
 bool Radio::addPttRelay(const QString& port) {
     std::string id = port.trimmed().toStdString();
 #ifdef _WIN32
-    id = port.trimmed().toUpper().toStdString();
+    if (!relaysOnService()) { // the service's computer may well be a Linux one
+        id = port.trimmed().toUpper().toStdString();
+    }
 #endif
     // As text it has to stay one word (core/relay_channels.h).
     if (id.empty() || id == device::kRelayAuto ||
@@ -918,6 +953,25 @@ QString Radio::pttRelayCheck(const QString& key) {
     }
     if (busy_) {
         return tr("Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.");
+    }
+    if (relaysOnService()) {
+        // The service's rig holds the modules switched on and does the check.
+        if (!module->enabled) {
+            return tr("Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.");
+        }
+        if (!connected() || !client_ || !client_->has("ptt_switch_test")) {
+            return tr("Erst mit dem Dienst verbinden, dann prüfen.");
+        }
+        try {
+            const Value tested = client_->call("ptt_switch_test",
+                                               {Value::number(0.5), Value::string(key.toStdString())});
+            if (tested.kind() == Value::Kind::Bool && tested.asBool()) {
+                return {};
+            }
+        } catch (const std::exception& error) {
+            return QString::fromStdString(error.what());
+        }
+        return tr("Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?");
     }
     // While connected, the rig holds the modules in use: then it does the check (there
     // is no button for "disconnect first"). On the network the service does the keying,
@@ -1508,7 +1562,7 @@ void Radio::open() {
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
             warnCalibrationRate(config);
-            applyPttRelay(config); // IO control, only here: on the network the service does the keying
+            applyPttRelay(config, storedRelays()); // IO control: the modules at this PC
             if (textOf(config.get("uri")).isEmpty()) {
                 config.set("uri", Value::string("synth:"));
             }
@@ -1533,6 +1587,7 @@ void Radio::open() {
             applyTxBuffer(config, txBufferMs());
             applySampleRate(config, sampleRateHz());
             applyStation(config); // LNB and calibration from the settings
+            applyPttRelay(config, storedRelays(true)); // the service keys the modules at its computer
             client_ = std::make_unique<RemoteRig>(remoteAddress_.toStdString(), token_.toStdString(), config, sink,
                                                   options_.allowTx);
         }
@@ -1580,6 +1635,9 @@ void Radio::opened(const QString& error) {
     }
     auto* remote = dynamic_cast<RemoteRig*>(client_.get());
     serviceVersion_ = remote != nullptr ? QString::fromStdString(remote->serviceVersion()) : QString();
+    if (relaysOnService()) {
+        refreshPttRelays(); // only now can the service say which modules it has
+    }
     startAudio();
     Q_EMIT connectedChanged();
     if (shareWanted_ && hub_) {

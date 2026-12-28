@@ -2,13 +2,18 @@
 
 #include <algorithm>
 #include <exception>
+#include <filesystem>
 #include <iterator>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
 #include "base/log.h"
 #include "base/threads.h"
 #include "device/backend.h"
+#include "device/hid_relay.h"
+#include "device/serial_lines.h"
+#include "device/usb_relay.h"
 
 namespace styxmtr::device {
 
@@ -468,6 +473,32 @@ void RelaySwitch::close() {
     for (Unit& unit : units_) {
         unit.driver->drop();
     }
+}
+
+std::vector<RelayModuleFound> findRelayModules(const std::vector<std::string>& ch340Ports) {
+    std::vector<RelayModuleFound> found;
+    for (const std::string& port : findRelayPorts()) {
+        found.push_back({core::RelayKind::Ch340, port, 0});
+    }
+    for (const HidRelayBoard& board : findHidRelays()) {
+        found.push_back({core::RelayKind::Tiny45, board.serial, board.relays});
+    }
+    std::set<std::string> listed;
+    for (const SerialPortEntry& entry : listSerialPorts()) {
+        listed.insert(entry.port);
+    }
+    for (const std::string& port : ch340Ports) {
+        std::error_code ignored;
+        const bool there = listed.count(port) != 0 ||
+                           (!port.empty() && port.front() == '/' && std::filesystem::exists(port, ignored));
+        const bool known = std::any_of(found.begin(), found.end(), [&](const RelayModuleFound& f) {
+            return f.kind == core::RelayKind::Ch340 && f.id == port;
+        });
+        if (there && !known) {
+            found.push_back({core::RelayKind::Ch340, port, 0});
+        }
+    }
+    return found;
 }
 
 } // namespace styxmtr::device

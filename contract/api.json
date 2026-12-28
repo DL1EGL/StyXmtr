@@ -234,6 +234,18 @@
       "returns": "None",
       "doc": "Einen gemerkten Versatz als Festlegung übernehmen - auch vor :meth:`open`."
     },
+    "ptt_relay_ports": {
+      "params": [
+        {
+          "name": "ports",
+          "kind": "positional_or_keyword",
+          "type": "list[str]",
+          "default": []
+        }
+      ],
+      "returns": "list[dict[str, object]]",
+      "doc": "Die USB-Relais (CH340, TINY45) am Rechner des Rigs: kind, id, relays. Dazu jeder Anschluss aus ports, den es dort gibt. Nur StyXmtr, nicht im Python-Dienst."
+    },
     "rade_status": {
       "params": [],
       "returns": "dict[str, object]",

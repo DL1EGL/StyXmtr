@@ -2567,14 +2567,25 @@ primero el del más largo y la potencia espera a todos. Con 200 y 50 ms, el segu
 cierra 150 ms después del primero. Si suelta el PTT antes, los relés se abren y no
 sale potencia. Al soltar, primero el Pluto queda en silencio y luego se abren todos
 los relés PTT. Así el contacto nunca conmuta con RF. El firmware PlutoDVB2 sigue
-manipulando su propia salida PTT según la potencia. En red (RemoteRig) PTT y CONNECT
-no conmutan, los GPO sí. Si cambia algo de los relés, StyXmtr vuelve a conectar y los
+manipulando su propia salida PTT según la potencia. En red vale una lista propia,
+vea el párrafo siguiente. Si cambia algo de los relés, StyXmtr vuelve a conectar y los
 relés CONNECT se abren un momento. Los GPO encendidos se apagan. Si al conectar falta
 un módulo con relés CONNECT, StyXmtr lo intenta de nuevo cada cinco segundos y los
 demás módulos no esperan. Si falta un módulo con relés PTT, StyXmtr no transmite. Si
 StyXmtr se bloquea, los relés cerrados permanecen cerrados hasta que desconecte el
 módulo del USB. El Pluto en sí queda entonces en silencio. En Linux el usuario debe
 pertenecer al grupo `dialout`; en la Raspberry Pi ya es así de fábrica.
+
+En red (*Servicio PlutoTRX en la red*, apartado 3.1) el servicio conmuta los relés de
+su propio ordenador, por ejemplo la Raspberry Pi junto a la parábola. La página
+Control IO muestra entonces una lista propia con los módulos de allí. Está junto a la
+lista de este PC y ambas quedan guardadas. *Buscar* pregunta al servicio, así que
+debe estar conectado. Introduzca un puerto a mano tal como lo llama el ordenador del
+servicio, en Linux por ejemplo `/dev/ttyUSB0`. En red un relé sigue a PTT o CONNECT;
+los botones GPO siguen conmutando solo módulos de este PC. *Probar* cierra el relé
+del servicio durante 0,5 s, y para ello el módulo necesita marcado *Activo*. Todo esto
+solo funciona con el servicio de StyXmtr; el servicio de LogRunner no conoce los
+relés.
 
 Los botones de los GPO están en el grupo **GPO**, de dos en dos. De fábrica StyXmtr no
 lo muestra. Elíjalo en **Apariencia**, en el orden de la columna izquierda o derecha,

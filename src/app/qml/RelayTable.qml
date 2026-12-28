@@ -25,6 +25,9 @@ ColumnLayout {
                                       + delayWidth + checkWidth + 7 * spacing
     property string checkedPort: ""
     property string checkResult: ""
+    // On the network the list shows the modules at the service's computer; the GPO
+    // buttons only switch modules at this PC.
+    readonly property bool onService: radio.remoteAddress !== ""
 
     // The modules by name: only when another set of them is shown are the rows built
     // anew. A change within a row leaves them, and with them the focus.
@@ -138,10 +141,10 @@ ColumnLayout {
                             objectName: "relayEvent_" + moduleRow.key + "_" + (line.index + 1)
                             Layout.preferredWidth: root.eventWidth
                             enabled: moduleRow.usable
-                            readonly property var events: ["ptt", "connect", "gpo1", "gpo2", "gpo3", "gpo4",
-                                                          "gpo5", "gpo6", "gpo7", "gpo8"]
-                            model: ["PTT", "CONNECT", "GPO 1", "GPO 2", "GPO 3", "GPO 4",
-                                    "GPO 5", "GPO 6", "GPO 7", "GPO 8"]
+                            readonly property var events: root.onService ? ["ptt", "connect"]
+                                                          : ["ptt", "connect", "gpo1", "gpo2", "gpo3", "gpo4",
+                                                             "gpo5", "gpo6", "gpo7", "gpo8"]
+                            model: events.map(e => e.startsWith("gpo") ? "GPO " + e.slice(3) : e.toUpperCase())
                             currentIndex: events.indexOf(line.channel.event)
                             onActivated: index => root.radio.setPttRelayEvent(moduleRow.key, line.index, events[index])
                         }
@@ -176,7 +179,8 @@ ColumnLayout {
         objectName: "relayNone"
         visible: root.keys.length === 0
         color: Theme.dim
-        text: qsTr("Kein USB-Relais gefunden. Steckt es?")
+        text: root.onService ? qsTr("Kein USB-Relais am Rechner des Dienstes gefunden. Erst verbinden, dann suchen.")
+                             : qsTr("Kein USB-Relais gefunden. Steckt es?")
     }
     Label {
         objectName: "relayCheckResult"

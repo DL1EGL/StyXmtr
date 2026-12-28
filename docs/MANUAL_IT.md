@@ -2563,14 +2563,25 @@ primo quello con il più lungo e la potenza li aspetta tutti. Con 200 e 50 ms il
 secondo si chiude 150 ms dopo il primo. Se rilascia il PTT prima, i relè si aprono e
 non esce potenza. Al rilascio il Pluto diventa prima muto, poi si aprono tutti i relè
 PTT. Così il contatto non commuta mai sotto RF. Il firmware PlutoDVB2 continua a
-commutare la propria uscita PTT in base alla potenza. In rete (RemoteRig) PTT e
-CONNECT non commutano, i GPO sì. Se cambia qualcosa nei relè, StyXmtr si riconnette e
+commutare la propria uscita PTT in base alla potenza. In rete vale un elenco a parte,
+vedi il paragrafo seguente. Se cambia qualcosa nei relè, StyXmtr si riconnette e
 i relè CONNECT si aprono per un attimo. I GPO accesi si spengono. Se alla connessione
 manca un modulo con relè CONNECT, StyXmtr riprova ogni cinque secondi e gli altri
 moduli non lo aspettano. Se manca un modulo con relè PTT, StyXmtr non trasmette. Se
 StyXmtr si blocca, i relè chiusi restano chiusi finché non scollega il modulo
 dall'USB. Il Pluto stesso è allora muto. Su Linux l'utente deve far parte del gruppo
 `dialout`; sul Raspberry Pi lo è di fabbrica.
+
+In rete (*Servizio PlutoTRX in rete*, sezione 3.1) il servizio commuta i relè del
+proprio computer, per esempio il Raspberry Pi vicino alla parabola. La pagina
+Controllo IO mostra allora un elenco a parte con i moduli di quel computer. Sta
+accanto all'elenco di questo PC, ed entrambi restano salvati. *Cerca* interroga il
+servizio, quindi bisogna essere collegati. Una porta inserita a mano va scritta come
+la chiama il computer del servizio, su Linux per esempio `/dev/ttyUSB0`. In rete un
+relè segue PTT o CONNECT; i pulsanti GPO continuano a commutare solo moduli di questo
+PC. *Prova* eccita il relè del servizio per 0,5 s, e per questo il modulo deve avere
+*Attivo* spuntato. Tutto ciò funziona solo con il servizio StyXmtr; il servizio di
+LogRunner non conosce i relè.
 
 I pulsanti dei GPO stanno nel gruppo **GPO**, due per riga. Di fabbrica StyXmtr non lo
 mostra. Lo scelga in **Aspetto**, nell'ordine della colonna sinistra o destra, oppure

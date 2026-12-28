@@ -545,6 +545,7 @@ private Q_SLOTS:
     void nothingListeningFailsFast();
     void lostLinkClosesTheRadio();
     void remoteSendsSavedPlutoAddress();
+    void remoteRelaysGoToTheService();
     void serviceKeyLivesWithStyXmtr();
     void rigctldSessionLikeLogRunner();
     void rigctldServesWsjtx();

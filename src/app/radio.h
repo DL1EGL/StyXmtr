@@ -771,6 +771,10 @@ private:
     core::RelayModule relayModule(core::RelayKind kind, const std::string& id) const;
     std::optional<core::RelayModule> shownRelayModule(const QString& key) const;
     void storeRelayModule(const core::RelayModule& module);
+    // On the network the service keys the relays at its own computer: the IO settings
+    // then show and keep a set of their own (ptt/relays_net).
+    bool relaysOnService() const { return !remoteAddress_.isEmpty(); }
+    std::vector<PttRelayFound> serviceRelays(const std::vector<std::string>& ports);
     // What a relay was set to in this session: its event and the delay per event. Back
     // to the old event or number of relays ("Verwerfen" in the settings does that), the
     // old delay applies again instead of the shortest one.

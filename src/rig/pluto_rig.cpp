@@ -11,6 +11,7 @@
 
 #include "core/qo100.h"
 #include "device/iio_backend.h"
+#include "device/relay_switch.h"
 #include "device/startup.h"
 #include "dsp/channel.h"
 #include "dsp/detail.h"
@@ -50,6 +51,7 @@ const std::vector<std::string> kMethods = {
     "set_ptt",
     "cw_key",
     "ptt_switch_test",
+    "ptt_relay_ports",
     "set_rig_mode",
     "set_rx",
     "set_scope",
@@ -2121,6 +2123,25 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
         }
         cwKey(truthy(args.at(0, "down")), t, std::clamp(buffer, 0.0, kCwNetBufferMaxS * 1e6) / 1e6);
         return {};
+    }
+    if (name == "ptt_relay_ports") {
+        // The modules on the computer of this rig: on the network the PC lists those of
+        // the service's computer, where the rig switches them.
+        std::vector<std::string> ports;
+        for (const Value& port : args.orDefault(0, "ports", Value::list()).items()) {
+            if (port.kind() == Value::Kind::String) {
+                ports.push_back(port.asString());
+            }
+        }
+        std::vector<Value> out;
+        for (const device::RelayModuleFound& found : device::findRelayModules(ports)) {
+            Value entry = Value::map();
+            entry.set("kind", Value::string(core::relayKindName(found.kind)));
+            entry.set("id", Value::string(found.id));
+            entry.set("relays", Value::integer(found.relays));
+            out.push_back(std::move(entry));
+        }
+        return Value::list(std::move(out));
     }
     if (name == "ptt_switch_test") {
         return Value::boolean(pttSwitchTest(finiteNumber(args.orDefault(0, "seconds", Value::number(0.5)), "seconds"),

@@ -2516,14 +2516,24 @@ primeiro o do mais longo e a potência espera por todos. Com 200 e 50 ms, o segu
 fecha 150 ms depois do primeiro. Se largar o PTT antes disso, os relés abrem e não sai
 potência. Ao largar, o Pluto fica primeiro em silêncio e depois abrem todos os relés
 PTT. Assim o contacto nunca comuta com RF. O firmware PlutoDVB2 continua a comutar a
-sua própria saída PTT pela potência. Em rede (RemoteRig) PTT e CONNECT não comutam, os
-GPO sim. Se mudar algo nos relés, o StyXmtr volta a ligar e os relés CONNECT abrem por
+sua própria saída PTT pela potência. Em rede vale uma lista própria, veja o parágrafo
+seguinte. Se mudar algo nos relés, o StyXmtr volta a ligar e os relés CONNECT abrem por
 um instante. Os GPO ligados desligam-se. Se ao ligar faltar um módulo com relés
 CONNECT, o StyXmtr tenta de novo a cada cinco segundos e os outros módulos não esperam
 por ele. Se faltar um módulo com relés PTT, o StyXmtr não transmite. Se o StyXmtr
 falhar, os relés fechados ficam fechados até desligar o módulo do USB. O próprio Pluto
 fica então em silêncio. Em Linux o utilizador tem de pertencer ao grupo `dialout`; no
 Raspberry Pi já é assim de origem.
+
+Em rede (*Serviço PlutoTRX na rede*, secção 3.1) o serviço comuta os relés do seu
+próprio computador, por exemplo o Raspberry Pi junto à parabólica. A página Controlo
+IO mostra então uma lista própria com os módulos desse computador. Fica ao lado da
+lista deste PC, e ambas ficam guardadas. *Procurar* pergunta ao serviço, por isso tem
+de estar ligado. Introduza uma porta à mão tal como o computador do serviço a chama,
+em Linux por exemplo `/dev/ttyUSB0`. Em rede um relé segue PTT ou CONNECT; os botões
+GPO continuam a comutar só módulos deste PC. *Testar* atraca o relé do serviço durante
+0,5 s, e para isso o módulo precisa de *Ativo* marcado. Tudo isto só funciona com o
+serviço StyXmtr; o serviço do LogRunner não conhece os relés.
 
 Os botões dos GPO estão no grupo **GPO**, dois por linha. De fábrica o StyXmtr não o
 mostra. Escolha-o em **Aparência**, na ordem da coluna esquerda ou direita, ou em

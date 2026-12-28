@@ -2505,14 +2505,24 @@ longest closes first, and the power waits for all of them. With 200 and 50 ms, t
 second closes 150 ms after the first. If you let go of the PTT before that, the relays
 open and no power goes out. When you let go, the Pluto goes silent first, then all PTT
 relays open. So the contact never switches under RF. The PlutoDVB2 firmware keeps
-keying its own PTT output by power. Over the network (RemoteRig) PTT and CONNECT do
-not switch, but the GPOs do. When you change anything about the relays, StyXmtr
+keying its own PTT output by power. Over the network a list of its own applies, see
+the next paragraph. When you change anything about the relays, StyXmtr
 reconnects, and the CONNECT relays open briefly. GPOs that are on go off. If a module
 with CONNECT relays is missing when connecting, StyXmtr tries again every five
 seconds, and the other modules do not wait for it. If a module with PTT relays is
 missing, StyXmtr does not transmit. If StyXmtr crashes, closed relays stay closed
 until you unplug the module from USB. The Pluto itself is silent then. On Linux the
 user must be in the `dialout` group; on the Raspberry Pi that is the default.
+
+Over the network (*PlutoTRX service on the network*, section 3.1) the service switches
+the relays at its own computer, for example the Raspberry Pi at the dish. The IO
+control page then shows a list of its own with the modules there. It sits next to the
+list for this PC, and both stay saved. *Search* asks the service, so you have to be
+connected. Enter a port by hand the way the service's computer names it, on Linux for
+example `/dev/ttyUSB0`. Over the network a relay follows PTT or CONNECT; the GPO
+buttons still only switch modules at this PC. *Test* closes the relay at the service
+for 0.5 s, and for that the module needs *Active* ticked. All of this only works with
+the StyXmtr service; LogRunner's service does not know the relays.
 
 The buttons for the GPOs are in the group **GPO**, two side by side. From the factory
 StyXmtr does not show it. Choose it under **Appearance** in the order of the left or

@@ -508,32 +508,32 @@
         <translation>AF (ms)</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="169" />
+        <location filename="../qml/DetailView.qml" line="199" />
         <source>Klick: VFO hierher</source>
         <translation>Click: VFO here</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="265" />
+        <location filename="../qml/DetailView.qml" line="295" />
         <source>Pegel</source>
         <translation>Level</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="274" />
+        <location filename="../qml/DetailView.qml" line="304" />
         <source>Zeit</source>
         <translation>Time</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="284" />
+        <location filename="../qml/DetailView.qml" line="314" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="321" />
+        <location filename="../qml/DetailView.qml" line="351" />
         <source>Umfang</source>
         <translation>Range</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="308" />
+        <location filename="../qml/DetailView.qml" line="338" />
         <source>Ref.-Pegel</source>
         <translation>Ref. level</translation>
     </message>
@@ -1275,7 +1275,7 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="828" />
-        <location filename="../qml/Main.qml" line="3383" />
+        <location filename="../qml/Main.qml" line="3415" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
@@ -1307,13 +1307,13 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="849" />
-        <location filename="../qml/Main.qml" line="3315" />
+        <location filename="../qml/Main.qml" line="3347" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="850" />
-        <location filename="../qml/Main.qml" line="3367" />
+        <location filename="../qml/Main.qml" line="3399" />
         <source>Transkription</source>
         <translation>Transcription</translation>
     </message>
@@ -1479,17 +1479,17 @@
         <translation>%1 · FreeDV  %2 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2706" />
+        <location filename="../qml/Main.qml" line="2738" />
         <source>Ref.-Pegel %1 dB, Umfang %2 dB</source>
         <translation>Ref. level %1 dB, range %2 dB</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2709" />
+        <location filename="../qml/Main.qml" line="2741" />
         <source>S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück</source>
         <translation>Drag S9: spread, with Shift move, double-click: reset</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2933" />
+        <location filename="../qml/Main.qml" line="2965" />
         <source>Memory-Receiver %1 aktiv!</source>
         <translation>Memory-Receiver %1 active!</translation>
     </message>
@@ -1542,7 +1542,7 @@
         <translation>TX disabled (--no-tx)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3737" />
+        <location filename="../qml/Main.qml" line="3765" />
         <source>Update verfügbar (Klick)</source>
         <translation>Update available (click)</translation>
     </message>
@@ -1552,24 +1552,24 @@
         <translation>Waterfall</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2941" />
+        <location filename="../qml/Main.qml" line="2973" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>Waiting for the transceiver's first sweep …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2942" />
+        <location filename="../qml/Main.qml" line="2974" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>No connection to the transceiver.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3032" />
-        <location filename="../qml/Main.qml" line="3055" />
+        <location filename="../qml/Main.qml" line="3064" />
+        <location filename="../qml/Main.qml" line="3087" />
         <source>Modus</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3033" />
-        <location filename="../qml/Main.qml" line="3077" />
+        <location filename="../qml/Main.qml" line="3065" />
+        <location filename="../qml/Main.qml" line="3109" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
@@ -1604,26 +1604,26 @@
         <translation>With a high computer load: close other programs, power plan to best performance (laptop on mains power). Otherwise connect the Pluto directly by USB or through a faster network. Processor and load are in the problem report (Settings &gt; Problem report)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3034" />
-        <location filename="../qml/Main.qml" line="3098" />
+        <location filename="../qml/Main.qml" line="3066" />
+        <location filename="../qml/Main.qml" line="3130" />
         <source>Kanten</source>
         <translation>Edges</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3035" />
-        <location filename="../qml/Main.qml" line="3182" />
+        <location filename="../qml/Main.qml" line="3067" />
+        <location filename="../qml/Main.qml" line="3214" />
         <source>Ref.-Pegel</source>
         <translation>Ref. level</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3036" />
-        <location filename="../qml/Main.qml" line="3196" />
+        <location filename="../qml/Main.qml" line="3068" />
+        <location filename="../qml/Main.qml" line="3228" />
         <source>Umfang</source>
         <translation>Range</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="846" />
-        <location filename="../qml/Main.qml" line="3230" />
+        <location filename="../qml/Main.qml" line="3262" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
@@ -1634,29 +1634,29 @@
     </message>
     <message>
         <location filename="../qml/Main.qml" line="844" />
-        <location filename="../qml/Main.qml" line="3263" />
+        <location filename="../qml/Main.qml" line="3295" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="826" />
-        <location filename="../qml/Main.qml" line="3215" />
+        <location filename="../qml/Main.qml" line="3247" />
         <source>Detail</source>
         <translation>Detail</translation>
     </message>
     <message>
         <location filename="../qml/Main.qml" line="847" />
-        <location filename="../qml/Main.qml" line="3279" />
+        <location filename="../qml/Main.qml" line="3311" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3414" />
+        <location filename="../qml/Main.qml" line="3446" />
         <source>Gerät bedienen</source>
         <translation>Rig controls</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2940" />
+        <location filename="../qml/Main.qml" line="2972" />
         <source>Rig wird geöffnet …</source>
         <translation>Opening rig …</translation>
     </message>
@@ -1691,7 +1691,7 @@
         <translation>Correction disabled</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2976" />
+        <location filename="../qml/Main.qml" line="3008" />
         <source>Senden gesperrt</source>
         <translation>Transmit disabled</translation>
     </message>
@@ -1718,47 +1718,47 @@ Microphone: %2</translation>
         <translation>Panel row 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3623" />
+        <location filename="../qml/Main.qml" line="3655" />
         <source>Netz</source>
         <translation>Network</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3625" />
+        <location filename="../qml/Main.qml" line="3657" />
         <source>offen</source>
         <translation>open</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3625" />
+        <location filename="../qml/Main.qml" line="3657" />
         <source>öffnet</source>
         <translation>opening</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3625" />
+        <location filename="../qml/Main.qml" line="3657" />
         <source>zu</source>
         <translation>closed</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3626" />
+        <location filename="../qml/Main.qml" line="3658" />
         <source>Dienst %1</source>
         <translation>Service %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3641" />
+        <location filename="../qml/Main.qml" line="3673" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3660" />
+        <location filename="../qml/Main.qml" line="3688" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>lost: DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3661" />
+        <location filename="../qml/Main.qml" line="3689" />
         <source>Aussetzer %1</source>
         <translation>dropouts %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3733" />
+        <location filename="../qml/Main.qml" line="3761" />
         <source>Neue Version %1</source>
         <translation>New version %1</translation>
     </message>
@@ -2051,77 +2051,82 @@ Microphone: %2</translation>
 <context>
     <name>RelayTable</name>
     <message>
-        <location filename="../qml/RelayTable.qml" line="56" />
+        <location filename="../qml/RelayTable.qml" line="59" />
         <source>Aktiv</source>
         <translation>Active</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="57" />
+        <location filename="../qml/RelayTable.qml" line="60" />
         <source>Typ</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="58" />
+        <location filename="../qml/RelayTable.qml" line="61" />
         <source>Anschluss</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="59" />
+        <location filename="../qml/RelayTable.qml" line="62" />
         <source>Anzahl</source>
         <translation>Count</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="60" />
+        <location filename="../qml/RelayTable.qml" line="63" />
         <source>Relais</source>
         <translation>Relay</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="61" />
+        <location filename="../qml/RelayTable.qml" line="64" />
         <source>Ereignis</source>
         <translation>Event</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="62" />
+        <location filename="../qml/RelayTable.qml" line="65" />
         <source>Verzögerung (ms)</source>
         <translation>Delay (ms)</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="105" />
+        <location filename="../qml/RelayTable.qml" line="108" />
         <source>nicht lesbar</source>
         <translation>unreadable</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="106" />
+        <location filename="../qml/RelayTable.qml" line="109" />
         <source>%1 fehlt</source>
         <translation>%1 missing</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="167" />
+        <location filename="../qml/RelayTable.qml" line="170" />
         <source>Prüfen</source>
         <translation>Test</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="179" />
+        <location filename="../qml/RelayTable.qml" line="182" />
+        <source>Kein USB-Relais am Rechner des Dienstes gefunden. Erst verbinden, dann suchen.</source>
+        <translation>No USB relay found at the service's computer. Connect first, then search.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RelayTable.qml" line="183" />
         <source>Kein USB-Relais gefunden. Steckt es?</source>
         <translation>No USB relay found. Is it plugged in?</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="187" />
+        <location filename="../qml/RelayTable.qml" line="191" />
         <source>Klick gehört? Dann schaltet das Relais.</source>
         <translation>Heard a click? Then the relay switches.</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="193" />
+        <location filename="../qml/RelayTable.qml" line="197" />
         <source>Suchen</source>
         <translation>Search</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="202" />
+        <location filename="../qml/RelayTable.qml" line="206" />
         <source>Andere Schnittstelle</source>
         <translation>Other port</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="209" />
+        <location filename="../qml/RelayTable.qml" line="213" />
         <source>Hinzufügen</source>
         <translation>Add</translation>
     </message>
@@ -3662,11 +3667,6 @@ Microphone: %2</translation>
         <translation>FreeDV on the whole NB transponder</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1908" />
-        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (RemoteRig) schalten nur die GPO.</source>
-        <translation>Tick “Active” and StyXmtr switches the module, several at once if you like. Each relay follows PTT, CONNECT or one of the buttons GPO 1 to GPO 8, with a delay of its own. PTT: time from closing to power, at least 30 ms, opens after transmitting, never under RF. CONNECT: time from connecting to the Pluto to closing, opens on disconnecting. GPO: time from the click to closing, also without a Pluto; you place the group GPO in a column under Appearance or User-Btn. If a module with PTT relays is missing, StyXmtr does not transmit. “Test”: closes for 0.5 s without transmitting, only relays not in use at the moment. Over the network (RemoteRig) only the GPOs switch.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1930" />
         <source>Fußschalter (serieller Eingang)</source>
         <translation>Foot switch (serial input)</translation>
@@ -4262,6 +4262,11 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1871" />
         <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.</source>
         <translation>RADE/RADE V2: FreeDV only in the DIGI segment (10489.580–10489.650 MHz), otherwise USB. Ticked: across the whole NB transponder (10489.500–10490.000 MHz), without jumping to the calling frequency 10489.640 MHz. Off by default.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1908" />
+        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (PlutoTRX-Dienst) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT und CONNECT, die GPO-Tasten schalten nur Module an diesem PC.</source>
+        <translation>Tick “Active” and StyXmtr switches the module, several at once if you like. Each relay follows PTT, CONNECT or one of the buttons GPO 1 to GPO 8, with a delay of its own. PTT: time from closing to power, at least 30 ms, opens after transmitting, never under RF. CONNECT: time from connecting to the Pluto to closing, opens on disconnecting. GPO: time from the click to closing, also without a Pluto; you place the group GPO in a column under Appearance or User-Btn. If a module with PTT relays is missing, StyXmtr does not transmit. “Test”: closes for 0.5 s without transmitting, only relays not in use at the moment. Over the network (PlutoTRX service) a list of its own applies, with the modules at the service's computer, such as a Raspberry Pi. There they switch PTT and CONNECT; the GPO buttons only switch modules at this PC.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1937" />
@@ -5663,17 +5668,32 @@ Microphone: %2</translation>
         <translation>The key is not valid here.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="917" />
+        <location filename="../radio.cpp" line="952" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No USB relay selected.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="920" />
+        <location filename="../radio.cpp" line="955" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>The connection to the Pluto is being set up. Check again in a moment.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="931" />
+        <location filename="../radio.cpp" line="960" />
+        <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
+        <translation>Over the network the service only tests modules with “Active” ticked.</translation>
+    </message>
+    <message>
+        <location filename="../radio.cpp" line="963" />
+        <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
+        <translation>Connect to the service first, then test.</translation>
+    </message>
+    <message>
+        <location filename="../radio.cpp" line="974" />
+        <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
+        <translation>The service holds no USB relay. Is it a StyXmtr service?</translation>
+    </message>
+    <message>
+        <location filename="../radio.cpp" line="985" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>All relays of this module are already in use (CONNECT or a GPO that is on).</translation>
     </message>

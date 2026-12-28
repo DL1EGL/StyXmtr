@@ -436,6 +436,75 @@ void TstApp::remoteSendsSavedPlutoAddress() {
     }
 }
 
+// USB relays on the network: a list of their own (ptt/relays_net) goes to the service,
+// which keys the modules at its computer. The modules of this PC stay apart and keep
+// their GPOs; on the network a relay only follows PTT or CONNECT.
+void TstApp::remoteRelaysGoToTheService() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY(port > 0);
+    const QString hereKey = QStringLiteral("ptt/relays");
+    const QString netKey = QStringLiteral("ptt/relays_net");
+    const QVariant hereBefore = QSettings().value(hereKey);
+    const QVariant netBefore = QSettings().value(netKey);
+    QSettings().setValue(hereKey, QStringLiteral("ch340:COM251 ptt:30"));
+    QSettings().setValue(netKey, QStringLiteral("ch340:COM250 ptt:30"));
+    const auto keys = [](const app::Radio& radio) {
+        QStringList out;
+        for (const QVariant& module : radio.pttRelays()) {
+            out << module.toMap().value(QStringLiteral("key")).toString();
+        }
+        return out;
+    };
+    const auto event = [](const app::Radio& radio, const QString& key) {
+        for (const QVariant& module : radio.pttRelays()) {
+            const QVariantMap map = module.toMap();
+            if (map.value(QStringLiteral("key")).toString() == key) {
+                const QVariantMap first = map.value(QStringLiteral("channels")).toList().value(0).toMap();
+                return first.value(QStringLiteral("event")).toString();
+            }
+        }
+        return QString();
+    };
+    {
+        app::Radio radio(synthConfig(), {true, false});
+        radio.refreshPttRelays();
+        QVERIFY(keys(radio).contains(QStringLiteral("ch340:COM251")));
+        radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(port), service.token);
+        QCOMPARE(keys(radio), QStringList{QStringLiteral("ch340:COM250")});
+        QCOMPARE(radio.pttRelayCheck(QStringLiteral("ch340:COM250")),
+                 QStringLiteral("Erst mit dem Dienst verbinden, dann prüfen."));
+
+        radio.open();
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.busy(), 20000);
+        QVERIFY2(radio.connected(), qPrintable(radio.errorText() + QLatin1Char('\n') + service.log()));
+        // The service looked at its computer: the port is not there.
+        QCOMPARE(keys(radio), QStringList{QStringLiteral("ch340:COM250")});
+        QVERIFY(!radio.pttRelays().value(0).toMap().value(QStringLiteral("found")).toBool());
+        // The check runs in the service's rig, which holds the module and cannot open it.
+        const QString checked = radio.pttRelayCheck(QStringLiteral("ch340:COM250"));
+        QVERIFY2(checked.contains(QStringLiteral("COM250")), qPrintable(checked + QLatin1Char('\n') + service.log()));
+        // No GPO on the network, and the setting stays in the list of its own.
+        radio.setPttRelayEvent(QStringLiteral("ch340:COM250"), 0, QStringLiteral("gpo1"));
+        QCOMPARE(event(radio, QStringLiteral("ch340:COM250")), QStringLiteral("ptt"));
+        radio.setPttRelayEvent(QStringLiteral("ch340:COM250"), 0, QStringLiteral("connect"));
+        QCOMPARE(QSettings().value(netKey).toString(), QStringLiteral("ch340:COM250 connect:0"));
+        QCOMPARE(QSettings().value(hereKey).toString(), QStringLiteral("ch340:COM251 ptt:30"));
+        radio.close();
+
+        radio.setRemote({}, {});
+        QVERIFY(keys(radio).contains(QStringLiteral("ch340:COM251")));
+        QVERIFY(!keys(radio).contains(QStringLiteral("ch340:COM250")));
+    }
+    for (const auto& [key, before] : {std::pair{hereKey, hereBefore}, std::pair{netKey, netBefore}}) {
+        if (before.isValid()) {
+            QSettings().setValue(key, before);
+        } else {
+            QSettings().remove(key);
+        }
+    }
+}
+
 // The service keeps key and log next to StyXmtr.ini, not in a LogRunner folder;
 // a key from the old place comes along once (author, 19 Dec 2026).
 void TstApp::serviceKeyLivesWithStyXmtr() {

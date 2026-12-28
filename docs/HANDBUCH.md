@@ -2578,7 +2578,7 @@ Modulen, zieht das mit der längsten zuerst an, und die Leistung wartet auf alle
 vorher wieder los, fallen die Relais ab, und es geht keine Leistung hinaus. Beim
 Loslassen wird erst der Pluto stumm, dann fallen alle PTT-Relais ab. So schaltet der
 Kontakt nie unter HF. Die PlutoDVB2-Firmware tastet ihren eigenen PTT-Ausgang weiter
-nach der Leistung. Im Netz (RemoteRig) schalten PTT und CONNECT nicht, die GPO schon.
+nach der Leistung. Im Netz gilt eine eigene Liste, dazu der nächste Absatz.
 Ändern Sie etwas an den Relais, verbindet StyXmtr neu, und die CONNECT-Relais fallen
 dabei kurz ab. Eingeschaltete GPO gehen dabei aus. Fehlt beim Verbinden ein Modul mit
 CONNECT-Relais, versucht StyXmtr es alle fünf Sekunden wieder, die anderen Module
@@ -2586,6 +2586,17 @@ warten nicht darauf. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. Stür
 StyXmtr ab, bleiben angezogene Relais angezogen, bis Sie das Modul vom USB abziehen.
 Der Pluto selbst ist dann stumm. Unter Linux muss der Benutzer in der Gruppe `dialout`
 sein, auf dem Raspberry Pi ist er das ab Werk.
+
+Im Netzbetrieb (*PlutoTRX-Dienst im Netz*, Abschnitt 3.1) schaltet der Dienst die
+Relais an seinem eigenen Rechner, etwa am Raspberry Pi an der Schüssel. Die Seite
+IO-Steuerung zeigt dann eine eigene Liste mit den Modulen dort. Sie steht neben der
+Liste für diesen PC, beide bleiben gespeichert. *Suchen* fragt den Dienst, dafür
+müssen Sie verbunden sein. Einen Anschluss von Hand tragen Sie so ein, wie ihn der
+Rechner des Dienstes nennt, unter Linux etwa `/dev/ttyUSB0`. Ein Relais folgt im Netz
+PTT oder CONNECT, die GPO-Tasten schalten weiter nur Module an diesem PC. *Prüfen*
+lässt das Relais am Dienst 0,5 s anziehen, dafür braucht das Modul den Haken bei
+*Aktiv*. Das alles geht nur mit dem StyXmtr-Dienst, LogRunners Dienst kennt die Relais
+nicht.
 
 Die Tasten für die GPO stehen in der Gruppe **GPO**, zwei nebeneinander. Ab Werk zeigt
 StyXmtr sie nicht. Wählen Sie sie unter **Darstellung** bei der Reihenfolge der linken

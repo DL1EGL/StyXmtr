@@ -2655,7 +2655,7 @@ ms, le second colle 150 ms après le premier. Si vous relâchez la PTT avant, le
 retombent et aucune puissance ne sort. Au relâchement, le Pluto devient d'abord muet,
 puis tous les relais PTT retombent. Le contact ne commute donc jamais sous HF. Le
 firmware PlutoDVB2 continue de commuter sa propre sortie PTT selon la puissance. En
-réseau (RemoteRig), PTT et CONNECT ne commutent pas, les GPO si. Si vous modifiez un
+réseau, une liste à part s'applique, voir le paragraphe suivant. Si vous modifiez un
 réglage des relais, StyXmtr se reconnecte et les relais CONNECT retombent brièvement.
 Les GPO allumés s'éteignent. Si un module avec des relais CONNECT manque à la
 connexion, StyXmtr réessaie toutes les cinq secondes et les autres modules ne
@@ -2663,6 +2663,17 @@ l'attendent pas. S'il manque un module avec des relais PTT, StyXmtr n'émet pas.
 StyXmtr plante, les relais collés le restent jusqu'à ce que vous débranchiez le module
 de l'USB. Le Pluto lui-même est alors muet. Sous Linux, l'utilisateur doit faire
 partie du groupe `dialout` ; sur le Raspberry Pi, c'est le cas d'origine.
+
+En réseau (*Service PlutoTRX sur le réseau*, section 3.1), le service commute les
+relais de son propre ordinateur, par exemple le Raspberry Pi près de la parabole. La
+page Commande IO affiche alors une liste à part avec les modules de cet ordinateur.
+Elle existe à côté de la liste de ce PC, et les deux restent enregistrées. *Rechercher*
+interroge le service, il faut donc être connecté. Saisissez un port à la main tel que
+l'ordinateur du service le nomme, sous Linux par exemple `/dev/ttyUSB0`. En réseau, un
+relais suit PTT ou CONNECT ; les boutons GPO ne commutent toujours que des modules de
+ce PC. *Tester* colle le relais du service pendant 0,5 s, et le module doit pour cela
+avoir *Actif* coché. Tout cela ne fonctionne qu'avec le service StyXmtr ; le service
+de LogRunner ne connaît pas les relais.
 
 Les boutons des GPO se trouvent dans le groupe **GPO**, deux par rangée. En usine,
 StyXmtr ne l'affiche pas. Choisissez-le sous **Apparence** dans l'ordre de la colonne

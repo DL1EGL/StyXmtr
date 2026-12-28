@@ -147,4 +147,17 @@ private:
     std::thread connectThread_;
 };
 
+// A module plugged into this computer, as the IO settings list it.
+struct RelayModuleFound {
+    core::RelayKind kind = core::RelayKind::Ch340;
+    std::string id;
+    int relays = 0; // 0: the module does not say
+};
+
+// The CH340 and TINY45 modules plugged in now, and each of `ch340Ports` that exists
+// here as well: a port entered by hand, for another chip or a fixed name such as
+// /dev/serial/by-path/... The service answers the same question for its own
+// computer (rig command ptt_relay_ports).
+std::vector<RelayModuleFound> findRelayModules(const std::vector<std::string>& ch340Ports);
+
 } // namespace styxmtr::device
