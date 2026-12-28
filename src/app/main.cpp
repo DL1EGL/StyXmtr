@@ -3,7 +3,7 @@
 //   styxmtr [--uri <uri>] [--config <file.json>]
 //            [--remote <host[:port]> [--token <t> | --token-file <file>]]
 //            [--null-audio | --no-audio] [--muted] [--no-tx]
-//            [--rigctld | --rigctld-port <port>]
+//            [--rigctld | --rigctld-port <port>] [--tci | --tci-port <port>]
 //            [--share | --share-port <port>] [--share-lan]
 //            [--screenshot <file.png> [--after <s>]]
 //   styxmtr --diagnose
@@ -310,6 +310,13 @@ int main(int argc, char* argv[]) {
     }
     if (const std::string port = option(args, "--rigctld-port"); !port.empty()) {
         options.rigctldPort = std::stoi(port);
+    }
+    // The TCI server for WSJT-X and others, with audio: likewise --tci and --tci-port.
+    if (flag(args, "--tci")) {
+        options.tciPort = app::tci::kDefaultPort;
+    }
+    if (const std::string port = option(args, "--tci-port"); !port.empty()) {
+        options.tciPort = std::stoi(port);
     }
     // Share the rig so that LogRunner (process = "net") can join: --share on 52100.
     if (flag(args, "--share")) {

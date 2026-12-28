@@ -43,6 +43,8 @@ del mismo autor, puede unirse a StyXmtr y compartir el equipo.
 * **Baliza multimedia** de AMSAT-DL: anuncios DX, boletines y archivos.
 * **Salida para WSJT-X y FreeDV** con el protocolo de `rigctld` de Hamlib,
   con su propia vía de audio para los modos de datos.
+* **Servidor TCI**: control y audio para WSJT-X en una sola conexión, sin cable
+  virtual.
 * **Compartir con LogRunner**: Ambos programas trabajan a la vez con el
   mismo Pluto.
 * **Superficies de control**: Logitech MX Creative Console y cualquier
@@ -1831,6 +1833,30 @@ micrófono», los datos también van por el altavoz y el micrófono.
 WSJT-X conmuta por la misma vía que el PTT. Con `--no-tx` tampoco puede
 transmitir.
 
+**Sin cable virtual: TCI.** WSJT-X a partir de la versión 3 y algunos otros
+programas también hablan TCI. El control, el audio de recepción y el de
+transmisión van por una sola conexión, así que no necesita un cable virtual.
+Active el **Servidor TCI** en *Ajustes > Interfaces* o arranque con `--tci`. En
+WSJT-X ajuste:
+
+* Rig: *TCI Client RX1*, dirección `127.0.0.1:50001`
+* PTT: *CAT*
+* Mode: *Data/Pkt*
+* Split: *None*
+* active *Use TCI Audio* y reinicie después WSJT-X
+
+El puerto se puede cambiar junto al interruptor si ya lo usa otro programa. El
+audio pasa también aquí sin cambios. El volumen, AF Mute y los campos de nivel
+no influyen en él. Mientras un programa transmite por TCI, el micrófono y la
+entrada de datos callan. La potencia se ajusta como siempre con PWR o con el
+control *Pwr* de WSJT-X.
+
+StyXmtr vuelve a recepción cuando el programa pierde la conexión, cuando no
+entrega audio durante tres segundos o cuando usted pulsa el botón PTT. Al
+servidor solo se llega desde el mismo ordenador. No transporta datos IQ, spots
+ni CW, y el split no se puede activar desde fuera. Para que llegue audio,
+StyXmtr tiene que poder abrir un altavoz o una salida.
+
 ### 9.2 LogRunner en el mismo Pluto
 
 En *Ajustes > Interfaces* active **Compartir equipo con LogRunner**. StyXmtr
@@ -2655,8 +2681,8 @@ En **User-Btn** compone el área que hay detrás del botón **User-Btn**. El bot
 
 En **Botones del grupo GPO** pone nombres propios a los ocho botones GPO, por ejemplo «Antena 2 m». Si deja un campo vacío, el botón sigue llamándose GPO 1 a GPO 8. Los nombres valen para todos los layouts. Qué relé conmuta un botón se ajusta en **Control IO**.
 
-En **Interfaces** activa la salida rigctld y el uso compartido con LogRunner,
-con dirección y clave para copiarlas. **MIDI** configura un controlador MIDI
+En **Interfaces** activa la salida rigctld, el servidor TCI y el uso compartido
+con LogRunner, con dirección y clave para copiarlas. **MIDI** configura un controlador MIDI
 (apartado 9.4); **Consola**, la Logitech MX Creative Console sin Logi
 Options+ (apartado 9.5.1). **Registro** muestra el estado y el
 campo para la clave.
@@ -2724,6 +2750,7 @@ LogRunner.
 | `--remote <host[:puerto]>` y `--token <t>` | conectarse a un servicio en la red |
 | `--no-tx` | bloquear la transmisión |
 | `--rigctld`, `--rigctld-port <n>` | activar la salida rigctld |
+| `--tci`, `--tci-port <n>` | activar el servidor TCI (puerto 50001 o el indicado) |
 | `--share`, `--share-port <n>`, `--share-lan` | compartir con LogRunner; con `--share-lan` también en la red y no solo en el mismo PC |
 | `--muted`, `--no-audio` | arrancar silenciado, o sin audio |
 | `--version` | mostrar la versión |
@@ -2758,7 +2785,7 @@ Auto notch están desactivados. Si quedan huecos, ayuda REQ Missing (apartado
 7.8).
 
 **«Port … ist auf diesem PC belegt»** o **«Port … nicht frei»** (puerto
-ocupado) en la salida rigctld o al compartir: Otro programa ya usa el puerto,
+ocupado) en la salida rigctld, en el servidor TCI o al compartir: Otro programa ya usa el puerto,
 por ejemplo un LogRunner en marcha.
 
 **No hay sonido**: Compruebe en *Ajustes > Audio* qué altavoz está elegido y

@@ -268,6 +268,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     refreshRegistration();
     rigctldPort_ = makeRigctldPort(*this);
     rigctld_ = std::make_unique<rigctld::Server>(*rigctldPort_);
+    tci_ = std::make_unique<tci::Server>(*rigctldPort_, *transmit_);
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);
@@ -285,6 +286,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     connect(cwKeyer_.get(), &CwKeyerInput::settingsChanged, this, cwIdSource);
     connect(this, &Radio::callsignChanged, this, cwIdSource);
     connect(rigctld_.get(), &rigctld::Server::changed, this, &Radio::rigctldChanged);
+    connect(tci_.get(), &tci::Server::changed, this, &Radio::tciChanged);
     // It runs regardless of whether the device is currently open: WSJT-X should
     // then read an error, not a refused connection.
     const QSettings settings;
@@ -293,6 +295,11 @@ Radio::Radio(Value config, Options options, QObject* parent)
         rigctld_->start(std::uint16_t(options_.rigctldPort));
     } else if (settings.value(QStringLiteral("rigctld/enabled"), false).toBool()) {
         rigctld_->start(std::uint16_t(settings.value(QStringLiteral("rigctld/port"), 4532).toInt()));
+    }
+    if (options_.tciPort > 0) {
+        tci_->start(std::uint16_t(options_.tciPort));
+    } else if (settings.value(QStringLiteral("tci/enabled"), false).toBool()) {
+        tci_->start(std::uint16_t(settings.value(QStringLiteral("tci/port"), int(tci::kDefaultPort)).toInt()));
     }
     // Sound cards plugged in or out while running: no restart needed.
     deviceNoticeTimer_.setSingleShot(true);
@@ -413,6 +420,29 @@ void Radio::setRigctld(bool on, int port) {
     Q_EMIT rigctldChanged();
 }
 
+QVariantMap Radio::tci() const {
+    if (!tci_) {
+        return {};
+    }
+    QVariantMap out = tci_->status();
+    if (!tci_->running()) {
+        out.insert(QStringLiteral("port"), QSettings().value(QStringLiteral("tci/port"), int(tci::kDefaultPort)));
+    }
+    return out;
+}
+
+void Radio::setTci(bool on, int port) {
+    QSettings settings;
+    settings.setValue(QStringLiteral("tci/enabled"), on);
+    settings.setValue(QStringLiteral("tci/port"), port);
+    if (on) {
+        tci_->start(std::uint16_t(port));
+    } else {
+        tci_->stop();
+    }
+    Q_EMIT tciChanged();
+}
+
 void Radio::connectModem(FileModem& modem) {
     modem.setFrequencySource([this] { return frequencyHz_; });
     modem.setFolderSource([this] { return recorder_->folder(); });
@@ -453,6 +483,9 @@ Radio::~Radio() {
     cwKeyer_.reset();
     if (rigctld_) {
         rigctld_->stop(); // whoever keyed releases - while the rig is still there
+    }
+    if (tci_) {
+        tci_->stop(); // likewise
     }
     if (opener_.joinable()) {
         opener_.join();
@@ -1571,19 +1604,22 @@ void Radio::startAudio() {
     }
     // On the network a larger reserve, like LogRunner (NET_PLAYOUT_PREFILL_S = 0.3 s).
     const bool net = dynamic_cast<RemoteRig*>(client_.get()) != nullptr;
-    audio_ = std::make_unique<AudioOut>(
-        [client = client_.get(), recorder = recorder_.get(), transcriber = transcriber_.get(), hamdrm = hamdrm_.get(),
-         altModem = altModem_.get(), listen = &auxListen_, aux = AuxFeed()](double timeoutS) mutable {
-            std::string pcm = client->readAudio(timeoutS);
-            // Recording and transcription keep the main receiver, also while a memory
-            // receive window is heard.
-            recorder->feed(pcm);
-            transcriber->feed(pcm);
-            hamdrm->feed(pcm);
-            altModem->feed(pcm);
-            return aux.replace(*client, listen->load(), std::move(pcm));
-        },
-        options_.nullAudio, net ? 300 : 120, net ? 1500 : 500, wantedOutput().toStdString());
+    tci_->setNetwork(net);
+    AudioOut::Source source = [client = client_.get(), tci = tci_.get(), recorder = recorder_.get(),
+                               transcriber = transcriber_.get(), hamdrm = hamdrm_.get(), altModem = altModem_.get(),
+                               listen = &auxListen_, aux = AuxFeed()](double timeoutS) mutable {
+        std::string pcm = client->readAudio(timeoutS);
+        // Recording and transcription keep the main receiver, also while a memory
+        // receive window is heard.
+        recorder->feed(pcm);
+        transcriber->feed(pcm);
+        hamdrm->feed(pcm);
+        altModem->feed(pcm);
+        tci->feedRx(pcm);
+        return aux.replace(*client, listen->load(), std::move(pcm));
+    };
+    audio_ = std::make_unique<AudioOut>(std::move(source), options_.nullAudio, net ? 300 : 120, net ? 1500 : 500,
+                                        wantedOutput().toStdString());
     openOutput_ = wantedOutput();
     audio_->setMuted(mutedWanted_ && !dataAudio_);
     applyAfMute();

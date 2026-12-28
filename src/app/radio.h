@@ -40,6 +40,7 @@
 #include "app/foot_switch.h"
 #include "app/midi.h"
 #include "app/rigctld.h"
+#include "app/tci_server.h"
 #include "app/share_host.h"
 #include "rig/hub.h"
 
@@ -177,6 +178,8 @@ class Radio : public QObject {
     Q_PROPERTY(QVariantMap autoRit READ autoRit NOTIFY vfoChanged)
     // The rigctld output for WSJT-X and FreeDV: running, port, clients, error.
     Q_PROPERTY(QVariantMap rigctld READ rigctld NOTIFY rigctldChanged)
+    // The TCI server for WSJT-X and others, control and audio: running, port, clients, error.
+    Q_PROPERTY(QVariantMap tci READ tci NOTIFY tciChanged)
     // Sharing the rig: LogRunner connects to it with process = "net".
     // enabled, running, host, port, token, sessions, ptt_owner, error.
     Q_PROPERTY(QVariantMap share READ share NOTIFY shareChanged)
@@ -272,6 +275,8 @@ public:
         bool allowTx = false;   // enable transmitting (main: on by default, --no-tx disables)
         // rigctld output: 0 = per the setting, otherwise start on this port.
         int rigctldPort = 0;
+        // TCI server: likewise.
+        int tciPort = 0;
         // Sharing: 0 = per the setting, otherwise on this port (--share).
         int sharePort = 0;
         bool shareLan = false; // also on the network instead of only on 127.0.0.1 (--share-lan)
@@ -428,6 +433,7 @@ public:
     QVariantMap autoVfo() const { return autoVfo_; }
     QVariantMap autoRit() const { return autoRit_; }
     QVariantMap rigctld() const;
+    QVariantMap tci() const;
     QVariantMap share() const;
     QVariantMap registration() const { return registration_; }
     QVariantMap sMeter() const { return sMeter_; }
@@ -571,6 +577,8 @@ public Q_SLOTS:
     void unpinBeacon();
     // Switch the rigctld output on or off; remembered in the settings.
     void setRigctld(bool on, int port = 4532);
+    // The same for the TCI server; the port is remembered even while it is off.
+    void setTci(bool on, int port = tci::kDefaultPort);
     // Share the rig; if it is already open, it is reopened for this.
     void setShare(bool on);
     // Check and store a registration key; empty = it worked,
@@ -648,6 +656,7 @@ Q_SIGNALS:
     void fineTuning();
     void vfoChanged();
     void rigctldChanged();
+    void tciChanged();
     void shareChanged();
     void registrationChanged();
     void diagnosticsReady(const QString& report);
@@ -703,6 +712,7 @@ private:
     // The rigctld output and its access to the rig (rigctld_port.cpp).
     std::unique_ptr<rigctld::RigPort> rigctldPort_;
     std::unique_ptr<rigctld::Server> rigctld_;
+    std::unique_ptr<tci::Server> tci_;
     // MIDI goes through the same access as rigctld (created after it, destroyed before it).
     std::unique_ptr<Midi> midi_;
     // The console likewise.

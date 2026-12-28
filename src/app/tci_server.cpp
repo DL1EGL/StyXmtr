@@ -1,0 +1,901 @@
+#include "app/tci_server.h"
+
+#include <QWebSocket>
+#include <QWebSocketCorsAuthenticator>
+#include <QWebSocketServer>
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <utility>
+#include <vector>
+
+#include "app/transmit.h"
+#include "base/log.h"
+#include "base/threads.h"
+#include "dsp/resample.h"
+
+namespace styxmtr::app::tci {
+
+namespace {
+
+using Clock = std::chrono::steady_clock;
+using Seconds = std::chrono::duration<double>;
+
+constexpr const char* kLog = "tci";
+constexpr const char* kProgram = "StyXmtr";
+constexpr int kRigRateHz = 48'000;
+
+constexpr int kStateTickMs = 30;
+constexpr Seconds kHold{0.2}; // a parameter belongs to whoever changed it last
+
+// Transmit audio.
+constexpr int kTxTickMs = 10;
+constexpr Seconds kAskRigEvery{0.05};
+constexpr Seconds kKeyWithin{5.0};
+constexpr Seconds kAfterKeying{0.15}; // the rig empties its audio once when it keys
+constexpr double kReserveS = 0.15;
+constexpr double kReserveNetS = 0.3;
+constexpr Seconds kSilentClient{3.0}; // no audio for this long: release
+constexpr double kPipelineS = 0.35;   // from the rig's buffer to the antenna
+// Programs wait one second for the answer to a release.
+constexpr double kDrainMaxS = 0.8;
+constexpr double kDrainSilenceS = 0.6;
+constexpr int kNetRateHz = 8'000; // silence needs no more
+// Following the rig's buffer.
+constexpr Seconds kFillEvery{0.1};
+constexpr int kFillSettle = 30; // readings until the average counts as the reference
+constexpr double kFillFollow = 0.002;
+
+constexpr qint64 kBacklogMax = 1'000'000; // bytes a client may leave unread
+
+// How many arguments name the parameter; one more sets it. `area`: parameters
+// that change together share the hold time.
+struct Parameter {
+    std::size_t names;
+    const char* area;
+};
+const std::map<std::string, Parameter> kParameters = {
+    {"dds", {1, "vfo"}},
+    {"if", {2, "vfo"}},
+    {"vfo", {2, "vfo"}},
+    {"modulation", {1, "mode"}},
+    {"split_enable", {1, "split"}},
+    {"rit_enable", {1, "rit"}},
+    {"rit_offset", {1, "rit_offset"}},
+    {"xit_enable", {1, "xit"}},
+    {"xit_offset", {1, "xit_offset"}},
+    {"drive", {1, "drive"}},
+    {"trx", {1, "trx"}},
+    {"rx_enable", {1, nullptr}},
+    {"tx_enable", {1, nullptr}},
+};
+
+std::string areaOf(const std::string& key) {
+    const auto it = kParameters.find(key.substr(0, key.find(':')));
+    return it != kParameters.end() && it->second.area != nullptr ? it->second.area : std::string();
+}
+
+Clock::duration ticks(double seconds) {
+    return std::chrono::duration_cast<Clock::duration>(Seconds{seconds});
+}
+
+} // namespace
+
+// Everything that lives in the TCI thread.
+class Worker : public QObject {
+public:
+    explicit Worker(Server& server) : server_(server) {}
+
+    // Empty: it listens.
+    QString listen(std::uint16_t port, std::uint16_t& got) {
+        ws_ = std::make_unique<QWebSocketServer>(QString::fromLatin1(kProgram), QWebSocketServer::NonSecureMode);
+        if (!ws_->listen(QHostAddress::LocalHost, port)) {
+            return ws_->errorString();
+        }
+        got = ws_->serverPort();
+        connect(ws_.get(), &QWebSocketServer::originAuthenticationRequired, this, [](QWebSocketCorsAuthenticator* who) {
+            // Only browsers name a page as the origin ("null" for a local file).
+            const QString origin = who->origin();
+            if (origin == QLatin1String("null") || origin.startsWith(QLatin1String("http"), Qt::CaseInsensitive)) {
+                log::warning(kLog, "TCI: Verbindung von einer Webseite abgelehnt (" + origin.toStdString() + ")");
+                who->setAllowed(false);
+            }
+        });
+        connect(ws_.get(), &QWebSocketServer::newConnection, this, &Worker::accept);
+        txTimer_ = std::make_unique<QTimer>();
+        txTimer_->setTimerType(Qt::PreciseTimer);
+        txTimer_->setInterval(kTxTickMs);
+        connect(txTimer_.get(), &QTimer::timeout, this, &Worker::txTick);
+        return {};
+    }
+
+    void shutdown() {
+        txTimer_.reset();
+        for (auto& [id, client] : clients_) {
+            client.socket->disconnect(this);
+            client.socket->close();
+            delete client.socket;
+        }
+        clients_.clear();
+        if (ws_) {
+            ws_->close();
+            ws_.reset();
+        }
+    }
+
+    // The station changed; `by`: the client that did it, 0 = StyXmtr itself.
+    void station(const Station& now, int by) {
+        std::map<std::string, std::string> messages = stateMessages(now);
+        const bool first = messages_.empty();
+        std::vector<std::string> changed;
+        for (const auto& [key, message] : messages) {
+            const auto before = messages_.find(key);
+            if (before == messages_.end() || before->second != message) {
+                changed.push_back(message);
+                if (!first) { // the state at the start is nobody's change
+                    hold(areaOf(key), by);
+                }
+            }
+        }
+        messages_ = std::move(messages);
+        if (first) {
+            for (auto& [id, client] : clients_) {
+                greet(client);
+            }
+            return;
+        }
+        for (const std::string& message : changed) {
+            for (auto& [id, client] : clients_) {
+                send(client, message);
+            }
+        }
+    }
+
+    // The outcome of a set request: the asker always gets an answer, also when
+    // nothing changed or the rig refused.
+    void applied(int id, const std::string& key, const Station& now) {
+        const std::string before = messages_[key];
+        station(now, id);
+        const auto it = clients_.find(id);
+        if (it != clients_.end() && !before.empty() && messages_[key] == before) {
+            send(it->second, before);
+        }
+        const std::string area = areaOf(key);
+        busy_.erase(area);
+        if (const auto next = waiting_.find(area); next != waiting_.end()) {
+            const Waiting job = next->second;
+            waiting_.erase(next);
+            request(job.client, job.key, job.command);
+        }
+    }
+
+    void txBegin(int id) {
+        tx_ = Tx{};
+        tx_.client = id;
+        tx_.asked = Clock::now();
+        for (auto& [other, client] : clients_) {
+            client.rxCount = 0;
+        }
+        if (txTimer_) {
+            txTimer_->start();
+        }
+    }
+
+    void txEnd() {
+        tx_ = Tx{};
+        for (auto& [other, client] : clients_) {
+            client.rxCount = 0;
+        }
+        if (txTimer_) {
+            txTimer_->stop();
+        }
+    }
+
+    void rxAudio(const std::string& pcm) {
+        dsp::CVec wide(pcm.size() / 2);
+        for (std::size_t i = 0; i < wide.size(); ++i) {
+            const auto v = static_cast<std::int16_t>(static_cast<std::uint16_t>(
+                static_cast<unsigned char>(pcm[2 * i]) | (static_cast<unsigned char>(pcm[2 * i + 1]) << 8)));
+            wide[i] = dsp::cf(float(v) / 32768.0f, 0.0f);
+        }
+        for (auto& [id, client] : clients_) {
+            if (client.audio) {
+                rxTo(client, wide);
+            }
+        }
+    }
+
+private:
+    struct Client {
+        int id = 0;
+        QWebSocket* socket = nullptr;
+        bool greeted = false;
+        bool audio = false;
+        int rateHz = kRigRateHz;
+        Format format = Format::Float32;
+        int channels = 2;
+        int samples = 0; // per packet over all channels, 0 = the default of the rate
+        int bufferingMs = 50;
+        std::unique_ptr<dsp::Decimator> down; // null at 48 kHz
+        std::vector<float> rx;                // not yet a whole packet
+        std::uint32_t rxCount = 0;
+
+        int packetSamples() const {
+            return samples > 0        ? samples
+                   : rateHz == 48'000 ? 2048
+                   : rateHz == 24'000 ? 1024
+                   : rateHz == 12'000 ? 512
+                                      : 256;
+        }
+        std::size_t packetFrames() const { return std::size_t(std::max(1, packetSamples() / channels)); }
+    };
+
+    struct Tx {
+        int client = 0; // 0 = nobody transmits audio
+        bool running = false;
+        bool draining = false;
+        Clock::time_point asked{};
+        Clock::time_point askedRig{};
+        std::optional<Clock::time_point> onAir;
+        Clock::time_point began{};
+        Clock::time_point lastAudio{};
+        Clock::time_point releaseAt{};
+        double requestedS = 0.0;
+        double receivedS = 0.0;
+        double shiftS = 0.0; // correction from the rig's fill level
+        std::uint32_t count = 0;
+        Clock::time_point fillRead{};
+        int fillReadings = 0;
+        double fill = 0.0;
+        double fillReference = 0.0;
+    };
+
+    struct Holder {
+        int client = 0;
+        Clock::time_point at{};
+    };
+    struct Waiting {
+        int client = 0;
+        std::string key;
+        Command command;
+    };
+
+    void toServer(std::function<void()> action) {
+        QMetaObject::invokeMethod(&server_, std::move(action), Qt::QueuedConnection);
+    }
+
+    void accept() {
+        while (QWebSocket* socket = ws_->nextPendingConnection()) {
+            const int id = ++lastId_;
+            socket->setMaxAllowedIncomingFrameSize(1 << 20);
+            socket->setMaxAllowedIncomingMessageSize(1 << 20);
+            Client& client = clients_[id];
+            client.id = id;
+            client.socket = socket;
+            connect(socket, &QWebSocket::textMessageReceived, this,
+                    [this, id](const QString& text) { onText(id, text.toStdString()); });
+            connect(socket, &QWebSocket::binaryMessageReceived, this,
+                    [this, id](const QByteArray& data) { onAudio(id, data); });
+            connect(socket, &QWebSocket::disconnected, this, [this, id] { gone(id); });
+            log::info(kLog, "TCI: Programm verbunden");
+            if (!messages_.empty()) {
+                greet(client);
+            }
+            report();
+        }
+    }
+
+    void gone(int id) {
+        const auto it = clients_.find(id);
+        if (it == clients_.end()) {
+            return;
+        }
+        it->second.socket->deleteLater();
+        clients_.erase(it);
+        log::info(kLog, "TCI: Programm getrennt");
+        if (tx_.client == id) {
+            txEnd();
+        }
+        toServer([server = &server_, id] { server->release(id, "Verbindung weg während PTT"); });
+        report();
+    }
+
+    void report() {
+        bool audio = false;
+        for (const auto& [id, client] : clients_) {
+            audio = audio || client.audio;
+        }
+        server_.listening_ = audio;
+        toServer([server = &server_, count = int(clients_.size())] { server->setClients(count); });
+    }
+
+    void send(Client& client, const std::string& message) {
+        if (client.greeted) {
+            client.socket->sendTextMessage(QString::fromStdString(message));
+        }
+    }
+
+    // The state goes out before READY: programs start working on READY.
+    void greet(Client& client) {
+        client.greeted = true;
+        for (const std::string& message : greeting(kProgram)) {
+            send(client, message);
+        }
+        for (const auto& [key, message] : messages_) {
+            send(client, message);
+        }
+        send(client, "ready;");
+    }
+
+    void hold(const std::string& area, int by) {
+        Holder& holder = holders_[area];
+        const Clock::time_point now = Clock::now();
+        // What the station reports right after a client's request is its echo.
+        if (by == 0 && holder.client != 0 && now - holder.at < kHold) {
+            return;
+        }
+        holder = {by, now};
+    }
+
+    void onText(int id, const std::string& text) {
+        for (const Command& command : parseCommands(text)) {
+            const auto it = clients_.find(id);
+            if (it == clients_.end() || !it->second.greeted) {
+                return;
+            }
+            if (!onStreamCommand(it->second, command)) {
+                onParameter(it->second, command);
+            }
+        }
+    }
+
+    void onParameter(Client& client, const Command& command) {
+        if (command.name == "start" || command.name == "stop") {
+            // Opening and closing the Pluto stays with the operator.
+            send(client, messages_["start"]);
+            return;
+        }
+        const auto known = kParameters.find(command.name);
+        if (known == kParameters.end() || command.args.size() < known->second.names) {
+            return;
+        }
+        std::string key = command.name;
+        for (std::size_t i = 0; i < known->second.names; ++i) {
+            key += (i == 0 ? ':' : ',') + command.args[i];
+        }
+        const auto current = messages_.find(key);
+        if (current == messages_.end()) {
+            return; // another receiver or channel
+        }
+        const std::string answer = current->second;
+        if (command.args.size() == known->second.names || known->second.area == nullptr) {
+            send(client, answer);
+            return;
+        }
+        const std::string area = known->second.area;
+        const std::string& value = command.args[known->second.names];
+        if (area == "split" && parseBool(value)) {
+            log::warning(kLog, "TCI: Split von außen abgelehnt, das Programm sieht die zweite Frequenz nicht");
+            send(client, answer);
+            return;
+        }
+        if (area == "trx") {
+            onPtt(client, key, command, parseBool(value));
+            return;
+        }
+        if (const Holder& holder = holders_[area]; holder.client != client.id && Clock::now() - holder.at < kHold) {
+            send(client, answer);
+            return;
+        }
+        request(client.id, key, command);
+    }
+
+    // One request per area at a time; while the rig works on it only the latest waits.
+    void request(int id, const std::string& key, const Command& command) {
+        const std::string area = areaOf(key);
+        if (busy_.contains(area)) {
+            waiting_[area] = {id, key, command};
+            return;
+        }
+        busy_.insert(area);
+        forward(id, key, command);
+    }
+
+    void forward(int id, const std::string& key, const Command& command) {
+        const auto it = clients_.find(id);
+        const bool audio = it != clients_.end() && it->second.audio;
+        toServer([server = &server_, id, key, command, audio] { server->apply(id, key, command, audio); });
+    }
+
+    // The PTT never waits behind other requests and knows no hold time.
+    void onPtt(Client& client, const std::string& key, const Command& command, bool on) {
+        if (tx_.client == client.id) {
+            if (!on) {
+                drain();
+                return;
+            }
+            if (tx_.draining) { // on again before the release: carry on
+                tx_.draining = false;
+                tx_.running = false;
+            }
+            send(client, messages_[key]);
+            return;
+        }
+        forward(client.id, key, command);
+    }
+
+    bool onStreamCommand(Client& client, const Command& command) {
+        const auto number = [&command]() {
+            return command.args.empty() ? std::nullopt : parseInteger(command.args[0]);
+        };
+        if (command.name == "audio_start" || command.name == "audio_stop") {
+            if (command.args.empty() || command.args[0] != "0") {
+                return true;
+            }
+            client.audio = command.name == "audio_start";
+            client.rx.clear();
+            client.rxCount = 0;
+            if (client.down) {
+                client.down->reset();
+            }
+            if (!client.audio && tx_.client == client.id) {
+                drain();
+            }
+            // Not in the specification, but programs wait for it.
+            send(client, tci::command(command.name, {"0"}));
+            report();
+            return true;
+        }
+        if (command.name == "audio_samplerate") {
+            const auto rate = number();
+            if (rate && (*rate == 8000 || *rate == 12000 || *rate == 24000 || *rate == 48000)) {
+                client.rateHz = int(*rate);
+                client.down = *rate == kRigRateHz ? nullptr
+                                                  : std::make_unique<dsp::Decimator>(double(kRigRateHz), double(*rate),
+                                                                                     0.4 * double(*rate));
+                client.rx.clear();
+            }
+            send(client, tci::command(command.name, {std::to_string(client.rateHz)}));
+            return true;
+        }
+        if (command.name == "audio_stream_sample_type") {
+            if (const auto format = command.args.empty() ? std::nullopt : formatFor(command.args[0])) {
+                client.format = *format;
+            }
+            send(client, tci::command(command.name, {formatName(client.format)}));
+            return true;
+        }
+        if (command.name == "audio_stream_channels") {
+            if (const auto count = number()) {
+                client.channels = int(std::clamp<std::int64_t>(*count, 1, 2));
+            }
+            send(client, tci::command(command.name, {std::to_string(client.channels)}));
+            return true;
+        }
+        if (command.name == "audio_stream_samples") {
+            if (const auto count = number()) {
+                client.samples = int(std::clamp<std::int64_t>(*count, 100, 2048));
+            }
+            send(client, tci::command(command.name, {std::to_string(client.packetSamples())}));
+            return true;
+        }
+        if (command.name == "tx_stream_audio_buffering") {
+            if (const auto ms = number()) {
+                client.bufferingMs = int(std::clamp<std::int64_t>(*ms, 50, 500));
+            }
+            send(client, tci::command(command.name, {std::to_string(client.bufferingMs)}));
+            return true;
+        }
+        return false;
+    }
+
+    void rxTo(Client& client, const dsp::CVec& wide) {
+        const auto add = [&client](const dsp::CVec& block) {
+            for (const dsp::cf& v : block) {
+                client.rx.push_back(v.real());
+            }
+        };
+        if (client.down) {
+            add((*client.down)(wide));
+        } else {
+            add(wide);
+        }
+        const std::size_t frames = client.packetFrames();
+        std::size_t at = 0;
+        for (; client.rx.size() - at >= frames; at += frames) {
+            Header header;
+            header.rateHz = std::uint32_t(client.rateHz);
+            header.format = client.format;
+            header.type = Stream::RxAudio;
+            header.channels = std::uint32_t(client.channels);
+            header.count = client.rxCount++;
+            if (client.socket->bytesToWrite() > kBacklogMax) {
+                continue; // it does not read; the counter shows it the gap
+            }
+            const std::string packet = packAudio(header,
+                                                 std::vector<float>(client.rx.begin() + std::ptrdiff_t(at),
+                                                                    client.rx.begin() + std::ptrdiff_t(at + frames)));
+            client.socket->sendBinaryMessage(QByteArray(packet.data(), qsizetype(packet.size())));
+        }
+        client.rx.erase(client.rx.begin(), client.rx.begin() + std::ptrdiff_t(at));
+    }
+
+    void onAudio(int id, const QByteArray& data) {
+        if (tx_.client != id || !tx_.running || tx_.draining) {
+            return;
+        }
+        const std::optional<Header> header = unpackHeader(data.constData(), std::size_t(data.size()));
+        const auto it = clients_.find(id);
+        if (!header || header->type != Stream::TxAudio || it == clients_.end()) {
+            return;
+        }
+        // Rates the rig cannot take do not exist in TCI; then the agreed one applies.
+        const std::uint32_t told = header->rateHz;
+        const int rate = told == 8000 || told == 12000 || told == 24000 || told == 48000 ? int(told)
+                                                                                         : it->second.rateHz;
+        const std::vector<std::int16_t> pcm = unpackAudio(*header, data.constData(), std::size_t(data.size()));
+        if (pcm.empty()) {
+            return;
+        }
+        tx_.lastAudio = Clock::now();
+        tx_.receivedS += double(pcm.size()) / rate;
+        server_.transmit_.streamAudio(pcm, rate);
+    }
+
+    // The client released: what it already delivered still goes out.
+    void drain() {
+        if (tx_.draining) {
+            return;
+        }
+        const Clock::time_point now = Clock::now();
+        tx_.draining = true;
+        tx_.releaseAt = now;
+        if (tx_.running && tx_.receivedS > 0.0) {
+            tx_.releaseAt = std::clamp(tx_.began + ticks(tx_.receivedS + kPipelineS), now, now + ticks(kDrainMaxS));
+            // Silence behind it: an empty buffer would count as a gap in the transmission.
+            server_.transmit_.streamAudio(std::vector<std::int16_t>(std::size_t(kDrainSilenceS * kNetRateHz), 0),
+                                          kNetRateHz);
+        }
+    }
+
+    void finish(const char* why) {
+        const int id = tx_.client;
+        txEnd();
+        toServer([server = &server_, id, reason = std::string(why)] { server->release(id, reason); });
+    }
+
+    void txTick() {
+        const auto it = clients_.find(tx_.client);
+        if (it == clients_.end()) {
+            return;
+        }
+        Client& client = it->second;
+        const Clock::time_point now = Clock::now();
+        if (tx_.draining) {
+            if (now >= tx_.releaseAt) {
+                finish("");
+            }
+            return;
+        }
+        if (!tx_.running) {
+            if (!tx_.onAir) {
+                if (now - tx_.askedRig < kAskRigEvery) {
+                    return;
+                }
+                tx_.askedRig = now;
+                if (server_.transmit_.streamOnAir()) {
+                    tx_.onAir = now;
+                } else if (now - tx_.asked > kKeyWithin) {
+                    finish("das Rig ging nicht auf Sendung");
+                }
+                return;
+            }
+            if (now - *tx_.onAir < kAfterKeying) {
+                return;
+            }
+            tx_.running = true;
+            tx_.began = now;
+            tx_.lastAudio = now;
+            tx_.requestedS = 0.0;
+            tx_.receivedS = 0.0;
+            tx_.shiftS = 0.0;
+            tx_.fillReadings = 0;
+        }
+        if (now - tx_.lastAudio > kSilentClient) {
+            finish("das Programm liefert keinen Ton mehr");
+            return;
+        }
+        follow(now);
+        const double lead = (server_.network_ ? kReserveNetS : kReserveS) + client.bufferingMs / 1000.0;
+        const double wanted = Seconds(now - tx_.began).count() + lead + tx_.shiftS;
+        const double packet = double(client.packetFrames()) / client.rateHz;
+        if (wanted - tx_.requestedS > 1.0) {
+            tx_.requestedS = wanted - lead; // the computer slept: do not catch up
+        }
+        while (tx_.requestedS < wanted) {
+            Header header;
+            header.rateHz = std::uint32_t(client.rateHz);
+            header.format = client.format;
+            header.length = std::uint32_t(client.packetFrames() * std::size_t(client.channels));
+            header.type = Stream::TxChrono;
+            header.channels = std::uint32_t(client.channels);
+            header.count = tx_.count++;
+            const std::string request = packHeader(header);
+            client.socket->sendBinaryMessage(QByteArray(request.data(), qsizetype(request.size())));
+            tx_.requestedS += packet;
+        }
+    }
+
+    // The Pluto's clock against the computer's: the average fill level a few seconds
+    // after the start is the reference, a slow drift away from it moves the requests.
+    void follow(Clock::time_point now) {
+        if (now - tx_.fillRead < kFillEvery) {
+            return;
+        }
+        tx_.fillRead = now;
+        const double fill = server_.transmit_.streamPendingS();
+        if (fill < 0.0) {
+            return;
+        }
+        ++tx_.fillReadings;
+        tx_.fill += (fill - tx_.fill) * std::max(1.0 / tx_.fillReadings, 0.03);
+        if (tx_.fillReadings <= kFillSettle) {
+            tx_.fillReference = tx_.fill;
+            return;
+        }
+        tx_.shiftS += std::clamp((tx_.fillReference - tx_.fill) * kFillFollow, -0.0005, 0.0005);
+    }
+
+    Server& server_;
+    std::unique_ptr<QWebSocketServer> ws_;
+    std::unique_ptr<QTimer> txTimer_;
+    std::map<int, Client> clients_;
+    int lastId_ = 0;
+    std::map<std::string, std::string> messages_; // the state as last announced
+    std::map<std::string, Holder> holders_;
+    std::set<std::string> busy_;
+    std::map<std::string, Waiting> waiting_;
+    Tx tx_;
+};
+
+// -- In the thread of the user interface ------------------------------------------
+
+Server::Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent)
+    : QObject(parent), rig_(rig), transmit_(transmit) {
+    watch_.setInterval(kStateTickMs);
+    connect(&watch_, &QTimer::timeout, this, &Server::announce);
+    // The operator, the PTT timer or a lost connection ended the transmission.
+    connect(&transmit_, &Transmit::streamEnded, this, [this] {
+        if (streaming_) {
+            streaming_ = false;
+            keyedBy_ = 0;
+            post([](Worker& worker) { worker.txEnd(); });
+            announce();
+        }
+    });
+}
+
+Server::~Server() {
+    stop();
+}
+
+template <typename Action>
+void Server::post(Action action) {
+    if (worker_ != nullptr) {
+        QMetaObject::invokeMethod(
+            worker_, [worker = worker_, action = std::move(action)] { action(*worker); }, Qt::QueuedConnection);
+    }
+}
+
+bool Server::start(std::uint16_t port) {
+    stop();
+    auto thread = std::make_unique<QThread>();
+    auto* worker = new Worker(*this);
+    worker->moveToThread(thread.get());
+    thread->start();
+    QString failure;
+    std::uint16_t got = 0;
+    QMetaObject::invokeMethod(
+        worker,
+        [&] {
+            threads::nameCurrentThread("styxmtr-tci");
+            threads::setPriority(threads::Priority::Stream);
+            failure = worker->listen(port, got);
+        },
+        Qt::BlockingQueuedConnection);
+    if (!failure.isEmpty()) {
+        error_ =
+            QStringLiteral("Port %1 ist auf diesem PC belegt. Einen anderen Port wählen. (%2)").arg(port).arg(failure);
+        log::warning(kLog, "TCI-Server: " + error_.toStdString());
+        connect(thread.get(), &QThread::finished, worker, &QObject::deleteLater);
+        thread->quit();
+        thread->wait();
+        port_ = port;
+        Q_EMIT changed();
+        return false;
+    }
+    error_.clear();
+    port_ = got;
+    {
+        const std::lock_guard lock(workerMutex_);
+        thread_ = std::move(thread);
+        worker_ = worker;
+    }
+    last_ = station();
+    post([now = last_](Worker& w) { w.station(now, 0); });
+    watch_.start();
+    log::info(kLog, "TCI-Server auf 127.0.0.1:" + std::to_string(port_));
+    Q_EMIT changed();
+    return true;
+}
+
+void Server::stop() {
+    if (worker_ == nullptr) {
+        return;
+    }
+    watch_.stop();
+    release(keyedBy_, "TCI-Server aus");
+    Worker* worker = worker_;
+    {
+        const std::lock_guard lock(workerMutex_);
+        worker_ = nullptr;
+    }
+    listening_ = false;
+    QMetaObject::invokeMethod(worker, [worker] { worker->shutdown(); }, Qt::BlockingQueuedConnection);
+    connect(thread_.get(), &QThread::finished, worker, &QObject::deleteLater);
+    thread_->quit();
+    thread_->wait();
+    thread_.reset();
+    clients_ = 0;
+    Q_EMIT changed();
+}
+
+QVariantMap Server::status() const {
+    return {{QStringLiteral("running"), running()},
+            {QStringLiteral("host"), QStringLiteral("127.0.0.1")},
+            {QStringLiteral("port"), int(port_)},
+            {QStringLiteral("clients"), clients_},
+            {QStringLiteral("error"), error_}};
+}
+
+void Server::setClients(int count) {
+    if (clients_ != count) {
+        clients_ = count;
+        Q_EMIT changed();
+    }
+}
+
+void Server::feedRx(const std::string& pcm) {
+    if (!listening_ || pcm.empty()) {
+        return;
+    }
+    const std::lock_guard lock(workerMutex_);
+    post([pcm](Worker& worker) { worker.rxAudio(pcm); });
+}
+
+Station Server::station() const {
+    const rigctld::Reading reading = rig_.reading();
+    Station out;
+    out.connected = reading.connected;
+    out.hz = reading.freqHz.value_or(0);
+    out.mode = modeName(reading.mode.value_or(std::string()));
+    out.tx = reading.tx.value_or(false);
+    out.txEnabled = transmit_.available();
+    if (reading.connected) {
+        out.split = rig_.control("vfo/split").toBool();
+        out.rit = rig_.control("vfo/rit").toBool();
+        out.xit = rig_.control("vfo/xit").toBool();
+        out.ritHz = int(std::lround(rig_.control("vfo/rit_offset").toDouble()));
+        out.xitHz = int(std::lround(rig_.control("vfo/xit_offset").toDouble()));
+        const QVariant drive = rig_.control("tx/rf_power");
+        out.drive = drive.isValid() ? int(std::lround(drive.toDouble())) : -1;
+    }
+    return out;
+}
+
+void Server::announce() {
+    const Station now = station();
+    if (running() && !(now == last_)) {
+        last_ = now;
+        post([now](Worker& worker) { worker.station(now, 0); });
+    }
+}
+
+void Server::apply(int client, const std::string& key, const Command& command, bool audio) {
+    if (!running()) {
+        return;
+    }
+    const std::string& value = command.args.back();
+    const std::optional<std::int64_t> number = parseInteger(value);
+    std::string why;
+    if (command.name == "trx") {
+        applyPtt(client, command, audio);
+    } else if (command.name == "modulation") {
+        const std::optional<std::string> mode = hamlibMode(value);
+        // CW-R, RADE and the like share a name with another mode: leave them alone.
+        if (mode && modeName(*mode) != station().mode) {
+            why = rig_.setMode(*mode);
+        }
+    } else if (command.name == "vfo" || command.name == "dds" || command.name == "if") {
+        if (number) {
+            const std::int64_t base = command.name == "if" ? rig_.reading().freqHz.value_or(0) : 0;
+            if (base + *number > 0) {
+                why = rig_.setFrequency(base + *number);
+            }
+        }
+    } else if (command.name == "drive") {
+        if (number) {
+            rig_.setControl("tx/rf_power", int(std::clamp<std::int64_t>(*number, 0, 100)));
+        }
+    } else if (command.name == "rit_offset" || command.name == "xit_offset") {
+        if (number) {
+            rig_.setControl("vfo/" + command.name, double(*number));
+        }
+    } else { // rit_enable, xit_enable, split_enable
+        rig_.setControl("vfo/" + command.name.substr(0, command.name.find('_')), parseBool(value));
+    }
+    if (!why.empty()) {
+        log::warning(kLog, "TCI: " + command.name + " " + value + " abgelehnt: " + why);
+    }
+    last_ = station();
+    post([client, key, now = last_](Worker& worker) { worker.applied(client, key, now); });
+}
+
+void Server::applyPtt(int client, const Command& command, bool audio) {
+    if (!parseBool(command.args[1])) {
+        // Releasing is always allowed, whoever keyed.
+        if (streaming_) {
+            transmit_.stopStream();
+        } else {
+            rig_.setPtt(false);
+        }
+        keyedBy_ = 0;
+        return;
+    }
+    if (transmit_.ptt()) {
+        return;
+    }
+    // Without a source named, a program that has its audio running means its own:
+    // not all of them add "tci".
+    const std::string source = command.args.size() > 2 ? lower(command.args[2]) : "tci";
+    std::string why;
+    if (audio && source == "tci") {
+        if (transmit_.startStream()) {
+            keyedBy_ = client;
+            streaming_ = true;
+            post([client](Worker& worker) { worker.txBegin(client); });
+            return;
+        }
+        why = transmit_.note().toStdString();
+    } else {
+        why = rig_.setPtt(true);
+        if (why.empty()) {
+            keyedBy_ = client;
+            return;
+        }
+    }
+    log::warning(kLog, "TCI: Senden abgelehnt: " + (why.empty() ? std::string("es wird schon gesendet") : why));
+}
+
+void Server::release(int client, const std::string& why) {
+    if (client == 0 || client != keyedBy_) {
+        return;
+    }
+    if (!why.empty()) {
+        log::warning(kLog, "TCI: " + why + " - Empfangen");
+    }
+    if (streaming_) {
+        transmit_.stopStream(); // streamEnded() does the rest
+    } else {
+        keyedBy_ = 0;
+        rig_.setPtt(false);
+    }
+    announce();
+}
+
+} // namespace styxmtr::app::tci

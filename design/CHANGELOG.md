@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 28.12.2026: Schalter und Port für den TCI-Server
+
+- **Was**: Auf der Seite „Schnittstellen“ steht zwischen rigctld und der Freigabe für LogRunner eine dritte `HintRow`: CheckBox „TCI-Server“, darunter „Port“ mit einem Feld, 120 breit und rechtsbündig wie die übrigen Zahlenfelder. Ist der Port belegt, steht die Meldung rechts in Warnfarbe, wie bei rigctld. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Steuerung und Ton für WSJT-X über TCI, ohne virtuelles Kabel. Der Port ist einstellbar, weil das Protokoll keinen festen vorgibt.
+
 ## 28.12.2026: Farbschema WebSDR wird mitgeliefert
 
 - **Was**: Zehnte mitgelieferte Datei „WebSDR“ (src/app/colorschemes/WebSDR.json): Schwarz, Dunkelblau, Violett, Orange, Hellgelb, Weiß in 13 Farben. Mit 13 Farben liegen die Knickpunkte der WebSDR-Formel (Viertel, Hälfte, drei Viertel) genau auf einer Farbe, dazwischen weicht nur der Grünanteil kurz hinter der Mitte sichtbar ab (höchstens 21 von 255). Kurve ohne eigene Angabe, also die Farbe bei 0,75 (`#ffff80`). Eingebaut bleiben Def#1 bis Def#3 und Spectravue, kein neues Token.

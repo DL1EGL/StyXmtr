@@ -26,7 +26,7 @@ wire ← base ← core ← dsp ← iq ← device ← rig ← service ← app
 | `styxmtr_rig` | `src/rig`, `src/txcal` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). `src/txcal` holds the safety rules and the run of the TX offset calibration behind a small `Port`, so the run is tested without a device. |
 | `styxmtr_service` | `src/service` | The network service: server, sessions, mDNS announcement. |
 | `styxmtr_pathcheck` | `src/pathcheck` | The path checker, on top of `dsp`. |
-| `styxmtr_ui` | `src/app` | The Qt user interface: C++ objects for QML, the QML files, audio, MIDI, the MX Creative Console, rigctld. |
+| `styxmtr_ui` | `src/app` | The Qt user interface: C++ objects for QML, the QML files, audio, MIDI, the MX Creative Console, rigctld, TCI. |
 
 The programs on top: `styxmtr` (the application, `src/app/main.cpp`), `styxmtr-service` (`src/app/service_main.cpp`) and a few measuring tools from `tools/`.
 

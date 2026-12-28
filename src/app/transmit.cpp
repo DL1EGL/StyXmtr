@@ -279,7 +279,7 @@ void Transmit::setMicDeviceName(const std::string& name) {
 void Transmit::micLost() {
     const QString name = micDevice();
     log::warning(kLog, "Mikrofon '" + name.toStdString() + "' ist weg");
-    if (!toneActive_ && (ptt_ || pttWanted_ || voxKeyed_)) {
+    if (!toneActive_ && !streamActive_ && (ptt_ || pttWanted_ || voxKeyed_)) {
         voxKeyed_ = false;
         applyPtt(false, true);
         setNote(QStringLiteral("Mikrofon '%1' abgezogen - PTT freigegeben").arg(name));
@@ -334,6 +334,7 @@ void Transmit::setVoxDelayS(double seconds) {
 
 void Transmit::detach() {
     stopTone();
+    stopStream();
     keyer_->stop();
     if (Recorder* recorder = recorder_.load()) {
         recorder->cancelPlayback();
@@ -641,6 +642,7 @@ void Transmit::setNote(const QString& text) {
 void Transmit::applyPtt(bool on, bool fromUser, bool withRoger) {
     if (fromUser) {
         stopTone();
+        stopStream();
     }
     if (fromUser && keyer_->active()) {
         keyer_->stop();
@@ -874,6 +876,7 @@ void Transmit::refreshSettings() {
 void Transmit::poll(int count) {
     micLevel_ = micLevelRaw_.load();
     bool toneDropped = false;
+    bool streamDropped = false;
     if (available_) {
         std::lock_guard lock(clientMutex_);
         if (client_ != nullptr) {
@@ -885,6 +888,7 @@ void Transmit::poll(int count) {
                     Q_EMIT onAirChanged();
                 }
                 toneDropped = toneActive_ && toneKeyed_ && !keyed; // the PTT timer, or a refusal
+                streamDropped = streamActive_ && streamKeyed_ && !keyed;
                 if (ptt_ && !keyed && !pttWanted_) {
                     ptt_ = false;
                     Q_EMIT pttChanged();
@@ -908,6 +912,9 @@ void Transmit::poll(int count) {
     }
     if (toneDropped) {
         stopTone();
+    }
+    if (streamDropped) {
+        stopStream();
     }
     Q_EMIT meterChanged();
     Q_EMIT keyerChanged();
@@ -974,7 +981,7 @@ void Transmit::onDataChunk(const std::vector<std::int16_t>& raw) {
 }
 
 // 16 bit little endian to the rig; false if there is none any more.
-bool Transmit::writePcm(const std::vector<std::int16_t>& chunk) {
+bool Transmit::writePcm(const std::vector<std::int16_t>& chunk, int rateHz) {
     std::string pcm(chunk.size() * 2, '\0');
     for (std::size_t i = 0; i < chunk.size(); ++i) {
         const auto v = static_cast<std::uint16_t>(chunk[i]);
@@ -984,11 +991,79 @@ bool Transmit::writePcm(const std::vector<std::int16_t>& chunk) {
     std::lock_guard lock(clientMutex_);
     if (client_ != nullptr && allowed_) {
         try {
-            client_->writeTx(pcm, AudioIn::kRateHz);
+            client_->writeTx(pcm, rateHz);
         } catch (const std::exception&) {
         }
     }
     return client_ != nullptr;
+}
+
+// -- Audio from the network -----------------------------------------------------
+
+bool Transmit::startStream() {
+    if (!available_) {
+        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        return false;
+    }
+    Recorder* recorder = recorder_.load();
+    if (streamActive_ || toneActive_ || onAir() || keyer_->active() || (recorder != nullptr && recorder->playing())) {
+        return false;
+    }
+    streamKeyed_ = false;
+    streamActive_ = true; // before the PTT: the input must not get a word in
+    applyPtt(true, false);
+    if (!pttWanted_) {
+        streamActive_ = false;
+        return false;
+    }
+    return true;
+}
+
+void Transmit::stopStream() {
+    if (!streamActive_) {
+        return;
+    }
+    applyPtt(false, false, false);
+    streamActive_ = false;
+    micLevelRaw_ = -120.0;
+    Q_EMIT streamEnded();
+}
+
+void Transmit::streamAudio(const std::vector<std::int16_t>& chunk, int rateHz) {
+    if (!streamActive_ || chunk.empty()) {
+        return;
+    }
+    double sum = 0.0;
+    for (const std::int16_t sample : chunk) {
+        sum += double(sample) * double(sample) / (32768.0 * 32768.0);
+    }
+    micLevelRaw_ = 10.0 * std::log10(std::max(sum / double(chunk.size()), 1e-12));
+    writePcm(chunk, rateHz);
+}
+
+bool Transmit::streamOnAir() {
+    if (!streamActive_ || streamKeyed_) {
+        return streamActive_;
+    }
+    try {
+        const std::lock_guard lock(clientMutex_);
+        streamKeyed_ = client_ != nullptr && client_->call("read_state").get("tx").asBool();
+    } catch (const std::exception&) {
+        // not yet, the caller has a time limit
+    }
+    return streamKeyed_;
+}
+
+double Transmit::streamPendingS() {
+    try {
+        const std::lock_guard lock(clientMutex_);
+        if (client_ == nullptr || dynamic_cast<LocalRig*>(client_) == nullptr || !client_->has("tx_audio_pending")) {
+            return -1.0;
+        }
+        return client_->get("tx_audio_pending").asDouble() / 48'000.0;
+    } catch (const std::exception&) {
+        return -1.0;
+    }
 }
 
 // -- A finished signal ----------------------------------------------------------
@@ -1001,7 +1076,7 @@ void Transmit::setDataMode(bool on) {
 }
 
 bool Transmit::playTone(std::vector<std::int16_t> pcm) {
-    if (!available_ || !dataMode_ || pcm.empty() || toneActive_ || onAir()) {
+    if (!available_ || !dataMode_ || pcm.empty() || toneActive_ || streamActive_ || onAir()) {
         return false;
     }
     toneSeconds_ = 0.0;
@@ -1139,8 +1214,8 @@ bool Transmit::voxMayKey(dsp::FVec audio, double gain) {
 
 // In the microphone thread: level, voice keyer, VOX, passing on.
 void Transmit::onChunk(const std::vector<std::int16_t>& chunk) {
-    if (toneActive_) {
-        // A finished signal is on the air, the input stays out.
+    if (toneActive_ || streamActive_) {
+        // A finished signal or the audio of a network client is on the air, the input stays out.
         if (AudioOut* speaker = speaker_.load()) {
             std::vector<std::int16_t> played(chunk.size(), 0); // let the tap run along (anti-VOX)
             speaker->takeMonitor(played.data(), played.size());

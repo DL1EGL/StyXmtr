@@ -16,7 +16,7 @@ steht als „(unsicher)“ oder „(abgeleitet)“ da. Die Zuordnung aller Bedie
 7. `PlutoRig` startet beim Öffnen eigene Threads: `rx`, `dsp`, `bake`, `tx` und `ptt` (`pluto_rig.cpp:343-352`), dazu bei Bedarf Threads für Auto-VFO, Auto-RIT, Roger, CW-Haltezeit und RADE-Ende.
 8. Der Ton läuft über miniaudio: `AudioOut` (Thread `audio-feed` und Callback) und `AudioIn` (Callback und Thread `plutotrx-mic`). Beides steuert `Transmit` und `Radio` (`app/audio_out.cpp`, `audio_in.cpp`, `transmit.cpp`).
 9. Externe Steuerung (rigctld, MIDI, MX-Konsole, Fußschalter) geht über einen gemeinsamen Adapter `RigctldPort` (`radio.cpp:172ff.`) in dieselben Radio-Methoden. Der Netzdienst (`service/session.cpp`) reicht `call`s direkt an `Rig::call` weiter.
-10. Einen TCI-Server gibt es nicht. Der Ordner `TCI/` enthält nur die Spezifikation und ein Briefing (Abschnitt 5).
+10. Der TCI-Server (`app/tci_server.cpp`) überträgt Steuerung, Empfangs- und Sendeton, aber kein IQ, keine Spots und kein CW (Abschnitt 5).
 
 **Zwei Oberflächen?** Eine eigene Touch-Oberfläche gibt es nicht. Es gibt zwei Layouts mit denselben Komponenten in anderer Anordnung: `Theme.store.layout`, ausgewertet in `qml/Main.qml:370`. Touch-Gesten fehlen bis auf zwei `TapHandler` (`FrequencyDisplay.qml:61`, `AudioPanel.qml:81`). `StepWheel` nimmt nur Maus und TouchPad an, keinen Touchscreen (`StepWheel.qml:13`). Die Unterschiede zwischen den Layouts stehen in der Matrix.
 
@@ -85,7 +85,7 @@ flowchart LR
     SET["Einstellungen<br/>SettingsDialog.qml"]:::ctl -->|"Neu verbinden"| RADIO
     EXT["rigctld · MIDI · MX-Konsole<br/>Fußschalter"]:::ext -->|"RigctldPort"| RADIO
     NET["Netzdienst / RemoteRig"]:::ext -->|"Rig::call"| CHAIN
-    TCI["TCI-Server<br/>nicht vorhanden"]:::missing
+    TCI["TCI-Server<br/>Steuerung und Ton"]:::ext
 ```
 
 ---
@@ -340,9 +340,9 @@ Was nur auf QO-100 gilt:
 
 ## 5. TCI und die tatsächlichen externen Steuerwege
 
-**TCI ist nicht gebaut.** `grep -i tci` über `src/` und `CMakeLists.txt` findet nur Teilwörter („Cid“ in `app/console_protocol.cpp:17-19`, `withoutCircumflex` in `app/ptt_key.cpp:46`). Der Ordner `TCI/` enthält `TCI Protocol 2.1.pdf` und `TCI-Briefing-StyxMTR-LogRunner.md`, also nur Planung. Der einzige WebSocket-Server ist die HSModem-Gegenstelle, und die nimmt keine Befehle an (`hsmodem_feed.cpp`, kein `textMessageReceived`). Eine Zuordnung von TCI-Kommandos zu Stufen lässt sich daher nicht belegen.
+Der **TCI-Server** (`app/tci_server.cpp`, Protokoll 2.1 in `app/tci_protocol.cpp`) läuft in einem eigenen Thread, damit der Ton weiterläuft, wenn die Oberfläche stockt. Befehle gehen über denselben Adapter `RigctldPort` wie rigctld. Der Empfangston kommt aus dem Zulauf der Soundkarte (vor AF), der Sendeton geht über `Transmit::streamAudio` am Mikrofonweg vorbei. Die Anforderungen (TX_CHRONO) folgen dem Füllstand des Sendepuffers. Die PTT fällt, wenn die Verbindung endet, 3 s lang kein Ton kommt oder der Bediener die PTT drückt. Der Server ist ab Werk aus und lauscht nur auf 127.0.0.1.
 
-Das Diagramm zeigt deshalb, was heute von außen eingreift. Dort, wo ein TCI-Server laut Briefing andocken würde, steht er gestrichelt.
+Das Diagramm zeigt, was von außen eingreift.
 
 ```mermaid
 flowchart LR
@@ -354,7 +354,7 @@ flowchart LR
     R3["MX Creative Console (HID++)<br/>console.cpp · console_protocol.cpp"]:::ext
     R4["Fußschalter CTS/DSR/DCD<br/>app/foot_switch.cpp"]:::ext
     R5["Netzdienst Session<br/>service/session.cpp:213-253"]:::ext
-    R6["TCI-Server (geplant)<br/>TCI/TCI-Briefing-StyxMTR-LogRunner.md"]:::missing
+    R6["TCI-Server WebSocket 50001<br/>tci_server.cpp"]:::ext
 
     PORT["RigctldPort (Adapter)<br/>radio.cpp:172ff."]
     RADIO["app::Radio<br/>setFrequency · setMode · setRx · setScope · setVfo"]
@@ -373,16 +373,18 @@ flowchart LR
     RADIO -->|"client_ call"| RIG
     TX -->|"set_ptt · set_tx"| RIG
     R5 -->|"call(name) unverändert<br/>nur Namen aus rig names()"| RIG
-    R6 -.->|"DDS/VFO/MODULATION/TRX/DRIVE<br/>(nicht vorhanden)"| RIG
+    R6 -->|"VFO · MODULATION · DRIVE"| PORT
+    R6 -->|"TRX · Audio"| TX
 ```
 
 Welche Stufen die Kommandos treffen, steht in der Matrix im Block „Externe Steuerwege“. Zusammengefasst:
 
 | Kommando | Stufe |
 |---|---|
-| rigctld `F`, MIDI `vfo`/`vfo_dyn` | RX-NCO, bei Bandwechsel RX-LO; TX-NCO folgt |
-| rigctld `M`, MIDI `mode:*` | Demodulator, Modulator, Filtersatz |
+| rigctld `F`, TCI `VFO`/`DDS`/`IF`, MIDI `vfo`/`vfo_dyn` | RX-NCO, bei Bandwechsel RX-LO; TX-NCO folgt |
+| rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | Demodulator, Modulator, Filtersatz |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
+| TCI `TRX` | PTT mit eigenem Ton (`Transmit::startStream`), ohne laufenden Ton `Transmit::setPtt` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | Empfangskette über `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | Sendekette über `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | Mikrofonweg in `Transmit` |

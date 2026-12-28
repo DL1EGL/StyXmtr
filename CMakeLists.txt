@@ -583,6 +583,8 @@ qt_add_qml_module(styxmtr_ui
         src/app/render_choice.h src/app/render_choice.cpp
         src/app/rigctld.h src/app/rigctld.cpp
         src/app/rigctld_port.h src/app/rigctld_port.cpp
+        src/app/tci_protocol.h src/app/tci_protocol.cpp
+        src/app/tci_server.h src/app/tci_server.cpp
         src/app/share_host.h src/app/share_host.cpp
         src/app/midi_map.h src/app/midi_map.cpp
         src/app/vfo_dyn.h src/app/vfo_dyn.cpp
@@ -781,7 +783,8 @@ add_executable(tst_app
     tests/tst_app/audio.cpp tests/tst_app/radio.cpp tests/tst_app/main_window.cpp
     tests/tst_app/settings.cpp tests/tst_app/remote.cpp tests/tst_app/cw_midi.cpp
     tests/tst_app/console.cpp tests/tst_app/views.cpp tests/tst_app/layout.cpp
-    tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp)
+    tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp
+    tests/tst_app/tci.cpp)
 target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test)
 target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:styxmtr-service>"
     STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

@@ -45,6 +45,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 * **Balise multimédia** d'AMSAT-DL : annonces DX, bulletins et fichiers.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
   avec sa propre voie audio pour les modes de données.
+* **Serveur TCI** : commande et son pour WSJT-X en une seule connexion, sans
+  câble virtuel.
 * **Partage avec LogRunner** : les deux programmes travaillent en même temps
   sur le même Pluto.
 * **Surfaces de contrôle** : Logitech MX Creative Console et n'importe quel
@@ -1887,6 +1889,31 @@ microphone.
 WSJT-X déclenche l'émission par la même voie que le PTT. Avec `--no-tx`, il ne
 peut donc pas émettre non plus.
 
+**Sans câble virtuel : TCI.** WSJT-X à partir de la version 3 et quelques autres
+programmes parlent aussi TCI. La commande, le son de réception et le son
+d'émission passent par une seule connexion, vous n'avez donc pas besoin de câble
+virtuel. Activez le **Serveur TCI** dans *Paramètres > Interfaces* ou démarrez
+avec `--tci`. Dans WSJT-X, réglez :
+
+* Rig : *TCI Client RX1*, adresse `127.0.0.1:50001`
+* PTT : *CAT*
+* Mode : *Data/Pkt*
+* Split : *None*
+* activez *Use TCI Audio*, puis redémarrez WSJT-X
+
+Le port se change à côté de l'interrupteur si un autre programme l'utilise déjà.
+Ici aussi, le son passe sans modification. Le volume, AF Mute et les champs de
+niveau n'agissent pas sur lui. Tant qu'un programme émet par TCI, le microphone
+et l'entrée de données se taisent. La puissance se règle comme d'habitude avec
+PWR ou avec le curseur *Pwr* de WSJT-X.
+
+StyXmtr repasse en réception quand le programme perd la connexion, quand il ne
+fournit plus de son pendant trois secondes ou quand vous appuyez sur le bouton
+PTT. Le serveur n'est accessible que depuis le même ordinateur. Il ne transporte
+ni données IQ, ni spots, ni CW, et le split ne peut pas être activé de
+l'extérieur. Pour que le son arrive, StyXmtr doit pouvoir ouvrir lui-même un
+haut-parleur ou une sortie.
+
 ### 9.2 LogRunner sur le même Pluto
 
 Dans *Paramètres > Interfaces*, activez **Partager le poste avec LogRunner**.
@@ -2747,8 +2774,8 @@ Dans **User-Btn**, vous composez la zone derrière le bouton **User-Btn**. Le bo
 
 Sous **Boutons du groupe GPO**, vous donnez vos propres noms aux huit boutons GPO, par exemple « Antenne 2 m ». Si vous laissez un champ vide, le bouton garde son nom GPO 1 à GPO 8. Les noms valent pour tous les layouts. Le relais commuté par un bouton se règle sous **Commande IO**.
 
-Dans **Interfaces**, vous activez la sortie rigctld et le partage avec
-LogRunner, avec l'adresse et la clé à recopier. **MIDI** configure un contrôleur MIDI
+Dans **Interfaces**, vous activez la sortie rigctld, le serveur TCI et le
+partage avec LogRunner, avec l'adresse et la clé à recopier. **MIDI** configure un contrôleur MIDI
 (section 9.4), **Console** la Logitech MX Creative Console sans Logi Options+
 (section 9.5.1). **Enregistrement** montre
 l'état et le champ pour la clé.
@@ -2819,6 +2846,7 @@ service de LogRunner.
 | `--remote <hôte[:port]>` et `--token <t>` | se connecter à un service sur le réseau |
 | `--no-tx` | bloquer l'émission |
 | `--rigctld`, `--rigctld-port <n>` | activer la sortie rigctld |
+| `--tci`, `--tci-port <n>` | activer le serveur TCI (port 50001 ou celui indiqué) |
 | `--share`, `--share-port <n>`, `--share-lan` | partager avec LogRunner ; avec `--share-lan` aussi sur le réseau et pas seulement sur le même PC |
 | `--muted`, `--no-audio` | démarrer muet, ou sans aucun son |
 | `--version` | afficher la version |
@@ -2853,7 +2881,7 @@ Auto notch sont coupés. S'il reste des trous, REQ Missing aide (section
 7.8).
 
 **« Port … ist auf diesem PC belegt »** ou **« Port … nicht frei »** (port
-occupé) pour la sortie rigctld ou le partage : un autre programme utilise déjà
+occupé) pour la sortie rigctld, le serveur TCI ou le partage : un autre programme utilise déjà
 le port, par exemple un LogRunner en cours d'exécution.
 
 **Pas de son** : vérifiez dans *Paramètres > Audio* quel haut-parleur est

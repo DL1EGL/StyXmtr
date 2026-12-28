@@ -16,7 +16,7 @@ German original: [Signalablaufplan.md](Signalablaufplan.md).
 7. When it opens, `PlutoRig` starts its own threads: `rx`, `dsp`, `bake` (beacon), `tx` and `ptt` (`pluto_rig.cpp:343-352`), plus threads for Auto-VFO, Auto-RIT, roger beep, CW hang time and the end of a RADE over when needed.
 8. Audio runs through miniaudio: `AudioOut` (thread `audio-feed` and callback) and `AudioIn` (callback and thread `plutotrx-mic`). `Transmit` and `Radio` control both (`app/audio_out.cpp`, `audio_in.cpp`, `transmit.cpp`).
 9. External control (rigctld, MIDI, MX Creative Console, foot switch) goes through one shared adapter, `RigctldPort` (`radio.cpp:172ff.`), into the same Radio methods. The network service (`service/session.cpp`) passes `call`s straight to `Rig::call`.
-10. There is no TCI server. The folder `TCI/` holds only the specification and a briefing (section 5).
+10. The TCI server (`app/tci_server.cpp`) carries control, receive and transmit audio, but no IQ, no spots and no CW (section 5).
 
 **Two user interfaces?** There is no separate touch interface. There are two layouts that use the same components in a different arrangement: `Theme.store.layout`, evaluated in `qml/Main.qml:370`. Touch gestures are missing except for two `TapHandler`s (`FrequencyDisplay.qml:61`, `AudioPanel.qml:81`). `StepWheel` accepts mouse and touchpad only, no touchscreen (`StepWheel.qml:13`). The control matrix lists where the layouts differ.
 
@@ -85,7 +85,7 @@ flowchart LR
     SET["Settings<br/>SettingsDialog.qml"]:::ctl -->|"reconnect"| RADIO
     EXT["rigctld · MIDI · MX Console<br/>foot switch"]:::ext -->|"RigctldPort"| RADIO
     NET["Network service / RemoteRig"]:::ext -->|"Rig::call"| CHAIN
-    TCI["TCI server<br/>not present"]:::missing
+    TCI["TCI server<br/>control and audio"]:::ext
 ```
 
 ---
@@ -340,9 +340,9 @@ What applies on QO-100 only:
 
 ## 5. TCI and the external control paths that exist
 
-**TCI is not built.** `grep -i tci` over `src/` and `CMakeLists.txt` finds only parts of other words ("Cid" in `app/console_protocol.cpp:17-19`, `withoutCircumflex` in `app/ptt_key.cpp:46`). The folder `TCI/` holds `TCI Protocol 2.1.pdf` and `TCI-Briefing-StyxMTR-LogRunner.md`, so planning only. The one WebSocket server is the HSModem counterpart, and it accepts no commands (`hsmodem_feed.cpp`, no `textMessageReceived`). So there is nothing in the code to map TCI commands to stages.
+The **TCI server** (`app/tci_server.cpp`, protocol 2.1 in `app/tci_protocol.cpp`) runs in a thread of its own, so that the audio continues when the user interface stalls. Commands go through the same adapter `RigctldPort` as rigctld. The receive audio comes from the feed of the sound card (before AF), the transmit audio goes through `Transmit::streamAudio`, bypassing the microphone path. The requests (TX_CHRONO) follow the fill level of the transmit buffer. The PTT is released when the connection ends, when no audio arrives for 3 s, or when the operator presses the PTT. The server is off by default and listens on 127.0.0.1 only.
 
-The diagram shows what controls StyXmtr from outside today. Where a TCI server would dock according to the briefing, it is drawn dashed.
+The diagram shows what controls StyXmtr from outside.
 
 ```mermaid
 flowchart LR
@@ -354,7 +354,7 @@ flowchart LR
     R3["MX Creative Console (HID++)<br/>console.cpp · console_protocol.cpp"]:::ext
     R4["Foot switch CTS/DSR/DCD<br/>app/foot_switch.cpp"]:::ext
     R5["Network service session<br/>service/session.cpp:213-253"]:::ext
-    R6["TCI server (planned)<br/>TCI/TCI-Briefing-StyxMTR-LogRunner.md"]:::missing
+    R6["TCI server WebSocket 50001<br/>tci_server.cpp"]:::ext
 
     PORT["RigctldPort (adapter)<br/>radio.cpp:172ff."]
     RADIO["app::Radio<br/>setFrequency · setMode · setRx · setScope · setVfo"]
@@ -373,16 +373,18 @@ flowchart LR
     RADIO -->|"client_ call"| RIG
     TX -->|"set_ptt · set_tx"| RIG
     R5 -->|"call(name) unchanged<br/>only names from rig names()"| RIG
-    R6 -.->|"DDS/VFO/MODULATION/TRX/DRIVE<br/>(not present)"| RIG
+    R6 -->|"VFO · MODULATION · DRIVE"| PORT
+    R6 -->|"TRX · Audio"| TX
 ```
 
 The control matrix lists which stage each command reaches, in the block "External control paths". In short:
 
 | Command | Stage |
 |---|---|
-| rigctld `F`, MIDI `vfo`/`vfo_dyn` | RX NCO, RX LO on band change; TX NCO follows |
-| rigctld `M`, MIDI `mode:*` | demodulator, modulator, filter set |
+| rigctld `F`, TCI `VFO`/`DDS`/`IF`, MIDI `vfo`/`vfo_dyn` | RX NCO, RX LO on band change; TX NCO follows |
+| rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | demodulator, modulator, filter set |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
+| TCI `TRX` | PTT with its own audio (`Transmit::startStream`), without running audio `Transmit::setPtt` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | receive chain via `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | transmit chain via `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | microphone path in `Transmit` |

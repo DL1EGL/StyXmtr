@@ -43,6 +43,8 @@ can join StyXmtr and share the device.
 * **Multimedia beacon** from AMSAT-DL: DX spots, bulletins and files.
 * **Output for WSJT-X and FreeDV** in the protocol of Hamlib's `rigctld`, with
   its own audio path for the data modes.
+* **TCI server**: control and audio for WSJT-X in one connection, without a
+  virtual cable.
 * **Sharing with LogRunner**: Both programs work on the same Pluto at once.
 * **Control surfaces**: Logitech MX Creative Console and any MIDI controller,
   with learning and ready-made templates. The console also works without Logi
@@ -1789,6 +1791,29 @@ microphone", the data also runs through speaker and microphone.
 WSJT-X keys via the same path as the PTT. With `--no-tx` it cannot transmit
 either.
 
+**Without a virtual cable: TCI.** WSJT-X from version 3 on and some other
+programs also speak TCI. It carries control, receive audio and transmit audio in
+a single connection, so you need no virtual cable. Turn on the **TCI server**
+under *Settings > Interfaces*, or start with `--tci`. In WSJT-X you set:
+
+* Rig: *TCI Client RX1*, address `127.0.0.1:50001`
+* PTT: *CAT*
+* Mode: *Data/Pkt*
+* Split: *None*
+* turn on *Use TCI Audio*, then restart WSJT-X
+
+You can change the port next to the switch if another program already uses it.
+Here too the audio passes through unchanged. The volume, AF Mute and the
+**Level** fields do not affect it. While a program transmits over TCI, the
+microphone and the data input stay silent. You set the transmit power with PWR
+as usual, or with the *Pwr* slider in WSJT-X.
+
+StyXmtr goes back to receive when the program loses the connection, when it
+delivers no audio for three seconds, or when you press the PTT button. The
+server can only be reached on the same computer. It does not carry IQ data,
+spots or CW, and split cannot be turned on from outside. For audio to arrive,
+StyXmtr itself must be able to open a speaker or output.
+
 ### 9.2 LogRunner on the same Pluto
 
 Under *Settings > Interfaces* you turn on **Share rig with LogRunner**.
@@ -2592,8 +2617,8 @@ Under **User-Btn** you put together the area behind the **User-Btn** button. The
 
 Under **Buttons of the group GPO** you give the eight GPO buttons names of your own, for example "2 m antenna". Leave a field empty and the button keeps its name GPO 1 to GPO 8. The names apply to all layouts. Which relay a button switches is set under **IO control**.
 
-Under **Interfaces** you turn on the rigctld output and the sharing with
-LogRunner, with address and key to copy down. **MIDI** sets up a MIDI controller
+Under **Interfaces** you turn on the rigctld output, the TCI server and the
+sharing with LogRunner, with address and key to copy down. **MIDI** sets up a MIDI controller
 (section 9.4), **Console** the Logitech MX Creative Console without Logi
 Options+ (section 9.5.1). **Registration** shows the
 status and the field for the key.
@@ -2659,6 +2684,7 @@ section 2.3. It speaks the same line protocol as LogRunner's service.
 | `--remote <host[:port]>` and `--token <t>` | connect to a service on the network |
 | `--no-tx` | block transmitting |
 | `--rigctld`, `--rigctld-port <n>` | turn on the rigctld output |
+| `--tci`, `--tci-port <n>` | turn on the TCI server (port 50001 or the one given) |
 | `--share`, `--share-port <n>`, `--share-lan` | share with LogRunner; with `--share-lan` also on the network instead of only on the same PC |
 | `--muted`, `--no-audio` | start muted, or without any audio |
 | `--version` | show the version |
@@ -2692,7 +2718,7 @@ reference is defined.
 are off. If gaps remain, REQ Missing helps (section 7.8).
 
 **"Port … ist auf diesem PC belegt"** or **"Port … nicht frei"** (port in
-use) for the rigctld output or the sharing: Another program already uses the
+use) for the rigctld output, the TCI server or the sharing: Another program already uses the
 port, a running LogRunner for example.
 
 **No sound**: Check under *Settings > Audio* which speaker is selected, and

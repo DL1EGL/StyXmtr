@@ -200,7 +200,7 @@ In USB-D, LSB-D, CW-D and CW-R-D everything without effect there is locked and d
 | ComboBox, Settings "Audio" | "I/Q (IQ Record)" bits, split | `iqRecorder.bits` / `splitMb` | 16/32 bit, 0/1024/2048 MB | I/Q recording | RX | SD:337-356; `iq_recorder.cpp:62-75`; P:1702-1706 | from the next recording |
 | Button, Recording panel | "▶ IQ Play" | `iq_play_start` / `iqPlayStop` | source is a file instead of the Pluto | replaces `readRx` in `process` | RX | RecordingPanel.qml:91; P:786, 855-887 | immediate |
 
-## E. External control paths (instead of TCI)
+## E. External control paths
 
 Every path except the network service runs through the adapter `RigctldPort` (R:172ff., created at R:856-863) and lands in the same setters as the main window.
 
@@ -227,7 +227,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 | MX Console: keys and dial | assigned function | the same `midi::Engine` (`console.cpp:342`), page keys `console.cpp:420-425` | as MIDI | as MIDI | external | `console.cpp:650-672`; `console_protocol.cpp:157-266` | immediate |
 | CheckBox, Settings "Interfaces" | "Share rig with LogRunner" | `setShare` → `startShare` (`service::Server` on the RigHub) | port 52100, token | network service | external | SD:954-958; R:923-1000 | immediate; without a hub one close/open |
 | Network service: `call` | `set_frequency`, `set_rig_mode`, `set_rx`, `set_tx`, `set_vfo`, `set_scope`, `set_ptt`, `iq_*`, `auto_*`, `pin_beacon` … | `Session` → `Rig::call` unchanged | as in A-D | as in A-D | external | `service/session.cpp:213-280`; P:1606-1851 | immediate |
-| TCI | – | **not present** | – | – | – | folder `TCI/` holds only a briefing | – |
+| TCI `VFO`, `MODULATION`, `DRIVE`, `RIT_*`, `XIT_*`, `TRX`, `AUDIO_*` | "TCI server", "Port" | `setTci` → `tci::Server`; commands through `RigctldPort`, audio through `Transmit::streamAudio` | WebSocket 50001 | frequency, mode, power, PTT, audio | external | `tci_server.cpp` | immediate |
 
 ---
 

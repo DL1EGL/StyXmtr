@@ -43,6 +43,8 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **Multimedia-Bake** von AMSAT-DL: DX-Spots, Bulletins und Dateien.
 * **Ausgang für WSJT-X und FreeDV** im Protokoll von Hamlibs `rigctld`, mit
   eigenem Tonweg für die Datenarten.
+* **TCI-Server**: Steuerung und Ton für WSJT-X in einer Verbindung, ohne
+  virtuelles Kabel.
 * **Freigabe für LogRunner**: Beide Programme arbeiten zugleich am selben Pluto.
 * **Bedienteile**: Logitech MX Creative Console und jeder MIDI-Controller,
   mit Lernen und fertigen Vorlagen. Die Konsole geht auch ohne Logi Options+,
@@ -1837,6 +1839,30 @@ Mikrofon“, laufen auch die Daten über Lautsprecher und Mikrofon.
 WSJT-X tastet über denselben Weg wie die PTT. Mit `--no-tx` sendet es deshalb
 genauso wenig.
 
+**Ohne virtuelles Kabel: TCI.** WSJT-X ab Version 3 und einige andere Programme
+sprechen auch TCI. Darüber laufen Steuerung, Empfangston und Sendeton in einer
+einzigen Verbindung, ein virtuelles Kabel brauchen Sie dann nicht. Schalten Sie
+unter *Einstellungen > Schnittstellen* den **TCI-Server** ein, oder starten Sie
+mit `--tci`. In WSJT-X stellen Sie ein:
+
+* Rig: *TCI Client RX1*, Adresse `127.0.0.1:50001`
+* PTT: *CAT*
+* Mode: *Data/Pkt*
+* Split: *None*
+* *Use TCI Audio* einschalten und WSJT-X danach neu starten
+
+Der Port lässt sich neben dem Schalter ändern, falls ihn schon ein anderes
+Programm benutzt. Der Ton geht auch hier unverändert durch. Die Lautstärke, AF
+Mute und die Felder **Pegel** wirken nicht auf ihn. Solange ein Programm über
+TCI sendet, bleiben Mikrofon und Dateneingang still. Die Sendeleistung regeln
+Sie wie gewohnt mit PWR oder am Regler *Pwr* in WSJT-X.
+
+StyXmtr geht auf Empfang, wenn das Programm die Verbindung verliert, wenn es
+drei Sekunden lang keinen Ton mehr liefert oder wenn Sie die PTT-Taste drücken.
+Erreichbar ist der Server nur auf demselben Rechner. IQ-Daten, Spots und CW
+überträgt er nicht, und Split lässt sich von außen nicht einschalten. Damit Ton
+ankommt, muss StyXmtr selbst einen Lautsprecher oder Ausgang öffnen können.
+
 ### 9.2 LogRunner am selben Pluto
 
 Unter *Einstellungen > Schnittstellen* schalten Sie **Rig für LogRunner
@@ -2668,8 +2694,8 @@ selbst, die beiden Felder sind dann grau.
 **Löschen** entfernt eine Zeile. **Standardwerte** holt die fünf vorgegebenen
 Zeilen zurück, Ihre eigenen bleiben stehen. Die Tabelle gilt für alle Layouts.
 
-Unter **Schnittstellen** schalten Sie den rigctld-Ausgang und die Freigabe für
-LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet
+Unter **Schnittstellen** schalten Sie den rigctld-Ausgang, den TCI-Server und die
+Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet
 einen MIDI-Controller ein (Abschnitt 9.4), **Konsole** die Logitech MX
 Creative Console ohne Logi Options+ (Abschnitt 9.5.1). **Registrierung**
 zeigt den Stand und das Feld für den Schlüssel.
@@ -2739,6 +2765,7 @@ Abschnitt 2.3. Er spricht dieselbe Leitung wie LogRunners Dienst.
 | `--remote <host[:port]>` und `--token <t>` | mit einem Dienst im Netz verbinden |
 | `--no-tx` | Senden sperren |
 | `--rigctld`, `--rigctld-port <n>` | rigctld-Ausgang einschalten |
+| `--tci`, `--tci-port <n>` | TCI-Server einschalten (Port 50001 oder der angegebene) |
 | `--share`, `--share-port <n>`, `--share-lan` | für LogRunner freigeben; mit `--share-lan` auch im Netz statt nur am selben PC |
 | `--muted`, `--no-audio` | stumm starten, ganz ohne Ton |
 | `--version` | Version zeigen |
@@ -2773,7 +2800,7 @@ Bake noch nicht eingerastet. Auf einem direkten Band liegt die Frequenz unter
 Auto-Notch aus sind. Bleiben Lücken, hilft REQ Missing (Abschnitt 7.8).
 
 **„Port … ist auf diesem PC belegt“** oder **„Port … nicht frei“** beim
-rigctld-Ausgang oder bei der Freigabe: Ein anderes Programm benutzt den Port
+rigctld-Ausgang, beim TCI-Server oder bei der Freigabe: Ein anderes Programm benutzt den Port
 schon, etwa ein laufendes LogRunner.
 
 **Kein Ton**: Prüfen Sie unter *Einstellungen > Audio*, welcher Lautsprecher

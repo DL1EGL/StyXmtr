@@ -1,0 +1,95 @@
+// The TCI protocol (Expert Electronics, version 2.1) as pure functions: command
+// lines, the header of the binary frames, sample formats and the mode names. The
+// server around it is in tci_server.h.
+//
+// Commands are ASCII, "name:arg1,arg2;", upper and lower case alike. Audio travels
+// in binary frames: 16 little-endian 32-bit words, then the samples. The header
+// counts samples over all channels, so a stereo frame of 2048 holds 1024 per side.
+#pragma once
+
+#include <array>
+#include <cstdint>
+#include <map>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace styxmtr::app::tci {
+
+struct Command {
+    std::string name; // lower case
+    std::vector<std::string> args;
+};
+
+std::string lower(std::string text);
+// All commands of a message. Empty arguments are dropped, as the protocol says.
+std::vector<Command> parseCommands(const std::string& text);
+// "name:a,b;"
+std::string command(const std::string& name, const std::vector<std::string>& args = {});
+
+// true or 1, in any case; everything else is false.
+bool parseBool(const std::string& text);
+std::optional<std::int64_t> parseInteger(const std::string& text);
+inline std::string boolText(bool on) {
+    return on ? "true" : "false";
+}
+
+enum class Stream : std::uint32_t { Iq = 0, RxAudio = 1, TxAudio = 2, TxChrono = 3, LineOut = 4 };
+enum class Format : std::uint32_t { Int16 = 0, Int24 = 1, Int32 = 2, Float32 = 3 };
+
+std::string formatName(Format format);
+std::optional<Format> formatFor(const std::string& name);
+std::size_t bytesPerSample(Format format);
+
+inline constexpr std::size_t kHeaderBytes = 64;
+
+struct Header {
+    std::uint32_t receiver = 0;
+    std::uint32_t rateHz = 48'000;
+    Format format = Format::Float32;
+    std::uint32_t length = 0; // samples over all channels
+    Stream type = Stream::RxAudio;
+    std::uint32_t channels = 2;
+    std::uint32_t count = 0;
+};
+
+std::string packHeader(const Header& header);
+// Nothing if the frame is too short or names a format or stream that does not exist.
+std::optional<Header> unpackHeader(const char* data, std::size_t size);
+
+// A frame of receive audio: the mono samples (-1..1) on every channel.
+std::string packAudio(Header header, const std::vector<float>& mono);
+// The first channel of a transmit frame as 16 bit. In the digital modes the second
+// channel may carry the imaginary part, so it is never mixed in. `length` in the
+// header counts, a longer frame is normal, a shorter one gives what is there.
+std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size);
+
+// The modes, in the order of MODULATIONS_LIST, and their names at the rigctld port.
+const std::vector<std::pair<std::string, std::string>>& modes();
+std::string modeName(const std::string& hamlibMode);
+std::optional<std::string> hamlibMode(const std::string& modeName);
+
+// What the clients see of the station.
+struct Station {
+    bool connected = false;
+    std::int64_t hz = 0;
+    std::string mode; // TCI name
+    bool tx = false;
+    bool txEnabled = false;
+    bool split = false;
+    bool rit = false;
+    bool xit = false;
+    int ritHz = 0;
+    int xitHz = 0;
+    int drive = -1; // percent, below 0: unknown
+    bool operator==(const Station&) const = default;
+};
+
+// The state as messages: the part that names the parameter -> the whole message.
+// "vfo:0,0" -> "vfo:0,0,10489540000;". Two states compared key by key give what
+// has to be announced.
+std::map<std::string, std::string> stateMessages(const Station& station);
+// The greeting: the initialization commands without READY.
+std::vector<std::string> greeting(const std::string& program);
+
+} // namespace styxmtr::app::tci

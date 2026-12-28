@@ -487,6 +487,7 @@ private Q_SLOTS:
     void mainWindowDesignsAndSettings();
     void mainWindowSettingsTrxControl();
     void mainWindowColorSchemeEditor();
+    void mainWindowTciSwitch();
     void mainWindowFooterOpensTrxControl();
     void mainWindowStatusLine();
     void mainWindowFollowsLanguage();
@@ -552,6 +553,11 @@ private Q_SLOTS:
     void rigctldControlsProtocol();
     void rigctldControlsReachTheRadio();
     void rigctldPttLease();
+    void tciProtocol();
+    void tciControls();
+    void tciReceiveAudio();
+    void tciTransmitsAndReleases();
+    void tciInTheRadio();
     void rigctldCwKey();
     void cwKeyerEinstellung();
     void cwPaddleAmFtdi();

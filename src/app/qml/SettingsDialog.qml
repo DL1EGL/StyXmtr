@@ -68,6 +68,7 @@ ApplicationWindow {
     })
     readonly property var share: radio.share || ({})
     readonly property var cat: radio.rigctld || ({})
+    readonly property var tci: radio.tci || ({})
 
     // Size and position for the next opening, as with the main window (6.7).
     Settings {
@@ -2040,6 +2041,40 @@ ApplicationWindow {
                             text: qsTr("rigctld-Ausgang auf Port %1").arg(dialog.cat.port || 4532)
                             checked: !!dialog.cat.running
                             onToggled: dialog.radio.setRigctld(checked, dialog.cat.port || 4532)
+                        }
+                    }
+                    HintRow {
+                        id: tciRow
+                        readonly property int port: dialog.tci.port || 50001
+                        hintColor: dialog.tci.error ? Theme.warn : Theme.dim
+                        hint: dialog.tci.error ? dialog.tci.error
+                            : qsTr("Steuerung und Ton ohne virtuelle Soundkarte, nur für Programme auf diesem PC. WSJT-X-Einstellung: TCI Client RX1, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None, Use TCI Audio.").arg(port)
+                        CheckBox {
+                            objectName: "tciEnabled"
+                            text: qsTr("TCI-Server")
+                            checked: !!dialog.tci.running
+                            onToggled: {
+                                dialog.radio.setTci(checked, tciRow.port)
+                                // The port may be taken: show what is, not what was clicked.
+                                checked = Qt.binding(() => !!dialog.tci.running)
+                            }
+                        }
+                        RowLayout {
+                            spacing: 8
+                            Label { text: qsTr("Port"); color: Theme.dim }
+                            TextField {
+                                objectName: "tciPortField"
+                                implicitWidth: 120
+                                horizontalAlignment: Text.AlignRight
+                                text: String(tciRow.port)
+                                validator: RegularExpressionValidator { regularExpression: /^\d{4,5}$/ }
+                                onEditingFinished: {
+                                    const wanted = Number(text)
+                                    if (wanted >= 1024 && wanted <= 65535 && wanted !== tciRow.port)
+                                        dialog.radio.setTci(!!dialog.tci.running || !!dialog.tci.error, wanted)
+                                    text = Qt.binding(() => String(tciRow.port))
+                                }
+                            }
                         }
                     }
                     HintRow {

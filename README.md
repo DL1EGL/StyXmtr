@@ -21,7 +21,7 @@ The Pluto delivers raw I/Q samples. Everything else happens on the computer: rec
 - Beacon tracking: finds the middle beacon, follows the LNB drift and corrects reception and transmission.
 - Reads the beacon text and the multimedia beacon (DX spots, skimmer, spectra, files).
 - Transmit: speech chain, roger peep, VOX, a voice keyer with eight memories, CW from paddles, a straight key or an ESP32 keyer.
-- External control: a rigctld-compatible port for WSJT-X and similar programs ([docs/RIGCTLD.md](docs/RIGCTLD.md)), MIDI controllers, the Logitech MX Creative Console and a foot switch.
+- External control: a rigctld-compatible port for WSJT-X and similar programs ([docs/RIGCTLD.md](docs/RIGCTLD.md)), a TCI server that also carries the audio, MIDI controllers, the Logitech MX Creative Console and a foot switch.
 - Path checker: sends a test sequence through the transmit chain and back through the receive chain, then scores the result.
 
 ## Transmitting safely
@@ -127,7 +127,7 @@ Where things are stored:
 | `tst_ptt` | TX safety, PTT sources, foot switch, CW keyer |
 | `tst_rig` | the whole rig on a simulated Pluto, in real time |
 | `tst_pathcheck` | the path checker |
-| `tst_app` | the user interface, offscreen: main window, settings, network, rigctld, MIDI, console |
+| `tst_app` | the user interface, offscreen: main window, settings, network, rigctld, TCI, MIDI, console |
 
 `tst_rig` and `tst_app` run in real time and need an optimized build. In a Debug build, or on a busy shared machine, they can fail on timing alone. Point `STYXMTR_HOME` to an empty folder so the tests do not touch your own settings, and set `QT_QPA_PLATFORM=offscreen` so they open no windows.
 

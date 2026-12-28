@@ -134,6 +134,21 @@ public:
     bool toneActive() const { return toneActive_; }
     // Seconds of it that are on the air so far.
     double toneSeconds() const { return toneSeconds_; }
+    // Audio from a network client (TCI) instead of the input. Like playTone: keys by
+    // itself, needs no microphone, releases without a roger beep. False if somebody
+    // is already transmitting or the rig refuses, note() then says why. The PTT of the
+    // operator, the PTT timer and stopStream() end it; streamEnded() follows always.
+    bool startStream();
+    void stopStream();
+    bool streamActive() const { return streamActive_; }
+    // The next piece of the stream, from any thread; dropped while no stream is active.
+    void streamAudio(const std::vector<std::int16_t>& chunk, int rateHz);
+    // Whether the rig really transmits the stream by now. Asks the rig until it does,
+    // so on the network a call may take a moment. From any thread.
+    bool streamOnAir();
+    // Seconds of transmit audio waiting in the rig, below 0 if unknown (on the
+    // network: the question would hold up the stream). From any thread.
+    double streamPendingS();
     // Fixed level of the data path in dB, instead of the controls of the AF set.
     void setDataGainDb(double db) { dataGain_ = std::pow(10.0, db / 20.0); }
     double dataGain() const { return dataGain_; }
@@ -238,6 +253,7 @@ Q_SIGNALS:
     void noteChanged();
     // complete: played to the end; otherwise it was broken off.
     void toneEnded(bool complete);
+    void streamEnded();
 
 private:
     void onChunk(const std::vector<std::int16_t>& chunk);
@@ -245,7 +261,7 @@ private:
     bool voxMayKey(dsp::FVec audio, double gain);
     void onDataChunk(const std::vector<std::int16_t>& chunk);
     void applyPtt(bool on, bool fromUser, bool withRoger = true);
-    bool writePcm(const std::vector<std::int16_t>& chunk);
+    bool writePcm(const std::vector<std::int16_t>& chunk, int rateHz = AudioIn::kRateHz);
     void toneLoop(std::uint64_t run);
     void toneFinished(std::uint64_t run, bool complete);
     void setNote(const QString& text);
@@ -311,6 +327,8 @@ private:
     std::atomic<bool> toneActive_{false};
     std::atomic<bool> toneKeyed_{false}; // the rig has been seen transmitting
     std::atomic<double> toneSeconds_{0.0};
+    std::atomic<bool> streamActive_{false};
+    std::atomic<bool> streamKeyed_{false}; // the rig has been seen transmitting
     bool available_ = false;
     bool ptt_ = false;
     bool rigKeyed_ = false;
