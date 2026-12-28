@@ -582,7 +582,7 @@ GridLayout { columns: 2; columnSpacing: 6
 
 ### K3 Toggle button (device state)
 
-In the code: `Button` with `checked: on; highlighted: on` (Main.qml). For states the device reports: AF Mute, Mic Mute, VOX, Roger beep, Auto notch, and the squelch selection (a ComboBox, see below). Not `checkable`; the frame follows the reported value.
+In the code: `Button` with `checked: on; highlighted: on` (Main.qml). For states the device reports: AF Mute, Mic Mute, VOX, Roger beep, Auto notch, AFC (section FreeDV, below „RADE V2“, 96 wide like the mode buttons, only usable in RADE V2; since 28 Dec 2026, requested by the author), and the squelch selection (a ComboBox, see below). Not `checkable`; the frame follows the reported value.
 
 | State | Appearance |
 |---|---|

@@ -1428,8 +1428,13 @@ anzukommen.
 
 RADE V2 rastet nur ein, wenn das Signal höchstens etwa 31 Hz neben der
 Sollfrequenz liegt. Liegt es weiter daneben, bis etwa 90 Hz, zeigt der Bereich
-*verstimmt, VFO höher* oder *verstimmt, VFO tiefer*. Drehen Sie den VFO in diese
-Richtung, bis RADE einrastet. Ab etwa 94 Hz Ablage kann V2 auf einem falschen
+*verstimmt, VFO höher* oder *verstimmt, VFO tiefer*. Ab Werk hilft hier **AFC**,
+die Taste unter **RADE V2**: Der Empfang springt einmal um 60 Hz auf das Signal
+zu und rastet meist nach etwa zwei Sekunden ein. Klappt das nicht innerhalb von
+drei Sekunden oder endet der Durchgang, geht es zurück. VFO und Sendefrequenz bleiben dabei stehen, die
+angezeigte Ablage ist die wirkliche. Ihre Gegenstation hört Sie also weiter um
+diesen Betrag daneben, bis einer von Ihnen nachstimmt. Ohne AFC drehen Sie den
+VFO in die angezeigte Richtung, bis RADE einrastet. Ab etwa 94 Hz Ablage kann V2 auf einem falschen
 Träger einrasten, die Sprache ist dann unverständlich. Auf QO-100 hält die
 Bakenkorrektur die Ablage meist weit darunter.
 

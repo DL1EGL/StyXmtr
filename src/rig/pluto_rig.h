@@ -299,6 +299,7 @@ private:
     bool radeEndOver();
     void radeCancelEnd();
     wire::Value radeStatus();
+    void setRadeCatch(bool on);
     void radeClose();
     void setFrequency(double hz);
 
@@ -698,6 +699,8 @@ private:
     std::condition_variable radeWake_;
     std::uint64_t radeGeneration_ = 0; // every cancel increments it
     bool radeEnding_ = false;          // under radeMutex_
+    // The catching aid of RADE V2 (rade_catch); receive only, the transmitter stays.
+    std::atomic<bool> radeCatch_{false};
 
     std::atomic<bool> stopping_{false};
     std::thread tuneListenThread_;

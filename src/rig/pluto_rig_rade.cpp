@@ -75,6 +75,7 @@ void PlutoRig::radeApply() {
                 radeTx_->setCallsign(callsign.asString());
             }
         }
+        radeRx_->setCatch(radeCatch_);
         radeRx_->reset();
     }
     if (chain_) {
@@ -208,6 +209,14 @@ void PlutoRig::radeCancelEnd() {
     radeWake_.notify_all();
 }
 
+void PlutoRig::setRadeCatch(bool on) {
+    std::lock_guard lock(mutex_);
+    radeCatch_ = on;
+    if (radeRx_) {
+        radeRx_->setCatch(on);
+    }
+}
+
 Value PlutoRig::radeStatus() {
     std::shared_ptr<dsp::rade::RadeReceiver> receiver;
     double streamS = 0.0;
@@ -241,6 +250,7 @@ Value PlutoRig::radeStatus() {
     out.set("snr_db", Value::number(std::nearbyint(st.snrDb * 10.0) / 10.0));
     out.set("eoo_count", Value::integer(st.eooCount));
     out.set("mistune", Value::integer(st.mistune));
+    out.set("catch_hz", Value::number(st.catchHz));
     out.set("clock_ppm", Value::number(std::nearbyint(st.clockPpm * 10.0) / 10.0));
     out.set("callsign", Value::string(st.callsign));
     out.set("callsign_count", Value::number(st.callsignCount));

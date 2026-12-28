@@ -1624,6 +1624,79 @@ private Q_SLOTS:
         call(*f.rig, "set_rig_mode", {Value::string("USB")});
     }
 
+    // The catching aid of RADE V2 in the whole receive path: the own downlink
+    // comes back 50 Hz off. Without the aid nothing locks; with it the reception
+    // jumps, while VFO and transmit frequency stay.
+    void radeFanghilfeImRig() {
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        Fixture f(45.0, 0.0, true, 0.0, {}, {{"rade_callsign", "DL1EGL"}});
+        call(*f.rig, "open");
+        const std::int64_t dial = std::int64_t(kDial + 20'000.0);
+        call(*f.rig, "set_frequency", {Value::integer(dial)});
+        f.backend->setTransponderEcho(0.05, 0.27, 50.0);
+        call(*f.rig, "set_rig_mode", {Value::string("RADE2")});
+        auto audio = f.rig->openAudio(48'000);
+        const std::vector<std::int16_t> speech = speechSample();
+        std::atomic<bool> feeding{true};
+        std::thread feeder([&] {
+            std::size_t at = 0;
+            auto due = std::chrono::steady_clock::now();
+            while (feeding) {
+                std::string pcm(2 * 320, '\0');
+                for (int i = 0; i < 320; ++i, ++at) {
+                    const std::int16_t v = speech[at % speech.size()];
+                    pcm[2 * i] = char(v & 0xFF);
+                    pcm[2 * i + 1] = char((v >> 8) & 0xFF);
+                }
+                call(*f.rig, "submit_tx_audio", {Value::bytes(pcm), Value::integer(16000)});
+                due += std::chrono::milliseconds(20);
+                std::this_thread::sleep_until(due);
+            }
+        });
+        const double uplink = call(*f.rig, "tx_frequency_hz").asDouble();
+        call(*f.rig, "set_ptt", {Value::boolean(true)});
+        const auto status = [&](const char* key) { return call(*f.rig, "rade_status").get(key); };
+        const auto waitFor = [&](double seconds, const auto& done) {
+            const auto start = std::chrono::steady_clock::now();
+            while (!done() && std::chrono::steady_clock::now() - start < std::chrono::duration<double>(seconds)) {
+                listen(*audio, 0.1);
+            }
+            return done();
+        };
+        const bool hinted = waitFor(10.0, [&] { return status("mistune").asInt() == 1; });
+        listen(*audio, 1.0);
+        const bool syncOff = status("sync").asBool();
+        call(*f.rig, "set_rade_catch", {Value::boolean(true)});
+        const auto start = std::chrono::steady_clock::now();
+        const bool syncOn = waitFor(10.0, [&] { return status("sync").asBool(); });
+        const double lockS = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+        listen(*audio, 1.0);
+        const double offset = status("freq_offset_hz").asDouble();
+        const double caught = status("catch_hz").asDouble();
+        const bool heard = waitFor(15.0, [&] { return status("callsign").asString() == "DL1EGL"; });
+        const double uplinkAfter = call(*f.rig, "tx_frequency_hz").asDouble();
+        const std::int64_t dialAfter = call(*f.rig, "read_state").get("freq_hz").asInt();
+        call(*f.rig, "set_ptt", {Value::boolean(false)});
+        for (int i = 0; i < 100 && f.rig->transmitting(); ++i) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        }
+        feeding = false;
+        feeder.join();
+        audio->close();
+        qInfo("Fanghilfe im Rig: Sync %.1f s nach dem Einschalten, Ablage %.1f Hz", lockS, offset);
+        QVERIFY(hinted);
+        QVERIFY(!syncOff);
+        QVERIFY(syncOn);
+        QCOMPARE(caught, 60.0);
+        QVERIFY2(std::abs(offset - 50.0) < 5.0, qPrintable(QString::number(offset)));
+        QVERIFY(heard);
+        QCOMPARE(uplinkAfter, uplink);
+        QCOMPARE(dialAfter, dial);
+        call(*f.rig, "set_rig_mode", {Value::string("USB")});
+    }
+
     void radeImRig() {
         if (!dsp::rade::available()) {
             QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));

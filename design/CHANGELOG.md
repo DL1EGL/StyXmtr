@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 28.12.2026: Taste AFC im Bereich FreeDV
+
+- **Was**: Unter „RADE V2“ steht die Taste „AFC“ (RigControls.qml `radeCatch`), Verhalten und Aussehen K3, 96 breit wie die beiden Tasten darüber, in jeder Sprache gleich, mit Tooltip. Bedienbar nur in RADE V2, ab Werk an. Kein neues Token.
+- **Warum**: Wunsch des Nutzers: RADE V2 rastet nur bis etwa 31 Hz Ablage ein. Mit der Fanghilfe springt der Empfang einmal um 60 Hz auf das Signal zu und erreicht so etwa 90 Hz. Der Platz unter der Taste „RADE V2“ ist seine Vorgabe.
+
 ## 27.12.2026: VFO-Linie mit der Maus ziehen
 
 - **Was**: Die VFO-Linie lässt sich im großen Bandscope (nur FIX, auch mit Zoom) und in der linken Hälfte der Detailansicht ziehen (VfoDrag.qml, DESIGN.md 6.3 und 6.4). Sie bleibt unter dem Zeiger, die Frequenz rastet auf den Schritt der großen Frequenzanzeige. Zeiger über der Linie: waagerechter Doppelpfeil, Greifzone 4 px je Seite. Nicht in CENT, nicht beim Senden, nicht in RADE und nicht mit VFO-Sperre. In der Detailansicht bleibt das Bild beim Ziehen stehen. Klick und Mausrad unverändert, kein neues Token.

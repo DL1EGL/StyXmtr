@@ -1421,8 +1421,14 @@ molta più potenza di un tono per arrivare con sicurezza.
 
 RADE V2 si aggancia solo se il segnale è al massimo circa 31 Hz fuori dalla
 frequenza attesa. Se è più lontano, fino a circa 90 Hz, la sezione mostra
-*fuori sintonia, VFO più alto* o *fuori sintonia, VFO più basso*. Giri il VFO
-in quella direzione finché RADE si aggancia. Da circa 94 Hz di scostamento V2
+*fuori sintonia, VFO più alto* o *fuori sintonia, VFO più basso*. Di fabbrica
+qui aiuta **AFC**, il pulsante sotto **RADE V2**: la ricezione salta una volta di
+60 Hz verso il segnale e di solito si aggancia dopo circa due secondi. Se non
+riesce entro tre secondi, o quando finisce il passaggio, torna indietro. Il VFO e la frequenza di trasmissione
+restano fermi, e lo scostamento mostrato è quello reale. Il corrispondente La
+sente quindi ancora spostata di quel valore, finché uno dei due non corregge la
+sintonia. Senza AFC, giri il VFO nella direzione indicata finché RADE si
+aggancia. Da circa 94 Hz di scostamento V2
 può agganciarsi a una portante sbagliata, e la voce diventa incomprensibile. Su
 QO-100 la correzione con il beacon tiene di solito lo scostamento molto al di
 sotto.

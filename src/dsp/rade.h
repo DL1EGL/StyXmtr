@@ -13,7 +13,9 @@
 //   48 kHz speech out (silence as long as nothing is locked).
 #pragma once
 
+#include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -60,6 +62,9 @@ struct Status {
     std::string callsign;
     // How often a callsign was decoded since reset(): once per transmitted cycle.
     int callsignCount = 0;
+    // V2 only: how far the catching aid has moved the reception, 0 without a
+    // jump. Already contained in freqOffsetHz.
+    double catchHz = 0.0;
 };
 
 class RadeTx {
@@ -86,6 +91,42 @@ private:
     std::mutex mutex_;
 };
 
+// Catching aid for V2. Beyond +/-31 Hz V2 does not lock and only says which way
+// the signal is off (Status::mistune). One jump of 60 Hz that way brings anything
+// up to about +/-90 Hz into range: 60 rather than the carrier spacing of 62.5 Hz,
+// because that leaves room at +/-32 Hz, where 62.5 Hz lands on the edge again.
+// If nothing locks after the jump, it goes back and waits until the signal is
+// gone or the receiver was tuned. The jump ends with the over: a station on the
+// other side would otherwise lie beyond 94 Hz, where V2 locks onto a wrong
+// carrier. Only decides, RadeRx does the shifting.
+class CatchAid {
+public:
+    static constexpr double kStepHz = 60.0;
+    // One block of `seconds` with the decoder's state after it (overEnded: an
+    // end-of-over frame was in it); returns the shift of the received audio in
+    // Hz from the next block on.
+    double step(double seconds, bool sync, int mistune, bool overEnded = false);
+    // The receiver was tuned by this much, from any thread: a new jump is
+    // allowed, and beyond one step it is another signal, so a jump ends.
+    void retuned(double hz) { (std::abs(hz) > kStepHz ? movedAway_ : retuned_) = true; }
+    void reset();
+    double shiftHz() const { return shiftHz_; }
+
+private:
+    enum class State { Idle, Trying, Locked, Spent };
+    void enter(State state, double shiftHz);
+
+    State state_ = State::Idle;
+    double shiftHz_ = 0.0;
+    double inStateS_ = 0.0;
+    double settleS_ = 0.0;   // the hint still belongs to the shift before
+    double hintS_ = 0.0;     // how long the same hint has been there
+    double quietS_ = 0.0;    // without sync (Locked) or without a hint (Spent)
+    int hint_ = 0;
+    std::atomic<bool> retuned_{false};
+    std::atomic<bool> movedAway_{false};
+};
+
 class RadeRx {
 public:
     explicit RadeRx(int version = 1);
@@ -96,18 +137,27 @@ public:
     FVec process(const FVec& modem);
     Status status();
     void reset();
+    // V2 only: the catching aid, off at first. V1 ignores it.
+    void setCatch(bool on);
+    void retuned(double hz) { catch_.retuned(hz); }
     int version() const { return version_; }
     double frameS() const { return rade::frameS(version_); }
 
 private:
     static void onText(void* rt, const char* text, int length, void* self);
     void feedText(); // under mutex_
+    FVec shifted(const FVec& modem); // under mutex_
 
     int version_;
     void* handle_ = nullptr;
     void* text_ = nullptr; // rade_text_t, V2 only
     std::string callsign_;
     int callsignCount_ = 0;
+    bool catchOn_ = false;
+    CatchAid catch_;
+    int catchEoo_ = 0; // end-of-over frames counted so far
+    FVec hilbertPast_; // the last input samples, for the Hilbert transform
+    double shiftPhase_ = 0.0;
     std::mutex mutex_;
 };
 
@@ -118,6 +168,8 @@ public:
     // One block of the chain (48 kHz); returns the same length.
     FVec operator()(const FVec& audio);
     Status status() { return rx_.status(); }
+    void setCatch(bool on) { rx_.setCatch(on); }
+    void retuned(double hz) { rx_.retuned(hz); }
     void reset();
     int version() const { return rx_.version(); }
     std::int64_t gaps() const { return gaps_; }

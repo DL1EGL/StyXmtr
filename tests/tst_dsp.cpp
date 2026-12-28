@@ -161,6 +161,55 @@ void pushSeconds(dsp::transcription::Pipeline& pipeline, double seconds, float l
     }
 }
 
+// Two rounds of the speech through the V2 transmitter, as modem tone at 8 kHz.
+dsp::FVec radeV2Modem(const std::vector<std::int16_t>& speech, bool endOver = false) {
+    dsp::rade::RadeTx tx(2);
+    dsp::FVec modem;
+    for (int round = 0; round < 2; ++round) { // long enough to settle
+        for (std::size_t start = 0; start < speech.size(); start += 320) {
+            const std::vector<std::int16_t> piece(speech.begin() + std::ptrdiff_t(start),
+                                                  speech.begin() +
+                                                      std::ptrdiff_t(std::min(start + 320, speech.size())));
+            const dsp::FVec m = tx.speech(piece);
+            modem.insert(modem.end(), m.begin(), m.end());
+        }
+    }
+    if (endOver) {
+        const dsp::FVec tail = tx.finish();
+        modem.insert(modem.end(), tail.begin(), tail.end());
+    }
+    return modem;
+}
+
+// The modem tone moved by offsetHz, like a station that is off frequency.
+dsp::FVec radeShifted(const dsp::FVec& modem, double offsetHz) {
+    // Shift the real modem tone: analytic signal by FFT, mix, real part.
+    const double rate = dsp::rade::kModemRateHz;
+    std::size_t n = 1;
+    while (n < modem.size()) {
+        n *= 2;
+    }
+    dsp::CVec x(n, dsp::cf(0.0f, 0.0f));
+    for (std::size_t i = 0; i < modem.size(); ++i) {
+        x[i] = dsp::cf(modem[i], 0.0f);
+    }
+    dsp::CVec spec = dsp::fftFloat(x);
+    for (std::size_t k = 1; k < n / 2; ++k) {
+        spec[k] *= 2.0f;
+    }
+    for (std::size_t k = n / 2 + 1; k < n; ++k) {
+        spec[k] = dsp::cf(0.0f, 0.0f);
+    }
+    const dsp::CVec analytic = dsp::ifftFloat(spec);
+    dsp::FVec shifted(modem.size());
+    for (std::size_t i = 0; i < modem.size(); ++i) {
+        const double phase = 2.0 * std::numbers::pi * offsetHz * double(i) / rate;
+        const std::complex<double> v(analytic[i].real(), analytic[i].imag());
+        shifted[i] = float((v * std::polar(1.0, phase)).real());
+    }
+    return shifted;
+}
+
 } // namespace
 
 class TestDsp : public QObject {
@@ -1205,16 +1254,16 @@ private Q_SLOTS:
         constexpr double lo = 10'489'700'000.0;
         const double beacon = lo + 537.0 * rate / 8192.0; // on a bin
         const auto measure = [&](bool alternating) {
-            dsp::Spectrum spectrum(rate, lo, 0.0, dsp::kDefaultPoints, 0.0, {}, 8192, 8, 0.0, dsp::kDefaultRangeDb,
-                                   0.0, "hann", true);
+            dsp::Spectrum spectrum(rate, lo, 0.0, dsp::kDefaultPoints, 0.0, {}, 8192, 8, 0.0, dsp::kDefaultRangeDb, 0.0,
+                                   "hann", true);
             std::mt19937 random(5);
             std::normal_distribution<float> noise(0.0f, 1e-4f);
             dsp::CVec iq(static_cast<std::size_t>(rate * 0.3));
             for (std::size_t i = 0; i < iq.size(); ++i) {
                 const double t = double(i) / rate;
                 const double envelope = alternating ? std::sqrt(2.0) * std::cos(2.0 * dsp::kPi * 200.0 * t) : 1.0;
-                const std::complex<double> v =
-                    0.1 * envelope * std::exp(std::complex<double>(0.0, 2.0 * dsp::kPi * (beacon - lo) * t));
+                const std::complex<double> v = 0.1 * envelope *
+                                               std::exp(std::complex<double>(0.0, 2.0 * dsp::kPi * (beacon - lo) * t));
                 iq[i] = dsp::cf(float(v.real()) + noise(random), float(v.imag()) + noise(random));
             }
             for (std::size_t start = 0; start < iq.size(); start += 16384) {
@@ -1228,7 +1277,8 @@ private Q_SLOTS:
         qInfo("Spitzen-Bin %.2f / %.2f dB, Kanal je Bin %.2f / %.2f dB", carrierPeak, splitPeak, carrierChannel,
               splitChannel);
         QVERIFY2(carrierPeak - splitPeak > 2.5, qPrintable(QString::number(carrierPeak - splitPeak)));
-        QVERIFY2(std::abs(carrierChannel - splitChannel) < 0.2, qPrintable(QString::number(carrierChannel - splitChannel)));
+        QVERIFY2(std::abs(carrierChannel - splitChannel) < 0.2,
+                 qPrintable(QString::number(carrierChannel - splitChannel)));
     }
 
     void schmales_cw_filter_hebt_das_rauschen_in_der_nf_anzeige_nicht() {
@@ -2505,41 +2555,7 @@ private Q_SLOTS:
             QSKIP("keine RADE-Faelle in golden.json");
         }
         const auto speech = load<std::int16_t>(t.get("input").asString());
-        dsp::rade::RadeTx tx(2);
-        dsp::FVec modem;
-        for (int round = 0; round < 2; ++round) { // long enough to settle
-            for (std::size_t start = 0; start < speech.size(); start += 320) {
-                const std::vector<std::int16_t> piece(
-                    speech.begin() + std::ptrdiff_t(start),
-                    speech.begin() + std::ptrdiff_t(std::min(start + 320, speech.size())));
-                const dsp::FVec m = tx.speech(piece);
-                modem.insert(modem.end(), m.begin(), m.end());
-            }
-        }
-        // Shift the real modem tone: analytic signal by FFT, mix, real part.
-        const double rate = dsp::rade::kModemRateHz;
-        std::size_t n = 1;
-        while (n < modem.size()) {
-            n *= 2;
-        }
-        dsp::CVec x(n, dsp::cf(0.0f, 0.0f));
-        for (std::size_t i = 0; i < modem.size(); ++i) {
-            x[i] = dsp::cf(modem[i], 0.0f);
-        }
-        dsp::CVec spec = dsp::fftFloat(x);
-        for (std::size_t k = 1; k < n / 2; ++k) {
-            spec[k] *= 2.0f;
-        }
-        for (std::size_t k = n / 2 + 1; k < n; ++k) {
-            spec[k] = dsp::cf(0.0f, 0.0f);
-        }
-        const dsp::CVec analytic = dsp::ifftFloat(spec);
-        dsp::FVec shifted(modem.size());
-        for (std::size_t i = 0; i < modem.size(); ++i) {
-            const double phase = 2.0 * std::numbers::pi * offsetHz * double(i) / rate;
-            const std::complex<double> v(analytic[i].real(), analytic[i].imag());
-            shifted[i] = float((v * std::polar(1.0, phase)).real());
-        }
+        const dsp::FVec shifted = radeShifted(radeV2Modem(speech), offsetHz);
 
         dsp::rade::RadeRx rx(2);
         int syncBlocks = 0;
@@ -2572,6 +2588,118 @@ private Q_SLOTS:
         }
     }
 
+    // The catching aid alone: when it jumps, when it goes back and when it waits.
+    void radeFanghilfeAblauf() {
+        dsp::rade::CatchAid aid;
+        const auto run = [&aid](double seconds, bool sync, int mistune) {
+            double shift = aid.shiftHz();
+            for (int i = 0; i < int(std::lround(seconds / 0.02)); ++i) {
+                shift = aid.step(0.02, sync, mistune);
+            }
+            return shift;
+        };
+        QCOMPARE(run(5.0, false, 0), 0.0);  // noise: nothing
+        QCOMPARE(run(0.2, false, 1), 0.0);  // a short hint is not enough
+        QCOMPARE(run(0.2, false, -1), 0.0); // neither is one that changes sides
+        QCOMPARE(run(0.4, false, 1), -60.0);
+        QCOMPARE(run(2.5, false, 1), -60.0); // time to lock
+        QCOMPARE(run(1.0, false, 1), 0.0);   // nothing locked: back
+        QCOMPARE(run(20.0, false, 1), 0.0);  // and no second jump on the same signal
+        aid.retuned(10.0);
+        QCOMPARE(run(0.5, false, 1), -60.0); // after tuning there is one again
+        QCOMPARE(run(30.0, true, 0), -60.0); // locked: it stays
+        QCOMPARE(run(1.5, false, 0), -60.0); // through a short fade as well
+        QCOMPARE(run(1.0, true, 0), -60.0);
+        QCOMPARE(aid.step(0.02, true, 0, true), 0.0); // the over has ended
+        QCOMPARE(run(0.5, false, 1), -60.0);
+        QCOMPARE(run(1.0, true, 0), -60.0);
+        QCOMPARE(run(2.5, false, 0), 0.0); // gone without an end-of-over frame
+        QCOMPARE(run(0.5, false, -1), 60.0);
+        QCOMPARE(run(1.0, true, 0), 60.0);
+        QCOMPARE(run(0.5, false, 1), 0.0); // the next station is on frequency
+        QCOMPARE(run(2.0, false, 1), 0.0); // the old hint does not count
+        QCOMPARE(run(1.0, true, 0), 0.0);
+        run(0.5, false, 0);
+        QCOMPARE(run(0.5, false, 1), -60.0);
+        QCOMPARE(run(1.0, true, 0), -60.0);
+        aid.retuned(10.0); // fine tuning on the same station
+        QCOMPARE(run(1.0, true, 0), -60.0);
+        aid.retuned(-2'000.0); // to another one
+        QCOMPARE(run(0.02, true, 0), 0.0);
+        run(0.5, false, 1);
+        aid.reset();
+        QCOMPARE(aid.shiftHz(), 0.0);
+    }
+
+    // The catching aid with the real decoder: one jump of 60 Hz brings a
+    // signal up to 90 Hz off into range, the offset shown is the real one.
+    void radeV2Fanghilfe_data() {
+        QTest::addColumn<double>("offsetHz");
+        QTest::addColumn<double>("nextHz"); // a second station right after it
+        QTest::addColumn<double>("catchHz");
+        QTest::addColumn<bool>("locks");
+        QTest::newRow("0 Hz") << 0.0 << 0.0 << 0.0 << true;
+        QTest::newRow("+28 Hz") << 28.0 << 28.0 << 0.0 << true;
+        QTest::newRow("+33 Hz") << 33.0 << 33.0 << 60.0 << true;
+        QTest::newRow("-33 Hz") << -33.0 << -33.0 << -60.0 << true;
+        QTest::newRow("+50 Hz") << 50.0 << 50.0 << 60.0 << true;
+        QTest::newRow("-50 Hz") << -50.0 << -50.0 << -60.0 << true;
+        QTest::newRow("+88 Hz") << 88.0 << 88.0 << 60.0 << true;
+        QTest::newRow("-88 Hz") << -88.0 << -88.0 << -60.0 << true;
+        QTest::newRow("+92,5 Hz, zurueck") << 92.5 << 92.5 << 0.0 << false;
+        QTest::newRow("+50, dann 0 Hz") << 50.0 << 0.0 << 0.0 << true;
+        QTest::newRow("+50, dann -50 Hz") << 50.0 << -50.0 << -60.0 << true;
+        QTest::newRow("-85, dann +85 Hz") << -85.0 << 85.0 << 60.0 << true;
+        QTest::newRow("0, dann -70 Hz") << 0.0 << -70.0 << -60.0 << true;
+    }
+
+    void radeV2Fanghilfe() {
+        if (!goldenThere()) {
+            QSKIP("goldene Daten fehlen");
+        }
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        QFETCH(double, offsetHz);
+        QFETCH(double, nextHz);
+        QFETCH(double, catchHz);
+        QFETCH(bool, locks);
+        const Value& t = manifest().get("cases").get("rade_tx_v2");
+        if (t.isNull()) {
+            QSKIP("keine RADE-Faelle in golden.json");
+        }
+        const auto speech = load<std::int16_t>(t.get("input").asString());
+        const dsp::FVec modem = radeV2Modem(speech);
+        // A change of station comes with an end-of-over frame, one signal has none.
+        const dsp::FVec over = radeV2Modem(speech, nextHz != offsetHz);
+        dsp::rade::RadeRx rx(2);
+        rx.setCatch(true);
+        dsp::rade::Status s;
+        int jumps = 0;
+        for (const bool first : {true, false}) {
+            const dsp::FVec tone = first ? radeShifted(over, offsetHz) : radeShifted(modem, nextHz);
+            for (std::size_t start = 0; start < tone.size(); start += 160) {
+                const double before = s.catchHz;
+                rx.process(dsp::FVec(tone.begin() + std::ptrdiff_t(start),
+                                     tone.begin() + std::ptrdiff_t(std::min(start + 160, tone.size()))));
+                s = rx.status();
+                jumps += s.catchHz != before && s.catchHz != 0.0 ? 1 : 0;
+            }
+        }
+        qInfo("Fanghilfe %+.1f, dann %+.1f Hz: Sync %d, Ablage %.1f Hz, Sprung %+.0f Hz, %d Spruenge", offsetHz, nextHz,
+              int(s.sync), s.freqOffsetHz, s.catchHz, jumps);
+        QCOMPARE(s.sync, locks);
+        QCOMPARE(s.catchHz, catchHz);
+        if (locks) {
+            QVERIFY2(std::abs(s.freqOffsetHz - nextHz) < 3.0, "falsche Ablage");
+        } else {
+            QCOMPARE(jumps, 1); // one attempt per signal
+        }
+        // Switched off, the reception is back on its place at once.
+        rx.setCatch(false);
+        QCOMPARE(rx.status().catchHz, 0.0);
+    }
+
     // RADE V2 sends the callsign along as FreeDV 3.0 does (rade_text, one bit
     // per frame): through the library and back, short and compound (two blocks).
     void radeV2Rufzeichen_data() {
@@ -2599,9 +2727,9 @@ private Q_SLOTS:
         std::size_t sent = 0;
         for (int round = 0; round < rounds; ++round) {
             for (std::size_t start = 0; start < speech.size(); start += 320) {
-                const std::vector<std::int16_t> piece(
-                    speech.begin() + std::ptrdiff_t(start),
-                    speech.begin() + std::ptrdiff_t(std::min(start + 320, speech.size())));
+                const std::vector<std::int16_t> piece(speech.begin() + std::ptrdiff_t(start),
+                                                      speech.begin() +
+                                                          std::ptrdiff_t(std::min(start + 320, speech.size())));
                 const dsp::FVec modem = tx.speech(piece);
                 rx.process(modem);
                 sent += modem.size();

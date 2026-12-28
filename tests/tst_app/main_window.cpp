@@ -725,6 +725,18 @@ void TstApp::mainWindowBandAndModeSideBySide() {
         };
         if (radio.modes().contains(QStringLiteral("RADE"))) {
             QVERIFY(freedvShown());
+            // The catching aid below "RADE V2": on as delivered, follows the setting, only in V2.
+            QQuickItem* aid = findItem(window->contentItem(), QStringLiteral("radeCatch"));
+            QVERIFY(aid != nullptr);
+            QVERIFY(radio.radeCatch());
+            QVERIFY(aid->property("checked").toBool());
+            QVERIFY(!aid->property("enabled").toBool()); // USB
+            QVERIFY(QMetaObject::invokeMethod(aid, "clicked"));
+            QVERIFY(!radio.radeCatch());
+            QVERIFY(!aid->property("checked").toBool());
+            QVERIFY(QMetaObject::invokeMethod(aid, "clicked"));
+            QVERIFY(radio.radeCatch());
+            QVERIFY(aid->property("checked").toBool());
             QVERIFY(QMetaObject::invokeMethod(theme, "setModeShown", Q_ARG(QVariant, QVariant(QStringLiteral("RADE"))),
                                               Q_ARG(QVariant, QVariant(false))));
             QVERIFY(freedvShown()); // RADE V2 is still there

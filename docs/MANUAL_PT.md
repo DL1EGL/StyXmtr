@@ -1396,8 +1396,13 @@ potência do que um tom para chegar com segurança.
 
 O RADE V2 só sincroniza se o sinal estiver no máximo cerca de 31 Hz fora da
 frequência prevista. Se estiver mais longe, até cerca de 90 Hz, a secção mostra
-*desafinado, VFO mais alto* ou *desafinado, VFO mais baixo*. Rode o VFO nesse
-sentido até o RADE sincronizar. A partir de cerca de 94 Hz de desvio, o V2 pode
+*desafinado, VFO mais alto* ou *desafinado, VFO mais baixo*. De fábrica,
+ajuda aqui o **AFC**, o botão por baixo de **RADE V2**: a receção salta uma vez
+60 Hz na direção do sinal e costuma sincronizar após cerca de dois segundos. Se
+não conseguir em três segundos, ou quando a passagem termina, volta atrás. O VFO e a frequência de emissão não
+se mexem, e o desvio mostrado é o real. O correspondente continua, portanto, a
+ouvi-lo desviado nesse valor, até que um dos dois corrija a sintonia. Sem AFC,
+rode o VFO no sentido indicado até o RADE sincronizar. A partir de cerca de 94 Hz de desvio, o V2 pode
 sincronizar numa portadora errada, e a voz fica incompreensível. No QO-100, a
 correção pela baliza mantém normalmente o desvio muito abaixo disso.
 

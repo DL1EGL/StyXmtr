@@ -196,6 +196,8 @@ class Radio : public QObject {
     Q_PROPERTY(QVariantList radeHeard READ radeHeard NOTIFY radeHeardChanged)
     // The calling frequency itself, for the FreeDV marker above the waterfall.
     Q_PROPERTY(double radeCallingHz READ radeCallingHz CONSTANT)
+    // RADE V2: one jump of the reception by 60 Hz towards a signal that is too far off.
+    Q_PROPERTY(bool radeCatch READ radeCatch WRITE setRadeCatch NOTIFY radeCatchChanged)
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI
     // segment, off by default.
     Q_PROPERTY(bool radeWholeNb READ radeWholeNb WRITE setRadeWholeNb NOTIFY radeWholeNbChanged)
@@ -319,6 +321,8 @@ public:
     // The whole NB transponder, beacon to beacon.
     static constexpr double kNbLowHz = 10'489'500'000.0;
     static constexpr double kNbHighHz = 10'490'000'000.0;
+    bool radeCatch() const;
+    void setRadeCatch(bool on);
     bool radeWholeNb() const;
     void setRadeWholeNb(bool on);
     double radeCallingHz() const { return kRadeCallingHz; }
@@ -626,6 +630,7 @@ Q_SIGNALS:
     void gpoChanged();
     void stationChanged();
     void xoChanged();
+    void radeCatchChanged();
     void radeWholeNbChanged();
     void calibrationChanged();
     void txCalibrationChanged();

@@ -23,6 +23,7 @@ LANGS = ("en", "es", "fr", "it", "pt")
 
 # Source: (en, es, fr, it, pt)
 TEXTS: dict[str, tuple[str, str, str, str, str]] = {
+    'RADE V2: Liegt das Signal zu weit daneben, springt der Empfang einmal um 60 Hz dorthin. Rastet nichts ein, geht es zurück. VFO und Sender bleiben stehen.': ('RADE V2: If the signal is too far off, the receiver jumps 60 Hz towards it, once. If nothing locks, it goes back. VFO and transmitter stay put.', 'RADE V2: si la señal está demasiado lejos, la recepción salta una vez 60 Hz hacia ella. Si nada se engancha, vuelve atrás. El VFO y el transmisor no se mueven.', 'RADE V2 : si le signal est trop loin, la réception saute une fois de 60 Hz vers lui. Si rien ne s’accroche, elle revient. Le VFO et l’émetteur ne bougent pas.', 'RADE V2: se il segnale è troppo lontano, la ricezione salta una volta di 60 Hz verso di esso. Se nulla si aggancia, torna indietro. VFO e trasmettitore restano fermi.', 'RADE V2: se o sinal estiver demasiado longe, a receção salta uma vez 60 Hz na direção dele. Se nada sincronizar, volta atrás. O VFO e o emissor não se mexem.'),
     'Nachrichten': ('Messages', 'Mensajes', 'Messages', 'Messaggi', 'Mensagens'),
     'Nachricht, höchstens %1 Zeichen': ('Message, %1 characters at most', 'Mensaje, %1 caracteres como máximo', 'Message, %1 caractères au plus', 'Messaggio, al massimo %1 caratteri', 'Mensagem, no máximo %1 caracteres'),
     'Noch keine Nachrichten.': ('No messages yet.', 'Aún no hay mensajes.', 'Pas encore de message.', 'Ancora nessun messaggio.', 'Ainda não há mensagens.'),

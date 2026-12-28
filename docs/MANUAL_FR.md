@@ -1462,8 +1462,14 @@ puissance qu'une tonalité pour passer sûrement.
 
 RADE V2 ne s'accroche que si le signal est au plus à environ 31 Hz de la
 fréquence attendue. S'il est plus loin, jusqu'à environ 90 Hz, la section
-affiche *désaccordé, VFO plus haut* ou *désaccordé, VFO plus bas*. Tournez le
-VFO dans ce sens jusqu'à ce que RADE s'accroche. À partir d'environ 94 Hz
+affiche *désaccordé, VFO plus haut* ou *désaccordé, VFO plus bas*. D'origine,
+**AFC** aide ici, le bouton sous **RADE V2** : la réception saute une fois de
+60 Hz vers le signal et s'accroche en général après environ deux secondes. Si
+cela échoue en trois secondes, ou à la fin du passage, elle revient. Le VFO et la fréquence d'émission
+ne bougent pas, et l'écart affiché est l'écart réel. Votre correspondant vous
+entend donc toujours décalé d'autant, jusqu'à ce que l'un de vous corrige
+l'accord. Sans AFC, tournez le VFO dans le sens indiqué jusqu'à ce que RADE
+s'accroche. À partir d'environ 94 Hz
 d'écart, V2 peut s'accrocher sur une mauvaise porteuse, et la voix devient
 incompréhensible. Sur QO-100, la correction par balise garde en général l'écart
 bien en dessous.

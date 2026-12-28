@@ -41,6 +41,7 @@ const std::vector<std::string> kMethods = {
     "pin_beacon",
     "pin_beacon_offset",
     "rade_status",
+    "set_rade_catch",
     "read_beacon_view",
     "read_detail_view",
     "read_state",
@@ -306,6 +307,7 @@ PlutoRig::PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, Backend
     rxAntenna_ = parseAntennas(config_.text("rx_antenna"));
     txAntenna_ = parseAntennas(config_.text("tx_antenna"));
     beaconCorrection_ = config_.flag("beacon_correction");
+    radeCatch_ = config_.flag("rade_catch");
     levelGainDb_ = rx_.rfGain;
     initTxSettings();
     const std::string mode = config_.text("rx_gain_mode");
@@ -1199,6 +1201,9 @@ void PlutoRig::setFrequency(double hzIn) {
         const bool directBefore = direct_.has_value();
         followBand(double(hz));
         bandChanged = directBefore != direct_.has_value();
+        if (radeRx_) {
+            radeRx_->retuned(double(hz - freqHz_));
+        }
         freqHz_ = hz;
         vfoSlot(vfo_.vfo) = hz;
         // The transmit branch follows, and if it cannot get there, it remembers that.
@@ -2337,6 +2342,10 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name == "rade_status") {
         return radeStatus();
+    }
+    if (name == "set_rade_catch") {
+        setRadeCatch(args.at(0, "on").asBool());
+        return {};
     }
     if (name == "read_beacon_view") {
         return readBeaconView();

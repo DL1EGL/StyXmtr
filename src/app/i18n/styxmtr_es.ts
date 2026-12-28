@@ -2135,19 +2135,19 @@ Micrófono: %2</translation>
     <name>RigControls</name>
     <message>
         <location filename="../qml/RigControls.qml" line="79" />
-        <location filename="../qml/RigControls.qml" line="943" />
+        <location filename="../qml/RigControls.qml" line="961" />
         <source>gerastet</source>
         <translation>enganchada</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="80" />
-        <location filename="../qml/RigControls.qml" line="942" />
+        <location filename="../qml/RigControls.qml" line="960" />
         <source>verloren, gehalten</source>
         <translation>perdida, mantenida</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="81" />
-        <location filename="../qml/RigControls.qml" line="512" />
+        <location filename="../qml/RigControls.qml" line="530" />
         <source>sucht</source>
         <translation>buscando</translation>
     </message>
@@ -2287,7 +2287,7 @@ Micrófono: %2</translation>
     </message>
     <message>
         <location filename="../qml/RigControls.qml" line="129" />
-        <location filename="../qml/RigControls.qml" line="602" />
+        <location filename="../qml/RigControls.qml" line="620" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
@@ -2307,176 +2307,181 @@ Micrófono: %2</translation>
         <translation>Transmisión bloqueada: inicie StyXmtr sin --no-tx</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="512" />
+        <location filename="../qml/RigControls.qml" line="500" />
+        <source>RADE V2: Liegt das Signal zu weit daneben, springt der Empfang einmal um 60 Hz dorthin. Rastet nichts ein, geht es zurück. VFO und Sender bleiben stehen.</source>
+        <translation>RADE V2: si la señal está demasiado lejos, la recepción salta una vez 60 Hz hacia ella. Si nada se engancha, vuelve atrás. El VFO y el transmisor no se mueven.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RigControls.qml" line="530" />
         <source>zuletzt %1</source>
         <translation>último %1</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="538" />
+        <location filename="../qml/RigControls.qml" line="556" />
         <source>Rufzeichen</source>
         <translation>Indicativo</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="585" />
+        <location filename="../qml/RigControls.qml" line="603" />
         <source>Noch kein Rufzeichen (nur RADE V2)</source>
         <translation>Aún sin indicativo (solo RADE V2)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="628" />
+        <location filename="../qml/RigControls.qml" line="646" />
         <source>Wasserfall</source>
         <translation>Cascada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="648" />
+        <location filename="../qml/RigControls.qml" line="666" />
         <source>Auto: Skala passt sich an, Rauschen bleibt dunkel, Signale hell. Ref/Range: wie das Spektrum. Auch für Detail und NF</source>
         <translation>Auto: la escala se adapta, el ruido queda oscuro y las señales claras. Ref/Range: como el espectro. También para Detail y AF</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="657" />
+        <location filename="../qml/RigControls.qml" line="675" />
         <source>Spektrum</source>
         <translation>Espectro</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="741" />
+        <location filename="../qml/RigControls.qml" line="759" />
         <source>Max Hold geglättet</source>
         <translation>Retención suavizada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="776" />
+        <location filename="../qml/RigControls.qml" line="794" />
         <source>Außerhalb der Bänder: nur Empfang.</source>
         <translation>Fuera de las bandas: solo recepción.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="798" />
+        <location filename="../qml/RigControls.qml" line="816" />
         <source>Mittlere Bake</source>
         <translation>Baliza central</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="853" />
+        <location filename="../qml/RigControls.qml" line="871" />
         <source>Ein Klick auf die Bake legt sie fest, wenn die Suche danebenliegt.</source>
         <translation>Un clic en la baliza la fija cuando la búsqueda se equivoca.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="869" />
+        <location filename="../qml/RigControls.qml" line="887" />
         <source>Manuell</source>
         <translation>Fijada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="869" />
+        <location filename="../qml/RigControls.qml" line="887" />
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="891" />
-        <location filename="../qml/RigControls.qml" line="962" />
+        <location filename="../qml/RigControls.qml" line="909" />
+        <location filename="../qml/RigControls.qml" line="980" />
         <source>Versatz</source>
         <translation>Desviación</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="909" />
+        <location filename="../qml/RigControls.qml" line="927" />
         <source>Zeitraum</source>
         <translation>Periodo</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="929" />
+        <location filename="../qml/RigControls.qml" line="947" />
         <source>Zustand</source>
         <translation>Estado</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="942" />
-        <location filename="../qml/RigControls.qml" line="943" />
-        <location filename="../qml/RigControls.qml" line="947" />
-        <location filename="../qml/RigControls.qml" line="958" />
+        <location filename="../qml/RigControls.qml" line="960" />
+        <location filename="../qml/RigControls.qml" line="961" />
+        <location filename="../qml/RigControls.qml" line="965" />
+        <location filename="../qml/RigControls.qml" line="976" />
         <source>festgelegt</source>
         <translation>fijada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="945" />
-        <location filename="../qml/RigControls.qml" line="969" />
+        <location filename="../qml/RigControls.qml" line="963" />
+        <location filename="../qml/RigControls.qml" line="987" />
         <source>Korrektur aus</source>
         <translation>corrección desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="947" />
-        <location filename="../qml/RigControls.qml" line="957" />
+        <location filename="../qml/RigControls.qml" line="965" />
+        <location filename="../qml/RigControls.qml" line="975" />
         <source>Korrektur deaktiviert</source>
         <translation>Corrección desactivada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="971" />
+        <location filename="../qml/RigControls.qml" line="989" />
         <source>Drift</source>
         <translation>Deriva</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="934" />
-        <location filename="../qml/RigControls.qml" line="977" />
+        <location filename="../qml/RigControls.qml" line="952" />
+        <location filename="../qml/RigControls.qml" line="995" />
         <source>Trägerabstand</source>
         <translation>Margen de portadora</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="510" />
+        <location filename="../qml/RigControls.qml" line="528" />
         <source>verstimmt, VFO höher</source>
         <translation>desintonizado, VFO más alto</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="511" />
+        <location filename="../qml/RigControls.qml" line="529" />
         <source>verstimmt, VFO tiefer</source>
         <translation>desintonizado, VFO más bajo</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="521" />
+        <location filename="../qml/RigControls.qml" line="539" />
         <source>RADE ist digitale Sprache (FreeDV). Beide Seiten brauchen dieselbe Fassung, V1 oder V2.</source>
         <translation>RADE es voz digital (FreeDV). Ambos lados necesitan la misma versión, V1 o V2.</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="683" />
+        <location filename="../qml/RigControls.qml" line="701" />
         <source>Gleitende Mittelung der Spektrumkurve: Rauschboden ruhig, Signale sofort sichtbar (nicht im Wasserfall, gilt für alle Spektren)</source>
         <translation>Promedio móvil de la curva del espectro: ruido de fondo tranquilo, señales visibles al instante (no en la cascada, vale para todos los espectros)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="714" />
+        <location filename="../qml/RigControls.qml" line="732" />
         <source>S9 unter 144 MHz undefiniert</source>
         <translation>S9 sin definir por debajo de 144 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="715" />
+        <location filename="../qml/RigControls.qml" line="733" />
         <source>Nur bei eingerasteter Bake (S9-Referenz)</source>
         <translation>Solo con la baliza enganchada (referencia S9)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="733" />
+        <location filename="../qml/RigControls.qml" line="751" />
         <source>Peak Hold (erneut wählen = löschen)</source>
         <translation>Retención de picos (elegir de nuevo = borrar)</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="747" />
+        <location filename="../qml/RigControls.qml" line="765" />
         <source>Max Hold folgt der Spektrumglättung, sonst ungeglättet</source>
         <translation>La retención de picos sigue el suavizado del espectro; si no, sin suavizar</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="979" />
+        <location filename="../qml/RigControls.qml" line="997" />
         <source>Güte</source>
         <translation>Calidad</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="933" />
-        <location filename="../qml/RigControls.qml" line="985" />
+        <location filename="../qml/RigControls.qml" line="951" />
+        <location filename="../qml/RigControls.qml" line="1003" />
         <source>Feinnachführung</source>
         <translation>Seguimiento fino</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="946" />
-        <location filename="../qml/RigControls.qml" line="989" />
+        <location filename="../qml/RigControls.qml" line="964" />
+        <location filename="../qml/RigControls.qml" line="1007" />
         <source>eingerastet</source>
         <translation>enganchada</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="989" />
+        <location filename="../qml/RigControls.qml" line="1007" />
         <source>wartet</source>
         <translation>en espera</translation>
     </message>
     <message>
-        <location filename="../qml/RigControls.qml" line="991" />
+        <location filename="../qml/RigControls.qml" line="1009" />
         <source>Messungen</source>
         <translation>Mediciones</translation>
     </message>
@@ -5673,38 +5678,38 @@ Micrófono: %2</translation>
         <translation>Primero conecte con el servicio, luego conmute.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="910" />
+        <location filename="../radio.cpp" line="891" />
         <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
         <translation>GPO %1 no ha conmutado en el servicio. ¿Está conectado el relé USB al ordenador del servicio?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1045" />
+        <location filename="../radio.cpp" line="1051" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No se ha elegido ningún relé USB.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1048" />
+        <location filename="../radio.cpp" line="1054" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>La conexión con el Pluto se está estableciendo. Vuelva a comprobarlo en un momento.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1053" />
+        <location filename="../radio.cpp" line="1059" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>En red el servicio solo prueba módulos con «Activo» marcado.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1056" />
+        <location filename="../radio.cpp" line="1062" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Primero conecte con el servicio, luego pruebe.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="931" />
-        <location filename="../radio.cpp" line="1067" />
+        <location filename="../radio.cpp" line="936" />
+        <location filename="../radio.cpp" line="1073" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>El servicio no tiene ningún relé USB. ¿Es un servicio de StyXmtr?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1078" />
+        <location filename="../radio.cpp" line="1084" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Todos los relés de este módulo ya están en uso (CONNECT o un GPO activado).</translation>
     </message>

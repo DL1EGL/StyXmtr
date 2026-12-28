@@ -1388,7 +1388,13 @@ tone to get through reliably.
 
 RADE V2 only locks when the signal is at most about 31 Hz off the expected
 frequency. If it is further off, up to about 90 Hz, the section shows *off
-tune, VFO up* or *off tune, VFO down*. Turn the VFO that way until RADE locks.
+tune, VFO up* or *off tune, VFO down*. As delivered, **AFC** helps here, the
+button below **RADE V2**: the receiver jumps 60 Hz towards the signal, once, and
+usually locks after about two seconds. If that does not work within three
+seconds, or when the over ends, it goes back. The VFO and the transmit frequency stay put, and the
+offset shown is the real one. The other station therefore still hears you off by
+that amount until one of you retunes. Without AFC, turn the VFO the way shown
+until RADE locks.
 From about 94 Hz off, V2 can lock onto a wrong carrier, and the speech is then
 unintelligible. On QO-100 the beacon correction usually keeps the offset well
 below that.

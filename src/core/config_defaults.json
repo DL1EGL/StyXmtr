@@ -32,6 +32,7 @@
  "beacon_jump_limit_hz": 500.0,
  "beacon_process": false,
  "beacon_correction": true,
+ "rade_catch": false,
  "mode_2r2t": false,
  "xo_correction_write": false,
  "xo_correction_ppm": 0.0,

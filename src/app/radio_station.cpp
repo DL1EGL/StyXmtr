@@ -260,6 +260,26 @@ void Radio::setBeaconCorrection(bool on) {
     }
 }
 
+// -- Catching aid of RADE V2 ------------------------------------------------------
+// Moves only the reception. Applies without reconnecting; a service that does
+// not know it leaves everything as it is, so no reconnect either.
+
+bool Radio::radeCatch() const {
+    return QSettings().value(QStringLiteral("rade/catch"), true).toBool();
+}
+
+void Radio::setRadeCatch(bool on) {
+    if (on == radeCatch()) {
+        return;
+    }
+    QSettings().setValue(QStringLiteral("rade/catch"), on);
+    Q_EMIT radeCatchChanged();
+    log::info(kLog, on ? "RADE V2: Fanghilfe an" : "RADE V2: Fanghilfe aus");
+    if (connected_ && client_ && client_->has("set_rade_catch")) {
+        attempt([&] { client_->call("set_rade_catch", {Value::boolean(on)}); });
+    }
+}
+
 // -- Clock correction -------------------------------------------------------------
 // The Pluto keeps a written xo_correction until it loses power, whichever
 // program wrote it. The field therefore shows what is in the Pluto, so that a
@@ -419,6 +439,7 @@ void Radio::applyStation(Value& config) const {
     config.set("rx_offset_hz", Value::number(rxOffsetOn() ? rxOffsetHz() : 0));
     config.set("tx_offset_hz", Value::number(txOffsetOn() ? txOffsetHz() : 0));
     config.set("beacon_correction", Value::boolean(beaconCorrection()));
+    config.set("rade_catch", Value::boolean(radeCatch()));
     config.set("mode_2r2t", Value::boolean(mode2r2t()));
     config.set("xo_correction_write", Value::boolean(xoApply() || xoWritePending_));
     config.set("xo_correction_ppm", Value::number(storedXoPpm()));

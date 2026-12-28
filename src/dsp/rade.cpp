@@ -1,9 +1,11 @@
 #include "dsp/rade.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
+#include <numbers>
 
 #include "base/dynlib.h"
 #include "core/exe_dir.h"
@@ -242,6 +244,95 @@ void RadeTx::setCallsign(const std::string& callsign) {
     }
 }
 
+// -- Catching aid ------------------------------------------------------------------
+
+namespace {
+
+constexpr double kCatchHintS = 0.3;    // the hint has to stand this long
+constexpr double kCatchTryS = 3.0;     // to lock after the jump
+constexpr double kCatchReleaseS = 2.0; // without sync until the jump is taken back
+constexpr double kCatchSettleS = 2.5;  // the library holds its hint for about 2 s
+constexpr double kCatchGoneS = 1.0;    // without a hint the signal counts as gone
+
+constexpr int kHilbertHalf = 31; // 63 taps at 8 kHz, flat over the carriers (1 to 2 kHz)
+
+// Odd-length Hilbert transformer, Hamming window; every other tap is zero.
+const std::array<float, 2 * kHilbertHalf + 1>& hilbertTaps() {
+    static const auto taps = [] {
+        std::array<float, 2 * kHilbertHalf + 1> h{};
+        for (int k = -kHilbertHalf; k <= kHilbertHalf; ++k) {
+            if (k % 2 != 0) {
+                const double window = 0.54 + 0.46 * std::cos(std::numbers::pi * k / (kHilbertHalf + 1));
+                h[std::size_t(k + kHilbertHalf)] = float(2.0 / (std::numbers::pi * k) * window);
+            }
+        }
+        return h;
+    }();
+    return taps;
+}
+
+} // namespace
+
+void CatchAid::enter(State state, double shiftHz) {
+    settleS_ = shiftHz != shiftHz_ && hint_ != 0 ? kCatchSettleS : settleS_;
+    state_ = state;
+    shiftHz_ = shiftHz;
+    inStateS_ = 0.0;
+    hintS_ = 0.0;
+    quietS_ = 0.0;
+}
+
+void CatchAid::reset() {
+    enter(State::Idle, 0.0);
+    settleS_ = 0.0;
+    hint_ = 0;
+    retuned_ = false;
+    movedAway_ = false;
+}
+
+double CatchAid::step(double seconds, bool sync, int mistune, bool overEnded) {
+    const int hint = sync ? 0 : mistune;
+    hintS_ = hint != 0 && hint == hint_ ? hintS_ + seconds : 0.0;
+    hint_ = hint;
+    inStateS_ += seconds;
+    settleS_ = std::max(0.0, settleS_ - seconds);
+    const bool stands = hint != 0 && hintS_ >= kCatchHintS;
+    const bool retuned = retuned_.exchange(false);
+    if (movedAway_.exchange(false)) {
+        enter(State::Idle, 0.0);
+        return shiftHz_;
+    }
+    switch (state_) {
+    case State::Idle:
+        if (stands && settleS_ <= 0.0) {
+            enter(State::Trying, -hint * kStepHz);
+        }
+        break;
+    case State::Trying:
+        if (sync) {
+            enter(State::Locked, shiftHz_);
+        } else if (inStateS_ >= kCatchTryS) {
+            enter(State::Spent, 0.0);
+        }
+        break;
+    case State::Locked:
+        quietS_ = sync ? 0.0 : quietS_ + seconds;
+        // A hint back towards the shift: the next station is on frequency, or
+        // the operator has tuned to this one.
+        if (overEnded || quietS_ >= kCatchReleaseS || (stands && hint * shiftHz_ > 0.0)) {
+            enter(State::Idle, 0.0);
+        }
+        break;
+    case State::Spent:
+        quietS_ = hint == 0 ? quietS_ + seconds : 0.0;
+        if (sync || retuned || quietS_ >= kCatchGoneS) {
+            enter(State::Idle, 0.0);
+        }
+        break;
+    }
+    return shiftHz_;
+}
+
 // -- Receiver ----------------------------------------------------------------------
 
 RadeRx::RadeRx(int version) : version_(version) {
@@ -294,6 +385,45 @@ void RadeRx::feedText() {
     }
 }
 
+// The modem tone moved by the catching aid. The decoder takes a real signal, so
+// the shift needs the quadrature from a Hilbert transform. Without a shift the
+// samples pass unchanged; the delay of the transform then only changes at a
+// jump, when nothing is locked anyway.
+FVec RadeRx::shifted(const FVec& modem) {
+    const std::size_t past = hilbertPast_.size();
+    FVec x = hilbertPast_;
+    x.insert(x.end(), modem.begin(), modem.end());
+    const double shiftHz = catch_.shiftHz();
+    FVec out = modem;
+    if (shiftHz != 0.0) {
+        const auto& taps = hilbertTaps();
+        const double turn = 2.0 * std::numbers::pi * shiftHz / kModemRateHz;
+        for (std::size_t i = 0; i < modem.size(); ++i) {
+            const std::size_t newest = past + i;
+            float quadrature = 0.0f;
+            for (std::size_t k = 0; k < taps.size(); k += 2) { // the odd distances from the middle
+                quadrature += taps[k] * x[newest - k];
+            }
+            shiftPhase_ += turn;
+            out[i] = float(double(x[newest - kHilbertHalf]) * std::cos(shiftPhase_) -
+                           double(quadrature) * std::sin(shiftPhase_));
+        }
+        shiftPhase_ = std::remainder(shiftPhase_, 2.0 * std::numbers::pi);
+    }
+    hilbertPast_.assign(x.end() - std::ptrdiff_t(past), x.end());
+    return out;
+}
+
+void RadeRx::setCatch(bool on) {
+    std::lock_guard lock(mutex_);
+    on = on && version_ == 2;
+    if (on != catchOn_) {
+        catchOn_ = on;
+        catch_.reset();
+        hilbertPast_.assign(std::size_t(2 * kHilbertHalf), 0.0f);
+    }
+}
+
 // At most two speech samples per modem sample, plus one frame of reserve.
 FVec RadeRx::process(const FVec& modem) {
     const int room = 2 * int(modem.size()) + 2 * int(0.120 * kSpeechRateHz);
@@ -302,8 +432,16 @@ FVec RadeRx::process(const FVec& modem) {
     if (handle_ == nullptr) {
         return {};
     }
-    const int n = api().rxProcess(handle_, modem.data(), int(modem.size()), out.data(), room);
+    const FVec moved = catchOn_ ? shifted(modem) : FVec();
+    const FVec& in = catchOn_ ? moved : modem;
+    const int n = api().rxProcess(handle_, in.data(), int(in.size()), out.data(), room);
     out.resize(std::size_t(std::max(n, 0)));
+    if (catchOn_) {
+        int eoo = 0;
+        const bool sync = api().rxStatus(handle_, nullptr, nullptr, &eoo) != 0;
+        catch_.step(double(modem.size()) / kModemRateHz, sync, api().rxMistune(handle_), eoo != catchEoo_);
+        catchEoo_ = eoo;
+    }
     feedText();
     return out;
 }
@@ -317,8 +455,17 @@ Status RadeRx::status() {
         return {};
     }
     const int sync = api().rxStatus(handle_, &offset, &snr, &eoo);
-    return {sync != 0,          double(offset), double(snr), eoo, api().rxMistune(handle_),
-            double(api().rxClockPpm(handle_)), callsign_, callsignCount_};
+    // The station's real offset, with the jump of the catching aid.
+    const double catchHz = -catch_.shiftHz();
+    return {sync != 0,
+            sync != 0 ? double(offset) + catchHz : 0.0,
+            double(snr),
+            eoo,
+            api().rxMistune(handle_),
+            double(api().rxClockPpm(handle_)),
+            callsign_,
+            callsignCount_,
+            catchHz};
 }
 
 void RadeRx::reset() {
@@ -331,6 +478,8 @@ void RadeRx::reset() {
     }
     callsign_.clear();
     callsignCount_ = 0;
+    catch_.reset();
+    std::fill(hilbertPast_.begin(), hilbertPast_.end(), 0.0f);
 }
 
 // -- In the receive chain ----------------------------------------------------------

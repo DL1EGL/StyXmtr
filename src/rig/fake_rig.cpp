@@ -61,6 +61,7 @@ const std::vector<std::string> kMethods = {
     "scope_settings",
     "set_frequency",
     "set_ptt",
+    "set_rade_catch",
     "set_rig_mode",
     "set_rx",
     "set_scope",
@@ -608,6 +609,10 @@ Value FakeRig::call(const std::string& name, const Args& args) {
         Value status = Value::map();
         status.set("state", Value::string(autoVfo_));
         return status;
+    }
+    if (name == "set_rade_catch") {
+        args.at(0, "on");
+        return {}; // the fake decodes no RADE
     }
     if (name == "set_tx_scope_interval") {
         std::lock_guard lock(mutex_);

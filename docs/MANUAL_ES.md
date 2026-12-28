@@ -1424,8 +1424,13 @@ más potencia que un tono para llegar con seguridad.
 
 RADE V2 solo se engancha si la señal está como mucho unos 31 Hz fuera de la
 frecuencia prevista. Si está más lejos, hasta unos 90 Hz, la sección muestra
-*desintonizado, VFO más alto* o *desintonizado, VFO más bajo*. Gire el VFO en
-esa dirección hasta que RADE se enganche. A partir de unos 94 Hz de desviación,
+*desintonizado, VFO más alto* o *desintonizado, VFO más bajo*. De fábrica
+ayuda aquí **AFC**, el botón debajo de **RADE V2**: la recepción salta una vez
+60 Hz hacia la señal y suele engancharse en unos dos segundos. Si no lo consigue
+en tres segundos, o cuando termina el turno, vuelve atrás. El VFO y la frecuencia de transmisión no se
+mueven, y la desviación mostrada es la real. El corresponsal le sigue oyendo
+desplazado en esa cantidad hasta que uno de los dos corrija la sintonía. Sin
+AFC, gire el VFO en la dirección indicada hasta que RADE se enganche. A partir de unos 94 Hz de desviación,
 V2 puede engancharse a una portadora equivocada y la voz resulta
 incomprensible. En QO-100 la corrección por baliza suele mantener la desviación
 muy por debajo.

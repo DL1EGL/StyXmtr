@@ -481,6 +481,20 @@ RowLayout {
                                 onClicked: root.radio.setMode(modelData[0])
                             }
                         }
+                        // The catching aid of RADE V2; V1 does not say which way it is off.
+                        Button {
+                            objectName: "radeCatch"
+                            text: "AFC"
+                            implicitWidth: 96
+                            checked: root.radio.radeCatch
+                            highlighted: checked
+                            enabled: root.usable && root.radio.mode === "RADE2"
+                            onClicked: root.radio.radeCatch = !root.radio.radeCatch
+                            HoverHandler { id: radeCatchHover }
+                            ToolTip.visible: radeCatchHover.hovered
+                            ToolTip.delay: 600
+                            ToolTip.text: qsTr("RADE V2: Liegt das Signal zu weit daneben, springt der Empfang einmal um 60 Hz dorthin. Rastet nichts ein, geht es zurück. VFO und Sender bleiben stehen.")
+                        }
                     }
                     ColumnLayout {
                         id: radeStatusColumn

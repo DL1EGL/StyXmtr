@@ -269,6 +269,17 @@
       "returns": "dict[str, object]",
       "doc": "Für die Anzeige: ob RADE läuft, eingerastet ist, Ablage und SNR."
     },
+    "set_rade_catch": {
+      "params": [
+        {
+          "name": "on",
+          "kind": "positional_or_keyword",
+          "type": "bool"
+        }
+      ],
+      "returns": "None",
+      "doc": "Fanghilfe für RADE V2: ein Sprung des Empfangs um 60 Hz, wenn das Signal zu weit daneben liegt, und zurück, wenn danach nichts einrastet. Nur StyXmtr, nicht im Python-Dienst."
+    },
     "read_audio": {
       "params": [
         {
