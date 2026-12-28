@@ -221,6 +221,35 @@ Pluto directly at the PC. So only about a third is left on the PC, because the
 Pi then handles the beacon, QTOC and the multimedia beacon. On a fast PC this
 hardly matters, on a laptop or mini PC it may well.
 
+For the roughly 2 Mbit/s, the Pi 5's built-in WLAN is enough. You only need a
+USB WLAN stick if the range falls short, for example because the Pi sits
+outdoors at the dish. In that case pick a stick whose driver is already in the
+Linux kernel. We used a TP-Link Archer T3U Plus (chip RTL8812BU, driver
+`rtw88_8822bu`). Raspberry Pi OS recognises it without extra software. Newer
+Realtek sticks with Wi-Fi 6 or 7, on the other hand, often don't run reliably
+on Linux yet, because their USB driver is still very young.
+
+Keep the WLAN in the 5 GHz band if you can. The QO-100 uplink sits at
+2400 MHz, right below WLAN channel 1. If the Pluto transmits through a power
+amplifier next to the Pi, it can swamp the stick's 2.4 GHz receiver, and the
+link drops exactly while you transmit. We saw one more thing: the TP-Link
+stick worked perfectly on 5 GHz, but on 2.4 GHz it lost the connection after a
+few seconds because its reception there was much weaker. A stick with the
+same chip from another maker held on 2.4 GHz in the same spot. So try your
+stick on the band you actually want to use before the Pi goes up to the dish.
+
+To switch off the built-in WLAN, add this line at the end of
+`/boot/firmware/config.txt`:
+
+```
+dtoverlay=disable-wifi
+```
+
+After the reboot the stick is called `wlan0`. A WLAN profile you set up for
+the stick as `wlan1` beforehand has to be switched over to that name. Check
+first that you can reach the Pi through the stick. Otherwise the only way back
+in is a screen and keyboard, or the SD card.
+
 ### 2.4 New version
 
 At startup StyXmtr checks GitHub for a newer version. If there is one, the

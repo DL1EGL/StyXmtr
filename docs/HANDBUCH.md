@@ -225,6 +225,36 @@ StyXmtr über den Pi 13 % eines CPU-Kerns, mit dem Pluto direkt am PC rund
 Multimedia-Bake rechnet dann der Pi. Auf einem schnellen PC fällt das kaum ins
 Gewicht, auf einem Laptop oder Mini-PC schon eher.
 
+Für die rund 2 Mbit/s reicht das eingebaute WLAN des Pi 5. Einen USB-WLAN-Stick
+brauchen Sie nur, wenn die Reichweite nicht genügt, etwa weil der Pi draußen an
+der Schüssel sitzt. Nehmen Sie dann einen Stick, dessen Treiber schon im
+Linux-Kernel steckt. Wir haben einen TP-Link Archer T3U Plus benutzt (Chip
+RTL8812BU, Treiber `rtw88_8822bu`). Raspberry Pi OS erkennt ihn ohne zusätzliche
+Software. Neuere Realtek-Sticks mit Wi-Fi 6 oder 7 laufen unter Linux dagegen
+oft noch nicht zuverlässig, denn ihr Treiber ist für USB noch sehr jung.
+
+Bleiben Sie mit dem WLAN möglichst im 5-GHz-Band. Der QO-100-Uplink liegt bei
+2400 MHz, direkt unter WLAN-Kanal 1. Sendet der Pluto mit Endstufe neben dem Pi,
+kann er den 2,4-GHz-Empfang des Sticks zustopfen, und dann reißt die Verbindung
+genau beim Senden ab. Bei uns kam noch etwas hinzu: Der TP-Link-Stick lief auf
+5 GHz einwandfrei, verlor auf 2,4 GHz aber nach wenigen Sekunden die
+Verbindung, weil er dort deutlich schlechter empfing. Ein Stick mit demselben
+Chip von einem anderen Hersteller hielt am selben Platz auf 2,4 GHz. Probieren
+Sie Ihren Stick deshalb auf dem Band aus, das Sie wirklich benutzen wollen,
+bevor der Pi an die Schüssel geht.
+
+Das eingebaute WLAN schalten Sie mit dieser Zeile am Ende von
+`/boot/firmware/config.txt` ab:
+
+```
+dtoverlay=disable-wifi
+```
+
+Nach dem Neustart heißt der Stick `wlan0`. Ein WLAN-Profil, das Sie vorher für
+den Stick unter `wlan1` angelegt haben, müssen Sie darauf umstellen. Prüfen Sie
+vorher, ob der Pi über den Stick erreichbar ist. Sonst kommen Sie nur noch mit
+Bildschirm und Tastatur oder über die SD-Karte an ihn heran.
+
 ### 2.4 Neue Version
 
 StyXmtr sieht beim Start auf GitHub nach, ob es eine neuere Version gibt. Gibt

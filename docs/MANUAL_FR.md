@@ -234,6 +234,37 @@ le Pluto directement au PC. Il ne reste donc au PC qu'environ un tiers, car le
 Pi calcule alors la balise, QTOC et la balise multimédia. Sur un PC rapide,
 cela compte peu ; sur un portable ou un mini-PC, davantage.
 
+Pour les quelque 2 Mbit/s, le WLAN intégré du Pi 5 suffit. Vous n'avez besoin
+d'une clé WLAN USB que si la portée ne suffit pas, par exemple parce que le Pi
+est dehors, près de la parabole. Choisissez alors une clé dont le pilote est
+déjà dans le noyau Linux. Nous avons utilisé une TP-Link Archer T3U Plus (puce
+RTL8812BU, pilote `rtw88_8822bu`). Raspberry Pi OS la reconnaît sans logiciel
+supplémentaire. Les clés Realtek plus récentes en Wi-Fi 6 ou 7, en revanche,
+ne fonctionnent souvent pas encore de façon fiable sous Linux, car leur pilote
+USB est encore très jeune.
+
+Restez autant que possible dans la bande des 5 GHz. La montée de QO-100 se
+trouve à 2400 MHz, juste sous le canal WLAN 1. Si le Pluto émet avec un
+amplificateur à côté du Pi, il peut saturer le récepteur 2,4 GHz de la clé, et
+la liaison tombe précisément pendant l'émission. Nous avons constaté autre
+chose : la clé TP-Link fonctionnait parfaitement en 5 GHz, mais en 2,4 GHz
+elle perdait la connexion au bout de quelques secondes, parce qu'elle y
+recevait nettement moins bien. Une clé avec la même puce d'un autre fabricant
+a tenu en 2,4 GHz au même endroit. Essayez donc votre clé sur la bande que
+vous comptez vraiment utiliser avant d'installer le Pi à la parabole.
+
+Pour désactiver le WLAN intégré, ajoutez cette ligne à la fin de
+`/boot/firmware/config.txt` :
+
+```
+dtoverlay=disable-wifi
+```
+
+Après le redémarrage, la clé s'appelle `wlan0`. Un profil WLAN que vous aviez
+créé pour la clé sous `wlan1` doit être basculé sur ce nom. Vérifiez d'abord
+que le Pi est joignable par la clé. Sinon, vous ne pourrez plus y accéder
+qu'avec un écran et un clavier, ou par la carte SD.
+
 ### 2.4 Nouvelle version
 
 Au démarrage, StyXmtr regarde sur GitHub s'il existe une version plus récente.

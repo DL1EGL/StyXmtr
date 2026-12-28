@@ -230,6 +230,37 @@ Pluto direttamente al PC. Al PC resta quindi circa un terzo, perché il faro,
 QTOC e il faro multimediale li calcola allora il Pi. Su un PC veloce conta
 poco, su un portatile o un mini PC di più.
 
+Per i circa 2 Mbit/s basta il WLAN integrato del Pi 5. Una chiavetta WLAN USB
+serve solo se la portata non basta, per esempio perché il Pi sta all'aperto
+vicino alla parabola. In quel caso scegliete una chiavetta il cui driver sia
+già nel kernel Linux. Noi abbiamo usato una TP-Link Archer T3U Plus (chip
+RTL8812BU, driver `rtw88_8822bu`). Raspberry Pi OS la riconosce senza software
+aggiuntivo. Le chiavette Realtek più recenti con Wi-Fi 6 o 7, invece, spesso
+non funzionano ancora in modo affidabile su Linux, perché il loro driver USB è
+ancora molto giovane.
+
+Restate con il WLAN nella banda dei 5 GHz, se possibile. L'uplink di QO-100 si
+trova a 2400 MHz, subito sotto il canale WLAN 1. Se il Pluto trasmette con un
+amplificatore accanto al Pi, può saturare il ricevitore a 2,4 GHz della
+chiavetta, e il collegamento cade proprio mentre trasmettete. Noi abbiamo
+notato anche un'altra cosa: la chiavetta TP-Link funzionava benissimo a 5 GHz,
+ma a 2,4 GHz perdeva la connessione dopo pochi secondi, perché lì riceveva
+molto peggio. Una chiavetta con lo stesso chip di un altro produttore ha
+tenuto a 2,4 GHz nello stesso punto. Provate quindi la vostra chiavetta sulla
+banda che volete davvero usare, prima di portare il Pi alla parabola.
+
+Il WLAN integrato si spegne con questa riga alla fine di
+`/boot/firmware/config.txt`:
+
+```
+dtoverlay=disable-wifi
+```
+
+Dopo il riavvio la chiavetta si chiama `wlan0`. Un profilo WLAN creato prima
+per la chiavetta come `wlan1` va spostato su questo nome. Controllate prima di
+riuscire a raggiungere il Pi tramite la chiavetta. Altrimenti potrete
+accedervi solo con schermo e tastiera, oppure tramite la scheda SD.
+
 ### 2.4 Nuova versione
 
 All'avvio StyXmtr controlla su GitHub se esiste una versione più recente. Se

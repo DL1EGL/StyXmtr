@@ -226,6 +226,37 @@ Pluto directamente en el PC. Al PC le queda así más o menos un tercio, porque
 la baliza, QTOC y la baliza multimedia las calcula entonces la Pi. En un PC
 rápido apenas se nota; en un portátil o un mini PC, sí.
 
+Para los aproximadamente 2 Mbit/s basta con el WLAN integrado de la Pi 5. Solo
+necesita un adaptador WLAN USB si el alcance no llega, por ejemplo porque la Pi
+está fuera, junto a la parábola. En ese caso elija un adaptador cuyo
+controlador ya esté en el núcleo de Linux. Nosotros usamos un TP-Link Archer
+T3U Plus (chip RTL8812BU, controlador `rtw88_8822bu`). Raspberry Pi OS lo
+reconoce sin software adicional. En cambio, los adaptadores Realtek más nuevos
+con Wi-Fi 6 o 7 a menudo aún no funcionan de forma fiable en Linux, porque su
+controlador para USB es todavía muy reciente.
+
+Mantenga el WLAN en la banda de 5 GHz siempre que pueda. El enlace ascendente
+de QO-100 está en 2400 MHz, justo por debajo del canal 1 de WLAN. Si el Pluto
+transmite con un amplificador junto a la Pi, puede saturar el receptor de
+2,4 GHz del adaptador, y la conexión se corta justo al transmitir. Nosotros
+observamos algo más: el adaptador TP-Link funcionaba perfectamente en 5 GHz,
+pero en 2,4 GHz perdía la conexión a los pocos segundos porque allí recibía
+mucho peor. Un adaptador con el mismo chip de otro fabricante aguantó en
+2,4 GHz en el mismo lugar. Por eso, pruebe su adaptador en la banda que de
+verdad quiere usar antes de llevar la Pi a la parábola.
+
+El WLAN integrado se desactiva con esta línea al final de
+`/boot/firmware/config.txt`:
+
+```
+dtoverlay=disable-wifi
+```
+
+Tras reiniciar, el adaptador se llama `wlan0`. Si antes creó un perfil WLAN
+para el adaptador como `wlan1`, tiene que cambiarlo a ese nombre. Compruebe
+antes que puede llegar a la Pi a través del adaptador. Si no, solo podrá
+acceder a ella con pantalla y teclado o a través de la tarjeta SD.
+
 ### 2.4 Versión nueva
 
 Al arrancar, StyXmtr consulta GitHub por si hay una versión más reciente. Si la
