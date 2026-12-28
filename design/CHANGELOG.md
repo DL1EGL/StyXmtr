@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 28.12.2026: Farbschema WebSDR wird mitgeliefert
+
+- **Was**: Zehnte mitgelieferte Datei „WebSDR“ (src/app/colorschemes/WebSDR.json): Schwarz, Dunkelblau, Violett, Orange, Hellgelb, Weiß in 13 Farben. Mit 13 Farben liegen die Knickpunkte der WebSDR-Formel (Viertel, Hälfte, drei Viertel) genau auf einer Farbe, dazwischen weicht nur der Grünanteil kurz hinter der Mitte sichtbar ab (höchstens 21 von 255). Kurve ohne eigene Angabe, also die Farbe bei 0,75 (`#ffff80`). Eingebaut bleiben Def#1 bis Def#3 und Spectravue, kein neues Token.
+- **Warum**: Wunsch des Nutzers.
+
 ## 28.12.2026: Taste AFC im Bereich FreeDV
 
 - **Was**: Unter „RADE V2“ steht die Taste „AFC“ (RigControls.qml `radeCatch`), Verhalten und Aussehen K3, 96 breit wie die beiden Tasten darüber, in jeder Sprache gleich, mit Tooltip. Bedienbar nur in RADE V2, ab Werk an. Kein neues Token.

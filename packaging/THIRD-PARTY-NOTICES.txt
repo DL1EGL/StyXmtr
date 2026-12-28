@@ -195,6 +195,11 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     nach. Jede Palette ist eine Liste von 7 bis 11 Farbstufen; StyXmtr
     übernimmt sie unverändert und nennt den Autor in jeder Datei ("author").
 
+    Wasserfall-Palette WebSDR (mitgeliefertes Farbschema)
+    Bildet den Farbverlauf des Wasserfalls der WebSDR-Seiten von
+    Pieter-Tjerk de Boer PA3FWM nach (http://websdr.org). StyXmtr enthält
+    keinen Programmcode von dort, nur 13 daraus angenäherte Farbstufen.
+
     Microsoft Visual C++ Runtime (nur Windows, sofern mitgeliefert)
     Copyright © Microsoft Corporation. Weitergabe im Rahmen der
     Redistributable-Bedingungen von Microsoft Visual Studio.

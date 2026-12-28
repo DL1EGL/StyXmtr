@@ -697,9 +697,9 @@ Türkis und Gelb zu fast Weiß, die Kurve ist gelb. Sie unterscheiden sich nur i
 der Fläche unter der Spektrumkurve: Def#1 zeichnet nur die Linie, Def#2 füllt
 gleichmäßig, Def#3 mit Verlauf. Ab Werk ist Def#1 eingestellt. *Spectravue* stammt von der gleichnamigen SDR-Software und läuft von Schwarz über Blau, Türkis und Grün zu Gelb, Rot und Pink. Auch hier sind die Kurven orange. Das Umschalten färbt auch das um, was schon im Wasserfall steht.
 
-Dazu bringt StyXmtr neun Farbschemata als Dateien mit: die Wasserfall-Paletten,
+Dazu bringt StyXmtr zehn Farbschemata als Dateien mit: die Wasserfall-Paletten,
 die Alexandru Csete für SatNOGS zusammengestellt hat (Black-white, Blue-white,
-Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#). Beim ersten Start legt StyXmtr sie im
+Current, Glow, Linrad, Nature, RGB1, RGB2 und SDR#) und *WebSDR* mit den Farben der WebSDR-Seiten, von Schwarz über Blau, Violett und Orange nach Gelb und Weiß. Beim ersten Start legt StyXmtr sie im
 Ordner für eigene Farbschemata an. Dort ändern, benennen oder löschen Sie sie wie
 Ihre eigenen. Was Sie löschen, kommt nicht wieder. Heißt eines Ihrer Schemata
 schon genauso, bleibt Ihres unangetastet.

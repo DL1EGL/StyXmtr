@@ -468,12 +468,13 @@ qt_add_resources(styxmtr_ui "models" PREFIX "/models" BASE src/app/models FILES
     src/app/models/gtcrn_simple.onnx src/app/models/catalog.json)
 # Colour schemes that come with StyXmtr as resource :/colorschemes; copied once
 # into ~/StyXmtr/ColorSchemes (ScopeSchemes::installShipped). Nine are the
-# waterfall palettes by Alexandru Csete (SatNOGS), see THIRD-PARTY-NOTICES.
+# waterfall palettes by Alexandru Csete (SatNOGS), WebSDR follows the
+# waterfall of the WebSDR pages, see THIRD-PARTY-NOTICES.
 qt_add_resources(styxmtr_ui "colorschemes" PREFIX "/colorschemes" BASE src/app/colorschemes FILES
     src/app/colorschemes/Black-white.json src/app/colorschemes/Blue-white.json
     src/app/colorschemes/Current.json src/app/colorschemes/Glow.json src/app/colorschemes/Linrad.json
     src/app/colorschemes/Nature.json src/app/colorschemes/RGB1.json src/app/colorschemes/RGB2.json
-    "src/app/colorschemes/SDR#.json")
+    "src/app/colorschemes/SDR#.json" src/app/colorschemes/WebSDR.json)
 # Linux: the script that finishes an update from Settings > About (app/update_check.h).
 qt_add_resources(styxmtr_ui "linux" PREFIX "/linux" BASE packaging/linux FILES
     packaging/linux/update_helper.sh)

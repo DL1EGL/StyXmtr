@@ -713,9 +713,9 @@ diffèrent que par la surface sous la courbe du spectre : Def#1 ne dessine que l
 ligne, Def#2 la remplit uniformément, Def#3 en dégradé. D'usine, c'est Def#1. *Spectravue* vient du logiciel SDR du même nom et va du noir au bleu, au turquoise et au vert, puis au jaune, au rouge et au rose ; ses courbes sont orange aussi. Le changement recolore aussi ce qui
 est déjà dans la cascade.
 
-StyXmtr fournit en outre neuf palettes sous forme de fichiers : les palettes de
+StyXmtr fournit en outre dix palettes sous forme de fichiers : les palettes de
 cascade qu'Alexandru Csete a réunies pour SatNOGS (Black-white, Blue-white,
-Current, Glow, Linrad, Nature, RGB1, RGB2 et SDR#). Au premier démarrage, StyXmtr les place dans le
+Current, Glow, Linrad, Nature, RGB1, RGB2 et SDR#) et *WebSDR*, aux couleurs des pages WebSDR, du noir au bleu, au violet et à l'orange, puis au jaune et au blanc. Au premier démarrage, StyXmtr les place dans le
 dossier des palettes personnelles. Vous les y modifiez, renommez ou supprimez
 comme les vôtres. Ce que vous supprimez ne revient pas. Si l'une de vos palettes
 porte déjà le même nom, la vôtre reste intacte.

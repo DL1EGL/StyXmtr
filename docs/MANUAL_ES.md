@@ -693,9 +693,9 @@ Def#2 la rellena de forma uniforme y Def#3 con degradado. De fábrica está
 Def#1. *Spectravue* procede del programa SDR del mismo nombre y va del negro al azul, turquesa y verde, hasta el amarillo, rojo y rosa; también aquí las curvas son naranjas. Al cambiar se recolorea también lo que
 ya está en la cascada.
 
-Además, StyXmtr trae nueve esquemas de color como archivos: las paletas de
+Además, StyXmtr trae diez esquemas de color como archivos: las paletas de
 cascada que Alexandru Csete reunió para SatNOGS (Black-white, Blue-white,
-Current, Glow, Linrad, Nature, RGB1, RGB2 y SDR#). En el primer arranque StyXmtr los crea en la carpeta de esquemas propios.
+Current, Glow, Linrad, Nature, RGB1, RGB2 y SDR#) y *WebSDR*, con los colores de las páginas WebSDR, del negro al azul, violeta y naranja, hasta el amarillo y el blanco. En el primer arranque StyXmtr los crea en la carpeta de esquemas propios.
 Allí los cambia, renombra o borra como los suyos. Lo que borre no vuelve. Si uno
 de sus esquemas ya se llama igual, el suyo queda intacto.
 

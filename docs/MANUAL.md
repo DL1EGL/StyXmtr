@@ -673,9 +673,9 @@ only in the area below the spectrum trace: Def#1 draws just the line, Def#2
 fills it evenly, Def#3 with a gradient. Def#1 is the default. *Spectravue* comes from the SDR program of that name and runs from black through blue, turquoise and green to yellow, red and pink; its curves are orange as well. Switching also recolours what is already in the
 waterfall.
 
-StyXmtr also comes with nine colour schemes as files: the waterfall palettes
+StyXmtr also comes with ten colour schemes as files: the waterfall palettes
 Alexandru Csete put together for SatNOGS (Black-white, Blue-white, Current,
-Glow, Linrad, Nature, RGB1, RGB2 and SDR#). On the first start StyXmtr puts them into the folder for own
+Glow, Linrad, Nature, RGB1, RGB2 and SDR#) and *WebSDR* with the colours of the WebSDR pages, from black through blue, violet and orange to yellow and white. On the first start StyXmtr puts them into the folder for own
 colour schemes. There you change, rename or delete them like your own. What you
 delete does not come back. If one of your schemes already has the same name,
 yours stays untouched.

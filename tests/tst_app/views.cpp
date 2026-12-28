@@ -194,7 +194,7 @@ void TstApp::shippedColorSchemes() {
     QCOMPARE(schemes->save({{QStringLiteral("name"), QStringLiteral("Glow")}, {QStringLiteral("map"), own}}), QString());
 
     const QStringList copied = schemes->installShipped();
-    QCOMPARE(copied.size(), 8); // nine come with StyXmtr, Glow is already an own one
+    QCOMPARE(copied.size(), 9); // ten come with StyXmtr, Glow is already an own one
     QVERIFY(!copied.contains(QStringLiteral("Glow")));
     for (const QString& name : {QStringLiteral("SDR#"), QStringLiteral("Linrad")}) {
         QVERIFY2(schemes->names().contains(name), qPrintable(name));
@@ -202,6 +202,19 @@ void TstApp::shippedColorSchemes() {
     QCOMPARE(schemes->scheme(QStringLiteral("Glow")).value(QStringLiteral("map")).toStringList(), own);
     QCOMPARE(schemes->scheme(QStringLiteral("Nature")).value(QStringLiteral("author")).toString(),
              QStringLiteral("Alexandru Csete (SatNOGS)"));
+    // WebSDR: 13 colours, so the corners of its formula (a quarter, half and three
+    // quarters) fall on a colour of the map; in between it stays close to the formula.
+    const app::ScopePalette webSdr = schemes->palette(QStringLiteral("user:WebSDR"));
+    QCOMPARE(webSdr.map.size(), std::size_t(13));
+    for (int i = 0; i < 256; ++i) {
+        const int red = i < 64 ? 0 : i < 128 ? 3 * i - 192 : i < 192 ? i + 64 : 255;
+        const int green = i < 128 ? 0 : i < 192 ? int(256 * std::sqrt((i - 128) / 64.0)) : 255;
+        const int blue = i < 128 ? 2 * i : i < 192 ? 511 - 2 * i : 2 * i - 256;
+        const QRgb shown = app::paletteAt(webSdr, i / 255.0);
+        QVERIFY2(std::abs(qRed(shown) - red) <= 4 && std::abs(qGreen(shown) - green) <= 21 &&
+                     std::abs(qBlue(shown) - blue) <= 4,
+                 qPrintable(QStringLiteral("%1: %2").arg(i).arg(QColor(shown).name())));
+    }
     // The copy belongs to the user: it can be edited and deleted.
     QVERIFY(QFileInfo(QDir(schemes->folder()).filePath(QStringLiteral("Linrad.json"))).isWritable());
     QCOMPARE(schemes->remove(QStringLiteral("Linrad")), QString());

@@ -1,0 +1,19 @@
+{
+    "author": "Pieter-Tjerk de Boer PA3FWM (WebSDR)",
+    "map": [
+        "#000000",
+        "#00002a",
+        "#000055",
+        "#00007f",
+        "#3f00aa",
+        "#7f00d4",
+        "#bf11ff",
+        "#d59dd6",
+        "#eaceab",
+        "#ffff80",
+        "#ffffa9",
+        "#ffffd4",
+        "#fffffe"
+    ],
+    "name": "WebSDR"
+}
