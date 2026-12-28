@@ -223,6 +223,11 @@ void setRelayProvider(RelayProvider provider) {
     relayProvider = std::move(provider);
 }
 
+bool hasRelayProvider() {
+    std::lock_guard lock(relayProviderMutex);
+    return bool(relayProvider);
+}
+
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config) {
     if (config.text("ptt_output") != "usbrelay") {
         return nullptr;

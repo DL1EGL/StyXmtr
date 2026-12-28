@@ -2519,8 +2519,10 @@ the relays at its own computer, for example the Raspberry Pi at the dish. The IO
 control page then shows a list of its own with the modules there. It sits next to the
 list for this PC, and both stay saved. *Search* asks the service, so you have to be
 connected. Enter a port by hand the way the service's computer names it, on Linux for
-example `/dev/ttyUSB0`. Over the network a relay follows PTT or CONNECT; the GPO
-buttons still only switch modules at this PC. *Test* closes the relay at the service
+example `/dev/ttyUSB0`. Over the network too a relay follows PTT, CONNECT or a GPO
+button. The GPO buttons then only switch the modules at the service's computer, and
+the modules at this PC rest. When the connection to the service ends, all relays there
+open, those on a GPO as well. *Test* closes the relay at the service
 for 0.5 s, and for that the module needs *Active* ticked. All of this only works with
 the StyXmtr service; LogRunner's service does not know the relays.
 

@@ -234,6 +234,24 @@
       "returns": "None",
       "doc": "Einen gemerkten Versatz als Festlegung übernehmen - auch vor :meth:`open`."
     },
+    "ptt_relay_gpo": {
+      "params": [
+        {
+          "name": "gpo",
+          "kind": "positional_or_keyword",
+          "type": "int",
+          "default": 0
+        },
+        {
+          "name": "on",
+          "kind": "positional_or_keyword",
+          "type": "bool",
+          "default": false
+        }
+      ],
+      "returns": "list[bool]",
+      "doc": "Eine GPO-Taste (1 bis 8) am Rechner des Rigs schalten, mit den Verzögerungen ihrer Relais; 0 fragt nur. Antwort: die acht GPO wie gewollt, eine, die nicht schaltete, wieder aus. Leer, wenn das Rig keine USB-Relais hält. Nur StyXmtr, nicht im Python-Dienst."
+    },
     "ptt_relay_ports": {
       "params": [
         {

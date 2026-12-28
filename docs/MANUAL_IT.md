@@ -2577,9 +2577,10 @@ proprio computer, per esempio il Raspberry Pi vicino alla parabola. La pagina
 Controllo IO mostra allora un elenco a parte con i moduli di quel computer. Sta
 accanto all'elenco di questo PC, ed entrambi restano salvati. *Cerca* interroga il
 servizio, quindi bisogna essere collegati. Una porta inserita a mano va scritta come
-la chiama il computer del servizio, su Linux per esempio `/dev/ttyUSB0`. In rete un
-relè segue PTT o CONNECT; i pulsanti GPO continuano a commutare solo moduli di questo
-PC. *Prova* eccita il relè del servizio per 0,5 s, e per questo il modulo deve avere
+la chiama il computer del servizio, su Linux per esempio `/dev/ttyUSB0`. Anche in rete un
+relè segue PTT, CONNECT o un pulsante GPO. I pulsanti GPO commutano allora solo i moduli
+del computer del servizio, e i moduli di questo PC restano a riposo. Quando la
+connessione al servizio termina, lì si rilasciano tutti i relè, anche quelli di un GPO. *Prova* eccita il relè del servizio per 0,5 s, e per questo il modulo deve avere
 *Attivo* spuntato. Tutto ciò funziona solo con il servizio StyXmtr; il servizio di
 LogRunner non conosce i relè.
 

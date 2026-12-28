@@ -52,6 +52,10 @@
 #include "rig/tx_feed.h"
 #include "rig/rig.h"
 
+namespace styxmtr::device {
+class RelayHub;
+} // namespace styxmtr::device
+
 namespace styxmtr::rig {
 
 // A most recently read value that is only valid as long as nothing it depends
@@ -529,6 +533,14 @@ private:
     std::shared_ptr<device::PttSwitch> relay_;
     std::shared_ptr<device::PttSwitch> currentRelay() const;
     void closeRelay();
+    // Without the app around it (the service on the network) the rig holds its modules
+    // in a relay hub of its own: the GPO buttons of the app at the other end switch
+    // them, with their delays. Only while the rig is open; closing lets go of them all.
+    // Under guardMutex_.
+    std::shared_ptr<device::RelayHub> gpoHub_;
+    const bool ownRelays_; // no relay factory from outside (tests bring their own)
+    std::shared_ptr<device::PttSwitch> makeRelay();
+    wire::Value relayGpo(int gpo, bool on);
     mutable std::mutex guardMutex_; // only around the pointer, never around a call
     std::shared_ptr<device::TxGuard> currentGuard() const;
     void replaceGuard(std::shared_ptr<device::TxGuard> next);

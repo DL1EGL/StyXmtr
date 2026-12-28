@@ -2051,82 +2051,82 @@ Microphone: %2</translation>
 <context>
     <name>RelayTable</name>
     <message>
-        <location filename="../qml/RelayTable.qml" line="59" />
+        <location filename="../qml/RelayTable.qml" line="58" />
         <source>Aktiv</source>
         <translation>Active</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="60" />
+        <location filename="../qml/RelayTable.qml" line="59" />
         <source>Typ</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="61" />
+        <location filename="../qml/RelayTable.qml" line="60" />
         <source>Anschluss</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="62" />
+        <location filename="../qml/RelayTable.qml" line="61" />
         <source>Anzahl</source>
         <translation>Count</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="63" />
+        <location filename="../qml/RelayTable.qml" line="62" />
         <source>Relais</source>
         <translation>Relay</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="64" />
+        <location filename="../qml/RelayTable.qml" line="63" />
         <source>Ereignis</source>
         <translation>Event</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="65" />
+        <location filename="../qml/RelayTable.qml" line="64" />
         <source>Verzögerung (ms)</source>
         <translation>Delay (ms)</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="108" />
+        <location filename="../qml/RelayTable.qml" line="107" />
         <source>nicht lesbar</source>
         <translation>unreadable</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="109" />
+        <location filename="../qml/RelayTable.qml" line="108" />
         <source>%1 fehlt</source>
         <translation>%1 missing</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="170" />
+        <location filename="../qml/RelayTable.qml" line="168" />
         <source>Prüfen</source>
         <translation>Test</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="182" />
+        <location filename="../qml/RelayTable.qml" line="180" />
         <source>Kein USB-Relais am Rechner des Dienstes gefunden. Erst verbinden, dann suchen.</source>
         <translation>No USB relay found at the service's computer. Connect first, then search.</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="183" />
+        <location filename="../qml/RelayTable.qml" line="181" />
         <source>Kein USB-Relais gefunden. Steckt es?</source>
         <translation>No USB relay found. Is it plugged in?</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="191" />
+        <location filename="../qml/RelayTable.qml" line="189" />
         <source>Klick gehört? Dann schaltet das Relais.</source>
         <translation>Heard a click? Then the relay switches.</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="197" />
+        <location filename="../qml/RelayTable.qml" line="195" />
         <source>Suchen</source>
         <translation>Search</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="206" />
+        <location filename="../qml/RelayTable.qml" line="204" />
         <source>Andere Schnittstelle</source>
         <translation>Other port</translation>
     </message>
     <message>
-        <location filename="../qml/RelayTable.qml" line="213" />
+        <location filename="../qml/RelayTable.qml" line="211" />
         <source>Hinzufügen</source>
         <translation>Add</translation>
     </message>
@@ -3667,6 +3667,11 @@ Microphone: %2</translation>
         <translation>FreeDV on the whole NB transponder</translation>
     </message>
     <message>
+        <location filename="../qml/SettingsDialog.qml" line="1908" />
+        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (PlutoTRX-Dienst) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT, CONNECT und GPO; die GPO-Tasten schalten dann nur Module am Rechner des Dienstes, und die fallen ab, wenn die Verbindung endet.</source>
+        <translation>Tick “Active” and StyXmtr switches the module, several at once if you like. Each relay follows PTT, CONNECT or one of the buttons GPO 1 to GPO 8, with a delay of its own. PTT: time from closing to power, at least 30 ms, opens after transmitting, never under RF. CONNECT: time from connecting to the Pluto to closing, opens on disconnecting. GPO: time from the click to closing, also without a Pluto; you place the group GPO in a column under Appearance or User-Btn. If a module with PTT relays is missing, StyXmtr does not transmit. “Test”: closes for 0.5 s without transmitting, only relays not in use at the moment. Over the network (PlutoTRX service) a list of its own applies, with the modules at the service's computer, such as a Raspberry Pi. There they switch PTT, CONNECT and GPO; the GPO buttons then only switch modules at the service's computer, and those drop when the connection ends.</translation>
+    </message>
+    <message>
         <location filename="../qml/SettingsDialog.qml" line="1930" />
         <source>Fußschalter (serieller Eingang)</source>
         <translation>Foot switch (serial input)</translation>
@@ -4262,11 +4267,6 @@ Microphone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1871" />
         <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.</source>
         <translation>RADE/RADE V2: FreeDV only in the DIGI segment (10489.580–10489.650 MHz), otherwise USB. Ticked: across the whole NB transponder (10489.500–10490.000 MHz), without jumping to the calling frequency 10489.640 MHz. Off by default.</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="1908" />
-        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (PlutoTRX-Dienst) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT und CONNECT, die GPO-Tasten schalten nur Module an diesem PC.</source>
-        <translation>Tick “Active” and StyXmtr switches the module, several at once if you like. Each relay follows PTT, CONNECT or one of the buttons GPO 1 to GPO 8, with a delay of its own. PTT: time from closing to power, at least 30 ms, opens after transmitting, never under RF. CONNECT: time from connecting to the Pluto to closing, opens on disconnecting. GPO: time from the click to closing, also without a Pluto; you place the group GPO in a column under Appearance or User-Btn. If a module with PTT relays is missing, StyXmtr does not transmit. “Test”: closes for 0.5 s without transmitting, only relays not in use at the moment. Over the network (PlutoTRX service) a list of its own applies, with the modules at the service's computer, such as a Raspberry Pi. There they switch PTT and CONNECT; the GPO buttons only switch modules at this PC.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1937" />
@@ -5668,32 +5668,43 @@ Microphone: %2</translation>
         <translation>The key is not valid here.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="952" />
+        <location filename="../radio.cpp" line="885" />
+        <source>Erst mit dem Dienst verbinden, dann schalten.</source>
+        <translation>Connect to the service first, then switch.</translation>
+    </message>
+    <message>
+        <location filename="../radio.cpp" line="910" />
+        <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
+        <translation>GPO %1 did not switch at the service. Is the USB relay plugged into the service's computer?</translation>
+    </message>
+    <message>
+        <location filename="../radio.cpp" line="1045" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>No USB relay selected.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="955" />
+        <location filename="../radio.cpp" line="1048" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>The connection to the Pluto is being set up. Check again in a moment.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="960" />
+        <location filename="../radio.cpp" line="1053" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>Over the network the service only tests modules with “Active” ticked.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="963" />
+        <location filename="../radio.cpp" line="1056" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Connect to the service first, then test.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="974" />
+        <location filename="../radio.cpp" line="931" />
+        <location filename="../radio.cpp" line="1067" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>The service holds no USB relay. Is it a StyXmtr service?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="985" />
+        <location filename="../radio.cpp" line="1078" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>All relays of this module are already in use (CONNECT or a GPO that is on).</translation>
     </message>

@@ -2669,9 +2669,10 @@ relais de son propre ordinateur, par exemple le Raspberry Pi près de la parabol
 page Commande IO affiche alors une liste à part avec les modules de cet ordinateur.
 Elle existe à côté de la liste de ce PC, et les deux restent enregistrées. *Rechercher*
 interroge le service, il faut donc être connecté. Saisissez un port à la main tel que
-l'ordinateur du service le nomme, sous Linux par exemple `/dev/ttyUSB0`. En réseau, un
-relais suit PTT ou CONNECT ; les boutons GPO ne commutent toujours que des modules de
-ce PC. *Tester* colle le relais du service pendant 0,5 s, et le module doit pour cela
+l'ordinateur du service le nomme, sous Linux par exemple `/dev/ttyUSB0`. En réseau aussi, un
+relais suit PTT, CONNECT ou un bouton GPO. Les boutons GPO ne commutent alors que les
+modules de l'ordinateur du service, et les modules de ce PC restent au repos. Quand la
+connexion au service se termine, tous les relais y retombent, ceux d'un GPO aussi. *Tester* colle le relais du service pendant 0,5 s, et le module doit pour cela
 avoir *Actif* coché. Tout cela ne fonctionne qu'avec le service StyXmtr ; le service
 de LogRunner ne connaît pas les relais.
 

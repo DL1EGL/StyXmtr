@@ -11,6 +11,7 @@
 
 #include "core/qo100.h"
 #include "device/iio_backend.h"
+#include "device/relay_hub.h"
 #include "device/relay_switch.h"
 #include "device/startup.h"
 #include "dsp/channel.h"
@@ -52,6 +53,7 @@ const std::vector<std::string> kMethods = {
     "cw_key",
     "ptt_switch_test",
     "ptt_relay_ports",
+    "ptt_relay_gpo",
     "set_rig_mode",
     "set_rx",
     "set_scope",
@@ -297,7 +299,7 @@ PlutoRig::PlutoRig(core::Config config, bool allowTx, SweepSink onSweep, Backend
                    RelayFactory relays)
     : config_(std::move(config)), allowTx_(allowTx), onSweep_(std::move(onSweep)),
       factory_(factory ? std::move(factory) : BackendFactory(iioFactory)),
-      relayFactory_(relays ? std::move(relays) : RelayFactory(device::relaySwitchFor)),
+      relayFactory_(relays ? std::move(relays) : RelayFactory(device::relaySwitchFor)), ownRelays_(!relays),
       aux_(std::make_unique<AuxReceivers>(config_)) {
     rx_.rfGain = config_.number("rx_gain_db");
     // "qo100:1,2m:2": antenna per band; unknown and broken entries do not count.
@@ -358,7 +360,7 @@ void PlutoRig::open() {
         }
         {
             // Only now: bringUp briefly opens the same port to bring the relays to rest.
-            std::shared_ptr<device::PttSwitch> relay = relayFactory_(config_);
+            std::shared_ptr<device::PttSwitch> relay = makeRelay();
             std::lock_guard guard(guardMutex_);
             relay_ = std::move(relay);
         }
@@ -2142,6 +2144,11 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
             out.push_back(std::move(entry));
         }
         return Value::list(std::move(out));
+    }
+    if (name == "ptt_relay_gpo") {
+        const Value gpo = args.orDefault(0, "gpo", Value::integer(0));
+        return relayGpo(gpo.isNumber() ? int(gpo.asDouble()) : 0,
+                        truthy(args.orDefault(1, "on", Value::boolean(false))));
     }
     if (name == "ptt_switch_test") {
         return Value::boolean(pttSwitchTest(finiteNumber(args.orDefault(0, "seconds", Value::number(0.5)), "seconds"),

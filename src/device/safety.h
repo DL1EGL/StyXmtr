@@ -150,6 +150,7 @@ std::unique_ptr<RelaySwitch> relaySwitchOf(const std::vector<core::RelayModule>&
 // takes it back.
 using RelayProvider = std::function<std::unique_ptr<PttSwitch>(const std::vector<core::RelayModule>&)>;
 void setRelayProvider(RelayProvider provider);
+bool hasRelayProvider(); // the app's relay_hub: it also switches the GPOs
 // The same from the configuration; nullptr if ptt_output is something else.
 std::unique_ptr<PttSwitch> relaySwitchFor(const core::Config& config);
 // The dedicated PTT pin according to the configuration; nullptr if the

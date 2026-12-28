@@ -48,6 +48,7 @@ const std::vector<std::string> kMethods = {
     "open",
     "pin_beacon",
     "pin_beacon_offset",
+    "ptt_relay_gpo",
     "ptt_relay_ports",
     "rade_status",
     "read_audio",
@@ -532,7 +533,7 @@ Value FakeRig::call(const std::string& name, const Args& args) {
         mode_ = mode.asString();
         return {};
     }
-    if (name == "ptt_relay_ports") {
+    if (name == "ptt_relay_ports" || name == "ptt_relay_gpo") {
         return Value::list(); // the simulated transponder has no relays
     }
     if (name == "set_ptt") {

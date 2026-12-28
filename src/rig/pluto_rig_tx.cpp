@@ -17,6 +17,7 @@
 #include "core/qo100.h"
 #include "rig/pluto_rig_util.h"
 #include "core/bands.h"
+#include "device/relay_hub.h"
 #include "device/relay_switch.h"
 #include "txcal/safety.h"
 #include "base/log.h"
@@ -507,14 +508,66 @@ std::shared_ptr<device::PttSwitch> PlutoRig::currentRelay() const {
 // After the guard, which still releases its relays. A test that is running finishes first.
 void PlutoRig::closeRelay() {
     std::shared_ptr<device::PttSwitch> relay;
+    std::shared_ptr<device::RelayHub> hub;
     {
         std::lock_guard lock(guardMutex_);
         relay = std::move(relay_);
         relay_.reset();
+        hub = std::move(gpoHub_);
+        gpoHub_.reset();
     }
     if (relay) {
         relay->close();
     }
+    if (hub) {
+        hub->stop(); // the GPOs as well: nobody is left to switch them off
+    }
+}
+
+// The app on this computer holds the modules itself (relay provider) and switches the
+// GPOs there. Without it the rig takes them into a hub of its own.
+std::shared_ptr<device::PttSwitch> PlutoRig::makeRelay() {
+    if (!ownRelays_ || config_.text("ptt_output") != "usbrelay" || device::hasRelayProvider()) {
+        return relayFactory_(config_);
+    }
+    const auto modules = core::parseRelayModules(config_.text("ptt_relays"));
+    if (!modules) {
+        return relayFactory_(config_); // says what is wrong with them
+    }
+    auto hub = device::RelayHub::create();
+    hub->configure(*modules);
+    std::shared_ptr<device::PttSwitch> lease = hub->attach(*modules);
+    if (!lease) {
+        return relayFactory_(config_); // none switched on: it says so
+    }
+    std::lock_guard lock(guardMutex_);
+    gpoHub_ = std::move(hub);
+    return lease;
+}
+
+// A GPO button at the other end: gpo 0 only asks. The answer is the eight GPOs as
+// wanted (one that did not switch is off again); empty when the rig holds no hub.
+Value PlutoRig::relayGpo(int gpo, bool on) {
+    std::shared_ptr<device::RelayHub> hub;
+    {
+        std::lock_guard lock(guardMutex_);
+        hub = gpoHub_;
+    }
+    Value out = Value::list();
+    if (!hub) {
+        return out;
+    }
+    if (gpo != 0) {
+        if (gpo < 1 || gpo > core::kGpoCount) {
+            throw RigException("ValueError", "GPO " + std::to_string(gpo) + " gibt es nicht (1 bis 8)");
+        }
+        log::info(log::kRig, "GPO " + std::to_string(gpo) + (on ? " an" : " aus") + " (Taste im Netz)");
+        hub->setGpo(gpo, on);
+    }
+    for (int number = 1; number <= core::kGpoCount; ++number) {
+        out.append(Value::boolean(hub->gpo(number)));
+    }
+    return out;
 }
 
 // An old guard is only destroyed when nobody holds a copy any more

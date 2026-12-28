@@ -25,8 +25,7 @@ ColumnLayout {
                                       + delayWidth + checkWidth + 7 * spacing
     property string checkedPort: ""
     property string checkResult: ""
-    // On the network the list shows the modules at the service's computer; the GPO
-    // buttons only switch modules at this PC.
+    // On the network the list shows the modules at the service's computer.
     readonly property bool onService: radio.remoteAddress !== ""
 
     // The modules by name: only when another set of them is shown are the rows built
@@ -141,9 +140,8 @@ ColumnLayout {
                             objectName: "relayEvent_" + moduleRow.key + "_" + (line.index + 1)
                             Layout.preferredWidth: root.eventWidth
                             enabled: moduleRow.usable
-                            readonly property var events: root.onService ? ["ptt", "connect"]
-                                                          : ["ptt", "connect", "gpo1", "gpo2", "gpo3", "gpo4",
-                                                             "gpo5", "gpo6", "gpo7", "gpo8"]
+                            readonly property var events: ["ptt", "connect", "gpo1", "gpo2", "gpo3", "gpo4",
+                                                          "gpo5", "gpo6", "gpo7", "gpo8"]
                             model: events.map(e => e.startsWith("gpo") ? "GPO " + e.slice(3) : e.toUpperCase())
                             currentIndex: events.indexOf(line.channel.event)
                             onActivated: index => root.radio.setPttRelayEvent(moduleRow.key, line.index, events[index])

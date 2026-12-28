@@ -2592,8 +2592,10 @@ Relais an seinem eigenen Rechner, etwa am Raspberry Pi an der Schüssel. Die Sei
 IO-Steuerung zeigt dann eine eigene Liste mit den Modulen dort. Sie steht neben der
 Liste für diesen PC, beide bleiben gespeichert. *Suchen* fragt den Dienst, dafür
 müssen Sie verbunden sein. Einen Anschluss von Hand tragen Sie so ein, wie ihn der
-Rechner des Dienstes nennt, unter Linux etwa `/dev/ttyUSB0`. Ein Relais folgt im Netz
-PTT oder CONNECT, die GPO-Tasten schalten weiter nur Module an diesem PC. *Prüfen*
+Rechner des Dienstes nennt, unter Linux etwa `/dev/ttyUSB0`. Ein Relais folgt auch im
+Netz PTT, CONNECT oder einer GPO-Taste. Die GPO-Tasten schalten dann nur die Module am
+Rechner des Dienstes, die Module an diesem PC ruhen. Endet die Verbindung zum Dienst,
+fallen dort alle Relais ab, auch die auf einer GPO. *Prüfen*
 lässt das Relais am Dienst 0,5 s anziehen, dafür braucht das Modul den Haken bei
 *Aktiv*. Das alles geht nur mit dem StyXmtr-Dienst, LogRunners Dienst kennt die Relais
 nicht.

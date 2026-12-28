@@ -437,8 +437,8 @@ void TstApp::remoteSendsSavedPlutoAddress() {
 }
 
 // USB relays on the network: a list of their own (ptt/relays_net) goes to the service,
-// which keys the modules at its computer. The modules of this PC stay apart and keep
-// their GPOs; on the network a relay only follows PTT or CONNECT.
+// which keys the modules at its computer, the GPOs as well. The modules of this PC stay
+// apart.
 void TstApp::remoteRelaysGoToTheService() {
     NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
     const int port = service.port();
@@ -484,9 +484,16 @@ void TstApp::remoteRelaysGoToTheService() {
         // The check runs in the service's rig, which holds the module and cannot open it.
         const QString checked = radio.pttRelayCheck(QStringLiteral("ch340:COM250"));
         QVERIFY2(checked.contains(QStringLiteral("COM250")), qPrintable(checked + QLatin1Char('\n') + service.log()));
-        // No GPO on the network, and the setting stays in the list of its own.
+        // A GPO on the network: the button goes to the service, which switches the module
+        // at its computer - here one that is not there, so the GPO falls off again and
+        // says so. The modules of this PC stay out of it.
         radio.setPttRelayEvent(QStringLiteral("ch340:COM250"), 0, QStringLiteral("gpo1"));
-        QCOMPARE(event(radio, QStringLiteral("ch340:COM250")), QStringLiteral("ptt"));
+        QCOMPARE(event(radio, QStringLiteral("ch340:COM250")), QStringLiteral("gpo1"));
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.busy() && radio.connected(), 20000);
+        QVERIFY(radio.gpos().value(0).toMap().value(QStringLiteral("assigned")).toBool());
+        radio.setGpo(1, true);
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.gpos().value(0).toMap().value(QStringLiteral("on")).toBool(), 10000);
+        QVERIFY2(radio.errorText().contains(QStringLiteral("GPO 1")), qPrintable(radio.errorText()));
         radio.setPttRelayEvent(QStringLiteral("ch340:COM250"), 0, QStringLiteral("connect"));
         QCOMPARE(QSettings().value(netKey).toString(), QStringLiteral("ch340:COM250 connect:0"));
         QCOMPARE(QSettings().value(hereKey).toString(), QStringLiteral("ch340:COM251 ptt:30"));

@@ -2581,8 +2581,10 @@ su propio ordenador, por ejemplo la Raspberry Pi junto a la parábola. La págin
 Control IO muestra entonces una lista propia con los módulos de allí. Está junto a la
 lista de este PC y ambas quedan guardadas. *Buscar* pregunta al servicio, así que
 debe estar conectado. Introduzca un puerto a mano tal como lo llama el ordenador del
-servicio, en Linux por ejemplo `/dev/ttyUSB0`. En red un relé sigue a PTT o CONNECT;
-los botones GPO siguen conmutando solo módulos de este PC. *Probar* cierra el relé
+servicio, en Linux por ejemplo `/dev/ttyUSB0`. También en red un relé sigue a PTT,
+CONNECT o a un botón GPO. Los botones GPO conmutan entonces solo los módulos del
+ordenador del servicio, y los módulos de este PC descansan. Cuando termina la conexión
+con el servicio, allí se abren todos los relés, también los de un GPO. *Probar* cierra el relé
 del servicio durante 0,5 s, y para ello el módulo necesita marcado *Activo*. Todo esto
 solo funciona con el servicio de StyXmtr; el servicio de LogRunner no conoce los
 relés.

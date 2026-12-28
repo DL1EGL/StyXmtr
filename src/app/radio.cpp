@@ -496,6 +496,12 @@ void Radio::setRemote(const QString& address, const QString& token) {
     Q_EMIT targetChanged();
     if (relaysOnService() != before) {
         refreshPttRelays(); // the IO settings show the other set of modules
+        // The GPO buttons now switch the other set: none of the old one stays on.
+        for (int number = 1; number <= core::kGpoCount; ++number) {
+            relayHub_->setGpo(number, false);
+        }
+        serviceGpo_.fill(false);
+        Q_EMIT gpoChanged();
     }
     // calibration() says whether the Pluto is at this PC. Without this the settings
     // kept the calibration locked after a start with the service on the network and
@@ -843,17 +849,113 @@ QString gpoNameKey(int number) {
 } // namespace
 
 QVariantList Radio::gpos() const {
+    const bool service = relaysOnService();
     QVariantList out;
     for (int number = 1; number <= core::kGpoCount; ++number) {
+        const bool on = service ? serviceGpo_[std::size_t(number - 1)] : relayHub_->gpo(number);
+        const bool assigned = service ? serviceGpoAssigned(number) : relayHub_->gpoAssigned(number);
         out << QVariantMap{{QStringLiteral("number"), number},
                            {QStringLiteral("name"), QSettings().value(gpoNameKey(number)).toString()},
-                           {QStringLiteral("on"), relayHub_->gpo(number)},
-                           {QStringLiteral("assigned"), relayHub_->gpoAssigned(number)}};
+                           {QStringLiteral("on"), on},
+                           {QStringLiteral("assigned"), assigned}};
     }
     return out;
 }
 
+bool Radio::serviceGpoAssigned(int number) const {
+    for (const core::RelayModule& module : storedRelays(true)) {
+        if (!module.enabled) {
+            continue;
+        }
+        for (const core::RelayChannel& channel : module.channels) {
+            if (channel.event == core::relayGpoEvent(number)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+void Radio::switchServiceGpo(int number, bool on) {
+    if (number < 1 || number > core::kGpoCount) {
+        return;
+    }
+    if (!connected_ || !client_ || !client_->has("ptt_relay_gpo")) {
+        if (on) {
+            setError(tr("Erst mit dem Dienst verbinden, dann schalten."));
+        }
+        resetServiceGpo();
+        return;
+    }
+    const QString failed =
+        tr("GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?").arg(number);
+    if (!askServiceGpo(number, on) || !on) {
+        return;
+    }
+    if (!serviceGpo_[std::size_t(number - 1)]) {
+        setError(failed); // already given up: a relay without delay that did not answer
+        return;
+    }
+    // The service switches after the delays and only then knows whether the module
+    // answered: ask once more then, so that one that did not switch shows as off.
+    int longest = 0;
+    for (const core::RelayModule& module : storedRelays(true)) {
+        for (const core::RelayChannel& channel : module.channels) {
+            if (module.enabled && channel.event == core::relayGpoEvent(number)) {
+                longest = std::max(longest, channel.delayMs);
+            }
+        }
+    }
+    QTimer::singleShot(longest + 1500, this, [this, number, failed] {
+        if (!serviceGpo_[std::size_t(number - 1)]) {
+            return; // switched off in the meantime
+        }
+        if (askServiceGpo(0, false) && !serviceGpo_[std::size_t(number - 1)]) {
+            setError(failed);
+        }
+    });
+}
+
+// gpo 0 only asks. False: no answer about the GPOs, the error says why.
+bool Radio::askServiceGpo(int number, bool on) {
+    if (!connected_ || !client_) {
+        resetServiceGpo();
+        return false;
+    }
+    bool answered = false;
+    try {
+        const Value answer = client_->call("ptt_relay_gpo", {Value::integer(number), Value::boolean(on)});
+        if (answer.items().size() == serviceGpo_.size()) {
+            answered = true;
+            for (std::size_t i = 0; i < serviceGpo_.size(); ++i) {
+                serviceGpo_[i] = answer.items()[i].kind() == Value::Kind::Bool && answer.items()[i].asBool();
+            }
+        } else {
+            serviceGpo_.fill(false);
+            if (on) {
+                setError(tr("Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?"));
+            }
+        }
+    } catch (const std::exception& error) {
+        serviceGpo_.fill(false);
+        setError(QString::fromStdString(error.what()));
+    }
+    Q_EMIT gpoChanged();
+    return answered;
+}
+
+void Radio::resetServiceGpo() {
+    if (std::find(serviceGpo_.begin(), serviceGpo_.end(), true) != serviceGpo_.end()) {
+        serviceGpo_.fill(false);
+        Q_EMIT gpoChanged();
+    }
+}
+
 void Radio::setGpo(int number, bool on) {
+    if (relaysOnService()) {
+        switchServiceGpo(number, on);
+        return;
+    }
     relayHub_->setGpo(number, on);
     Q_EMIT gpoChanged();
 }
@@ -908,9 +1010,6 @@ void Radio::setPttRelayEvent(const QString& key, int index, const QString& event
     if (!module || index < 0 || index >= int(module->channels.size()) || !wanted ||
         module->channels[std::size_t(index)].event == *wanted) {
         return;
-    }
-    if (relaysOnService() && core::relayGpoOf(*wanted) > 0) {
-        return; // the GPO buttons only switch modules at this PC
     }
     rememberRelayChannels(*module);
     module->channels[std::size_t(index)] = relayMemory_[key.toStdString()][std::size_t(index)].channel(*wanted);
@@ -1710,6 +1809,7 @@ void Radio::close() {
         qtocHeard_.clear();
         Q_EMIT qtocChanged();
     }
+    resetServiceGpo(); // the service drops them with the connection
     if (connected_) {
         connected_ = false;
         Q_EMIT connectedChanged();

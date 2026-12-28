@@ -775,6 +775,13 @@ private:
     // then show and keep a set of their own (ptt/relays_net).
     bool relaysOnService() const { return !remoteAddress_.isEmpty(); }
     std::vector<PttRelayFound> serviceRelays(const std::vector<std::string>& ports);
+    // On the network the GPO buttons switch the modules at the service's computer only;
+    // the service drops them when the connection ends.
+    std::array<bool, core::kGpoCount> serviceGpo_{};
+    bool serviceGpoAssigned(int number) const;
+    void switchServiceGpo(int number, bool on);
+    bool askServiceGpo(int number, bool on);
+    void resetServiceGpo();
     // What a relay was set to in this session: its event and the delay per event. Back
     // to the old event or number of relays ("Verwerfen" in the settings does that), the
     // old delay applies again instead of the shortest one.
