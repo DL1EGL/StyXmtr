@@ -76,6 +76,16 @@ void TstApp::settingsMoveIntoTheFile() {
         used.setValue(QStringLiteral("radio/mode"), QStringLiteral("USB"));
         QVERIFY(!app::isNewInstall(used));
     }
+    {
+        // The window for the RTL-SDR stick (--rtl): the stick, the first window's
+        // language, and hands off the console.
+        QSettings stick(dir.filePath(QStringLiteral("stick.ini")), QSettings::IniFormat);
+        app::applyReceiverDefaults(stick, QStringLiteral("it"));
+        QCOMPARE(stick.value(QStringLiteral("connection/last")).toString(), QStringLiteral("local"));
+        QCOMPARE(stick.value(QStringLiteral("local/uri")).toString(), QStringLiteral("rtl:0"));
+        QCOMPARE(stick.value(QStringLiteral("ui/language")).toString(), QStringLiteral("it"));
+        QVERIFY(!stick.value(QStringLiteral("console/enabled")).toBool());
+    }
 
     // The folder: ~/StyXmtr, redirectable for test runs with STYXMTR_HOME.
     const QByteArray saved = qgetenv("STYXMTR_HOME");

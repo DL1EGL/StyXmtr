@@ -147,6 +147,11 @@ public:
     virtual bool pollTxUnderflow() { return false; }
     virtual void close() = 0;
     virtual std::string describe() const = 0;
+    // The AD9361 with its FIR, transmitter and target state (startup.h). false for a
+    // plain receiver: then none of that is touched, and nothing is keyed.
+    virtual bool isPluto() const { return true; }
+    // What messages call the device.
+    virtual std::string label() const { return "Pluto"; }
 
     // -- helpers (as in backend.py) ------------------------------------------
     double readFloat(const std::string& device, const std::string& attr, const std::string& channel = {},

@@ -202,6 +202,9 @@ int main(int argc, char* argv[]) {
         std::printf("StyXmtr %s\n", STYXMTR_VERSION);
         return 0;
     }
+    if (flag(args, "--rtl")) {
+        app::useReceiverProfile(); // the second window, before anything asks for the settings folder
+    }
     if (flag(args, "--diagnose")) {
         Q_INIT_RESOURCE(core_resources); // here, not in the anonymous namespace (MSVC C5046)
         return runDiagnose(argc, argv);
@@ -306,7 +309,7 @@ int main(int argc, char* argv[]) {
     options.noAudio = flag(args, "--no-audio");
     // Transmitting is enabled; --no-tx blocks it, and then the rig rejects
     // set_ptt. --allow-tx is still accepted and changes nothing.
-    options.allowTx = !flag(args, "--no-tx");
+    options.allowTx = !flag(args, "--no-tx") && !app::receiverProfile();
     // The rigctld output for WSJT-X: --rigctld starts it on 4532, --rigctld-port picks another port.
     if (flag(args, "--rigctld")) {
         options.rigctldPort = 4532;

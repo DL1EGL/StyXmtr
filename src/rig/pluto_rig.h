@@ -401,6 +401,7 @@ private:
     void setRx(const std::string& key, const wire::Value& value);
     std::string family() const;
     double gainNow();
+    double manualGainDb();
     void applyFilter();
     void applyFmDeviation();
     void applyGain();

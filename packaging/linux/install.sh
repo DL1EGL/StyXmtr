@@ -236,6 +236,18 @@ StartupWMClass=styxmtr
 Terminal=false
 Categories=HamRadio;Network;
 EOF
+    # The second window for an RTL-SDR stick, next to the one with the Pluto.
+    cat > "$APPS/styxmtr-rtl.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=StyXmtr RTL
+Comment=Zweites Fenster fuer einen RTL-SDR-Stick (nur Empfang, braucht librtlsdr)
+Exec="$TARGET/styxmtr" --rtl
+Path=$TARGET
+Icon=$TARGET/styxmtr.png
+Terminal=false
+Categories=HamRadio;Network;
+EOF
     # The problem report without GUI, for when StyXmtr does not start.
     cat > "$APPS/styxmtr-diagnose.desktop" <<EOF
 [Desktop Entry]

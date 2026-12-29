@@ -97,6 +97,12 @@ Filename: "{%USERPROFILE}\StyXmtr\StyXmtr.ini"; Section: "ui"; Key: "language"; 
 Filename: "{%USERPROFILE}\StyXmtr\StyXmtr.ini"; Section: "ui"; Key: "language"; String: "{language}"; Check: InstallerLanguageChanged
 
 [CustomMessages]
+de.RtlIcon=Desktop-Symbol „StyXmtr RTL“ (zweites Fenster für einen RTL-SDR-Stick)
+en.RtlIcon=Desktop icon "StyXmtr RTL" (second window for an RTL-SDR stick)
+es.RtlIcon=Icono de escritorio «StyXmtr RTL» (segunda ventana para un receptor RTL-SDR)
+fr.RtlIcon=Icône de bureau « StyXmtr RTL » (deuxième fenêtre pour une clé RTL-SDR)
+it.RtlIcon=Icona sul desktop "StyXmtr RTL" (seconda finestra per una chiavetta RTL-SDR)
+pt.RtlIcon=Ícone na área de trabalho "StyXmtr RTL" (segunda janela para um recetor RTL-SDR)
 de.DiagnoseName=StyXmtr Fehlerbericht
 en.DiagnoseName=StyXmtr Problem report
 es.DiagnoseName=StyXmtr Informe de errores
@@ -106,16 +112,20 @@ pt.DiagnoseName=StyXmtr Relatório de erros
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+Name: "desktopiconrtl"; Description: "{cm:RtlIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
 Source: "{#BundleDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
+; The second window for an RTL-SDR stick, next to the one with the Pluto.
+Name: "{group}\{#AppName} RTL"; Filename: "{app}\{#AppExe}"; Parameters: "--rtl"
 ; The problem report without GUI, for the case that StyXmtr does not start.
 Name: "{group}\{cm:DiagnoseName}"; Filename: "{app}\{#AppExe}"; Parameters: "--diagnose"; IconFilename: "{app}\{#AppExe}"
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autodesktop}\{#AppName} RTL"; Filename: "{app}\{#AppExe}"; Parameters: "--rtl"; Tasks: desktopiconrtl
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

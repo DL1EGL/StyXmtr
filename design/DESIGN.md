@@ -59,7 +59,7 @@ Impression: technical, calm, tool-like. No branding in the controls; the logo on
 | Platforms | Windows 11 (main platform, all measurements), macOS (Apple silicon), Raspberry Pi 5 (Linux, X11/Wayland). The code makes no difference in appearance between the platforms. |
 | Dependencies for the look | only Qt (QtQuick, QtQuick.Controls, QtCore `Settings`, QtQuick.Dialogs for choosing files/folders). No icon library, no embedded fonts. |
 | Themes | dark (the default), light, "system" (follows `Qt.styleHints.colorScheme`, Theme.qml:13-22) |
-| Window | start 1280 × 800, minimum 1140 × 560; with the memory column (K24) shown, 297 px wider each: start 1577, minimum 1437, never wider than the free part of the screen (Main.qml:14-35) |
+| Window | start 1280 × 800, minimum 1140 × 560; with the memory column (K24) shown, 297 px wider each: start 1577, minimum 1437, never wider than the free part of the screen (Main.qml:14-35). Title „StyXmtr“ with the version; „StyXmtr RTL“ for the window of an RTL-SDR stick (`--rtl`) |
 | DPI, scaling | Qt 6 default: high DPI always on, factor not rounded. StyXmtr sets no factor of its own. macOS: `NSHighResolutionCapable` (packaging, Info.plist.in:29). All sizes here are logical pixels at 100 %. The waterfall draws one line per **device pixel** (twice as many lines at 200 %). Icons come in 1×, 2×, 3×. |
 | Touch | No touch variant (see 6.8). |
 

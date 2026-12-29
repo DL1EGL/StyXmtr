@@ -5,7 +5,7 @@
 #include <memory>
 
 #include "core/numtext.h"
-#include "device/iio_backend.h"
+#include "device/rtl_backend.h"
 #include "device/safety.h"
 #include "device/startup.h"
 #include "device/synth_backend.h"
@@ -113,7 +113,7 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
             try {
                 const auto [level, floor] = measureOnce(backend, config, rate, g, options.seconds);
                 GainStep step;
-                step.gainDb = g;
+                step.gainDb = backend.isPluto() ? g : backend.rxHardwaregainDb(); // a stick has a coarse table
                 step.peakDbfs = level.peakDbfs;
                 step.headroomDb = level.headroomDb();
                 step.rmsDbfs = level.rmsDbfs;
@@ -173,7 +173,7 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
             throw CalibrationFailed("Lauf " + std::to_string(run) + " abgebrochen: " + error.what());
         }
     }
-    result.gainDb = gain;
+    result.gainDb = backend.isPluto() ? gain : backend.rxHardwaregainDb();
     result.headroomDb = headroom;
     result.noiseDbfsPerHz = dsp::npy::mean(result.runs);
     // The profile only if every run brought one on the same grid.
@@ -214,9 +214,11 @@ Calibration calibrateDevice(const core::Config& config, const CalibrationOptions
     if (synth || config.uri().rfind("synth:", 0) == 0) {
         backend = std::make_unique<SynthBackend>();
     } else {
-        backend = IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
+        backend = openBackend(config.uri(), 5.0, config.text("libiio_dir"));
         // Mute first, then the target state - like open_backend in Python.
-        assertQuiet(*backend, config);
+        if (backend->isPluto()) {
+            assertQuiet(*backend, config);
+        }
     }
     bringUp(*backend, config);
     Calibration result = calibrate(*backend, config, options);

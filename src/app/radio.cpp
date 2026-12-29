@@ -1141,6 +1141,10 @@ QString Radio::pttRelayCheck(const QString& key) {
     return {};
 }
 
+QString Radio::windowName() {
+    return receiverProfile() ? QStringLiteral("StyXmtr RTL") : QStringLiteral("StyXmtr");
+}
+
 QVariantList Radio::sampleRateChoices() {
     QVariantList out;
     for (const double hz : kSampleRates) {

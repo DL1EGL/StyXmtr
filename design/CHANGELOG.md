@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Fenstertitel „StyXmtr RTL“ für das Fenster des RTL-SDR-Sticks
+
+- **Was**: Mit `--rtl` gestartet, heißt das Hauptfenster „StyXmtr RTL“ samt Versionsnummer statt „StyXmtr“. Sonst sieht es gleich aus; die Sendeteile sind gesperrt wie bei `--no-tx`. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: ein zweites Fenster mit RTL-SDR-Stick neben dem mit dem Pluto. Der Titel unterscheidet die beiden.
+
 ## 29.12.2026: „Pluto direkt (USB oder Netzwerk)“ statt „Pluto an diesem PC“
 
 - **Was**: Die zweite Wahl der Verbindung (Seite TRX-Steuerung) heißt „Pluto direkt (USB oder Netzwerk)“, in allen Sprachen entsprechend. Kein neues Token, keine neue Komponente.

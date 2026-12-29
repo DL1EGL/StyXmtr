@@ -21,6 +21,7 @@
 #include "app/settings_file.h"
 #include "core/config.h"
 #include "device/iio_backend.h"
+#include "device/rtl_backend.h"
 #include "dsp/rade.h"
 #include "base/log.h"
 #include "wire/json.h"
@@ -264,6 +265,16 @@ QString deviceText(const std::string& probeUri, const std::string& libiioDir) {
     const QString target = QString::fromStdString(probeUri);
     if (probeUri.rfind("synth:", 0) == 0) {
         return out + line(QStringLiteral("Probe"), target + QStringLiteral(": nachgebaut, kein Gerät"));
+    }
+    if (device::isRtlUri(probeUri)) {
+        out += line(QStringLiteral("librtlsdr"), QString::fromStdString(device::RtlBackend::libraryText()));
+        try {
+            const auto stick = device::RtlBackend::open(probeUri);
+            out += line(QStringLiteral("Probe"), QString::fromStdString(stick->describe()) + QStringLiteral(": antwortet"));
+        } catch (const std::exception& error) {
+            out += line(QStringLiteral("Probe"), target + QStringLiteral(": ") + QString::fromUtf8(error.what()));
+        }
+        return out;
     }
     try {
         const auto backend = device::IioBackend::open(probeUri, 3.0, libiioDir);

@@ -20,6 +20,9 @@ namespace {
 // home folder as path and both names "StyXmtr", this becomes ~/StyXmtr/StyXmtr.ini.
 const QString kName = QStringLiteral("StyXmtr");
 
+bool receiver = false;
+QString firstWindowFile; // StyXmtr.ini of the window without --rtl
+
 } // namespace
 
 // The folder in which StyXmtr/StyXmtr.ini lives: the user folder, or
@@ -32,6 +35,35 @@ QString settingsBase() {
 
 QString settingsFolder() {
     return QDir(settingsBase()).filePath(kName);
+}
+
+void useReceiverProfile() {
+    if (receiver) {
+        return;
+    }
+    const QDir folder(settingsFolder());
+    firstWindowFile = folder.filePath(kName + QStringLiteral(".ini"));
+    const QString home = folder.filePath(QStringLiteral("RTL"));
+    QDir().mkpath(home);
+    qputenv("STYXMTR_HOME", home.toLocal8Bit());
+    if (!qEnvironmentVariableIsSet("STYXMTR_RTLSDR_DIR")) {
+        qputenv("STYXMTR_RTLSDR_DIR", home.toLocal8Bit());
+    }
+    receiver = true;
+}
+
+bool receiverProfile() {
+    return receiver;
+}
+
+void applyReceiverDefaults(QSettings& to, const QString& language) {
+    to.setValue(QStringLiteral("connection/last"), QStringLiteral("local"));
+    to.setValue(QStringLiteral("local/uri"), QStringLiteral("rtl:0"));
+    to.setValue(QStringLiteral("console/enabled"), false);
+    if (!language.isEmpty() && !to.contains(QStringLiteral("ui/language"))) {
+        to.setValue(QStringLiteral("ui/language"), language);
+    }
+    to.sync();
 }
 
 QString voiceKeyerFolder() {
@@ -134,6 +166,11 @@ void useSettingsFile() {
     QSettings file;
     if (isNewInstall(file)) {
         applyNewInstallDefaults(file);
+        if (receiver) {
+            applyReceiverDefaults(file, QSettings(firstWindowFile, QSettings::IniFormat)
+                                            .value(QStringLiteral("ui/language"))
+                                            .toString());
+        }
         log::info("styxmtr.settings", "Neuinstallation: Sendepuffer 300 ms, Abtastrate 0,768 MS/s und Layout 2 (Layout StyXmtr Def#2) vorgegeben");
     }
     backupSettingsFile(file.fileName());

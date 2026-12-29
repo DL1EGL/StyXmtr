@@ -13,6 +13,13 @@ namespace styxmtr::app {
 // The folder of the file: ~/StyXmtr, or $STYXMTR_HOME/StyXmtr (tests, test runs).
 QString settingsFolder();
 
+// The second window for an RTL-SDR stick (--rtl): from here on everything lives in
+// <settingsFolder()>/RTL, a settings folder of its own, so that it runs next to
+// the window with the Pluto. Before anything reads a setting. A stick's library
+// (librtlsdr) is looked for there as well.
+void useReceiverProfile();
+bool receiverProfile();
+
 // The voice keyer's recordings m1.wav ... m8.wav and its settings.json:
 // <settingsFolder()>/voicekeyer.
 QString voiceKeyerFolder();
@@ -41,5 +48,10 @@ SettingsBackup backupSettingsFile(const QString& file);
 // transmit buffer 300 ms instead of 120 ms, sample rate 0.768 MS/s instead of
 // 1.344 MS/s. Whatever is already set stays.
 void applyNewInstallDefaults(QSettings& to);
+
+// The same for the window of the RTL-SDR stick: the first stick instead of the
+// simulated transponder, the language of the first window, and the console stays
+// with the window that has it.
+void applyReceiverDefaults(QSettings& to, const QString& language);
 
 } // namespace styxmtr::app

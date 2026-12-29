@@ -22,7 +22,7 @@ wire ← base ← core ← dsp ← iq ← device ← rig ← service ← app
 | `styxmtr_core` | `src/core` | Configuration, bands, the QO-100 band plan and LO planning, registration keys (Ed25519 verification), numbers as text. |
 | `styxmtr_dsp` | `src/dsp` | All signal processing: receive chain, transmit chain, waterfall, beacon tracking, decoders. Pure computation, no device. |
 | `styxmtr_iq` | `src/iq` | I/Q files (raw and WAV/RF64) and level measurements. |
-| `styxmtr_device` | `src/device` | The Pluto behind a thin `Backend` interface (libiio, memory, synthetic transponder), TX safety, PTT outputs, serial lines, MQTT. |
+| `styxmtr_device` | `src/device` | The Pluto behind a thin `Backend` interface (libiio, RTL-SDR stick, memory, synthetic transponder), TX safety, PTT outputs, serial lines, MQTT. |
 | `styxmtr_rig` | `src/rig`, `src/txcal` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). `src/txcal` holds the safety rules and the run of the TX offset calibration behind a small `Port`, so the run is tested without a device. |
 | `styxmtr_service` | `src/service` | The network service: server, sessions, mDNS announcement. |
 | `styxmtr_pathcheck` | `src/pathcheck` | The path checker, on top of `dsp`. |
@@ -40,6 +40,12 @@ A dependency against this direction shows up at the latest when GNU ld links on 
 - **`RemoteRig`**: a service on the network (`styxmtr-service --net`, or LogRunner's Python service). It speaks the wire protocol over TCP, pings every 0.5 s and gives up after 15 s of silence.
 
 The third way goes the other direction. With sharing turned on (`app/share_host.h`), the application runs the service on its own `RigHub`, so guests such as LogRunner or a second StyXmtr can use the rig this window has open. `RigHub` (`src/rig/hub.h`) sets the rules: every view gets every waterfall line and its own audio reader, and whoever pressed PTT last owns it.
+
+## An RTL-SDR stick next to the Pluto
+
+An address `rtl:0` (or `rtl:<serial number>`) opens an RTL2832 stick instead of the Pluto: `device::RtlBackend` (`src/device/rtl_backend.h`) on librtlsdr. `device::openBackend` picks the backend by the address. The stick is a receiver only: `makeRig` creates the rig without permission to transmit, and `Backend::isPluto()` keeps the AD9361's FIR, target state and PTT relay out of it. The RTL2832 has no sample rate between 300 and 900 kS/s, so 0.768 MS/s is taken at twice the rate and halved in the backend. The gain follows the tuner's table, and the AGC is our own, because the tuner's automatic does not report its gain.
+
+`styxmtr --rtl` is the second window: a settings folder of its own (`~/StyXmtr/RTL`), so it runs next to the window with the Pluto. One process still has exactly one rig.
 
 ## From the antenna to the speaker
 
