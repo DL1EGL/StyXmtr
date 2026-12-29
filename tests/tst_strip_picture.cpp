@@ -96,7 +96,7 @@ private Q_SLOTS:
             const Bytes file = strippicture::encode(original, quality, kNoLimit);
             const Picture p = strippicture::decode(file);
             QVERIFY(p.complete());
-            QCOMPARE(p.strips, 4);
+            QCOMPARE(p.strips, 8);
             QCOMPARE(p.image.size(), original.size());
             const double match = psnr(original, p.image, 0, 480);
             QVERIFY2(match > 28.0, qPrintable(QString::number(match)));
@@ -140,34 +140,34 @@ private Q_SLOTS:
             if (!p.image.isNull()) {
                 first = first == 0 ? size : first;
                 QCOMPARE(p.image.size(), original.size());
-                QVERIFY(sameRows(p.image, whole, 0, std::min(480, 128 * sharp)));
+                QVERIFY(sameRows(p.image, whole, 0, std::min(480, 64 * sharp)));
                 QVERIFY(psnr(original, p.image, 0, 480) > 15.0);
             }
         }
         QVERIFY2(first * 4 < file.size(), qPrintable(QStringLiteral("%1 of %2").arg(first).arg(file.size())));
-        QCOMPARE(sharp, 3); // the last step ends before the end
+        QCOMPARE(sharp, 7); // the last step ends before the end
     }
 
     void gapCostsOneStrip() {
         const Bytes file = strippicture::encode(scene(640, 480), Quality::Normal, kNoLimit);
         const std::vector<Gap> parts = partsOf(file);
         const QImage whole = strippicture::decode(file).image;
-        for (int lost = 0; lost < 4; ++lost) {
+        for (int lost = 0; lost < 8; ++lost) {
             const Gap& part = parts[std::size_t(lost) + 1];
             const Gap gap{part.from + part.bytes / 2, 1};
             Bytes holed = file;
             holed[gap.from] ^= 0xFFU; // never looked at
             const Picture p = strippicture::decode(holed, {gap});
-            QCOMPARE(p.sharp, 3);
+            QCOMPARE(p.sharp, 7);
             QVERIFY(p.preview);
-            for (int i = 0; i < 4; ++i) {
-                QCOMPARE(sameRows(p.image, whole, 128 * i, std::min(480, 128 * (i + 1))), i != lost);
+            for (int i = 0; i < 8; ++i) {
+                QCOMPARE(sameRows(p.image, whole, 64 * i, std::min(480, 64 * (i + 1))), i != lost);
             }
-            QVERIFY(psnr(whole, p.image, 128 * lost, std::min(480, 128 * (lost + 1))) > 12.0);
+            QVERIFY(psnr(whole, p.image, 64 * lost, std::min(480, 64 * (lost + 1))) > 12.0);
         }
         // A gap over the border costs both, one that only touches none.
-        QCOMPARE(strippicture::decode(file, {{parts[2].from - 1, 2}}).sharp, 2);
-        QCOMPARE(strippicture::decode(file, {{parts[2].from, parts[2].bytes}}).sharp, 3);
+        QCOMPARE(strippicture::decode(file, {{parts[2].from - 1, 2}}).sharp, 6);
+        QCOMPARE(strippicture::decode(file, {{parts[2].from, parts[2].bytes}}).sharp, 7);
     }
 
     void withoutPreviewOrHeader() {
@@ -177,13 +177,13 @@ private Q_SLOTS:
         QVERIFY(strippicture::decode(file, {parts[0]}).complete());
         const Picture bare = strippicture::decode(file, {parts[0], parts[2]});
         QVERIFY(!bare.preview);
-        QCOMPARE(bare.sharp, 3);
-        QCOMPARE(qAlpha(bare.image.pixel(300, 200)), 0);
+        QCOMPARE(bare.sharp, 7);
+        QCOMPARE(qAlpha(bare.image.pixel(300, 100)), 0);
         QCOMPARE(qAlpha(bare.image.pixel(300, 20)), 255);
-        QVERIFY(sameRows(bare.image.convertToFormat(QImage::Format_RGB32), whole, 0, 128));
+        QVERIFY(sameRows(bare.image.convertToFormat(QImage::Format_RGB32), whole, 0, 64));
         const Picture nothing = strippicture::decode(file, {{parts[0].from, file.size() - parts[0].from}});
         QVERIFY(nothing.image.isNull());
-        QCOMPARE(nothing.strips, 4);
+        QCOMPARE(nothing.strips, 8);
         QVERIFY(strippicture::decode(file, {{12, 1}}).image.isNull());
         QCOMPARE(strippicture::decode(file, {{12, 1}}).strips, 0);
         QVERIFY(strippicture::decode({}).image.isNull());

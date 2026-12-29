@@ -3777,8 +3777,7 @@ fichiers AVIF :
 * Chaque OBU, c'est-à-dire chaque section du flux de données AV1, indique sa longueur.
   StyXmtr omet le Temporal Delimiter du début (12 00), car il ne dit rien ici.
 
-Le taux de compression est libre. StyXmtr prend des bandes de 64 pixels pour les images
-jusqu'à 320 pixels de haut, sinon de 128.
+Le taux de compression est libre. StyXmtr prend des bandes de 64 pixels de haut.
 
 Voici comment un récepteur montre l'image : dès que l'en-tête et les longueurs sont là,
 il sait où se trouve chaque partie. Quand l'aperçu est complet, il l'agrandit à toute

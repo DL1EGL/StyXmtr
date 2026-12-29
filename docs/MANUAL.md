@@ -3576,8 +3576,7 @@ files:
 * Every OBU, that is every section of the AV1 data stream, states its length. StyXmtr
   leaves out the temporal delimiter at the start (12 00), as it says nothing here.
 
-How hard you compress is up to you. StyXmtr uses strips of 64 pixels for pictures up to
-320 pixels high, otherwise of 128.
+How hard you compress is up to you. StyXmtr uses strips 64 pixels high.
 
 This is how a receiver shows the picture: once the header and the lengths are there, it
 knows where every part lies. When the preview is complete, it enlarges it to the whole

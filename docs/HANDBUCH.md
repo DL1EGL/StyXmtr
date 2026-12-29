@@ -3676,8 +3676,7 @@ AVIF-Dateien steckt:
 * Jede OBU, also jeder Abschnitt im AV1-Datenstrom, nennt ihre Länge. Den Temporal
   Delimiter am Anfang (12 00) lässt StyXmtr weg, denn er sagt hier nichts.
 
-Wie stark Sie packen, ist frei. StyXmtr nimmt Streifen mit 64 Pixeln bei Bildern bis
-320 Pixel Höhe, sonst mit 128.
+Wie stark Sie packen, ist frei. StyXmtr nimmt Streifen mit 64 Pixeln Höhe.
 
 So zeigt ein Empfänger das Bild: Sobald der Kopf und die Längen da sind, kennt er die
 Lage aller Teile. Ist die Vorschau vollständig, vergrößert er sie auf das ganze Bild.

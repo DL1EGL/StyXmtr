@@ -3668,8 +3668,7 @@ contienen los archivos AVIF:
 * Cada OBU, es decir, cada sección del flujo de datos AV1, indica su longitud. StyXmtr
   omite el Temporal Delimiter del principio (12 00), porque aquí no dice nada.
 
-Cuánto comprime es decisión suya. StyXmtr usa franjas de 64 píxeles en imágenes de hasta
-320 píxeles de alto, y de 128 en las demás.
+Cuánto comprime es decisión suya. StyXmtr usa franjas de 64 píxeles de alto.
 
 Así muestra la imagen un receptor: en cuanto están la cabecera y las longitudes, sabe
 dónde está cada parte. Cuando la vista previa está completa, la amplía a toda la imagen.

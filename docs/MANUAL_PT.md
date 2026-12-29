@@ -3600,8 +3600,7 @@ dos ficheiros AVIF:
 * Cada OBU, ou seja, cada secção do fluxo de dados AV1, indica o seu comprimento. O
   StyXmtr omite o Temporal Delimiter do início (12 00), porque aqui não diz nada.
 
-Quanto comprime é consigo. O StyXmtr usa faixas de 64 píxeis em imagens até 320 píxeis de
-altura, e de 128 nas restantes.
+Quanto comprime é consigo. O StyXmtr usa faixas de 64 píxeis de altura.
 
 É assim que um recetor mostra a imagem: logo que o cabeçalho e os comprimentos estejam lá,
 sabe onde está cada parte. Quando a pré-visualização está completa, amplia-a para a imagem

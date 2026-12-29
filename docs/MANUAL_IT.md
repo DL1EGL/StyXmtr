@@ -3653,8 +3653,7 @@ dei file AVIF:
 * Ogni OBU, cioè ogni sezione del flusso di dati AV1, indica la propria lunghezza.
   StyXmtr omette il Temporal Delimiter iniziale (12 00), perché qui non dice nulla.
 
-Quanto comprimere lo decide lei. StyXmtr usa strisce di 64 pixel per immagini alte fino a
-320 pixel, altrimenti di 128.
+Quanto comprimere lo decide lei. StyXmtr usa strisce alte 64 pixel.
 
 Così un ricevitore mostra l'immagine: appena ci sono l'intestazione e le lunghezze, sa
 dove si trova ogni parte. Quando l'anteprima è completa, la ingrandisce a tutta

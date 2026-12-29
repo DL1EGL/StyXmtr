@@ -930,13 +930,12 @@ def unpack_picture(content: bytes):
     return out, sharp, len(parts) - 1
 
 
-def pack_picture(image, quality: int, strip: int = 0) -> bytes:
+def pack_picture(image, quality: int, strip: int = 64) -> bytes:
     """A picture as a preview and strips. quality is that of the AVIF encoder."""
     image = image.convert("RGB")
     width, height = image.size
     if max(width, height) > MAX_SIDE or width * height > MAX_PIXELS:
         raise ValueError("picture too large")
-    strip = strip or (64 if height <= 320 else 128)
 
     def part(piece) -> bytes:
         file = io.BytesIO()
