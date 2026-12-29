@@ -487,6 +487,26 @@ void TstApp::mainWindowSMeterPlot() {
         QQuickItem* plot = findItem(window->contentItem(), QStringLiteral("smeterPlot"));
         QQuickItem* stats = findItem(window->contentItem(), QStringLiteral("smeterStats"));
         QVERIFY(minutes && unit && plot && stats);
+        // The panel records a real sample every second; one of them between two steps
+        // changed the values of the test (seen on the Pi, 29 Dec 2026). It stands still
+        // meanwhile. If the test breaks off, the window is still left as it was found:
+        // otherwise its layout differs for the tests after this one.
+        QObject* recorder = nullptr;
+        for (QObject* child : panel->findChildren<QObject*>()) {
+            if (qstrcmp(child->metaObject()->className(), "QQmlTimer") == 0) {
+                QVERIFY(recorder == nullptr);
+                recorder = child;
+            }
+        }
+        QVERIFY(recorder != nullptr);
+        const QVariant interval = recorder->property("interval");
+        recorder->setProperty("interval", 3'600'000);
+        const auto leaveAsFound = qScopeGuard([&] {
+            recorder->setProperty("interval", interval);
+            QMetaObject::invokeMethod(unit, "chosen", Q_ARG(QVariant, QVariant(QStringLiteral("s"))));
+            panel->setProperty("samples", QVariantList());
+            section->setProperty("open", wasOpen);
+        });
         QTRY_VERIFY(plot->isVisible() && plot->width() > 100);
         const auto rect = [](QQuickItem* item) {
             return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
@@ -657,8 +677,6 @@ void TstApp::mainWindowSMeterPlot() {
             QVERIFY(QMetaObject::invokeMethod(smooth, "toggled", Q_ARG(bool, false)));
             QTRY_VERIFY(!smooth->property("checked").toBool());
         }
-        panel->setProperty("samples", QVariantList());
-        section->setProperty("open", wasOpen);
     }
 }
 
@@ -1567,11 +1585,15 @@ void TstApp::mainWindowMemoryMarkers() {
         const QColor accent = lines->property("lineColor").value<QColor>();
         QVERIFY(accent.valueF() > 0.0 && accent.valueF() <= 0.51);
         // Three markers 40 px apart each: enough room, so all in one row, and half a font
-        // height of clearance to the waterfall.
+        // height of clearance to the waterfall. To the left of the fixed tag BC, whatever the
+        // width of the band scope: next to a tag a marker rightly moves up a row.
+        const double tagHz = 10'489'855'000.0;
+        const double firstX = waterfall->lowHz() < tagHz && waterfall->highHz() > tagHz ? waterfall->xOf(tagHz) - 160.0
+                                                                                        : 400.0;
         QVariantList three;
         for (int i = 0; i < 3; ++i) {
             QVariantMap s;
-            s.insert(QStringLiteral("hz"), std::round(waterfall->hzAt(400.0 + 40.0 * i)));
+            s.insert(QStringLiteral("hz"), std::round(waterfall->hzAt(firstX + 40.0 * i)));
             s.insert(QStringLiteral("mode"), QStringLiteral("USB"));
             three << s;
         }
