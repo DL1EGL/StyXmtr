@@ -6,6 +6,7 @@
 #include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <cmath>
 #include <cstring>
 #include <vector>
 
@@ -159,6 +160,61 @@ void TstApp::altModemFillsGapsOnRequest() {
     QVERIFY(files[0].endsWith(QLatin1String(".png")));
     QCOMPARE(QImage(QDir(b.modem.pictureFolder()).filePath(files[0])).convertToFormat(QImage::Format_RGB32),
              b.modem.picture().convertToFormat(QImage::Format_RGB32));
+}
+
+// Enter sends a message only if nothing was heard for a while, the button always.
+void TstApp::messagesGoOutWithEnterOnAFreeFrequency() {
+    QSettings().remove(QStringLiteral("altmodem"));
+    Node a("DL1AAA");
+    app::FileModem::AutoTiming timing;
+    timing.freeS = 0.3;
+    a.modem.setAutoTiming(timing);
+    const QString text = QStringLiteral("73");
+    const auto listen = [&](double snrDb) {
+        for (int i = 0; i < 5; ++i) {
+            a.modem.listened(snrDb);
+            QTest::qWait(80);
+        }
+    };
+    QVERIFY(!a.modem.sendMessageIfFree(text)); // not listened yet
+    listen(0.2);
+    QVERIFY(a.modem.frequencyFree());
+    listen(12.0); // somebody talks
+    QVERIFY(!a.modem.sendMessageIfFree(text));
+    listen(0.2);
+    listen(std::nan("")); // not known
+    QVERIFY(!a.modem.sendMessageIfFree(text));
+    listen(0.2);
+    a.station.frequencyHz += 5'000.0; // tuned: listen there first
+    QVERIFY(!a.modem.frequencyFree());
+    a.modem.listened(0.2);
+    QVERIFY(!a.modem.frequencyFree());
+    listen(0.2);
+    QVERIFY(a.modem.frequencyFree());
+    QVERIFY(a.sent.empty());
+
+    // A signal of the modem counts, too, however weak it is.
+    Node b("DL2BBB");
+    b.modem.sendMessage(QStringLiteral("CQ"));
+    QTRY_COMPARE(b.sent.size(), std::size_t(1));
+    const std::string air = onAir(b.sent[0]);
+    play(a.modem, air.substr(0, air.size() * 2 / 3));
+    QTRY_COMPARE(a.state("signal").toString(), QStringLiteral("receiving"));
+    a.modem.listened(0.0);
+    QVERIFY(!a.modem.sendMessageIfFree(text));
+    a.modem.sendMessage(text); // the button
+    QTRY_COMPARE(a.sent.size(), std::size_t(1));
+    a.modem.setTransmitting(true);
+    a.modem.setTransmitting(false);
+    a.modem.played(true);
+    play(a.modem, std::string(192'000, '\0'));
+    QTest::qWait(1'100);
+    play(a.modem, std::string(192'000, '\0'));
+    QTRY_VERIFY(a.state("signal").toString() != QLatin1String("receiving"));
+    listen(0.2);
+    QVERIFY(a.modem.sendMessageIfFree(text));
+    QTRY_COMPARE(a.sent.size(), std::size_t(2));
+    QCOMPARE(a.now("kind"), QStringLiteral("message"));
 }
 
 // The self test: one station alone over the satellite asks for what its own picture lost
@@ -498,6 +554,31 @@ void TstApp::altModemPanel() {
     static const QRegularExpression asked(QStringLiteral("^DL3CCC fordert 1[.,]5 von .* kB an: QSL-Card.png"));
     QVERIFY2(text("altAsked").contains(asked), qPrintable(text("altAsked")));
     modem->stop();
+
+    // Enter in the text field: not on a busy frequency, and the text stays.
+    app::FileModem::AutoTiming timing;
+    timing.freeS = 0.2;
+    modem->setAutoTiming(timing);
+    QQuickItem* field = item("altMessageText");
+    const auto enter = [&] {
+        field->forceActiveFocus();
+        QKeyEvent press(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r"));
+        QCoreApplication::sendEvent(field, &press);
+    };
+    field->setProperty("text", QStringLiteral("73"));
+    QTRY_VERIFY(item("altMessageSend")->isEnabled());
+    modem->listened(20.0);
+    enter();
+    QTRY_VERIFY(item("altMessageHeld")->isVisible());
+    QCOMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QString());
+    QCOMPARE(field->property("text").toString(), QStringLiteral("73"));
+    QTest::qWait(300);
+    modem->listened(0.0);
+    enter();
+    QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    QVERIFY(!item("altMessageHeld")->isVisible());
+    modem->played(true);
+    QTRY_VERIFY(field->property("text").toString().isEmpty());
 
     auto* large = window->findChild<QQuickWindow*>(QStringLiteral("altWindow"));
     QVERIFY(large != nullptr && !large->isVisible());

@@ -1631,11 +1631,18 @@ subito gli altri file con il programma associato.
 **Messaggi.** A destra dell'immagine attuale si scrivono brevi testi, per esempio «599,
 grazie per l'immagine, 73», fino a 200 caratteri. Se la finestra è troppo stretta, i
 messaggi stanno sotto le tre colonne. **Send**, accanto al campo, trasmette il
-testo una volta; il tasto Invio non trasmette. Anche una frase richiede poco più di
+testo una volta. Anche una frase richiede poco più di
 20 secondi, perché il preambolo e l'intestazione durano sempre lo stesso tempo. I
 propri messaggi compaiono nell'elenco con «TX». Il più
 recente sta in alto e la barra di scorrimento porta ai precedenti. **Stop**, sotto Da trasmettere, interrompe; il
 testo resta allora nel campo.
+
+**Trasmettere con Invio.** Se preme Invio nel campo di testo, StyXmtr trasmette il
+messaggio solo su una frequenza libera. Libera significa: da 3 secondi non arriva
+nessun segnale di questo modo e l'S/N nel filtro è sotto i 3 dB. Se la frequenza è
+occupata, il testo resta nel campo e sotto compare un avviso. Così StyXmtr non si
+accorge di un segnale molto debole, quindi ascolti anche Lei. **Send** trasmette
+sempre subito.
 
 EasyPal mostra i suoi messaggi, e ciò che da lì parte con *Send Text* compare in
 StyXmtr. Le lettere accentate arrivano correttamente. Gli alfabeti che EasyPal non

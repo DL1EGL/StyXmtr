@@ -1640,10 +1640,17 @@ andere Dateien gleich mit dem Programm öffnen, das dafür eingestellt ist.
 
 **Nachrichten.** Rechts neben dem aktuellen Bild schreiben Sie kurze Texte, etwa „599,
 danke für das Bild, 73“, bis zu 200 Zeichen. Ist das Fenster dafür zu schmal, stehen
-die Nachrichten unter den drei Spalten. **Send** beim Textfeld schickt den Text einmal, die Eingabetaste sendet nicht. Auch ein Satz braucht gut 20 Sekunden, weil
+die Nachrichten unter den drei Spalten. **Send** beim Textfeld schickt den Text einmal. Auch ein Satz braucht gut 20 Sekunden, weil
 Vorlauf und Kopf immer gleich lang sind. Eigene Nachrichten stehen mit „TX“ in der
 Liste. Die neueste steht oben, ältere erreichen Sie über
 die Scrollleiste. **Stop** unter Zum Senden bricht ab, der Text bleibt dann im Feld.
+
+**Mit Enter senden.** Drücken Sie im Textfeld die Eingabetaste, sendet StyXmtr die
+Nachricht nur auf einer freien Frequenz. Frei heißt: Seit 3 Sekunden kommt kein
+Signal des Verfahrens an, und das S/N im Filter liegt unter 3 dB. Ist die Frequenz
+belegt, bleibt der Text im Feld, und darunter steht ein Hinweis. Ein sehr leises
+Signal erkennt StyXmtr so nicht, hören Sie also selbst mit hin. **Send** sendet
+immer sofort.
 
 EasyPal zeigt Ihre Nachrichten an, und was dort mit *Send Text* hinausgeht, erscheint
 in StyXmtr. Umlaute kommen richtig an. Schriften, die EasyPal nicht kennt, etwa

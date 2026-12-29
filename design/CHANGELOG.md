@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Nachrichten mit Enter senden, wenn die Frequenz frei ist
+
+- **Was**: Im Nachrichtenfeld von HamDRM und ALT-Modem sendet jetzt auch die Eingabetaste, aber nur, wenn seit 3 s nichts zu hören war. Sonst bleibt der Text stehen, und darunter steht eine Zeile in `warn` (4.8). `Send` bleibt und sendet sofort. Bisher sendete Enter nie. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Nachrichten ohne Griff zur Maus absenden.
+
 ## 29.12.2026: Selbsttest auch für Nachrichten
 
 - **Was**: Mit „Selbsttest“ steht eine eigene Nachricht zweimal in der Liste, als `TX` und mit dem eigenen Rufzeichen wie eine empfangene (4.8). Der Hinweis unter dem ALT-Modem nennt das Nachfordern jetzt als über QO-100 im Selbsttest geprüft. Kein neues Token, keine neue Komponente.

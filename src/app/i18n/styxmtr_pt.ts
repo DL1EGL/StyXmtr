@@ -541,24 +541,34 @@
 <context>
     <name>FileModemMessages</name>
     <message>
-        <location filename="../qml/FileModemMessages.qml" line="35" />
+        <location filename="../qml/FileModemMessages.qml" line="36" />
         <source>Nachrichten</source>
         <translation>Mensagens</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemMessages.qml" line="87" />
+        <location filename="../qml/FileModemMessages.qml" line="88" />
         <source>Noch keine Nachrichten.</source>
         <translation>Ainda não há mensagens.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemMessages.qml" line="100" />
+        <location filename="../qml/FileModemMessages.qml" line="101" />
         <source>Nachricht, höchstens %1 Zeichen</source>
         <translation>Mensagem, no máximo %1 caracteres</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemMessages.qml" line="108" />
+        <location filename="../qml/FileModemMessages.qml" line="106" />
+        <source>Enter sendet, wenn auf der Frequenz seit 3 s nichts zu hören ist. Send sendet sofort.</source>
+        <translation>Enter transmite se nada se ouviu na frequência durante 3 s. Send transmite de imediato.</translation>
+    </message>
+    <message>
+        <location filename="../qml/FileModemMessages.qml" line="114" />
         <source>Sendedauer %1 min</source>
         <translation>Duração %1 min</translation>
+    </message>
+    <message>
+        <location filename="../qml/FileModemMessages.qml" line="139" />
+        <source>Nicht gesendet, die Frequenz war belegt. Noch einmal Enter drücken, wenn sie frei ist, oder mit Send sofort senden.</source>
+        <translation>Não enviado, a frequência estava ocupada. Carregue de novo em Enter quando estiver livre ou transmita de imediato com Send.</translation>
     </message>
 </context>
 <context>
@@ -5869,43 +5879,43 @@ Microfone: %2</translation>
         <translation>A chave não é válida aqui.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="943" />
+        <location filename="../radio.cpp" line="944" />
         <source>Erst mit dem Dienst verbinden, dann schalten.</source>
         <translation>Primeiro ligue ao serviço, depois comute.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="949" />
+        <location filename="../radio.cpp" line="950" />
         <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
         <translation>O GPO %1 não comutou no serviço. O relé USB está ligado ao computador do serviço?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1109" />
+        <location filename="../radio.cpp" line="1110" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>Nenhum relé USB escolhido.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1112" />
+        <location filename="../radio.cpp" line="1113" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>A ligação ao Pluto está a ser estabelecida. Verifique de novo dentro de momentos.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1117" />
+        <location filename="../radio.cpp" line="1118" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>Em rede o serviço só testa módulos com «Ativo» marcado.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1120" />
+        <location filename="../radio.cpp" line="1121" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Primeiro ligue ao serviço, depois teste.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="994" />
-        <location filename="../radio.cpp" line="1131" />
+        <location filename="../radio.cpp" line="995" />
+        <location filename="../radio.cpp" line="1132" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>O serviço não tem nenhum relé USB. É um serviço StyXmtr?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1142" />
+        <location filename="../radio.cpp" line="1143" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Todos os relés deste módulo já estão em uso (CONNECT ou um GPO ligado).</translation>
     </message>

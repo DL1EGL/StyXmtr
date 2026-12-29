@@ -1684,11 +1684,18 @@ associé.
 **Messages.** À droite de l'image actuelle, vous écrivez de courts textes, par exemple
 « 599, merci pour l'image, 73 », jusqu'à 200 caractères. Si la fenêtre est trop étroite,
 les messages se placent sous les trois colonnes. **Send**, près du champ, émet le
-texte une fois ; la touche Entrée n'émet pas. Même une phrase demande un peu plus de
+texte une fois. Même une phrase demande un peu plus de
 20 secondes, car le préambule et l'en-tête ont toujours la même durée. Vos propres
 messages figurent dans la liste avec « TX ». Le plus
 récent est en haut, et la barre de défilement mène aux plus anciens. **Stop**, sous À émettre, interrompt ; le
 texte reste alors dans le champ.
+
+**Émettre avec Entrée.** Si vous appuyez sur Entrée dans le champ, StyXmtr n'émet le
+message que sur une fréquence libre. Libre signifie : depuis 3 secondes, aucun
+signal de ce mode n'arrive et le S/N dans le filtre est inférieur à 3 dB. Si la
+fréquence est occupée, le texte reste dans le champ et un avis s'affiche dessous.
+StyXmtr ne remarque pas ainsi un signal très faible, écoutez donc aussi vous-même.
+**Send** émet toujours tout de suite.
 
 EasyPal affiche vos messages, et ce qui part de là avec *Send Text* apparaît dans
 StyXmtr. Les lettres accentuées arrivent correctement. Les écritures qu'EasyPal ne

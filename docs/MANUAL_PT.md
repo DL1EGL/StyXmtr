@@ -1601,11 +1601,18 @@ abrir logo os outros ficheiros com o programa associado.
 **Mensagens.** À direita da imagem atual escrevem-se textos curtos, por exemplo
 «599, obrigado pela imagem, 73», até 200 caracteres. Se a janela for demasiado estreita,
 as mensagens ficam por baixo das três colunas. **Send**, junto ao campo, transmite o
-texto uma vez; a tecla Enter não transmite. Mesmo uma frase demora pouco mais de 20
+texto uma vez. Mesmo uma frase demora pouco mais de 20
 segundos, porque o preâmbulo e o cabeçalho têm sempre a mesma duração. As mensagens
 próprias aparecem na lista com «TX». A mais
 recente está em cima e a barra de deslocamento leva às anteriores. **Stop**, em Para transmitir, interrompe; o texto fica então
 no campo.
+
+**Transmitir com Enter.** Se carregar em Enter no campo de texto, o StyXmtr só
+transmite a mensagem numa frequência livre. Livre significa: há 3 segundos que não
+chega nenhum sinal deste modo e o S/N no filtro está abaixo de 3 dB. Se a frequência
+estiver ocupada, o texto fica no campo e por baixo aparece um aviso. Assim o StyXmtr
+não deteta um sinal muito fraco, por isso escute também. **Send** transmite sempre
+de imediato.
 
 O EasyPal mostra as suas mensagens, e o que de lá sai com *Send Text* aparece no
 StyXmtr. As letras acentuadas chegam bem. Os alfabetos que o EasyPal não conhece, como

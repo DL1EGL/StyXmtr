@@ -1,6 +1,6 @@
 // Short messages over a file modem: the list, newest first, and below it the text to
-// send; to the right of the picture or below the columns. One click sends one message,
-// nothing goes out by itself, and Enter does not send either.
+// send; to the right of the picture or below the columns. One click sends one message, and
+// so does Enter if the frequency is free. Nothing goes out by itself.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -21,6 +21,7 @@ ColumnLayout {
     readonly property string text: field.text.trim()
     // Depends on the format too, hence the second part.
     readonly property real seconds: text !== "" && modem.txFormat ? modem.messageSeconds(text) : 0
+    property bool held: false // Enter did not send, the frequency was not free
     spacing: 6
 
     FontMetrics { id: line; font.family: empty.font.family; font.pixelSize: 12 } // for the height, three lines of the list
@@ -98,6 +99,11 @@ ColumnLayout {
             Layout.columnSpan: root.narrow ? 2 : 1
             maximumLength: root.modem.maxMessage
             placeholderText: qsTr("Nachricht, höchstens %1 Zeichen").arg(maximumLength)
+            onTextChanged: root.held = false
+            onAccepted: if (root.idle && root.text !== "") root.held = !root.modem.sendMessageIfFree(root.text)
+            ToolTip.visible: hovered
+            ToolTip.delay: 600
+            ToolTip.text: qsTr("Enter sendet, wenn auf der Frequenz seit 3 s nichts zu hören ist. Send sendet sofort.")
         }
         Label {
             id: duration
@@ -114,10 +120,22 @@ ColumnLayout {
             implicitWidth: 90
             text: "Send"
             enabled: root.idle && root.text !== ""
-            onClicked: root.modem.sendMessage(root.text)
+            onClicked: {
+                root.held = false
+                root.modem.sendMessage(root.text)
+            }
             ToolTip.visible: hovered
             ToolTip.delay: 600
             ToolTip.text: root.sendHint
         }
+    }
+    Label {
+        objectName: root.prefix + "MessageHeld"
+        Layout.fillWidth: true
+        visible: root.held
+        wrapMode: Text.WordWrap
+        color: Theme.warn
+        font.pixelSize: 12
+        text: qsTr("Nicht gesendet, die Frequenz war belegt. Noch einmal Enter drücken, wenn sie frei ist, oder mit Send sofort senden.")
     }
 }

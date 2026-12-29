@@ -1595,10 +1595,16 @@ once with the program set for them.
 
 **Messages.** To the right of the current picture you write short texts, such as "599,
 thanks for the picture, 73", up to 200 characters. If the window is too narrow for
-that, the messages stand below the three columns. **Send** by the text field sends the text once, the Enter key does not send. Even one sentence takes a good 20 seconds, because
+that, the messages stand below the three columns. **Send** by the text field sends the text once. Even one sentence takes a good 20 seconds, because
 lead-in and header are always the same length. Your own messages are in the list with
 "TX". The newest is at the top; the scroll bar takes you to
 older ones. **Stop** under To send breaks off, the text then stays in the field.
+
+**Sending with Enter.** If you press Enter in the text field, StyXmtr only sends the
+message on a free frequency. Free means: for 3 seconds no signal of this mode has
+come in and the S/N in the filter is below 3 dB. If the frequency is busy, the text
+stays in the field and a note appears below it. StyXmtr does not notice a very weak
+signal this way, so listen yourself as well. **Send** always transmits at once.
 
 EasyPal shows your messages, and what goes out there with *Send Text* appears in
 StyXmtr. Accented letters arrive correctly. Scripts EasyPal does not know, such as

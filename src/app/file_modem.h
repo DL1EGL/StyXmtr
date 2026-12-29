@@ -156,6 +156,7 @@ public:
     static constexpr double kBetweenS = 2.0; // from one picture to the next
     static constexpr int kMaxAutoRequests = 2;       // for one picture, then the operator decides
     static constexpr int kMaxAutoResends = 3;        // for one picture, likewise
+    static constexpr double kFreeSnrDb = 3.0; // as strong as the noise; an empty channel shows 0
     static constexpr double kAutoToleranceHz = 100.0; // still the frequency of the picture
     static constexpr std::size_t kMaxSent = 8; // pictures that can still be asked for
 
@@ -173,6 +174,7 @@ public:
         // have asked by then and one repetition serves them all.
         double resendS = 12.0;
         double minuteS = 60.0; // of repeatMinutes
+        double freeS = 3.0;    // nothing heard for that long: the frequency is free
     };
 
     // -- What the modems put in and out ------------------------------------------
@@ -281,6 +283,11 @@ public:
     void played(bool complete);
     // ALC or limiter reduce the signal by this much, in dB.
     void reduced(double db);
+    // (S+N)/N in the channel, several times a second; NaN = not known.
+    void listened(double snrDb);
+    // Nothing was heard here for a while: no signal of this modem and nothing else above
+    // the noise. Not known counts as not free.
+    bool frequencyFree() const;
 
     // Receive audio (16 bit little endian, 48 kHz) - from the audio thread.
     void feed(const std::string& pcm);
@@ -301,6 +308,8 @@ public:
     bool inBytes() const { return traits_.inBytes; }
     // How long this text takes to send, in seconds.
     Q_INVOKABLE double messageSeconds(const QString& text) const;
+    // sendMessage() for the Enter key: only on a free frequency. False: not sent, not free.
+    Q_INVOKABLE bool sendMessageIfFree(const QString& text);
     QVariantList sendFiles() const { return sendFiles_; }
     // The small picture for a row of one of the lists. Null while it is still being read
     // (thumbnailReady() follows) and for what is no readable picture.
@@ -561,6 +570,8 @@ private:
     std::int64_t autoAtMs_ = 0;        // steady clock, when to ask; 0 = nothing pending
     std::int64_t autoNotBeforeMs_ = 0; // the answer to the last request may still come
     std::array<std::int64_t, 3> autoPicture_{};  // which picture autoCount_ is about
+    std::int64_t busyMs_ = 0;  // steady clock, when something was heard last; 0 = not listened yet
+    double listenedHz_ = 0.0;
     int autoCount_ = 0;
     int autoMissing_ = 0;      // missing when last asked
     double autoHz_ = 0.0;              // where the picture was heard

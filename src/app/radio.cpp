@@ -492,6 +492,7 @@ void Radio::connectModem(FileModem& modem) {
     connect(transmit_.get(), &Transmit::toneEnded, &modem, &FileModem::played);
     connect(transmit_.get(), &Transmit::meterChanged, &modem,
             [this, &modem] { modem.reduced(transmit_->meter().value(QStringLiteral("alc_db")).toDouble()); });
+    connect(this, &Radio::meterChanged, &modem, [this, &modem] { modem.listened(snrDb_); });
     connect(transmit_.get(), &Transmit::onAirChanged, &modem, &FileModem::stationChanged);
     connect(transmit_.get(), &Transmit::availableChanged, &modem, &FileModem::stationChanged);
     connect(transmit_.get(), &Transmit::settingsChanged, &modem, &FileModem::stationChanged);

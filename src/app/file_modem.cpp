@@ -558,6 +558,9 @@ void FileModem::work() {
 void FileModem::take(const Report& report) {
     const Heard& s = report.heard;
     const bool receiving = s.signal == Heard::Signal::Receiving;
+    if (receiving && !report.own && !transmitting_) {
+        busyMs_ = nowMs(); // also far below the noise
+    }
     if (!running_) {
         showsOwn_ = false;
     } else if (report.own && !showsOwn_) {
@@ -1378,6 +1381,31 @@ void FileModem::addMessage(const QDateTime& utc, const QString& callsign, const 
 double FileModem::messageSeconds(const QString& text) const {
     const std::size_t bytes = datafile::encodeText(text.simplified().left(kMaxMessage)).size();
     return bytes == 0 ? 0.0 : wayFor(bytes).seconds(messageName(), bytes, {});
+}
+
+void FileModem::listened(double snrDb) {
+    if (transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000)) {
+        return; // the own signal
+    }
+    const double hz = sender_.station ? sender_.station().frequencyHz : 0.0;
+    const bool here = std::abs(hz - listenedHz_) <= kAutoToleranceHz;
+    listenedHz_ = hz;
+    if (busyMs_ == 0 || !here || !(snrDb < kFreeSnrDb)) {
+        busyMs_ = nowMs();
+    }
+}
+
+bool FileModem::frequencyFree() const {
+    const bool here = sender_.station && std::abs(sender_.station().frequencyHz - listenedHz_) <= kAutoToleranceHz;
+    return here && busyMs_ != 0 && nowMs() - busyMs_ >= std::int64_t(autoTiming_.freeS * 1'000.0);
+}
+
+bool FileModem::sendMessageIfFree(const QString& text) {
+    if (!frequencyFree()) {
+        return false;
+    }
+    sendMessage(text);
+    return true;
 }
 
 void FileModem::sendMessage(const QString& text) {
