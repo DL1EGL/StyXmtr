@@ -14,6 +14,7 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace styxmtr::app::tci {
@@ -88,8 +89,49 @@ struct Station {
     int ritHz = 0;
     int xitHz = 0;
     int drive = -1; // percent, below 0: unknown
+    std::int64_t txHz = 0; // on the scale of the VFO (QO-100: the downlink)
+    bool tune = false;
+    int tuneDrive = -1; // percent, below 0: unknown
+    // Receiver; nothing: the rig does not say.
+    std::optional<std::pair<int, int>> filterHz; // edges around the VFO
+    std::optional<int> volumeDb;
+    std::optional<bool> mute;
+    std::optional<bool> nr;
+    std::optional<bool> notch;
+    std::optional<bool> squelch;
+    std::optional<int> squelchDb;
+    std::string agc; // TCI name
     bool operator==(const Station&) const = default;
 };
+
+// What the clients' meters show.
+struct Meters {
+    std::optional<double> rxDbm;
+    bool tx = false;
+    double micDb = -120.0;
+    double txWatts = 0.0;
+    bool operator==(const Meters&) const = default;
+};
+
+// VOLUME runs from -60 (silent) to 0 dB. 0 dB is 100 % on the AF slider, which goes
+// further up: a program that sets full volume must not double it.
+int volumeDb(double afPercent);
+int afPercent(std::int64_t volumeDb);
+// SQL_LEVEL runs from -140 to 0 dB; StyXmtr's 0 to 100 % spread over that range.
+int squelchDb(double percent);
+int squelchPercent(std::int64_t levelDb);
+// AGC_MODE knows normal, fast and off; StyXmtr slow, fast and off.
+std::string agcName(const std::string& rigMode);
+std::optional<std::string> rigAgc(const std::string& name);
+// The width that puts the outer edge where the client wants it: StyXmtr's filters keep
+// their inner edge in SSB and their centre in the other modes. Nothing if it makes no sense.
+std::optional<int> filterWidth(std::pair<int, int> now, std::int64_t lowHz, std::int64_t highHz);
+
+// "rx_sensors:0,-71.5;rx_channel_sensors:0,0,-71.5;"
+std::string rxSensors(double dbm);
+// Microphone level, power as mean and peak, SWR. Only the peak is measured, it stands
+// for both; the SWR is not measured and is 0.
+std::string txSensors(const Meters& meters);
 
 // The state as messages: the part that names the parameter -> the whole message.
 // "vfo:0,0" -> "vfo:0,0,10489540000;". Two states compared key by key give what

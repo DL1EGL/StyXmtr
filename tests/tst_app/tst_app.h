@@ -557,6 +557,9 @@ private Q_SLOTS:
     void rigctldPttLease();
     void tciProtocol();
     void tciControls();
+    void tciReceiverAndTune();
+    void tciMeters();
+    void tciTuneInTheRadio();
     void tciReceiveAudio();
     void tciIqStream();
     void tciIqFromTheRadio();

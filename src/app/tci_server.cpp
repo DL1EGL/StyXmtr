@@ -62,11 +62,17 @@ constexpr double kIqReadS = 0.2;
 constexpr double kIqFollow = 0.4;             // of the rate: farther out the centre follows
 constexpr auto kIqRetry = std::chrono::milliseconds(500);
 
-// How many arguments name the parameter; one more sets it. `area`: parameters
+// Meters.
+constexpr int kSensorTickMs = 10;
+constexpr int kSensorEveryMs = 200; // unless the client asks for another interval
+constexpr double kS9Dbm = -93.0;    // above 30 MHz (IARU); on QO-100 the beacon stands at S9
+
+// How many arguments name the parameter, and how many more set it. `area`: parameters
 // that change together share the hold time.
 struct Parameter {
     std::size_t names;
     const char* area;
+    std::size_t values = 1;
 };
 const std::map<std::string, Parameter> kParameters = {
     {"dds", {1, "vfo"}},
@@ -80,6 +86,18 @@ const std::map<std::string, Parameter> kParameters = {
     {"xit_offset", {1, "xit_offset"}},
     {"drive", {1, "drive"}},
     {"trx", {1, "trx"}},
+    {"tune", {1, "tune"}},
+    {"tune_drive", {1, "tune_drive"}},
+    {"rx_filter_band", {1, "filter", 2}},
+    {"volume", {0, "volume"}},
+    {"rx_volume", {2, "volume"}},
+    {"mute", {0, "mute"}},
+    {"rx_mute", {1, "mute"}},
+    {"rx_nr_enable", {1, "nr"}},
+    {"rx_anf_enable", {1, "notch"}},
+    {"sql_enable", {1, "squelch"}},
+    {"sql_level", {1, "squelch_level"}},
+    {"agc_mode", {1, "agc"}},
     {"rx_enable", {1, nullptr}},
     {"tx_enable", {1, nullptr}},
 };
@@ -120,11 +138,16 @@ public:
         txTimer_->setTimerType(Qt::PreciseTimer);
         txTimer_->setInterval(kTxTickMs);
         connect(txTimer_.get(), &QTimer::timeout, this, &Worker::txTick);
+        sensorTimer_ = std::make_unique<QTimer>();
+        sensorTimer_->setTimerType(Qt::PreciseTimer);
+        sensorTimer_->setInterval(kSensorTickMs);
+        connect(sensorTimer_.get(), &QTimer::timeout, this, &Worker::sensorTick);
         return {};
     }
 
     void shutdown() {
         txTimer_.reset();
+        sensorTimer_.reset();
         for (auto& [id, client] : clients_) {
             client.socket->disconnect(this);
             client.socket->close();
@@ -164,6 +187,8 @@ public:
             }
         }
     }
+
+    void meters(const Meters& now) { meters_ = now; }
 
     // The outcome of a set request: the asker always gets an answer, also when
     // nothing changed or the rig refused.
@@ -258,6 +283,11 @@ private:
         std::unique_ptr<rig::RationalDecimator> iqDown; // null at the rig's rate
         dsp::CVec iqRest;                               // not yet a whole packet
         std::uint32_t iqCount = 0;
+        int rxSensorsMs = 0; // interval, 0 = not wanted
+        int txSensorsMs = 0;
+        Clock::time_point rxSensorsAt{};
+        Clock::time_point txSensorsAt{};
+        std::string rxSensorsSent;
 
         int packetSamples() const {
             return samples > 0        ? samples
@@ -331,26 +361,33 @@ private:
         }
         it->second.socket->deleteLater();
         clients_.erase(it);
+        std::erase_if(waiting_, [id](const auto& entry) { return entry.second.client == id; });
         log::info(kLog, "TCI: Programm getrennt");
         if (tx_.client == id) {
             txEnd();
         }
-        toServer([server = &server_, id] { server->release(id, "Verbindung weg während PTT"); });
+        toServer([server = &server_, id] { server->release(id, "Verbindung weg"); });
         report();
     }
 
     void report() {
         bool audio = false;
+        bool sensors = false;
         int highest = 0;
         int narrowest = 0;
         for (const auto& [id, client] : clients_) {
             audio = audio || client.audio;
+            sensors = sensors || client.rxSensorsMs > 0 || client.txSensorsMs > 0;
             if (client.iq) {
                 highest = std::max(highest, client.iqRateHz);
                 narrowest = narrowest == 0 ? client.iqRateHz : std::min(narrowest, client.iqRateHz);
             }
         }
         server_.listening_ = audio;
+        server_.metering_ = sensors;
+        if (sensorTimer_ && sensors != sensorTimer_->isActive()) {
+            sensors ? sensorTimer_->start() : sensorTimer_->stop();
+        }
         toServer([server = &server_, highest, narrowest] { server->wantIq(highest, narrowest); });
         toServer([server = &server_, count = int(clients_.size())] { server->setClients(count); });
     }
@@ -407,14 +444,15 @@ private:
         }
         std::string key = command.name;
         for (std::size_t i = 0; i < known->second.names; ++i) {
-            key += (i == 0 ? ':' : ',') + command.args[i];
+            key += i == 0 ? ':' : ',';
+            key += command.args[i];
         }
         const auto current = messages_.find(key);
         if (current == messages_.end()) {
             return; // another receiver or channel
         }
         const std::string answer = current->second;
-        if (command.args.size() == known->second.names || known->second.area == nullptr) {
+        if (command.args.size() < known->second.names + known->second.values || known->second.area == nullptr) {
             send(client, answer);
             return;
         }
@@ -427,6 +465,11 @@ private:
         }
         if (area == "trx") {
             onPtt(client, key, command, parseBool(value));
+            return;
+        }
+        if (area == "tune" && !parseBool(value)) {
+            waiting_.erase(area);
+            forward(client.id, key, command); // switching off never waits
             return;
         }
         if (const Holder& holder = holders_[area]; holder.client != client.id && Clock::now() - holder.at < kHold) {
@@ -510,6 +553,22 @@ private:
             client.iqDown.reset();
             client.iqFromHz = 0;
             send(client, tci::command(client.iq ? "iq_start" : "iq_stop", {"0"}));
+            report();
+            return true;
+        }
+        if (command.name == "rx_sensors_enable" || command.name == "tx_sensors_enable") {
+            if (command.args.empty()) {
+                return true;
+            }
+            const auto asked = command.args.size() > 1 ? parseInteger(command.args[1]) : std::nullopt;
+            const int every = int(std::clamp<std::int64_t>(asked.value_or(kSensorEveryMs), 30, 1000));
+            const int interval = parseBool(command.args[0]) ? every : 0;
+            if (command.name == "rx_sensors_enable") {
+                client.rxSensorsMs = interval;
+                client.rxSensorsSent.clear();
+            } else {
+                client.txSensorsMs = interval;
+            }
             report();
             return true;
         }
@@ -759,9 +818,38 @@ private:
         tx_.shiftS += std::clamp((tx_.fillReference - tx_.fill) * kFillFollow, -0.0005, 0.0005);
     }
 
+    // Each client in its own interval: the receive level when it changed, the
+    // transmit values while the transmitter is on.
+    void sensorTick() {
+        const Clock::time_point now = Clock::now();
+        const auto due = [now](int everyMs, Clock::time_point& at) {
+            if (everyMs == 0 || now - at < std::chrono::milliseconds(everyMs)) {
+                return false;
+            }
+            at = now;
+            return true;
+        };
+        for (auto& [id, client] : clients_) {
+            if (client.socket->bytesToWrite() > kBacklogMax) {
+                continue;
+            }
+            if (meters_.rxDbm && due(client.rxSensorsMs, client.rxSensorsAt)) {
+                if (const std::string message = rxSensors(*meters_.rxDbm); message != client.rxSensorsSent) {
+                    client.rxSensorsSent = message;
+                    send(client, message);
+                }
+            }
+            if (meters_.tx && due(client.txSensorsMs, client.txSensorsAt)) {
+                send(client, txSensors(meters_));
+            }
+        }
+    }
+
     Server& server_;
     std::unique_ptr<QWebSocketServer> ws_;
     std::unique_ptr<QTimer> txTimer_;
+    std::unique_ptr<QTimer> sensorTimer_; // runs while a client wants the meters
+    Meters meters_;
     std::map<int, Client> clients_;
     int lastId_ = 0;
     std::map<std::string, std::string> messages_; // the state as last announced
@@ -849,12 +937,15 @@ void Server::stop() {
     }
     watch_.stop();
     release(keyedBy_, "TCI-Server aus");
+    release(tunedBy_, "TCI-Server aus");
     Worker* worker = worker_;
     {
         const std::lock_guard lock(workerMutex_);
         worker_ = nullptr;
     }
     listening_ = false;
+    metering_ = false;
+    lastMeters_ = {};
     wantIq(0, 0);
     QMetaObject::invokeMethod(worker, [worker] { worker->shutdown(); }, Qt::BlockingQueuedConnection);
     connect(thread_.get(), &QThread::finished, worker, &QObject::deleteLater);
@@ -1012,7 +1103,8 @@ void Server::iqLoop() {
         }
         try {
             if (id == 0) {
-                id = client->call("iq_stream_open", {Value::integer(rate), Value::number(double(wantedCentre))}).asInt();
+                id =
+                    client->call("iq_stream_open", {Value::integer(rate), Value::number(double(wantedCentre))}).asInt();
                 log::info(kLog, "TCI: I/Q mit " + std::to_string(rate / 1000) + " kHz");
             } else if (wantedCentre != centre) {
                 client->call("iq_stream_tune", {Value::integer(id), Value::number(double(wantedCentre))});
@@ -1068,6 +1160,54 @@ Station Server::station() {
         out.xitHz = int(std::lround(rig_.control("vfo/xit_offset").toDouble()));
         const QVariant drive = rig_.control("tx/rf_power");
         out.drive = drive.isValid() ? int(std::lround(drive.toDouble())) : -1;
+        const QVariant tuneDrive = rig_.control("tx/tx_tune_power");
+        out.tuneDrive = tuneDrive.isValid() ? int(std::lround(tuneDrive.toDouble())) : -1;
+        out.tune = rig_.control("tx/tx_tune").toBool();
+        // Split transmits on the other VFO.
+        const bool onB = rig_.control("vfo/vfo").toString() == QLatin1String("b");
+        const QVariant other = rig_.control(onB ? "vfo/freq_a_hz" : "vfo/freq_b_hz");
+        out.txHz = (out.split && other.isValid() ? std::llround(other.toDouble()) : out.hz) + (out.xit ? out.xitHz : 0);
+        const auto flag = [this](const char* key) {
+            const QVariant value = rig_.control(key);
+            return value.isValid() ? std::optional(value.toBool()) : std::nullopt;
+        };
+        out.mute = flag("rx/af_mute");
+        out.nr = flag("rx/nr_on");
+        out.notch = flag("rx/auto_notch");
+        out.squelch = flag("rx/squelch_on");
+        if (const QVariant gain = rig_.control("rx/af_gain"); gain.isValid()) {
+            out.volumeDb = volumeDb(gain.toDouble());
+        }
+        if (const QVariant level = rig_.control("rx/squelch"); level.isValid()) {
+            out.squelchDb = squelchDb(level.toDouble());
+        }
+        out.agc = agcName(rig_.control("rx/agc").toString().toStdString());
+        const QVariant low = rig_.control("rx/filter_low");
+        const QVariant high = rig_.control("rx/filter_high");
+        if (low.isValid() && high.isValid()) {
+            out.filterHz = {int(std::lround(low.toDouble())), int(std::lround(high.toDouble()))};
+        }
+    }
+    if (!out.tune) {
+        tunedBy_ = 0; // the operator or the rig's own limit ended it
+    }
+    return out;
+}
+
+Meters Server::meters() {
+    Meters out;
+    if (const QVariant above = rig_.control("meter/db_over_s9"); above.isValid()) {
+        out.rxDbm = kS9Dbm + above.toDouble();
+    }
+    out.tx = transmit_.onAir();
+    if (out.tx) {
+        out.micDb = transmit_.micLevelDbfs();
+        const QVariantMap meter = transmit_.meter();
+        const double peak = meter.value(QStringLiteral("peak")).toDouble();
+        const QVariant dbm = meter.value(QStringLiteral("power_dbm"));
+        if (dbm.isValid()) {
+            out.txWatts = std::pow(10.0, (dbm.toDouble() - 30.0) / 10.0) * peak * peak;
+        }
     }
     return out;
 }
@@ -1077,6 +1217,12 @@ void Server::announce() {
     if (running() && !(now == last_)) {
         last_ = now;
         post([now](Worker& worker) { worker.station(now, 0); });
+    }
+    if (running() && metering_) {
+        if (const Meters read = meters(); !(read == lastMeters_)) {
+            lastMeters_ = read;
+            post([read](Worker& worker) { worker.meters(read); });
+        }
     }
 }
 
@@ -1117,14 +1263,90 @@ void Server::apply(int client, const std::string& key, const Command& command, b
         if (number) {
             rig_.setControl("vfo/" + command.name, double(*number));
         }
-    } else { // rit_enable, xit_enable, split_enable
+    } else if (command.name == "tune") {
+        why = applyTune(client, parseBool(value));
+    } else if (command.name == "tune_drive") {
+        if (number) {
+            rig_.setControl("tx/tx_tune_power", int(std::clamp<std::int64_t>(*number, 0, 100)));
+        }
+    } else if (command.name == "rit_enable" || command.name == "xit_enable" || command.name == "split_enable") {
         rig_.setControl("vfo/" + command.name.substr(0, command.name.find('_')), parseBool(value));
+    } else {
+        applyReceiver(command);
     }
     if (!why.empty()) {
         log::warning(kLog, "TCI: " + command.name + " " + value + " abgelehnt: " + why);
     }
     last_ = station();
     post([client, key, now = last_](Worker& worker) { worker.applied(client, key, now); });
+}
+
+// Filter, volume, NR, notch, squelch and AGC. What the rig refuses in the current mode
+// stays as it is; the client gets the state as the answer.
+void Server::applyReceiver(const Command& command) {
+    const std::string& value = command.args.back();
+    const std::optional<std::int64_t> number = parseInteger(value);
+    const Station now = station();
+    if (command.name == "volume" || command.name == "rx_volume") {
+        // More than 100 % reads as 0 dB; sending that back must not turn it down.
+        if (number && now.volumeDb != int(std::clamp<std::int64_t>(*number, -60, 0))) {
+            rig_.setControl("rx/af_gain", afPercent(*number));
+        }
+    } else if (command.name == "mute" || command.name == "rx_mute") {
+        rig_.setControl("rx/af_mute", parseBool(value));
+    } else if (command.name == "rx_nr_enable") {
+        if (now.nr != parseBool(value)) {
+            rig_.setControl("rx/nr_on", parseBool(value));
+        }
+    } else if (command.name == "rx_anf_enable") {
+        rig_.setControl("rx/auto_notch", parseBool(value));
+    } else if (command.name == "sql_enable") {
+        rig_.setControl("rx/squelch_on", parseBool(value));
+    } else if (command.name == "sql_level") {
+        if (number && now.squelchDb != int(std::clamp<std::int64_t>(*number, -140, 0))) {
+            rig_.setControl("rx/squelch", squelchPercent(*number));
+        }
+    } else if (command.name == "agc_mode") {
+        if (const auto mode = rigAgc(value)) {
+            rig_.setControl("rx/agc", QString::fromStdString(*mode));
+        }
+    } else if (command.name == "rx_filter_band") {
+        const std::optional<std::int64_t> low = parseInteger(command.args[command.args.size() - 2]);
+        if (low && number && now.filterHz && *now.filterHz != std::pair(int(*low), int(*number))) {
+            if (const auto width = filterWidth(*now.filterHz, *low, *number)) {
+                rig_.setControl("rx/filter_width", *width);
+            }
+        }
+    }
+}
+
+// Tune transmits, so it belongs to whoever switched it on, like the PTT.
+std::string Server::applyTune(int client, bool on) {
+    if (!on) {
+        tuneOff(); // always allowed, whoever switched it on
+        return {};
+    }
+    if (rig_.control("tx/tx_tune").toBool()) {
+        return {};
+    }
+    if (transmit_.onAir()) {
+        return "es wird schon gesendet";
+    }
+    if (!transmit_.available()) {
+        return "Senden ist gesperrt";
+    }
+    if (rig_.setControl("tx/tx_tune", true) != rigctld::Outcome::Ok) {
+        return transmit_.note().isEmpty() ? std::string("abgelehnt") : transmit_.note().toStdString();
+    }
+    tunedBy_ = client;
+    return {};
+}
+
+void Server::tuneOff() {
+    if (rig_.control("tx/tx_tune").toBool()) {
+        rig_.setControl("tx/tx_tune", false);
+    }
+    tunedBy_ = 0;
 }
 
 void Server::applyPtt(int client, const Command& command, bool audio) {
@@ -1164,6 +1386,11 @@ void Server::applyPtt(int client, const Command& command, bool audio) {
 }
 
 void Server::release(int client, const std::string& why) {
+    if (client != 0 && client == tunedBy_) {
+        log::warning(kLog, "TCI: " + (why.empty() ? std::string("Tune aus") : why + " - Tune aus"));
+        tuneOff();
+        announce();
+    }
     if (client == 0 || client != keyedBy_) {
         return;
     }

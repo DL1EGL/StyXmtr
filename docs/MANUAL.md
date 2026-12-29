@@ -1823,6 +1823,24 @@ server can only be reached on the same computer. It does not carry spots or CW,
 and split cannot be turned on from outside. For audio to arrive, StyXmtr itself
 must be able to open a speaker or output.
 
+**Controls and readings over TCI.** A program can also use TCI to set the filter
+width, the volume, AF Mute, NR, Auto Notch, squelch and AGC, and to turn on TX
+Tune. In return it gets the S-meter, the transmit power and the transmit
+frequency. A few values differ from what you might expect:
+
+* 0 dB volume in the program is 100 % on the *AF* slider. Only StyXmtr itself can
+  go louder.
+* With an SSB filter the program moves only the outer edge; the inner one stays
+  with the selected filter.
+* The S-meter comes in dBm, with S9 at −93 dBm. On QO-100 the beacon counts as S9,
+  so there the value is a comparison with the beacon.
+* The transmit power is that at the output of the Pluto, before your power
+  amplifier, and shows the peak. StyXmtr does not measure SWR and reports 0.
+* On QO-100 StyXmtr reports the transmit frequency as in the VFO, in the downlink.
+
+When a program turns on TX Tune, StyXmtr transmits the selected tune signal. If
+the connection breaks, TX Tune turns off at once.
+
 **I/Q data over TCI.** Skimmers and panorama programs do not need the audio but a
 whole section of the band. They fetch it as an I/Q stream over the same port, and
 there is nothing else to turn on in StyXmtr. You set the width of the section in

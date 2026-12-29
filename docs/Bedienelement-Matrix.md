@@ -227,7 +227,7 @@ Alle Wege außer dem Netzdienst laufen über den Adapter `RigctldPort` (R:172ff.
 | MX-Konsole: Tasten und Drehrad | belegte Funktion | dieselbe `midi::Engine` (`console.cpp:342`), Blättertasten `console.cpp:420-425` | wie MIDI | wie MIDI | extern | `console.cpp:650-672`; `console_protocol.cpp:157-266` | sofort |
 | CheckBox, Einstellungen „Schnittstellen“ | „Rig für LogRunner freigeben“ | `setShare` → `startShare` (`service::Server` am RigHub) | Port 52100, Token | Netzdienst | extern | SD:954-958; R:923-1000 | sofort; ohne Hub einmal close/open |
 | Netzdienst: `call` | `set_frequency`, `set_rig_mode`, `set_rx`, `set_tx`, `set_vfo`, `set_scope`, `set_ptt`, `iq_*`, `auto_*`, `pin_beacon` … | `Session` → `Rig::call` unverändert | wie A-D | wie A-D | extern | `service/session.cpp:213-280`; P:1606-1851 | sofort |
-| TCI `VFO`, `MODULATION`, `DRIVE`, `RIT_*`, `XIT_*`, `TRX`, `AUDIO_*`, `IQ_*` | „TCI-Server“, „Port“, „RX-Pegel“, „TX-Pegel“ | `setTci` → `tci::Server`, Pegel über `setLevelsDb`; Befehle über `RigctldPort`, Ton über `Transmit::streamAudio`, I/Q über `iq_stream_*` | WebSocket 50001 | Frequenz, Mode, Leistung, PTT, Ton, I/Q | extern | `tci_server.cpp` | sofort |
+| TCI `VFO`, `MODULATION`, `DRIVE`, `TUNE`, `TUNE_DRIVE`, `RIT_*`, `XIT_*`, `TRX`, `RX_FILTER_BAND`, `VOLUME`, `MUTE`, `RX_VOLUME`, `RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE`, `RX_SENSORS*`, `TX_SENSORS*`, `AUDIO_*`, `IQ_*` | „TCI-Server“, „Port“, „RX-Pegel“, „TX-Pegel“ | `setTci` → `tci::Server`, Pegel über `setLevelsDb`; Befehle über `RigctldPort`, Ton über `Transmit::streamAudio`, I/Q über `iq_stream_*` | WebSocket 50001 | Frequenz, Mode, Leistung, PTT, Tune, Empfangskette, Messwerte, Ton, I/Q | extern | `tci_server.cpp` | sofort |
 
 ---
 

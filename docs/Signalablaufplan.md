@@ -16,7 +16,7 @@ steht als „(unsicher)“ oder „(abgeleitet)“ da. Die Zuordnung aller Bedie
 7. `PlutoRig` startet beim Öffnen eigene Threads: `rx`, `dsp`, `bake`, `tx` und `ptt` (`pluto_rig.cpp:343-352`), dazu bei Bedarf Threads für Auto-VFO, Auto-RIT, Roger, CW-Haltezeit und RADE-Ende.
 8. Der Ton läuft über miniaudio: `AudioOut` (Thread `audio-feed` und Callback) und `AudioIn` (Callback und Thread `plutotrx-mic`). Beides steuert `Transmit` und `Radio` (`app/audio_out.cpp`, `audio_in.cpp`, `transmit.cpp`).
 9. Externe Steuerung (rigctld, MIDI, MX-Konsole, Fußschalter) geht über einen gemeinsamen Adapter `RigctldPort` (`radio.cpp:172ff.`) in dieselben Radio-Methoden. Der Netzdienst (`service/session.cpp`) reicht `call`s direkt an `Rig::call` weiter.
-10. Der TCI-Server (`app/tci_server.cpp`) überträgt Steuerung, Empfangs- und Sendeton und I/Q, aber keine Spots und kein CW (Abschnitt 5).
+10. Der TCI-Server (`app/tci_server.cpp`) überträgt Steuerung, Messwerte, Empfangs- und Sendeton und I/Q, aber keine Spots und kein CW (Abschnitt 5).
 
 **Zwei Oberflächen?** Eine eigene Touch-Oberfläche gibt es nicht. Es gibt zwei Layouts mit denselben Komponenten in anderer Anordnung: `Theme.store.layout`, ausgewertet in `qml/Main.qml:370`. Touch-Gesten fehlen bis auf zwei `TapHandler` (`FrequencyDisplay.qml:61`, `AudioPanel.qml:81`). `StepWheel` nimmt nur Maus und TouchPad an, keinen Touchscreen (`StepWheel.qml:13`). Die Unterschiede zwischen den Layouts stehen in der Matrix.
 
@@ -340,7 +340,7 @@ Was nur auf QO-100 gilt:
 
 ## 5. TCI und die tatsächlichen externen Steuerwege
 
-Der **TCI-Server** (`app/tci_server.cpp`, Protokoll 2.1 in `app/tci_protocol.cpp`) läuft in einem eigenen Thread, damit der Ton weiterläuft, wenn die Oberfläche stockt. Befehle gehen über denselben Adapter `RigctldPort` wie rigctld. Der Empfangston kommt aus dem Zulauf der Soundkarte (vor AF), der Sendeton geht über `Transmit::streamAudio` am Mikrofonweg vorbei. Je ein fester Pegel (`tciRxDb`, `tciTxDb`, −30 bis +12 dB) wirkt im Server, danach wird auf Vollausschlag begrenzt. Die Anforderungen (TX_CHRONO) folgen dem Füllstand des Sendepuffers. Die PTT fällt, wenn die Verbindung endet, 3 s lang kein Ton kommt oder der Bediener die PTT drückt. Das I/Q zweigt im Rig direkt nach dem Empfang ab, vor der Empfangskette: `IqStreams` (`rig/iq_stream.cpp`, Thread `styxmtr-iq`) mischt den Ausschnitt samt Bakenkorrektur auf seine Mitte und bringt ihn auf 48 bis 384 kHz. Der Thread `styxmtr-tci-iq` holt ihn mit `iq_stream_read` ab, auch über das Netz, und der Server teilt ihn auf die Rate jedes Programms herunter. Der Server ist ab Werk aus und lauscht nur auf 127.0.0.1.
+Der **TCI-Server** (`app/tci_server.cpp`, Protokoll 2.1 in `app/tci_protocol.cpp`) läuft in einem eigenen Thread, damit der Ton weiterläuft, wenn die Oberfläche stockt. Befehle gehen über denselben Adapter `RigctldPort` wie rigctld. Der Empfangston kommt aus dem Zulauf der Soundkarte (vor AF), der Sendeton geht über `Transmit::streamAudio` am Mikrofonweg vorbei. Je ein fester Pegel (`tciRxDb`, `tciTxDb`, −30 bis +12 dB) wirkt im Server, danach wird auf Vollausschlag begrenzt. Die Anforderungen (TX_CHRONO) folgen dem Füllstand des Sendepuffers. Die PTT fällt, wenn die Verbindung endet, 3 s lang kein Ton kommt oder der Bediener die PTT drückt. Das I/Q zweigt im Rig direkt nach dem Empfang ab, vor der Empfangskette: `IqStreams` (`rig/iq_stream.cpp`, Thread `styxmtr-iq`) mischt den Ausschnitt samt Bakenkorrektur auf seine Mitte und bringt ihn auf 48 bis 384 kHz. Der Thread `styxmtr-tci-iq` holt ihn mit `iq_stream_read` ab, auch über das Netz, und der Server teilt ihn auf die Rate jedes Programms herunter. S-Meter (`RX_SENSORS`, S9 = −93 dBm) und Sendewerte (`TX_SENSORS`, Spitze am Ausgang des Pluto, SWR nicht gemessen) bekommt nur, wer sie anfordert. Ein über `TUNE` eingeschaltetes Tune gehört wie die PTT dem Programm und geht mit dessen Verbindung aus. Der Server ist ab Werk aus und lauscht nur auf 127.0.0.1.
 
 Das Diagramm zeigt, was von außen eingreift.
 
@@ -385,6 +385,8 @@ Welche Stufen die Kommandos treffen, steht in der Matrix im Block „Externe Ste
 | rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | Demodulator, Modulator, Filtersatz |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT mit eigenem Ton (`Transmit::startStream`), ohne laufenden Ton `Transmit::setPtt` |
+| TCI `TUNE`, `TUNE_DRIVE` | Sendekette über `set_tx` (`tx_tune`, `tx_tune_power`) |
+| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE` | Empfangskette über `set_rx` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | Empfangskette über `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | Sendekette über `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | Mikrofonweg in `Transmit` |

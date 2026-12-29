@@ -28,6 +28,9 @@ public:
             keyed = keys && args.at(0).asBool();
         } else if (name == "read_state") {
             out.set("tx", wire::Value::boolean(keyed));
+        } else if (name == "tx_meter") {
+            out.set("peak", wire::Value::number(0.5));
+            out.set("power_dbm", wire::Value::number(0.0));
         }
         return out;
     }
@@ -180,7 +183,7 @@ public:
     bool has(const std::string& name) const override {
         return StreamRig::has(name) || (offers && name == "iq_stream_open");
     }
-    int count(int IqRig::*what) {
+    int count(int IqRig::* what) {
         const std::lock_guard lock(mutex);
         return this->*what;
     }
@@ -253,6 +256,219 @@ void TstApp::tciProtocol() {
     QCOMPARE(tci::modeName("CWR"), std::string("cw"));
     QCOMPARE(tci::hamlibMode("DIGL").value(), std::string("PKTLSB"));
     QVERIFY(!tci::hamlibMode("drm"));
+
+    // Volume: 0 dB is 100 %, more than that does not show, -60 is silent.
+    QCOMPARE(tci::volumeDb(100.0), 0);
+    QCOMPARE(tci::volumeDb(200.0), 0);
+    QCOMPARE(tci::volumeDb(0.0), -60);
+    QCOMPARE(tci::afPercent(0), 100);
+    QCOMPARE(tci::afPercent(12), 100);
+    QCOMPARE(tci::afPercent(-60), 0);
+    for (int db = -40; db <= 0; ++db) {
+        QVERIFY(std::abs(tci::volumeDb(tci::afPercent(db)) - db) <= 1);
+    }
+    QCOMPARE(tci::squelchDb(0.0), -140);
+    QCOMPARE(tci::squelchDb(100.0), 0);
+    for (int percent = 0; percent <= 100; ++percent) {
+        QCOMPARE(tci::squelchPercent(tci::squelchDb(percent)), percent);
+    }
+    QCOMPARE(tci::rigAgc("NORMAL").value(), std::string("slow"));
+    QVERIFY(!tci::rigAgc("long"));
+    // The outer edge goes where it is asked for, the inner one stays.
+    QCOMPARE(tci::filterWidth({200, 2600}, 30, 2700).value(), 2500);
+    QCOMPARE(tci::filterWidth({-2600, -200}, -2900, -70).value(), 2700);
+    QCOMPARE(tci::filterWidth({-250, 250}, -100, 100).value(), 200);
+    QVERIFY(!tci::filterWidth({200, 2600}, 2700, 30));
+    QVERIFY(!tci::filterWidth({200, 2600}, -500, 100));
+    QCOMPARE(tci::rxSensors(-71.46), std::string("rx_sensors:0,-71.5;rx_channel_sensors:0,0,-71.5;"));
+}
+
+// Everything on the receiver, and Tune with its release on every path.
+void TstApp::tciReceiverAndTune() {
+    app::Transmit tx(true, true, true);
+    StreamRig rig;
+    tx.attach(&rig, nullptr);
+    StreamPort port(tx);
+    port.values = {{"rx/af_gain", 150},       {"rx/af_mute", false},    {"rx/nr_on", false},
+                   {"rx/auto_notch", false},  {"rx/squelch_on", false}, {"rx/squelch", 0},
+                   {"rx/agc", "slow"},        {"rx/filter_low", 200},   {"rx/filter_high", 2600},
+                   {"rx/filter_width", 2400}, {"tx/tx_tune", false},    {"tx/tx_tune_power", 40},
+                   {"vfo/vfo", "a"},          {"vfo/split", false},     {"vfo/freq_b_hz", 10'489'900'000.0},
+                   {"vfo/xit", false},        {"vfo/xit_offset", 300.0}};
+    tci::Server server(port, tx);
+    QVERIFY(server.start(0));
+    auto program = std::make_unique<Program>(server.port());
+    QVERIFY(program->ready());
+    for (const char* line :
+         {"volume:0", "rx_volume:0,0,0", "mute:false", "rx_mute:0,false", "rx_nr_enable:0,false",
+          "rx_anf_enable:0,false", "sql_enable:0,false", "sql_level:0,-140", "agc_mode:0,normal",
+          "rx_filter_band:0,200,2600", "tune:0,false", "tune_drive:0,40", "tx_frequency:10489800000"}) {
+        QVERIFY2(program->lines.contains(QString::fromLatin1(line)), line);
+    }
+    // Above 100 % the volume reads 0 dB; the echo of that leaves it alone.
+    QVERIFY(program->ask("volume:0;", "volume:0"));
+    QCOMPARE(port.values["rx/af_gain"].toInt(), 150);
+    QVERIFY(program->ask("VOLUME:-12;", "volume:-12"));
+    QCOMPARE(port.values["rx/af_gain"].toInt(), 50);
+    QVERIFY(program->ask("volume;", "volume:-12"));
+    QVERIFY(program->ask("rx_volume:0,0,-60;", "rx_volume:0,0,-60"));
+    QCOMPARE(port.values["rx/af_gain"].toInt(), 0);
+    program->socket.sendTextMessage(QStringLiteral("rx_volume:0,1,0;")); // there is no channel B
+    QVERIFY(program->ask("mute:true;", "rx_mute:0,true"));
+    QCOMPARE(port.values["rx/af_gain"].toInt(), 0);
+    QVERIFY(port.values["rx/af_mute"].toBool());
+    QVERIFY(program->ask("rx_mute:0,false;", "mute:false"));
+    QVERIFY(program->ask("rx_nr_enable:0,true;", "rx_nr_enable:0,true"));
+    QVERIFY(port.values["rx/nr_on"].toBool());
+    QVERIFY(program->ask("rx_anf_enable:0,1;", "rx_anf_enable:0,true"));
+    QVERIFY(program->ask("sql_enable:0,true;", "sql_enable:0,true"));
+    QVERIFY(program->ask("sql_level:0,-70;", "sql_level:0,-70"));
+    QCOMPARE(port.values["rx/squelch"].toInt(), 50);
+    QVERIFY(program->ask("agc_mode:0,FAST;", "agc_mode:0,fast"));
+    QCOMPARE(port.values["rx/agc"].toString(), QStringLiteral("fast"));
+    QVERIFY(program->ask("agc_mode:0,long;", "agc_mode:0,fast"));
+    // The filter: both edges are needed, otherwise it is a question.
+    QVERIFY(program->ask("rx_filter_band:0,30;", "rx_filter_band:0,200,2600"));
+    QVERIFY(program->ask("rx_filter_band:0,30,2700;", "rx_filter_band:0,200,2600"));
+    QCOMPARE(port.values["rx/filter_width"].toInt(), 2500);
+    // What the rig refuses stays as it is.
+    port.refuse = "rx/nr_on";
+    QVERIFY(program->ask("rx_nr_enable:0,false;", "rx_nr_enable:0,true"));
+    port.refuse.clear();
+    // The transmit frequency with split and XIT.
+    program->lines.clear();
+    port.values["vfo/split"] = true;
+    port.values["vfo/xit"] = true;
+    QTRY_VERIFY(program->lines.contains(QStringLiteral("tx_frequency:10489900300")));
+
+    const auto tuning = [&port] { return port.values["tx/tx_tune"].toBool(); };
+    QVERIFY(program->ask("tune_drive:0,130;", "tune_drive:0,100"));
+    QVERIFY(program->ask("tune:0,true;", "tune:0,true"));
+    QVERIFY(tuning());
+    QVERIFY(program->ask("tune:0,false;", "tune:0,false"));
+    QVERIFY(!tuning());
+    // On, on, off in one go stays off.
+    program->socket.sendTextMessage(QStringLiteral("tune:0,true;tune:0,true;tune:0,false;"));
+    QTest::qWait(300);
+    QVERIFY(!tuning());
+    // Another program may switch it off, at once.
+    Program other(server.port());
+    QVERIFY(other.ready());
+    QVERIFY(program->ask("tune:0,true;", "tune:0,true"));
+    QVERIFY(other.ask("tune:0,false;", "tune:0,false"));
+    QVERIFY(!tuning());
+    // Whoever switched it on and disappears switches it off, also with a second
+    // request still waiting.
+    QTest::qWait(250);
+    QVERIFY(program->ask("tune:0,true;", "tune:0,true"));
+    program->socket.sendTextMessage(QStringLiteral("tune:0,true;tune:0,true;tune:0,true;"));
+    program->socket.flush();
+    program->socket.close();
+    QTRY_VERIFY(!tuning());
+    QTest::qWait(200);
+    QVERIFY(!tuning());
+    // The operator's own Tune outlives a program that leaves.
+    port.values["tx/tx_tune"] = true;
+    program = std::make_unique<Program>(server.port());
+    QVERIFY(program->ready());
+    QVERIFY(program->ask("tune:0,true;", "tune:0,true"));
+    program->socket.close();
+    QTest::qWait(200);
+    QVERIFY(tuning());
+    QVERIFY(other.ask("tune:0,false;", "tune:0,false"));
+    // Not while something is on the air, and off when the server stops.
+    QTest::qWait(250);
+    tx.setPtt(true);
+    QVERIFY(tx.ptt());
+    QVERIFY(other.ask("tune:0,true;", "tune:0,false"));
+    tx.setPtt(false);
+    QVERIFY(other.ask("tune:0,true;", "tune:0,true"));
+    server.stop();
+    QVERIFY(!tuning());
+    tx.detach();
+}
+
+void TstApp::tciMeters() {
+    app::Transmit tx(true, true, true);
+    StreamRig rig;
+    tx.attach(&rig, nullptr);
+    StreamPort port(tx);
+    port.values["meter/db_over_s9"] = -12.0;
+    tci::Server server(port, tx);
+    QVERIFY(server.start(0));
+    Program program(server.port());
+    Program silent(server.port());
+    QVERIFY(program.ready() && silent.ready());
+    // S7 is 12 dB below S9 = -93 dBm. Only who asks gets it, and only changes.
+    const QString level = QStringLiteral("rx_sensors:0,-105.0");
+    QVERIFY(program.ask("rx_sensors_enable:true,30;", level));
+    QVERIFY(program.lines.contains(QStringLiteral("rx_channel_sensors:0,0,-105.0")));
+    QTest::qWait(300);
+    QCOMPARE(program.lines.count(level), 1);
+    port.values["meter/db_over_s9"] = 20.4;
+    QTRY_VERIFY(program.lines.contains(QStringLiteral("rx_sensors:0,-72.6")));
+    // The transmit values only while transmitting. 0 dBm at half the amplitude: 0.25 mW.
+    program.socket.sendTextMessage(QStringLiteral("tx_sensors_enable:1,50;"));
+    QTest::qWait(200);
+    const auto values = [&program] { return program.lines.filter(QStringLiteral("tx_sensors:")); };
+    QVERIFY(values().isEmpty());
+    tx.setPtt(true);
+    tx.poll(1);
+    QTRY_VERIFY(values().size() > 3);
+    const QStringList parts = values().last().split(QLatin1Char(','));
+    QCOMPARE(parts.size(), 5);
+    QVERIFY(std::abs(parts[2].toDouble() - 0.00025) < 1e-6);
+    QCOMPARE(parts[3], parts[2]);
+    QCOMPARE(parts[4].toDouble(), 0.0); // not measured
+    QCOMPARE(parts[1].toDouble(), -120.0);
+    tx.setPtt(false);
+    tx.poll(1);
+    QTest::qWait(150);
+    program.lines.clear();
+    port.values["meter/db_over_s9"] = 0.0;
+    QTRY_VERIFY(program.lines.contains(QStringLiteral("rx_sensors:0,-93.0")));
+    QVERIFY(values().isEmpty());
+    program.socket.sendTextMessage(QStringLiteral("rx_sensors_enable:false;"));
+    QTest::qWait(100);
+    program.lines.clear();
+    port.values["meter/db_over_s9"] = 5.0;
+    QTest::qWait(300);
+    QVERIFY(program.lines.isEmpty());
+    QVERIFY(silent.lines.filter(QStringLiteral("sensors")).isEmpty());
+    server.stop();
+    tx.detach();
+}
+
+// The simulated rig: the same path as on the Pluto, without a transmitter.
+void TstApp::tciTuneInTheRadio() {
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setTci(true, 0);
+    auto program = std::make_unique<Program>(radio.tci().value(QStringLiteral("port")).toInt());
+    QVERIFY(program->ready());
+    QVERIFY(program->ask("modulation:0,usb;", "modulation:0,usb"));
+    QTRY_COMPARE(radio.mode(), QStringLiteral("USB"));
+    QTRY_VERIFY(!program->lines.filter(QStringLiteral("rx_filter_band:0,")).isEmpty() ||
+                program->ask("rx_filter_band:0;", "rx_filter_band:0,200,2600"));
+    const int low = radio.rx().value(QStringLiteral("filter_low")).toInt();
+    QVERIFY(program->ask("rx_filter_band:0,0,2400;", QStringLiteral("rx_filter_band:0,%1,2400").arg(low)));
+    QCOMPARE(radio.rx().value(QStringLiteral("filter_high")).toInt(), 2400);
+    QVERIFY(program->ask("volume:-20;", "volume:-20"));
+    QCOMPARE(radio.rx().value(QStringLiteral("af_gain")).toInt(), 32);
+    QVERIFY(program->ask("agc_mode:0,off;", "agc_mode:0,off"));
+    program->socket.sendTextMessage(QStringLiteral("rx_sensors_enable:true;tx_sensors_enable:true;"));
+    QTRY_VERIFY_WITH_TIMEOUT(!program->lines.filter(QStringLiteral("rx_sensors:0,")).isEmpty(), 30000);
+    const auto tuning = [&radio] { return radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool(); };
+    QVERIFY(program->ask("tune:0,true;", "tune:0,true", 5000));
+    QVERIFY(tuning());
+    QTRY_VERIFY_WITH_TIMEOUT(!program->lines.filter(QStringLiteral("tx_sensors:0,")).isEmpty(), 15000);
+    program->socket.close();
+    QTRY_VERIFY(!tuning());
+    QTRY_VERIFY(!radio.transmit()->onAir());
+    radio.setTci(false, app::tci::kDefaultPort);
+    QSettings().remove(QStringLiteral("tci"));
+    radio.close();
 }
 
 void TstApp::tciControls() {
@@ -740,8 +956,8 @@ void TstApp::tciIqFromTheRadio() {
     NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
     const int servicePort = service.port();
     QVERIFY2(servicePort > 0, qPrintable(service.log()));
-    app::RemoteRig remote(QStringLiteral("127.0.0.1:%1").arg(servicePort).toStdString(),
-                          service.token.toStdString(), synthConfig(), {});
+    app::RemoteRig remote(QStringLiteral("127.0.0.1:%1").arg(servicePort).toStdString(), service.token.toStdString(),
+                          synthConfig(), {});
     remote.open();
     const auto check = [](Program& program) {
         QVERIFY(program.ready());

@@ -16,7 +16,7 @@ German original: [Signalablaufplan.md](Signalablaufplan.md).
 7. When it opens, `PlutoRig` starts its own threads: `rx`, `dsp`, `bake` (beacon), `tx` and `ptt` (`pluto_rig.cpp:343-352`), plus threads for Auto-VFO, Auto-RIT, roger beep, CW hang time and the end of a RADE over when needed.
 8. Audio runs through miniaudio: `AudioOut` (thread `audio-feed` and callback) and `AudioIn` (callback and thread `plutotrx-mic`). `Transmit` and `Radio` control both (`app/audio_out.cpp`, `audio_in.cpp`, `transmit.cpp`).
 9. External control (rigctld, MIDI, MX Creative Console, foot switch) goes through one shared adapter, `RigctldPort` (`radio.cpp:172ff.`), into the same Radio methods. The network service (`service/session.cpp`) passes `call`s straight to `Rig::call`.
-10. The TCI server (`app/tci_server.cpp`) carries control, receive and transmit audio and I/Q, but no spots and no CW (section 5).
+10. The TCI server (`app/tci_server.cpp`) carries control, meters, receive and transmit audio and I/Q, but no spots and no CW (section 5).
 
 **Two user interfaces?** There is no separate touch interface. There are two layouts that use the same components in a different arrangement: `Theme.store.layout`, evaluated in `qml/Main.qml:370`. Touch gestures are missing except for two `TapHandler`s (`FrequencyDisplay.qml:61`, `AudioPanel.qml:81`). `StepWheel` accepts mouse and touchpad only, no touchscreen (`StepWheel.qml:13`). The control matrix lists where the layouts differ.
 
@@ -340,7 +340,7 @@ What applies on QO-100 only:
 
 ## 5. TCI and the external control paths that exist
 
-The **TCI server** (`app/tci_server.cpp`, protocol 2.1 in `app/tci_protocol.cpp`) runs in a thread of its own, so that the audio continues when the user interface stalls. Commands go through the same adapter `RigctldPort` as rigctld. The receive audio comes from the feed of the sound card (before AF), the transmit audio goes through `Transmit::streamAudio`, bypassing the microphone path. One fixed level each (`tciRxDb`, `tciTxDb`, −30 to +12 dB) applies in the server, then the audio is limited to full scale. The requests (TX_CHRONO) follow the fill level of the transmit buffer. The PTT is released when the connection ends, when no audio arrives for 3 s, or when the operator presses the PTT. The I/Q branches off in the rig right after reception, before the receive chain: `IqStreams` (`rig/iq_stream.cpp`, thread `styxmtr-iq`) mixes the section to its center, beacon correction included, and brings it to 48 to 384 kHz. The thread `styxmtr-tci-iq` fetches it with `iq_stream_read`, over the network as well, and the server divides it down to each program's rate. The server is off by default and listens on 127.0.0.1 only.
+The **TCI server** (`app/tci_server.cpp`, protocol 2.1 in `app/tci_protocol.cpp`) runs in a thread of its own, so that the audio continues when the user interface stalls. Commands go through the same adapter `RigctldPort` as rigctld. The receive audio comes from the feed of the sound card (before AF), the transmit audio goes through `Transmit::streamAudio`, bypassing the microphone path. One fixed level each (`tciRxDb`, `tciTxDb`, −30 to +12 dB) applies in the server, then the audio is limited to full scale. The requests (TX_CHRONO) follow the fill level of the transmit buffer. The PTT is released when the connection ends, when no audio arrives for 3 s, or when the operator presses the PTT. The I/Q branches off in the rig right after reception, before the receive chain: `IqStreams` (`rig/iq_stream.cpp`, thread `styxmtr-iq`) mixes the section to its center, beacon correction included, and brings it to 48 to 384 kHz. The thread `styxmtr-tci-iq` fetches it with `iq_stream_read`, over the network as well, and the server divides it down to each program's rate. The S-meter (`RX_SENSORS`, S9 = −93 dBm) and the transmit values (`TX_SENSORS`, peak at the output of the Pluto, SWR not measured) go only to a program that asks for them. A Tune switched on through `TUNE` belongs to the program like the PTT and ends with its connection. The server is off by default and listens on 127.0.0.1 only.
 
 The diagram shows what controls StyXmtr from outside.
 
@@ -385,6 +385,8 @@ The control matrix lists which stage each command reaches, in the block "Externa
 | rigctld `M`, TCI `MODULATION`, MIDI `mode:*` | demodulator, modulator, filter set |
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT with its own audio (`Transmit::startStream`), without running audio `Transmit::setPtt` |
+| TCI `TUNE`, `TUNE_DRIVE` | transmit chain through `set_tx` (`tx_tune`, `tx_tune_power`) |
+| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE` | receive chain through `set_rx` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | receive chain via `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | transmit chain via `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | microphone path in `Transmit` |

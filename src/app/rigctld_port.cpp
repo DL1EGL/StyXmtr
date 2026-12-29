@@ -218,6 +218,9 @@ public:
             const double plus = meter.value(QStringLiteral("plus_db")).toDouble();
             return plus > 0.0 ? plus : (meter.value(QStringLiteral("s")).toDouble() - 9.0) * 6.0;
         }
+        if (area == "meter" && key == "db_over_s9") {
+            return radio_.sMeter().value(QStringLiteral("db_vs_beacon")); // unlike the S units without an end
+        }
         if (area == "radio") {
             if (key == "mode") {
                 return radio_.mode().isEmpty() ? QVariant() : QVariant(radio_.mode());

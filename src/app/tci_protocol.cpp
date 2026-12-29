@@ -6,6 +6,8 @@
 #include <cmath>
 
 #include "base/le_bytes.h"
+#include "core/numtext.h"
+#include "dsp/volume.h"
 
 namespace styxmtr::app::tci {
 
@@ -250,6 +252,60 @@ std::optional<std::string> hamlibMode(const std::string& modeName) {
     return std::nullopt;
 }
 
+int volumeDb(double afPercent) {
+    const double factor = dsp::volumeFactor(afPercent);
+    return factor <= 0.0 ? -60 : int(std::clamp(std::lround(20.0 * std::log10(factor)), -60L, 0L));
+}
+
+int afPercent(std::int64_t volumeDb) {
+    if (volumeDb <= -60) {
+        return 0;
+    }
+    // The slider is quadratic up to 100 %.
+    return int(std::lround(100.0 * std::pow(10.0, double(std::min<std::int64_t>(volumeDb, 0)) / 40.0)));
+}
+
+int squelchDb(double percent) {
+    return int(std::lround(-140.0 + 1.4 * std::clamp(percent, 0.0, 100.0)));
+}
+
+int squelchPercent(std::int64_t levelDb) {
+    return int(std::lround(double(std::clamp<std::int64_t>(levelDb, -140, 0) + 140) / 1.4));
+}
+
+std::string agcName(const std::string& rigMode) {
+    return rigMode == "slow" ? "normal" : rigMode;
+}
+
+std::optional<std::string> rigAgc(const std::string& name) {
+    const std::string wanted = lower(name);
+    if (wanted == "normal") {
+        return "slow";
+    }
+    return wanted == "fast" || wanted == "off" ? std::optional(wanted) : std::nullopt;
+}
+
+std::optional<int> filterWidth(std::pair<int, int> now, std::int64_t lowHz, std::int64_t highHz) {
+    if (highHz <= lowHz || highHz > 1'000'000 || lowHz < -1'000'000) {
+        return std::nullopt;
+    }
+    const std::int64_t width = now.first >= 0    ? highHz - now.first
+                               : now.second <= 0 ? now.second - lowHz
+                                                 : highHz - lowHz;
+    return width > 0 ? std::optional(int(width)) : std::nullopt;
+}
+
+std::string rxSensors(double dbm) {
+    const std::string level = numtext::fixed(dbm, 1);
+    return command("rx_sensors", {"0", level}) + command("rx_channel_sensors", {"0", "0", level});
+}
+
+std::string txSensors(const Meters& meters) {
+    // The Pluto delivers fractions of a milliwatt.
+    const std::string watts = numtext::fixed(meters.txWatts, 9);
+    return command("tx_sensors", {"0", numtext::fixed(meters.micDb, 1), watts, watts, "0.0"});
+}
+
 std::map<std::string, std::string> stateMessages(const Station& s) {
     std::map<std::string, std::string> out;
     const auto put = [&out](const std::string& key, const std::string& value) { out[key] = key + "," + value + ";"; };
@@ -275,6 +331,40 @@ std::map<std::string, std::string> stateMessages(const Station& s) {
         put("drive:0", std::to_string(s.drive));
     }
     put("trx:0", boolText(s.tx));
+    if (s.txHz > 0) {
+        out["tx_frequency"] = command("tx_frequency", {std::to_string(s.txHz)});
+    }
+    if (s.tuneDrive >= 0) {
+        put("tune:0", boolText(s.tune));
+        put("tune_drive:0", std::to_string(s.tuneDrive));
+    }
+    if (s.filterHz) {
+        put("rx_filter_band:0", std::to_string(s.filterHz->first) + "," + std::to_string(s.filterHz->second));
+    }
+    // One receiver: the main volume is that of the receiver.
+    if (s.volumeDb) {
+        out["volume"] = command("volume", {std::to_string(*s.volumeDb)});
+        put("rx_volume:0,0", std::to_string(*s.volumeDb));
+    }
+    if (s.mute) {
+        out["mute"] = command("mute", {boolText(*s.mute)});
+        put("rx_mute:0", boolText(*s.mute));
+    }
+    if (s.nr) {
+        put("rx_nr_enable:0", boolText(*s.nr));
+    }
+    if (s.notch) {
+        put("rx_anf_enable:0", boolText(*s.notch));
+    }
+    if (s.squelch) {
+        put("sql_enable:0", boolText(*s.squelch));
+    }
+    if (s.squelchDb) {
+        put("sql_level:0", std::to_string(*s.squelchDb));
+    }
+    if (!s.agc.empty()) {
+        put("agc_mode:0", s.agc);
+    }
     out["start"] = s.connected ? "start;" : "stop;";
     return out;
 }

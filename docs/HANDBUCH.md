@@ -1873,6 +1873,25 @@ Erreichbar ist der Server nur auf demselben Rechner. Spots und CW überträgt er
 nicht, und Split lässt sich von außen nicht einschalten. Damit Ton ankommt, muss
 StyXmtr selbst einen Lautsprecher oder Ausgang öffnen können.
 
+**Bedienen und Anzeigen über TCI.** Ein Programm kann über TCI auch die
+Filterbreite, die Lautstärke, AF Mute, NR, Auto-Notch, Squelch und die AGC
+stellen und TX-Tune einschalten. Es bekommt außerdem das S-Meter, die
+Sendeleistung und die Sendefrequenz gemeldet. Ein paar Werte sind anders, als
+Sie vielleicht erwarten:
+
+* 0 dB Lautstärke im Programm sind 100 % am Regler *AF*. Lauter wird es nur in
+  StyXmtr selbst.
+* Beim SSB-Filter verstellt das Programm nur die äußere Kante, die innere bleibt
+  beim gewählten Filter.
+* Das S-Meter kommt in dBm, S9 sind −93 dBm. Auf QO-100 gilt die Bake als S9, der
+  Wert ist dort also ein Vergleich mit der Bake.
+* Die Sendeleistung gilt für den Ausgang des Pluto, vor Ihrer Endstufe, und zeigt
+  die Spitze. Das SWR misst StyXmtr nicht und meldet deshalb 0.
+* Auf QO-100 meldet StyXmtr die Sendefrequenz wie im VFO, also im Downlink.
+
+Schaltet ein Programm TX-Tune ein, sendet StyXmtr mit dem gewählten Tune-Signal.
+Bricht die Verbindung ab, geht TX-Tune sofort wieder aus.
+
 **I/Q-Daten über TCI.** Skimmer und Panorama-Programme brauchen nicht den Ton,
 sondern einen ganzen Ausschnitt des Bandes. Den holen sie sich als I/Q-Strom
 über denselben Port, einzuschalten ist dafür in StyXmtr nichts weiter. Wie breit

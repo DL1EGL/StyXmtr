@@ -2,8 +2,9 @@
 // over one WebSocket, without a virtual sound card. The protocol itself is in
 // tci_protocol.h.
 //
-// What is there: frequency, mode, PTT, RIT, XIT, power, receive audio, transmit audio
-// and I/Q. Spots and CW are not. One receiver with one channel; split can only be
+// What is there: frequency, mode, PTT, tune, RIT, XIT, power, filter width, volume, NR,
+// notch, squelch, AGC, the meters, receive audio, transmit audio and I/Q. Spots and CW
+// are not. One receiver with one channel; split can only be
 // switched off from outside, because the client cannot see or set the other VFO.
 //
 // Threads: the sockets and the audio live in a thread of their own (`styxmtr-tci`).
@@ -22,7 +23,7 @@
 // reserve, and follow the fill level of the rig's buffer, since the Pluto's clock
 // sets the pace. On release the audio still on its way goes out first.
 //
-// Transmit protection: whoever keyed and disappears releases, and so does a client
+// Transmit protection: whoever keyed or switched Tune on and disappears releases, and so does a client
 // that no longer delivers audio. Only 127.0.0.1, and no connections from web pages:
 // TCI knows no login, and a browser would let any page reach the local port.
 #pragma once
@@ -47,7 +48,7 @@
 namespace styxmtr::app {
 class RigClient;
 class Transmit;
-}
+} // namespace styxmtr::app
 
 namespace styxmtr::app::tci {
 
@@ -97,7 +98,11 @@ private:
     void setClients(int count);
 
     void applyPtt(int client, const Command& command, bool audio);
+    std::string applyTune(int client, bool on);
+    void applyReceiver(const Command& command);
+    void tuneOff();
     Station station();
+    Meters meters();
     // From the worker: the highest and the narrowest rate asked for, 0 = nobody.
     void wantIq(int highestHz, int narrowestHz);
     std::int64_t iqCentre(std::int64_t hz); // the centre to announce, 0 = none
@@ -112,10 +117,12 @@ private:
     Transmit& transmit_;
     QTimer watch_; // state of the station, in the protocol's 30 ms tick
     Station last_;
+    Meters lastMeters_;
     std::mutex workerMutex_; // feedRx against stop()
     std::unique_ptr<QThread> thread_;
     Worker* worker_ = nullptr;
     std::atomic<bool> listening_{false}; // a client wants audio
+    std::atomic<bool> metering_{false};  // a client wants the meters
     std::atomic<bool> network_{false};
     std::atomic<double> rxGain_{1.0};
     std::atomic<double> txGain_{1.0};
@@ -133,6 +140,7 @@ private:
     int clients_ = 0;
     int keyedBy_ = 0;       // client that keyed, 0 = none
     bool streaming_ = false; // it transmits its own audio
+    int tunedBy_ = 0;        // client that switched Tune on, 0 = none
     QString error_;
 };
 

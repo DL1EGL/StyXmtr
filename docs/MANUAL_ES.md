@@ -1867,6 +1867,25 @@ servidor solo se llega desde el mismo ordenador. No transporta spots ni CW, y el
 split no se puede activar desde fuera. Para que llegue audio, StyXmtr tiene que
 poder abrir un altavoz o una salida.
 
+**Mandos e indicaciones por TCI.** Un programa también puede ajustar por TCI la
+anchura del filtro, el volumen, AF Mute, NR, Auto Notch, el squelch y el AGC, y
+activar TX-Tune. A cambio recibe el S-meter, la potencia y la frecuencia de
+transmisión. Algunos valores son distintos de lo que quizá espere:
+
+* 0 dB de volumen en el programa son el 100 % en el mando *AF*. Más alto solo se
+  puede en el propio StyXmtr.
+* En el filtro de SSB el programa solo mueve el borde exterior; el interior se
+  queda como en el filtro elegido.
+* El S-meter llega en dBm, S9 son −93 dBm. En QO-100 la baliza cuenta como S9, así
+  que allí el valor es una comparación con la baliza.
+* La potencia es la de la salida del Pluto, antes de su amplificador, y muestra el
+  pico. StyXmtr no mide la ROE y por eso indica 0.
+* En QO-100 StyXmtr indica la frecuencia de transmisión como en el VFO, es decir,
+  en el downlink.
+
+Cuando un programa activa TX-Tune, StyXmtr transmite la señal de Tune elegida. Si
+se corta la conexión, TX-Tune se apaga enseguida.
+
 **Datos I/Q por TCI.** Los skimmers y los programas de panorama no necesitan el
 audio, sino una sección entera de la banda. La obtienen como flujo I/Q por el
 mismo puerto, y en StyXmtr no hay que activar nada más. La anchura de la sección
