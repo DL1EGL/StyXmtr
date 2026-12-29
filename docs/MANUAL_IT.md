@@ -1680,6 +1680,10 @@ un'altra stazione, il test finisce. Funziona solo su QO-100, e la casella si
 disattiva quando chiude la sezione e a ogni avvio. Il test non mostra che cosa
 succede quando più stazioni chiedono insieme.
 
+**Messaggi nell'autotest.** Se manda un messaggio con l'autotest attivo, compare due
+volte nella lista: con «TX», come è partito, e con il Suo nominativo, come è tornato
+dal satellite. Qui StyXmtr non inserisce nessuna lacuna.
+
 Si possono rinviare segmenti delle ultime otto immagini dall'avvio del
 programma. Lasci Receive acceso finché l'immagine non è completa: spegnendolo si
 perdono i segmenti già ricevuti.

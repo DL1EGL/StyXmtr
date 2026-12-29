@@ -431,7 +431,7 @@ ColumnLayout {
                         HoverHandler { id: selfTestHover }
                         ToolTip.visible: selfTestHover.hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Zum Ausprobieren von REQ und Resend über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station, beim Empfang geht absichtlich ein Stück verloren. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
+                        ToolTip.text: qsTr("Zum Ausprobieren über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station. Von Bildern und Dateien geht beim Empfang absichtlich ein Stück verloren, damit sich REQ und Resend testen lassen. Nachrichten erscheinen zusätzlich als empfangen. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
                     }
                 }
                 Button {

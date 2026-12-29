@@ -16,8 +16,9 @@
 //
 // With `selfTest` the station answers itself over QO-100: a third receiver takes the own
 // picture for that of another station, with a hole in it (setTransmitting()), so that
-// requests and sending segments again can be tried alone. Nothing of it is stored, and it
-// ends as soon as another station is heard.
+// requests and sending segments again can be tried alone. An own message is listed as
+// received, too, and has no hole. Nothing of it is stored, and it ends as soon as another
+// station is heard.
 //
 // Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
 // so the panel knows how long it takes. send() then makes the audio of one whole
@@ -454,7 +455,7 @@ private:
     void updateAutoResend(const Report& report);
     bool resend(const Sent& wanted);
     void takeOwnFile(const sstvimage::Picture& picture);
-    void takeTestFile(const sstvimage::Picture& picture);
+    void takeTestFile(const AirFile& file, const sstvimage::Picture& picture);
     void finishMeasuring();
     void updateAdvice();
     void takeFile(const AirFile& file, const sstvimage::Picture& picture, const QString& extension);
@@ -493,18 +494,21 @@ private:
 
     std::mutex mutex_;
     std::condition_variable wake_;
+    // Whether the self test needs a new receiver: for a picture always, so that it starts
+    // empty, for a message only if there is none.
+    enum class Begin { No, IfNone, Anew };
     struct Chunk {
         std::string pcm;
         bool own = false;     // arrived during PTT or within kAfterTxS after it
         bool watched = false; // and is monitored
         bool test = false;    // and is for the self test
-        bool begins = false;  // with the first of a new picture
+        Begin begin = Begin::No;
     };
     std::deque<Chunk> queue_;     // under mutex_
     std::size_t queuedBytes_ = 0; // under mutex_
     bool stopWanted_ = false;     // under mutex_
     bool testing_ = false;        // under mutex_: the current or last own transmission is for the self test
-    bool testBegins_ = false;     // under mutex_
+    Begin testBegin_ = Begin::No; // under mutex_
     double txHeardS_ = 0.0;       // under mutex_: audio since PTT
     double holeFromS_ = 0.0;      // under mutex_: lost in the self test, from here
     double holeToS_ = 0.0;        // under mutex_: to here

@@ -1644,6 +1644,10 @@ another station, the test ends. It only works on QO-100, and the box is cleared 
 you close the section and after every program start. The test does not show what
 happens when several stations ask at the same time.
 
+**Messages in the self-test.** If you send a message with the self-test on, it
+appears twice in the list: with “TX” as it went out, and with your callsign as it
+came back over the satellite. StyXmtr puts no gap into it.
+
 You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off
 discards the segments received so far.

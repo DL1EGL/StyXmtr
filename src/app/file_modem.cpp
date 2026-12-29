@@ -309,7 +309,7 @@ void FileModem::feed(const std::string& pcm) {
         const std::lock_guard lock(mutex_);
         const bool own = transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000);
         const bool test = own && testing_;
-        queue_.push_back({pcm, own, own && watched_, test, test && std::exchange(testBegins_, false)});
+        queue_.push_back({pcm, own, own && watched_, test, test ? std::exchange(testBegin_, Begin::No) : Begin::No});
         if (test) {
             if (txHeardS_ >= holeFromS_ && txHeardS_ < holeToS_) {
                 std::fill(queue_.back().pcm.begin(), queue_.back().pcm.end(), '\0');
@@ -339,14 +339,17 @@ void FileModem::setTransmitting(bool on) {
         watched_ = monitor_ && here && job_ != Job::Request;
         if (!transmitting_) {
             const std::lock_guard lock(mutex_);
-            testing_ = selfTest_ && here && job_ != Job::Message;
-            testBegins_ = testing_ && job_ == Job::Picture;
+            testing_ = selfTest_ && here;
+            const bool picture = testing_ && job_ == Job::Picture;
+            testBegin_ = picture                            ? Begin::Anew
+                         : testing_ && job_ == Job::Message ? Begin::IfNone
+                                                            : Begin::No;
             txHeardS_ = 0.0;
             // More than Reed-Solomon makes up for, and behind the header at the beginning.
-            const double hole = testBegins_ ? std::max(kTestHoleS, (spare_ + 0.08) * lengthS_) : 0.0;
+            const double hole = picture ? std::max(kTestHoleS, (spare_ + 0.08) * lengthS_) : 0.0;
             holeFromS_ = 0.6 * lengthS_ - hole / 2.0;
             holeToS_ = holeFromS_ + hole;
-            if (testBegins_) {
+            if (picture) {
                 autoPicture_ = {}; // the same picture once more counts anew
             }
         }
@@ -464,7 +467,7 @@ void FileModem::work() {
                     monitor.reset();
                 }
                 wasOwn = true;
-                if (chunk.begins && selfTest_) {
+                if (selfTest_ && (chunk.begin == Begin::Anew || (chunk.begin == Begin::IfNone && !tester))) {
                     tester = makeEar([this](const AirFile& file) {
                         if (isRequest(file.name)) {
                             QMetaObject::invokeMethod(this, [this, file] { takeRequest(file); }, Qt::QueuedConnection);
@@ -472,7 +475,7 @@ void FileModem::work() {
                         }
                         const sstvimage::Picture picture = sstvimage::decode(file.data);
                         QMetaObject::invokeMethod(
-                            this, [this, picture] { takeTestFile(picture); }, Qt::QueuedConnection);
+                            this, [this, file, picture] { takeTestFile(file, picture); }, Qt::QueuedConnection);
                     });
                     shownTest = {};
                 }
@@ -819,8 +822,15 @@ void FileModem::takeOwnFile(const sstvimage::Picture& picture) {
     }
 }
 
-// Likewise, unless one from the list was chosen meanwhile.
-void FileModem::takeTestFile(const sstvimage::Picture& picture) {
+// Likewise, unless one from the list was chosen meanwhile. A message is listed as the other
+// station would see it.
+void FileModem::takeTestFile(const AirFile& file, const sstvimage::Picture& picture) {
+    if (datafile::extensionOf(QString::fromStdString(file.name)) == QLatin1String("txt") &&
+        datafile::fits(QStringLiteral("txt"), file.data) && file.data.size() <= kMaxMessageBytes) {
+        addMessage(QDateTime::currentDateTimeUtc(),
+                   QString::fromLatin1(file.callsign.data(), qsizetype(file.callsign.size())),
+                   datafile::decodeText(file.data, qsizetype(kMaxMessageBytes)), false);
+    }
     if (pictureInfo_.value(QStringLiteral("own")).toBool()) {
         setPicture(picture.image, ownInfo(false));
     }

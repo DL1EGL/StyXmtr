@@ -250,6 +250,22 @@ void TstApp::fileModemsAnswerThemselves() {
     QVERIFY(modem->received().isEmpty() && modem->requests().isEmpty());
     QVERIFY(!QDir(modem->pictureFolder()).exists() || QDir(modem->pictureFolder()).isEmpty(QDir::Files));
 
+    // An own message comes back whole and is listed twice: as sent and as received.
+    modem->sendMessage(QStringLiteral("Grüße, 73"));
+    QTRY_COMPARE_WITH_TIMEOUT(sent.size(), before + 1, 20'000);
+    QVERIFY(onSatellite());
+    ++before;
+    QTRY_COMPARE(modem->messages().size(), 2);
+    int own = 0;
+    for (const QVariant& entry : modem->messages()) {
+        QCOMPARE(entry.toMap().value(QStringLiteral("text")).toString(), QStringLiteral("Grüße, 73"));
+        own += entry.toMap().value(QStringLiteral("own")).toBool() ? 1 : 0;
+        QVERIFY(entry.toMap().value(QStringLiteral("own")).toBool() ||
+                entry.toMap().value(QStringLiteral("callsign")).toString() == station.callsign);
+    }
+    QCOMPARE(own, 1);
+    QVERIFY(modem->received().isEmpty());
+
     // Another station ends the test, and what it sends is received as usual.
     app::AltModem other;
     app::HamDrm otherDrm;
@@ -268,7 +284,7 @@ void TstApp::fileModemsAnswerThemselves() {
     second->sendMessage(QStringLiteral("73"));
     QTRY_VERIFY(!theirs.empty());
     play(*modem, onAir(theirs));
-    QTRY_COMPARE(modem->messages().size(), 1);
+    QTRY_COMPARE(modem->messages().size(), 3);
     QTRY_VERIFY(!state("test").toBool());
     QCOMPARE(state("callsign").toString(), QStringLiteral("DL2BBB"));
 

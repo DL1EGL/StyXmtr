@@ -1691,6 +1691,11 @@ andere Station, endet der Test. Er geht nur auf QO-100, und der Haken ist aus,
 sobald Sie den Bereich schließen, und nach jedem Programmstart. Wie es zugeht, wenn
 mehrere Stationen gleichzeitig anfordern, zeigt der Test nicht.
 
+**Nachrichten im Selbsttest.** Schicken Sie bei eingeschaltetem Selbsttest eine
+Nachricht, steht sie zweimal in der Liste: mit „TX“, wie sie hinausging, und mit
+Ihrem Rufzeichen, wie sie über den Satelliten zurückkam. Eine Lücke baut StyXmtr
+hier nicht ein.
+
 Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie
 Receive an, bis das Bild vollständig ist: Beim Ausschalten gehen die schon
 empfangenen Segmente verloren.

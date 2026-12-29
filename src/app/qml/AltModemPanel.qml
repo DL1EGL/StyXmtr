@@ -16,7 +16,7 @@ FileModemPanel {
     switchHint: qsTr("Schaltet auf den Datenbetrieb um, in dem das ALT-Modem sendet.")
     receiveHint: qsTr("Sucht im Empfangston nach Sendungen des ALT-Modems. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.")
     messageHint: qsTr("Sendet den Text als kleine Textdatei, im Mode aus „Senden mit“. Stop unter „Zum Senden“ bricht ab.")
-    hint: qsTr("Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Die Signale sind über QO-100 geprüft, das Nachfordern fehlender Segmente über Funk noch nicht.")
+    hint: qsTr("Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Signale und Nachfordern fehlender Segmente sind über QO-100 im Selbsttest geprüft, mit einer zweiten Station noch nicht.")
     choices: Component {
         ColumnLayout {
             spacing: 6

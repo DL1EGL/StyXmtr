@@ -29,8 +29,8 @@
     </message>
     <message>
         <location filename="../qml/AltModemPanel.qml" line="19" />
-        <source>Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Die Signale sind über QO-100 geprüft, das Nachfordern fehlender Segmente über Funk noch nicht.</source>
-        <translation>Funzione sperimentale. ALT sta per Adaptive LDPC Transfer, un modo proprio di StyXmtr. Anche l’altra stazione ha bisogno di StyXmtr. I segnali sono provati via QO-100, la richiesta di segmenti mancanti non ancora via radio.</translation>
+        <source>Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Signale und Nachfordern fehlender Segmente sind über QO-100 im Selbsttest geprüft, mit einer zweiten Station noch nicht.</source>
+        <translation>Funzione sperimentale. ALT sta per Adaptive LDPC Transfer, un modo proprio di StyXmtr. Anche l’altra stazione ha bisogno di StyXmtr. I segnali e la richiesta di segmenti mancanti sono provati via QO-100 con l’autotest, ma non ancora con una seconda stazione.</translation>
     </message>
     <message>
         <location filename="../qml/AltModemPanel.qml" line="31" />
@@ -711,8 +711,8 @@
     </message>
     <message>
         <location filename="../qml/FileModemPanel.qml" line="434" />
-        <source>Zum Ausprobieren von REQ und Resend über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station, beim Empfang geht absichtlich ein Stück verloren. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
-        <translation>Per provare REQ e Resend via QO-100: la sua trasmissione vale come quella di un’altra stazione e in ricezione un pezzo va perso di proposito. Receive deve essere attivo. Non si salva nulla. Si disattiva chiudendo la sezione e dopo ogni avvio del programma.</translation>
+        <source>Zum Ausprobieren über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station. Von Bildern und Dateien geht beim Empfang absichtlich ein Stück verloren, damit sich REQ und Resend testen lassen. Nachrichten erscheinen zusätzlich als empfangen. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
+        <translation>Per fare prove via QO-100: la sua trasmissione vale come quella di un’altra stazione. Di immagini e file in ricezione un pezzo va perso di proposito, per provare REQ e Resend. I messaggi compaiono anche come ricevuti. Receive deve essere attivo. Non si salva nulla. Si disattiva chiudendo la sezione e dopo ogni avvio del programma.</translation>
     </message>
     <message>
         <location filename="../qml/FileModemPanel.qml" line="446" />

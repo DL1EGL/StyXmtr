@@ -1736,6 +1736,10 @@ autre station, le test s'arrête. Il ne marche que sur QO-100, et la case est
 décochée quand vous fermez la section et à chaque démarrage. Le test ne montre pas
 ce qui se passe quand plusieurs stations demandent en même temps.
 
+**Messages pendant l'autotest.** Si vous envoyez un message avec l'autotest activé,
+il apparaît deux fois dans la liste : avec « TX », tel qu'il est parti, et avec
+votre indicatif, tel qu'il est revenu du satellite. StyXmtr n'y met pas de trou.
+
 Le renvoi est possible pour les huit dernières images depuis le démarrage du
 programme. Laissez Receive actif jusqu'à ce que l'image soit complète : si vous
 le coupez, les segments déjà reçus sont perdus.

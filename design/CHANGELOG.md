@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Selbsttest auch für Nachrichten
+
+- **Was**: Mit „Selbsttest“ steht eine eigene Nachricht zweimal in der Liste, als `TX` und mit dem eigenen Rufzeichen wie eine empfangene (4.8). Der Hinweis unter dem ALT-Modem nennt das Nachfordern jetzt als über QO-100 im Selbsttest geprüft. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: auch den Nachrichtenaustausch allein über QO-100 prüfen.
+
 ## 29.12.2026: Haken „Selbsttest“ in HamDRM und ALT-Modem
 
 - **Was**: Rechts neben „Eigene Sendung mitlesen“ steht der Haken „Selbsttest“ (CtlCheck, 12 px Abstand wie bei `Repeat`). Damit zählt die eigene Sendung über QO-100 wie die einer anderen Station, mit einer absichtlichen Lücke. Er ist nach jedem Start aus und geht beim Schließen des Bereichs aus (4.8). Kein neues Token, keine neue Komponente.

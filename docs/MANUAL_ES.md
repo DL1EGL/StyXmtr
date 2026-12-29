@@ -1682,6 +1682,10 @@ estación, la prueba termina. Solo funciona en QO-100, y la casilla se desactiva
 cerrar la sección y tras cada inicio del programa. La prueba no muestra qué ocurre
 cuando varias estaciones piden a la vez.
 
+**Mensajes en la autoprueba.** Si envía un mensaje con la autoprueba activada,
+aparece dos veces en la lista: con «TX», tal como salió, y con su indicativo, tal
+como volvió por el satélite. Aquí StyXmtr no introduce ningún hueco.
+
 Se pueden reenviar segmentos de las últimas ocho imágenes desde el inicio del
 programa. Deje Receive activado hasta que la imagen esté completa: al
 desactivarlo se pierden los segmentos ya recibidos.

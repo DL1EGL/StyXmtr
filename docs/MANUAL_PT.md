@@ -1650,6 +1650,10 @@ estação, o teste termina. Só funciona no QO-100, e a caixa desliga-se ao fech
 secção e depois de cada arranque. O teste não mostra o que acontece quando várias
 estações pedem ao mesmo tempo.
 
+**Mensagens no autoteste.** Se enviar uma mensagem com o autoteste ligado, ela
+aparece duas vezes na lista: com «TX», tal como saiu, e com o seu indicativo, tal
+como voltou do satélite. Aqui o StyXmtr não introduz nenhuma falha.
+
 É possível reenviar segmentos das últimas oito imagens desde o arranque do
 programa. Deixe o Receive ligado até a imagem estar completa: ao desligá-lo,
 perdem-se os segmentos já recebidos.
