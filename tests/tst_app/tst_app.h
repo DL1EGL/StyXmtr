@@ -408,6 +408,8 @@ private Q_SLOTS:
     void hamdrmExchangesMessages();
     void hamdrmPanelShowsLists();
     void altModemFillsGapsOnRequest();
+    void fileModemsAnswerThemselves_data();
+    void fileModemsAnswerThemselves();
     void altModemExchangesFilesAndMessages();
     void altModemRecommendsAStage();
     void altModemPanel();

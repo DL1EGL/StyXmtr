@@ -52,8 +52,12 @@ ColumnLayout {
     // To a request or to sending segments again, both without a click.
     readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
     // Segments go out again without a click only while the panel with its Stop is in sight.
-    onVisibleChanged: if (!visible) modem.autoResend = false
-    Component.onDestruction: if (modem) modem.autoResend = false
+    onVisibleChanged: if (!visible) leave()
+    Component.onDestruction: if (modem) leave()
+    function leave() {
+        modem.autoResend = false
+        modem.selfTest = false
+    }
     function cancelCountdown() {
         if ((st.autoResendS || 0) > 0)
             modem.cancelAutoResend()
@@ -118,6 +122,7 @@ ColumnLayout {
                 text: !root.st.running ? qsTr("Empfang aus")
                     : root.st.own ? (root.st.signal === "receiving" ? qsTr("liest die eigene Sendung mit")
                                                                     : qsTr("wartet auf die eigene Sendung"))
+                    : root.st.test && root.st.signal === "receiving" ? qsTr("liest die eigene Sendung mit")
                     : root.st.signal === "receiving" ? qsTr("empfängt") : qsTr("sucht")
             }
             InfoLine { objectName: root.prefix + "FileSource"; elide: Text.ElideRight; text: picture.source }
@@ -404,16 +409,30 @@ ColumnLayout {
                         ToolTip.text: qsTr("Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Mit „Aus“ verliert jeder Eintrag seinen Haken, sobald er gesendet ist.")
                     }
                 }
-                CtlCheck {
-                    objectName: root.prefix + "Monitor"
-                    label: qsTr("Eigene Sendung mitlesen")
-                    labelWidth: labelImplicitWidth
-                    value: root.modem.monitor
-                    onToggled: on => root.modem.monitor = on
-                    HoverHandler { id: monitorHover }
-                    ToolTip.visible: monitorHover.hovered
-                    ToolTip.delay: 600
-                    ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
+                RowLayout {
+                    spacing: 12
+                    CtlCheck {
+                        objectName: root.prefix + "Monitor"
+                        label: qsTr("Eigene Sendung mitlesen")
+                        labelWidth: labelImplicitWidth
+                        value: root.modem.monitor
+                        onToggled: on => root.modem.monitor = on
+                        HoverHandler { id: monitorHover }
+                        ToolTip.visible: monitorHover.hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.")
+                    }
+                    CtlCheck {
+                        objectName: root.prefix + "SelfTest"
+                        label: qsTr("Selbsttest")
+                        labelWidth: labelImplicitWidth
+                        value: root.modem.selfTest
+                        onToggled: on => root.modem.selfTest = on
+                        HoverHandler { id: selfTestHover }
+                        ToolTip.visible: selfTestHover.hovered
+                        ToolTip.delay: 600
+                        ToolTip.text: qsTr("Zum Ausprobieren von REQ und Resend über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station, beim Empfang geht absichtlich ein Stück verloren. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
+                    }
                 }
                 Button {
                     objectName: root.prefix + "Resend"

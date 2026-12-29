@@ -1630,6 +1630,20 @@ on the frequency the picture went out on. Here too, listen to the frequency, and
 the box only while you are at the station. It is cleared when you close the HamDRM
 section, and it is off after every program start.
 
+**Self-test.** This lets you try out REQ and Resend over QO-100 on your own. Tick
+one picture in the list, switch on **Receive**, **Self-test**, **REQ Auto** and
+**REQ Ack Auto**, and press **Send**. StyXmtr then treats your transmission like
+that of another station and drops a piece of it on purpose while receiving. The
+picture itself goes out complete. Afterwards StyXmtr asks for the missing piece,
+hears its own request over the satellite and sends the piece again. Without the two
+boxes you click **REQ Missing** and **Resend** yourself.
+
+StyXmtr transmits up to three times for this, so listen to the frequency first.
+Nothing is stored, not in the list of received pictures either. If StyXmtr hears
+another station, the test ends. It only works on QO-100, and the box is cleared when
+you close the section and after every program start. The test does not show what
+happens when several stations ask at the same time.
+
 You can send segments again for the last eight pictures since the program
 started. Leave Receive on until the picture is complete: switching it off
 discards the segments received so far.
@@ -1655,7 +1669,7 @@ other programs can send and read it too.
 
 The section is laid out like HamDRM (section 7.8) and works the same way:
 **Receive**, the list to send, **Folder**, **Large**, **Repeat**, monitoring your own
-transmission, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too:
+transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** and the messages. Here too:
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
 Only this is different:
 

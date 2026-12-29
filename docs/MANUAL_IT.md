@@ -1667,6 +1667,19 @@ acceso e sulla frequenza su cui è partita l'immagine. Anche qui: ascolti la fre
 e attivi la casella solo mentre è alla stazione. Si disattiva quando chiude la
 sezione HamDRM ed è disattivata a ogni avvio.
 
+**Autotest.** Con questo prova REQ e Resend via QO-100 da solo. Spunti un'immagine
+nella lista, attivi **Receive**, **Autotest**, **REQ Auto** e **REQ Ack Auto** e
+prema **Send**. StyXmtr tratta allora la Sua trasmissione come quella di un'altra
+stazione e in ricezione ne scarta un pezzo di proposito. L'immagine parte completa.
+Poi chiede il pezzo mancante, sente la propria richiesta via satellite e rimanda il
+pezzo. Senza le due caselle fa clic Lei su **REQ Missing** e **Resend**.
+
+Per questo StyXmtr trasmette fino a tre volte, quindi ascolti prima la frequenza.
+Non si salva nulla, nemmeno nella lista delle immagini ricevute. Se StyXmtr sente
+un'altra stazione, il test finisce. Funziona solo su QO-100, e la casella si
+disattiva quando chiude la sezione e a ogni avvio. Il test non mostra che cosa
+succede quando più stazioni chiedono insieme.
+
 Si possono rinviare segmenti delle ultime otto immagini dall'avvio del
 programma. Lasci Receive acceso finché l'immagine non è completa: spegnendolo si
 perdono i segmenti già ricevuti.
@@ -1691,7 +1704,7 @@ segnale, così anche altri programmi possono trasmetterlo e leggerlo.
 ![La sezione ALT-Modem. È disposta come HamDRM, con solo tre scelte a sinistra.](images/it/alt_modem.png)
 
 La sezione è disposta come HamDRM (sezione 7.8) e si usa allo stesso modo: **Receive**,
-l'elenco da trasmettere, **Folder**, **Large**, **Repeat**, la lettura della propria trasmissione, **REQ Missing**,
+l'elenco da trasmettere, **Folder**, **Large**, **Repeat**, la lettura della propria trasmissione, **Autotest**, **REQ Missing**,
 **REQ Auto**, **Resend**, **REQ Ack Auto** e i messaggi. Anche qui: USB o USB-D, NR e
 Auto notch spenti, e mai più forte del faro. Cambia solo questo:
 

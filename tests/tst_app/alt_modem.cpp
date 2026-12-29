@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "app/data_file.h"
+#include "app/hamdrm.h"
 #include "dsp/datalink_request.h"
 #include "tst_app.h"
 
@@ -160,6 +161,138 @@ void TstApp::altModemFillsGapsOnRequest() {
              b.modem.picture().convertToFormat(QImage::Format_RGB32));
 }
 
+// The self test: one station alone over the satellite asks for what its own picture lost
+// and sends it again, both without a click, and nothing is stored.
+void TstApp::fileModemsAnswerThemselves_data() {
+    QTest::addColumn<bool>("alt");
+    QTest::addColumn<QVariantMap>("format");
+    QTest::newRow("ALT-Modem") << true << QVariantMap{{QStringLiteral("stage"), 3}};
+    QTest::newRow("HamDRM RS1") << false << QVariantMap{{QStringLiteral("rs"), 1}, {QStringLiteral("qam"), 4}};
+    QTest::newRow("HamDRM RS4") << false << QVariantMap{{QStringLiteral("rs"), 4}, {QStringLiteral("qam"), 16}};
+}
+
+void TstApp::fileModemsAnswerThemselves() {
+    QFETCH(const bool, alt);
+    QFETCH(const QVariantMap, format);
+    QSettings().remove(QStringLiteral("altmodem"));
+    QSettings().remove(QStringLiteral("hamdrm"));
+    const QTemporaryDir dir;
+    app::FileModem::Station station{true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL1AAA"),
+                                    10'489'600'000.0, 900};
+    std::vector<std::vector<std::int16_t>> sent;
+    app::AltModem altModem;
+    app::HamDrm hamdrm;
+    app::FileModem* const modem = alt ? static_cast<app::FileModem*>(&altModem) : &hamdrm;
+    modem->setFrequencySource([&] { return station.frequencyHz; });
+    modem->setFolderSource([&] { return dir.path(); });
+    modem->setSender({[&] { return station; },
+                      [&](std::vector<std::int16_t> pcm) {
+                          sent.push_back(std::move(pcm));
+                          return true;
+                      },
+                      [] {}, [] { return 1.0; }, [](const QString&) {}});
+    modem->setAutoTiming({0.2, 0.0, 60.0, 0.3, 60.0});
+    for (auto it = format.cbegin(); it != format.cend(); ++it) {
+        modem->setTxFormat(it.key(), it.value());
+    }
+    QVERIFY(!modem->selfTest());
+    const auto state = [&](const char* key) { return modem->state().value(QLatin1String(key)); };
+    const auto kind = [&] { return modem->sending().value(QStringLiteral("kind")).toString(); };
+    // The transmission waiting in `sent`, back from the satellite while PTT is pressed.
+    const auto onSatellite = [&] {
+        const std::size_t count = sent.size();
+        modem->setTransmitting(true);
+        play(*modem, onAir(sent.back()));
+        modem->setTransmitting(false);
+        modem->played(true);
+        QTest::qWait(int(app::FileModem::kAfterTxS * 1000) + 100);
+        return sent.size() == count; // nothing goes out into the own transmission
+    };
+    // The silence behind a transmission, until the next one goes out.
+    const auto nextOne = [&](std::size_t count, int most = 60) {
+        for (int i = 0; i < most && sent.size() < count; ++i) {
+            play(*modem, std::string(96'000, '\0'));
+            QTest::qWait(50);
+        }
+        return sent.size() == count;
+    };
+    modem->addSendFiles({photo(dir, "bild.png")});
+    modem->start();
+    modem->setAutoRequest(true);
+    modem->setAutoResend(true);
+    modem->setSelfTest(true);
+    std::size_t before = 0;
+    for (int run = 0; run < (alt ? 2 : 1); ++run) { // the same picture once more is a new test
+        modem->setSendChecked(0, true);
+        QTRY_VERIFY_WITH_TIMEOUT(!modem->sendInfo().value(QStringLiteral("preparing")).toBool(), 20'000);
+        modem->send();
+        QTRY_COMPARE_WITH_TIMEOUT(sent.size(), before + 1, 20'000);
+        const QString name = QString::fromStdString("seconds " + std::to_string(sent.back().size() / 16'000));
+        QVERIFY(onSatellite());
+        QTRY_VERIFY2(state("missing").toInt() > 0, qPrintable(name));
+        QVERIFY(state("test").toBool() && !state("own").toBool() && !state("done").toBool());
+        QVERIFY(nextOne(before + 2));
+        QCOMPARE(kind(), QStringLiteral("request"));
+        QVERIFY(onSatellite());
+        QTRY_COMPARE(modem->requests().size(), 1);
+        QCOMPARE(modem->requests().first().toMap().value(QStringLiteral("callsigns")).toString(), station.callsign);
+        QVERIFY(nextOne(before + 3));
+        QCOMPARE(kind(), QStringLiteral("resend"));
+        QVERIFY(sent.back().size() < sent[before].size());
+        QVERIFY(onSatellite());
+        QTRY_VERIFY(!modem->pictureInfo().value(QStringLiteral("partial")).toBool());
+        QVERIFY(modem->pictureInfo().value(QStringLiteral("own")).toBool() && !modem->picture().isNull());
+        QTRY_VERIFY(state("done").toBool());
+        QCOMPARE(state("missing").toInt(), 0);
+        QVERIFY(!nextOne(before + 4, 20)); // and that is all
+        before += 3;
+    }
+    QVERIFY(modem->received().isEmpty() && modem->requests().isEmpty());
+    QVERIFY(!QDir(modem->pictureFolder()).exists() || QDir(modem->pictureFolder()).isEmpty(QDir::Files));
+
+    // Another station ends the test, and what it sends is received as usual.
+    app::AltModem other;
+    app::HamDrm otherDrm;
+    app::FileModem* const second = alt ? static_cast<app::FileModem*>(&other) : &otherDrm;
+    std::vector<std::int16_t> theirs;
+    second->setSender({[] {
+                           return app::FileModem::Station{true, true, false, QStringLiteral("USB-D"),
+                                                          QStringLiteral("DL2BBB"), 10'489'600'000.0, 900};
+                       },
+                       [&](std::vector<std::int16_t> pcm) {
+                           theirs = std::move(pcm);
+                           return true;
+                       },
+                       [] {}, [] { return 1.0; }, [](const QString&) {}});
+    QVERIFY(state("test").toBool());
+    second->sendMessage(QStringLiteral("73"));
+    QTRY_VERIFY(!theirs.empty());
+    play(*modem, onAir(theirs));
+    QTRY_COMPARE(modem->messages().size(), 1);
+    QTRY_VERIFY(!state("test").toBool());
+    QCOMPARE(state("callsign").toString(), QStringLiteral("DL2BBB"));
+
+    // Not without the satellite, and not once it is off.
+    if (!alt) {
+        return;
+    }
+    for (const bool off : {false, true}) {
+        station.frequencyHz = off ? 10'489'600'000.0 : 145'500'000.0;
+        modem->setSelfTest(!off);
+        modem->setSendChecked(0, true);
+        QTRY_VERIFY_WITH_TIMEOUT(!modem->sendInfo().value(QStringLiteral("preparing")).toBool(), 20'000);
+        modem->send();
+        QTRY_COMPARE_WITH_TIMEOUT(sent.size(), before + 1, 20'000);
+        QVERIFY(onSatellite());
+        QVERIFY(!nextOne(before + 2, 20));
+        ++before;
+        if (off) {
+            QVERIFY(!state("test").toBool());
+            QCOMPARE(state("missing").toInt(), 0);
+        }
+    }
+}
+
 // Text files and messages, in every mode.
 void TstApp::altModemExchangesFilesAndMessages() {
     QSettings().remove(QStringLiteral("altmodem"));
@@ -257,6 +390,7 @@ void TstApp::altModemPanel() {
     for (const char* name :
          {"altPanel",    "altStage",       "altSize",        "altQuality",     "altAdd",     "altRemove",
           "altSendList", "altSend",        "altRepeat",      "altAutoResend",  "altMonitor", "altFolder",
+          "altSelfTest",
           "altLarge",    "altPicture",     "altSegments",    "altReceive",     "altRequest", "altAutoRequest",
           "altMessages", "altMessageList", "altMessageText", "altMessageSend", "altHint"}) {
         QVERIFY2(item(name) != nullptr, name);

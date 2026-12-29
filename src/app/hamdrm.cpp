@@ -48,7 +48,8 @@ FileModem::Way wayWith(const dsp::hamdrm::TxFormat& modem) {
             [modem](const std::string& name, std::size_t bytes, const FileModem::Parts& only) {
                 return dsp::hamdrm::txSeconds(modem, name, bytes, numbersOf(only));
             },
-            0};
+            0,
+            modem.reedSolomon * 32.0 / 255.0}; // RS1: 224 of 255 are enough
 }
 
 class HamDrmEar : public FileModem::Ear {

@@ -1677,6 +1677,20 @@ hinausging. Auch hier gilt: Hören Sie auf die Frequenz, und schalten Sie den Ha
 nur ein, solange Sie an der Station sind. Er geht aus, sobald Sie den Bereich HamDRM
 schließen, und ist nach jedem Programmstart aus.
 
+**Selbsttest.** Damit probieren Sie REQ und Resend über QO-100 allein aus. Haken Sie
+ein Bild in der Liste an, schalten Sie **Receive**, **Selbsttest**, **REQ Auto** und
+**REQ Ack Auto** ein und drücken Sie **Send**. StyXmtr behandelt Ihre Sendung dann
+wie die einer anderen Station und wirft beim Empfang absichtlich ein Stück davon
+weg. Ausgesendet wird das Bild vollständig. Danach fordert es das fehlende Stück an,
+hört die eigene Anforderung über den Satelliten und sendet das Stück nach. Ohne die
+beiden Haken klicken Sie selbst auf **REQ Missing** und **Resend**.
+
+StyXmtr geht dabei bis zu dreimal auf Sendung, hören Sie also vorher auf die
+Frequenz. Gespeichert wird nichts, auch nicht in „Empfangen“. Hört StyXmtr eine
+andere Station, endet der Test. Er geht nur auf QO-100, und der Haken ist aus,
+sobald Sie den Bereich schließen, und nach jedem Programmstart. Wie es zugeht, wenn
+mehrere Stationen gleichzeitig anfordern, zeigt der Test nicht.
+
 Nachsenden geht für die letzten acht Bilder seit dem Programmstart. Lassen Sie
 Receive an, bis das Bild vollständig ist: Beim Ausschalten gehen die schon
 empfangenen Segmente verloren.
@@ -1703,7 +1717,7 @@ damit auch andere Programme es senden und lesen können.
 
 Der Bereich ist aufgebaut wie HamDRM (Abschnitt 7.8) und bedient sich genauso:
 **Receive**, die Liste zum Senden, **Folder**, **Large**, **Repeat**, **Eigene Sendung
-mitlesen**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** und die Nachrichten.
+mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack Auto** und die Nachrichten.
 Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
 Anders ist nur Folgendes:
 

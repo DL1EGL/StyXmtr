@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Haken „Selbsttest“ in HamDRM und ALT-Modem
+
+- **Was**: Rechts neben „Eigene Sendung mitlesen“ steht der Haken „Selbsttest“ (CtlCheck, 12 px Abstand wie bei `Repeat`). Damit zählt die eigene Sendung über QO-100 wie die einer anderen Station, mit einer absichtlichen Lücke. Er ist nach jedem Start aus und geht beim Schließen des Bereichs aus (4.8). Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: `REQ Auto` und `REQ Ack Auto` ohne zweite Station ausprobieren.
+
 ## 29.12.2026: RigMirror auf der Seite „Schnittstellen“
 
 - **Was**: Unter der Freigabe für LogRunner stehen zwei weitere `HintRow`. Die erste hat die CheckBox „RigMirror“, darunter den Zustand (12 px, `dim`, bei Fehlern `warn`), die Felder „Name im Konto“ und „Code“ (160 breit) mit dem Knopf „Koppeln“. Nach dem Koppeln stehen dort das Rufzeichen des Kontos und „Trennen“. Rechts steht, was öffentlich wird, darunter in Warnfarbe ein Fehler beim Koppeln. Die zweite hat drei CheckBoxen für Leistung, Temperaturen und zweiten VFO. Die CheckBox „RigMirror“ ist gesperrt, bis gekoppelt ist. Kein neues Token, keine neue Komponente.

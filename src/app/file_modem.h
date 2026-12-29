@@ -14,6 +14,11 @@
 // picture, its segments and the S/N. It is neither stored nor listed, a message does
 // not appear twice, and what another station has sent so far stays as it is.
 //
+// With `selfTest` the station answers itself over QO-100: a third receiver takes the own
+// picture for that of another station, with a hole in it (setTransmitting()), so that
+// requests and sending segments again can be tried alone. Nothing of it is stored, and it
+// ends as soon as another station is heard.
+//
 // Sending: every ticked picture is scaled down and compressed beforehand (in pool_),
 // so the panel knows how long it takes. send() then makes the audio of one whole
 // transmission and hands it to the transmitter (setSender()), one PTT per picture.
@@ -127,6 +132,9 @@ class FileModem : public QObject {
     Q_PROPERTY(int repeatMinutes READ repeatMinutes WRITE setRepeatMinutes NOTIFY repeatChanged)
     // Shows the own transmission coming back from QO-100, remembered; needs Receive
     Q_PROPERTY(bool monitor READ monitor WRITE setMonitor NOTIFY monitorChanged)
+    // Hears the own pictures as if from another station, with a hole. Off after every start
+    // and when the panel closes.
+    Q_PROPERTY(bool selfTest READ selfTest WRITE setSelfTest NOTIFY selfTestChanged)
     // Asks for missing segments without a click. Off after every start: it makes the
     // station transmit, so somebody has to be there who wants it now.
     Q_PROPERTY(bool autoRequest READ autoRequest WRITE setAutoRequest NOTIFY autoRequestChanged)
@@ -138,6 +146,7 @@ public:
     static constexpr int kFeedRateHz = 48'000;
     static constexpr double kAfterTxS = 1.0;
     static constexpr double kMaxBacklogS = 10.0;
+    static constexpr double kTestHoleS = 3.0; // at least, in a picture of the self test
     static constexpr int kMaxListed = 200;
     static constexpr int kMaxThumbnails = 300; // kept in memory, about 60 kB each
     static constexpr int kMaxSendFiles = 100;
@@ -196,6 +205,7 @@ public:
         std::function<Made(const AirFile&, const Parts&)> make; // no parts: the whole file
         std::function<double(const std::string& name, std::size_t bytes, const Parts&)> seconds;
         int step = 0; // for the modem itself, see wayToRepeat()
+        double spare = 0.0; // share of the transmission that may be lost without a gap
     };
     // What is missing of the file received last.
     struct Gap {
@@ -300,6 +310,8 @@ public:
     void setRepeatMinutes(int minutes);
     bool monitor() const { return monitor_; }
     void setMonitor(bool on);
+    bool selfTest() const { return selfTest_; }
+    void setSelfTest(bool on);
     bool autoRequest() const { return autoRequest_; }
     void setAutoRequest(bool on);
     bool autoResend() const { return autoResend_; }
@@ -353,6 +365,7 @@ Q_SIGNALS:
     void sendSettingsChanged();
     void repeatChanged();
     void monitorChanged();
+    void selfTestChanged();
     void autoRequestChanged();
     void autoResendChanged();
     void sendInfoChanged();
@@ -411,6 +424,7 @@ private:
         QImage start; // the picture so far, null if there is nothing new
         bool newFile = false;
         bool own = false; // from the receiver of the own transmission
+        bool test = false; // from that of the self test
     };
     // What the display showed before the own transmission.
     struct View {
@@ -440,6 +454,7 @@ private:
     void updateAutoResend(const Report& report);
     bool resend(const Sent& wanted);
     void takeOwnFile(const sstvimage::Picture& picture);
+    void takeTestFile(const sstvimage::Picture& picture);
     void finishMeasuring();
     void updateAdvice();
     void takeFile(const AirFile& file, const sstvimage::Picture& picture, const QString& extension);
@@ -472,6 +487,7 @@ private:
     std::atomic<bool> running_{false};
     std::atomic<bool> transmitting_{false};
     std::atomic<bool> watched_{false}; // the current or last own transmission is monitored
+    std::atomic<bool> selfTest_{false};
     std::atomic<std::int64_t> txEndMs_{0}; // steady clock, end of the last PTT
     std::atomic<double> droppedS_{0.0};
 
@@ -481,10 +497,17 @@ private:
         std::string pcm;
         bool own = false;     // arrived during PTT or within kAfterTxS after it
         bool watched = false; // and is monitored
+        bool test = false;    // and is for the self test
+        bool begins = false;  // with the first of a new picture
     };
     std::deque<Chunk> queue_;     // under mutex_
     std::size_t queuedBytes_ = 0; // under mutex_
     bool stopWanted_ = false;     // under mutex_
+    bool testing_ = false;        // under mutex_: the current or last own transmission is for the self test
+    bool testBegins_ = false;     // under mutex_
+    double txHeardS_ = 0.0;       // under mutex_: audio since PTT
+    double holeFromS_ = 0.0;      // under mutex_: lost in the self test, from here
+    double holeToS_ = 0.0;        // under mutex_: to here
     std::thread worker_;
 
     QVariantMap state_;
@@ -521,6 +544,8 @@ private:
     int sendRun_ = 0;             // counts send() and its end: late results are dropped
     QString stationShown_;
     bool playing_ = false;        // the transmitter has a picture
+    double lengthS_ = 0.0;        // of the signal being sent
+    double spare_ = 0.0;          // Way::spare of it
     QDateTime nextAt_;
     QTimer progress_;
     QVariantList sendFiles_;

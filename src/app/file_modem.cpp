@@ -308,7 +308,14 @@ void FileModem::feed(const std::string& pcm) {
     {
         const std::lock_guard lock(mutex_);
         const bool own = transmitting_ || nowMs() - txEndMs_ < std::int64_t(kAfterTxS * 1000);
-        queue_.push_back({pcm, own, own && watched_});
+        const bool test = own && testing_;
+        queue_.push_back({pcm, own, own && watched_, test, test && std::exchange(testBegins_, false)});
+        if (test) {
+            if (txHeardS_ >= holeFromS_ && txHeardS_ < holeToS_) {
+                std::fill(queue_.back().pcm.begin(), queue_.back().pcm.end(), '\0');
+            }
+            txHeardS_ += double(pcm.size()) / 2.0 / kFeedRateHz;
+        }
         queuedBytes_ += pcm.size();
         const auto limit = std::size_t(kMaxBacklogS * kFeedRateHz * 2);
         while (queuedBytes_ > limit && queue_.size() > 1) {
@@ -328,7 +335,21 @@ void FileModem::setTransmitting(bool on) {
         // Only this modem, only through the satellite. A request goes out because a picture
         // of another station is on the display with gaps: it stays there.
         const Station s = sender_.station ? sender_.station() : Station();
-        watched_ = monitor_ && playing_ && job_ != Job::Request && onQo100(s.frequencyHz);
+        const bool here = playing_ && onQo100(s.frequencyHz);
+        watched_ = monitor_ && here && job_ != Job::Request;
+        if (!transmitting_) {
+            const std::lock_guard lock(mutex_);
+            testing_ = selfTest_ && here && job_ != Job::Message;
+            testBegins_ = testing_ && job_ == Job::Picture;
+            txHeardS_ = 0.0;
+            // More than Reed-Solomon makes up for, and behind the header at the beginning.
+            const double hole = testBegins_ ? std::max(kTestHoleS, (spare_ + 0.08) * lengthS_) : 0.0;
+            holeFromS_ = 0.6 * lengthS_ - hole / 2.0;
+            holeToS_ = holeFromS_ + hole;
+            if (testBegins_) {
+                autoPicture_ = {}; // the same picture once more counts anew
+            }
+        }
     }
     transmitting_ = on;
     autoAtMs_ = 0; // counted anew afterwards
@@ -409,12 +430,15 @@ void FileModem::work() {
         });
         // For the own transmission a new one each time, so that every one starts empty.
         std::unique_ptr<Ear> monitor;
+        // From the first picture of the self test on, for all that belongs to it.
+        std::unique_ptr<Ear> tester;
         struct Shown {
             std::int64_t file = -1;
             std::size_t bytes = 0;
         };
         Shown shownOther;
         Shown shownOwn;
+        Shown shownTest;
         std::vector<float> samples;
         bool wasOwn = false;
         std::size_t unreported = 0;
@@ -431,16 +455,31 @@ void FileModem::work() {
                 queue_.pop_front();
                 queuedBytes_ -= chunk.pcm.size();
             }
+            if (!selfTest_) {
+                tester.reset();
+            }
             if (chunk.own) {
                 if (!wasOwn) {
                     receiver->reset(); // the signal is cut here; segments stay
                     monitor.reset();
                 }
                 wasOwn = true;
-                if (!chunk.watched) {
+                if (chunk.begins && selfTest_) {
+                    tester = makeEar([this](const AirFile& file) {
+                        if (isRequest(file.name)) {
+                            QMetaObject::invokeMethod(this, [this, file] { takeRequest(file); }, Qt::QueuedConnection);
+                            return;
+                        }
+                        const sstvimage::Picture picture = sstvimage::decode(file.data);
+                        QMetaObject::invokeMethod(
+                            this, [this, picture] { takeTestFile(picture); }, Qt::QueuedConnection);
+                    });
+                    shownTest = {};
+                }
+                if (!chunk.watched && !(chunk.test && tester)) {
                     continue;
                 }
-                if (!monitor) {
+                if (chunk.watched && !monitor) {
                     monitor = makeEar([this](const AirFile& file) {
                         const sstvimage::Picture picture = sstvimage::decode(file.data);
                         QMetaObject::invokeMethod(
@@ -452,8 +491,8 @@ void FileModem::work() {
                 wasOwn = false;
                 monitor.reset();
             }
-            Ear& ear = chunk.own ? *monitor : *receiver;
-            Shown& shown = chunk.own ? shownOwn : shownOther;
+            const bool toTester = chunk.test && tester;
+            Ear& ear = toTester ? *tester : chunk.own ? *monitor : *receiver;
             samples.resize(chunk.pcm.size() / 2);
             for (std::size_t i = 0; i < samples.size(); ++i) {
                 std::int16_t value = 0;
@@ -461,6 +500,9 @@ void FileModem::work() {
                 samples[i] = float(value) / 32'768.0F;
             }
             ear.feed(samples.data(), samples.size());
+            if (tester && !chunk.own) {
+                tester->feed(samples.data(), samples.size()); // so that it notices the end
+            }
 
             unreported += samples.size();
             if (unreported < kReportEvery) {
@@ -468,9 +510,17 @@ void FileModem::work() {
             }
             unreported = 0;
             Report report;
-            report.own = chunk.own;
             report.heard = ear.heard();
-            report.gap = chunk.own ? receiver->heard().gap : report.heard.gap;
+            if (tester && !chunk.own && report.heard.signal == Heard::Signal::Receiving) {
+                tester.reset(); // another station: the test is over
+            }
+            report.test = tester && (toTester || !chunk.own);
+            report.own = chunk.own && !report.test;
+            if (report.test && !toTester) {
+                report.heard = tester->heard();
+            }
+            report.gap = !report.own ? report.heard.gap : tester ? tester->heard().gap : receiver->heard().gap;
+            Shown& shown = report.test ? shownTest : report.own ? shownOwn : shownOther;
             Heard sofar; // stays here, the picture made from it goes on
             sofar.start = std::exchange(report.heard.start, {});
             sofar.holes = std::exchange(report.heard.holes, {});
@@ -523,6 +573,7 @@ void FileModem::take(const Report& report) {
         finishMeasuring();
     }
     state_[QStringLiteral("own")] = report.own;
+    state_[QStringLiteral("test")] = report.test;
     gap_ = report.gap;
     state_[QStringLiteral("missing")] = countOf(gap_.missing);
     updateAutoRequest(report);
@@ -558,11 +609,14 @@ void FileModem::take(const Report& report) {
     state_[QStringLiteral("done")] = s.done;
     state_[QStringLiteral("segments")] = segments;
     state_[QStringLiteral("droppedS")] = droppedS_.load();
-    if (report.own || report.newFile) {
+    const bool own = report.own || report.test;
+    // The own request is no picture: the one it is about stays.
+    const bool newFile = report.newFile && !(report.test && job_ == Job::Request);
+    if (own || newFile) {
         state_[QStringLiteral("path")] = QString();
     }
-    const QVariantMap arriving = report.own ? ownInfo(true) : infoOf({}, true, sstvimage::Error::None);
-    if (report.newFile) {
+    const QVariantMap arriving = own ? ownInfo(true) : infoOf({}, true, sstvimage::Error::None);
+    if (newFile) {
         state_[QStringLiteral("rejected")] = QString();
         setPicture({}, arriving);
     }
@@ -614,6 +668,13 @@ void FileModem::updateAutoRequest(const Report& report) {
         ++autoCount_;
         log::info(traits_.log, "Fehlende Segmente automatisch angefordert, " + std::to_string(autoCount_) + ". Mal");
         requestMissing();
+    }
+}
+
+void FileModem::setSelfTest(bool on) {
+    if (on != selfTest_) {
+        selfTest_ = on;
+        Q_EMIT selfTestChanged();
     }
 }
 
@@ -754,6 +815,13 @@ void FileModem::applyAdvice() {
 // Complete, only to look at. A file or a message has no picture.
 void FileModem::takeOwnFile(const sstvimage::Picture& picture) {
     if (showsOwn_ && pictureInfo_.value(QStringLiteral("own")).toBool()) {
+        setPicture(picture.image, ownInfo(false));
+    }
+}
+
+// Likewise, unless one from the list was chosen meanwhile.
+void FileModem::takeTestFile(const sstvimage::Picture& picture) {
+    if (pictureInfo_.value(QStringLiteral("own")).toBool()) {
         setPicture(picture.image, ownInfo(false));
     }
 }
@@ -1403,6 +1471,8 @@ void FileModem::transmit(Job job, const Way& way, const AirFile& file, const QSt
                     return;
                 }
                 playing_ = true;
+                lengthS_ = seconds;
+                spare_ = sent.way.spare;
                 if (!sender_.play(std::move(pcm))) {
                     playing_ = false;
                     finishSending(QStringLiteral("refused"));
