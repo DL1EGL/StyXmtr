@@ -100,9 +100,12 @@ public:
                 if (answers) {
                     tci::Header reply = *header;
                     reply.type = tci::Stream::TxAudio;
+                    if (!channelFields.empty()) {
+                        reply.channels = channelFields[requests.size() % channelFields.size()];
+                    }
                     std::string frame = tci::packHeader(reply);
-                    const float value = 0.25f;
                     for (std::uint32_t i = 0; i < header->length; ++i) {
+                        const float value = i % 2 == 1 ? right : 0.25f;
                         frame.append(reinterpret_cast<const char*>(&value), 4);
                     }
                     // Some programs send twice the buffer; only `length` counts.
@@ -130,6 +133,8 @@ public:
     QList<QByteArray> received;
     QList<QByteArray> iq;
     std::vector<tci::Header> requests;
+    std::vector<std::uint32_t> channelFields; // written in turn instead of the right number
+    float right = 0.25f;
     bool answers = false;
 };
 
@@ -603,6 +608,26 @@ void TstApp::tciTransmitsAndReleases() {
         QCOMPARE(limited, (std::vector<std::int16_t>{32'767, -32'768}));
     }
     QVERIFY(program->ask("trx:0,false;", "trx:0,false"));
+
+    // A program that leaves the channel field unset: still stereo as agreed, neither
+    // at half the pitch nor with gaps.
+    program->channelFields = {0u, 2'643'439'521u, 2u};
+    program->right = -0.25f;
+    {
+        const std::lock_guard lock(rig.mutex);
+        rig.sent.clear();
+    }
+    QVERIFY(keyed());
+    QTest::qWait(1'000);
+    QVERIFY(program->ask("trx:0,false;", "trx:0,false"));
+    sent = rig.audio();
+    sent.erase(std::remove(sent.begin(), sent.end(), std::int16_t(0)), sent.end());
+    QVERIFY(std::all_of(sent.begin(), sent.end(), [](std::int16_t v) { return v == 8'192; }));
+    const double expected = double(program->requests.size()) * 1'024;
+    QVERIFY2(double(sent.size()) > 0.9 * expected && double(sent.size()) <= expected,
+             qPrintable(QStringLiteral("%1 of %2").arg(sent.size()).arg(expected)));
+    program->channelFields.clear();
+    program->right = 0.25f;
 
     // The operator's PTT button.
     QVERIFY(keyed());

@@ -631,7 +631,7 @@ private:
         if (tx_.client != id || !tx_.running || tx_.draining) {
             return;
         }
-        const std::optional<Header> header = unpackHeader(data.constData(), std::size_t(data.size()));
+        std::optional<Header> header = unpackHeader(data.constData(), std::size_t(data.size()));
         const auto it = clients_.find(id);
         if (!header || header->type != Stream::TxAudio || it == clients_.end()) {
             return;
@@ -640,6 +640,11 @@ private:
         const std::uint32_t told = header->rateHz;
         const int rate = told == 8000 || told == 12000 || told == 24000 || told == 48000 ? int(told)
                                                                                          : it->second.rateHz;
+        // Some programs leave the channel field unset: 0 or whatever was in memory. Read
+        // as mono, their stereo audio would come out at half the pitch.
+        if (header->channels != 1 && header->channels != 2) {
+            header->channels = std::uint32_t(it->second.channels);
+        }
         const std::vector<std::int16_t> pcm = unpackAudio(*header, data.constData(), std::size_t(data.size()),
                                                           server_.txGain_.load());
         if (pcm.empty()) {
