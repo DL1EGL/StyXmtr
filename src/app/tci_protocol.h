@@ -101,6 +101,7 @@ struct Station {
     std::optional<bool> squelch;
     std::optional<int> squelchDb;
     std::string agc; // TCI name
+    std::optional<int> agcGainDb; // the RF gain, only with the AGC off
     bool operator==(const Station&) const = default;
 };
 
@@ -123,6 +124,8 @@ int squelchPercent(std::int64_t levelDb);
 // AGC_MODE knows normal, fast and off; StyXmtr slow, fast and off.
 std::string agcName(const std::string& rigMode);
 std::optional<std::string> rigAgc(const std::string& name);
+// AGC_GAIN runs from -20 to 120 dB; here it is the RF gain of 0 to 70 dB.
+int rfGainDb(std::int64_t agcGainDb);
 // The width that puts the outer edge where the client wants it: StyXmtr's filters keep
 // their inner edge in SSB and their centre in the other modes. Nothing if it makes no sense.
 std::optional<int> filterWidth(std::pair<int, int> now, std::int64_t lowHz, std::int64_t highHz);

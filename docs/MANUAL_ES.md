@@ -1877,6 +1877,9 @@ transmisión. Algunos valores son distintos de lo que quizá espere:
   puede en el propio StyXmtr.
 * En el filtro de SSB el programa solo mueve el borde exterior; el interior se
   queda como en el filtro elegido.
+* `AGC_GAIN` es en StyXmtr la **Ganancia RF** de 0 a 70 dB. Solo actúa con *AGC
+  Off*. Con el AGC en marcha, el Pluto regula la ganancia por sí mismo y StyXmtr
+  no indica ningún valor al programa.
 * El S-meter llega en dBm, S9 son −93 dBm. En QO-100 la baliza cuenta como S9, así
   que allí el valor es una comparación con la baliza.
 * La potencia es la de la salida del Pluto, antes de su amplificador, y muestra el

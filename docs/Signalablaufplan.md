@@ -386,7 +386,7 @@ Welche Stufen die Kommandos treffen, steht in der Matrix im Block „Externe Ste
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT mit eigenem Ton (`Transmit::startStream`), ohne laufenden Ton `Transmit::setPtt` |
 | TCI `TUNE`, `TUNE_DRIVE` | Sendekette über `set_tx` (`tx_tune`, `tx_tune_power`) |
-| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE` | Empfangskette über `set_rx` |
+| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE`, `AGC_GAIN` | Empfangskette über `set_rx` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | Empfangskette über `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | Sendekette über `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | Mikrofonweg in `Transmit` |

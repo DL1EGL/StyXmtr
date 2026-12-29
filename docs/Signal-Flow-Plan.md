@@ -386,7 +386,7 @@ The control matrix lists which stage each command reaches, in the block "Externa
 | rigctld `T`, MIDI `ptt_hold`/`ptt_toggle` | PTT (`Transmit::setPtt`) |
 | TCI `TRX` | PTT with its own audio (`Transmit::startStream`), without running audio `Transmit::setPtt` |
 | TCI `TUNE`, `TUNE_DRIVE` | transmit chain through `set_tx` (`tx_tune`, `tx_tune_power`) |
-| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE` | receive chain through `set_rx` |
+| TCI `RX_FILTER_BAND`, `VOLUME`/`RX_VOLUME`, `MUTE`/`RX_MUTE`, `RX_NR_ENABLE`, `RX_ANF_ENABLE`, `SQL_*`, `AGC_MODE`, `AGC_GAIN` | receive chain through `set_rx` |
 | `L AF/RF/SQL/NR/AGC`, `FILTER`, `FILTER_WIDTH`, `NR_MODE`, `SQUELCH_MODE`, `FM_DEVIATION` | receive chain via `set_rx` |
 | `L RFPOWER/COMP/CLIP/TBW/PRESENCE/HIGHPASS/ROGER_*/TUNE_*` | transmit chain via `set_tx` |
 | `L MICGAIN`, `VOX*`, `EQ_*` | microphone path in `Transmit` |

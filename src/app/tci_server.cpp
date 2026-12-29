@@ -98,6 +98,7 @@ const std::map<std::string, Parameter> kParameters = {
     {"sql_enable", {1, "squelch"}},
     {"sql_level", {1, "squelch_level"}},
     {"agc_mode", {1, "agc"}},
+    {"agc_gain", {1, "agc_gain"}},
     {"rx_enable", {1, nullptr}},
     {"tx_enable", {1, nullptr}},
 };
@@ -448,10 +449,13 @@ private:
             key += command.args[i];
         }
         const auto current = messages_.find(key);
-        if (current == messages_.end()) {
+        // With the AGC on there is no AGC_GAIN to report. A set request still goes on: an
+        // AGC_MODE sent just before it may be switching the AGC off.
+        const bool pending = key == "agc_gain:0" && command.args.size() > 1 && !messages_.empty();
+        if (current == messages_.end() && !pending) {
             return; // another receiver or channel
         }
-        const std::string answer = current->second;
+        const std::string answer = current != messages_.end() ? current->second : std::string();
         if (command.args.size() < known->second.names + known->second.values || known->second.area == nullptr) {
             send(client, answer);
             return;
@@ -473,7 +477,9 @@ private:
             return;
         }
         if (const Holder& holder = holders_[area]; holder.client != client.id && Clock::now() - holder.at < kHold) {
-            send(client, answer);
+            if (!answer.empty()) {
+                send(client, answer);
+            }
             return;
         }
         request(client.id, key, command);
@@ -1182,6 +1188,10 @@ Station Server::station() {
             out.squelchDb = squelchDb(level.toDouble());
         }
         out.agc = agcName(rig_.control("rx/agc").toString().toStdString());
+        // While the AGC runs, the gain is the AGC's and never stands still.
+        if (const QVariant gain = rig_.control("rx/rf_gain"); out.agc == "off" && gain.isValid()) {
+            out.agcGainDb = int(std::lround(gain.toDouble()));
+        }
         const QVariant low = rig_.control("rx/filter_low");
         const QVariant high = rig_.control("rx/filter_high");
         if (low.isValid() && high.isValid()) {
@@ -1309,6 +1319,11 @@ void Server::applyReceiver(const Command& command) {
     } else if (command.name == "agc_mode") {
         if (const auto mode = rigAgc(value)) {
             rig_.setControl("rx/agc", QString::fromStdString(*mode));
+        }
+    } else if (command.name == "agc_gain") {
+        // Ignored while the AGC runs: it would only strike later, when the AGC goes off.
+        if (number && now.agcGainDb && *now.agcGainDb != rfGainDb(*number)) {
+            rig_.setControl("rx/rf_gain", rfGainDb(*number));
         }
     } else if (command.name == "rx_filter_band") {
         const std::optional<std::int64_t> low = parseInteger(command.args[command.args.size() - 2]);

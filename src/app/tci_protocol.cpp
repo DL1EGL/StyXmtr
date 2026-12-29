@@ -285,6 +285,10 @@ std::optional<std::string> rigAgc(const std::string& name) {
     return wanted == "fast" || wanted == "off" ? std::optional(wanted) : std::nullopt;
 }
 
+int rfGainDb(std::int64_t agcGainDb) {
+    return int(std::clamp<std::int64_t>(agcGainDb, 0, 70));
+}
+
 std::optional<int> filterWidth(std::pair<int, int> now, std::int64_t lowHz, std::int64_t highHz) {
     if (highHz <= lowHz || highHz > 1'000'000 || lowHz < -1'000'000) {
         return std::nullopt;
@@ -364,6 +368,9 @@ std::map<std::string, std::string> stateMessages(const Station& s) {
     }
     if (!s.agc.empty()) {
         put("agc_mode:0", s.agc);
+    }
+    if (s.agcGainDb) {
+        put("agc_gain:0", std::to_string(*s.agcGainDb));
     }
     out["start"] = s.connected ? "start;" : "stop;";
     return out;

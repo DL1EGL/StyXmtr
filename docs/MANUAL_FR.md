@@ -1933,6 +1933,9 @@ d'émission. Quelques valeurs diffèrent de ce que vous attendez peut-être :
   StyXmtr lui-même peut aller plus fort.
 * Avec un filtre SSB, le programme ne déplace que le bord extérieur ; le bord
   intérieur reste celui du filtre choisi.
+* `AGC_GAIN` est dans StyXmtr le **Gain HF** de 0 à 70 dB. Il n'agit qu'avec *AGC
+  Off*. Quand l'AGC est active, le Pluto règle lui-même le gain et StyXmtr
+  n'indique aucune valeur au programme.
 * Le S-mètre est donné en dBm, S9 vaut −93 dBm. Sur QO-100, la balise compte comme
   S9 : la valeur y est donc une comparaison avec la balise.
 * La puissance est celle à la sortie du Pluto, avant votre amplificateur, et

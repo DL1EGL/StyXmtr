@@ -289,12 +289,12 @@ void TstApp::tciReceiverAndTune() {
     StreamRig rig;
     tx.attach(&rig, nullptr);
     StreamPort port(tx);
-    port.values = {{"rx/af_gain", 150},       {"rx/af_mute", false},    {"rx/nr_on", false},
-                   {"rx/auto_notch", false},  {"rx/squelch_on", false}, {"rx/squelch", 0},
-                   {"rx/agc", "slow"},        {"rx/filter_low", 200},   {"rx/filter_high", 2600},
-                   {"rx/filter_width", 2400}, {"tx/tx_tune", false},    {"tx/tx_tune_power", 40},
-                   {"vfo/vfo", "a"},          {"vfo/split", false},     {"vfo/freq_b_hz", 10'489'900'000.0},
-                   {"vfo/xit", false},        {"vfo/xit_offset", 300.0}};
+    port.values = {{"rx/af_gain", 150},       {"rx/af_mute", false},     {"rx/nr_on", false},
+                   {"rx/auto_notch", false},  {"rx/squelch_on", false},  {"rx/squelch", 0},
+                   {"rx/agc", "slow"},        {"rx/filter_low", 200},    {"rx/filter_high", 2600},
+                   {"rx/filter_width", 2400}, {"tx/tx_tune", false},     {"tx/tx_tune_power", 40},
+                   {"vfo/vfo", "a"},          {"vfo/split", false},      {"vfo/freq_b_hz", 10'489'900'000.0},
+                   {"vfo/xit", false},        {"vfo/xit_offset", 300.0}, {"rx/rf_gain", 55}};
     tci::Server server(port, tx);
     QVERIFY(server.start(0));
     auto program = std::make_unique<Program>(server.port());
@@ -327,6 +327,25 @@ void TstApp::tciReceiverAndTune() {
     QVERIFY(program->ask("agc_mode:0,FAST;", "agc_mode:0,fast"));
     QCOMPARE(port.values["rx/agc"].toString(), QStringLiteral("fast"));
     QVERIFY(program->ask("agc_mode:0,long;", "agc_mode:0,fast"));
+    // The gain only exists with the AGC off: until then no value and no effect.
+    const auto gains = [&program] { return program->lines.filter(QStringLiteral("agc_gain:")); };
+    program->socket.sendTextMessage(QStringLiteral("agc_gain:0;agc_gain:0,20;"));
+    QTest::qWait(300);
+    QVERIFY(gains().isEmpty());
+    QCOMPARE(port.values["rx/rf_gain"].toInt(), 55);
+    QVERIFY(program->ask("agc_mode:0,off;", "agc_gain:0,55"));
+    QVERIFY(program->ask("AGC_GAIN:0,40;", "agc_gain:0,40"));
+    QCOMPARE(port.values["rx/rf_gain"].toInt(), 40);
+    QVERIFY(program->ask("agc_gain:0;", "agc_gain:0,40"));
+    QVERIFY(program->ask("agc_gain:0,120;", "agc_gain:0,70"));
+    QVERIFY(program->ask("agc_gain:0,-20;", "agc_gain:0,0"));
+    QVERIFY(program->ask("agc_gain:0,loud;", "agc_gain:0,0"));
+    program->socket.sendTextMessage(QStringLiteral("agc_gain:1,33;")); // there is no receiver 1
+    // AGC off and the gain in one go: both arrive.
+    QVERIFY(program->ask("agc_mode:0,normal;", "agc_mode:0,normal"));
+    QVERIFY(program->ask("agc_mode:0,off;agc_gain:0,25;", "agc_gain:0,25"));
+    QCOMPARE(port.values["rx/rf_gain"].toInt(), 25);
+    QVERIFY(program->ask("agc_mode:0,fast;", "agc_mode:0,fast"));
     // The filter: both edges are needed, otherwise it is a question.
     QVERIFY(program->ask("rx_filter_band:0,30;", "rx_filter_band:0,200,2600"));
     QVERIFY(program->ask("rx_filter_band:0,30,2700;", "rx_filter_band:0,200,2600"));
@@ -457,6 +476,8 @@ void TstApp::tciTuneInTheRadio() {
     QVERIFY(program->ask("volume:-20;", "volume:-20"));
     QCOMPARE(radio.rx().value(QStringLiteral("af_gain")).toInt(), 32);
     QVERIFY(program->ask("agc_mode:0,off;", "agc_mode:0,off"));
+    QVERIFY(program->ask("agc_gain:0,33;", "agc_gain:0,33"));
+    QCOMPARE(radio.rx().value(QStringLiteral("rf_gain")).toInt(), 33);
     program->socket.sendTextMessage(QStringLiteral("rx_sensors_enable:true;tx_sensors_enable:true;"));
     QTRY_VERIFY_WITH_TIMEOUT(!program->lines.filter(QStringLiteral("rx_sensors:0,")).isEmpty(), 30000);
     const auto tuning = [&radio] { return radio.transmit()->settings().value(QStringLiteral("tx_tune")).toBool(); };

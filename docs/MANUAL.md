@@ -1833,6 +1833,9 @@ frequency. A few values differ from what you might expect:
   go louder.
 * With an SSB filter the program moves only the outer edge; the inner one stays
   with the selected filter.
+* `AGC_GAIN` is the **RF gain** of 0 to 70 dB in StyXmtr. It only works with *AGC
+  Off*. While the AGC is running, the Pluto sets the gain itself and StyXmtr
+  reports no value to the program.
 * The S-meter comes in dBm, with S9 at −93 dBm. On QO-100 the beacon counts as S9,
   so there the value is a comparison with the beacon.
 * The transmit power is that at the output of the Pluto, before your power

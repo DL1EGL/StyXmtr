@@ -1886,6 +1886,9 @@ Sie vielleicht erwarten:
   StyXmtr selbst.
 * Beim SSB-Filter verstellt das Programm nur die äußere Kante, die innere bleibt
   beim gewählten Filter.
+* `AGC_GAIN` ist in StyXmtr die **HF-Verstärkung** von 0 bis 70 dB. Das wirkt nur
+  bei *AGC Off*. Läuft die AGC, regelt der Pluto selbst, und StyXmtr meldet dem
+  Programm keinen Wert.
 * Das S-Meter kommt in dBm, S9 sind −93 dBm. Auf QO-100 gilt die Bake als S9, der
   Wert ist dort also ein Vergleich mit der Bake.
 * Die Sendeleistung gilt für den Ausgang des Pluto, vor Ihrer Endstufe, und zeigt
