@@ -65,6 +65,10 @@ public:
     // Whether the rig is at the other end of a network (larger reserve for the audio).
     void setNetwork(bool network) { network_ = network; }
 
+    // Fixed levels of the audio in dB: to the programs and from the program. They apply
+    // at once; what exceeds full scale is limited (tci_protocol).
+    void setLevelsDb(double rxDb, double txDb);
+
     // Receive audio of the rig: 16 bit little endian, mono, 48 kHz. From any thread.
     void feedRx(const std::string& pcm);
 
@@ -95,6 +99,8 @@ private:
     Worker* worker_ = nullptr;
     std::atomic<bool> listening_{false}; // a client wants audio
     std::atomic<bool> network_{false};
+    std::atomic<double> rxGain_{1.0};
+    std::atomic<double> txGain_{1.0};
     std::uint16_t port_ = kDefaultPort;
     int clients_ = 0;
     int keyedBy_ = 0;       // client that keyed, 0 = none

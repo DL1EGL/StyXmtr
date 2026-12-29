@@ -1807,11 +1807,19 @@ defina:
 * Split: *None*
 * ligue *Use TCI Audio* e reinicie depois o WSJT-X
 
-A porta muda-se ao lado do interruptor, se outro programa já a usar. Também aqui
-o áudio passa sem alterações. O volume, o AF Mute e os campos de nível não atuam
-sobre ele. Enquanto um programa emite por TCI, o microfone e a entrada de dados
-ficam calados. A potência regula-se como habitualmente com PWR ou com o cursor
-*Pwr* do WSJT-X.
+A porta muda-se ao lado do interruptor, se outro programa já a usar. O volume, o
+AF Mute e os níveis em *Áudio* não atuam sobre o áudio por TCI. Enquanto um
+programa emite por TCI, o microfone e a entrada de dados ficam calados. A
+potência regula-se como habitualmente com PWR ou com o cursor *Pwr* do WSJT-X.
+
+O áudio por TCI tem dois níveis próprios por baixo da porta: **Nível RX** para o
+áudio que vai para o programa e **Nível TX** para o áudio que vem do programa.
+Ambos vão de −30 a +12 dB e de fábrica estão em 0 dB. Atuam de imediato e em
+todos os modos. Com o nível RX ajusta-se o indicador de nível do WSJT-X. Um
+nível TX mais baixo reduz também a potência. O StyXmtr limita tudo o que passa
+do máximo. Um sinal limitado fica distorcido, alarga-se e incomoda os vizinhos.
+Por isso, suba o nível TX acima de 0 dB só se o programa fornecer nível a menos.
+O aviso ao lado dos campos aparece então na cor de aviso.
 
 O StyXmtr volta à receção quando o programa perde a ligação, quando não fornece
 áudio durante três segundos ou quando carrega no botão PTT. Só se chega ao

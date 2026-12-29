@@ -340,7 +340,7 @@ Was nur auf QO-100 gilt:
 
 ## 5. TCI und die tatsächlichen externen Steuerwege
 
-Der **TCI-Server** (`app/tci_server.cpp`, Protokoll 2.1 in `app/tci_protocol.cpp`) läuft in einem eigenen Thread, damit der Ton weiterläuft, wenn die Oberfläche stockt. Befehle gehen über denselben Adapter `RigctldPort` wie rigctld. Der Empfangston kommt aus dem Zulauf der Soundkarte (vor AF), der Sendeton geht über `Transmit::streamAudio` am Mikrofonweg vorbei. Die Anforderungen (TX_CHRONO) folgen dem Füllstand des Sendepuffers. Die PTT fällt, wenn die Verbindung endet, 3 s lang kein Ton kommt oder der Bediener die PTT drückt. Der Server ist ab Werk aus und lauscht nur auf 127.0.0.1.
+Der **TCI-Server** (`app/tci_server.cpp`, Protokoll 2.1 in `app/tci_protocol.cpp`) läuft in einem eigenen Thread, damit der Ton weiterläuft, wenn die Oberfläche stockt. Befehle gehen über denselben Adapter `RigctldPort` wie rigctld. Der Empfangston kommt aus dem Zulauf der Soundkarte (vor AF), der Sendeton geht über `Transmit::streamAudio` am Mikrofonweg vorbei. Je ein fester Pegel (`tciRxDb`, `tciTxDb`, −30 bis +12 dB) wirkt im Server, danach wird auf Vollausschlag begrenzt. Die Anforderungen (TX_CHRONO) folgen dem Füllstand des Sendepuffers. Die PTT fällt, wenn die Verbindung endet, 3 s lang kein Ton kommt oder der Bediener die PTT drückt. Der Server ist ab Werk aus und lauscht nur auf 127.0.0.1.
 
 Das Diagramm zeigt, was von außen eingreift.
 

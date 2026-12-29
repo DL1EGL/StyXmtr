@@ -265,6 +265,9 @@ class Radio : public QObject {
     Q_PROPERTY(double dataInputDb READ dataInputDb WRITE setDataInputDb NOTIFY dataLevelsChanged)
     Q_PROPERTY(double cwDataOutputDb READ cwDataOutputDb WRITE setCwDataOutputDb NOTIFY dataLevelsChanged)
     Q_PROPERTY(double cwDataInputDb READ cwDataInputDb WRITE setCwDataInputDb NOTIFY dataLevelsChanged)
+    // The same for the audio over TCI, in every mode: to the program and from it.
+    Q_PROPERTY(double tciRxDb READ tciRxDb WRITE setTciRxDb NOTIFY dataLevelsChanged)
+    Q_PROPERTY(double tciTxDb READ tciTxDb WRITE setTciTxDb NOTIFY dataLevelsChanged)
     // Currently active: the data path (USB-D/LSB-D) instead of microphone and speaker.
     Q_PROPERTY(bool dataAudio READ dataAudio NOTIFY devicesChanged)
 
@@ -513,10 +516,14 @@ public:
     double dataInputDb() const { return dataLevelDb("audio/data_input_db"); }
     double cwDataOutputDb() const { return dataLevelDb("audio/cw_data_output_db"); }
     double cwDataInputDb() const { return dataLevelDb("audio/cw_data_input_db"); }
+    double tciRxDb() const { return dataLevelDb("tci/rx_db"); }
+    double tciTxDb() const { return dataLevelDb("tci/tx_db"); }
     void setDataOutputDb(double db) { setDataLevelDb("audio/data_output_db", db); }
     void setDataInputDb(double db) { setDataLevelDb("audio/data_input_db", db); }
     void setCwDataOutputDb(double db) { setDataLevelDb("audio/cw_data_output_db", db); }
     void setCwDataInputDb(double db) { setDataLevelDb("audio/cw_data_input_db", db); }
+    void setTciRxDb(double db) { setDataLevelDb("tci/rx_db", db); }
+    void setTciTxDb(double db) { setDataLevelDb("tci/tx_db", db); }
     static bool isDataAudioMode(const QString& mode);
     static bool isCwDataMode(const QString& mode);
     static bool isDataMode(const QString& mode);
@@ -926,6 +933,7 @@ private:
     void setDataLevelDb(const char* key, double db);
     // The fixed TX level of the data path for the mode (USB-D/LSB-D or CW-D/CW-R-D).
     void applyDataInputLevel();
+    void applyTciLevels();
 
     // From the processing thread to the user interface - at most kMaxQueued lines.
     std::mutex sweepMutex_;

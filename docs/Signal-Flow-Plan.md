@@ -340,7 +340,7 @@ What applies on QO-100 only:
 
 ## 5. TCI and the external control paths that exist
 
-The **TCI server** (`app/tci_server.cpp`, protocol 2.1 in `app/tci_protocol.cpp`) runs in a thread of its own, so that the audio continues when the user interface stalls. Commands go through the same adapter `RigctldPort` as rigctld. The receive audio comes from the feed of the sound card (before AF), the transmit audio goes through `Transmit::streamAudio`, bypassing the microphone path. The requests (TX_CHRONO) follow the fill level of the transmit buffer. The PTT is released when the connection ends, when no audio arrives for 3 s, or when the operator presses the PTT. The server is off by default and listens on 127.0.0.1 only.
+The **TCI server** (`app/tci_server.cpp`, protocol 2.1 in `app/tci_protocol.cpp`) runs in a thread of its own, so that the audio continues when the user interface stalls. Commands go through the same adapter `RigctldPort` as rigctld. The receive audio comes from the feed of the sound card (before AF), the transmit audio goes through `Transmit::streamAudio`, bypassing the microphone path. One fixed level each (`tciRxDb`, `tciTxDb`, −30 to +12 dB) applies in the server, then the audio is limited to full scale. The requests (TX_CHRONO) follow the fill level of the transmit buffer. The PTT is released when the connection ends, when no audio arrives for 3 s, or when the operator presses the PTT. The server is off by default and listens on 127.0.0.1 only.
 
 The diagram shows what controls StyXmtr from outside.
 

@@ -509,8 +509,9 @@ ApplicationWindow {
         property var radio
         property string prop
         property string fieldName
+        property string label: qsTr("Pegel")
         spacing: 8
-        Label { text: qsTr("Pegel"); color: Theme.dim }
+        Label { text: levelRow.label; color: Theme.dim }
         TextField {
             objectName: levelRow.fieldName
             implicitWidth: 120
@@ -2076,6 +2077,14 @@ ApplicationWindow {
                                 }
                             }
                         }
+                    }
+                    // Levels of the TCI audio; above 0 dB on transmit the hint becomes a warning.
+                    HintRow {
+                        objectName: "tciLevelRow"
+                        hintColor: dialog.radio.tciTxDb > 0 ? Theme.warn : Theme.dim
+                        hint: qsTr("Pegel des Tons über TCI: RX zum Programm, TX vom Programm (−30 bis +12 dB, Standard 0 dB). Über Vollausschlag wird begrenzt. TX über 0 dB verzerrt schnell und macht das Signal breit: nur anheben, wenn das Programm zu leise liefert.")
+                        DataLevelRow { radio: dialog.radio; prop: "tciRxDb"; fieldName: "tciRxDb"; label: qsTr("RX-Pegel") }
+                        DataLevelRow { radio: dialog.radio; prop: "tciTxDb"; fieldName: "tciTxDb"; label: qsTr("TX-Pegel") }
                     }
                     HintRow {
                         id: shareHint

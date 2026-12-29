@@ -227,7 +227,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 | MX Console: keys and dial | assigned function | the same `midi::Engine` (`console.cpp:342`), page keys `console.cpp:420-425` | as MIDI | as MIDI | external | `console.cpp:650-672`; `console_protocol.cpp:157-266` | immediate |
 | CheckBox, Settings "Interfaces" | "Share rig with LogRunner" | `setShare` → `startShare` (`service::Server` on the RigHub) | port 52100, token | network service | external | SD:954-958; R:923-1000 | immediate; without a hub one close/open |
 | Network service: `call` | `set_frequency`, `set_rig_mode`, `set_rx`, `set_tx`, `set_vfo`, `set_scope`, `set_ptt`, `iq_*`, `auto_*`, `pin_beacon` … | `Session` → `Rig::call` unchanged | as in A-D | as in A-D | external | `service/session.cpp:213-280`; P:1606-1851 | immediate |
-| TCI `VFO`, `MODULATION`, `DRIVE`, `RIT_*`, `XIT_*`, `TRX`, `AUDIO_*` | "TCI server", "Port" | `setTci` → `tci::Server`; commands through `RigctldPort`, audio through `Transmit::streamAudio` | WebSocket 50001 | frequency, mode, power, PTT, audio | external | `tci_server.cpp` | immediate |
+| TCI `VFO`, `MODULATION`, `DRIVE`, `RIT_*`, `XIT_*`, `TRX`, `AUDIO_*` | "TCI server", "Port", "RX level", "TX level" | `setTci` → `tci::Server`, levels through `setLevelsDb`; commands through `RigctldPort`, audio through `Transmit::streamAudio` | WebSocket 50001 | frequency, mode, power, PTT, audio | external | `tci_server.cpp` | immediate |
 
 ---
 

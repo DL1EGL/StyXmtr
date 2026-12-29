@@ -197,11 +197,12 @@ public:
     }
 
     void rxAudio(const std::string& pcm) {
+        const auto gain = float(server_.rxGain_.load());
         dsp::CVec wide(pcm.size() / 2);
         for (std::size_t i = 0; i < wide.size(); ++i) {
             const auto v = static_cast<std::int16_t>(static_cast<std::uint16_t>(
                 static_cast<unsigned char>(pcm[2 * i]) | (static_cast<unsigned char>(pcm[2 * i + 1]) << 8)));
-            wide[i] = dsp::cf(float(v) / 32768.0f, 0.0f);
+            wide[i] = dsp::cf(gain * float(v) / 32768.0f, 0.0f);
         }
         for (auto& [id, client] : clients_) {
             if (client.audio) {
@@ -538,7 +539,8 @@ private:
         const std::uint32_t told = header->rateHz;
         const int rate = told == 8000 || told == 12000 || told == 24000 || told == 48000 ? int(told)
                                                                                          : it->second.rateHz;
-        const std::vector<std::int16_t> pcm = unpackAudio(*header, data.constData(), std::size_t(data.size()));
+        const std::vector<std::int16_t> pcm = unpackAudio(*header, data.constData(), std::size_t(data.size()),
+                                                          server_.txGain_.load());
         if (pcm.empty()) {
             return;
         }
@@ -768,6 +770,11 @@ void Server::setClients(int count) {
         clients_ = count;
         Q_EMIT changed();
     }
+}
+
+void Server::setLevelsDb(double rxDb, double txDb) {
+    rxGain_ = std::pow(10.0, rxDb / 20.0);
+    txGain_ = std::pow(10.0, txDb / 20.0);
 }
 
 void Server::feedRx(const std::string& pcm) {

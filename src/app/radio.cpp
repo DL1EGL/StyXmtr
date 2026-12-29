@@ -269,6 +269,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
     rigctldPort_ = makeRigctldPort(*this);
     rigctld_ = std::make_unique<rigctld::Server>(*rigctldPort_);
     tci_ = std::make_unique<tci::Server>(*rigctldPort_, *transmit_);
+    applyTciLevels();
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);
@@ -1266,12 +1267,19 @@ void Radio::setDataLevelDb(const char* key, double db) {
     QSettings().setValue(QLatin1String(key), db);
     applyAfMute();
     applyDataInputLevel();
+    applyTciLevels();
     Q_EMIT dataLevelsChanged();
 }
 
 void Radio::applyDataInputLevel() {
     if (transmit_) {
         transmit_->setDataGainDb(isCwDataMode(mode_) ? cwDataInputDb() : dataInputDb());
+    }
+}
+
+void Radio::applyTciLevels() {
+    if (tci_) {
+        tci_->setLevelsDb(tciRxDb(), tciTxDb());
     }
 }
 

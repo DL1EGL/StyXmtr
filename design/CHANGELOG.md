@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Pegel für den Ton über TCI
+
+- **Was**: Unter der Zeile „TCI-Server“ steht auf der Seite „Schnittstellen“ eine weitere `HintRow` mit „RX-Pegel“ und „TX-Pegel“, beide als `DataLevelRow` wie die Pegel der Datenwege auf der Seite „Audio“. Deren Beschriftung ist dafür einstellbar, ohne Angabe bleibt „Pegel“. Steht der TX-Pegel über 0 dB, wechselt der Hinweis rechts in die Warnfarbe. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: eigene Pegel wie bei den Datenbetriebsarten. Über 0 dB kann das Sendesignal begrenzt und damit breit werden, davor warnt der Hinweis.
+
 ## 28.12.2026: Schalter und Port für den TCI-Server
 
 - **Was**: Auf der Seite „Schnittstellen“ steht zwischen rigctld und der Freigabe für LogRunner eine dritte `HintRow`: CheckBox „TCI-Server“, darunter „Port“ mit einem Feld, 120 breit und rechtsbündig wie die übrigen Zahlenfelder. Ist der Port belegt, steht die Meldung rechts in Warnfarbe, wie bei rigctld. Kein neues Token, keine neue Komponente.

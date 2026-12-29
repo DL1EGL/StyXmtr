@@ -42,7 +42,7 @@ void putSample(std::string& out, Format format, float value) {
         base::put32(out, static_cast<std::uint32_t>(static_cast<std::int32_t>(std::llround(v * 2147483647.0))));
         break;
     case Format::Float32:
-        base::put32(out, std::bit_cast<std::uint32_t>(value));
+        base::put32(out, std::bit_cast<std::uint32_t>(float(v)));
         break;
     }
 }
@@ -193,7 +193,7 @@ std::string packAudio(Header header, const std::vector<float>& mono) {
     return out;
 }
 
-std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size) {
+std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size, double gain) {
     std::vector<std::int16_t> out;
     if (size <= kHeaderBytes) {
         return out;
@@ -203,7 +203,7 @@ std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, st
     const std::size_t samples = std::min<std::size_t>(header.length, (size - kHeaderBytes) / bytes);
     out.reserve(samples / channels);
     for (std::size_t i = 0; i + channels <= samples; i += channels) {
-        const double v = getSample(data + kHeaderBytes + i * bytes, header.format);
+        const double v = getSample(data + kHeaderBytes + i * bytes, header.format) * gain;
         out.push_back(std::int16_t(std::clamp(std::lround(v * 32768.0), -32768L, 32767L)));
     }
     return out;

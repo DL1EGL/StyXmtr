@@ -292,6 +292,34 @@ void TstApp::tciReceiveAudio() {
         QCOMPARE(first, 0.25f);
     }
 
+    // The level to the program, limited to full scale.
+    const auto firstSample = [&](double db) {
+        program.received.clear();
+        server.setLevelsDb(db, -30.0);
+        server.feedRx(pcm);
+        float value = 0.0f;
+        if (QTest::qWaitFor([&] { return program.received.size() >= 4; }, 3000)) {
+            // Not the first frame: it may still hold audio from before the change.
+            std::memcpy(&value, program.received.last().constData() + 64, 4);
+        }
+        return value;
+    };
+    QVERIFY(std::abs(firstSample(6.0) - 0.4988f) < 1e-3f);
+    QVERIFY(std::abs(firstSample(-30.0) - 0.0079f) < 1e-3f);
+    QCOMPARE(firstSample(12.0), 0.25f * float(std::pow(10.0, 0.6)));
+    {
+        tci::Header loud;
+        loud.type = tci::Stream::RxAudio;
+        loud.format = tci::Format::Float32;
+        loud.channels = 1;
+        const std::string frame = tci::packAudio(loud, {1.5f, -1.5f});
+        float limited[2] = {};
+        std::memcpy(limited, frame.data() + 64, 8);
+        QCOMPARE(limited[0], 1.0f);
+        QCOMPARE(limited[1], -1.0f);
+    }
+    server.setLevelsDb(0.0, 0.0);
+
     QVERIFY(program.ask("audio_stream_sample_type:INT16;", "audio_stream_sample_type:int16"));
     QVERIFY(program.ask("audio_stream_channels:7;", "audio_stream_channels:2"));
     QVERIFY(program.ask("audio_stream_channels:1;", "audio_stream_channels:1"));
@@ -360,6 +388,33 @@ void TstApp::tciTransmitsAndReleases() {
         return program->ask("trx:0,true,tci;", "trx:0,true") &&
                QTest::qWaitFor([&] { return !program->requests.empty(); }, 3000);
     };
+    // The level from the program, changed during the transmission. +12 dB leaves
+    // 0.25 just below full scale; a louder program is limited (below).
+    const auto last = [&] {
+        const std::vector<std::int16_t> all = rig.audio();
+        return all.empty() ? 0 : int(all.back());
+    };
+    QVERIFY(keyed());
+    QTRY_COMPARE(last(), 8'192);
+    server.setLevelsDb(-30.0, -6.0);
+    QTRY_COMPARE(last(), 4'106);
+    server.setLevelsDb(-30.0, 12.0);
+    QTRY_COMPARE(last(), 32'613);
+    server.setLevelsDb(0.0, 0.0);
+    {
+        const float loud[2] = {0.5f, -0.5f};
+        tci::Header header;
+        header.type = tci::Stream::TxAudio;
+        header.format = tci::Format::Float32;
+        header.channels = 1;
+        header.length = 2;
+        std::string frame = tci::packHeader(header);
+        frame.append(reinterpret_cast<const char*>(loud), 8);
+        const std::vector<std::int16_t> limited = tci::unpackAudio(header, frame.data(), frame.size(), 4.0);
+        QCOMPARE(limited, (std::vector<std::int16_t>{32'767, -32'768}));
+    }
+    QVERIFY(program->ask("trx:0,false;", "trx:0,false"));
+
     // The operator's PTT button.
     QVERIFY(keyed());
     program->lines.clear();
@@ -433,6 +488,17 @@ void TstApp::tciInTheRadio() {
     QTRY_COMPARE(radio.mode(), QStringLiteral("USB-D"));
     QVERIFY(program.ask("audio_start:0;", "audio_start:0"));
     QTRY_VERIFY(program.received.size() > 20);
+    // The levels: 0 dB by default, limited to the range, independent of USB-D's.
+    QCOMPARE(radio.tciRxDb(), 0.0);
+    QCOMPARE(radio.tciTxDb(), 0.0);
+    radio.setTciRxDb(-40.0);
+    radio.setTciTxDb(99.0);
+    QCOMPARE(radio.tciRxDb(), app::Radio::kDataLevelMinDb);
+    QCOMPARE(radio.tciTxDb(), app::Radio::kDataLevelMaxDb);
+    QCOMPARE(radio.dataOutputDb(), 0.0);
+    QCOMPARE(radio.dataInputDb(), 0.0);
+    radio.setTciRxDb(0.0);
+    radio.setTciTxDb(0.0);
     QVERIFY(program.ask("trx:0,true;", "trx:0,true"));
     QVERIFY(radio.transmit()->ptt());
     QTRY_VERIFY_WITH_TIMEOUT(program.requests.size() > 60, 6000);
@@ -496,6 +562,22 @@ void TstApp::mainWindowTciSwitch() {
         QTest::qWait(300);
         settingsWindow->grabWindow().save(shots + QStringLiteral("/settings_tci.png"));
     }
+    // The levels: the hint turns into a warning above 0 dB on transmit.
+    QQuickItem* levels = item("tciLevelRow");
+    QQuickItem* txLevel = item("tciTxDb");
+    QVERIFY(levels != nullptr && txLevel != nullptr && item("tciRxDb") != nullptr);
+    const QVariant calm = levels->property("hintColor");
+    txLevel->setProperty("text", QStringLiteral("+3,5"));
+    QVERIFY(QMetaObject::invokeMethod(txLevel, "editingFinished"));
+    QCOMPARE(radio.tciTxDb(), 3.5);
+    QCOMPARE(radio.tciRxDb(), 0.0);
+    QVERIFY(levels->property("hintColor") != calm);
+    if (!shots.isEmpty()) {
+        QTest::qWait(300);
+        settingsWindow->grabWindow().save(shots + QStringLiteral("/settings_tci_levels.png"));
+    }
+    radio.setTciTxDb(0.0);
+    QCOMPARE(levels->property("hintColor"), calm);
     toggle();
     QVERIFY(!running());
     QSettings().remove(QStringLiteral("tci"));

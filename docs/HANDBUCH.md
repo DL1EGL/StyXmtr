@@ -1852,10 +1852,20 @@ mit `--tci`. In WSJT-X stellen Sie ein:
 * *Use TCI Audio* einschalten und WSJT-X danach neu starten
 
 Der Port lässt sich neben dem Schalter ändern, falls ihn schon ein anderes
-Programm benutzt. Der Ton geht auch hier unverändert durch. Die Lautstärke, AF
-Mute und die Felder **Pegel** wirken nicht auf ihn. Solange ein Programm über
-TCI sendet, bleiben Mikrofon und Dateneingang still. Die Sendeleistung regeln
-Sie wie gewohnt mit PWR oder am Regler *Pwr* in WSJT-X.
+Programm benutzt. Die Lautstärke, AF Mute und die Pegel unter *Audio* wirken
+nicht auf den Ton über TCI. Solange ein Programm über TCI sendet, bleiben
+Mikrofon und Dateneingang still. Die Sendeleistung regeln Sie wie gewohnt mit
+PWR oder am Regler *Pwr* in WSJT-X.
+
+Für den Ton über TCI gibt es unter dem Port zwei eigene Pegel: **RX-Pegel** für
+den Ton zum Programm und **TX-Pegel** für den Ton vom Programm. Beide reichen
+von −30 bis +12 dB, ab Werk stehen sie auf 0 dB. Sie wirken sofort und in jeder
+Betriebsart. Mit dem RX-Pegel stellen Sie die Pegelanzeige in WSJT-X ein. Ein
+kleinerer TX-Pegel senkt auch die Sendeleistung. Was über Vollausschlag
+hinausgeht, begrenzt StyXmtr. Ein begrenztes Sendesignal ist verzerrt, wird
+breit und stört die Nachbarn. Gehen Sie mit dem TX-Pegel deshalb nur über 0 dB,
+wenn das Programm zu leise liefert. Der Hinweis neben den Feldern steht dann in
+Warnfarbe.
 
 StyXmtr geht auf Empfang, wenn das Programm die Verbindung verliert, wenn es
 drei Sekunden lang keinen Ton mehr liefert oder wenn Sie die PTT-Taste drücken.

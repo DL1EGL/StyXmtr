@@ -57,12 +57,13 @@ std::string packHeader(const Header& header);
 // Nothing if the frame is too short or names a format or stream that does not exist.
 std::optional<Header> unpackHeader(const char* data, std::size_t size);
 
-// A frame of receive audio: the mono samples (-1..1) on every channel.
+// A frame of receive audio: the mono samples on every channel, limited to -1..1.
 std::string packAudio(Header header, const std::vector<float>& mono);
 // The first channel of a transmit frame as 16 bit. In the digital modes the second
 // channel may carry the imaginary part, so it is never mixed in. `length` in the
-// header counts, a longer frame is normal, a shorter one gives what is there.
-std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size);
+// header counts, a longer frame is normal, a shorter one gives what is there. The
+// samples are multiplied by `gain` and then limited to full scale.
+std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size, double gain = 1.0);
 
 // The modes, in the order of MODULATIONS_LIST, and their names at the rigctld port.
 const std::vector<std::pair<std::string, std::string>>& modes();

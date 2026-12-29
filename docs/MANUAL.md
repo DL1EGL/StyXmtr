@@ -1803,10 +1803,19 @@ under *Settings > Interfaces*, or start with `--tci`. In WSJT-X you set:
 * turn on *Use TCI Audio*, then restart WSJT-X
 
 You can change the port next to the switch if another program already uses it.
-Here too the audio passes through unchanged. The volume, AF Mute and the
-**Level** fields do not affect it. While a program transmits over TCI, the
-microphone and the data input stay silent. You set the transmit power with PWR
-as usual, or with the *Pwr* slider in WSJT-X.
+The volume, AF Mute and the levels under *Audio* do not affect the audio over
+TCI. While a program transmits over TCI, the microphone and the data input stay
+silent. You set the transmit power with PWR as usual, or with the *Pwr* slider
+in WSJT-X.
+
+The audio over TCI has two levels of its own below the port: **RX level** for
+the audio to the program and **TX level** for the audio from the program. Both
+range from −30 to +12 dB and are 0 dB by default. They apply at once and in
+every mode. Use the RX level to set the level meter in WSJT-X. A lower TX level
+also lowers the transmit power. StyXmtr limits anything above full scale. A
+limited transmit signal is distorted, gets wide and disturbs the neighbors. So
+raise the TX level above 0 dB only if the program delivers too little. The hint
+next to the fields then appears in the warning color.
 
 StyXmtr goes back to receive when the program loses the connection, when it
 delivers no audio for three seconds, or when you press the PTT button. The
