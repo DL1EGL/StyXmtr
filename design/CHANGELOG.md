@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: RigMirror auf der Seite „Schnittstellen“
+
+- **Was**: Unter der Freigabe für LogRunner stehen zwei weitere `HintRow`. Die erste hat die CheckBox „RigMirror“, darunter den Zustand (12 px, `dim`, bei Fehlern `warn`), die Felder „Name im Konto“ und „Code“ (160 breit) mit dem Knopf „Koppeln“. Nach dem Koppeln stehen dort das Rufzeichen des Kontos und „Trennen“. Rechts steht, was öffentlich wird, darunter in Warnfarbe ein Fehler beim Koppeln. Die zweite hat drei CheckBoxen für Leistung, Temperaturen und zweiten VFO. Die CheckBox „RigMirror“ ist gesperrt, bis gekoppelt ist. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: den Stand von StyXmtr auf rigmirror.de zeigen. Was andere sehen, soll dastehen, bevor man es einschaltet.
+
 ## 29.12.2026: Fenstertitel „StyXmtr RTL“ zurückgenommen
 
 - **Was**: Das Hauptfenster heißt wieder immer „StyXmtr“ samt Versionsnummer. Das eigene Fenster für den RTL-SDR-Stick (`--rtl`) gibt es nicht mehr.

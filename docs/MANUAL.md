@@ -2233,6 +2233,41 @@ as busy, or Log4OM finds no radio. Then start StyXmtr with
 `--rigctld-port 4533` and enter `127.0.0.1:4533` in Log4OM.
 
 
+### 9.8 RigMirror: showing the rig on the web
+
+RigMirror is a website where others see what your rig is doing right now.
+StyXmtr sends its state to rigmirror.de for this. Nothing can be operated from
+there. Everything is off by default.
+
+This is how you set it up:
+
+1. Create an account on rigmirror.de and add the device *StyXmtr* there. You
+   get a code of six characters that is valid for ten minutes.
+2. Enter the code in StyXmtr under *Settings > Interfaces* and click **Pair**.
+   The *Name in the account* helps you recognise the computer later.
+3. Tick **RigMirror**. Only now does anything become public.
+
+**What others see.** The callsign of your RigMirror account, frequency, band,
+mode, transmit or receive, VFO, split, RIT, XIT, filter, AGC, NR, notch,
+S-meter, S/N and the state of the beacon. The display is live, so everyone can
+also tell when you are at the station. RigMirror shows transmit power,
+temperatures and the second VFO only if you tick the three boxes below. Without
+the second VFO the transmit frequency is missing as well during split.
+
+**What never goes out.** Outside QO-100, 2 m, 70 cm, 23 cm and 13 cm and in WFM
+your device appears as offline, likewise with the simulated transponder and
+while an I/Q recording is played back. StyXmtr never sends locator, addresses
+or your registration.
+
+The state stands below the check box. *Waiting* means that another StyXmtr is
+reporting the same device right now. After a crash that takes up to 15 seconds.
+
+**Disconnect** ends the pairing and deletes the key on this computer. If
+rigmirror.de could not be reached, please revoke the key in your RigMirror
+account. The key is in the file `rigmirror.key` in the data folder. Do not pass
+this file on.
+
+
 ## 10. Settings
 
 *Settings* at the left of the status bar, right next to *Connect*, opens a window of its own. The
@@ -2676,7 +2711,7 @@ Under **User-Btn** you put together the area behind the **User-Btn** button. The
 Under **Buttons of the group GPO** you give the eight GPO buttons names of your own, for example "2 m antenna". Leave a field empty and the button keeps its name GPO 1 to GPO 8. The names apply to all layouts. Which relay a button switches is set under **IO control**.
 
 Under **Interfaces** you turn on the rigctld output, the TCI server and the
-sharing with LogRunner, with address and key to copy down. **MIDI** sets up a MIDI controller
+sharing with LogRunner, with address and key to copy down. You also pair RigMirror there (section 9.8). **MIDI** sets up a MIDI controller
 (section 9.4), **Console** the Logitech MX Creative Console without Logi
 Options+ (section 9.5.1). **Registration** shows the
 status and the field for the key.

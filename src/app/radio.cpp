@@ -270,6 +270,9 @@ Radio::Radio(Value config, Options options, QObject* parent)
     rigctld_ = std::make_unique<rigctld::Server>(*rigctldPort_);
     tci_ = std::make_unique<tci::Server>(*rigctldPort_, *transmit_);
     applyTciLevels();
+    rigMirror_ = std::make_unique<RigMirror>(
+        [this](const mirror::Shares& shares) { return mirror::snapshotOf(mirrorInputs(), shares); },
+        settingsFolder() + QStringLiteral("/rigmirror.key"));
     midi_ = std::make_unique<Midi>(*rigctldPort_);
     console_ = std::make_unique<Console>(*rigctldPort_);
     footSwitch_ = std::make_unique<FootSwitch>(*rigctldPort_);
@@ -419,6 +422,27 @@ void Radio::setRigctld(bool on, int port) {
         rigctld_->stop();
     }
     Q_EMIT rigctldChanged();
+}
+
+mirror::Inputs Radio::mirrorInputs() const {
+    mirror::Inputs in;
+    in.connected = connected_;
+    in.iqPlayback = iqPlaying_;
+    in.canTransmit = transmit_->allowed();
+    in.onAir = transmit_->onAir();
+    in.describe = describe_;
+    in.frequencyHz = frequencyHz_;
+    in.txFrequencyHz = txFrequencyHz_;
+    in.snrDb = snrDb_;
+    in.mode = mode_;
+    in.band = band_;
+    in.vfo = vfo_;
+    in.rx = rx_;
+    in.sMeter = sMeter_;
+    in.beacon = beacon_;
+    in.txMeter = transmit_->meter();
+    in.health = health_;
+    return in;
 }
 
 QVariantMap Radio::tci() const {

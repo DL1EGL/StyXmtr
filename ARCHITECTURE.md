@@ -26,7 +26,7 @@ wire ← base ← core ← dsp ← iq ← device ← rig ← service ← app
 | `styxmtr_rig` | `src/rig`, `src/txcal` | The rig: `PlutoRig` (real), `FakeRig` (answers like the Python fake), `RigHub` (one rig, many views). `src/txcal` holds the safety rules and the run of the TX offset calibration behind a small `Port`, so the run is tested without a device. |
 | `styxmtr_service` | `src/service` | The network service: server, sessions, mDNS announcement. |
 | `styxmtr_pathcheck` | `src/pathcheck` | The path checker, on top of `dsp`. |
-| `styxmtr_ui` | `src/app` | The Qt user interface: C++ objects for QML, the QML files, audio, MIDI, the MX Creative Console, rigctld, TCI. |
+| `styxmtr_ui` | `src/app` | The Qt user interface: C++ objects for QML, the QML files, audio, MIDI, the MX Creative Console, rigctld, TCI, RigMirror. |
 
 The programs on top: `styxmtr` (the application, `src/app/main.cpp`), `styxmtr-service` (`src/app/service_main.cpp`) and a few measuring tools from `tools/`.
 
@@ -84,6 +84,8 @@ Short-lived helper threads exist for Auto-VFO, Auto-RIT, the roger peep, the CW 
 ## The user interface
 
 `app::Radio` (`src/app/radio.h`) is the only bridge between QML and the rig. QML reads its properties and calls its `Q_INVOKABLE` methods, and Radio calls the rig by name. `app::Transmit` does the same for the transmit section. Everything that controls the rig from outside (rigctld, MIDI, the console, the foot switch, the CW inputs) goes through one adapter, `RigctldPort` (made by `makeRigctldPort` in `app/rigctld_port.h`), into the same Radio methods. That way a turn of a MIDI knob behaves exactly like a turn of the mouse wheel.
+
+`app::RigMirror` (`app/rig_mirror.h`) goes the other way: it posts the state of the rig to rigmirror.de and never operates it. What may leave the computer is one list, `mirror::snapshotOf`; everything else stays here. `STYXMTR_RIGMIRROR_URL` points it at a test server on this computer.
 
 The QML lives in `src/app/qml`; `Main.qml` is the window. Colors, sizes and fonts come from the design tokens (`design/`, generated into `styleguide/`). The strings are written in German and translated into five languages (`src/app/i18n`).
 

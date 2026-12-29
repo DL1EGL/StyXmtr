@@ -2279,6 +2279,41 @@ porta come occupata, oppure Log4OM non trova l'apparato. In tal caso avvii
 StyXmtr con `--rigctld-port 4533` e inserisca `127.0.0.1:4533` in Log4OM.
 
 
+### 9.8 RigMirror: mostrare l'apparato su internet
+
+RigMirror è un sito web dove altri vedono che cosa sta facendo il suo apparato. Per
+questo StyXmtr invia il suo stato a rigmirror.de. Da lì non si può comandare nulla.
+Di fabbrica tutto è spento.
+
+Si configura così:
+
+1. Crei un account su rigmirror.de e vi aggiunga l'apparato *StyXmtr*. Riceve un
+   codice di sei caratteri, valido dieci minuti.
+2. Inserisca il codice in StyXmtr, in *Impostazioni > Interfacce*, e faccia clic su
+   **Abbina**. Il *Nome nell'account* aiuta a riconoscere il computer in seguito.
+3. Spunti **RigMirror**. Solo ora qualcosa diventa pubblico.
+
+**Che cosa vedono gli altri.** Il nominativo del suo account RigMirror, frequenza,
+banda, modo, trasmissione o ricezione, VFO, split, RIT, XIT, filtro, AGC, NR, notch,
+S-meter, S/N e lo stato del beacon. La visualizzazione è in diretta: chiunque vede
+quindi anche quando lei è in stazione. RigMirror mostra la potenza, le temperature e
+il secondo VFO solo se spunta le tre caselle sottostanti. Senza il secondo VFO, in
+split manca anche la frequenza di trasmissione.
+
+**Che cosa non esce mai.** Fuori da QO-100, 2 m, 70 cm, 23 cm e 13 cm e in WFM il suo
+apparato appare offline, così come con il transponder simulato e durante la
+riproduzione di registrazioni I/Q. StyXmtr non invia mai il locator, indirizzi o la
+sua registrazione.
+
+Sotto la casella c'è lo stato. *In attesa* significa che un altro StyXmtr sta
+segnalando lo stesso apparato. Dopo un arresto anomalo dura fino a 15 secondi.
+
+**Disconnetti** annulla l'abbinamento e cancella la chiave su questo computer. Se
+rigmirror.de non era raggiungibile, blocchi la chiave nel suo account RigMirror. La
+chiave si trova nel file `rigmirror.key` nella cartella dei dati. Non ceda questo
+file a nessuno.
+
+
 ## 10. Impostazioni
 
 *Settings*, a sinistra nella barra di stato accanto a *Connect*, apre una finestra propria.
@@ -2737,7 +2772,7 @@ In **User-Btn** compone l'area dietro il pulsante **User-Btn**. Il pulsante sta 
 In **Pulsanti del gruppo GPO** dà nomi propri agli otto pulsanti GPO, per esempio «Antenna 2 m». Se lascia vuoto un campo, il pulsante continua a chiamarsi GPO 1, GPO 2 e così via. I nomi valgono per tutti i layout. Quale relè commuta un pulsante si imposta in **Controllo IO**.
 
 In **Interfacce** attiva l'uscita rigctld, il server TCI e la condivisione
-con LogRunner, con indirizzo e chiave da ricopiare. **MIDI** configura un controller MIDI
+con LogRunner, con indirizzo e chiave da ricopiare. Lì abbina anche RigMirror (sezione 9.8). **MIDI** configura un controller MIDI
 (paragrafo 9.4), **Console** la Logitech MX Creative Console senza Logi
 Options+ (paragrafo 9.5.1). **Registrazione** mostra lo stato e il
 campo per la chiave.

@@ -41,6 +41,7 @@
 #include "app/midi.h"
 #include "app/rigctld.h"
 #include "app/tci_server.h"
+#include "app/rig_mirror.h"
 #include "app/share_host.h"
 #include "rig/hub.h"
 
@@ -236,6 +237,8 @@ class Radio : public QObject {
     Q_PROPERTY(styxmtr::app::Console* console READ console CONSTANT)
     // Foot switch as PTT on CTS/DSR/DCD of an FTDI adapter.
     Q_PROPERTY(styxmtr::app::FootSwitch* footSwitch READ footSwitch CONSTANT)
+    // The state of the rig on rigmirror.de: pairing, switch, what is released.
+    Q_PROPERTY(styxmtr::app::RigMirror* rigMirror READ rigMirror CONSTANT)
     Q_PROPERTY(styxmtr::app::CwKeyerInput* cwKeyer READ cwKeyer CONSTANT)
     Q_PROPERTY(styxmtr::app::CwPaddleInput* cwPaddle READ cwPaddle CONSTANT)
     Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged)
@@ -543,6 +546,7 @@ public:
     Midi* midi() const { return midi_.get(); }
     Console* console() const { return console_.get(); }
     FootSwitch* footSwitch() const { return footSwitch_.get(); }
+    RigMirror* rigMirror() const { return rigMirror_.get(); }
     CwKeyerInput* cwKeyer() const { return cwKeyer_.get(); }
     CwPaddleInput* cwPaddle() const { return cwPaddle_.get(); }
 
@@ -724,6 +728,9 @@ private:
     std::unique_ptr<rigctld::RigPort> rigctldPort_;
     std::unique_ptr<rigctld::Server> rigctld_;
     std::unique_ptr<tci::Server> tci_;
+    // Reads the values below, never asks the rig.
+    std::unique_ptr<RigMirror> rigMirror_;
+    mirror::Inputs mirrorInputs() const;
     // MIDI goes through the same access as rigctld (created after it, destroyed before it).
     std::unique_ptr<Midi> midi_;
     // The console likewise.

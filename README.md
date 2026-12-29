@@ -127,6 +127,7 @@ Where things are stored:
 | `tst_ptt` | TX safety, PTT sources, foot switch, CW keyer |
 | `tst_rig` | the whole rig on a simulated Pluto, in real time |
 | `tst_pathcheck` | the path checker |
+| `tst_rigmirror` | what goes out to rigmirror.de, and the sender against a local test server |
 | `tst_app` | the user interface, offscreen: main window, settings, network, rigctld, TCI, MIDI, console |
 
 `tst_rig` and `tst_app` run in real time and need an optimized build. In a Debug build, or on a busy shared machine, they can fail on timing alone. Point `STYXMTR_HOME` to an empty folder so the tests do not touch your own settings, and set `QT_QPA_PLATFORM=offscreen` so they open no windows.

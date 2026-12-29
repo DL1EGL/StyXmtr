@@ -2294,6 +2294,42 @@ Sie StyXmtr dann mit `--rigctld-port 4533` und tragen Sie in Log4OM
 `127.0.0.1:4533` ein.
 
 
+### 9.8 RigMirror: das Funkgerät im Internet zeigen
+
+RigMirror ist eine Webseite, auf der andere sehen, was Ihr Funkgerät gerade
+macht. StyXmtr schickt dafür seinen Stand an rigmirror.de. Bedienen lässt sich
+von dort nichts. Ab Werk ist alles aus.
+
+So richten Sie es ein:
+
+1. Legen Sie auf rigmirror.de ein Konto an und darin das Gerät *StyXmtr*. Sie
+   bekommen einen Code mit sechs Zeichen, der zehn Minuten gilt.
+2. Tragen Sie den Code in StyXmtr unter *Einstellungen > Schnittstellen* ein und
+   klicken Sie auf **Koppeln**. Der *Name im Konto* hilft Ihnen, den Rechner
+   später wiederzuerkennen.
+3. Setzen Sie den Haken bei **RigMirror**. Erst jetzt wird etwas öffentlich.
+
+**Was andere sehen.** Das Rufzeichen Ihres RigMirror-Kontos, Frequenz, Band,
+Betriebsart, Senden oder Empfang, VFO, Split, RIT, XIT, Filter, AGC, NR, Notch,
+S-Meter, S/N und den Zustand der Bake. Die Anzeige ist live. Daran sieht also
+auch jeder, wann Sie an der Station sind. Sendeleistung, Temperaturen und den
+zweiten VFO zeigt RigMirror nur, wenn Sie die drei Haken darunter setzen. Ohne
+den zweiten VFO fehlt bei Split auch die Sendefrequenz.
+
+**Was nie hinausgeht.** Außerhalb von QO-100, 2 m, 70 cm, 23 cm und 13 cm und
+in WFM erscheint Ihr Gerät als offline, ebenso beim simulierten Transponder und
+bei der Wiedergabe von I/Q-Aufnahmen. Locator, Adressen und Ihre Registrierung
+schickt StyXmtr nie mit.
+
+Unter dem Haken steht der Zustand. *Wartet* heißt, dass gerade ein anderes
+StyXmtr dasselbe Gerät meldet. Nach einem Absturz dauert das bis zu 15 Sekunden.
+
+**Trennen** hebt die Kopplung auf und löscht den Schlüssel auf diesem Rechner.
+War rigmirror.de dabei nicht erreichbar, sperren Sie den Schlüssel bitte in
+Ihrem RigMirror-Konto. Der Schlüssel liegt in der Datei `rigmirror.key` im
+Datenordner. Geben Sie diese Datei nicht weiter.
+
+
 ## 10. Einstellungen
 
 *Settings* links in der Statuszeile, gleich neben *Connect*, öffnet ein eigenes Fenster.
@@ -2757,7 +2793,7 @@ selbst, die beiden Felder sind dann grau.
 Zeilen zurück, Ihre eigenen bleiben stehen. Die Tabelle gilt für alle Layouts.
 
 Unter **Schnittstellen** schalten Sie den rigctld-Ausgang, den TCI-Server und die
-Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. **MIDI** richtet
+Freigabe für LogRunner ein, mit Adresse und Schlüssel zum Abschreiben. Dort koppeln Sie auch RigMirror (Abschnitt 9.8). **MIDI** richtet
 einen MIDI-Controller ein (Abschnitt 9.4), **Konsole** die Logitech MX
 Creative Console ohne Logi Options+ (Abschnitt 9.5.1). **Registrierung**
 zeigt den Stand und das Feld für den Schlüssel.

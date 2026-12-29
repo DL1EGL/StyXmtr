@@ -489,6 +489,7 @@ private Q_SLOTS:
     void mainWindowSettingsTrxControl();
     void mainWindowColorSchemeEditor();
     void mainWindowTciSwitch();
+    void mainWindowRigMirror();
     void mainWindowFooterOpensTrxControl();
     void mainWindowStatusLine();
     void mainWindowFollowsLanguage();
@@ -567,6 +568,7 @@ private Q_SLOTS:
     void tciIqFromTheRadio();
     void tciTransmitsAndReleases();
     void tciInTheRadio();
+    void rigMirrorReadsTheRadio();
     void rigctldCwKey();
     void cwKeyerEinstellung();
     void cwPaddleAmFtdi();

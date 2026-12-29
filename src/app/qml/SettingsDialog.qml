@@ -2118,6 +2118,147 @@ ApplicationWindow {
                             }
                         }
                     }
+                    // RigMirror: the state of the rig, public on the web. What becomes public
+                    // stands next to the switch, before anything is switched on.
+                    HintRow {
+                        id: mirrorRow
+                        objectName: "rigMirrorRow"
+                        readonly property var mirror: dialog.radio.rigMirror
+                        readonly property string stateText: {
+                            switch (mirror.state) {
+                            case "unpaired": return qsTr("Nicht gekoppelt")
+                            case "off": return qsTr("Gekoppelt, ausgeschaltet")
+                            case "starting": return qsTr("Verbindet …")
+                            case "online": return qsTr("Verbunden, das Gerät ist öffentlich sichtbar")
+                            case "disconnected": return qsTr("Offline: kein Pluto verbunden")
+                            case "simulated": return qsTr("Offline: simulierter Transponder")
+                            case "playback": return qsTr("Offline: I/Q-Wiedergabe")
+                            case "band": return qsTr("Offline: außerhalb der gezeigten Bänder oder WFM")
+                            case "waiting": return qsTr("Wartet: ein anderes StyXmtr meldet dieses Gerät gerade")
+                            case "rejected": return qsTr("Fehler: RigMirror nimmt die Meldung nicht an")
+                            case "key": return qsTr("Angehalten: Schlüssel ungültig oder gesperrt, bitte neu koppeln")
+                            case "deleted": return qsTr("Angehalten: das Gerät ist im RigMirror-Konto gelöscht, bitte neu koppeln")
+                            case "rate": return qsTr("Pause: zu viele Meldungen")
+                            case "offline": return qsTr("Fehler: rigmirror.de ist nicht erreichbar, neuer Versuch folgt")
+                            case "http": return qsTr("Fehler: rigmirror.de antwortet nicht wie erwartet, neuer Versuch folgt")
+                            default: return ""
+                            }
+                        }
+                        readonly property bool stateBad: ["rejected", "key", "deleted", "rate", "offline", "http"]
+                                                         .indexOf(mirror.state) >= 0
+                        readonly property bool needsCode: !mirror.paired || mirror.state === "key" || mirror.state === "deleted"
+                        hint: qsTr("Zeigt Ihr Funkgerät live und für alle sichtbar auf rigmirror.de. Öffentlich werden das Rufzeichen Ihres RigMirror-Kontos, Frequenz, Band, Betriebsart, Senden oder Empfang, VFO, Split, RIT, XIT, Filter, AGC, NR, Notch, S-Meter, S/N und Bake. Daran sieht jeder auch, wann Sie an der Station sind. RigMirror kann nichts bedienen. Gezeigt werden nur QO-100, 2 m, 70 cm, 23 cm und 13 cm, WFM nie.")
+                        warning: {
+                            if (mirror.revokeByHand)
+                                return qsTr("Getrennt, aber rigmirror.de hat das nicht bestätigt. Sperren Sie den Schlüssel bitte in Ihrem RigMirror-Konto.")
+                            switch (mirror.pairError) {
+                            case "code": return qsTr("Der Code hat sechs Zeichen, Buchstaben und Ziffern ohne I, O, 0 und 1.")
+                            case "unknown": return qsTr("Der Code ist falsch oder abgelaufen.")
+                            case "rate": return qsTr("Zu viele Versuche. Bitte warten Sie eine Minute.")
+                            case "offline": return qsTr("rigmirror.de ist nicht erreichbar.")
+                            case "http": return qsTr("rigmirror.de antwortet nicht wie erwartet.")
+                            case "file": return qsTr("Der Schlüssel ließ sich nicht speichern.")
+                            default: return ""
+                            }
+                        }
+                        CheckBox {
+                            objectName: "rigMirrorEnabled"
+                            text: "RigMirror"
+                            enabled: mirrorRow.mirror.paired
+                            checked: mirrorRow.mirror.enabled
+                            onToggled: mirrorRow.mirror.enabled = checked
+                        }
+                        Label {
+                            objectName: "rigMirrorState"
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: mirrorRow.leftWidth
+                            wrapMode: Text.WordWrap
+                            font.pixelSize: 12
+                            color: mirrorRow.stateBad ? Theme.warn : Theme.dim
+                            text: mirrorRow.stateText
+                        }
+                        GridLayout {
+                            columns: 3
+                            columnSpacing: 10
+                            Label { visible: mirrorRow.needsCode; text: qsTr("Name im Konto"); color: Theme.dim }
+                            TextField {
+                                id: mirrorName
+                                objectName: "rigMirrorName"
+                                // Goes along with "Koppeln".
+                                readonly property bool appliedByButton: true
+                                visible: mirrorRow.needsCode
+                                Layout.columnSpan: 2
+                                implicitWidth: 160
+                                maximumLength: 40
+                                text: mirrorRow.mirror.deviceName
+                            }
+                            Label { visible: mirrorRow.needsCode; text: qsTr("Code"); color: Theme.dim }
+                            TextField {
+                                id: mirrorCode
+                                objectName: "rigMirrorCode"
+                                readonly property bool appliedByButton: true
+                                visible: mirrorRow.needsCode
+                                implicitWidth: 160
+                                maximumLength: 12
+                                onAccepted: if (mirrorPair.enabled) mirrorPair.clicked()
+                            }
+                            Button {
+                                id: mirrorPair
+                                objectName: "rigMirrorPair"
+                                visible: mirrorRow.needsCode
+                                enabled: !mirrorRow.mirror.pairing && mirrorCode.text.trim() !== ""
+                                text: qsTr("Koppeln")
+                                onClicked: {
+                                    mirrorRow.mirror.deviceName = mirrorName.text
+                                    mirrorRow.mirror.pair(mirrorCode.text)
+                                }
+                            }
+                            Label { visible: mirrorRow.mirror.paired; text: qsTr("Konto"); color: Theme.dim }
+                            Label {
+                                objectName: "rigMirrorCallsign"
+                                visible: mirrorRow.mirror.paired
+                                Layout.preferredWidth: 160
+                                textFormat: Text.PlainText
+                                color: Theme.text
+                                text: mirrorRow.mirror.callsign || "–"
+                            }
+                            Button {
+                                objectName: "rigMirrorUnpair"
+                                visible: mirrorRow.mirror.paired
+                                text: qsTr("Trennen")
+                                onClicked: mirrorRow.mirror.unpair()
+                            }
+                        }
+                        Connections {
+                            target: mirrorRow.mirror
+                            function onChanged() {
+                                if (!mirrorRow.needsCode)
+                                    mirrorCode.clear() // it is used up
+                            }
+                        }
+                    }
+                    HintRow {
+                        objectName: "rigMirrorShareRow"
+                        hint: qsTr("Nur mit Haken öffentlich. Die Leistung ist die am Pluto eingestellte, nicht die hinter der Endstufe. Ohne den zweiten VFO fehlt bei Split auch die Sendefrequenz. Den Code erhalten Sie auf rigmirror.de, wenn Sie dort das Gerät StyXmtr anlegen. Er gilt zehn Minuten.")
+                        CheckBox {
+                            objectName: "rigMirrorPower"
+                            text: qsTr("RigMirror: Leistung zeigen")
+                            checked: dialog.radio.rigMirror.sharePower
+                            onToggled: dialog.radio.rigMirror.sharePower = checked
+                        }
+                        CheckBox {
+                            objectName: "rigMirrorTemperatures"
+                            text: qsTr("RigMirror: Temperaturen zeigen")
+                            checked: dialog.radio.rigMirror.shareTemperatures
+                            onToggled: dialog.radio.rigMirror.shareTemperatures = checked
+                        }
+                        CheckBox {
+                            objectName: "rigMirrorOtherVfo"
+                            text: qsTr("RigMirror: zweiten VFO zeigen")
+                            checked: dialog.radio.rigMirror.shareOtherVfo
+                            onToggled: dialog.radio.rigMirror.shareOtherVfo = checked
+                        }
+                    }
                     Item { Layout.fillHeight: true }
                 }
             }
