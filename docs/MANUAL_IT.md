@@ -46,7 +46,7 @@ lui.
 * **Uscita per WSJT-X e FreeDV** nel protocollo di `rigctld` di Hamlib, con
   un proprio percorso audio per i modi dati.
 * **Server TCI**: controllo e audio per WSJT-X in un'unica connessione, senza
-  cavo virtuale.
+  cavo virtuale. In più, dati I/Q per skimmer e programmi panoramici.
 * **Condivisione con LogRunner**: i due programmi lavorano
   contemporaneamente sullo stesso Pluto.
 * **Superfici di controllo**: Logitech MX Creative Console e qualsiasi
@@ -1855,9 +1855,27 @@ L'avviso accanto ai campi appare allora nel colore di avvertimento.
 
 StyXmtr torna in ricezione quando il programma perde la connessione, quando non
 fornisce audio per tre secondi o quando lei preme il pulsante PTT. Il server si
-raggiunge solo dallo stesso computer. Non trasporta dati IQ, spot né CW, e lo
-split non si può attivare dall'esterno. Perché l'audio arrivi, StyXmtr deve
-poter aprire un altoparlante o un'uscita.
+raggiunge solo dallo stesso computer. Non trasporta spot né CW, e lo split non si
+può attivare dall'esterno. Perché l'audio arrivi, StyXmtr deve poter aprire un
+altoparlante o un'uscita.
+
+**Dati I/Q via TCI.** Agli skimmer e ai programmi panoramici non serve l'audio,
+ma un'intera porzione della banda. La ricevono come flusso I/Q dalla stessa
+porta, e in StyXmtr non c'è altro da attivare. La larghezza della porzione si
+imposta nel programma: 48, 96, 192 o 384 kHz. Il transponder a banda stretta è
+largo 500 kHz, quindi anche con 384 kHz ne vede solo una parte.
+
+All'inizio la porzione è centrata sulla frequenza di ricezione. Se poi gira il
+VFO, la porzione resta ferma. La segue solo quando lei si allontana dal centro di
+oltre il 40 % della larghezza impostata, cioè circa 77 kHz con 192 kHz. Se sono
+attivi più programmi, conta quello con la porzione più stretta. La correzione
+sul beacon vale anche per i dati I/Q. Volume, filtri, riduzione del rumore e i
+livelli per TCI non agiscono su di essi.
+
+Se StyXmtr lavora in rete, i dati I/Q arrivano dal servizio. Con 384 kHz sono
+poco più di 12 Mbit/s aggiuntivi; via WLAN scelga meglio una larghezza minore. Il
+servizio deve essere recente quanto il programma: uno più vecchio non fornisce
+I/Q.
 
 ### 9.2 LogRunner sullo stesso Pluto
 

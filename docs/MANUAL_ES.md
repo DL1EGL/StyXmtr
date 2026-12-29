@@ -44,7 +44,7 @@ del mismo autor, puede unirse a StyXmtr y compartir el equipo.
 * **Salida para WSJT-X y FreeDV** con el protocolo de `rigctld` de Hamlib,
   con su propia vía de audio para los modos de datos.
 * **Servidor TCI**: control y audio para WSJT-X en una sola conexión, sin cable
-  virtual.
+  virtual. Además, datos I/Q para skimmers y programas de panorama.
 * **Compartir con LogRunner**: Ambos programas trabajan a la vez con el
   mismo Pluto.
 * **Superficies de control**: Logitech MX Creative Console y cualquier
@@ -1863,9 +1863,27 @@ advertencia.
 
 StyXmtr vuelve a recepción cuando el programa pierde la conexión, cuando no
 entrega audio durante tres segundos o cuando usted pulsa el botón PTT. Al
-servidor solo se llega desde el mismo ordenador. No transporta datos IQ, spots
-ni CW, y el split no se puede activar desde fuera. Para que llegue audio,
-StyXmtr tiene que poder abrir un altavoz o una salida.
+servidor solo se llega desde el mismo ordenador. No transporta spots ni CW, y el
+split no se puede activar desde fuera. Para que llegue audio, StyXmtr tiene que
+poder abrir un altavoz o una salida.
+
+**Datos I/Q por TCI.** Los skimmers y los programas de panorama no necesitan el
+audio, sino una sección entera de la banda. La obtienen como flujo I/Q por el
+mismo puerto, y en StyXmtr no hay que activar nada más. La anchura de la sección
+se ajusta en el programa: 48, 96, 192 o 384 kHz. El transpondedor de banda
+estrecha tiene 500 kHz de ancho, así que incluso con 384 kHz solo ve una parte.
+
+Al empezar, la sección queda centrada en la frecuencia de recepción. Si después
+gira el VFO, la sección no se mueve. Solo le sigue cuando usted se aleja del
+centro más del 40 % de la anchura ajustada, es decir, unos 77 kHz con 192 kHz.
+Si hay varios programas en marcha, cuenta el de la sección más estrecha. La
+corrección con la baliza vale también para los datos I/Q. El volumen, los
+filtros, la reducción de ruido y los niveles de TCI no influyen en ellos.
+
+Si StyXmtr trabaja por la red, los datos I/Q vienen del servicio. Con 384 kHz son
+algo más de 12 Mbit/s adicionales; por WLAN es mejor elegir una anchura menor.
+Para ello, el servicio debe ser tan nuevo como el programa; uno más antiguo no
+entrega I/Q.
 
 ### 9.2 LogRunner en el mismo Pluto
 

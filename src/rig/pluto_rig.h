@@ -49,6 +49,7 @@
 #include "iq/wav_iq.h"
 #include "rig/autotune_ring.h"
 #include "rig/aux_receivers.h"
+#include "rig/iq_stream.h"
 #include "rig/tx_feed.h"
 #include "rig/rig.h"
 
@@ -441,6 +442,8 @@ private:
     // aux_detail, aux_read_audio.
     wire::Value auxCall(const std::string& name, const Args& args);
     wire::Value auxStatus();
+    // I/Q for other programs: iq_stream_open, iq_stream_tune, iq_stream_read, iq_stream_close.
+    wire::Value iqStreamCall(const std::string& name, const Args& args);
 
     // Beacon (pluto_rig_beacon.cpp)
     void buildBeacon();
@@ -776,6 +779,8 @@ private:
     dsp::RxChain::PllTrackSource pllSource_;
     // Up to four further chains on the same blocks (aux_receivers.h); has its own locks.
     std::unique_ptr<AuxReceivers> aux_;
+    // The I/Q stream for other programs (iq_stream.h); has its own locks.
+    IqStreams iqStreams_;
     std::optional<double> rxLoFollowSince_; // since when the LO should move (steady seconds)
     // The multimedia beacon: the receiver per opened device, the content
     // across device changes (like _mm_content in Python).

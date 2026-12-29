@@ -99,6 +99,10 @@ const std::vector<std::string> kMethods = {
     "aux_status",
     "aux_detail",
     "aux_read_audio",
+    "iq_stream_open",
+    "iq_stream_tune",
+    "iq_stream_read",
+    "iq_stream_close",
 };
 const std::vector<std::string> kAttrs = {"allow_tx", "beacon_downlink_hz", "beacon_locked",   "beacon_offset_hz",
                                          "describe", "level_dbfs",         "tx_audio_pending"};
@@ -506,6 +510,7 @@ void PlutoRig::open() {
     rxThread_ = std::thread([this] { rxLoop(); });
     dspThread_ = std::thread([this] { dspLoop(); });
     aux_->start();
+    iqStreams_.start();
     beaconThread_ = std::thread([this] { beaconLoop(); });
     txOn_ = false;
     txMuted_ = false;
@@ -586,6 +591,7 @@ void PlutoRig::close() {
         }
     }
     aux_->stop(); // after the processing thread: nothing feeds it any more
+    iqStreams_.stop();
     std::lock_guard lock(mutex_);
     replaceGuard(nullptr);
     closeRelay();
@@ -724,6 +730,7 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     std::optional<double> calShiftHz; // TX offset calibration: mix the signal centre to 0 Hz
     std::optional<double> qtocShiftHz; // QTOC-Decode: dial plus subcarrier to 0 Hz
     std::optional<AuxContext> auxContext; // only while an auxiliary receiver is open
+    std::optional<IqContext> iqContext;   // only while a program fetches I/Q
     // Computation happens only under chainMutex_: whoever asks under mutex_ thus
     // does not wait for the whole block (see chainMutex_).
     std::unique_lock chainLock(chainMutex_, std::defer_lock);
@@ -765,6 +772,9 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
             context.pll = pllSource_;
             auxContext = std::move(context);
         }
+        if (iqStreams_.anyOpen()) {
+            iqContext = IqContext{rateHz_, chain_->loHz(), chain_->lnbLoHz(), chain_->beaconOffsetHz(), simplexTx};
+        }
         if (txCalCapturing_) {
             std::lock_guard cal(txCalMutex_);
             calShiftHz = -spectrum_->basebandOf(txCalCentreHz_);
@@ -785,6 +795,9 @@ void PlutoRig::process(const device::Samples& deviceBlock) {
     chainLock.unlock();
     if (auxContext) {
         aux_->feed(block, index, *auxContext);
+    }
+    if (iqContext) {
+        iqStreams_.feed(block, *iqContext);
     }
     if (calShiftHz) {
         txCalCapture(block, *calShiftHz);
@@ -1647,6 +1660,46 @@ Value PlutoRig::auxCall(const std::string& name, const Args& args) {
     throw refused(name + " gibt es nicht");
 }
 
+Value PlutoRig::iqStreamCall(const std::string& name, const Args& args) {
+    const auto id = [&args] { return static_cast<int>(finiteNumber(args.at(0, "id"), "id")); };
+    const auto centre = [&args] {
+        const double hz = finiteNumber(args.at(1, "centre_hz"), "centre_hz");
+        if (hz <= 0.0) {
+            throw refused("centre_hz muss grösser als 0 sein");
+        }
+        return hz;
+    };
+    try {
+        if (name == "iq_stream_open") {
+            {
+                std::lock_guard lock(mutex_);
+                if (!chain_) {
+                    throw rigError("Rig ist nicht offen");
+                }
+            }
+            return Value::integer(
+                iqStreams_.open(static_cast<int>(finiteNumber(args.at(0, "rate_hz"), "rate_hz")), centre()));
+        }
+        if (name == "iq_stream_tune") {
+            iqStreams_.tune(id(), centre());
+            return {};
+        }
+        if (name == "iq_stream_close") {
+            iqStreams_.close(id());
+            return {};
+        }
+        if (name == "iq_stream_read") {
+            const double timeout = finiteNumber(args.orDefault(1, "timeout", Value::number(0.0)), "timeout");
+            return iqStreams_.read(id(), std::clamp(timeout, 0.0, 5.0));
+        }
+    } catch (const RigException&) {
+        throw;
+    } catch (const std::exception& error) {
+        throw refused(error.what());
+    }
+    throw refused(name + " gibt es nicht");
+}
+
 Value PlutoRig::readDetailView(int waveDivMs, double ifViewHz, double audioViewHz) {
     std::lock_guard lock(mutex_);
     if (!chain_) {
@@ -2093,6 +2146,9 @@ Value PlutoRig::call(const std::string& name, const Args& args) {
     }
     if (name.rfind("aux_", 0) == 0) {
         return auxCall(name, args);
+    }
+    if (name.rfind("iq_stream_", 0) == 0) {
+        return iqStreamCall(name, args);
     }
     if (name == "tx_calibrate_start") {
         return txCalibrateStart(args.orDefault(0, "options", Value::map()));

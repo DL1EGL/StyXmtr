@@ -193,6 +193,20 @@ std::string packAudio(Header header, const std::vector<float>& mono) {
     return out;
 }
 
+std::string packIq(Header header, const std::complex<float>* samples, std::size_t count) {
+    header.type = Stream::Iq;
+    header.format = Format::Float32;
+    header.channels = 2;
+    header.length = std::uint32_t(count * 2);
+    std::string out = packHeader(header);
+    out.reserve(kHeaderBytes + count * 8);
+    for (std::size_t i = 0; i < count; ++i) {
+        putSample(out, Format::Float32, samples[i].real());
+        putSample(out, Format::Float32, samples[i].imag());
+    }
+    return out;
+}
+
 std::vector<std::int16_t> unpackAudio(const Header& header, const char* data, std::size_t size, double gain) {
     std::vector<std::int16_t> out;
     if (size <= kHeaderBytes) {
@@ -239,10 +253,12 @@ std::optional<std::string> hamlibMode(const std::string& modeName) {
 std::map<std::string, std::string> stateMessages(const Station& s) {
     std::map<std::string, std::string> out;
     const auto put = [&out](const std::string& key, const std::string& value) { out[key] = key + "," + value + ";"; };
-    // One receiver, and its panorama is centred on the frequency that is heard.
+    // One receiver. Its panorama is the I/Q section; without one it is centred on the
+    // frequency that is heard.
     if (s.hz > 0) {
-        put("dds:0", std::to_string(s.hz));
-        put("if:0,0", "0");
+        const std::int64_t centre = s.centreHz > 0 ? s.centreHz : s.hz;
+        put("dds:0", std::to_string(centre));
+        put("if:0,0", std::to_string(s.hz - centre));
         put("vfo:0,0", std::to_string(s.hz));
     }
     if (!s.mode.empty()) {
@@ -263,18 +279,23 @@ std::map<std::string, std::string> stateMessages(const Station& s) {
     return out;
 }
 
+std::string ifLimits(int iqRateHz) {
+    return command("if_limits", {std::to_string(-iqRateHz / 2), std::to_string(iqRateHz / 2)});
+}
+
 std::vector<std::string> greeting(const std::string& program) {
     std::vector<std::string> names;
     for (const auto& [name, hamlib] : modes()) {
         names.push_back(name);
     }
     return {command("vfo_limits", {"70000000", "11000000000"}),
-            command("if_limits", {"-24000", "24000"}),
+            ifLimits(48'000),
             command("trx_count", {"1"}),
             command("channels_count", {"1"}),
             command("device", {program}),
             command("receive_only", {"false"}),
             command("modulations_list", names),
+            command("iq_samplerate", {"48000"}),
             command("protocol", {program, "2.1"})};
 }
 

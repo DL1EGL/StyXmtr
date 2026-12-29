@@ -2,14 +2,20 @@
 // over one WebSocket, without a virtual sound card. The protocol itself is in
 // tci_protocol.h.
 //
-// What is there: frequency, mode, PTT, RIT, XIT, power, receive audio and transmit
-// audio. IQ, spots and CW are not. One receiver with one channel; split can only be
+// What is there: frequency, mode, PTT, RIT, XIT, power, receive audio, transmit audio
+// and I/Q. Spots and CW are not. One receiver with one channel; split can only be
 // switched off from outside, because the client cannot see or set the other VFO.
 //
 // Threads: the sockets and the audio live in a thread of their own (`styxmtr-tci`).
 // The user interface may stall while a window is moved, the audio must not. The rig
 // is operated in the user interface's thread like everything from outside (RigPort);
 // the two only exchange queued calls, and the TCI thread never waits for the other.
+//
+// I/Q: every client chooses its rate (48 to 384 kHz). The rig delivers one section at
+// the highest rate asked for, a thread of its own (`styxmtr-tci-iq`) fetches it, and
+// the TCI thread divides it down. The centre (DDS) stands still while the operator
+// tunes, as a skimmer needs it; it follows only when the frequency leaves the section
+// of the narrowest client. While nobody asks for I/Q the centre is the frequency.
 //
 // Transmit audio: the client sends only what it is asked for (TX_CHRONO). The
 // requests run ahead of real time by the client's TX_STREAM_AUDIO_BUFFERING plus a
@@ -28,15 +34,18 @@
 #include <QVariantMap>
 
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 
 #include "app/rigctld.h"
 #include "app/tci_protocol.h"
 
 namespace styxmtr::app {
+class RigClient;
 class Transmit;
 }
 
@@ -69,6 +78,10 @@ public:
     // at once; what exceeds full scale is limited (tci_protocol).
     void setLevelsDb(double rxDb, double txDb);
 
+    // The open rig the I/Q comes from; detach() before it closes (waits for the reader).
+    void attach(RigClient* client);
+    void detach();
+
     // Receive audio of the rig: 16 bit little endian, mono, 48 kHz. From any thread.
     void feedRx(const std::string& pcm);
 
@@ -84,7 +97,12 @@ private:
     void setClients(int count);
 
     void applyPtt(int client, const Command& command, bool audio);
-    Station station() const;
+    Station station();
+    // From the worker: the highest and the narrowest rate asked for, 0 = nobody.
+    void wantIq(int highestHz, int narrowestHz);
+    std::int64_t iqCentre(std::int64_t hz); // the centre to announce, 0 = none
+    void setIqCentre(std::int64_t centreHz);
+    void iqLoop();
     void announce();
     // Runs `action(worker)` in the worker's thread.
     template <typename Action>
@@ -101,6 +119,16 @@ private:
     std::atomic<bool> network_{false};
     std::atomic<double> rxGain_{1.0};
     std::atomic<double> txGain_{1.0};
+    // I/Q
+    std::thread iqThread_;
+    std::mutex iqMutex_; // the five below
+    std::condition_variable iqWake_;
+    RigClient* iqClient_ = nullptr;
+    int iqRateHz_ = 0;
+    int iqNarrowestHz_ = 0;
+    std::int64_t iqWantedHz_ = 0; // centre asked of the rig
+    std::int64_t iqTrueHz_ = 0;   // where it really is
+    std::atomic<bool> iqPossible_{true}; // false: the service on the network is older
     std::uint16_t port_ = kDefaultPort;
     int clients_ = 0;
     int keyedBy_ = 0;       // client that keyed, 0 = none

@@ -44,7 +44,7 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **Ausgang für WSJT-X und FreeDV** im Protokoll von Hamlibs `rigctld`, mit
   eigenem Tonweg für die Datenarten.
 * **TCI-Server**: Steuerung und Ton für WSJT-X in einer Verbindung, ohne
-  virtuelles Kabel.
+  virtuelles Kabel. Dazu I/Q-Daten für Skimmer und Panorama-Programme.
 * **Freigabe für LogRunner**: Beide Programme arbeiten zugleich am selben Pluto.
 * **Bedienteile**: Logitech MX Creative Console und jeder MIDI-Controller,
   mit Lernen und fertigen Vorlagen. Die Konsole geht auch ohne Logi Options+,
@@ -1869,9 +1869,27 @@ Warnfarbe.
 
 StyXmtr geht auf Empfang, wenn das Programm die Verbindung verliert, wenn es
 drei Sekunden lang keinen Ton mehr liefert oder wenn Sie die PTT-Taste drücken.
-Erreichbar ist der Server nur auf demselben Rechner. IQ-Daten, Spots und CW
-überträgt er nicht, und Split lässt sich von außen nicht einschalten. Damit Ton
-ankommt, muss StyXmtr selbst einen Lautsprecher oder Ausgang öffnen können.
+Erreichbar ist der Server nur auf demselben Rechner. Spots und CW überträgt er
+nicht, und Split lässt sich von außen nicht einschalten. Damit Ton ankommt, muss
+StyXmtr selbst einen Lautsprecher oder Ausgang öffnen können.
+
+**I/Q-Daten über TCI.** Skimmer und Panorama-Programme brauchen nicht den Ton,
+sondern einen ganzen Ausschnitt des Bandes. Den holen sie sich als I/Q-Strom
+über denselben Port, einzuschalten ist dafür in StyXmtr nichts weiter. Wie breit
+der Ausschnitt ist, stellen Sie im Programm ein: 48, 96, 192 oder 384 kHz. Der
+Schmalbandtransponder ist 500 kHz breit, auch mit 384 kHz sehen Sie also nur
+einen Teil davon.
+
+Beim Start liegt die Mitte des Ausschnitts auf der Empfangsfrequenz. Drehen Sie
+danach am VFO, bleibt der Ausschnitt stehen. Er rückt erst nach, wenn Sie sich
+um mehr als 40 % der eingestellten Breite von der Mitte entfernen, bei 192 kHz
+also um rund 77 kHz. Laufen mehrere Programme, zählt das mit dem schmalsten
+Ausschnitt. Die Korrektur nach der Bake gilt auch für die I/Q-Daten. Lautstärke,
+Filter, Rauschminderung und die Pegel für TCI wirken darauf nicht.
+
+Rechnet StyXmtr über das Netz, kommen die I/Q-Daten vom Dienst. Bei 384 kHz sind
+das gut 12 Mbit/s zusätzlich, über WLAN nehmen Sie besser eine kleinere Breite.
+Der Dienst muss dafür so neu sein wie das Programm, ein älterer liefert kein I/Q.
 
 ### 9.2 LogRunner am selben Pluto
 

@@ -557,6 +557,8 @@ private Q_SLOTS:
     void tciProtocol();
     void tciControls();
     void tciReceiveAudio();
+    void tciIqStream();
+    void tciIqFromTheRadio();
     void tciTransmitsAndReleases();
     void tciInTheRadio();
     void rigctldCwKey();

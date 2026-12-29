@@ -6,6 +6,7 @@
 #include <QWebSocketHandshakeOptions>
 
 #include <cmath>
+#include <complex>
 #include <cstring>
 #include <mutex>
 
@@ -92,6 +93,8 @@ public:
             }
             if (header->type == tci::Stream::RxAudio) {
                 received.append(data);
+            } else if (header->type == tci::Stream::Iq) {
+                iq.append(data);
             } else if (header->type == tci::Stream::TxChrono) {
                 requests.push_back(*header);
                 if (answers) {
@@ -125,9 +128,79 @@ public:
     QWebSocket socket;
     QStringList lines;
     QList<QByteArray> received;
+    QList<QByteArray> iq;
     std::vector<tci::Header> requests;
     bool answers = false;
 };
+
+// A rig whose I/Q is a tone 5 kHz above 10489.8 MHz, whatever the centre.
+class IqRig : public StreamRig {
+public:
+    static constexpr double kToneHz = 10'489'805'000.0;
+    wire::Value call(const std::string& name, std::vector<wire::Value> args) override {
+        if (name.rfind("iq_stream_", 0) != 0) {
+            return StreamRig::call(name, std::move(args));
+        }
+        const std::lock_guard lock(mutex);
+        if (name == "iq_stream_open") {
+            rate = int(args.at(0).asInt());
+            centre = args.at(1).asDouble();
+            ++opened;
+            return wire::Value::integer(opened);
+        }
+        if (name == "iq_stream_tune") {
+            centre = args.at(1).asDouble();
+        } else if (name == "iq_stream_close") {
+            ++closed;
+        } else {
+            QThread::msleep(20);
+            const double real = std::min(centre, edge);
+            std::string data;
+            for (int i = 0; i < rate / 50; ++i, ++n) {
+                const double phase = 2.0 * 3.14159265358979 * (kToneHz - real) * double(n) / rate;
+                for (const double v : {std::cos(phase), std::sin(phase)}) {
+                    const auto s = std::int16_t(std::lround(v * 16'384.0));
+                    data.append(reinterpret_cast<const char*>(&s), 2);
+                }
+            }
+            wire::Value out = wire::Value::map();
+            out.set("iq", wire::Value::bytes(data));
+            out.set("rate_hz", wire::Value::integer(rate));
+            out.set("centre_hz", wire::Value::number(real));
+            out.set("state", wire::Value::string("receiving"));
+            return out;
+        }
+        return {};
+    }
+    bool has(const std::string& name) const override {
+        return StreamRig::has(name) || (offers && name == "iq_stream_open");
+    }
+    int count(int IqRig::*what) {
+        const std::lock_guard lock(mutex);
+        return this->*what;
+    }
+    bool offers = true;
+    int rate = 0;
+    int opened = 0;
+    int closed = 0;
+    std::int64_t n = 0;
+    double centre = 0.0;
+    double edge = 1e12; // the section cannot stand above this
+};
+
+// Frequency against the centre from the turn per sample, and the level.
+std::pair<double, double> turnOf(const QByteArray& frame) {
+    const auto header = tci::unpackHeader(frame.constData(), std::size_t(frame.size()));
+    std::vector<std::complex<float>> z(header->length / 2);
+    std::memcpy(z.data(), frame.constData() + tci::kHeaderBytes, z.size() * sizeof(z[0]));
+    std::complex<double> sum;
+    double power = 0.0;
+    for (std::size_t i = 1; i < z.size(); ++i) {
+        sum += std::complex<double>(z[i]) * std::conj(std::complex<double>(z[i - 1]));
+        power += std::norm(z[i]);
+    }
+    return {std::arg(sum) / (2.0 * 3.14159265358979) * header->rateHz, std::sqrt(power / double(z.size() - 1))};
+}
 
 } // namespace
 
@@ -346,6 +419,117 @@ void TstApp::tciReceiveAudio() {
     QVERIFY(program.received.isEmpty());
 }
 
+void TstApp::tciIqStream() {
+    app::Transmit tx(true, true, true);
+    IqRig rig;
+    tx.attach(&rig, nullptr);
+    StreamPort port(tx); // at 10489.8 MHz
+    tci::Server server(port, tx);
+    QVERIFY(server.start(0));
+    server.attach(&rig);
+    Program program(server.port());
+    QVERIFY(program.ready());
+    QVERIFY(program.lines.contains(QStringLiteral("iq_samplerate:48000")));
+    QVERIFY(program.lines.contains(QStringLiteral("dds:0,10489800000")));
+    QTest::qWait(100);
+    QCOMPARE(rig.count(&IqRig::opened), 0); // nobody asked for it
+
+    // Rates: only the four of the protocol, the answer always names the valid one.
+    QVERIFY(program.ask("iq_samplerate:44100;", "iq_samplerate:48000"));
+    QVERIFY(program.ask("iq_samplerate:192000;", "if_limits:-96000,96000"));
+    QVERIFY(program.ask("iq_samplerate;", "iq_samplerate:192000"));
+    QVERIFY(program.ask("iq_start:0;", "iq_start:0"));
+    QTRY_VERIFY(program.iq.size() >= 6);
+    const auto header = tci::unpackHeader(program.iq[3].constData(), std::size_t(program.iq[3].size()));
+    QCOMPARE(header->rateHz, 192'000u);
+    QCOMPARE(header->length, 4'096u);
+    QCOMPARE(header->channels, 2u);
+    QCOMPARE(header->count, 3u);
+    QVERIFY(header->format == tci::Format::Float32);
+    QCOMPARE(program.iq[3].size(), qsizetype(64 + 16'384));
+    // Above the centre is a positive frequency.
+    const auto near = [](const QByteArray& frame, double hz) {
+        const auto [turn, level] = turnOf(frame);
+        return std::abs(turn - hz) < 5.0 && std::abs(level - 0.5) < 0.01;
+    };
+    QVERIFY(near(program.iq[3], 5'000.0));
+
+    // Tuning within the section: the centre stands, the IF moves.
+    QVERIFY(program.ask("vfo:0,0,10489830000;", "if:0,0,30000"));
+    QVERIFY(program.ask("dds:0;", "dds:0,10489800000"));
+    program.iq.clear();
+    QTRY_VERIFY(program.iq.size() >= 2);
+    QVERIFY(near(program.iq.last(), 5'000.0));
+    // IF moves the frequency within it, DDS the section with the frequency.
+    QVERIFY(program.ask("if:0,0,-20000;", "vfo:0,0,10489780000"));
+    QCOMPARE(port.freqHz, 10'489'780'000);
+    QVERIFY(program.ask("dds:0,10489820000;", "dds:0,10489820000"));
+    QCOMPARE(port.freqHz, 10'489'800'000);
+    QTRY_VERIFY(!program.iq.isEmpty() && near(program.iq.last(), -15'000.0));
+    // Beyond 0.4 of the rate the centre follows.
+    QTest::qWait(250);
+    QVERIFY(program.ask("vfo:0,0,10489740000;", "dds:0,10489740000"));
+    QTRY_VERIFY(near(program.iq.last(), 65'000.0));
+    // The edge of what the Pluto samples: the true centre is announced.
+    {
+        const std::lock_guard lock(rig.mutex);
+        rig.edge = 10'489'900'000.0;
+    }
+    QTest::qWait(250);
+    program.lines.clear();
+    program.socket.sendTextMessage(QStringLiteral("vfo:0,0,10489950000;"));
+    QTRY_VERIFY(program.lines.contains(QStringLiteral("dds:0,10489900000")));
+    QVERIFY(program.lines.contains(QStringLiteral("if:0,0,50000")));
+    {
+        const std::lock_guard lock(rig.mutex);
+        rig.edge = 1e12;
+    }
+    QVERIFY(program.ask("dds:0,10489800000;", "dds:0,10489800000"));
+
+    // A second program with its own rate; the rig delivers the higher one to both. The
+    // narrowest section must hold the frequency.
+    QTest::qWait(250);
+    QVERIFY(program.ask("vfo:0,0,10489800000;", "vfo:0,0,10489800000"));
+    Program other(server.port());
+    QVERIFY(other.ready());
+    QVERIFY(other.ask("iq_start:0;", "iq_start:0"));
+    QVERIFY(program.ask("iq_samplerate:384000;", "iq_samplerate:384000"));
+    QTRY_COMPARE(rig.count(&IqRig::rate), 384'000);
+    program.iq.clear();
+    other.iq.clear();
+    QTRY_VERIFY(program.iq.size() >= 16 && other.iq.size() >= 2);
+    QVERIFY(near(program.iq.last(), 5'000.0));
+    QVERIFY(near(other.iq.last(), 5'000.0));
+    QCOMPARE(tci::unpackHeader(other.iq.last().constData(), 64 + 4)->rateHz, 48'000u);
+
+    // Stopped, nothing comes any more, and the rig's stream is closed.
+    QVERIFY(program.ask("iq_stop:0;", "iq_stop:0"));
+    QVERIFY(other.ask("iq_stop:0;", "iq_stop:0"));
+    QTRY_COMPARE(rig.count(&IqRig::closed), rig.count(&IqRig::opened));
+    program.iq.clear();
+    QTest::qWait(100);
+    QVERIFY(program.iq.isEmpty());
+    QVERIFY(program.ask("if:0,0;", "if:0,0,0")); // the centre is the frequency again
+
+    // The rig closes and comes back while the program waits; a vanished program ends it.
+    QVERIFY(program.ask("iq_start:0;", "iq_start:0"));
+    QTRY_VERIFY(!program.iq.isEmpty());
+    server.detach();
+    QCOMPARE(rig.count(&IqRig::closed), rig.count(&IqRig::opened));
+    server.attach(&rig);
+    program.iq.clear();
+    QTRY_VERIFY(!program.iq.isEmpty());
+    program.socket.abort();
+    QTRY_COMPARE(rig.count(&IqRig::closed), rig.count(&IqRig::opened));
+
+    // An older service has no I/Q: say so instead of leaving the program waiting.
+    rig.offers = false;
+    server.attach(&rig);
+    QVERIFY(other.ask("iq_start:0;", "iq_stop:0"));
+    server.detach();
+    tx.detach();
+}
+
 void TstApp::tciTransmitsAndReleases() {
     app::Transmit tx(true, true, true);
     StreamRig rig;
@@ -385,8 +569,13 @@ void TstApp::tciTransmitsAndReleases() {
 
     const auto keyed = [&] {
         program->requests.clear();
-        return program->ask("trx:0,true,tci;", "trx:0,true") &&
-               QTest::qWaitFor([&] { return !program->requests.empty(); }, 3000);
+        const bool answered = program->ask("trx:0,true,tci;", "trx:0,true");
+        const bool ok = answered && QTest::qWaitFor([&] { return !program->requests.empty(); }, 3000);
+        if (!ok) {
+            qWarning() << "answered" << answered << "lines" << program->lines << "ptt" << tx.ptt() << "onAir"
+                       << tx.onAir() << "stream" << tx.streamActive() << "rig" << rig.isKeyed() << "note" << tx.note();
+        }
+        return ok;
     };
     // The level from the program, changed during the transmission. +12 dB leaves
     // 0.25 just below full scale; a louder program is limited (below).
@@ -429,6 +618,16 @@ void TstApp::tciTransmitsAndReleases() {
     }
     tx.poll(1);
     QVERIFY(!tx.ptt() && !tx.streamActive());
+    // Keyed again at once, while the notice of the end may still be on its way.
+    for (int i = 0; i < 5; ++i) {
+        QVERIFY2(keyed(), qPrintable(QString::number(i)));
+        {
+            const std::lock_guard lock(rig.mutex);
+            rig.keyed = false;
+        }
+        tx.poll(1);
+        QVERIFY(!tx.ptt() && !tx.streamActive());
+    }
     // The program hangs: no audio any more.
     program->answers = false;
     QVERIFY(keyed());
@@ -506,6 +705,63 @@ void TstApp::tciInTheRadio() {
     QVERIFY(!radio.transmit()->ptt());
     radio.setTci(false, app::tci::kDefaultPort);
     QVERIFY(!radio.tci().value(QStringLiteral("running")).toBool());
+    QSettings().remove(QStringLiteral("tci"));
+    radio.close();
+}
+
+// The I/Q of the simulated transponder, in the own process and from the service on the
+// network: the multimedia beacon and the CW beacon make it far from empty.
+void TstApp::tciIqFromTheRadio() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int servicePort = service.port();
+    QVERIFY2(servicePort > 0, qPrintable(service.log()));
+    app::RemoteRig remote(QStringLiteral("127.0.0.1:%1").arg(servicePort).toStdString(),
+                          service.token.toStdString(), synthConfig(), {});
+    remote.open();
+    const auto check = [](Program& program) {
+        QVERIFY(program.ready());
+        QVERIFY(program.ask("iq_samplerate:384000;", "iq_samplerate:384000"));
+        QVERIFY(program.ask("iq_start:0;", "iq_start:0"));
+        QTRY_VERIFY_WITH_TIMEOUT(!program.iq.isEmpty(), 5000);
+        program.iq.clear();
+        QElapsedTimer clock;
+        clock.start();
+        QTest::qWait(2000);
+        const double seconds = double(program.iq.size()) * 2'048 / 384'000;
+        QVERIFY2(std::abs(seconds - double(clock.elapsed()) / 1000.0) < 0.4, qPrintable(QString::number(seconds)));
+        for (qsizetype i = 1; i < program.iq.size(); ++i) { // no gap
+            const auto one = tci::unpackHeader(program.iq[i - 1].constData(), 64 + 4);
+            const auto next = tci::unpackHeader(program.iq[i].constData(), 64 + 4);
+            QCOMPARE(next->count, one->count + 1);
+        }
+        QVERIFY(turnOf(program.iq.last()).second > 1e-4);
+    };
+    {
+        app::Transmit tx(true, true, true);
+        StreamPort port(tx);
+        tci::Server server(port, tx);
+        QVERIFY(server.start(0));
+        QVERIFY(remote.has("iq_stream_open"));
+        server.attach(&remote);
+        Program program(server.port());
+        check(program);
+        server.detach();
+        remote.close();
+    }
+    app::Radio radio(synthConfig(), {true, false, true});
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    radio.setTci(true, 0);
+    Program program(radio.tci().value(QStringLiteral("port")).toInt());
+    check(program);
+    // Closed with the stream running, then open again: it goes on by itself.
+    radio.close();
+    QTest::qWait(100);
+    program.iq.clear();
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(!program.iq.isEmpty(), 5000);
+    radio.setTci(false, app::tci::kDefaultPort);
     QSettings().remove(QStringLiteral("tci"));
     radio.close();
 }

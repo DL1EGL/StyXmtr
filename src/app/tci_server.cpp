@@ -14,10 +14,12 @@
 #include <utility>
 #include <vector>
 
+#include "app/rig_client.h"
 #include "app/transmit.h"
 #include "base/log.h"
 #include "base/threads.h"
 #include "dsp/resample.h"
+#include "rig/iq_stream.h"
 
 namespace styxmtr::app::tci {
 
@@ -52,6 +54,13 @@ constexpr int kFillSettle = 30; // readings until the average counts as the refe
 constexpr double kFillFollow = 0.002;
 
 constexpr qint64 kBacklogMax = 1'000'000; // bytes a client may leave unread
+
+// I/Q.
+constexpr int kIqRateHz = 48'000;             // until the client asks for another
+constexpr std::size_t kIqFrames = 2'048;      // pairs per packet: 16384 bytes, as in the specification
+constexpr double kIqReadS = 0.2;
+constexpr double kIqFollow = 0.4;             // of the rate: farther out the centre follows
+constexpr auto kIqRetry = std::chrono::milliseconds(500);
 
 // How many arguments name the parameter; one more sets it. `area`: parameters
 // that change together share the hold time.
@@ -211,6 +220,24 @@ public:
         }
     }
 
+    // I/Q of the rig: 16 bit, I and Q in turn, at `rateHz`.
+    void iqData(const std::string& data, int rateHz) {
+        dsp::CVec wide(data.size() / 4);
+        const auto value = [&data](std::size_t i) {
+            return float(static_cast<std::int16_t>(static_cast<std::uint16_t>(
+                       static_cast<unsigned char>(data[2 * i]) | (static_cast<unsigned char>(data[2 * i + 1]) << 8)))) /
+                   32768.0f;
+        };
+        for (std::size_t i = 0; i < wide.size(); ++i) {
+            wide[i] = {value(2 * i), value(2 * i + 1)};
+        }
+        for (auto& [id, client] : clients_) {
+            if (client.iq && client.iqRateHz <= rateHz) {
+                iqTo(client, wide, rateHz);
+            }
+        }
+    }
+
 private:
     struct Client {
         int id = 0;
@@ -225,6 +252,12 @@ private:
         std::unique_ptr<dsp::Decimator> down; // null at 48 kHz
         std::vector<float> rx;                // not yet a whole packet
         std::uint32_t rxCount = 0;
+        bool iq = false;
+        int iqRateHz = kIqRateHz;
+        int iqFromHz = 0; // the rate iqDown was built for
+        std::unique_ptr<rig::RationalDecimator> iqDown; // null at the rig's rate
+        dsp::CVec iqRest;                               // not yet a whole packet
+        std::uint32_t iqCount = 0;
 
         int packetSamples() const {
             return samples > 0        ? samples
@@ -308,10 +341,17 @@ private:
 
     void report() {
         bool audio = false;
+        int highest = 0;
+        int narrowest = 0;
         for (const auto& [id, client] : clients_) {
             audio = audio || client.audio;
+            if (client.iq) {
+                highest = std::max(highest, client.iqRateHz);
+                narrowest = narrowest == 0 ? client.iqRateHz : std::min(narrowest, client.iqRateHz);
+            }
         }
         server_.listening_ = audio;
+        toServer([server = &server_, highest, narrowest] { server->wantIq(highest, narrowest); });
         toServer([server = &server_, count = int(clients_.size())] { server->setClients(count); });
     }
 
@@ -415,6 +455,11 @@ private:
 
     // The PTT never waits behind other requests and knows no hold time.
     void onPtt(Client& client, const std::string& key, const Command& command, bool on) {
+        // StyXmtr ended the transmission (PTT timer, operator) and its notice is still on
+        // the way: keying now is a new transmission, not the old one going on.
+        if (on && tx_.client == client.id && !server_.transmit_.streamActive()) {
+            txEnd();
+        }
         if (tx_.client == client.id) {
             if (!on) {
                 drain();
@@ -450,6 +495,39 @@ private:
             // Not in the specification, but programs wait for it.
             send(client, tci::command(command.name, {"0"}));
             report();
+            return true;
+        }
+        if (command.name == "iq_start" || command.name == "iq_stop") {
+            if (command.args.empty() || command.args[0] != "0") {
+                return true;
+            }
+            client.iq = command.name == "iq_start" && server_.iqPossible_;
+            if (command.name == "iq_start" && !client.iq) {
+                log::warning(kLog, "TCI: Der Dienst im Netz liefert kein I/Q, er ist älter als dieses StyXmtr");
+            }
+            client.iqRest.clear();
+            client.iqCount = 0;
+            client.iqDown.reset();
+            client.iqFromHz = 0;
+            send(client, tci::command(client.iq ? "iq_start" : "iq_stop", {"0"}));
+            report();
+            return true;
+        }
+        if (command.name == "iq_samplerate") {
+            const auto rate = number();
+            const auto& rates = rig::IqStreams::kRatesHz;
+            const bool known = rate && std::find(rates.begin(), rates.end(), *rate) != rates.end();
+            if (known && *rate != client.iqRateHz) {
+                client.iqRateHz = int(*rate);
+                client.iqRest.clear();
+                client.iqDown.reset();
+                client.iqFromHz = 0;
+                report();
+            }
+            send(client, tci::command(command.name, {std::to_string(client.iqRateHz)}));
+            if (known) {
+                send(client, ifLimits(client.iqRateHz));
+            }
             return true;
         }
         if (command.name == "audio_samplerate") {
@@ -524,6 +602,29 @@ private:
             client.socket->sendBinaryMessage(QByteArray(packet.data(), qsizetype(packet.size())));
         }
         client.rx.erase(client.rx.begin(), client.rx.begin() + std::ptrdiff_t(at));
+    }
+
+    void iqTo(Client& client, const dsp::CVec& wide, int rateHz) {
+        if (client.iqFromHz != rateHz) {
+            client.iqFromHz = rateHz;
+            client.iqDown = client.iqRateHz == rateHz
+                                ? nullptr
+                                : std::make_unique<rig::RationalDecimator>(rateHz, client.iqRateHz);
+        }
+        const dsp::CVec part = client.iqDown ? (*client.iqDown)(wide) : wide;
+        client.iqRest.insert(client.iqRest.end(), part.begin(), part.end());
+        std::size_t at = 0;
+        for (; client.iqRest.size() - at >= kIqFrames; at += kIqFrames) {
+            Header header;
+            header.rateHz = std::uint32_t(client.iqRateHz);
+            header.count = client.iqCount++;
+            if (client.socket->bytesToWrite() > std::max(kBacklogMax, qint64(client.iqRateHz) * 8)) {
+                continue; // a second behind; the counter shows it the gap
+            }
+            const std::string packet = packIq(header, client.iqRest.data() + at, kIqFrames);
+            client.socket->sendBinaryMessage(QByteArray(packet.data(), qsizetype(packet.size())));
+        }
+        client.iqRest.erase(client.iqRest.begin(), client.iqRest.begin() + std::ptrdiff_t(at));
     }
 
     void onAudio(int id, const QByteArray& data) {
@@ -683,6 +784,7 @@ Server::Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent)
 }
 
 Server::~Server() {
+    detach();
     stop();
 }
 
@@ -748,6 +850,7 @@ void Server::stop() {
         worker_ = nullptr;
     }
     listening_ = false;
+    wantIq(0, 0);
     QMetaObject::invokeMethod(worker, [worker] { worker->shutdown(); }, Qt::BlockingQueuedConnection);
     connect(thread_.get(), &QThread::finished, worker, &QObject::deleteLater);
     thread_->quit();
@@ -785,11 +888,170 @@ void Server::feedRx(const std::string& pcm) {
     post([pcm](Worker& worker) { worker.rxAudio(pcm); });
 }
 
-Station Server::station() const {
+// -- I/Q ---------------------------------------------------------------------------
+
+void Server::attach(RigClient* client) {
+    detach();
+    iqPossible_ = client->has("iq_stream_open");
+    if (!iqPossible_) {
+        return;
+    }
+    {
+        const std::lock_guard lock(iqMutex_);
+        iqClient_ = client;
+    }
+    iqThread_ = std::thread([this] { iqLoop(); });
+}
+
+void Server::detach() {
+    {
+        const std::lock_guard lock(iqMutex_);
+        iqClient_ = nullptr;
+        iqTrueHz_ = 0;
+        iqWantedHz_ = 0;
+    }
+    iqWake_.notify_all();
+    if (iqThread_.joinable()) {
+        iqThread_.join();
+    }
+    iqPossible_ = true;
+}
+
+void Server::wantIq(int highestHz, int narrowestHz) {
+    {
+        const std::lock_guard lock(iqMutex_);
+        iqRateHz_ = highestHz;
+        iqNarrowestHz_ = narrowestHz;
+        if (highestHz == 0) {
+            iqWantedHz_ = 0;
+            iqTrueHz_ = 0;
+        }
+    }
+    iqWake_.notify_all();
+}
+
+std::int64_t Server::iqCentre(std::int64_t hz) {
+    bool moved = false;
+    std::int64_t centre = 0;
+    {
+        const std::lock_guard lock(iqMutex_);
+        if (iqClient_ == nullptr || iqRateHz_ == 0 || hz <= 0) {
+            return 0;
+        }
+        // At the edge of the sampled window the section stands beside the wanted centre.
+        const std::int64_t now = iqTrueHz_ > 0 ? iqTrueHz_ : iqWantedHz_;
+        if (now == 0 || double(std::abs(hz - now)) > kIqFollow * iqNarrowestHz_) {
+            moved = iqWantedHz_ != hz;
+            iqWantedHz_ = hz;
+            if (moved) {
+                iqTrueHz_ = 0;
+            }
+        }
+        centre = iqTrueHz_ > 0 ? iqTrueHz_ : iqWantedHz_;
+    }
+    if (moved) {
+        iqWake_.notify_all();
+    }
+    return centre;
+}
+
+void Server::setIqCentre(std::int64_t centreHz) {
+    const std::lock_guard lock(iqMutex_);
+    if (iqClient_ != nullptr && iqRateHz_ > 0 && centreHz > 0 && centreHz != iqWantedHz_) {
+        iqWantedHz_ = centreHz;
+        iqTrueHz_ = 0;
+    }
+}
+
+// The reader: over the network a fetch takes its time, and neither the audio nor the
+// user interface may wait for it.
+void Server::iqLoop() {
+    threads::nameCurrentThread("styxmtr-tci-iq");
+    using wire::Value;
+    std::int64_t id = 0;
+    int rate = 0;
+    std::int64_t centre = 0;
+    bool complained = false;
+    RigClient* client = nullptr;
+    const auto closeStream = [&] {
+        if (id != 0) {
+            try {
+                client->call("iq_stream_close", {Value::integer(id)});
+            } catch (const std::exception&) {
+                // The connection is gone, and the stream with it.
+            }
+            id = 0;
+        }
+    };
+    while (true) {
+        int wantedRate = 0;
+        std::int64_t wantedCentre = 0;
+        {
+            std::unique_lock lock(iqMutex_);
+            if (id == 0) {
+                iqWake_.wait(lock, [this] { return iqClient_ == nullptr || (iqRateHz_ > 0 && iqWantedHz_ > 0); });
+            }
+            if (iqClient_ == nullptr) {
+                break;
+            }
+            client = iqClient_;
+            wantedRate = iqRateHz_;
+            wantedCentre = iqWantedHz_;
+        }
+        if (wantedRate != rate || wantedCentre == 0) {
+            closeStream();
+            rate = wantedRate;
+            if (wantedCentre == 0) {
+                continue;
+            }
+        }
+        try {
+            if (id == 0) {
+                id = client->call("iq_stream_open", {Value::integer(rate), Value::number(double(wantedCentre))}).asInt();
+                log::info(kLog, "TCI: I/Q mit " + std::to_string(rate / 1000) + " kHz");
+            } else if (wantedCentre != centre) {
+                client->call("iq_stream_tune", {Value::integer(id), Value::number(double(wantedCentre))});
+            }
+            centre = wantedCentre;
+            const Value got = client->call("iq_stream_read", {Value::integer(id), Value::number(kIqReadS)});
+            const std::string& data = got.get("iq").asString();
+            if (data.empty()) {
+                if (got.get("state").asString() == "unsupported" && !complained) {
+                    complained = true;
+                    log::warning(kLog, "TCI: " + std::to_string(rate / 1000) +
+                                           " kHz I/Q gehen mit der Abtastrate des Pluto nicht");
+                }
+                continue;
+            }
+            complained = false;
+            {
+                const std::lock_guard lock(iqMutex_);
+                if (iqWantedHz_ != centre || iqRateHz_ != rate) {
+                    continue; // from before the change
+                }
+                iqTrueHz_ = std::llround(got.get("centre_hz").asDouble());
+            }
+            const std::lock_guard lock(workerMutex_);
+            post([data, rate](Worker& worker) { worker.iqData(data, rate); });
+        } catch (const std::exception& error) {
+            if (!complained) {
+                complained = true;
+                log::warning(kLog, std::string("TCI: I/Q gestört: ") + error.what());
+            }
+            id = 0;
+            std::unique_lock lock(iqMutex_);
+            iqWake_.wait_for(lock, kIqRetry, [this] { return iqClient_ == nullptr; });
+        }
+    }
+    closeStream();
+}
+
+Station Server::station() {
     const rigctld::Reading reading = rig_.reading();
     Station out;
     out.connected = reading.connected;
     out.hz = reading.freqHz.value_or(0);
+    out.centreHz = iqCentre(out.hz);
     out.mode = modeName(reading.mode.value_or(std::string()));
     out.tx = reading.tx.value_or(false);
     out.txEnabled = transmit_.available();
@@ -830,9 +1092,16 @@ void Server::apply(int client, const std::string& key, const Command& command, b
         }
     } else if (command.name == "vfo" || command.name == "dds" || command.name == "if") {
         if (number) {
-            const std::int64_t base = command.name == "if" ? rig_.reading().freqHz.value_or(0) : 0;
-            if (base + *number > 0) {
-                why = rig_.setFrequency(base + *number);
+            // VFO = DDS + IF: a new centre takes the frequency along, a new IF moves
+            // it within the section.
+            const Station now = station();
+            const std::int64_t centre = now.centreHz > 0 ? now.centreHz : now.hz;
+            const std::int64_t base = command.name == "if" ? centre : command.name == "dds" ? now.hz - centre : 0;
+            if (*number > 0 || command.name == "if") {
+                why = base + *number > 0 ? rig_.setFrequency(base + *number) : std::string("Frequenz ungültig");
+                if (why.empty() && command.name == "dds") {
+                    setIqCentre(*number);
+                }
             }
         }
     } else if (command.name == "drive") {

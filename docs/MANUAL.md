@@ -44,7 +44,7 @@ can join StyXmtr and share the device.
 * **Output for WSJT-X and FreeDV** in the protocol of Hamlib's `rigctld`, with
   its own audio path for the data modes.
 * **TCI server**: control and audio for WSJT-X in one connection, without a
-  virtual cable.
+  virtual cable. Plus I/Q data for skimmers and panorama programs.
 * **Sharing with LogRunner**: Both programs work on the same Pluto at once.
 * **Control surfaces**: Logitech MX Creative Console and any MIDI controller,
   with learning and ready-made templates. The console also works without Logi
@@ -1819,9 +1819,27 @@ next to the fields then appears in the warning color.
 
 StyXmtr goes back to receive when the program loses the connection, when it
 delivers no audio for three seconds, or when you press the PTT button. The
-server can only be reached on the same computer. It does not carry IQ data,
-spots or CW, and split cannot be turned on from outside. For audio to arrive,
-StyXmtr itself must be able to open a speaker or output.
+server can only be reached on the same computer. It does not carry spots or CW,
+and split cannot be turned on from outside. For audio to arrive, StyXmtr itself
+must be able to open a speaker or output.
+
+**I/Q data over TCI.** Skimmers and panorama programs do not need the audio but a
+whole section of the band. They fetch it as an I/Q stream over the same port, and
+there is nothing else to turn on in StyXmtr. You set the width of the section in
+the program: 48, 96, 192 or 384 kHz. The narrowband transponder is 500 kHz wide,
+so even at 384 kHz you see only part of it.
+
+At the start the section is centered on the receive frequency. When you then turn
+the VFO, the section stays where it is. It only follows once you are more than
+40 % of the set width away from the center, so about 77 kHz at 192 kHz. With
+several programs running, the one with the narrowest section counts. The beacon
+correction applies to the I/Q data as well. Volume, filters, noise reduction and
+the levels for TCI do not affect it.
+
+If StyXmtr works over the network, the I/Q data comes from the service. At
+384 kHz that is a good 12 Mbit/s on top, so over WLAN you had better choose a
+smaller width. The service must be as new as the program for this; an older one
+delivers no I/Q.
 
 ### 9.2 LogRunner on the same Pluto
 

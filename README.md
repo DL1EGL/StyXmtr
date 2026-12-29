@@ -21,7 +21,7 @@ The Pluto delivers raw I/Q samples. Everything else happens on the computer: rec
 - Beacon tracking: finds the middle beacon, follows the LNB drift and corrects reception and transmission.
 - Reads the beacon text and the multimedia beacon (DX spots, skimmer, spectra, files).
 - Transmit: speech chain, roger peep, VOX, a voice keyer with eight memories, CW from paddles, a straight key or an ESP32 keyer.
-- External control: a rigctld-compatible port for WSJT-X and similar programs ([docs/RIGCTLD.md](docs/RIGCTLD.md)), a TCI server that also carries the audio, MIDI controllers, the Logitech MX Creative Console and a foot switch.
+- External control: a rigctld-compatible port for WSJT-X and similar programs ([docs/RIGCTLD.md](docs/RIGCTLD.md)), a TCI server that also carries the audio and I/Q data, MIDI controllers, the Logitech MX Creative Console and a foot switch.
 - Path checker: sends a test sequence through the transmit chain and back through the receive chain, then scores the result.
 
 ## Transmitting safely

@@ -46,7 +46,8 @@ même auteur, peut se joindre à StyXmtr et partager l'appareil.
 * **Sortie pour WSJT-X et FreeDV** dans le protocole du `rigctld` de Hamlib,
   avec sa propre voie audio pour les modes de données.
 * **Serveur TCI** : commande et son pour WSJT-X en une seule connexion, sans
-  câble virtuel.
+  câble virtuel. S'y ajoutent des données I/Q pour les skimmers et les programmes
+  de panorama.
 * **Partage avec LogRunner** : les deux programmes travaillent en même temps
   sur le même Pluto.
 * **Surfaces de contrôle** : Logitech MX Creative Console et n'importe quel
@@ -1919,9 +1920,28 @@ L'indication à côté des champs prend alors la couleur d'avertissement.
 StyXmtr repasse en réception quand le programme perd la connexion, quand il ne
 fournit plus de son pendant trois secondes ou quand vous appuyez sur le bouton
 PTT. Le serveur n'est accessible que depuis le même ordinateur. Il ne transporte
-ni données IQ, ni spots, ni CW, et le split ne peut pas être activé de
-l'extérieur. Pour que le son arrive, StyXmtr doit pouvoir ouvrir lui-même un
-haut-parleur ou une sortie.
+ni spots, ni CW, et le split ne peut pas être activé de l'extérieur. Pour que le
+son arrive, StyXmtr doit pouvoir ouvrir lui-même un haut-parleur ou une sortie.
+
+**Données I/Q par TCI.** Les skimmers et les programmes de panorama n'ont pas
+besoin du son, mais d'une portion entière de la bande. Ils la reçoivent sous
+forme de flux I/Q par le même port, et il n'y a rien d'autre à activer dans
+StyXmtr. La largeur de la portion se règle dans le programme : 48, 96, 192 ou
+384 kHz. Le transpondeur à bande étroite fait 500 kHz de large : même avec
+384 kHz, vous n'en voyez donc qu'une partie.
+
+Au départ, la portion est centrée sur la fréquence de réception. Si vous tournez
+ensuite le VFO, elle reste en place. Elle ne suit que lorsque vous vous éloignez
+du centre de plus de 40 % de la largeur réglée, soit environ 77 kHz avec 192 kHz.
+Si plusieurs programmes tournent, c'est celui qui a la portion la plus étroite
+qui compte. La correction d'après la balise vaut aussi pour les données I/Q. Le
+volume, les filtres, la réduction de bruit et les niveaux pour TCI n'agissent
+pas sur elles.
+
+Si StyXmtr travaille par le réseau, les données I/Q viennent du service. Avec
+384 kHz, cela fait un peu plus de 12 Mbit/s supplémentaires ; en WLAN, choisissez
+plutôt une largeur plus petite. Le service doit pour cela être aussi récent que
+le programme, un service plus ancien ne fournit pas d'I/Q.
 
 ### 9.2 LogRunner sur le même Pluto
 

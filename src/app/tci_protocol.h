@@ -8,6 +8,8 @@
 #pragma once
 
 #include <array>
+#include <complex>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <optional>
@@ -59,6 +61,8 @@ std::optional<Header> unpackHeader(const char* data, std::size_t size);
 
 // A frame of receive audio: the mono samples on every channel, limited to -1..1.
 std::string packAudio(Header header, const std::vector<float>& mono);
+// A frame of I/Q: float, I and Q in turn; a signal above the centre turns forwards.
+std::string packIq(Header header, const std::complex<float>* samples, std::size_t count);
 // The first channel of a transmit frame as 16 bit. In the digital modes the second
 // channel may carry the imaginary part, so it is never mixed in. `length` in the
 // header counts, a longer frame is normal, a shorter one gives what is there. The
@@ -74,6 +78,7 @@ std::optional<std::string> hamlibMode(const std::string& modeName);
 struct Station {
     bool connected = false;
     std::int64_t hz = 0;
+    std::int64_t centreHz = 0; // of the I/Q stream, 0 while none runs
     std::string mode; // TCI name
     bool tx = false;
     bool txEnabled = false;
@@ -91,6 +96,8 @@ struct Station {
 // has to be announced.
 std::map<std::string, std::string> stateMessages(const Station& station);
 // The greeting: the initialization commands without READY.
+// `iqRateHz`: IF_LIMITS are the edges of the I/Q section.
+std::string ifLimits(int iqRateHz);
 std::vector<std::string> greeting(const std::string& program);
 
 } // namespace styxmtr::app::tci

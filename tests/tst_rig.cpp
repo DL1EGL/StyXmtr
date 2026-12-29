@@ -40,6 +40,7 @@
 #include "dsp/rx_chain.h"
 #include "dsp/txchain.h"
 #include "rig/fake_rig.h"
+#include "rig/iq_stream.h"
 #include "rig/pluto_rig.h"
 #include "wire/json.h"
 
@@ -452,6 +453,39 @@ Value auxSlot(rig::Rig& r, int slot) {
     return call(r, "aux_status").items().at(std::size_t(slot));
 }
 
+// `seconds` of an I/Q stream, all with the same centre.
+std::vector<std::complex<double>> iqListen(rig::Rig& r, std::int64_t id, double seconds, double* centreHz = nullptr) {
+    std::vector<std::complex<double>> out;
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(15);
+    double rate = 0.0;
+    while ((rate == 0.0 || double(out.size()) < seconds * rate) && std::chrono::steady_clock::now() < until) {
+        const Value got = call(r, "iq_stream_read", {Value::integer(id), Value::number(0.5)});
+        rate = got.get("rate_hz").asDouble();
+        if (centreHz != nullptr) {
+            *centreHz = got.get("centre_hz").asDouble();
+        }
+        const std::vector<double> v = samplesOf(got.get("iq").asString());
+        for (std::size_t i = 0; i + 1 < v.size(); i += 2) {
+            out.emplace_back(v[i], v[i + 1]);
+        }
+    }
+    return out;
+}
+
+// Level of the last 8192 values at `hz` against the centre (Hann window), in dBFS.
+double iqLevelDb(const std::vector<std::complex<double>>& x, double hz, double rate) {
+    constexpr std::size_t kSize = 8192;
+    if (x.size() < kSize) {
+        return -999.0;
+    }
+    std::complex<double> sum;
+    for (std::size_t i = 0; i < kSize; ++i) {
+        const double w = 1.0 - std::cos(2.0 * std::numbers::pi * double(i) / kSize);
+        sum += w * x[x.size() - kSize + i] * std::polar(1.0, -2.0 * std::numbers::pi * hz * double(i) / rate);
+    }
+    return 20.0 * std::log10(std::abs(sum) / kSize + 1e-12);
+}
+
 std::vector<double> auxListen(rig::Rig& r, int slot, double seconds) {
     std::string pcm;
     const auto until = std::chrono::steady_clock::now() + std::chrono::duration<double>(seconds);
@@ -792,6 +826,114 @@ private Q_SLOTS:
         // Slots outlive a close of the rig and receive again after opening.
         call(*f.rig, "close");
         QCOMPARE(auxSlot(*f.rig, 3).get("open").asBool(), true);
+    }
+
+    // Every sample rate of the device to every rate of the protocol: flat over the
+    // section, nothing folded into it, the exact number of samples in any block size.
+    void rationalDecimatorIsFlatAndClean() {
+        for (const std::int64_t in : {768'000, 1'344'000, 2'304'000, 3'072'000}) {
+            for (const std::int64_t out : rig::IqStreams::kRatesHz) {
+                const auto level = [&](double hz, double seen) {
+                    rig::RationalDecimator down(in, out);
+                    std::vector<std::complex<double>> got;
+                    std::int64_t n = 0;
+                    std::size_t size = 1'000;
+                    while (got.size() < 10'000) {
+                        dsp::CVec block(size);
+                        for (dsp::cf& v : block) {
+                            v = dsp::cf(std::polar(1.0, 2.0 * std::numbers::pi * hz * double(n++) / double(in)));
+                        }
+                        size = size * 7 % 9'973 + 1; // any size, also shorter than the filter
+                        for (const dsp::cf& v : down(block)) {
+                            got.emplace_back(v);
+                        }
+                    }
+                    if (std::abs(double(got.size()) - double(n) * double(out) / double(in)) > 1.0) {
+                        return -888.0;
+                    }
+                    return iqLevelDb(got, seen, double(out));
+                };
+                const auto rate = double(out);
+                const std::string at = std::to_string(in) + " -> " + std::to_string(out);
+                for (const double part : {0.0, 0.1, -0.41}) {
+                    const double db = level(part * rate, part * rate);
+                    QVERIFY2(std::abs(db) < 0.1, (at + ": " + std::to_string(db)).c_str());
+                }
+                if (0.6 * rate < double(in) / 2.0) {
+                    const double db = level(0.6 * rate, -0.4 * rate);
+                    QVERIFY2(db < -75.0, (at + " gefaltet: " + std::to_string(db)).c_str());
+                }
+            }
+        }
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, rig::RationalDecimator(96'000, 192'000));
+        QVERIFY_THROWS_EXCEPTION(std::invalid_argument, rig::RationalDecimator(768'001, 48'000));
+    }
+
+    // I/Q for other programs: the tone lies where its frequency says, above the centre
+    // as a positive frequency, at every rate, also with the LNB off its frequency.
+    void iqStreamShowsTheWindow() {
+        const double kSignal = kDial + kToneHz;
+        for (const double device : {768'000.0, 1'344'000.0}) {
+            Fixture f(45.0, 3'000.0, false, device);
+            QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "iq_stream_open",
+                                                             {Value::integer(48'000), Value::number(kSignal)}));
+            call(*f.rig, "open");
+            QTRY_VERIFY_WITH_TIMEOUT(call(*f.rig, "beacon_status").get("locked").asBool(), 20'000);
+            for (const int rate : rig::IqStreams::kRatesHz) {
+                const double centre = kSignal - 10'000.0;
+                const std::int64_t id =
+                    call(*f.rig, "iq_stream_open", {Value::integer(rate), Value::number(centre)}).asInt();
+                double real = 0.0;
+                const auto began = std::chrono::steady_clock::now();
+                std::vector<std::complex<double>> x = iqListen(*f.rig, id, 1.0, &real);
+                const double took = std::chrono::duration<double>(std::chrono::steady_clock::now() - began).count();
+                const std::string at = std::to_string(int(device)) + " -> " + std::to_string(rate);
+                QCOMPARE(real, centre);
+                QVERIFY2(took > 0.7 && took < 2.0, (at + ": " + std::to_string(took) + " s").c_str());
+                const double there = iqLevelDb(x, 10'000.0, rate);
+                const double mirrored = iqLevelDb(x, -10'000.0, rate);
+                QVERIFY2(there > -60.0 && there > mirrored + 25.0,
+                         (at + ": " + std::to_string(there) + " gegen " + std::to_string(mirrored)).c_str());
+                // Another centre: nothing from before it.
+                call(*f.rig, "iq_stream_tune", {Value::integer(id), Value::number(kSignal + 5'000.0)});
+                x = iqListen(*f.rig, id, 0.3, &real);
+                QCOMPARE(real, kSignal + 5'000.0);
+                QVERIFY2(std::abs(iqLevelDb(x, -5'000.0, rate) - there) < 3.0, at.c_str());
+                call(*f.rig, "iq_stream_close", {Value::integer(id)});
+                QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "iq_stream_read", {Value::integer(id)}));
+            }
+            // Beyond the sampled window: the section stays inside and says where it is.
+            const std::int64_t id =
+                call(*f.rig, "iq_stream_open", {Value::integer(384'000), Value::number(kSignal + 5e6)}).asInt();
+            double real = 0.0;
+            const std::vector<std::complex<double>> x = iqListen(*f.rig, id, 0.5, &real);
+            QVERIFY(real < kSignal + device / 2.0 && real > kSignal - device / 2.0);
+            if (std::abs(kSignal - real) < 160'000.0) {
+                QVERIFY(iqLevelDb(x, kSignal - real, 384'000.0) > -60.0);
+            }
+        }
+    }
+
+    // At most four, the rates of the protocol, and one nobody fetches from closes itself.
+    void iqStreamLimitsAndLeavesNothingBehind() {
+        Fixture f;
+        call(*f.rig, "open");
+        const auto open = [&](int rate) {
+            return call(*f.rig, "iq_stream_open", {Value::integer(rate), Value::number(kDial)}).asInt();
+        };
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, open(44'100));
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "iq_stream_open",
+                                                         {Value::integer(48'000), Value::number(-1.0)}));
+        const std::int64_t kept = open(48'000);
+        const std::int64_t left = open(96'000);
+        open(96'000);
+        open(96'000);
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, open(48'000));
+        iqListen(*f.rig, kept, rig::IqStreams::kAbandonedS + 1.0);
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "iq_stream_read", {Value::integer(left)}));
+        QVERIFY(open(48'000) > kept);
+        call(*f.rig, "close");
+        QVERIFY_THROWS_EXCEPTION(rig::RigException, call(*f.rig, "iq_stream_read", {Value::integer(kept)}));
     }
 
     // The fake answers the aux calls like PlutoRig: same names, same entries, same refusals.

@@ -1789,6 +1789,7 @@ void Radio::opened(const QString& error) {
     openInput_ = wantedInput();
     transmit_->setMicDeviceName(openInput_.toStdString());
     transmit_->attach(client_.get(), audio_.get());
+    tci_->attach(client_.get());
     restoreRig();
     restoreScope();
     refresh(); // sets the data path for the remembered mode
@@ -1808,6 +1809,9 @@ void Radio::close() {
     stopShare(); // first: the guests leave before the device closes
     if (transmit_) {
         transmit_->detach(); // first: the microphone passes audio on to the rig
+    }
+    if (tci_) {
+        tci_->detach(); // first: its reader fetches I/Q from the rig
     }
     if (audio_) {
         audio_->stop(); // first: the feeder thread reads from the rig

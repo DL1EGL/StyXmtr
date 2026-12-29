@@ -106,6 +106,66 @@
       "returns": "dict[str, object]",
       "doc": "Nebenempfänger slot (0 bis 7) auf freq_hz und mode setzen, mit Filter und NR wie eine Speichertaste; ein offener Platz wird ersetzt. Gibt den Eintrag aus aux_status zurück."
     },
+    "iq_stream_open": {
+      "params": [
+        {
+          "name": "rate_hz",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "centre_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "int",
+      "doc": "I/Q für andere Programme: ein Ausschnitt um centre_hz mit 48000, 96000, 192000 oder 384000 Hz. Gibt die Nummer des Stroms zurück. Höchstens vier; wer 10 s nichts abholt, verliert seinen. Nur StyXmtr, nicht im Python-Dienst."
+    },
+    "iq_stream_tune": {
+      "params": [
+        {
+          "name": "id",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "centre_hz",
+          "kind": "positional_or_keyword",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "doc": "Eine andere Mitte für den Strom; nicht abgeholte Werte der alten entfallen."
+    },
+    "iq_stream_read": {
+      "params": [
+        {
+          "name": "id",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        },
+        {
+          "name": "timeout",
+          "kind": "positional_or_keyword",
+          "type": "float",
+          "default": 0.0
+        }
+      ],
+      "returns": "dict[str, object]",
+      "doc": "iq (16 Bit, little endian, I und Q im Wechsel) seit dem letzten Aufruf, rate_hz, centre_hz (die wirkliche Mitte, der Ausschnitt bleibt im abgetasteten Bereich), state (waiting, receiving, resting, unsupported) und lost. Wartet höchstens timeout (bis 5 s)."
+    },
+    "iq_stream_close": {
+      "params": [
+        {
+          "name": "id",
+          "kind": "positional_or_keyword",
+          "type": "int"
+        }
+      ],
+      "returns": "None",
+      "doc": "Den Strom schließen."
+    },
     "aux_read_audio": {
       "params": [
         {
