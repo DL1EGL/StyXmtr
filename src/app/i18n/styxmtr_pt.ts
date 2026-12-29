@@ -428,8 +428,8 @@
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="50" />
-        <source>Pluto an diesem PC</source>
-        <translation>Pluto neste PC</translation>
+        <source>Pluto direkt (USB oder Netzwerk)</source>
+        <translation>Pluto direto (USB ou rede)</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="56" />
@@ -439,8 +439,8 @@
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="69" />
-        <source>PlutoTRX-Dienst im Netz</source>
-        <translation>Serviço PlutoTRX na rede</translation>
+        <source>Pluto über StyXmtr-Bridge</source>
+        <translation>Pluto através da StyXmtr-Bridge</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="82" />
@@ -3667,11 +3667,6 @@ Microfone: %2</translation>
         <translation>FreeDV em todo o transponder NB</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1907" />
-        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (PlutoTRX-Dienst) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT, CONNECT und GPO; die GPO-Tasten schalten dann nur Module am Rechner des Dienstes, und die fallen ab, wenn die Verbindung endet.</source>
-        <translation>Marque «Ativo» e o StyXmtr comuta o módulo, também vários ao mesmo tempo. Cada relé segue PTT, CONNECT ou um dos botões GPO 1 a GPO 8, com um atraso próprio. PTT: tempo desde o atracamento até à potência, no mínimo 30 ms, solta depois de transmitir, nunca sob RF. CONNECT: tempo desde a ligação ao Pluto até ao atracamento, solta ao desligar. GPO: tempo desde o clique até ao atracamento, também sem Pluto; o grupo GPO coloca-se numa coluna em Aparência ou User-Btn. Se faltar um módulo com relés PTT, o StyXmtr não transmite. «Testar»: 0,5 s atracado sem transmitir, só relés que não estejam em uso. Em rede (serviço PlutoTRX) vale uma lista própria, com os módulos do computador do serviço, por exemplo um Raspberry Pi. Aí comutam PTT, CONNECT e GPO; os botões GPO comutam então só módulos do computador do serviço, e estes soltam quando a ligação termina.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1929" />
         <source>Fußschalter (serieller Eingang)</source>
         <translation>Pedal (entrada série)</translation>
@@ -4297,6 +4292,11 @@ Microfone: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1870" />
         <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.</source>
         <translation>RADE/RADE V2: FreeDV só no segmento DIGI (10489,580–10489,650 MHz), fora dele USB. Marcado: em todo o transponder NB (10489,500–10490,000 MHz), sem salto para a frequência de chamada 10489,640 MHz. Desligado de fábrica.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1907" />
+        <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (StyXmtr-Bridge) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT, CONNECT und GPO; die GPO-Tasten schalten dann nur Module am Rechner des Dienstes, und die fallen ab, wenn die Verbindung endet.</source>
+        <translation>Marque «Ativo» e o StyXmtr comuta o módulo, também vários ao mesmo tempo. Cada relé segue PTT, CONNECT ou um dos botões GPO 1 a GPO 8, com um atraso próprio. PTT: tempo desde o atracamento até à potência, no mínimo 30 ms, solta depois de transmitir, nunca sob RF. CONNECT: tempo desde a ligação ao Pluto até ao atracamento, solta ao desligar. GPO: tempo desde o clique até ao atracamento, também sem Pluto; o grupo GPO coloca-se numa coluna em Aparência ou User-Btn. Se faltar um módulo com relés PTT, o StyXmtr não transmite. «Testar»: 0,5 s atracado sem transmitir, só relés que não estejam em uso. Em rede (StyXmtr-Bridge) vale uma lista própria, com os módulos do computador do serviço, por exemplo um Raspberry Pi. Aí comutam PTT, CONNECT e GPO; os botões GPO comutam então só módulos do computador do serviço, e estes soltam quando a ligação termina.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1936" />

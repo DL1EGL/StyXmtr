@@ -33,9 +33,9 @@ Beim ersten Start
 * Beim Start läuft StyXmtr an einem nachgebauten Transponder. So können
   Sie alles ausprobieren, ohne dass ein Gerät geöffnet wird.
 * Den Pluto wählen Sie unter Einstellungen > TRX-Steuerung, ein Klick auf das
-  Feld unten links in der Statuszeile führt dorthin: „Pluto an diesem PC“ mit
-  seiner Adresse (meist ip:192.168.2.1), oder „PlutoTRX-Dienst im Netz“ mit
-  Adresse und Schlüssel des Pi im Koffer.
+  Feld unten links in der Statuszeile führt dorthin: „Pluto direkt (USB oder
+  Netzwerk)“ mit seiner Adresse (meist ip:192.168.2.1), oder „Pluto über
+  StyXmtr-Bridge“ mit Adresse und Schlüssel des Pi im Koffer.
 * Gibt es schon eine Konfiguration von LogRunner (~/LogRunner/plutotrx/
   AdalmPluto.json), liest StyXmtr ihre Werte. Es schreibt nie hinein.
 * Ihre Einstellungen speichert StyXmtr in ~/StyXmtr/StyXmtr.ini, unter

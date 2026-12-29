@@ -72,7 +72,7 @@ Server::Server(ServerSettings settings, QObject* parent) : QObject(parent), sett
         if (waiting_) {
             log::error(log::kService,
                        "PlutoTRX-Dienst: " + waiting_->peer + " - der vorige gibt das Geraet nicht frei");
-            refuse(waiting_->socket, waiting_->helloId, "PlutoTRX-Dienst ist belegt");
+            refuse(waiting_->socket, waiting_->helloId, "StyXmtr-Bridge ist belegt");
             waiting_.reset();
         }
     });
@@ -203,7 +203,7 @@ void Server::greeted(QTcpSocket* socket, wire::Message hello, std::string pendin
     if (waiting_) {
         // Whoever is already waiting loses their turn now too; the newest wins.
         log::warning(log::kService, "PlutoTRX-Dienst: " + peer + " uebernimmt, " + waiting_->peer + " wird getrennt");
-        refuse(waiting_->socket, waiting_->helloId, "PlutoTRX-Dienst: ein anderer hat uebernommen");
+        refuse(waiting_->socket, waiting_->helloId, "StyXmtr-Bridge: ein anderer hat uebernommen");
         waiting_.reset();
     }
     Waiting newcomer{socket, id, std::move(peer), std::move(pending)};
@@ -307,7 +307,7 @@ void Server::stop() {
     server_.close();
     acceptTimer_.stop();
     if (waiting_) {
-        refuse(waiting_->socket, waiting_->helloId, "PlutoTRX-Dienst wird beendet");
+        refuse(waiting_->socket, waiting_->helloId, "StyXmtr-Bridge wird beendet");
         waiting_.reset();
     }
     bool any = false;

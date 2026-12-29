@@ -148,10 +148,10 @@ clave para la conexión. También está en
 
 El servicio crea la clave él mismo en su primer arranque, una secuencia
 aleatoria de 32 caracteres. Así que en la Pi no hay que introducir nada. Solo
-la necesita en el PC: en StyXmtr en *Ajustes > Control del TRX > Servicio
-PlutoTRX en la red* (apartado 3.1), en LogRunner en sus ajustes de conexión.
-Ambos la recuerdan, así que la introduce una sola vez. Si ya no la tiene a
-mano, un comando en la Pi la muestra, también desde un PC por SSH:
+la necesita en el PC: en StyXmtr en *Ajustes > Control del TRX > Pluto a
+través de StyXmtr-Bridge* (apartado 3.1), en LogRunner en sus ajustes de
+conexión. Ambos la recuerdan, así que la introduce una sola vez. Si ya no la
+tiene a mano, un comando en la Pi la muestra, también desde un PC por SSH:
 
 ```
 cat ~/StyXmtr/PlutoService/schluessel.txt
@@ -166,18 +166,18 @@ segundo al lado, porque ambos usan el mismo puerto. Pregunta si debe
 desactivar el servicio de LogRunner. Por cierto, StyXmtr en el PC se conecta
 igual de bien al servicio de LogRunner.
 
-#### Servicio PlutoTRX: la Raspberry Pi 5 como puente hacia el ordenador de la estación
+#### StyXmtr-Bridge: la Raspberry Pi 5 como puente hacia el ordenador de la estación
 
 Si el ADALM-Pluto o uno de sus parientes está montado cerca de la antena
 parabólica, normalmente se conecta al ordenador de la estación con un cable
-Ethernet. Con el servicio PlutoTRX, StyXmtr también permite hacer este enlace
+Ethernet. Con la StyXmtr-Bridge, StyXmtr también permite hacer este enlace
 por WLAN. La Raspberry Pi 5 se encarga entonces de todo el procesado de señal
 y solo envía al ordenador de la estación la cascada, el espectro y el audio. A
 0,768 MS/s, la cantidad de datos baja así a una doceava parte aproximadamente.
 StyXmtr en el ordenador de la estación solo sirve entonces para mostrar,
 manejar y para la entrada y salida de audio.
 
-Para usarlo en el PC, elija *Servicio PlutoTRX en la red* (apartado 3.1). Como
+Para usarlo en el PC, elija *Pluto a través de StyXmtr-Bridge* (apartado 3.1). Como
 el Pluto y la Raspberry Pi 5 están unidos directamente por un cable de red y
 ningún router reparte direcciones, los dos necesitan una dirección IP fija. Si
 su WLAN usa el mismo rango de direcciones que el Pluto, por ejemplo los dos en
@@ -209,7 +209,7 @@ velocidad de enlace de 540 Mbit/s, de 30 a 60 segundos cada vez:
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
 | Pi, los cuatro núcleos de CPU juntos | 16 % | del 15 al 21 % |
-| StyXmtr en el PC con Windows, a través de la Pi con el servicio PlutoTRX | 16 % de un núcleo de CPU | 17 % de un núcleo de CPU |
+| StyXmtr en el PC con Windows, a través de la Pi con la StyXmtr-Bridge | 16 % de un núcleo de CPU | 17 % de un núcleo de CPU |
 | StyXmtr en el PC con Windows, Pluto directamente en el PC | unos 38 % de un núcleo de CPU | no medido |
 
 En el cable no cambia nada al transmitir. StyXmtr mantiene siempre abierto el
@@ -308,10 +308,11 @@ La conexión se elige en *Ajustes > Control del TRX*. Un clic en el campo de
 conexión, en la barra de estado, le lleva directamente allí.
 
 * **Transpondedor simulado**: sin equipo, para probar.
-* **Pluto en este PC**: con su dirección. Por USB, el Pluto aparece como
-  dispositivo de red, normalmente en `ip:192.168.2.1`. Un Pluto Plus con cable
-  de red tiene la dirección que le asigne su router. Puede omitir el «ip:» delante, StyXmtr lo añade solo.
-* **Servicio PlutoTRX en la red**: la Pi junto a la parábola, con su
+* **Pluto directo (USB o red)**: con su dirección. Por USB, el Pluto aparece
+  como dispositivo de red, normalmente en `ip:192.168.2.1`. Un Pluto Plus con
+  cable de red tiene la dirección que le asigne su router. Puede omitir el
+  «ip:» delante, StyXmtr lo añade solo.
+* **Pluto a través de StyXmtr-Bridge**: la Pi junto a la parábola, con su
   dirección (`plutopi.local` o algo como `192.168.1.50:52100`) y la clave de
   `~/StyXmtr/PlutoService/schluessel.txt` en la Pi.
 
@@ -2502,10 +2503,9 @@ frecuencia de muestreo con la que calibró. El suelo de ruido por hercio se
 desplaza con los filtros de otra frecuencia. Por eso, si cambia la frecuencia
 de muestreo, calibre de nuevo. Hasta entonces aparece bajo el botón un aviso
 con ambas frecuencias, y el registro lo indica al conectar.
-También funciona con un servicio en red, por ejemplo una Pi usada como puente.
-Entonces mide el ordenador junto al Pluto, y este PC guarda los valores y los
-envía en cada conexión. Para ello, ambos ordenadores necesitan al menos la
-versión 0.8.4b6.
+También funciona a través de la StyXmtr-Bridge. Entonces mide el ordenador
+junto al Pluto, y este PC guarda los valores y los envía en cada conexión.
+Para ello, ambos ordenadores necesitan al menos la versión 0.8.4b6.
 
 Debajo está el **Búfer de transmisión**, la reserva en el flujo de transmisión
 hacia el Pluto, de 60 a 500 ms. Si la red hacia el Pluto se atasca, por ejemplo
@@ -2657,18 +2657,19 @@ StyXmtr se bloquea, los relés cerrados permanecen cerrados hasta que desconecte
 módulo del USB. El Pluto en sí queda entonces en silencio. En Linux el usuario debe
 pertenecer al grupo `dialout`; en la Raspberry Pi ya es así de fábrica.
 
-En red (*Servicio PlutoTRX en la red*, apartado 3.1) el servicio conmuta los relés de
-su propio ordenador, por ejemplo la Raspberry Pi junto a la parábola. La página
-Control IO muestra entonces una lista propia con los módulos de allí. Está junto a la
-lista de este PC y ambas quedan guardadas. *Buscar* pregunta al servicio, así que
-debe estar conectado. Introduzca un puerto a mano tal como lo llama el ordenador del
-servicio, en Linux por ejemplo `/dev/ttyUSB0`. También en red un relé sigue a PTT,
-CONNECT o a un botón GPO. Los botones GPO conmutan entonces solo los módulos del
-ordenador del servicio, y los módulos de este PC descansan. Cuando termina la conexión
-con el servicio, allí se abren todos los relés, también los de un GPO. *Probar* cierra el relé
-del servicio durante 0,5 s, y para ello el módulo necesita marcado *Activo*. Todo esto
-solo funciona con el servicio de StyXmtr; el servicio de LogRunner no conoce los
-relés.
+En red (*Pluto a través de StyXmtr-Bridge*, apartado 3.1) el servicio conmuta
+los relés de su propio ordenador, por ejemplo la Raspberry Pi junto a la
+parábola. La página Control IO muestra entonces una lista propia con los
+módulos de allí. Está junto a la lista de este PC y ambas quedan guardadas.
+*Buscar* pregunta al servicio, así que debe estar conectado. Introduzca un
+puerto a mano tal como lo llama el ordenador del servicio, en Linux por
+ejemplo `/dev/ttyUSB0`. También en red un relé sigue a PTT, CONNECT o a un
+botón GPO. Los botones GPO conmutan entonces solo los módulos del ordenador
+del servicio, y los módulos de este PC descansan. Cuando termina la conexión
+con el servicio, allí se abren todos los relés, también los de un GPO.
+*Probar* cierra el relé del servicio durante 0,5 s, y para ello el módulo
+necesita marcado *Activo*. Todo esto solo funciona con la StyXmtr-Bridge; el
+servicio de LogRunner no conoce los relés.
 
 Los botones de los GPO están en el grupo **GPO**, de dos en dos. De fábrica StyXmtr no
 lo muestra. Elíjalo en **Apariencia**, en el orden de la columna izquierda o derecha,
@@ -2784,9 +2785,9 @@ Sin `--apply` solo muestra los resultados. Con `--apply` escribe la ganancia y
 el nivel de ruido en el archivo indicado. Cierre antes StyXmtr para que el
 Pluto esté libre.
 
-### 12.2 El servicio
+### 12.2 La StyXmtr-Bridge
 
-`styxmtr-service --net` es el servicio de red para la Pi junto a la parábola,
+`styxmtr-service --net` es la StyXmtr-Bridge para la Pi junto a la parábola,
 como en el apartado 2.3. Habla el mismo protocolo de línea que el servicio de
 LogRunner.
 
@@ -2797,7 +2798,7 @@ LogRunner.
 |---|---|
 | `--config <archivo>` | configuración propia en lugar de la de LogRunner |
 | `--uri <uri>` | calcular directamente en este equipo |
-| `--remote <host[:puerto]>` y `--token <t>` | conectarse a un servicio en la red |
+| `--remote <host[:puerto]>` y `--token <t>` | conectarse a una StyXmtr-Bridge |
 | `--no-tx` | bloquear la transmisión |
 | `--rigctld`, `--rigctld-port <n>` | activar la salida rigctld |
 | `--tci`, `--tci-port <n>` | activar el servidor TCI (puerto 50001 o el indicado) |

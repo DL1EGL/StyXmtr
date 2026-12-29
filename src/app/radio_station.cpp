@@ -111,7 +111,7 @@ void Radio::restoreLastConnection() {
             setRemote({}, {});
             config_.set("uri", Value::string(uri.toStdString()));
             Q_EMIT targetChanged();
-            log::info(kLog, "Wie beim letzten Mal: Pluto an diesem PC (" + uri.toStdString() + ")");
+            log::info(kLog, "Wie beim letzten Mal: Pluto direkt (" + uri.toStdString() + ")");
         }
     }
     // "synth" or nothing remembered: the simulated transponder, as from the factory.

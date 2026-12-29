@@ -1721,7 +1721,7 @@ void Radio::open() {
             // On the network the service opens the uri we pass. After a start
             // straight into "service on the network" none was set, and the
             // service answered "Keine Geräteadresse" (19 Dec 2026): then the
-            // Pluto address saved under "Pluto an diesem PC" goes along.
+            // Pluto address saved under "Pluto direkt (USB oder Netzwerk)" goes along.
             Value config = config_;
             if (textOf(config.get("uri")).isEmpty()) {
                 config.set("uri", Value::string(savedLocalUri().toStdString()));

@@ -1,5 +1,5 @@
-// Where the processing happens: at the simulated transponder, at the Pluto on this PC
-// or at a PlutoTRX service on the network, e.g. on the Pi. Lives in Settings >
+// Where the processing happens: at the simulated transponder, at the Pluto directly
+// or through a StyXmtr-Bridge on the network, e.g. on the Pi. Lives in Settings >
 // TRX control. StyXmtr remembers the choice for the next start.
 import QtQuick
 import QtQuick.Controls
@@ -47,7 +47,7 @@ ColumnLayout {
         id: deviceChoice
         objectName: "deviceChoice"
         ButtonGroup.group: choice
-        text: qsTr("Pluto an diesem PC")
+        text: qsTr("Pluto direkt (USB oder Netzwerk)")
     }
     RowLayout {
         Layout.leftMargin: 28
@@ -66,7 +66,7 @@ ColumnLayout {
         id: remoteChoice
         objectName: "remoteChoice"
         ButtonGroup.group: choice
-        text: qsTr("PlutoTRX-Dienst im Netz")
+        text: qsTr("Pluto über StyXmtr-Bridge")
     }
     GridLayout {
         Layout.leftMargin: 28

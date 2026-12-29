@@ -132,7 +132,8 @@ trotzdem mit dem Grafikchip, starten Sie StyXmtr mit
 `QSG_RHI_BACKEND=opengl ~/Programme/StyxMTR/styxmtr`. Auf Windows, macOS und Linux-PCs bleibt alles
 beim Alten.
 
-Steht der Pi ohne Bildschirm am Pluto an der Schüssel, genügt der Dienst:
+Steht der Pi ohne Bildschirm am Pluto an der Schüssel, genügt die
+StyXmtr-Bridge, ein Dienst ohne eigenes Fenster:
 
 ```
 bash StyXmtr/install.sh --service-only
@@ -145,10 +146,11 @@ zeigt das Skript am Ende an. Er steht auch in
 
 Den Schlüssel erzeugt der Dienst beim ersten Start selbst, eine zufällige
 Folge aus 32 Zeichen. Auf dem Pi tragen Sie also nichts ein. Sie brauchen ihn
-nur am PC: in StyXmtr unter *Einstellungen > TRX-Steuerung > PlutoTRX-Dienst im
-Netz* (Abschnitt 3.1), in LogRunner in dessen Verbindungseinstellungen. Beide
-merken ihn sich, Sie geben ihn also nur einmal ein. Haben Sie ihn nicht mehr
-zur Hand, zeigt ihn ein Befehl auf dem Pi, auch von einem PC aus per SSH:
+nur am PC: in StyXmtr unter *Einstellungen > TRX-Steuerung > Pluto über
+StyXmtr-Bridge* (Abschnitt 3.1), in LogRunner in dessen
+Verbindungseinstellungen. Beide merken ihn sich, Sie geben ihn also nur einmal
+ein. Haben Sie ihn nicht mehr zur Hand, zeigt ihn ein Befehl auf dem Pi, auch
+von einem PC aus per SSH:
 
 ```
 cat ~/StyXmtr/PlutoService/schluessel.txt
@@ -163,11 +165,11 @@ daneben, denn beide benutzen denselben Port. Es fragt, ob es LogRunners Dienst
 abschalten soll. StyXmtr am PC verbindet sich übrigens genauso gut mit
 LogRunners Dienst.
 
-#### PlutoTRX-Dienst: der Raspberry Pi 5 als Brücke zum Stationsrechner
+#### StyXmtr-Bridge: der Raspberry Pi 5 als Brücke zum Stationsrechner
 
 Ist der ADALM-Pluto oder einer seiner Verwandten in der Nähe der
 Satellitenschüssel montiert, erfolgt die Anbindung an den Stationsrechner in
-der Regel per Ethernetkabel. Mit dem PlutoTRX-Dienst bietet StyXmtr auch die
+der Regel per Ethernetkabel. Mit der StyXmtr-Bridge bietet StyXmtr auch die
 Möglichkeit, diese Anbindung per WLAN zu realisieren. Der Raspberry Pi 5
 übernimmt in diesem Fall die komplette Signalverarbeitung und überträgt nur
 noch Wasserfall, Spektrum und Ton zum Stationsrechner. Das zu übertragende
@@ -175,7 +177,7 @@ Datenvolumen sinkt so bei 0,768 MS/s auf etwa ein Zwölftel. StyXmtr auf dem
 Stationsrechner dient dann nur noch der Darstellung, der Bedienung sowie der
 Audioein- und -ausgabe.
 
-Um die Funktion am PC zu nutzen, wählen Sie *PlutoTRX-Dienst im Netz*
+Um die Funktion am PC zu nutzen, wählen Sie *Pluto über StyXmtr-Bridge*
 (Abschnitt 3.1). Da Pluto und Raspberry Pi 5 direkt über ein Netzkabel
 verbunden sind und kein Router Adressen verteilt, muss bei beiden eine feste
 IP-Adresse eingestellt sein. Liegt Ihr WLAN im selben Adressbereich wie der
@@ -208,7 +210,7 @@ mit einem Pi 5, einem Pluto bei 0,768 MS/s und einem WLAN im 5-GHz-Band mit
 | WLAN Pi → PC | 2,1 Mbit/s | 1,9 Mbit/s |
 | WLAN PC → Pi | 0,13 Mbit/s | 0,4 Mbit/s |
 | Pi, alle vier CPU-Kerne zusammen | 16 % | 15 bis 21 % |
-| StyXmtr auf dem Windows-PC, über Pi mit PlutoTRX-Dienst | 16 % eines CPU-Kerns | 17 % eines CPU-Kerns |
+| StyXmtr auf dem Windows-PC, über Pi mit StyXmtr-Bridge | 16 % eines CPU-Kerns | 17 % eines CPU-Kerns |
 | StyXmtr auf dem Windows-PC, Pluto direkt am PC | rund 38 % eines CPU-Kerns | nicht gemessen |
 
 Am Kabel ändert sich beim Senden nichts. StyXmtr hält den Sendestrom zum
@@ -306,10 +308,11 @@ Die Verbindung wählen Sie unter *Einstellungen > TRX-Steuerung*. Ein Klick auf
 das Verbindungsfeld in der Statuszeile führt direkt dorthin.
 
 * **Nachgebauter Transponder**: ohne Gerät, zum Ausprobieren.
-* **Pluto an diesem PC**: mit seiner Adresse. Am USB meldet sich der Pluto als
-  Netzwerkgerät, meist unter `ip:192.168.2.1`. Ein Pluto Plus am Netzkabel hat
-  die Adresse, die ihm Ihr Router gibt. Das „ip:“ davor dürfen Sie weglassen, StyXmtr ergänzt es selbst.
-* **PlutoTRX-Dienst im Netz**: der Pi an der Schüssel, mit seiner Adresse
+* **Pluto direkt (USB oder Netzwerk)**: mit seiner Adresse. Am USB meldet sich
+  der Pluto als Netzwerkgerät, meist unter `ip:192.168.2.1`. Ein Pluto Plus am
+  Netzkabel hat die Adresse, die ihm Ihr Router gibt. Das „ip:“ davor dürfen
+  Sie weglassen, StyXmtr ergänzt es selbst.
+* **Pluto über StyXmtr-Bridge**: der Pi an der Schüssel, mit seiner Adresse
   (`plutopi.local` oder etwa `192.168.1.50:52100`) und dem Schlüssel aus
   `~/StyXmtr/PlutoService/schluessel.txt` auf dem Pi.
 
@@ -2509,9 +2512,9 @@ Rauschboden je Hertz verschiebt sich mit den Filtern einer anderen Rate.
 Wechseln Sie die Abtastrate, kalibrieren Sie deshalb neu. Bis dahin steht unter
 dem Knopf ein Hinweis mit beiden Raten, und das Protokoll meldet es beim
 Verbinden.
-Das geht auch mit einem Dienst im Netz, etwa einem Pi als Bridge. Dann misst der
-Rechner am Pluto, und dieser PC übernimmt die Werte und schickt sie bei jedem
-Verbinden mit. Auf beiden Rechnern muss dafür mindestens Version 0.8.4b6 laufen.
+Das geht auch über die StyXmtr-Bridge. Dann misst der Rechner am Pluto, und
+dieser PC übernimmt die Werte und schickt sie bei jedem Verbinden mit. Auf
+beiden Rechnern muss dafür mindestens Version 0.8.4b6 laufen.
 
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
 bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim
@@ -2667,7 +2670,7 @@ StyXmtr ab, bleiben angezogene Relais angezogen, bis Sie das Modul vom USB abzie
 Der Pluto selbst ist dann stumm. Unter Linux muss der Benutzer in der Gruppe `dialout`
 sein, auf dem Raspberry Pi ist er das ab Werk.
 
-Im Netzbetrieb (*PlutoTRX-Dienst im Netz*, Abschnitt 3.1) schaltet der Dienst die
+Im Netzbetrieb (*Pluto über StyXmtr-Bridge*, Abschnitt 3.1) schaltet der Dienst die
 Relais an seinem eigenen Rechner, etwa am Raspberry Pi an der Schüssel. Die Seite
 IO-Steuerung zeigt dann eine eigene Liste mit den Modulen dort. Sie steht neben der
 Liste für diesen PC, beide bleiben gespeichert. *Suchen* fragt den Dienst, dafür
@@ -2677,7 +2680,7 @@ Netz PTT, CONNECT oder einer GPO-Taste. Die GPO-Tasten schalten dann nur die Mod
 Rechner des Dienstes, die Module an diesem PC ruhen. Endet die Verbindung zum Dienst,
 fallen dort alle Relais ab, auch die auf einer GPO. *Prüfen*
 lässt das Relais am Dienst 0,5 s anziehen, dafür braucht das Modul den Haken bei
-*Aktiv*. Das alles geht nur mit dem StyXmtr-Dienst, LogRunners Dienst kennt die Relais
+*Aktiv*. Das alles geht nur mit der StyXmtr-Bridge, LogRunners Dienst kennt die Relais
 nicht.
 
 Die Tasten für die GPO stehen in der Gruppe **GPO**, zwei nebeneinander. Ab Werk zeigt
@@ -2799,10 +2802,10 @@ Ohne `--apply` zeigt es nur an. Mit `--apply` trägt es Verstärkung und
 Rauschboden in die angegebene Datei ein. Schließen Sie StyXmtr vorher, damit
 der Pluto frei ist.
 
-### 12.2 Der Dienst
+### 12.2 Die StyXmtr-Bridge
 
-`styxmtr-service --net` ist der Netzdienst für den Pi an der Schüssel, wie in
-Abschnitt 2.3. Er spricht dieselbe Leitung wie LogRunners Dienst.
+`styxmtr-service --net` ist die StyXmtr-Bridge für den Pi an der Schüssel, wie in
+Abschnitt 2.3. Sie spricht dieselbe Leitung wie LogRunners Dienst.
 
 
 ## 13. Befehlszeile
@@ -2811,7 +2814,7 @@ Abschnitt 2.3. Er spricht dieselbe Leitung wie LogRunners Dienst.
 |---|---|
 | `--config <datei>` | eigene Konfiguration statt der von LogRunner |
 | `--uri <uri>` | gleich an diesem Gerät rechnen |
-| `--remote <host[:port]>` und `--token <t>` | mit einem Dienst im Netz verbinden |
+| `--remote <host[:port]>` und `--token <t>` | mit einer StyXmtr-Bridge verbinden |
 | `--no-tx` | Senden sperren |
 | `--rigctld`, `--rigctld-port <n>` | rigctld-Ausgang einschalten |
 | `--tci`, `--tci-port <n>` | TCI-Server einschalten (Port 50001 oder der angegebene) |

@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: „Pluto direkt (USB oder Netzwerk)“ statt „Pluto an diesem PC“
+
+- **Was**: Die zweite Wahl der Verbindung (Seite TRX-Steuerung) heißt „Pluto direkt (USB oder Netzwerk)“, in allen Sprachen entsprechend. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: „an diesem PC“ klang nach USB, ein Pluto+ hängt aber oft am Router. „Direkt“ grenzt die Wahl gegen die StyXmtr-Bridge ab, die auch übers Netzwerk läuft.
+
+## 29.12.2026: „Pluto über StyXmtr-Bridge“ statt „PlutoTRX-Dienst im Netz“
+
+- **Was**: Die dritte Wahl der Verbindung (Seite TRX-Steuerung) heißt „Pluto über StyXmtr-Bridge“, in allen Sprachen mit demselben Eigennamen. Hinweise, Fehlermeldungen, Fehlerbericht, Handbücher und das Installationsskript nennen den Dienst ebenso. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers nach einer leicht verständlichen Bezeichnung. LogRunner nennt denselben Dienst schon StyXmtr-Bridge.
+
 ## 29.12.2026: „Empfang kalibrieren“ auch mit Dienst im Netz
 
 - **Was**: Der Knopf „Empfang kalibrieren“ (Seite TRX-Steuerung) ist auch mit einem Dienst im Netz bedienbar. Der Hinweis in Warnfarbe, dass das nur mit dem Pluto an diesem PC geht, entfällt; rechts steht immer dieselbe Erklärung. Kein neues Token, keine neue Komponente.

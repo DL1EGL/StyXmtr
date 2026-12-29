@@ -112,7 +112,7 @@ say "StyXmtr ${NEW_VERSION:-?} aus $SOURCE"
 SERVICE_WAS_ACTIVE=0
 if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet "$UNIT_NAME" 2>/dev/null; then
     SERVICE_WAS_ACTIVE=1
-    say "Der StyXmtr-Dienst laeuft - er wird fuer das Update angehalten."
+    say "Die StyXmtr-Bridge laeuft - sie wird fuer das Update angehalten."
     systemctl --user stop "$UNIT_NAME"
 fi
 if pgrep -x styxmtr >/dev/null 2>&1; then
@@ -299,7 +299,7 @@ KERNEL=="hidraw*", SUBSYSTEMS=="hid", KERNELS=="*:16C0:05DF.*", MODE="0660", GRO
 fi
 
 # ---------------------------------------------------------------------------
-step "5/5  Dienst im Netz"
+step "5/5  StyXmtr-Bridge"
 # A user service; "linger" starts it at power-on already, without a
 # login, because the case has no screen. Port 52100 is the same as LogRunner's
 # service: both cannot run at once, and this script does not set up a second
@@ -311,17 +311,17 @@ elif [[ $SERVICE == no ]]; then
         systemctl --user disable --now "$UNIT_NAME" 2>/dev/null || true
         rm -f -- "$UNIT_FILE"
         systemctl --user daemon-reload || true
-        say "StyXmtr-Dienst abgeschaltet und entfernt."
+        say "StyXmtr-Bridge abgeschaltet und entfernt."
     else
-        say "Kein StyXmtr-Dienst eingerichtet - nichts zu tun."
+        say "Keine StyXmtr-Bridge eingerichtet - nichts zu tun."
     fi
 elif [[ $UPDATE -eq 1 ]]; then
     # The unit only names $TARGET, which stays the same: nothing to rewrite.
     if [[ $SERVICE_WAS_ACTIVE -eq 1 ]]; then
         systemctl --user start "$UNIT_NAME" || true
-        say "StyXmtr-Dienst laeuft wieder ($UNIT_NAME)."
+        say "StyXmtr-Bridge laeuft wieder ($UNIT_NAME)."
     else
-        say "Dienst unveraendert."
+        say "StyXmtr-Bridge unveraendert."
     fi
 else
     WANT=0
@@ -332,7 +332,7 @@ else
     fi
     if [[ $WANT -eq 1 ]] && systemctl --user is-enabled --quiet "$LOGRUNNER_UNIT" 2>/dev/null; then
         warn "LogRunners Dienst ($LOGRUNNER_UNIT) ist eingerichtet und belegt Port 52100."
-        if ask "LogRunners Dienst abschalten und StyXmtrs einrichten? (rueckgaengig: systemctl --user enable --now $LOGRUNNER_UNIT)" n; then
+        if ask "LogRunners Dienst abschalten und die StyXmtr-Bridge einrichten? (rueckgaengig: systemctl --user enable --now $LOGRUNNER_UNIT)" n; then
             systemctl --user disable --now "$LOGRUNNER_UNIT" || true
         else
             WANT=0
@@ -343,7 +343,7 @@ else
         mkdir -p "$(dirname "$UNIT_FILE")"
         cat > "$UNIT_FILE" <<EOF
 [Unit]
-Description=StyXmtr: PlutoTRX-Dienst im Netz
+Description=StyXmtr-Bridge (Pluto im Netz)
 After=network-online.target
 Wants=network-online.target
 
@@ -366,7 +366,7 @@ EOF
             sudo loginctl enable-linger "$USER" || warn "linger nicht gesetzt - der Dienst startet dann erst nach einer Anmeldung."
         fi
         systemctl --user restart "$UNIT_NAME"
-        say "StyXmtr-Dienst laeuft ($UNIT_NAME)."
+        say "StyXmtr-Bridge laeuft ($UNIT_NAME)."
         say "Adresse dieses Rechners: $(hostname -I 2>/dev/null | cut -d' ' -f1)  (Port 52100)"
         KEY="$SERVICE_DIR/schluessel.txt"
         for _ in 1 2 3 4 5 6 7 8 9 10; do

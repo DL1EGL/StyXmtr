@@ -66,7 +66,7 @@ QList<QPair<QString, QString>> Radio::diagnosticsState() const {
     connection += line(QStringLiteral("Ziel"), uri());
     connection += line(QStringLiteral("Verbunden"), connected_ ? QStringLiteral("ja") : QStringLiteral("nein"));
     connection += line(QStringLiteral("Beschreibung"), describe_);
-    connection += line(QStringLiteral("Dienst im Netz"), remoteAddress_.isEmpty() ? QString() : remoteAddress_);
+    connection += line(QStringLiteral("StyXmtr-Bridge"), remoteAddress_.isEmpty() ? QString() : remoteAddress_);
     connection += line(QStringLiteral("Fassung des Dienstes"), serviceVersion_);
     connection += line(QStringLiteral("Letzte Meldung"), errorText_);
     connection += line(QStringLiteral("Gemerkt"), QSettings().value(QStringLiteral("connection/last")).toString());
@@ -147,7 +147,7 @@ void Radio::collectDiagnostics() {
     }
     diagnoser_ = std::thread([this, state, busyHere, probe, libiioDir] {
         const QString device =
-            busyHere ? QStringLiteral("libiio: %1\nVerbunden mit dem Pluto an diesem PC: keine Suche, keine Probe.\n")
+            busyHere ? QStringLiteral("libiio: %1\nDirekt mit dem Pluto verbunden: keine Suche, keine Probe.\n")
                            .arg(QString::fromStdString(device::IioBackend::libraryVersion(libiioDir)))
                      : diagnostics::deviceText(probe, libiioDir);
         QMetaObject::invokeMethod(

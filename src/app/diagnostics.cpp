@@ -333,7 +333,7 @@ QString standaloneReport() {
         probe = device::IioBackend::normalizeUri(
             settings.value(QStringLiteral("local/uri"), QStringLiteral("ip:192.168.2.1")).toString().toStdString());
     } else if (last == QLatin1String("remote")) {
-        connection += line(QStringLiteral("Dienst im Netz"),
+        connection += line(QStringLiteral("StyXmtr-Bridge"),
                            settings.value(QStringLiteral("remote/address")).toString());
     }
     std::string libiioDir;

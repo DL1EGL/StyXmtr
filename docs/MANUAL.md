@@ -144,10 +144,10 @@ connection at the end. You also find it in
 
 The service creates the key itself on its first start, a random string of 32
 characters. So there is nothing to enter on the Pi. You only need it on the
-PC: in StyXmtr under *Settings > TRX control > PlutoTRX service on the
-network* (section 3.1), in LogRunner in its connection settings. Both remember
-it, so you enter it only once. If you no longer have it at hand, one command
-on the Pi shows it, also from a PC over SSH:
+PC: in StyXmtr under *Settings > TRX control > Pluto via StyXmtr-Bridge*
+(section 3.1), in LogRunner in its connection settings. Both remember it, so
+you enter it only once. If you no longer have it at hand, one command on the
+Pi shows it, also from a PC over SSH:
 
 ```
 cat ~/StyXmtr/PlutoService/schluessel.txt
@@ -162,17 +162,17 @@ second one next to it, because both use the same port. It asks whether to
 switch LogRunner's service off. By the way, StyXmtr on the PC connects to
 LogRunner's service just as well.
 
-#### PlutoTRX service: the Raspberry Pi 5 as a bridge to the station computer
+#### StyXmtr-Bridge: the Raspberry Pi 5 as a bridge to the station computer
 
 If the ADALM-Pluto or one of its relatives is mounted near the dish, it is
 usually connected to the station computer by an Ethernet cable. With the
-PlutoTRX service, StyXmtr also lets you make this link over WLAN. The
-Raspberry Pi 5 then does all the signal processing and sends only the
-waterfall, spectrum and audio to the station computer. At 0.768 MS/s this cuts
-the amount of data to about a twelfth. StyXmtr on the station computer is then
-only there for display, operation and audio in and out.
+StyXmtr-Bridge, StyXmtr also lets you make this link over WLAN. The Raspberry
+Pi 5 then does all the signal processing and sends only the waterfall,
+spectrum and audio to the station computer. At 0.768 MS/s this cuts the amount
+of data to about a twelfth. StyXmtr on the station computer is then only there
+for display, operation and audio in and out.
 
-To use this on the PC, choose *PlutoTRX service on the network* (section 3.1).
+To use this on the PC, choose *Pluto via StyXmtr-Bridge* (section 3.1).
 As the Pluto and the Raspberry Pi 5 are connected directly by a network cable
 and no router hands out addresses, both need a fixed IP address. If your WLAN
 uses the same address range as the Pluto, for example both in 192.168.1.x, the
@@ -204,7 +204,7 @@ of 540 Mbit/s, for 30 to 60 seconds each:
 | WLAN Pi → PC | 2.1 Mbit/s | 1.9 Mbit/s |
 | WLAN PC → Pi | 0.13 Mbit/s | 0.4 Mbit/s |
 | Pi, all four CPU cores together | 16 % | 15 to 21 % |
-| StyXmtr on the Windows PC, through the Pi with the PlutoTRX service | 16 % of one CPU core | 17 % of one CPU core |
+| StyXmtr on the Windows PC, through the Pi with the StyXmtr-Bridge | 16 % of one CPU core | 17 % of one CPU core |
 | StyXmtr on the Windows PC, Pluto directly at the PC | about 38 % of one CPU core | not measured |
 
 On the cable nothing changes when you transmit. StyXmtr always keeps the
@@ -299,10 +299,11 @@ You choose the connection under *Settings > TRX control*. A click on the
 connection field in the status bar takes you straight there.
 
 * **Simulated transponder**: no device, for trying things out.
-* **Pluto on this PC**: with its address. On USB the Pluto appears as a
-  network device, usually at `ip:192.168.2.1`. A Pluto Plus on a network
-  cable has whatever address your router gives it. You can leave out the “ip:” in front, StyXmtr adds it itself.
-* **PlutoTRX service on the network**: the Pi at the dish, with its address
+* **Pluto direct (USB or network)**: with its address. On USB the Pluto
+  appears as a network device, usually at `ip:192.168.2.1`. A Pluto Plus on a
+  network cable has whatever address your router gives it. You can leave out
+  the “ip:” in front, StyXmtr adds it itself.
+* **Pluto via StyXmtr-Bridge**: the Pi at the dish, with its address
   (`plutopi.local` or something like `192.168.1.50:52100`) and the key from
   `~/StyXmtr/PlutoService/schluessel.txt` on the Pi.
 
@@ -2438,10 +2439,9 @@ The measurement only holds for the sample rate you calibrated at. The noise
 floor per hertz shifts with the filters of another rate. So after changing the
 sample rate, calibrate again. Until then a note with both rates sits below the
 button, and the log reports it when connecting.
-This also works with a service on the network, such as a Pi used as a bridge.
-The computer at the Pluto then does the measuring, and this PC keeps the values
-and sends them along with every connection. Both computers need at least version
-0.8.4b6 for this.
+This also works through the StyXmtr-Bridge. The computer at the Pluto then
+does the measuring, and this PC keeps the values and sends them along with
+every connection. Both computers need at least version 0.8.4b6 for this.
 
 Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,
 from 60 to 500 ms. If the network to the Pluto stalls, for example over Wi-Fi,
@@ -2593,7 +2593,7 @@ missing, StyXmtr does not transmit. If StyXmtr crashes, closed relays stay close
 until you unplug the module from USB. The Pluto itself is silent then. On Linux the
 user must be in the `dialout` group; on the Raspberry Pi that is the default.
 
-Over the network (*PlutoTRX service on the network*, section 3.1) the service switches
+Over the network (*Pluto via StyXmtr-Bridge*, section 3.1) the service switches
 the relays at its own computer, for example the Raspberry Pi at the dish. The IO
 control page then shows a list of its own with the modules there. It sits next to the
 list for this PC, and both stay saved. *Search* asks the service, so you have to be
@@ -2602,8 +2602,8 @@ example `/dev/ttyUSB0`. Over the network too a relay follows PTT, CONNECT or a G
 button. The GPO buttons then only switch the modules at the service's computer, and
 the modules at this PC rest. When the connection to the service ends, all relays there
 open, those on a GPO as well. *Test* closes the relay at the service
-for 0.5 s, and for that the module needs *Active* ticked. All of this only works with
-the StyXmtr service; LogRunner's service does not know the relays.
+for 0.5 s, and for that the module needs *Active* ticked. All of this only works
+with the StyXmtr-Bridge; LogRunner's service does not know the relays.
 
 The buttons for the GPOs are in the group **GPO**, two side by side. From the factory
 StyXmtr does not show it. Choose it under **Appearance** in the order of the left or
@@ -2717,9 +2717,9 @@ styxmtr-calibrate --config <file.json>
 Without `--apply` it only displays. With `--apply` it writes gain and noise
 floor into the given file. Close StyXmtr first so that the Pluto is free.
 
-### 12.2 The service
+### 12.2 The StyXmtr-Bridge
 
-`styxmtr-service --net` is the network service for the Pi at the dish, as in
+`styxmtr-service --net` is the StyXmtr-Bridge for the Pi at the dish, as in
 section 2.3. It speaks the same line protocol as LogRunner's service.
 
 
@@ -2729,7 +2729,7 @@ section 2.3. It speaks the same line protocol as LogRunner's service.
 |---|---|
 | `--config <file>` | own configuration instead of LogRunner's |
 | `--uri <uri>` | compute directly on this device |
-| `--remote <host[:port]>` and `--token <t>` | connect to a service on the network |
+| `--remote <host[:port]>` and `--token <t>` | connect to a StyXmtr-Bridge |
 | `--no-tx` | block transmitting |
 | `--rigctld`, `--rigctld-port <n>` | turn on the rigctld output |
 | `--tci`, `--tci-port <n>` | turn on the TCI server (port 50001 or the one given) |

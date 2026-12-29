@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- StyXmtr fuer macOS (15.11.2026). Die Texte erklaeren, wofuer macOS fragt:
-     Mikrofon zum Senden, lokales Netz fuer Pluto, PlutoTRX-Dienst und rigctld. -->
+     Mikrofon zum Senden, lokales Netz fuer Pluto, StyXmtr-Bridge und rigctld. -->
 <plist version="1.0">
 <dict>
     <key>CFBundleDevelopmentRegion</key>
@@ -35,7 +35,7 @@
     <key>NSMicrophoneUsageDescription</key>
     <string>StyXmtr schickt Ihre Stimme beim Senden über den Pluto, und Datenprogramme wie WSJT-X kommen über eine Soundkarte herein.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>StyXmtr erreicht den Pluto über das lokale Netz und verbindet sich mit einem PlutoTRX-Dienst, etwa auf einem Raspberry Pi.</string>
+    <string>StyXmtr erreicht den Pluto über das lokale Netz und verbindet sich mit einer StyXmtr-Bridge, etwa auf einem Raspberry Pi.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_plutotrx._tcp</string>

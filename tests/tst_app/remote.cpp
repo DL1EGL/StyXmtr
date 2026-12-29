@@ -408,7 +408,7 @@ void TstApp::lostLinkClosesTheRadio() {
     service.stop(); // the Pi fails
     QTRY_VERIFY_WITH_TIMEOUT(!radio.connected(), 5000);
     QVERIFY(radio.errorText().contains(QStringLiteral("Leitung")) ||
-            radio.errorText().contains(QStringLiteral("PlutoTRX-Dienst")));
+            radio.errorText().contains(QStringLiteral("StyXmtr-Bridge")));
 }
 
 // The link broke in the middle of the beacon query (29 Dec 2026): the radio took that for a
@@ -527,7 +527,7 @@ void TstApp::oldServiceCannotCalibrate() {
 
 // Started straight into "service on the network", the radio has no uri of its own;
 // the service then got none and answered "Keine Geräteadresse" (19 Dec 2026). Now
-// the address saved under "Pluto an diesem PC" goes along.
+// the address saved under "Pluto direkt (USB oder Netzwerk)" goes along.
 void TstApp::remoteSendsSavedPlutoAddress() {
     NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
     const int port = service.port();

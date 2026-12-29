@@ -108,7 +108,7 @@ void RemoteRig::connectAnd(const std::function<void(const std::string& where)>& 
     } catch (const std::exception&) {
         throw rig::valueError("Die Adresse '" + address_ + "' verstehe ich nicht");
     }
-    const std::string where = "PlutoTRX-Dienst " + host + ":" + std::to_string(port);
+    const std::string where = "StyXmtr-Bridge " + host + ":" + std::to_string(port);
     auto link = std::make_unique<TcpLink>();
     try {
         link->connect(host, port, kConnectTimeoutS);
@@ -274,7 +274,7 @@ void RemoteRig::close() {
         try {
             call("close");
         } catch (const std::exception& error) {
-            log::info(kLog, std::string("PlutoTRX-Dienst beim Schliessen: ") + error.what());
+            log::info(kLog, std::string("StyXmtr-Bridge beim Schliessen: ") + error.what());
         }
         try {
             ask(request("shutdown"), {}, kCloseTimeoutS);
@@ -326,11 +326,11 @@ Value RemoteRig::ask(Value header, const std::vector<std::pair<std::string, Valu
     const bool done = answered_.wait_for(lock, std::chrono::duration<double>(timeoutS), [&] { return pending->done; });
     pending_.erase(id);
     if (!done) {
-        throw rig::rigError("PlutoTRX-Dienst hat auf " + op + (name.empty() ? "" : " " + name) + " nicht in " +
+        throw rig::rigError("StyXmtr-Bridge hat auf " + op + (name.empty() ? "" : " " + name) + " nicht in " +
                             device::fixed(timeoutS, 0) + " s geantwortet");
     }
     if (pending->header.isNull()) {
-        throw rig::rigError(gone_.empty() ? std::string("PlutoTRX-Dienst beendet") : gone_);
+        throw rig::rigError(gone_.empty() ? std::string("StyXmtr-Bridge beendet") : gone_);
     }
     lock.unlock();
     if (const Value* err = pending->header.find("err")) {
@@ -339,7 +339,7 @@ Value RemoteRig::ask(Value header, const std::vector<std::pair<std::string, Valu
     try {
         return wire::decode(pending->header.get("ok"), pending->blobs);
     } catch (const wire::WireError& error) {
-        throw rig::rigError(std::string("Antwort des PlutoTRX-Dienstes kaputt: ") + error.what());
+        throw rig::rigError(std::string("Antwort der StyXmtr-Bridge kaputt: ") + error.what());
     }
 }
 
@@ -354,7 +354,7 @@ void RemoteRig::send(const std::string& message) {
             link_->sendAll(message);
             return;
         } catch (const LinkError& error) {
-            why = std::string("Leitung zum PlutoTRX-Dienst: ") + error.what();
+            why = std::string("Leitung zur StyXmtr-Bridge: ") + error.what();
         }
     }
     lost(why);
@@ -372,11 +372,11 @@ void RemoteRig::readLoop() {
         try {
             got = link_->recv(buffer.data(), buffer.size());
         } catch (const LinkError& error) {
-            lost(std::string("Leitung zum PlutoTRX-Dienst: ") + error.what());
+            lost(std::string("Leitung zur StyXmtr-Bridge: ") + error.what());
             return;
         }
         if (got == 0) {
-            lost("PlutoTRX-Dienst hat die Leitung beendet");
+            lost("StyXmtr-Bridge hat die Leitung beendet");
             return;
         }
         try {
@@ -426,7 +426,7 @@ void RemoteRig::readLoop() {
         } catch (const std::exception& error) {
             // Not only WireError: an exception that leaves this thread
             // ends the whole application via std::terminate.
-            lost(std::string("PlutoTRX-Dienst: kaputte Nachricht (") + error.what() + ")");
+            lost(std::string("StyXmtr-Bridge: kaputte Nachricht (") + error.what() + ")");
             link_->shutdown();
             return;
         }
