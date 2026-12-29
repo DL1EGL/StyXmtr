@@ -24,7 +24,6 @@ constexpr std::size_t kFixedBytes = 13; // up to and including the size of the p
 constexpr std::size_t kLengthBytes = 3;
 constexpr int kMinStripHeight = 16;
 constexpr int kPreviewScale = 4;
-constexpr QRgb kNothing = qRgb(128, 128, 128);
 
 int previewSide(int side) {
     return (side + kPreviewScale - 1) / kPreviewScale;
@@ -312,12 +311,12 @@ Picture decode(const std::vector<std::uint8_t>& data, const std::vector<Gap>& ga
     }
     out.image = out.preview ? preview.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation)
                                   .convertToFormat(QImage::Format_RGB32)
-                            : QImage(size, QImage::Format_RGB32);
+                            : QImage(size, out.complete() ? QImage::Format_RGB32 : QImage::Format_ARGB32);
     if (out.image.isNull()) {
         return out;
     }
     if (!out.preview) {
-        out.image.fill(kNothing);
+        out.image.fill(Qt::transparent);
     }
     for (int i = 0; i < out.strips; ++i) {
         const QImage& strip = strips[std::size_t(i)];

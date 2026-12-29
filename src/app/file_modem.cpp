@@ -1,5 +1,6 @@
 #include "app/file_modem.h"
 
+#include <QBuffer>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
@@ -48,6 +49,7 @@ QString extensionOf(sstvimage::Format format) {
         return QStringLiteral("jp2");
     case sstvimage::Format::Avif:
         return QStringLiteral("avif");
+    case sstvimage::Format::Strips: // stored as something else, see forTheDisk()
     case sstvimage::Format::Unknown:
         break;
     }
@@ -124,8 +126,44 @@ bool allowedQuality(const QVariant& value) {
         value.toString());
 }
 
-double bitsPerPixel(const QString& quality) {
-    return quality == QLatin1String("low") ? 0.3 : quality == QLatin1String("high") ? 1.0 : 0.6;
+strippicture::Quality qualityOf(const QString& name) {
+    using strippicture::Quality;
+    return name == QLatin1String("low")    ? Quality::Low
+           : name == QLatin1String("high") ? Quality::High
+                                           : Quality::Normal;
+}
+
+// The picture so far. Only strips can use what lies behind a hole.
+QImage pictureSoFar(const FileModem::Heard& heard) {
+    if (heard.holes.empty()) {
+        return sstvimage::decodeStart(heard.start).image;
+    }
+    if (strippicture::isStripPicture(heard.start.data(), heard.start.size())) {
+        std::vector<strippicture::Gap> gaps;
+        for (const FileModem::Part& p : heard.holes) {
+            gaps.push_back({std::size_t(p.from), std::size_t(p.count)});
+        }
+        return strippicture::decode(heard.start, gaps).image;
+    }
+    return sstvimage::decodeStart({heard.start.begin(), heard.start.begin() + heard.holes.front().from}).image;
+}
+
+// Strips are only for the air, no other program reads them: PNG keeps every pixel, and
+// JPEG takes over where that gets too large to be read again.
+std::vector<std::uint8_t> forTheDisk(const QImage& picture, QString& extension) {
+    QByteArray bytes;
+    for (const char* format : {"png", "jpg"}) {
+        bytes.clear();
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::WriteOnly);
+        constexpr int kJpegQuality = 95;
+        extension = QString::fromLatin1(format);
+        if (picture.save(&buffer, format, extension == QLatin1String("jpg") ? kJpegQuality : -1) &&
+            bytes.size() <= FileModem::kMaxFileBytes) {
+            break;
+        }
+    }
+    return {bytes.begin(), bytes.end()};
 }
 
 // Date and time as EasyPal names its messages. A new one each time, so that the
@@ -353,7 +391,16 @@ void FileModem::work() {
             }
             const sstvimage::Picture picture = sstvimage::decode(file.data);
             QString extension = extensionOf(picture.format); // from the content
-            if (extension.isEmpty()) {
+            if (picture.format == sstvimage::Format::Strips) {
+                if (!picture.image.isNull()) {
+                    AirFile stored = file;
+                    stored.data = forTheDisk(picture.image, extension);
+                    QMetaObject::invokeMethod(
+                        this, [this, stored, picture, extension] { takeFile(stored, picture, extension); },
+                        Qt::QueuedConnection);
+                    return;
+                }
+            } else if (extension.isEmpty()) {
                 const QString named = datafile::extensionOf(QString::fromStdString(file.name));
                 extension = datafile::fits(named, file.data) ? named : QString();
             }
@@ -424,16 +471,19 @@ void FileModem::work() {
             report.own = chunk.own;
             report.heard = ear.heard();
             report.gap = chunk.own ? receiver->heard().gap : report.heard.gap;
-            const std::vector<std::uint8_t> start = std::exchange(report.heard.start, {});
+            Heard sofar; // stays here, the picture made from it goes on
+            sofar.start = std::exchange(report.heard.start, {});
+            sofar.holes = std::exchange(report.heard.holes, {});
+            const std::size_t known = sofar.start.size() - std::size_t(countOf(sofar.holes));
             if (report.heard.id != shown.file && report.heard.id >= 0) {
                 shown.file = report.heard.id;
                 report.newFile = !report.heard.done;
                 shown.bytes = 0;
             }
-            if (start.size() > shown.bytes && Clock::now() >= nextPicture) {
+            if (known > shown.bytes && Clock::now() >= nextPicture) {
                 const Clock::time_point begun = Clock::now();
-                report.start = sstvimage::decodeStart(start).image;
-                shown.bytes = start.size();
+                report.start = pictureSoFar(sofar);
+                shown.bytes = known;
                 const Clock::time_point ready = Clock::now();
                 nextPicture = ready + std::max(kPictureEvery, 10 * (ready - begun));
             }
@@ -1065,6 +1115,11 @@ QString FileModem::problem() const {
     return s.onAir && !playing_ ? QStringLiteral("busy") : QString();
 }
 
+sstvimage::Prepared FileModem::prepare(const std::vector<std::uint8_t>& file, int size,
+                                       strippicture::Quality quality) const {
+    return sstvimage::prepare(file, size, sstvimage::bitsFor(quality));
+}
+
 void FileModem::updateSendInfo() {
     const QStringList paths = ticked();
     QStringList keys;
@@ -1082,7 +1137,7 @@ void FileModem::updateSendInfo() {
             if (!inWork_.contains(key)) {
                 inWork_ << key;
                 pool_.start([this, path, key, size = format_.value(QStringLiteral("size")).toInt(),
-                             bits = bitsPerPixel(format_.value(QStringLiteral("quality")).toString())] {
+                             quality = qualityOf(format_.value(QStringLiteral("quality")).toString())] {
                     Ready ready;
                     ready.path = path;
                     QFile file(path);
@@ -1093,9 +1148,8 @@ void FileModem::updateSendInfo() {
                     } else {
                         const QByteArray bytes = file.readAll();
                         const QString extension = datafile::extensionOf(path);
-                        ready.picture = extension.isEmpty()
-                                            ? sstvimage::prepare({bytes.begin(), bytes.end()}, size, bits)
-                                            : prepareFile(extension, bytes);
+                        ready.picture = extension.isEmpty() ? prepare({bytes.begin(), bytes.end()}, size, quality)
+                                                            : prepareFile(extension, bytes);
                     }
                     QMetaObject::invokeMethod(
                         this,

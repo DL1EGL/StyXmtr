@@ -756,7 +756,7 @@ Status Receiver::status() const {
     return s;
 }
 
-std::vector<std::uint8_t> Receiver::start() const {
+Partial Receiver::partial() const {
     if (impl_->transfers.empty()) {
         return {};
     }
@@ -764,7 +764,15 @@ std::vector<std::uint8_t> Receiver::start() const {
     if (t.done || !t.name()) {
         return {};
     }
-    return {t.bytes.begin() + 1 + t.bytes[0], t.bytes.begin() + t.have.front().bytes};
+    const int name = 1 + int(t.bytes[0]);
+    const int end = t.have.back().from + t.have.back().bytes;
+    Partial out{{t.bytes.begin() + name, t.bytes.begin() + end}, {}};
+    for (const Range& r : t.missing()) {
+        if (r.from < end) {
+            out.missing.push_back({r.from - name, r.bytes});
+        }
+    }
+    return out;
 }
 
 void Receiver::onFile(std::function<void(const File&)> callback) {

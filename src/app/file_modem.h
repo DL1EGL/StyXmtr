@@ -227,7 +227,8 @@ public:
         int total = 0;
         bool done = false;
         std::vector<std::uint8_t> segments; // for the strip, 1 = received
-        std::vector<std::uint8_t> start;    // the file up to the first gap
+        std::vector<std::uint8_t> start;    // the file up to the last byte received
+        Parts holes;                        // bytes of `start` that are missing
         Gap gap;
     };
     // A receiver. Belongs to the thread that makes it.
@@ -390,6 +391,9 @@ protected:
     virtual Way wayToRepeat(const Way& way) const { return way; }
     // The name on the air for a picture or file of the list.
     virtual std::string airName(const QString& path, const sstvimage::Prepared& file) const = 0;
+    // A picture as it goes out. Called on another thread.
+    virtual sstvimage::Prepared prepare(const std::vector<std::uint8_t>& file, int size,
+                                        strippicture::Quality quality) const;
     // For advice(), the keys of txFormat() to set among them.
     virtual QVariantMap adviceFor(double snrDb) const = 0;
     virtual QStringList adviceKeys() const = 0;

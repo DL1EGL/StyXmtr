@@ -104,7 +104,9 @@ public:
         out.total = s.bytes;
         out.done = s.fileDone;
         out.segments = boxesOf(s);
-        out.start = receiver_.start();
+        dl::Partial partial = receiver_.partial();
+        out.start = std::move(partial.data);
+        out.holes = partsOf(partial.missing);
         // Nobody can repeat a request.
         if (s.bytes > 0 && !s.fileDone && s.name != dl::kRequestName) {
             out.gap = {std::int64_t(s.id), 1, s.bytes, partsOf(s.missing), s.name,
@@ -183,6 +185,11 @@ FileModem::Way AltModem::wayToRepeat(const Way& way) const {
 // The number of a transfer comes from its content, so the name needs no digits.
 std::string AltModem::airName(const QString& path, const sstvimage::Prepared& file) const {
     return (QFileInfo(path).completeBaseName().left(40) + QLatin1Char('.')).toStdString() + file.extension;
+}
+
+sstvimage::Prepared AltModem::prepare(const std::vector<std::uint8_t>& file, int size,
+                                      strippicture::Quality quality) const {
+    return sstvimage::prepareStrips(file, size, quality);
 }
 
 AltModem::Advice AltModem::adviseFor(double snrDb) {

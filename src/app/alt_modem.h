@@ -45,6 +45,9 @@ protected:
     Way wayFor(std::size_t bytes) const override;
     Way wayToRepeat(const Way& way) const override;
     std::string airName(const QString& path, const sstvimage::Prepared& file) const override;
+    // As a preview and strips (app/strip_picture.h): other modems do not listen here.
+    sstvimage::Prepared prepare(const std::vector<std::uint8_t>& file, int size,
+                                strippicture::Quality quality) const override;
     // stage, weak, nextStage and missingDb
     QVariantMap adviceFor(double snrDb) const override;
     QStringList adviceKeys() const override;

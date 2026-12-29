@@ -298,6 +298,34 @@ private Q_SLOTS:
     }
 
     // Bytes changed at random: an error or a wrong picture, nothing else.
+    void stripsForTheAir() {
+        using strippicture::Quality;
+        QImage photo(900, 600, QImage::Format_RGB32);
+        for (int y = 0; y < photo.height(); ++y) {
+            for (int x = 0; x < photo.width(); ++x) {
+                photo.setPixel(x, y, qRgb(x * 255 / 900, y * 255 / 600, (x / 40 + y / 40) % 2 * 200));
+            }
+        }
+        const sstvimage::Prepared p = sstvimage::prepareStrips(saved(photo, "png"), 640, Quality::Normal);
+        QCOMPARE(p.error, Error::None);
+        QCOMPARE(p.extension, std::string("sxp"));
+        QVERIFY(p.width == 640 && p.height == 426);
+        QVERIFY(p.data.size() <
+                sstvimage::prepare(saved(photo, "png"), 640, sstvimage::bitsFor(Quality::Normal)).data.size());
+        const Picture back = sstvimage::decode(p.data);
+        QCOMPARE(back.error, Error::None);
+        QCOMPARE(back.format, sstvimage::Format::Strips);
+        QCOMPARE(back.image.size(), QSize(640, 426));
+        // Half of it: a picture so far, but not a complete one.
+        const std::vector<std::uint8_t> half(p.data.begin(), p.data.begin() + std::ptrdiff_t(p.data.size() / 2));
+        QCOMPARE(sstvimage::decodeStart(half).image.size(), QSize(640, 426));
+        QVERIFY(sstvimage::decode(half).error != Error::None);
+        // A file already smaller goes out as it is.
+        const std::vector<std::uint8_t> small = sstvimage::prepare(saved(photo, "png"), 640, 0.02).data;
+        QCOMPARE(sstvimage::prepareStrips(small, 640, Quality::High).data, small);
+        QCOMPARE(sstvimage::prepareStrips({1, 2, 3}, 320, Quality::Low).error, Error::NotAPicture);
+    }
+
     void beschaedigt() {
         std::mt19937 rng(4711);
         const auto below = [&](std::size_t n) { return std::size_t(rng()) % n; };

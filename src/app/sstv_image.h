@@ -15,12 +15,14 @@
 
 #include <QImage>
 
+#include "app/strip_picture.h"
+
 namespace styxmtr::app::sstvimage {
 
 inline constexpr int kMaxSide = 8'192;
 inline constexpr std::int64_t kMaxPixels = 16'000'000;
 
-enum class Format { Unknown, Jpeg, Png, Gif, Bmp, Jpeg2000, Avif };
+enum class Format { Unknown, Jpeg, Png, Gif, Bmp, Jpeg2000, Avif, Strips };
 
 enum class Error {
     None,
@@ -39,7 +41,8 @@ struct Picture {
 Format formatOf(const std::uint8_t* data, std::size_t size);
 Picture decode(const std::vector<std::uint8_t>& data);
 // The beginning of a file that is still arriving: JPEG 2000 comes blurred and gets
-// sharper, JPEG comes from the top. Other formats and too few bytes: an error.
+// sharper, JPEG comes from the top, strips do both. Other formats and too few bytes: an
+// error.
 Picture decodeStart(const std::vector<std::uint8_t>& data);
 
 // Small, to fit into `box`, null if it cannot be read. `own`: a file from the own disk,
@@ -59,5 +62,10 @@ struct Prepared {
 // `bitsPerPixel` as JPEG 2000, coarse to fine, so that the receiver sees something
 // early. A JPEG or JPEG 2000 file that is small enough already stays as it is.
 Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel);
+// How many that is for "low", "normal" and "high".
+double bitsFor(strippicture::Quality quality);
+// The same as a preview and strips (app/strip_picture.h), as good as prepare() in fewer
+// bytes. A JPEG or JPEG 2000 file that is even smaller stays as it is.
+Prepared prepareStrips(const std::vector<std::uint8_t>& file, int longestSide, strippicture::Quality quality);
 
 } // namespace styxmtr::app::sstvimage

@@ -42,7 +42,7 @@ bool isStripPicture(const std::uint8_t* data, std::size_t size);
 
 // What can be shown of a file that is still arriving. `data` may end early; bytes inside
 // a gap are never looked at. Strips that are missing or damaged show the preview, and
-// grey without it.
+// transparent without it.
 Picture decode(const std::vector<std::uint8_t>& data, const std::vector<Gap>& gaps = {});
 
 // Never more than about `maxBytes`: a picture with too much detail gets a lower quality.

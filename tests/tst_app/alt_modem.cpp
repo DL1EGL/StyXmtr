@@ -105,7 +105,14 @@ void TstApp::altModemFillsGapsOnRequest() {
     play(b.modem, onAir(a.sent[0], promised / 2.0));
     QTRY_VERIFY(b.state("missing").toInt() > 0);
     QTRY_VERIFY(b.state("signal").toString() != QLatin1String("receiving"));
-    QVERIFY(partial > 0); // what stands before the hole
+    QVERIFY(partial > 0);
+    // Below the hole it goes on: the last strip is there, sharper than the preview.
+    // The picture is renewed once a second, and the audio came in faster than on the air.
+    QTest::qWait(1'100);
+    play(b.modem, std::string(96'000, '\0'));
+    QTest::qWait(300);
+    const QImage withHole = b.modem.picture().copy(0, 384, 640, 42);
+    QCOMPARE(b.modem.picture().size(), QSize(640, 426));
     QCOMPARE(b.state("mode").toString(), QStringLiteral("8PSK 2/3"));
     QCOMPARE(b.state("callsign").toString(), QStringLiteral("DL1AAA"));
     QCOMPARE(b.state("received").toInt() + b.state("missing").toInt(), b.state("total").toInt());
@@ -144,7 +151,13 @@ void TstApp::altModemFillsGapsOnRequest() {
     QCOMPARE(b.state("missing").toInt(), 0);
     QCOMPARE(b.modem.picture().size(), QSize(640, 426));
     QVERIFY(b.modem.pictureFolder().endsWith(QStringLiteral("/ALT-Modem")));
-    QCOMPARE(QDir(b.modem.pictureFolder()).entryList(QDir::Files).size(), 1);
+    QCOMPARE(b.modem.picture().copy(0, 384, 640, 42), withHole);
+    // Stored as something every program can open, with the same pixels.
+    const QStringList files = QDir(b.modem.pictureFolder()).entryList(QDir::Files);
+    QCOMPARE(files.size(), 1);
+    QVERIFY(files[0].endsWith(QLatin1String(".png")));
+    QCOMPARE(QImage(QDir(b.modem.pictureFolder()).filePath(files[0])).convertToFormat(QImage::Format_RGB32),
+             b.modem.picture().convertToFormat(QImage::Format_RGB32));
 }
 
 // Text files and messages, in every mode.

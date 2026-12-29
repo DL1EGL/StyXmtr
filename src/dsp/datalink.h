@@ -69,6 +69,13 @@ struct File {
     std::vector<std::uint8_t> data;
 };
 
+// A file that is still arriving: its bytes up to the last one received. Those inside
+// `missing` are not known.
+struct Partial {
+    std::vector<std::uint8_t> data;
+    std::vector<Range> missing; // of the file, ascending
+};
+
 struct Status {
     bool receiving = false; // a block is coming in
     // Of the current or the last block; 0 as long as there was none.
@@ -102,8 +109,9 @@ public:
     // After tuning: forgets the signal, keeps the parts of files.
     void reset();
     Status status() const;
-    // The current file from its first byte up to the first gap; empty once it is complete.
-    std::vector<std::uint8_t> start() const;
+    // The current file as far as it is there; empty without its first block and once it
+    // is complete.
+    Partial partial() const;
     // Called from feed() for every completed file.
     void onFile(std::function<void(const File&)> callback);
 

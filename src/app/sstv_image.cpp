@@ -281,8 +281,23 @@ Format formatOf(const std::uint8_t* data, std::size_t size) {
     if (starts("ftypavif"sv, 4) || starts("ftypavis"sv, 4)) {
         return Format::Avif;
     }
+    if (strippicture::isStripPicture(data, size)) {
+        return Format::Strips;
+    }
     return Format::Unknown;
 }
+
+namespace {
+
+Picture decodeStrips(const std::vector<std::uint8_t>& data, bool whole) {
+    const strippicture::Picture p = strippicture::decode(data);
+    if (p.image.isNull() || (whole && !p.complete())) {
+        return failed(Format::Strips, Error::Damaged);
+    }
+    return {p.image, Format::Strips, Error::None};
+}
+
+} // namespace
 
 Picture decode(const std::vector<std::uint8_t>& data) {
     const Format format = formatOf(data.data(), data.size());
@@ -299,6 +314,8 @@ Picture decode(const std::vector<std::uint8_t>& data) {
         return decodeJpeg2000(data, true);
     case Format::Avif:
         return failed(format, Error::Unsupported);
+    case Format::Strips:
+        return decodeStrips(data, true);
     case Format::Unknown:
         break;
     }
@@ -309,6 +326,9 @@ Picture decodeStart(const std::vector<std::uint8_t>& data) {
     const Format format = formatOf(data.data(), data.size());
     if (format == Format::Jpeg2000) {
         return decodeJpeg2000(data, false);
+    }
+    if (format == Format::Strips) {
+        return decodeStrips(data, false);
     }
     if (format == Format::Jpeg) {
         return decodeWithQt(data, format, "jpeg");
@@ -437,44 +457,82 @@ QImage thumbnail(const std::vector<std::uint8_t>& file, const QSize& box, bool o
                         Qt::SmoothTransformation);
 }
 
+namespace {
+
+// Small enough for `longestSide` and without transparency.
+QImage fitted(QImage image, int longestSide) {
+    if (std::max(image.width(), image.height()) > longestSide) {
+        image = image.scaled(image.size().scaled(longestSide, longestSide, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)),
+                             Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    }
+    if (image.hasAlphaChannel()) {
+        QImage opaque(image.size(), QImage::Format_RGB32);
+        opaque.fill(Qt::white);
+        QPainter(&opaque).drawImage(0, 0, image);
+        image = opaque;
+    }
+    return image.convertToFormat(QImage::Format_RGB32);
+}
+
+std::size_t budget(const QSize& size, double bitsPerPixel) {
+    return std::size_t(double(size.width()) * double(size.height()) * bitsPerPixel / 8.0);
+}
+
+// Whether the file can go out as it is, being no larger than `most`.
+bool goodAsItIs(const Picture& picture, std::size_t bytes, int longestSide, std::size_t most) {
+    return (picture.format == Format::Jpeg || picture.format == Format::Jpeg2000) &&
+           std::max(picture.image.width(), picture.image.height()) <= longestSide && bytes <= most;
+}
+
+Prepared unchanged(const std::vector<std::uint8_t>& file, const Picture& picture) {
+    return {file, picture.format == Format::Jpeg ? "jpg" : "jp2", picture.image.width(), picture.image.height(),
+            Error::None};
+}
+
+Prepared packed(std::vector<std::uint8_t> data, const char* extension, const QSize& size) {
+    if (data.empty()) {
+        return {{}, {}, 0, 0, Error::Damaged};
+    }
+    return {std::move(data), extension, size.width(), size.height(), Error::None};
+}
+
+} // namespace
+
 Prepared prepare(const std::vector<std::uint8_t>& file, int longestSide, double bitsPerPixel) {
-    Prepared out;
     const Picture picture = readOwn(file, longestSide);
-    const Format format = picture.format;
-    QImage image = picture.image;
-    out.error = picture.error;
-    if (out.error != Error::None) {
-        return out;
+    if (picture.error != Error::None) {
+        return {{}, {}, 0, 0, picture.error};
     }
-    const auto budget = [&](const QSize& size) {
-        return std::size_t(double(size.width()) * double(size.height()) * bitsPerPixel / 8.0);
-    };
-    if ((format == Format::Jpeg || format == Format::Jpeg2000) &&
-        std::max(image.width(), image.height()) <= longestSide && file.size() <= budget(image.size())) {
-        out.data = file;
-        out.extension = format == Format::Jpeg ? "jpg" : "jp2";
-    } else {
-        if (std::max(image.width(), image.height()) > longestSide) {
-            image = image.scaled(
-                image.size().scaled(longestSide, longestSide, Qt::KeepAspectRatio).expandedTo(QSize(1, 1)),
-                Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-        }
-        if (image.hasAlphaChannel()) {
-            QImage opaque(image.size(), QImage::Format_RGB32);
-            opaque.fill(Qt::white);
-            QPainter(&opaque).drawImage(0, 0, image);
-            image = opaque;
-        }
-        out.data = encodeJpeg2000(image.convertToFormat(QImage::Format_RGB32), bitsPerPixel);
-        out.extension = "jp2";
-        if (out.data.empty()) {
-            out.error = Error::Damaged;
-            return out;
-        }
+    if (goodAsItIs(picture, file.size(), longestSide, budget(picture.image.size(), bitsPerPixel))) {
+        return unchanged(file, picture);
     }
-    out.width = image.width();
-    out.height = image.height();
-    return out;
+    const QImage image = fitted(picture.image, longestSide);
+    return packed(encodeJpeg2000(image, bitsPerPixel), "jp2", image.size());
+}
+
+double bitsFor(strippicture::Quality quality) {
+    switch (quality) {
+    case strippicture::Quality::Low:
+        return 0.3;
+    case strippicture::Quality::High:
+        return 1.0;
+    case strippicture::Quality::Normal:
+        break;
+    }
+    return 0.6;
+}
+
+Prepared prepareStrips(const std::vector<std::uint8_t>& file, int longestSide, strippicture::Quality quality) {
+    const Picture picture = readOwn(file, longestSide);
+    if (picture.error != Error::None) {
+        return {{}, {}, 0, 0, picture.error};
+    }
+    const QImage image = fitted(picture.image, longestSide);
+    std::vector<std::uint8_t> data = strippicture::encode(image, quality, budget(image.size(), bitsFor(quality)));
+    if (goodAsItIs(picture, file.size(), longestSide, data.size())) {
+        return unchanged(file, picture);
+    }
+    return packed(std::move(data), "sxp", image.size());
 }
 
 } // namespace styxmtr::app::sstvimage

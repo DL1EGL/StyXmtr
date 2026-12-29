@@ -175,11 +175,12 @@ private Q_SLOTS:
         const std::vector<Gap> parts = partsOf(file);
         const QImage whole = strippicture::decode(file).image;
         QVERIFY(strippicture::decode(file, {parts[0]}).complete());
-        const Picture grey = strippicture::decode(file, {parts[0], parts[2]});
-        QVERIFY(!grey.preview);
-        QCOMPARE(grey.sharp, 3);
-        QCOMPARE(grey.image.pixel(300, 200), qRgb(128, 128, 128));
-        QVERIFY(sameRows(grey.image, whole, 0, 128));
+        const Picture bare = strippicture::decode(file, {parts[0], parts[2]});
+        QVERIFY(!bare.preview);
+        QCOMPARE(bare.sharp, 3);
+        QCOMPARE(qAlpha(bare.image.pixel(300, 200)), 0);
+        QCOMPARE(qAlpha(bare.image.pixel(300, 20)), 255);
+        QVERIFY(sameRows(bare.image.convertToFormat(QImage::Format_RGB32), whole, 0, 128));
         const Picture nothing = strippicture::decode(file, {{parts[0].from, file.size() - parts[0].from}});
         QVERIFY(nothing.image.isNull());
         QCOMPARE(nothing.strips, 4);

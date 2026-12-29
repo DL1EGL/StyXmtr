@@ -92,6 +92,7 @@ private Q_SLOTS:
     void missingPartsAtAnotherStage();
     void sameFileOnceMore();
     void startGrowsUpToTheGap();
+    void partsBehindAGapAreThere();
     void requestsAreRead();
     void twoFilesInTurn();
     void lateEntryAndGap();
@@ -474,15 +475,37 @@ void TstDatalink::startGrowsUpToTheGap() {
     const TxFile file = picture(4'000);
     const Transmission all = transmission(Stage::Qpsk1_2, file);
     Receiver receiver(kTxRateHz);
-    QVERIFY(receiver.start().empty());
+    QVERIFY(receiver.partial().data.empty());
     const std::size_t half = all.audio.size() / 2;
     receiver.feed(all.audio.data(), half);
-    const std::vector<std::uint8_t> start = receiver.start();
+    const std::vector<std::uint8_t> start = receiver.partial().data;
+    QVERIFY(receiver.partial().missing.empty());
     QVERIFY(start.size() > 500 && start.size() < file.data.size());
     QVERIFY(std::equal(start.begin(), start.end(), file.data.begin()));
     receiver.feed(all.audio.data() + half, all.audio.size() - half);
     receiver.feed(FVec(kTxRateHz, 0.0F).data(), kTxRateHz);
-    QVERIFY(receiver.status().fileDone && receiver.start().empty());
+    QVERIFY(receiver.status().fileDone && receiver.partial().data.empty());
+}
+
+// Behind a gap as well, with the gaps counted in bytes of the file.
+void TstDatalink::partsBehindAGapAreThere() {
+    const TxFile file = picture(4'000);
+    FVec audio = transmission(Stage::Qpsk1_2, file).audio;
+    std::fill(audio.begin() + std::ptrdiff_t(audio.size() / 3), audio.begin() + std::ptrdiff_t(audio.size() / 2), 0.0F);
+    Receiver receiver(kTxRateHz);
+    hear(receiver, audio);
+    const Partial partial = receiver.partial();
+    const Status status = receiver.status();
+    const int name = status.bytes - int(file.data.size()); // stands in front of the file
+    QCOMPARE(partial.data.size(), file.data.size());
+    QCOMPARE(partial.missing.size(), std::size_t(1));
+    const Range gap = partial.missing[0];
+    QCOMPARE(gap.from + name, status.missing[0].from);
+    QCOMPARE(gap.bytes, status.missing[0].bytes);
+    for (int i = 0; i < int(file.data.size()); ++i) {
+        QVERIFY((i >= gap.from && i < gap.from + gap.bytes) ||
+                partial.data[std::size_t(i)] == file.data[std::size_t(i)]);
+    }
 }
 
 void TstDatalink::requestsAreRead() {
