@@ -411,6 +411,36 @@ void TstApp::lostLinkClosesTheRadio() {
             radio.errorText().contains(QStringLiteral("PlutoTRX-Dienst")));
 }
 
+// The link broke in the middle of the beacon query (29 Dec 2026): the radio took that for a
+// service without a beacon and never asked again. After reconnecting, the S9 line and the
+// S-meter stayed away until the program was restarted.
+void TstApp::beaconReturnsAfterALostLink() {
+    app::Radio radio(synthConfig(), {true, false});
+    {
+        NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+        const int port = service.port();
+        QVERIFY(port > 0);
+        radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(port), service.token);
+        radio.open();
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.busy(), 20000);
+        QVERIFY(radio.connected());
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.beacon().isEmpty(), 5000);
+        service.stop();
+        radio.pollBeacon(true); // without the event loop in between: the query meets the dead link
+        QVERIFY(radio.beacon().isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(!radio.connected(), 5000);
+    }
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY(port > 0);
+    radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(port), service.token);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.busy(), 20000);
+    QVERIFY2(radio.connected(), qPrintable(radio.errorText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.beacon().isEmpty(), 5000);
+    radio.close();
+}
+
 // Started straight into "service on the network", the radio has no uri of its own;
 // the service then got none and answered "Keine Geräteadresse" (19 Dec 2026). Now
 // the address saved under "Pluto an diesem PC" goes along.

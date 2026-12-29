@@ -58,10 +58,13 @@ class Server;
 #include "app/link_check.h"
 #include <QElapsedTimer>
 
+class TstApp; // the tests
+
 namespace styxmtr::app {
 
 class Radio : public QObject {
     Q_OBJECT
+    friend class ::TstApp; // breaks a query off in the middle, which cannot be timed from outside
     QML_ELEMENT
     QML_UNCREATABLE("Radio kommt aus main.cpp")
 

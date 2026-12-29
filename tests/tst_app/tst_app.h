@@ -546,6 +546,7 @@ private Q_SLOTS:
     void wrongTokenIsRefused();
     void nothingListeningFailsFast();
     void lostLinkClosesTheRadio();
+    void beaconReturnsAfterALostLink();
     void remoteSendsSavedPlutoAddress();
     void remoteRelaysGoToTheService();
     void serviceKeyLivesWithStyXmtr();

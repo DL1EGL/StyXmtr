@@ -1771,6 +1771,12 @@ void Radio::opened(const QString& error) {
     health_.clear();
     healthDue_ = true;
     Q_EMIT xoChanged();
+    // Ask this remote end anew: a query that broke off with the last connection
+    // says nothing about what the new one knows. Without this the beacon, and with
+    // it the S9 line and the S-meter, stayed away until the program was restarted.
+    beaconAsked_ = true;
+    textAsked_ = true;
+    multimediaAsked_ = true;
     try {
         describe_ = textOf(client_->get("describe"));
     } catch (const std::exception&) {
