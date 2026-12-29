@@ -39,7 +39,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libasound2-dev libudev-dev \
+          sudo apt-get install -y ninja-build nasm libasound2-dev libudev-dev \
             libgl1-mesa-dev libegl1 libxkbcommon-dev libfontconfig1 libnss3 libxkbfile1
 
       - name: Ninja (macOS)

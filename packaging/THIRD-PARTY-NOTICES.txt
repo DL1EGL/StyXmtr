@@ -112,6 +112,12 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     Lizenz: BSD 2-Clause – Wortlaut in licenses/openjpeg-LICENSE.txt
     https://github.com/uclouvain/openjpeg
 
+    libaom 3.15.3 (AV1, Bilder des ALT-Modems)
+    Copyright © 2016 Alliance for Open Media
+    Lizenz: BSD 2-Clause – Wortlaut in licenses/libaom-LICENSE.txt,
+    dazu die Patentlizenz in licenses/libaom-PATENTS.txt
+    https://aomedia.googlesource.com/aom
+
     miniaudio 0.11.22
     Copyright © 2025 David Reid
     Lizenz: wahlweise Public Domain (Unlicense) oder MIT No Attribution (MIT-0)

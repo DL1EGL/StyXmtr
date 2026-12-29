@@ -457,6 +457,59 @@ else()
     target_link_libraries(styxmtr_openjpeg PUBLIC m)
 endif()
 
+# AV1 for the pictures of the ALT-Modem (app/strip_picture.h): libaom, BSD license,
+# the release of the project, loaded while building. It is a project of its own here,
+# because it sets compiler flags for everything around it. It needs Perl, and on x86-64
+# an assembler (nasm or yasm); without one it builds as well, but encodes much slower.
+include(ExternalProject)
+find_program(STYXMTR_PERL perl HINTS "$ENV{ProgramFiles}/Git/usr/bin" REQUIRED)
+set(STYXMTR_AOM_OPTIONS
+    -DPERL_EXECUTABLE=${STYXMTR_PERL}
+    -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+    -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+    -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+    -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+    -DBUILD_SHARED_LIBS=0 -DCONFIG_PIC=1
+    -DENABLE_APPS=0 -DENABLE_DOCS=0 -DENABLE_EXAMPLES=0 -DENABLE_TESTS=0 -DENABLE_TESTDATA=0 -DENABLE_TOOLS=0
+    # Eight bits are enough, and no strip from the air may ask for more memory than this.
+    -DCONFIG_AV1_HIGHBITDEPTH=0 -DCONFIG_WEBM_IO=0 -DCONFIG_LIBYUV=0
+    -DCONFIG_SIZE_LIMIT=1 -DDECODE_WIDTH_LIMIT=8192 -DDECODE_HEIGHT_LIMIT=8192)
+if(APPLE)
+    list(APPEND STYXMTR_AOM_OPTIONS
+        -DCMAKE_OSX_ARCHITECTURES=${CMAKE_OSX_ARCHITECTURES}
+        -DCMAKE_OSX_DEPLOYMENT_TARGET=${CMAKE_OSX_DEPLOYMENT_TARGET})
+endif()
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+    find_program(STYXMTR_NASM NAMES nasm yasm)
+    if(STYXMTR_NASM)
+        list(APPEND STYXMTR_AOM_OPTIONS -DENABLE_NASM=1)
+    else()
+        message(WARNING "nasm missing: the ALT-Modem compresses pictures without assembler, much slower")
+        list(APPEND STYXMTR_AOM_OPTIONS -DAOM_TARGET_CPU=generic)
+    endif()
+endif()
+ExternalProject_Add(styxmtr_aom_build
+    URL https://storage.googleapis.com/aom-releases/libaom-3.15.3.tar.gz
+    URL_HASH SHA256=12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+    PREFIX "${CMAKE_BINARY_DIR}/aom"
+    CMAKE_ARGS ${STYXMTR_AOM_OPTIONS}
+    BUILD_COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --target aom
+    BUILD_BYPRODUCTS "<BINARY_DIR>/${CMAKE_STATIC_LIBRARY_PREFIX}aom${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    INSTALL_COMMAND "")
+ExternalProject_Get_Property(styxmtr_aom_build SOURCE_DIR BINARY_DIR)
+file(MAKE_DIRECTORY "${SOURCE_DIR}") # the include path must exist before the download
+add_library(styxmtr_aom STATIC IMPORTED)
+set_target_properties(styxmtr_aom PROPERTIES
+    IMPORTED_LOCATION "${BINARY_DIR}/${CMAKE_STATIC_LIBRARY_PREFIX}aom${CMAKE_STATIC_LIBRARY_SUFFIX}"
+    INTERFACE_INCLUDE_DIRECTORIES "${SOURCE_DIR}")
+add_dependencies(styxmtr_aom styxmtr_aom_build)
+find_package(Threads REQUIRED)
+target_link_libraries(styxmtr_aom INTERFACE Threads::Threads)
+if(NOT MSVC)
+    target_link_libraries(styxmtr_aom INTERFACE m)
+endif()
+
 qt_add_library(styxmtr_ui STATIC)
 # The translations (tools/update_translations.cmd) as resource :/i18n.
 qt_add_resources(styxmtr_ui "i18n" PREFIX "/i18n" BASE src/app/i18n FILES
@@ -567,6 +620,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/audio_file.h src/app/audio_file.cpp
         src/app/recorder.h src/app/recorder.cpp
         src/app/sstv_image.h src/app/sstv_image.cpp
+        src/app/strip_picture.h src/app/strip_picture.cpp
         src/app/data_file.h src/app/data_file.cpp
         src/app/bbs_message.h src/app/bbs_message.cpp
         src/app/bbs_store.h src/app/bbs_store.cpp
@@ -661,7 +715,7 @@ set_source_files_properties(src/app/qml/KeyField.qml PROPERTIES QT_RESOURCE_ALIA
 set_source_files_properties(src/app/qml/ColorSchemeEditor.qml PROPERTIES QT_RESOURCE_ALIAS ColorSchemeEditor.qml)
 set_source_files_properties(src/app/qml/ColorSwatch.qml PROPERTIES QT_RESOURCE_ALIAS ColorSwatch.qml)
 set_source_files_properties(src/app/qml/GradientBar.qml PROPERTIES QT_RESOURCE_ALIAS GradientBar.qml)
-target_link_libraries(styxmtr_ui PRIVATE styxmtr_openjpeg)
+target_link_libraries(styxmtr_ui PRIVATE styxmtr_openjpeg styxmtr_aom)
 target_link_libraries(styxmtr_ui PUBLIC styxmtr_service styxmtr_miniaudio styxmtr_rtmidi styxmtr_hidapi
     Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::WebSockets Qt6::WebEngineQuick)
 if(WIN32)
@@ -772,6 +826,12 @@ target_link_libraries(tst_sstv_image PRIVATE styxmtr_ui Qt6::Test)
 target_compile_options(tst_sstv_image PRIVATE ${STYXMTR_WARNINGS})
 target_compile_definitions(tst_sstv_image PRIVATE STYXMTR_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/data")
 add_test(NAME tst_sstv_image COMMAND tst_sstv_image ${STYXMTR_TEST_ARGS})
+
+# Pictures of the ALT-Modem: a preview and strips, with parts missing.
+add_executable(tst_strip_picture tests/tst_strip_picture.cpp)
+target_link_libraries(tst_strip_picture PRIVATE styxmtr_ui Qt6::Test)
+target_compile_options(tst_strip_picture PRIVATE ${STYXMTR_WARNINGS})
+add_test(NAME tst_strip_picture COMMAND tst_strip_picture ${STYXMTR_TEST_ARGS})
 
 # The BBS: messages, store, commands, and stations talking to each other.
 add_executable(tst_bbs tests/tst_bbs.cpp)

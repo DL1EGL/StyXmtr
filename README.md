@@ -30,11 +30,11 @@ StyXmtr raises the Pluto's transmit power in one place only (`device::TxGuard`),
 
 ## Building
 
-You need CMake 3.24 or newer, Ninja, a C++20 compiler and Qt 6.8 with Qt Quick, Qt Network, Qt WebSockets and Qt WebEngine. `CMakePresets.json` has one preset per system. If your Qt lives somewhere else, put your own paths into a `CMakeUserPresets.json`, which git ignores.
+You need CMake 3.24 or newer, Ninja, a C++20 compiler and Qt 6.8 with Qt Quick, Qt Network, Qt WebSockets and Qt WebEngine. The first build loads libaom (AV1, for the pictures of the ALT-Modem) from the project's release server and checks its SHA-256; it needs Perl and, on x86-64, the assembler `nasm`. Without `nasm` StyXmtr builds as well, but compresses these pictures much more slowly. `CMakePresets.json` has one preset per system. If your Qt lives somewhere else, put your own paths into a `CMakeUserPresets.json`, which git ignores.
 
 ### Windows
 
-Visual Studio with MSVC (with its CMake and Ninja) and Qt 6.8.3 under `C:\Qt\6.8.3\msvc2022_64`. The scripts expect Visual Studio 2026 Community (`tools\build_windows.cmd` has the path in line 6); the manual GitHub workflow builds with Visual Studio 2022.
+Visual Studio with MSVC (with its CMake and Ninja) and Qt 6.8.3 under `C:\Qt\6.8.3\msvc2022_64`. The scripts expect Visual Studio 2026 Community (`tools\build_windows.cmd` has the path in line 6); the manual GitHub workflow builds with Visual Studio 2022. Perl comes with Git for Windows; install `nasm` yourself, for example with `scoop install nasm`.
 
 ```
 tools\build_windows.cmd
@@ -53,7 +53,7 @@ sudo apt-get install --no-install-recommends cmake ninja-build g++ \
   qml6-module-qtquick-window qml6-module-qtquick-templates qml6-module-qtqml \
   qml6-module-qtqml-models qml6-module-qtqml-workerscript libgl-dev \
   qt6-websockets-dev qt6-webengine-dev qml6-module-qtwebengine qml6-module-qtwebchannel \
-  libasound2-dev libudev-dev
+  libasound2-dev libudev-dev nasm
 ```
 
 Without `libasound2-dev` the build has no MIDI, without `libudev-dev` no MX Creative Console; CMake only warns. Then:
