@@ -185,10 +185,21 @@ private:
     // them the image at window width: drawing happens without rescaling the
     // width. Previously every frame scaled 2000 x 600 points down with smoothing,
     // a good 20 ms per frame on the Pi.
+    // A row is coloured when it is shown, not before: tuning in CENT makes every
+    // row of the image out of date with each frame, but only the visible part of
+    // the reserve has to be drawn again.
     QByteArray levels_;
     int levelsWidth_ = 0;
     QImage history_;
+    std::vector<char> rowDrawn_; // per ring row: history_ holds its current levels
+    // Per pixel of history_ the columns beneath it, from (inclusive) and to (exclusive),
+    // and the levelsWidth_ they were calculated for.
+    std::vector<int> pixelFrom_;
+    std::vector<int> pixelTo_;
+    int pixelsFor_ = 0;
     int newestRow_ = 0;
+    void fitHistory(int pixels);
+    void redrawHistory();
     void renderRow(int row);
     void pushRow(const QByteArray& points);
     void shiftHistory(double columns);

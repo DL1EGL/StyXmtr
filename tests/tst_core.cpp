@@ -2,6 +2,7 @@
 // project; tests/data/core_vectors.json, tools/make_core_vectors.py): configuration, beacons, LO plans,
 // FIR, TX locks - plus backup and startup sequence on an in-memory Pluto.
 #include <QFile>
+#include <QOperatingSystemVersion>
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -43,6 +44,11 @@
 #include "service/server.h"
 #include "wire/codec.h"
 #include "wire/json.h"
+
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
 
 using namespace styxmtr;
 using wire::Value;
@@ -1530,6 +1536,24 @@ private Q_SLOTS:
             QVERIFY(threads::priority() == Priority::Normal);
 #endif
         }).join();
+    }
+
+    // Windows must report both kinds of throttling as switched off, also after fineTimer().
+    void keine_drosselung_im_hintergrund() {
+        threads::noPowerThrottling();
+        threads::fineTimer();
+#ifdef _WIN32
+        PROCESS_POWER_THROTTLING_STATE state{};
+        state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+        if (!GetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state))) {
+            QSKIP("this Windows does not report the setting");
+        }
+        QVERIFY((state.ControlMask & PROCESS_POWER_THROTTLING_EXECUTION_SPEED) != 0);
+        QCOMPARE(state.StateMask, ULONG(0));
+        if (QOperatingSystemVersion::current() >= QOperatingSystemVersion::Windows11) {
+            QVERIFY((state.ControlMask & PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION) != 0);
+        }
+#endif
     }
 
     void spracherkennung_laesst_einen_echten_kern_frei() {

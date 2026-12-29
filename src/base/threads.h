@@ -22,6 +22,11 @@ wire::Value cpuSeconds();
 // 15 ms. Also when the window is minimised. No-op on other systems.
 void fineTimer();
 
+// Asks Windows never to run this process in its power saving mode, once: it otherwise
+// may move a program whose windows are hidden to slower cores and a lower clock, and
+// round its waits. Costs some battery while hidden. No-op on other systems.
+void noPowerThrottling();
+
 // How urgent a thread is when the processor is full. On Windows the scheduler
 // otherwise treats the transmit stream like any background job, and with few cores
 // an update running alongside is enough for gaps. The load itself does not change.

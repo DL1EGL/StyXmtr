@@ -104,6 +104,73 @@ void TstApp::waterfallFollowsTuning() {
     QCOMPARE(item.historyLevel(4, 1000), strong);
 }
 
+// The picture shows the current levels in the current colours, whatever happened to the
+// history since the last frame: rows are only drawn when they are shown.
+void TstApp::waterfallDrawsCurrentRows() {
+    app::WaterfallItem item;
+    item.setSpectrumFraction(0.5);
+    item.setProperty("autoLevels", false);
+    int seed = 1;
+    const auto sweep = [&](int columns, double lowHz) {
+        QByteArray points(columns, char(0));
+        for (char& point : points) {
+            seed = (seed * 1103 + 12345) % 65521;
+            point = char(static_cast<unsigned char>(seed % 161));
+        }
+        item.addSweep(points, lowHz, lowHz + 2'000.0);
+    };
+    const auto matches = [&](int width, int height, int columns, const QString& colors) {
+        item.setSize(QSizeF(width, height));
+        QImage image(width, height, QImage::Format_RGB32);
+        QPainter painter(&image);
+        item.paint(&painter);
+        painter.end();
+        const app::ScopePalette palette = app::builtinPalette(colors);
+        const int split = height / 2;
+        for (int age = 0; age < height - split; ++age) {
+            for (int x = 0; x < width; ++x) {
+                const int from = x * columns / width;
+                const int to = std::max(from + 1, (x + 1) * columns / width);
+                int sum = 0;
+                for (int i = from; i < to; ++i) {
+                    sum += std::max(0, item.historyLevel(age, i));
+                }
+                const int level = (sum + (to - from) / 2) / (to - from);
+                if (image.pixel(x, split + age) != app::paletteAt(palette, level / 160.0)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    };
+    const QString first = QStringLiteral("def1");
+    const QString second = QStringLiteral("spectravue");
+    for (int i = 0; i < 40; ++i) {
+        sweep(500, 0.0);
+    }
+    QVERIFY(matches(200, 200, 500, first));
+    sweep(500, 0.0); // one new row
+    QVERIFY(matches(200, 200, 500, first));
+    sweep(500, 40.0); // tuned: all rows moved
+    QVERIFY(matches(200, 200, 500, first));
+    QVERIFY(matches(200, 400, 500, first)); // taller: rows not shown until now
+    QVERIFY(matches(330, 400, 500, first)); // wider
+    item.setColors(second);
+    QVERIFY(matches(330, 400, 500, second));
+    sweep(700, 40.0); // other number of columns, same window
+    QVERIFY(matches(330, 400, 700, second));
+    for (int i = 0; i < 2300; ++i) { // once around the ring
+        sweep(700, 40.0);
+    }
+    QVERIFY(matches(330, 400, 700, second));
+    item.setPaused(true);
+    QVERIFY(matches(330, 400, 700, second));
+    item.setPaused(false);
+    item.clear();
+    sweep(700, 40.0);
+    QVERIFY(matches(330, 400, 700, second));
+}
+
 // Colour map of the waterfall. Auto: noise a few dB wide stays in the lower part of
 // the map with its gradations instead of filling all of it. Fixed: the level of the
 // spectrum is the colour level.

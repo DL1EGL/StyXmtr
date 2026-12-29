@@ -424,6 +424,7 @@ private Q_SLOTS:
     void waterfallMapsColumnsToFrequency();
     void waterfallLineMatchesPen();
     void waterfallFollowsTuning();
+    void waterfallDrawsCurrentRows();
     void waterfallHoldsPeaks();
     void waterfallLevels();
     void smoothingFollowsTime();

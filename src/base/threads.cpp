@@ -138,17 +138,33 @@ wire::Value cpuSeconds() {
     return out;
 }
 
+void noPowerThrottling() {
+#ifdef _WIN32
+    static std::once_flag once;
+    std::call_once(once, [] {
+        // Named in ControlMask and clear in StateMask: off for this process. Each call
+        // replaces the one before, so the second names both. Windows 10 may refuse the
+        // timer bit together with the whole call; then the first one stands.
+        for (const ULONG mask :
+             {ULONG(PROCESS_POWER_THROTTLING_EXECUTION_SPEED),
+              ULONG(PROCESS_POWER_THROTTLING_EXECUTION_SPEED | PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION)}) {
+            PROCESS_POWER_THROTTLING_STATE state{};
+            state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+            state.ControlMask = mask;
+            state.StateMask = 0;
+            SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+        }
+    });
+#endif
+}
+
 void fineTimer() {
 #ifdef _WIN32
     static std::once_flag once;
     std::call_once(once, [] {
         // Windows 11 ignores the request of a process whose windows are hidden or
         // minimised unless it opts out of this throttling.
-        PROCESS_POWER_THROTTLING_STATE state{};
-        state.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
-        state.ControlMask = PROCESS_POWER_THROTTLING_IGNORE_TIMER_RESOLUTION;
-        state.StateMask = 0;
-        SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &state, sizeof(state));
+        noPowerThrottling();
         timeBeginPeriod(1); // released by the system when the process ends
     });
 #endif

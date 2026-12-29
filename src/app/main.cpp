@@ -54,6 +54,7 @@
 #include "app/transmit.h"
 #include "app/translations.h"
 #include "base/log.h"
+#include "base/threads.h"
 #include "wire/json.h"
 
 #ifdef _WIN32
@@ -225,6 +226,8 @@ int main(int argc, char* argv[]) {
     log::setup(app::diagnostics::logPath().toStdString(), true, log::Format::Plain);
     app::diagnostics::installQtMessageHandler();
     std::signal(SIGABRT, onAbort);
+    // Here and not only with the rig: over the bridge the audio runs in this process alone.
+    threads::noPowerThrottling();
     app::machine::startLoadSampling();
     log::info("styxmtr", "StyXmtr " STYXMTR_VERSION " startet, " + QSysInfo::prettyProductName().toStdString() + " (" +
                              QSysInfo::currentCpuArchitecture().toStdString() + "), Qt " + qVersion());

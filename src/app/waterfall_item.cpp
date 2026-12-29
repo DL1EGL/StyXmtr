@@ -152,7 +152,7 @@ void WaterfallItem::setColors(const QString& colors) {
 
 void WaterfallItem::recolor() {
     buildPalette();
-    history_ = QImage(); // on the next paint, from the levels in the new colours
+    redrawHistory(); // on the next paint, from the levels in the new colours
     Q_EMIT colorsChanged();
     update();
 }
@@ -222,7 +222,7 @@ void WaterfallItem::setPaused(bool paused) {
     if (paused_ && levelsWidth_ > 0) {
         // Empty: all rows at level 0, the darkest colour, as after a new span.
         std::fill(levels_.begin(), levels_.end(), char(0));
-        history_ = QImage();
+        redrawHistory();
         rowSum_.clear();
         rowSweeps_ = 0;
         rowCredit_ = 0.0;
@@ -242,7 +242,7 @@ void WaterfallItem::addSweep(const QByteArray& points, double lowHz, double high
     if (levelsWidth_ != width || spanChanged) {
         levelsWidth_ = width;
         levels_ = QByteArray(qsizetype(width) * kHistoryRows, '\0');
-        history_ = QImage(); // is created when painting at window width
+        redrawHistory();
         newestRow_ = 0;
         rowSum_.clear();
         rowSweeps_ = 0;
@@ -393,7 +393,7 @@ void WaterfallItem::shiftHistory(double columns) {
     if (rowSum_.size() == std::size_t(width)) {
         shiftLine(rowSum_.data());
     }
-    history_ = QImage(); // rebuilt from the shifted rows on the next paint
+    redrawHistory(); // from the shifted rows on the next paint
 }
 
 int WaterfallItem::historyLevel(int age, int column) const {
@@ -408,8 +408,8 @@ void WaterfallItem::pushRow(const QByteArray& points) {
     const int width = int(points.size());
     newestRow_ = (newestRow_ + kHistoryRows - 1) % kHistoryRows;
     std::memcpy(levels_.data() + qsizetype(newestRow_) * width, points.constData(), std::size_t(width));
-    if (!history_.isNull()) {
-        renderRow(newestRow_);
+    if (!rowDrawn_.empty()) {
+        rowDrawn_[std::size_t(newestRow_)] = 0;
     }
     ++rows_;
     Q_EMIT rowsChanged();
@@ -657,23 +657,50 @@ void WaterfallItem::paintSpectrum(QPainter* painter, const QRectF& area) {
     painter->restore();
 }
 
+// The image at window width, without content, and which columns lie beneath each
+// pixel. Only does something when one of the two widths has changed.
+void WaterfallItem::fitHistory(int pixels) {
+    if (history_.width() == pixels && pixelsFor_ == levelsWidth_) {
+        return;
+    }
+    if (history_.width() != pixels) {
+        history_ = QImage(pixels, kHistoryRows, QImage::Format_RGB32);
+    }
+    pixelsFor_ = levelsWidth_;
+    pixelFrom_.resize(std::size_t(pixels));
+    pixelTo_.resize(std::size_t(pixels));
+    for (int px = 0; px < pixels; ++px) {
+        const int from = int(qint64(px) * levelsWidth_ / pixels);
+        pixelFrom_[std::size_t(px)] = from;
+        pixelTo_[std::size_t(px)] = std::min(levelsWidth_,
+                                             std::max(from + 1, int(qint64(px + 1) * levelsWidth_ / pixels)));
+    }
+    rowDrawn_.assign(std::size_t(kHistoryRows), 0);
+}
+
+// The levels or the colours have changed: every row is drawn again once it is shown.
+void WaterfallItem::redrawHistory() {
+    std::fill(rowDrawn_.begin(), rowDrawn_.end(), char(0));
+}
+
 // One row of the ring at window width. Like PlutoTRX (canvas at data
 // resolution, stretched smoothly by the browser): per pixel the average of the
 // columns beneath it. The columns themselves already take the peak at a signal
 // (service: average in noise, maximum at a signal), so narrow carriers stay visible.
 void WaterfallItem::renderRow(int row) {
-    const int n = levelsWidth_;
     const int pixels = history_.width();
-    const auto* levels = reinterpret_cast<const unsigned char*>(levels_.constData()) + qsizetype(row) * n;
+    const auto* levels = reinterpret_cast<const unsigned char*>(levels_.constData()) + qsizetype(row) * levelsWidth_;
     auto* line = reinterpret_cast<QRgb*>(history_.scanLine(row));
     for (int px = 0; px < pixels; ++px) {
-        const int from = int(qint64(px) * n / pixels);
-        const int to = std::min(n, std::max(from + 1, int(qint64(px + 1) * n / pixels)));
-        int sum = 0;
-        for (int i = from; i < to; ++i) {
-            sum += int(levels[i]);
+        const int from = pixelFrom_[std::size_t(px)];
+        const int to = pixelTo_[std::size_t(px)];
+        int level = int(levels[from]);
+        if (to - from > 1) {
+            for (int i = from + 1; i < to; ++i) {
+                level += int(levels[i]);
+            }
+            level = (level + (to - from) / 2) / (to - from);
         }
-        const int level = (sum + (to - from) / 2) / std::max(1, to - from);
         line[px] = palette_[std::size_t(std::min(level, kMaxLevel))];
     }
 }
@@ -683,15 +710,10 @@ void WaterfallItem::paintWaterfall(QPainter* painter, const QRectF& area) {
         return;
     }
     // The image has the width of the window; if that changes, it is rebuilt from
-    // the levels (once, not on every frame).
+    // the levels.
     const int pixels = std::max(
         1, int(std::lround(area.width() * (window() != nullptr ? window()->effectiveDevicePixelRatio() : 1.0))));
-    if (history_.width() != pixels) {
-        history_ = QImage(pixels, kHistoryRows, QImage::Format_RGB32);
-        for (int row = 0; row < kHistoryRows; ++row) {
-            renderRow(row);
-        }
-    }
+    fitHistory(pixels);
     // One row per pixel: the height in device pixels says how many of the newest
     // rows are visible. Newest on top: first from newestRow_ to the end of the
     // ring, then from the start.
@@ -699,6 +721,13 @@ void WaterfallItem::paintWaterfall(QPainter* painter, const QRectF& area) {
     const int wanted = std::max(1, int(std::lround(area.height() * ratio)));
     const int shown = std::min(wanted, kHistoryRows);
     shownRows_ = shown;
+    for (int age = 0; age < shown; ++age) {
+        const int row = (newestRow_ + age) % kHistoryRows;
+        if (rowDrawn_[std::size_t(row)] == 0) {
+            renderRow(row);
+            rowDrawn_[std::size_t(row)] = 1;
+        }
+    }
     const double rowHeight = area.height() / wanted;
     const int firstPart = std::min(shown, kHistoryRows - newestRow_);
     const int secondPart = shown - firstPart;
