@@ -182,9 +182,6 @@ std::string StartupReport::text() const {
 
 StartupReport bringUp(Backend& backend, const core::Config& config, bool withFir) {
     StartupReport report;
-    if (!backend.isPluto()) {
-        return report;
-    }
     try {
         snapshotTxState(backend);
         assertQuiet(backend, config);

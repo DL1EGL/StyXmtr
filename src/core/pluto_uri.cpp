@@ -10,8 +10,8 @@ namespace styxmtr::core {
 
 namespace {
 
-constexpr std::array<std::string_view, 9> kSchemes = {
-    "ip:", "usb:", "serial:", "local:", "xml:", "synth:", "fake:", "replay:", "rtl:"};
+constexpr std::array<std::string_view, 8> kSchemes = {
+    "ip:", "usb:", "serial:", "local:", "xml:", "synth:", "fake:", "replay:"};
 
 } // namespace
 

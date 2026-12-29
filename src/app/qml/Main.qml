@@ -133,7 +133,7 @@ ApplicationWindow {
     // With version number: this shows at a glance which beta is running.
     // Only name and version; device and address are in the footer and under
     // Settings > About.
-    title: radio.windowName + (Qt.application.version ? " " + Qt.application.version : "")
+    title: "StyXmtr" + (Qt.application.version ? " " + Qt.application.version : "")
 
     readonly property color accent: Theme.accent
     readonly property color dim: Theme.dim

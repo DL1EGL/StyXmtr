@@ -10,7 +10,7 @@
 #include <tuple>
 
 #include "core/qo100.h"
-#include "device/rtl_backend.h"
+#include "device/iio_backend.h"
 #include "device/relay_hub.h"
 #include "device/relay_switch.h"
 #include "device/startup.h"
@@ -196,7 +196,7 @@ void putSample(std::string& pcm, std::size_t i, double value) {
 }
 
 std::unique_ptr<device::Backend> iioFactory(const core::Config& config) {
-    return device::openBackend(config.uri(), 5.0, config.text("libiio_dir"));
+    return device::IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
 }
 
 // Audio into the hand-over, like PlutoAudio: the chain's 48 kHz converted by an integer factor to
@@ -364,7 +364,7 @@ void PlutoRig::open() {
                                             "', jetzt '" + item.wanted + "'");
             }
         }
-        if (backend_->isPluto()) { // a receiver must not take the PTT relay from the Pluto next to it
+        {
             // Only now: bringUp briefly opens the same port to bring the relays to rest.
             std::shared_ptr<device::PttSwitch> relay = makeRelay();
             std::lock_guard guard(guardMutex_);
@@ -480,22 +480,19 @@ void PlutoRig::open() {
         detachMultimedia();
         tracker_.reset();
         beaconView_.reset();
-        const std::string deviceLabel = device::isRtlUri(config_.uri()) ? "RTL-SDR" : "Pluto";
         if (backend_) {
             backend_->close();
             backend_.reset();
         }
         if (dynamic_cast<const device::DeviceError*>(&error) != nullptr) {
-            throw rigError(deviceLabel + " nicht betriebsbereit: " + error.what());
+            throw rigError(std::string("Pluto nicht betriebsbereit: ") + error.what());
         }
         if (dynamic_cast<const device::SafetyError*>(&error) != nullptr) {
             throw refused(error.what());
         }
         throw;
     }
-    describe_ = (backend_->isPluto() ? "ADALM-Pluto " + config_.redactedUri() : backend_->describe()) + ", " +
-                bandKey() + " (C++)";
-    levelGainDb_ = manualGainDb();
+    describe_ = "ADALM-Pluto " + config_.redactedUri() + ", " + bandKey() + " (C++)";
     stopping_ = false;
     failure_.clear();
     {
@@ -1481,19 +1478,7 @@ double PlutoRig::gainNow() {
         } catch (const device::DeviceError&) {
         }
     }
-    levelGainDb_ = manualGainDb();
-    return levelGainDb_;
-}
-
-// The gain that applies without AGC. The Pluto takes whole dB, as set; a stick
-// has a coarse table of its own, so there only the device knows.
-double PlutoRig::manualGainDb() {
-    if (backend_ && !backend_->isPluto()) {
-        try {
-            return backend_->rxHardwaregainDb();
-        } catch (const device::DeviceError&) {
-        }
-    }
+    levelGainDb_ = rx_.rfGain;
     return rx_.rfGain;
 }
 
@@ -1539,7 +1524,6 @@ void PlutoRig::applyGain() {
         backend_->writeAttr(device::kPhy, "gain_control_mode", art, backend_->rxGainChannel(), false);
         if (art == "manual") {
             backend_->setRxHardwaregainDb(rx_.rfGain);
-            levelGainDb_ = manualGainDb();
         }
     } catch (const device::DeviceError& error) {
         throw refused(std::string("Verstärkung liess sich nicht setzen: ") + error.what());

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Fenstertitel „StyXmtr RTL“ zurückgenommen
+
+- **Was**: Das Hauptfenster heißt wieder immer „StyXmtr“ samt Versionsnummer. Das eigene Fenster für den RTL-SDR-Stick (`--rtl`) gibt es nicht mehr.
+- **Warum**: Wunsch des Nutzers: Weitere Empfänger brauchen einen allgemeineren Ansatz ohne zweites Programmfenster. Der ist noch offen.
+
 ## 29.12.2026: Bilder im ALT-Modem bauen sich in Streifen auf
 
 - **Was**: Während des Empfangs zeigt der Bereich ALT-Modem zuerst die vergrößerte Vorschau, dann wird das Bild von oben nach unten Streifen für Streifen scharf. Streifen, zu denen noch nichts da ist, sind durchsichtig und zeigen den Grund des Panels. Kein neues Token, keine neue Komponente.

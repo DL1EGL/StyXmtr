@@ -87,7 +87,6 @@ The deployment target is macOS 13.3. One trap: with the macOS 27 SDK, Qt 6.8.3's
 StyXmtr builds and runs without them, and the tests skip what is missing. All of them are loaded at run time, not linked.
 
 - **libiio** 0.25/0.26 talks to the Pluto. Install it from your system (on Debian `apt install libiio0`) or name its folder in the environment variable `PLUTOTRX_LIBIIO_DIR`. Without it the program starts anyway, only the real Pluto is unavailable.
-- **librtlsdr** talks to an RTL-SDR stick (receive only, address `rtl:0`). On Debian `apt install librtlsdr2`, on the Mac `brew install librtlsdr`; on Windows put `rtlsdr.dll` and `libusb-1.0.dll` into `~/StyXmtr/RTL` or next to the program, or name the folder in `STYXMTR_RTLSDR_DIR`.
 - **RADE** for RADE V1/V2: `rade_speech`, a thin wrapper around FreeDV's rade_c and parts of Opus. `bash native/rade/build.sh` fetches both at pinned versions and builds the library into `build/rade/` (needs git, CMake and autotools; on Windows the MSYS2 MINGW64 shell). A build folder configured after that finds it there by itself; for an existing build folder pass `-DSTYXMTR_RADE_DEV_DIR=<repository>/build/rade`, or put the library next to the program.
 - **ONNX Runtime** 1.32 for the translation of the transcription. The C API headers are in `third_party/onnxruntime`.
 - **LAME** (`libmp3lame`) for MP3 recordings.
@@ -144,7 +143,7 @@ src/base        logging, named threads, loading libraries at run time
 src/core        configuration, bands, QO-100 plan, registration
 src/dsp         signal processing: receive and transmit chains, beacon, decoders
 src/iq          I/Q files and measurements
-src/device      the Pluto (libiio, simulation), RTL-SDR stick (librtlsdr), TX safety, PTT outputs, serial lines
+src/device      the Pluto (libiio, simulation), TX safety, PTT outputs, serial lines
 src/rig         the rig behind the wire protocol: PlutoRig, FakeRig, RigHub
 src/service     the network service: server, session, mDNS
 src/pathcheck   the path checker

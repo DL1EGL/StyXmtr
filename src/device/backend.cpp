@@ -101,9 +101,6 @@ double Backend::setSampleRateHz(double hz, bool output) {
 }
 
 void Backend::prepareRate(double hz) {
-    if (!isPluto()) {
-        return; // the FIR belongs to the AD9361
-    }
     fir::ensure(*this, hz, firTxGainDb);
 }
 

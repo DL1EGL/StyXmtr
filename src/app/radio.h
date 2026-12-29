@@ -102,8 +102,6 @@ class Radio : public QObject {
     // the next open.
     Q_PROPERTY(QVariant sampleRateHz READ sampleRateHz WRITE setSampleRateHz NOTIFY sampleRateHzChanged)
     Q_PROPERTY(double configSampleRateHz READ configSampleRateHz CONSTANT)
-    // "StyXmtr", or "StyXmtr RTL" for the window of the stick (--rtl): the window title.
-    Q_PROPERTY(QString windowName READ windowName CONSTANT)
     Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices CONSTANT)
     // IO control (settings): the USB relay modules with a CH340 or an ATtiny45, those
     // plugged in and those in use. Per module {key ("ch340:COM7"), kind ("CH340",
@@ -349,7 +347,6 @@ public:
     void setSampleRateHz(const QVariant& hz);
     double configSampleRateHz() const;
     static QVariantList sampleRateChoices();
-    static QString windowName();
     QVariantList pttRelays() const;
     QVariantList gpos() const;
     Q_INVOKABLE void setGpo(int number, bool on);

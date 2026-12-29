@@ -13,22 +13,6 @@ Was Sie vorher brauchen
 * Raspberry Pi: das Paket libiio0 (install.sh installiert es mit).
 * macOS (ab 13.3, Apple-Chip): nichts. libiio steckt schon in StyXmtr.app.
 
-RTL-SDR-Stick als zweiter Empfänger
------------------------------------
-
-* Ein Stick mit RTL2832 empfängt in einem zweiten Fenster, neben dem mit dem
-  Pluto. Er kann nur empfangen. Das Fenster „StyXmtr RTL“ hat einen eigenen
-  Eintrag im Startmenü und eigene Einstellungen (Ordner StyXmtr/RTL).
-  Auf dem Mac startet es im Terminal: open -n -a StyXmtr --args --rtl
-* Windows: Der Stick braucht den Treiber WinUSB, das Programm Zadig richtet
-  ihn ein. Dazu rtlsdr.dll (64 Bit) und libusb-1.0.dll in den Ordner
-  StyXmtr\RTL in Ihrem Benutzerordner legen.
-* Raspberry Pi und Linux: das Paket librtlsdr2 (älter librtlsdr0).
-  Mac: brew install librtlsdr.
-* Senden Sie mit dem Pluto auf 2 m oder 70 cm, trennen Sie die Antenne des
-  Sticks oder halten Sie sie weit weg: Zu viel Leistung zerstört den Eingang.
-  Das Stick-Fenster schaltet beim Senden nicht stumm.
-
 Auf dem Mac
 -----------
 
