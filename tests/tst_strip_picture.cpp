@@ -241,6 +241,27 @@ private Q_SLOTS:
         QVERIFY(with(13, 0xFF, 0xFF).preview);
     }
 
+    // The picture printed in the manual (section 17.11), made by another encoder.
+    void pictureInTheManual() {
+        const QByteArray hex(
+            "5358503100200020001000002D0000260000260A081808BF6880868342322117878786218492493E454000903E"
+            "B0D3FD8AFADE26CCE04E70A5B3EB6594A61A120A091810FFED1010D06840321917878786218492493E400000AE"
+            "BC3B178082A6FBBDED131ED00A091810FFED1010D06840321917878786218492493E400000AEBC3B177CB5818C"
+            "C9051594D0");
+        const QByteArray bytes = QByteArray::fromHex(hex);
+        QCOMPARE(bytes.size(), 140);
+        const Picture p = strippicture::decode({bytes.begin(), bytes.end()});
+        QVERIFY(p.complete());
+        QCOMPARE(p.strips, 2);
+        QCOMPARE(p.image.size(), QSize(32, 32));
+        const auto near = [&](int x, int y, const QColor& want) {
+            const QColor c = p.image.pixelColor(x, y);
+            return std::abs(c.red() - want.red()) <= 1 && std::abs(c.green() - want.green()) <= 1 &&
+                   std::abs(c.blue() - want.blue()) <= 1;
+        };
+        QVERIFY(near(8, 8, QColor(200, 40, 40)) && near(31, 31, QColor(30, 60, 190)));
+    }
+
     void damagedBytes() {
         const Bytes file = strippicture::encode(scene(320, 240), Quality::Normal, kNoLimit);
         std::mt19937 random(7);

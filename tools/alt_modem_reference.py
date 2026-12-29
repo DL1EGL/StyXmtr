@@ -7,6 +7,8 @@ It needs Python 3.9 or later and numpy, nothing from StyXmtr.
 
     python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav [--rate 48000]
     python alt_modem_reference.py decode recording.wav [--out folder]
+    python alt_modem_reference.py pack photo.jpg photo.sxp [--quality 50]
+    python alt_modem_reference.py unpack photo.sxp photo.png
     python alt_modem_reference.py selftest
 
 encode writes a whole transmission as 16-bit mono WAV: file, callsign, stage
@@ -21,6 +23,10 @@ callsign, position and length of its piece, and how far the carrier sits from
 without ever overwriting anything. The exit code is 0 if at least one file is
 complete.
 
+pack and unpack are for the picture format of section 17.11, a preview and
+strips in AV1. Only these two need Pillow 11.3 or later, for its AV1 codec.
+unpack also takes a file that ends early and shows what is there so far.
+
 selftest checks the test values of the manual and reads a noisy transmission
 at every stage.
 """
@@ -29,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import functools
+import io
 import math
 import os
 import re
@@ -61,6 +68,8 @@ MAX_NAME = 80
 MAX_TRANSFER = 1 + MAX_NAME + MAX_FILE
 MAX_PARTS = 100
 KEEP_TRANSFERS = 8
+MAX_SIDE = 8_192
+MAX_PIXELS = 16_000_000
 CALL_CHARS = 12
 ALPHABET = "\0ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/"
 
@@ -805,6 +814,144 @@ def request_lines(content: bytes, call: str) -> list[str]:
         + [f"    bytes {p}..{p + n - 1}  ({n})" for p, n in parts]
 
 
+# --- pictures as a preview and strips ----------------------------------------
+
+PICTURE_MAGIC = b"SXP1"
+PICTURE_FIXED = 13  # bytes up to and including the length of the preview
+PREVIEW_SCALE = 4
+
+
+TEST_PICTURE = (
+    "5358503100200020001000002D0000260000260A081808BF6880868342322117878786218492493E454000903EB0D3FD8AFA"
+    "DE26CCE04E70A5B3EB6594A61A120A091810FFED1010D06840321917878786218492493E400000AEBC3B178082A6FBBDED13"
+    "1ED00A091810FFED1010D06840321917878786218492493E400000AEBC3B177CB5818CC9051594D0")
+
+
+def picture_parts(content: bytes) -> tuple[int, int, int, list[tuple[int, int]]] | None:
+    """Width, height, height of a strip and (position, length) of the preview and
+    of every strip. None if the header is not valid or not complete."""
+    if len(content) < PICTURE_FIXED or content[:4] != PICTURE_MAGIC:
+        return None
+    width, height, strip = (int.from_bytes(content[i:i + 2], "big") for i in (4, 6, 8))
+    if not 1 <= width <= MAX_SIDE or not 1 <= height <= MAX_SIDE or width * height > MAX_PIXELS:
+        return None
+    if strip < 16 or strip % 2:
+        return None
+    first = PICTURE_FIXED + 3 * ((height + strip - 1) // strip)
+    if len(content) < first:
+        return None
+    parts, at = [], first
+    for i in range(PICTURE_FIXED - 3, first, 3):
+        length = int.from_bytes(content[i:i + 3], "big")
+        parts.append((at, length))
+        at += length
+    return width, height, strip, parts
+
+
+def av1_units(data: bytes) -> list[tuple[int, bytes, bytes]]:
+    """Type, whole unit and content of every OBU, all of which carry their size."""
+    units, at = [], 0
+    while at < len(data):
+        head = data[at]
+        if not head & 2:
+            raise ValueError("OBU without a size")
+        begin = at + 1 + (head >> 2 & 1)
+        size = shift = 0
+        while True:
+            byte = data[begin]
+            begin += 1
+            size |= (byte & 127) << shift
+            shift += 7
+            if byte < 128:
+                break
+        units.append((head >> 3 & 15, data[at:begin + size], data[begin:begin + size]))
+        at = begin + size
+    return units
+
+
+def as_avif(part: bytes, width: int, height: int) -> bytes:
+    """The AV1 data of one part as an AVIF file, for any program that opens those."""
+
+    def box(kind: bytes, *content: bytes) -> bytes:
+        body = b"".join(content)
+        return (len(body) + 8).to_bytes(4, "big") + kind + body
+
+    sequence = next(unit for unit in av1_units(part) if unit[0] == 1)
+    bits = int.from_bytes(sequence[2][:2], "big")
+    reduced = bits >> 11 & 1
+    level = bits >> 6 & 31 if reduced else 31
+    config = bytes([0x81, (bits >> 13) << 5 | level, 0x0C, 0]) + sequence[1]
+    full = bytes(4)  # version and flags
+    properties = box(b"ipco", box(b"ispe", full, width.to_bytes(4, "big"), height.to_bytes(4, "big")),
+                     box(b"pixi", full, b"\3\x08\x08\x08"), box(b"av1C", config),
+                     box(b"colr", b"nclx", bytes([0, 1, 0, 13, 0, 6, 0x80])))  # sRGB, BT.601, full range
+
+    def meta(position: int) -> bytes:
+        return box(b"meta", full, box(b"hdlr", full, bytes(4), b"pict", bytes(13)), box(b"pitm", full, b"\0\1"),
+                   box(b"iloc", full, b"\x44\0\0\1\0\1\0\0\0\1", position.to_bytes(4, "big"),
+                       len(part).to_bytes(4, "big")),
+                   box(b"iinf", full, b"\0\1", box(b"infe", b"\2\0\0\0\0\1\0\0av01\0")),
+                   box(b"iprp", properties, box(b"ipma", full, b"\0\0\0\1\0\1\4\1\2\x83\4")))
+
+    kind = box(b"ftyp", b"avif", bytes(4), b"avifmif1miaf")
+    return kind + meta(len(kind) + len(meta(0)) + 8) + box(b"mdat", part)
+
+
+def unpack_picture(content: bytes):
+    """The picture as far as it is there, and how many strips are sharp."""
+    from PIL import Image
+
+    header = picture_parts(content)
+    if header is None:
+        raise ValueError("no picture with a preview and strips, or its header is not complete")
+    width, height, strip, parts = header
+
+    def part(number: int, w: int, h: int):
+        at, length = parts[number]
+        if not length or at + length > len(content):
+            return None
+        try:
+            image = Image.open(io.BytesIO(as_avif(content[at:at + length], w, h)))
+            return image.convert("RGB") if image.size == (w, h) else None
+        except (OSError, ValueError, IndexError, StopIteration):
+            return None
+
+    out = Image.new("RGBA", (width, height))
+    preview = part(0, -(-width // PREVIEW_SCALE), -(-height // PREVIEW_SCALE))
+    if preview:
+        out.paste(preview.resize((width, height), Image.Resampling.BILINEAR))
+    sharp = 0
+    for i in range(1, len(parts)):
+        top = (i - 1) * strip
+        image = part(i, width, min(strip, height - top))
+        if image:
+            out.paste(image, (0, top))
+            sharp += 1
+    return out, sharp, len(parts) - 1
+
+
+def pack_picture(image, quality: int, strip: int = 0) -> bytes:
+    """A picture as a preview and strips. quality is that of the AVIF encoder."""
+    image = image.convert("RGB")
+    width, height = image.size
+    if max(width, height) > MAX_SIDE or width * height > MAX_PIXELS:
+        raise ValueError("picture too large")
+    strip = strip or (64 if height <= 320 else 128)
+
+    def part(piece) -> bytes:
+        file = io.BytesIO()
+        piece.save(file, "AVIF", quality=quality, subsampling="4:2:0", range="full")
+        data = file.getvalue()
+        at = data.index(b"mdat") + 4  # the last box, with nothing but the picture in it
+        return b"".join(unit for kind, unit, _ in av1_units(data[at:]) if kind != 2)
+
+    pieces = [image.resize((-(-width // PREVIEW_SCALE), -(-height // PREVIEW_SCALE)))]
+    pieces += [image.crop((0, y, width, min(y + strip, height))) for y in range(0, height, strip)]
+    parts = [part(p) for p in pieces]
+    return PICTURE_MAGIC + b"".join(v.to_bytes(2, "big") for v in (width, height, strip)) \
+        + b"".join(len(p).to_bytes(3, "big") for p in parts) + b"".join(parts)
+
+
 # --- files and the command line ---------------------------------------------
 
 
@@ -891,6 +1038,25 @@ def run_decode(args: argparse.Namespace) -> int:
 TABLE_SNR = [-2.8, 0.3, 3.4, 6.0, 8.3, 10.0]
 
 
+def run_pack(args: argparse.Namespace) -> int:
+    from PIL import Image
+
+    with Image.open(args.picture) as image:
+        content = pack_picture(image, args.quality)
+    with open(args.sxp, "wb") as f:
+        f.write(content)
+    print(f"{args.sxp}: {len(content)} bytes")
+    return 0
+
+
+def run_unpack(args: argparse.Namespace) -> int:
+    with open(args.sxp, "rb") as f:
+        image, sharp, strips = unpack_picture(f.read(1 + MAX_FILE))
+    image.save(args.picture)
+    print(f"{args.picture}: {image.width} x {image.height}, {sharp} of {strips} strips sharp")
+    return 0
+
+
 def shift_up(audio: np.ndarray, hz: float, rate: float, drift: float = 0.0) -> np.ndarray:
     """Move a real signal up by hz, plus drift Hz/s (analytic signal, then mix)."""
     spectrum = np.fft.fft(audio)
@@ -958,6 +1124,16 @@ def selftest() -> int:
     check("safe names", [safe_name(s) for s in ("../../a.txt", "C:\\x\\b.txt", "nul.txt", "a:b?.txt", "..", "")],
           ["a.txt", "b.txt", "_nul.txt", "a_b_.txt", "unnamed", "unnamed"])
 
+    picture = bytes.fromhex(TEST_PICTURE)
+    check("picture parts", picture_parts(picture), (32, 32, 16, [(19, 45), (64, 38), (102, 38)]))
+    try:
+        image, sharp, strips = unpack_picture(picture)
+        near = all(abs(g - w) <= 1 for at, want in (((8, 8), (200, 40, 40)), ((31, 31), (30, 60, 190)))
+                   for g, w in zip(image.getpixel(at), want))
+        check("picture", (sharp, strips, near), (2, 2, True))
+    except ImportError:
+        print("skip picture: needs Pillow")
+
     # Every stage through noise: one long block and the end in short ones, clock
     # 62.5 ppm fast (made for 16001 Hz, played at 16000 Hz), offset and drift.
     rng = np.random.default_rng(1)
@@ -993,12 +1169,19 @@ def main() -> int:
     dec = sub.add_parser("decode", help="read transmissions from a WAV")
     dec.add_argument("wav")
     dec.add_argument("--out", help="folder for the complete files")
+    pack = sub.add_parser("pack", help="turn a picture into a preview and strips")
+    pack.add_argument("picture")
+    pack.add_argument("sxp")
+    pack.add_argument("--quality", type=int, choices=range(101), default=50, metavar="0..100")
+    unpack = sub.add_parser("unpack", help="turn a preview and strips into a picture")
+    unpack.add_argument("sxp")
+    unpack.add_argument("picture")
     sub.add_parser("selftest", help="check against the test values of the manual")
     args = parser.parse_args()
     if args.cmd == "selftest":
         return selftest()
     try:
-        return run_encode(args) if args.cmd == "encode" else run_decode(args)
+        return {"encode": run_encode, "decode": run_decode, "pack": run_pack, "unpack": run_unpack}[args.cmd](args)
     except (ValueError, OSError, EOFError, wave.Error) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

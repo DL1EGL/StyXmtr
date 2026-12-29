@@ -1699,19 +1699,26 @@ Auto notch spenti, e mai più forte del faro. Cambia solo questo:
 * La ricezione conta in kB invece che in segmenti. La barra divide il file in parti uguali.
 * Le parti mancanti partono da sole un livello più sicuro dell'immagine. Il livello
   veloce era evidentemente troppo veloce.
-* Un'immagine cresce sempre mentre arriva, appena c'è il suo inizio.
-* Ciò che riceve sta nella cartella `ALT-Modem`.
+* Un'immagine si forma in due passi: presto vede l'intero soggetto, ancora sfocato. Poi
+  diventa nitido dall'alto in basso, striscia per striscia. Se manca una parte, resta
+  sfocata solo la striscia a cui appartiene.
+* Per questo usa un formato di immagine proprio. Con 640 pixel richiede in media circa la
+  metà dei dati di JPEG 2000 con HamDRM. Una versione precedente di StyXmtr non può
+  leggere queste immagini, quindi porti entrambe le stazioni alla stessa versione.
+* Ciò che riceve sta nella cartella `ALT-Modem`. StyXmtr salva le immagini nel proprio
+  formato come PNG, quelle molto grandi come JPEG, così ogni programma può aprirle.
 
 | Mode | Consigliato con un S/N | Durata di un'immagine di 640 × 480 pixel, *Normal* |
 |---|---|---|
-| BPSK 1/2 | sotto 2,3 dB | 3:25 min |
-| QPSK 1/2 | da 2,3 dB | 1:45 min |
-| QPSK 3/4 | da 5,4 dB | 1:10 min |
-| 8PSK 2/3 | da 8 dB | 0:50 min |
-| 16APSK 2/3 | da 10,3 dB | 0:40 min |
-| 16APSK 3/4 | da 12 dB | 0:35 min |
+| BPSK 1/2 | sotto 2,3 dB | 1:40 min |
+| QPSK 1/2 | da 2,3 dB | 0:50 min |
+| QPSK 3/4 | da 5,4 dB | 0:35 min |
+| 8PSK 2/3 | da 8 dB | 0:25 min |
+| 16APSK 2/3 | da 10,3 dB | 0:20 min |
+| 16APSK 3/4 | da 12 dB | 0:20 min |
 
-Questi valori comprendono 2 dB di riserva. Sotto −0,8 dB nemmeno BPSK 1/2 è sicuro, e
+Le durate sono valori medi. Secondo il soggetto ci vuole la metà del tempo o quasi il
+doppio. I valori di S/N comprendono 2 dB di riserva. Sotto −0,8 dB nemmeno BPSK 1/2 è sicuro, e
 aiuta solo più potenza. All'inizio sono impostati QPSK 1/2, 640 pixel e *Normal*. Se legge la
 propria trasmissione via QO-100, StyXmtr propone poi il livello adatto, e **Apply** lo imposta.
 
@@ -3149,7 +3156,8 @@ a partire da circa 25 dB-Hz di C/N0.
 L'ALT-Modem (Adaptive LDPC Transfer, sezione 7.9) è documentato apertamente. Con le
 indicazioni di questo capitolo potete costruire un vostro trasmettitore e ricevitore
 che funziona insieme a StyXmtr. I valori provengono dal codice sorgente
-(`src/dsp/datalink*.cpp`). Un test ricalcola i valori di prova di 17.9 a ogni
+(`src/dsp/datalink*.cpp`, per il formato di immagine
+`src/app/strip_picture.cpp`). Un test ricalcola i valori di prova di 17.9 a ogni
 compilazione.
 
 Il procedimento è libero. Chiunque può riprodurlo senza chiedere, anche nei propri
@@ -3209,9 +3217,10 @@ file con lo stesso nome ha quindi sempre lo stesso identificativo. Tutte le posi
 in questo capitolo contano dal byte di lunghezza, che ha la posizione 0.
 
 StyXmtr accetta file fino a 4 MiB (4194304 byte) e rifiuta quelli vuoti. Conserva
-immagini (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF) e le estensioni `.txt`, `.adi`,
-`.csv`, `.gpx` e `.pdf`. Tutto il resto lo scarta. Le proprie immagini di solito le
-rimpicciolisce e le trasmette come JPEG 2000.
+immagini (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF e il formato di 17.11) e le estensioni
+`.txt`, `.adi`, `.csv`, `.gpx` e `.pdf`. Tutto il resto lo scarta. Le proprie immagini di
+solito le rimpicciolisce e le trasmette nel formato di 17.11. Un file JPEG o JPEG 2000
+già più piccolo parte invariato.
 
 Un **messaggio** è un normale file con estensione `.txt`. StyXmtr mostra come messaggi
 i file di testo fino a 1000 byte. Il testo è in UTF-8 o Windows-1252: ciò che non è
@@ -3586,6 +3595,8 @@ StyXmtr. Lo abbiamo verificato con StyXmtr in entrambe le direzioni.
 ```
 python alt_modem_reference.py encode foto.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode registrazione.wav --out cartella
+python alt_modem_reference.py pack foto.jpg foto.sxp --quality 50
+python alt_modem_reference.py unpack foto.sxp foto.png
 python alt_modem_reference.py selftest
 ```
 
@@ -3601,3 +3612,65 @@ entrambi quattro registrazioni fatte via QO-100: in QPSK e 8PSK sono usciti gli 
 file, in 16APSK al limite StyXmtr ha letto un blocco in più in due di esse.
 
 `selftest` verifica i valori di 17.9 e legge una trasmissione rumorosa a ogni livello.
+
+`pack` e `unpack` convertono immagini nel formato di 17.11 e viceversa. `unpack` accetta
+anche un file che finisce a metà e mostra ciò che si vede fino a quel punto. Solo questi
+due richiedono in più Pillow 11.3 o successivo, perché contiene un codec AV1.
+
+### 17.11 Il formato di immagine
+
+Per l'ALT-Modem un'immagine è un file come tutti gli altri, quindi può trasmettere anche
+JPEG o PNG. Per le proprie immagini StyXmtr usa un formato che mostra qualcosa già
+durante il trasferimento: una piccola **anteprima** di tutta l'immagine, poi l'immagine
+nitida in **strisce** orizzontali. Ogni parte si legge da sola. Un buco costa perciò
+soltanto la striscia in cui si trova.
+
+Il nome del file finisce in `.sxp`, ma il formato si riconosce dai primi quattro byte:
+
+| Byte | Contenuto |
+|---|---|
+| 4 | Contrassegno «SXP1» (53 58 50 31) |
+| 2 | Larghezza W in pixel |
+| 2 | Altezza H in pixel |
+| 2 | Altezza S di una striscia, pari e almeno 16 |
+| 3 | Lunghezza dell'anteprima in byte |
+| 3 ciascuna | Lunghezza di ogni striscia in byte, dall'alto in basso |
+| … | l'anteprima |
+| … | le strisce, dall'alto in basso |
+
+Le strisce sono H / S, arrotondato per eccesso. Tutte sono larghe W pixel e alte S,
+l'ultima è alta quanto resta. L'anteprima ha un quarto della larghezza e dell'altezza,
+sempre arrotondato per eccesso. Un'immagine può avere al massimo 8192 pixel per lato e 16
+milioni di pixel in tutto.
+
+L'anteprima e le strisce sono ciascuna una singola immagine fissa in **AV1**, come quelle
+dei file AVIF:
+
+* 8 bit per colore, risoluzione dei colori 4:2:0. Ogni valore di colore sta al centro dei
+  suoi quattro pixel.
+* Colori sRGB, convertiti con la matrice di BT.601, intervallo completo da 0 a 255. Vale
+  sempre, qualunque cosa dica l'intestazione AV1.
+* Ogni OBU, cioè ogni sezione del flusso di dati AV1, indica la propria lunghezza.
+  StyXmtr omette il Temporal Delimiter iniziale (12 00), perché qui non dice nulla.
+
+Quanto comprimere lo decide lei. StyXmtr usa strisce di 64 pixel per immagini alte fino a
+320 pixel, altrimenti di 128.
+
+Così un ricevitore mostra l'immagine: appena ci sono l'intestazione e le lunghezze, sa
+dove si trova ogni parte. Quando l'anteprima è completa, la ingrandisce a tutta
+l'immagine. Ogni striscia completa va sopra, al suo posto. Anche qui controlli ogni
+numero prima di riservare memoria, e scarti le parti la cui dimensione non corrisponde
+all'intestazione.
+
+Per la verifica, un'immagine di 32 × 32 pixel in due strisce, lunga 140 byte:
+
+```
+5358503100200020001000002D0000260000260A081808BF6880868342322117878786218492
+493E454000903EB0D3FD8AFADE26CCE04E70A5B3EB6594A61A120A091810FFED1010D0684032
+1917878786218492493E400000AEBC3B178082A6FBBDED131ED00A091810FFED1010D0684032
+1917878786218492493E400000AEBC3B177CB5818CC9051594D0
+```
+
+L'anteprima comincia al byte 19, le strisce a 64 e 102. La metà superiore ha il colore RGB
+200, 40, 40, quella inferiore 30, 60, 190. Il suo risultato può differire di 1, secondo
+l'arrotondamento.

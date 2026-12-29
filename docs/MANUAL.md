@@ -1664,19 +1664,26 @@ Only this is different:
   equal pieces.
 * Missing parts go out one stage safer than the picture, all by themselves. The fast
   stage was evidently too fast.
-* A picture always grows while it arrives, as soon as its beginning is there.
-* What you receive is in the folder `ALT-Modem`.
+* A picture builds up in two steps: early on you see the whole scene, still blurred.
+  Then it turns sharp from top to bottom, strip by strip. If a part is missing, only the
+  strip it belongs to stays blurred.
+* It uses a picture format of its own for this. At 640 pixels it needs about half as much
+  data on average as JPEG 2000 with HamDRM. An older version of StyXmtr cannot read these
+  pictures, so bring both stations to the same version.
+* What you receive is in the folder `ALT-Modem`. StyXmtr stores pictures in its own
+  format as PNG, very large ones as JPEG, so that every program can open them.
 
 | Mode | Recommended at an S/N | Duration of a picture of 640 × 480 pixels, *Normal* |
 |---|---|---|
-| BPSK 1/2 | below 2.3 dB | 3:25 min |
-| QPSK 1/2 | from 2.3 dB | 1:45 min |
-| QPSK 3/4 | from 5.4 dB | 1:10 min |
-| 8PSK 2/3 | from 8 dB | 0:50 min |
-| 16APSK 2/3 | from 10.3 dB | 0:40 min |
-| 16APSK 3/4 | from 12 dB | 0:35 min |
+| BPSK 1/2 | below 2.3 dB | 1:40 min |
+| QPSK 1/2 | from 2.3 dB | 0:50 min |
+| QPSK 3/4 | from 5.4 dB | 0:35 min |
+| 8PSK 2/3 | from 8 dB | 0:25 min |
+| 16APSK 2/3 | from 10.3 dB | 0:20 min |
+| 16APSK 3/4 | from 12 dB | 0:20 min |
 
-These values include 2 dB in reserve. Below −0.8 dB not even BPSK 1/2 is safe, and only
+The durations are averages. Depending on the scene it takes half as long, or almost
+twice as long. The S/N values include 2 dB in reserve. Below −0.8 dB not even BPSK 1/2 is safe, and only
 more power helps. As delivered, QPSK 1/2, 640 pixels and *Normal* are set. If you monitor your
 own transmission over QO-100, StyXmtr then suggests the right stage, and **Apply**
 sets it.
@@ -3078,7 +3085,8 @@ It searches ±600 Hz wide (`--search` changes that) and reads frames from about
 
 The ALT-Modem (Adaptive LDPC Transfer, section 7.9) is openly documented. With the
 details in this chapter you can build your own transmitter and receiver that works
-together with StyXmtr. The values come from the source code (`src/dsp/datalink*.cpp`).
+together with StyXmtr. The values come from the source code (`src/dsp/datalink*.cpp`, for the picture format
+`src/app/strip_picture.cpp`).
 A test recomputes the check values in 17.9 with every build.
 
 The method is free. Anyone may rebuild it without asking, in their own programs too.
@@ -3136,9 +3144,10 @@ same name always has the same id. All positions in this chapter count from the l
 byte, which has position 0.
 
 StyXmtr accepts files up to 4 MiB (4194304 bytes) and rejects empty ones. It keeps
-pictures (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF) and the extensions `.txt`, `.adi`,
-`.csv`, `.gpx` and `.pdf`. It discards everything else. Its own pictures it usually
-scales down and sends as JPEG 2000.
+pictures (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF and the format from 17.11) and the
+extensions `.txt`, `.adi`, `.csv`, `.gpx` and `.pdf`. It discards everything else. Its
+own pictures it usually scales down and sends in the format from 17.11. A JPEG or
+JPEG 2000 file that is already smaller goes out unchanged.
 
 A **message** is an ordinary file with the extension `.txt`. StyXmtr shows text files
 up to 1000 bytes as messages. The text is UTF-8 or Windows-1252: what is not valid
@@ -3510,6 +3519,8 @@ have checked it against StyXmtr in both directions.
 ```
 python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode recording.wav --out folder
+python alt_modem_reference.py pack photo.jpg photo.sxp --quality 50
+python alt_modem_reference.py unpack photo.sxp photo.png
 python alt_modem_reference.py selftest
 ```
 
@@ -3524,3 +3535,64 @@ made over QO-100 with both: with QPSK and 8PSK the same files came out, with mar
 16APSK StyXmtr read one more block in two of them.
 
 `selftest` checks the values from 17.9 and reads a noisy transmission at every stage.
+
+`pack` and `unpack` convert pictures to the format from 17.11 and back. `unpack` also
+takes a file that ends halfway and shows what can be seen up to there. Only these two
+also need Pillow 11.3 or later, because it contains an AV1 codec.
+
+### 17.11 The picture format
+
+To the ALT-Modem a picture is a file like any other, so you can send JPEG or PNG as
+well. For its own pictures StyXmtr uses a format that already shows something while it
+arrives: a small **preview** of the whole picture, then the sharp picture in horizontal
+**strips**. Each part can be read by itself. A gap therefore only costs the strip it
+lies in.
+
+The file name ends in `.sxp`, but the format is recognised by its first four bytes:
+
+| Bytes | Content |
+|---|---|
+| 4 | Mark “SXP1” (53 58 50 31) |
+| 2 | Width W in pixels |
+| 2 | Height H in pixels |
+| 2 | Height S of a strip, even and at least 16 |
+| 3 | Length of the preview in bytes |
+| 3 each | Length of every strip in bytes, from top to bottom |
+| … | the preview |
+| … | the strips, from top to bottom |
+
+There are H / S strips, rounded up. All are W pixels wide and S pixels high, the last
+one as high as what remains. The preview has a quarter of the width and of the height,
+also rounded up. A picture may have at most 8192 pixels per side and 16 million pixels
+in all.
+
+The preview and the strips are each a single still picture in **AV1**, as found in AVIF
+files:
+
+* 8 bits per colour, colour resolution 4:2:0. Each colour value lies in the middle of
+  its four pixels.
+* sRGB colours, converted with the matrix from BT.601, full range 0 to 255. This always
+  applies, whatever the AV1 header says.
+* Every OBU, that is every section of the AV1 data stream, states its length. StyXmtr
+  leaves out the temporal delimiter at the start (12 00), as it says nothing here.
+
+How hard you compress is up to you. StyXmtr uses strips of 64 pixels for pictures up to
+320 pixels high, otherwise of 128.
+
+This is how a receiver shows the picture: once the header and the lengths are there, it
+knows where every part lies. When the preview is complete, it enlarges it to the whole
+picture. Every complete strip goes on top in its place. Here too, check every number
+before you allocate memory, and discard parts whose size does not match the header.
+
+For testing, a picture of 32 × 32 pixels in two strips, 140 bytes long:
+
+```
+5358503100200020001000002D0000260000260A081808BF6880868342322117878786218492
+493E454000903EB0D3FD8AFADE26CCE04E70A5B3EB6594A61A120A091810FFED1010D0684032
+1917878786218492493E400000AEBC3B178082A6FBBDED131ED00A091810FFED1010D0684032
+1917878786218492493E400000AEBC3B177CB5818CC9051594D0
+```
+
+The preview begins at byte 19, the strips at 64 and 102. The upper half has the colour
+RGB 200, 40, 40, the lower half 30, 60, 190. Your result may differ by 1, depending on
+rounding.

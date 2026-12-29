@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: Bilder im ALT-Modem bauen sich in Streifen auf
+
+- **Was**: Während des Empfangs zeigt der Bereich ALT-Modem zuerst die vergrößerte Vorschau, dann wird das Bild von oben nach unten Streifen für Streifen scharf. Streifen, zu denen noch nichts da ist, sind durchsichtig und zeigen den Grund des Panels. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Das Bild soll sich während der Übertragung aufbauen und deutlich weniger Daten brauchen.
+
 ## 29.12.2026: Fenstertitel „StyXmtr RTL“ für das Fenster des RTL-SDR-Sticks
 
 - **Was**: Mit `--rtl` gestartet, heißt das Hauptfenster „StyXmtr RTL“ samt Versionsnummer statt „StyXmtr“. Sonst sieht es gleich aus; die Sendeteile sind gesperrt wie bei `--no-tx`. Kein neues Token, keine neue Komponente.
