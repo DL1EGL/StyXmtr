@@ -441,6 +441,90 @@ void TstApp::beaconReturnsAfterALostLink() {
     radio.close();
 }
 
+// Receive calibration over the network: the service measures, the values land in the
+// settings of this PC, and the connection is back afterwards.
+void TstApp::calibrationRunsAtTheService() {
+    NetService service(QStringLiteral(STYXMTR_SERVICE_EXE), {});
+    const int port = service.port();
+    QVERIFY(port > 0);
+    QSettings().setValue(QStringLiteral("rig/sample_rate_hz"), 768'000.0);
+    app::Radio radio(synthConfig(), {true, false});
+    radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(port), service.token);
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 20000);
+    radio.setCalibrationTiming(0.25, 2, {30.0, 40.0});
+    QStringList progress;
+    connect(&radio, &app::Radio::calibrationChanged, this, [&] {
+        const QString line = radio.calibration().value(QStringLiteral("progress")).toString();
+        if (!line.isEmpty() && !progress.contains(line)) {
+            progress.append(line);
+        }
+    });
+    radio.startCalibration();
+    QVERIFY(!radio.connected()); // the measurement needs the Pluto to itself
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.calibration().value(QStringLiteral("running")).toBool(), 30000);
+    const QVariantMap cal = radio.calibration();
+    QVERIFY2(cal.value(QStringLiteral("error")).toString().isEmpty(),
+             qPrintable(cal.value(QStringLiteral("error")).toString() + QLatin1Char('\n') + service.log()));
+    // Two gains, the announcement of the noise floor, two runs.
+    QVERIFY2(progress.size() >= 5, qPrintable(progress.join(QLatin1Char('|'))));
+    const QVariantMap report = cal.value(QStringLiteral("report")).toMap();
+    QCOMPARE(report.value(QStringLiteral("rate_hz")).toDouble(), 768'000.0);
+    QCOMPARE(report.value(QStringLiteral("runs")).toList().size(), 2);
+    QCOMPARE(report.value(QStringLiteral("steps")).toList().size(), 2);
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 20000); // and reconnects afterwards
+    radio.applyCalibration();
+    QCOMPARE(QSettings().value(QStringLiteral("calibration/gain_db")).toDouble(),
+             report.value(QStringLiteral("gain_db")).toDouble());
+    QCOMPARE(QSettings().value(QStringLiteral("calibration/noise_dbfs_per_hz")).toDouble(),
+             report.value(QStringLiteral("noise_dbfs_per_hz")).toDouble());
+    QVERIFY(!radio.connected()); // reopens so that the service gets the values
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 20000);
+    radio.close();
+    QSettings().remove(QStringLiteral("calibration"));
+    QSettings().remove(QStringLiteral("rig/sample_rate_hz"));
+}
+
+// A service from before the request: the reason must say what to do.
+void TstApp::oldServiceCannotCalibrate() {
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    connect(&server, &QTcpServer::newConnection, this, [&server] {
+        QTcpSocket* socket = server.nextPendingConnection();
+        auto reader = std::make_shared<wire::FrameReader>();
+        connect(socket, &QTcpSocket::readyRead, socket, [socket, reader] {
+            const QByteArray data = socket->readAll();
+            reader->feed(data.constData(), std::size_t(data.size()));
+            while (const auto message = reader->next()) {
+                const std::string op = message->header.get("op").asString();
+                wire::Value header = wire::Value::map();
+                header.set("id", message->header.get("id"));
+                if (op == "hello") {
+                    wire::Value ok = wire::Value::map();
+                    ok.set("version", wire::Value::string("0.8.4b3"));
+                    header.set("ok", ok);
+                } else if (op == "calibrate") {
+                    wire::Value err = wire::Value::map();
+                    err.set("type", wire::Value::string("ValueError"));
+                    err.set("message", wire::Value::string("unbekannter Auftrag 'calibrate'"));
+                    header.set("err", err);
+                } else {
+                    header.set("ok", wire::Value::boolean(true));
+                }
+                socket->write(QByteArray::fromStdString(wire::pack(header, {})));
+            }
+        });
+    });
+    app::Radio radio(synthConfig(), {true, false});
+    radio.setRemote(QStringLiteral("127.0.0.1:%1").arg(server.serverPort()), QStringLiteral("x"));
+    radio.startCalibration();
+    QTRY_VERIFY_WITH_TIMEOUT(!radio.calibration().value(QStringLiteral("running")).toBool(), 15000);
+    const QString error = radio.calibration().value(QStringLiteral("error")).toString();
+    QVERIFY2(error.contains(QStringLiteral("0.8.4b3")) && error.contains(QStringLiteral("aktualisieren")),
+             qPrintable(error));
+    QVERIFY(radio.calibration().value(QStringLiteral("report")).toMap().isEmpty());
+}
+
 // Started straight into "service on the network", the radio has no uri of its own;
 // the service then got none and answered "Keine Geräteadresse" (19 Dec 2026). Now
 // the address saved under "Pluto an diesem PC" goes along.

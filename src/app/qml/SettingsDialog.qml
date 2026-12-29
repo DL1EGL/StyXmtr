@@ -1496,16 +1496,13 @@ ApplicationWindow {
                     HintRow {
                         id: calHint
                         objectName: "calibrationRow"
-                        hint: trxPage.cal.remote
-                            ? qsTr("Kalibrierung nur mit „Pluto an diesem PC“. Beim Dienst im Netz erledigt das der Rechner am Pluto.")
-                            : qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.")
-                        hintColor: trxPage.cal.remote ? Theme.warn : Theme.dim
+                        hint: qsTr("Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.")
                         RowLayout {
                             spacing: 8
                             Button {
                                 objectName: "calibrateButton"
                                 text: qsTr("Empfang kalibrieren")
-                                enabled: !trxPage.cal.running && !trxPage.cal.remote && !dialog.radio.busy
+                                enabled: !trxPage.cal.running && !dialog.radio.busy
                                 onClicked: dialog.radio.startCalibration()
                             }
                             Button {

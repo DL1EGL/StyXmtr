@@ -10,6 +10,8 @@
 
 #include "base/log.h"
 #include "base/threads.h"
+#include "core/config.h"
+#include "device/calibrate.h"
 #include "wire/json.h"
 
 namespace styxmtr::service {
@@ -224,6 +226,9 @@ Value Session::dispatch(const wire::Message& message) {
     if (op == "create") {
         return create(header);
     }
+    if (op == "calibrate") {
+        return calibrate(header);
+    }
     if (op == "names") {
         return names();
     }
@@ -326,6 +331,9 @@ Value Session::create(const Value& header) {
     if (rig_) {
         throw rig::RigException("RuntimeError", "dieser Dienst haelt schon ein Rig");
     }
+    if (calibrating_) {
+        throw rig::RigException("RuntimeError", "dieser Dienst kalibriert gerade");
+    }
     static const Value emptyMap = Value::map();
     const Value config = wire::decode(orEmpty(header.get("config"), emptyMap), {});
     rig::SweepSink sink;
@@ -346,6 +354,64 @@ Value Session::create(const Value& header) {
     out.set("methods", std::move(methods));
     out.set("attrs", std::move(attrs));
     return out;
+}
+
+// Receive calibration at the computer the Pluto hangs on, instead of `create`: the
+// measurement sets sample rate and gain itself and needs the device to itself. Nothing
+// is stored here, the client keeps the values and sends them along with its next `create`.
+Value Session::calibrate(const Value& header) {
+    if (options_.hub) {
+        throw rig::RigException("RuntimeError", "Ein freigegebenes Rig lässt sich nicht von hier aus kalibrieren. Das "
+                                                "geht nur in dem StyXmtr, das es freigibt.");
+    }
+    static const Value emptyMap = Value::map();
+    const core::Config config = core::Config::fromDict(wire::decode(orEmpty(header.get("config"), emptyMap), {}));
+    const Value wanted = wire::decode(orEmpty(header.get("options"), emptyMap), {});
+    device::CalibrationOptions options;
+    if (const Value& seconds = wanted.get("seconds"); seconds.isNumber()) {
+        options.seconds = std::clamp(seconds.asDouble(), 0.1, 10.0);
+    }
+    if (const Value& runs = wanted.get("runs"); runs.isNumber()) {
+        options.runs = int(std::clamp<std::int64_t>(runs.asInt(), 1, 10));
+    }
+    if (const Value& gains = wanted.get("gains_db"); gains.kind() == Value::Kind::List && !gains.items().empty()) {
+        options.gainsDb.clear();
+        for (const Value& gain : gains.items()) {
+            if (gain.isNumber() && options.gainsDb.size() < 12) {
+                options.gainsDb.push_back(std::clamp(gain.asDouble(), 0.0, 73.0));
+            }
+        }
+    }
+    options.progress = [this](const std::string& line) {
+        if (finished_) {
+            // The client is gone: give the device back after the current step.
+            throw device::CalibrationFailed("Kalibrierung abgebrochen: Verbindung beendet");
+        }
+        Value event = Value::map();
+        event.set("ev", Value::string("calibration"));
+        event.set("text", Value::string(line));
+        post(std::move(event), {}, false);
+    };
+    {
+        std::lock_guard lock(mutex_);
+        if (rig_ || calibrating_) {
+            throw rig::RigException("RuntimeError", "dieser Dienst haelt schon ein Rig");
+        }
+        calibrating_ = true;
+    }
+    const auto done = [this] {
+        std::lock_guard lock(mutex_);
+        calibrating_ = false;
+    };
+    log::info(log::kService, "PlutoTRX-Dienst: Kalibrierung für " + peer_);
+    try {
+        Value report = device::calibrateDevice(config, options, options_.forceFake).asValue();
+        done();
+        return report;
+    } catch (...) {
+        done();
+        throw;
+    }
 }
 
 Value Session::names() {

@@ -2509,7 +2509,9 @@ Rauschboden je Hertz verschiebt sich mit den Filtern einer anderen Rate.
 Wechseln Sie die Abtastrate, kalibrieren Sie deshalb neu. Bis dahin steht unter
 dem Knopf ein Hinweis mit beiden Raten, und das Protokoll meldet es beim
 Verbinden.
-Kalibrieren geht nur mit dem Pluto an diesem PC.
+Das geht auch mit einem Dienst im Netz, etwa einem Pi als Bridge. Dann misst der
+Rechner am Pluto, und dieser PC übernimmt die Werte und schickt sie bei jedem
+Verbinden mit. Auf beiden Rechnern muss dafür mindestens Version 0.8.4b6 laufen.
 
 Darunter liegt der **Sendepuffer**, der Vorrat im Sendestrom zum Pluto, von 60
 bis 500 ms. Stockt das Netz zum Pluto, etwa über WLAN, läuft dem Pluto beim

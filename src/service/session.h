@@ -96,6 +96,7 @@ private:
     void finish();
 
     wire::Value create(const wire::Value& header);
+    wire::Value calibrate(const wire::Value& header);
     wire::Value names();
     wire::Value audioOpen(const wire::Value& header);
     wire::Value audio(const wire::Message& message);
@@ -122,6 +123,7 @@ private:
     int sweepsInFlight_ = 0;
     bool writerWoken_ = false;
     std::shared_ptr<rig::Rig> rig_;
+    bool calibrating_ = false; // the device belongs to the measurement, no rig meanwhile
     std::map<std::int64_t, std::shared_ptr<rig::Audio>> audios_;
     std::int64_t nextAudio_ = 1;
     std::map<std::string, bool> quietErrors_;

@@ -71,6 +71,33 @@ std::string RemoteRig::gone() const {
 }
 
 void RemoteRig::open() {
+    connectAnd([this](const std::string& where) {
+        hello(where);
+        openRig(where);
+    });
+}
+
+Value RemoteRig::calibrate(const Value& options, std::function<void(const std::string&)> progress) {
+    onProgress_ = std::move(progress);
+    Value report;
+    connectAnd([&](const std::string& where) {
+        hello(where);
+        try {
+            report = ask(request("calibrate"), {{"config", config_}, {"options", options}}, kCalibrateTimeoutS);
+        } catch (const rig::RigException& error) {
+            if (std::string(error.what()).find("unbekannter Auftrag") != std::string::npos) {
+                const std::string version = serviceVersion();
+                throw rig::rigError("Der Dienst am Pluto kann noch nicht kalibrieren" +
+                                    (version.empty() ? std::string() : " (Version " + version + ")") +
+                                    ". Bitte StyXmtr dort aktualisieren.");
+            }
+            throw;
+        }
+    });
+    return report;
+}
+
+void RemoteRig::connectAnd(const std::function<void(const std::string& where)>& session) {
     if (link_) {
         throw rig::rigError("RemoteRig ist schon verbunden");
     }
@@ -94,7 +121,7 @@ void RemoteRig::open() {
     link_ = std::move(link);
     reader_ = std::thread([this] { readLoop(); });
     try {
-        handshake(where);
+        session(where);
     } catch (const std::exception& error) {
         // Without a rig the session has no purpose - close the connection, end the threads.
         lost(error.what());
@@ -109,12 +136,12 @@ void RemoteRig::open() {
     }
 }
 
-void RemoteRig::handshake(const std::string& where) {
-    Value hello = request("hello");
-    hello.set("token", Value::string(token_));
+void RemoteRig::hello(const std::string& where) {
+    Value header = request("hello");
+    header.set("token", Value::string(token_));
     Value answer;
     try {
-        answer = ask(hello, {}, kConnectTimeoutS);
+        answer = ask(header, {}, kConnectTimeoutS);
     } catch (const rig::RigException& error) {
         throw rig::rigError(where + ": " + error.what());
     }
@@ -124,7 +151,9 @@ void RemoteRig::handshake(const std::string& where) {
         pid_ = answer.get("pid").isNumber() ? answer.get("pid").asInt() : 0;
     }
     pinger_ = std::thread([this] { pingLoop(); });
+}
 
+void RemoteRig::openRig(const std::string& where) {
     Value create = request("create");
     create.set("allow_tx", Value::boolean(allowTx_)); // not with --no-tx
     create.set("sweeps", Value::boolean(static_cast<bool>(onSweep_)));
@@ -370,6 +399,10 @@ void RemoteRig::readLoop() {
                             send(ack);
                         } catch (const rig::RigException&) {
                             return;
+                        }
+                    } else if (kind == "calibration") {
+                        if (onProgress_) {
+                            onProgress_(textOf(header.get("text")));
                         }
                     } else if (kind == "log") {
                         const Value& level = header.get("level");

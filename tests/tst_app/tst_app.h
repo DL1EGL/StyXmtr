@@ -549,6 +549,8 @@ private Q_SLOTS:
     void beaconReturnsAfterALostLink();
     void remoteSendsSavedPlutoAddress();
     void remoteRelaysGoToTheService();
+    void calibrationRunsAtTheService();
+    void oldServiceCannotCalibrate();
     void serviceKeyLivesWithStyXmtr();
     void rigctldSessionLikeLogRunner();
     void rigctldServesWsjtx();

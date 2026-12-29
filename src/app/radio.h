@@ -595,8 +595,9 @@ public Q_SLOTS:
     // otherwise the reason.
     QString installKey(const QString& key);
     // Receive calibration: disconnects a standing connection for the measurement
-    // (about half a minute) and rebuilds it afterwards. Only computed here,
-    // not via a service on the network. Never transmits.
+    // (about half a minute) and rebuilds it afterwards. With a service on the
+    // network the computer at the Pluto measures and the values are kept here.
+    // Never transmits.
     void startCalibration();
     // Apply the measurement: gain and noise floor apply from then on at every
     // open (QSettings calibration/); a standing connection is reopened.

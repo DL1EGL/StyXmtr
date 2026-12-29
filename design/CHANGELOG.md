@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 29.12.2026: „Empfang kalibrieren“ auch mit Dienst im Netz
+
+- **Was**: Der Knopf „Empfang kalibrieren“ (Seite TRX-Steuerung) ist auch mit einem Dienst im Netz bedienbar. Der Hinweis in Warnfarbe, dass das nur mit dem Pluto an diesem PC geht, entfällt; rechts steht immer dieselbe Erklärung. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: über die Bridge kalibrieren, ohne den Pluto umzustecken. Der Dienst misst, der PC übernimmt die Werte.
+
 ## 29.12.2026: Pegel für den Ton über TCI
 
 - **Was**: Unter der Zeile „TCI-Server“ steht auf der Seite „Schnittstellen“ eine weitere `HintRow` mit „RX-Pegel“ und „TX-Pegel“, beide als `DataLevelRow` wie die Pegel der Datenwege auf der Seite „Audio“. Deren Beschriftung ist dafür einstellbar, ohne Angabe bleibt „Pegel“. Steht der TX-Pegel über 0 dB, wechselt der Hinweis rechts in die Warnfarbe. Kein neues Token, keine neue Komponente.

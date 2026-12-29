@@ -2,8 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 
 #include "core/numtext.h"
+#include "device/iio_backend.h"
+#include "device/safety.h"
+#include "device/startup.h"
+#include "device/synth_backend.h"
 #include "dsp/npy.h"
 #include "iq/measure.h"
 #include "base/log.h"
@@ -201,6 +206,21 @@ Calibration calibrate(Backend& backend, const core::Config& config, const Calibr
                                " dB (Grenze " + numtext::fixed(kScatterLimitDb, 1) +
                                " dB). Besser später noch einmal kalibrieren.");
     }
+    return result;
+}
+
+Calibration calibrateDevice(const core::Config& config, const CalibrationOptions& options, bool synth) {
+    std::unique_ptr<Backend> backend;
+    if (synth || config.uri().rfind("synth:", 0) == 0) {
+        backend = std::make_unique<SynthBackend>();
+    } else {
+        backend = IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
+        // Mute first, then the target state - like open_backend in Python.
+        assertQuiet(*backend, config);
+    }
+    bringUp(*backend, config);
+    Calibration result = calibrate(*backend, config, options);
+    backend->close();
     return result;
 }
 

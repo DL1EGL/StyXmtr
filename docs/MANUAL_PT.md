@@ -2449,8 +2449,11 @@ perto da margem. Se calibrou pela última vez com uma versão anterior, calibre
 mais uma vez. A medição só vale para a taxa de amostragem com que calibrou. O
 nível de ruído por hertz desloca-se com os filtros de outra taxa. Por isso,
 se mudar a taxa de amostragem, calibre de novo. Até lá aparece por baixo do
-botão um aviso com as duas taxas, e o registo indica-o ao ligar. A calibração
-só funciona com o Pluto neste PC.
+botão um aviso com as duas taxas, e o registo indica-o ao ligar.
+Também funciona com um serviço em rede, por exemplo um Pi usado como ponte.
+Nesse caso mede o computador junto ao Pluto, e este PC guarda os valores e
+envia-os em cada ligação. Para isso, ambos os computadores precisam pelo menos
+da versão 0.8.4b6.
 
 Por baixo está o **Buffer de transmissão**, a reserva no fluxo de transmissão
 para o Pluto, de 60 a 500 ms. Se a rede até ao Pluto encravar, por exemplo por

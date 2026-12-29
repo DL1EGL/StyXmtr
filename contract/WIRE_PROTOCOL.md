@@ -44,6 +44,7 @@ An object with exactly one key `$b`, `$t`, `$d` or `$o` is always a packed value
 |---|---|---|
 | `hello` | `token`, `id` | `{"pid": …}`, on the network also `version` and `net: true`. Always the first message |
 | `create` | `allow_tx`, `sweeps`, `config` (packed) | as for `names` |
+| `calibrate` | `config` and `options` (`seconds`, `runs`, `gains_db`), both packed | the report of the receive calibration, about 30 s later. Instead of `create`: refused while the session holds a rig, and on a shared rig. The service stores nothing. Since StyXmtr 0.8.4b6, not in the Python service |
 | `names` | | `{"methods": [...], "attrs": [...]}` |
 | `call` | `name`, `args` (list), `kw` (object) | the return value |
 | `get` | `name` | the value of the attribute. A method is an error |
@@ -64,6 +65,7 @@ The service refuses names starting with `_`. What `call` and `get` allow is list
 
 - Reply: `{"id": n, "ok": value}` or `{"id": n, "err": {"type", "original", "message"}}`.
 - Waterfall event: `{"ev": "sweep", "data": Sweep}` without `id`.
+- Calibration event: `{"ev": "calibration", "text"}`, the progress of a running `calibrate`.
 - Log event: `{"ev": "log", "name", "level", "msg"}`. `level` is the number from Python's `logging`.
 
 **Errors:** `type` is the first type in the inheritance chain that is listed in `PASSED_EXCEPTIONS`: `RigError`, `RigRefused`, `ValueError`, `TypeError`, `KeyError`, `IndexError`, `AttributeError`, `NotImplementedError`, `RuntimeError`, `TimeoutError`. If there is none, the error keeps its own name, and the client turns it into a `RigError` with "original: message". For `KeyError`, `message` is the first argument without quotation marks.

@@ -2501,8 +2501,11 @@ versión anterior, calibre una vez más. La medición solo vale para la
 frecuencia de muestreo con la que calibró. El suelo de ruido por hercio se
 desplaza con los filtros de otra frecuencia. Por eso, si cambia la frecuencia
 de muestreo, calibre de nuevo. Hasta entonces aparece bajo el botón un aviso
-con ambas frecuencias, y el registro lo indica al conectar. La calibración
-solo funciona con el Pluto en este PC.
+con ambas frecuencias, y el registro lo indica al conectar.
+También funciona con un servicio en red, por ejemplo una Pi usada como puente.
+Entonces mide el ordenador junto al Pluto, y este PC guarda los valores y los
+envía en cada conexión. Para ello, ambos ordenadores necesitan al menos la
+versión 0.8.4b6.
 
 Debajo está el **Búfer de transmisión**, la reserva en el flujo de transmisión
 hacia el Pluto, de 60 a 500 ms. Si la red hacia el Pluto se atasca, por ejemplo

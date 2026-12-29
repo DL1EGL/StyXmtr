@@ -83,6 +83,7 @@ public:
     static constexpr double kCallTimeoutS = 20.0;        // CALL_TIMEOUT_S
     static constexpr double kOpenTimeoutS = 90.0;        // SLOW_CALLS["open"]
     static constexpr double kCloseTimeoutS = 30.0;       // SLOW_CALLS["close"]
+    static constexpr double kCalibrateTimeoutS = 180.0;  // the measurement itself takes about 30 s
     static constexpr double kAudioSlackS = 5.0;          // AUDIO_SLACK_S
     static constexpr double kPingEveryS = 0.5;           // PING_EVERY_S
     static constexpr double kLinkTimeoutS = 15.0;        // LINK_TIMEOUT_S
@@ -93,6 +94,10 @@ public:
     ~RemoteRig() override;
 
     void open() override;
+    // Instead of open(): the service measures gain and noise floor at its Pluto and returns
+    // the report (device::Calibration::asValue). `options`: seconds, runs, gains_db.
+    // `progress` is called from the reader thread. Afterwards only close() is left.
+    wire::Value calibrate(const wire::Value& options, std::function<void(const std::string&)> progress);
     wire::Value call(const std::string& name, std::vector<wire::Value> args = {}) override;
     void post(const std::string& name, std::vector<wire::Value> args, const wire::Value& kw) override;
     wire::Value get(const std::string& name) override;
@@ -121,8 +126,11 @@ private:
     // (args, kw, config). Throws rig::RigException.
     wire::Value ask(wire::Value header, const std::vector<std::pair<std::string, wire::Value>>& values,
                     double timeoutS);
-    // hello, create, open, names, audio_open - after connecting.
-    void handshake(const std::string& where);
+    // Connects, starts the reader and runs `session`; if that throws, the link is closed.
+    void connectAnd(const std::function<void(const std::string& where)>& session);
+    void hello(const std::string& where);
+    // create, open, names, audio_open - after hello.
+    void openRig(const std::string& where);
     void send(const std::string& message);
     void readLoop();
     void pingLoop();
@@ -133,6 +141,7 @@ private:
     const std::string token_;
     const wire::Value config_;
     SweepCallback onSweep_;
+    std::function<void(const std::string&)> onProgress_; // set before the reader starts
     const bool allowTx_;
 
     std::unique_ptr<TcpLink> link_;

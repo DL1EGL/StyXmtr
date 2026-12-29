@@ -2586,7 +2586,10 @@ vaut que pour la fréquence d'échantillonnage de la calibration. Le plancher de
 bruit par hertz se déplace avec les filtres d'une autre fréquence. Après un
 changement de fréquence d'échantillonnage, calibrez donc à nouveau. Jusque-là,
 une note avec les deux fréquences s'affiche sous le bouton, et le journal le
-signale à la connexion. La calibration ne fonctionne qu'avec le Pluto sur ce PC.
+signale à la connexion. Cela marche aussi avec un service en réseau, par exemple
+un Pi utilisé comme pont. C'est alors l'ordinateur du Pluto qui mesure ; ce PC
+garde les valeurs et les envoie à chaque connexion. Il faut pour cela au moins
+la version 0.8.4b6 sur les deux ordinateurs.
 
 En dessous se trouve le **Tampon d'émission**, la réserve dans le flux
 d'émission vers le Pluto, de 60 à 500 ms. Si le réseau vers le Pluto bloque, par

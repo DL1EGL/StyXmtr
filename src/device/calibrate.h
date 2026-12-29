@@ -75,6 +75,10 @@ struct CalibrationOptions {
 // An open device; the receive stream is started and stopped here.
 Calibration calibrate(Backend& backend, const core::Config& config, const CalibrationOptions& options = {});
 
+// The same with the device the configuration names: opens it, silences it first, brings it
+// up, measures and closes it again. `synth`: on the simulated transponder, as with "synth:".
+Calibration calibrateDevice(const core::Config& config, const CalibrationOptions& options = {}, bool synth = false);
+
 // Transfers the result into the configuration values (rx_gain_db,
 // rx_gain_mode, noise_floor_*), without saving.
 wire::Value applyCalibration(const wire::Value& values, const Calibration& result);

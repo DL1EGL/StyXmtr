@@ -2438,7 +2438,10 @@ The measurement only holds for the sample rate you calibrated at. The noise
 floor per hertz shifts with the filters of another rate. So after changing the
 sample rate, calibrate again. Until then a note with both rates sits below the
 button, and the log reports it when connecting.
-Calibration only works with the Pluto on this PC.
+This also works with a service on the network, such as a Pi used as a bridge.
+The computer at the Pluto then does the measuring, and this PC keeps the values
+and sends them along with every connection. Both computers need at least version
+0.8.4b6 for this.
 
 Below it is the **TX buffer**, the reserve in the transmit stream to the Pluto,
 from 60 to 500 ms. If the network to the Pluto stalls, for example over Wi-Fi,

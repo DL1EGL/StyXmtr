@@ -25,9 +25,6 @@
 #include "core/config.h"
 #include "core/numtext.h"
 #include "device/calibrate.h"
-#include "device/iio_backend.h"
-#include "device/safety.h"
-#include "device/startup.h"
 #include "wire/json.h"
 
 using namespace styxmtr;
@@ -142,12 +139,7 @@ int main(int argc, char** argv) {
 
     device::Calibration result;
     try {
-        auto backend = device::IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
-        // Mute first, then the target state - like open_backend in Python.
-        device::assertQuiet(*backend, config);
-        device::bringUp(*backend, config);
-        result = device::calibrate(*backend, config, options);
-        backend->close();
+        result = device::calibrateDevice(config, options);
     } catch (const device::CalibrationFailed& error) {
         if (!asJson) {
             std::printf("\n%s\n", error.what());

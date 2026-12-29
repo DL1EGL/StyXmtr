@@ -33,10 +33,6 @@
 #include "core/numtext.h"
 #include "core/xo_clock.h"
 #include "device/calibrate.h"
-#include "device/iio_backend.h"
-#include "device/safety.h"
-#include "device/startup.h"
-#include "device/synth_backend.h"
 #include "dsp/pskcal.h"
 #include "dsp/rade.h"
 #include "service/server.h"
@@ -772,7 +768,6 @@ QVariantMap Radio::calibration() const {
     out.insert(QStringLiteral("report"), calibrationReport_);
     out.insert(QStringLiteral("error"), calibrationError_);
     out.insert(QStringLiteral("applied"), calibrationApplied_);
-    out.insert(QStringLiteral("remote"), !remoteAddress_.isEmpty());
     const QSettings settings;
     if (settings.contains(kCalGain)) {
         QVariantMap saved;
@@ -795,12 +790,6 @@ void Radio::startCalibration() {
     if (calibrating_ || busy_) {
         return;
     }
-    if (!remoteAddress_.isEmpty()) {
-        calibrationError_ = QStringLiteral(
-            "Kalibrieren geht nur mit dem Pluto an diesem PC. Beim Dienst im Netz kalibriert der Rechner am Pluto.");
-        Q_EMIT calibrationChanged();
-        return;
-    }
     if (calibrator_.joinable()) {
         calibrator_.join();
     }
@@ -816,8 +805,10 @@ void Radio::startCalibration() {
         values.set("tx_sample_rate_hz", Value::number(hz.toDouble()));
     }
     applyStation(values);
+    const bool remote = !remoteAddress_.isEmpty();
     if (uriOf(values).empty()) {
-        values.set("uri", Value::string("synth:"));
+        // As when connecting: the service gets the address saved for the Pluto.
+        values.set("uri", Value::string(remote ? savedLocalUri().toStdString() : std::string("synth:")));
     }
     calibrating_ = true;
     calibrationProgress_.clear();
@@ -841,23 +832,28 @@ void Radio::startCalibration() {
             },
             Qt::QueuedConnection);
     };
-    calibrator_ = std::thread([this, values, options, reopen] {
+    calibrator_ = std::thread([this, values, options, reopen, remote, address = remoteAddress_.toStdString(),
+                               token = token_.toStdString()] {
         QVariantMap report;
         QString error;
         try {
-            const core::Config config = core::Config::fromDict(values);
-            std::unique_ptr<device::Backend> backend;
-            if (config.uri().rfind("synth:", 0) == 0) {
-                backend = std::make_unique<device::SynthBackend>();
+            if (remote) {
+                // The service measures at its Pluto; the values are kept here and go
+                // along with every connection (applyStation).
+                Value wanted = Value::map();
+                wanted.set("seconds", Value::number(options.seconds));
+                wanted.set("runs", Value::integer(options.runs));
+                Value gains = Value::list();
+                for (const double gain : options.gainsDb) {
+                    gains.append(Value::number(gain));
+                }
+                wanted.set("gains_db", std::move(gains));
+                RemoteRig service(address, token, values, {});
+                report = toVariant(service.calibrate(wanted, options.progress)).toMap();
+                service.close();
             } else {
-                backend = device::IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
-                // First silent, then the target state - like styxmtr-calibrate.
-                device::assertQuiet(*backend, config);
+                report = toVariant(device::calibrateDevice(core::Config::fromDict(values), options).asValue()).toMap();
             }
-            device::bringUp(*backend, config);
-            const device::Calibration result = device::calibrate(*backend, config, options);
-            backend->close();
-            report = toVariant(result.asValue()).toMap();
         } catch (const std::exception& failure) {
             error = QString::fromStdString(failure.what());
         }
@@ -898,7 +894,7 @@ void Radio::applyCalibration() {
     calibrationApplied_ = true;
     Q_EMIT calibrationChanged();
     // Applies on opening: an open connection is reopened with it right away.
-    if (connected_ && remoteAddress_.isEmpty()) {
+    if (connected_) {
         close();
         open();
     }
