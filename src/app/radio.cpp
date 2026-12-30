@@ -58,6 +58,7 @@ const QString kFrequencyKey = QStringLiteral("radio/frequency_hz");
 const QString kModeKey = QStringLiteral("radio/mode");
 const QString kAutoRitKey = QStringLiteral("radio/auto_rit");
 const QString kBeaconPinKey = QStringLiteral("radio/beacon_pin");
+const QString kMemoryRxOutputKey = QStringLiteral("audio/memory_rx_output%1"); // MR number
 const QString kRxGroup = QStringLiteral("rx_settings");
 const QString kVfoGroup = QStringLiteral("vfo_settings");
 
@@ -1357,6 +1358,7 @@ void Radio::setDeviceLists(const AudioDevices& devices) {
         inputDevices_ = inputs;
         Q_EMIT devicesChanged();
     }
+    syncAuxCables(); // a cable was plugged in or taken away
 }
 
 void Radio::onAudioDevices(const AudioDevices& devices) {
@@ -1652,7 +1654,7 @@ void Radio::startAudio() {
     AudioOut::Source source = [client = client_.get(), tci = tci_.get(), recorder = recorder_.get(),
                                transcriber = transcriber_.get(), cwReader = cwReader_.get(), hamdrm = hamdrm_.get(),
                                altModem = altModem_.get(), listen = &auxListen_,
-                               aux = AuxFeed()](double timeoutS) mutable {
+                               aux = AuxFeed(&auxCables_.taps())](double timeoutS) mutable {
         std::string pcm = client->readAudio(timeoutS);
         // Recording and transcription keep the main receiver, also while a memory
         // receive window is heard.
@@ -1689,6 +1691,45 @@ void Radio::applyAuxListen() {
     if (auxListen_.exchange(slot) != slot) {
         Q_EMIT auxListeningChanged();
     }
+}
+
+QStringList Radio::memoryRxOutputs() const {
+    const QSettings settings;
+    QStringList out;
+    for (std::size_t slot = 0; slot < AuxCables::kSlots; ++slot) {
+        out << settings.value(kMemoryRxOutputKey.arg(slot + 1)).toString();
+    }
+    return out;
+}
+
+void Radio::setMemoryRxOutput(int slot, const QString& name) {
+    if (slot < 0 || slot >= int(AuxCables::kSlots)) {
+        return;
+    }
+    QSettings().setValue(kMemoryRxOutputKey.arg(slot + 1), name);
+    syncAuxCables();
+    Q_EMIT devicesChanged();
+}
+
+void Radio::syncAuxCables() {
+    if (!client_ || !connected_ || options_.noAudio) {
+        auxCables_.stop();
+        return;
+    }
+    const QStringList chosen = memoryRxOutputs();
+    std::vector<std::string> present;
+    for (const QString& name : outputDevices_) {
+        present.push_back(name.toStdString());
+    }
+    AuxCables::Wanted wanted;
+    for (std::size_t slot = 0; slot < wanted.size(); ++slot) {
+        const std::string name = chosen[qsizetype(slot)].toStdString();
+        // A card that is not there waits until the list has it again.
+        if (auxOpen_[slot] && !name.empty() && (options_.nullAudio || hasAudioDevice(present, name))) {
+            wanted[slot] = name;
+        }
+    }
+    auxCables_.sync(*client_, wanted, options_.nullAudio, dynamic_cast<RemoteRig*>(client_.get()) != nullptr);
 }
 
 void Radio::setError(const QString& text) {
@@ -1861,6 +1902,7 @@ void Radio::close() {
         audio_->stop(); // first: the feeder thread reads from the rig
         audio_.reset();
     }
+    auxCables_.stop(); // likewise
     if (client_) {
         client_->close();
         client_.reset();
@@ -2359,6 +2401,7 @@ void Radio::auxOpen(int slot, const QVariantMap& memory) {
              memory.contains(QStringLiteral("squelch_mode")) ? value("squelch_mode") : Value::string("level")});
     });
     auxOpen_[std::size_t(slot)] = done;
+    syncAuxCables();
     updateViewTimer();
     pollAux();
 }
@@ -2368,6 +2411,7 @@ void Radio::auxClose(int slot) {
         return;
     }
     auxOpen_[std::size_t(slot)] = false;
+    syncAuxCables();
     if (auxListenWanted_ == slot) {
         setAuxListen(-1);
     }
@@ -2408,6 +2452,7 @@ void Radio::pollAux() {
         auxOpen_.fill(false);
         auxListenWanted_ = -1;
         applyAuxListen();
+        syncAuxCables();
         slots.clear();
         updateViewTimer();
     }

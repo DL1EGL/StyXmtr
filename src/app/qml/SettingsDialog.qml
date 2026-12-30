@@ -1079,6 +1079,41 @@ ApplicationWindow {
                             onActivated: index => Theme.store.memoryReceivers = model[index]
                         }
                     }
+                    // The sound card of each receiver shown, normally a virtual audio
+                    // cable (requested by the author, 30 Dec 2026). Not part of a layout,
+                    // so never locked; hidden receivers keep theirs.
+                    HintRow {
+                        hint: qsTr("Der Empfänger spielt auf dieses Kabel, solange er an ist, unabhängig von Lautsprechertaste, AF und AF Mute. Jeder Empfänger braucht sein eigenes virtuelles Kabel (z. B. VB-Cable), im anderen Programm dasselbe als Eingang wählen.")
+                        Label { text: qsTr("Virtuelles Audiokabel"); color: Theme.text }
+                        Repeater {
+                            model: 8
+                            delegate: RowLayout {
+                                id: cableRow
+                                required property int index
+                                readonly property string chosen: dialog.radio.memoryRxOutputs[index] || ""
+                                objectName: "memoryRxCableRow_" + (index + 1)
+                                visible: index < Theme.store.memoryReceivers
+                                Layout.fillWidth: true
+                                spacing: 8
+                                // As wide as the widest number, so the boxes line up.
+                                Label { id: widestCableName; visible: false; text: "MR8" }
+                                Label {
+                                    Layout.preferredWidth: Math.ceil(widestCableName.implicitWidth) + 1
+                                    text: "MR" + (cableRow.index + 1); color: Theme.text
+                                }
+                                ComboBox {
+                                    objectName: "memoryRxCable_" + (cableRow.index + 1)
+                                    Layout.fillWidth: true
+                                    // A chosen card that is not plugged in stays in the list.
+                                    model: [qsTr("kein Kabel")].concat(dialog.radio.outputDevices,
+                                        cableRow.chosen !== "" && dialog.radio.outputDevices.indexOf(cableRow.chosen) < 0
+                                            ? [cableRow.chosen] : [])
+                                    currentIndex: cableRow.chosen === "" ? 0 : Math.max(0, model.indexOf(cableRow.chosen))
+                                    onActivated: dialog.radio.setMemoryRxOutput(cableRow.index, currentIndex === 0 ? "" : currentText)
+                                }
+                            }
+                        }
+                    }
                     // Ref. level, range and split of the small band scopes, for all
                     // receivers at once (requested by the author, 20 Dec 2026). Ranges and
                     // steps as in the detail view; not part of a layout, so never locked.

@@ -155,6 +155,9 @@ std::string AudioOut::openDevice() {
             }
         }
         if (config.playback.pDeviceID == nullptr) {
+            if (deviceRequired_) {
+                return "Soundkarte '" + wantedDevice_ + "' nicht gefunden";
+            }
             log::warning(kLog, "Soundkarte '" + wantedDevice_ + "' nicht gefunden - es gilt die Vorgabe des Systems");
         }
     }

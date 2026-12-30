@@ -1211,3 +1211,35 @@ void TstApp::auxFeedSwapsTheSpeakerAudio() {
     QCOMPARE(feed.replace(client, -1, main), main);
     QCOMPARE(client.reads, reads);
 }
+
+// A receiver that plays on a cable of its own and is heard at the speaker as well:
+// the cable alone reads from the rig, the speaker gets the copy, both the whole audio.
+void TstApp::auxFeedSharesWithTheCable() {
+    ScriptedAux client;
+    app::AuxTaps taps;
+    app::AuxFeed feed(&taps);
+    const std::string main(960, 'm');
+    taps[2].setActive(true);
+    taps[2].push(std::string(5000, 'o')); // backlog, dropped on switching over
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, '\0'));
+    taps[2].push(std::string(11'000, 'a')); // 1440 plus the reserve of 9600 not reached
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, '\0'));
+    taps[2].push(std::string(1000, 'a'));
+    QCOMPARE(feed.replace(client, 2, main), std::string(960, 'a'));
+    QCOMPARE(client.reads, 0);
+    // Another receiver without a cable, and this one after the cable is gone: from the rig.
+    QCOMPARE(feed.replace(client, 3, main), std::string(960, '\0'));
+    QVERIFY(client.reads > 0);
+    QCOMPARE(client.lastSlot, 3);
+    taps[2].setActive(false);
+    feed.replace(client, 2, main);
+    QCOMPARE(client.lastSlot, 2);
+}
+
+// A cable that is not there must not end up on the system default, i.e. the speaker.
+void TstApp::audioOutRequiresTheDevice() {
+    app::AudioOut out([](double) { return std::string(); }, false, 120, 500, "StyXmtr no such sound card");
+    out.setDeviceRequired(true);
+    QVERIFY_THROWS_EXCEPTION(std::runtime_error, out.start());
+    QVERIFY(!out.running());
+}

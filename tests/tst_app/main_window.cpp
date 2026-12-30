@@ -2013,6 +2013,62 @@ void TstApp::mainWindowMemoryRxListens() {
     QTRY_VERIFY_WITH_TIMEOUT(radio.memoryReceivers().value(0).toMap().isEmpty(), 3000);
 }
 
+// A memory receiver on a virtual audio cable of its own: it plays there while it is on,
+// whether the speaker is muted or not and whether its speaker button is pressed or not.
+void TstApp::mainWindowMemoryRxCables() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    auto& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QQuickItem* column = findItem(mainWindow_->window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QVERIFY(column);
+    const bool mutedBefore = radio.muted();
+    const auto cleanup = qScopeGuard([&] {
+        radio.setMuted(mutedBefore);
+        radio.setRx(QStringLiteral("af_mute"), false);
+        for (int slot = 0; slot < 2; ++slot) {
+            radio.setMemoryRxOutput(slot, QString());
+            QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, slot), Q_ARG(QVariant, QVariant()));
+        }
+    });
+    QVariantMap m;
+    m.insert(QStringLiteral("hz"), std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0);
+    m.insert(QStringLiteral("mode"), QStringLiteral("USB"));
+    m.insert(QStringLiteral("on"), true);
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant(m))));
+    QVERIFY(QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant(m))));
+    QVERIFY(radio.memoryRxAudio(0) == nullptr); // no cable chosen
+    radio.setMuted(true);
+    radio.setRx(QStringLiteral("af_mute"), true);
+    radio.setMemoryRxOutput(0, QStringLiteral("Cable A"));
+    QCOMPARE(radio.memoryRxOutputs(), (QStringList{QStringLiteral("Cable A"), {}, {}, {}, {}, {}, {}, {}}));
+    const app::AudioOut* cable = radio.memoryRxAudio(0);
+    QVERIFY(cable != nullptr);
+    QVERIFY(radio.memoryRxAudio(1) == nullptr);
+    QVERIFY(!cable->muted() && !cable->afMuted());
+    QCOMPARE(cable->volume(), 1.0);
+    QCOMPARE(radio.auxListening(), -1); // the speaker button is not pressed
+    QTRY_VERIFY_WITH_TIMEOUT(cable->stats().played > 24'000, 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(cable->levelDbfs() > -100.0, 5000);
+    // Heard at the speaker as well: the cable keeps getting everything.
+    radio.setAuxListen(0);
+    const auto playedBefore = cable->stats().played;
+    QTRY_VERIFY_WITH_TIMEOUT(cable->stats().played > playedBefore + 24'000, 10000);
+    radio.setAuxListen(-1);
+    // A second cable leaves the first one running; off and on again.
+    radio.setMemoryRxOutput(1, QStringLiteral("Cable B"));
+    QVERIFY(radio.memoryRxAudio(1) != nullptr);
+    QCOMPARE(radio.memoryRxAudio(0), cable);
+    QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
+    QVERIFY(radio.memoryRxAudio(0) == nullptr);
+    QVERIFY(radio.memoryRxAudio(1) != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, true)));
+    QVERIFY(radio.memoryRxAudio(0) != nullptr);
+    radio.setMemoryRxOutput(0, QString());
+    QVERIFY(radio.memoryRxAudio(0) == nullptr);
+}
+
 // The fold button of the memory column: the mirror image of the one of the right
 // column, at the left above the band scope, always there. Folded, the receivers keep
 // running without their views, the main receiver is heard. The header folds the
@@ -6584,6 +6640,25 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QTRY_COMPARE(store->property("memoryReceivers").toInt(), 3);
                     QVERIFY(store->setProperty("memoryReceivers", 8));
                     QTRY_COMPARE(count->property("currentValue").toInt(), 8);
+                    // A cable per receiver shown (requested by the author, 30 Dec 2026).
+                    const auto cableShown = [&](int number) {
+                        QQuickItem* row = findItem(page, QStringLiteral("memoryRxCableRow_%1").arg(number));
+                        return row != nullptr && row->property("visible").toBool();
+                    };
+                    QVERIFY(cableShown(1) && cableShown(8));
+                    QVERIFY(store->setProperty("memoryReceivers", 2));
+                    QTRY_VERIFY(cableShown(2) && !cableShown(3) && !cableShown(8));
+                    QVERIFY(store->setProperty("memoryReceivers", 8));
+                    QTRY_VERIFY(cableShown(8));
+                    QVERIFY(yOf("memoryReceiversBox") < yOf("memoryRxCable_1"));
+                    QVERIFY(yOf("memoryRxCable_8") < yOf("memoryRxRefSlider"));
+                    // A chosen card that is not plugged in stays visible as the choice.
+                    QQuickItem* cable = findItem(page, QStringLiteral("memoryRxCable_1"));
+                    QCOMPARE(cable->property("currentIndex").toInt(), 0);
+                    radio.setMemoryRxOutput(0, QStringLiteral("Unplugged cable"));
+                    QTRY_COMPARE(cable->property("currentText").toString(), QStringLiteral("Unplugged cable"));
+                    radio.setMemoryRxOutput(0, QString());
+                    QTRY_COMPARE(cable->property("currentIndex").toInt(), 0);
                     // No choice of the layout of a receiver since 18 Dec 2026, nor of the
                     // arrangement of the columns.
                     QVERIFY(findItem(page, QStringLiteral("memoryRxLayoutBox")) == nullptr);

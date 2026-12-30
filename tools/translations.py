@@ -2547,6 +2547,24 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'RigMirror : montrer le second VFO',
         'RigMirror: mostra il secondo VFO',
         'RigMirror: mostrar o segundo VFO'),
+    'Der Empfänger spielt auf dieses Kabel, solange er an ist, unabhängig von Lautsprechertaste, AF und AF Mute. Jeder Empfänger braucht sein eigenes virtuelles Kabel (z. B. VB-Cable), im anderen Programm dasselbe als Eingang wählen.': (
+        'The receiver plays on this cable while it is on, regardless of speaker button, AF and AF Mute. Each receiver needs its own virtual cable (e.g. VB-Cable); choose the same one as input in the other program.',
+        'El receptor suena en este cable mientras está encendido, sin importar el botón del altavoz, AF ni AF Mute. Cada receptor necesita su propio cable virtual (p. ej. VB-Cable); elija el mismo como entrada en el otro programa.',
+        'Le récepteur joue sur ce câble tant qu’il est allumé, quels que soient le bouton haut-parleur, AF et AF Mute. Chaque récepteur a besoin de son propre câble virtuel (p. ex. VB-Cable) ; choisissez le même comme entrée dans l’autre programme.',
+        'Il ricevitore suona su questo cavo finché è acceso, indipendentemente da pulsante dell’altoparlante, AF e AF Mute. Ogni ricevitore richiede un proprio cavo virtuale (ad es. VB-Cable); scelga lo stesso come ingresso nell’altro programma.',
+        'O recetor toca neste cabo enquanto estiver ligado, independentemente do botão do altifalante, de AF e de AF Mute. Cada recetor precisa do seu próprio cabo virtual (p. ex. VB-Cable); escolha o mesmo como entrada no outro programa.'),
+    'Virtuelles Audiokabel': (
+        'Virtual audio cable',
+        'Cable de audio virtual',
+        'Câble audio virtuel',
+        'Cavo audio virtuale',
+        'Cabo de áudio virtual'),
+    'kein Kabel': (
+        'no cable',
+        'sin cable',
+        'aucun câble',
+        'nessun cavo',
+        'sem cabo'),
     'Liest nur in CW, CW-R, CW-D und CW-R-D mit.': (
         'Reads only in CW, CW-R, CW-D and CW-R-D.',
         'Solo lee en CW, CW-R, CW-D y CW-R-D.',

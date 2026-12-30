@@ -113,6 +113,9 @@ public:
     AudioOut(const AudioOut&) = delete;
     AudioOut& operator=(const AudioOut&) = delete;
 
+    // Before start(): fail if the selected sound card is missing instead of taking
+    // the system default.
+    void setDeviceRequired(bool required) { deviceRequired_ = required; }
     // Throws std::runtime_error if no sound card can be opened.
     void start();
     void stop();
@@ -186,6 +189,7 @@ private:
     std::atomic<double> longestFeedGapMs_{0.0};
     std::string deviceName_;
     std::string wantedDevice_;
+    bool deviceRequired_ = false;
     SpscRing<std::int16_t> monitor_{16'000};
     SpscRing<std::int16_t> micRing_{static_cast<std::size_t>(kRateHz) / 2}; // Monitor, 500 ms
     bool micPriming_ = true; // audio thread only

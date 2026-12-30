@@ -53,6 +53,7 @@ class Server;
 #include "device/relay_hub.h"
 #include "app/iq_recorder.h"
 #include "app/alt_modem.h"
+#include "app/aux_cables.h"
 #include "app/hamdrm.h"
 #include "app/transcriber.h"
 #include "app/cw_reader.h"
@@ -255,6 +256,7 @@ class Radio : public QObject {
     // A sound card was plugged in or out (AudioWatch): {gone: [...], back: [...]},
     // for 8 s, then empty. The status bar words it (Main.qml, deviceNoticeText).
     Q_PROPERTY(QVariantMap deviceNotice READ deviceNotice NOTIFY deviceNoticeChanged)
+    Q_PROPERTY(QStringList memoryRxOutputs READ memoryRxOutputs NOTIFY devicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY devicesChanged)
     Q_PROPERTY(QString inputDevice READ inputDevice WRITE setInputDevice NOTIFY devicesChanged)
     // Two speaker/microphone sets (AF set 1 and 2).
@@ -541,6 +543,12 @@ public:
     static bool isCwDataMode(const QString& mode);
     static bool isDataMode(const QString& mode);
 
+    // Sound card of each memory receiver MR1 … MR8 (a virtual audio cable), "" = none.
+    QStringList memoryRxOutputs() const;
+    Q_INVOKABLE void setMemoryRxOutput(int slot, const QString& name);
+    // For tests: the output of a memory receiver, null while it has none.
+    const AudioOut* memoryRxAudio(int slot) const { return auxCables_.output(std::size_t(slot)); }
+
     // For tests: the audio output, while connected.
     AudioOut* audio() const { return audio_.get(); }
     Transmit* transmit() const { return transmit_.get(); }
@@ -731,6 +739,7 @@ private:
     std::unique_ptr<AltModem> altModem_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();
     bool iqPlaying_ = false;
+    AuxCables auxCables_; // before audio_, whose feed reads its taps
     std::unique_ptr<AudioOut> audio_;
     std::unique_ptr<Transmit> transmit_;
     // The rigctld output and its access to the rig (rigctld_port.cpp).
@@ -859,6 +868,8 @@ private:
     // What the feed thread of the speaker plays: -1 = the main receiver.
     std::atomic<int> auxListen_{-1};
     void applyAuxListen();
+    // The receivers that are on play on the sound cards chosen for them.
+    void syncAuxCables();
     int auxTick_ = 0;
     QVariantMap detailView_;
     QList<int> sweepPeaks_;

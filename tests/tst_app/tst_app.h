@@ -459,6 +459,7 @@ private Q_SLOTS:
     void mainWindowMemoryMarkers();
     void mainWindowMemoryRxWindows();
     void mainWindowMemoryRxListens();
+    void mainWindowMemoryRxCables();
     void mainWindowMemoryRxToggle();
     void mainWindowLowLoadPreset();
     void mainWindowShowsDeviceNotice();
@@ -552,6 +553,8 @@ private Q_SLOTS:
     void remoteRigRunsAgainstTheService();
     void auxReceiversOverTheWire();
     void auxFeedSwapsTheSpeakerAudio();
+    void auxFeedSharesWithTheCable();
+    void audioOutRequiresTheDevice();
     void remoteRigAgainstPythonService();
     void wrongTokenIsRefused();
     void nothingListeningFailsFast();
