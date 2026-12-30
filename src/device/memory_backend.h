@@ -35,6 +35,7 @@ public:
         set(phy, "rf_bandwidth", "voltage0", true, "18000000");
         set(phy, "frequency", "altvoltage0", true, "2400000000");
         set(phy, "frequency", "altvoltage1", true, "2450000000");
+        set(phy, "powerdown", "altvoltage0", true, "0");
         set(phy, "powerdown", "altvoltage1", true, "0");
         set(phy, "xo_correction", "", false, "40000000");
         debug["adi,xo-disable-use-ext-refclk-enable"] = "1";

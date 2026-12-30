@@ -830,6 +830,25 @@ private Q_SLOTS:
         QCOMPARE(backend.negotiateRate(768'000.0), 768'000.0);
     }
 
+    // Another program can leave the RX synthesizer powered down; without it the
+    // receiver delivers only noise. Startup switches it on and does not touch the TX LO.
+    void startablauf_schaltet_den_rx_lo_ein() {
+        testing::MemoryBackend backend;
+        backend.set(device::kPhy, "powerdown", device::kRxLoChannel, true, "1");
+        backend.set(device::kPhy, "powerdown", device::kTxLoChannel, true, "1");
+        const auto report = device::bringUp(backend, core::Config());
+        QCOMPARE(backend.readAttr(device::kPhy, "powerdown", device::kRxLoChannel, true), std::string("0"));
+        QCOMPARE(backend.readAttr(device::kPhy, "powerdown", device::kTxLoChannel, true), std::string("1"));
+        QVERIFY2(report.errors.empty(), qPrintable(QString::fromStdString(report.text())));
+        // Already on: nothing is written.
+        testing::MemoryBackend running;
+        device::bringUp(running, core::Config());
+        const std::string key = testing::MemoryBackend::key(device::kPhy, "powerdown", device::kRxLoChannel, true);
+        for (const std::string& write : running.writes) {
+            QVERIFY2(write.rfind(key, 0) != 0, write.c_str());
+        }
+    }
+
     // Firmware 2r2t: after booting, TX2 was at -10 dB on the
     // TX LO. Startup closes it; without TX2 nothing happens.
     void startablauf_dreht_tx2_zu() {

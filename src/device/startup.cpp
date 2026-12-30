@@ -36,6 +36,9 @@ const std::vector<BaselineItem>& baseline() {
          "Beide Richtungen zugleich. In 'alert' oder 'sleep' kommt kein Abtastwert, und 'pinctrl' "
          "gibt die Umschaltung an Pins ab, die hier niemand bedient.",
          "", false, false, true},
+        {"powerdown", fixedValue("0"),
+         "Der Empfangs-LO. Ein anderes Programm kann ihn abgeschaltet hinterlassen, dann kommt nur Rauschen.",
+         kRxLoChannel, true, false, true},
         {"trx_rate_governor", fixedValue("nominal"),
          "'highest_osr' rechnet die Taktkette anders aus. Damit sind andere Raten möglich und andere "
          "nicht. Die gemessenen Grenzen gelten für 'nominal'.",
