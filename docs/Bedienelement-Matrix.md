@@ -50,7 +50,6 @@ Eine eigene Touch-Oberfläche gibt es nicht (siehe [Signalablaufplan.md](Signala
 | Buttons „Clr“, „+“, „−“, Bereich Memory | dto. | nur UI/Speicherliste | – | keine | – | MemoryKeys.qml:91-146 | – |
 | Klick in die ZF-Hälfte, Bereich Detail | – | `setFrequency` (auf 10 Hz gerundet) | Frequenz | RX-NCO | RX/TX | DetailView.qml:129-139 | sofort |
 | Mausrad in der ZF-Hälfte, Bereich Detail | – | `setFrequency(± 10 Hz)` | Frequenz | RX-NCO | RX/TX | DetailView.qml:141-144 | sofort |
-| Legende „RADE V1“, „RADE V2“, „HamDRM“, „ALT-Modem“, Bereich Detail (nur USB-D, LSB-D) | dto. | nur Anzeige (`ui/detail/guidesHidden`) | – | keine | Anzeige | GuideKey.qml; DetailView.qml | sofort |
 | Buttons „VFO A“ / „VFO B“, Bereich VFO | „VFO A“, „VFO B“ | `setVfo("vfo_a"/"vfo_b")` → `vfoSelect` | aktiver VFO | NCO, ggf. LO; TX folgt | RX/TX | VB:131-156; R:2087; PB:85-87, 187-210 | sofort |
 | Buttons „A = B“, „B = A“, „A ⇄ B“, Bereich VFO | dto. | `setVfo("vfo_equalize"/"vfo_b_to_a"/"vfo_swap")` | VFO-Inhalte | NCO/LO | RX/TX | VB:141-179; PB:127-183 | sofort |
 | Button `ritBox` (Klick / lang drücken), Bereich VFO | „RIT“ | `setVfo("rit", on)` bzw. `("rit_offset", 0)` → `ritApply` | RIT an/aus, Ablage 0 | RX-NCO-Ablage | RX | VB:197-212; PB:100-101, 115-116, 214 | sofort |

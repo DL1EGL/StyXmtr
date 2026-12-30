@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: Hilfslinien in die Feinansicht verlegt
+
+- **Was**: Die Hilfslinien für RADE V1, RADE V2, HamDRM und ALT-Modem stehen jetzt in der Feinansicht (K11d), nicht mehr in der Detailansicht. Die Legende dort ist weg. Dafür gibt es unter Einstellungen > Darstellung > Feinansicht vier Haken mit der Farbe des Verfahrens (K29, jetzt GuideBox statt GuideKey). Die Deckkraft `guideHidden` entfällt.
+- **Warum**: Wunsch des Nutzers: Die Linien braucht man beim Abstimmen, und dann ist die Feinansicht ohnehin da. Detail bleibt aufgeräumt.
+
 ## 30.12.2026: Hilfslinien für die digitalen Verfahren in der Detailansicht
 
 - **Was**: In USB-D und LSB-D zeigen beide Hälften der Detailansicht, wo das Signal von RADE V1, RADE V2, HamDRM und ALT-Modem liegen muss (5.7): je Verfahren zwei gestrichelte Linien an den Signalrändern, darum ein Streifen so breit wie der Fangbereich. In der Titelzeile der linken Hälfte steht die Legende, ein Klick blendet ein Verfahren aus (neue Komponente K29, GuideKey). Neue Token `guideRade1`, `guideRade2`, `guideHamdrm`, `guideAlt`, Deckkraft `guideStrip` und `guideHidden`.

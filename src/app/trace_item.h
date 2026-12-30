@@ -40,7 +40,7 @@ class TraceItem : public QQuickPaintedItem {
     Q_PROPERTY(QColor markerColor MEMBER markerColor_ NOTIFY styleChanged)
     Q_PROPERTY(double passFrom MEMBER passFrom_ NOTIFY styleChanged)
     Q_PROPERTY(double passTo MEMBER passTo_ NOTIFY styleChanged)
-    // Where the signals of the digital modes belong (Detail view, USB-D and LSB-D):
+    // Where the signals of the digital modes belong (fine tuning view, USB-D and LSB-D):
     // [{low, high, reach, color}], the edges of the signal and how far off it may be,
     // as fractions like marker. Not in the spectrogram.
     Q_PROPERTY(QVariantList guides MEMBER guides_ NOTIFY styleChanged)

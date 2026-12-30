@@ -1,6 +1,6 @@
 // Where the signal of each digital mode has to lie in the audio so that its decoder
 // catches it: the edges of a signal that is exactly on frequency, and how far off it
-// may be. For the guide lines of the detail view. Measured with the decoders; the
+// may be. For the guide lines of the fine tuning view. Measured with the decoders; the
 // tests hold every reach against them (tst_dsp, tst_hamdrm, tst_datalink).
 #pragma once
 

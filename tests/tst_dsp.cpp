@@ -2589,7 +2589,7 @@ private Q_SLOTS:
         }
     }
 
-    // The guide lines of the detail view (catch_range.h) promise no more than the
+    // The guide lines of the fine tuning view (catch_range.h) promise no more than the
     // decoder holds: at the edge of the reach it locks, clearly outside it does not.
     void radeHilfslinien_data() {
         QTest::addColumn<int>("version");

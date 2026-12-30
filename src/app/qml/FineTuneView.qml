@@ -100,6 +100,12 @@ Rectangle {
     readonly property real scopeRef: Theme.store.fineTuneRef
     readonly property real scopeRange: Theme.store.fineTuneRange
 
+    // Guide lines in USB-D and LSB-D (mirrored): where the signal of a digital mode has
+    // to lie so that its decoder catches it. Chosen under Settings > Darstellung > Feinansicht.
+    readonly property bool lsb: radio.mode === "LSB-D"
+    readonly property var guides: lsb || radio.mode === "USB-D"
+                                  ? radio.digitalGuides.filter(g => Theme.guidesHidden.indexOf(g.key) < 0) : []
+
     Trace {
         id: trace
         objectName: "fineTuneTrace"
@@ -123,6 +129,11 @@ Rectangle {
         markerColor: "#ff503c"
         passFrom: root.hasFilter ? 0.5 + root.rx.filter_low / (2 * root.dataSpan) : -1
         passTo: root.hasFilter ? 0.5 + root.rx.filter_high / (2 * root.dataSpan) : -1
+        guides: root.guides.map(g => {
+            const at = hz => 0.5 + (root.lsb ? -hz : hz) / (2 * root.dataSpan)
+            return { low: at(g.lowHz), high: at(g.highHz), reach: g.reachHz / (2 * root.dataSpan),
+                     color: Theme.guideColors[g.key] }
+        })
         spanHz: 0
         viewFrom: 0.5 + root.lowHz / (2 * root.dataSpan)
         viewTo: 0.5 + root.highHz / (2 * root.dataSpan)

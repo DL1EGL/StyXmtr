@@ -323,7 +323,7 @@ void TstDatalink::everyStageArrives() {
     QVERIFY(!h.status.receiving);
 }
 
-// The guide lines of the detail view (catch_range.h) promise no more than the receiver
+// The guide lines of the fine tuning view (catch_range.h) promise no more than the receiver
 // holds: at the edge of the reach the file arrives, clearly outside nothing does.
 void TstDatalink::guideLinesKeepTheirPromise() {
     const TxFile file = picture(1'500);

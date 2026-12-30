@@ -36,8 +36,6 @@ RowLayout {
         // WFM separately: IF up to +-100 kHz, AF up to 20 kHz.
         property real wfmIfSpanKhz: 100
         property real wfmAudioSpanKhz: 20
-        // Keys of the digital modes whose guide lines are hidden, comma-separated.
-        property string guidesHidden: ""
         onWaveDivChanged: root.radio.setWaveDivMs(waveDiv)
     }
     // The service is told the span and samples more finely at a small span.
@@ -48,16 +46,6 @@ RowLayout {
     Component.onCompleted: {
         radio.setWaveDivMs(store.waveDiv)
         radio.setDetailViews(ifViewHz, audioViewHz)
-    }
-
-    // Guide lines in USB-D and LSB-D: where the signal of a digital mode has to lie
-    // so that its decoder catches it.
-    readonly property bool lsb: radio.mode === "LSB-D"
-    readonly property var guides: lsb || radio.mode === "USB-D" ? radio.digitalGuides : []
-    readonly property var guidesHidden: store.guidesHidden.split(",").filter(k => k !== "")
-    readonly property var guidesShown: guides.filter(g => guidesHidden.indexOf(g.key) < 0)
-    function showGuide(key, on) {
-        store.guidesHidden = guidesHidden.filter(k => k !== key).concat(on ? [] : [key]).join(",")
     }
 
     function kHz(hz, digits) {
@@ -86,32 +74,9 @@ RowLayout {
             Layout.preferredWidth: 1
             spacing: 4
 
-            RowLayout {
-                spacing: 8
-                // As high as the text alone, so that both halves start level.
-                Layout.preferredHeight: caption.implicitHeight
-                Label {
-                    id: caption
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                    color: Theme.dim
-                    text: half.isIf ? qsTr("±%1 kHz um den VFO").arg(root.kHz(half.span, 2)) : half.wave ? qsTr("NF (ms)") : qsTr("NF (kHz)")
-                }
-                // The legend of the guide lines, for both halves.
-                Repeater {
-                    model: half.isIf ? root.guides : []
-                    delegate: GuideKey {
-                        required property var modelData
-                        objectName: "detailGuide_" + modelData.key
-                        text: modelData.label
-                        lineColor: Theme.guideColors[modelData.key]
-                        checked: root.guidesHidden.indexOf(modelData.key) < 0
-                        onClicked: root.showGuide(modelData.key, !checked)
-                        ToolTip.visible: hovered
-                        ToolTip.delay: 800
-                        ToolTip.text: qsTr("Hilfslinien %1: Signalränder in die Streifen legen (±%2 Hz)").arg(modelData.label).arg(modelData.reachHz)
-                    }
-                }
+            Label {
+                color: Theme.dim
+                text: half.isIf ? qsTr("±%1 kHz um den VFO").arg(root.kHz(half.span, 2)) : half.wave ? qsTr("NF (ms)") : qsTr("NF (kHz)")
             }
             Wave {
                 objectName: "audioWave"
@@ -172,13 +137,6 @@ RowLayout {
                                                   && rx.filter_high > rx.filter_low
                 passFrom: hasFilter ? Math.max(0, 0.5 + dragged + rx.filter_low / (2 * half.dataSpan)) : -1
                 passTo: hasFilter ? Math.max(0, 0.5 + dragged + rx.filter_high / (2 * half.dataSpan)) : -1
-                // IF: around the VFO, mirrored in LSB-D. AF: the pitch, the same in both.
-                guides: root.guidesShown.map(g => {
-                    const at = hz => half.isIf ? 0.5 + dragged + (root.lsb ? -hz : hz) / (2 * half.dataSpan)
-                                               : hz / half.dataSpan
-                    return { low: at(g.lowHz), high: at(g.highHz), color: Theme.guideColors[g.key],
-                             reach: g.reachHz / (half.isIf ? 2 * half.dataSpan : half.dataSpan) }
-                })
                 view: half.isIf ? store.ifView : store.audioView
                 spanHz: half.isIf ? 0 : half.span
                 split: half.isIf ? store.ifSplit : store.audioSplit

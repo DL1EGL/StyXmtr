@@ -571,7 +571,7 @@ private Q_SLOTS:
         QVERIFY(refused({'A', 2.5, 4, false, 5}, payload(10)));
     }
 
-    // The guide lines of the detail view (catch_range.h) promise no more than the
+    // The guide lines of the fine tuning view (catch_range.h) promise no more than the
     // receiver holds: at the edge of the reach the file arrives, clearly outside not.
     void hilfslinien_data() {
         QTest::addColumn<char>("mode");

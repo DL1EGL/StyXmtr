@@ -3200,67 +3200,79 @@ void TstApp::mainWindowDetailClickTunes() {
     }
 }
 
-// The guide lines of the digital modes: only in USB-D and LSB-D, there mirrored, in
-// both halves, and each mode can be hidden in the legend.
-void TstApp::mainWindowDetailGuides() {
+// The guide lines of the digital modes in the fine tuning view: only in USB-D and LSB-D,
+// there mirrored, each mode with a tick under Settings > Darstellung > Feinansicht. The
+// detail view has none.
+void TstApp::mainWindowFineTuneGuides() {
     if (!mainWindow_) {
         QSKIP("The main window did not load (mainWindowLoads).");
     }
     auto& radio = *mainWindow_->radio;
     QQuickWindow* window = mainWindow_->window;
-    auto* section = findIn<QQuickItem>(window, QStringLiteral("detailSection"));
-    QVERIFY(section != nullptr);
-    section->setProperty("open", true);
-    radio.setViewsWanted(true, false);
+    QQuickItem* view = findItem(window->contentItem(), QStringLiteral("fineTuneView"));
+    QQuickItem* trace = findItem(window->contentItem(), QStringLiteral("fineTuneTrace"));
+    QVERIFY(view && trace);
+    auto* dialog = qobject_cast<QQuickWindow*>(findIn<QObject>(window, QStringLiteral("settingsDialog")));
+    QVERIFY(dialog);
     const QString modeBefore = radio.mode();
     const bool aidBefore = radio.radeCatch();
     const auto restore = qScopeGuard([&] {
         radio.setRadeCatch(aidBefore);
         radio.setMode(modeBefore);
+        view->setProperty("active", false);
     });
-    QQuickItem* ifTrace = nullptr;
-    QTRY_VERIFY_WITH_TIMEOUT((ifTrace = findItem(window->contentItem(), QStringLiteral("detailIfTrace"))) != nullptr,
-                             3000);
-    QQuickItem* audioTrace = findItem(window->contentItem(), QStringLiteral("detailAudioTrace"));
-    QVERIFY(audioTrace != nullptr);
-    QTRY_VERIFY_WITH_TIMEOUT(radio.detailView().value(QStringLiteral("if_span_hz")).toDouble() >= 6000.0, 5000);
-    const auto guides = [](QQuickItem* trace) { return trace->property("guides").toList(); };
-    const auto key = [&](const char* name) {
-        return findItem(window->contentItem(), QStringLiteral("detailGuide_") + QString::fromLatin1(name));
-    };
+    const auto guides = [&] { return trace->property("guides").toList(); };
+    const QString shots = qEnvironmentVariable("STYXMTR_GUIDE_SHOTS");
 
     radio.setMode(QStringLiteral("USB"));
     QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QStringLiteral("USB"), 3000);
-    QTRY_VERIFY(guides(ifTrace).isEmpty() && guides(audioTrace).isEmpty());
-    QTRY_VERIFY(key("rade1") == nullptr);
+    radio.noteTuningStep(10);
+    QTRY_VERIFY(view->isVisible());
+    QTRY_VERIFY(guides().isEmpty());
 
     for (const auto& [mode, sign] : {std::pair{"USB-D", 1.0}, std::pair{"LSB-D", -1.0}}) {
         radio.setMode(QString::fromLatin1(mode));
         QTRY_COMPARE_WITH_TIMEOUT(radio.mode(), QString::fromLatin1(mode), 3000);
-        QTRY_COMPARE(guides(ifTrace).size(), 4);
-        QCOMPARE(guides(audioTrace).size(), 4);
+        radio.noteTuningStep(10);
+        QTRY_COMPARE(guides().size(), 4);
+        // FIL 0 of the data modes: the view covers all four signals.
+        QTRY_VERIFY_WITH_TIMEOUT(view->property(sign > 0 ? "highHz" : "lowHz").toDouble() * sign >= 3000.0, 5000);
+        const double width = 2 * view->property("dataSpan").toDouble();
         const QVariantList want = radio.digitalGuides();
-        const double ifWidth = ifTrace->property("widthHz").toDouble();
-        const double audioWidth = audioTrace->property("widthHz").toDouble() / 2;
+        const QVariantList drawn = guides();
         for (int i = 0; i < 4; ++i) {
             const QVariantMap hz = want[i].toMap();
-            const QVariantMap at = guides(ifTrace)[i].toMap();
-            const QVariantMap tone = guides(audioTrace)[i].toMap();
+            const QVariantMap at = drawn[i].toMap();
             for (const auto& [edge, edgeHz] : {std::pair{"low", "lowHz"}, std::pair{"high", "highHz"}}) {
                 const double value = hz.value(QString::fromLatin1(edgeHz)).toDouble();
-                QVERIFY(std::abs((at.value(QString::fromLatin1(edge)).toDouble() - 0.5) * ifWidth - sign * value) <
-                        0.1);
-                QVERIFY(std::abs(tone.value(QString::fromLatin1(edge)).toDouble() * audioWidth - value) < 0.1);
+                const double fraction = at.value(QString::fromLatin1(edge)).toDouble();
+                QVERIFY(std::abs((fraction - 0.5) * width - sign * value) < 0.1);
+                QVERIFY(fraction > trace->property("viewFrom").toDouble());
+                QVERIFY(fraction < trace->property("viewTo").toDouble());
             }
-            QVERIFY(std::abs(at.value(QStringLiteral("reach")).toDouble() * ifWidth -
+            QVERIFY(std::abs(at.value(QStringLiteral("reach")).toDouble() * width -
                              hz.value(QStringLiteral("reachHz")).toDouble()) < 0.1);
         }
-        const QString shots = qEnvironmentVariable("STYXMTR_GUIDE_SHOTS");
         if (!shots.isEmpty()) {
-            QTest::qWait(3000);
+            QTest::qWait(2500);
             window->grabWindow().save(shots + QLatin1Char('/') + QString::fromLatin1(mode) + QStringLiteral(".png"));
         }
     }
+    for (const char* name : {"detailIfTrace", "detailAudioTrace"}) {
+        if (QQuickItem* other = findItem(window->contentItem(), QString::fromLatin1(name))) {
+            QVERIFY(other->property("guides").toList().isEmpty());
+        }
+    }
+
+    // In the settings below the split, one under the other.
+    const auto yOf = [&](const char* name) {
+        QQuickItem* it = findItem(dialog->contentItem(), QString::fromLatin1(name));
+        return it ? it->mapToScene(QPointF(0, 0)).y() : -1.0;
+    };
+    QVERIFY(yOf("fineTuneSplitSlider") < yOf("fineTuneGuidesLabel"));
+    QVERIFY(yOf("fineTuneGuidesLabel") < yOf("fineTuneGuide_rade1"));
+    QVERIFY(yOf("fineTuneGuide_rade1") < yOf("fineTuneGuide_alt"));
+    QVERIFY(yOf("fineTuneGuide_alt") < yOf("mainWindowHeading"));
 
     // The catching aid of RADE V2 widens its strips.
     const auto reach2 = [&] { return radio.digitalGuides()[1].toMap().value(QStringLiteral("reachHz")).toDouble(); };
@@ -3269,22 +3281,20 @@ void TstApp::mainWindowDetailGuides() {
     radio.setRadeCatch(true);
     QVERIFY(reach2() > narrow);
 
-    // A click in the legend hides the lines of that mode in both halves, another shows them.
-    const auto click = [&] {
-        QQuickItem* alt = key("alt");
-        const QPoint at = alt->mapToScene(QPointF(alt->width() / 2, alt->height() / 2)).toPoint();
-        QTest::mouseClick(window, Qt::LeftButton, {}, at);
-    };
-    // The switch above made the legend anew: wait until it is laid out.
-    QTRY_VERIFY(key("alt") != nullptr && key("alt")->x() > key("rade1")->x());
-    click();
-    QTRY_COMPARE(guides(ifTrace).size(), 3);
-    QCOMPARE(guides(audioTrace).size(), 3);
-    QVERIFY(!key("alt")->property("checked").toBool());
-    QTest::qWait(600); // not a double click
-    click();
-    QTRY_COMPARE(guides(ifTrace).size(), 4);
-    QVERIFY(key("alt")->property("checked").toBool());
+    // Each tick takes away the lines of its mode and brings them back.
+    for (const char* key : {"rade1", "rade2", "hamdrm", "alt"}) {
+        QQuickItem* row = findItem(dialog->contentItem(), QStringLiteral("fineTuneGuide_") + QString::fromLatin1(key));
+        QVERIFY2(row != nullptr, key);
+        QVERIFY(row->isEnabled() && row->property("checked").toBool());
+        QQuickItem* box = findItem(row, QStringLiteral("guideCheck"));
+        QVERIFY(box != nullptr);
+        for (const bool on : {false, true}) {
+            QVERIFY(QMetaObject::invokeMethod(box, "toggle"));
+            QVERIFY(QMetaObject::invokeMethod(box, "toggled"));
+            QTRY_COMPARE(guides().size(), on ? 4 : 3);
+            QCOMPARE(row->property("checked").toBool(), on);
+        }
+    }
 }
 
 // Tuned with a step of 100 Hz or less, the fine tuning view opens in the

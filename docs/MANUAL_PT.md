@@ -750,30 +750,6 @@ Com a metade direita em *Spectrum*, uma linha tracejada da cor das linhas vertic
 1 kHz. Assim avalia a altura do tom num relance, por exemplo ao sintonizar
 uma baliza. As outras vistas não mostram a linha.
 
-**Linhas-guia para os modos digitais:** Em USB-D e LSB-D vê num relance se um sinal
-digital está no sítio certo. Para RADE V1, RADE V2, HamDRM e o ALT-Modem, a vista
-de detalhe mostra duas linhas tracejadas, com uma cor própria para cada modo. É
-aí que devem ficar as duas margens do sinal. A faixa colorida à volta de cada
-linha mostra quanto ele pode estar desviado. Sintonize de forma que ambas as
-margens fiquem nas suas faixas, e o descodificador consegue apanhar o sinal.
-Claro que também tem de ser suficientemente forte.
-
-| Modo | Sinal no áudio | Desvio permitido |
-|---|---|---|
-| RADE V1 | 720 a 2230 Hz | ±50 Hz |
-| RADE V2 | 1040 a 1950 Hz | ±30 Hz, com *AFC* ±85 Hz |
-| HamDRM | 350 a 2830 Hz | ±140 Hz |
-| ALT-Modem | 290 a 2810 Hz | ±70 Hz |
-
-As linhas aparecem nas duas metades, à esquerda em torno do VFO e à direita no
-áudio recebido. À direita veem-se melhor os desvios pequenos. Em *Spectrogram* e
-*Waveform* não aparecem. Por cima da metade esquerda vê que cor pertence a cada
-modo. Um clique no nome esconde as linhas ou volta a mostrá-las.
-
-Em HamDRM, oriente-se pela margem inferior. Está sempre quase no mesmo sítio,
-enquanto um sinal mais estreito termina em cima até 350 Hz mais cedo. O StyXmtr
-não descodifica RADE em USB-D, mas nos modos RADE e RADE V2.
-
 Se puser o span pequeno, a imagem fica mais fina. O StyXmtr calcula então só
 a parte que vê e amostra-a com mais densidade, até quatro vezes mais fina do
 que o normal (cerca de 3 Hz em vez de 11,7 Hz por ponto). Assim separa dois
@@ -1011,6 +987,31 @@ do rato sobre o bandscope, indicação grande de frequência, setas, um comando
 MIDI ou a consola Logitech.
 
 Em *Definições > Aparência* a vista fina tem um título próprio, **Vista fina**. Se não precisar dela, desmarque aí **Mostrar ao sintonizar**. De fábrica está marcada. Por baixo ajusta **Nível ref.** (−40 a +40 dB), **Amplitude** (20 a 120 dB) e **Divisão espetro | cascata** (15 a 85 %). Assim que mexe num dos três ajustes, o StyXmtr mostra a vista fina no bandscope, também sem a marca, e vê logo o efeito. Passados 10 s sem outra alteração, desaparece de novo. Para isso o Pluto tem de estar ligado. A marca e os três ajustes não pertencem a nenhum layout e podem ser mudados sempre, também num layout padrão.
+
+**Linhas-guia para os modos digitais:** Em USB-D e LSB-D vê num relance se um sinal
+digital está no sítio certo. Para RADE V1, RADE V2, HamDRM e o ALT-Modem, a vista
+fina mostra duas linhas tracejadas, com uma cor própria para cada modo. É
+aí que devem ficar as duas margens do sinal. A faixa colorida à volta de cada
+linha mostra quanto ele pode estar desviado. Sintonize de forma que ambas as
+margens fiquem nas suas faixas, e o descodificador consegue apanhar o sinal.
+Claro que também tem de ser suficientemente forte.
+
+| Modo | Sinal no áudio | Desvio permitido |
+|---|---|---|
+| RADE V1 | 720 a 2230 Hz | ±50 Hz |
+| RADE V2 | 1040 a 1950 Hz | ±30 Hz, com *AFC* ±85 Hz |
+| HamDRM | 350 a 2830 Hz | ±140 Hz |
+| ALT-Modem | 290 a 2810 Hz | ±70 Hz |
+
+Os modos a mostrar escolhem-se em *Definições > Aparência > Vista fina* com quatro
+marcas. A cor está ao lado de cada uma e de fábrica estão todas ativas. A vista
+fina só mostra o que o filtro deixa passar. Com FIL 0, que o StyXmtr define ao
+mudar para USB-D ou LSB-D, cabem os quatro modos. Com um filtro mais estreito
+podem faltar as linhas superiores.
+
+Em HamDRM, oriente-se pela margem inferior. Está sempre quase no mesmo sítio,
+enquanto um sinal mais estreito termina em cima até 350 Hz mais cedo. O StyXmtr
+não descodifica RADE em USB-D, mas nos modos RADE e RADE V2.
 
 ### 6.2 VFO A e B, RIT e XIT
 

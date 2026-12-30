@@ -748,30 +748,6 @@ When the right half is set to *Spectrum*, a dashed line in the shade of the vert
 That lets you judge the pitch at a glance, for example when zero-beating a
 beacon. The other views do not show the line.
 
-**Guide lines for digital modes:** In USB-D and LSB-D you see at a glance whether
-a digital signal is in the right place. For RADE V1, RADE V2, HamDRM and the
-ALT-Modem, the detail view shows two dashed lines each, in a color of their own.
-That is where the two edges of the signal belong. The colored strip around each
-line shows how far off it may be. Tune so that both edges lie in their strips,
-and the decoder can catch the signal. It still has to be strong enough, of
-course.
-
-| Mode | Signal in the audio | May be off by |
-|---|---|---|
-| RADE V1 | 720 to 2230 Hz | ±50 Hz |
-| RADE V2 | 1040 to 1950 Hz | ±30 Hz, with *AFC* ±85 Hz |
-| HamDRM | 350 to 2830 Hz | ±140 Hz |
-| ALT-Modem | 290 to 2810 Hz | ±70 Hz |
-
-The lines appear in both halves, around the VFO on the left and in the received
-audio on the right. Small offsets are easier to see on the right. *Spectrogram*
-and *Waveform* do not show them. Above the left half you see which color belongs
-to which mode. A click on the name hides the lines or shows them again.
-
-For HamDRM, go by the lower edge. It is always in nearly the same place, while a
-narrower signal ends up to 350 Hz earlier at the top. StyXmtr does not decode
-RADE in USB-D but in the modes RADE and RADE V2.
-
 Set the span small and the display gets finer. StyXmtr then computes only
 the part you see and samples it more densely, up to four times as fine as
 usual (about 3 Hz instead of 11.7 Hz per point). That way you can separate
@@ -1008,6 +984,31 @@ the band scope, the large frequency display, the arrow keys, a MIDI control or
 the Logitech console.
 
 Under *Settings > Appearance* the fine view has a heading of its own, **Fine view**. If you do not need it, untick **Show while tuning** there. It is ticked by default. Below it you set **Ref. level** (−40 to +40 dB), **Range** (20 to 120 dB) and **Split spectrum | waterfall** (15 to 85 %). As soon as you move one of the three controls, StyXmtr shows the fine view on the band scope, even without the tick, so you see the effect right away. It goes away again after 10 s without another change. The Pluto has to be connected for this. The tick and the three controls belong to no layout and can always be changed, in a standard layout too.
+
+**Guide lines for digital modes:** In USB-D and LSB-D you see at a glance whether
+a digital signal is in the right place. For RADE V1, RADE V2, HamDRM and the
+ALT-Modem, the fine view shows two dashed lines each, in a color of their own.
+That is where the two edges of the signal belong. The colored strip around each
+line shows how far off it may be. Tune so that both edges lie in their strips,
+and the decoder can catch the signal. It still has to be strong enough, of
+course.
+
+| Mode | Signal in the audio | May be off by |
+|---|---|---|
+| RADE V1 | 720 to 2230 Hz | ±50 Hz |
+| RADE V2 | 1040 to 1950 Hz | ±30 Hz, with *AFC* ±85 Hz |
+| HamDRM | 350 to 2830 Hz | ±140 Hz |
+| ALT-Modem | 290 to 2810 Hz | ±70 Hz |
+
+You choose which modes to see under *Settings > Appearance > Fine view* with four
+ticks. The color stands next to each, and all are on by default. The fine view
+only shows as much as the filter lets through. With FIL 0, which StyXmtr sets
+when you switch to USB-D or LSB-D, all four modes fit in. With a narrower filter,
+the upper lines may be missing.
+
+For HamDRM, go by the lower edge. It is always in nearly the same place, while a
+narrower signal ends up to 350 Hz earlier at the top. StyXmtr does not decode
+RADE in USB-D but in the modes RADE and RADE V2.
 
 ### 6.2 VFO A and B, RIT and XIT
 
