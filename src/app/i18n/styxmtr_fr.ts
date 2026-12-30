@@ -412,149 +412,154 @@
 <context>
     <name>ConnectionPanel</name>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="27" />
+        <location filename="../qml/ConnectionPanel.qml" line="28" />
         <source>Nachgebauter Transponder</source>
         <translation>Transpondeur simulé</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="62" />
+        <location filename="../qml/ConnectionPanel.qml" line="63" />
         <source>Radio</source>
         <translation>Radio</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="67" />
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
         <source>Ohne Gerät: Baken und Ton zum Testen.</source>
         <translation>Sans appareil : balises et un son pour tester.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="193" />
+        <location filename="../qml/ConnectionPanel.qml" line="125" />
+        <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
+        <translation>Déconnectez pour changer le modèle, le type, les fréquences et la connexion.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="197" />
         <source>Adresse</source>
         <translation>Adresse</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="198" />
+        <location filename="../qml/ConnectionPanel.qml" line="202" />
         <source>plutopi.local oder 192.168.1.50:52100</source>
         <translation>plutopi.local ou 192.168.1.50:52100</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="202" />
+        <location filename="../qml/ConnectionPanel.qml" line="206" />
         <source>Schlüssel</source>
         <translation>Clé</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="209" />
+        <location filename="../qml/ConnectionPanel.qml" line="213" />
         <source>aus PlutoService/schluessel.txt auf dem Pi</source>
         <translation>depuis PlutoService/schluessel.txt sur le Pi</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <location filename="../qml/ConnectionPanel.qml" line="69" />
         <source>Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
         <translation>StyXmtr retient pour chaque radio l'étalonnage, la correction d'horloge, la puissance maximale, les convertisseurs, les offsets et les relais USB. Changer de radio ferme la connexion. Une nouvelle radio démarre avec −20 dBm de puissance maximale, une copie sans étalonnage ni correction d'horloge. Supprimer prend effet aussitôt.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="96" />
+        <location filename="../qml/ConnectionPanel.qml" line="97" />
         <source>Neu</source>
         <translation>Nouveau</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="102" />
+        <location filename="../qml/ConnectionPanel.qml" line="103" />
         <source>Kopie</source>
         <translation>Copier</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="108" />
+        <location filename="../qml/ConnectionPanel.qml" line="109" />
         <source>Löschen</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="119" />
+        <location filename="../qml/ConnectionPanel.qml" line="120" />
+        <source>Ein RTL-SDR-Stick (RTL2832) empfängt nur. Adresse: rtl:0 ist der erste Stick, rtl:1 der zweite, oder rtl: mit der Seriennummer. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. StyXmtr braucht librtlsdr. Windows: rtlsdr.dll und libusb-1.0.dll in den Ordner StyXmtr/RTL im Benutzerordner, dazu der Treiber WinUSB (Programm Zadig). Raspberry Pi: Paket librtlsdr2. Mac: brew install librtlsdr. Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.</source>
+        <translation>Une clé RTL-SDR (RTL2832) ne fait que recevoir. Adresse : rtl:0 est la première clé, rtl:1 la deuxième, ou rtl: avec le numéro de série. Le tuner R820T/R828D couvre 24 à 1766 MHz ; la plage vaut à la clé, donc derrière le convertisseur. StyXmtr a besoin de librtlsdr. Windows : rtlsdr.dll et libusb-1.0.dll dans le dossier StyXmtr/RTL de votre dossier utilisateur, plus le pilote WinUSB (programme Zadig). Raspberry Pi : paquet librtlsdr2. Mac : brew install librtlsdr. Débranchez l'antenne de la clé quand vous émettez avec un autre appareil, trop de puissance détruit l'entrée.</translation>
+    </message>
+    <message>
+        <location filename="../qml/ConnectionPanel.qml" line="122" />
         <source>Adresse und Schlüssel der StyXmtr-Bridge. Unter „Gerät“ steht die Adresse des Pluto, wie die Bridge ihn erreicht.</source>
         <translation>Adresse et clé de la StyXmtr-Bridge. « Appareil » est l'adresse à laquelle la Bridge joint le Pluto.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="120" />
+        <location filename="../qml/ConnectionPanel.qml" line="123" />
         <source>Am USB meldet sich der Pluto meist unter 192.168.2.1. Am Netzkabel vergibt der Router die Adresse.</source>
         <translation>En USB, le Pluto se présente en général à 192.168.2.1. Sur câble réseau, c'est le routeur qui attribue l'adresse.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="121" />
+        <location filename="../qml/ConnectionPanel.qml" line="124" />
         <source>Der Frequenzbereich gilt am Gerät, also hinter dem Konverter, und engt nur ein. Ein AD9363 reicht ab Werk von 325 bis 3800 MHz. Ein Empfänger sendet nie.</source>
         <translation>Les fréquences valent à l'appareil, donc derrière le convertisseur, et ne font que restreindre. D'origine, un AD9363 couvre 325 à 3800 MHz. Un récepteur n'émet jamais.</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="122" />
-        <source>Zum Ändern von Art, Bereich und Anschluss bitte trennen.</source>
-        <translation>Déconnectez pour changer le type, les fréquences et la connexion.</translation>
-    </message>
-    <message>
-        <location filename="../qml/ConnectionPanel.qml" line="127" />
+        <location filename="../qml/ConnectionPanel.qml" line="130" />
         <source>Bezeichnung</source>
         <translation>Nom</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="136" />
+        <location filename="../qml/ConnectionPanel.qml" line="139" />
         <source>Modell</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="144" />
+        <location filename="../qml/ConnectionPanel.qml" line="148" />
         <source>Art</source>
         <translation>Type</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="149" />
+        <location filename="../qml/ConnectionPanel.qml" line="153" />
         <source>Transmitter</source>
         <translation>Émetteur</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="149" />
+        <location filename="../qml/ConnectionPanel.qml" line="153" />
         <source>Empfänger</source>
         <translation>Récepteur</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="153" />
+        <location filename="../qml/ConnectionPanel.qml" line="157" />
         <source>Frequenzbereich</source>
         <translation>Fréquences</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="167" />
+        <location filename="../qml/ConnectionPanel.qml" line="171" />
         <source>bis</source>
         <translation>à</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="180" />
+        <location filename="../qml/ConnectionPanel.qml" line="184" />
         <source>Anschlussart</source>
         <translation>Connexion</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="213" />
+        <location filename="../qml/ConnectionPanel.qml" line="217" />
         <source>Gerät</source>
         <translation>Appareil</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="237" />
-        <location filename="../qml/ConnectionPanel.qml" line="243" />
+        <location filename="../qml/ConnectionPanel.qml" line="241" />
+        <location filename="../qml/ConnectionPanel.qml" line="247" />
         <source>Trennen</source>
         <translation>Déconnecter</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="258" />
+        <location filename="../qml/ConnectionPanel.qml" line="262" />
         <source>offen</source>
         <translation>ouvert</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="258" />
+        <location filename="../qml/ConnectionPanel.qml" line="262" />
         <source>öffnet</source>
         <translation>ouverture</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="258" />
+        <location filename="../qml/ConnectionPanel.qml" line="262" />
         <source>zu</source>
         <translation>fermé</translation>
     </message>
     <message>
-        <location filename="../qml/ConnectionPanel.qml" line="237" />
-        <location filename="../qml/ConnectionPanel.qml" line="242" />
+        <location filename="../qml/ConnectionPanel.qml" line="241" />
+        <location filename="../qml/ConnectionPanel.qml" line="246" />
         <source>Verbinden</source>
         <translation>Connecter</translation>
     </message>
@@ -1249,659 +1254,674 @@
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="240" />
+        <location filename="../qml/Main.qml" line="244" />
         <source>eingerastet</source>
         <translation>accrochée</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="240" />
+        <location filename="../qml/Main.qml" line="244" />
         <source>verloren, gehalten</source>
         <translation>perdue, maintenue</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="240" />
+        <location filename="../qml/Main.qml" line="244" />
         <source>sucht</source>
         <translation>recherche</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="241" />
+        <location filename="../qml/Main.qml" line="245" />
         <source>Bake %1  %2</source>
         <translation>Balise %1  %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="242" />
+        <location filename="../qml/Main.qml" line="246" />
         <source>festgelegt</source>
         <translation>fixée</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="311" />
+        <location filename="../qml/Main.qml" line="315" />
         <source>Diese Beta läuft am %1 ab, in %2 Tagen. Danach startet sie nicht mehr; die neue Version gibt es auf der Website.</source>
         <translation>Cette bêta expire le %1, dans %2 jours. Ensuite, elle ne démarrera plus ; la nouvelle version est sur le site.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="313" />
+        <location filename="../qml/Main.qml" line="317" />
         <source>Diese Beta ist am %1 abgelaufen. Bitte die neue Version holen.</source>
         <translation>Cette bêta a expiré le %1. Veuillez télécharger la nouvelle version.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="314" />
+        <location filename="../qml/Main.qml" line="318" />
         <source>StyXmtr ist kostenlos. Nach %1 Tagen (am %2) braucht es eine Registrierung mit Rufzeichen und E-Mail-Adresse.</source>
         <translation>StyXmtr est gratuit. Après %1 jours (le %2), il faut un enregistrement avec indicatif et adresse e-mail.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="317" />
+        <location filename="../qml/Main.qml" line="321" />
         <source>Der Schlüssel gehört zum Rufzeichen %1, eingestellt ist ein anderes.</source>
         <translation>La clé appartient à l'indicatif %1, mais un autre est configuré.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="318" />
+        <location filename="../qml/Main.qml" line="322" />
         <source>Die 30 Tage ohne Registrierung sind vorbei. Die Registrierung ist kostenlos.</source>
         <translation>Les 30 jours sans enregistrement sont écoulés. L'enregistrement est gratuit.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="332" />
+        <location filename="../qml/Main.qml" line="336" />
         <source>Übernehmen</source>
         <translation>Appliquer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="358" />
+        <location filename="../qml/Main.qml" line="362" />
         <source>Schlüssel angenommen. Registriert für %1%2.</source>
         <translation>Clé acceptée. Enregistré pour %1%2.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="366" />
+        <location filename="../qml/Main.qml" line="370" />
         <source>Registrieren</source>
         <translation>S'enregistrer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="371" />
+        <location filename="../qml/Main.qml" line="375" />
         <source>Neue Version holen</source>
         <translation>Télécharger la nouvelle version</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="376" />
-        <location filename="../qml/Main.qml" line="512" />
+        <location filename="../qml/Main.qml" line="380" />
+        <location filename="../qml/Main.qml" line="516" />
         <source>Beenden</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="376" />
+        <location filename="../qml/Main.qml" line="380" />
         <source>Weiter</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="398" />
+        <location filename="../qml/Main.qml" line="402" />
         <source>Kein Bakentext - die Bake ist nicht eingerastet.</source>
         <translation>Pas de texte de balise : la balise n'est pas accrochée.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="399" />
+        <location filename="../qml/Main.qml" line="403" />
         <source>Gelesen: %1 unkodiert, %2 mit FEC, %3 gefallen</source>
         <translation>Lus : %1 non codés, %2 avec FEC, %3 échoués</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="400" />
+        <location filename="../qml/Main.qml" line="404" />
         <source>Takt steht</source>
         <translation>synchronisation établie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="400" />
+        <location filename="../qml/Main.qml" line="404" />
         <source>Takt wird gesucht</source>
         <translation>recherche de synchronisation</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="417" />
+        <location filename="../qml/Main.qml" line="421" />
         <source>Block %1</source>
         <translation>Bloc %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="417" />
+        <location filename="../qml/Main.qml" line="421" />
         <source>unkodiert</source>
         <translation>non codé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="418" />
+        <location filename="../qml/Main.qml" line="422" />
         <source>%1 Byte korrigiert</source>
         <translation>%1 octets corrigés</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="433" />
+        <location filename="../qml/Main.qml" line="437" />
         <source>Schließen</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="492" />
+        <location filename="../qml/Main.qml" line="496" />
         <source>StyXmtr beenden?</source>
         <translation>Quitter StyXmtr ?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="499" />
+        <location filename="../qml/Main.qml" line="503" />
         <source>StyXmtr sendet gerade. Die PTT fällt zuerst ab.</source>
         <translation>StyXmtr est en émission. Le PTT retombe d'abord.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="507" />
+        <location filename="../qml/Main.qml" line="511" />
         <source>Abbrechen</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="798" />
+        <location filename="../qml/Main.qml" line="802" />
         <source>Audiogerät abgezogen: %1</source>
         <translation>Périphérique audio débranché : %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="800" />
+        <location filename="../qml/Main.qml" line="804" />
         <source>Audiogerät angesteckt: %1</source>
         <translation>Périphérique audio branché : %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="832" />
-        <location filename="../qml/Main.qml" line="840" />
+        <location filename="../qml/Main.qml" line="836" />
+        <location filename="../qml/Main.qml" line="844" />
         <source>Baken-Sync.</source>
         <translation>Synchro balise</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="834" />
-        <location filename="../qml/Main.qml" line="843" />
+        <location filename="../qml/Main.qml" line="838" />
+        <location filename="../qml/Main.qml" line="847" />
         <source>MM-Bake</source>
         <translation>Balise MM</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="835" />
-        <location filename="../qml/Main.qml" line="3451" />
+        <location filename="../qml/Main.qml" line="839" />
+        <location filename="../qml/Main.qml" line="3456" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="841" />
-        <location filename="../qml/Main.qml" line="849" />
-        <location filename="../qml/Main.qml" line="1665" />
+        <location filename="../qml/Main.qml" line="845" />
+        <location filename="../qml/Main.qml" line="853" />
+        <location filename="../qml/Main.qml" line="1669" />
         <source>Empfang</source>
         <translation>Réception</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="842" />
-        <location filename="../qml/Main.qml" line="850" />
+        <location filename="../qml/Main.qml" line="846" />
+        <location filename="../qml/Main.qml" line="854" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="844" />
-        <location filename="../qml/Main.qml" line="852" />
-        <location filename="../qml/Main.qml" line="1392" />
+        <location filename="../qml/Main.qml" line="848" />
+        <location filename="../qml/Main.qml" line="856" />
+        <location filename="../qml/Main.qml" line="1396" />
         <source>Senden</source>
         <translation>Émission</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="845" />
-        <location filename="../qml/Main.qml" line="862" />
+        <location filename="../qml/Main.qml" line="849" />
+        <location filename="../qml/Main.qml" line="866" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="856" />
-        <location filename="../qml/Main.qml" line="3364" />
+        <location filename="../qml/Main.qml" line="860" />
+        <location filename="../qml/Main.qml" line="3368" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="857" />
-        <location filename="../qml/Main.qml" line="3419" />
+        <location filename="../qml/Main.qml" line="861" />
+        <location filename="../qml/Main.qml" line="3424" />
         <source>Transkription</source>
         <translation>Transcription</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="982" />
+        <location filename="../qml/Main.qml" line="986" />
         <source>Audio (AF-Set %1)</source>
         <translation>Audio (jeu AF %1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1286" />
+        <location filename="../qml/Main.qml" line="1290" />
         <source>Höre zu … %1 s</source>
         <translation>À l'écoute … %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1287" />
+        <location filename="../qml/Main.qml" line="1291" />
         <source>VFO um %1 Hz geschoben</source>
         <translation>VFO décalé de %1 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1288" />
+        <location filename="../qml/Main.qml" line="1292" />
         <source>nicht eindeutig</source>
         <translation>ambigu</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1289" />
+        <location filename="../qml/Main.qml" line="1293" />
         <source>keine Sprache</source>
         <translation>pas de parole</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1290" />
-        <location filename="../qml/Main.qml" line="1291" />
+        <location filename="../qml/Main.qml" line="1294" />
+        <location filename="../qml/Main.qml" line="1295" />
         <source>abgebrochen</source>
         <translation>annulé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1292" />
+        <location filename="../qml/Main.qml" line="1296" />
         <source>abgelehnt</source>
         <translation>refusé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1335" />
+        <location filename="../qml/Main.qml" line="1339" />
         <source>Memory-Receiver an, Ton gehalten</source>
         <translation>Récepteur Memory activé, son maintenu</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1336" />
+        <location filename="../qml/Main.qml" line="1340" />
         <source>Memory-Receiver an</source>
         <translation>Récepteur Memory activé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1336" />
+        <location filename="../qml/Main.qml" line="1340" />
         <source>Memory-Receiver aus</source>
         <translation>Récepteur Memory désactivé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1360" />
+        <location filename="../qml/Main.qml" line="1364" />
         <source>Band</source>
         <translation>Bande</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1363" />
+        <location filename="../qml/Main.qml" line="1367" />
         <source>Betriebsart</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1368" />
+        <location filename="../qml/Main.qml" line="1372" />
         <source>Filter</source>
         <translation>Filtre</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1371" />
+        <location filename="../qml/Main.qml" line="1375" />
         <source>Rauschminderung</source>
         <translation>Réduction de bruit</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1378" />
+        <location filename="../qml/Main.qml" line="1382" />
         <source>Rauschsperre</source>
         <translation>Squelch</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1348" />
+        <location filename="../qml/Main.qml" line="1352" />
         <source>Empfangston stumm</source>
         <translation>Son de réception coupé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1350" />
+        <location filename="../qml/Main.qml" line="211" />
+        <source>RTL-SDR liefert nur %1 von %2 MS/s</source>
+        <translation>La clé RTL-SDR ne fournit que %1 sur %2 MS/s</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="222" />
+        <source>Der RTL-SDR-Stick schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen &gt; TRX-Steuerung senken oder den Stick an einen anderen USB-Anschluss stecken</source>
+        <translation>La clé RTL-SDR ne suit pas cette fréquence d'échantillonnage : le son se coupe, la balise ne se verrouille pas. Baissez la fréquence d'échantillonnage sous Paramètres &gt; Contrôle TRX ou branchez la clé sur un autre port USB</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="230" />
+        <source>Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder USB-Verbindung des Sticks stockt</source>
+        <translation>Fréquence d'échantillonnage minimale active. Cause : ordinateur trop lent ou liaison USB de la clé saccadée</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="1354" />
         <source>RX beim Senden leiser (Ducking)</source>
         <translation>Baisser la RX en émission (ducking)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1385" />
+        <location filename="../qml/Main.qml" line="1389" />
         <source>Aufnahme</source>
         <translation>Enregistrement</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1388" />
+        <location filename="../qml/Main.qml" line="1392" />
         <source>IQ-Aufnahme</source>
         <translation>Enregistrement IQ</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1523" />
+        <location filename="../qml/Main.qml" line="1527" />
         <source>Instrumente RX</source>
         <translation>Instruments RX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1524" />
+        <location filename="../qml/Main.qml" line="1528" />
         <source>Instrumente TX</source>
         <translation>Instruments TX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1524" />
+        <location filename="../qml/Main.qml" line="1528" />
         <source>Instrumente Status</source>
         <translation>Instruments d'état</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1880" />
+        <location filename="../qml/Main.qml" line="1884" />
         <source>Lautsprecher: %1</source>
         <translation>Haut-parleur : %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2073" />
+        <location filename="../qml/Main.qml" line="2077" />
         <source>Keine CW-ID mit VOX</source>
         <translation>Pas de CW ID avec VOX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2074" />
+        <location filename="../qml/Main.qml" line="2078" />
         <source>Keine CW-ID ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
         <translation>Pas de CW ID sans indicatif (Paramètres &gt; Contrôle TRX)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2075" />
+        <location filename="../qml/Main.qml" line="2079" />
         <source>CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
         <translation>CW ID marche/arrêt (propre indicatif en Morse au relâchement du PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2113" />
+        <location filename="../qml/Main.qml" line="2117" />
         <source>Senden gesperrt: Das Radio ist ein Empfänger.</source>
         <translation>Émission bloquée : la radio est un récepteur.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2158" />
+        <location filename="../qml/Main.qml" line="2162" />
         <source>Rufzeichen</source>
         <translation>Indicatif</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2457" />
+        <location filename="../qml/Main.qml" line="2461" />
         <source>Linke Spalte einklappen</source>
         <translation>Replier la colonne gauche</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2458" />
+        <location filename="../qml/Main.qml" line="2462" />
         <source>Linke Spalte ausklappen</source>
         <translation>Déplier la colonne gauche</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2479" />
+        <location filename="../qml/Main.qml" line="2483" />
         <source>Bedienspalte einklappen</source>
         <translation>Replier la colonne de commande</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2480" />
+        <location filename="../qml/Main.qml" line="2484" />
         <source>Bedienspalte ausklappen</source>
         <translation>Déplier la colonne de commande</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2501" />
+        <location filename="../qml/Main.qml" line="2505" />
         <source>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</source>
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2507" />
+        <location filename="../qml/Main.qml" line="2511" />
         <source>%1 · FreeDV  %2 MHz</source>
         <translation>%1 · FreeDV  %2 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2755" />
+        <location filename="../qml/Main.qml" line="2759" />
         <source>Ref.-Pegel %1 dB, Umfang %2 dB</source>
         <translation>Niveau réf. %1 dB, plage %2 dB</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2758" />
+        <location filename="../qml/Main.qml" line="2762" />
         <source>S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück</source>
         <translation>Glisser S9 : étirer, avec Maj déplacer, double-clic : réinitialiser</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2982" />
+        <location filename="../qml/Main.qml" line="2986" />
         <source>Memory-Receiver %1 aktiv!</source>
         <translation>Memory-Receiver %1 actif !</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1522" />
-        <location filename="../qml/Main.qml" line="2288" />
+        <location filename="../qml/Main.qml" line="1526" />
+        <location filename="../qml/Main.qml" line="2292" />
         <source>Instrumente</source>
         <translation>Instruments</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1879" />
-        <location filename="../qml/Main.qml" line="1882" />
+        <location filename="../qml/Main.qml" line="1883" />
+        <location filename="../qml/Main.qml" line="1886" />
         <source>Standard (System)</source>
         <translation>Par défaut (système)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1945" />
+        <location filename="../qml/Main.qml" line="1949" />
         <source>Datenmodi: AF Mute wirkungslos</source>
         <translation>Modes données : AF Mute sans effet</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1352" />
-        <location filename="../qml/Main.qml" line="1967" />
+        <location filename="../qml/Main.qml" line="1356" />
+        <location filename="../qml/Main.qml" line="1971" />
         <source>Mikro stumm (VOX tastet nicht)</source>
         <translation>Micro muet (la VOX ne commute pas)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2043" />
+        <location filename="../qml/Main.qml" line="2047" />
         <source>VOX an/aus (Einstellungen unter Audio)</source>
         <translation>VOX marche/arrêt (réglages sous Audio)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2076" />
+        <location filename="../qml/Main.qml" line="2080" />
         <source>Kein Roger-Peep bei VOX</source>
         <translation>Pas de roger beep avec la VOX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2077" />
+        <location filename="../qml/Main.qml" line="2081" />
         <source>Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)</source>
         <translation>Roger beep : bref son au relâchement du PTT (USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2112" />
+        <location filename="../qml/Main.qml" line="2116" />
         <source>PTT (^)</source>
         <translation>PTT (^)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2114" />
+        <location filename="../qml/Main.qml" line="2118" />
         <source>TX gesperrt (--no-tx)</source>
         <translation>TX bloqué (--no-tx)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3801" />
+        <location filename="../qml/Main.qml" line="3806" />
         <source>Update verfügbar (Klick)</source>
         <translation>Mise à jour disponible (clic)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2408" />
+        <location filename="../qml/Main.qml" line="2412" />
         <source>Wasserfall</source>
         <translation>Cascade</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2990" />
+        <location filename="../qml/Main.qml" line="2994" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>En attente du premier balayage du transceiver …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2991" />
+        <location filename="../qml/Main.qml" line="2995" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>Aucune liaison avec le transceiver.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3081" />
-        <location filename="../qml/Main.qml" line="3104" />
+        <location filename="../qml/Main.qml" line="3085" />
+        <location filename="../qml/Main.qml" line="3108" />
         <source>Modus</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3082" />
-        <location filename="../qml/Main.qml" line="3126" />
+        <location filename="../qml/Main.qml" line="3086" />
+        <location filename="../qml/Main.qml" line="3130" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="220" />
+        <location filename="../qml/Main.qml" line="221" />
         <source>Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen &gt; TRX-Steuerung senken oder Pluto schneller anbinden</source>
         <translation>Fréquence d'échantillonnage trop haute pour le flux d'émission vers le Pluto : le signal se coupe et s'élargit. La baisser sous Paramètres &gt; Contrôle TRX ou relier le Pluto plus vite</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="221" />
+        <location filename="../qml/Main.qml" line="223" />
         <source>Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen &gt; TRX-Steuerung senken oder Anbindung beschleunigen</source>
         <translation>La liaison avec le Pluto ne suit pas cette fréquence d'échantillonnage : le son se coupe, la balise ne se verrouille pas. Baisser la fréquence d'échantillonnage sous Paramètres &gt; Contrôle TRX ou accélérer la liaison</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="224" />
+        <location filename="../qml/Main.qml" line="226" />
         <source>CPU-Last StyXmtr: %1 %</source>
         <translation>Charge CPU StyXmtr : %1 %</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="225" />
+        <location filename="../qml/Main.qml" line="227" />
         <source>CPU-Last: StyXmtr %1 %, gesamt %2 %</source>
         <translation>Charge CPU : StyXmtr %1 %, totale %2 %</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="227" />
+        <location filename="../qml/Main.qml" line="231" />
         <source>Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt</source>
         <translation>Fréquence d'échantillonnage minimale active. Cause : ordinateur trop lent ou liaison avec le Pluto saccadée</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="229" />
+        <location filename="../qml/Main.qml" line="233" />
         <source>Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen &gt; Fehlerbericht)</source>
         <translation>Si l'ordinateur est très chargé : fermer d'autres programmes, mode d'alimentation sur performances maximales (portable sur secteur). Sinon relier le Pluto directement en USB ou par un réseau plus rapide. Processeur et charge figurent dans le rapport d'erreur (Paramètres &gt; Rapport d'erreur)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3083" />
-        <location filename="../qml/Main.qml" line="3147" />
+        <location filename="../qml/Main.qml" line="3087" />
+        <location filename="../qml/Main.qml" line="3151" />
         <source>Kanten</source>
         <translation>Bords</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3084" />
-        <location filename="../qml/Main.qml" line="3231" />
+        <location filename="../qml/Main.qml" line="3088" />
+        <location filename="../qml/Main.qml" line="3235" />
         <source>Ref.-Pegel</source>
         <translation>Niveau réf.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3085" />
-        <location filename="../qml/Main.qml" line="3245" />
+        <location filename="../qml/Main.qml" line="3089" />
+        <location filename="../qml/Main.qml" line="3249" />
         <source>Umfang</source>
         <translation>Plage</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="853" />
-        <location filename="../qml/Main.qml" line="3279" />
+        <location filename="../qml/Main.qml" line="857" />
+        <location filename="../qml/Main.qml" line="3283" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="848" />
+        <location filename="../qml/Main.qml" line="852" />
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="851" />
-        <location filename="../qml/Main.qml" line="3312" />
+        <location filename="../qml/Main.qml" line="855" />
+        <location filename="../qml/Main.qml" line="3316" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="833" />
-        <location filename="../qml/Main.qml" line="3264" />
+        <location filename="../qml/Main.qml" line="837" />
+        <location filename="../qml/Main.qml" line="3268" />
         <source>Detail</source>
         <translation>Détail</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="854" />
-        <location filename="../qml/Main.qml" line="3328" />
+        <location filename="../qml/Main.qml" line="858" />
+        <location filename="../qml/Main.qml" line="3332" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3482" />
+        <location filename="../qml/Main.qml" line="3487" />
         <source>Gerät bedienen</source>
         <translation>Commandes du poste</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2989" />
+        <location filename="../qml/Main.qml" line="2993" />
         <source>Rig wird geöffnet …</source>
         <translation>Ouverture du poste …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="209" />
+        <location filename="../qml/Main.qml" line="210" />
         <source>Senden: Pluto bekommt nur %1 von %2 MS/s</source>
         <translation>Émission : le Pluto ne reçoit que %1 sur %2 MS/s</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="210" />
+        <location filename="../qml/Main.qml" line="211" />
         <source>Pluto liefert nur %1 von %2 MS/s</source>
         <translation>Le Pluto ne fournit que %1 sur %2 MS/s</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212" />
+        <location filename="../qml/Main.qml" line="213" />
         <source>%1: kleinere Abtastrate wählen</source>
         <translation>%1 : choisissez une fréquence d'échantillonnage plus basse</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="214" />
+        <location filename="../qml/Main.qml" line="215" />
         <source>%1: Rechner oder Verbindung kommt nicht nach</source>
         <translation>%1 : l'ordinateur ou la liaison ne suit pas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="215" />
+        <location filename="../qml/Main.qml" line="216" />
         <source>%1: Rechner oder Verbindung kommt nicht nach (StyXmtr %2 % des Rechners)</source>
         <translation>%1 : l'ordinateur ou la liaison ne suit pas (StyXmtr %2 % de l'ordinateur)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="239" />
+        <location filename="../qml/Main.qml" line="243" />
         <source>Korrektur deaktiviert</source>
         <translation>Correction désactivée</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3025" />
+        <location filename="../qml/Main.qml" line="3029" />
         <source>Senden gesperrt</source>
         <translation>Émission bloquée</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1802" />
+        <location filename="../qml/Main.qml" line="1806" />
         <source>SQL-Pegel: Signal über Schwelle. SQL-Pegel&amp;Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache</source>
         <translation>SQL-Level : signal au-dessus du seuil. SQL-Level&amp;Voice : signal au-dessus du seuil et parole détectée (porteuse/bruit muets). 0 % = parole seule</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1881" />
+        <location filename="../qml/Main.qml" line="1885" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Haut-parleur : %1
 Microphone : %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2209" />
+        <location filename="../qml/Main.qml" line="2213" />
         <source>Panel-Reihe 1</source>
         <translation>Rangée de panneaux 1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2209" />
+        <location filename="../qml/Main.qml" line="2213" />
         <source>Panel-Reihe 2</source>
         <translation>Rangée de panneaux 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3691" />
+        <location filename="../qml/Main.qml" line="3696" />
         <source>Netz</source>
         <translation>Réseau</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3693" />
+        <location filename="../qml/Main.qml" line="3698" />
         <source>offen</source>
         <translation>ouvert</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3693" />
+        <location filename="../qml/Main.qml" line="3698" />
         <source>öffnet</source>
         <translation>ouverture</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3693" />
+        <location filename="../qml/Main.qml" line="3698" />
         <source>zu</source>
         <translation>fermé</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3694" />
+        <location filename="../qml/Main.qml" line="3699" />
         <source>Dienst %1</source>
         <translation>Service %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3709" />
+        <location filename="../qml/Main.qml" line="3714" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3724" />
+        <location filename="../qml/Main.qml" line="3729" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>perdus : DSP %1, audio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3725" />
+        <location filename="../qml/Main.qml" line="3730" />
         <source>Aussetzer %1</source>
         <translation>coupures %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3797" />
+        <location filename="../qml/Main.qml" line="3802" />
         <source>Neue Version %1</source>
         <translation>Nouvelle version %1</translation>
     </message>
@@ -2131,72 +2151,82 @@ Microphone : %2</translation>
 <context>
     <name>RecordingPanel</name>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="67" />
+        <location filename="../qml/RecordingPanel.qml" line="68" />
         <source>Nimmt den Empfang auf: %1</source>
         <translation>Enregistre la réception : %1</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="68" />
+        <location filename="../qml/RecordingPanel.qml" line="69" />
         <source>Record nimmt den Empfang auf, ein zweiter Klick beendet.</source>
         <translation>Record enregistre la réception, un second clic arrête.</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="69" />
+        <location filename="../qml/RecordingPanel.qml" line="70" />
         <source>Play sendet %1</source>
         <translation>Play émet %1</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="70" />
+        <location filename="../qml/RecordingPanel.qml" line="71" />
         <source>Record nimmt den Empfang auf, ein zweiter Klick beendet. Play sendet die letzte Aufnahme, File wählt eine andere.</source>
         <translation>Record enregistre la réception, un second clic arrête. Play émet le dernier enregistrement, File en choisit un autre.</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="113" />
+        <location filename="../qml/RecordingPanel.qml" line="114" />
         <source>%1, %2 Teil(e), %3 Blöcke verloren (Platte zu langsam)</source>
         <translation>%1, %2 partie(s), %3 blocs perdus (disque trop lent)</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="114" />
+        <location filename="../qml/RecordingPanel.qml" line="115" />
         <source>%1, %2 Teil(e): %3</source>
         <translation>%1, %2 partie(s) : %3</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="115" />
+        <location filename="../qml/RecordingPanel.qml" line="116" />
         <source>Spielt %1 statt des Pluto, Senden gesperrt</source>
         <translation>Lit %1 à la place du Pluto, émission bloquée</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="115" />
+        <location filename="../qml/RecordingPanel.qml" line="116" />
         <source>Spielt %1 statt des Pluto</source>
         <translation>Lit %1 à la place du Pluto</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="117" />
+        <location filename="../qml/RecordingPanel.qml" line="116" />
+        <source>Spielt %1 statt des RTL-SDR-Sticks</source>
+        <translation>Lit %1 à la place de la clé RTL-SDR</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingPanel.qml" line="118" />
         <source>IQ Play spielt %1</source>
         <translation>IQ Play lit %1</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="118" />
+        <location filename="../qml/RecordingPanel.qml" line="119" />
+        <source>IQ Record nimmt das Spektrum um die Mitte auf, IQ Play spielt es statt des RTL-SDR-Sticks ab.</source>
+        <translation>IQ Record enregistre le spectre autour du centre, IQ Play le relit à la place de la clé RTL-SDR.</translation>
+    </message>
+    <message>
+        <location filename="../qml/RecordingPanel.qml" line="120" />
         <source>IQ Record nimmt das Spektrum um die Mitte auf, IQ Play spielt es statt des Pluto ab.</source>
         <translation>IQ Record enregistre le spectre autour du centre, IQ Play le relit à la place du Pluto.</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="124" />
+        <location filename="../qml/RecordingPanel.qml" line="126" />
         <source>Aufnahme zum Senden wählen</source>
         <translation>Choisir un enregistrement à émettre</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="125" />
+        <location filename="../qml/RecordingPanel.qml" line="127" />
         <source>Aufnahmen (*.wav *.mp3)</source>
         <translation>Enregistrements (*.wav *.mp3)</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="131" />
+        <location filename="../qml/RecordingPanel.qml" line="133" />
         <source>I/Q-Aufnahme zum Abspielen wählen</source>
         <translation>Choisir un enregistrement I/Q à lire</translation>
     </message>
     <message>
-        <location filename="../qml/RecordingPanel.qml" line="132" />
+        <location filename="../qml/RecordingPanel.qml" line="134" />
         <source>I/Q-Aufnahmen (*.wav)</source>
         <translation>Enregistrements I/Q (*.wav)</translation>
     </message>
@@ -2725,2139 +2755,2154 @@ Microphone : %2</translation>
 <context>
     <name>SettingsDialog</name>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="575" />
+        <location filename="../qml/SettingsDialog.qml" line="576" />
         <source>Darstellung</source>
         <translation>Apparence</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="577" />
+        <location filename="../qml/SettingsDialog.qml" line="578" />
         <source>TRX-Steuerung</source>
         <translation>Contrôle TRX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="579" />
+        <location filename="../qml/SettingsDialog.qml" line="580" />
         <source>Schnittstellen</source>
         <translation>Interfaces</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="580" />
+        <location filename="../qml/SettingsDialog.qml" line="581" />
         <source>MIDI</source>
         <translation>MIDI</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="581" />
+        <location filename="../qml/SettingsDialog.qml" line="582" />
         <source>Konsole</source>
         <translation>Console</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="582" />
+        <location filename="../qml/SettingsDialog.qml" line="583" />
         <source>Registrierung</source>
         <translation>Enregistrement</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="583" />
+        <location filename="../qml/SettingsDialog.qml" line="584" />
         <source>Über</source>
         <translation>À propos</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="584" />
+        <location filename="../qml/SettingsDialog.qml" line="585" />
         <source>Fehlerbericht</source>
         <translation>Rapport d'erreur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="681" />
+        <location filename="../qml/SettingsDialog.qml" line="682" />
         <source>Farbdesign</source>
         <translation>Thème de couleurs</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="688" />
+        <location filename="../qml/SettingsDialog.qml" line="689" />
         <source>Dunkel</source>
         <translation>Sombre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="689" />
+        <location filename="../qml/SettingsDialog.qml" line="690" />
         <source>Hell</source>
         <translation>Clair</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="669" />
-        <location filename="../qml/SettingsDialog.qml" line="690" />
+        <location filename="../qml/SettingsDialog.qml" line="670" />
+        <location filename="../qml/SettingsDialog.qml" line="691" />
         <source>Wie das System</source>
         <translation>Comme le système</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="662" />
+        <location filename="../qml/SettingsDialog.qml" line="663" />
         <source>Sprache</source>
         <translation>Langue</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="849" />
+        <location filename="../qml/SettingsDialog.qml" line="850" />
         <source>Layout</source>
         <translation>Disposition</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1049" />
+        <location filename="../qml/SettingsDialog.qml" line="1050" />
         <source>Betriebsarten im Menü Mode</source>
         <translation>Modes dans le menu Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1236" />
+        <location filename="../qml/SettingsDialog.qml" line="1237" />
         <source>Lautsprecher</source>
         <translation>Haut-parleur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1240" />
-        <location filename="../qml/SettingsDialog.qml" line="1249" />
+        <location filename="../qml/SettingsDialog.qml" line="1241" />
+        <location filename="../qml/SettingsDialog.qml" line="1250" />
         <source>Vorgabe des Systems</source>
         <translation>Par défaut du système</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1244" />
+        <location filename="../qml/SettingsDialog.qml" line="1245" />
         <source>Mikrofon</source>
         <translation>Microphone</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1257" />
+        <location filename="../qml/SettingsDialog.qml" line="1258" />
         <source>Daten (USB-D, LSB-D)</source>
         <translation>Données (USB-D, LSB-D)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1260" />
+        <location filename="../qml/SettingsDialog.qml" line="1261" />
         <source>Ausgang zum Datenprogramm</source>
         <translation>Sortie vers le programme de données</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1264" />
-        <location filename="../qml/SettingsDialog.qml" line="1288" />
+        <location filename="../qml/SettingsDialog.qml" line="1265" />
+        <location filename="../qml/SettingsDialog.qml" line="1289" />
         <source>wie Lautsprecher</source>
         <translation>comme le haut-parleur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1269" />
+        <location filename="../qml/SettingsDialog.qml" line="1270" />
         <source>Eingang vom Datenprogramm</source>
         <translation>Entrée depuis le programme de données</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1274" />
-        <location filename="../qml/SettingsDialog.qml" line="1298" />
+        <location filename="../qml/SettingsDialog.qml" line="1275" />
+        <location filename="../qml/SettingsDialog.qml" line="1299" />
         <source>wie Mikrofon</source>
         <translation>comme le microphone</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1305" />
+        <location filename="../qml/SettingsDialog.qml" line="1306" />
         <source>Aufnahmen (Recording)</source>
         <translation>Enregistrements (Recording)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1308" />
+        <location filename="../qml/SettingsDialog.qml" line="1309" />
         <source>Ordner</source>
         <translation>Dossier</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1318" />
+        <location filename="../qml/SettingsDialog.qml" line="1319" />
         <source>Wählen …</source>
         <translation>Choisir …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1322" />
+        <location filename="../qml/SettingsDialog.qml" line="1323" />
         <source>Format</source>
         <translation>Format</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1329" />
+        <location filename="../qml/SettingsDialog.qml" line="1330" />
         <source>MP3 (LAME fehlt)</source>
         <translation>MP3 (LAME absent)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1336" />
+        <location filename="../qml/SettingsDialog.qml" line="1337" />
         <source>I/Q (IQ Record)</source>
         <translation>I/Q (IQ Record)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1344" />
+        <location filename="../qml/SettingsDialog.qml" line="1345" />
         <source>16 Bit (empfohlen)</source>
         <translation>16 bits (recommandé)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1345" />
+        <location filename="../qml/SettingsDialog.qml" line="1346" />
         <source>32 Bit Gleitkomma</source>
         <translation>32 bits virgule flottante</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1354" />
+        <location filename="../qml/SettingsDialog.qml" line="1355" />
         <source>Eine Datei</source>
         <translation>Un fichier</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1355" />
+        <location filename="../qml/SettingsDialog.qml" line="1356" />
         <source>Teile zu 1 GB</source>
         <translation>Parties de 1 Go</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1356" />
+        <location filename="../qml/SettingsDialog.qml" line="1357" />
         <source>Teile zu 2 GB</source>
         <translation>Parties de 2 Go</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="294" />
+        <location filename="../qml/SettingsDialog.qml" line="295" />
         <source>Die Eingabe „%1“ ist noch nicht übernommen.</source>
         <translation>La saisie « %1 » n'est pas encore appliquée.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="297" />
+        <location filename="../qml/SettingsDialog.qml" line="298" />
         <source>Geändert: %1.</source>
         <translation>Modifié : %1.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="299" />
+        <location filename="../qml/SettingsDialog.qml" line="300" />
         <source>„%1“ ist noch nicht gespeichert.</source>
         <translation>« %1 » n'est pas encore enregistré.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="300" />
+        <location filename="../qml/SettingsDialog.qml" line="301" />
         <source>Übernehmen behält die Änderungen, Verwerfen setzt zurück.</source>
         <translation>Appliquer conserve les modifications, Abandonner les annule.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="680" />
+        <location filename="../qml/SettingsDialog.qml" line="681" />
         <source>Wasserfall bleibt dunkel (auch im hellen Design).</source>
         <translation>La cascade reste sombre (même en thème clair).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="751" />
+        <location filename="../qml/SettingsDialog.qml" line="752" />
         <source>Ein, 1 Hz genau</source>
         <translation>Activé, pas de 1 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="752" />
+        <location filename="../qml/SettingsDialog.qml" line="753" />
         <source>Ein, 10 Hz genau</source>
         <translation>Activé, pas de 10 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="753" />
+        <location filename="../qml/SettingsDialog.qml" line="754" />
         <source>Ein, 100 Hz genau</source>
         <translation>Activé, pas de 100 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="754" />
+        <location filename="../qml/SettingsDialog.qml" line="755" />
         <source>Ein, 1 kHz genau</source>
         <translation>Activé, pas de 1 kHz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="755" />
+        <location filename="../qml/SettingsDialog.qml" line="756" />
         <source>Ein, 10 kHz genau</source>
         <translation>Activé, pas de 10 kHz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="756" />
+        <location filename="../qml/SettingsDialog.qml" line="757" />
         <source>Ein, 100 kHz genau</source>
         <translation>Activé, pas de 100 kHz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="765" />
+        <location filename="../qml/SettingsDialog.qml" line="766" />
         <source>Statusbereich</source>
         <translation>Zone d’état</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="774" />
+        <location filename="../qml/SettingsDialog.qml" line="775" />
         <source>Status</source>
         <translation>État</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="775" />
+        <location filename="../qml/SettingsDialog.qml" line="776" />
         <source>Interaktiv</source>
         <translation>Interactif</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="847" />
+        <location filename="../qml/SettingsDialog.qml" line="848" />
         <source>Def#1: alles untereinander. Def#2 und Def#3: oben eine Anzeige, darunter die Bereiche mit eigenem Scrollbereich. Die drei Standard-Layouts sind fest. Unter neuem Namen speichern, dann lässt sich alles auf dieser Seite ändern; ein eigenes Layout merkt sich jede Änderung sofort. Beim Start gilt das Layout vom Beenden.</source>
         <translation>Def#1 : tout empilé. Def#2 et Def#3 : un affichage en haut, les zones en dessous avec leur propre défilement. Les trois layouts standard sont figés. Enregistrez sous un nouveau nom, puis tout se modifie sur cette page ; une disposition propre garde chaque modification aussitôt. Au démarrage, la disposition active à la fermeture s’applique.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="848" />
+        <location filename="../qml/SettingsDialog.qml" line="849" />
         <source>Standard-Layout, nicht änderbar. Zum Ändern unter neuem Namen speichern.</source>
         <translation>Layout standard, non modifiable. Pour le modifier, enregistrez-le sous un nouveau nom.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="951" />
+        <location filename="../qml/SettingsDialog.qml" line="952" />
         <source>Jedes Layout merkt sich Vollbild, Panel-Reihe 2, Reihenfolge, Clock und Mode-Betriebsarten selbst. Hier gilt das gewählte Layout.</source>
         <translation>Chaque layout mémorise lui-même plein écran, rangée de panneaux 2, ordre, Clock et modes du menu Mode. Ici s'applique le layout choisi.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="976" />
+        <location filename="../qml/SettingsDialog.qml" line="977" />
         <source>Panel-Reihe 2: ein Panel zugleich (Haken) oder beliebig viele (ohne Haken).</source>
         <translation>Rangée de panneaux 2 : un panneau à la fois (coché) ou autant que voulu (décoché).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1048" />
+        <location filename="../qml/SettingsDialog.qml" line="1049" />
         <source>Nur im Menü Mode ausgeblendet (sonst weiter erreichbar).</source>
         <translation>Masqué seulement dans le menu Mode (accessible ailleurs).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1074" />
+        <location filename="../qml/SettingsDialog.qml" line="1075" />
         <source>MR1 bis MR(Zahl) sichtbar. Ausgeblendete ruhen mit gespeicherter Frequenz und erscheinen unverändert wieder.</source>
         <translation>MR1 à MR(nombre) visibles. Les masqués sont en veille avec leur fréquence mémorisée et réapparaissent inchangés.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1075" />
+        <location filename="../qml/SettingsDialog.qml" line="1076" />
         <source>Anzahl der Memory-Receiver</source>
         <translation>Nombre de récepteurs Memory</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1232" />
+        <location filename="../qml/SettingsDialog.qml" line="1233" />
         <source>AF-Set %1 (Lautsprecher/Mikrofon)</source>
         <translation>Jeu AF %1 (haut-parleur/microphone)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1259" />
+        <location filename="../qml/SettingsDialog.qml" line="1260" />
         <source>In USB-D/LSB-D ersetzt dieser Weg Mikrofon und Lautsprecher. Der Ton bleibt unbearbeitet: keine Mic-/AF-Regler, EQ, VOX, Kompressor oder Hochpass. Nur der feste Ein-/Ausgangspegel gilt (−30 bis +12 dB, Standard 0 dB). Für WSJT-X, FreeDV, fldigi: virtuelles Kabel (z. B. VB-Cable) wählen und dort dasselbe einstellen.</source>
         <translation>En USB-D/LSB-D, cette voie remplace le micro et le haut-parleur. Le son n'est pas traité : pas de réglages micro/AF, d'EQ, de VOX, de compresseur ni de passe-haut. Seul le niveau fixe d'entrée/sortie s'applique (−30 à +12 dB, 0 dB par défaut). Pour WSJT-X, FreeDV, fldigi : choisir un câble virtuel (p. ex. VB-Cable) et régler le même là-bas.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1283" />
+        <location filename="../qml/SettingsDialog.qml" line="1284" />
         <source>In CW-D/CW-R-D ersetzt dieser Weg Mikrofon und Lautsprecher (MorseKeyer, CW-Dekoder). Ton unverändert wie in USB-D, eigener fester Pegel (Standard 0 dB). Empfang wie CW/CW-R. Gesendet wird der Programmton, um die CW-Tonhöhe versetzt (gleiche Tonhöhe: Träger auf angezeigter Frequenz). PTT wie USB-D.</source>
         <translation>En CW-D/CW-R-D, cette voie remplace le micro et le haut-parleur (MorseKeyer, décodeur CW). Son non traité comme en USB-D, avec son propre niveau fixe (0 dB par défaut). Réception comme en CW/CW-R. Le son du programme est émis, décalé de la tonalité CW (même tonalité : porteuse sur la fréquence affichée). PTT comme en USB-D.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1307" />
+        <location filename="../qml/SettingsDialog.qml" line="1308" />
         <source>Aufnahme wie empfangen, ohne Pegelanhebung. Dateiname mit UTC-Zeit und Frequenz (kHz). MP3 64 kbit/s mono. Play: sendet WAV/MP3 über den Voice-Keyer.</source>
         <translation>Enregistre la réception telle qu'elle arrive, sans relever le niveau. Nom de fichier avec heure UTC et fréquence (kHz). MP3 64 kbit/s mono. Play : émet WAV/MP3 via le Voice-Keyer.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1335" />
+        <location filename="../qml/SettingsDialog.qml" line="1336" />
         <source>IQ Record: ganzes Spektrum als I/Q-WAV im selben Ordner (ab 4 GB RF64, Teile _001, _002 …). Bei 1,344 MS/s ca. 19 GB/h mit 16 Bit (32 Bit: doppelt). 16 Bit verliert nichts (Pluto: 12 Bit). IQ Play spielt Teile automatisch nacheinander ab, braucht Pluto und gleiche Abtastrate, sendet nicht.</source>
         <translation>IQ Record : tout le spectre en WAV I/Q dans le même dossier (RF64 au-delà de 4 Go, parties _001, _002 …). À 1,344 MS/s env. 19 Go/h en 16 bits (32 bits : le double). 16 bits ne perd rien (Pluto : 12 bits). IQ Play lit les parties à la suite automatiquement, nécessite le Pluto et la même fréquence d'échantillonnage, n'émet pas.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1364" />
+        <location filename="../qml/SettingsDialog.qml" line="1365" />
         <source>Ordner für Aufnahmen</source>
         <translation>Dossier des enregistrements</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1455" />
+        <location filename="../qml/SettingsDialog.qml" line="1458" />
         <source>Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.</source>
         <translation>Correction de l'horloge du Pluto (−100 à +100 ppm), agit sur réception, émission et fréquence d'échantillonnage. QO-100 : 1 ppm ≈ 0,74 kHz (RX) ou 2,4 kHz (TX). Le champ montre la valeur dans le Pluto. Le Pluto la garde jusqu'à sa mise hors tension. StyXmtr écrit les modifications à la connexion (jamais pendant une émission). Coché : à chaque connexion (aussi 0). Affichage arrondi à env. 0,025 ppm. Plus de 100 ppm d'écart à 40 MHz : pas d'émission. Avec GPS : 0. Contrairement à l'offset RX (écart du LNB), l'horloge décale réception et émission ensemble.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1524" />
+        <location filename="../qml/SettingsDialog.qml" line="1530" />
         <source>Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.</source>
         <translation>Fréquence d'échantillonnage du Pluto. Cascade : env. 80 %. Économe : moins de charge, sur QO-100 pas tout le transpondeur. Large/très large : plus de 2 m, 70 cm et bandes supérieures, mais beaucoup de puissance de calcul (Raspberry Pi : souvent trop). Un changement reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1592" />
+        <location filename="../qml/SettingsDialog.qml" line="1599" />
         <source>Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.</source>
         <translation>Uniquement pour un Pluto avec firmware 2r2t (fw_setenv mode 2r2t, redémarrage). Coché : choix d'antenne RX1/RX2, TX1/TX2 par bande dans la barre latérale. Décoché : RX1/TX1. Reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1713" />
+        <location filename="../qml/SettingsDialog.qml" line="1720" />
         <source>Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu.</source>
         <translation>Tampon d'émission vers le Pluto, 60–500 ms. Si le signal est déformé ou haché (p. ex. Wi-Fi), l'augmenter, p. ex. à 300 ms. Plus de tampon = plus de latence. Vide = %1 ms (configuration). Reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1747" />
+        <location filename="../qml/SettingsDialog.qml" line="1754" />
         <source>Bänder und Konverter</source>
         <translation>Bandes et convertisseurs</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1757" />
+        <location filename="../qml/SettingsDialog.qml" line="1764" />
         <source>Band</source>
         <translation>Bande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1758" />
+        <location filename="../qml/SettingsDialog.qml" line="1765" />
         <source>TX-Konverter (MHz)</source>
         <translation>Convertisseur TX (MHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1759" />
+        <location filename="../qml/SettingsDialog.qml" line="1766" />
         <source>RX-Konverter (MHz)</source>
         <translation>Convertisseur RX (MHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1784" />
+        <location filename="../qml/SettingsDialog.qml" line="1791" />
         <source>13cm/3cm (QO-100)</source>
         <translation>13cm/3cm (QO-100)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1548" />
+        <location filename="../qml/SettingsDialog.qml" line="1554" />
         <source>Höchstleistung</source>
         <translation>Puissance maximale</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1581" />
+        <location filename="../qml/SettingsDialog.qml" line="1587" />
         <source>neu ab dem nächsten Verbinden</source>
         <translation>nouveau à la prochaine connexion</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1582" />
+        <location filename="../qml/SettingsDialog.qml" line="1588" />
         <source>gilt jetzt: %1 dBm</source>
         <translation>en vigueur : %1 dBm</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1710" />
+        <location filename="../qml/SettingsDialog.qml" line="1717" />
         <source>Sendepuffer</source>
         <translation>Tampon d'émission</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1522" />
+        <location filename="../qml/SettingsDialog.qml" line="1526" />
         <source>Abtastrate</source>
         <translation>Fréquence d'échantillonnage</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1511" />
+        <location filename="../qml/SettingsDialog.qml" line="1515" />
         <source>Mit externer Referenz verstimmt die Korrektur den Takt</source>
         <translation>Avec une référence externe, la correction dérègle l'horloge</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1532" />
+        <location filename="../qml/SettingsDialog.qml" line="1538" />
         <source>sparsam</source>
         <translation>économe</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1532" />
+        <location filename="../qml/SettingsDialog.qml" line="1538" />
         <source>Standard</source>
         <translation>standard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1533" />
+        <location filename="../qml/SettingsDialog.qml" line="1539" />
         <source>breit</source>
         <translation>large</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1533" />
+        <location filename="../qml/SettingsDialog.qml" line="1539" />
         <source>sehr breit</source>
         <translation>très large</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1534" />
+        <location filename="../qml/SettingsDialog.qml" line="1540" />
         <source>%1 MS/s, %2</source>
         <translation>%1 MS/s, %2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1536" />
+        <location filename="../qml/SettingsDialog.qml" line="1542" />
         <source>Wie in der Konfiguration (%1 MS/s)</source>
         <translation>Comme dans la configuration (%1 MS/s)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1932" />
+        <location filename="../qml/SettingsDialog.qml" line="1939" />
         <source>FM-Hub</source>
         <translation>Excursion FM</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1949" />
+        <location filename="../qml/SettingsDialog.qml" line="1956" />
         <source>Pegel ohne Bake</source>
         <translation>Niveau sans balise</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1601" />
-        <location filename="../qml/SettingsDialog.qml" line="1610" />
+        <location filename="../qml/SettingsDialog.qml" line="1608" />
+        <location filename="../qml/SettingsDialog.qml" line="1617" />
         <source>Empfang kalibrieren</source>
         <translation>Calibrer la réception</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1619" />
+        <location filename="../qml/SettingsDialog.qml" line="1626" />
         <source>Messung übernehmen</source>
         <translation>Appliquer la mesure</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1626" />
+        <location filename="../qml/SettingsDialog.qml" line="1633" />
         <source>läuft, etwa eine halbe Minute</source>
         <translation>en cours, environ une demi-minute</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1911" />
+        <location filename="../qml/SettingsDialog.qml" line="1918" />
         <source>PTT-Timer</source>
         <translation>Minuterie PTT</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1652" />
+        <location filename="../qml/SettingsDialog.qml" line="1659" />
         <source>Verstärkung</source>
         <translation>Gain</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1654" />
+        <location filename="../qml/SettingsDialog.qml" line="1661" />
         <source>Rauschboden</source>
         <translation>Plancher de bruit</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1656" />
+        <location filename="../qml/SettingsDialog.qml" line="1663" />
         <source>Streuung</source>
         <translation>Dispersion</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1676" />
+        <location filename="../qml/SettingsDialog.qml" line="1683" />
         <source>Übernommen. Gilt ab jetzt bei jedem Verbinden.</source>
         <translation>Appliqué. Valable désormais à chaque connexion.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1688" />
+        <location filename="../qml/SettingsDialog.qml" line="1695" />
         <source>Zuletzt übernommen: %1 dB, %2 dBFS/Hz (%3)</source>
         <translation>Dernière application : %1 dB, %2 dBFS/Hz (%3)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2060" />
-        <location filename="../qml/SettingsDialog.qml" line="3696" />
-        <location filename="../qml/SettingsDialog.qml" line="3747" />
+        <location filename="../qml/SettingsDialog.qml" line="2069" />
+        <location filename="../qml/SettingsDialog.qml" line="3705" />
+        <location filename="../qml/SettingsDialog.qml" line="3756" />
         <source>Schnittstelle</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2065" />
-        <location filename="../qml/SettingsDialog.qml" line="2072" />
-        <location filename="../qml/SettingsDialog.qml" line="3701" />
-        <location filename="../qml/SettingsDialog.qml" line="3708" />
-        <location filename="../qml/SettingsDialog.qml" line="3752" />
-        <location filename="../qml/SettingsDialog.qml" line="3759" />
+        <location filename="../qml/SettingsDialog.qml" line="2074" />
+        <location filename="../qml/SettingsDialog.qml" line="2081" />
+        <location filename="../qml/SettingsDialog.qml" line="3710" />
+        <location filename="../qml/SettingsDialog.qml" line="3717" />
+        <location filename="../qml/SettingsDialog.qml" line="3761" />
+        <location filename="../qml/SettingsDialog.qml" line="3768" />
         <source>Automatisch</source>
         <translation>Automatique</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2076" />
-        <location filename="../qml/SettingsDialog.qml" line="3712" />
-        <location filename="../qml/SettingsDialog.qml" line="3763" />
+        <location filename="../qml/SettingsDialog.qml" line="2085" />
+        <location filename="../qml/SettingsDialog.qml" line="3721" />
+        <location filename="../qml/SettingsDialog.qml" line="3772" />
         <source>Suchen</source>
         <translation>Rechercher</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3740" />
+        <location filename="../qml/SettingsDialog.qml" line="3749" />
         <source>Gefunden: %1</source>
         <translation>Trouvé : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2152" />
+        <location filename="../qml/SettingsDialog.qml" line="2161" />
         <source>rigctld-Ausgang auf Port %1</source>
         <translation>Sortie rigctld sur le port %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2206" />
+        <location filename="../qml/SettingsDialog.qml" line="2215" />
         <source>Rig für LogRunner freigeben</source>
         <translation>Partager le poste avec LogRunner</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2217" />
+        <location filename="../qml/SettingsDialog.qml" line="2226" />
         <source>Adresse</source>
         <translation>Adresse</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2224" />
+        <location filename="../qml/SettingsDialog.qml" line="2233" />
         <source>Schlüssel</source>
         <translation>Clé</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2123" />
+        <location filename="../qml/SettingsDialog.qml" line="2132" />
         <source>erst loslassen</source>
         <translation>relâche d'abord</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2390" />
+        <location filename="../qml/SettingsDialog.qml" line="2399" />
         <source>Taste</source>
         <translation>Touche</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2391" />
+        <location filename="../qml/SettingsDialog.qml" line="2400" />
         <source>Regler (absolut)</source>
         <translation>Réglage (absolu)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2392" />
+        <location filename="../qml/SettingsDialog.qml" line="2401" />
         <source>Drehgeber 1/127</source>
         <translation>Encodeur 1/127</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2393" />
+        <location filename="../qml/SettingsDialog.qml" line="2402" />
         <source>Drehgeber 65/63</source>
         <translation>Encodeur 65/63</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2394" />
+        <location filename="../qml/SettingsDialog.qml" line="2403" />
         <source>Drehgeber 1/65</source>
         <translation>Encodeur 1/65</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2405" />
+        <location filename="../qml/SettingsDialog.qml" line="2414" />
         <source>Eingang</source>
         <translation>Entrée</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="750" />
-        <location filename="../qml/SettingsDialog.qml" line="773" />
-        <location filename="../qml/SettingsDialog.qml" line="2412" />
-        <location filename="../qml/SettingsDialog.qml" line="2428" />
-        <location filename="../qml/SettingsDialog.qml" line="3681" />
+        <location filename="../qml/SettingsDialog.qml" line="751" />
+        <location filename="../qml/SettingsDialog.qml" line="774" />
+        <location filename="../qml/SettingsDialog.qml" line="2421" />
+        <location filename="../qml/SettingsDialog.qml" line="2437" />
+        <location filename="../qml/SettingsDialog.qml" line="3690" />
         <source>Aus</source>
         <translation>Arrêt</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2421" />
+        <location filename="../qml/SettingsDialog.qml" line="2430" />
         <source>Ausgang</source>
         <translation>Sortie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2437" />
-        <location filename="../qml/SettingsDialog.qml" line="2685" />
+        <location filename="../qml/SettingsDialog.qml" line="2446" />
+        <location filename="../qml/SettingsDialog.qml" line="2694" />
         <source>Zuletzt</source>
         <translation>Dernier</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2463" />
-        <location filename="../qml/SettingsDialog.qml" line="2721" />
+        <location filename="../qml/SettingsDialog.qml" line="2472" />
+        <location filename="../qml/SettingsDialog.qml" line="2730" />
         <source>Vorlage</source>
         <translation>Modèle</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2472" />
+        <location filename="../qml/SettingsDialog.qml" line="2481" />
         <source>Keine</source>
         <translation>Aucun</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2493" />
-        <location filename="../qml/SettingsDialog.qml" line="2750" />
+        <location filename="../qml/SettingsDialog.qml" line="2502" />
+        <location filename="../qml/SettingsDialog.qml" line="2759" />
         <source>Name der eigenen Vorlage</source>
         <translation>Nom de votre modèle</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="880" />
-        <location filename="../qml/SettingsDialog.qml" line="2498" />
-        <location filename="../qml/SettingsDialog.qml" line="2767" />
+        <location filename="../qml/SettingsDialog.qml" line="881" />
+        <location filename="../qml/SettingsDialog.qml" line="2507" />
+        <location filename="../qml/SettingsDialog.qml" line="2776" />
         <source>Speichern</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2522" />
+        <location filename="../qml/SettingsDialog.qml" line="2531" />
         <source>Am Controller: Taste drücken oder Regler nach rechts drehen …</source>
         <translation>Sur le contrôleur : appuyer sur une touche ou tourner un bouton vers la droite …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2525" />
+        <location filename="../qml/SettingsDialog.qml" line="2534" />
         <source>Neue Belegung</source>
         <translation>Nouvelle affectation</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="392" />
-        <location filename="../qml/SettingsDialog.qml" line="496" />
-        <location filename="../qml/SettingsDialog.qml" line="2541" />
-        <location filename="../qml/SettingsDialog.qml" line="3109" />
-        <location filename="../qml/SettingsDialog.qml" line="3406" />
+        <location filename="../qml/SettingsDialog.qml" line="393" />
+        <location filename="../qml/SettingsDialog.qml" line="497" />
+        <location filename="../qml/SettingsDialog.qml" line="2550" />
+        <location filename="../qml/SettingsDialog.qml" line="3118" />
+        <location filename="../qml/SettingsDialog.qml" line="3415" />
         <source>Abbrechen</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2541" />
-        <location filename="../qml/SettingsDialog.qml" line="3109" />
+        <location filename="../qml/SettingsDialog.qml" line="2550" />
+        <location filename="../qml/SettingsDialog.qml" line="3118" />
         <source>Lernen</source>
         <translation>Apprendre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2124" />
+        <location filename="../qml/SettingsDialog.qml" line="2133" />
         <source>vom PTT-Timer zurückgenommen</source>
         <translation>relâché par la minuterie PTT</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2026" />
+        <location filename="../qml/SettingsDialog.qml" line="2035" />
         <source>Nach einem Absturz bleiben angezogene Relais bis zum USB-Trennen angezogen, Pluto stumm.</source>
         <translation>Après un plantage, les relais collés le restent jusqu'au débranchement USB, Pluto muet.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2553" />
+        <location filename="../qml/SettingsDialog.qml" line="2562" />
         <source>Belegungen</source>
         <translation>Affectations</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2556" />
+        <location filename="../qml/SettingsDialog.qml" line="2565" />
         <source>Noch nichts belegt.</source>
         <translation>Rien n'est encore affecté.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2588" />
+        <location filename="../qml/SettingsDialog.qml" line="2597" />
         <source>Entfernen</source>
         <translation>Retirer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2613" />
+        <location filename="../qml/SettingsDialog.qml" line="2622" />
         <source>Bildtaste %1, Seite %2</source>
         <translation>Touche d'affichage %1, page %2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2620" />
+        <location filename="../qml/SettingsDialog.qml" line="2629" />
         <source>Dialpad: %1</source>
         <translation>Dialpad : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2671" />
+        <location filename="../qml/SettingsDialog.qml" line="2680" />
         <source>Keypad</source>
         <translation>Keypad</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2675" />
-        <location filename="../qml/SettingsDialog.qml" line="2682" />
+        <location filename="../qml/SettingsDialog.qml" line="2684" />
+        <location filename="../qml/SettingsDialog.qml" line="2691" />
         <source>● verbunden</source>
         <translation>● connecté</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2675" />
+        <location filename="../qml/SettingsDialog.qml" line="2684" />
         <source>○ nicht gefunden</source>
         <translation>○ introuvable</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2677" />
+        <location filename="../qml/SettingsDialog.qml" line="2686" />
         <source>Dialpad</source>
         <translation>Dialpad</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2788" />
+        <location filename="../qml/SettingsDialog.qml" line="2797" />
         <source>Seite</source>
         <translation>Page</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2933" />
-        <location filename="../qml/SettingsDialog.qml" line="2977" />
-        <location filename="../qml/SettingsDialog.qml" line="2994" />
+        <location filename="../qml/SettingsDialog.qml" line="2942" />
+        <location filename="../qml/SettingsDialog.qml" line="2986" />
+        <location filename="../qml/SettingsDialog.qml" line="3003" />
         <source>frei</source>
         <translation>libre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2656" />
-        <location filename="../qml/SettingsDialog.qml" line="3075" />
+        <location filename="../qml/SettingsDialog.qml" line="2665" />
+        <location filename="../qml/SettingsDialog.qml" line="3084" />
         <source>– frei –</source>
         <translation>– libre –</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="24" />
+        <location filename="../qml/SettingsDialog.qml" line="25" />
         <source>Einstellungen</source>
         <translation>Paramètres</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="352" />
+        <location filename="../qml/SettingsDialog.qml" line="353" />
         <source>Einstellungen schließen?</source>
         <translation>Fermer les paramètres ?</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="386" />
+        <location filename="../qml/SettingsDialog.qml" line="387" />
         <source>Verwerfen</source>
         <translation>Abandonner</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="514" />
+        <location filename="../qml/SettingsDialog.qml" line="515" />
         <source>Pegel</source>
         <translation>Niveau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="576" />
+        <location filename="../qml/SettingsDialog.qml" line="577" />
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="585" />
+        <location filename="../qml/SettingsDialog.qml" line="586" />
         <source>CW-Taste</source>
         <translation>Manipulateur CW</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="586" />
+        <location filename="../qml/SettingsDialog.qml" line="587" />
         <source>Farbschemata</source>
         <translation>Palettes de couleurs</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="741" />
+        <location filename="../qml/SettingsDialog.qml" line="742" />
         <source>Frequenz am Mauszeiger</source>
         <translation>Fréquence au pointeur de la souris</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="52" />
-        <location filename="../qml/SettingsDialog.qml" line="902" />
+        <location filename="../qml/SettingsDialog.qml" line="53" />
+        <location filename="../qml/SettingsDialog.qml" line="903" />
         <source>Instrumente</source>
         <translation>Instruments</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="696" />
+        <location filename="../qml/SettingsDialog.qml" line="697" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="697" />
+        <location filename="../qml/SettingsDialog.qml" line="698" />
         <source>Zeilen für DX-Spots</source>
         <translation>Lignes pour les annonces DX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="706" />
+        <location filename="../qml/SettingsDialog.qml" line="707" />
         <source>Höhe des Bandscope</source>
         <translation>Hauteur du bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="898" />
+        <location filename="../qml/SettingsDialog.qml" line="899" />
         <source>Bedienspalte</source>
         <translation>Colonne de commande</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="906" />
+        <location filename="../qml/SettingsDialog.qml" line="907" />
         <source>Gruppenname</source>
         <translation>Noms de groupe</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="913" />
+        <location filename="../qml/SettingsDialog.qml" line="914" />
         <source>Gruppenwechsel RX/TX</source>
         <translation>Alternance RX/TX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="918" />
+        <location filename="../qml/SettingsDialog.qml" line="919" />
         <source>Pegelanzeigen</source>
         <translation>Indicateurs de niveau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="927" />
+        <location filename="../qml/SettingsDialog.qml" line="928" />
         <source>Durchgehend</source>
         <translation>Continue</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="933" />
+        <location filename="../qml/SettingsDialog.qml" line="934" />
         <source>Trägheit der Pegelanzeigen</source>
         <translation>Inertie des indicateurs</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="941" />
+        <location filename="../qml/SettingsDialog.qml" line="942" />
         <source>Ohne</source>
         <translation>Aucune</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="942" />
+        <location filename="../qml/SettingsDialog.qml" line="943" />
         <source>Mittel</source>
         <translation>Moyenne</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="943" />
+        <location filename="../qml/SettingsDialog.qml" line="944" />
         <source>Stark</source>
         <translation>Forte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="54" />
+        <location filename="../qml/SettingsDialog.qml" line="55" />
         <source>Empfang</source>
         <translation>Réception</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="839" />
+        <location filename="../qml/SettingsDialog.qml" line="840" />
         <source>Hauptfenster</source>
         <translation>Fenêtre principale</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="952" />
+        <location filename="../qml/SettingsDialog.qml" line="953" />
         <source>Vollbild</source>
         <translation>Plein écran</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="56" />
-        <location filename="../qml/SettingsDialog.qml" line="977" />
+        <location filename="../qml/SettingsDialog.qml" line="57" />
+        <location filename="../qml/SettingsDialog.qml" line="978" />
         <source>Panel-Reihe 2</source>
         <translation>Rangée de panneaux 2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="926" />
+        <location filename="../qml/SettingsDialog.qml" line="927" />
         <source>Segmente</source>
         <translation>Segments</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="928" />
+        <location filename="../qml/SettingsDialog.qml" line="929" />
         <source>Band</source>
         <comment>meter style</comment>
         <translation>Barre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="56" />
-        <location filename="../qml/SettingsDialog.qml" line="965" />
+        <location filename="../qml/SettingsDialog.qml" line="57" />
+        <location filename="../qml/SettingsDialog.qml" line="966" />
         <source>Panel-Reihe 1</source>
         <translation>Rangée de panneaux 1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="956" />
+        <location filename="../qml/SettingsDialog.qml" line="957" />
         <source>StyXmtr startet mit Vollbild</source>
         <translation>StyXmtr démarre en plein écran</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="969" />
-        <location filename="../qml/SettingsDialog.qml" line="981" />
+        <location filename="../qml/SettingsDialog.qml" line="970" />
+        <location filename="../qml/SettingsDialog.qml" line="982" />
         <source>Nur ein Panel zugleich</source>
         <translation>Un seul panneau à la fois</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1781" />
+        <location filename="../qml/SettingsDialog.qml" line="1788" />
         <source>Pluto empfängt und sendet direkt (ohne Konverter). Transverter folgen später</source>
         <translation>Le Pluto reçoit et émet directement (sans convertisseur). Les transverters suivront plus tard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="58" />
-        <location filename="../qml/SettingsDialog.qml" line="1821" />
+        <location filename="../qml/SettingsDialog.qml" line="59" />
+        <location filename="../qml/SettingsDialog.qml" line="1828" />
         <source>Rufzeichen</source>
         <translation>Indicatif</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1849" />
+        <location filename="../qml/SettingsDialog.qml" line="1856" />
         <source>Offset-Kompensation</source>
         <translation>Compensation d'offset</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1858" />
+        <location filename="../qml/SettingsDialog.qml" line="1865" />
         <source>RX-Offset</source>
         <translation>Offset RX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1859" />
+        <location filename="../qml/SettingsDialog.qml" line="1866" />
         <source>TX-Offset</source>
         <translation>Offset TX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1451" />
+        <location filename="../qml/SettingsDialog.qml" line="1452" />
         <source>Taktkorrektur</source>
         <translation>Correction de l'horloge</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1485" />
+        <location filename="../qml/SettingsDialog.qml" line="1489" />
         <source>Beim Verbinden anwenden</source>
         <translation>Appliquer à la connexion</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1501" />
+        <location filename="../qml/SettingsDialog.qml" line="1505" />
         <source>wird beim nächsten Verbinden geschrieben</source>
         <translation>écrite à la prochaine connexion</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1504" />
+        <location filename="../qml/SettingsDialog.qml" line="1508" />
         <source>im Pluto: %1 Hz, %2 ppm gegen %3 MHz</source>
         <translation>dans le Pluto : %1 Hz, %2 ppm par rapport à %3 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1509" />
+        <location filename="../qml/SettingsDialog.qml" line="1513" />
         <source>mehr als 100 ppm daneben, Senden gesperrt</source>
         <translation>plus de 100 ppm d'écart, émission bloquée</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1513" />
+        <location filename="../qml/SettingsDialog.qml" line="1517" />
         <source>bleibt, bis der Pluto stromlos ist</source>
         <translation>reste jusqu'à ce que le Pluto soit hors tension</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1589" />
         <location filename="../qml/SettingsDialog.qml" line="1595" />
+        <location filename="../qml/SettingsDialog.qml" line="1602" />
         <source>2R2T-Modus</source>
         <translation>Mode 2R2T</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1898" />
-        <location filename="../qml/SettingsDialog.qml" line="1904" />
+        <location filename="../qml/SettingsDialog.qml" line="1905" />
+        <location filename="../qml/SettingsDialog.qml" line="1911" />
         <source>Bakenkorrektur</source>
         <translation>Correction par balise</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1440" />
+        <location filename="../qml/SettingsDialog.qml" line="1441" />
         <source>Pluto</source>
         <translation>Pluto</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="996" />
+        <location filename="../qml/SettingsDialog.qml" line="997" />
         <source>Reihenfolge linke Spalte</source>
         <translation>Ordre de la colonne gauche</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="997" />
+        <location filename="../qml/SettingsDialog.qml" line="998" />
         <source>Sieben Plätze, „–“ lässt einen frei. Eine Gruppe darf links und rechts stehen, die Memory-Receiver nur einmal. Die Taste &lt; links über dem Bandscope klappt die Spalte ein.</source>
         <translation>Sept places, « – » en laisse une vide. Un groupe peut figurer à gauche et à droite, les Récepteurs Memory une seule fois. Le bouton &lt; à gauche au-dessus du Bandscope replie la colonne.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="998" />
+        <location filename="../qml/SettingsDialog.qml" line="999" />
         <source>Reihenfolge rechte Spalte</source>
         <translation>Ordre de la colonne droite</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="52" />
+        <location filename="../qml/SettingsDialog.qml" line="53" />
         <source>Instrumente RX</source>
         <translation>Instruments RX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="53" />
+        <location filename="../qml/SettingsDialog.qml" line="54" />
         <source>Instrumente TX</source>
         <translation>Instruments TX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="53" />
+        <location filename="../qml/SettingsDialog.qml" line="54" />
         <source>Instrumente Status</source>
         <translation>Instruments d'état</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="58" />
-        <location filename="../qml/SettingsDialog.qml" line="1070" />
+        <location filename="../qml/SettingsDialog.qml" line="59" />
+        <location filename="../qml/SettingsDialog.qml" line="1071" />
         <source>Memory-Receiver</source>
         <translation>Récepteurs Memory</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="64" />
+        <location filename="../qml/SettingsDialog.qml" line="65" />
         <source>Memory-Receiver %1</source>
         <translation>Récepteur Memory %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="784" />
+        <location filename="../qml/SettingsDialog.qml" line="785" />
         <source>Feinansicht</source>
         <translation>Vue fine</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="787" />
+        <location filename="../qml/SettingsDialog.qml" line="788" />
         <source>Beim Abstimmen einblenden</source>
         <translation>Afficher pendant l'accord</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="873" />
+        <location filename="../qml/SettingsDialog.qml" line="874" />
         <source>Name des Layouts</source>
         <translation>Nom de la disposition</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="887" />
-        <location filename="../qml/SettingsDialog.qml" line="4175" />
+        <location filename="../qml/SettingsDialog.qml" line="888" />
+        <location filename="../qml/SettingsDialog.qml" line="4184" />
         <source>Löschen</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="964" />
+        <location filename="../qml/SettingsDialog.qml" line="965" />
         <source>Panel-Reihe 1: ein Panel zugleich (Haken) oder beliebig viele untereinander (ohne Haken).</source>
         <translation>Rangée de panneaux 1 : un panneau à la fois (coché) ou autant que voulu, les uns sous les autres (décoché).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="999" />
+        <location filename="../qml/SettingsDialog.qml" line="1000" />
         <source>Sieben Plätze, „–“ lässt einen frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz. Jedes Layout für sich.</source>
         <translation>Sept places, « – » en laisse une vide. Dans une colonne, chaque groupe ne figure qu’une fois ; un groupe déjà placé échange sa place. Chaque layout séparément.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1174" />
+        <location filename="../qml/SettingsDialog.qml" line="1175" />
         <source>Die drei Einsteller gelten für alle Memory-Receiver.</source>
         <translation>Les trois réglages valent pour tous les récepteurs Memory.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="794" />
-        <location filename="../qml/SettingsDialog.qml" line="1175" />
+        <location filename="../qml/SettingsDialog.qml" line="795" />
+        <location filename="../qml/SettingsDialog.qml" line="1176" />
         <source>Ref.-Pegel</source>
         <translation>Niveau réf.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="470" />
+        <location filename="../qml/SettingsDialog.qml" line="471" />
         <source>Standard-Layout</source>
         <translation>Layout standard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="482" />
+        <location filename="../qml/SettingsDialog.qml" line="483" />
         <source>„%1“ ist ein Standard-Layout und lässt sich nicht ändern. Legen Sie zuerst eine eigene Kopie an: unter „Layout“ einen Namen eintippen und „Speichern“ klicken. Die Kopie können Sie dann nach Belieben anpassen.</source>
         <translation>« %1 » est un layout standard et ne se modifie pas. Créez d’abord votre propre copie : tapez un nom sous « Disposition » et cliquez sur « Enregistrer ». Vous pourrez ensuite adapter la copie à votre guise.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="490" />
+        <location filename="../qml/SettingsDialog.qml" line="491" />
         <source>Kopie anlegen</source>
         <translation>Créer une copie</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="578" />
+        <location filename="../qml/SettingsDialog.qml" line="579" />
         <source>IO-Steuerung</source>
         <translation>Commande IO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="588" />
+        <location filename="../qml/SettingsDialog.qml" line="589" />
         <source>Frequenzlabels</source>
         <translation>Repères fréq.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="803" />
-        <location filename="../qml/SettingsDialog.qml" line="1184" />
+        <location filename="../qml/SettingsDialog.qml" line="804" />
+        <location filename="../qml/SettingsDialog.qml" line="1185" />
         <source>Umfang</source>
         <translation>Plage</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="812" />
-        <location filename="../qml/SettingsDialog.qml" line="1193" />
+        <location filename="../qml/SettingsDialog.qml" line="813" />
+        <location filename="../qml/SettingsDialog.qml" line="1194" />
         <source>Aufteilung Spektrum | Wasserfall</source>
         <translation>Partage spectre | cascade</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="826" />
+        <location filename="../qml/SettingsDialog.qml" line="827" />
         <source>Hilfslinien in USB-D und LSB-D</source>
         <translation>Lignes de repère en USB-D et LSB-D</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="836" />
+        <location filename="../qml/SettingsDialog.qml" line="837" />
         <source>Signalränder in die Streifen legen (±%1 Hz)</source>
         <translation>Placer les bords du signal dans les bandes (±%1 Hz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1089" />
+        <location filename="../qml/SettingsDialog.qml" line="1090" />
         <source>Der Empfänger spielt auf dieses Kabel, solange er an ist, unabhängig von Lautsprechertaste, AF und AF Mute. Jeder Empfänger braucht sein eigenes virtuelles Kabel (z. B. VB-Cable), im anderen Programm dasselbe als Eingang wählen.</source>
         <translation>Le récepteur joue sur ce câble tant qu’il est allumé, quels que soient le bouton haut-parleur, AF et AF Mute. Chaque récepteur a besoin de son propre câble virtuel (p. ex. VB-Cable) ; choisissez le même comme entrée dans l’autre programme.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1090" />
+        <location filename="../qml/SettingsDialog.qml" line="1091" />
         <source>Virtuelles Audiokabel</source>
         <translation>Câble audio virtuel</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1111" />
+        <location filename="../qml/SettingsDialog.qml" line="1112" />
         <source>kein Kabel</source>
         <translation>aucun câble</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1385" />
+        <location filename="../qml/SettingsDialog.qml" line="1386" />
         <source>Signal schwach: Bei %1 dB Verstärkung bleiben %2 dB Luft (Ziel %3 dB). Empfang geht trotzdem.</source>
         <translation>Signal faible : à %1 dB de gain, il reste %2 dB de marge (cible %3 dB). La réception fonctionne quand même.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1389" />
+        <location filename="../qml/SettingsDialog.qml" line="1390" />
         <source>Signal stark: Schon bei %1 dB Verstärkung nur %2 dB Luft (Ziel %3 dB). Ein Dämpfungsglied hilft.</source>
         <translation>Signal fort : dès %1 dB de gain, seulement %2 dB de marge (cible %3 dB). Un atténuateur aide.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1393" />
+        <location filename="../qml/SettingsDialog.qml" line="1394" />
         <source>Messung unruhig: Die Läufe streuen um %1 dB (Grenze %2 dB). Besser später noch einmal kalibrieren.</source>
         <translation>Mesure instable : les passes varient de %1 dB (limite %2 dB). Mieux vaut recalibrer plus tard.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1420" />
+        <location filename="../qml/SettingsDialog.qml" line="1421" />
         <source>Leistungsschwache Rechner</source>
         <translation>Ordinateurs peu puissants</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1428" />
+        <location filename="../qml/SettingsDialog.qml" line="1429" />
         <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, HamDRM, ALT-Modem und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
         <translation>Règle StyXmtr sur la charge de calcul la plus faible : fréquence d’échantillonnage 0,768 MS/s, Resolution coarse, tous les Memory-Receiver éteints, QTOC-Decode éteint, Transcription, HamDRM, ALT-Modem et Mic NR éteints, tampon d’émission 500 ms (plus de retard à l’émission). Se reconnecte brièvement. Pour revenir, réglez à nouveau les valeurs à la main. RADE demande de la puissance de calcul en plus.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1605" />
+        <location filename="../qml/SettingsDialog.qml" line="1457" />
+        <source>Takt-Korrektur des Sticks (−100 bis +100 ppm), wirkt auf Empfang und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz. StyXmtr schreibt sie bei jedem Verbinden, denn der Stick merkt sie sich nicht. Einfache Sticks liegen oft um einige 10 ppm daneben. Für die Ablage des LNB ist der RX-Offset da. Verbindet kurz neu.</source>
+        <translation>Correction de l'horloge de la clé (−100 à +100 ppm), agit sur la réception et la fréquence d'échantillonnage. QO-100 : 1 ppm ≈ 0,74 kHz. StyXmtr l'écrit à chaque connexion, car la clé ne la retient pas. Les clés simples s'écartent souvent de quelques dizaines de ppm. Pour l'écart du LNB, il y a le RX-Offset. Se reconnecte brièvement.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1529" />
+        <source>Abtastrate des Sticks. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit: mehr Spektrum, aber mehr Rechenleistung. Ändern verbindet kurz neu.</source>
+        <translation>Fréquence d'échantillonnage de la clé. Cascade : env. 80 %. Économe : moins de charge, sur QO-100 pas tout le transpondeur. Large : plus de spectre, mais plus de puissance de calcul. La modifier reconnecte brièvement.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1612" />
         <source>Misst Verstärkung und Rauschboden (Schüssel ausgerichtet, Baken sichtbar). Dauert ca. 30 s und unterbricht die Verbindung. Wirkt auf S/N, Rauschsperre und Tonregelung. Gilt nur für die Abtastrate, mit der kalibriert wurde. Sendet nicht.</source>
         <translation>Mesure le gain et le plancher de bruit (parabole pointée, balises visibles). Dure env. 30 s et interrompt la connexion. Agit sur S/N, squelch et régulation du son. Ne vaut que pour la fréquence d'échantillonnage de la calibration. N'émet pas.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1702" />
+        <location filename="../qml/SettingsDialog.qml" line="1709" />
         <source>Kalibriert bei %1 MS/s, eingestellt sind %2 MS/s. Die Kalibrierung gilt nur für ihre Abtastrate: bitte neu kalibrieren.</source>
         <translation>Calibré à %1 MS/s, réglé sur %2 MS/s. La calibration ne vaut que pour sa fréquence d'échantillonnage : calibrez à nouveau.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1741" />
+        <location filename="../qml/SettingsDialog.qml" line="1748" />
         <source>StyXmtr</source>
         <translation>StyXmtr</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1915" />
+        <location filename="../qml/SettingsDialog.qml" line="1922" />
         <source>PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.</source>
         <translation>Minuterie PTT : durée maximale d'émission continue (5 min par défaut, 15 au plus), vaut pour toutes les sources PTT. Temps restant dans la barre PTT sous Instruments. 0 = arrêt, plus aucune surveillance. Prend effet aussitôt.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1978" />
+        <location filename="../qml/SettingsDialog.qml" line="1959" />
+        <source>S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.</source>
+        <translation>Correction du S-mètre pour tout ce qui n'a pas de balise (S9 = −93 dBm selon l'IARU Région 1). La référence vient du Pluto, avec une clé l'affichage n'est donc qu'indicatif. Réglez-la avec un signal connu. Trop peu : augmenter, trop : baisser. −30 à +30 dB, effet immédiat.</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1987" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1984" />
+        <location filename="../qml/SettingsDialog.qml" line="1993" />
         <source>FreeDV auf dem ganzen NB-Transponder</source>
         <translation>FreeDV sur tout le transpondeur NB</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2041" />
+        <location filename="../qml/SettingsDialog.qml" line="2050" />
         <source>Fußschalter (serieller Eingang)</source>
         <translation>Pédale (entrée série)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2052" />
+        <location filename="../qml/SettingsDialog.qml" line="2061" />
         <source>PTT über Fußschalter</source>
         <translation>PTT par pédale</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2079" />
+        <location filename="../qml/SettingsDialog.qml" line="2088" />
         <source>Leitung</source>
         <translation>Ligne</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2091" />
+        <location filename="../qml/SettingsDialog.qml" line="2100" />
         <source>Verhalten</source>
         <translation>Comportement</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2095" />
+        <location filename="../qml/SettingsDialog.qml" line="2104" />
         <source>Halten</source>
         <translation>Maintenir</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2095" />
+        <location filename="../qml/SettingsDialog.qml" line="2104" />
         <source>Rastend</source>
         <translation>Verrouillé</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2106" />
+        <location filename="../qml/SettingsDialog.qml" line="2115" />
         <source>Umkehren (Schalter mit Öffner)</source>
         <translation>Inverser (contact normalement fermé)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2120" />
-        <location filename="../qml/SettingsDialog.qml" line="3776" />
+        <location filename="../qml/SettingsDialog.qml" line="2129" />
+        <location filename="../qml/SettingsDialog.qml" line="3785" />
         <source>Suche den Adapter …</source>
         <translation>Recherche de l'adaptateur …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2121" />
+        <location filename="../qml/SettingsDialog.qml" line="2130" />
         <source>%1: Schalter %2</source>
         <translation>%1 : interrupteur %2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2122" />
-        <location filename="../qml/SettingsDialog.qml" line="3729" />
-        <location filename="../qml/SettingsDialog.qml" line="3778" />
-        <location filename="../qml/SettingsDialog.qml" line="3779" />
-        <location filename="../qml/SettingsDialog.qml" line="3780" />
+        <location filename="../qml/SettingsDialog.qml" line="2131" />
+        <location filename="../qml/SettingsDialog.qml" line="3738" />
+        <location filename="../qml/SettingsDialog.qml" line="3787" />
+        <location filename="../qml/SettingsDialog.qml" line="3788" />
+        <location filename="../qml/SettingsDialog.qml" line="3789" />
         <source>gedrückt</source>
         <translation>enfoncé</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2122" />
-        <location filename="../qml/SettingsDialog.qml" line="3729" />
-        <location filename="../qml/SettingsDialog.qml" line="3778" />
-        <location filename="../qml/SettingsDialog.qml" line="3779" />
-        <location filename="../qml/SettingsDialog.qml" line="3780" />
+        <location filename="../qml/SettingsDialog.qml" line="2131" />
+        <location filename="../qml/SettingsDialog.qml" line="3738" />
+        <location filename="../qml/SettingsDialog.qml" line="3787" />
+        <location filename="../qml/SettingsDialog.qml" line="3788" />
+        <location filename="../qml/SettingsDialog.qml" line="3789" />
         <source>offen</source>
         <translation>ouvert</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2132" />
-        <location filename="../qml/SettingsDialog.qml" line="3789" />
+        <location filename="../qml/SettingsDialog.qml" line="2141" />
+        <location filename="../qml/SettingsDialog.qml" line="3798" />
         <source>Kein FTDI-Adapter gefunden.</source>
         <translation>Aucun adaptateur FTDI trouvé.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2133" />
-        <location filename="../qml/SettingsDialog.qml" line="3790" />
+        <location filename="../qml/SettingsDialog.qml" line="2142" />
+        <location filename="../qml/SettingsDialog.qml" line="3799" />
         <source>FTDI: %1</source>
         <translation>FTDI : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2162" />
+        <location filename="../qml/SettingsDialog.qml" line="2171" />
         <source>Steuerung und Ton ohne virtuelle Soundkarte, nur für Programme auf diesem PC. WSJT-X-Einstellung: TCI Client RX1, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None, Use TCI Audio.</source>
         <translation>Commande et son sans carte son virtuelle, uniquement pour les programmes de ce PC. Réglage de WSJT-X : TCI Client RX1, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None, Use TCI Audio.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1131" />
-        <location filename="../qml/SettingsDialog.qml" line="2165" />
+        <location filename="../qml/SettingsDialog.qml" line="1132" />
+        <location filename="../qml/SettingsDialog.qml" line="2174" />
         <source>TCI-Server</source>
         <translation>Serveur TCI</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1130" />
+        <location filename="../qml/SettingsDialog.qml" line="1131" />
         <source>Empfangston und Abstimmung ohne virtuelles Kabel, nur für Programme auf diesem PC. Das Programm darf Frequenz, Betriebsart, Filter, NR und Squelch dieses Empfängers ändern. Senden ist gesperrt.</source>
         <translation>Son de réception et réglage sans câble virtuel, uniquement pour les programmes de ce PC. Le programme peut changer la fréquence, le mode, le filtre, le NR et le squelch de ce récepteur. L’émission est bloquée.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1153" />
-        <location filename="../qml/SettingsDialog.qml" line="2175" />
+        <location filename="../qml/SettingsDialog.qml" line="1154" />
+        <location filename="../qml/SettingsDialog.qml" line="2184" />
         <source>Port</source>
         <translation>Port</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1232" />
+        <location filename="../qml/SettingsDialog.qml" line="1233" />
         <source>AF-Set %1 (Lautsprecher)</source>
         <translation>Jeu AF %1 (haut-parleur)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2195" />
+        <location filename="../qml/SettingsDialog.qml" line="2204" />
         <source>Pegel des Tons über TCI: RX zum Programm, TX vom Programm (−30 bis +12 dB, Standard 0 dB). Über Vollausschlag wird begrenzt. TX über 0 dB verzerrt schnell und macht das Signal breit: nur anheben, wenn das Programm zu leise liefert.</source>
         <translation>Niveau du son par TCI : RX vers le programme, TX depuis le programme (−30 à +12 dB, 0 dB par défaut). Ce qui dépasse la pleine échelle est limité. TX au-dessus de 0 dB sature vite et élargit le signal : n'augmenter que si le programme fournit trop peu de niveau.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2196" />
+        <location filename="../qml/SettingsDialog.qml" line="2205" />
         <source>RX-Pegel</source>
         <translation>Niveau RX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2197" />
+        <location filename="../qml/SettingsDialog.qml" line="2206" />
         <source>TX-Pegel</source>
         <translation>Niveau TX</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2242" />
+        <location filename="../qml/SettingsDialog.qml" line="2251" />
         <source>Nicht gekoppelt</source>
         <translation>Non associé</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2243" />
+        <location filename="../qml/SettingsDialog.qml" line="2252" />
         <source>Gekoppelt, ausgeschaltet</source>
         <translation>Associé, éteint</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2244" />
+        <location filename="../qml/SettingsDialog.qml" line="2253" />
         <source>Verbindet …</source>
         <translation>Connexion …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2245" />
+        <location filename="../qml/SettingsDialog.qml" line="2254" />
         <source>Verbunden, das Gerät ist öffentlich sichtbar</source>
         <translation>Connecté, l’appareil est visible par tous</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2246" />
-        <source>Offline: kein Pluto verbunden</source>
-        <translation>Hors ligne : aucun Pluto connecté</translation>
-    </message>
-    <message>
-        <location filename="../qml/SettingsDialog.qml" line="2247" />
+        <location filename="../qml/SettingsDialog.qml" line="2256" />
         <source>Offline: simulierter Transponder</source>
         <translation>Hors ligne : transpondeur simulé</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2248" />
+        <location filename="../qml/SettingsDialog.qml" line="2257" />
         <source>Offline: I/Q-Wiedergabe</source>
         <translation>Hors ligne : lecture I/Q</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2249" />
+        <location filename="../qml/SettingsDialog.qml" line="2258" />
         <source>Offline: außerhalb der gezeigten Bänder oder WFM</source>
         <translation>Hors ligne : hors des bandes affichées ou WFM</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2250" />
+        <location filename="../qml/SettingsDialog.qml" line="2259" />
         <source>Wartet: ein anderes StyXmtr meldet dieses Gerät gerade</source>
         <translation>En attente : un autre StyXmtr signale cet appareil en ce moment</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2251" />
+        <location filename="../qml/SettingsDialog.qml" line="2260" />
         <source>Fehler: RigMirror nimmt die Meldung nicht an</source>
         <translation>Erreur : RigMirror n’accepte pas le message</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2252" />
+        <location filename="../qml/SettingsDialog.qml" line="2261" />
         <source>Angehalten: Schlüssel ungültig oder gesperrt, bitte neu koppeln</source>
         <translation>Arrêté : clé non valide ou bloquée, veuillez associer à nouveau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2253" />
+        <location filename="../qml/SettingsDialog.qml" line="2262" />
         <source>Angehalten: das Gerät ist im RigMirror-Konto gelöscht, bitte neu koppeln</source>
         <translation>Arrêté : l’appareil a été supprimé du compte RigMirror, veuillez associer à nouveau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2254" />
+        <location filename="../qml/SettingsDialog.qml" line="2263" />
         <source>Pause: zu viele Meldungen</source>
         <translation>Pause : trop de messages</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2255" />
+        <location filename="../qml/SettingsDialog.qml" line="2264" />
         <source>Fehler: rigmirror.de ist nicht erreichbar, neuer Versuch folgt</source>
         <translation>Erreur : rigmirror.de est injoignable, nouvel essai à suivre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2256" />
+        <location filename="../qml/SettingsDialog.qml" line="2265" />
         <source>Fehler: rigmirror.de antwortet nicht wie erwartet, neuer Versuch folgt</source>
         <translation>Erreur : rigmirror.de ne répond pas comme prévu, nouvel essai à suivre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2263" />
+        <location filename="../qml/SettingsDialog.qml" line="2272" />
         <source>Zeigt Ihr Funkgerät live und für alle sichtbar auf rigmirror.de. Öffentlich werden das Rufzeichen Ihres RigMirror-Kontos, Frequenz, Band, Betriebsart, Senden oder Empfang, VFO, Split, RIT, XIT, Filter, AGC, NR, Notch, S-Meter, S/N und Bake. Daran sieht jeder auch, wann Sie an der Station sind. RigMirror kann nichts bedienen. Gezeigt werden nur QO-100, 2 m, 70 cm, 23 cm und 13 cm, WFM nie.</source>
         <translation>Montre votre appareil en direct sur rigmirror.de, visible par tous. Sont publics l’indicatif de votre compte RigMirror, la fréquence, la bande, le mode, émission ou réception, VFO, split, RIT, XIT, filtre, AGC, NR, notch, S-mètre, S/N et balise. Chacun voit donc aussi quand vous êtes à la station. RigMirror ne peut rien commander. Seuls QO-100, 2 m, 70 cm, 23 cm et 13 cm sont montrés, WFM jamais.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2266" />
+        <location filename="../qml/SettingsDialog.qml" line="2275" />
         <source>Getrennt, aber rigmirror.de hat das nicht bestätigt. Sperren Sie den Schlüssel bitte in Ihrem RigMirror-Konto.</source>
         <translation>Dissocié, mais rigmirror.de ne l’a pas confirmé. Veuillez bloquer la clé dans votre compte RigMirror.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2268" />
+        <location filename="../qml/SettingsDialog.qml" line="2277" />
         <source>Der Code hat sechs Zeichen, Buchstaben und Ziffern ohne I, O, 0 und 1.</source>
         <translation>Le code a six caractères, lettres et chiffres sans I, O, 0 ni 1.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2269" />
+        <location filename="../qml/SettingsDialog.qml" line="2278" />
         <source>Der Code ist falsch oder abgelaufen.</source>
         <translation>Le code est faux ou a expiré.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2270" />
+        <location filename="../qml/SettingsDialog.qml" line="2279" />
         <source>Zu viele Versuche. Bitte warten Sie eine Minute.</source>
         <translation>Trop d’essais. Veuillez patienter une minute.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2271" />
+        <location filename="../qml/SettingsDialog.qml" line="2280" />
         <source>rigmirror.de ist nicht erreichbar.</source>
         <translation>rigmirror.de est injoignable.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2272" />
+        <location filename="../qml/SettingsDialog.qml" line="2281" />
         <source>rigmirror.de antwortet nicht wie erwartet.</source>
         <translation>rigmirror.de ne répond pas comme prévu.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2273" />
+        <location filename="../qml/SettingsDialog.qml" line="2282" />
         <source>Der Schlüssel ließ sich nicht speichern.</source>
         <translation>La clé n’a pas pu être enregistrée.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2296" />
+        <location filename="../qml/SettingsDialog.qml" line="2305" />
         <source>Name im Konto</source>
         <translation>Nom dans le compte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2308" />
+        <location filename="../qml/SettingsDialog.qml" line="2317" />
         <source>Code</source>
         <translation>Code</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2323" />
+        <location filename="../qml/SettingsDialog.qml" line="2332" />
         <source>Koppeln</source>
         <translation>Associer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2329" />
+        <location filename="../qml/SettingsDialog.qml" line="2338" />
         <source>Konto</source>
         <translation>Compte</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2341" />
+        <location filename="../qml/SettingsDialog.qml" line="2350" />
         <source>Trennen</source>
         <translation>Déconnecter</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2355" />
+        <location filename="../qml/SettingsDialog.qml" line="2364" />
         <source>Nur mit Haken öffentlich. Die Leistung ist die am Pluto eingestellte, nicht die hinter der Endstufe. Ohne den zweiten VFO fehlt bei Split auch die Sendefrequenz. Den Code erhalten Sie auf rigmirror.de, wenn Sie dort das Gerät StyXmtr anlegen. Er gilt zehn Minuten.</source>
         <translation>Public seulement si coché. La puissance est celle réglée au Pluto, pas celle après l’amplificateur. Sans le second VFO, la fréquence d’émission manque aussi en split. Vous obtenez le code sur rigmirror.de en y créant l’appareil StyXmtr. Il est valable dix minutes.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2359" />
+        <location filename="../qml/SettingsDialog.qml" line="2368" />
         <source>RigMirror: Leistung zeigen</source>
         <translation>RigMirror : montrer la puissance</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2365" />
+        <location filename="../qml/SettingsDialog.qml" line="2374" />
         <source>RigMirror: Temperaturen zeigen</source>
         <translation>RigMirror : montrer les températures</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2371" />
+        <location filename="../qml/SettingsDialog.qml" line="2380" />
         <source>RigMirror: zweiten VFO zeigen</source>
         <translation>RigMirror : montrer le second VFO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2481" />
+        <location filename="../qml/SettingsDialog.qml" line="2490" />
         <source>Belegung auf Vorlage zurücksetzen</source>
         <translation>Réinitialiser l'affectation selon le modèle</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2501" />
-        <location filename="../qml/SettingsDialog.qml" line="2770" />
+        <location filename="../qml/SettingsDialog.qml" line="2510" />
+        <location filename="../qml/SettingsDialog.qml" line="2779" />
         <source>Belegung als Vorlage speichern (%1)</source>
         <translation>Enregistrer l'affectation comme modèle (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2523" />
+        <location filename="../qml/SettingsDialog.qml" line="2532" />
         <source>1. Funktion wählen. 2. „Lernen“. 3. Taste drücken oder Regler nach rechts drehen (ohne Wirkung auf StyXmtr).</source>
         <translation>1. Choisir la fonction. 2. « Apprendre ». 3. Appuyer sur une touche ou tourner un bouton vers la droite (sans effet sur StyXmtr).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2703" />
+        <location filename="../qml/SettingsDialog.qml" line="2712" />
         <source>Options+ läuft im Hintergrund weiter und blockiert die Konsole für StyXmtr. Entweder Options+ anhalten (StyXmtr übernimmt) oder den Haken oben abnehmen. Nach einem Neustart startet Options+ wieder.</source>
         <translation>Options+ continue en arrière-plan et bloque la console pour StyXmtr. Soit arrêter Options+ (StyXmtr prend la main), soit décocher la case ci-dessus. Après un redémarrage, Options+ se relance.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2707" />
+        <location filename="../qml/SettingsDialog.qml" line="2716" />
         <source>Options+ anhalten</source>
         <translation>Arrêter Options+</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2738" />
+        <location filename="../qml/SettingsDialog.qml" line="2747" />
         <source>Vorlage laden (ersetzt alles)</source>
         <translation>Charger le modèle (remplace tout)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2799" />
+        <location filename="../qml/SettingsDialog.qml" line="2808" />
         <source>Letzte Seite ist leer, jede Belegung erzeugt eine neue.</source>
         <translation>La dernière page est vide, chaque affectation en crée une nouvelle.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2869" />
+        <location filename="../qml/SettingsDialog.qml" line="2878" />
         <source>Nächste Seite</source>
         <translation>Page suivante</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3089" />
+        <location filename="../qml/SettingsDialog.qml" line="3098" />
         <source>Schritt</source>
         <translation>Pas</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3102" />
+        <location filename="../qml/SettingsDialog.qml" line="3111" />
         <source>Zuweisen</source>
         <translation>Affecter</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3127" />
+        <location filename="../qml/SettingsDialog.qml" line="3136" />
         <source>Auswählen (Klick im Bild oder am Gerät), Funktion wählen, „Zuweisen“. Oder „Lernen“, dann an der Konsole betätigen.</source>
         <translation>Sélectionner (clic dans l'image ou sur l'appareil), choisir la fonction, « Affecter ». Ou « Apprendre », puis agir sur la console.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3155" />
+        <location filename="../qml/SettingsDialog.qml" line="3164" />
         <source>Registriert für %1%2.</source>
         <translation>Enregistré pour %1%2.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3156" />
+        <location filename="../qml/SettingsDialog.qml" line="3165" />
         <source>Beta, frei bis %1.</source>
         <translation>Bêta, libre jusqu'au %1.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3157" />
+        <location filename="../qml/SettingsDialog.qml" line="3166" />
         <source>Ohne Registrierung noch %1 Tage, bis %2.</source>
         <translation>Encore %1 jours sans enregistrement, jusqu'au %2.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3158" />
+        <location filename="../qml/SettingsDialog.qml" line="3167" />
         <source>Diese Beta ist abgelaufen.</source>
         <translation>Cette bêta a expiré.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3159" />
+        <location filename="../qml/SettingsDialog.qml" line="3168" />
         <source>Nicht registriert.</source>
         <translation>Non enregistré.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3181" />
+        <location filename="../qml/SettingsDialog.qml" line="3190" />
         <source>Schlüssel angenommen. Registriert für %1%2.</source>
         <translation>Clé acceptée. Enregistré pour %1%2.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3208" />
+        <location filename="../qml/SettingsDialog.qml" line="3217" />
         <source>Unterstützung</source>
         <translation>Soutien</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3218" />
+        <location filename="../qml/SettingsDialog.qml" line="3227" />
         <source>Gefällt Dir StyXmtr? Ein virtueller Kaffee unterstützt Weiterentwicklung, neue Funktionen und Prototypen.</source>
         <translation>Tu aimes StyXmtr ? Un café virtuel soutient le développement, de nouvelles fonctions et des prototypes.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3224" />
+        <location filename="../qml/SettingsDialog.qml" line="3233" />
         <source>Kaffee spendieren (Ko-fi)</source>
         <translation>Offrir un café (Ko-fi)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3229" />
+        <location filename="../qml/SettingsDialog.qml" line="3238" />
         <source>Über PayPal unterstützen</source>
         <translation>Soutenir via PayPal</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3283" />
+        <location filename="../qml/SettingsDialog.qml" line="3292" />
         <source>ADALM-Pluto-Transceiver für QO-100 und 2 m bis 13 cm.</source>
         <translation>Transceiver ADALM-Pluto pour QO-100 et de 2 m à 13 cm.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3301" />
+        <location filename="../qml/SettingsDialog.qml" line="3310" />
         <source>GitHub nicht erreichbar, Internetverbindung prüfen.</source>
         <translation>GitHub injoignable, vérifier la connexion Internet.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3302" />
+        <location filename="../qml/SettingsDialog.qml" line="3311" />
         <source>GitHub hat nicht geantwortet: %1</source>
         <translation>GitHub n'a pas répondu : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3303" />
+        <location filename="../qml/SettingsDialog.qml" line="3312" />
         <source>Antwort von GitHub nicht lesbar.</source>
         <translation>Réponse de GitHub illisible.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3304" />
+        <location filename="../qml/SettingsDialog.qml" line="3313" />
         <source>Für Version %1 gibt es auf GitHub keine Datei für dieses System.</source>
         <translation>Pour la version %1, GitHub n'a pas de fichier pour ce système.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3305" />
+        <location filename="../qml/SettingsDialog.qml" line="3314" />
         <source>Die Datei ließ sich nicht speichern: %1</source>
         <translation>Impossible d'enregistrer le fichier : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3306" />
+        <location filename="../qml/SettingsDialog.qml" line="3315" />
         <source>Download unvollständig oder fehlerhaft, bitte wiederholen.</source>
         <translation>Téléchargement incomplet ou erroné, veuillez recommencer.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3307" />
+        <location filename="../qml/SettingsDialog.qml" line="3316" />
         <source>Der Installer ließ sich nicht starten: %1</source>
         <translation>Impossible de lancer le programme d'installation : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3308" />
+        <location filename="../qml/SettingsDialog.qml" line="3317" />
         <source>Das Archiv ließ sich nicht entpacken: %1</source>
         <translation>Impossible de décompresser l'archive : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3314" />
+        <location filename="../qml/SettingsDialog.qml" line="3323" />
         <source>StyXmtr sieht auf GitHub nach …</source>
         <translation>StyXmtr consulte GitHub …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3316" />
+        <location filename="../qml/SettingsDialog.qml" line="3325" />
         <source>Neue Version %1 (installiert: %2).</source>
         <translation>Nouvelle version %1 (installée : %2).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3318" />
+        <location filename="../qml/SettingsDialog.qml" line="3327" />
         <source>Sie haben die neueste Version.</source>
         <translation>Vous avez la version la plus récente.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3319" />
+        <location filename="../qml/SettingsDialog.qml" line="3328" />
         <source>Noch nicht nachgesehen.</source>
         <translation>Pas encore vérifié.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3325" />
+        <location filename="../qml/SettingsDialog.qml" line="3334" />
         <source>„Installieren“: entpackt, beendet StyXmtr, installiert die neue Fassung und startet sie. Bei fehlenden Systempaketen fragt ein Terminal nach dem sudo-Passwort. Einstellungen bleiben.</source>
         <translation>« Installer » : décompresse, ferme StyXmtr, installe la nouvelle version et la lance. S'il manque des paquets système, un terminal demande le mot de passe sudo. Les paramètres sont conservés.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3327" />
+        <location filename="../qml/SettingsDialog.qml" line="3336" />
         <source>„Installieren“: Installer starten, StyXmtr beenden (Einstellungen bleiben).</source>
         <translation>« Installer » : lance l'installateur, ferme StyXmtr (paramètres conservés).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3329" />
+        <location filename="../qml/SettingsDialog.qml" line="3338" />
         <source>ZIP entpacken, StyXmtr.app in „Programme“ ziehen, alte Fassung ersetzen.</source>
         <translation>Décompresser le ZIP, glisser StyXmtr.app dans « Applications », remplacer l'ancienne version.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3330" />
+        <location filename="../qml/SettingsDialog.qml" line="3339" />
         <source>Installation: Archiv entpacken, bash StyXmtr/install.sh ausführen.</source>
         <translation>Installation : décompresser l'archive, lancer bash StyXmtr/install.sh.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3333" />
+        <location filename="../qml/SettingsDialog.qml" line="3342" />
         <source>Neue Version</source>
         <translation>Nouvelle version</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3355" />
+        <location filename="../qml/SettingsDialog.qml" line="3364" />
         <source>Jetzt nachsehen</source>
         <translation>Vérifier maintenant</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3364" />
+        <location filename="../qml/SettingsDialog.qml" line="3373" />
         <source>Herunterladen (%1 MB)</source>
         <translation>Télécharger (%1 Mo)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3365" />
+        <location filename="../qml/SettingsDialog.qml" line="3374" />
         <source>Herunterladen</source>
         <translation>Télécharger</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3371" />
+        <location filename="../qml/SettingsDialog.qml" line="3380" />
         <source>Installieren</source>
         <translation>Installer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3377" />
+        <location filename="../qml/SettingsDialog.qml" line="3386" />
         <source>Im Ordner zeigen</source>
         <translation>Afficher dans le dossier</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3383" />
+        <location filename="../qml/SettingsDialog.qml" line="3392" />
         <source>Auf GitHub ansehen</source>
         <translation>Voir sur GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3402" />
+        <location filename="../qml/SettingsDialog.qml" line="3411" />
         <source>%1 von %2 MB</source>
         <translation>%1 sur %2 Mo</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3417" />
+        <location filename="../qml/SettingsDialog.qml" line="3426" />
         <source>Gespeichert unter %1</source>
         <translation>Enregistré sous %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3421" />
+        <location filename="../qml/SettingsDialog.qml" line="3430" />
         <source>Beim Start nach einer neuen Version sehen</source>
         <translation>Rechercher une nouvelle version au démarrage</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3439" />
+        <location filename="../qml/SettingsDialog.qml" line="3448" />
         <source>Gemeinsame Konfiguration mit LogRunner (nur lesen), eigene Einstellungen getrennt.</source>
         <translation>Configuration partagée avec LogRunner (lecture seule), paramètres propres à part.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3481" />
+        <location filename="../qml/SettingsDialog.qml" line="3490" />
         <source>Lizenz</source>
         <translation>Licence</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3488" />
+        <location filename="../qml/SettingsDialog.qml" line="3497" />
         <source>StyXmtr: GNU GPL v3+, © 2026 DL1EGL, ohne Gewährleistung. Quelltext: %1.</source>
         <translation>StyXmtr : GNU GPL v3+, © 2026 DL1EGL, sans garantie. Code source : %1.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3502" />
+        <location filename="../qml/SettingsDialog.qml" line="3511" />
         <source>Bibliotheken: Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Lizenztexte unter „licenses“.</source>
         <translation>Bibliothèques : Qt 6, Qt WebEngine (LGPL), miniaudio, pocketfft, RtMidi, RADE (FreeDV). Textes de licence sous « licenses ».</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3520" />
+        <location filename="../qml/SettingsDialog.qml" line="3529" />
         <source>Fehlermeldungen</source>
         <translation>Signaler un problème</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3526" />
+        <location filename="../qml/SettingsDialog.qml" line="3535" />
         <source>Fehler? Der „Fehlerbericht“ liefert alles zur Fehlersuche.</source>
         <translation>Un problème ? Le « Rapport d'erreur » rassemble tout pour la recherche de panne.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3530" />
+        <location filename="../qml/SettingsDialog.qml" line="3539" />
         <source>Zum Fehlerbericht</source>
         <translation>Vers le rapport d'erreur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3572" />
+        <location filename="../qml/SettingsDialog.qml" line="3581" />
         <source>Probleme mit StyXmtr? Dieser Bericht (System, Verbindung, Ton, Einstellungen, Protokollende; ohne Schlüssel und Kennwörter) hilft bei der Fehlersuche. In die E-Mail einfügen und kurz schildern, was passiert ist.</source>
         <translation>Un problème avec StyXmtr ? Ce rapport (système, connexion, son, paramètres, fin du journal ; sans clés ni mots de passe) aide à trouver la panne. Le coller dans l'e-mail et décrire brièvement ce qui s'est passé.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3589" />
+        <location filename="../qml/SettingsDialog.qml" line="3598" />
         <source>Wird zusammengestellt …</source>
         <translation>Collecte en cours …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3600" />
+        <location filename="../qml/SettingsDialog.qml" line="3609" />
         <source>In die Zwischenablage kopieren</source>
         <translation>Copier dans le presse-papiers</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3613" />
+        <location filename="../qml/SettingsDialog.qml" line="3622" />
         <source>Als Datei speichern</source>
         <translation>Enregistrer dans un fichier</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3617" />
+        <location filename="../qml/SettingsDialog.qml" line="3626" />
         <source>Gespeichert: %1</source>
         <translation>Enregistré : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3618" />
+        <location filename="../qml/SettingsDialog.qml" line="3627" />
         <source>Nicht gespeichert: %1</source>
         <translation>Non enregistré : %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3624" />
+        <location filename="../qml/SettingsDialog.qml" line="3633" />
         <source>Neu erstellen</source>
         <translation>Recréer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3643" />
+        <location filename="../qml/SettingsDialog.qml" line="3652" />
         <source>Startet StyXmtr gar nicht: „StyXmtr Fehlerbericht“ (Startmenü, Windows) oder „styxmtr --diagnose“ erstellt denselben Bericht als Datei und öffnet ihn im Editor.</source>
         <translation>StyXmtr ne démarre pas du tout : « StyXmtr Rapport d'erreur » (menu Démarrer, Windows) ou « styxmtr --diagnose » crée le même rapport dans un fichier et l'ouvre dans l'éditeur.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3670" />
+        <location filename="../qml/SettingsDialog.qml" line="3679" />
         <source>Quelle</source>
         <translation>Source</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3673" />
+        <location filename="../qml/SettingsDialog.qml" line="3682" />
         <source>Handtaste/Paddles am FTDI-Adapter. Handtaste: RTS–CTS (Pin 7/8). Paddles: gemeinsam RTS (7), Punkt CTS (8), Strich DSR (6); TTL-Kabel: gemeinsam an GND. Betrieb, WPM, Gewicht, Vertauschen und Iambic wie beim ESP32-Keyer. Kein Mithörton (Übungsoszillator), Fußschalter: eigener Adapter. Windows: Latenz auf 1 ms (Geräte-Manager), sonst Flankenzittern bis 16 ms.</source>
         <translation>Pioche/paddles sur l'adaptateur FTDI. Pioche : RTS–CTS (broche 7/8). Paddles : commun RTS (7), point CTS (8), trait DSR (6) ; câble TTL : commun à GND. Mode, WPM, poids, inversion et Iambic comme avec le manipulateur ESP32. Pas de tonalité locale (oscillateur d'entraînement), pédale : adaptateur séparé. Windows : latence à 1 ms (Gestionnaire de périphériques), sinon les fronts tremblent jusqu'à 16 ms.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3674" />
+        <location filename="../qml/SettingsDialog.qml" line="3683" />
         <source>ESP32-S3-Keyer für CW/CW-R: Taste, Paddles, Iambic, Bug und Mithörton laufen im ESP32. Sendet ab dem ersten Zeichen, 0,8 s nach dem letzten Empfang. Verzögerung ca. 130 ms. Nur CW/CW-R, nicht QO-100. Auch über RemoteRig.</source>
         <translation>Manipulateur ESP32-S3 pour CW/CW-R : clé, paddles, Iambic, bug et tonalité locale tournent dans l'ESP32. Émet dès le premier caractère, repasse en réception 0,8 s après le dernier. Retard env. 130 ms. Uniquement CW/CW-R, pas QO-100. Aussi via RemoteRig.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3676" />
+        <location filename="../qml/SettingsDialog.qml" line="3685" />
         <source>Nach 10 s Dauerdruck gibt StyXmtr die Taste frei.</source>
         <translation>Après 10 s d'appui continu, StyXmtr relâche la clé.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3677" />
+        <location filename="../qml/SettingsDialog.qml" line="3686" />
         <source>Taste wird losgelassen: nach 10 s Dauerdruck oder wenn der Keyer 0,5 s nichts meldet.</source>
         <translation>La clé est relâchée après 10 s d'appui continu ou si le manipulateur ne signale rien pendant 0,5 s.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3681" />
+        <location filename="../qml/SettingsDialog.qml" line="3690" />
         <source>ESP32-Keyer</source>
         <translation>Manipulateur ESP32</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3681" />
+        <location filename="../qml/SettingsDialog.qml" line="3690" />
         <source>FTDI-Adapter</source>
         <translation>Adaptateur FTDI</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3873" />
+        <location filename="../qml/SettingsDialog.qml" line="3882" />
         <source>Im Netz</source>
         <translation>En réseau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3878" />
+        <location filename="../qml/SettingsDialog.qml" line="3887" />
         <source>Nur für RemoteRig. Der Dienst tastet die Flanken um den Puffer verzögert nach; ist der Puffer größer als das Leitungszittern, bleiben die Zeichen unverzerrt. Richtwerte: Internet 150 ms, eigenes Netz 50 ms.</source>
         <translation>Uniquement pour RemoteRig. Le service manipule les fronts retardés du tampon ; si le tampon dépasse la gigue de la ligne, les caractères restent intacts. Valeurs indicatives : Internet 150 ms, réseau local 50 ms.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3881" />
+        <location filename="../qml/SettingsDialog.qml" line="3890" />
         <source>Netzpuffer</source>
         <translation>Tampon réseau</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3917" />
+        <location filename="../qml/SettingsDialog.qml" line="3926" />
         <source>Bereich User-Btn</source>
         <translation>Zone User-Btn</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3921" />
+        <location filename="../qml/SettingsDialog.qml" line="3930" />
         <source>Wie viele Spalten User-Btn nebeneinander zeigt, gleich breit. Jedes Layout für sich.</source>
         <translation>Combien de colonnes User-Btn affiche côte à côte, toutes de même largeur. Chaque disposition séparément.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3922" />
+        <location filename="../qml/SettingsDialog.qml" line="3931" />
         <source>Anzahl der Spalten</source>
         <translation>Nombre de colonnes</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3939" />
+        <location filename="../qml/SettingsDialog.qml" line="3948" />
         <source>Aus: Die Spalten teilen sich die Breite gleichmäßig. Ein: Jede Spalte ist so breit wie die Bedienspalte, mit einem Memory-Receiver so breit wie die linke Spalte; der Platz rechts davon bleibt frei. Jedes Layout für sich.</source>
         <translation>Désactivé : les colonnes se partagent la largeur à parts égales. Activé : chaque colonne est aussi large que la colonne de commande, avec un récepteur Memory aussi large que la colonne gauche ; l’espace à droite reste libre. Chaque layout séparément.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3940" />
+        <location filename="../qml/SettingsDialog.qml" line="3949" />
         <source>Breite</source>
         <translation>Largeur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3944" />
+        <location filename="../qml/SettingsDialog.qml" line="3953" />
         <source>Bedienelemente behalten ihre Standardbreite</source>
         <translation>Les commandes gardent leur largeur standard</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3964" />
+        <location filename="../qml/SettingsDialog.qml" line="3973" />
         <source>Standard-Layout, nicht änderbar. Zum Ändern unter Darstellung ein Layout unter neuem Namen speichern.</source>
         <translation>Layout standard, non modifiable. Pour le modifier, enregistrez un layout sous un nouveau nom dans Apparence.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3965" />
+        <location filename="../qml/SettingsDialog.qml" line="3974" />
         <source>User-Btn (Panel-Reihe 2) klappt die Spalten auf. Je Spalte bis zu drei Gruppen der linken oder rechten Spalte oder einzelne Memory-Receiver untereinander, „–“ lässt einen Platz frei. In einer Spalte steht jede Gruppe nur einmal, eine schon vergebene tauscht den Platz; in mehreren Spalten darf dieselbe Gruppe stehen. Jedes Layout für sich.</source>
         <translation>User-Btn (rangée de panneaux 2) déplie les colonnes. Chaque colonne reçoit jusqu’à trois groupes de la colonne gauche ou droite ou des récepteurs Memory seuls, les uns sous les autres ; « – » laisse une place vide. Dans une colonne, chaque groupe n’apparaît qu’une fois, un groupe déjà placé échange sa place ; le même groupe peut figurer dans plusieurs colonnes. Chaque layout séparément.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3968" />
+        <location filename="../qml/SettingsDialog.qml" line="3977" />
         <source>Spalte %1</source>
         <translation>Colonne %1</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4008" />
+        <location filename="../qml/SettingsDialog.qml" line="4017" />
         <source>Tasten der Gruppe GPO</source>
         <translation>Boutons du groupe GPO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4013" />
+        <location filename="../qml/SettingsDialog.qml" line="4022" />
         <source>Eigene Bezeichnung der Tasten, leer = GPO 1 bis GPO 8. Gilt für alle Layouts. Welches Relais eine Taste schaltet, steht unter IO-Steuerung.</source>
         <translation>Vos propres noms pour les boutons, vide = GPO 1 à GPO 8. Valable pour tous les layouts. Le relais commuté par un bouton se règle sous Commande IO.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4071" />
+        <location filename="../qml/SettingsDialog.qml" line="4080" />
         <source>Die angehakten Frequenzen stehen als grüne Marke über dem Wasserfall. Ein Klick auf die Marke stimmt dorthin ab und stellt Mode, Filter und NR ein. Bei „–“ bleibt die Einstellung, wie sie ist. In USB-D, LSB-D, CW-D, CW-R-D und RADE regelt StyXmtr Filter und NR selbst. Gilt für alle Layouts.</source>
         <translation>Les fréquences cochées apparaissent sous forme de repère vert au-dessus du waterfall. Un clic sur le repère accorde sur cette fréquence et règle le mode, le filtre et la NR. Avec « – », le réglage reste tel quel. En USB-D, LSB-D, CW-D, CW-R-D et RADE, StyXmtr gère lui-même le filtre et la NR. Valable pour tous les layouts.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4077" />
+        <location filename="../qml/SettingsDialog.qml" line="4086" />
         <source>Anzeige</source>
         <translation>Affichage</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4078" />
+        <location filename="../qml/SettingsDialog.qml" line="4087" />
         <source>Frequenz (kHz)</source>
         <translation>Fréquence (kHz)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4079" />
+        <location filename="../qml/SettingsDialog.qml" line="4088" />
         <source>Mode</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4080" />
+        <location filename="../qml/SettingsDialog.qml" line="4089" />
         <source>Filter</source>
         <translation>Filtre</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4081" />
+        <location filename="../qml/SettingsDialog.qml" line="4090" />
         <source>NR</source>
         <translation>NR</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4082" />
+        <location filename="../qml/SettingsDialog.qml" line="4091" />
         <source>Marke</source>
         <translation>Repère</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4083" />
+        <location filename="../qml/SettingsDialog.qml" line="4092" />
         <source>Beschreibung</source>
         <translation>Description</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4188" />
+        <location filename="../qml/SettingsDialog.qml" line="4197" />
         <source>Hinzufügen</source>
         <translation>Ajouter</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4190" />
+        <location filename="../qml/SettingsDialog.qml" line="4199" />
         <source>Neue Zeile mit der Frequenz des VFO</source>
         <translation>Nouvelle ligne avec la fréquence du VFO</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4203" />
+        <location filename="../qml/SettingsDialog.qml" line="4212" />
         <source>Standardwerte</source>
         <translation>Valeurs par défaut</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="4205" />
+        <location filename="../qml/SettingsDialog.qml" line="4214" />
         <source>Die fünf vorgegebenen Zeilen wie ab Werk, eigene Zeilen bleiben</source>
         <translation>Les cinq lignes prédéfinies comme à l’origine, les vôtres restent</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1823" />
+        <location filename="../qml/SettingsDialog.qml" line="1830" />
         <source>Rufzeichen (3–10 Zeichen: A–Z, 0–9, / und -). Wird im QTOC-Messsignal mitgesendet, damit StyXmtr das eigene Echo erkennt. Leer = registriertes Rufzeichen.</source>
         <translation>Indicatif (3–10 caractères : A–Z, 0–9, / et -). Envoyé dans le signal de mesure QTOC pour que StyXmtr reconnaisse son propre écho. Vide = indicatif enregistré.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1551" />
+        <location filename="../qml/SettingsDialog.qml" line="1557" />
         <source>Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = 0 dBm. Änderung verbindet kurz neu.</source>
         <translation>Puissance de sortie du Pluto à 100 % de Puissance/Puissance TX-Tune, −35 à 0 dBm. Vide = 0 dBm. Un changement reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1750" />
+        <location filename="../qml/SettingsDialog.qml" line="1757" />
         <source>Konverter-LO: leer = kein Konverter. QO-100-LNB: Oszillator wie aufgedruckt (meist 9750, auch 10000 oder 10600 MHz). Leer = %1 MHz (Konfiguration). Bakensuche nur ±600 kHz, anderer LO-Typ hier eintragen. QO-100-TX: Oszillator eines Aufwärtsmischers für 2 m oder 70 cm (z. B. 1968 MHz), leer = Pluto sendet auf 2400 MHz. Verbindet kurz neu.</source>
         <translation>LO du convertisseur : vide = pas de convertisseur. LNB QO-100 : oscillateur tel qu'imprimé (souvent 9750, aussi 10000 ou 10600 MHz). Vide = %1 MHz (configuration). Recherche de balise sur ±600 kHz seulement, saisir ici un autre type de LO. TX QO-100 : oscillateur d'un convertisseur élévateur pour 2 m ou 70 cm (p. ex. 1968 MHz), vide = le Pluto émet sur 2400 MHz. Reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1851" />
+        <location filename="../qml/SettingsDialog.qml" line="1858" />
         <source>Ausgleich fester Frequenzfehler (−100000 bis +100000 Hz). RX-Offset: Bake 500 Hz zu tief = +500. TX-Offset: Signal 300 Hz zu hoch = −300. TX sofort wirksam, RX verbindet kurz neu.</source>
         <translation>Compense les erreurs de fréquence fixes (−100000 à +100000 Hz). Offset RX : balise 500 Hz trop bas = +500. Offset TX : signal 300 Hz trop haut = −300. TX immédiat, RX reconnecte brièvement.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1901" />
+        <location filename="../qml/SettingsDialog.qml" line="1908" />
         <source>Ab Werk an: gleicht die LNB-Drift per Bakenmessung aus (Empfang und Wasserfall). Mit GPS-Referenz nicht nötig. Ohne Haken keine Frequenzverschiebung durch Fehlrastung. Baken-Sync. zeigt den Versatz weiter, S9-Bezug und MM-Bake bleiben. Gilt sofort.</source>
         <translation>Active d'usine : compense la dérive du LNB par la mesure de la balise (réception et cascade). Inutile avec une référence GPS. Décoché, un faux verrouillage ne décale plus la fréquence. Synchro balise affiche toujours l'écart, la référence S9 et la balise MM restent. Immédiat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1934" />
+        <location filename="../qml/SettingsDialog.qml" line="1941" />
         <source>N-FM-Hub: ±2,5 kHz (12,5-kHz-Raster, Bandplan) oder ±5 kHz (16K0F3E). Gilt sofort.</source>
         <translation>Excursion N-FM : ±2,5 kHz (pas de 12,5 kHz, plan de bande) ou ±5 kHz (16K0F3E). Immédiat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1951" />
+        <location filename="../qml/SettingsDialog.qml" line="1960" />
         <source>S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.</source>
         <translation>Correction du S-mètre pour 2 m à 13 cm (pas de balise, S9 = −93 dBm selon IARU Région 1). Le niveau est estimé à partir du gain HF et d'une valeur nominale du Pluto (non mesurée). Affiche trop peu sur un signal connu : augmenter, trop : diminuer. −30 à +30 dB, immédiat.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1981" />
+        <location filename="../qml/SettingsDialog.qml" line="1990" />
         <source>RADE/RADE V2: FreeDV nur im DIGI-Bereich (10489,580–10489,650 MHz), sonst USB. Mit Haken im ganzen NB-Transponder (10489,500–10490,000 MHz), ohne Sprung auf die Anruffrequenz 10489,640 MHz. Ab Werk aus.</source>
         <translation>RADE/RADE V2 : FreeDV uniquement dans le segment DIGI (10489,580–10489,650 MHz), sinon USB. Coché : sur tout le transpondeur NB (10489,500–10490,000 MHz), sans saut vers la fréquence d'appel 10489,640 MHz. Désactivé d'usine.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2018" />
+        <location filename="../qml/SettingsDialog.qml" line="2027" />
         <source>Haken bei „Aktiv“: StyXmtr schaltet das Modul, auch mehrere zugleich. Jedes Relais folgt PTT, CONNECT oder einer Taste GPO 1 bis GPO 8, mit eigener Verzögerung. PTT: Zeit vom Anzug bis zur Leistung, mindestens 30 ms, Abfall nach dem Senden, nie unter HF. CONNECT: Zeit vom Verbinden mit dem Pluto bis zum Anzug, Abfall beim Trennen. GPO: Zeit vom Tastendruck bis zum Anzug, auch ohne Pluto; die Gruppe GPO legen Sie unter Darstellung oder User-Btn in eine Spalte. Fehlt ein Modul mit PTT-Relais, sendet StyXmtr nicht. „Prüfen“: 0,5 s Anzug ohne Senden, nur Relais, die gerade nicht in Betrieb sind. Im Netz (StyXmtr-Bridge) gilt eine eigene Liste mit den Modulen am Rechner des Dienstes, etwa am Raspberry Pi. Dort schalten sie PTT, CONNECT und GPO; die GPO-Tasten schalten dann nur Module am Rechner des Dienstes, und die fallen ab, wenn die Verbindung endet.</source>
         <translation>Cochez « Actif » et StyXmtr commute le module, plusieurs à la fois si besoin. Chaque relais suit PTT, CONNECT ou un des boutons GPO 1 à GPO 8, avec son propre délai. PTT : temps entre le collage et la puissance, au moins 30 ms, retombe après l'émission, jamais sous HF. CONNECT : temps entre la connexion au Pluto et le collage, retombe à la déconnexion. GPO : temps entre le clic et le collage, même sans Pluto ; le groupe GPO se place dans une colonne sous Apparence ou User-Btn. S'il manque un module avec des relais PTT, StyXmtr n'émet pas. « Tester » : collé 0,5 s sans émettre, seulement les relais qui ne sont pas en service. En réseau (StyXmtr-Bridge), une liste à part s'applique, avec les modules de l'ordinateur du service, par exemple un Raspberry Pi. Là, ils commutent PTT, CONNECT et GPO ; les boutons GPO ne commutent alors que des modules de l'ordinateur du service, et ceux-ci retombent quand la connexion se termine.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2049" />
+        <location filename="../qml/SettingsDialog.qml" line="2058" />
         <source>Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig.</source>
         <translation>Pédale (adaptateur FTDI) comme PTT. Branchement : RTS–CTS (broche 7/8) ou DTR–DSR (broche 4/6), TTL : CTS à la masse. RTS/DTR sont des sorties, toutes deux sur « actif ». Maintenir = émet tant qu'appuyé, Verrouillé = bascule à chaque appui. Fin au plus tard avec la minuterie PTT (Contrôle TRX). Au démarrage, seulement après un relâchement. Aussi avec RemoteRig.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2150" />
+        <location filename="../qml/SettingsDialog.qml" line="2159" />
         <source>WSJT-X-Einstellung: Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None.</source>
         <translation>Réglage WSJT-X : Hamlib NET rigctl, 127.0.0.1:%1, PTT CAT, Mode Data/Pkt, Split None.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2204" />
+        <location filename="../qml/SettingsDialog.qml" line="2213" />
         <source>LogRunner: TRX-Steuerung Pluto (PlutoTRX rechnet im Netz), Adresse und Schlüssel von hier, zuletzt tastende Station hat die PTT.</source>
         <translation>LogRunner : Contrôle TRX Pluto (« PlutoTRX calcule » en réseau), adresse et clé d'ici, le dernier à manipuler a le PTT.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3726" />
+        <location filename="../qml/SettingsDialog.qml" line="2255" />
+        <source>Offline: kein Radio verbunden</source>
+        <translation>Hors ligne : aucune radio connectée</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="3735" />
         <source>Suche den Keyer …</source>
         <translation>Recherche du manipulateur …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3727" />
+        <location filename="../qml/SettingsDialog.qml" line="3736" />
         <source>%1: Firmware %2, Taste %3</source>
         <translation>%1 : firmware %2, manipulateur %3</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3730" />
+        <location filename="../qml/SettingsDialog.qml" line="3739" />
         <source>Einstellung wird übertragen …</source>
         <translation>envoi des réglages …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3739" />
+        <location filename="../qml/SettingsDialog.qml" line="3748" />
         <source>Kein Keyer (USB 303A:1001) gefunden.</source>
         <translation>Aucun manipulateur (USB 303A:1001) trouvé.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3777" />
+        <location filename="../qml/SettingsDialog.qml" line="3786" />
         <source>%1: Punkt (CTS) %2, Strich (DSR) %3, Taste %4</source>
         <translation>%1 : point (CTS) %2, trait (DSR) %3, manipulateur %4</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3795" />
+        <location filename="../qml/SettingsDialog.qml" line="3804" />
         <source>Geben</source>
         <translation>Manipulation</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3800" />
+        <location filename="../qml/SettingsDialog.qml" line="3809" />
         <source>Wert in StyXmtr und ESP32. Beim Verbinden gelten die von StyXmtr. Gewicht 50 = 1:1 (Punkt zu Pause). Tempo auch im Bereich Senden.</source>
         <translation>Valeur dans StyXmtr et dans l'ESP32. À la connexion, celles de StyXmtr s'appliquent. Poids 50 = 1:1 (point/espace). Vitesse aussi dans la zone Émission.</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3803" />
+        <location filename="../qml/SettingsDialog.qml" line="3812" />
         <source>Betrieb</source>
         <translation>Mode</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3808" />
+        <location filename="../qml/SettingsDialog.qml" line="3817" />
         <source>Handtaste</source>
         <translation>Pioche</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3808" />
+        <location filename="../qml/SettingsDialog.qml" line="3817" />
         <source>Bug</source>
         <translation>Bug</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3824" />
+        <location filename="../qml/SettingsDialog.qml" line="3833" />
         <source>Gewicht</source>
         <translation>Poids</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3831" />
+        <location filename="../qml/SettingsDialog.qml" line="3840" />
         <source>Paddles vertauschen</source>
         <translation>Inverser les palettes</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3840" />
+        <location filename="../qml/SettingsDialog.qml" line="3849" />
         <source>Mithörton</source>
         <translation>Tonalité locale</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3846" />
+        <location filename="../qml/SettingsDialog.qml" line="3855" />
         <source>Ton kommt verzögerungsfrei vom ESP32-Lautsprecher, auch wenn der Pluto nicht sendet (Üben).</source>
         <translation>Le son sort sans retard du haut-parleur de l'ESP32, même quand le Pluto n'émet pas (entraînement).</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3849" />
+        <location filename="../qml/SettingsDialog.qml" line="3858" />
         <source>Mithörton im ESP32</source>
         <translation>Tonalité locale dans l'ESP32</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3856" />
+        <location filename="../qml/SettingsDialog.qml" line="3865" />
         <source>Tonhöhe</source>
         <translation>Hauteur</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3864" />
+        <location filename="../qml/SettingsDialog.qml" line="3873" />
         <source>Lautstärke</source>
         <translation>Volume</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="379" />
-        <location filename="../qml/SettingsDialog.qml" line="2478" />
-        <location filename="../qml/SettingsDialog.qml" line="2736" />
-        <location filename="../qml/SettingsDialog.qml" line="3173" />
+        <location filename="../qml/SettingsDialog.qml" line="380" />
+        <location filename="../qml/SettingsDialog.qml" line="2487" />
+        <location filename="../qml/SettingsDialog.qml" line="2745" />
+        <location filename="../qml/SettingsDialog.qml" line="3182" />
         <source>Übernehmen</source>
         <translation>Appliquer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1281" />
+        <location filename="../qml/SettingsDialog.qml" line="1282" />
         <source>CW-Daten (CW-D, CW-R-D)</source>
         <translation>Données CW (CW-D, CW-R-D)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1284" />
+        <location filename="../qml/SettingsDialog.qml" line="1285" />
         <source>Ausgang zum CW-Programm</source>
         <translation>Sortie vers le programme CW</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1293" />
+        <location filename="../qml/SettingsDialog.qml" line="1294" />
         <source>Eingang vom CW-Programm</source>
         <translation>Entrée depuis le programme CW</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2010" />
+        <location filename="../qml/SettingsDialog.qml" line="2019" />
         <source>USB-Relais (CH340, TINY45)</source>
         <translation>Relais USB (CH340, TINY45)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2664" />
+        <location filename="../qml/SettingsDialog.qml" line="2673" />
         <source>Direktanbindung MX Creative Console (ohne Logi Options+)</source>
         <translation>Liaison directe avec la MX Creative Console (sans Logi Options+)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2683" />
+        <location filename="../qml/SettingsDialog.qml" line="2692" />
         <source>○ Nicht gefunden. Einmal über Bluetooth-Einstellungen koppeln</source>
         <translation>○ Introuvable. L'appairer une fois via les paramètres Bluetooth</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3126" />
+        <location filename="../qml/SettingsDialog.qml" line="3135" />
         <source>Taste oder Knopf an der Konsole betätigen …</source>
         <translation>Appuyer sur une touche ou tourner un bouton de la console …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3146" />
+        <location filename="../qml/SettingsDialog.qml" line="3155" />
         <source>Bitte einmalig registrieren, um StyXmtr dauerhaft zu nutzen. Kostenlos, unverbindlich, nur damit wir wissen, wer StyXmtr nutzt. Danke!</source>
         <translation>Enregistre-toi une fois pour utiliser StyXmtr durablement. Gratuit, sans engagement, seulement pour savoir qui utilise StyXmtr. Merci !</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3200" />
+        <location filename="../qml/SettingsDialog.qml" line="3209" />
         <source>Registrieren (Website)</source>
         <translation>S'enregistrer (site web)</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3323" />
+        <location filename="../qml/SettingsDialog.qml" line="3332" />
         <source>Archiv wird entpackt, StyXmtr beendet sich …</source>
         <translation>Décompression de l'archive, StyXmtr va se fermer …</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3447" />
+        <location filename="../qml/SettingsDialog.qml" line="3456" />
         <source>Datenordner</source>
         <translation>Dossier de données</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="2891" />
+        <location filename="../qml/SettingsDialog.qml" line="2900" />
         <source>Seite %1 von %2</source>
         <translation>Page %1 sur %2</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3008" />
+        <location filename="../qml/SettingsDialog.qml" line="3017" />
         <source>auf allen Seiten</source>
         <translation>sur toutes les pages</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3433" />
+        <location filename="../qml/SettingsDialog.qml" line="3442" />
         <source>Wo die Daten liegen</source>
         <translation>Où se trouvent les données</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3447" />
+        <location filename="../qml/SettingsDialog.qml" line="3456" />
         <source>Konfiguration</source>
         <translation>Configuration</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3448" />
+        <location filename="../qml/SettingsDialog.qml" line="3457" />
         <source>Multimedia-Bake</source>
         <translation>Balise multimédia</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3448" />
+        <location filename="../qml/SettingsDialog.qml" line="3457" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3449" />
+        <location filename="../qml/SettingsDialog.qml" line="3458" />
         <source>Einstellungen von StyXmtr</source>
         <translation>Réglages de StyXmtr</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3496" />
+        <location filename="../qml/SettingsDialog.qml" line="3505" />
         <source>Mitgeliefert</source>
         <translation>Inclus</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="3600" />
+        <location filename="../qml/SettingsDialog.qml" line="3609" />
         <source>Kopiert</source>
         <translation>Copié</translation>
     </message>

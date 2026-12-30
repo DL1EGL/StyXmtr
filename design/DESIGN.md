@@ -566,6 +566,8 @@ Requested by the author, 30 Dec 2026. While the radio in use is a receiver (Sett
 
 The band selection of every radio only offers bands inside its „Frequenzbereich“.
 
+**RTL-SDR stick** (model „RTL-SDR“; `activeRadio.stick`): always a receiver on USB, so „Art“ and „Anschlussart“ are **disabled** and show „Empfänger“ and „USB“. The group „Pluto“ is headed „RTL-SDR“ and has neither „2R2T-Modus“ nor the CheckBox „Beim Verbinden anwenden“ (the correction is always written); the sample rates end at 2.304 MS/s. The explanations and the warnings about the link speak of the stick instead of the Pluto.
+
 ---
 
 ## 5. Component catalog

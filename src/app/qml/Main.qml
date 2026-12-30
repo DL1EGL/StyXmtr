@@ -202,12 +202,13 @@ ApplicationWindow {
     // The warning when the sample rate does not arrive completely (tx: the
     // transmit stream). At the smallest rate a smaller one does not exist: then the
     // computer or the link does not keep up, and the load says which.
+    readonly property bool stick: !!radio.activeRadio.stick // an RTL-SDR stick instead of a Pluto
     function linkText(link, tx) {
         const msps = hz => Theme.num(hz / 1e6, 3)
         const measured = msps(tx ? link.tx_measured_hz : link.measured_hz)
         const wanted = msps(tx ? link.tx_wanted_hz : link.wanted_hz)
         const head = tx ? qsTr("Senden: Pluto bekommt nur %1 von %2 MS/s").arg(measured).arg(wanted)
-                        : qsTr("Pluto liefert nur %1 von %2 MS/s").arg(measured).arg(wanted)
+                        : (stick ? qsTr("RTL-SDR liefert nur %1 von %2 MS/s") : qsTr("Pluto liefert nur %1 von %2 MS/s")).arg(measured).arg(wanted)
         if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
             return qsTr("%1: kleinere Abtastrate wählen").arg(head)
         if (link.cpu_own === undefined)
@@ -218,12 +219,15 @@ ApplicationWindow {
     function linkHint(link, tx) {
         if (!(tx ? link.tx_lowest_rate : link.lowest_rate))
             return tx ? qsTr("Abtastrate zu hoch für den Sendestrom zum Pluto: Signal reißt und wird breit. Unter Einstellungen > TRX-Steuerung senken oder Pluto schneller anbinden")
+                      : stick ? qsTr("Der RTL-SDR-Stick schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > TRX-Steuerung senken oder den Stick an einen anderen USB-Anschluss stecken")
                       : qsTr("Pluto-Verbindung schafft diese Abtastrate nicht: Der Ton setzt aus, die Bake rastet nicht ein. Abtastrate unter Einstellungen > TRX-Steuerung senken oder Anbindung beschleunigen")
         const load = link.cpu_own === undefined ? ""
                    : " " + (link.cpu_all === undefined
                             ? qsTr("CPU-Last StyXmtr: %1 %").arg(Theme.num(link.cpu_own * 100, 0))
                             : qsTr("CPU-Last: StyXmtr %1 %, gesamt %2 %")
                                   .arg(Theme.num(link.cpu_own * 100, 0)).arg(Theme.num(link.cpu_all * 100, 0)))
+        if (stick)
+            return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder USB-Verbindung des Sticks stockt") + load
         return qsTr("Kleinste Abtastrate aktiv. Ursache: Rechner zu langsam oder Pluto-Verbindung stockt")
                + load + " "
                + qsTr("Bei hoher Rechnerlast: andere Programme schließen, Energieplan auf Höchstleistung (Laptop am Netz). Sonst Pluto direkt per USB oder über schnelleres Netz anbinden. Prozessor und Last stehen im Fehlerbericht (Einstellungen > Fehlerbericht)")
@@ -952,7 +956,7 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
     }
-    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly } }
+    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly; stick: window.stick } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
     Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; pictureWindow: hamdrmWindow } }
@@ -3372,6 +3376,7 @@ ApplicationWindow {
                         recorder: window.radio.recorder
                         iqRecorder: window.radio.iqRecorder
                         receiveOnly: window.receiveOnly
+                        stick: window.stick
                         tx: window.radio.transmit
                     }
                 }

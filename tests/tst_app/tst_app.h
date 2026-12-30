@@ -555,6 +555,7 @@ private Q_SLOTS:
     void radioReceiverNeverTransmits();
     void radioReceiverHasNoTransmitControls();
     void radioRangeOnlyNarrows();
+    void radioStickIsAReceiver();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();
     void hsmodemFeedServesPageAndData();

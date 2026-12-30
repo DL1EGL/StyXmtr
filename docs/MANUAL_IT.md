@@ -329,7 +329,7 @@ Ogni radio ha:
 
 * **Nome**: a piacere. Se il campo resta vuoto, StyXmtr usa modello e
   indirizzo.
-* **Modello**: ADALM-Pluto, Pluto Plus o LibreSDR.
+* **Modello**: ADALM-Pluto, Pluto Plus, LibreSDR o RTL-SDR (vedi sotto).
 * **Tipo**: trasmettitore o ricevitore. Con un ricevitore StyXmtr non trasmette
   mai, anche se l'apparato potrebbe. Allora sparisce tutto ciò che serve solo a
   trasmettere: il gruppo di trasmissione, gli strumenti TX, Split e XIT, le
@@ -364,6 +364,45 @@ modificano a collegamento chiuso.
 *Disconnetti* e lo chiude. Più rapido è **Connect**, all'estremità sinistra
 della barra di stato, che a collegamento aperto diventa **Disconnect**. StyXmtr
 ricorda l'ultima radio usata e riparte da quella all'avvio successivo.
+
+#### Una chiavetta RTL-SDR come ricevitore
+
+Anche una chiavetta con RTL2832 può fare da radio. Creare una radio con
+**Nuovo** e scegliere il modello **RTL-SDR**. La chiavetta può solo ricevere ed è
+sempre collegata all'USB, perciò tipo e collegamento sono fissi. Come indirizzo,
+`rtl:0` è la prima chiavetta e `rtl:1` la seconda. Se ne ha più d'una, usi
+piuttosto il numero di serie, per esempio `rtl:00000001`. Così StyXmtr ritrova la
+stessa chiavetta anche in un'altra presa.
+
+StyXmtr parla con la chiavetta tramite la libreria librtlsdr, che non è inclusa:
+
+* **Windows**: mettere `rtlsdr.dll` (64 bit) e `libusb-1.0.dll` nella cartella
+  `StyXmtr\RTL` della cartella utente. La chiavetta richiede anche il driver
+  WinUSB, che il programma Zadig installa.
+* **Raspberry Pi e Linux**: il pacchetto `librtlsdr2`, sui sistemi più vecchi
+  `librtlsdr0`.
+* **Mac**: `brew install librtlsdr`.
+
+Ecco che cosa cambia rispetto al Pluto:
+
+* Le frequenze vanno da 24 a 1766 MHz. Fin lì arrivano i tuner R820T e R828D,
+  altre chiavette coprono meno. QO-100 funziona con un comune LNB.
+* Le frequenze di campionamento sono 0,768, 1,344 e 2,304 MS/s. In una prova, di
+  più non arrivava per intero.
+* StyXmtr scrive la correzione del clock a ogni connessione, perché la chiavetta
+  la dimentica. Le chiavette semplici sbagliano spesso di qualche decina di ppm.
+* Il guadagno RF si muove negli scatti del tuner.
+* In Windows la chiavetta resta occupata dopo *Disconnetti* finché non chiude
+  StyXmtr. Solo allora può usarla un altro programma.
+* Senza beacon l'S-meter è solo orientativo. Il suo riferimento viene dal Pluto.
+  Lo regoli con un segnale noto in **Livello senza faro**.
+
+Se sceglie il modello RTL-SDR per un Pluto esistente, StyXmtr ne conserva
+indirizzo e valori e li ripristina appena rimette il modello di prima. Il tipo
+resta allora su ricevitore finché non lo cambia.
+
+**Attenzione:** stacchi l'antenna della chiavetta quando trasmette nelle vicinanze
+con un altro apparato. Troppa potenza ne distrugge l'ingresso.
 
 ### 3.2 La configurazione
 

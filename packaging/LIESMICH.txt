@@ -13,6 +13,20 @@ Was Sie vorher brauchen
 * Raspberry Pi: das Paket libiio0 (install.sh installiert es mit).
 * macOS (ab 13.3, Apple-Chip): nichts. libiio steckt schon in StyXmtr.app.
 
+RTL-SDR-Stick als Empfänger
+---------------------------
+
+* Ein Stick mit RTL2832 kann den Pluto als Empfänger ersetzen. Legen Sie unter
+  Einstellungen > TRX-Steuerung ein neues Radio mit dem Modell RTL-SDR an.
+  Senden kann er nicht.
+* Windows: Der Stick braucht den Treiber WinUSB, das Programm Zadig richtet
+  ihn ein. Dazu rtlsdr.dll (64 Bit) und libusb-1.0.dll in den Ordner
+  StyXmtr\RTL in Ihrem Benutzerordner legen.
+* Raspberry Pi und Linux: das Paket librtlsdr2 (älter librtlsdr0).
+  Mac: brew install librtlsdr.
+* Senden Sie mit einem anderen Gerät in der Nähe, ziehen Sie die Antenne des
+  Sticks ab: Zu viel Leistung zerstört den Eingang.
+
 Auf dem Mac
 -----------
 

@@ -266,6 +266,62 @@ void TstApp::radioRangeOnlyNarrows() {
     QCOMPARE(now(radio, "high_mhz").toDouble(), app::RadioProfiles::kHighMhz);
 }
 
+// An RTL-SDR stick: a receiver on USB with a reach, an address and rates of its own. What
+// belongs to the Pluto is kept until the model changes back.
+void TstApp::radioStickIsAReceiver() {
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    const auto change = [&](const char* key, const QVariant& value) {
+        return radio.updateRadio({{QLatin1String(key), value}});
+    };
+    QVERIFY(change("address", QStringLiteral("ip:192.0.2.9")));
+    QVERIFY(!change("address", QStringLiteral("rtl:0"))); // the model says what it is
+    radio.setXoPpm(1.5);
+    QVERIFY(change("model", QStringLiteral("RTL-SDR")));
+    QVERIFY(radio.receiveOnly());
+    QVERIFY(!radio.transmit()->allowed());
+    QVERIFY(now(radio, "stick").toBool());
+    QCOMPARE(radio.uri(), QStringLiteral("rtl:0"));
+    QCOMPARE(now(radio, "suggested").toString(), QStringLiteral("RTL-SDR USB"));
+    QCOMPARE(now(radio, "low_mhz").toDouble(), app::RadioProfiles::kStickLowMhz);
+    QCOMPARE(now(radio, "high_mhz").toDouble(), app::RadioProfiles::kStickHighMhz);
+    QCOMPARE(radio.xoPpm().toDouble(), 0.0);
+    QVERIFY(radio.xoApply()); // the stick forgets it with every connection
+    QCOMPARE(radio.sampleRateChoices().size(), 3);
+    QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);
+
+    // Always a receiver on USB, whatever is asked for.
+    QVERIFY(change("receiver", false));
+    QVERIFY(change("link", QStringLiteral("bridge")));
+    QVERIFY(radio.receiveOnly());
+    QCOMPARE(now(radio, "link").toString(), QStringLiteral("usb"));
+    QVERIFY(!change("high_mhz", 2000));
+    QVERIFY(change("low_mhz", 24));
+    QVERIFY(!change("address", QStringLiteral("ip:192.168.2.1")));
+    QVERIFY(change("address", QStringLiteral("00000001"))); // the serial number alone
+    QCOMPARE(radio.uri(), QStringLiteral("rtl:00000001"));
+
+    // The next start finds it the same.
+    {
+        app::Radio again(wire::Value::map(), {true, false, true});
+        again.useActiveRadio();
+        QVERIFY(again.receiveOnly());
+        QCOMPARE(again.uri(), QStringLiteral("rtl:00000001"));
+        QCOMPARE(now(again, "low_mhz").toDouble(), 24.0);
+    }
+    // Back to a Pluto with its own values; it transmits only once somebody says so.
+    QVERIFY(change("model", QStringLiteral("Pluto Plus")));
+    QCOMPARE(radio.uri(), QStringLiteral("ip:192.0.2.9"));
+    QCOMPARE(radio.xoPpm().toDouble(), 1.5);
+    QCOMPARE(now(radio, "low_mhz").toDouble(), app::RadioProfiles::kLowMhz);
+    QVERIFY(radio.receiveOnly());
+    QVERIFY(change("model", QStringLiteral("RTL-SDR")));
+    QCOMPARE(radio.uri(), QStringLiteral("rtl:00000001"));
+}
+
 // The page: New shows the fields, a typed value is taken over, Delete goes back.
 void TstApp::mainWindowRadioSelector() {
     if (!mainWindow_) {
@@ -305,6 +361,24 @@ void TstApp::mainWindowRadioSelector() {
         QTest::qWait(300);
         qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
                                                                  QStringLiteral("/settings_radio.png"));
+    }
+    // An RTL-SDR stick: kind and connection are given, the Pluto's own is gone.
+    QVERIFY(radio->updateRadio({{QStringLiteral("model"), QStringLiteral("RTL-SDR")}}));
+    QTRY_VERIFY(!item("token")->isVisible());
+    QVERIFY(!item("radioKind")->isEnabled());
+    QCOMPARE(item("radioKind")->property("currentIndex").toInt(), 1);
+    QVERIFY(!item("radioLink")->isEnabled());
+    QCOMPARE(item("address")->property("text").toString(), QStringLiteral("rtl:0"));
+    for (const char* name : {"mode2r2tRow", "xoApply", "powerMaxField"}) {
+        QTRY_VERIFY2(!item(name)->isVisible(), name);
+    }
+    QVERIFY(item("xoPpmField")->isVisible());
+    QCOMPARE(item("plutoGroupHeading")->property("text").toString(), QStringLiteral("RTL-SDR"));
+    QCOMPARE(item("sampleRateChoice")->property("count").toInt(), 4); // three and "as in the configuration"
+    if (!mainWindow_->shots.isEmpty()) {
+        QTest::qWait(300);
+        qobject_cast<QQuickWindow*>(settings)->grabWindow().save(mainWindow_->shots +
+                                                                 QStringLiteral("/settings_radio_rtl.png"));
     }
     QMetaObject::invokeMethod(item("radioDelete"), "clicked");
     QCOMPARE(radio->radios().size(), before);

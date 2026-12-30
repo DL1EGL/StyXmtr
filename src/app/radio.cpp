@@ -1171,10 +1171,13 @@ QString Radio::pttRelayCheck(const QString& key) {
     return {};
 }
 
-QVariantList Radio::sampleRateChoices() {
+QVariantList Radio::sampleRateChoices() const {
+    const bool stick = RadioProfiles::isStick(profiles_.active().model);
     QVariantList out;
     for (const double hz : kSampleRates) {
-        out << hz;
+        if (!stick || hz <= RadioProfiles::kStickMaxRateHz) {
+            out << hz;
+        }
     }
     return out;
 }

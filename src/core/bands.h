@@ -18,6 +18,7 @@ inline constexpr double kLoOffsetFraction = 0.2;
 inline constexpr double kReachFraction = 0.4;
 inline constexpr double kEdgeMarginHz = 15'000.0;
 inline constexpr long long kRxLowHz = 70'000'000;
+inline constexpr long long kStickLowHz = 24'000'000; // the lowest tuner in use in RTL-SDR sticks
 inline constexpr long long kRxHighHz = 6'000'000'000;
 inline constexpr long long kQo100RxLowHz = 10'000'000'000;
 inline constexpr long long kQo100RxHighHz = 10'500'000'000;
@@ -37,8 +38,9 @@ const DirectBand& generalCoverage();
 
 // The band on which the Pluto transmits directly, or nothing.
 std::optional<DirectBand> directBand(double hz);
-// The band for receiving: a direct one, otherwise general coverage 70 MHz to 6 GHz.
-std::optional<DirectBand> receiveBand(double hz);
+// The band for receiving: a direct one, otherwise general coverage from lowHz (70 MHz
+// with a Pluto) to 6 GHz.
+std::optional<DirectBand> receiveBand(double hz, long long lowHz = kRxLowHz);
 std::string receiveRangeText();
 // Throws std::out_of_range for an unknown key.
 const DirectBand& bandByKey(const std::string& key);

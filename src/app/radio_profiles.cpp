@@ -16,6 +16,8 @@ const QString kActive = QStringLiteral("radios/active");
 const QString kLocalUri = QStringLiteral("local/uri");
 const QString kRemoteAddress = QStringLiteral("remote/address");
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
+const QString kStickUri = QStringLiteral("rtl:0");        // the first stick
+const QString kStickModel = QStringLiteral("RTL-SDR");
 
 const std::pair<RadioProfile::Link, const char*> kLinks[] = {{RadioProfile::Link::Synth, "synth"},
                                                              {RadioProfile::Link::Usb, "usb"},
@@ -54,8 +56,24 @@ RadioProfile::Link linkFromKey(const QString& wanted) {
 
 const QStringList& RadioProfiles::models() {
     static const QStringList list = {QStringLiteral("ADALM-Pluto"), QStringLiteral("Pluto Plus"),
-                                     QStringLiteral("LibreSDR")};
+                                     QStringLiteral("LibreSDR"), kStickModel};
     return list;
+}
+
+bool RadioProfiles::isStick(const QString& model) {
+    return model == kStickModel;
+}
+
+double RadioProfiles::lowestMhz(const QString& model) {
+    return isStick(model) ? kStickLowMhz : kLowMhz;
+}
+
+double RadioProfiles::highestMhz(const QString& model) {
+    return isStick(model) ? kStickHighMhz : kHighMhz;
+}
+
+bool RadioProfiles::isStickAddress(const QString& address) {
+    return address.trimmed().startsWith(QLatin1String("rtl:"), Qt::CaseInsensitive);
 }
 
 const QStringList& RadioProfiles::valueKeys() {
@@ -108,9 +126,15 @@ void RadioProfiles::load(QSettings& settings) {
         if (!models().contains(radio.model)) {
             radio.model = models().first();
         }
-        if (!(radio.lowMhz >= kLowMhz && radio.highMhz <= kHighMhz && radio.lowMhz < radio.highMhz)) {
-            radio.lowMhz = kLowMhz;
-            radio.highMhz = kHighMhz;
+        if (isStick(radio.model)) {
+            radio.receiver = true;
+            radio.link = RadioProfile::Link::Usb;
+        }
+        const double lowest = lowestMhz(radio.model);
+        const double highest = highestMhz(radio.model);
+        if (!(radio.lowMhz >= lowest && radio.highMhz <= highest && radio.lowMhz < radio.highMhz)) {
+            radio.lowMhz = lowest;
+            radio.highMhz = highest;
         }
         all_.append(radio);
     }
@@ -276,12 +300,41 @@ QString RadioProfiles::add(QSettings& settings) {
     settings.remove(QStringLiteral("radios/%1").arg(radio.id));
     all_.append(radio);
     write(settings, radio);
-    settings.setValue(valueKey(radio.id, kLocalUri), kUsbUri);
-    settings.setValue(valueKey(radio.id, QStringLiteral("tx/power_max_dbm")), kNewPowerMaxDbm);
-    settings.setValue(valueKey(radio.id, QStringLiteral("tx/buffer_ms")), 300.0);
-    settings.setValue(valueKey(radio.id, QStringLiteral("rig/sample_rate_hz")), 768'000.0);
+    startValues(settings, valueKey(radio.id, QString()), false);
     select(settings, radio.id);
     return radio.id;
+}
+
+// What a radio nobody has set up yet begins with; prefix is where its values live.
+void RadioProfiles::startValues(QSettings& settings, const QString& prefix, bool stick) {
+    settings.setValue(prefix + kLocalUri, stick ? kStickUri : kUsbUri);
+    settings.setValue(prefix + QStringLiteral("tx/power_max_dbm"), kNewPowerMaxDbm);
+    settings.setValue(prefix + QStringLiteral("tx/buffer_ms"), 300.0);
+    settings.setValue(prefix + QStringLiteral("rig/sample_rate_hz"), 768'000.0);
+}
+
+void RadioProfiles::setModel(QSettings& settings, const QString& model) {
+    RadioProfile radio = active();
+    const bool stick = isStick(model);
+    const bool otherKind = stick != isStick(radio.model);
+    radio.model = model;
+    if (otherKind) {
+        if (stick) {
+            radio.receiver = true; // and it stays one, should the model change back
+            radio.link = RadioProfile::Link::Usb;
+        }
+        radio.lowMhz = lowestMhz(model);
+        radio.highMhz = highestMhz(model);
+        const auto keptFor = [&](bool forStick) {
+            return radio.id + (forStick ? QStringLiteral("/stick") : QStringLiteral("/pluto"));
+        };
+        putAside(settings, keptFor(!stick));
+        takeUp(settings, keptFor(stick));
+        if (!settings.contains(kLocalUri)) {
+            startValues(settings, QString(), stick);
+        }
+    }
+    update(settings, radio);
 }
 
 QString RadioProfiles::copy(QSettings& settings) {

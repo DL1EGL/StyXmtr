@@ -12,6 +12,7 @@
 #include "app/diagnostics.h"
 #include "core/config.h"
 #include "device/iio_backend.h"
+#include "device/rtl_backend.h"
 #include "base/log.h"
 
 namespace styxmtr::app {
@@ -155,9 +156,12 @@ void Radio::collectDiagnostics() {
         libiioDir = core::Config::fromDict(config_).text("libiio_dir");
     } catch (const std::exception&) {
     }
-    diagnoser_ = std::thread([this, state, busyHere, probe, libiioDir] {
+    const bool stick = RadioProfiles::isStick(profiles_.active().model);
+    diagnoser_ = std::thread([this, state, busyHere, stick, probe, libiioDir] {
         const QString device =
-            busyHere ? QStringLiteral("libiio: %1\nDirekt mit dem Pluto verbunden: keine Suche, keine Probe.\n")
+            busyHere && stick ? QStringLiteral("librtlsdr: %1\nMit dem RTL-SDR-Stick verbunden: keine Probe.\n")
+                                    .arg(QString::fromStdString(device::RtlBackend::libraryText()))
+            : busyHere ? QStringLiteral("libiio: %1\nDirekt mit dem Pluto verbunden: keine Suche, keine Probe.\n")
                            .arg(QString::fromStdString(device::IioBackend::libraryVersion(libiioDir)))
                      : diagnostics::deviceText(probe, libiioDir);
         QMetaObject::invokeMethod(

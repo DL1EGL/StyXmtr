@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: RTL-SDR-Stick als Modell in der Radio-Auswahl
+
+- **Was**: „Modell“ kennt neu „RTL-SDR“. Dann sind „Art“ und „Anschlussart“ ausgegraut (Empfänger, USB), die Gruppe „Pluto“ heißt „RTL-SDR“, „2R2T-Modus“ und „Beim Verbinden anwenden“ fehlen, und Erklärungen und Warnungen sprechen vom Stick (4.11). „Modell“ lässt sich wie die übrigen Felder nur getrennt ändern. Die Statuszeile des RigMirror sagt „kein Radio verbunden“ statt „kein Pluto verbunden“. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Der Stick soll als Empfänger in der Radio-Auswahl stehen, ohne zweites Fenster.
+
 ## 30.12.2026: Oberfläche ohne Sende-Elemente beim Empfänger
 
 - **Was**: Ist das gewählte Radio ein Empfänger, verschwindet alles, was nur zum Senden gehört: Gruppe Senden, TX-Instrumente, Split, XIT, Mikrofon, die Bereiche Audio, Transmit und Voice-Keyer, die Sendespalten in HamDRM und ALT-Modem, die passenden Kacheln der Statuszeile und Einstellungen (neuer Abschnitt 4.11). Belegungen bleiben gespeichert. Die Bandwahl zeigt nur Bänder im Frequenzbereich des Radios. Kein neues Token, keine neue Komponente.

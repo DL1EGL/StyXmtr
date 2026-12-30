@@ -35,12 +35,21 @@ class RadioProfiles {
 public:
     static constexpr double kLowMhz = 70.0; // what an AD9361/AD9363 reaches at most
     static constexpr double kHighMhz = 6000.0;
+    // An RTL-SDR stick: a receiver on USB, with the reach of the R820T2 and R828D. At
+    // 3.072 MS/s one lost a quarter of the samples (29 Dec 2026).
+    static constexpr double kStickLowMhz = 24.0;
+    static constexpr double kStickHighMhz = 1766.0;
+    static constexpr double kStickMaxRateHz = 2'304'000.0;
     // A new radio starts low: what hangs behind it is not known yet.
     static constexpr double kNewPowerMaxDbm = -20.0;
     static const QString kSynthId;
 
     // The models on offer; the first is the default.
     static const QStringList& models();
+    static bool isStick(const QString& model);
+    static double lowestMhz(const QString& model);
+    static double highestMhz(const QString& model);
+    static bool isStickAddress(const QString& address); // rtl:0, rtl:<serial number>
     // The settings that belong to a radio.
     static const QStringList& valueKeys();
 
@@ -64,12 +73,16 @@ public:
     QString copy(QSettings& settings);                         // of the one in use, selects it
     bool remove(QSettings& settings);                          // the one in use; the next takes over
     void update(QSettings& settings, const RadioProfile& radio); // by its id
+    // The radio in use becomes this model. Between a stick and a Pluto nothing of the
+    // device before holds: address, range and values are kept aside until it changes back.
+    void setModel(QSettings& settings, const QString& model);
 
 private:
     void write(QSettings& settings, const RadioProfile& radio) const;
     void writeList(QSettings& settings) const;
     static void putAside(QSettings& settings, const QString& id);
     static void takeUp(QSettings& settings, const QString& id);
+    static void startValues(QSettings& settings, const QString& prefix, bool stick);
     QString newId() const;
     QString uniqueName(const QString& wanted, const QSettings& settings) const;
 

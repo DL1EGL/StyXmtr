@@ -114,7 +114,7 @@ class Radio : public QObject {
     // the next open.
     Q_PROPERTY(QVariant sampleRateHz READ sampleRateHz WRITE setSampleRateHz NOTIFY sampleRateHzChanged)
     Q_PROPERTY(double configSampleRateHz READ configSampleRateHz CONSTANT)
-    Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices CONSTANT)
+    Q_PROPERTY(QVariantList sampleRateChoices READ sampleRateChoices NOTIFY radiosChanged)
     // IO control (settings): the USB relay modules with a CH340 or an ATtiny45, those
     // plugged in and those in use. Per module {key ("ch340:COM7"), kind ("CH340",
     // "TINY45"), id (port or serial, empty = unreadable), found, enabled, fixedCount,
@@ -382,7 +382,7 @@ public:
     QVariant sampleRateHz() const;
     void setSampleRateHz(const QVariant& hz);
     double configSampleRateHz() const;
-    static QVariantList sampleRateChoices();
+    QVariantList sampleRateChoices() const;
     QVariantList pttRelays() const;
     QVariantList gpos() const;
     Q_INVOKABLE void setGpo(int number, bool on);

@@ -325,7 +325,7 @@ Zu jedem Radio gehören:
 
 * **Bezeichnung**: ein Name Ihrer Wahl. Bleibt das Feld leer, nimmt StyXmtr
   Modell und Adresse.
-* **Modell**: ADALM-Pluto, Pluto Plus oder LibreSDR.
+* **Modell**: ADALM-Pluto, Pluto Plus, LibreSDR oder RTL-SDR (siehe unten).
 * **Art**: Transmitter oder Empfänger. Mit einem Empfänger sendet StyXmtr nie,
   auch wenn das Gerät es könnte. Dann verschwindet alles, was nur zum Senden
   gehört: die Gruppe Senden, die TX-Instrumente, Split und XIT, die Bereiche
@@ -359,6 +359,46 @@ Mit *Verbinden* öffnet StyXmtr das Gerät. Steht die Verbindung, heißt der Kno
 *Trennen* und schließt sie wieder. Schneller geht beides mit **Connect** ganz
 links in der Statuszeile, verbunden heißt er **Disconnect**. StyXmtr merkt sich
 das zuletzt benutzte Radio und beginnt beim nächsten Start wieder damit.
+
+#### Ein RTL-SDR-Stick als Empfänger
+
+Auch ein Stick mit RTL2832 taugt als Radio. Legen Sie mit **Neu** ein Radio an
+und wählen Sie das Modell **RTL-SDR**. Der Stick kann nur empfangen und hängt
+immer am USB, deshalb stehen Art und Anschlussart fest. Als Adresse meint
+`rtl:0` den ersten Stick und `rtl:1` den zweiten. Haben Sie mehrere, nehmen Sie
+besser die Seriennummer, etwa `rtl:00000001`. Den gleichen Stick finden Sie so
+auch in einer anderen Buchse wieder.
+
+StyXmtr spricht den Stick über die Bibliothek librtlsdr an. Sie gehört nicht zum
+Lieferumfang:
+
+* **Windows**: `rtlsdr.dll` (64 Bit) und `libusb-1.0.dll` in den Ordner
+  `StyXmtr\RTL` in Ihrem Benutzerordner legen. Der Stick braucht außerdem den
+  Treiber WinUSB, den das Programm Zadig einrichtet.
+* **Raspberry Pi und Linux**: das Paket `librtlsdr2`, bei älteren Systemen
+  `librtlsdr0`.
+* **Mac**: `brew install librtlsdr`.
+
+Das ist anders als beim Pluto:
+
+* Der Frequenzbereich reicht von 24 bis 1766 MHz. So weit kommen die Tuner R820T
+  und R828D, andere Sticks schaffen weniger. QO-100 geht mit einem üblichen LNB.
+* Als Abtastrate gibt es 0,768, 1,344 und 2,304 MS/s. Mehr kam im Test nicht
+  vollständig an.
+* Die Taktkorrektur schreibt StyXmtr bei jedem Verbinden, denn der Stick vergisst
+  sie. Einfache Sticks liegen oft um einige 10 ppm daneben.
+* Die HF-Verstärkung springt in den Stufen des Tuners.
+* Unter Windows bleibt der Stick nach *Trennen* belegt, bis Sie StyXmtr beenden.
+  Erst dann kann ihn ein anderes Programm benutzen.
+* Das S-Meter ist ohne Bake nur ein Anhalt. Sein Bezug stammt vom Pluto. Mit
+  einem bekannten Signal stellen Sie es unter **Pegel ohne Bake** ein.
+
+Wählen Sie bei einem vorhandenen Pluto das Modell RTL-SDR, hebt StyXmtr dessen
+Adresse und Werte auf und holt sie zurück, sobald Sie das Modell zurückstellen.
+Die Art bleibt danach auf Empfänger, bis Sie sie wieder ändern.
+
+**Achtung:** Ziehen Sie die Antenne des Sticks ab, wenn Sie mit einem anderen
+Gerät in der Nähe senden. Zu viel Leistung zerstört seinen Eingang.
 
 ### 3.2 Die Konfiguration
 

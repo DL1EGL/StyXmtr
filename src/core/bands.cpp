@@ -50,12 +50,14 @@ std::optional<DirectBand> directBand(double hz) {
     return std::nullopt;
 }
 
-std::optional<DirectBand> receiveBand(double hz) {
+std::optional<DirectBand> receiveBand(double hz, long long lowHz) {
     if (auto band = directBand(hz)) {
         return band;
     }
-    if (generalCoverage().contains(hz)) {
-        return generalCoverage();
+    DirectBand general = generalCoverage();
+    general.lowHz = general.startHz = lowHz;
+    if (general.contains(hz)) {
+        return general;
     }
     return std::nullopt;
 }

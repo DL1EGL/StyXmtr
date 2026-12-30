@@ -275,8 +275,10 @@ double Radio::storedXoPpm() const {
     return ok && core::xo::ppmAllowed(ppm) ? ppm : 0.0;
 }
 
+// A stick forgets its correction with every connection, so it gets it every time.
 bool Radio::xoApply() const {
-    return QSettings().value(QStringLiteral("station/xo_apply"), false).toBool();
+    return RadioProfiles::isStick(profiles_.active().model) ||
+           QSettings().value(QStringLiteral("station/xo_apply"), false).toBool();
 }
 
 QVariantMap Radio::xoState() const {

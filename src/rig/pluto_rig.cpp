@@ -10,7 +10,7 @@
 #include <tuple>
 
 #include "core/qo100.h"
-#include "device/iio_backend.h"
+#include "device/rtl_backend.h"
 #include "device/relay_hub.h"
 #include "device/relay_switch.h"
 #include "device/startup.h"
@@ -196,7 +196,7 @@ void putSample(std::string& pcm, std::size_t i, double value) {
 }
 
 std::unique_ptr<device::Backend> iioFactory(const core::Config& config) {
-    return device::IioBackend::open(config.uri(), 5.0, config.text("libiio_dir"));
+    return device::openBackend(config.uri(), 5.0, config.text("libiio_dir"));
 }
 
 // Audio into the hand-over, like PlutoAudio: the chain's 48 kHz converted by an integer factor to
@@ -392,7 +392,7 @@ void PlutoRig::open() {
         if (freqHz_ == 0) {
             freqHz_ = static_cast<std::int64_t>(qo100::beaconMiddle().downlinkHz + 50'000.0);
         }
-        setDirect(bands::receiveBand(double(freqHz_)));
+        setDirect(receiveBandOf(double(freqHz_)));
         const double lo = direct_ ? bands::planLo(double(freqHz_), *direct_, rateHz_) : rxLoHz_;
         device::StreamPlan rx;
         rx.sampleRateHz = rateHz_;
@@ -480,19 +480,22 @@ void PlutoRig::open() {
         detachMultimedia();
         tracker_.reset();
         beaconView_.reset();
+        const std::string deviceLabel = device::isRtlUri(config_.uri()) ? "RTL-SDR" : "Pluto";
         if (backend_) {
             backend_->close();
             backend_.reset();
         }
         if (dynamic_cast<const device::DeviceError*>(&error) != nullptr) {
-            throw rigError(std::string("Pluto nicht betriebsbereit: ") + error.what());
+            throw rigError(deviceLabel + " nicht betriebsbereit: " + error.what());
         }
         if (dynamic_cast<const device::SafetyError*>(&error) != nullptr) {
             throw refused(error.what());
         }
         throw;
     }
-    describe_ = "ADALM-Pluto " + config_.redactedUri() + ", " + bandKey() + " (C++)";
+    describe_ = (backend_->isPluto() ? "ADALM-Pluto " + config_.redactedUri() : backend_->describe()) + ", " +
+                bandKey() + " (C++)";
+    levelGainDb_ = manualGainDb();
     stopping_ = false;
     failure_.clear();
     {
@@ -1037,7 +1040,7 @@ void PlutoRig::iqPlayStart(const std::string& path) {
     }
     if (std::abs(reader->sampleRateHz() - rateHz_) > 1.0) {
         throw refused("Die Aufnahme hat " + numtext::fixed(reader->sampleRateHz() / 1e3, 1) +
-                      " kS/s, der Pluto läuft mit " + numtext::fixed(rateHz_ / 1e3, 1) +
+                      " kS/s, der " + backend_->label() + " läuft mit " + numtext::fixed(rateHz_ / 1e3, 1) +
                       " kS/s. Abspielen geht nur mit derselben Rate.");
     }
     // Position of the recording: from the styx chunk, otherwise from the center in the file name.
@@ -1046,7 +1049,7 @@ void PlutoRig::iqPlayStart(const std::string& path) {
         throw refused("Die Mittenfrequenz der Aufnahme ist unbekannt: Sie steht weder in der Datei noch im "
                       "Dateinamen (etwa \"..._10489750kHz.wav\").");
     }
-    const bool qo100 = reader->meta() ? reader->meta()->lnbLoHz > 0.0 : !bands::receiveBand(center).has_value();
+    const bool qo100 = reader->meta() ? reader->meta()->lnbLoHz > 0.0 : !receiveBandOf(center).has_value();
     const double lnb = qo100 ? qo100LnbHz() : 0.0;
     const double lo = reader->meta() ? reader->meta()->loHz : center - lnb;
     center = lo + lnb;
@@ -1060,7 +1063,7 @@ void PlutoRig::iqPlayStart(const std::string& path) {
     }
     playback_->centerHz = center;
     playback_->reachHz = rateHz_ * 0.4;
-    setDirect(qo100 ? std::nullopt : bands::receiveBand(center));
+    setDirect(qo100 ? std::nullopt : receiveBandOf(center));
     double chainOffset = 0.0;
     double viewOffset = 0.0;
     if (qo100) {
@@ -1192,7 +1195,7 @@ void PlutoRig::setFrequency(double hzIn) {
         if (!chain_) {
             freqHz_ = hz;
             vfoSlot(vfo_.vfo) = hz;
-            setDirect(bands::receiveBand(double(hz)));
+            setDirect(receiveBandOf(double(hz)));
             return;
         }
         if (playback_) {
@@ -1478,7 +1481,19 @@ double PlutoRig::gainNow() {
         } catch (const device::DeviceError&) {
         }
     }
-    levelGainDb_ = rx_.rfGain;
+    levelGainDb_ = manualGainDb();
+    return levelGainDb_;
+}
+
+// The gain that applies without AGC. The Pluto takes whole dB, as set; a stick
+// has a coarse table of its own, so there only the device knows.
+double PlutoRig::manualGainDb() {
+    if (backend_ && !backend_->isPluto()) {
+        try {
+            return backend_->rxHardwaregainDb();
+        } catch (const device::DeviceError&) {
+        }
+    }
     return rx_.rfGain;
 }
 
@@ -1524,6 +1539,7 @@ void PlutoRig::applyGain() {
         backend_->writeAttr(device::kPhy, "gain_control_mode", art, backend_->rxGainChannel(), false);
         if (art == "manual") {
             backend_->setRxHardwaregainDb(rx_.rfGain);
+            levelGainDb_ = manualGainDb();
         }
     } catch (const device::DeviceError& error) {
         throw refused(std::string("Verstärkung liess sich nicht setzen: ") + error.what());

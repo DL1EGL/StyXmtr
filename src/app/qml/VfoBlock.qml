@@ -59,10 +59,10 @@ ColumnLayout {
         }
         return chosen.hz
     }
-    // What the Pluto receives directly (bands.h: kRxLowHz to kRxHighHz) and the
+    // What the Pluto (a stick from kStickLowHz) receives directly (bands.h: kRxLowHz to kRxHighHz) and the
     // QO-100 downlink via the LNB.
     function reachableHz(hz) {
-        return (hz >= 70e6 && hz <= 6e9) || (hz >= 10.45e9 && hz <= 10.5e9)
+        return (hz >= (radio.activeRadio.stick ? 24e6 : 70e6) && hz <= 6e9) || (hz >= 10.45e9 && hz <= 10.5e9)
     }
     function entryHzIn(text, unit) {
         const m = String(text).replace(/\s+/g, "").toLowerCase().match(/^([\d.,]+)(hz|khz|mhz|ghz|k|m|g)?$/)

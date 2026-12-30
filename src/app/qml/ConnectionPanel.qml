@@ -19,6 +19,7 @@ ColumnLayout {
     readonly property var current: radio.activeRadio
     readonly property bool simulated: current.link === "synth"
     readonly property bool bridge: current.link === "bridge"
+    readonly property bool stick: !!current.stick // RTL-SDR: always a receiver on USB
     // The device is described while it is closed.
     readonly property bool editable: !radio.connected && !radio.busy
     // Another radio is in use now: the controls of the page show other values.
@@ -33,9 +34,9 @@ ColumnLayout {
     }
     function change(action) {
         commit()
-        const before = current.id
+        const before = current.id + current.stick // a stick has values of its own
         action()
-        if (current.id !== before)
+        if (current.id + current.stick !== before)
             radioSwitched()
     }
 
@@ -115,11 +116,13 @@ ColumnLayout {
         objectName: "radioDetails"
         visible: !panel.simulated
         leftWidth: panel.columnWidth
-        hint: (panel.bridge
+        hint: panel.stick
+              ? qsTr("Ein RTL-SDR-Stick (RTL2832) empfängt nur. Adresse: rtl:0 ist der erste Stick, rtl:1 der zweite, oder rtl: mit der Seriennummer. Der Tuner R820T/R828D reicht von 24 bis 1766 MHz, der Bereich gilt am Stick, also hinter dem Konverter. StyXmtr braucht librtlsdr. Windows: rtlsdr.dll und libusb-1.0.dll in den Ordner StyXmtr/RTL im Benutzerordner, dazu der Treiber WinUSB (Programm Zadig). Raspberry Pi: Paket librtlsdr2. Mac: brew install librtlsdr. Antenne des Sticks beim Senden mit einem anderen Gerät abziehen, zu viel Leistung zerstört den Eingang.")
+              : (panel.bridge
                ? qsTr("Adresse und Schlüssel der StyXmtr-Bridge. Unter „Gerät“ steht die Adresse des Pluto, wie die Bridge ihn erreicht.")
                : qsTr("Am USB meldet sich der Pluto meist unter 192.168.2.1. Am Netzkabel vergibt der Router die Adresse."))
               + " " + qsTr("Der Frequenzbereich gilt am Gerät, also hinter dem Konverter, und engt nur ein. Ein AD9363 reicht ab Werk von 325 bis 3800 MHz. Ein Empfänger sendet nie.")
-        warning: panel.editable ? "" : qsTr("Zum Ändern von Art, Bereich und Anschluss bitte trennen.")
+        warning: panel.editable ? "" : qsTr("Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.")
         GridLayout {
             columns: 2
             columnSpacing: 5
@@ -136,16 +139,17 @@ ColumnLayout {
             Caption { text: qsTr("Modell") }
             ComboBox {
                 objectName: "radioModel"
+                enabled: panel.editable
                 Layout.preferredWidth: panel.fieldWidth
                 model: panel.radio.radioModels
                 currentIndex: Math.max(0, model.indexOf(panel.current.model))
-                onActivated: index => panel.radio.updateRadio({ model: model[index] })
+                onActivated: index => panel.change(() => panel.radio.updateRadio({ model: model[index] }))
             }
             Caption { text: qsTr("Art") }
             ComboBox {
                 objectName: "radioKind"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable
+                enabled: panel.editable && !panel.stick
                 model: [qsTr("Transmitter"), qsTr("Empfänger")]
                 currentIndex: panel.current.receiver ? 1 : 0
                 onActivated: index => panel.radio.updateRadio({ receiver: index === 1 })
@@ -181,7 +185,7 @@ ColumnLayout {
             ComboBox {
                 objectName: "radioLink"
                 Layout.preferredWidth: panel.fieldWidth
-                enabled: panel.editable
+                enabled: panel.editable && !panel.stick
                 readonly property var keys: ["usb", "ethernet", "bridge"]
                 model: ["USB", "Ethernet", "StyXmtr-Bridge"]
                 currentIndex: Math.max(0, keys.indexOf(panel.current.link))
@@ -195,7 +199,7 @@ ColumnLayout {
                 id: address
                 objectName: "address"
                 enabled: panel.editable
-                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : "ip:192.168.2.1"
+                placeholderText: panel.bridge ? qsTr("plutopi.local oder 192.168.1.50:52100") : panel.stick ? "rtl:0" : "ip:192.168.2.1"
                 stored: panel.current.address
                 apply: value => panel.radio.updateRadio({ address: value })
             }

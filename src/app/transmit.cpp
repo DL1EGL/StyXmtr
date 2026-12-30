@@ -248,13 +248,25 @@ void Transmit::setAllowed(bool allowed, bool receiver) {
     Q_EMIT allowedChanged();
 }
 
+namespace {
+// A rig on a plain receiver (RTL-SDR) refuses every key. One that does not say counts as yes.
+bool mayTransmit(RigClient& client) {
+    try {
+        const Value answer = client.get("allow_tx");
+        return answer.kind() != Value::Kind::Bool || answer.asBool();
+    } catch (const std::exception&) {
+        return true;
+    }
+}
+} // namespace
+
 void Transmit::attach(RigClient* client, AudioOut* speaker) {
     {
         std::lock_guard lock(clientMutex_);
         client_ = client;
     }
     speaker_ = speaker;
-    available_ = allowed_ && client != nullptr && client->has("set_tx");
+    available_ = allowed_ && client != nullptr && client->has("set_tx") && mayTransmit(*client);
     Q_EMIT availableChanged();
     restoreTx();
     sendCwIdSource();

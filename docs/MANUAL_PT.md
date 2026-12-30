@@ -322,7 +322,7 @@ Cada rádio tem:
 
 * **Nome**: o que quiser. Se o campo ficar vazio, o StyXmtr usa o modelo e o
   endereço.
-* **Modelo**: ADALM-Pluto, Pluto Plus ou LibreSDR.
+* **Modelo**: ADALM-Pluto, Pluto Plus, LibreSDR ou RTL-SDR (ver abaixo).
 * **Tipo**: emissor ou recetor. Com um recetor, o StyXmtr nunca emite, mesmo
   que o equipamento pudesse. Desaparece então tudo o que só serve para emitir: o
   grupo de emissão, os instrumentos TX, Split e XIT, as secções Audio, Transmit e
@@ -356,6 +356,45 @@ ligação fechada.
 fecha-a. Mais rápido é **Connect**, na extremidade esquerda da barra de estado,
 que com a ligação aberta passa a **Disconnect**. O StyXmtr lembra-se do último
 rádio usado e recomeça com ele no arranque seguinte.
+
+#### Um recetor RTL-SDR
+
+Também um recetor USB com RTL2832 serve de rádio. Crie um rádio com **Novo** e
+escolha o modelo **RTL-SDR**. Só pode receber e está sempre ligado por USB, por
+isso o tipo e a ligação são fixos. Como endereço, `rtl:0` é o primeiro recetor e
+`rtl:1` o segundo. Se tiver vários, use antes o número de série, por exemplo
+`rtl:00000001`. Assim o StyXmtr encontra-o também noutra porta.
+
+O StyXmtr fala com o recetor através da biblioteca librtlsdr, que não vem
+incluída:
+
+* **Windows**: coloque `rtlsdr.dll` (64 bits) e `libusb-1.0.dll` na pasta
+  `StyXmtr\RTL` da sua pasta de utilizador. O recetor precisa também do
+  controlador WinUSB, que o programa Zadig instala.
+* **Raspberry Pi e Linux**: o pacote `librtlsdr2`, em sistemas mais antigos
+  `librtlsdr0`.
+* **Mac**: `brew install librtlsdr`.
+
+Isto é diferente do Pluto:
+
+* As frequências vão de 24 a 1766 MHz. É até onde chegam os sintonizadores R820T
+  e R828D, outros recetores alcançam menos. O QO-100 funciona com um LNB comum.
+* As taxas de amostragem são 0,768, 1,344 e 2,304 MS/s. Num teste, mais do que
+  isso não chegava completo.
+* O StyXmtr escreve a correção do relógio em cada ligação, porque o recetor a
+  esquece. Os modelos simples desviam-se muitas vezes algumas dezenas de ppm.
+* O ganho de RF avança nos passos do sintonizador.
+* No Windows, o recetor continua ocupado depois de *Desligar* até fechar o
+  StyXmtr. Só então outro programa o pode usar.
+* Sem farol, o S-meter é só indicativo. A sua referência vem do Pluto. Ajuste-o
+  com um sinal conhecido em **Nível sem farol**.
+
+Se escolher o modelo RTL-SDR num Pluto existente, o StyXmtr guarda o endereço e
+os valores dele e repõe-nos assim que voltar ao modelo anterior. O tipo fica
+então em recetor até o mudar.
+
+**Atenção:** desligue a antena do recetor quando emitir por perto com outro
+equipamento. Demasiada potência destrói a entrada dele.
 
 ### 3.2 A configuração
 

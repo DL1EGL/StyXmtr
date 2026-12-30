@@ -1,6 +1,7 @@
 #include "rig/rig.h"
 
 #include "rig/fake_rig.h"
+#include "device/rtl_backend.h"
 #include "device/synth_backend.h"
 #include "rig/pluto_rig.h"
 
@@ -38,7 +39,11 @@ std::shared_ptr<Rig> makeRig(const wire::Value& config, bool allowTx, SweepSink 
                                               return std::make_unique<device::SynthBackend>();
                                           });
     }
-    return std::make_shared<PlutoRig>(core::Config::fromDict(config), allowTx, std::move(onSweep));
+    core::Config settings = core::Config::fromDict(config);
+    if (device::isRtlUri(settings.uri())) {
+        allowTx = false; // a receiver: no guard, no transmit threads, every key is refused
+    }
+    return std::make_shared<PlutoRig>(std::move(settings), allowTx, std::move(onSweep));
 }
 
 } // namespace styxmtr::rig

@@ -316,7 +316,7 @@ Each radio has:
 
 * **Name**: whatever you like. If the field stays empty, StyXmtr uses model and
   address.
-* **Model**: ADALM-Pluto, Pluto Plus or LibreSDR.
+* **Model**: ADALM-Pluto, Pluto Plus, LibreSDR or RTL-SDR (see below).
 * **Kind**: transmitter or receiver. With a receiver StyXmtr never transmits,
   even if the device could. Everything that only serves transmitting then
   disappears: the Transmit group, the TX meters, Split and XIT, the sections
@@ -350,6 +350,44 @@ can be changed while disconnected.
 closes the connection again. Both are quicker with **Connect** at the far left
 of the status bar, which reads **Disconnect** while connected. StyXmtr
 remembers the radio last used and starts with it again next time.
+
+#### An RTL-SDR stick as a receiver
+
+A stick with an RTL2832 can be a radio as well. Create a radio with **New** and
+choose the model **RTL-SDR**. The stick can only receive and is always on USB, so
+kind and connection are fixed. As the address, `rtl:0` means the first stick and
+`rtl:1` the second. If you have several, use the serial number instead, for
+example `rtl:00000001`. That finds the same stick in another socket too.
+
+StyXmtr talks to the stick through the library librtlsdr. It is not included:
+
+* **Windows**: put `rtlsdr.dll` (64 bit) and `libusb-1.0.dll` into the folder
+  `StyXmtr\RTL` in your user folder. The stick also needs the WinUSB driver,
+  which the program Zadig sets up.
+* **Raspberry Pi and Linux**: the package `librtlsdr2`, on older systems
+  `librtlsdr0`.
+* **Mac**: `brew install librtlsdr`.
+
+This is different from the Pluto:
+
+* The range goes from 24 to 1766 MHz. That is what the tuners R820T and R828D
+  reach, other sticks manage less. QO-100 works with a common LNB.
+* The sample rates are 0.768, 1.344 and 2.304 MS/s. In a test, more did not
+  arrive completely.
+* StyXmtr writes the clock correction at every connection, because the stick
+  forgets it. Simple sticks are often off by some tens of ppm.
+* The RF gain moves in the steps of the tuner.
+* On Windows the stick stays in use after *Disconnect* until you quit StyXmtr.
+  Only then can another program use it.
+* Without a beacon the S-meter is only a rough guide. Its reference comes from
+  the Pluto. Set it with a known signal under **Level without beacon**.
+
+If you choose the model RTL-SDR for an existing Pluto, StyXmtr keeps its address
+and values and brings them back as soon as you change the model back. The kind
+then stays on receiver until you change it.
+
+**Caution:** unplug the stick's antenna when you transmit with another device
+nearby. Too much power destroys its input.
 
 ### 3.2 The configuration
 

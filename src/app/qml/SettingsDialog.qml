@@ -21,6 +21,7 @@ ApplicationWindow {
     required property var radio
     // A receiver: without the settings that only serve transmitting (DESIGN.md 4.11).
     readonly property bool receiveOnly: radio.receiveOnly
+    readonly property bool stick: !!radio.activeRadio.stick // an RTL-SDR stick instead of a Pluto
     title: "StyXmtr · " + qsTr("Einstellungen")
     flags: Qt.Dialog
     modality: Qt.ApplicationModal
@@ -1437,7 +1438,7 @@ ApplicationWindow {
                     // other under a heading of its own, right below the connection.
                     Label {
                         objectName: "plutoGroupHeading"
-                        text: qsTr("Pluto")
+                        text: dialog.stick ? "RTL-SDR" : qsTr("Pluto")
                         color: Theme.text
                         font.bold: true
                         font.pixelSize: 13 // as the page title: above the 12 px subheadings
@@ -1452,7 +1453,9 @@ ApplicationWindow {
                     HintRow {
                         id: xoHint
                         objectName: "xoRow"
-                        hint: qsTr("Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.")
+                        hint: dialog.stick
+                              ? qsTr("Takt-Korrektur des Sticks (−100 bis +100 ppm), wirkt auf Empfang und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz. StyXmtr schreibt sie bei jedem Verbinden, denn der Stick merkt sie sich nicht. Einfache Sticks liegen oft um einige 10 ppm daneben. Für die Ablage des LNB ist der RX-Offset da. Verbindet kurz neu.")
+                              : qsTr("Takt-Korrektur des Pluto (−100 bis +100 ppm), wirkt auf Empfang, Senden und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz (RX) bzw. 2,4 kHz (TX). Das Feld zeigt den Wert im Pluto. Der Pluto behält ihn bis zum Abschalten. Änderungen schreibt StyXmtr beim Verbinden (nie während einer Sendung). Mit Haken bei jedem Verbinden (auch 0). Anzeige auf ca. 0,025 ppm gerundet. Über 100 ppm neben 40 MHz: kein Senden. Mit GPS: 0. Anders als der RX-Offset (LNB-Ablage) verschiebt der Takt Empfang und Senden gemeinsam.")
                         ColumnLayout {
                             id: xoRow
                             spacing: 4
@@ -1482,6 +1485,7 @@ ApplicationWindow {
                                 Label { text: "ppm"; color: Theme.dim }
                                 CheckBox {
                                     objectName: "xoApply"
+                                    visible: !dialog.stick // a stick gets it every time
                                     text: qsTr("Beim Verbinden anwenden")
                                     checked: dialog.radio.xoApply
                                     onToggled: dialog.radio.xoApply = checked
@@ -1499,7 +1503,7 @@ ApplicationWindow {
                                 text: {
                                     if (xoRow.xo.pending)
                                         return qsTr("wird beim nächsten Verbinden geschrieben")
-                                    if (!xoRow.xo.known)
+                                    if (!xoRow.xo.known || dialog.stick)
                                         return ""
                                     let line = qsTr("im Pluto: %1 Hz, %2 ppm gegen %3 MHz")
                                         .arg(Theme.num(xoRow.xo.plutoHz, 0))
@@ -1521,7 +1525,9 @@ ApplicationWindow {
                     // Takes effect on the next connect.
                     Label { text: qsTr("Abtastrate"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.")
+                        hint: dialog.stick
+                              ? qsTr("Abtastrate des Sticks. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit: mehr Spektrum, aber mehr Rechenleistung. Ändern verbindet kurz neu.")
+                              : qsTr("Abtastrate des Pluto. Wasserfall: ca. 80 %. Sparsam: weniger Last, auf QO-100 nicht der ganze Transponder. Breit/Sehr breit: mehr von 2 m, 70 cm und höheren Bändern, aber viel Rechenleistung (Raspberry Pi: oft zu viel). Ändern verbindet kurz neu.")
                         ComboBox {
                             id: sampleRateBox
                             objectName: "sampleRateChoice"
@@ -1586,9 +1592,10 @@ ApplicationWindow {
 
                     // 2R2T mode: only with it is there an antenna selection in the
                     // sidebar. Off by default, then RX1 and TX1.
-                    Label { text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.stick; text: qsTr("2R2T-Modus"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
                         objectName: "mode2r2tRow"
+                        visible: !dialog.stick
                         hint: qsTr("Nur für Pluto mit 2r2t-Firmware (fw_setenv mode 2r2t, Neustart). Haken: Antennenwahl RX1/RX2, TX1/TX2 je Band in der Seitenleiste. Ohne: RX1/TX1. Verbindet kurz neu.")
                         CheckBox {
                             objectName: "mode2r2t"
@@ -1948,7 +1955,9 @@ ApplicationWindow {
                     // correction compensates for the individual device.
                     Label { text: qsTr("Pegel ohne Bake"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
-                        hint: qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                        hint: dialog.stick
+                              ? qsTr("S-Meter-Korrektur für alles ohne Bake (S9 = −93 dBm nach IARU Region 1). Der Bezug stammt vom Pluto, beim Stick ist die Anzeige deshalb nur ein Anhalt. Mit einem bekannten Signal einstellen. Zeigt es zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
+                              : qsTr("S-Meter-Korrektur für 2 m bis 13 cm (keine Bake, S9 = −93 dBm nach IARU Region 1). Der Pegel wird aus HF-Verstärkung und einem Pluto-Nennwert geschätzt (nicht nachgemessen). Zeigt es bei bekanntem Signal zu wenig: erhöhen, zu viel: senken. −30 bis +30 dB, gilt sofort.")
                         RowLayout {
                             id: levelOffsetRow
                             spacing: 8
@@ -2243,7 +2252,7 @@ ApplicationWindow {
                             case "off": return qsTr("Gekoppelt, ausgeschaltet")
                             case "starting": return qsTr("Verbindet …")
                             case "online": return qsTr("Verbunden, das Gerät ist öffentlich sichtbar")
-                            case "disconnected": return qsTr("Offline: kein Pluto verbunden")
+                            case "disconnected": return qsTr("Offline: kein Radio verbunden")
                             case "simulated": return qsTr("Offline: simulierter Transponder")
                             case "playback": return qsTr("Offline: I/Q-Wiedergabe")
                             case "band": return qsTr("Offline: außerhalb der gezeigten Bänder oder WFM")

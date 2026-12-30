@@ -335,7 +335,7 @@ Chaque radio comporte :
 
 * **Nom** : à votre guise. Si le champ reste vide, StyXmtr prend le modèle et
   l'adresse.
-* **Modèle** : ADALM-Pluto, Pluto Plus ou LibreSDR.
+* **Modèle** : ADALM-Pluto, Pluto Plus, LibreSDR ou RTL-SDR (voir plus bas).
 * **Type** : émetteur ou récepteur. Avec un récepteur, StyXmtr n'émet jamais,
   même si l'appareil le pouvait. Tout ce qui ne sert qu'à émettre disparaît
   alors : le groupe d'émission, les instruments TX, Split et XIT, les sections
@@ -372,6 +372,45 @@ connexion se modifient une fois déconnecté.
 gauche de la barre d'état, qui devient **Disconnect** une fois connecté.
 StyXmtr retient la dernière radio utilisée et repart avec elle au démarrage
 suivant.
+
+#### Une clé RTL-SDR comme récepteur
+
+Une clé avec RTL2832 peut aussi servir de radio. Créez une radio avec
+**Nouveau** et choisissez le modèle **RTL-SDR**. La clé ne fait que recevoir et
+se branche toujours en USB, le type et la connexion sont donc fixés. Comme
+adresse, `rtl:0` désigne la première clé et `rtl:1` la deuxième. Si vous en avez
+plusieurs, prenez plutôt le numéro de série, par exemple `rtl:00000001`. StyXmtr
+retrouve ainsi la même clé sur un autre port.
+
+StyXmtr parle à la clé par la bibliothèque librtlsdr, qui n'est pas fournie :
+
+* **Windows** : placez `rtlsdr.dll` (64 bits) et `libusb-1.0.dll` dans le dossier
+  `StyXmtr\RTL` de votre dossier utilisateur. La clé a aussi besoin du pilote
+  WinUSB, que le programme Zadig installe.
+* **Raspberry Pi et Linux** : le paquet `librtlsdr2`, sur les systèmes plus
+  anciens `librtlsdr0`.
+* **Mac** : `brew install librtlsdr`.
+
+Voici ce qui change par rapport au Pluto :
+
+* Les fréquences vont de 24 à 1766 MHz. C'est la portée des tuners R820T et
+  R828D, d'autres clés font moins. QO-100 fonctionne avec un LNB courant.
+* Les fréquences d'échantillonnage sont 0,768, 1,344 et 2,304 MS/s. Lors d'un
+  essai, davantage n'arrivait pas en entier.
+* StyXmtr écrit la correction de l'horloge à chaque connexion, car la clé
+  l'oublie. Les clés simples s'écartent souvent de quelques dizaines de ppm.
+* Le gain RF avance par les pas du tuner.
+* Sous Windows, la clé reste occupée après *Déconnecter* jusqu'à ce que vous
+  quittiez StyXmtr. Un autre programme ne peut l'utiliser qu'ensuite.
+* Sans balise, le S-mètre n'est qu'indicatif. Sa référence vient du Pluto.
+  Réglez-le avec un signal connu sous **Niveau sans balise**.
+
+Si vous choisissez le modèle RTL-SDR pour un Pluto existant, StyXmtr garde son
+adresse et ses valeurs et les rétablit dès que vous revenez au modèle précédent.
+Le type reste alors sur récepteur jusqu'à ce que vous le changiez.
+
+**Attention :** débranchez l'antenne de la clé quand vous émettez à proximité
+avec un autre appareil. Trop de puissance détruit son entrée.
 
 ### 3.2 La configuration
 

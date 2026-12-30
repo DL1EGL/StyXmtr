@@ -399,7 +399,7 @@ void TstApp::txBufferReachesTheRig() {
     {
         app::Radio radio(synthConfig(), {true, false, true});
         QCOMPARE(radio.configSampleRateHz(), 1'344'000.0);
-        QCOMPARE(app::Radio::sampleRateChoices().size(), 4);
+        QCOMPARE(radio.sampleRateChoices().size(), 4);
         radio.setSampleRateHz(1'000'000.0);
         QVERIFY(!radio.sampleRateHz().isValid());
         radio.setSampleRateHz(2'304'000.0);

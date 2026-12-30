@@ -321,6 +321,7 @@ private:
     double rateNow() const;
     double qo100Lo() const;
     std::pair<double, double> qo100OffsetNow();
+    std::optional<bands::DirectBand> receiveBandOf(double hz) const;
     void checkReachable(double hz);
     std::pair<std::optional<bands::DirectBand>, std::vector<double>> rxTarget(double hz);
     void followBand(double hz);
@@ -401,6 +402,7 @@ private:
     void setRx(const std::string& key, const wire::Value& value);
     std::string family() const;
     double gainNow();
+    double manualGainDb();
     void applyFilter();
     void applyFmDeviation();
     void applyGain();

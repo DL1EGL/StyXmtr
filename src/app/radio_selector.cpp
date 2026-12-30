@@ -43,7 +43,8 @@ QVariantMap Radio::activeRadio() const {
             {QStringLiteral("token"), savedToken()},
             {QStringLiteral("device"), savedLocalUri()},
             {QStringLiteral("low_mhz"), radio.lowMhz},
-            {QStringLiteral("high_mhz"), radio.highMhz}};
+            {QStringLiteral("high_mhz"), radio.highMhz},
+            {QStringLiteral("stick"), RadioProfiles::isStick(radio.model)}};
 }
 
 bool Radio::radioMayChange() {
@@ -164,40 +165,69 @@ bool Radio::updateRadio(const QVariantMap& change) {
     }
     const auto has = [&](const char* key) { return change.contains(QLatin1String(key)); };
     const auto text = [&](const char* key) { return change.value(QLatin1String(key)).toString().trimmed(); };
-    const bool atDevice = std::any_of(change.keyBegin(), change.keyEnd(), [](const QString& key) {
-        return key != QLatin1String("name") && key != QLatin1String("model");
-    });
+    const QString model = RadioProfiles::models().contains(text("model")) ? text("model") : radio.model;
+    const bool stick = RadioProfiles::isStick(model);
+    const bool otherKind = stick != RadioProfiles::isStick(radio.model); // a stick instead of a Pluto, or back
+    const bool atDevice = otherKind || std::any_of(change.keyBegin(), change.keyEnd(), [](const QString& key) {
+                              return key != QLatin1String("name") && key != QLatin1String("model");
+                          });
     if (atDevice && (connected_ || busy_ || calibrating_)) {
         setError(QStringLiteral("Zum Ändern des Radios bitte zuerst trennen."));
         Q_EMIT radiosChanged(); // the fields show the stored values again
         return false;
     }
-    if (has("model") && RadioProfiles::models().contains(text("model"))) {
-        radio.model = text("model");
+    if (model != radio.model) {
+        if (otherKind) {
+            beforeRadioChange();
+        }
+        QSettings settings;
+        profiles_.setModel(settings, model);
+        radio = profiles_.active();
+        if (otherKind) {
+            radioWasChanged();
+        }
     }
-    if (has("receiver")) {
+    if (has("receiver") && !stick) {
         radio.receiver = change.value(QStringLiteral("receiver")).toBool();
     }
-    if (has("link") && linkFromKey(text("link")) != Link::Synth) {
+    if (has("link") && !stick && linkFromKey(text("link")) != Link::Synth) {
         radio.link = linkFromKey(text("link"));
     }
     if (has("low_mhz") || has("high_mhz")) {
         const double low = change.value(QStringLiteral("low_mhz"), radio.lowMhz).toDouble();
         const double high = change.value(QStringLiteral("high_mhz"), radio.highMhz).toDouble();
-        if (!(low >= RadioProfiles::kLowMhz && high <= RadioProfiles::kHighMhz && low < high)) {
+        const double lowest = RadioProfiles::lowestMhz(radio.model);
+        const double highest = RadioProfiles::highestMhz(radio.model);
+        if (!(low >= lowest && high <= highest && low < high)) {
             setError(QStringLiteral("Der Frequenzbereich muss zwischen %1 und %2 MHz liegen, von kleiner als bis.")
-                         .arg(RadioProfiles::kLowMhz)
-                         .arg(RadioProfiles::kHighMhz));
+                         .arg(lowest)
+                         .arg(highest));
             Q_EMIT radiosChanged();
             return false;
         }
         radio.lowMhz = low;
         radio.highMhz = high;
     }
+    // "00000001" alone is enough for a stick.
+    const auto deviceAddress = [&](const char* key) {
+        const QString address = text(key);
+        return stick && !address.isEmpty() && !address.contains(QLatin1Char(':')) ? QStringLiteral("rtl:") + address
+                                                                                  : address;
+    };
+    for (const char* key : {"address", "device"}) {
+        const QString address = deviceAddress(key);
+        if (has(key) && !address.isEmpty() && RadioProfiles::isStickAddress(address) != stick &&
+            !address.startsWith(QLatin1String("fake:"))) {
+            setError(stick ? QStringLiteral("Ein RTL-SDR-Stick hat eine Adresse wie rtl:0 oder rtl:<Seriennummer>.")
+                           : QStringLiteral("Für einen RTL-SDR-Stick bitte das Modell RTL-SDR wählen."));
+            Q_EMIT radiosChanged();
+            return false;
+        }
+    }
     QSettings settings;
     if (has("address")) {
         settings.setValue(radio.link == Link::Bridge ? QStringLiteral("remote/address") : QStringLiteral("local/uri"),
-                          text("address"));
+                          deviceAddress("address"));
     }
     if (has("token")) {
         settings.setValue(QStringLiteral("remote/token"), text("token"));

@@ -20,6 +20,7 @@ ColumnLayout {
     readonly property bool txUsable: !!tx && tx.available
     // On a receiver without Play and File: both are for transmitting.
     property bool receiveOnly: false
+    property bool stick: false // an RTL-SDR stick instead of a Pluto
     spacing: 6 // like the buttons on the right
 
     RowLayout {
@@ -112,9 +113,10 @@ ColumnLayout {
             text: root.iq.recording
                 ? (root.iq.dropped > 0 ? qsTr("%1, %2 Teil(e), %3 Blöcke verloren (Platte zu langsam)").arg(root.iq.size).arg(root.iq.parts).arg(root.iq.dropped)
                                        : qsTr("%1, %2 Teil(e): %3").arg(root.iq.size).arg(root.iq.parts).arg(root.iq.file))
-                : root.iq.playing ? (root.receiveOnly ? qsTr("Spielt %1 statt des Pluto") : qsTr("Spielt %1 statt des Pluto, Senden gesperrt")).arg(root.iq.file)
+                : root.iq.playing ? (root.stick ? qsTr("Spielt %1 statt des RTL-SDR-Sticks") : root.receiveOnly ? qsTr("Spielt %1 statt des Pluto") : qsTr("Spielt %1 statt des Pluto, Senden gesperrt")).arg(root.iq.file)
                 : root.iq.note ? root.iq.note
                 : root.iq.target ? qsTr("IQ Play spielt %1").arg(root.iq.target)
+                : root.stick ? qsTr("IQ Record nimmt das Spektrum um die Mitte auf, IQ Play spielt es statt des RTL-SDR-Sticks ab.")
                 : qsTr("IQ Record nimmt das Spektrum um die Mitte auf, IQ Play spielt es statt des Pluto ab.")
         }
     }
