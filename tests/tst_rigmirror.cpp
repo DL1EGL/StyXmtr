@@ -12,6 +12,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <functional>
 #include <vector>
 
@@ -422,9 +423,15 @@ private Q_SLOTS:
         }
         const std::vector<Request> turning = site.states();
         QVERIFY2(turning.size() >= 6 && turning.size() <= 9, qPrintable(QString::number(turning.size())));
+        // Seen from the server: a message that arrives late shortens the pause to the next
+        // one (up to 71 ms on the Mac runner). Over four pauses that hardly counts.
         for (std::size_t i = 1; i < turning.size(); ++i) {
-            QVERIFY2(turning[i].ms - turning[i - 1].ms >= 200,
+            QVERIFY2(turning[i].ms - turning[i - 1].ms >= 100,
                      qPrintable(QString::number(turning[i].ms - turning[i - 1].ms)));
+        }
+        for (std::size_t i = 4; i < turning.size(); ++i) {
+            QVERIFY2(turning[i].ms - turning[i - 4].ms >= 850,
+                     qPrintable(QString::number(turning[i].ms - turning[i - 4].ms)));
         }
         int meterChanges = 0;
         for (std::size_t i = 1; i < turning.size(); ++i) {
@@ -444,7 +451,11 @@ private Q_SLOTS:
     void oneRequestAtATime() {
         Website site;
         mirror::Inputs in = station();
-        auto m = sender(site, in, quick());
+        // The limit far beyond the changes below, also where short waits take much longer
+        // than asked for.
+        mirror::Timing timing = quick();
+        timing.requestMs = 3'000;
+        auto m = sender(site, in, timing);
         site.answer = [](const Request&) {
             Answer a;
             a.silent = true;
@@ -458,7 +469,8 @@ private Q_SLOTS:
         }
         QCOMPARE(site.states().size(), 1u);
         site.answer = [](const Request&) { return Answer{}; };
-        QTRY_COMPARE(site.states().size(), 2u); // after the limit and the first pause
+        // After the limit and the first pause.
+        QTRY_COMPARE_WITH_TIMEOUT(site.states().size(), 2u, 10'000);
         QCOMPARE(site.states().back().body.value(QStringLiteral("frequencyHz")).toInteger(), 10489713500LL);
         QTRY_COMPARE(m->state(), QStringLiteral("online"));
     }
@@ -490,7 +502,11 @@ private Q_SLOTS:
         QTRY_COMPARE(m->state(), QStringLiteral("http"));
         QTest::qWait(1'300);
         const std::vector<Request> all = site.states();
-        QVERIFY(all[all.size() - 1].ms - all[all.size() - 2].ms >= 350);
+        qint64 longest = 0; // of the last two, one that arrives late shortens only one of them
+        for (std::size_t i = all.size() - 2; i < all.size(); ++i) {
+            longest = std::max(longest, all[i].ms - all[i - 1].ms);
+        }
+        QVERIFY2(longest >= 350, qPrintable(QString::number(longest)));
 
         status = 429;
         headers = "Retry-After: 1\r\n";

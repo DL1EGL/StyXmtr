@@ -250,9 +250,9 @@ Value PlutoRig::bandInfo() {
         if (!reached(double(band.lowHz), double(band.highHz))) {
             continue;
         }
-        std::int64_t start = band.startHz;
+        long long start = band.startHz;
         if (high > low) {
-            start = std::clamp(start, std::max(band.lowHz, std::int64_t(low)), std::min(band.highHz, std::int64_t(high)));
+            start = std::clamp(start, std::max(band.lowHz, (long long)(low)), std::min(band.highHz, (long long)(high)));
         }
         Value item = Value::map();
         item.set("key", Value::string(band.key));
