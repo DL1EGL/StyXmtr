@@ -82,6 +82,7 @@ const std::map<std::string, std::string> kPanelNames = {
     {"voiceKeyer", "Voice Keyer"},
     {"scopePanel", "Bandscope"},
     {"transcriptionPanel", "Transcription"},
+    {"cwPanel", "CW decoder"},
     {"hamdrmPanel", "HamDRM"},
     {"altPanel", "ALT-Modem"},
 };

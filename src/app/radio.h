@@ -55,6 +55,7 @@ class Server;
 #include "app/alt_modem.h"
 #include "app/hamdrm.h"
 #include "app/transcriber.h"
+#include "app/cw_reader.h"
 #include "app/update_check.h"
 #include "app/link_check.h"
 #include <QElapsedTimer>
@@ -231,6 +232,7 @@ class Radio : public QObject {
     Q_PROPERTY(styxmtr::app::Recorder* recorder READ recorder CONSTANT)
     Q_PROPERTY(styxmtr::app::IqRecorder* iqRecorder READ iqRecorder CONSTANT)
     Q_PROPERTY(styxmtr::app::Transcriber* transcriber READ transcriber CONSTANT)
+    Q_PROPERTY(styxmtr::app::CwReader* cwReader READ cwReader CONSTANT)
     Q_PROPERTY(styxmtr::app::HamDrm* hamdrm READ hamdrm CONSTANT)
     Q_PROPERTY(styxmtr::app::AltModem* altModem READ altModem CONSTANT)
     // New version on GitHub: check, notice, download.
@@ -545,6 +547,7 @@ public:
     Recorder* recorder() const { return recorder_.get(); }
     IqRecorder* iqRecorder() const { return iqRecorder_.get(); }
     Transcriber* transcriber() const { return transcriber_.get(); }
+    CwReader* cwReader() const { return cwReader_.get(); }
     HamDrm* hamdrm() const { return hamdrm_.get(); }
     AltModem* altModem() const { return altModem_.get(); }
     UpdateCheck* updates() const { return updates_.get(); }
@@ -723,6 +726,7 @@ private:
     QVariantList memoryReceivers_;
     std::unique_ptr<IqRecorder> iqRecorder_;
     std::unique_ptr<Transcriber> transcriber_;
+    std::unique_ptr<CwReader> cwReader_;
     std::unique_ptr<HamDrm> hamdrm_;
     std::unique_ptr<AltModem> altModem_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();

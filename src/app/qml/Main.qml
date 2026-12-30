@@ -675,6 +675,7 @@ ApplicationWindow {
         property bool scopePanel: false
         property bool recordingPanel: false
         property bool transcriptionPanel: false
+        property bool cwPanel: false
         property bool hamdrmPanel: false
         property bool altPanel: false
         // Layout 1: beacon sync and MM beacon as areas of their own (in layout 2 they
@@ -781,7 +782,7 @@ ApplicationWindow {
         audioPanel: "audio", rxPanel: "receive", freedvPanel: "freedv",
         memories: "memory", txPanel: "transmit", tune: "tune",
         voiceKeyer: "voice_keyer", scopePanel: "waterfall",
-        recordingPanel: "recording", transcriptionPanel: "transcription", hamdrmPanel: "hamdrm",
+        recordingPanel: "recording", transcriptionPanel: "transcription", cwPanel: "cw", hamdrmPanel: "hamdrm",
         altPanel: "alt_modem", userPanel: "user"
     })
     // Radio.deviceNotice in words: which of the sound cards went or came back.
@@ -848,6 +849,7 @@ ApplicationWindow {
         { key: "userPanel", label: "User-Btn", button: "User-Btn", comp: userComp },
         { key: "recordingPanel", label: qsTr("Recording"), button: "Recording", comp: recordingComp },
         { key: "transcriptionPanel", label: qsTr("Transkription"), button: "Transcription", comp: transcriptionComp },
+        { key: "cwPanel", label: "CW Decoder", button: "CW Decoder", comp: cwComp },
         { key: "hamdrmPanel", label: "HamDRM", button: "HamDRM", comp: hamdrmComp },
         { key: "altPanel", label: "ALT-Modem", button: "ALT-Modem", comp: altComp },
         // Stays here rather than in area 1.
@@ -946,6 +948,7 @@ ApplicationWindow {
     }
     Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
+    Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
     Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; pictureWindow: hamdrmWindow } }
     Component { id: altComp; AltModemPanel { modem: window.radio.altModem; pictureWindow: altWindow } }
     // A tab of Gerät bedienen as an area of its own.
@@ -1021,6 +1024,7 @@ ApplicationWindow {
         { key: "userPanel", button: "User-Btn" },
         { key: "recordingPanel", button: "Recording" },
         { key: "transcriptionPanel", button: "Transcription" },
+        { key: "cwPanel", button: "CW Decoder" },
         { key: "hamdrmPanel", button: "HamDRM" },
         { key: "altPanel", button: "ALT-Modem" },
         { key: "sMeter", button: "S-Plot" }
@@ -3406,6 +3410,22 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         transcriber: window.radio.transcriber
                         textWindow: transcriptionWindow
+                    }
+                }
+
+                // -- CW Decoder (layout 1) -----------------------------------
+                Section {
+                    objectName: "cwSection"
+                    Layout.fillWidth: true
+                    title: "CW Decoder"
+                    visible: !window.layout2 && open
+                    showHeader: false
+                    showTitle: true
+                    open: uiState.cwPanel
+                    onToggled: o => uiState.cwPanel = o
+                    CwPanel {
+                        Layout.fillWidth: true
+                        reader: window.radio.cwReader
                     }
                 }
 

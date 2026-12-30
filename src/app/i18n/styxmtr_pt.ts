@@ -491,6 +491,49 @@
     </message>
 </context>
 <context>
+    <name>CwPanel</name>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="21" />
+        <source>Liest nur in CW, CW-R, CW-D und CW-R-D mit.</source>
+        <translation>Só lê em CW, CW-R, CW-D e CW-R-D.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="25" />
+        <source>Pause, eigene Sendung</source>
+        <translation>em pausa, emissão própria</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="26" />
+        <source>Ton bei %1 Hz</source>
+        <translation>tom em %1 Hz</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="26" />
+        <source>sucht einen Ton</source>
+        <translation>procura um tom</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="28" />
+        <source>%1 s verloren, der Rechner kommt nicht nach</source>
+        <translation>%1 s perdidos, o computador não acompanha</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="94" />
+        <source>Text</source>
+        <translation>Texto</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="163" />
+        <source>Noch nichts erkannt.</source>
+        <translation>Ainda nada reconhecido.</translation>
+    </message>
+    <message>
+        <location filename="../qml/CwPanel.qml" line="173" />
+        <source>Experimentelle Funktion. Der Decoder sucht den stärksten getasteten Ton nahe der CW-Tonhöhe und folgt ihm. Der Text kann falsch sein, besonders bei schwachen Signalen und unruhiger Handtastung. Umlaute und Betriebszeichen wie SK kennt er nicht. Der graue Text am Ende einer Zeile kann sich noch ändern. Gerechnet wird auf diesem Rechner, nichts geht ins Netz. Die eigene Sendung wird nicht mitgeschrieben.</source>
+        <translation>Função experimental. O descodificador procura o tom manipulado mais forte perto do tom de CW e segue-o. O texto pode estar errado, sobretudo com sinais fracos e manipulação manual irregular. Não conhece tremas nem sinais de serviço como SK. O texto cinzento no fim de uma linha ainda pode mudar. Tudo é calculado neste computador, nada vai para a Internet. A própria emissão não é transcrita.</translation>
+    </message>
+</context>
+<context>
     <name>DetailView</name>
     <message>
         <location filename="../qml/DetailView.qml" line="79" />
@@ -1273,324 +1316,324 @@
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="791" />
+        <location filename="../qml/Main.qml" line="792" />
         <source>Audiogerät abgezogen: %1</source>
         <translation>Dispositivo de áudio desligado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="793" />
+        <location filename="../qml/Main.qml" line="794" />
         <source>Audiogerät angesteckt: %1</source>
         <translation>Dispositivo de áudio ligado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="825" />
-        <location filename="../qml/Main.qml" line="833" />
+        <location filename="../qml/Main.qml" line="826" />
+        <location filename="../qml/Main.qml" line="834" />
         <source>Baken-Sync.</source>
         <translation>Sinc. farol</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="827" />
-        <location filename="../qml/Main.qml" line="836" />
+        <location filename="../qml/Main.qml" line="828" />
+        <location filename="../qml/Main.qml" line="837" />
         <source>MM-Bake</source>
         <translation>Farol MM</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="828" />
-        <location filename="../qml/Main.qml" line="3415" />
+        <location filename="../qml/Main.qml" line="829" />
+        <location filename="../qml/Main.qml" line="3435" />
         <source>S-Plot</source>
         <translation>S-Plot</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="834" />
-        <location filename="../qml/Main.qml" line="842" />
-        <location filename="../qml/Main.qml" line="1653" />
+        <location filename="../qml/Main.qml" line="835" />
+        <location filename="../qml/Main.qml" line="843" />
+        <location filename="../qml/Main.qml" line="1657" />
         <source>Empfang</source>
         <translation>Receção</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="835" />
-        <location filename="../qml/Main.qml" line="843" />
+        <location filename="../qml/Main.qml" line="836" />
+        <location filename="../qml/Main.qml" line="844" />
         <source>FreeDV</source>
         <translation>FreeDV</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="837" />
-        <location filename="../qml/Main.qml" line="845" />
-        <location filename="../qml/Main.qml" line="1380" />
+        <location filename="../qml/Main.qml" line="838" />
+        <location filename="../qml/Main.qml" line="846" />
+        <location filename="../qml/Main.qml" line="1384" />
         <source>Senden</source>
         <translation>Transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="838" />
-        <location filename="../qml/Main.qml" line="854" />
+        <location filename="../qml/Main.qml" line="839" />
+        <location filename="../qml/Main.qml" line="856" />
         <source>Bandscope</source>
         <translation>Bandscope</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="849" />
-        <location filename="../qml/Main.qml" line="3347" />
+        <location filename="../qml/Main.qml" line="850" />
+        <location filename="../qml/Main.qml" line="3351" />
         <source>Recording</source>
         <translation>Recording</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="850" />
-        <location filename="../qml/Main.qml" line="3399" />
+        <location filename="../qml/Main.qml" line="851" />
+        <location filename="../qml/Main.qml" line="3403" />
         <source>Transkription</source>
         <translation>Transcrição</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="973" />
+        <location filename="../qml/Main.qml" line="976" />
         <source>Audio (AF-Set %1)</source>
         <translation>Áudio (conjunto AF %1)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1275" />
+        <location filename="../qml/Main.qml" line="1279" />
         <source>Höre zu … %1 s</source>
         <translation>A ouvir … %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1276" />
+        <location filename="../qml/Main.qml" line="1280" />
         <source>VFO um %1 Hz geschoben</source>
         <translation>VFO deslocado %1 Hz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1277" />
+        <location filename="../qml/Main.qml" line="1281" />
         <source>nicht eindeutig</source>
         <translation>ambíguo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1278" />
+        <location filename="../qml/Main.qml" line="1282" />
         <source>keine Sprache</source>
         <translation>sem voz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1279" />
-        <location filename="../qml/Main.qml" line="1280" />
+        <location filename="../qml/Main.qml" line="1283" />
+        <location filename="../qml/Main.qml" line="1284" />
         <source>abgebrochen</source>
         <translation>cancelado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1281" />
+        <location filename="../qml/Main.qml" line="1285" />
         <source>abgelehnt</source>
         <translation>recusado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1323" />
+        <location filename="../qml/Main.qml" line="1327" />
         <source>Memory-Receiver an, Ton gehalten</source>
         <translation>Recetor Memory ligado, áudio retido</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1324" />
+        <location filename="../qml/Main.qml" line="1328" />
         <source>Memory-Receiver an</source>
         <translation>Recetor Memory ligado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1324" />
+        <location filename="../qml/Main.qml" line="1328" />
         <source>Memory-Receiver aus</source>
         <translation>Recetor Memory desligado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1348" />
+        <location filename="../qml/Main.qml" line="1352" />
         <source>Band</source>
         <translation>Banda</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1351" />
+        <location filename="../qml/Main.qml" line="1355" />
         <source>Betriebsart</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1356" />
+        <location filename="../qml/Main.qml" line="1360" />
         <source>Filter</source>
         <translation>Filtro</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1359" />
+        <location filename="../qml/Main.qml" line="1363" />
         <source>Rauschminderung</source>
         <translation>Redução de ruído</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1366" />
+        <location filename="../qml/Main.qml" line="1370" />
         <source>Rauschsperre</source>
         <translation>Squelch</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1336" />
+        <location filename="../qml/Main.qml" line="1340" />
         <source>Empfangston stumm</source>
         <translation>Áudio de receção silenciado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1338" />
+        <location filename="../qml/Main.qml" line="1342" />
         <source>RX beim Senden leiser (Ducking)</source>
         <translation>Baixar RX ao emitir (ducking)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1373" />
+        <location filename="../qml/Main.qml" line="1377" />
         <source>Aufnahme</source>
         <translation>Gravação</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1376" />
+        <location filename="../qml/Main.qml" line="1380" />
         <source>IQ-Aufnahme</source>
         <translation>Gravação IQ</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1511" />
+        <location filename="../qml/Main.qml" line="1515" />
         <source>Instrumente RX</source>
         <translation>Instrumentos RX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1512" />
+        <location filename="../qml/Main.qml" line="1516" />
         <source>Instrumente TX</source>
         <translation>Instrumentos TX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1512" />
+        <location filename="../qml/Main.qml" line="1516" />
         <source>Instrumente Status</source>
         <translation>Instrumentos de estado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2059" />
+        <location filename="../qml/Main.qml" line="2063" />
         <source>Keine CW-ID mit VOX</source>
         <translation>Sem CW ID com VOX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2060" />
+        <location filename="../qml/Main.qml" line="2064" />
         <source>Keine CW-ID ohne Rufzeichen (Einstellungen &gt; TRX-Steuerung)</source>
         <translation>Sem indicativo não há CW ID (Definições &gt; Controlo do TRX)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2061" />
+        <location filename="../qml/Main.qml" line="2065" />
         <source>CW-ID an/aus (eigenes Rufzeichen in Morse nach Loslassen der PTT, USB/LSB)</source>
         <translation>CW ID lig./desl. (indicativo próprio em Morse ao soltar o PTT, USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2143" />
+        <location filename="../qml/Main.qml" line="2147" />
         <source>Rufzeichen</source>
         <translation>Indicativo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2440" />
+        <location filename="../qml/Main.qml" line="2444" />
         <source>Linke Spalte einklappen</source>
         <translation>Recolher a coluna esquerda</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2441" />
+        <location filename="../qml/Main.qml" line="2445" />
         <source>Linke Spalte ausklappen</source>
         <translation>Expandir a coluna esquerda</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2462" />
+        <location filename="../qml/Main.qml" line="2466" />
         <source>Bedienspalte einklappen</source>
         <translation>Recolher a coluna de comando</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2463" />
+        <location filename="../qml/Main.qml" line="2467" />
         <source>Bedienspalte ausklappen</source>
         <translation>Mostrar a coluna de comando</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2484" />
+        <location filename="../qml/Main.qml" line="2488" />
         <source>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</source>
         <translation>%1 · QTOC  %2 MHz, C/N0 %3 dBHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2490" />
+        <location filename="../qml/Main.qml" line="2494" />
         <source>%1 · FreeDV  %2 MHz</source>
         <translation>%1 · FreeDV  %2 MHz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2738" />
+        <location filename="../qml/Main.qml" line="2742" />
         <source>Ref.-Pegel %1 dB, Umfang %2 dB</source>
         <translation>Nível ref. %1 dB, amplitude %2 dB</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2741" />
+        <location filename="../qml/Main.qml" line="2745" />
         <source>S9 ziehen: spreizen, mit Umschalt verschieben, Doppelklick: zurück</source>
         <translation>Arrastar S9: expandir, com Shift deslocar, duplo clique: repor</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2965" />
+        <location filename="../qml/Main.qml" line="2969" />
         <source>Memory-Receiver %1 aktiv!</source>
         <translation>Memory-Receiver %1 ativo!</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1510" />
-        <location filename="../qml/Main.qml" line="2271" />
+        <location filename="../qml/Main.qml" line="1514" />
+        <location filename="../qml/Main.qml" line="2275" />
         <source>Instrumente</source>
         <translation>Instrumentos</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1868" />
-        <location filename="../qml/Main.qml" line="1869" />
+        <location filename="../qml/Main.qml" line="1872" />
+        <location filename="../qml/Main.qml" line="1873" />
         <source>Standard (System)</source>
         <translation>Predefinição (sistema)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1932" />
+        <location filename="../qml/Main.qml" line="1936" />
         <source>Datenmodi: AF Mute wirkungslos</source>
         <translation>Modos de dados: AF Mute sem efeito</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1340" />
-        <location filename="../qml/Main.qml" line="1953" />
+        <location filename="../qml/Main.qml" line="1344" />
+        <location filename="../qml/Main.qml" line="1957" />
         <source>Mikro stumm (VOX tastet nicht)</source>
         <translation>Micro mudo (o VOX não comuta)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2029" />
+        <location filename="../qml/Main.qml" line="2033" />
         <source>VOX an/aus (Einstellungen unter Audio)</source>
         <translation>VOX ligado/desligado (definições em Audio)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2062" />
+        <location filename="../qml/Main.qml" line="2066" />
         <source>Kein Roger-Peep bei VOX</source>
         <translation>Sem roger beep com VOX</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2063" />
+        <location filename="../qml/Main.qml" line="2067" />
         <source>Roger-Peep: kurzer Ton beim PTT-Loslassen (USB/LSB)</source>
         <translation>Roger beep: tom curto ao soltar o PTT (USB/LSB)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2098" />
+        <location filename="../qml/Main.qml" line="2102" />
         <source>PTT (^)</source>
         <translation>PTT (^)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2099" />
+        <location filename="../qml/Main.qml" line="2103" />
         <source>TX gesperrt (--no-tx)</source>
         <translation>TX bloqueado (--no-tx)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3765" />
+        <location filename="../qml/Main.qml" line="3785" />
         <source>Update verfügbar (Klick)</source>
         <translation>Atualização disponível (clique)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2391" />
+        <location filename="../qml/Main.qml" line="2395" />
         <source>Wasserfall</source>
         <translation>Cascata</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2973" />
+        <location filename="../qml/Main.qml" line="2977" />
         <source>Warte auf das erste Spektrum des Transceivers …</source>
         <translation>À espera da primeira varredura do transcetor …</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2974" />
+        <location filename="../qml/Main.qml" line="2978" />
         <source>Keine Verbindung zum Transceiver.</source>
         <translation>Sem ligação ao transcetor.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3064" />
-        <location filename="../qml/Main.qml" line="3087" />
+        <location filename="../qml/Main.qml" line="3068" />
+        <location filename="../qml/Main.qml" line="3091" />
         <source>Modus</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3065" />
-        <location filename="../qml/Main.qml" line="3109" />
+        <location filename="../qml/Main.qml" line="3069" />
+        <location filename="../qml/Main.qml" line="3113" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
@@ -1625,59 +1668,59 @@
         <translation>Com carga alta no computador: feche outros programas, plano de energia em alto desempenho (portátil ligado à corrente). Senão, ligue o Pluto diretamente por USB ou por uma rede mais rápida. Processador e carga constam do relatório de erros (Definições &gt; Relatório de erros)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3066" />
-        <location filename="../qml/Main.qml" line="3130" />
+        <location filename="../qml/Main.qml" line="3070" />
+        <location filename="../qml/Main.qml" line="3134" />
         <source>Kanten</source>
         <translation>Bordas</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3067" />
-        <location filename="../qml/Main.qml" line="3214" />
+        <location filename="../qml/Main.qml" line="3071" />
+        <location filename="../qml/Main.qml" line="3218" />
         <source>Ref.-Pegel</source>
         <translation>Nível ref.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3068" />
-        <location filename="../qml/Main.qml" line="3228" />
+        <location filename="../qml/Main.qml" line="3072" />
+        <location filename="../qml/Main.qml" line="3232" />
         <source>Umfang</source>
         <translation>Amplitude</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="846" />
-        <location filename="../qml/Main.qml" line="3262" />
+        <location filename="../qml/Main.qml" line="847" />
+        <location filename="../qml/Main.qml" line="3266" />
         <source>Tune</source>
         <translation>Tune</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="841" />
+        <location filename="../qml/Main.qml" line="842" />
         <source>Audio</source>
         <translation>Áudio</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="844" />
-        <location filename="../qml/Main.qml" line="3295" />
+        <location filename="../qml/Main.qml" line="845" />
+        <location filename="../qml/Main.qml" line="3299" />
         <source>Memory</source>
         <translation>Memory</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="826" />
-        <location filename="../qml/Main.qml" line="3247" />
+        <location filename="../qml/Main.qml" line="827" />
+        <location filename="../qml/Main.qml" line="3251" />
         <source>Detail</source>
         <translation>Detalhe</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="847" />
-        <location filename="../qml/Main.qml" line="3311" />
+        <location filename="../qml/Main.qml" line="848" />
+        <location filename="../qml/Main.qml" line="3315" />
         <source>Voice-Keyer</source>
         <translation>Voice-Keyer</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3446" />
+        <location filename="../qml/Main.qml" line="3466" />
         <source>Gerät bedienen</source>
         <translation>Comandos do equipamento</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2972" />
+        <location filename="../qml/Main.qml" line="2976" />
         <source>Rig wird geöffnet …</source>
         <translation>A abrir o equipamento …</translation>
     </message>
@@ -1712,74 +1755,74 @@
         <translation>Correção desativada</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3008" />
+        <location filename="../qml/Main.qml" line="3012" />
         <source>Senden gesperrt</source>
         <translation>Emissão bloqueada</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1790" />
+        <location filename="../qml/Main.qml" line="1794" />
         <source>SQL-Pegel: Signal über Schwelle. SQL-Pegel&amp;Voice: Signal über Schwelle und Sprache erkannt (Träger/Rauschen stumm). 0 % = nur Sprache</source>
         <translation>SQL-Level: sinal acima do limiar. SQL-Level&amp;Voice: sinal acima do limiar e voz detetada (portadora/ruído mudos). 0 % = só voz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1867" />
+        <location filename="../qml/Main.qml" line="1871" />
         <source>Lautsprecher: %1
 Mikrofon: %2</source>
         <translation>Altifalante: %1
 Microfone: %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2194" />
+        <location filename="../qml/Main.qml" line="2198" />
         <source>Panel-Reihe 1</source>
         <translation>Fila de painéis 1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="2194" />
+        <location filename="../qml/Main.qml" line="2198" />
         <source>Panel-Reihe 2</source>
         <translation>Fila de painéis 2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3655" />
+        <location filename="../qml/Main.qml" line="3675" />
         <source>Netz</source>
         <translation>Rede</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3657" />
+        <location filename="../qml/Main.qml" line="3677" />
         <source>offen</source>
         <translation>aberto</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3657" />
+        <location filename="../qml/Main.qml" line="3677" />
         <source>öffnet</source>
         <translation>a abrir</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3657" />
+        <location filename="../qml/Main.qml" line="3677" />
         <source>zu</source>
         <translation>fechado</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3658" />
+        <location filename="../qml/Main.qml" line="3678" />
         <source>Dienst %1</source>
         <translation>Serviço %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3673" />
+        <location filename="../qml/Main.qml" line="3693" />
         <source>On Air</source>
         <translation>On Air</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3688" />
+        <location filename="../qml/Main.qml" line="3708" />
         <source>verloren: DSP %1, Ton %2</source>
         <translation>perdidos: DSP %1, áudio %2</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3689" />
+        <location filename="../qml/Main.qml" line="3709" />
         <source>Aussetzer %1</source>
         <translation>falhas %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="3761" />
+        <location filename="../qml/Main.qml" line="3781" />
         <source>Neue Version %1</source>
         <translation>Nova versão %1</translation>
     </message>
@@ -5874,58 +5917,58 @@ Microfone: %2</translation>
 <context>
     <name>styxmtr::app::Radio</name>
     <message>
-        <location filename="../radio.cpp" line="350" />
+        <location filename="../radio.cpp" line="361" />
         <source>Der Schlüssel ließ sich nicht speichern (%1).</source>
         <translation>Não foi possível guardar a chave (%1).</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="355" />
+        <location filename="../radio.cpp" line="366" />
         <source>Der Schlüssel gehört zu einem anderen Rufzeichen.</source>
         <translation>A chave pertence a outro indicativo.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="356" />
+        <location filename="../radio.cpp" line="367" />
         <source>Der Schlüssel gilt hier nicht.</source>
         <translation>A chave não é válida aqui.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="944" />
+        <location filename="../radio.cpp" line="955" />
         <source>Erst mit dem Dienst verbinden, dann schalten.</source>
         <translation>Primeiro ligue ao serviço, depois comute.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="950" />
+        <location filename="../radio.cpp" line="961" />
         <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
         <translation>O GPO %1 não comutou no serviço. O relé USB está ligado ao computador do serviço?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1110" />
+        <location filename="../radio.cpp" line="1121" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>Nenhum relé USB escolhido.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1113" />
+        <location filename="../radio.cpp" line="1124" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>A ligação ao Pluto está a ser estabelecida. Verifique de novo dentro de momentos.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1118" />
+        <location filename="../radio.cpp" line="1129" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>Em rede o serviço só testa módulos com «Ativo» marcado.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1121" />
+        <location filename="../radio.cpp" line="1132" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Primeiro ligue ao serviço, depois teste.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="995" />
-        <location filename="../radio.cpp" line="1132" />
+        <location filename="../radio.cpp" line="1006" />
+        <location filename="../radio.cpp" line="1143" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>O serviço não tem nenhum relé USB. É um serviço StyXmtr?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1143" />
+        <location filename="../radio.cpp" line="1154" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Todos os relés deste módulo já estão em uso (CONNECT ou um GPO ligado).</translation>
     </message>

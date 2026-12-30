@@ -64,6 +64,7 @@
 #include "app/radio.h"
 #include "app/recorder.h"
 #include "app/transcriber.h"
+#include "app/cw_reader.h"
 #include "app/settings_file.h"
 #include "app/single_instance.h"
 #include "app/link_check.h"
@@ -394,6 +395,10 @@ private Q_SLOTS:
     void modelDownloadLive();
     void transcriptionAsksBeforeDownloading();
     void transcriptionNotOnThePi();
+    void cwReaderFindsCallsigns();
+    void cwReaderBuildsLines();
+    void cwReaderReadsTheAudio();
+    void cwPanelShowsTheText();
     void toneReplacesTheInput();
     void hamdrmSendsPictures();
     void hamdrmReceivesAPicture();

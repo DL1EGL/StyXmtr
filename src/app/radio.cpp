@@ -181,7 +181,8 @@ std::vector<core::RelayModule> storedRelays(bool onService = false); // with the
 Radio::Radio(Value config, Options options, QObject* parent)
     : QObject(parent), config_(std::move(config)), options_(options), recorder_(std::make_unique<Recorder>()),
       iqRecorder_(std::make_unique<IqRecorder>()), transcriber_(std::make_unique<Transcriber>()),
-      hamdrm_(std::make_unique<HamDrm>()), altModem_(std::make_unique<AltModem>()),
+      cwReader_(std::make_unique<CwReader>()), hamdrm_(std::make_unique<HamDrm>()),
+      altModem_(std::make_unique<AltModem>()),
       transmit_(std::make_unique<Transmit>(options.allowTx, options.nullAudio, options.noAudio)),
       snrDb_(std::numeric_limits<double>::quiet_NaN()) {
     applyFirstRunDefaults();
@@ -218,6 +219,16 @@ Radio::Radio(Value config, Options options, QObject* parent)
     transcriber_->setFolderSource([this] { return recorder_->folder(); });
     transcriber_->setModelFolders({QDir(settingsFolder()).filePath(QStringLiteral("Modelle"))});
     connect(transmit_.get(), &Transmit::pttChanged, this, [this] { transcriber_->setTransmitting(transmit_->ptt()); });
+    // The CW decoder: the tone is looked for around the pitch of the configuration.
+    double cwPitchHz = 600.0;
+    try {
+        cwPitchHz = core::Config::fromDict(config_).number("cw_pitch_hz");
+    } catch (const std::exception&) {
+        // keeps the usual pitch
+    }
+    cwReader_->setSource(
+        [this, cwPitchHz] { return CwReader::Receiver{frequencyHz_, connected_ ? mode_ : QString(), cwPitchHz}; });
+    connect(transmit_.get(), &Transmit::pttChanged, this, [this] { cwReader_->setTransmitting(transmit_->ptt()); });
     // HamDRM and the ALT-Modem: the pictures below the recordings; the own transmission
     // stays out.
     connectModem(*hamdrm_);
@@ -1639,13 +1650,15 @@ void Radio::startAudio() {
     const bool net = dynamic_cast<RemoteRig*>(client_.get()) != nullptr;
     tci_->setNetwork(net);
     AudioOut::Source source = [client = client_.get(), tci = tci_.get(), recorder = recorder_.get(),
-                               transcriber = transcriber_.get(), hamdrm = hamdrm_.get(), altModem = altModem_.get(),
-                               listen = &auxListen_, aux = AuxFeed()](double timeoutS) mutable {
+                               transcriber = transcriber_.get(), cwReader = cwReader_.get(), hamdrm = hamdrm_.get(),
+                               altModem = altModem_.get(), listen = &auxListen_,
+                               aux = AuxFeed()](double timeoutS) mutable {
         std::string pcm = client->readAudio(timeoutS);
         // Recording and transcription keep the main receiver, also while a memory
         // receive window is heard.
         recorder->feed(pcm);
         transcriber->feed(pcm);
+        cwReader->feed(pcm);
         hamdrm->feed(pcm);
         altModem->feed(pcm);
         tci->feedRx(pcm);

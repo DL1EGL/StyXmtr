@@ -378,14 +378,14 @@ Lines: separators 1 px `border`; focus frame 1 px `highlightedOutline`; frame of
 
 ### 3.10 Icons (`icon`)
 
-16 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
+17 section icons, source `src/app/icons/*.svg`, copy in `styleguide/assets/icons/`:
 
 - Grid 24 × 24, `fill="none"`, `stroke="#000"`, `stroke-width="2"`, round caps and joins. Line icons in the style of Feather/Lucide, but drawn for this project.
 - Exceptions: `recording.svg` with a filled inner circle, `waterfall.svg` with three lines at `stroke-opacity` 0.9 / 0.6 / 0.35.
 - Rendered as PNG 16, 32 (@2x), 48 (@3x), black with alpha only (that way the Pi needs no Qt SVG, CMakeLists.txt:248-249; tool tools/render_icons.qml).
 - Shown at **16 × 16**, tinted through `icon.color: palette.buttonText`. One use in `good` instead of `buttonText`: `audio` on the speaker button of the memory receiver that is heard (K24; until 16 Dec 2026 evening as `IconImage` in its title); there it always stands as the only content of the button, in `buttonText` otherwise.
 
-Files: alt_modem, audio, beacon_sync, detail, freedv, hamdrm, memory, mm_beacon, receive, recording, s_plot, transcription, transmit, tune, user, voice_keyer, waterfall. `transcription.svg` (13 Dec 2026): a short sound wave on the left, three lines of text on the right. `user.svg` (18 Dec 2026, for „User-Btn“, K25): a rectangle 19 × 17, radius 2, split by three vertical lines into four columns. `hamdrm.svg` (23 Dec 2026): a picture with a line of hills, below it three short dashes for the segments. `alt_modem.svg` (27 Dec 2026): a staircase of three steps for the stages, on its left an arrow upwards.
+Files: alt_modem, audio, beacon_sync, cw, detail, freedv, hamdrm, memory, mm_beacon, receive, recording, s_plot, transcription, transmit, tune, user, voice_keyer, waterfall. `transcription.svg` (13 Dec 2026): a short sound wave on the left, three lines of text on the right. `user.svg` (18 Dec 2026, for „User-Btn“, K25): a rectangle 19 × 17, radius 2, split by three vertical lines into four columns. `hamdrm.svg` (23 Dec 2026): a picture with a line of hills, below it three short dashes for the segments. `alt_modem.svg` (27 Dec 2026): a staircase of three steps for the stages, on its left an arrow upwards. `cw.svg` (30 Dec 2026): dash, dot, dot in the first line, two lines of text below it.
 
 ### 3.11 Motion and timing (`motion`, `tooltipDelayMs`)
 
@@ -541,6 +541,17 @@ ALT stands for Adaptive LDPC Transfer, StyXmtr's own mode between two StyXmtr (r
 - Parts count in kB instead of segments: „6,2 von 10,0 kB“, „DL1EGL fordert 1,5 von 20,4 kB an: foto.png, 0:12 min“. The strip has up to 32 boxes, each for an equal share of the file.
 - In the frame: state, callsign, name, count, mode, S/N, offset. No bandwidth, it is always the same.
 - The window is titled „ALT-Modem“ and remembers its own size and place.
+
+### 4.10 CW Decoder (panel)
+
+Experimental (KONZEPT_StyXmtr_CW_Decoder.md in the LogRunner folder of the author). **Panel** in panel row 2, button and title `CW Decoder` in every language, icon `cw`; sorted by the button text between `Bandscope` and `FreeDV`; in layout 1 a section with a title like Recording (CwPanel.qml). No window of its own, a few lines of text fit the panel. Four rows, 6 apart:
+
+- `CW Decoder` (120 wide, K1, selected while it runs, off after every start) and, 12 apart, the state in `dim`: „sucht einen Ton“, „Ton bei 612 Hz“, „Pause, eigene Sendung“; outside CW, CW-R, CW-D and CW-R-D always, also while off, „Liest nur in CW, CW-R, CW-D und CW-R-D mit.“. Errors and „… s verloren, der Rechner kommt nicht nach“ in `warn`. Otherwise the state stays empty while off. At the right edge `Copy` (shows `Copied` for 2 s) and `Clear`, 90 wide, 8 apart, disabled without text.
+- The headings `UTC`, `kHz` and „Text“ in `dim`, columns as in 4.7.
+- A frame like the list of messages (1 px `border`, radius 4, 148 high), inside it with a margin of 6 the lines, 4 apart: UTC and dial frequency in Fonts.mono, the text in `text`, wrapping, callsigns bold. What may still change stands at the end of the running line in `dim`. One line per transmission; a pause, another station, a change of frequency by more than 50 Hz or the own transmission begins a new one, and so does the next word after 300 characters. Newest at the bottom; the list follows it, also while it grows, unless scrolled up. ScrollBar 20 wide, always visible on overflow (R15). Empty: „Noch nichts erkannt.“ centred in `dim`.
+- The hint „Experimentelle Funktion …“ in `dim`, always there, over the full width.
+
+The preset for weak computers leaves it alone: it computes only while a keyed tone is there.
 
 ---
 
@@ -1125,7 +1136,7 @@ No touch variant: no layout of its own, no finger sizes. The mouse wheel handlin
 ### 7.2 Labels
 
 - Buttons: a noun or a technical abbreviation, not a verb in the infinitive ("Auto notch", "Roger beep", "AF Mute", "Clr").
-- **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Transcription (also `Copy` and `Clear` in its window), Tune, MM beacon, Detail, status bar ("Connect", "Disconnect", "Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
+- **Buttons and combo box values in the main window are the same in all languages, English, and have no `qsTr`** (requested by the author, 4 Dec 2026): sidebar, section buttons, tabs of the device control, values of the combo boxes ("Off", "coarse", "FIX (fixed edges)"), buttons in Audio, Memory, voice keyer ("M1 · empty"), Recording, Transcription (also `Copy` and `Clear` in its window), Tune, MM beacon, CW Decoder, Detail, status bar ("Connect", "Disconnect", "Settings"). Titles, labels to the left of sliders and combo boxes, hints, tooltips, dialogs and the whole settings dialog stay translated. The texts are the earlier English translations ("Roger beep", "Auto notch", "Mic Mute"); "AF-Set 1" stays written like that.
 - Technical abbreviations and device terms are the same in all languages: "MIC", "AF", "PTT", "VFO A", "S/N", "PO", "ALC".
 - A state in the title in parentheses: "Audio (AF-Set 1)".
 - Hyphenated compounds: "AF-Set", "Voice-Keyer", "S-Plot", "Baken-Sync.".

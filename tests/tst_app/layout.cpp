@@ -16,11 +16,11 @@ void TstApp::layoutTwo() {
     QCOMPARE(engine.rootObjects().size(), qsizetype(1));
     auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     QVERIFY(window != nullptr);
-    // A window of the usual screen height; the page 2010 wide beside the memory column, so
-    // that the thirteen buttons of area 2 (with User-Btn, HamDRM, ALT-Modem and, where the RADE library
+    // A window of the usual screen height; the page 2136 wide beside the memory column, so
+    // that the fourteen buttons of area 2 (with User-Btn, HamDRM, ALT-Modem, CW Decoder and, where the RADE library
     // is there, FreeDV) stay in one row. In a narrower
     // window they wrap and area 2 no longer fits into 1000 px.
-    window->resize(2010 + window->property("memoryColumnWidth").toInt(), 1000);
+    window->resize(2136 + window->property("memoryColumnWidth").toInt(), 1000);
     auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
     QVERIFY(theme != nullptr);
     auto* store = theme->property("store").value<QObject*>();
@@ -372,11 +372,11 @@ void TstApp::layoutTwo() {
 
     // Area 2: each button on its own; with many open the area scrolls.
     for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel",
-                            "hamdrmPanel", "altPanel", "scopePanel"}) {
+                            "cwPanel", "hamdrmPanel", "altPanel", "scopePanel"}) {
         click(QByteArray("area2Button_").append(key).constData());
     }
     for (const char* key : {"rxPanel", "txPanel", "tune", "audioPanel", "recordingPanel", "transcriptionPanel",
-                            "hamdrmPanel", "altPanel", "scopePanel", "memories", "voiceKeyer"}) {
+                            "cwPanel", "hamdrmPanel", "altPanel", "scopePanel", "memories", "voiceKeyer"}) {
         QTRY_VERIFY2(shown(QByteArray("area2_").append(key).constData()), key);
     }
     // Area 2 has headings per sub-area, area 1 does not.
@@ -402,7 +402,7 @@ void TstApp::layoutTwo() {
     // Measured is the bottom edge of the lowest visible control.
     QTest::qWait(800);
     for (const char* key : {"audioPanel", "rxPanel", "memories", "txPanel", "tune", "voiceKeyer", "recordingPanel",
-                            "transcriptionPanel", "hamdrmPanel", "altPanel", "scopePanel"}) {
+                            "transcriptionPanel", "cwPanel", "hamdrmPanel", "altPanel", "scopePanel"}) {
         QQuickItem* sec = item(QByteArray("area2_").append(key).constData());
         double lowest = 0;
         std::function<void(QQuickItem*)> walk = [&](QQuickItem* it) {

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: Neues Panel CW Decoder
+
+- **Was**: Panel-Reihe 2 hat einen Knopf `CW Decoder` mit eigenem Bereich (4.10): Ein/Aus, Zustand, `Copy`, `Clear`, darunter der mitgelesene Text im Rahmen mit UTC und kHz, Rufzeichen fett, noch Vorläufiges in `dim`. Neues Section-Icon `cw`, damit 17 Icons. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: empfangenes CW ohne fremdes Programm als Text mitlesen.
+
 ## 30.12.2026: Hilfslinien in die Feinansicht verlegt
 
 - **Was**: Die Hilfslinien für RADE V1, RADE V2, HamDRM und ALT-Modem stehen jetzt in der Feinansicht (K11d), nicht mehr in der Detailansicht. Die Legende dort ist weg. Dafür gibt es unter Einstellungen > Darstellung > Feinansicht vier Haken mit der Farbe des Verfahrens (K29, jetzt GuideBox statt GuideKey). Die Deckkraft `guideHidden` entfällt.

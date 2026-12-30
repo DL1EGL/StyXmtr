@@ -2547,6 +2547,42 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'RigMirror : montrer le second VFO',
         'RigMirror: mostra il secondo VFO',
         'RigMirror: mostrar o segundo VFO'),
+    'Liest nur in CW, CW-R, CW-D und CW-R-D mit.': (
+        'Reads only in CW, CW-R, CW-D and CW-R-D.',
+        'Solo lee en CW, CW-R, CW-D y CW-R-D.',
+        'Ne lit qu’en CW, CW-R, CW-D et CW-R-D.',
+        'Legge solo in CW, CW-R, CW-D e CW-R-D.',
+        'Só lê em CW, CW-R, CW-D e CW-R-D.'),
+    'Pause, eigene Sendung': (
+        'paused, own transmission',
+        'en pausa, emisión propia',
+        'en pause, émission propre',
+        'in pausa, trasmissione propria',
+        'em pausa, emissão própria'),
+    'Ton bei %1 Hz': (
+        'tone at %1 Hz',
+        'tono en %1 Hz',
+        'tonalité à %1 Hz',
+        'tono a %1 Hz',
+        'tom em %1 Hz'),
+    'sucht einen Ton': (
+        'looking for a tone',
+        'busca un tono',
+        'cherche une tonalité',
+        'cerca un tono',
+        'procura um tom'),
+    '%1 s verloren, der Rechner kommt nicht nach': (
+        '%1 s lost, the computer cannot keep up',
+        '%1 s perdidos, el ordenador no da abasto',
+        '%1 s perdues, l’ordinateur ne suit pas',
+        '%1 s persi, il computer non riesce a stare al passo',
+        '%1 s perdidos, o computador não acompanha'),
+    'Experimentelle Funktion. Der Decoder sucht den stärksten getasteten Ton nahe der CW-Tonhöhe und folgt ihm. Der Text kann falsch sein, besonders bei schwachen Signalen und unruhiger Handtastung. Umlaute und Betriebszeichen wie SK kennt er nicht. Der graue Text am Ende einer Zeile kann sich noch ändern. Gerechnet wird auf diesem Rechner, nichts geht ins Netz. Die eigene Sendung wird nicht mitgeschrieben.': (
+        'Experimental function. The decoder looks for the strongest keyed tone near the CW pitch and follows it. The text can be wrong, especially with weak signals and uneven hand keying. It does not know umlauts or prosigns such as SK. The grey text at the end of a line may still change. Everything is computed on this computer, nothing goes onto the internet. Your own transmission is not written down.',
+        'Función experimental. El decodificador busca el tono manipulado más fuerte cerca del tono de CW y lo sigue. El texto puede ser erróneo, sobre todo con señales débiles y manipulación manual irregular. No conoce las diéresis ni los signos de servicio como SK. El texto gris al final de una línea aún puede cambiar. Se calcula en este ordenador, nada sale a internet. La emisión propia no se escribe.',
+        'Fonction expérimentale. Le décodeur cherche la tonalité manipulée la plus forte près de la tonalité CW et la suit. Le texte peut être faux, surtout avec des signaux faibles et une manipulation manuelle irrégulière. Il ne connaît ni les trémas ni les signes de service comme SK. Le texte gris en fin de ligne peut encore changer. Le calcul se fait sur cet ordinateur, rien ne part sur Internet. Votre propre émission n’est pas transcrite.',
+        'Funzione sperimentale. Il decodificatore cerca il tono manipolato più forte vicino al tono CW e lo segue. Il testo può essere sbagliato, soprattutto con segnali deboli e manipolazione manuale irregolare. Non conosce le dieresi né i segni di servizio come SK. Il testo grigio alla fine di una riga può ancora cambiare. Il calcolo avviene su questo computer, nulla va in rete. La propria trasmissione non viene trascritta.',
+        'Função experimental. O descodificador procura o tom manipulado mais forte perto do tom de CW e segue-o. O texto pode estar errado, sobretudo com sinais fracos e manipulação manual irregular. Não conhece tremas nem sinais de serviço como SK. O texto cinzento no fim de uma linha ainda pode mudar. Tudo é calculado neste computador, nada vai para a Internet. A própria emissão não é transcrita.'),
 }
 
 
