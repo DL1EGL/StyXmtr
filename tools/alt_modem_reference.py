@@ -7,6 +7,8 @@ It needs Python 3.9 or later and numpy, nothing from StyXmtr.
 
     python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav [--rate 48000]
     python alt_modem_reference.py decode recording.wav [--out folder]
+    python alt_modem_reference.py request recording.wav DL2XYZ request.wav
+    python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
     python alt_modem_reference.py pack photo.jpg photo.sxp [--quality 50]
     python alt_modem_reference.py unpack photo.sxp photo.png
     python alt_modem_reference.py selftest
@@ -22,6 +24,11 @@ callsign, position and length of its piece, and how far the carrier sits from
 1550 Hz. Pieces are put together to files; --out stores the complete ones
 without ever overwriting anything. The exit code is 0 if at least one file is
 complete.
+
+request looks for the newest transfer in a recording that is not complete and
+writes the transmission that asks for its missing parts. encode --parts answers
+it: only these bytes of the transfer, counted as decode prints them, with the
+same file under the same name.
 
 pack and unpack are for the picture format of section 17.11, a preview and
 strips in AV1. Only these two need Pillow 11.3 or later, for its AV1 codec.
@@ -422,6 +429,22 @@ def plan_blocks(total: int, stage: int) -> list[tuple[Mode, int, int]]:
     plan = [(long, p, long.piece) for p in range(0, end, long.piece)]
     last = short if math.ceil(rest / short.piece) * short.symbols < long.symbols else long
     return plan + [(last, p, min(last.piece, total - p)) for p in range(end, total, last.piece)]
+
+
+def plan_parts(parts: list[tuple[int, int]], stage: int) -> list[tuple[Mode, int, int]]:
+    """The blocks for some parts of a transfer; every part starts a block of its own."""
+    return [(m, begin + p, n) for begin, length in parts for m, p, n in plan_blocks(length, stage)]
+
+
+def parse_parts(text: str, total: int) -> list[tuple[int, int]]:
+    """Position and length of "1404..4211,20500..20999", first and last byte each."""
+    parts = []
+    for item in text.split(","):
+        match = re.fullmatch(r"\s*(\d+)\.\.(\d+)\s*", item)
+        if not match or not int(match[1]) <= int(match[2]) < total:
+            raise ValueError(f"no part of a transfer with {total} bytes: {item}")
+        parts.append((int(match[1]), int(match[2]) - int(match[1]) + 1))
+    return parts
 
 
 # --- requests ---------------------------------------------------------------
@@ -986,22 +1009,49 @@ def read_wav(path: str) -> tuple[np.ndarray, int]:
 
 def run_encode(args: argparse.Namespace) -> int:
     call = normalize_callsign(args.callsign)
-    if not 8000 <= args.rate <= 192000:
-        raise ValueError("the sample rate must be 8000 to 192000 Hz")
     if os.path.getsize(args.file) > MAX_FILE:
         raise ValueError(f"the file is larger than {MAX_FILE} bytes")
     with open(args.file, "rb") as f:
         transfer = make_transfer(os.path.basename(args.file), f.read())
-    plan = plan_blocks(len(transfer), args.stage)
+    parts = parse_parts(args.parts, len(transfer)) if args.parts else [(0, len(transfer))]
+    return write_transmission(args, transfer, call, args.stage, parts)
+
+
+def write_transmission(args: argparse.Namespace, transfer: bytes, call: str, stage: int,
+                       parts: list[tuple[int, int]]) -> int:
+    if not 8000 <= args.rate <= 192000:
+        raise ValueError("the sample rate must be 8000 to 192000 Hz")
+    plan = plan_parts(parts, stage)
     seconds = sum(m.symbols for m, _, _ in plan) / SYMBOL_RATE
     if seconds * args.rate * 2 > 4.2e9:
         raise ValueError(f"the transmission lasts {seconds / 3600:.1f} h, too long for a WAV file at this rate")
     symbols = transmission_symbols(transfer, call, plan)
     count = write_wav(args.wav, (DRIVE * a for a in audio_chunks(symbols, args.rate)), args.rate,
                       round(LEAD_S * args.rate), round(TAIL_S * args.rate))
-    print(f"{call}, id {zlib.crc32(transfer):08X}, {len(transfer)} bytes, stage {args.stage} "
-          f"({STAGES[args.stage][0]}), {len(plan)} blocks, {count / args.rate:.1f} s -> {args.wav}")
+    print(f"{call}, id {zlib.crc32(transfer):08X}, {len(transfer)} bytes, stage {stage} "
+          f"({STAGES[stage][0]}), {len(plan)} blocks, {count / args.rate:.1f} s -> {args.wav}")
     return 0
+
+
+def run_request(args: argparse.Namespace) -> int:
+    call = normalize_callsign(args.callsign)
+    audio, rate = read_wav(args.recording)
+    assembler = Assembler()
+    stages: dict[int, int] = {}  # the fastest of every transfer; its end comes slower
+    for b in decode_blocks(audio, rate):
+        assembler.add(b)
+        stages[b["id"]] = max(stages.get(b["id"], 0), b["mode"].number // 2)
+    # The name stands in front. Nobody can repeat a request.
+    asked = bytes([len(REQUEST_NAME)]) + REQUEST_NAME.encode("ascii")
+    open_ones = [m for m in assembler.missing() if assembler.open[m[:2]][0][:len(asked)] != asked]
+    if not open_ones:
+        print("nothing is missing")
+        return 1
+    transfer_id, total, parts = open_ones[-1]
+    content = make_request(transfer_id, total, parts)
+    print("\n".join(request_lines(content, call)))
+    transfer = make_transfer(REQUEST_NAME, content)
+    return write_transmission(args, transfer, call, min(stages[transfer_id], 1), [(0, len(transfer))])
 
 
 def run_decode(args: argparse.Namespace) -> int:
@@ -1116,6 +1166,9 @@ def selftest() -> int:
     request = make_request(0x9A0B1C2D, 21000, [(1404, 4211 - 1404 + 1), (20500, 500)])
     check("request", request.hex().upper(), "019A0B1C2D00520800057C000AF80050140001F4")
     check("request read", parse_request(request), (0x9A0B1C2D, 21000, [(1404, 2808), (20500, 500)]))
+    check("parts", parse_parts("1404..4211,20500..20999", 21000), [(1404, 2808), (20500, 500)])
+    check("plan of parts", [(m.number, p, n) for m, p, n in plan_parts([(1404, 2808), (20500, 500)], 1)],
+          [(2, 1404, 986), (2, 2390, 986), (2, 3376, 836), (2, 20500, 500)])
     check("table 17.3", [(m.k, m.payload, m.piece, m.symbols) for m in MODES],
           [(8100, 1012, 986, 18160), (1620, 202, 176, 3760), (8100, 1012, 986, 9160), (1620, 202, 176, 1960),
            (12150, 1518, 1492, 9160), (2430, 303, 277, 1960), (10800, 1350, 1324, 6160), (2160, 270, 244, 1360),
@@ -1165,9 +1218,15 @@ def main() -> int:
     enc.add_argument("stage", type=int, choices=range(6), help="0 = BPSK 1/2 ... 5 = 16APSK 3/4")
     enc.add_argument("wav")
     enc.add_argument("--rate", type=int, default=48000)
+    enc.add_argument("--parts", help="only these bytes of the transfer, such as 1404..4211,20500..20999")
     dec = sub.add_parser("decode", help="read transmissions from a WAV")
     dec.add_argument("wav")
     dec.add_argument("--out", help="folder for the complete files")
+    req = sub.add_parser("request", help="ask for what is missing in a recording")
+    req.add_argument("recording")
+    req.add_argument("callsign")
+    req.add_argument("wav")
+    req.add_argument("--rate", type=int, default=48000)
     pack = sub.add_parser("pack", help="turn a picture into a preview and strips")
     pack.add_argument("picture")
     pack.add_argument("sxp")
@@ -1180,7 +1239,8 @@ def main() -> int:
     if args.cmd == "selftest":
         return selftest()
     try:
-        return {"encode": run_encode, "decode": run_decode, "pack": run_pack, "unpack": run_unpack}[args.cmd](args)
+        return {"encode": run_encode, "decode": run_decode, "request": run_request, "pack": run_pack,
+                "unpack": run_unpack}[args.cmd](args)
     except (ValueError, OSError, EOFError, wave.Error) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2

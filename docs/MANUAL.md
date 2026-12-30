@@ -1668,9 +1668,10 @@ safe to fast. What you gain: with the same signal a picture goes out about twice
 with HamDRM. Or you still get through where HamDRM no longer does.
 
 **Note:** The ALT-Modem is experimental, and the other station needs StyXmtr too.
-EasyPal and QSSTV do not understand it. Three of the six stages have been tested over
-QO-100. At the same power QPSK still arrived complete there when HamDRM already had
-gaps. Requesting missing parts has only been tested on the computer so far.
+EasyPal and QSSTV do not understand it. Three of the six stages have been tested
+over QO-100. At the same power QPSK still arrived complete there when HamDRM already
+had gaps. Requesting missing parts and messages worked there in the self-test;
+neither has been tested with a second station yet.
 
 The method is open. Chapter 17 describes exactly how the signal is built, so that
 other programs can send and read it too.
@@ -1689,8 +1690,8 @@ Only this is different:
 * Missing parts go out one stage safer than the picture, all by themselves. The fast
   stage was evidently too fast.
 * A picture builds up in two steps: early on you see the whole scene, still blurred.
-  Then it turns sharp from top to bottom, strip by strip. If a part is missing, only the
-  strip it belongs to stays blurred.
+  Then it turns sharp from top to bottom, strip by strip, in eight strips at 640 ×
+  480 pixels. If a part is missing, only the strip it belongs to stays blurred.
 * It uses a picture format of its own for this. At 640 pixels it needs about half as much
   data on average as JPEG 2000 with HamDRM. An older version of StyXmtr cannot read these
   pictures, so bring both stations to the same version.
@@ -3144,9 +3145,10 @@ It searches ±600 Hz wide (`--search` changes that) and reads frames from about
 
 The ALT-Modem (Adaptive LDPC Transfer, section 7.9) is openly documented. With the
 details in this chapter you can build your own transmitter and receiver that works
-together with StyXmtr. The values come from the source code (`src/dsp/datalink*.cpp`, for the picture format
-`src/app/strip_picture.cpp`).
-A test recomputes the check values in 17.9 with every build.
+together with StyXmtr. The values come from the source code
+(`src/dsp/datalink*.cpp`, for the picture format `src/app/strip_picture.cpp`, for
+answering automatically `src/app/file_modem.cpp`). A test recomputes the check
+values in 17.9 with every build.
 
 The method is free. Anyone may rebuild it without asking, in their own programs too.
 Nothing is encrypted, and every block names the callsign of the sender. The source
@@ -3208,10 +3210,11 @@ extensions `.txt`, `.adi`, `.csv`, `.gpx` and `.pdf`. It discards everything els
 own pictures it usually scales down and sends in the format from 17.11. A JPEG or
 JPEG 2000 file that is already smaller goes out unchanged.
 
-A **message** is an ordinary file with the extension `.txt`. StyXmtr shows text files
-up to 1000 bytes as messages. The text is UTF-8 or Windows-1252: what is not valid
-UTF-8, StyXmtr reads as Windows-1252. The name is up to you. StyXmtr takes date and
-time in UTC and a hyphen, for example `261227143000-.txt`.
+A **message** is an ordinary file with the extension `.txt`. StyXmtr sends 200
+characters at most and shows text files up to 1000 bytes as messages. The text is
+UTF-8 or Windows-1252: what is not valid UTF-8, StyXmtr reads as Windows-1252. The
+name is up to you. StyXmtr takes date and time in UTC and a hyphen, for example
+`261227143000-.txt`.
 
 ### 17.3 The block
 
@@ -3531,6 +3534,30 @@ blocks, so short requests go out as a short block in BPSK 1/2. Whoever sent the 
 then sends these bytes in new blocks with the same id, at any stage. StyXmtr goes one
 stage sturdier than before.
 
+**Requesting and resending automatically.** Both are optional. In StyXmtr the
+operator turns them on with **REQ Auto** and **REQ Ack Auto**. If your program does
+this too, it is best to keep to the same times, so that stations do not transmit
+over each other:
+
+* **Requesting:** After the end of the transmission, wait 5 s plus a random time of
+  up to 5 s. If a transmission starts meanwhile, wait again after it. At most two
+  requests go out per transfer. If the first brought nothing new, the second follows
+  60 s after its end at the earliest.
+* **Resending:** Wait until no ALT-Modem signal has been heard for 12 s. That is
+  longer than the wait before a request. This way all stations can ask, and one
+  transmission with all the parts wanted serves them all. StyXmtr resends
+  automatically three times per transfer at most.
+* **Only the station that is meant:** StyXmtr keeps its last eight transfers ready.
+  If it does not know the id, or a part lies outside the file, it stays silent. If
+  something is missing from a request itself, nobody asks for it again.
+* **Same frequency:** StyXmtr only answers if the frequency it is set to is no more
+  than 100 Hz away from the one the transfer was on.
+
+Through a satellite you hear yourself. StyXmtr therefore ignores everything that
+arrives during its own transmission and up to 1 s after it. Only in the self-test
+does it treat its own transmission like that of another station. For your program,
+too, this is a good way to check requesting and resending without a second station.
+
 ### 17.9 Test values
 
 With these values you can check your own transmitter step by step:
@@ -3578,6 +3605,8 @@ have checked it against StyXmtr in both directions.
 ```
 python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode recording.wav --out folder
+python alt_modem_reference.py request recording.wav DL2XYZ request.wav
+python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
 python alt_modem_reference.py pack photo.jpg photo.sxp --quality 50
 python alt_modem_reference.py unpack photo.sxp photo.png
 python alt_modem_reference.py selftest
@@ -3592,6 +3621,12 @@ every block with stage, callsign and position, and with `--out` stores the compl
 files. It is meant for recordings, not for live reception. We read four recordings
 made over QO-100 with both: with QPSK and 8PSK the same files came out, with marginal
 16APSK StyXmtr read one more block in two of them.
+
+`request` looks for the last incomplete transfer in a recording and writes the
+request for it, with the callsign of the station that asks. `encode` with `--parts`
+is the answer: it sends only these bytes of the transfer again. The positions are in
+the output of `decode`. File and file name must be the same as the first time,
+otherwise the id changes. The program does not answer by itself.
 
 `selftest` checks the values from 17.9 and reads a noisy transmission at every stage.
 
@@ -3635,7 +3670,15 @@ files:
 * Every OBU, that is every section of the AV1 data stream, states its length. StyXmtr
   leaves out the temporal delimiter at the start (12 00), as it says nothing here.
 
-How hard you compress is up to you. StyXmtr uses strips 64 pixels high.
+How hard you compress is up to you. The receiver needs none of the following values.
+They only help if your pictures are to be about as large as those of StyXmtr:
+
+* Strips 64 pixels high. With 128 pixels you save around 4 % of the data, but the
+  picture turns sharp in coarser steps. With 32 pixels it takes 16 to 19 % more.
+* Encoder libaom with `tune=iq`, `cpu-used` 6 and a fixed quantizer from 0 to 63: 60
+  for *Low*, 52 for *Normal*, 44 for *High* and 46 for the preview.
+* At most 0.3, 0.6 or 1 bit per pixel for the whole file. If it is larger, StyXmtr
+  raises the quantizer of the strips in steps of 3 until it fits or 63 is reached.
 
 This is how a receiver shows the picture: once the header and the lengths are there, it
 knows where every part lies. When the preview is complete, it enlarges it to the whole

@@ -1762,9 +1762,11 @@ une image part environ deux fois plus vite qu'avec HamDRM. Ou bien vous passez e
 ne suffit plus.
 
 **Remarque :** l'ALT-Modem est expérimental, et l'autre station a aussi besoin de
-StyXmtr. EasyPal et QSSTV ne le comprennent pas. Trois des six niveaux sont testés via
-QO-100. À puissance égale, QPSK y arrivait encore complet quand HamDRM avait déjà des
-trous. La demande de parties manquantes n'est testée jusqu'ici que sur l'ordinateur.
+StyXmtr. EasyPal et QSSTV ne le comprennent pas. Trois des six niveaux sont testés
+via QO-100. À puissance égale, QPSK y arrivait encore complet quand HamDRM avait
+déjà des trous. La demande de parties manquantes et les messages y ont fonctionné
+dans l'autotest ; ni l'une ni les autres ne sont encore testés avec une seconde
+station.
 
 Le procédé est ouvert. Le chapitre 17 décrit exactement comment le signal est
 construit, pour que d'autres programmes puissent aussi l'émettre et le lire.
@@ -1781,9 +1783,9 @@ changent :
 * La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
 * Les parties manquantes partent d'elles-mêmes un niveau plus sûr que l'image. Le niveau
   rapide était visiblement trop rapide.
-* Une image se forme en deux étapes : vous voyez tôt le motif entier, encore flou. Puis
-  il devient net de haut en bas, bande par bande. S'il manque une partie, seule la bande
-  concernée reste floue.
+* Une image se forme en deux étapes : vous voyez tôt le motif entier, encore flou.
+  Puis il devient net de haut en bas, bande par bande, en huit bandes à 640 × 480
+  pixels. S'il manque une partie, seule la bande concernée reste floue.
 * L'ALT-Modem utilise pour cela son propre format d'image. À 640 pixels, il demande en
   moyenne environ deux fois moins de données que JPEG 2000 avec HamDRM. Une version plus
   ancienne de StyXmtr ne sait pas lire ces images ; mettez donc les deux stations à la
@@ -3327,12 +3329,12 @@ Hz (`--search` le change) et lit les trames à partir d'environ 25 dB-Hz de C/N0
 
 ## 17. Annexe : l'ALT-Modem
 
-L'ALT-Modem (Adaptive LDPC Transfer, section 7.9) est documenté ouvertement. Avec les
-indications de ce chapitre, vous pouvez construire votre propre émetteur et récepteur
-qui fonctionne avec StyXmtr. Les valeurs proviennent du code source
-(`src/dsp/datalink*.cpp`, pour le format d'image
-`src/app/strip_picture.cpp`). Un test recalcule les valeurs de contrôle de 17.9 à chaque
-compilation.
+L'ALT-Modem (Adaptive LDPC Transfer, section 7.9) est documenté ouvertement. Avec
+les indications de ce chapitre, vous pouvez construire votre propre émetteur et
+récepteur qui fonctionne avec StyXmtr. Les valeurs proviennent du code source
+(`src/dsp/datalink*.cpp`, pour le format d'image `src/app/strip_picture.cpp`, pour
+la réponse automatique `src/app/file_modem.cpp`). Un test recalcule les valeurs de
+contrôle de 17.9 à chaque compilation.
 
 Le procédé est libre. Chacun peut le reproduire sans demander, y compris dans ses
 propres programmes. Rien n'est chiffré, et chaque bloc porte l'indicatif de
@@ -3397,11 +3399,11 @@ vides. Il conserve les images (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF et le format
 reste. Il réduit le plus souvent ses propres images et les émet dans le format de 17.11.
 Un fichier JPEG ou JPEG 2000 déjà plus petit part tel quel.
 
-Un **message** est un fichier ordinaire avec l'extension `.txt`. StyXmtr affiche comme
-messages les fichiers texte jusqu'à 1000 octets. Le texte est en UTF-8 ou en
-Windows-1252 : ce qui n'est pas de l'UTF-8 valide, StyXmtr le lit en Windows-1252. Le
-nom est libre. StyXmtr prend la date et l'heure UTC et un tiret, par exemple
-`261227143000-.txt`.
+Un **message** est un fichier ordinaire avec l'extension `.txt`. StyXmtr émet au
+plus 200 caractères et affiche comme messages les fichiers texte jusqu'à 1000
+octets. Le texte est en UTF-8 ou en Windows-1252 : ce qui n'est pas de l'UTF-8
+valide, StyXmtr le lit en Windows-1252. Le nom est libre. StyXmtr prend la date et
+l'heure UTC et un tiret, par exemple `261227143000-.txt`.
 
 ### 17.3 Le bloc
 
@@ -3728,6 +3730,30 @@ les demandes en QPSK 1/2, ou en BPSK 1/2 si l'image est arrivée ainsi. La règl
 Celui qui a émis le fichier renvoie ces octets dans de nouveaux blocs avec le même
 identifiant, à n'importe quel niveau. StyXmtr prend un niveau plus robuste qu'avant.
 
+**Demander et renvoyer automatiquement.** Les deux sont facultatifs. Dans StyXmtr,
+l'opérateur les active avec **REQ Auto** et **REQ Ack Auto**. Si votre programme le
+fait aussi, gardez de préférence les mêmes temps, pour que les stations n'émettent
+pas les unes sur les autres :
+
+* **Demander :** après la fin de l'émission, attendre 5 s plus un temps aléatoire de
+  5 s au plus. Si une émission commence entre-temps, attendre de nouveau après elle.
+  Deux demandes au plus partent par transfert. Si la première n'a rien apporté de
+  nouveau, la seconde suit au plus tôt 60 s après la fin de la première.
+* **Renvoyer :** attendre qu'aucun signal de l'ALT-Modem n'ait été entendu pendant
+  12 s. C'est plus long que l'attente avant une demande. Ainsi, toutes les stations
+  peuvent demander, et un seul renvoi avec toutes les parties voulues suffit à
+  toutes. StyXmtr renvoie automatiquement trois fois au plus par transfert.
+* **Seulement la station concernée :** StyXmtr garde ses huit derniers transferts.
+  S'il ne connaît pas l'identifiant ou si une partie se trouve hors du fichier, il
+  se tait. S'il manque quelque chose à une demande, personne ne le redemande.
+* **Même fréquence :** StyXmtr ne répond que si la fréquence réglée est à 100 Hz au
+  plus de celle du transfert.
+
+Par un satellite, on s'entend soi-même. StyXmtr ignore donc tout ce qui arrive
+pendant sa propre émission et jusqu'à 1 s après. Ce n'est que dans l'autotest qu'il
+traite sa propre émission comme celle d'une autre station. Pour votre programme
+aussi, c'est un bon moyen de vérifier la demande et le renvoi sans seconde station.
+
 ### 17.9 Valeurs de contrôle
 
 Ces valeurs permettent de vérifier votre propre émetteur pas à pas :
@@ -3776,6 +3802,8 @@ partie de StyXmtr. Nous l'avons vérifié avec StyXmtr dans les deux sens.
 ```
 python alt_modem_reference.py encode photo.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode enregistrement.wav --out dossier
+python alt_modem_reference.py request enregistrement.wav DL2XYZ request.wav
+python alt_modem_reference.py encode photo.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
 python alt_modem_reference.py pack photo.jpg photo.sxp --quality 50
 python alt_modem_reference.py unpack photo.sxp photo.png
 python alt_modem_reference.py selftest
@@ -3792,6 +3820,13 @@ fichiers complets. Il est prévu pour des enregistrements, pas pour la réceptio
 direct. Nous avons lu avec les deux quatre enregistrements faits via QO-100 : en QPSK
 et en 8PSK, les mêmes fichiers en sont sortis ; en 16APSK à la limite, StyXmtr a lu un
 bloc de plus dans deux d'entre eux.
+
+`request` cherche dans un enregistrement le dernier transfert incomplet et écrit la
+demande correspondante, avec l'indicatif de la station qui demande. `encode` avec
+`--parts` est la réponse : il n'émet de nouveau que ces octets du transfert. Les
+positions figurent dans la sortie de `decode`. Le fichier et son nom doivent être
+les mêmes que la première fois, sinon l'identifiant change. Le programme ne répond
+pas de lui-même.
 
 `selftest` vérifie les valeurs de 17.9 et lit une transmission bruitée à chaque
 niveau.
@@ -3838,7 +3873,18 @@ fichiers AVIF :
 * Chaque OBU, c'est-à-dire chaque section du flux de données AV1, indique sa longueur.
   StyXmtr omet le Temporal Delimiter du début (12 00), car il ne dit rien ici.
 
-Le taux de compression est libre. StyXmtr prend des bandes de 64 pixels de haut.
+Le taux de compression est libre. Le récepteur n'a besoin d'aucune des valeurs
+suivantes. Elles n'aident que si vos images doivent être à peu près aussi grandes
+que celles de StyXmtr :
+
+* Des bandes de 64 pixels de haut. Avec 128 pixels, on économise environ 4 % des
+  données, mais l'image devient nette par pas plus grossiers. Avec 32 pixels, il en
+  faut 16 à 19 % de plus.
+* Encodeur libaom avec `tune=iq`, `cpu-used` 6 et un quantificateur fixe de 0 à 63 :
+  60 pour *Low*, 52 pour *Normal*, 44 pour *High* et 46 pour l'aperçu.
+* Au plus 0,3, 0,6 ou 1 bit par pixel pour tout le fichier. S'il est plus grand,
+  StyXmtr augmente le quantificateur des bandes par pas de 3 jusqu'à ce qu'il
+  convienne ou que 63 soit atteint.
 
 Voici comment un récepteur montre l'image : dès que l'en-tête et les longueurs sont là,
 il sait où se trouve chaque partie. Quand l'aperçu est complet, il l'agrandit à toute

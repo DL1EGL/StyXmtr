@@ -1718,9 +1718,10 @@ Signal geht ein Bild etwa doppelt so schnell hinaus wie mit HamDRM. Oder Sie kom
 noch durch, wo HamDRM nicht mehr reicht.
 
 **Hinweis:** Das ALT-Modem ist experimentell, und die Gegenstation braucht ebenfalls
-StyXmtr. EasyPal und QSSTV verstehen es nicht. Drei der sechs Stufen sind über QO-100
-geprüft. Bei gleicher Leistung kam QPSK dort noch vollständig an, als HamDRM
-schon Lücken hatte. Das Nachfordern ist bisher nur am Rechner geprüft.
+StyXmtr. EasyPal und QSSTV verstehen es nicht. Drei der sechs Stufen sind über
+QO-100 geprüft. Bei gleicher Leistung kam QPSK dort noch vollständig an, als HamDRM
+schon Lücken hatte. Nachfordern und Nachrichten haben dort im Selbsttest
+funktioniert, mit einer zweiten Station ist beides noch nicht geprüft.
 
 Das Verfahren ist offen. Wie das Signal genau aufgebaut ist, steht in Kapitel 17,
 damit auch andere Programme es senden und lesen können.
@@ -1739,8 +1740,9 @@ Anders ist nur Folgendes:
 * Eine Nachsendung geht von selbst eine Stufe sicherer hinaus als das Bild. Die
   schnelle Stufe war ja offenbar zu schnell.
 * Ein Bild baut sich in zwei Schritten auf: Früh sehen Sie das ganze Motiv, noch
-  unscharf. Dann wird es von oben nach unten Streifen für Streifen scharf. Fehlt ein
-  Stück, bleibt nur der Streifen unscharf, in dem es liegt.
+  unscharf. Dann wird es von oben nach unten Streifen für Streifen scharf, bei 640 ×
+  480 Pixeln in acht Streifen. Fehlt ein Stück, bleibt nur der Streifen unscharf, in
+  dem es liegt.
 * Dafür gibt es ein eigenes Bildformat. Bei 640 Pixeln braucht es im Mittel etwa halb
   so viele Daten wie JPEG 2000 bei HamDRM. Eine ältere StyXmtr-Version kann diese
   Bilder nicht lesen, bringen Sie also beide Stationen auf denselben Stand.
@@ -3241,10 +3243,11 @@ liest Rahmen ab etwa 25 dB-Hz C/N0.
 ## 17. Anhang: Das ALT-Modem
 
 Das ALT-Modem (Adaptive LDPC Transfer, Abschnitt 7.9) ist offen beschrieben. Mit den
-Angaben in diesem Kapitel können Sie einen eigenen Sender und Empfänger bauen, der mit
-StyXmtr zusammenarbeitet. Die Werte stammen aus dem Quelltext
-(`src/dsp/datalink*.cpp`, für das Bildformat
-`src/app/strip_picture.cpp`). Die Prüfwerte in 17.9 rechnet bei jedem Bau ein Test nach.
+Angaben in diesem Kapitel können Sie einen eigenen Sender und Empfänger bauen, der
+mit StyXmtr zusammenarbeitet. Die Werte stammen aus dem Quelltext
+(`src/dsp/datalink*.cpp`, für das Bildformat `src/app/strip_picture.cpp`, für das
+automatische Antworten `src/app/file_modem.cpp`). Die Prüfwerte in 17.9 rechnet bei
+jedem Bau ein Test nach.
 
 Das Verfahren ist frei. Jeder darf es ohne Rückfrage nachbauen, auch in eigenen
 Programmen. Verschlüsselt wird nichts, und jeder Block nennt das Rufzeichen des
@@ -3308,10 +3311,11 @@ Endungen `.txt`, `.adi`, `.csv`, `.gpx` und `.pdf`. Alles andere verwirft es. Ei
 Bilder verkleinert es meist und sendet sie im Format aus 17.11. Ein JPEG oder JPEG 2000,
 das schon kleiner ist, geht unverändert hinaus.
 
-Eine **Nachricht** ist eine gewöhnliche Datei mit der Endung `.txt`. StyXmtr zeigt
-Textdateien bis 1000 Bytes als Nachricht an. Der Text ist UTF-8 oder Windows-1252: Was
-kein gültiges UTF-8 ist, liest StyXmtr als Windows-1252. Der Name ist frei. StyXmtr
-nimmt Datum und Uhrzeit in UTC und einen Bindestrich, etwa `261227143000-.txt`.
+Eine **Nachricht** ist eine gewöhnliche Datei mit der Endung `.txt`. StyXmtr sendet
+höchstens 200 Zeichen und zeigt Textdateien bis 1000 Bytes als Nachricht an. Der
+Text ist UTF-8 oder Windows-1252: Was kein gültiges UTF-8 ist, liest StyXmtr als
+Windows-1252. Der Name ist frei. StyXmtr nimmt Datum und Uhrzeit in UTC und einen
+Bindestrich, etwa `261227143000-.txt`.
 
 ### 17.3 Der Block
 
@@ -3633,6 +3637,30 @@ aus 17.3, kurze Anforderungen gehen also als kurzer Block in BPSK 1/2 hinaus. We
 Datei gesendet hat, schickt diese Bytes in neuen Blöcken mit derselben Kennung, in
 beliebiger Stufe. StyXmtr nimmt eine Stufe robuster als vorher.
 
+**Von selbst anfordern und nachsenden.** Beides ist freiwillig. In StyXmtr schaltet
+der Funker es mit **REQ Auto** und **REQ Ack Auto** ein. Baut Ihr Programm so etwas
+auch, halten Sie sich am besten an dieselben Zeiten, dann senden die Stationen nicht
+durcheinander:
+
+* **Anfordern:** Nach dem Ende der Sendung 5 s warten, dazu eine zufällige Zeit bis
+  5 s. Beginnt in dieser Zeit eine Sendung, danach neu warten. Je Übertragung gehen
+  höchstens zwei Anforderungen hinaus. Kam auf die erste nichts Neues, folgt die
+  zweite frühestens 60 s nach deren Ende.
+* **Nachsenden:** Warten, bis 12 s lang kein Signal des ALT-Modems zu hören war. Das
+  ist länger als die Wartezeit beim Anfordern. So können alle Stationen fragen, und
+  eine Nachsendung mit allen gewünschten Bereichen reicht für alle. Je Übertragung
+  sendet StyXmtr höchstens dreimal von selbst nach.
+* **Nur wer gemeint ist:** StyXmtr hält seine letzten acht Übertragungen bereit.
+  Kennt es die Kennung nicht oder liegt ein Bereich außerhalb der Datei, bleibt es
+  still. Fehlt etwas an einer Anforderung selbst, fordert es niemand nach.
+* **Gleiche Frequenz:** StyXmtr antwortet nur, wenn die eingestellte Frequenz
+  höchstens 100 Hz neben der liegt, auf der die Übertragung lief.
+
+Über einen Satelliten hören Sie sich selbst. StyXmtr übergeht deshalb alles, was
+während der eigenen Sendung und bis 1 s danach ankommt. Nur im Selbsttest wertet es
+die eigene Sendung aus wie eine fremde. Das ist auch für Ihr Programm ein guter Weg,
+Anfordern und Nachsenden ohne zweite Station zu prüfen.
+
 ### 17.9 Prüfwerte
 
 Mit diesen Werten können Sie einen eigenen Sender Schritt für Schritt prüfen:
@@ -3680,6 +3708,8 @@ Wir haben ihn in beiden Richtungen gegen StyXmtr geprüft.
 ```
 python alt_modem_reference.py encode foto.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode aufnahme.wav --out ordner
+python alt_modem_reference.py request aufnahme.wav DL2XYZ request.wav
+python alt_modem_reference.py encode foto.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
 python alt_modem_reference.py pack foto.jpg foto.sxp --quality 50
 python alt_modem_reference.py unpack foto.sxp foto.png
 python alt_modem_reference.py selftest
@@ -3695,6 +3725,13 @@ jeden Block mit Stufe, Rufzeichen und Position und speichert mit `--out` die
 vollständigen Dateien. Es ist für Aufnahmen gedacht, nicht für laufenden Empfang. Vier
 Aufnahmen über QO-100 haben wir mit beiden gelesen: Bei QPSK und 8PSK kamen dieselben
 Dateien heraus, bei knappem 16APSK las StyXmtr in zwei davon einen Block mehr.
+
+`request` sucht in einer Aufnahme die letzte unvollständige Übertragung und schreibt
+die Anforderung dazu, mit dem Rufzeichen der Station, die anfordert. `encode` mit
+`--parts` ist die Antwort darauf: Es sendet nur diese Bytes der Übertragung noch
+einmal. Die Positionen stehen in der Ausgabe von `decode`. Datei und Dateiname
+müssen dieselben sein wie beim ersten Mal, sonst ändert sich die Kennung.
+Automatisch antwortet das Programm nicht.
 
 `selftest` prüft die Werte aus 17.9 und liest eine verrauschte Sendung in jeder Stufe.
 
@@ -3738,7 +3775,16 @@ AVIF-Dateien steckt:
 * Jede OBU, also jeder Abschnitt im AV1-Datenstrom, nennt ihre Länge. Den Temporal
   Delimiter am Anfang (12 00) lässt StyXmtr weg, denn er sagt hier nichts.
 
-Wie stark Sie packen, ist frei. StyXmtr nimmt Streifen mit 64 Pixeln Höhe.
+Wie stark Sie packen, ist frei. Der Empfänger braucht keinen der folgenden Werte.
+Sie helfen nur, wenn Ihre Bilder etwa so groß werden sollen wie die von StyXmtr:
+
+* Streifen mit 64 Pixeln Höhe. Mit 128 Pixeln spart man rund 4 % der Daten, das Bild
+  wird dafür in gröberen Schritten scharf. Mit 32 Pixeln sind es 16 bis 19 % mehr.
+* Encoder libaom mit `tune=iq`, `cpu-used` 6 und festem Quantizer von 0 bis 63: 60
+  für *Low*, 52 für *Normal*, 44 für *High* und 46 für die Vorschau.
+* Höchstens 0,3, 0,6 oder 1 Bit je Pixel für die ganze Datei. Ist sie größer, erhöht
+  StyXmtr den Quantizer der Streifen in Schritten von 3, bis es passt oder 63
+  erreicht ist.
 
 So zeigt ein Empfänger das Bild: Sobald der Kopf und die Längen da sind, kennt er die
 Lage aller Teile. Ist die Vorschau vollständig, vergrößert er sie auf das ganze Bild.

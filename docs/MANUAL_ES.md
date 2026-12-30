@@ -1709,7 +1709,8 @@ más o menos el doble de rápido que con HamDRM. O bien llega todavía donde Ham
 **Nota:** El ALT-Modem es experimental, y la otra estación también necesita StyXmtr.
 EasyPal y QSSTV no lo entienden. Tres de los seis niveles están probados por QO-100.
 Con la misma potencia, QPSK aún llegó completo cuando HamDRM ya tenía huecos. La
-petición de partes que faltan solo se ha probado hasta ahora en el ordenador.
+petición de partes que faltan y los mensajes funcionaron allí en la autoprueba; con
+una segunda estación aún no se ha probado ninguna de las dos cosas.
 
 El procedimiento es abierto. El capítulo 17 describe con exactitud cómo está
 construida la señal, para que también otros programas puedan emitirla y leerla.
@@ -1727,8 +1728,9 @@ cambia lo siguiente:
 * Las partes que faltan salen automáticamente un nivel más seguro que la imagen. El
   nivel rápido era, al parecer, demasiado rápido.
 * Una imagen se forma en dos pasos: pronto ve el motivo completo, todavía borroso.
-  Después se vuelve nítida de arriba abajo, franja por franja. Si falta una parte, solo
-  queda borrosa la franja a la que pertenece.
+  Después se vuelve nítida de arriba abajo, franja por franja, en ocho franjas con
+  640 × 480 píxeles. Si falta una parte, solo queda borrosa la franja a la que
+  pertenece.
 * Para ello usa un formato de imagen propio. Con 640 píxeles necesita, de media, más o
   menos la mitad de datos que JPEG 2000 con HamDRM. Una versión anterior de StyXmtr no
   puede leer estas imágenes, así que ponga ambas estaciones en la misma versión.
@@ -3220,11 +3222,12 @@ cambia) y lee tramas a partir de unos 25 dB-Hz de C/N0.
 
 ## 17. Anexo: el ALT-Modem
 
-El ALT-Modem (Adaptive LDPC Transfer, apartado 7.9) está documentado abiertamente. Con
-los datos de este capítulo puede construir su propio emisor y receptor que funcione
-junto con StyXmtr. Los valores salen del código fuente (`src/dsp/datalink*.cpp`, para el formato de imagen
-`src/app/strip_picture.cpp`). Un
-test vuelve a calcular los valores de prueba de 17.9 en cada compilación.
+El ALT-Modem (Adaptive LDPC Transfer, apartado 7.9) está documentado abiertamente.
+Con los datos de este capítulo puede construir su propio emisor y receptor que
+funcione junto con StyXmtr. Los valores salen del código fuente
+(`src/dsp/datalink*.cpp`, para el formato de imagen `src/app/strip_picture.cpp`,
+para la respuesta automática `src/app/file_modem.cpp`). Un test vuelve a calcular
+los valores de prueba de 17.9 en cada compilación.
 
 El procedimiento es libre. Cualquiera puede reproducirlo sin pedir permiso, también en
 sus propios programas. Nada va cifrado, y cada bloque lleva el indicativo de quien
@@ -3290,11 +3293,11 @@ imágenes (JPEG, JPEG 2000, PNG, GIF, BMP, AVIF y el formato de 17.11) y las ext
 suele reducirlas y emitirlas en el formato de 17.11. Un archivo JPEG o JPEG 2000 que ya
 es más pequeño sale sin cambios.
 
-Un **mensaje** es un archivo normal con la extensión `.txt`. StyXmtr muestra como
-mensaje los archivos de texto de hasta 1000 bytes. El texto va en UTF-8 o
-Windows-1252: lo que no es UTF-8 válido, StyXmtr lo lee como Windows-1252. El nombre
-es libre. StyXmtr usa la fecha y la hora en UTC y un guion, por ejemplo
-`261227143000-.txt`.
+Un **mensaje** es un archivo normal con la extensión `.txt`. StyXmtr transmite como
+máximo 200 caracteres y muestra como mensaje los archivos de texto de hasta 1000
+bytes. El texto va en UTF-8 o Windows-1252: lo que no es UTF-8 válido, StyXmtr lo
+lee como Windows-1252. El nombre es libre. StyXmtr usa la fecha y la hora en UTC y
+un guion, por ejemplo `261227143000-.txt`.
 
 ### 17.3 El bloque
 
@@ -3621,6 +3624,30 @@ la regla de 17.3, así que las peticiones cortas salen como bloque corto en BPSK
 Quien emitió el archivo envía esos bytes en bloques nuevos con el mismo identificador,
 en cualquier nivel. StyXmtr usa un nivel más robusto que antes.
 
+**Pedir y reenviar automáticamente.** Ambas cosas son opcionales. En StyXmtr las
+activa el operador con **REQ Auto** y **REQ Ack Auto**. Si su programa también lo
+hace, lo mejor es respetar los mismos tiempos, para que las estaciones no transmitan
+unas encima de otras:
+
+* **Pedir:** Tras el final de la transmisión, esperar 5 s más un tiempo aleatorio de
+  hasta 5 s. Si entretanto empieza una transmisión, volver a esperar después de
+  ella. Por transferencia salen como máximo dos peticiones. Si la primera no trajo
+  nada nuevo, la segunda sale como pronto 60 s después del final de la primera.
+* **Reenviar:** Esperar hasta que durante 12 s no se haya oído ninguna señal del
+  ALT-Modem. Es más que la espera antes de pedir. Así pueden preguntar todas las
+  estaciones, y un solo reenvío con todos los tramos pedidos sirve para todas.
+  StyXmtr reenvía automáticamente como máximo tres veces por transferencia.
+* **Solo la estación aludida:** StyXmtr conserva sus últimas ocho transferencias. Si
+  no conoce el identificador o un tramo queda fuera del archivo, calla. Si falta
+  algo de una petición, nadie lo vuelve a pedir.
+* **La misma frecuencia:** StyXmtr solo responde si la frecuencia ajustada está como
+  máximo a 100 Hz de aquella en la que se hizo la transferencia.
+
+A través de un satélite se oye uno a sí mismo. Por eso StyXmtr ignora todo lo que
+llega durante su propia transmisión y hasta 1 s después. Solo en la autoprueba trata
+su propia transmisión como la de otra estación. También para su programa es una
+buena manera de comprobar la petición y el reenvío sin una segunda estación.
+
 ### 17.9 Valores de prueba
 
 Con estos valores puede comprobar su propio emisor paso a paso:
@@ -3669,6 +3696,8 @@ parte de StyXmtr. Lo hemos comprobado con StyXmtr en ambos sentidos.
 ```
 python alt_modem_reference.py encode foto.jp2 DL1EGL 1 alt.wav --rate 48000
 python alt_modem_reference.py decode grabacion.wav --out carpeta
+python alt_modem_reference.py request grabacion.wav DL2XYZ request.wav
+python alt_modem_reference.py encode foto.jp2 DL1EGL 0 again.wav --parts 1404..4211,20500..20999
 python alt_modem_reference.py pack foto.jpg foto.sxp --quality 50
 python alt_modem_reference.py unpack foto.sxp foto.png
 python alt_modem_reference.py selftest
@@ -3683,6 +3712,13 @@ bloque con nivel, indicativo y posición, y con `--out` guarda los archivos comp
 Está pensado para grabaciones, no para recepción en directo. Hemos leído con ambos
 cuatro grabaciones hechas por QO-100: con QPSK y 8PSK salieron los mismos archivos;
 con 16APSK muy justo, StyXmtr leyó un bloque más en dos de ellas.
+
+`request` busca en una grabación la última transferencia incompleta y escribe la
+petición correspondiente, con el indicativo de la estación que pide. `encode` con
+`--parts` es la respuesta: transmite de nuevo solo esos bytes de la transferencia.
+Las posiciones figuran en la salida de `decode`. El archivo y su nombre deben ser
+los mismos que la primera vez; si no, cambia el identificador. El programa no
+responde automáticamente.
 
 `selftest` comprueba los valores de 17.9 y lee una transmisión con ruido en cada
 nivel.
@@ -3728,7 +3764,17 @@ contienen los archivos AVIF:
 * Cada OBU, es decir, cada sección del flujo de datos AV1, indica su longitud. StyXmtr
   omite el Temporal Delimiter del principio (12 00), porque aquí no dice nada.
 
-Cuánto comprime es decisión suya. StyXmtr usa franjas de 64 píxeles de alto.
+Cuánto comprime es decisión suya. El receptor no necesita ninguno de los valores
+siguientes. Solo ayudan si sus imágenes deben ocupar más o menos lo mismo que las de
+StyXmtr:
+
+* Franjas de 64 píxeles de alto. Con 128 píxeles se ahorra alrededor del 4 % de los
+  datos, pero la imagen se vuelve nítida en pasos más gruesos. Con 32 píxeles hace
+  falta entre un 16 y un 19 % más.
+* Codificador libaom con `tune=iq`, `cpu-used` 6 y cuantizador fijo de 0 a 63: 60
+  para *Low*, 52 para *Normal*, 44 para *High* y 46 para la vista previa.
+* Como máximo 0,3, 0,6 o 1 bit por píxel para todo el archivo. Si es mayor, StyXmtr
+  sube el cuantizador de las franjas en pasos de 3 hasta que quepa o se llegue a 63.
 
 Así muestra la imagen un receptor: en cuanto están la cabecera y las longitudes, sabe
 dónde está cada parte. Cuando la vista previa está completa, la amplía a toda la imagen.
