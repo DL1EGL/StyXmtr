@@ -380,7 +380,7 @@ std::string ifLimits(int iqRateHz) {
     return command("if_limits", {std::to_string(-iqRateHz / 2), std::to_string(iqRateHz / 2)});
 }
 
-std::vector<std::string> greeting(const std::string& program) {
+std::vector<std::string> greeting(const std::string& program, bool receiveOnly) {
     std::vector<std::string> names;
     for (const auto& [name, hamlib] : modes()) {
         names.push_back(name);
@@ -390,7 +390,7 @@ std::vector<std::string> greeting(const std::string& program) {
             command("trx_count", {"1"}),
             command("channels_count", {"1"}),
             command("device", {program}),
-            command("receive_only", {"false"}),
+            command("receive_only", {boolText(receiveOnly)}),
             command("modulations_list", names),
             command("iq_samplerate", {"48000"}),
             command("protocol", {program, "2.1"})};

@@ -173,9 +173,23 @@ ColumnLayout {
         held = -1
         hovered = -1
     }
-    // MIDI and the console: what the shown receivers hold, and their buttons.
+    // From outside (the TCI port of a receiver): new values for a filled receiver, no
+    // value removes the entry.
+    function change(index, values) {
+        if (!receivers[index])
+            return
+        const list = receivers.slice()
+        const next = Object.assign({}, list[index], values)
+        for (const key of Object.keys(next)) {
+            if (next[key] === undefined || next[key] === null)
+                delete next[key]
+        }
+        list[index] = next
+        save(list)
+    }
+    // MIDI, the console and TCI: what the shown receivers hold, and their buttons.
     readonly property var reported: receivers.slice(0, shownCount).map(
-        (r, i) => r ? { hz: r.hz, mode: r.mode || "", on: !!r.on, held: held === i } : {})
+        (r, i) => r ? Object.assign({}, r, { mode: r.mode || "", on: !!r.on, held: held === i }) : {})
     onReportedChanged: radio.setMemoryReceivers(reported)
     // Audio there: hold the audio of this receiver or let go, like the speaker button.
     // The column unfolds, because without its view nothing is held.
@@ -195,6 +209,7 @@ ColumnLayout {
     }
     Connections {
         target: root.radio
+        function onMemoryReceiverChange(index, values) { root.change(index, values) }
         function onMemoryReceiverRequested(index, action) {
             switch (action) {
             case "toggle": root.switchOn(index, !(root.receivers[index] && root.receivers[index].on)); break

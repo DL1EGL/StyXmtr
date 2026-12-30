@@ -1167,7 +1167,11 @@ Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principa
 
 **Um cabo de áudio próprio:** Cada recetor Memory pode também passar o seu áudio a outro programa, por exemplo a um segundo descodificador. Em **Definições > Aparência > Recetores Memory**, escolha em **Cabo de áudio virtual** um cabo virtual (por exemplo VB-Cable) para o MR1, o MR2 e assim por diante, e defina o mesmo cabo como entrada no outro programa. O recetor toca aí enquanto estiver ligado. O botão do altifalante, o volume e o AF Mute não mudam nada: o cabo recebe sempre o áudio completo. Também continua nos modos de dados. Dê a cada recetor o seu próprio cabo, senão os áudios misturam-se. Se o cabo escolhido faltar, o recetor fica aí em silêncio e não passa para o altifalante.
 
-O StyXmtr lembra-se dos oito recetores e volta a ligar no arranque seguinte os que estavam ligados. Tudo isto funciona também quando o Pluto está ligado ao Pi e o StyXmtr se liga pela rede. O áudio de cada recetor que está a ouvir ou que toca num cabo de áudio custa então cerca de 96 kB/s a mais.
+**Uma porta TCI própria:** Em vez de um cabo, um recetor Memory também pode usar TCI, por exemplo para um segundo WSJT-X ao lado da receção principal. Em **Definições > Aparência > Recetores Memory**, marque o recetor em **Servidor TCI**. De fábrica, o MR1 tem a porta 50011, o MR2 a 50012 e assim por diante até à 50018. No WSJT-X escolha *TCI Client RX1* como na receção principal, mas indique a porta deste recetor, por exemplo `127.0.0.1:50011`. Cada WSJT-X adicional precisa da sua própria instância (opção de arranque `--rig-name`).
+
+O programa recebe o áudio e o S-meter deste recetor e pode sintonizá-lo: frequência, modo, largura do filtro, NR e squelch. O que ele define fica no recetor Memory e **substitui os valores guardados**. O VFO fica onde está. Por esta porta não se transmite, nem com TX Tune, e os dados I/Q só existem no servidor TCI em *Interfaces*. O recetor tem de ter uma frequência e estar ligado; caso contrário, a porta indica um rádio desligado. O botão do altifalante, o volume e o AF Mute não mudam o áudio. Se estiver baixo ou alto demais, use o **Nível RX** em *Interfaces*, que vale para todas as portas TCI.
+
+O StyXmtr lembra-se dos oito recetores e volta a ligar no arranque seguinte os que estavam ligados. Tudo isto funciona também quando o Pluto está ligado ao Pi e o StyXmtr se liga pela rede. O áudio de cada recetor que está a ouvir ou que toca num cabo de áudio ou por TCI custa então cerca de 96 kB/s a mais.
 
 ### 6.5 Bandas
 

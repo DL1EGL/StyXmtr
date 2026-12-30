@@ -458,6 +458,177 @@ void TstApp::tciMeters() {
     tx.detach();
 }
 
+// The server of a memory receiver: it listens and tunes, and nothing makes it transmit.
+void TstApp::tciReceiveOnly() {
+    ControlPort port;
+    port.values["rx/nr_on"] = false;
+    port.values["rx/af_mute"] = false;
+    port.values["rx/rf_gain"] = 30.0;
+    port.values["tx/rf_power"] = 40.0;
+    port.values["tx/tx_tune"] = false;
+    port.values["tx/tx_tune_power"] = 10.0;
+    port.values["vfo/rit"] = false;
+    tci::Server server(port);
+    QVERIFY(server.receiveOnly());
+    QVERIFY(server.start(0));
+    Program program(server.port());
+    QVERIFY(program.ready());
+    QVERIFY(program.lines.contains(QStringLiteral("receive_only:true")));
+    QVERIFY(program.lines.contains(QStringLiteral("tx_enable:0,false")));
+    program.answers = true;
+    // What it may: tune the receiver and listen.
+    QVERIFY(program.ask("vfo:0,0,10489700000;", "vfo:0,0,10489700000"));
+    QCOMPARE(port.freqHz, std::int64_t(10'489'700'000));
+    QVERIFY(program.ask("modulation:0,digu;", "modulation:0,digu"));
+    QVERIFY(program.ask("rx_nr_enable:0,true;", "rx_nr_enable:0,true"));
+    QVERIFY(program.ask("audio_start:0;", "audio_start:0"));
+    QTRY_VERIFY(server.clients() == 1);
+    QTest::qWait(50);
+    server.feedRx(std::string(48'000, '\1'));
+    QTRY_VERIFY(!program.received.isEmpty());
+    // What it may not, however it asks: every request gets the unchanged state.
+    for (const char* key : {"trx:0,true;", "trx:0,true,tci;", "trx:0,true,mic1;"}) {
+        QVERIFY(program.ask(QString::fromLatin1(key), "trx:0,false"));
+    }
+    QVERIFY(program.ask("tune:0,true;", "tune:0,false"));
+    QVERIFY(program.ask("drive:0,90;", "drive:0,40"));
+    QVERIFY(program.ask("tune_drive:0,90;", "tune_drive:0,10"));
+    QVERIFY(program.ask("rit_enable:0,true;", "rit_enable:0,false"));
+    QVERIFY(program.ask("mute:true;", "mute:false"));
+    QVERIFY(program.ask("iq_start:0;", "iq_stop:0"));
+    std::string frame = tci::packHeader([] {
+        tci::Header header;
+        header.type = tci::Stream::TxAudio;
+        header.length = 256;
+        return header;
+    }());
+    frame.append(1024, '\0');
+    program.socket.sendBinaryMessage(QByteArray(frame.data(), qsizetype(frame.size())));
+    program.socket.sendTextMessage(QStringLiteral("trx:0,true,tci;"));
+    QTest::qWait(400);
+    QVERIFY(!port.tx);
+    QVERIFY(!port.values["tx/tx_tune"].toBool());
+    QCOMPARE(port.values["tx/rf_power"].toDouble(), 40.0);
+    QCOMPARE(port.values["vfo/rit"].toBool(), false);
+    QCOMPARE(port.values["rx/af_mute"].toBool(), false);
+    QVERIFY(program.requests.empty()); // never asked for transmit audio
+    QVERIFY(program.iq.isEmpty());
+    server.stop();
+}
+
+// Settings > Darstellung > Memory-Receiver: a port per receiver, which tunes only it.
+void TstApp::mainWindowMemoryRxTci() {
+    if (!mainWindow_) {
+        QSKIP("The main window did not load (mainWindowLoads).");
+    }
+    app::Radio& radio = *mainWindow_->radio;
+    app::WaterfallItem* waterfall = mainWindow_->waterfall;
+    QQuickItem* column = findItem(mainWindow_->window->contentItem(), QStringLiteral("memoryRxColumn"));
+    QObject* theme = mainWindow_->engine->singletonInstance<QObject*>("StyxMTR", "Theme");
+    QVERIFY(theme);
+    QObject* store = theme->property("store").value<QObject*>();
+    QVERIFY(column && store);
+    const bool mutedBefore = radio.muted();
+    const int shownBefore = store->property("memoryReceivers").toInt();
+    const auto cleanup = qScopeGuard([&] {
+        radio.setMuted(mutedBefore);
+        store->setProperty("memoryReceivers", shownBefore);
+        for (int slot = 0; slot < 2; ++slot) {
+            radio.setMemoryRxTci(slot, false, 50011 + slot);
+            QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, slot), Q_ARG(QVariant, QVariant()));
+        }
+        QSettings settings;
+        for (int number = 1; number <= 2; ++number) {
+            settings.remove(QStringLiteral("tci/memory_rx%1_enabled").arg(number));
+            settings.remove(QStringLiteral("tci/memory_rx%1_port").arg(number));
+        }
+    });
+    const auto entry = [&radio](int slot, const char* key) {
+        return radio.memoryRxTci()[slot].toMap().value(QString::fromLatin1(key));
+    };
+    const auto holds = [&radio](int slot, const char* key) {
+        return radio.memoryReceivers().value(slot).toMap().value(QString::fromLatin1(key));
+    };
+    const auto put = [&](int slot, const QVariantMap& values) {
+        return QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, slot), Q_ARG(QVariant, QVariant(values)));
+    };
+    store->setProperty("memoryReceivers", 2);
+    QTRY_COMPARE(radio.memoryReceivers().size(), 2);
+    const double hz = std::round((waterfall->lowHz() + waterfall->highHz()) / 2.0 / 1000.0) * 1000.0;
+    const QVariantMap m{{QStringLiteral("hz"), hz},
+                        {QStringLiteral("mode"), QStringLiteral("USB")},
+                        {QStringLiteral("filter"), QStringLiteral("fil2")},
+                        {QStringLiteral("on"), true}};
+    QVERIFY(put(0, m) && put(1, m));
+    const double vfo = radio.frequencyHz();
+    const QString vfoMode = radio.mode();
+    QVERIFY(!entry(0, "running").toBool()); // off unless switched on
+    radio.setMuted(true);
+    radio.setMemoryRxTci(0, true, 0);
+    radio.setMemoryRxTci(1, true, 0);
+    QVERIFY(entry(0, "running").toBool() && entry(1, "running").toBool());
+    QVERIFY(!radio.memoryRxRead(0)); // nobody there yet, nothing is fetched
+    Program one(entry(0, "port").toInt());
+    Program two(entry(1, "port").toInt());
+    QVERIFY(one.ready() && two.ready());
+    QVERIFY(one.lines.contains(QStringLiteral("vfo:0,0,%1").arg(qint64(hz))));
+    QVERIFY(one.lines.contains(QStringLiteral("start")));
+    // Tuning reaches this receiver and nothing else.
+    QVERIFY(one.ask(QStringLiteral("vfo:0,0,%1;").arg(qint64(hz) + 5000),
+                    QStringLiteral("vfo:0,0,%1").arg(qint64(hz) + 5000)));
+    QCOMPARE(holds(0, "hz").toDouble(), hz + 5000);
+    QCOMPARE(holds(1, "hz").toDouble(), hz);
+    QVERIFY(one.ask("rx_nr_enable:0,true;", "rx_nr_enable:0,true"));
+    QCOMPARE(holds(0, "nr_mode").toString(), QStringLiteral("omlsa"));
+    QVERIFY(one.ask("sql_enable:0,true;", "sql_enable:0,true"));
+    QVERIFY(one.ask("sql_enable:0,false;", "sql_enable:0,false"));
+    // A data mode takes no NR, squelch or filter along.
+    QVERIFY(one.ask("modulation:0,digu;", "modulation:0,digu"));
+    QCOMPARE(holds(0, "mode").toString(), QStringLiteral("USB-D"));
+    QVERIFY(!holds(0, "nr_mode").isValid() && !holds(0, "filter").isValid());
+    QVERIFY(one.ask("rx_nr_enable:0,true;", "rx_nr_enable:0,false"));
+    QVERIFY(one.ask("modulation:0,wfm;", "modulation:0,digu"));
+    QCOMPARE(holds(1, "mode").toString(), QStringLiteral("USB"));
+    QCOMPARE(radio.frequencyHz(), vfo);
+    QCOMPARE(radio.mode(), vfoMode);
+    // The rig follows, and the audio arrives with the speaker muted.
+    QTRY_COMPARE_WITH_TIMEOUT(radio.auxSlots().value(0).toMap().value(QStringLiteral("mode")).toString(),
+                              QStringLiteral("USB-D"), 5000);
+    QVERIFY(one.ask("audio_start:0;", "audio_start:0"));
+    QVERIFY(two.ask("audio_start:0;", "audio_start:0"));
+    QTRY_VERIFY_WITH_TIMEOUT(one.received.size() > 40 && two.received.size() > 40, 10000);
+    // 48 kHz without a gap or a second reader taking a part of it.
+    one.received.clear();
+    QElapsedTimer clock;
+    clock.start();
+    QTest::qWait(3000);
+    const double seconds = double(one.received.size()) * 1024 / 48'000;
+    QVERIFY2(std::abs(seconds - double(clock.elapsed()) / 1000.0) < 0.6, qPrintable(QString::number(seconds)));
+    one.socket.sendTextMessage(QStringLiteral("rx_sensors_enable:true,100;"));
+    QTRY_VERIFY_WITH_TIMEOUT(one.lines.join(QLatin1Char(' ')).contains(QStringLiteral("rx_sensors:0,")), 5000);
+    // The transmitter stays off.
+    QVERIFY(one.ask("trx:0,true,tci;", "trx:0,false"));
+    QTest::qWait(200);
+    QVERIFY(!radio.transmit()->ptt() && !radio.transmit()->onAir());
+    // Off: a radio that is switched off; what it held stays.
+    one.lines.clear();
+    QVERIFY(QMetaObject::invokeMethod(column, "switchOn", Q_ARG(QVariant, 0), Q_ARG(QVariant, false)));
+    QTRY_VERIFY(one.lines.contains(QStringLiteral("stop")));
+    QVERIFY(!radio.memoryRxRead(0) && radio.memoryRxRead(1));
+    // Hidden: its port closes, and opens again with it.
+    store->setProperty("memoryReceivers", 1);
+    QTRY_VERIFY(!entry(1, "running").toBool());
+    QVERIFY(entry(1, "enabled").toBool() && entry(0, "running").toBool());
+    QTRY_COMPARE(two.socket.state(), QAbstractSocket::UnconnectedState);
+    store->setProperty("memoryReceivers", 2);
+    QTRY_VERIFY(entry(1, "running").toBool());
+    // A taken port says so.
+    radio.setMemoryRxTci(1, true, entry(0, "port").toInt());
+    QVERIFY(!entry(1, "running").toBool() && !entry(1, "error").toString().isEmpty());
+    radio.setMemoryRxTci(1, false, 50012);
+    QVERIFY(entry(1, "error").toString().isEmpty());
+}
+
 // The simulated rig: the same path as on the Pluto, without a transmitter.
 void TstApp::tciTuneInTheRadio() {
     app::Radio radio(synthConfig(), {true, false, true});

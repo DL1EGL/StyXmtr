@@ -460,6 +460,7 @@ private Q_SLOTS:
     void mainWindowMemoryRxWindows();
     void mainWindowMemoryRxListens();
     void mainWindowMemoryRxCables();
+    void mainWindowMemoryRxTci();
     void mainWindowMemoryRxToggle();
     void mainWindowLowLoadPreset();
     void mainWindowShowsDeviceNotice();
@@ -579,6 +580,7 @@ private Q_SLOTS:
     void tciControls();
     void tciReceiverAndTune();
     void tciMeters();
+    void tciReceiveOnly();
     void tciTuneInTheRadio();
     void tciReceiveAudio();
     void tciIqStream();

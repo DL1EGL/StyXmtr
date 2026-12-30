@@ -1165,7 +1165,11 @@ In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver
 
 **An audio cable of its own:** Each memory receiver can also pass its audio to another program, a second decoder for example. Under **Settings > Appearance > Memory receivers**, choose a virtual cable (such as VB-Cable) for MR1, MR2 and so on in **Virtual audio cable**, and set the same cable as the input in the other program. The receiver plays there as long as it is on. The speaker button, the volume and AF Mute change nothing about that; the cable always gets the full audio. It also keeps running in the data modes. Give every receiver its own cable, otherwise the audio mixes. If the chosen cable is missing, the receiver stays silent there and does not switch to the speaker.
 
-StyXmtr remembers all eight receivers and switches the ones that were on back on at the next start. All this also works when the Pluto hangs on the Pi and StyXmtr is connected over the network. The audio of each receiver you listen to or that plays on an audio cable then costs about 96 kB/s extra.
+**A TCI port of its own:** Instead of a cable, a memory receiver can also use TCI, for a second WSJT-X next to the main receiver for example. Under **Settings > Appearance > Memory receivers**, tick the receiver in **TCI server**. By default MR1 has port 50011, MR2 has port 50012 and so on up to 50018. In WSJT-X choose *TCI Client RX1* as for the main receiver, but enter the port of this receiver, such as `127.0.0.1:50011`. Every further WSJT-X needs an instance of its own (start option `--rig-name`).
+
+The program gets the audio and the S meter of this receiver and may tune it: frequency, mode, filter width, NR and squelch. What it sets is then in the memory receiver and **replaces the stored values**. The VFO stays where it is. You cannot transmit over this port, not even with TX Tune, and I/Q data is only available from the TCI server under *Interfaces*. The receiver must hold a frequency and be switched on, otherwise the port reports a radio that is switched off. The speaker button, the volume and AF Mute do not change the audio. If it is too quiet or too loud, use the **RX level** under *Interfaces*; it applies to all TCI ports.
+
+StyXmtr remembers all eight receivers and switches the ones that were on back on at the next start. All this also works when the Pluto hangs on the Pi and StyXmtr is connected over the network. The audio of each receiver you listen to or that plays on an audio cable or over TCI then costs about 96 kB/s extra.
 
 ### 6.5 Bands
 

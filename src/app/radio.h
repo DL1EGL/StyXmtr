@@ -262,6 +262,7 @@ class Radio : public QObject {
     // A sound card was plugged in or out (AudioWatch): {gone: [...], back: [...]},
     // for 8 s, then empty. The status bar words it (Main.qml, deviceNoticeText).
     Q_PROPERTY(QVariantMap deviceNotice READ deviceNotice NOTIFY deviceNoticeChanged)
+    Q_PROPERTY(QVariantList memoryRxTci READ memoryRxTci NOTIFY memoryRxTciChanged)
     Q_PROPERTY(QStringList memoryRxOutputs READ memoryRxOutputs NOTIFY devicesChanged)
     Q_PROPERTY(QString outputDevice READ outputDevice WRITE setOutputDevice NOTIFY devicesChanged)
     Q_PROPERTY(QString inputDevice READ inputDevice WRITE setInputDevice NOTIFY devicesChanged)
@@ -478,7 +479,7 @@ public:
     // an empty map for an empty one. The window keeps them and reports here, so
     // that MIDI and the console can show them.
     QVariantList memoryReceivers() const { return memoryReceivers_; }
-    Q_INVOKABLE void setMemoryReceivers(const QVariantList& receivers) { memoryReceivers_ = receivers; }
+    Q_INVOKABLE void setMemoryReceivers(const QVariantList& receivers);
     QVariantMap beaconText() const { return beaconText_; }
     QVariantMap multimedia() const { return multimedia_; }
     // Stored files of the multimedia beacon, newest first (at most 200):
@@ -564,6 +565,12 @@ public:
     // Sound card of each memory receiver MR1 … MR8 (a virtual audio cable), "" = none.
     QStringList memoryRxOutputs() const;
     Q_INVOKABLE void setMemoryRxOutput(int slot, const QString& name);
+    // The TCI port of each memory receiver MR1 … MR8, receive only: enabled, running,
+    // port, clients, error.
+    QVariantList memoryRxTci() const;
+    Q_INVOKABLE void setMemoryRxTci(int slot, bool on, int port);
+    // For tests: whether the audio of a memory receiver is fetched for a cable or TCI.
+    bool memoryRxRead(int slot) const { return auxCables_.reading(std::size_t(slot)); }
     // For tests: the output of a memory receiver, null while it has none.
     const AudioOut* memoryRxAudio(int slot) const { return auxCables_.output(std::size_t(slot)); }
 
@@ -714,6 +721,9 @@ Q_SIGNALS:
     // A button on MIDI or the console for memory receiver index (0 = MR1):
     // "toggle", "audio" (hold it or let go), "store" (the VFO, long press) or "recall" (MR > VFO).
     void memoryReceiverRequested(int index, const QString& action);
+    // From the TCI port of a memory receiver: new values, an invalid one removes the entry.
+    void memoryReceiverChange(int index, const QVariantMap& values);
+    void memoryRxTciChanged();
     void mutedChanged();
     void devicesChanged();
     void deviceNoticeChanged();
@@ -754,6 +764,13 @@ private:
     std::unique_ptr<AltModem> altModem_;
     std::unique_ptr<UpdateCheck> updates_ = std::make_unique<UpdateCheck>();
     bool iqPlaying_ = false;
+    // The TCI ports of the memory receivers; before auxCables_, which feeds them.
+    struct MemoryTci {
+        std::unique_ptr<rigctld::RigPort> rig;
+        std::unique_ptr<tci::Server> server;
+        std::optional<int> port; // as last asked for, nothing = off
+    };
+    std::array<MemoryTci, AuxCables::kSlots> memoryTci_;
     AuxCables auxCables_; // before audio_, whose feed reads its taps
     std::unique_ptr<AudioOut> audio_;
     std::unique_ptr<Transmit> transmit_;
@@ -892,6 +909,8 @@ private:
     void applyAuxListen();
     // The receivers that are on play on the sound cards chosen for them.
     void syncAuxCables();
+    // A server for every receiver that is shown and has its port switched on.
+    void syncMemoryTci();
     int auxTick_ = 0;
     QVariantMap detailView_;
     QList<int> sweepPeaks_;

@@ -6659,6 +6659,34 @@ void TstApp::mainWindowSettingsTrxControl() {
                     QTRY_COMPARE(cable->property("currentText").toString(), QStringLiteral("Unplugged cable"));
                     radio.setMemoryRxOutput(0, QString());
                     QTRY_COMPARE(cable->property("currentIndex").toInt(), 0);
+                    // Likewise a TCI port per receiver shown.
+                    const auto portShown = [&](int number) {
+                        QQuickItem* row = findItem(page, QStringLiteral("memoryRxTciRow_%1").arg(number));
+                        return row != nullptr && row->property("visible").toBool();
+                    };
+                    QVERIFY(portShown(1) && portShown(8));
+                    QVERIFY(store->setProperty("memoryReceivers", 2));
+                    QTRY_VERIFY(portShown(2) && !portShown(3) && !portShown(8));
+                    if (const QString folder = qEnvironmentVariable("STYXMTR_SHOT_DIR"); !folder.isEmpty()) {
+                        QTest::qWait(300);
+                        QQuickItem* view = findItem(page, QStringLiteral("memoryRxTci_1"));
+                        while (view != nullptr && !view->property("contentY").isValid()) {
+                            view = view->parentItem();
+                        }
+                        QVERIFY(view != nullptr);
+                        const QVariant scrolled = view->property("contentY");
+                        view->setProperty("contentY", view->property("contentHeight").toReal() - view->height());
+                        QTest::qWait(300);
+                        page->window()->grabWindow().save(folder + QStringLiteral("/settings_memory_tci.png"));
+                        view->setProperty("contentY", scrolled);
+                    }
+                    QVERIFY(store->setProperty("memoryReceivers", 8));
+                    QTRY_VERIFY(portShown(8));
+                    QTRY_VERIFY(yOf("memoryRxCable_8") < yOf("memoryRxTci_1"));
+                    QTRY_VERIFY(yOf("memoryRxTci_8") < yOf("memoryRxRefSlider"));
+                    QCOMPARE(findItem(page, QStringLiteral("memoryRxTciPort_3"))->property("text").toString(),
+                             QStringLiteral("50013"));
+                    QVERIFY(!findItem(page, QStringLiteral("memoryRxTci_3"))->property("checked").toBool());
                     // No choice of the layout of a receiver since 18 Dec 2026, nor of the
                     // arrangement of the columns.
                     QVERIFY(findItem(page, QStringLiteral("memoryRxLayoutBox")) == nullptr);

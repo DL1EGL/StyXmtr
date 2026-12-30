@@ -4,19 +4,22 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <exception>
 #include <mutex>
 #include <string>
+#include <utility>
 
 #include "app/rig_client.h"
 #include "wire/value.h"
 
 namespace styxmtr::app {
 
-// A copy of a slot's audio for the speaker while the slot plays on a cable of its
-// own (AuxCables): the rig hands out every sample once, so only the cable reads
-// there. push() from the cable's feed thread, take() from the speaker's.
+// A copy of a slot's audio for one of its consumers while AuxCables reads the slot: the
+// rig hands out every sample once. push() from the reading thread, take() or wait() from
+// the consumer's. Holds nothing while inactive.
 class AuxTap {
 public:
     static constexpr std::size_t kMaxBytes = 48'000; // 0.5 s at 16 bit
@@ -28,11 +31,17 @@ public:
         buffer_.clear();
     }
     void push(const std::string& pcm) {
-        std::lock_guard lock(mutex_);
-        buffer_ += pcm;
-        if (buffer_.size() > kMaxBytes) {
-            buffer_.erase(0, buffer_.size() - kMaxBytes);
+        {
+            std::lock_guard lock(mutex_);
+            if (!active_) {
+                return;
+            }
+            buffer_ += pcm;
+            if (buffer_.size() > kMaxBytes) {
+                buffer_.erase(0, buffer_.size() - kMaxBytes);
+            }
         }
+        arrived_.notify_one();
     }
     // Appends to `into` what came since the last call.
     void take(std::string& into) {
@@ -40,9 +49,16 @@ public:
         into += buffer_;
         buffer_.clear();
     }
+    // The same for a consumer without a rhythm of its own: waits at most `timeoutS`.
+    std::string wait(double timeoutS) {
+        std::unique_lock lock(mutex_);
+        arrived_.wait_for(lock, std::chrono::duration<double>(timeoutS), [this] { return !buffer_.empty(); });
+        return std::exchange(buffer_, std::string());
+    }
 
 private:
     std::mutex mutex_;
+    std::condition_variable arrived_;
     std::atomic<bool> active_{false};
     std::string buffer_;
 };
@@ -62,7 +78,7 @@ struct AuxTaps {
 // Feed thread of the speaker only.
 class AuxFeed {
 public:
-    // `taps`: where the slots with a cable of their own leave their audio.
+    // `taps`: where the slots that AuxCables reads leave their audio.
     explicit AuxFeed(AuxTaps* taps = nullptr) : taps_(taps) {}
 
     std::string replace(RigClient& client, int slot, std::string pcm) {
@@ -82,7 +98,7 @@ public:
         if (buffer_.size() > kMaxBytes) {
             buffer_.erase(0, buffer_.size() - kMaxBytes);
         }
-        // The cable hands its audio on in its own rhythm: a larger reserve.
+        // The tap is filled in the rhythm of its reader: a larger reserve.
         const std::size_t reserve = pcm.size() * 3 / 2 + (tapped() ? kTapReserveBytes : 0);
         if (!primed_ && buffer_.size() < reserve) {
             std::fill(pcm.begin(), pcm.end(), '\0');

@@ -610,6 +610,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/audio_out.h src/app/audio_out.cpp
         src/app/rig_client.h src/app/rig_client.cpp src/app/aux_feed.h
         src/app/aux_cables.h src/app/aux_cables.cpp
+        src/app/memory_rx_port.h src/app/memory_rx_port.cpp
         src/app/remote_rig.cpp
         src/app/tcp_link.h src/app/tcp_link.cpp
         src/app/radio.h src/app/radio.cpp src/app/radio_station.cpp src/app/radio_diagnostics.cpp

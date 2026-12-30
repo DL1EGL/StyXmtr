@@ -95,6 +95,13 @@ QList<QPair<QString, QString>> Radio::diagnosticsState() const {
     sound += line(QStringLiteral("CW-Daten aus/ein"),
                   cwDataOutputDevice() + QStringLiteral(" / ") + cwDataInputDevice());
     sound += line(QStringLiteral("Memory-Receiver MR1 bis MR8"), memoryRxOutputs().join(QStringLiteral(" / ")));
+    QStringList tciPorts;
+    for (const QVariant& entry : memoryRxTci()) {
+        const QVariantMap port = entry.toMap();
+        tciPorts << (port.value(QStringLiteral("running")).toBool() ? port.value(QStringLiteral("port")).toString()
+                                                                    : QStringLiteral("aus"));
+    }
+    sound += line(QStringLiteral("TCI MR1 bis MR8"), tciPorts.join(QStringLiteral(" / ")));
     sound += line(QStringLiteral("Stumm"), muted() ? QStringLiteral("ja") : QStringLiteral("nein"));
     sound += line(QStringLiteral("Ausgänge"), listText(outputDevices_));
     sound += line(QStringLiteral("Eingänge"), listText(inputDevices_));

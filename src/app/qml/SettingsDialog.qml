@@ -1114,6 +1114,56 @@ ApplicationWindow {
                             }
                         }
                     }
+                    // The TCI port of each receiver shown: receive only, the program may tune
+                    // the receiver (requested by the author, 30 Dec 2026).
+                    HintRow {
+                        id: memoryTciRow
+                        readonly property var ports: dialog.radio.memoryRxTci
+                        readonly property string failure: ports.slice(0, Theme.store.memoryReceivers)
+                            .map((p, i) => p.error ? "MR" + (i + 1) + ": " + p.error : "").filter(t => t !== "").join(" ")
+                        objectName: "memoryRxTciHint"
+                        hintColor: failure !== "" ? Theme.warn : Theme.dim
+                        hint: failure !== "" ? failure
+                            : qsTr("Empfangston und Abstimmung ohne virtuelles Kabel, nur für Programme auf diesem PC. Das Programm darf Frequenz, Betriebsart, Filter, NR und Squelch dieses Empfängers ändern. Senden ist gesperrt.")
+                        Label { text: qsTr("TCI-Server"); color: Theme.text }
+                        Repeater {
+                            model: 8
+                            delegate: RowLayout {
+                                id: portRow
+                                required property int index
+                                readonly property var entry: memoryTciRow.ports[index]
+                                objectName: "memoryRxTciRow_" + (index + 1)
+                                visible: index < Theme.store.memoryReceivers
+                                spacing: 8
+                                // As wide as the widest number, so the fields line up.
+                                CheckBox { id: widestPortName; visible: false; text: "MR8" }
+                                CheckBox {
+                                    Layout.preferredWidth: Math.ceil(widestPortName.implicitWidth) + 1
+                                    objectName: "memoryRxTci_" + (portRow.index + 1)
+                                    text: "MR" + (portRow.index + 1)
+                                    checked: portRow.entry.enabled
+                                    onToggled: {
+                                        dialog.radio.setMemoryRxTci(portRow.index, checked, portRow.entry.port)
+                                        checked = Qt.binding(() => portRow.entry.enabled)
+                                    }
+                                }
+                                Label { text: qsTr("Port"); color: Theme.dim }
+                                TextField {
+                                    objectName: "memoryRxTciPort_" + (portRow.index + 1)
+                                    implicitWidth: 120
+                                    horizontalAlignment: Text.AlignRight
+                                    text: String(portRow.entry.port)
+                                    validator: RegularExpressionValidator { regularExpression: /^\d{4,5}$/ }
+                                    onEditingFinished: {
+                                        const wanted = Number(text)
+                                        if (wanted >= 1024 && wanted <= 65535 && wanted !== portRow.entry.port)
+                                            dialog.radio.setMemoryRxTci(portRow.index, portRow.entry.enabled, wanted)
+                                        text = Qt.binding(() => String(portRow.entry.port))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     // Ref. level, range and split of the small band scopes, for all
                     // receivers at once (requested by the author, 20 Dec 2026). Ranges and
                     // steps as in the detail view; not part of a layout, so never locked.

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: Eigener TCI-Port je Memory-Receiver
+
+- **Was**: Unter „Virtuelles Audiokabel“ steht neu „TCI-Server“ (4.6): je angezeigtem Empfänger eine Zeile mit CheckBox „MR1“ …, „Port“ in `dim` und einem Portfeld wie beim TCI-Server unter Schnittstellen. Die Erklärung wird zur Fehlermeldung in `warn`, wenn ein Port belegt ist. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: ein Programm soll einen Memory-Receiver ohne virtuelles Kabel hören und abstimmen können. Senden ist über diese Ports gesperrt.
+
 ## 30.12.2026: Virtuelles Audiokabel je Memory-Receiver
 
 - **Was**: Unter Einstellungen > Darstellung > Memory-Receiver steht unter „Anzahl der Memory-Receiver“ neu „Virtuelles Audiokabel“: je angezeigtem Empfänger eine Zeile „MR1“ … mit einer ComboBox der Soundkarten, vorn „kein Kabel“ (4.6). Kein neues Token, keine neue Komponente.

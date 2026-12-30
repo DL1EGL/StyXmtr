@@ -61,6 +61,9 @@ class Server : public QObject {
 
 public:
     Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent = nullptr);
+    // Without a transmitter (a memory receiver): frequency, mode, filter, NR, squelch,
+    // S meter and receive audio. PTT, Tune, power, RIT, XIT and I/Q do not exist.
+    explicit Server(rigctld::RigPort& rig, QObject* parent = nullptr);
     ~Server() override;
 
     // Listens on 127.0.0.1:port (0 = assigned by the system). False and error() if in use.
@@ -68,6 +71,7 @@ public:
     // The clients leave; whoever keyed releases.
     void stop();
     bool running() const { return worker_ != nullptr; }
+    bool receiveOnly() const { return transmit_ == nullptr; }
     std::uint16_t port() const { return port_; }
     int clients() const { return clients_; }
     QString error() const { return error_; }
@@ -92,6 +96,8 @@ Q_SIGNALS:
 private:
     friend class Worker;
 
+    Server(rigctld::RigPort& rig, Transmit* transmit, QObject* parent);
+
     // From the worker, already in this thread.
     void apply(int client, const std::string& key, const Command& command, bool audio);
     void release(int client, const std::string& why);
@@ -114,7 +120,7 @@ private:
     void post(Action action);
 
     rigctld::RigPort& rig_;
-    Transmit& transmit_;
+    Transmit* const transmit_; // null: receive only
     QTimer watch_; // state of the station, in the protocol's 30 ms tick
     Station last_;
     Meters lastMeters_;

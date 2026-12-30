@@ -143,6 +143,6 @@ std::map<std::string, std::string> stateMessages(const Station& station);
 // The greeting: the initialization commands without READY.
 // `iqRateHz`: IF_LIMITS are the edges of the I/Q section.
 std::string ifLimits(int iqRateHz);
-std::vector<std::string> greeting(const std::string& program);
+std::vector<std::string> greeting(const std::string& program, bool receiveOnly = false);
 
 } // namespace styxmtr::app::tci

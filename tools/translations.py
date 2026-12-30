@@ -2553,6 +2553,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Le récepteur joue sur ce câble tant qu’il est allumé, quels que soient le bouton haut-parleur, AF et AF Mute. Chaque récepteur a besoin de son propre câble virtuel (p. ex. VB-Cable) ; choisissez le même comme entrée dans l’autre programme.',
         'Il ricevitore suona su questo cavo finché è acceso, indipendentemente da pulsante dell’altoparlante, AF e AF Mute. Ogni ricevitore richiede un proprio cavo virtuale (ad es. VB-Cable); scelga lo stesso come ingresso nell’altro programma.',
         'O recetor toca neste cabo enquanto estiver ligado, independentemente do botão do altifalante, de AF e de AF Mute. Cada recetor precisa do seu próprio cabo virtual (p. ex. VB-Cable); escolha o mesmo como entrada no outro programa.'),
+    'Empfangston und Abstimmung ohne virtuelles Kabel, nur für Programme auf diesem PC. Das Programm darf Frequenz, Betriebsart, Filter, NR und Squelch dieses Empfängers ändern. Senden ist gesperrt.': (
+        'Receive audio and tuning without a virtual cable, only for programs on this PC. The program may change frequency, mode, filter, NR and squelch of this receiver. Transmitting is blocked.',
+        'Audio de recepción y sintonía sin cable virtual, solo para programas de este PC. El programa puede cambiar frecuencia, modo, filtro, NR y squelch de este receptor. La transmisión está bloqueada.',
+        'Son de réception et réglage sans câble virtuel, uniquement pour les programmes de ce PC. Le programme peut changer la fréquence, le mode, le filtre, le NR et le squelch de ce récepteur. L’émission est bloquée.',
+        'Audio di ricezione e sintonia senza cavo virtuale, solo per i programmi su questo PC. Il programma può cambiare frequenza, modo, filtro, NR e squelch di questo ricevitore. La trasmissione è bloccata.',
+        'Áudio de receção e sintonia sem cabo virtual, só para programas neste PC. O programa pode mudar a frequência, o modo, o filtro, o NR e o squelch deste recetor. A transmissão está bloqueada.'),
     'Virtuelles Audiokabel': (
         'Virtual audio cable',
         'Cable de audio virtual',

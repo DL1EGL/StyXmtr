@@ -103,6 +103,9 @@ const std::map<std::string, Parameter> kParameters = {
     {"tx_enable", {1, nullptr}},
 };
 
+// What a server without a transmitter lets its clients set.
+const std::set<std::string> kReceiveAreas = {"vfo", "mode", "filter", "nr", "squelch", "squelch_level"};
+
 std::string areaOf(const std::string& key) {
     const auto it = kParameters.find(key.substr(0, key.find(':')));
     return it != kParameters.end() && it->second.area != nullptr ? it->second.area : std::string();
@@ -402,7 +405,7 @@ private:
     // The state goes out before READY: programs start working on READY.
     void greet(Client& client) {
         client.greeted = true;
-        for (const std::string& message : greeting(kProgram)) {
+        for (const std::string& message : greeting(kProgram, server_.receiveOnly())) {
             send(client, message);
         }
         for (const auto& [key, message] : messages_) {
@@ -462,6 +465,13 @@ private:
         }
         const std::string area = known->second.area;
         const std::string& value = command.args[known->second.names];
+        if (server_.receiveOnly() && !kReceiveAreas.contains(area)) {
+            if (area == "trx" && parseBool(value)) {
+                log::warning(kLog, "TCI: Senden abgelehnt, dieser Port empfängt nur");
+            }
+            send(client, answer);
+            return;
+        }
         if (area == "split" && parseBool(value)) {
             log::warning(kLog, "TCI: Split von außen abgelehnt, das Programm sieht die zweite Frequenz nicht");
             send(client, answer);
@@ -506,7 +516,7 @@ private:
     void onPtt(Client& client, const std::string& key, const Command& command, bool on) {
         // StyXmtr ended the transmission (PTT timer, operator) and its notice is still on
         // the way: keying now is a new transmission, not the old one going on.
-        if (on && tx_.client == client.id && !server_.transmit_.streamActive()) {
+        if (on && tx_.client == client.id && !server_.transmit_->streamActive()) {
             txEnd();
         }
         if (tx_.client == client.id) {
@@ -550,8 +560,8 @@ private:
             if (command.args.empty() || command.args[0] != "0") {
                 return true;
             }
-            client.iq = command.name == "iq_start" && server_.iqPossible_;
-            if (command.name == "iq_start" && !client.iq) {
+            client.iq = command.name == "iq_start" && server_.iqPossible_ && !server_.receiveOnly();
+            if (command.name == "iq_start" && !client.iq && !server_.receiveOnly()) {
                 log::warning(kLog, "TCI: Der Dienst im Netz liefert kein I/Q, er ist älter als dieses StyXmtr");
             }
             client.iqRest.clear();
@@ -717,7 +727,7 @@ private:
         }
         tx_.lastAudio = Clock::now();
         tx_.receivedS += double(pcm.size()) / rate;
-        server_.transmit_.streamAudio(pcm, rate);
+        server_.transmit_->streamAudio(pcm, rate);
     }
 
     // The client released: what it already delivered still goes out.
@@ -731,8 +741,8 @@ private:
         if (tx_.running && tx_.receivedS > 0.0) {
             tx_.releaseAt = std::clamp(tx_.began + ticks(tx_.receivedS + kPipelineS), now, now + ticks(kDrainMaxS));
             // Silence behind it: an empty buffer would count as a gap in the transmission.
-            server_.transmit_.streamAudio(std::vector<std::int16_t>(std::size_t(kDrainSilenceS * kNetRateHz), 0),
-                                          kNetRateHz);
+            server_.transmit_->streamAudio(std::vector<std::int16_t>(std::size_t(kDrainSilenceS * kNetRateHz), 0),
+                                           kNetRateHz);
         }
     }
 
@@ -761,7 +771,7 @@ private:
                     return;
                 }
                 tx_.askedRig = now;
-                if (server_.transmit_.streamOnAir()) {
+                if (server_.transmit_->streamOnAir()) {
                     tx_.onAir = now;
                 } else if (now - tx_.asked > kKeyWithin) {
                     finish("das Rig ging nicht auf Sendung");
@@ -811,7 +821,7 @@ private:
             return;
         }
         tx_.fillRead = now;
-        const double fill = server_.transmit_.streamPendingS();
+        const double fill = server_.transmit_->streamPendingS();
         if (fill < 0.0) {
             return;
         }
@@ -867,12 +877,9 @@ private:
 
 // -- In the thread of the user interface ------------------------------------------
 
-Server::Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent)
-    : QObject(parent), rig_(rig), transmit_(transmit) {
-    watch_.setInterval(kStateTickMs);
-    connect(&watch_, &QTimer::timeout, this, &Server::announce);
+Server::Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent) : Server(rig, &transmit, parent) {
     // The operator, the PTT timer or a lost connection ended the transmission.
-    connect(&transmit_, &Transmit::streamEnded, this, [this] {
+    connect(transmit_, &Transmit::streamEnded, this, [this] {
         if (streaming_) {
             streaming_ = false;
             keyedBy_ = 0;
@@ -880,6 +887,14 @@ Server::Server(rigctld::RigPort& rig, Transmit& transmit, QObject* parent)
             announce();
         }
     });
+}
+
+Server::Server(rigctld::RigPort& rig, QObject* parent) : Server(rig, nullptr, parent) {}
+
+Server::Server(rigctld::RigPort& rig, Transmit* transmit, QObject* parent)
+    : QObject(parent), rig_(rig), transmit_(transmit) {
+    watch_.setInterval(kStateTickMs);
+    connect(&watch_, &QTimer::timeout, this, &Server::announce);
 }
 
 Server::~Server() {
@@ -1157,7 +1172,7 @@ Station Server::station() {
     out.centreHz = iqCentre(out.hz);
     out.mode = modeName(reading.mode.value_or(std::string()));
     out.tx = reading.tx.value_or(false);
-    out.txEnabled = transmit_.available();
+    out.txEnabled = transmit_ != nullptr && transmit_->available();
     if (reading.connected) {
         out.split = rig_.control("vfo/split").toBool();
         out.rit = rig_.control("vfo/rit").toBool();
@@ -1209,10 +1224,10 @@ Meters Server::meters() {
     if (const QVariant above = rig_.control("meter/db_over_s9"); above.isValid()) {
         out.rxDbm = kS9Dbm + above.toDouble();
     }
-    out.tx = transmit_.onAir();
+    out.tx = transmit_ != nullptr && transmit_->onAir();
     if (out.tx) {
-        out.micDb = transmit_.micLevelDbfs();
-        const QVariantMap meter = transmit_.meter();
+        out.micDb = transmit_->micLevelDbfs();
+        const QVariantMap meter = transmit_->meter();
         const double peak = meter.value(QStringLiteral("peak")).toDouble();
         const QVariant dbm = meter.value(QStringLiteral("power_dbm"));
         if (dbm.isValid()) {
@@ -1344,14 +1359,17 @@ std::string Server::applyTune(int client, bool on) {
     if (rig_.control("tx/tx_tune").toBool()) {
         return {};
     }
-    if (transmit_.onAir()) {
+    if (transmit_ == nullptr) {
+        return "dieser Port empfängt nur";
+    }
+    if (transmit_->onAir()) {
         return "es wird schon gesendet";
     }
-    if (!transmit_.available()) {
+    if (!transmit_->available()) {
         return "Senden ist gesperrt";
     }
     if (rig_.setControl("tx/tx_tune", true) != rigctld::Outcome::Ok) {
-        return transmit_.note().isEmpty() ? std::string("abgelehnt") : transmit_.note().toStdString();
+        return transmit_->note().isEmpty() ? std::string("abgelehnt") : transmit_->note().toStdString();
     }
     tunedBy_ = client;
     return {};
@@ -1365,17 +1383,20 @@ void Server::tuneOff() {
 }
 
 void Server::applyPtt(int client, const Command& command, bool audio) {
+    if (transmit_ == nullptr) {
+        return; // the worker does not even pass it on
+    }
     if (!parseBool(command.args[1])) {
         // Releasing is always allowed, whoever keyed.
         if (streaming_) {
-            transmit_.stopStream();
+            transmit_->stopStream();
         } else {
             rig_.setPtt(false);
         }
         keyedBy_ = 0;
         return;
     }
-    if (transmit_.ptt()) {
+    if (transmit_->ptt()) {
         return;
     }
     // Without a source named, a program that has its audio running means its own:
@@ -1383,13 +1404,13 @@ void Server::applyPtt(int client, const Command& command, bool audio) {
     const std::string source = command.args.size() > 2 ? lower(command.args[2]) : "tci";
     std::string why;
     if (audio && source == "tci") {
-        if (transmit_.startStream()) {
+        if (transmit_->startStream()) {
             keyedBy_ = client;
             streaming_ = true;
             post([client](Worker& worker) { worker.txBegin(client); });
             return;
         }
-        why = transmit_.note().toStdString();
+        why = transmit_->note().toStdString();
     } else {
         why = rig_.setPtt(true);
         if (why.empty()) {
@@ -1413,7 +1434,7 @@ void Server::release(int client, const std::string& why) {
         log::warning(kLog, "TCI: " + why + " - Empfangen");
     }
     if (streaming_) {
-        transmit_.stopStream(); // streamEnded() does the rest
+        transmit_->stopStream(); // streamEnded() does the rest
     } else {
         keyedBy_ = 0;
         rig_.setPtt(false);

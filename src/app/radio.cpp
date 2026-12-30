@@ -1,5 +1,6 @@
 #include "app/radio.h"
 #include "app/aux_feed.h"
+#include "app/memory_rx_port.h"
 #include "app/settings_file.h"
 #include "app/rigctld_port.h"
 #include "app/machine_info.h"
@@ -59,6 +60,9 @@ const QString kModeKey = QStringLiteral("radio/mode");
 const QString kAutoRitKey = QStringLiteral("radio/auto_rit");
 const QString kBeaconPinKey = QStringLiteral("radio/beacon_pin");
 const QString kMemoryRxOutputKey = QStringLiteral("audio/memory_rx_output%1"); // MR number
+const QString kMemoryRxTciOnKey = QStringLiteral("tci/memory_rx%1_enabled");
+const QString kMemoryRxTciPortKey = QStringLiteral("tci/memory_rx%1_port");
+constexpr int kMemoryRxTciPort = 50011; // MR1, the others follow
 const QString kRxGroup = QStringLiteral("rx_settings");
 const QString kVfoGroup = QStringLiteral("vfo_settings");
 
@@ -286,6 +290,16 @@ Radio::Radio(Value config, Options options, QObject* parent)
     rigctldPort_ = makeRigctldPort(*this);
     rigctld_ = std::make_unique<rigctld::Server>(*rigctldPort_);
     tci_ = std::make_unique<tci::Server>(*rigctldPort_, *transmit_);
+    for (std::size_t slot = 0; slot < memoryTci_.size(); ++slot) {
+        MemoryTci& entry = memoryTci_[slot];
+        entry.rig = makeMemoryRxPort(*this, int(slot));
+        entry.server = std::make_unique<tci::Server>(*entry.rig);
+        connect(entry.server.get(), &tci::Server::changed, this, [this] {
+            syncAuxCables(); // a program came or went
+            Q_EMIT memoryRxTciChanged();
+        });
+    }
+    auxCables_.setListener([this](std::size_t slot, const std::string& pcm) { memoryTci_[slot].server->feedRx(pcm); });
     applyTciLevels();
     rigMirror_ = std::make_unique<RigMirror>(
         [this](const mirror::Shares& shares) { return mirror::snapshotOf(mirrorInputs(), shares); },
@@ -526,6 +540,9 @@ Radio::~Radio() {
     cwKeyer_.reset();
     if (rigctld_) {
         rigctld_->stop(); // whoever keyed releases - while the rig is still there
+    }
+    for (MemoryTci& entry : memoryTci_) {
+        entry.server->stop();
     }
     if (tci_) {
         tci_->stop(); // likewise
@@ -1291,6 +1308,11 @@ void Radio::applyDataInputLevel() {
 }
 
 void Radio::applyTciLevels() {
+    for (const MemoryTci& entry : memoryTci_) {
+        if (entry.server) {
+            entry.server->setLevelsDb(tciRxDb(), 0.0);
+        }
+    }
     if (tci_) {
         tci_->setLevelsDb(tciRxDb(), tciTxDb());
     }
@@ -1687,6 +1709,66 @@ void Radio::setMemoryRxOutput(int slot, const QString& name) {
     Q_EMIT devicesChanged();
 }
 
+void Radio::setMemoryReceivers(const QVariantList& receivers) {
+    const bool counted = receivers.size() != memoryReceivers_.size();
+    memoryReceivers_ = receivers;
+    if (counted) {
+        syncMemoryTci();
+    }
+}
+
+QVariantList Radio::memoryRxTci() const {
+    const QSettings settings;
+    QVariantList out;
+    for (std::size_t slot = 0; slot < memoryTci_.size(); ++slot) {
+        QVariantMap entry = memoryTci_[slot].server->status();
+        if (!memoryTci_[slot].server->running()) {
+            entry.insert(QStringLiteral("port"),
+                         settings.value(kMemoryRxTciPortKey.arg(slot + 1), kMemoryRxTciPort + int(slot)));
+        }
+        if (!memoryTci_[slot].port) {
+            entry.insert(QStringLiteral("error"), QString()); // of an attempt that is over
+        }
+        entry.insert(QStringLiteral("enabled"), settings.value(kMemoryRxTciOnKey.arg(slot + 1), false).toBool());
+        out << entry;
+    }
+    return out;
+}
+
+void Radio::setMemoryRxTci(int slot, bool on, int port) {
+    if (slot < 0 || slot >= int(memoryTci_.size())) {
+        return;
+    }
+    QSettings settings;
+    settings.setValue(kMemoryRxTciOnKey.arg(slot + 1), on);
+    settings.setValue(kMemoryRxTciPortKey.arg(slot + 1), port);
+    memoryTci_[std::size_t(slot)].port.reset(); // try again, also on the same port
+    syncMemoryTci();
+    Q_EMIT memoryRxTciChanged();
+}
+
+void Radio::syncMemoryTci() {
+    const QSettings settings;
+    for (std::size_t slot = 0; slot < memoryTci_.size(); ++slot) {
+        MemoryTci& entry = memoryTci_[slot];
+        std::optional<int> wanted;
+        if (qsizetype(slot) < memoryReceivers_.size() &&
+            settings.value(kMemoryRxTciOnKey.arg(slot + 1), false).toBool()) {
+            wanted = settings.value(kMemoryRxTciPortKey.arg(slot + 1), kMemoryRxTciPort + int(slot)).toInt();
+        }
+        if (wanted == entry.port && (wanted || !entry.server->running())) {
+            continue;
+        }
+        entry.port = wanted;
+        if (wanted) {
+            entry.server->start(std::uint16_t(*wanted));
+        } else {
+            entry.server->stop();
+        }
+    }
+    Q_EMIT memoryRxTciChanged();
+}
+
 void Radio::syncAuxCables() {
     if (!client_ || !connected_ || options_.noAudio) {
         auxCables_.stop();
@@ -1699,10 +1781,11 @@ void Radio::syncAuxCables() {
     }
     AuxCables::Wanted wanted;
     for (std::size_t slot = 0; slot < wanted.size(); ++slot) {
+        wanted[slot].listener = auxOpen_[slot] && memoryTci_[slot].server->clients() > 0;
         const std::string name = chosen[qsizetype(slot)].toStdString();
         // A card that is not there waits until the list has it again.
         if (auxOpen_[slot] && !name.empty() && (options_.nullAudio || hasAudioDevice(present, name))) {
-            wanted[slot] = name;
+            wanted[slot].device = name;
         }
     }
     auxCables_.sync(*client_, wanted, options_.nullAudio, dynamic_cast<RemoteRig*>(client_.get()) != nullptr);
