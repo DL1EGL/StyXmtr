@@ -327,10 +327,17 @@ Zu jedem Radio gehören:
   Modell und Adresse.
 * **Modell**: ADALM-Pluto, Pluto Plus oder LibreSDR.
 * **Art**: Transmitter oder Empfänger. Mit einem Empfänger sendet StyXmtr nie,
-  auch wenn das Gerät es könnte.
+  auch wenn das Gerät es könnte. Dann verschwindet alles, was nur zum Senden
+  gehört: die Gruppe Senden, die TX-Instrumente, Split und XIT, die Bereiche
+  Audio, Transmit und Voice-Keyer, der Mikrofonregler, in HamDRM und ALT-Modem
+  die Spalten zum Senden und in den Einstellungen etwa Höchstleistung,
+  Fußschalter und CW-Taste. Tasten auf MIDI-Pult und Konsole, die senden würden,
+  tun nichts. Ihre Belegung und Ihre Spalten bleiben gespeichert und sind mit dem
+  nächsten Transmitter wieder da.
 * **Frequenzbereich**: was das Gerät empfangen soll, zwischen 70 und 6000 MHz.
   Er gilt am Gerät, also hinter dem Konverter: QO-100 kommt bei einem üblichen
   LNB mit rund 740 MHz an. Zusätzliche Sendebereiche schaltet er nicht frei.
+  Die Bandwahl zeigt nur die Bänder, die darin liegen.
 * **Anschlussart** und **Adresse**: Am *USB* meldet sich der Pluto als
   Netzwerkgerät, meist unter `ip:192.168.2.1`. Am Netzkabel (*Ethernet*) hat er
   die Adresse, die ihm Ihr Router gibt. Das „ip:“ davor dürfen Sie weglassen.

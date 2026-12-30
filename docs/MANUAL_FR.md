@@ -337,11 +337,18 @@ Chaque radio comporte :
   l'adresse.
 * **Modèle** : ADALM-Pluto, Pluto Plus ou LibreSDR.
 * **Type** : émetteur ou récepteur. Avec un récepteur, StyXmtr n'émet jamais,
-  même si l'appareil le pouvait.
+  même si l'appareil le pouvait. Tout ce qui ne sert qu'à émettre disparaît
+  alors : le groupe d'émission, les instruments TX, Split et XIT, les sections
+  Audio, Transmit et Voice-Keyer, le réglage du microphone, les colonnes d'envoi
+  de HamDRM et d'ALT-Modem et, dans les réglages, par exemple la puissance
+  maximale, la pédale et le manipulateur CW. Les touches du contrôleur MIDI et de
+  la console qui feraient émettre ne font rien. Vos affectations et vos colonnes
+  restent enregistrées et reviennent avec le prochain émetteur.
 * **Fréquences** : ce que l'appareil doit recevoir, entre 70 et 6000 MHz. Elles
   valent à l'appareil, donc derrière le convertisseur : avec un LNB courant,
   QO-100 arrive à environ 740 MHz. Elles ne débloquent aucune plage d'émission
   supplémentaire.
+  Le choix de bande ne propose que les bandes comprises.
 * **Connexion** et **Adresse** : en *USB*, le Pluto se présente comme un
   périphérique réseau, en général à `ip:192.168.2.1`. Sur câble réseau
   (*Ethernet*), il a l'adresse que lui donne votre routeur. Vous pouvez omettre

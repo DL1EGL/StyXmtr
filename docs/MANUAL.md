@@ -318,10 +318,17 @@ Each radio has:
   address.
 * **Model**: ADALM-Pluto, Pluto Plus or LibreSDR.
 * **Kind**: transmitter or receiver. With a receiver StyXmtr never transmits,
-  even if the device could.
+  even if the device could. Everything that only serves transmitting then
+  disappears: the Transmit group, the TX meters, Split and XIT, the sections
+  Audio, Transmit and Voice keyer, the microphone slider, the transmit columns in
+  HamDRM and the ALT modem and, in the settings, for example maximum power, foot
+  switch and CW key. Keys on a MIDI controller or the console that would transmit
+  do nothing. Your assignments and columns stay stored and return with the next
+  transmitter.
 * **Range**: what the device is to receive, between 70 and 6000 MHz. It holds
   at the device, that is behind the converter: with a common LNB, QO-100
   arrives at about 740 MHz. It does not unlock any additional transmit ranges.
+  The band selection only shows the bands inside it.
 * **Connection** and **Address**: On *USB* the Pluto appears as a network
   device, usually at `ip:192.168.2.1`. On a network cable (*Ethernet*) it has
   the address your router gives it. You can leave out the “ip:” in front.
