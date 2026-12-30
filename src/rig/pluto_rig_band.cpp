@@ -291,7 +291,18 @@ std::pair<double, double> PlutoRig::qo100OffsetNow() {
 
 // Under mutex_: can StyXmtr reach this frequency at all?
 void PlutoRig::checkReachable(double hz) {
-    if (bands::receiveBand(hz)) {
+    const bool direct = bands::receiveBand(hz).has_value();
+    // The receive range of the radio holds at the device: on QO-100 behind the LNB.
+    // Without one (0) the limits of the chip apply.
+    const double low = config_.number("rx_range_low_hz");
+    const double high = config_.number("rx_range_high_hz");
+    const double atDevice = direct ? hz : qo100::downlinkToIf(hz, qo100LnbHz(), qo100OffsetNow().first);
+    if (high > low && (atDevice < low || atDevice > high)) {
+        throw refused(numtext::fixed(hz / 1e6, 3) + " MHz liegt außerhalb des Frequenzbereichs dieses Radios (" +
+                      numtext::fixed(low / 1e6, 3) + " bis " + numtext::fixed(high / 1e6, 3) +
+                      " MHz, am Gerät sind es " + numtext::fixed(atDevice / 1e6, 3) + " MHz).");
+    }
+    if (direct) {
         return;
     }
     const double reach = rateNow() * 0.4;

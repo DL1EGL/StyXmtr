@@ -46,7 +46,7 @@ class Transmit : public QObject {
     QML_ELEMENT
     QML_UNCREATABLE("Transmit kommt aus Radio")
 
-    Q_PROPERTY(bool allowed READ allowed CONSTANT)
+    Q_PROPERTY(bool allowed READ allowed NOTIFY allowedChanged)
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(bool ptt READ ptt NOTIFY pttChanged)
     // On the air: the own PTT, or the rig keyed by something else (QTOC, a test
@@ -162,6 +162,8 @@ public:
     void poll(int count);
 
     bool allowed() const { return allowed_; }
+    // Only without a rig: a radio that is a receiver never transmits.
+    void setAllowed(bool allowed);
     bool available() const { return available_; }
     bool ptt() const { return ptt_; }
     // Whether the rig was transmitting at the last poll - also still during the roger beep.
@@ -239,6 +241,7 @@ public Q_SLOTS:
     void keyerOptions(bool repeat, double pauseS);
 
 Q_SIGNALS:
+    void allowedChanged();
     void availableChanged();
     void pttChanged();
     void onAirChanged();
@@ -274,7 +277,7 @@ private:
     std::optional<dsp::MicEqCurve> presetCurve(const QString& name) const;
     void restoreTx(); // saved set_tx values after connecting
 
-    const bool allowed_;
+    bool allowed_; // read by the audio threads only while a rig is attached
     const bool nullAudio_;
     const bool noAudio_;
     std::mutex clientMutex_;

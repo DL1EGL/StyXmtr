@@ -1344,18 +1344,17 @@ ApplicationWindow {
                     ? dialog.radio.sampleRateHz : dialog.radio.configSampleRateHz
                 readonly property real rateSaved: cal.saved ? (cal.saved.rate_hz || 0) : 0
                 readonly property bool rateMismatch: rateSaved > 0 && Math.abs(rateSaved - rateNow) >= 1
-                // The connection shows its current state when the page is opened.
-                onVisibleChanged: if (visible) connectionPanel.load()
 
                 ColumnLayout {
                     width: trxPage.availableWidth
                     spacing: 8
 
-                    // Connection.
+                    // The radio in use and its connection.
                     ConnectionPanel {
-                        id: connectionPanel
                         Layout.fillWidth: true
                         radio: dialog.radio
+                        // Discard on closing must not bring back a value of the other radio.
+                        onRadioSwitched: dialog.trackControls()
                     }
 
                     // Weak computers: one button that sets the least load. The label

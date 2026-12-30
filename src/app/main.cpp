@@ -336,9 +336,8 @@ int main(int argc, char* argv[]) {
     if (!remote.empty()) {
         radio.setRemote(QString::fromStdString(remote), QString::fromStdString(token));
     } else if (uri.empty()) {
-        // Without --uri and --remote, as last time: Pluto on this PC, service on
-        // the network, or simulated.
-        radio.restoreLastConnection();
+        // Without --uri and --remote: the radio used last.
+        radio.useActiveRadio();
     }
 
     // The colour schemes that come with StyXmtr, once into ~/StyXmtr/ColorSchemes.

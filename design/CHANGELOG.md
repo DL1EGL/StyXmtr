@@ -7,6 +7,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Unter Einstellungen > Darstellung > Memory-Receiver steht unter „Anzahl der Memory-Receiver“ neu „Virtuelles Audiokabel“: je angezeigtem Empfänger eine Zeile „MR1“ … mit einer ComboBox der Soundkarten, vorn „kein Kabel“ (4.6). Kein neues Token, keine neue Komponente.
 - **Warum**: Wunsch des Nutzers: jeder Memory-Receiver soll sein eigenes Programm versorgen können, auch wenn der Lautsprecher stumm ist.
 
+## 30.12.2026: Radio-Auswahl auf der Seite TRX-Steuerung
+
+- **Was**: Statt der drei RadioButtons für die Verbindung steht oben auf der Seite TRX-Steuerung eine Auswahlliste der Radios mit `Neu`, `Kopie` und `Löschen`, darunter die Felder des gewählten Radios (4.6). Die Feldbreite bleibt 267, die Beschriftung davor ist 108 statt 28 + 80 breit. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: mehrere Geräte mit eigenen Werten anlegen und zwischen ihnen wechseln.
+
 ## 30.12.2026: Neues Panel CW Decoder
 
 - **Was**: Panel-Reihe 2 hat einen Knopf `CW Decoder` mit eigenem Bereich (4.10): Ein/Aus, Zustand, `Copy`, `Clear`, darunter der mitgelesene Text im Rahmen mit UTC und kHz, Rufzeichen fett, noch Vorläufiges in `dim`. Neues Section-Icon `cw`, damit 17 Icons. Kein neues Token, keine neue Komponente.

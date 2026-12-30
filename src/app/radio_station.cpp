@@ -1,7 +1,6 @@
 // What belongs to the station and not to a session (following PlutoTRX under
 // TRX control):
 //
-// - the connection chosen last, so that the next start continues there,
 // - bands and converters: the LNB oscillator for QO-100,
 // - calibrate receive: gain and noise floor against the transponder.
 //
@@ -46,7 +45,6 @@ using wire::Value;
 namespace {
 
 const std::string kLog = "plutotrx.app";
-const QString kLastConnection = QStringLiteral("connection/last");
 const QString kLnbMhz = QStringLiteral("station/lnb_mhz");
 const QString kTxConverterMhz = QStringLiteral("station/tx_converter_mhz");
 const QString kCalGain = QStringLiteral("calibration/gain_db");
@@ -90,32 +88,6 @@ QVariantMap Radio::aboutFacts() const {
     out.insert(QStringLiteral("service_version"), serviceVersion_);
     out.insert(QStringLiteral("rade"), dsp::rade::available());
     return out;
-}
-
-// -- Last connected ------------------------------------------------------------
-
-void Radio::rememberConnection(const QString& kind) {
-    QSettings().setValue(kLastConnection, kind);
-}
-
-void Radio::restoreLastConnection() {
-    const QString last = QSettings().value(kLastConnection).toString();
-    if (last == QLatin1String("remote")) {
-        const QString address = savedAddress();
-        if (!address.isEmpty()) {
-            setRemote(address, savedToken());
-            log::info(kLog, "Wie beim letzten Mal: Dienst im Netz " + address.toStdString());
-        }
-    } else if (last == QLatin1String("local")) {
-        const QString uri = savedLocalUri();
-        if (!uri.isEmpty()) {
-            setRemote({}, {});
-            config_.set("uri", Value::string(uri.toStdString()));
-            Q_EMIT targetChanged();
-            log::info(kLog, "Wie beim letzten Mal: Pluto direkt (" + uri.toStdString() + ")");
-        }
-    }
-    // "synth" or nothing remembered: the simulated transponder, as from the factory.
 }
 
 // -- Bands and converters ------------------------------------------------------
@@ -452,6 +424,8 @@ void Radio::applyStation(Value& config) const {
     config.set("beacon_correction", Value::boolean(beaconCorrection()));
     config.set("rade_catch", Value::boolean(radeCatch()));
     config.set("mode_2r2t", Value::boolean(mode2r2t()));
+    config.set("rx_range_low_hz", Value::number(profiles_.active().lowMhz * 1e6));
+    config.set("rx_range_high_hz", Value::number(profiles_.active().highMhz * 1e6));
     config.set("xo_correction_write", Value::boolean(xoApply() || xoWritePending_));
     config.set("xo_correction_ppm", Value::number(storedXoPpm()));
     config.set("ptt_timer_s", Value::number(pttMaxMinutes() * 60)); // 0 = off (TxGuard::watch)

@@ -235,6 +235,17 @@ void Transmit::sendCwIdSource() {
     }
 }
 
+void Transmit::setAllowed(bool allowed) {
+    {
+        std::lock_guard lock(clientMutex_);
+        if (allowed == allowed_ || client_ != nullptr) {
+            return;
+        }
+        allowed_ = allowed;
+    }
+    Q_EMIT allowedChanged();
+}
+
 void Transmit::attach(RigClient* client, AudioOut* speaker) {
     {
         std::lock_guard lock(clientMutex_);

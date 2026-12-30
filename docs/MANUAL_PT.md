@@ -303,22 +303,52 @@ pode experimentar tudo com calma.
 
 ### 3.1 Ligar o Pluto
 
-A ligação escolhe-se em *Definições > Controlo do TRX*. Um clique no campo da
-ligação, na barra de estado, leva-o diretamente lá.
+Os seus equipamentos criam-se como **rádios** em *Definições > Controlo do
+TRX*. Um clique no campo da ligação, na barra de estado, leva-o diretamente lá.
+Usa-se sempre um só rádio, o que está escolhido no topo da lista.
 
-* **Transponder simulado**: sem equipamento, para experimentar.
-* **Pluto direto (USB ou rede)**: com o seu endereço. Por USB, o Pluto
-  apresenta-se como dispositivo de rede, normalmente em `ip:192.168.2.1`. Um
-  Pluto Plus com cabo de rede tem o endereço que o seu router lhe atribuir.
-  Pode omitir o «ip:» à frente, o StyXmtr acrescenta-o sozinho.
-* **Pluto através da StyXmtr-Bridge**: o Pi junto à parabólica, com o seu endereço
+O **transponder simulado** está sempre presente. Não precisa de equipamento,
+serve para experimentar e não se pode alterar nem apagar. Se já usava o
+StyXmtr, encontra o seu Pluto com todos os valores como rádio pronto, e também
+uma StyXmtr-Bridge já configurada.
+
+* **Novo** cria um rádio. Começa com −20 dBm de potência máxima e sem
+  calibração.
+* **Copiar** leva tudo do rádio escolhido, exceto a calibração e a correção do
+  relógio, que só valem para um determinado equipamento.
+* **Apagar** remove o rádio escolhido de imediato, sem perguntar.
+
+Cada rádio tem:
+
+* **Nome**: o que quiser. Se o campo ficar vazio, o StyXmtr usa o modelo e o
+  endereço.
+* **Modelo**: ADALM-Pluto, Pluto Plus ou LibreSDR.
+* **Tipo**: emissor ou recetor. Com um recetor, o StyXmtr nunca emite, mesmo
+  que o equipamento pudesse.
+* **Frequências**: o que o equipamento deve receber, entre 70 e 6000 MHz.
+  Referem-se ao equipamento, ou seja, atrás do conversor: com um LNB comum, o
+  QO-100 chega a cerca de 740 MHz. Não desbloqueiam outras faixas de emissão.
+* **Ligação** e **Endereço**: por *USB*, o Pluto apresenta-se como dispositivo
+  de rede, normalmente em `ip:192.168.2.1`. Com cabo de rede (*Ethernet*) tem o
+  endereço que o seu router lhe atribuir. Pode omitir o «ip:» à frente.
+  *StyXmtr-Bridge* é o Pi junto à parabólica, com o seu endereço
   (`plutopi.local` ou, por exemplo, `192.168.1.50:52100`) e a chave de
-  `~/StyXmtr/PlutoService/schluessel.txt` no Pi.
+  `~/StyXmtr/PlutoService/schluessel.txt` no Pi. Em *Dispositivo* consta então
+  onde a Bridge encontra o Pluto.
 
-*Ligar* abre o equipamento. Com a ligação aberta, o botão passa a
-*Desligar* e fecha-a. Mais rápido é **Connect**, na extremidade esquerda da
-barra de estado, que com a ligação aberta passa a **Disconnect**. O StyXmtr
-lembra-se da última ligação e restabelece-a no arranque seguinte.
+O StyXmtr memoriza ainda para cada rádio: correção do relógio, taxa de
+amostragem, potência máxima, potência e potência de Tune, buffer de emissão,
+modo 2R2T e antenas, calibração, ganho de RF, AGC, conversores, offsets, nível
+sem baliza e os relés USB. Tudo o resto vale para todos os rádios.
+
+Ao mudar de rádio, o StyXmtr fecha a ligação e espera por *Ligar*. Durante a
+emissão, a mudança está bloqueada. Tipo, frequências e ligação alteram-se com a
+ligação fechada.
+
+*Ligar* abre o equipamento. Com a ligação aberta, o botão passa a *Desligar* e
+fecha-a. Mais rápido é **Connect**, na extremidade esquerda da barra de estado,
+que com a ligação aberta passa a **Disconnect**. O StyXmtr lembra-se do último
+rádio usado e recomeça com ele no arranque seguinte.
 
 ### 3.2 A configuração
 
@@ -2595,10 +2625,10 @@ Por baixo, em **Gravações (Recording)**, define a pasta das gravações e se
 são guardadas como WAV ou MP3 (ponto 7.7). Para I/Q escolhe aí 16 ou 32 bits e
 se o StyXmtr divide a gravação em partes de 1 ou 2 GB.
 
-Em **Controlo do TRX** está no topo a **Ligação** ao Pluto
+Em **Controlo do TRX** está no topo o **rádio** em uso com a sua ligação
 (ponto 3.1).
 
-![Definições, página Controlo do TRX, com a ligação no topo.](images/pt/settings_trx.png)
+![Definições, página Controlo do TRX, com o rádio no topo.](images/pt/settings_trx.png)
 
 Logo abaixo do botão **Ligar** está **Computadores pouco potentes** com o botão
 **Preset**. Destina-se a computadores que o StyXmtr leva ao limite, por exemplo

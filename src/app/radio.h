@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include "app/radio_profiles.h"
 #include "app/audio_out.h"
 #include "app/audio_watch.h"
 #include "app/hsmodem_feed.h"
@@ -84,6 +85,11 @@ class Radio : public QObject {
     Q_PROPERTY(bool localDevice READ localDevice NOTIFY targetChanged)
     Q_PROPERTY(QString savedToken READ savedToken NOTIFY targetChanged)
     Q_PROPERTY(QString serviceVersion READ serviceVersion NOTIFY connectedChanged)
+    // The radios defined in Settings > TRX control: [{ id, name }], and the one in use
+    // with everything the page shows (radio_selector.cpp).
+    Q_PROPERTY(QVariantList radios READ radios NOTIFY radiosChanged)
+    Q_PROPERTY(QVariantMap activeRadio READ activeRadio NOTIFY radiosChanged)
+    Q_PROPERTY(QStringList radioModels READ radioModels CONSTANT)
 
     Q_PROPERTY(double frequencyHz READ frequencyHz NOTIFY stateChanged)
     Q_PROPERTY(double txFrequencyHz READ txFrequencyHz NOTIFY stateChanged)
@@ -317,6 +323,19 @@ public:
     // Before open(): a service on the network instead of the own core. Empty
     // address = compute here again.
     void setRemote(const QString& address, const QString& token);
+    QVariantList radios() const;
+    QVariantMap activeRadio() const;
+    static QStringList radioModels() { return RadioProfiles::models(); }
+    // Changing the radio closes the connection; the next one waits for Connect.
+    // Refused while transmitting, opening or measuring.
+    Q_INVOKABLE bool selectRadio(const QString& id);
+    Q_INVOKABLE bool addRadio();
+    Q_INVOKABLE bool copyRadio();
+    Q_INVOKABLE bool removeRadio();
+    // Changes the radio in use: name, model, receiver, link, address, token, device,
+    // low_mhz, high_mhz; what is missing stays. Everything but the name and the model
+    // only without a connection.
+    Q_INVOKABLE bool updateRadio(const QVariantMap& change);
     double frequencyHz() const { return frequencyHz_; }
     double txFrequencyHz() const { return txFrequencyHz_; }
     QString mode() const { return mode_; }
@@ -434,10 +453,9 @@ public:
     Q_INVOKABLE QString memorySlotsJson() const;
     // For tests: shorter measurement (seconds per measurement, runs, steps).
     void setCalibrationTiming(double seconds, int runs, const std::vector<double>& gainsDb);
-    // On start without --uri and --remote: restore the target of the last
-    // connection - Pluto at this PC, service on the network or the simulated
-    // transponder. Does not open by itself.
-    void restoreLastConnection();
+    // On start without --uri and --remote: the radio in use becomes the target.
+    // Does not open by itself.
+    void useActiveRadio();
     QVariantMap rx() const { return rx_; }
     QVariantMap scope() const { return scope_; }
     double levelDbfs() const { return levelDbfs_; }
@@ -569,10 +587,6 @@ public:
 public Q_SLOTS:
     void open();
     void close();
-    // Close, switch target, reopen. Remembers address and key.
-    void connectTo(const QString& address, const QString& token);
-    // Compute here: at the Pluto under `uri` (remembered) or, if empty, on the simulated transponder.
-    void connectLocal(const QString& uri);
     // jump: a memory recall; a zoomed bandscope then follows the VFO like after
     // a VFO button. Tuning (wheel, arrows, click) leaves the section where it is.
     void setFrequency(double hz, bool jump = false);
@@ -658,6 +672,7 @@ Q_SIGNALS:
     void auxChanged();
     void auxListeningChanged();
     void targetChanged();
+    void radiosChanged();
     void busyChanged();
     void errorTextChanged();
     void stateChanged();
@@ -775,7 +790,13 @@ private:
     // Calibrated at another sample rate? Then the noise floor no longer fits: says so in the log.
     void warnCalibrationRate(const wire::Value& config) const;
     void calibrationDone(const QVariantMap& report, const QString& error, bool reopen);
-    void rememberConnection(const QString& kind);
+    RadioProfiles profiles_;
+    // Whether the target comes from the radio in use, not from --uri or --remote.
+    bool targetFromRadio_ = false;
+    bool mayTransmit() const { return options_.allowTx && !profiles_.active().receiver; }
+    bool radioMayChange();
+    void beforeRadioChange();
+    void radioWasChanged();
     std::thread calibrator_;
     bool calibrating_ = false;
     QString calibrationProgress_;
@@ -821,6 +842,7 @@ private:
     std::vector<std::pair<core::RelayKind, std::string>> relaysShown_; // the rows of pttRelays
     core::RelayModule relayModule(core::RelayKind kind, const std::string& id) const;
     std::optional<core::RelayModule> shownRelayModule(const QString& key) const;
+    void configureLocalRelays();
     void storeRelayModule(const core::RelayModule& module);
     // On the network the service keys the relays at its own computer: the IO settings
     // then show and keep a set of their own (ptt/relays_net).

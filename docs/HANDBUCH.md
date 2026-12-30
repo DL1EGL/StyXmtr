@@ -306,22 +306,52 @@ echten Gerät. So können Sie alles in Ruhe ausprobieren.
 
 ### 3.1 Den Pluto verbinden
 
-Die Verbindung wählen Sie unter *Einstellungen > TRX-Steuerung*. Ein Klick auf
-das Verbindungsfeld in der Statuszeile führt direkt dorthin.
+Unter *Einstellungen > TRX-Steuerung* legen Sie Ihre Geräte als **Radios** an.
+Ein Klick auf das Verbindungsfeld in der Statuszeile führt direkt dorthin.
+Benutzt wird immer nur ein Radio, das oben in der Liste gewählte.
 
-* **Nachgebauter Transponder**: ohne Gerät, zum Ausprobieren.
-* **Pluto direkt (USB oder Netzwerk)**: mit seiner Adresse. Am USB meldet sich
-  der Pluto als Netzwerkgerät, meist unter `ip:192.168.2.1`. Ein Pluto Plus am
-  Netzkabel hat die Adresse, die ihm Ihr Router gibt. Das „ip:“ davor dürfen
-  Sie weglassen, StyXmtr ergänzt es selbst.
-* **Pluto über StyXmtr-Bridge**: der Pi an der Schüssel, mit seiner Adresse
+Der **Nachgebaute Transponder** ist immer dabei. Er braucht kein Gerät, ist zum
+Ausprobieren da und lässt sich weder ändern noch löschen. Haben Sie StyXmtr
+schon früher benutzt, finden Sie Ihren Pluto mit allen bisherigen Werten als
+fertiges Radio vor, eine eingerichtete StyXmtr-Bridge ebenso.
+
+* **Neu** legt ein Radio an. Es beginnt mit −20 dBm Höchstleistung und ohne
+  Kalibrierung.
+* **Kopie** übernimmt alles vom gewählten Radio außer Kalibrierung und
+  Taktkorrektur, denn die gelten nur für ein bestimmtes Gerät.
+* **Löschen** entfernt das gewählte Radio sofort, ohne Rückfrage.
+
+Zu jedem Radio gehören:
+
+* **Bezeichnung**: ein Name Ihrer Wahl. Bleibt das Feld leer, nimmt StyXmtr
+  Modell und Adresse.
+* **Modell**: ADALM-Pluto, Pluto Plus oder LibreSDR.
+* **Art**: Transmitter oder Empfänger. Mit einem Empfänger sendet StyXmtr nie,
+  auch wenn das Gerät es könnte.
+* **Frequenzbereich**: was das Gerät empfangen soll, zwischen 70 und 6000 MHz.
+  Er gilt am Gerät, also hinter dem Konverter: QO-100 kommt bei einem üblichen
+  LNB mit rund 740 MHz an. Zusätzliche Sendebereiche schaltet er nicht frei.
+* **Anschlussart** und **Adresse**: Am *USB* meldet sich der Pluto als
+  Netzwerkgerät, meist unter `ip:192.168.2.1`. Am Netzkabel (*Ethernet*) hat er
+  die Adresse, die ihm Ihr Router gibt. Das „ip:“ davor dürfen Sie weglassen.
+  *StyXmtr-Bridge* ist der Pi an der Schüssel, mit seiner Adresse
   (`plutopi.local` oder etwa `192.168.1.50:52100`) und dem Schlüssel aus
-  `~/StyXmtr/PlutoService/schluessel.txt` auf dem Pi.
+  `~/StyXmtr/PlutoService/schluessel.txt` auf dem Pi. Unter *Gerät* steht dann,
+  wo die Bridge den Pluto findet.
+
+Außerdem merkt sich StyXmtr je Radio: Taktkorrektur, Abtastrate,
+Höchstleistung, Leistung und Tune-Leistung, Sendepuffer, 2R2T-Modus und
+Antennen, Kalibrierung, HF-Verstärkung, AGC, Konverter, Offsets, Pegel ohne
+Bake und die USB-Relais. Alles andere gilt für alle Radios.
+
+Wechseln Sie das Radio, trennt StyXmtr die Verbindung und wartet auf
+*Verbinden*. Während des Sendens ist der Wechsel gesperrt. Art, Frequenzbereich
+und Anschluss ändern Sie bei getrennter Verbindung.
 
 Mit *Verbinden* öffnet StyXmtr das Gerät. Steht die Verbindung, heißt der Knopf
 *Trennen* und schließt sie wieder. Schneller geht beides mit **Connect** ganz
 links in der Statuszeile, verbunden heißt er **Disconnect**. StyXmtr merkt sich
-die letzte Verbindung und baut sie beim nächsten Start wieder auf.
+das zuletzt benutzte Radio und beginnt beim nächsten Start wieder damit.
 
 ### 3.2 Die Konfiguration
 
@@ -2664,10 +2694,10 @@ die Aufnahmen liegen und ob sie als WAV oder MP3 gespeichert werden
 (Abschnitt 7.7). Für I/Q wählen Sie dort 16 oder 32 Bit und ob StyXmtr die
 Aufnahme in Teile zu 1 oder 2 GB teilt.
 
-Unter **TRX-Steuerung** steht ganz oben die **Verbindung** zum Pluto
+Unter **TRX-Steuerung** steht ganz oben das benutzte **Radio** mit seiner Verbindung
 (Abschnitt 3.1).
 
-![Einstellungen, Seite TRX-Steuerung, oben die Verbindung.](images/de/settings_trx.png)
+![Einstellungen, Seite TRX-Steuerung, oben das Radio.](images/de/settings_trx.png)
 
 Direkt unter der Taste **Verbinden** steht **Leistungsschwache Rechner** mit
 der Taste **Preset**. Sie ist für Rechner gedacht, die mit StyXmtr an ihre

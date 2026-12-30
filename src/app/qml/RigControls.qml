@@ -427,7 +427,7 @@ RowLayout {
                     text: root.tx && root.tx.micMissing !== ""
                           ? qsTr("Mikrofon „%1“ nicht gefunden. Senden ist gesperrt, bis es wieder da ist oder im Bereich Audio ein anderes gewählt ist.").arg(root.tx.micMissing)
                           : root.tx && root.tx.note !== "" ? root.tx.note
-                          : (root.tx && !root.tx.allowed ? qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten") : "")
+                          : (root.tx && !root.tx.allowed ? (root.radio.activeRadio.receiver ? qsTr("Senden gesperrt: Das Radio ist ein Empfänger.") : qsTr("Senden gesperrt - StyXmtr ohne --no-tx starten")) : "")
                 }
 
                 // -- Mode ------------------------------------------------------

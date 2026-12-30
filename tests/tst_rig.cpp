@@ -3646,6 +3646,35 @@ private Q_SLOTS:
         QVERIFY(refused);
     }
 
+    // The receive range of a radio holds at the device: QO-100 arrives behind the LNB
+    // at about 740 MHz, so 400 to 800 MHz lets it and 70 cm in and keeps 23 cm out.
+    void receiveRangeHoldsAtTheDevice() {
+        const auto refused = [](Fixture& f, double hz) {
+            try {
+                call(*f.rig, "set_frequency", {Value::integer(std::int64_t(hz))});
+            } catch (const rig::RigException& error) {
+                return std::string(error.what()).find("Frequenzbereichs dieses Radios") != std::string::npos;
+            }
+            return false;
+        };
+        {
+            Fixture f(45.0, 0.0, false, 0.0, {{"rx_range_low_hz", 400e6}, {"rx_range_high_hz", 800e6}});
+            call(*f.rig, "open");
+            QVERIFY(!refused(f, 432'200'000.0));
+            QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), std::int64_t(432'200'000));
+            QVERIFY(refused(f, 1'296'200'000.0));
+            QVERIFY(refused(f, 144'300'000.0));
+            QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), std::int64_t(432'200'000));
+            QVERIFY(!refused(f, 10'489'800'000.0));
+            call(*f.rig, "close");
+        }
+        Fixture f(45.0, 0.0, false, 0.0, {{"rx_range_low_hz", 100e6}, {"rx_range_high_hz", 200e6}});
+        call(*f.rig, "open");
+        QVERIFY(!refused(f, 144'300'000.0));
+        QVERIFY(refused(f, 10'489'700'000.0));
+        call(*f.rig, "close");
+    }
+
     // QO-100 through an up-converter: the display keeps the downlink, the Pluto
     // transmits on the uplink minus the oscillator. A direct band stays direct,
     // also where its LO would suit the other one (13 cm holds the uplink itself).

@@ -828,23 +828,3 @@ void TstApp::sharedRigTakesGuests() {
         qputenv("STYXMTR_HOME", oldHome);
     }
 }
-
-// Pluto on this PC: opened only when explicitly chosen, the address is remembered, and
-// empty means the emulated transponder again.
-void TstApp::localDeviceOnlyWhenChosen() {
-    app::Radio radio(synthConfig(), {true, false, false});
-    radio.open();
-    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
-    QVERIFY(!radio.localDevice());
-    radio.connectLocal(QStringLiteral("fake:"));
-    QTRY_VERIFY2_WITH_TIMEOUT(radio.connected(), qPrintable(radio.errorText()), 10000);
-    QVERIFY(radio.localDevice());
-    QCOMPARE(radio.uri(), QStringLiteral("fake:"));
-    QCOMPARE(radio.savedLocalUri(), QStringLiteral("fake:"));
-    radio.connectLocal(QString());
-    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
-    QVERIFY(!radio.localDevice());
-    QCOMPARE(radio.uri(), QStringLiteral("synth:"));
-    radio.close();
-    QSettings().remove(QStringLiteral("local"));
-}

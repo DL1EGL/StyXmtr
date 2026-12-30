@@ -7266,10 +7266,12 @@ void TstApp::mainWindowFooterOpensTrxControl() {
         QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
         QCOMPARE(tabs->property("currentIndex").toInt(), 2);
         QQuickItem* panel = findItem(window->contentItem(), QStringLiteral("connectionPanel"));
-        QQuickItem* local = findItem(window->contentItem(), QStringLiteral("localChoice"));
-        QVERIFY(panel && local);
+        QQuickItem* choice = findItem(window->contentItem(), QStringLiteral("radioChoice"));
+        QVERIFY(panel && choice);
         QTRY_VERIFY(panel->isVisible());
-        QVERIFY(local->property("checked").toBool()); // at the emulated transponder
+        QCOMPARE(choice->property("currentIndex").toInt(), 0); // at the emulated transponder
+        QVERIFY(!findItem(window->contentItem(), QStringLiteral("radioDelete"))->property("enabled").toBool());
+        QVERIFY(!findItem(window->contentItem(), QStringLiteral("radioDetails"))->isVisible());
         QVERIFY(findItem(window->contentItem(), QStringLiteral("connectButton"))->property("enabled").toBool());
         // The scroll bar lies next to the controls, not on top of them.
         {
@@ -7296,16 +7298,11 @@ void TstApp::mainWindowFooterOpensTrxControl() {
             QVERIFY(rateBox != nullptr);
             QCOMPARE(rateBox->property("count").toInt(), 5);
             QCOMPARE(rateBox->property("currentIndex").toInt(), 0);
-            // Address fields end with the left column of the HintRows below
-            // (380: indent 28, label 80, gap 5); previously 375 px wide.
+            // The choice of the radio ends with the left column of the HintRows below.
             QQuickItem* hintRight = findItem(window->contentItem(), QStringLiteral("xoRowHint"));
             QVERIFY(hintRight != nullptr);
-            for (const char* n : {"deviceUri", "address", "token"}) {
-                QQuickItem* f = findItem(window->contentItem(), QString::fromLatin1(n));
-                QVERIFY2(f != nullptr, n);
-                QCOMPARE(f->width(), 267.0);
-                QVERIFY(f->mapToScene(QPointF(f->width(), 0)).x() < hintRight->mapToScene(QPointF(0, 0)).x());
-            }
+            QCOMPARE(choice->width(), 380.0); // the fields below it: mainWindowRadioSelector
+            QVERIFY(choice->mapToScene(QPointF(choice->width(), 0)).x() < hintRight->mapToScene(QPointF(0, 0)).x());
             // The spacing follows the bar one tick later.
             QTRY_VERIFY2(connect->mapToItem(page, QPointF(connect->width(), 0)).x() <= bar->x(),
                          qPrintable(QStringLiteral("Knopf bis %1, Leiste ab %2")

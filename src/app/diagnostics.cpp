@@ -325,14 +325,15 @@ QString compose(const QList<Section>& sections) {
 
 QString standaloneReport() {
     QSettings settings;
-    // Without UI: the address with which the program last opened the Pluto on the PC.
-    const QString last = settings.value(QStringLiteral("connection/last")).toString();
-    QString connection = line(QStringLiteral("Zuletzt"), last.isEmpty() ? QStringLiteral("synth (ab Werk)") : last);
+    // Without UI: the radio last in use; its address lies under the usual keys.
+    const QString active = settings.value(QStringLiteral("radios/active"), QStringLiteral("synth")).toString();
+    const QString last = settings.value(QStringLiteral("radios/%1/link").arg(active)).toString();
+    QString connection = line(QStringLiteral("Radio"), last.isEmpty() ? QStringLiteral("synth (ab Werk)") : last);
     std::string probe;
-    if (last == QLatin1String("local")) {
+    if (last == QLatin1String("usb") || last == QLatin1String("ethernet")) {
         probe = device::IioBackend::normalizeUri(
             settings.value(QStringLiteral("local/uri"), QStringLiteral("ip:192.168.2.1")).toString().toStdString());
-    } else if (last == QLatin1String("remote")) {
+    } else if (last == QLatin1String("bridge")) {
         connection += line(QStringLiteral("StyXmtr-Bridge"),
                            settings.value(QStringLiteral("remote/address")).toString());
     }

@@ -613,6 +613,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/remote_rig.cpp
         src/app/tcp_link.h src/app/tcp_link.cpp
         src/app/radio.h src/app/radio.cpp src/app/radio_station.cpp src/app/radio_diagnostics.cpp
+        src/app/radio_profiles.h src/app/radio_profiles.cpp src/app/radio_selector.cpp
         src/app/diagnostics.h src/app/diagnostics.cpp
         src/app/machine_info.h src/app/machine_info.cpp
         src/app/mm_page.h src/app/mm_page.cpp
@@ -868,7 +869,8 @@ add_executable(tst_app
     tests/tst_app/settings.cpp tests/tst_app/remote.cpp tests/tst_app/cw_midi.cpp
     tests/tst_app/console.cpp tests/tst_app/views.cpp tests/tst_app/layout.cpp
     tests/tst_app/recorder.cpp tests/tst_app/hamdrm.cpp tests/tst_app/alt_modem.cpp
-    tests/tst_app/tci.cpp tests/tst_app/rig_mirror.cpp tests/tst_app/cw_reader.cpp)
+    tests/tst_app/tci.cpp tests/tst_app/rig_mirror.cpp tests/tst_app/cw_reader.cpp
+    tests/tst_app/radio_selector.cpp)
 target_link_libraries(tst_app PRIVATE styxmtr_ui styxmtr_uiplugin Qt6::Test)
 target_compile_definitions(tst_app PRIVATE STYXMTR_SERVICE_EXE="$<TARGET_FILE:styxmtr-service>"
     STYXMTR_TEST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests")

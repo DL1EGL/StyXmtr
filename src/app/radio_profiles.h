@@ -1,0 +1,80 @@
+// The radios the operator has defined (Settings > TRX control). One is in use.
+//
+// What belongs to a device (address, clock correction, calibration, maximum
+// power ...) lives under its usual key for the radio in use, so everything that
+// reads or writes these settings stays as it is. On changing the radio the
+// values are put aside under radios/<id>/values and those of the other radio
+// take their place.
+#pragma once
+
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+class QSettings;
+
+namespace styxmtr::app {
+
+struct RadioProfile {
+    // How StyXmtr reaches the device. Synth is the simulated transponder.
+    enum class Link { Synth, Usb, Ethernet, Bridge };
+
+    QString id;
+    QString name; // empty: RadioProfiles::suggestedName
+    QString model;
+    bool receiver = false; // never transmits
+    Link link = Link::Usb;
+    double lowMhz = 0.0; // receive range at the device, behind a converter
+    double highMhz = 0.0;
+};
+
+QString linkKey(RadioProfile::Link link);
+RadioProfile::Link linkFromKey(const QString& key);
+
+class RadioProfiles {
+public:
+    static constexpr double kLowMhz = 70.0; // what an AD9361/AD9363 reaches at most
+    static constexpr double kHighMhz = 6000.0;
+    // A new radio starts low: what hangs behind it is not known yet.
+    static constexpr double kNewPowerMaxDbm = -20.0;
+    static const QString kSynthId;
+
+    // The models on offer; the first is the default.
+    static const QStringList& models();
+    // The settings that belong to a radio.
+    static const QStringList& valueKeys();
+
+    // Reads the radios. The first time there are none: the simulated transponder,
+    // the Pluto and, if one was set up, the StyXmtr-Bridge are created from the
+    // settings as they are.
+    void load(QSettings& settings);
+
+    const QList<RadioProfile>& all() const { return all_; }
+    const RadioProfile& active() const;
+    const RadioProfile* find(const QString& id) const;
+
+    // Model with address, or with USB.
+    static QString suggestedName(const RadioProfile& radio, const QString& address);
+    QString nameOf(const RadioProfile& radio, const QSettings& settings) const;
+    QString addressOf(const RadioProfile& radio, const QSettings& settings) const;
+
+    // All of these leave the settings of the radio then in use in place.
+    void select(QSettings& settings, const QString& id);
+    QString add(QSettings& settings);                          // selects the new one
+    QString copy(QSettings& settings);                         // of the one in use, selects it
+    bool remove(QSettings& settings);                          // the one in use; the next takes over
+    void update(QSettings& settings, const RadioProfile& radio); // by its id
+
+private:
+    void write(QSettings& settings, const RadioProfile& radio) const;
+    void writeList(QSettings& settings) const;
+    static void putAside(QSettings& settings, const QString& id);
+    static void takeUp(QSettings& settings, const QString& id);
+    QString newId() const;
+    QString uniqueName(const QString& wanted, const QSettings& settings) const;
+
+    QList<RadioProfile> all_;
+    QString activeId_;
+};
+
+} // namespace styxmtr::app

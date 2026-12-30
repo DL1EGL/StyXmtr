@@ -1121,7 +1121,16 @@ void TstApp::manualShots() {
     QQuickItem* tabs = findItem(window->contentItem(), QStringLiteral("settingsTabs"));
     QVERIFY(tabs != nullptr);
     tabs->setProperty("currentIndex", 2);
+    // With a radio of the operator's own, so that its fields are visible.
+    QVERIFY(radio.addRadio());
+    QVERIFY(radio.updateRadio({{QStringLiteral("link"), QStringLiteral("ethernet")},
+                               {QStringLiteral("address"), QStringLiteral("192.168.1.50")},
+                               {QStringLiteral("model"), QStringLiteral("Pluto Plus")}}));
     shoot(QStringLiteral("settings_trx"), qobject_cast<QQuickWindow*>(settings));
+    QVERIFY(radio.removeRadio());
+    QVERIFY(radio.selectRadio(QStringLiteral("synth")));
+    radio.open();
+    QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
     tabs->setProperty("currentIndex", 3);
     // With the foot switch on, so that the live display is visible.
     radio.footSwitch()->injectLine(0);

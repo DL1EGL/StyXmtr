@@ -462,47 +462,6 @@ void TstApp::waveformRunsRight() {
     QVERIFY(canvas.pixel(99, 10) != curve);
 }
 
-// StyXmtr remembers what it was connected to: Pluto on this PC, service on the network
-// or the emulated transponder.
-void TstApp::lastConnectionIsRestored() {
-    QSettings settings;
-    settings.remove(QStringLiteral("connection"));
-    settings.setValue(QStringLiteral("local/uri"), QStringLiteral("ip:192.0.2.7"));
-    settings.setValue(QStringLiteral("remote/address"), QStringLiteral("192.0.2.8:52100"));
-    settings.setValue(QStringLiteral("remote/token"), QStringLiteral("geheim"));
-    wire::Value plain = wire::Value::map(); // without uri, as without --uri
-    {
-        app::Radio radio(plain, {true, false});
-        radio.restoreLastConnection(); // nothing remembered: emulated
-        QCOMPARE(radio.uri(), QStringLiteral("synth:"));
-        QVERIFY(radio.remoteAddress().isEmpty());
-    }
-    settings.setValue(QStringLiteral("connection/last"), QStringLiteral("local"));
-    {
-        app::Radio radio(plain, {true, false});
-        radio.restoreLastConnection();
-        QCOMPARE(radio.uri(), QStringLiteral("ip:192.0.2.7"));
-        QVERIFY(radio.localDevice());
-    }
-    settings.setValue(QStringLiteral("connection/last"), QStringLiteral("remote"));
-    {
-        app::Radio radio(plain, {true, false});
-        radio.restoreLastConnection();
-        QCOMPARE(radio.remoteAddress(), QStringLiteral("192.0.2.8:52100"));
-    }
-    // Selecting is remembered: the emulated transponder via the connection window.
-    {
-        app::Radio radio(synthConfig(), {true, false});
-        radio.connectLocal(QString());
-        QCOMPARE(QSettings().value(QStringLiteral("connection/last")).toString(), QStringLiteral("synth"));
-        QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000);
-        radio.close();
-    }
-    settings.remove(QStringLiteral("connection"));
-    settings.remove(QStringLiteral("local"));
-    settings.remove(QStringLiteral("remote"));
-}
-
 // Bands and converters, receive calibration: measured on the emulated transponder,
 // adopted into the settings.
 void TstApp::lnbAndCalibrationAreKept() {

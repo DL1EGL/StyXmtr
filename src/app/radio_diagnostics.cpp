@@ -69,7 +69,9 @@ QList<QPair<QString, QString>> Radio::diagnosticsState() const {
     connection += line(QStringLiteral("StyXmtr-Bridge"), remoteAddress_.isEmpty() ? QString() : remoteAddress_);
     connection += line(QStringLiteral("Fassung des Dienstes"), serviceVersion_);
     connection += line(QStringLiteral("Letzte Meldung"), errorText_);
-    connection += line(QStringLiteral("Gemerkt"), QSettings().value(QStringLiteral("connection/last")).toString());
+    connection += line(QStringLiteral("Radio"), QStringLiteral("%1 (%2, %3)")
+                                                        .arg(profiles_.nameOf(profiles_.active(), QSettings()),
+                                                             profiles_.active().model, linkKey(profiles_.active().link)));
     // Measured throughput: how much of the sample rate really arrives.
     const auto rateLine = [](const LinkCheck& check) {
         if (check.measuredHz() <= 0.0 || check.wantedHz() <= 0.0) {

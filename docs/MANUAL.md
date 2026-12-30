@@ -297,22 +297,52 @@ way you can try everything in peace.
 
 ### 3.1 Connecting the Pluto
 
-You choose the connection under *Settings > TRX control*. A click on the
-connection field in the status bar takes you straight there.
+You set up your devices as **radios** under *Settings > TRX control*. A click
+on the connection field in the status bar takes you straight there. Only one
+radio is in use at a time, the one selected in the list at the top.
 
-* **Simulated transponder**: no device, for trying things out.
-* **Pluto direct (USB or network)**: with its address. On USB the Pluto
-  appears as a network device, usually at `ip:192.168.2.1`. A Pluto Plus on a
-  network cable has whatever address your router gives it. You can leave out
-  the “ip:” in front, StyXmtr adds it itself.
-* **Pluto via StyXmtr-Bridge**: the Pi at the dish, with its address
-  (`plutopi.local` or something like `192.168.1.50:52100`) and the key from
-  `~/StyXmtr/PlutoService/schluessel.txt` on the Pi.
+The **simulated transponder** is always there. It needs no device, is meant for
+trying things out, and can be neither changed nor deleted. If you have used
+StyXmtr before, you will find your Pluto with all its values as a ready-made
+radio, and a StyXmtr-Bridge you had set up as well.
+
+* **New** creates a radio. It starts with −20 dBm maximum power and without
+  calibration.
+* **Copy** takes everything from the selected radio except calibration and
+  clock correction, because those hold for one particular device only.
+* **Delete** removes the selected radio at once, without asking.
+
+Each radio has:
+
+* **Name**: whatever you like. If the field stays empty, StyXmtr uses model and
+  address.
+* **Model**: ADALM-Pluto, Pluto Plus or LibreSDR.
+* **Kind**: transmitter or receiver. With a receiver StyXmtr never transmits,
+  even if the device could.
+* **Range**: what the device is to receive, between 70 and 6000 MHz. It holds
+  at the device, that is behind the converter: with a common LNB, QO-100
+  arrives at about 740 MHz. It does not unlock any additional transmit ranges.
+* **Connection** and **Address**: On *USB* the Pluto appears as a network
+  device, usually at `ip:192.168.2.1`. On a network cable (*Ethernet*) it has
+  the address your router gives it. You can leave out the “ip:” in front.
+  *StyXmtr-Bridge* is the Pi at the dish, with its address (`plutopi.local` or
+  something like `192.168.1.50:52100`) and the key from
+  `~/StyXmtr/PlutoService/schluessel.txt` on the Pi. *Device* then says where
+  the Bridge finds the Pluto.
+
+StyXmtr also remembers for each radio: clock correction, sample rate, maximum
+power, power and Tune power, TX buffer, 2R2T mode and antennas, calibration, RF
+gain, AGC, converters, offsets, level without beacon and the USB relays.
+Everything else holds for all radios.
+
+When you change the radio, StyXmtr closes the connection and waits for
+*Connect*. While transmitting, the change is locked. Kind, range and connection
+can be changed while disconnected.
 
 *Connect* opens the device. Once connected, the button reads *Disconnect* and
 closes the connection again. Both are quicker with **Connect** at the far left
 of the status bar, which reads **Disconnect** while connected. StyXmtr
-remembers the last connection and restores it at the next start.
+remembers the radio last used and starts with it again next time.
 
 ### 3.2 The configuration
 
@@ -2586,10 +2616,10 @@ recordings and whether they are saved as WAV or MP3 (section 7.7). For I/Q you
 choose 16 or 32 bit there, and whether StyXmtr splits the recording into 1 or
 2 GB parts.
 
-Under **TRX control**, the **Connection** to the Pluto comes first
+Under **TRX control**, the **radio** in use and its connection come first
 (section 3.1).
 
-![Settings, TRX control page, with the connection at the top.](images/en/settings_trx.png)
+![Settings, TRX control page, with the radio at the top.](images/en/settings_trx.png)
 
 Right below the **Connect** button is **Low-power computers** with the
 button **Preset**. It is meant for computers that StyXmtr pushes to their

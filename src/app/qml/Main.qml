@@ -2100,6 +2100,7 @@ ApplicationWindow {
                 }
                 ToolTip.visible: hovered
                 ToolTip.text: tx.available ? qsTr("PTT (^)")
+                                           : window.radio.activeRadio.receiver ? qsTr("Senden gesperrt: Das Radio ist ein Empfänger.")
                                            : qsTr("TX gesperrt (--no-tx)")
             }
         }

@@ -187,6 +187,11 @@ Radio::Radio(Value config, Options options, QObject* parent)
       transmit_(std::make_unique<Transmit>(options.allowTx, options.nullAudio, options.noAudio)),
       snrDb_(std::numeric_limits<double>::quiet_NaN()) {
     applyFirstRunDefaults();
+    {
+        QSettings settings;
+        profiles_.load(settings);
+    }
+    transmit_->setAllowed(mayTransmit());
     relayHub_ = device::RelayHub::create({}, [this](int gpo, const std::string& error) {
         QMetaObject::invokeMethod(
             this,
@@ -196,7 +201,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
             },
             Qt::QueuedConnection);
     });
-    relayHub_->configure(storedRelays()); // the modules at this PC, for the GPO buttons as well
+    configureLocalRelays(); // the modules at this PC, for the GPO buttons as well
     device::setRelayProvider([hub = std::weak_ptr(relayHub_)](const std::vector<core::RelayModule>& modules) {
         const auto strong = hub.lock();
         return strong ? strong->attach(modules) : nullptr;
@@ -590,39 +595,6 @@ bool Radio::localDevice() const {
            textOf(config_.get("uri")) != QStringLiteral("synth:");
 }
 
-// The Pluto opens only on this explicit request, never at startup.
-void Radio::connectLocal(const QString& uri) {
-    if (busy_) {
-        return;
-    }
-    close();
-    setRemote({}, {});
-    const QString wanted = uri.trimmed();
-    config_.set("uri", Value::string(wanted.toStdString()));
-    if (!wanted.isEmpty()) {
-        QSettings().setValue(QStringLiteral("local/uri"), wanted);
-    }
-    rememberConnection(wanted.isEmpty() ? QStringLiteral("synth") : QStringLiteral("local"));
-    Q_EMIT targetChanged();
-    open();
-}
-
-void Radio::connectTo(const QString& address, const QString& token) {
-    if (busy_) {
-        return;
-    }
-    close();
-    setRemote(address, token);
-    if (!remoteAddress_.isEmpty()) {
-        QSettings settings;
-        settings.setValue(QStringLiteral("remote/address"), remoteAddress_);
-        settings.setValue(QStringLiteral("remote/token"), token_);
-        rememberConnection(QStringLiteral("remote"));
-        Q_EMIT targetChanged();
-    }
-    open();
-}
-
 QStringList Radio::modes() const {
     QStringList out = {QStringLiteral("USB"),  QStringLiteral("LSB"),    QStringLiteral("CW"),
                        QStringLiteral("CW-R"), QStringLiteral("USB-D"),  QStringLiteral("LSB-D"),
@@ -886,6 +858,10 @@ QVariantList Radio::pttRelays() const {
                            {QStringLiteral("channels"), channels}};
     }
     return out;
+}
+
+void Radio::configureLocalRelays() {
+    relayHub_->configure(storedRelays());
 }
 
 void Radio::storeRelayModule(const core::RelayModule& module) {
@@ -1767,6 +1743,10 @@ void Radio::open() {
         setError(QStringLiteral("StyXmtr ist nicht registriert - siehe Startfenster."));
         return;
     }
+    if (targetFromRadio_ && profiles_.active().link != RadioProfile::Link::Synth && uri() == QLatin1String("synth:")) {
+        setError(QStringLiteral("Dem Radio fehlt die Adresse (Einstellungen > TRX-Steuerung)."));
+        return;
+    }
     if (opener_.joinable()) {
         opener_.join();
     }
@@ -1790,11 +1770,11 @@ void Radio::open() {
             }
             if (shareWanted_) {
                 // Shared: one rig, many views - the first one is ours.
-                hub_ = rig::RigHub::create(config, options_.allowTx);
-                client_ = std::make_unique<LocalRig>(hub_->attach(sink, "StyXmtr", options_.allowTx, true));
+                hub_ = rig::RigHub::create(config, mayTransmit());
+                client_ = std::make_unique<LocalRig>(hub_->attach(sink, "StyXmtr", mayTransmit(), true));
             } else {
                 hub_.reset();
-                client_ = std::make_unique<LocalRig>(config, sink, options_.allowTx);
+                client_ = std::make_unique<LocalRig>(config, sink, mayTransmit());
             }
         } else {
             // On the network the service opens the uri we pass. After a start
@@ -1811,7 +1791,7 @@ void Radio::open() {
             applyStation(config); // LNB and calibration from the settings
             applyPttRelay(config, storedRelays(true)); // the service keys the modules at its computer
             client_ = std::make_unique<RemoteRig>(remoteAddress_.toStdString(), token_.toStdString(), config, sink,
-                                                  options_.allowTx);
+                                                  mayTransmit());
         }
     } catch (const std::exception& error) {
         opened(QString::fromStdString(error.what()));

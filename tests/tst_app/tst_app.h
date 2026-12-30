@@ -501,6 +501,7 @@ private Q_SLOTS:
     void mainWindowTciSwitch();
     void mainWindowRigMirror();
     void mainWindowFooterOpensTrxControl();
+    void mainWindowRadioSelector();
     void mainWindowStatusLine();
     void mainWindowFollowsLanguage();
     void mainWindowWithoutWarnings();
@@ -544,7 +545,11 @@ private Q_SLOTS:
     void shippedColorSchemes();
     void spectrogramRunsRight();
     void waveformRunsRight();
-    void lastConnectionIsRestored();
+    void radiosTakeOverTheSettings();
+    void radiosKeepTheirValues();
+    void radioInUseIsTheTarget();
+    void radioReceiverNeverTransmits();
+    void radioRangeOnlyNarrows();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();
     void hsmodemFeedServesPageAndData();
@@ -598,7 +603,6 @@ private Q_SLOTS:
     void consoleVfoDynLikePlugin();
     void consoleYieldsToOptionsPlus();
     void sharedRigTakesGuests();
-    void localDeviceOnlyWhenChosen();
     void layoutTwo();
     void layoutTwoGrowsToFit();
     void frequencyKeypad();
