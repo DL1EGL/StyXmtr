@@ -1014,6 +1014,10 @@ If you scroll up, the list stays there. It follows again once you are back at th
 bottom. **Copy** puts everything on the clipboard as text, **Clear** empties the
 list. StyXmtr keeps the last 500 lines, but only until you quit.
 
+If you close the section, the decoder goes on reading in the background. You find the
+text when you open it again. To switch it off, click the **CW Decoder** button inside
+the section.
+
 **Several stations in the filter.** The decoder reads only one at a time. It takes the
 strongest keyed tone and prefers tones close to your CW pitch, 600 Hz by default. It
 ignores a steady carrier. If it reads the wrong station, tune the one you want to

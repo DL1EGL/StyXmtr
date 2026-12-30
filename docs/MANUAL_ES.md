@@ -1034,6 +1034,10 @@ StyXmtr divide los pases muy largos a los 300 caracteres. Si se desplaza hacia a
 la lista se queda ahí. Vuelve a avanzar en cuanto llega abajo del todo. **Copy** pone todo como texto en el portapapeles, **Clear** vacía la lista. StyXmtr
 guarda las últimas 500 líneas, pero solo hasta que lo cierre.
 
+Si cierra la sección, el decodificador sigue leyendo en segundo plano. Encontrará el
+texto cuando vuelva a abrirla. Para apagarlo, pulse la tecla **CW Decoder** dentro de la
+sección.
+
 **Varias estaciones en el filtro.** El decodificador lee solo una cada vez. Toma el
 tono manipulado más fuerte y prefiere los tonos cercanos a su tono de CW, de fábrica
 600 Hz. Una portadora continua la ignora. Si lee la estación equivocada, sintonice la

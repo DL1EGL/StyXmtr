@@ -1038,6 +1038,10 @@ l'alto, l'elenco resta lì. Torna a seguire appena è di nuovo in fondo. **Copy*
 mette tutto come testo negli appunti, **Clear** svuota l'elenco. StyXmtr conserva le
 ultime 500 righe, ma solo fino alla chiusura.
 
+Se chiude la sezione, il decodificatore continua a leggere in background. Ritrova il
+testo quando la riapre. Per spegnerlo, faccia clic sul tasto **CW Decoder** nella
+sezione.
+
 **Più stazioni nel filtro.** Il decodificatore ne legge una sola alla volta. Prende il
 tono manipolato più forte e preferisce i toni vicini al Suo pitch CW, 600 Hz di
 fabbrica. Una portante continua la ignora. Se legge la stazione sbagliata, sintonizzi

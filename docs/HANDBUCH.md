@@ -1044,6 +1044,10 @@ StyXmtr nach 300 Zeichen. Blättern Sie nach oben, bleibt die Liste dort stehen.
 folgt wieder, sobald Sie ganz unten sind. **Copy** legt alles als Text in die Zwischenablage, **Clear** leert die Liste. StyXmtr hebt
 die letzten 500 Zeilen auf, aber nur bis zum Beenden.
 
+Schließen Sie den Bereich, liest der Decoder im Hintergrund weiter. Den Text finden Sie
+beim nächsten Öffnen. Zum Ausschalten klicken Sie auf die Taste **CW Decoder** im
+Bereich.
+
 **Mehrere Stationen im Filter.** Der Decoder liest immer nur eine. Er nimmt den
 stärksten getasteten Ton und zieht dabei Töne nahe Ihrer CW-Tonhöhe vor, ab Werk
 600 Hz. Einen Dauerträger übergeht er. Liest er die falsche Station, stimmen Sie die

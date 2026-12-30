@@ -1071,6 +1071,10 @@ que vous êtes tout en bas. **Copy** met tout sous
 forme de texte dans le presse-papiers, **Clear** vide la liste. StyXmtr garde les
 500 dernières lignes, mais seulement jusqu'à ce que vous le quittiez.
 
+Si vous fermez la section, le décodeur continue de lire en arrière-plan. Vous retrouvez
+le texte en la rouvrant. Pour l'éteindre, cliquez sur la touche **CW Decoder** dans la
+section.
+
 **Plusieurs stations dans le filtre.** Le décodeur n'en lit qu'une à la fois. Il prend
 la tonalité manipulée la plus forte et préfère celles qui sont proches de votre tonalité
 CW, 600 Hz par défaut. Il ignore une porteuse continue. S'il lit la mauvaise station,

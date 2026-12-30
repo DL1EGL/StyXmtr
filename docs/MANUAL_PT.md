@@ -1015,6 +1015,10 @@ Volta a acompanhar assim que estiver de novo no fundo. **Copy** põe tudo como
 texto na área de transferência, **Clear** esvazia a lista. O StyXmtr guarda as últimas
 500 linhas, mas só até o fechar.
 
+Se fechar a secção, o descodificador continua a ler em segundo plano. Encontra o texto
+quando a voltar a abrir. Para o desligar, clique na tecla **CW Decoder** dentro da
+secção.
+
 **Várias estações no filtro.** O descodificador lê só uma de cada vez. Escolhe o tom
 manipulado mais forte e prefere os tons próximos do seu tom de CW, 600 Hz de fábrica.
 Ignora uma portadora contínua. Se ler a estação errada, sintonize a que quer no seu tom
