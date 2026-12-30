@@ -37,6 +37,8 @@ juntar-se ao StyXmtr e partilhar o equipamento.
 * **Transcription** (experimental): o StyXmtr escreve o que se diz no QO-100
   e, se quiser, traduz para alemão ou inglês. Tudo é calculado no seu
   computador.
+* **CW Decoder** (experimental): o StyXmtr escreve como texto o CW recebido, sem
+  Internet e sem um segundo programa.
 * **HamDRM** (experimental): transmitir e receber imagens digitais e ficheiros pequenos, como o EasyPal e o QSSTV.
   As partes em falta podem voltar a ser pedidas.
 * **ALT-Modem** (experimental): trocar imagens e ficheiros pequenos entre dois StyXmtr, mais depressa do que com o HamDRM ou com menos sinal.
@@ -492,6 +494,7 @@ se houver, e **Exit** em ecrã inteiro.
 |---|---|---|---|
 | Áudio | Audio | microfone, equalizador, VOX, silenciar RX, roger beep, CW ID | 7.3 |
 | Bandscope | Bandscope | resolução, velocidade, função de janela, cores, zoom, picos | 5.3 |
+| CW Decoder | CW Decoder | escrever como texto o CW recebido | 5.9 |
 | Detalhe | Detail | espetro e cascata em torno do VFO e do áudio | 5.4 |
 | Farol MM | MM beacon | farol multimédia | 8.3 |
 | FreeDV | FreeDV | RADE V1 e V2 | 7.6 |
@@ -526,7 +529,7 @@ O Def#2 é o predefinido numa instalação nova. O **Def#2** e o **Def#3**
 dividem a zona por baixo da cascata em duas partes:
 
 * **Em cima a fila de painéis 1, as visualizações:** Sinc. farol, Detalhe, Farol MM e Gráfico do S-meter. De fábrica só se vê uma de cada vez. Um clique noutro botão muda a visualização, um segundo clique no mesmo fecha-a. As quatro têm então a mesma altura, por isso nada salta ao mudar. Sem a marca em **Fila de painéis 1: Só um painel de cada vez**, várias visualizações ficam umas por baixo das outras, cada uma com a altura de que o seu conteúdo precisa.
-* **Por baixo a fila de painéis 2, os comandos:** ALT-Modem, Áudio, Bandscope, Receção, FreeDV, HamDRM, Memory, Recording,
+* **Por baixo a fila de painéis 2, os comandos:** ALT-Modem, Áudio, Bandscope, CW Decoder, Receção, FreeDV, HamDRM, Memory, Recording,
   Transmissão, Transcription, Tune, User-Btn e Voice-Keyer, quantos quiser ao mesmo tempo (ou só um, ver
   **Só um painel de cada vez** no capítulo 10). Esta parte
   preenche o resto da janela e desloca-se sozinha. A sua barra de botões fica
@@ -933,6 +936,64 @@ O StyXmtr traduz de alemão, inglês, francês, italiano, espanhol e neerlandês
 Para alemão, o neerlandês passa pelo inglês, o que custa alguma precisão. O
 Transcription reconhece mais idiomas do que traduz. Uma linha noutro idioma
 fica então sem tradução, e a linha de estado diz porquê.
+
+
+### 5.9 Secção CW Decoder
+
+O CW Decoder escreve como texto o CW recebido. Trabalha no seu computador e não precisa
+de Internet, nem de um segundo programa, nem de um cabo virtual. Também não há nada para
+descarregar: o modelo de reconhecimento já vem dentro do StyXmtr.
+
+**Nota:** o CW Decoder é experimental. O texto pode estar errado, sobretudo com sinais
+fracos e manipulação manual irregular. Confirme um indicativo de ouvido antes de o
+escrever no log.
+
+![A secção CW Decoder. Os indicativos estão a negrito, o texto cinzento no fim ainda pode mudar.](images/pt/cw_decoder.png)
+
+É assim que se usa:
+
+1. Escolha CW, CW-R, CW-D ou CW-R-D. Noutros modos o descodificador não lê, e a secção
+   indica-o.
+2. Abra a secção com o botão **CW Decoder** e clique lá dentro na tecla **CW Decoder**.
+   Um segundo clique desliga-o. Depois de cada arranque do StyXmtr está desligado.
+3. Sintonize a estação como costuma ouvir CW. Não é preciso acertar exatamente no tom.
+   O descodificador procura-o sozinho e segue-o se ele se deslocar devagar.
+
+Ao lado da tecla vê-se o que está a acontecer:
+
+| Indicação | Significado |
+|---|---|
+| *procura um tom* | Está a funcionar, mas não ouve manipulação. |
+| *tom em 612 Hz* | É a estação que está a ler. |
+| *em pausa, emissão própria* | Está a emitir, entretanto ele descansa. |
+| *3 s perdidos, o computador não acompanha* | O computador está sobrecarregado, falta um pedaço de texto. |
+
+**O texto** aparece diretamente na secção, precedido da hora em UTC e da frequência em
+kHz. A linha mais recente fica em baixo. O que parece um indicativo está a
+negrito. O fim da linha em curso é cinzento, porque ainda pode mudar. Ao fim de dois a
+três segundos fica definitivo. Uma nova linha começa após uma pausa, com outra estação,
+depois da sua própria emissão e quando muda a frequência mais de 50 Hz. O StyXmtr
+divide as passagens muito longas após 300 caracteres. Se subir na lista, ela fica aí.
+Volta a acompanhar assim que estiver de novo no fundo. **Copy** põe tudo como
+texto na área de transferência, **Clear** esvazia a lista. O StyXmtr guarda as últimas
+500 linhas, mas só até o fechar.
+
+**Várias estações no filtro.** O descodificador lê só uma de cada vez. Escolhe o tom
+manipulado mais forte e prefere os tons próximos do seu tom de CW, 600 Hz de fábrica.
+Ignora uma portadora contínua. Se ler a estação errada, sintonize a que quer no seu tom
+de CW ou escolha um filtro mais estreito.
+
+**O que sabe e o que não sabe.** Conhece as letras de A a Z, os algarismos e o ponto, a
+vírgula, a barra e o ponto de interrogação. Não conhece tremas nem sinais de serviço
+como SK. Nos nossos ensaios com sinais gerados de 16 a 30 WPM leu quase sem erros até
+cerca de 8 dB abaixo do ruído, medido em 2,5 kHz de largura de banda. A 12 dB abaixo do
+ruído já um em cada quatro caracteres estava errado. Com manipulação manual e numa banda
+cheia, conte com mais erros. Muitas vezes os caracteres estão certos, mas os espaços
+entre palavras não.
+
+O descodificador não escreve a sua própria emissão. Recomeça um segundo depois de largar
+o PTT, para que no QO-100 também o seu eco do satélite não entre no texto. Lê sempre a
+receção principal, mesmo enquanto ouve um recetor de memória.
 
 
 ## 6. VFO, bandas e memórias
@@ -2265,6 +2326,9 @@ e «igual ao microfone», o CW-D usa o altifalante e o microfone.
 
 Por rigctld, o StyXmtr indica CW-D como `CW` e CW-R-D como `CWR`. Se um
 programa mudar para `CW` por rigctld, o StyXmtr passa para o CW normal.
+
+Só para ler não precisa de um programa à parte: o StyXmtr tem um descodificador de
+CW incorporado, ver o ponto 5.9.
 
 ### 9.7 Livro de registo com o Log4OM
 

@@ -267,3 +267,73 @@ void TstApp::cwPanelShowsTheText() {
     QVERIFY(list->property("follow").toBool());
     reader->stop();
 }
+
+// Photo of the section for the manual (5.9), like manualShots: only with
+// STYXMTR_MANUAL_SHOTS, language from STYXMTR_SHOT_LANG, light design. The lines are
+// set, not read.
+void TstApp::manualShotCwDecoder() {
+    const QString dir = qEnvironmentVariable("STYXMTR_MANUAL_SHOTS");
+    if (dir.isEmpty()) {
+        QSKIP("nur mit STYXMTR_MANUAL_SHOTS");
+    }
+    if (!dsp::ort::runtime().error.empty()) {
+        QSKIP("ONNX Runtime fehlt");
+    }
+    QDir().mkpath(dir);
+    resetUiSettings();
+    app::Radio radio(synthConfig(), {true, false, true});
+    QQmlApplicationEngine engine;
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* translations = engine.singletonInstance<QObject*>("StyxMTR", "Translations");
+    QVERIFY(theme && translations);
+    theme->setProperty("choice", QStringLiteral("hell"));
+    translations->setProperty("language", qEnvironmentVariable("STYXMTR_SHOT_LANG", QStringLiteral("de")));
+    window->setFlag(Qt::WindowTransparentForInput); // no tooltip where the mouse happens to be
+    window->resize(1500, 1000);
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    QQuickItem* section = findItem(window->contentItem(), QStringLiteral("cwSection"));
+    QVERIFY(section != nullptr);
+    // Alone in its row, so that it stands in view as a whole.
+    for (QQuickItem* item : window->findChildren<QQuickItem*>()) {
+        if (item != section &&
+            QString::fromLatin1(item->metaObject()->className()).startsWith(QStringLiteral("Section"))) {
+            item->setProperty("open", false);
+        }
+    }
+    QMetaObject::invokeMethod(section, "toggled", Q_ARG(bool, true));
+    QTRY_VERIFY(section->isVisible());
+
+    app::CwReader* reader = radio.cwReader();
+    app::CwReader::Receiver receiver{10'489'510'300.0, QStringLiteral("CW"), 600.0};
+    reader->setSource([&receiver] { return receiver; });
+    const auto noSource = qScopeGuard([&] {
+        reader->stop();
+        reader->setSource({});
+    });
+    reader->start();
+    QTRY_VERIFY(reader->running());
+    const Event begin{Event::Kind::Begin, {}, 612.0};
+    const Event end{Event::Kind::End, {}, 612.0};
+    const auto over = [&](const char* text, double hz) {
+        reader->apply({begin, {Event::Kind::Text, text, 612.0}, end}, "", 612.0, hz);
+    };
+    over("CQ CQ CQ DE DL1EGL DL1EGL PSE K", 10'489'510'300.0);
+    over("DL1EGL DE F4XYZ F4XYZ K", 10'489'510'300.0);
+    over("F4XYZ DE DL1EGL GM UR RST 599 599 HW? F4XYZ DE DL1EGL K", 10'489'510'300.0);
+    receiver.frequencyHz = 10'489'533'700.0;
+    reader->apply({begin, {Event::Kind::Text, "CQ CQ DE F4XYZ F4XYZ ", 612.0}}, "PSE", 612.0, receiver.frequencyHz);
+    QTest::qWait(1'500);
+    const QImage image = window->grabWindow();
+    const double ratio = window->effectiveDevicePixelRatio();
+    const QRectF scene = section->mapRectToScene(QRectF(-6, -6, section->width() + 12, section->height() + 12));
+    const QRect cut(int(scene.x() * ratio), int(scene.y() * ratio), int(scene.width() * ratio),
+                    int(scene.height() * ratio));
+    QVERIFY(image.rect().bottom() >= cut.bottom());
+    QVERIFY(image.copy(cut.intersected(image.rect())).save(dir + QStringLiteral("/cw_decoder.png")));
+}

@@ -37,6 +37,8 @@ selben Autor, kann sich zu StyXmtr dazuschalten und das Gerät mitbenutzen.
 * **Transcription** (experimentell): StyXmtr schreibt mit, was auf QO-100
   gesprochen wird, und übersetzt es auf Wunsch ins Deutsche oder Englische.
   Gerechnet wird auf Ihrem Rechner.
+* **CW Decoder** (experimentell): StyXmtr schreibt empfangenes CW als Text mit,
+  ohne Internet und ohne ein zweites Programm.
 * **HamDRM** (experimentell): Bilder und kleine Dateien digital senden und empfangen, so wie EasyPal und QSSTV.
   Fehlende Teile lassen sich nachfordern.
 * **ALT-Modem** (experimentell): Bilder und kleine Dateien zwischen zwei StyXmtr austauschen, schneller als mit HamDRM oder mit weniger Signal.
@@ -505,6 +507,7 @@ erscheinen *Neue Version*, wenn es eine gibt, und im Vollbild **Exit**.
 | Audio | Audio | Mikrofon, Equalizer, VOX, RX-Mute, Roger-Peep, CW-ID | 7.3 |
 | Baken-Sync. | Beacon sync | mittlere Bake, Versatz, Zustand | 8.1 |
 | Bandscope | Bandscope | Auflösung, Tempo, Fensterfunktion, Farben, Zoom, Spitzen | 5.3 |
+| CW Decoder | CW Decoder | empfangenes CW als Text mitschreiben | 5.9 |
 | Detail | Detail | Spektrum und Wasserfall um den VFO und vom Ton | 5.4 |
 | Empfang | Receive | AGC, HF-Verstärkung, Filter, NR, Notch, FM-Hub | 5.5 |
 | FreeDV | FreeDV | RADE V1 und V2 | 7.6 |
@@ -537,7 +540,7 @@ Def#2 ist bei einer neuen Installation die Vorgabe. **Def#2** und **Def#3**
 teilen die Fläche unter dem Wasserfall in zwei Teile:
 
 * **Oben Panel-Reihe 1, die Anzeigen:** Baken-Sync., Detail, MM-Bake und S-Plot. Ab Werk ist davon immer nur eine zu sehen. Ein Klick auf einen anderen Knopf wechselt die Anzeige, ein zweiter Klick auf denselben schließt sie. Alle vier sind dann gleich hoch, damit beim Wechseln nichts springt. Ohne den Haken bei **Panel-Reihe 1: Nur ein Panel zugleich** stehen mehrere Anzeigen untereinander, jede so hoch, wie ihr Inhalt es braucht.
-* **Darunter Panel-Reihe 2, die Bedienung:** ALT-Modem, Audio, Bandscope, Empfang, FreeDV, HamDRM, Memory, Recording,
+* **Darunter Panel-Reihe 2, die Bedienung:** ALT-Modem, Audio, Bandscope, CW Decoder, Empfang, FreeDV, HamDRM, Memory, Recording,
   Senden, Transcription, Tune, User-Btn und Voice-Keyer, beliebig viele zugleich (oder nur einer, siehe
   **Nur ein Panel zugleich** in Kapitel 10). Dieser Teil füllt
   den Rest des Fensters und rollt für sich. Seine Knopfleiste bleibt dabei
@@ -960,6 +963,67 @@ Italienischen, Spanischen und Niederländischen. Ins Deutsche geht es bei
 Niederländisch über das Englische, das kostet etwas Genauigkeit. Erkennen kann
 Transcription mehr Sprachen, als es übersetzt. Eine Zeile in einer anderen
 Sprache steht dann ohne Übersetzung da, und die Statuszeile nennt den Grund.
+
+
+### 5.9 Bereich CW Decoder
+
+Der CW Decoder schreibt empfangenes CW als Text mit. Er rechnet auf Ihrem
+Rechner und braucht weder Internet noch ein zweites Programm oder ein virtuelles
+Kabel. Zu laden gibt es auch nichts, das Modell für die Erkennung steckt schon in
+StyXmtr.
+
+**Hinweis:** Der CW Decoder ist experimentell. Der Text kann falsch sein, besonders
+bei schwachen Signalen und unruhiger Handtastung. Prüfen Sie ein Rufzeichen mit den
+Ohren, bevor Sie es ins Log schreiben.
+
+![Der Bereich CW Decoder. Rufzeichen sind fett, der graue Text am Ende kann sich noch ändern.](images/de/cw_decoder.png)
+
+So lesen Sie mit:
+
+1. Stellen Sie CW, CW-R, CW-D oder CW-R-D ein. In anderen Betriebsarten liest der
+   Decoder nicht, und der Bereich sagt das auch.
+2. Öffnen Sie den Bereich mit dem Knopf **CW Decoder** und klicken Sie darin auf die
+   Taste **CW Decoder**. Ein zweiter Klick schaltet ihn aus. Nach jedem Start von
+   StyXmtr ist er aus.
+3. Stimmen Sie die Station so ab, wie Sie CW sonst auch hören. Genau treffen müssen
+   Sie die Tonhöhe nicht. Der Decoder sucht den Ton selbst und folgt ihm, wenn er
+   langsam wandert.
+
+Neben der Taste steht, was gerade passiert:
+
+| Anzeige | Bedeutung |
+|---|---|
+| *sucht einen Ton* | Er läuft, hört aber keine Tastung. |
+| *Ton bei 612 Hz* | Diese Station liest er gerade. |
+| *Pause, eigene Sendung* | Sie senden, solange ruht er. |
+| *3 s verloren, der Rechner kommt nicht nach* | Der Rechner ist überlastet, im Text fehlt ein Stück. |
+
+**Der Text** steht direkt im Bereich, davor die Uhrzeit in UTC und die Frequenz in
+kHz. Die neueste Zeile steht unten. Was wie ein Rufzeichen aussieht, ist fett. Das Ende der laufenden Zeile ist grau, denn dort kann
+sich noch etwas ändern. Nach zwei bis drei Sekunden steht es fest. Eine neue Zeile
+beginnt nach einer Pause, bei einer anderen Station, nach Ihrer eigenen Sendung und
+wenn Sie die Frequenz um mehr als 50 Hz ändern. Sehr lange Durchgänge teilt
+StyXmtr nach 300 Zeichen. Blättern Sie nach oben, bleibt die Liste dort stehen. Sie
+folgt wieder, sobald Sie ganz unten sind. **Copy** legt alles als Text in die Zwischenablage, **Clear** leert die Liste. StyXmtr hebt
+die letzten 500 Zeilen auf, aber nur bis zum Beenden.
+
+**Mehrere Stationen im Filter.** Der Decoder liest immer nur eine. Er nimmt den
+stärksten getasteten Ton und zieht dabei Töne nahe Ihrer CW-Tonhöhe vor, ab Werk
+600 Hz. Einen Dauerträger übergeht er. Liest er die falsche Station, stimmen Sie die
+gewünschte auf Ihre CW-Tonhöhe ab oder wählen Sie ein schmaleres Filter.
+
+**Was er kann und was nicht.** Er kennt die Buchstaben A bis Z, die Ziffern und
+Punkt, Komma, Schrägstrich und Fragezeichen. Umlaute und Betriebszeichen wie SK
+kennt er nicht. In unseren Versuchen mit erzeugten Signalen von 16 bis 30 WPM las er bis
+etwa 8 dB unter dem Rauschen fast fehlerfrei, gerechnet auf 2,5 kHz Bandbreite. Bei
+12 dB unter dem Rauschen war schon jedes vierte Zeichen falsch. Mit Handtastung und
+auf einem vollen Band rechnen Sie mit mehr Fehlern. Oft stimmen dann die Zeichen,
+aber die Wortabstände nicht.
+
+Ihre eigene Sendung schreibt der Decoder nicht mit. Er setzt beim Loslassen der PTT
+nach einer Sekunde wieder ein, damit auf QO-100 auch Ihr Echo vom Satelliten nicht im
+Text landet. Gelesen wird immer der Hauptempfang, auch wenn Sie gerade einen
+Memory-Receiver hören.
 
 
 ## 6. VFO, Bänder und Speicher
@@ -2321,6 +2385,9 @@ Lautsprecher“ und „wie Mikrofon“, läuft CW-D über Lautsprecher und Mikro
 
 Über rigctld meldet StyXmtr CW-D als `CW` und CW-R-D als `CWR`. Schaltet ein
 Programm über rigctld auf `CW`, landet StyXmtr im normalen CW.
+
+Zum bloßen Mitlesen brauchen Sie kein eigenes Programm: StyXmtr hat einen
+CW-Decoder eingebaut, siehe Abschnitt 5.9.
 
 ### 9.7 Logbuch mit Log4OM
 
