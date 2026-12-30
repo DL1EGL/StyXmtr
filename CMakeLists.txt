@@ -128,6 +128,7 @@ add_library(styxmtr_dsp STATIC
     src/dsp/spectrum.cpp
     src/dsp/detail.cpp
     src/dsp/notch.cpp
+    src/dsp/cw_decoder.cpp
     src/dsp/hamdrm.cpp
     src/dsp/hamdrm_tx.cpp
     src/dsp/hamdrm_bsr.cpp
@@ -739,6 +740,12 @@ target_link_libraries(styxmtr-rx-audio-live PRIVATE styxmtr_ui)
 target_include_directories(styxmtr-rx-audio-live PRIVATE src)
 target_compile_options(styxmtr-rx-audio-live PRIVATE ${STYXMTR_WARNINGS})
 
+# Reads CW from an I/Q recording as the live path will, without a device.
+add_executable(styxmtr-cw-file tools/cw_file.cpp)
+target_link_libraries(styxmtr-cw-file PRIVATE styxmtr_iq)
+target_include_directories(styxmtr-cw-file PRIVATE src)
+target_compile_options(styxmtr-cw-file PRIVATE ${STYXMTR_WARNINGS})
+
 # Runs a recording through the transcription as the live path does, for
 # comparing models and settings without a device.
 add_executable(styxmtr-transcribe-file tools/transcribe_file.cpp)
@@ -807,7 +814,7 @@ foreach(name tst_json tst_wire_examples)
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
 
-foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm tst_datalink)
+foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_translation tst_hamdrm tst_datalink tst_cw)
     add_executable(${name} tests/${name}.cpp tests/memory_backend.h)
     target_link_libraries(${name} PRIVATE styxmtr_service styxmtr_pathcheck Qt6::Test)
     target_compile_options(${name} PRIVATE ${STYXMTR_WARNINGS})
@@ -818,6 +825,8 @@ foreach(name tst_core tst_ptt tst_dsp tst_rig tst_pathcheck tst_txcal tst_transl
         STYXMTR_GOLDEN_DIR="${STYXMTR_GOLDEN_DIR}")
     add_test(NAME ${name} COMMAND ${name} ${STYXMTR_TEST_ARGS})
 endforeach()
+# The model file as it lies in the source.
+target_compile_definitions(tst_cw PRIVATE STYXMTR_MODEL_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/app/models")
 
 # The Reed-Solomon decoder of the HamDRM receiver is tested directly.
 target_include_directories(tst_hamdrm SYSTEM PRIVATE third_party/onair_hamdrm/src third_party/onair_hamdrm/include)

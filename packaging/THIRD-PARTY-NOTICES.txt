@@ -173,6 +173,13 @@ Für jeden Bestandteil gelten die hier genannten Bedingungen.
     unterdrückt in Mic NR Störgeräusche am Mikrofon; StyXmtr rechnet es
     selbst (src/dsp/gtcrn.cpp).
 
+    DeepCW (Modell deepcw_narrow.onnx, im Original model_narrow.onnx)
+    Copyright © 2026 e04
+    Lizenz: MIT – Wortlaut in licenses/DeepCW-LICENSE.txt,
+    https://github.com/e04/deepcw-engine, Commit a0ec852. Das Modell ist
+    unverändert. Es liest CW mit; die Aufbereitung und das Zusammensetzen der
+    Fenster (src/dsp/cw_decoder.cpp) folgen dem Beispielprogramm des Autors.
+
     HamDRM-Empfänger und -Sender (digitales SSTV) aus OnAir SDR, Commit 92de7d7b
     Copyright © 2026 Kristijonas Adomaitis und OnAir contributors
     Lizenz: GPL 3 oder später (licenses/GPL-3.0.txt) mit zusätzlichen
