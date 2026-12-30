@@ -1859,7 +1859,8 @@ mit der Lautstärke.
 Damit Sie das gleich sehen, sind diese Tasten und Regler in den
 Datenbetriebsarten blass gezeichnet und gesperrt, ebenso der Voice-Keyer. Ihre
 Einstellungen bleiben erhalten und gelten wieder, sobald Sie zum Beispiel USB
-wählen. Weiter wirken PWR, ALC und der PTT-Timer.
+wählen. Weiter wirken PWR, ALC und der PTT-Timer. Den ganzen Signalweg für Empfang
+und Senden zeigt Abschnitt 9.9.
 
 Auf QO-100 kommt der Empfangston in USB-D und LSB-D 0,15 s später als in USB
 und LSB. So lange wartet StyXmtr, bis die Bakenkorrektur für genau diesen Moment
@@ -2274,7 +2275,8 @@ ohne Rauschminderung, Equalizer und AF Mute. Statt der Lautstärke gilt auch
 hier ein fester Pegel, mit eigenen Feldern **Pegel** unter Ausgang und Eingang
 im Abschnitt *CW-Daten*, ab Werk 0 dB. Die Regler der AF-Sets wirken nicht.
 Beim Wechsel in CW-D oder CW-R-D schaltet StyXmtr RIT, XIT und SQL aus. RIT und
-XIT können Sie danach wieder einschalten.
+XIT können Sie danach wieder einschalten. Was sonst noch anders ist, steht in
+Abschnitt 9.9.
 
 Gesendet wird der Ton, den das Programm liefert. StyXmtr verschiebt die
 Sendefrequenz dabei um die CW-Tonhöhe. Erzeugt das Programm seinen Ton in
@@ -2357,6 +2359,114 @@ War rigmirror.de dabei nicht erreichbar, sperren Sie den Schlüssel bitte in
 Ihrem RigMirror-Konto. Der Schlüssel liegt in der Datei `rigmirror.key` im
 Datenordner. Geben Sie diese Datei nicht weiter.
 
+### 9.9 Was in USB-D, LSB-D, CW-D und CW-R-D anders ist
+
+In USB, LSB und CW bereitet StyXmtr den Ton für Ihr Ohr und Ihre Stimme auf.
+Ein Decoder braucht das Gegenteil. Er wertet genau die Feinheiten aus, die eine
+Rauschminderung oder ein Kompressor verändert. In den vier Betriebsarten mit
+dem **D** nimmt StyXmtr deshalb alles aus dem Weg, was nur der Sprache dient.
+Seitenband und Frequenz stimmen mit USB, LSB, CW und CW-R überein.
+
+#### Empfang: vom Pluto zum Programm
+
+| Stufe | USB, LSB, CW, CW-R | USB-D, LSB-D | CW-D, CW-R-D |
+|---|---|---|---|
+| AGC des Pluto | wie eingestellt | beim Wechsel aus | beim Wechsel aus |
+| Filter | wie eingestellt | beim Wechsel FIL 0, 100 bis 3600 Hz | beim Wechsel FIL 0, 500 Hz um die CW-Tonhöhe |
+| Bakenkorrektur auf QO-100 | sofort | zeitgenau, der Ton kommt 0,15 s später | sofort |
+| Auto notch | in USB und LSB | wirkt nicht | wirkt nicht |
+| Pegelregelung in StyXmtr | mittelschnell, in CW eigene Zeiten | langsam | langsam |
+| NR | wie eingestellt | wirkt nicht | wirkt nicht |
+| Rauschsperre | wie eingestellt | beim Wechsel aus | beim Wechsel aus |
+| Lautstärke | Regler *AF* | fester Pegel *Daten* | fester Pegel *CW-Daten* |
+| AF Mute, RX Mute | wirken | wirken nicht | wirken nicht |
+
+**AGC:** Mit *AGC Off* gilt die feste **HF-Verstärkung** aus dem Bereich
+Empfang. Ein starkes Signal irgendwo im Band drückt so nicht den ganzen
+Empfang herunter. Hinter dem Filter läuft trotzdem noch eine Pegelregelung in
+StyXmtr. Sie hält den Ton in dem Bereich, den die Soundkarte gut verarbeitet,
+und lässt sich nach einem starken Signal Zeit, bis sie wieder aufregelt. Alle
+Signale im Filter macht sie gleichzeitig lauter oder leiser, ihr Abstand
+zueinander bleibt gleich.
+
+**Filter:** In USB-D und LSB-D ist es so breit, dass das Programm den ganzen
+üblichen Tonbereich auf einmal sieht. In CW-D und CW-R-D bleibt es schmal. Bei
+der CW-Tonhöhe von 600 Hz, wie sie ab Werk gilt, hört das Programm von 350 bis
+850 Hz.
+
+**Bakenkorrektur:** Warum USB-D und LSB-D 0,15 s warten, steht in
+Abschnitt 9.1. In CW-D und CW-R-D gibt es diese Wartezeit nicht.
+
+**RX Mute:** Auf QO-100 bekommt das Programm den Empfang auch, während Sie
+senden. Es hört also Ihr eigenes Signal über den Satelliten mit. Auf den
+direkten Bändern ist der Empfang beim Senden wie immer stumm.
+
+Was StyXmtr beim Wechsel umstellt, können Sie danach von Hand ändern, zum
+Beispiel ein engeres Filter wählen oder die AGC einschalten. Beim Zurückwechseln
+gelten wieder Ihre vorherigen Werte für AGC, Filter, NR, Auto notch,
+Rauschsperre und AF. Was Sie in der Datenbetriebsart daran geändert haben,
+merkt sich StyXmtr nicht. Wechseln Sie nur von einer D-Betriebsart in eine andere,
+bleibt alles so stehen, wie es gerade ist.
+
+**Über TCI** gelten statt der Felder *Pegel* die beiden TCI-Pegel aus
+Abschnitt 9.1.
+
+#### Senden: vom Programm zum Pluto
+
+| Stufe | USB, LSB | USB-D, LSB-D, CW-D, CW-R-D |
+|---|---|---|
+| Quelle | Mikrofon, Voice-Keyer, Recording | Eingang vom Programm |
+| Mic NR, +20 dB, Equalizer, MIC, Mic Mute | wie eingestellt | wirken nicht |
+| VOX | wie eingestellt | tastet nicht |
+| Pegel | Regler *MIC* | fester Pegel unter dem Eingang |
+| High-pass, Präsenz, Kompressor, Clipping | wie eingestellt | aus |
+| Sendebandbreite | *TBW* | immer 100 bis 2800 Hz |
+| ALC und Begrenzer | wirken | wirken |
+| Roger beep, CW ID | wie eingestellt | werden nicht gesendet |
+| PWR, PTT-Timer | wirken | wirken |
+
+**Sendebandbreite:** Der Empfang reicht in USB-D und LSB-D bis 3600 Hz, der
+Sender nur bis 2800 Hz. Sie sehen im Programm also auch Signale, auf deren
+Tonfrequenz Sie nicht antworten können. Legen Sie Ihren Sendeton zwischen etwa
+200 und 2700 Hz. Liegt die Gegenstation höher, stimmen Sie den VFO nach.
+
+**ALC und Begrenzer** schützen den Sender vor Übersteuerung. Bei Daten sollen
+sie möglichst nichts zu tun haben, denn jedes Eingreifen verformt das Signal,
+und ein übersteuertes Signal wird breit. Schlägt beim Senden das Instrument
+**ALC** aus, ist der Ton zu laut. Nehmen Sie dann den Pegel im Programm zurück
+oder das Feld **Pegel** unter dem Eingang. Bleiben Sie auch ohne ALC-Ausschlag
+etwas unter Vollausschlag. Bedenken Sie dabei: Ein leiserer Ton senkt auch die
+Sendeleistung, denn PWR gilt für vollen Pegel.
+
+**Andere Töne:** Was am Eingang ankommt, geht hinaus. Benutzen Sie deshalb ein
+eigenes virtuelles Kabel, sonst landen auch die Klänge von Windows oder einem
+Browser auf dem Band.
+
+#### Die Sendefrequenz in CW-D und CW-R-D
+
+In USB-D und LSB-D ist die angezeigte Frequenz der unterdrückte Träger. Ein Ton
+von 1500 Hz liegt in USB-D 1500 Hz darüber, in LSB-D 1500 Hz darunter.
+
+In CW-D und CW-R-D zeigt StyXmtr dagegen die Frequenz, auf der Ihr Träger liegt.
+Dafür verschiebt es Empfang und Senden um die CW-Tonhöhe, ab Werk 600 Hz.
+Liefert Ihr CW-Programm ebenfalls 600 Hz, passt es genau. Bei 700 Hz liegen Sie
+100 Hz daneben: in CW-D über der angezeigten Frequenz, in CW-R-D darunter.
+
+Auch hier ist es der Ton, der gesendet wird. In CW auf den direkten Bändern
+tastet StyXmtr selbst einen Träger, mit weichen Flanken und 0,8 s Haltezeit der
+PTT. In CW-D und CW-R-D kommen Tempo und Flanken vom Programm, und die PTT
+schalten Sie oder das Programm.
+
+#### Wenn das Programm schlecht decodiert
+
+* Zeigt es zu viel oder zu wenig Pegel an, stellen Sie das Feld **Pegel** unter
+  dem Ausgang nach. Der Regler *AF* wirkt hier nicht.
+* Bleiben Sie dort möglichst bei 0 dB oder darunter. Darüber kann ein Begrenzer
+  eingreifen, und der mischt die Signale untereinander.
+* Haben Sie das Filter enger gestellt, fehlen dem Programm die Signale außerhalb.
+  Wählen Sie wieder FIL 0.
+* Prüfen Sie, ob auch im Programm und in den Soundeinstellungen des Rechners
+  Rauschminderung und Klangeffekte aus sind. Darauf hat StyXmtr keinen Einfluss.
 
 ## 10. Einstellungen
 

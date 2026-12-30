@@ -1845,7 +1845,8 @@ volume.
 Perché si veda subito, nei modi dati questi pulsanti e regolatori appaiono
 attenuati e bloccati, e così il Voice-Keyer. Le loro impostazioni restano e
 valgono di nuovo appena sceglie, per esempio, USB. PWR, ALC e il timer PTT
-continuano ad agire.
+continuano ad agire. Il paragrafo 9.9 mostra tutto il percorso del segnale in
+ricezione e in trasmissione.
 
 Su QO-100 l'audio ricevuto arriva in USB-D e LSB-D 0,15 s più tardi che in USB e
 LSB. StyXmtr aspetta questo tempo finché ha la correzione del beacon per quel
@@ -2257,7 +2258,8 @@ elaborazione, come in USB-D, quindi senza riduzione del rumore, equalizzatore
 né AF Mute. Anche qui un livello fisso sostituisce il volume, con propri campi
 **Livello** sotto uscita e ingresso nella parte *Dati CW*, 0 dB di fabbrica.
 I regolatori dei set AF non agiscono. Passando a CW-D o CW-R-D, StyXmtr
-spegne RIT, XIT e SQL. Dopo può riaccendere RIT e XIT.
+spegne RIT, XIT e SQL. Dopo può riaccendere RIT e XIT. Il paragrafo 9.9 spiega
+che cos'altro cambia.
 
 StyXmtr trasmette il tono fornito dal programma e sposta la frequenza di
 trasmissione del pitch CW. Se il programma genera il tono con lo stesso pitch
@@ -2339,6 +2341,112 @@ rigmirror.de non era raggiungibile, blocchi la chiave nel suo account RigMirror.
 chiave si trova nel file `rigmirror.key` nella cartella dei dati. Non ceda questo
 file a nessuno.
 
+### 9.9 Che cosa cambia in USB-D, LSB-D, CW-D e CW-R-D
+
+In USB, LSB e CW, StyXmtr prepara l'audio per il Suo orecchio e la Sua voce. A un
+decodificatore serve il contrario. Valuta proprio i dettagli fini che una
+riduzione del rumore o un compressore modifica. Nei quattro modi con la **D**
+StyXmtr toglie quindi di mezzo tutto ciò che serve solo alla voce. Banda laterale
+e frequenza sono le stesse di USB, LSB, CW e CW-R.
+
+#### Ricezione: dal Pluto al programma
+
+| Stadio | USB, LSB, CW, CW-R | USB-D, LSB-D | CW-D, CW-R-D |
+|---|---|---|---|
+| AGC del Pluto | come impostato | si spegne al cambio | si spegne al cambio |
+| Filtro | come impostato | al cambio FIL 0, da 100 a 3600 Hz | al cambio FIL 0, 500 Hz attorno al pitch CW |
+| Correzione del beacon su QO-100 | immediata | allineata nel tempo, l'audio arriva 0,15 s più tardi | immediata |
+| Auto notch | in USB e LSB | non agisce | non agisce |
+| Controllo di livello in StyXmtr | medio, in CW con tempi propri | lento | lento |
+| NR | come impostato | non agisce | non agisce |
+| Squelch | come impostato | si spegne al cambio | si spegne al cambio |
+| Volume | regolatore *AF* | livello fisso *Dati* | livello fisso *Dati CW* |
+| AF Mute, RX Mute | agiscono | non agiscono | non agiscono |
+
+**AGC:** Con *AGC Off* vale il **Guadagno RF** fisso della sezione Ricezione. Così
+un segnale forte da qualche parte nella banda non schiaccia tutta la ricezione.
+Dietro il filtro resta comunque attivo un controllo di livello di StyXmtr.
+Mantiene l'audio nel campo che la scheda audio gestisce bene e, dopo un segnale
+forte, si prende il suo tempo prima di risalire. Alza o abbassa insieme tutti i
+segnali nel filtro, perciò la distanza tra loro resta uguale.
+
+**Filtro:** In USB-D e LSB-D è abbastanza largo perché il programma veda in una
+volta tutto il campo audio abituale. In CW-D e CW-R-D resta stretto. Con il pitch
+CW di fabbrica di 600 Hz il programma sente da 350 a 850 Hz.
+
+**Correzione del beacon:** Il paragrafo 9.1 spiega perché USB-D e LSB-D aspettano
+0,15 s. In CW-D e CW-R-D questa attesa non c'è.
+
+**RX Mute:** Su QO-100 il programma riceve l'audio anche mentre Lei trasmette.
+Sente quindi il Suo stesso segnale attraverso il satellite. Sulle bande dirette
+la ricezione in trasmissione è muta, come sempre.
+
+Ciò che StyXmtr imposta al cambio può modificarlo dopo a mano, per esempio
+scegliere un filtro più stretto o accendere l'AGC. Quando torna indietro valgono
+di nuovo i Suoi valori precedenti di AGC, filtro, NR, Auto notch, squelch e AF.
+StyXmtr non ricorda ciò che ha cambiato lì nel modo dati. Se passa soltanto da un
+modo D a un altro, tutto resta com'è.
+
+**Via TCI** valgono i due livelli TCI del paragrafo 9.1 al posto dei campi
+*Livello*.
+
+#### Trasmissione: dal programma al Pluto
+
+| Stadio | USB, LSB | USB-D, LSB-D, CW-D, CW-R-D |
+|---|---|---|
+| Sorgente | microfono, Voice-Keyer, Recording | ingresso dal programma |
+| Mic NR, +20 dB, equalizzatore, MIC, Mic Mute | come impostato | non agiscono |
+| VOX | come impostato | non manda in trasmissione |
+| Livello | regolatore *MIC* | livello fisso sotto l'ingresso |
+| High-pass, presenza, compressore, clipping | come impostato | spenti |
+| Larghezza di banda in trasmissione | *TBW* | sempre da 100 a 2800 Hz |
+| ALC e limitatore | agiscono | agiscono |
+| Roger beep, CW ID | come impostato | non vengono trasmessi |
+| PWR, timer PTT | agiscono | agiscono |
+
+**Larghezza di banda in trasmissione:** In USB-D e LSB-D la ricezione arriva a
+3600 Hz, la trasmissione solo a 2800 Hz. Nel programma vede quindi anche segnali
+sulla cui frequenza audio non può rispondere. Metta il Suo tono di trasmissione
+tra circa 200 e 2700 Hz. Se il corrispondente è più in alto, ritocchi il VFO.
+
+**ALC e limitatore** proteggono il trasmettitore dalla sovramodulazione. Con i
+dati dovrebbero avere il meno possibile da fare, perché ogni intervento deforma
+il segnale, e un segnale sovramodulato si allarga. Se in trasmissione si muove lo
+strumento **ALC**, l'audio è troppo forte. Abbassi allora il livello nel programma
+o il campo **Livello** sotto l'ingresso. Anche se l'ALC non si muove, resti un po'
+sotto il livello massimo. Tenga presente che un audio più basso riduce anche la
+potenza, perché PWR vale per il livello pieno.
+
+**Altri suoni:** Ciò che arriva all'ingresso va in onda. Usi quindi un cavo
+virtuale dedicato, altrimenti finiscono in banda anche i suoni di Windows o di un
+browser.
+
+#### La frequenza di trasmissione in CW-D e CW-R-D
+
+In USB-D e LSB-D la frequenza mostrata è la portante soppressa. Un tono di 1500 Hz
+sta 1500 Hz più in alto in USB-D e 1500 Hz più in basso in LSB-D.
+
+In CW-D e CW-R-D, invece, StyXmtr mostra la frequenza su cui sta la Sua portante.
+Per questo sposta ricezione e trasmissione del pitch CW, 600 Hz di fabbrica. Se
+anche il Suo programma CW fornisce 600 Hz, tutto coincide. Con 700 Hz è fuori di
+100 Hz: sopra la frequenza mostrata in CW-D, sotto in CW-R-D.
+
+Anche qui è il tono che viene trasmesso. In CW sulle bande dirette StyXmtr
+manipola da sé una portante, con fronti morbidi e 0,8 s di mantenimento del PTT.
+In CW-D e CW-R-D velocità e fronti vengono dal programma, e il PTT lo comanda Lei
+o il programma.
+
+#### Se il programma decodifica male
+
+* Se indica troppo o troppo poco livello, ritocchi il campo **Livello** sotto
+  l'uscita. Il regolatore *AF* qui non agisce.
+* Lì resti possibilmente a 0 dB o meno. Oltre può intervenire un limitatore, che
+  mescola i segnali tra loro.
+* Se ha stretto il filtro, al programma mancano i segnali al di fuori. Scelga di
+  nuovo FIL 0.
+* Controlli che riduzione del rumore ed effetti sonori siano spenti anche nel
+  programma e nelle impostazioni audio del computer. StyXmtr non può influire su
+  di essi.
 
 ## 10. Impostazioni
 

@@ -11,8 +11,8 @@ fetch them with `pip install --target <folder> markdown pypdf pypdfium2 pillow` 
 include them via PYTHONPATH.
 
 Steps per language as in LogRunner: markdown produces HTML with title page,
-table of contents and back cover, headless Chrome prints twice (page numbers
-in the table of contents from the first print), pypdf adds the bookmarks
+table of contents and back cover, headless Chrome prints twice or more (page
+numbers in the table of contents from the print before), pypdf adds the bookmarks
 afterwards, pypdfium2 counts empty pages.
 """
 
@@ -582,13 +582,19 @@ def bauen(sprache: str, arbeit: Path) -> bool:
         seite_bauen(sprache, rumpf, verzeichnis(eintraege, {}), fassung), encoding="utf-8"
     )
     drucken(html_datei, pdf)
-    seiten = ankerseiten(pdf)
-    html_datei.write_text(
-        seite_bauen(sprache, rumpf, verzeichnis(eintraege, seiten), fassung), encoding="utf-8"
-    )
-    drucken(html_datei, pdf)
     nachher = ankerseiten(pdf)
-    verschoben = sum(1 for a, s in seiten.items() if nachher.get(a) != s)
+    # The page numbers can push the table of contents onto one more page, which
+    # moves everything behind it: print again until the numbers hold.
+    for _ in range(3):
+        seiten = nachher
+        html_datei.write_text(
+            seite_bauen(sprache, rumpf, verzeichnis(eintraege, seiten), fassung), encoding="utf-8"
+        )
+        drucken(html_datei, pdf)
+        nachher = ankerseiten(pdf)
+        verschoben = sum(1 for a, s in seiten.items() if nachher.get(a) != s)
+        if verschoben == 0:
+            break
 
     gefunden = lesezeichen(pdf, eintraege, nachher)
     anzahl, leer = leere_seiten(pdf)
