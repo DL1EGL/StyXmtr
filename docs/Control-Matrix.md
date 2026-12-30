@@ -1,6 +1,6 @@
 # StyXmtr: Control Matrix
 
-As of 4 December 2026, code of StyXmtr 0.7.1b16 (commit `f786fe9`). The diagrams belong to [Signal-Flow-Plan.md](Signal-Flow-Plan.md). German original: [Bedienelement-Matrix.md](Bedienelement-Matrix.md). Transcription added on 13 December 2026 (0.8.0b51, commit `901d589`), HamDRM on 23 December 2026, ALT-Modem on 27 December 2026; the other line numbers are from 4 December.
+As of 4 December 2026, code of StyXmtr 0.7.1b16 (commit `f786fe9`). The diagrams belong to [Signal-Flow-Plan.md](Signal-Flow-Plan.md). German original: [Bedienelement-Matrix.md](Bedienelement-Matrix.md). Transcription added on 13 December 2026 (0.8.0b51, commit `901d589`), HamDRM on 23 December 2026, ALT-Modem on 27 December 2026, CW Decoder on 30 December 2026; the other line numbers are from 4 December.
 
 The table follows the signal path, not the alphabet. First comes receive from the antenna to the speaker, then the display branch, then transmit from the microphone to the antenna, and at the end the external control paths. Labels are given as the English user interface shows them (`src/app/i18n/styxmtr_en.ts`).
 
@@ -10,7 +10,7 @@ The table follows the signal path, not the alphabet. First comes receive from th
 
 **Where in the UI:**
 - *Sidebar* is the same in Layout 1 and Layout 2.
-- *Panel X* is its own area in Layout 1, opened with the sidebar buttons (M:1735-1786). In Layout 2 it sits in area 1, one at a time (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), or in area 2, scrolling (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Transcription, Waterfall; M:445-456).
+- *Panel X* is its own area in Layout 1, opened with the sidebar buttons (M:1735-1786). In Layout 2 it sits in area 1, one at a time (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), or in area 2, scrolling (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Transcription, CW Decoder, Waterfall; M:445-456).
 - *Waterfall row* is the row right below the spectrum, in both layouts.
 - *Settings* means a tab in the settings dialog.
 
@@ -95,6 +95,8 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 | CheckBox `ownTxBox`, Transcription panel | "Own TX" | `transcriber.ownTx` | write down the own transmission on/off, lines with "TX" | the tap drops PTT + 1 s only while off | RX/TX | TranscriptionPanel.qml:149-159; `transcriber.cpp`:235-241, 522-541 | from the next block |
 | Buttons `modelDownloadButton`, `modelQuestionCancel`, `modelDownloadCancel`, Transcription panel | "Download", "Cancel" | `transcriber.download(what)` / `cancelDownload` | models into `~/StyXmtr/Modelle` | `ModelDownload` (catalog `:/models/catalog.json`, SHA-256) | – | TranscriptionPanel.qml:160-212; `transcriber.cpp`:170-204; `model_download.cpp` | once, goes onto the internet |
 | Buttons `transcriptionCopy` / `transcriptionClear`, Transcription window | "Copy", "Clear" | `transcriber.copyToClipboard` / `clear` | all lines | clipboard, list | – | TranscriptionWindow.qml:213-230; `transcriber.cpp`:326-347 | immediate |
+| Button `cwButton`, CW Decoder panel | "CW Decoder" | `cwReader.start` / `stop` | reading CW on/off, off after every start; keeps running while the panel is closed | own tap beside Recording and Transcription (`CwReader::feed`, 48 kHz, at most 10 s of backlog), always the main receiver; tone search and DeepCW via ONNX Runtime in its own thread (`dsp/cw_decoder.cpp`); reads only in CW, CW-R, CW-D and CW-R-D, rests during PTT and 1 s afterwards | RX | CwPanel.qml:47-54; `cw_reader.cpp`:161-224, 325-410; R:235-237, 1631-1639 | immediate |
+| Buttons `cwCopy` / `cwClear`, CW Decoder panel | "Copy" ("Copied" for 2 s), "Clear" | `cwReader.copyToClipboard` / `clear` | all lines, at most 500; disabled without text | clipboard, list | – | CwPanel.qml:65-86; `cw_reader.cpp`:226-238 | immediate |
 | Button `hamdrmReceive`, HamDRM panel | "Receive" | `hamdrm.start` / `stop` | search for digital SSTV pictures on/off, off after every start | own tap beside Recording and Transcription (`FileModem::feed`, 48 kHz, at most 10 s of backlog), demodulator in its own thread; rests during PTT and 1 s afterwards | RX | FileModemPanel.qml; `radio.cpp`:1282; `file_modem.cpp` | immediate |
 | Buttons `hamdrmLarge` / `hamdrmFolder`, list `hamdrmReceivedList`, HamDRM panel | "Large", "Folder", tap an entry, double-click on the picture | `FileModemWindow.open` / list instead of picture / `hamdrm.show` / `hamdrm.openFolder` | large picture, list of received pictures, picture shown, folder `HamDRM` next to the recordings (files in `HamDRM/Files`); StyXmtr never opens files | display only | – | FileModemPanel.qml; `file_modem.cpp` | immediate |
 | CtlSlider `afGain`, sidebar | "AF" | `setRx("af_gain")`; locally `Radio::applyAfMute` → `AudioOut::setVolume` | AF gain 0-200 % | `VolumeStage` in the `audio-feed` thread | RX | M:1588-1602; R:1409-1416, 2309; P:1167-1175, 1288 | immediate, glides over one block |
@@ -245,6 +247,7 @@ Every path except the network service runs through the adapter `RigctldPort` (R:
 8. **USB relay** has no effect in network mode (R:1719 local only, R:1268).
 9. **In data modes** filter, NR, squelch, notch, AGC and AF gain are set but not remembered (R:1963-1969).
 10. **Transcription** can only be reached through the panel. rigctld, MIDI and the MX Console have no function for it (no `SHOW_TRANSCRIPTION`).
+11. **CW Decoder** has no function of its own for rigctld, MIDI and the MX Console (no `SHOW_CW`). "Cycle sections" (`NEXT_SECTION`) reaches the panel, but not the button in it.
 
 ### DSP parameters without a matching control
 
