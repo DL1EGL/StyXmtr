@@ -167,6 +167,12 @@ ApplicationWindow {
     function khz(hz) {
         return Theme.num((hz / 1000), 3)
     }
+    // The radio in use is a receiver (Settings > TRX control, Art): whatever only serves
+    // transmitting is hidden, not locked. The operator's choice of groups, panels and
+    // tiles stays stored and returns with the next transceiver (DESIGN.md 4.11).
+    readonly property bool receiveOnly: radio.receiveOnly
+    readonly property var transmitTiles: ["rxmute", "micmute", "micnr", "eq", "ptt", "vox", "peep", "cwid", "split", "xit"]
+    readonly property var transmitPanels: ["audioPanel", "txPanel", "voiceKeyer"]
     // What the large frequency display shows: "VFO A" or "VFO B" before the digits,
     // in split "RX" after them. The VFO shown is the active one, which receives; the
     // other transmits (PlutoRig::txFrequencyHz). While on air in split the display
@@ -174,7 +180,7 @@ ApplicationWindow {
     // 18 Dec 2026.
     function frequencyView(vfoState, onAir, frequencyHz) {
         const active = vfoState.vfo || ""
-        const split = active !== "" && !!vfoState.split
+        const split = active !== "" && !!vfoState.split && !receiveOnly
         const other = active === "a" ? "b" : "a"
         const tx = split && onAir
         const shown = tx ? other : active
@@ -854,7 +860,7 @@ ApplicationWindow {
         { key: "altPanel", label: "ALT-Modem", button: "ALT-Modem", comp: altComp },
         // Stays here rather than in area 1.
         { key: "scopePanel", label: qsTr("Bandscope"), button: "Bandscope", tab: "scope" }
-    ].filter(i => !i.tab || tabAvailable(i.tab)))
+    ].filter(i => (!i.tab || tabAvailable(i.tab)) && !(receiveOnly && transmitPanels.includes(i.key))))
     Component { id: detailComp; DetailView { radio: window.radio } }
     Component { id: sMeterComp; SMeterPlot { radio: window.radio } }
     Component { id: audioComp; AudioPanel { tx: window.radio.transmit; dataMode: window.radio.dataAudio } }
@@ -946,11 +952,11 @@ ApplicationWindow {
             Layout.fillWidth: true
         }
     }
-    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit } }
+    Component { id: recordingComp; RecordingPanel { recorder: window.radio.recorder; iqRecorder: window.radio.iqRecorder; tx: window.radio.transmit; receiveOnly: window.receiveOnly } }
     Component { id: transcriptionComp; TranscriptionPanel { transcriber: window.radio.transcriber; textWindow: transcriptionWindow } }
     Component { id: cwComp; CwPanel { reader: window.radio.cwReader } }
-    Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; pictureWindow: hamdrmWindow } }
-    Component { id: altComp; AltModemPanel { modem: window.radio.altModem; pictureWindow: altWindow } }
+    Component { id: hamdrmComp; HamDrmPanel { modem: window.radio.hamdrm; receiveOnly: window.receiveOnly; pictureWindow: hamdrmWindow } }
+    Component { id: altComp; AltModemPanel { modem: window.radio.altModem; receiveOnly: window.receiveOnly; pictureWindow: altWindow } }
     // A tab of Gerät bedienen as an area of its own.
     Component {
         id: rigTabComp
@@ -1028,7 +1034,8 @@ ApplicationWindow {
         { key: "hamdrmPanel", button: "HamDRM" },
         { key: "altPanel", button: "ALT-Modem" },
         { key: "sMeter", button: "S-Plot" }
-    ].concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
+    ].filter(i => !(receiveOnly && transmitPanels.includes(i.key)))
+        .concat(layout1TabItems.map(i => ({ key: i.key, button: i.button })))
         .sort((a, b) => a.button.localeCompare(b.button, "en", { sensitivity: "base" }))
     readonly property var panelRow1Keys: ["beacon", "beaconPanel", "detail", "mmbeacon", "mmPanel", "sMeter"]
     // The buttons of one panel row in the sidebar (layout 1): two equal columns.
@@ -1315,6 +1322,7 @@ ApplicationWindow {
         // Memory receivers only, not the memory buttons M1 … Mx: those merely hand their
         // value to the active VFO and have no state (requested by the author, 22 Dec 2026).
         const memories = []
+        const shown = items => receiveOnly ? items.filter(item => !transmitTiles.includes(item.key)) : items
         // A memory receiver counts as on only while switched on, filled or not does
         // not matter; holding its audio („Ton dieses Empfängers halten“) shows it in
         // `good` (requested by the author, 21 Dec 2026). Only as many as set under
@@ -1371,7 +1379,7 @@ ApplicationWindow {
                       can: window.radio.connected && window.radio.rx.squelch_on !== undefined }
                 ],
                 memories // Memory-Receiver
-            ],
+            ].map(shown),
             [
                 [ // Recording
                     { key: "record", text: "Record" + (st.recording ? " " + (st.elapsed || "0:00") : ""), state: st.recording ? "rec" : "off", tip: qsTr("Aufnahme"),
@@ -1412,7 +1420,7 @@ ApplicationWindow {
                     { key: "autorit", text: "Auto-RIT", state: on(!!(window.radio.autoRit || {}).active), tip: "Auto-RIT",
                       can: window.vfoUsable && ((window.qo100 && window.ssb) || autoRitOn) }
                 ]
-            ]
+            ].map(shown)
         ]
     }
 
@@ -1595,7 +1603,7 @@ ApplicationWindow {
                     readonly property var keys: [1, 2]
                     readonly property var tx: window.radio.transmit
                     readonly property var s: tx ? tx.settings : ({})
-                    visible: s.antenna !== undefined
+                    visible: !window.receiveOnly && s.antenna !== undefined
                     model: ["ANT TX1", "ANT TX2"]
                     enabled: !!tx && tx.available && visible
                     onActivated: function (index) { tx.setTx("antenna", keys[index]) }
@@ -1868,9 +1876,10 @@ ApplicationWindow {
                         highlighted: checked
                         ToolTip.visible: hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Lautsprecher: %1\nMikrofon: %2")
-                            .arg(window.radio["outputDevice" + modelData] || qsTr("Standard (System)"))
-                            .arg(window.radio["inputDevice" + modelData] || qsTr("Standard (System)"))
+                        readonly property string speaker: window.radio["outputDevice" + modelData] || qsTr("Standard (System)")
+                        ToolTip.text: window.receiveOnly ? qsTr("Lautsprecher: %1").arg(speaker)
+                            : qsTr("Lautsprecher: %1\nMikrofon: %2").arg(speaker)
+                              .arg(window.radio["inputDevice" + modelData] || qsTr("Standard (System)"))
                         onClicked: window.radio.afSet = modelData
                     }
                 }
@@ -1899,7 +1908,7 @@ ApplicationWindow {
             // with it; "MIC" in all languages.
             CtlSlider {
                 objectName: "micGain"
-                visible: sidebarGroups.audio
+                visible: sidebarGroups.audio && !window.receiveOnly
                 Layout.fillWidth: true
                 label: "MIC"
                 labelWidth: 56; sliderWidth: 100; valueWidth: window.offsetValueWidth
@@ -1942,6 +1951,7 @@ ApplicationWindow {
             Button {
                 id: micMuteButton
                 objectName: "micMuteButton"
+                visible: !window.receiveOnly
                 readonly property var tx: window.radio.transmit
                 readonly property bool muted: !!tx && tx.micMuted
                 Layout.fillWidth: true
@@ -2248,6 +2258,8 @@ ApplicationWindow {
         }
     }
     function groupComponent(key) {
+        if (receiveOnly && (key === "transmit" || key === "instrumentsTx"))
+            return null
         if (key.startsWith("instruments"))
             return instrumentsGroup
         if (/^memoryRx[1-8]$/.test(key))
@@ -2567,7 +2579,7 @@ ApplicationWindow {
                             // VFO letter and, in split, the TX line of the other VFO, as in LogRunner.
                             readonly property var vfoState: window.radio.vfo || ({})
                             vfoName: vfoState.vfo ? String(vfoState.vfo).toUpperCase() : ""
-                            splitHz: vfoState.split ? (vfoState.vfo === "a" ? (vfoState.freq_b_hz || 0) : (vfoState.freq_a_hz || 0)) : 0
+                            splitHz: vfoState.split && !window.receiveOnly ? (vfoState.vfo === "a" ? (vfoState.freq_b_hz || 0) : (vfoState.freq_a_hz || 0)) : 0
                             splitName: vfoState.vfo === "a" ? "B" : "A"
                             // The filter in CENT and in zoom (FIX x2 and up). At FIX 1x it is a
                             // few pixels wide, there the Detail view shows it. Not in WFM.
@@ -3005,7 +3017,7 @@ ApplicationWindow {
                             // With an up-converter also what the Pluto itself transmits on.
                             readonly property real converterMhz: Number(window.radio.txConverterMhz || 0)
                             // In MHz with all six decimals in groups of three (requested by the author).
-                            text: window.radio.txFrequencyHz > 0
+                            text: window.radio.txFrequencyHz > 0 && !window.receiveOnly
                                   ? "Downlink " + Theme.freq(window.radio.txFrequencyHz / 1e6, 6, true) + " MHz"
                                     + (direct ? "" : ", Uplink " + Theme.freq((window.radio.txFrequencyHz - 8089500000) / 1e6, 6, true) + " MHz")
                                     + (direct || converterMhz === 0 ? "" : ", Pluto "
@@ -3280,7 +3292,7 @@ ApplicationWindow {
                 // -- Audio --------------------------------------------------
                 Section {
                     objectName: "audioSection"
-                    visible: !window.layout2 && open
+                    visible: !window.layout2 && open && !window.receiveOnly
                     Layout.fillWidth: true
                     title: window.audioTitle
                     showHeader: false
@@ -3314,7 +3326,7 @@ ApplicationWindow {
                 Section {
                     Layout.fillWidth: true
                     title: qsTr("Voice-Keyer")
-                    visible: !window.layout2 && open
+                    visible: !window.layout2 && open && !window.receiveOnly
                     showHeader: false
                     showTitle: true
                     open: uiState.voiceKeyer
@@ -3359,6 +3371,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         recorder: window.radio.recorder
                         iqRecorder: window.radio.iqRecorder
+                        receiveOnly: window.receiveOnly
                         tx: window.radio.transmit
                     }
                 }
@@ -3376,6 +3389,7 @@ ApplicationWindow {
                     HamDrmPanel {
                         Layout.fillWidth: true
                         modem: window.radio.hamdrm
+                        receiveOnly: window.receiveOnly
                         pictureWindow: hamdrmWindow
                     }
                 }
@@ -3393,6 +3407,7 @@ ApplicationWindow {
                     AltModemPanel {
                         Layout.fillWidth: true
                         modem: window.radio.altModem
+                        receiveOnly: window.receiveOnly
                         pictureWindow: altWindow
                     }
                 }
@@ -3728,7 +3743,7 @@ ApplicationWindow {
                         Label {
                             objectName: "txLinkWarning"
                             readonly property var link: window.radio.link
-                            visible: !!link.tx_slow
+                            visible: !!link.tx_slow && !window.receiveOnly
                             color: Theme.warnStrong
                             font.pixelSize: 12
                             text: visible ? window.linkText(link, true) : ""

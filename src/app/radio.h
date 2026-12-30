@@ -89,6 +89,9 @@ class Radio : public QObject {
     // with everything the page shows (radio_selector.cpp).
     Q_PROPERTY(QVariantList radios READ radios NOTIFY radiosChanged)
     Q_PROPERTY(QVariantMap activeRadio READ activeRadio NOTIFY radiosChanged)
+    // The radio in use is a receiver: the user interface shows nothing for transmitting.
+    // Not with --no-tx, there it stays visible and locked.
+    Q_PROPERTY(bool receiveOnly READ receiveOnly NOTIFY radiosChanged)
     Q_PROPERTY(QStringList radioModels READ radioModels CONSTANT)
 
     Q_PROPERTY(double frequencyHz READ frequencyHz NOTIFY stateChanged)
@@ -326,6 +329,7 @@ public:
     void setRemote(const QString& address, const QString& token);
     QVariantList radios() const;
     QVariantMap activeRadio() const;
+    bool receiveOnly() const { return profiles_.active().receiver; }
     static QStringList radioModels() { return RadioProfiles::models(); }
     // Changing the radio closes the connection; the next one waits for Connect.
     // Refused while transmitting, opening or measuring.
@@ -810,7 +814,7 @@ private:
     RadioProfiles profiles_;
     // Whether the target comes from the radio in use, not from --uri or --remote.
     bool targetFromRadio_ = false;
-    bool mayTransmit() const { return options_.allowTx && !profiles_.active().receiver; }
+    bool mayTransmit() const { return options_.allowTx && !receiveOnly(); }
     bool radioMayChange();
     void beforeRadioChange();
     void radioWasChanged();

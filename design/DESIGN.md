@@ -554,6 +554,18 @@ Experimental (KONZEPT_StyXmtr_CW_Decoder.md in the LogRunner folder of the autho
 
 The preset for weak computers leaves it alone: it computes only while a keyed tone is there.
 
+### 4.11 Receiver (radio of the kind „Empfänger“)
+
+Requested by the author, 30 Dec 2026. While the radio in use is a receiver (Settings > TRX-Steuerung, „Art“; `radio.receiveOnly`), everything that only serves transmitting is **hidden**, not disabled, and its room closes up. With `--no-tx` it stays visible and disabled as before. Nothing of the operator's choice changes: columns, User-Btn, open sections, MIDI and console assignments stay stored and return with the next transmitter.
+
+- **Columns and User-Btn**: no group „Senden“ and no „Instrumente TX“; „Instrumente“ shows RX and Status only. In the VFO group no `Split` (`A ⇄ B` then takes both columns) and no `XIT` line. In the group Audio neither `MIC` nor `Mic Mute`. No ComboBox „ANT TX1/TX2“.
+- **Sections**: `Audio` (all of it is the way to the transmitter), `Transmit` and `Voice-Keyer` are missing, buttons included. `Tune` keeps only the CheckBox „QTOC-Decode“. `Recording` has no `Play` and no `File`. HamDRM and ALT-Modem show only the current picture and the messages, without the columns „Senden mit“ and „Zum Senden“, without `Request`, its CheckBox and the input line.
+- **Status line** (K26): without `RX Mute`, `Mic Mute`, `Mic NR`, `EQ`, the PTT group, `Split` and `XIT`. Large frequency display: never split. Status bar: „Downlink …“ without uplink.
+- **Settings**: Audio without microphones and inputs; TRX-Steuerung without „Höchstleistung“, „Sendepuffer“, the TX converters, „TX-Offset“ and „PTT-Timer“; IO-Steuerung without the foot switch (the USB relays stay for CONNECT and GPO); no page „CW-Taste“. 2R2T stays, the choice RX1/RX2 needs it.
+- **Console**: a key that would transmit is gray like without a device; MIDI and Hamlib refuse it.
+
+The band selection of every radio only offers bands inside its „Frequenzbereich“.
+
 ---
 
 ## 5. Component catalog

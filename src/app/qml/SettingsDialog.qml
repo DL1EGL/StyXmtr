@@ -19,6 +19,8 @@ ApplicationWindow {
     id: dialog
     objectName: "settingsDialog"
     required property var radio
+    // A receiver: without the settings that only serve transmitting (DESIGN.md 4.11).
+    readonly property bool receiveOnly: radio.receiveOnly
     title: "StyXmtr · " + qsTr("Einstellungen")
     flags: Qt.Dialog
     modality: Qt.ApplicationModal
@@ -596,7 +598,8 @@ ApplicationWindow {
                 Translations.language
                 return pages.map((page, i) => ({ key: page.key, text: page.text, page: i }))
                             .filter(entry => entry.page !== aboutIndex && entry.page !== registrationIndex
-                                             && entry.page !== reportIndex)
+                                             && entry.page !== reportIndex
+                                             && !(dialog.receiveOnly && entry.key === "cwTab"))
                             .sort((a, b) => a.text.localeCompare(b.text, Theme.locale.name))
             }
             Layout.fillWidth: true
@@ -1226,7 +1229,7 @@ ApplicationWindow {
                             Layout.fillWidth: true
                             spacing: 8
                             Label {
-                                text: qsTr("AF-Set %1 (Lautsprecher/Mikrofon)").arg(afSetBox.modelData)
+                                text: (dialog.receiveOnly ? qsTr("AF-Set %1 (Lautsprecher)") : qsTr("AF-Set %1 (Lautsprecher/Mikrofon)")).arg(afSetBox.modelData)
                                 color: Theme.text; font.bold: true
                                 topPadding: afSetBox.modelData === 1 ? 0 : 6
                             }
@@ -1238,9 +1241,10 @@ ApplicationWindow {
                                 currentIndex: Math.max(0, model.indexOf(dialog.radio[afSetBox.outKey]))
                                 onActivated: dialog.radio[afSetBox.outKey] = currentIndex === 0 ? "" : currentText
                             }
-                            Label { text: qsTr("Mikrofon"); color: Theme.dim }
+                            Label { visible: !dialog.receiveOnly; text: qsTr("Mikrofon"); color: Theme.dim }
                             ComboBox {
                                 objectName: "afSetInput" + afSetBox.modelData
+                                visible: !dialog.receiveOnly
                                 Layout.preferredWidth: 360
                                 model: [qsTr("Vorgabe des Systems")].concat(dialog.radio.inputDevices)
                                 currentIndex: Math.max(0, model.indexOf(dialog.radio[afSetBox.inKey]))
@@ -1262,15 +1266,16 @@ ApplicationWindow {
                             onActivated: dialog.radio.dataOutputDevice = currentIndex === 0 ? "" : currentText
                         }
                         DataLevelRow { radio: dialog.radio; prop: "dataOutputDb"; fieldName: "dataOutputDb" }
-                        Label { text: qsTr("Eingang vom Datenprogramm"); color: Theme.dim }
+                        Label { visible: !dialog.receiveOnly; text: qsTr("Eingang vom Datenprogramm"); color: Theme.dim }
                         ComboBox {
                             objectName: "dataInputBox"
+                            visible: !dialog.receiveOnly
                             Layout.preferredWidth: 360 // device names fit, the field does not fill the page
                             model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
                             currentIndex: Math.max(0, model.indexOf(dialog.radio.dataInputDevice))
                             onActivated: dialog.radio.dataInputDevice = currentIndex === 0 ? "" : currentText
                         }
-                        DataLevelRow { radio: dialog.radio; prop: "dataInputDb"; fieldName: "dataInputDb" }
+                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "dataInputDb"; fieldName: "dataInputDb" }
                     }
                     // CW-D and CW-R-D with separate sound cards.
                     Label { text: qsTr("CW-Daten (CW-D, CW-R-D)"); color: Theme.text; font.bold: true; topPadding: 6 }
@@ -1285,15 +1290,16 @@ ApplicationWindow {
                             onActivated: dialog.radio.cwDataOutputDevice = currentIndex === 0 ? "" : currentText
                         }
                         DataLevelRow { radio: dialog.radio; prop: "cwDataOutputDb"; fieldName: "cwDataOutputDb" }
-                        Label { text: qsTr("Eingang vom CW-Programm"); color: Theme.dim }
+                        Label { visible: !dialog.receiveOnly; text: qsTr("Eingang vom CW-Programm"); color: Theme.dim }
                         ComboBox {
                             objectName: "cwDataInputBox"
+                            visible: !dialog.receiveOnly
                             Layout.preferredWidth: 360
                             model: [qsTr("wie Mikrofon")].concat(dialog.radio.inputDevices)
                             currentIndex: Math.max(0, model.indexOf(dialog.radio.cwDataInputDevice))
                             onActivated: dialog.radio.cwDataInputDevice = currentIndex === 0 ? "" : currentText
                         }
-                        DataLevelRow { radio: dialog.radio; prop: "cwDataInputDb"; fieldName: "cwDataInputDb" }
+                        DataLevelRow { visible: !dialog.receiveOnly; radio: dialog.radio; prop: "cwDataInputDb"; fieldName: "cwDataInputDb" }
                     }
                     // Recording: where to and in which format.
                     Label { text: qsTr("Aufnahmen (Recording)"); color: Theme.text; font.bold: true; topPadding: 6 }
@@ -1539,8 +1545,9 @@ ApplicationWindow {
 
                     // Maximum power (moved here from the Transmit area): the limit of
                     // the TX guard, set when connecting.
-                    Label { text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.receiveOnly; text: qsTr("Höchstleistung"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.receiveOnly
                         hint: qsTr("Pluto-Ausgangsleistung bei 100 % Leistung/Tune-PWR, −35 bis 0 dBm. Leer = 0 dBm. Änderung verbindet kurz neu.")
                         RowLayout {
                             id: powerMaxRow
@@ -1700,8 +1707,9 @@ ApplicationWindow {
 
                     // Transmit buffer (against a distorted transmit signal over WLAN,
                     // tx_underflows in the error report).
-                    Label { text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.receiveOnly; text: qsTr("Sendepuffer"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.receiveOnly
                         hint: qsTr("Sendepuffer zum Pluto, 60–500 ms. Bei verzerrtem oder abgehacktem Signal (z. B. WLAN) erhöhen, z. B. 300 ms. Mehr Puffer = mehr Latenz. Leer = %1 ms (Konfiguration). Verbindet kurz neu.")
                             .arg(String(Math.round(dialog.radio.configTxBufferMs)))
                         RowLayout {
@@ -1747,7 +1755,7 @@ ApplicationWindow {
                             columnSpacing: 14
                             rowSpacing: 4
                             Label { text: qsTr("Band"); color: Theme.dim; font.pixelSize: 12 }
-                            Label { text: qsTr("TX-Konverter (MHz)"); color: Theme.dim; font.pixelSize: 12 }
+                            Label { visible: !dialog.receiveOnly; text: qsTr("TX-Konverter (MHz)"); color: Theme.dim; font.pixelSize: 12 }
                             Label { text: qsTr("RX-Konverter (MHz)"); color: Theme.dim; font.pixelSize: 12 }
                             Repeater {
                                 model: ["2m", "70cm", "23cm", "13cm"]
@@ -1764,6 +1772,7 @@ ApplicationWindow {
                                 model: 8
                                 delegate: TextField {
                                     required property int index
+                                    visible: index % 2 === 1 || !dialog.receiveOnly
                                     Layout.row: Math.floor(index / 2) + 1
                                     Layout.column: index % 2 + 1
                                     implicitWidth: 120
@@ -1775,6 +1784,7 @@ ApplicationWindow {
                             Label { Layout.row: 5; Layout.column: 0; text: qsTr("13cm/3cm (QO-100)"); color: Theme.text }
                             TextField {
                                 objectName: "txConverterField"
+                                visible: !dialog.receiveOnly
                                 Layout.row: 5
                                 Layout.column: 1
                                 implicitWidth: 120
@@ -1853,6 +1863,7 @@ ApplicationWindow {
                                     required property var modelData
                                     readonly property string onKey: modelData.key + "OffsetOn"
                                     readonly property string hzKey: modelData.key + "OffsetHz"
+                                    visible: modelData.key === "rx" || !dialog.receiveOnly
                                     Layout.columnSpan: 3
                                     spacing: 8
                                     CheckBox {
@@ -1897,8 +1908,9 @@ ApplicationWindow {
                     }
 
                     // PTT timer: one limit for every transmission. 0 = no limit at all.
-                    Label { text: qsTr("PTT-Timer"); color: Theme.text; font.bold: true; topPadding: 8 }
+                    Label { visible: !dialog.receiveOnly; text: qsTr("PTT-Timer"); color: Theme.text; font.bold: true; topPadding: 8 }
                     HintRow {
+                        visible: !dialog.receiveOnly
                         objectName: "pttMaxRow"
                         hint: qsTr("PTT-Timer: max. Sendedauer am Stück (Standard 5 min, höchstens 15), gilt für alle PTT-Quellen. Restzeit im Balken PTT unter Instrumente. 0 = aus, dann keine Überwachung mehr. Gilt sofort.")
                         RowLayout {
@@ -2025,12 +2037,14 @@ ApplicationWindow {
                     // -- Foot switch ---------------------------------------------
                     // CTS, DSR or DCD of an FTDI adapter as PTT input.
                     Label {
+                        visible: !dialog.receiveOnly
                         text: qsTr("Fußschalter (serieller Eingang)")
                         color: Theme.text; font.bold: true
                         topPadding: 8
                     }
                     HintRow {
                         id: footRow
+                        visible: !dialog.receiveOnly
                         readonly property var foot: dialog.radio.footSwitch
                         hint: qsTr("Fußschalter (FTDI-Adapter) wie PTT. Anschluss: RTS–CTS (Pin 7/8) oder DTR–DSR (Pin 4/6), TTL: CTS auf Masse. RTS/DTR sind Ausgänge, beide auf „an“. Halten = sendet solange gedrückt, Rastend = Umschalten pro Tritt. Ende spätestens mit PTT-Timer (TRX-Steuerung). Beim Start erst nach Loslassen. Auch bei RemoteRig.")
                         CheckBox {
@@ -2341,6 +2355,7 @@ ApplicationWindow {
                         hint: qsTr("Nur mit Haken öffentlich. Die Leistung ist die am Pluto eingestellte, nicht die hinter der Endstufe. Ohne den zweiten VFO fehlt bei Split auch die Sendefrequenz. Den Code erhalten Sie auf rigmirror.de, wenn Sie dort das Gerät StyXmtr anlegen. Er gilt zehn Minuten.")
                         CheckBox {
                             objectName: "rigMirrorPower"
+                            visible: !dialog.receiveOnly
                             text: qsTr("RigMirror: Leistung zeigen")
                             checked: dialog.radio.rigMirror.sharePower
                             onToggled: dialog.radio.rigMirror.sharePower = checked

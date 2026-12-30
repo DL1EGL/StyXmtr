@@ -18,6 +18,8 @@ ColumnLayout {
     readonly property var st: recorder ? recorder.state : ({})
     readonly property var iq: iqRecorder ? iqRecorder.state : ({})
     readonly property bool txUsable: !!tx && tx.available
+    // On a receiver without Play and File: both are for transmitting.
+    property bool receiveOnly: false
     spacing: 6 // like the buttons on the right
 
     RowLayout {
@@ -37,6 +39,7 @@ ColumnLayout {
         }
         Button {
             objectName: "playButton"
+            visible: !root.receiveOnly
             implicitWidth: 120
             checkable: true
             checked: !!root.st.playing
@@ -47,6 +50,7 @@ ColumnLayout {
         }
         Button {
             objectName: "fileButton"
+            visible: !root.receiveOnly
             implicitWidth: 90
             text: "File …"
             enabled: !root.st.playing
@@ -61,6 +65,7 @@ ColumnLayout {
             font.pixelSize: 12
             text: root.st.note ? root.st.note
                 : root.st.recording ? qsTr("Nimmt den Empfang auf: %1").arg(root.st.target)
+                : root.receiveOnly ? qsTr("Record nimmt den Empfang auf, ein zweiter Klick beendet.")
                 : root.st.file ? qsTr("Play sendet %1").arg(root.st.file)
                 : qsTr("Record nimmt den Empfang auf, ein zweiter Klick beendet. Play sendet die letzte Aufnahme, File wählt eine andere.")
         }
@@ -107,7 +112,7 @@ ColumnLayout {
             text: root.iq.recording
                 ? (root.iq.dropped > 0 ? qsTr("%1, %2 Teil(e), %3 Blöcke verloren (Platte zu langsam)").arg(root.iq.size).arg(root.iq.parts).arg(root.iq.dropped)
                                        : qsTr("%1, %2 Teil(e): %3").arg(root.iq.size).arg(root.iq.parts).arg(root.iq.file))
-                : root.iq.playing ? qsTr("Spielt %1 statt des Pluto, Senden gesperrt").arg(root.iq.file)
+                : root.iq.playing ? (root.receiveOnly ? qsTr("Spielt %1 statt des Pluto") : qsTr("Spielt %1 statt des Pluto, Senden gesperrt")).arg(root.iq.file)
                 : root.iq.note ? root.iq.note
                 : root.iq.target ? qsTr("IQ Play spielt %1").arg(root.iq.target)
                 : qsTr("IQ Record nimmt das Spektrum um die Mitte auf, IQ Play spielt es statt des Pluto ab.")

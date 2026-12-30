@@ -123,7 +123,8 @@ QtObject {
     // The bands from the rig, plus QO-100 as "13cm/3cm" last, as in LogRunner.
     function bands(band, lastQo100Hz) {
         const out = (band.bands || []).map(b => ({ key: b.key, label: b.key, start_hz: b.start_hz }))
-        out.push({ key: "qo100", label: "13cm/3cm", start_hz: lastQo100Hz })
+        if (band.qo100 !== false) // outside the receive range of the radio
+            out.push({ key: "qo100", label: "13cm/3cm", start_hz: lastQo100Hz })
         return out
     }
 }

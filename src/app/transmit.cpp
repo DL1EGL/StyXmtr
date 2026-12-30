@@ -235,13 +235,15 @@ void Transmit::sendCwIdSource() {
     }
 }
 
-void Transmit::setAllowed(bool allowed) {
+void Transmit::setAllowed(bool allowed, bool receiver) {
     {
         std::lock_guard lock(clientMutex_);
-        if (allowed == allowed_ || client_ != nullptr) {
+        if (client_ != nullptr || (allowed == allowed_ && receiver == receiver_)) {
             return;
         }
         allowed_ = allowed;
+        receiver_ = receiver;
+        micMissing_.clear(); // of the radio before
     }
     Q_EMIT allowedChanged();
 }
@@ -257,7 +259,7 @@ void Transmit::attach(RigClient* client, AudioOut* speaker) {
     restoreTx();
     sendCwIdSource();
     refreshSettings();
-    if (!noAudio_ && !mic_) {
+    if (!noAudio_ && !receiver_ && !mic_) {
         startMic();
     }
 }
@@ -308,7 +310,7 @@ void Transmit::reopenMic() {
         mic_->stop();
         mic_.reset();
     }
-    if (!attached || noAudio_) {
+    if (!attached || noAudio_ || receiver_) {
         Q_EMIT micChanged();
         return;
     }
@@ -703,9 +705,14 @@ void Transmit::setPttTail(const QString& tail) {
     }
 }
 
+QString Transmit::lockedReason() const {
+    return receiver_ ? QStringLiteral("Senden gesperrt: Das Radio ist ein Empfänger.")
+                     : QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten.");
+}
+
 void Transmit::setPtt(bool on) {
     if (!available_ && on) {
-        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        setNote(lockedReason());
         return;
     }
     // No keying without an open microphone: nothing would go out, and the person
@@ -721,7 +728,7 @@ void Transmit::setPtt(bool on) {
 
 std::string Transmit::cwKey(bool down, std::int64_t ageUs) {
     if (!available_ && down) {
-        return "Senden ist gesperrt - StyXmtr mit --allow-tx starten.";
+        return lockedReason().toStdString();
     }
     std::lock_guard lock(clientMutex_);
     if (client_ == nullptr) {
@@ -763,7 +770,7 @@ void Transmit::toggleTuneSignal(const QString& signal) {
 
 void Transmit::setTx(const QString& key, const QVariant& value) {
     if (!available_) {
-        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        setNote(lockedReason());
         return;
     }
     {
@@ -939,7 +946,7 @@ void Transmit::keyerRecord(int slot) {
 
 void Transmit::keyerPlay(int slot) {
     if (!available_) {
-        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        setNote(lockedReason());
         return;
     }
     if (Recorder* recorder = recorder_.load(); recorder != nullptr && recorder->playing()) {
@@ -1013,7 +1020,7 @@ bool Transmit::writePcm(const std::vector<std::int16_t>& chunk, int rateHz) {
 
 bool Transmit::startStream() {
     if (!available_) {
-        setNote(QStringLiteral("Senden ist gesperrt - StyXmtr mit --allow-tx starten."));
+        setNote(lockedReason());
         return false;
     }
     Recorder* recorder = recorder_.load();

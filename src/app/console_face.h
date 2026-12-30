@@ -13,7 +13,7 @@ namespace styxmtr::app::console {
 
 enum class Tone {
     Empty,   // not assigned: black, no text
-    Offline, // no device connected: gray
+    Offline, // no device connected, or a transmit function on a receiver: gray
     Off,     // assigned, off: dark blue
     On,      // switched on, currently active: orange
     OnAir,   // transmitting (PTT, Tune, voice keyer): red
@@ -32,6 +32,9 @@ struct Face {
 
 // Short label of a function for a key ("A = B", "Band up" ...).
 std::string keyLabel(const std::string& function);
+
+// Whether a function only serves transmitting: gray and without effect on a receiver.
+bool transmitFunction(const std::string& function);
 
 // The image for an assignment; nullptr = key unassigned.
 Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* binding);

@@ -12,6 +12,10 @@ one command per line, answers end with `\n`, `RPRT n` reports the result.
 | `RPRT -9` | StyXmtr refused (for example transmit locked with `--no-tx`) |
 | `RPRT -11` | not available here or right now |
 
+With a radio of the kind "receiver" there is no transmit range in `\dump_state`, PTT is
+refused, and every level, switch and button that only serves transmitting answers
+`RPRT -11`.
+
 Short and long forms work alike (`L` = `\set_level`, `l` = `\get_level` and so
 on). Names are not case sensitive.
 

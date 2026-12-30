@@ -14,6 +14,8 @@ ColumnLayout {
     id: root
     objectName: root.prefix + "Panel"
     required property var modem
+    // On a receiver only what arrives: the picture and the messages.
+    property bool receiveOnly: false
     // -- What the two do differently ---------------------------------------------
     required property string prefix    // of the object names
     required property Component choices // column 1: how to send
@@ -41,7 +43,7 @@ ColumnLayout {
     readonly property bool infoInside: picture.width >= 300
     // The messages stand to the right of the picture. From fixed sizes only, as the
     // layout itself depends on it.
-    readonly property real columnsWidth: settingsWidth + 2 * (columnWidth + 12)
+    readonly property real columnsWidth: receiveOnly ? columnWidth : settingsWidth + 2 * (columnWidth + 12)
     readonly property int messagesMinimum: 270
     readonly property int messagesMaximum: 2 * columnWidth + 12
     readonly property bool messagesBeside: width - columnsWidth >= 12 + messagesMinimum
@@ -200,6 +202,7 @@ ColumnLayout {
             spacing: 12
             ColumnLayout {
                 id: settings
+                visible: !root.receiveOnly
                 Layout.fillWidth: false
                 Layout.preferredWidth: root.settingsWidth
                 Layout.alignment: Qt.AlignTop
@@ -261,6 +264,7 @@ ColumnLayout {
 
             // -- Pictures to send ----------------------------------------------------
             Column {
+                visible: !root.receiveOnly
                 Label { text: qsTr("Zum Senden"); color: Theme.dim; font.pixelSize: 11 }
                 RowLayout {
                     spacing: 6
@@ -635,6 +639,7 @@ ColumnLayout {
                     }
                     Button {
                         objectName: root.prefix + "Request"
+                        visible: !root.receiveOnly
                         implicitWidth: Math.max(90, implicitContentWidth + leftPadding + rightPadding)
                         enabled: (root.st.missing || 0) > 0 && root.st.signal !== "receiving" && root.idle
                         text: "REQ Missing"
@@ -646,6 +651,7 @@ ColumnLayout {
                 }
                 CtlCheck {
                     objectName: root.prefix + "AutoRequest"
+                    visible: !root.receiveOnly
                     label: "REQ Auto"
                     labelWidth: labelImplicitWidth
                     value: root.modem.autoRequest
@@ -690,6 +696,7 @@ ColumnLayout {
             prefix: root.prefix
             sendHint: root.messageHint
             idle: root.idle
+            receiveOnly: root.receiveOnly
             clock: root.clock
         }
     }

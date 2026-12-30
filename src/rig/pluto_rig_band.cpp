@@ -239,16 +239,29 @@ Value PlutoRig::bandInfo() {
     Value out = Value::map();
     out.set("band", Value::string(bandKey()));
     out.set("direct", Value::boolean(direct_.has_value()));
+    // Only what the receive range of the radio reaches, as in checkReachable.
+    const double low = config_.number("rx_range_low_hz");
+    const double high = config_.number("rx_range_high_hz");
+    const auto reached = [&](double from, double to) { return high <= low || (from <= high && to >= low); };
     std::vector<Value> list;
     for (const bands::DirectBand& band : bands::directBands()) {
+        if (!reached(double(band.lowHz), double(band.highHz))) {
+            continue;
+        }
+        std::int64_t start = band.startHz;
+        if (high > low) {
+            start = std::clamp(start, std::max(band.lowHz, std::int64_t(low)), std::min(band.highHz, std::int64_t(high)));
+        }
         Value item = Value::map();
         item.set("key", Value::string(band.key));
         item.set("low_hz", Value::integer(band.lowHz));
         item.set("high_hz", Value::integer(band.highHz));
-        item.set("start_hz", Value::integer(band.startHz));
+        item.set("start_hz", Value::integer(start));
         list.push_back(std::move(item));
     }
     out.set("bands", Value::list(std::move(list)));
+    out.set("qo100", Value::boolean(reached(qo100::downlinkToIf(qo100::kNbDownlinkLow, qo100LnbHz(), 0.0),
+                                            qo100::downlinkToIf(qo100::kNbDownlinkHigh, qo100LnbHz(), 0.0))));
     return out;
 }
 

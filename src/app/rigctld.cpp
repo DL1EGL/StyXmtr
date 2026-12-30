@@ -531,16 +531,37 @@ int passbandHz(const std::string& hamlibMode) {
     return it != kPassband.end() ? it->second : 3000;
 }
 
-const std::string& dumpState() {
-    static const std::string text = [] {
+bool transmitControl(const std::string& key) {
+    const std::string area = key.substr(0, key.find('/'));
+    for (const char* sending : {"tx", "mic", "vox", "eq", "keyer", "peep", "txcal"}) {
+        if (area == sending) {
+            return true;
+        }
+    }
+    return key == "vfo/split" || key == "vfo/xit" || key == "vfo/xit_offset" || key == "radio/power_max_dbm";
+}
+
+bool transmitAction(const std::string& action) {
+    for (const char* prefix : {"keyer_", "eq_", "tx_"}) {
+        if (action.rfind(prefix, 0) == 0) {
+            return true;
+        }
+    }
+    return action == "rec_play" || action == "panel_txPanel" || action == "panel_audioPanel" ||
+           action == "panel_voiceKeyer";
+}
+
+const std::string& dumpState(bool receiveOnly) {
+    static const auto build = [](bool receiver) {
         const std::string modes = "0xdff"; // AM CW USB LSB RTTY FM WFM CWR RTTYR PKTLSB PKTUSB
+        constexpr std::size_t kTxRange = 5; // its line below
         const std::vector<std::string> lines = {
             "1",
             "2",
             "0",
             "30000.000000 470000000.000000 " + modes + " -1 -1 0x3 0x0",
             "0 0 0 0 0 0 0",
-            "1800000.000000 54000000.000000 " + modes + " 1000 100000 0x3 0x0",
+            receiver ? "" : "1800000.000000 54000000.000000 " + modes + " 1000 100000 0x3 0x0",
             "0 0 0 0 0 0 0",
             modes + " 1",
             "0 0",
@@ -568,7 +589,7 @@ const std::string& dumpState() {
             "0x0",
             // CPY XCHG TO_VFO UP DOWN BAND_UP BAND_DOWN TOGGLE
             "vfo_ops=0x11eb",
-            "ptt_type=0x1",
+            receiver ? "ptt_type=0x0" : "ptt_type=0x1",
             "targetable_vfo=0x0",
             "has_set_vfo=1",
             "has_get_vfo=1",
@@ -585,11 +606,16 @@ const std::string& dumpState() {
         };
         std::string out;
         for (std::size_t i = 0; i < lines.size(); ++i) {
+            if (i == kTxRange && receiver) {
+                continue; // the line of zeros after it ends the empty list
+            }
             out += (i == 0 ? "" : "\n") + lines[i];
         }
         return out;
-    }();
-    return text;
+    };
+    static const std::string transceiver = build(false);
+    static const std::string receiver = build(true);
+    return receiveOnly ? receiver : transceiver;
 }
 
 std::optional<std::string> Session::answer(const std::string& line) {
@@ -867,7 +893,7 @@ std::optional<std::string> Session::answer(const std::string& line) {
         return std::string("0\n");
     }
     if (command == "\\dump_state") {
-        return dumpState() + "\n";
+        return dumpState(rig_.receiveOnly()) + "\n";
     }
     if (command == "\\get_powerstat") {
         return std::string(rig_.reading().connected ? "1\n" : "0\n");

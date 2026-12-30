@@ -2,6 +2,7 @@
 // receiver never transmits.
 #include "tst_app.h"
 
+#include "app/console_face.h"
 #include "app/radio_profiles.h"
 
 namespace {
@@ -185,6 +186,66 @@ void TstApp::radioReceiverNeverTransmits() {
     QVERIFY(!locked.transmit()->allowed());
 }
 
+// Keyer, console, MIDI and Hamlib go through the same port: on a receiver whatever only
+// serves transmitting is not there, receiving stays.
+void TstApp::radioReceiverHasNoTransmitControls() {
+    using app::rigctld::Control;
+    // Against the table: exactly these areas are for transmitting.
+    QStringList kept;
+    for (const Control& c : app::rigctld::controls()) {
+        if (!c.key.empty() && !app::rigctld::transmitControl(c.key)) {
+            kept << QString::fromStdString(c.key).section(QLatin1Char('/'), 0, 0);
+        }
+    }
+    kept.removeDuplicates();
+    kept.sort();
+    QCOMPARE(kept, (QStringList{QStringLiteral("audio"), QStringLiteral("auto"), QStringLiteral("beacon"),
+                                QStringLiteral("memory"), QStringLiteral("meter"), QStringLiteral("radio"),
+                                QStringLiteral("rx"), QStringLiteral("scope"), QStringLiteral("tune"),
+                                QStringLiteral("vfo")}));
+
+    const std::string full = app::rigctld::dumpState(false);
+    const std::string receiver = app::rigctld::dumpState(true);
+    QVERIFY(full.find("1800000.000000") != std::string::npos && full.find("ptt_type=0x1") != std::string::npos);
+    QVERIFY(receiver.find("1800000.000000") == std::string::npos && receiver.find("ptt_type=0x0") != std::string::npos);
+    QCOMPARE(std::count(receiver.begin(), receiver.end(), '\n') + 1, std::count(full.begin(), full.end(), '\n'));
+
+    using app::console::transmitFunction;
+    for (const char* id : {"ptt_hold", "ptt_toggle", "offset:XIT", "voice:3", "switch:VOX", "switch:XIT", "switch:SPLIT",
+                           "level:MICGAIN", "op:REC_PLAY", "op:TUNE_SINE"}) {
+        QVERIFY2(transmitFunction(id), id);
+    }
+    for (const char* id : {"vfo", "offset:RIT", "switch:NR", "switch:RIT", "level:AF", "op:REC", "op:BAND_UP", "memory:1"}) {
+        QVERIFY2(!transmitFunction(id), id);
+    }
+
+    // At a radio, over the network.
+    const auto clean = qScopeGuard(forgetRadios);
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    QVERIFY(radio.updateRadio(
+        {{QStringLiteral("address"), QStringLiteral("fake:")}, {QStringLiteral("receiver"), true}}));
+    radio.open();
+    QTRY_VERIFY2_WITH_TIMEOUT(radio.connected(), qPrintable(radio.errorText()), 10000);
+    radio.setRigctld(true, 0);
+    QTcpSocket socket;
+    socket.connectToHost(QHostAddress::LocalHost, quint16(radio.rigctld().value(QStringLiteral("port")).toInt()));
+    QVERIFY(socket.waitForConnected(3000));
+    const QByteArray done("RPRT 0\n");
+    QCOMPARE(ask(socket, "L AF 0.75"), done);
+    QCOMPARE(ask(socket, "U RIT 1"), done);
+    for (const char* line : {"U VOX 1", "U XIT 1", "L MICGAIN 0.5", "G TUNE_SINE", "T 1", "L POWER_MAX -10"}) {
+        const QByteArray answer = ask(socket, line);
+        QVERIFY2(answer.startsWith("RPRT -"), QByteArray(line) + " -> " + answer);
+    }
+    QVERIFY(!radio.transmit()->onAir());
+    QVERIFY(!radio.vfo().value(QStringLiteral("xit")).toBool());
+    radio.setRigctld(false, 0);
+    radio.close();
+}
+
 // The receive range only narrows what the chip reaches. That it holds when tuning:
 // tst_rig, receiveRangeHoldsAtTheDevice.
 void TstApp::radioRangeOnlyNarrows() {
@@ -255,4 +316,138 @@ void TstApp::mainWindowRadioSelector() {
         radio->open();
         QTRY_VERIFY_WITH_TIMEOUT(radio->connected(), 10000);
     }
+}
+
+// With a receiver whatever only serves transmitting is gone from the window and from the
+// settings; the choice of the operator stays stored and returns with a transceiver.
+void TstApp::mainWindowReceiver() {
+    const auto clean = qScopeGuard([] {
+        forgetRadios();
+        resetUiSettings();
+    });
+    forgetRadios();
+    resetUiSettings();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    QVERIFY(radio.addRadio());
+    QVERIFY(radio.updateRadio({{QStringLiteral("address"), QStringLiteral("fake:")}}));
+    QQmlApplicationEngine engine;
+    QStringList warnings;
+    connect(&engine, &QQmlEngine::warnings, this, [&warnings](const QList<QQmlError>& errors) {
+        for (const QQmlError& error : errors) {
+            warnings << error.toString();
+        }
+    });
+    engine.setInitialProperties({{QStringLiteral("radio"), QVariant::fromValue(&radio)}});
+    engine.loadFromModule("StyxMTR", "Main");
+    QCOMPARE(engine.rootObjects().size(), qsizetype(1));
+    auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    QVERIFY(window != nullptr);
+    auto* theme = engine.singletonInstance<QObject*>("StyxMTR", "Theme");
+    auto* store = theme->property("store").value<QObject*>();
+    QVERIFY(store != nullptr);
+    store->setProperty("statusLine", QStringLiteral("tiles"));
+    window->show();
+    QVERIFY(QTest::qWaitForWindowExposed(window));
+    window->resize(1600, 1000);
+    // Everything open, so that hidden means hidden and not folded.
+    const auto openAll = [&] {
+        for (QObject* object : window->findChildren<QObject*>()) {
+            const QString category = object->property("category").toString();
+            if (category != QLatin1String("ui/sidebarGroups") && category != QLatin1String("ui/sections")) {
+                continue;
+            }
+            const QMetaObject* meta = object->metaObject();
+            for (int i = 0; i < meta->propertyCount(); ++i) {
+                if (meta->property(i).typeId() == QMetaType::Bool && meta->property(i).isWritable()) {
+                    meta->property(i).write(object, true);
+                }
+            }
+        }
+    };
+    openAll();
+    // Any item of this name, in this window or in the settings.
+    const std::function<bool(QQuickItem*, const QString&)> seen = [&](QQuickItem* from, const QString& name) {
+        if (from->objectName() == name && from->isVisible()) {
+            return true;
+        }
+        const QList<QQuickItem*> children = from->childItems();
+        return std::any_of(children.begin(), children.end(), [&](QQuickItem* child) { return seen(child, name); });
+    };
+    const auto shown = [&](const QStringList& names, QQuickItem* root) {
+        QStringList out;
+        for (const QString& name : names) {
+            if (seen(root, name)) {
+                out << name;
+            }
+        }
+        return out;
+    };
+    const auto setReceiver = [&](bool on) {
+        radio.close();
+        QVERIFY(radio.updateRadio({{QStringLiteral("receiver"), on}}));
+        radio.open();
+        QTRY_VERIFY2_WITH_TIMEOUT(radio.connected(), qPrintable(radio.errorText()), 10000);
+    };
+    const auto names = [](const char* list) { return QString::fromLatin1(list).split(QLatin1Char(' ')); };
+    const QStringList transmitting = names(
+        "sidebarGroup_transmit voxButton txGroup micMeter poMeter splitButton xitBox micGain micMuteButton playButton "
+        "fileButton tuneSignalsHeading status_ptt status_vox status_split status_xit hamdrmMode hamdrmRequest "
+        "hamdrmAutoRequest hamdrmMessageSend altMessageSend");
+    const QStringList receiving = names(
+        "sidebarGroup_receive rxGroup ritBox vfoA vfoB autoVfoButton recordButton status_rit hamdrmMessageList bandChoice");
+    const QStringList layout2Only = names("area2_audioPanel area2_txPanel area2_voiceKeyer");
+    QQuickItem* content = window->contentItem();
+
+    for (const int layout : {1, 2}) {
+        store->setProperty("layout", layout);
+        setReceiver(false);
+        const QStringList gone = layout == 2 ? transmitting + layout2Only : transmitting + names("audioSection tab1_txPanel");
+        QTRY_COMPARE(shown(gone, content), gone);
+        QTRY_COMPARE(shown(receiving, content), receiving);
+        setReceiver(true);
+        QTRY_COMPARE(shown(gone, content), QStringList());
+        QTRY_COMPARE(shown(receiving, content), receiving);
+        if (qEnvironmentVariableIsSet("STYXMTR_SHOT_DIR")) {
+            QTest::qWait(400);
+            window->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT_DIR") +
+                                      QStringLiteral("/receiver_layout%1.png").arg(layout));
+        }
+    }
+
+    // The settings: a page is only laid out while it is shown, so take what the item itself says.
+    auto* settings = window->findChild<QObject*>(QStringLiteral("settingsDialog"));
+    QVERIFY(settings != nullptr);
+    QVERIFY(QMetaObject::invokeMethod(settings, "open"));
+    QTRY_VERIFY(settings->property("visible").toBool());
+    auto* dialog = qobject_cast<QQuickWindow*>(settings);
+    QVERIFY(dialog != nullptr);
+    QQuickItem* tabs = findItem(dialog->contentItem(), QStringLiteral("settingsTabs"));
+    QVERIFY(tabs != nullptr);
+    const auto pages = [&](bool receiver) { // by the numbers of the page
+        const std::vector<std::pair<int, QStringList>> parts = {
+            {2, names("powerMaxField txBufferField txConverterField pttMaxRow")},
+            {1, names("afSetInput1 dataInputBox cwDataInputBox")},
+            {3, names("footSwitchEnabled")},
+            {4, names("rigMirrorPower")},
+        };
+        for (const auto& [tab, fields] : parts) {
+            tabs->setProperty("currentIndex", tab);
+            QTRY_COMPARE(shown(fields, dialog->contentItem()), receiver ? QStringList() : fields);
+            if (receiver && qEnvironmentVariableIsSet("STYXMTR_SHOT_DIR")) {
+                QTest::qWait(300);
+                dialog->grabWindow().save(qEnvironmentVariable("STYXMTR_SHOT_DIR") + QStringLiteral("/receiver_settings%1.png").arg(tab));
+            }
+        }
+        QCOMPARE(seen(dialog->contentItem(), QStringLiteral("cwTab")), !receiver);
+    };
+    pages(true);
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    setReceiver(false);
+    pages(false);
+    dialog->close();
+    radio.close();
+    QVERIFY2(warnings.isEmpty(), qPrintable(warnings.join(QLatin1Char('\n'))));
 }

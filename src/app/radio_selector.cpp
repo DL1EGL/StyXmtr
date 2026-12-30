@@ -97,7 +97,7 @@ void Radio::radioWasChanged() {
 
 void Radio::useActiveRadio() {
     const RadioProfile& radio = profiles_.active();
-    transmit_->setAllowed(mayTransmit());
+    transmit_->setAllowed(mayTransmit(), receiveOnly());
     const bool direct = radio.link == Link::Usb || radio.link == Link::Ethernet;
     config_.set("uri", Value::string(direct ? savedLocalUri().trimmed().toStdString() : std::string()));
     const bool bridge = radio.link == Link::Bridge;

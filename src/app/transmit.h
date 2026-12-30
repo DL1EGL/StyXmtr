@@ -162,8 +162,9 @@ public:
     void poll(int count);
 
     bool allowed() const { return allowed_; }
-    // Only without a rig: a radio that is a receiver never transmits.
-    void setAllowed(bool allowed);
+    // Only without a rig: a radio that is a receiver never transmits, and its
+    // microphone stays closed.
+    void setAllowed(bool allowed, bool receiver);
     bool available() const { return available_; }
     bool ptt() const { return ptt_; }
     // Whether the rig was transmitting at the last poll - also still during the roger beep.
@@ -278,6 +279,8 @@ private:
     void restoreTx(); // saved set_tx values after connecting
 
     bool allowed_; // read by the audio threads only while a rig is attached
+    bool receiver_ = false; // the radio in use is a receiver, likewise
+    QString lockedReason() const; // why available_ is false
     const bool nullAudio_;
     const bool noAudio_;
     std::mutex clientMutex_;

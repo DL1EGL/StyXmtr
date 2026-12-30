@@ -253,6 +253,22 @@ std::string secondsText(double seconds, char point) {
     return std::to_string(tenths / 10) + point + std::to_string(tenths % 10) + " s";
 }
 
+bool transmitFunction(const std::string& id) {
+    const std::size_t colon = id.find(':');
+    const std::string kind = id.substr(0, colon);
+    const std::string arg = colon == std::string::npos ? std::string() : id.substr(colon + 1);
+    if (kind == "op") {
+        const auto op = rigctld::vfoOps().find(arg);
+        return op != rigctld::vfoOps().end() && rigctld::transmitAction(op->second);
+    }
+    if (kind == "switch" || kind == "level") {
+        const rigctld::Control* c = rigctld::findControl(
+            kind == "switch" ? rigctld::Control::Kind::Func : rigctld::Control::Kind::Level, arg);
+        return arg == "SPLIT" || (c != nullptr && rigctld::transmitControl(c->key));
+    }
+    return id == "ptt_hold" || id == "ptt_toggle" || id == "offset:XIT" || kind == "voice";
+}
+
 Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* binding) {
     Face face;
     if (binding == nullptr) {
@@ -287,7 +303,7 @@ Face faceOf(midi::Engine& engine, rigctld::RigPort& rig, const midi::Binding* bi
     if (kind == "mr" || kind == "mr_audio") {
         face.title = kind == "mr" ? "Memory RX" : "Audio";
     }
-    if (!rig.reading().connected) {
+    if (!rig.reading().connected || (rig.receiveOnly() && transmitFunction(id))) {
         face.tone = Tone::Offline;
         return face;
     }

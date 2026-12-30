@@ -26,7 +26,8 @@ ColumnLayout {
     // do not switch.
     property string part: "all"
     readonly property bool showRx: part === "all" || part === "rx"
-    readonly property bool showTx: part === "all" || part === "tx"
+    // A receiver has no TX group, and nothing to switch with (DESIGN.md 4.11).
+    readonly property bool showTx: (part === "all" || part === "tx") && !radio.receiveOnly
     readonly property bool showStatus: !overlay && (part === "all" || part === "status")
     // Settings > Darstellung: group names as headings, and switching RX/TX (the RX
     // group while receiving, the TX group while transmitting). Both apply together:

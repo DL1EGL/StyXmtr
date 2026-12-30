@@ -195,7 +195,7 @@ Radio::Radio(Value config, Options options, QObject* parent)
         QSettings settings;
         profiles_.load(settings);
     }
-    transmit_->setAllowed(mayTransmit());
+    transmit_->setAllowed(mayTransmit(), receiveOnly());
     relayHub_ = device::RelayHub::create({}, [this](int gpo, const std::string& error) {
         QMetaObject::invokeMethod(
             this,

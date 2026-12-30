@@ -3657,6 +3657,18 @@ private Q_SLOTS:
             }
             return false;
         };
+        // The band selection offers what the range reaches.
+        const auto offered = [](Fixture& f) {
+            const Value info = call(*f.rig, "band_info");
+            QStringList out;
+            for (const Value& band : info.get("bands").items()) {
+                out << QString::fromStdString(band.get("key").asString());
+            }
+            if (info.get("qo100").asBool()) {
+                out << QStringLiteral("qo100");
+            }
+            return out.join(QLatin1Char(' '));
+        };
         {
             Fixture f(45.0, 0.0, false, 0.0, {{"rx_range_low_hz", 400e6}, {"rx_range_high_hz", 800e6}});
             call(*f.rig, "open");
@@ -3666,12 +3678,14 @@ private Q_SLOTS:
             QVERIFY(refused(f, 144'300'000.0));
             QCOMPARE(call(*f.rig, "read_state").get("freq_hz").asInt(), std::int64_t(432'200'000));
             QVERIFY(!refused(f, 10'489'800'000.0));
+            QCOMPARE(offered(f), QStringLiteral("70cm qo100"));
             call(*f.rig, "close");
         }
         Fixture f(45.0, 0.0, false, 0.0, {{"rx_range_low_hz", 100e6}, {"rx_range_high_hz", 200e6}});
         call(*f.rig, "open");
         QVERIFY(!refused(f, 144'300'000.0));
         QVERIFY(refused(f, 10'489'700'000.0));
+        QCOMPARE(offered(f), QStringLiteral("2m"));
         call(*f.rig, "close");
     }
 

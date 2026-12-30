@@ -124,7 +124,7 @@ RowLayout {
             // (reported 12 Dec 2026). The rig sets "qo100" only on QO-100 with the device open.
             { key: "mmbeacon", label: qsTr("MM-Bake"), button: "MM beacon", show: root.mm.qo100 === true },
             { key: "mode", label: qsTr("Mode"), button: "Mode", show: true },
-            { key: "tx", label: qsTr("Senden"), button: "Transmit", show: true },
+            { key: "tx", label: qsTr("Senden"), button: "Transmit", show: !root.radio.receiveOnly },
             { key: "audio", label: qsTr("Ton"), button: "Audio", show: true },
             { key: "scope", label: qsTr("Bandscope"), button: "Bandscope", show: true }
         ]

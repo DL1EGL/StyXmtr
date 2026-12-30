@@ -13,6 +13,7 @@ The table follows the signal path, not the alphabet. First comes receive from th
 - *Panel X* is its own area in Layout 1, opened with the sidebar buttons (M:1735-1786). In Layout 2 it sits in area 1, one at a time (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), or in area 2, scrolling (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Transcription, CW Decoder, Waterfall; M:445-456).
 - *Waterfall row* is the row right below the spectrum, in both layouts.
 - *Settings* means a tab in the settings dialog.
+- If the radio in use is a *receiver* (`radio.receiveOnly`), every control that only serves transmitting is hidden; the external control paths refuse it (`rigctld::transmitControl`, `transmitAction`).
 
 There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan.md), section 0).
 

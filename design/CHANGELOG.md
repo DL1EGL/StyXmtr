@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: Oberfläche ohne Sende-Elemente beim Empfänger
+
+- **Was**: Ist das gewählte Radio ein Empfänger, verschwindet alles, was nur zum Senden gehört: Gruppe Senden, TX-Instrumente, Split, XIT, Mikrofon, die Bereiche Audio, Transmit und Voice-Keyer, die Sendespalten in HamDRM und ALT-Modem, die passenden Kacheln der Statuszeile und Einstellungen (neuer Abschnitt 4.11). Belegungen bleiben gespeichert. Die Bandwahl zeigt nur Bänder im Frequenzbereich des Radios. Kein neues Token, keine neue Komponente.
+- **Warum**: Wunsch des Nutzers: Ein Empfänger soll keine Bedienelemente zeigen, die nichts bewirken.
+
 ## 30.12.2026: Eigener TCI-Port je Memory-Receiver
 
 - **Was**: Unter „Virtuelles Audiokabel“ steht neu „TCI-Server“ (4.6): je angezeigtem Empfänger eine Zeile mit CheckBox „MR1“ …, „Port“ in `dim` und einem Portfeld wie beim TCI-Server unter Schnittstellen. Die Erklärung wird zur Fehlermeldung in `warn`, wenn ein Port belegt ist. Kein neues Token, keine neue Komponente.

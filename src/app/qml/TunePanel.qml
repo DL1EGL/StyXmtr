@@ -22,6 +22,8 @@ RowLayout {
     readonly property bool calApplicable: !!cal.ok && !cal.control && !cal.applied
     // Pressed QTOC without a callsign: ask for it in the state line.
     property bool askCallsign: false
+    // On a receiver only QTOC-Decode is left, on any band.
+    readonly property bool receiveOnly: !!radio && radio.receiveOnly
     // QTOC only takes the click with the beacon locked; otherwise it says so
     // in the state line until the beacon locks.
     readonly property bool beaconLocked: !!radio && !!radio.beacon.locked
@@ -145,6 +147,7 @@ RowLayout {
     // In dBm instead of percent: linear in dB between power_min_dbm (0 %) and
     // the maximum power (100 %), as in the rig.
     ColumnLayout {
+        visible: !root.receiveOnly
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: false
         Layout.rightMargin: 12
@@ -172,6 +175,7 @@ RowLayout {
     // signals, each stacked vertically; the heading stands above the first. The
     // remaining tune time stands below the columns.
     ColumnLayout {
+        visible: !root.receiveOnly
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: false
         spacing: 6
@@ -241,13 +245,14 @@ RowLayout {
     readonly property bool qo100: !!radio && radio.band.band === "qo100"
     ColumnLayout {
         objectName: "txCalibrationGroup"
-        visible: root.qo100 || root.calRunning
+        visible: root.qo100 || root.calRunning || root.receiveOnly
         Layout.alignment: Qt.AlignTop
         Layout.fillWidth: true
-        Layout.leftMargin: 12
+        Layout.leftMargin: root.receiveOnly ? 0 : 12
         spacing: 6
         Label {
             objectName: "txCalibrationHeading"
+            visible: !root.receiveOnly
             text: qsTr("QO-100 TX-Offset-Kalibration"); color: Theme.dim; font.bold: true
         }
         RowLayout {
@@ -260,6 +265,7 @@ RowLayout {
                 Button {
                     id: calButton
                     objectName: "txCalibrateButton"
+                    visible: !root.receiveOnly
                     Layout.preferredWidth: root.buttonWidth
                     text: root.calLabels[0]
                     highlighted: root.calRunning
@@ -274,6 +280,7 @@ RowLayout {
                 }
                 Button {
                     objectName: "txCalibrateApplyButton"
+                    visible: !root.receiveOnly
                     Layout.preferredWidth: root.buttonWidth
                     text: root.calLabels[1]
                     enabled: root.calApplicable && !root.calRunning
@@ -304,7 +311,7 @@ RowLayout {
                 Layout.alignment: Qt.AlignTop
                 Layout.minimumHeight: calButton.height
                 Layout.fillWidth: true
-                visible: root.askCallsign
+                visible: root.askCallsign && !root.receiveOnly
                 spacing: 8
                 onVisibleChanged: if (visible) { askField.text = ""; askError.text = ""; askField.forceActiveFocus() }
                 Label {
@@ -355,7 +362,7 @@ RowLayout {
                 Layout.fillWidth: true
                 // Takes the free width even while empty, so the three groups
                 // sit packed on the left from the start and do not move.
-                visible: !root.askCallsign
+                visible: !root.askCallsign && !root.receiveOnly
                 wrapMode: Text.WordWrap
                 color: root.showBeaconHint ? Theme.warn
                      : root.calRunning || !root.cal.done ? Theme.dim
@@ -369,6 +376,6 @@ RowLayout {
     // Keeps the other groups on the left when the calibration is hidden.
     Item {
         Layout.fillWidth: true
-        visible: !root.qo100 && !root.calRunning
+        visible: !root.qo100 && !root.calRunning || root.receiveOnly
     }
 }

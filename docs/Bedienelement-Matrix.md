@@ -13,6 +13,7 @@ Die Tabelle folgt dem Signalweg, nicht dem Alphabet: zuerst Empfang von der Ante
 - *Bereich X* ist in Layout 1 ein eigener Bereich über die Seitenleisten-Knöpfe (M:1735-1786). In Layout 2 sitzt er in Bereich 1, nur einer zugleich (Detail, Beacon sync, MM beacon, S-Plot; M:429-434), oder in Bereich 2, rollend (Audio, Receive, FreeDV, Memory, Transmit, Tune, Voice-Keyer, Recording, Transcription, CW Decoder, Waterfall; M:445-456).
 - *Wasserfall* bezeichnet die Zeile direkt unter dem Spektrum, in beiden Layouts.
 - *Einstellungen* bezeichnet einen Reiter im Einstellungsdialog.
+- Ist das gewählte Radio ein *Empfänger* (`radio.receiveOnly`), sind alle Bedienelemente unsichtbar, die nur dem Senden dienen; die externen Steuerwege lehnen sie ab (`rigctld::transmitControl`, `transmitAction`).
 
 Eine eigene Touch-Oberfläche gibt es nicht (siehe [Signalablaufplan.md](Signalablaufplan.md), Abschnitt 0).
 

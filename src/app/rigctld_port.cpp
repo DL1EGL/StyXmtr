@@ -28,6 +28,8 @@ class RigctldPort : public rigctld::RigPort {
 public:
     explicit RigctldPort(Radio& radio) : radio_(radio) {}
 
+    bool receiveOnly() const override { return radio_.receiveOnly(); }
+
     rigctld::Reading reading() override {
         rigctld::Reading out;
         if (!radio_.connected()) {
@@ -101,6 +103,9 @@ public:
 
     QVariant control(const std::string& fullKey) override {
         const auto [area, key] = split(fullKey);
+        if (receiveOnly() && rigctld::transmitControl(fullKey)) {
+            return {};
+        }
         Transmit* tx = radio_.transmit();
         // Microphone, VOX, EQ and voice keyer live here, not in the rig.
         if (area == "mic") {
@@ -249,6 +254,9 @@ public:
     rigctld::Outcome setControl(const std::string& fullKey, const QVariant& value) override {
         using rigctld::Outcome;
         const auto [area, key] = split(fullKey);
+        if (receiveOnly() && rigctld::transmitControl(fullKey)) {
+            return Outcome::Unavailable;
+        }
         Transmit* tx = radio_.transmit();
         const QString name = QString::fromStdString(key);
         if (area == "mic") {
@@ -384,6 +392,9 @@ public:
 
     rigctld::Outcome act(const std::string& action, const std::string& argument) override {
         using rigctld::Outcome;
+        if (receiveOnly() && rigctld::transmitAction(action)) {
+            return Outcome::Unavailable;
+        }
         Transmit* tx = radio_.transmit();
         const int number = QString::fromStdString(argument).toInt();
         if (action == "keyer_play" || action == "keyer_record") {
@@ -728,12 +739,13 @@ private:
     // The band buttons like Choices.bands(): the bands of the rig, then QO-100.
     std::vector<std::pair<QString, double>> bands() const {
         std::vector<std::pair<QString, double>> out;
-        for (const QVariant& entry : radio_.band().value(QStringLiteral("bands")).toList()) {
+        const QVariantMap info = radio_.band();
+        for (const QVariant& entry : info.value(QStringLiteral("bands")).toList()) {
             const QVariantMap band = entry.toMap();
             out.emplace_back(band.value(QStringLiteral("key")).toString(),
                              band.value(QStringLiteral("start_hz")).toDouble());
         }
-        if (!out.empty()) {
+        if (info.contains(QStringLiteral("bands")) && info.value(QStringLiteral("qo100"), true).toBool()) {
             out.emplace_back(QStringLiteral("qo100"), lastQo100Hz_);
         }
         return out;

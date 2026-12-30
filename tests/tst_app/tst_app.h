@@ -257,6 +257,8 @@ public:
 class FakePort : public app::rigctld::RigPort {
 public:
     bool connected = true;
+    bool receiver = false;
+    bool receiveOnly() const override { return receiver; }
     std::int64_t freqHz = 10'489'800'000;
     std::string mode = "USB";
     bool tx = false;
@@ -503,6 +505,7 @@ private Q_SLOTS:
     void mainWindowRigMirror();
     void mainWindowFooterOpensTrxControl();
     void mainWindowRadioSelector();
+    void mainWindowReceiver();
     void mainWindowStatusLine();
     void mainWindowFollowsLanguage();
     void mainWindowWithoutWarnings();
@@ -550,6 +553,7 @@ private Q_SLOTS:
     void radiosKeepTheirValues();
     void radioInUseIsTheTarget();
     void radioReceiverNeverTransmits();
+    void radioReceiverHasNoTransmitControls();
     void radioRangeOnlyNarrows();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();

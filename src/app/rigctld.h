@@ -69,6 +69,8 @@ class RigPort {
 public:
     virtual ~RigPort() = default;
     virtual Reading reading() = 0;
+    // The radio is a receiver: whatever only serves transmitting does not exist.
+    virtual bool receiveOnly() const { return false; }
     virtual std::string setFrequency(std::int64_t hz) = 0;
     // The last setFrequency was a turn by this step (VFO encoder of MIDI or
     // the console), not a frequency set from outside.
@@ -134,6 +136,10 @@ const std::vector<Control>& controls();
 const Control* findControl(Control::Kind kind, const std::string& name);
 // G operations: name in the protocol -> button for RigPort::act ("XCHG" -> "vfo_swap").
 const std::map<std::string, std::string>& vfoOps();
+// Whether a key for RigPort::control ("tx/rf_power") or a button for RigPort::act
+// ("keyer_play") only serves transmitting.
+bool transmitControl(const std::string& key);
+bool transmitAction(const std::string& action);
 
 // Hamlib's names <-> the mode of the Pluto (data modes as a mode of their own,
 // like DATA_AS_MODE in LogRunner).
@@ -142,7 +148,8 @@ std::string hamlibName(const std::string& rigMode);
 // The mode the rig gets for a Hamlib name - or nothing.
 std::optional<std::string> rigModeFor(const std::string& hamlibMode);
 int passbandHz(const std::string& hamlibMode);
-const std::string& dumpState();
+// A receiver reports no transmit range and no PTT.
+const std::string& dumpState(bool receiveOnly = false);
 
 // A connection: line in, answer out. Remembers whether it has keyed.
 class Session {

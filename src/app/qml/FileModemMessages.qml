@@ -13,6 +13,7 @@ ColumnLayout {
     required property string prefix       // of the object names
     required property string sendHint
     required property bool idle           // the station can send now
+    property bool receiveOnly: false      // only the list
     required property var clock           // seconds -> "0:22"
     property bool beside: false          // next to the picture, not below the columns
     property real besideTop: 0           // free above the list then, where the columns have buttons
@@ -89,6 +90,7 @@ ColumnLayout {
         }
     }
     GridLayout {
+        visible: !root.receiveOnly
         columns: root.narrow ? 2 : 3
         columnSpacing: 6
         rowSpacing: 6
@@ -132,7 +134,7 @@ ColumnLayout {
     Label {
         objectName: root.prefix + "MessageHeld"
         Layout.fillWidth: true
-        visible: root.held
+        visible: root.held && !root.receiveOnly
         wrapMode: Text.WordWrap
         color: Theme.warn
         font.pixelSize: 12

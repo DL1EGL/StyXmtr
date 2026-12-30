@@ -166,6 +166,7 @@ ColumnLayout {
         }
         Button {
             objectName: "splitButton"
+            visible: !root.radio.receiveOnly
             text: "Split"
             Layout.fillWidth: true
             checkable: true
@@ -176,6 +177,7 @@ ColumnLayout {
         }
         Button {
             text: "A ⇄ B"
+            Layout.columnSpan: root.radio.receiveOnly ? 2 : 1 // without Split beside it
             Layout.fillWidth: true
             enabled: root.usable
             onClicked: root.radio.setVfo("vfo_swap")
@@ -264,7 +266,7 @@ ColumnLayout {
         }
     }
     OffsetRow { key: "rit"; offsetKey: "rit_offset"; name: "RIT"; buttonName: "ritBox"; tip: qsTr("Ablage") }
-    OffsetRow { key: "xit"; offsetKey: "xit_offset"; name: "XIT"; buttonName: "xitBox"; tip: qsTr("XIT-Ablage") }
+    OffsetRow { key: "xit"; offsetKey: "xit_offset"; name: "XIT"; buttonName: "xitBox"; tip: qsTr("XIT-Ablage"); visible: !root.radio.receiveOnly }
 
     // Auto-VFO and Auto-RIT side by side below XIT.
     RowLayout {
