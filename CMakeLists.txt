@@ -595,6 +595,7 @@ qt_add_qml_module(styxmtr_ui
         src/app/qml/AudioPanel.qml
         src/app/qml/Theme.qml
         src/app/qml/SettingsDialog.qml
+        src/app/qml/GuideKey.qml
         src/app/qml/HintRow.qml
         src/app/qml/RelayTable.qml
         src/app/qml/KeyField.qml
@@ -709,6 +710,7 @@ set_source_files_properties(src/app/qml/DetailView.qml PROPERTIES QT_RESOURCE_AL
 set_source_files_properties(src/app/qml/FineTuneView.qml PROPERTIES QT_RESOURCE_ALIAS FineTuneView.qml)
 set_source_files_properties(src/app/qml/RigControls.qml PROPERTIES QT_RESOURCE_ALIAS RigControls.qml)
 set_source_files_properties(src/app/qml/SettingsDialog.qml PROPERTIES QT_RESOURCE_ALIAS SettingsDialog.qml)
+set_source_files_properties(src/app/qml/GuideKey.qml PROPERTIES QT_RESOURCE_ALIAS GuideKey.qml)
 set_source_files_properties(src/app/qml/HintRow.qml PROPERTIES QT_RESOURCE_ALIAS HintRow.qml)
 set_source_files_properties(src/app/qml/RelayTable.qml PROPERTIES QT_RESOURCE_ALIAS RelayTable.qml)
 set_source_files_properties(src/app/qml/KeyField.qml PROPERTIES QT_RESOURCE_ALIAS KeyField.qml)

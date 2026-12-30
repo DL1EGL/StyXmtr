@@ -33,6 +33,7 @@
 #include "core/numtext.h"
 #include "core/xo_clock.h"
 #include "device/calibrate.h"
+#include "dsp/catch_range.h"
 #include "dsp/pskcal.h"
 #include "dsp/rade.h"
 #include "service/server.h"
@@ -274,6 +275,20 @@ void Radio::setRadeCatch(bool on) {
     if (connected_ && client_ && client_->has("set_rade_catch")) {
         attempt([&] { client_->call("set_rade_catch", {Value::boolean(on)}); });
     }
+}
+
+QVariantList Radio::digitalGuides() const {
+    const auto entry = [](const char* key, const char* label, const dsp::CatchRange& range, double reachHz) {
+        return QVariant(QVariantMap{{QStringLiteral("key"), QString::fromLatin1(key)},
+                                    {QStringLiteral("label"), QString::fromLatin1(label)},
+                                    {QStringLiteral("lowHz"), range.lowHz},
+                                    {QStringLiteral("highHz"), range.highHz},
+                                    {QStringLiteral("reachHz"), reachHz}});
+    };
+    return {entry("rade1", "RADE V1", dsp::kCatchRade1, dsp::kCatchRade1.reachHz),
+            entry("rade2", "RADE V2", dsp::kCatchRade2, radeCatch() ? dsp::kCatchRade2AidHz : dsp::kCatchRade2.reachHz),
+            entry("hamdrm", "HamDRM", dsp::kCatchHamdrm, dsp::kCatchHamdrm.reachHz),
+            entry("alt", "ALT-Modem", dsp::kCatchDatalink, dsp::kCatchDatalink.reachHz)};
 }
 
 // -- Clock correction -------------------------------------------------------------

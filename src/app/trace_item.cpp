@@ -362,6 +362,7 @@ void TraceItem::paint(QPainter* painter) {
             painter->drawLine(QPointF(top.left(), top.bottom()), QPointF(top.right(), top.bottom()));
         }
     }
+    paintGuides(painter, all, from, to);
     // The filter from start to end: white with 90 % transparency (26 of 255
     // opaque), both edges dashed in the marker colour.
     if (passFrom_ >= 0.0 && passTo_ >= 0.0 && passFrom_ != passTo_) {
@@ -399,6 +400,33 @@ void TraceItem::paint(QPainter* painter) {
         painter->setPen(pen);
         const double x = all.left() + all.width() * markerAt;
         painter->drawLine(QPointF(x, all.top()), QPointF(x, all.bottom()));
+    }
+}
+
+// Per mode a strip around each edge, as wide as the signal may be off, and the edge
+// itself dashed in its middle. The strips lie beneath all lines.
+void TraceItem::paintGuides(QPainter* painter, const QRectF& all, double from, double to) const {
+    const auto xOf = [&](double fraction) { return all.left() + all.width() * (fraction - from) / (to - from); };
+    for (const bool lines : {false, true}) {
+        for (const QVariant& entry : guides_) {
+            const QVariantMap guide = entry.toMap();
+            const QColor color = QColor(guide.value(QStringLiteral("color")).toString());
+            const double reach = std::abs(guide.value(QStringLiteral("reach")).toDouble());
+            for (const QString& key : {QStringLiteral("low"), QStringLiteral("high")}) {
+                const double edge = guide.value(key, -1.0).toDouble();
+                if (lines) {
+                    if (edge >= from && edge <= to) {
+                        painter->setPen(QPen(color, 1.0, Qt::DashLine));
+                        painter->drawLine(QPointF(xOf(edge), all.top()), QPointF(xOf(edge), all.bottom()));
+                    }
+                    continue;
+                }
+                const QRectF strip(QPointF(xOf(edge - reach), all.top()), QPointF(xOf(edge + reach), all.bottom()));
+                QColor soft = color;
+                soft.setAlphaF(0.20F);
+                painter->fillRect(strip.intersected(all), soft);
+            }
+        }
     }
 }
 

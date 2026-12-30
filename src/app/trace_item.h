@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QImage>
 #include <QQuickPaintedItem>
+#include <QVariantList>
 
 #include <array>
 #include <vector>
@@ -39,6 +40,10 @@ class TraceItem : public QQuickPaintedItem {
     Q_PROPERTY(QColor markerColor MEMBER markerColor_ NOTIFY styleChanged)
     Q_PROPERTY(double passFrom MEMBER passFrom_ NOTIFY styleChanged)
     Q_PROPERTY(double passTo MEMBER passTo_ NOTIFY styleChanged)
+    // Where the signals of the digital modes belong (Detail view, USB-D and LSB-D):
+    // [{low, high, reach, color}], the edges of the signal and how far off it may be,
+    // as fractions like marker. Not in the spectrogram.
+    Q_PROPERTY(QVariantList guides MEMBER guides_ NOTIFY styleChanged)
     // "all", "spectrum", "waterfall" or "spectrogram" (AF: frequency vertical,
     // time horizontal, newest column on the right).
     Q_PROPERTY(QString view MEMBER view_ NOTIFY styleChanged)
@@ -115,6 +120,7 @@ private:
     double shiftOf(double hz) const;
     void schedule();
     void commitRow();
+    void paintGuides(QPainter* painter, const QRectF& all, double from, double to) const;
     void paintSpectrogram(QPainter* painter, const QRectF& all, double from, double to);
 
     QByteArray points_;
@@ -150,6 +156,7 @@ private:
     QColor centerColor_{Qt::transparent};
     double passFrom_ = -1.0;
     double passTo_ = -1.0;
+    QVariantList guides_;
     QString view_ = QStringLiteral("all");
     double split_ = 0.38;
     double spanHz_ = 0.0;

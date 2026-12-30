@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "../tools/datalink_channel.h"
+#include "dsp/catch_range.h"
 #include "dsp/datalink.h"
 #include "dsp/datalink_frame.h"
 #include "dsp/datalink_ldpc.h"
@@ -84,6 +85,7 @@ private Q_SLOTS:
     void piecesSurviveAndDamageShows();
     void everyStageArrives_data();
     void everyStageArrives();
+    void guideLinesKeepTheirPromise();
     void soundCardRates_data();
     void soundCardRates();
     void signalIsAsWideAsPromised();
@@ -319,6 +321,21 @@ void TstDatalink::everyStageArrives() {
              qPrintable(QString::number(h.status.offsetHz)));
     QVERIFY(h.status.fileDone);
     QVERIFY(!h.status.receiving);
+}
+
+// The guide lines of the detail view (catch_range.h) promise no more than the receiver
+// holds: at the edge of the reach the file arrives, clearly outside nothing does.
+void TstDatalink::guideLinesKeepTheirPromise() {
+    const TxFile file = picture(1'500);
+    const Transmission t = transmission(Stage::Qpsk1_2, file);
+    const double reach = kCatchDatalink.reachHz;
+    for (const double offset : {-reach - 20.0, -reach, reach, reach + 20.0}) {
+        Path path;
+        path.snrDb = 3.0;
+        path.offsetHz = offset;
+        const Heard h = hear(pass(t.audio, kTxRateHz, path));
+        QVERIFY2(h.files.size() == (std::abs(offset) > reach ? 0U : 1U), qPrintable(QString::number(offset)));
+    }
 }
 
 void TstDatalink::soundCardRates_data() {

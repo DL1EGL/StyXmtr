@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 30.12.2026: Hilfslinien für die digitalen Verfahren in der Detailansicht
+
+- **Was**: In USB-D und LSB-D zeigen beide Hälften der Detailansicht, wo das Signal von RADE V1, RADE V2, HamDRM und ALT-Modem liegen muss (5.7): je Verfahren zwei gestrichelte Linien an den Signalrändern, darum ein Streifen so breit wie der Fangbereich. In der Titelzeile der linken Hälfte steht die Legende, ein Klick blendet ein Verfahren aus (neue Komponente K29, GuideKey). Neue Token `guideRade1`, `guideRade2`, `guideHamdrm`, `guideAlt`, Deckkraft `guideStrip` und `guideHidden`.
+- **Warum**: Wunsch des Nutzers: beim Abstimmen sehen, ob der Decoder das Signal fangen kann. Die Fangbereiche sind mit den Decodern gemessen.
+
 ## 29.12.2026: Nachrichten mit Enter senden, wenn die Frequenz frei ist
 
 - **Was**: Im Nachrichtenfeld von HamDRM und ALT-Modem sendet jetzt auch die Eingabetaste, aber nur, wenn seit 3 s nichts zu hören war. Sonst bleibt der Text stehen, und darunter steht eine Zeile in `warn` (4.8). `Send` bleibt und sendet sofort. Bisher sendete Enter nie. Kein neues Token, keine neue Komponente.

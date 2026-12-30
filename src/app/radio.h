@@ -205,6 +205,10 @@ class Radio : public QObject {
     Q_PROPERTY(double radeCallingHz READ radeCallingHz CONSTANT)
     // RADE V2: one jump of the reception by 60 Hz towards a signal that is too far off.
     Q_PROPERTY(bool radeCatch READ radeCatch WRITE setRadeCatch NOTIFY radeCatchChanged)
+    // Where the signals of the digital modes have to lie to be decoded, for the guide
+    // lines of the detail view: [{key, label, lowHz, highHz, reachHz}] in audio
+    // frequency (dsp/catch_range.h). RADE V2 reaches further with the catching aid.
+    Q_PROPERTY(QVariantList digitalGuides READ digitalGuides NOTIFY radeCatchChanged)
     // RADE and RADE V2 on the whole NB transponder instead of only in the DIGI
     // segment, off by default.
     Q_PROPERTY(bool radeWholeNb READ radeWholeNb WRITE setRadeWholeNb NOTIFY radeWholeNbChanged)
@@ -337,6 +341,7 @@ public:
     static constexpr double kNbHighHz = 10'490'000'000.0;
     bool radeCatch() const;
     void setRadeCatch(bool on);
+    QVariantList digitalGuides() const;
     bool radeWholeNb() const;
     void setRadeWholeNb(bool on);
     double radeCallingHz() const { return kRadeCallingHz; }

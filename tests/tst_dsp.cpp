@@ -29,6 +29,7 @@
 #include "dsp/mmbeacon.h"
 #include "dsp/mmcontent.h"
 #include "dsp/finebeacon.h"
+#include "dsp/catch_range.h"
 #include "dsp/channel.h"
 #include "dsp/detail.h"
 #include "dsp/modulator.h"
@@ -161,9 +162,9 @@ void pushSeconds(dsp::transcription::Pipeline& pipeline, double seconds, float l
     }
 }
 
-// Two rounds of the speech through the V2 transmitter, as modem tone at 8 kHz.
-dsp::FVec radeV2Modem(const std::vector<std::int16_t>& speech, bool endOver = false) {
-    dsp::rade::RadeTx tx(2);
+// Two rounds of the speech through the transmitter (V2 by default), as modem tone at 8 kHz.
+dsp::FVec radeV2Modem(const std::vector<std::int16_t>& speech, bool endOver = false, int version = 2) {
+    dsp::rade::RadeTx tx(version);
     dsp::FVec modem;
     for (int round = 0; round < 2; ++round) { // long enough to settle
         for (std::size_t start = 0; start < speech.size(); start += 320) {
@@ -2585,6 +2586,55 @@ private Q_SLOTS:
         } else {
             QCOMPARE(syncBlocks, 0); // no false lock
             QVERIFY2(offsetHz > 0.0 ? up > 0 && down == 0 : down > 0 && up == 0, "falsche Richtung");
+        }
+    }
+
+    // The guide lines of the detail view (catch_range.h) promise no more than the
+    // decoder holds: at the edge of the reach it locks, clearly outside it does not.
+    void radeHilfslinien_data() {
+        QTest::addColumn<int>("version");
+        QTest::addColumn<bool>("aid");
+        QTest::addColumn<double>("reachHz");
+        QTest::newRow("V1") << 1 << false << dsp::kCatchRade1.reachHz;
+        QTest::newRow("V2") << 2 << false << dsp::kCatchRade2.reachHz;
+        QTest::newRow("V2 mit Fanghilfe") << 2 << true << dsp::kCatchRade2AidHz;
+    }
+
+    void radeHilfslinien() {
+        if (!goldenThere()) {
+            QSKIP("goldene Daten fehlen");
+        }
+        if (!dsp::rade::available()) {
+            QSKIP(qPrintable(QString::fromStdString(dsp::rade::unavailableReason())));
+        }
+        QFETCH(int, version);
+        QFETCH(bool, aid);
+        QFETCH(double, reachHz);
+        const Value& t = manifest().get("cases").get("rade_tx_v2");
+        if (t.isNull()) {
+            QSKIP("keine RADE-Faelle in golden.json");
+        }
+        const dsp::FVec modem = radeV2Modem(load<std::int16_t>(t.get("input").asString()), false, version);
+        for (const double offsetHz : {-reachHz - 20.0, -reachHz, reachHz, reachHz + 20.0}) {
+            const dsp::FVec shifted = radeShifted(modem, offsetHz);
+            dsp::rade::RadeRx rx(version);
+            rx.setCatch(aid);
+            int right = 0;
+            constexpr std::size_t kBlock = 320;
+            for (std::size_t start = 0; start + kBlock <= shifted.size(); start += kBlock) {
+                rx.process(dsp::FVec(shifted.begin() + std::ptrdiff_t(start),
+                                     shifted.begin() + std::ptrdiff_t(start + kBlock)));
+                const dsp::rade::Status s = rx.status();
+                right += s.sync && std::abs(s.freqOffsetHz - offsetHz) < 5.0 ? 1 : 0;
+            }
+            const int blocks = int(shifted.size() / kBlock);
+            const QByteArray where = QByteArray::number(offsetHz) + " Hz: " + QByteArray::number(right) + "/" +
+                                     QByteArray::number(blocks);
+            if (std::abs(offsetHz) > reachHz) {
+                QVERIFY2(right == 0, where);
+            } else {
+                QVERIFY2(right > blocks / 3, where);
+            }
         }
     }
 

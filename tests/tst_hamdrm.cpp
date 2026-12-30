@@ -13,8 +13,10 @@
 #include <string>
 #include <vector>
 
+#include "../tools/datalink_channel.h"
 #include "core/config.h"
 #include "dect2/hfdig/hfdig_hamdrm_tx.h"
+#include "dsp/catch_range.h"
 #include "dsp/hamdrm.h"
 #include "dsp/hamdrm_bsr.h"
 #include "dsp/hamdrm_tx.h"
@@ -567,6 +569,35 @@ private Q_SLOTS:
         QVERIFY(refused({'A', 2.4}, payload(10)));
         QVERIFY(refused({'A', 2.5, 8}, payload(10)));
         QVERIFY(refused({'A', 2.5, 4, false, 5}, payload(10)));
+    }
+
+    // The guide lines of the detail view (catch_range.h) promise no more than the
+    // receiver holds: at the edge of the reach the file arrives, clearly outside not.
+    void hilfslinien_data() {
+        QTest::addColumn<char>("mode");
+        QTest::newRow("A") << 'A';
+        QTest::newRow("B") << 'B';
+    }
+
+    void hilfslinien() {
+        QFETCH(char, mode);
+        hamdrm::TxFormat format;
+        format.mode = mode;
+        hamdrm::TxFile file;
+        file.name = "a.jpg";
+        file.callsign = "N0CALL";
+        file.data = payload(1'500);
+        const hamdrm::Transmission t = hamdrm::transmission(format, file);
+        const double reach = kCatchHamdrm.reachHz;
+        for (const double offset : {-reach - 40.0, -reach, reach, reach + 40.0}) {
+            styxmtr::datalinkchannel::Path path;
+            path.snrDb = 15.0;
+            path.offsetHz = offset;
+            const FVec heard = styxmtr::datalinkchannel::pass(t.audio, hamdrm::kTxRateHz, path);
+            const auto r = receive(heard, hamdrm::kTxRateHz, 320);
+            const bool there = !r.files.empty() && r.files.front().data == file.data;
+            QVERIFY2(there == (std::abs(offset) <= reach), std::to_string(offset).c_str());
+        }
     }
 
     // Mode E must not stay on a lock that is whole carriers off, wherever the

@@ -127,6 +127,10 @@ SCOPE = [
     ("passband", "#1affffff", "Filterbereich in der Detailansicht, 90 % transparent (255,255,255,26)", "trace_item.cpp:279"),
     ("vfoMarker", "#ff503c", "VFO-Linie und -Marke (255,80,60); 0-Linie der Detailansicht", "waterfall_item.cpp:564,605; DetailView.qml:109; RigControls.qml:774"),
     ("markerLabelBg", "#b4040612", "Grund der VFO-Marke (4,6,18,180)", "waterfall_item.cpp:606"),
+    ("guideRade1", "#78d2ff", "Hilfslinien RADE V1 in der Detailansicht (USB-D, LSB-D)", "Theme.qml guideColors"),
+    ("guideRade2", "#78e6a0", "Hilfslinien RADE V2 in der Detailansicht", "Theme.qml guideColors"),
+    ("guideHamdrm", "#f5f5fa", "Hilfslinien HamDRM in der Detailansicht", "Theme.qml guideColors"),
+    ("guideAlt", "#ff8cf0", "Hilfslinien ALT-Modem in der Detailansicht", "Theme.qml guideColors"),
     ("traceBackground", "#0a0c14", "Fill der Trace/Wave-Items (10,12,20)", "trace_item.cpp:32,380"),
     ("traceGrid", "#14ffffff", "Gitter Trace (255,255,255,20)", "trace_item.cpp:215"),
     ("traceDivider", "#dce1eb", "Trennlinie Spektrum/Wasserfall im Trace (220,225,235)", "trace_item.cpp:267"),
@@ -300,6 +304,8 @@ OPACITY = {
     "splitHandleActive": (0.8, "SplitHandle.qml:34"),
     "scrollHandle": (0.75, "Fusion ScrollBar"),
     "scopeInstruments": (0.75, "Main.qml scopeInstrumentsBox (Hintergrund)"),
+    "guideStrip": (0.20, "trace_item.cpp paintGuides (Fangbereich um eine Hilfslinie)"),
+    "guideHidden": (0.5, "GuideKey.qml (ausgeblendetes Verfahren)"),
     "scopeHeldNote": (0.25, "Main.qml memoryRxHeldNote"),
 }
 

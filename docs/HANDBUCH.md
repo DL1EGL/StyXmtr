@@ -771,6 +771,32 @@ Steht die rechte Hälfte auf *Spectrum*, zeigt eine gestrichelte Linie im Farbto
 1 kHz an. So schätzen Sie die Tonhöhe auf einen Blick ab, etwa beim
 Einpfeifen auf eine Bake. In den anderen Ansichten fehlt die Linie.
 
+**Hilfslinien für digitale Verfahren:** In USB-D und LSB-D sehen Sie auf einen
+Blick, ob ein digitales Signal richtig liegt. Für RADE V1, RADE V2, HamDRM und
+das ALT-Modem zeigt die Detailansicht je zwei gestrichelte Linien in einer
+eigenen Farbe. Dort gehören die beiden Ränder des Signals hin. Der farbige
+Streifen um jede Linie zeigt, wie weit es danebenliegen darf. Stimmen Sie so ab,
+dass beide Ränder in ihren Streifen liegen, dann kann der Decoder das Signal
+fangen. Stark genug muss es natürlich trotzdem sein.
+
+| Verfahren | Signal im Ton | Erlaubte Ablage |
+|---|---|---|
+| RADE V1 | 720 bis 2230 Hz | ±50 Hz |
+| RADE V2 | 1040 bis 1950 Hz | ±30 Hz, mit *AFC* ±85 Hz |
+| HamDRM | 350 bis 2830 Hz | ±140 Hz |
+| ALT-Modem | 290 bis 2810 Hz | ±70 Hz |
+
+Die Linien stehen in beiden Hälften, links um den VFO und rechts im
+Empfangston. Rechts erkennen Sie kleine Ablagen besser. In *Spectrogram* und
+*Waveform* fehlen sie. Über der linken Hälfte steht, welche Farbe zu welchem
+Verfahren gehört. Ein Klick auf den Namen blendet die Linien aus oder wieder
+ein.
+
+Bei HamDRM richten Sie sich am besten nach dem unteren Rand. Er liegt immer fast
+an derselben Stelle, während ein schmaleres Signal oben bis zu 350 Hz früher
+aufhört. RADE dekodiert StyXmtr nicht in USB-D, sondern in den Betriebsarten
+RADE und RADE V2.
+
 Stellen Sie den Span klein, wird die Anzeige feiner. StyXmtr rechnet dann
 nur den gezeigten Ausschnitt und tastet ihn dichter ab, bis zu viermal so
 fein wie sonst (rund 3 Hz statt 11,7 Hz je Punkt). So trennen Sie zwei Töne,

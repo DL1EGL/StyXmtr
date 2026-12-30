@@ -493,47 +493,52 @@
 <context>
     <name>DetailView</name>
     <message>
-        <location filename="../qml/DetailView.qml" line="79" />
+        <location filename="../qml/DetailView.qml" line="95" />
         <source>±%1 kHz um den VFO</source>
         <translation>±%1 kHz em torno do VFO</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="79" />
+        <location filename="../qml/DetailView.qml" line="95" />
         <source>NF (kHz)</source>
         <translation>BF (kHz)</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="79" />
+        <location filename="../qml/DetailView.qml" line="95" />
         <source>NF (ms)</source>
         <translation>BF (ms)</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="199" />
+        <location filename="../qml/DetailView.qml" line="109" />
+        <source>Hilfslinien %1: Signalränder in die Streifen legen (±%2 Hz)</source>
+        <translation>Linhas-guia %1: colocar as margens do sinal nas faixas (±%2 Hz)</translation>
+    </message>
+    <message>
+        <location filename="../qml/DetailView.qml" line="238" />
         <source>Klick: VFO hierher</source>
         <translation>Clique: VFO aqui</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="295" />
+        <location filename="../qml/DetailView.qml" line="334" />
         <source>Pegel</source>
         <translation>Nível</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="304" />
+        <location filename="../qml/DetailView.qml" line="343" />
         <source>Zeit</source>
         <translation>Tempo</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="314" />
+        <location filename="../qml/DetailView.qml" line="353" />
         <source>Span</source>
         <translation>Span</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="351" />
+        <location filename="../qml/DetailView.qml" line="390" />
         <source>Umfang</source>
         <translation>Amplitude</translation>
     </message>
     <message>
-        <location filename="../qml/DetailView.qml" line="338" />
+        <location filename="../qml/DetailView.qml" line="377" />
         <source>Ref.-Pegel</source>
         <translation>Nível ref.</translation>
     </message>
@@ -5923,82 +5928,82 @@ Microfone: %2</translation>
 <context>
     <name>styxmtr::app::ScopeSchemes</name>
     <message>
-        <location filename="../scope_schemes.cpp" line="327" />
+        <location filename="../scope_schemes.cpp" line="326" />
         <source>Das Farbschema braucht einen Namen.</source>
         <translation>O esquema de cores precisa de um nome.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="330" />
+        <location filename="../scope_schemes.cpp" line="329" />
         <source>Der Name ist länger als %1 Zeichen.</source>
         <translation>O nome tem mais de %1 caracteres.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="333" />
+        <location filename="../scope_schemes.cpp" line="332" />
         <source>So heißt schon ein eingebautes Farbschema; bitte einen anderen Namen wählen.</source>
         <translation>Já há um esquema incluído com este nome; escolhe outro.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="336" />
+        <location filename="../scope_schemes.cpp" line="335" />
         <source>Ein Farbschema „%1“ gibt es schon.</source>
         <translation>Já existe um esquema de cores «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="356" />
+        <location filename="../scope_schemes.cpp" line="355" />
         <source>Der Ordner %1 lässt sich nicht anlegen.</source>
         <translation>Não é possível criar a pasta %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="373" />
+        <location filename="../scope_schemes.cpp" line="372" />
         <source>%1 lässt sich nicht schreiben.</source>
         <translation>Não é possível escrever %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="392" />
-        <location filename="../scope_schemes.cpp" line="403" />
-        <location filename="../scope_schemes.cpp" line="522" />
+        <location filename="../scope_schemes.cpp" line="391" />
+        <location filename="../scope_schemes.cpp" line="402" />
+        <location filename="../scope_schemes.cpp" line="521" />
         <source>„%1“ ist keine Farbe im Format #RRGGBB.</source>
         <translation>«%1» não é uma cor no formato #RRGGBB.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="397" />
+        <location filename="../scope_schemes.cpp" line="396" />
         <source>Ein Farbschema hat 2 bis %1 Farben.</source>
         <translation>Um esquema de cores tem de 2 a %1 cores.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="409" />
+        <location filename="../scope_schemes.cpp" line="408" />
         <source>„%1“ ist keine Darstellung des Spektrums (gradient, solid oder line).</source>
         <translation>«%1» não é um estilo de espetro (gradient, solid ou line).</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="416" />
-        <location filename="../scope_schemes.cpp" line="444" />
-        <location filename="../scope_schemes.cpp" line="469" />
-        <location filename="../scope_schemes.cpp" line="557" />
+        <location filename="../scope_schemes.cpp" line="415" />
+        <location filename="../scope_schemes.cpp" line="443" />
+        <location filename="../scope_schemes.cpp" line="468" />
+        <location filename="../scope_schemes.cpp" line="556" />
         <source>Ein Farbschema „%1“ gibt es nicht.</source>
         <translation>Não existe nenhum esquema de cores «%1».</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="472" />
+        <location filename="../scope_schemes.cpp" line="471" />
         <source>%1 lässt sich nicht löschen.</source>
         <translation>Não é possível eliminar %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="484" />
+        <location filename="../scope_schemes.cpp" line="483" />
         <source>%1 lässt sich nicht lesen.</source>
         <translation>Não é possível ler %1.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="506" />
+        <location filename="../scope_schemes.cpp" line="505" />
         <source>Zeile %1 ist keine Farbe im Format R;G;B.</source>
         <translation>A linha %1 não é uma cor no formato R;G;B.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="515" />
+        <location filename="../scope_schemes.cpp" line="514" />
         <source>%1 ist kein gültiges JSON.</source>
         <translation>%1 não é um JSON válido.</translation>
     </message>
     <message>
-        <location filename="../scope_schemes.cpp" line="534" />
+        <location filename="../scope_schemes.cpp" line="533" />
         <source>%1 enthält keine Farben.</source>
         <translation>%1 não contém cores.</translation>
     </message>

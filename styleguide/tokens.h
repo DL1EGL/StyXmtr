@@ -214,6 +214,10 @@ inline constexpr std::uint32_t scopeHold = 0x99FFFFFF; // Max-Hold-Linie im Spek
 inline constexpr std::uint32_t passband = 0x1AFFFFFF; // Filterbereich in der Detailansicht, 90 % transparent (255,255,255,26)
 inline constexpr std::uint32_t vfoMarker = 0xFFFF503C; // VFO-Linie und -Marke (255,80,60); 0-Linie der Detailansicht
 inline constexpr std::uint32_t markerLabelBg = 0xB4040612; // Grund der VFO-Marke (4,6,18,180)
+inline constexpr std::uint32_t guideRade1 = 0xFF78D2FF; // Hilfslinien RADE V1 in der Detailansicht (USB-D, LSB-D)
+inline constexpr std::uint32_t guideRade2 = 0xFF78E6A0; // Hilfslinien RADE V2 in der Detailansicht
+inline constexpr std::uint32_t guideHamdrm = 0xFFF5F5FA; // Hilfslinien HamDRM in der Detailansicht
+inline constexpr std::uint32_t guideAlt = 0xFFFF8CF0; // Hilfslinien ALT-Modem in der Detailansicht
 inline constexpr std::uint32_t traceBackground = 0xFF0A0C14; // Fill der Trace/Wave-Items (10,12,20)
 inline constexpr std::uint32_t traceGrid = 0x14FFFFFF; // Gitter Trace (255,255,255,20)
 inline constexpr std::uint32_t traceDivider = 0xFFDCE1EB; // Trennlinie Spektrum/Wasserfall im Trace (220,225,235)
@@ -394,6 +398,8 @@ inline constexpr double frequencyDot = 0.6;
 inline constexpr double splitHandleActive = 0.8;
 inline constexpr double scrollHandle = 0.75;
 inline constexpr double scopeInstruments = 0.75;
+inline constexpr double guideStrip = 0.2;
+inline constexpr double guideHidden = 0.5;
 inline constexpr double scopeHeldNote = 0.25;
 } // namespace Opacity
 namespace TooltipDelayMs {

@@ -50,6 +50,7 @@ There is no separate touch interface (see [Signal-Flow-Plan.md](Signal-Flow-Plan
 | Buttons "Clr", "+", "−", Memory panel | same | UI/memory list only | – | none | – | MemoryKeys.qml:91-146 | – |
 | Click into the IF half, Detail panel | – | `setFrequency` (rounded to 10 Hz) | frequency | RX NCO | RX/TX | DetailView.qml:129-139 | immediate |
 | Mouse wheel in the IF half, Detail panel | – | `setFrequency(± 10 Hz)` | frequency | RX NCO | RX/TX | DetailView.qml:141-144 | immediate |
+| Legend "RADE V1", "RADE V2", "HamDRM", "ALT-Modem", Detail panel (only USB-D, LSB-D) | same | display only (`ui/detail/guidesHidden`) | – | none | display | GuideKey.qml; DetailView.qml | immediate |
 | Buttons "VFO A" / "VFO B", VFO panel | "VFO A", "VFO B" | `setVfo("vfo_a"/"vfo_b")` → `vfoSelect` | active VFO | NCO, LO if needed; TX follows | RX/TX | VB:131-156; R:2087; PB:85-87, 187-210 | immediate |
 | Buttons "A = B", "B = A", "A ⇄ B", VFO panel | same | `setVfo("vfo_equalize"/"vfo_b_to_a"/"vfo_swap")` | VFO contents | NCO/LO | RX/TX | VB:141-179; PB:127-183 | immediate |
 | Button `ritBox` (click / long press), VFO panel | "RIT" | `setVfo("rit", on)` or `("rit_offset", 0)` → `ritApply` | RIT on/off, offset 0 | RX NCO offset | RX | VB:197-212; PB:100-101, 115-116, 214 | immediate |
