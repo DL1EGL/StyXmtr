@@ -121,6 +121,7 @@ void AuxReceivers::open(int index, const AuxSetup& setup) {
         slot.state = setup.mode == "WFM" ? State::Unsupported : State::Waiting;
         slot.snrDb.reset();
     }
+    slot.wantedHz = setup.mode == "WFM" ? 0 : setup.freqHz;
     openMask_.fetch_or(1U << unsigned(index));
     std::lock_guard audio(audioMutex_);
     slot.audio.clear();
@@ -129,6 +130,7 @@ void AuxReceivers::open(int index, const AuxSetup& setup) {
 void AuxReceivers::close(int index) {
     Slot& slot = at(index);
     openMask_.fetch_and(~(1U << unsigned(index)));
+    slot.wantedHz = 0;
     {
         std::lock_guard lock(slot.mutex);
         slot.setup.reset();
@@ -154,6 +156,16 @@ void AuxReceivers::closeAll() {
 
 bool AuxReceivers::anyOpen() const {
     return openMask_.load() != 0;
+}
+
+std::vector<double> AuxReceivers::frequenciesHz() const {
+    std::vector<double> out;
+    for (const Slot& slot : slots_) {
+        if (const std::int64_t hz = slot.wantedHz.load(); hz > 0) {
+            out.push_back(double(hz));
+        }
+    }
+    return out;
 }
 
 void AuxReceivers::feed(const dsp::CVec& block, std::int64_t index, const AuxContext& context) {

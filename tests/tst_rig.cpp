@@ -837,6 +837,34 @@ private Q_SLOTS:
         QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("receiving"));
     }
 
+    // Tuned away and back in steps: within 1.38 MHz of the VFO (60 % of 2.304 MS/s) the
+    // memory receiver receives on the way out and on the way back, on either side.
+    void auxReceiverComesBackWithTheVfo() {
+        Fixture f(45.0, 0.0, false, 2'304'000.0);
+        call(*f.rig, "open");
+        const double at = 145.4e6;
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(at))});
+        call(*f.rig, "aux_open", {Value::integer(0), Value::integer(std::int64_t(at)), Value::string("USB")});
+        QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("receiving"));
+        const auto expect = [&](double away) {
+            call(*f.rig, "set_frequency", {Value::integer(std::int64_t(at + away))});
+            const std::string wanted = std::abs(away) <= 1.36e6 ? "receiving" : "out_of_range";
+            return QTest::qWaitFor([&] { return auxSlot(*f.rig, 0).get("state").asString() == wanted; }, 3000);
+        };
+        for (const double side : {1.0, -1.0}) {
+            for (const double away : {0.5e6, 1.0e6, 1.3e6, 2.0e6, 1.3e6, 1.0e6, 2.0e6, 1.0e6, 0.5e6, 0.0}) {
+                QVERIFY2(expect(side * away), std::to_string(side * away).c_str());
+            }
+        }
+        // Switched off, tuned back and switched on again without moving the VFO.
+        QVERIFY(expect(3.0e6));
+        call(*f.rig, "aux_close", {Value::integer(0)});
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(at + 2.3e6))});
+        call(*f.rig, "set_frequency", {Value::integer(std::int64_t(at + 1.3e6))});
+        call(*f.rig, "aux_open", {Value::integer(0), Value::integer(std::int64_t(at)), Value::string("USB")});
+        QTRY_COMPARE(auxSlot(*f.rig, 0).get("state").asString(), std::string("receiving"));
+    }
+
     void auxReceiverModesAndSlots() {
         Fixture f;
         call(*f.rig, "open");

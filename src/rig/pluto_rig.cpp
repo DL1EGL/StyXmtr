@@ -1674,6 +1674,17 @@ Value PlutoRig::auxCall(const std::string& name, const Args& args) {
             setup.ifWindow = scope_.window;
         }
         aux_->open(slot, setup);
+        if (setup.mode != "WFM") {
+            // Switched on next to the VFO: the window may have to move for it.
+            std::lock_guard lock(mutex_);
+            if (chain_ && direct_ && !playback_) {
+                try {
+                    followBand(double(freqHz_));
+                } catch (const RigException& error) {
+                    log::warning(log::kRig, std::string("Empfangs-LO bleibt: ") + error.what());
+                }
+            }
+        }
         return auxStatus().items().at(std::size_t(slot));
     }
     if (name == "aux_detail") {

@@ -1334,14 +1334,14 @@ In den Datenbetriebsarten (USB-D, LSB-D, CW-D, CW-R-D) hören Sie immer den Haup
 
 Wie weit es reicht, hängt von der Abtastrate ab:
 
-| Abtastrate | Fenster um seine Mitte | MR höchstens über dem VFO | MR höchstens unter dem VFO |
-|---|---|---|---|
-| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Abtastrate | Breite des Fensters | Abstand zwischen VFO und MR |
+|---|---|---|
+| 0,768 MS/s | 610 kHz | bis 460 kHz |
+| 1,344 MS/s | 1080 kHz | bis 810 kHz |
+| 2,304 MS/s | 1840 kHz | bis 1380 kHz |
+| 3,072 MS/s | 2460 kHz | bis 1840 kHz |
 
-Der VFO sitzt nicht in der Mitte des Fensters. Nach einem größeren Sprung liegt die Mitte ein Fünftel der Abtastrate unter ihm. Für diesen Fall gelten die beiden rechten Spalten. Dicht über einer unteren Bandgrenze ist es umgekehrt. Drehen Sie in kleinen Schritten weiter, bleibt das Fenster stehen, bis der VFO an den Rand kommt, und springt erst dann nach.
+So weit empfängt der Memory-Receiver sicher, egal ob er über oder unter dem VFO liegt. StyXmtr legt das Fenster dafür so, dass VFO und Memory-Receiver beide hineinpassen. Sind mehrere Memory-Receiver an, müssen sie zusammen mit dem VFO in ein einziges Fenster passen, sonst fällt einer davon heraus. Beim Senden und während einer I/Q-Aufnahme verschiebt StyXmtr das Fenster nicht eigens für einen Memory-Receiver.
 
 Drehen Sie den VFO wieder näher an die Frequenz des Memory-Receivers, dann empfängt er von selbst weiter. Brauchen Sie dauerhaft mehr Abstand, wählen Sie eine höhere **Abtastrate** (Kapitel 10). Ein RTL-SDR schafft höchstens 2,304 MS/s.
 

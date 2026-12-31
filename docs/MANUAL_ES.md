@@ -1312,14 +1312,14 @@ En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción pri
 
 Hasta dónde llega depende de la frecuencia de muestreo:
 
-| Frecuencia de muestreo | Ventana alrededor de su centro | MR como máximo por encima del VFO | MR como máximo por debajo del VFO |
-|---|---|---|---|
-| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Frecuencia de muestreo | Anchura de la ventana | Distancia entre VFO y MR |
+|---|---|---|
+| 0,768 MS/s | 610 kHz | hasta 460 kHz |
+| 1,344 MS/s | 1080 kHz | hasta 810 kHz |
+| 2,304 MS/s | 1840 kHz | hasta 1380 kHz |
+| 3,072 MS/s | 2460 kHz | hasta 1840 kHz |
 
-El VFO no está en el centro de la ventana. Tras un salto grande, el centro queda un quinto de la frecuencia de muestreo por debajo de él. Las dos columnas de la derecha valen para este caso. Justo por encima de un límite inferior de banda es al revés. Si después sigue girando a pasos pequeños, la ventana se queda quieta hasta que el VFO llega al borde, y solo entonces salta con él.
+Hasta esa distancia el receptor Memory recibe con seguridad, esté por encima o por debajo del VFO. StyXmtr coloca la ventana de modo que quepan el VFO y el receptor Memory. Si hay varios receptores Memory encendidos, tienen que caber junto con el VFO en una sola ventana; si no, alguno queda fuera. Al transmitir y durante una grabación I/Q, StyXmtr no mueve la ventana solo por un receptor Memory.
 
 Acerque de nuevo el VFO a la frecuencia del receptor Memory y este seguirá recibiendo solo. Si necesita más distancia de forma permanente, elija una **Frecuencia de muestreo** más alta (capítulo 10). Un RTL-SDR llega como máximo a 2,304 MS/s.
 

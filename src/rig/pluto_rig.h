@@ -330,6 +330,8 @@ private:
     void checkReachable(double hz);
     std::pair<std::optional<bands::DirectBand>, std::vector<double>> rxTarget(double hz);
     void followBand(double hz);
+    // The LO positions with the one first that also keeps the memory receivers in the window.
+    std::vector<double> loForAuxReceivers(double hz, std::vector<double> choices);
     // Follow-up of the QO-100 receive LO when the beacon shows the LNB so far off
     // that the band leaves the sampled window (beacon thread). Returns the new LO
     // for the tracker, which the caller sets outside of mutex_.

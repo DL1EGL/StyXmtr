@@ -366,14 +366,16 @@ void PlutoRig::checkReachable(double hz) {
 
 // Band and receive LO for this frequency, the LO positions in the order
 // of attempts. On a direct band the LO stays put as long as the frequency is
-// well reachable from it, even across a band edge.
+// well reachable from it, even across a band edge, unless another position also
+// brings a memory receiver back into the window.
 std::pair<std::optional<bands::DirectBand>, std::vector<double>> PlutoRig::rxTarget(double hz) {
     const std::optional<bands::DirectBand> band = receiveBandOf(hz);
     if (!band) {
         return {std::nullopt, {qo100Lo()}};
     }
     const double rate = rateNow();
-    if (chain_ && direct_ && bands::loFits(hz, chainLoHz_, rate, config_.number("lo_tune_guard_hz"))) {
+    const bool stays = chain_ && direct_ && bands::loFits(hz, chainLoHz_, rate, config_.number("lo_tune_guard_hz"));
+    if (stays && !aux_->anyOpen()) {
         return {band, {chainLoHz_}};
     }
     const auto [first, other] = bands::loChoices(hz, *band, rate);
@@ -389,7 +391,47 @@ std::pair<std::optional<bands::DirectBand>, std::vector<double>> PlutoRig::rxTar
             choices = {first, other};
         }
     }
+    if (stays) {
+        choices.insert(choices.begin(), chainLoHz_);
+    }
+    choices = loForAuxReceivers(hz, std::move(choices));
+    if (stays && choices.front() == chainLoHz_) {
+        return {band, {chainLoHz_}};
+    }
     return {band, choices};
+}
+
+// Under mutex_. A window moves only when the VFO reaches its edge. Tuned away and back
+// again it therefore stayed where it was, and a memory receiver close to the VFO remained
+// outside. Another position goes first only if it loses no memory receiver that the first
+// one has and gains at least one: so the LO cannot jump back and forth. Never while
+// transmitting or during an I/Q recording, which depend on the position.
+std::vector<double> PlutoRig::loForAuxReceivers(double hz, std::vector<double> choices) {
+    const std::vector<double> wanted = aux_->frequenciesHz();
+    if (wanted.empty() || choices.size() < 2 || txOn_ || pttWanted_ || txCalRunning_) {
+        return choices;
+    }
+    {
+        const std::unique_lock recording(iqMutex_, std::try_to_lock);
+        if (!recording || iqWriter_ || wavRecorder_) {
+            return choices;
+        }
+    }
+    const double rate = rateNow();
+    const double guard = config_.number("lo_tune_guard_hz");
+    const auto hears = [&](double lo, double at) { return std::abs(at - lo) <= rate * bands::kReachFraction; };
+    std::size_t best = 0;
+    for (std::size_t i = 1; i < choices.size(); ++i) {
+        const bool keeps = std::ranges::all_of(
+            wanted, [&](double at) { return hears(choices[i], at) || !hears(choices[best], at); });
+        const bool gains = std::ranges::any_of(
+            wanted, [&](double at) { return hears(choices[i], at) && !hears(choices[best], at); });
+        if (keeps && gains && bands::loFits(hz, choices[i], rate, guard)) {
+            best = i;
+        }
+    }
+    std::rotate(choices.begin(), choices.begin() + std::ptrdiff_t(best), choices.begin() + std::ptrdiff_t(best) + 1);
+    return choices;
 }
 
 // Under mutex_: receive LO and computation to the band of hz. If the Pluto

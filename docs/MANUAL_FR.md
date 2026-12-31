@@ -1350,14 +1350,14 @@ Dans les modes de données (USB-D, LSB-D, CW-D, CW-R-D), vous entendez toujours 
 
 La portée dépend de la fréquence d'échantillonnage :
 
-| Fréquence d'échantillonnage | Fenêtre autour de son milieu | MR au plus au-dessus du VFO | MR au plus en dessous du VFO |
-|---|---|---|---|
-| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Fréquence d'échantillonnage | Largeur de la fenêtre | Écart entre VFO et MR |
+|---|---|---|
+| 0,768 MS/s | 610 kHz | jusqu'à 460 kHz |
+| 1,344 MS/s | 1080 kHz | jusqu'à 810 kHz |
+| 2,304 MS/s | 1840 kHz | jusqu'à 1380 kHz |
+| 3,072 MS/s | 2460 kHz | jusqu'à 1840 kHz |
 
-Le VFO n'est pas au milieu de la fenêtre. Après un grand saut, le milieu se trouve un cinquième de la fréquence d'échantillonnage en dessous de lui. Les deux colonnes de droite valent pour ce cas. Juste au-dessus d'une limite inférieure de bande, c'est l'inverse. Si vous continuez ensuite par petits pas, la fenêtre reste en place jusqu'à ce que le VFO atteigne son bord, et ne saute qu'à ce moment-là.
+Jusqu'à cet écart, le récepteur Memory reçoit à coup sûr, qu'il soit au-dessus ou en dessous du VFO. StyXmtr place la fenêtre de façon que le VFO et le récepteur Memory y tiennent tous les deux. Si plusieurs récepteurs Memory sont allumés, ils doivent tenir avec le VFO dans une seule fenêtre, sinon l'un d'eux en sort. Pendant l'émission et pendant un enregistrement I/Q, StyXmtr ne déplace pas la fenêtre exprès pour un récepteur Memory.
 
 Rapprochez le VFO de la fréquence du récepteur Memory et il reprend tout seul. S'il vous faut durablement plus d'écart, choisissez une **Fréquence d'échantillonnage** plus élevée (chapitre 10). Un RTL-SDR atteint au plus 2,304 MS/s.
 

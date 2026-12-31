@@ -1317,14 +1317,14 @@ Nei modi dati (USB-D, LSB-D, CW-D, CW-R-D) sente sempre la ricezione principale.
 
 Fin dove arriva dipende dalla frequenza di campionamento:
 
-| Frequenza di campionamento | Finestra attorno al suo centro | MR al massimo sopra il VFO | MR al massimo sotto il VFO |
-|---|---|---|---|
-| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Frequenza di campionamento | Larghezza della finestra | Distanza tra VFO e MR |
+|---|---|---|
+| 0,768 MS/s | 610 kHz | fino a 460 kHz |
+| 1,344 MS/s | 1080 kHz | fino a 810 kHz |
+| 2,304 MS/s | 1840 kHz | fino a 1380 kHz |
+| 3,072 MS/s | 2460 kHz | fino a 1840 kHz |
 
-Il VFO non sta al centro della finestra. Dopo un salto più grande il centro si trova un quinto della frequenza di campionamento sotto di esso. Le due colonne a destra valgono per questo caso. Appena sopra un limite inferiore di banda è il contrario. Se poi continua a piccoli passi, la finestra resta ferma finché il VFO arriva al bordo, e solo allora salta con lui.
+Fino a questa distanza il ricevitore Memory riceve di sicuro, che si trovi sopra o sotto il VFO. StyXmtr dispone la finestra in modo che ci stiano sia il VFO sia il ricevitore Memory. Se sono accesi più ricevitori Memory, devono stare insieme al VFO in una sola finestra, altrimenti uno resta fuori. Durante la trasmissione e durante una registrazione I/Q, StyXmtr non sposta la finestra apposta per un ricevitore Memory.
 
 Riavvicini il VFO alla frequenza del ricevitore Memory e questo riprende da solo. Se le serve stabilmente più distanza, scelga una **Frequenza di campionamento** più alta (capitolo 10). Un RTL-SDR arriva al massimo a 2,304 MS/s.
 

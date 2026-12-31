@@ -1287,14 +1287,14 @@ In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver
 
 How far it reaches depends on the sample rate:
 
-| Sample rate | Window around its centre | MR at most above the VFO | MR at most below the VFO |
-|---|---|---|---|
-| 0.768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1.344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2.304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3.072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Sample rate | Width of the window | Distance between VFO and MR |
+|---|---|---|
+| 0.768 MS/s | 610 kHz | up to 460 kHz |
+| 1.344 MS/s | 1080 kHz | up to 810 kHz |
+| 2.304 MS/s | 1840 kHz | up to 1380 kHz |
+| 3.072 MS/s | 2460 kHz | up to 1840 kHz |
 
-The VFO is not in the middle of the window. After a larger jump, the centre is one fifth of the sample rate below it. The two columns on the right apply to this case. Just above a lower band edge it is the other way round. If you then tune on in small steps, the window stays where it is until the VFO reaches its edge, and only then jumps along.
+Within this distance the memory receiver is sure to receive, whether it lies above or below the VFO. StyXmtr places the window so that the VFO and the memory receiver both fit in. If several memory receivers are on, they and the VFO have to fit into one window together, otherwise one of them drops out. While transmitting and during an I/Q recording, StyXmtr does not move the window just for a memory receiver.
 
 Tune the VFO closer to the frequency of the memory receiver again and it carries on by itself. If you need more distance all the time, choose a higher **Sample rate** (chapter 10). An RTL-SDR manages 2.304 MS/s at most.
 

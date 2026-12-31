@@ -75,6 +75,8 @@ public:
     void close(int slot);
     void closeAll();
     bool anyOpen() const;
+    // The frequencies of the open slots that can receive; never waits for a computing slot.
+    std::vector<double> frequenciesHz() const;
 
     // From the processing thread: one device block with its position in the stream.
     // Returns at once; does nothing while no slot is open.
@@ -109,6 +111,8 @@ private:
         // When aux_read_audio last fetched this slot (steady clock, ns): only a slot
         // somebody listens to computes its audio path (demodulator, NR, output).
         std::atomic<std::int64_t> readNs{0};
+        // The frequency of the open setup, 0 = closed or without a receiver (WFM).
+        std::atomic<std::int64_t> wantedHz{0};
     };
     struct Job {
         dsp::CVec block;

@@ -1288,14 +1288,14 @@ Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principa
 
 Até onde chega depende da taxa de amostragem:
 
-| Taxa de amostragem | Janela em torno do seu centro | MR no máximo acima do VFO | MR no máximo abaixo do VFO |
-|---|---|---|---|
-| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
-| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
-| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
-| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+| Taxa de amostragem | Largura da janela | Distância entre VFO e MR |
+|---|---|---|
+| 0,768 MS/s | 610 kHz | até 460 kHz |
+| 1,344 MS/s | 1080 kHz | até 810 kHz |
+| 2,304 MS/s | 1840 kHz | até 1380 kHz |
+| 3,072 MS/s | 2460 kHz | até 1840 kHz |
 
-O VFO não está no centro da janela. Depois de um salto maior, o centro fica um quinto da taxa de amostragem abaixo dele. As duas colunas da direita valem para este caso. Logo acima de um limite inferior de banda é ao contrário. Se depois continuar em passos pequenos, a janela fica parada até o VFO chegar à borda, e só então salta com ele.
+Até esta distância o recetor Memory recebe de certeza, esteja acima ou abaixo do VFO. O StyXmtr coloca a janela de modo a caberem o VFO e o recetor Memory. Se estiverem ligados vários recetores Memory, têm de caber com o VFO numa única janela, senão um deles fica de fora. Durante a transmissão e durante uma gravação I/Q, o StyXmtr não move a janela só por causa de um recetor Memory.
 
 Aproxime de novo o VFO da frequência do recetor Memory e ele continua sozinho. Se precisar sempre de mais distância, escolha uma **Taxa de amostragem** mais alta (capítulo 10). Um RTL-SDR chega no máximo a 2,304 MS/s.
 
