@@ -503,6 +503,51 @@ void TstApp::radioKeepsItsMode() {
     radio.close();
 }
 
+// Switched off with one radio (a stick that hears no beacon), the beacon correction stays on
+// with the others: there the reception would lie off by the whole LNB error.
+void TstApp::radioKeepsItsBeaconCorrection() {
+    const QString key = QStringLiteral("station/beacon_correction");
+    const QVariant before = QSettings().value(key);
+    const auto clean = qScopeGuard([&] {
+        forgetRadios();
+        if (before.isValid()) {
+            QSettings().setValue(key, before);
+        } else {
+            QSettings().remove(key);
+        }
+    });
+    forgetRadios();
+    QSettings().remove(key);
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    const auto add = [&] {
+        return radio.addRadio() && radio.updateRadio({{QStringLiteral("address"), QStringLiteral("synth:1")}});
+    };
+    QVERIFY(add());
+    const QString first = now(radio, "id").toString();
+    QVERIFY(radio.beaconCorrection());
+    radio.setBeaconCorrection(false);
+
+    // A new radio starts with the correction on, whatever the one before has.
+    QVERIFY(add());
+    const QString second = now(radio, "id").toString();
+    QVERIFY(radio.beaconCorrection());
+    QSignalSpy told(&radio, &app::Radio::stationChanged);
+    QVERIFY(radio.selectRadio(first));
+    QVERIFY(!told.isEmpty()); // the check box follows
+    QVERIFY(!radio.beaconCorrection());
+    QVERIFY(radio.selectRadio(second));
+    QVERIFY(radio.beaconCorrection());
+
+    // Set before a radio kept it for itself: it stays with the active one, the others are on.
+    QSettings().remove(QStringLiteral("radios/%1/values/%2").arg(first, key));
+    radio.setBeaconCorrection(false);
+    QVERIFY(radio.selectRadio(first));
+    QVERIFY(radio.beaconCorrection());
+    QVERIFY(radio.selectRadio(second));
+    QVERIFY(!radio.beaconCorrection());
+}
+
 // Simplex and the PTT output belong to the radio and reach the rig when it opens.
 void TstApp::radioSimplexAndPttOutput() {
     const auto clean = qScopeGuard(forgetRadios);

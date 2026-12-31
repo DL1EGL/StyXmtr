@@ -356,8 +356,8 @@ Cada rádio tem:
 O StyXmtr memoriza ainda para cada rádio: frequência do VFO, modo, uma largura
 de filtro ajustada à mão, correção do relógio, taxa de amostragem, potência
 máxima, potência e potência de Tune, buffer de emissão, modo 2R2T e antenas,
-calibração, ganho de RF, AGC, conversores, offsets, nível sem baliza e os relés
-USB. Tudo o resto vale para todos os rádios.
+calibração, ganho de RF, AGC, conversores, offsets, correção pela baliza, nível
+sem baliza e os relés USB. Tudo o resto vale para todos os rádios.
 
 Ao mudar de rádio, o StyXmtr fecha a ligação e espera por *Ligar*. Depois, o
 VFO volta à última frequência que usou com esse rádio, no mesmo modo. Da
@@ -2921,8 +2921,8 @@ marca, um bloqueio errado na baliza, por exemplo por interferências ou baliza
 fraca, já não consegue deslocar a frequência de receção. A medição continua: o
 Beacon sync mostra o desvio com a nota «correção desligada», o S-meter mantém a
 baliza como referência S9 e a baliza MM continua a funcionar. A marca aplica-se
-de imediato. Em vez de «sincronizado», o farol mostra então «Correção
-desativada», com um ponto cinzento.
+de imediato e só ao rádio escolhido. Em vez de «sincronizado», o farol mostra
+então «Correção desativada», com um ponto cinzento.
 
 Segue-se o **temporizador PTT**, de 0 a 15 minutos, 5 de fábrica. É o máximo
 que o StyXmtr emite seguido, seja quem for que acione o PTT: o botão, a tecla

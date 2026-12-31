@@ -368,11 +368,12 @@ Chaque radio comporte :
   L'autotest de HamDRM et d'ALT-Modem et le réglage TX ont besoin du duplex.
 * **Sortie PTT** : ce qui commande l'amplificateur, voir plus bas.
 
-StyXmtr retient aussi pour chaque radio : fréquence du VFO, mode, une largeur
-de filtre réglée à la main, correction d'horloge, fréquence d'échantillonnage,
-puissance maximale, puissance et puissance de Tune, tampon d'émission, mode
-2R2T et antennes, étalonnage, gain HF, AGC, convertisseurs, offsets, niveau
-sans balise et relais USB. Tout le reste vaut pour toutes les radios.
+StyXmtr retient aussi pour chaque radio : fréquence du VFO, mode, une largeur de
+filtre réglée à la main, correction d'horloge, fréquence d'échantillonnage,
+puissance maximale, puissance et puissance de Tune, tampon d'émission, mode 2R2T
+et antennes, étalonnage, gain HF, AGC, convertisseurs, offsets, correction par
+balise, niveau sans balise et relais USB. Tout le reste vaut pour toutes les
+radios.
 
 Quand vous changez de radio, StyXmtr ferme la connexion et attend *Connecter*.
 Le VFO revient ensuite à la dernière fréquence utilisée avec cette radio, dans
@@ -3085,9 +3086,9 @@ pas besoin. Sans la coche, un faux accrochage de la balise, par exemple dû à d
 perturbations ou à une balise faible, ne peut plus décaler la fréquence de
 réception. La mesure continue : Beacon sync affiche le décalage avec la mention
 « correction désactivée », le S-mètre garde la balise comme référence S9 et la
-balise MM continue de tourner. La coche s'applique aussitôt. Au lieu de «
-accrochée », la balise affiche alors « Correction désactivée », avec un point
-gris.
+balise MM continue de tourner. La coche s'applique aussitôt, et seulement à la
+radio choisie. Au lieu de « accrochée », la balise affiche alors « Correction
+désactivée », avec un point gris.
 
 Vient ensuite la **minuterie PTT**, de 0 à 15 minutes, 5 en usine. StyXmtr émet
 au plus cette durée d'affilée, quel que soit ce qui enclenche le PTT : le

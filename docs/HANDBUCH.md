@@ -361,8 +361,8 @@ Zu jedem Radio gehören:
 Außerdem merkt sich StyXmtr je Radio: VFO-Frequenz, Betriebsart, eine von Hand
 eingestellte Filterbreite, Taktkorrektur, Abtastrate, Höchstleistung, Leistung
 und Tune-Leistung, Sendepuffer, 2R2T-Modus und Antennen, Kalibrierung,
-HF-Verstärkung, AGC, Konverter, Offsets, Pegel ohne Bake und die USB-Relais.
-Alles andere gilt für alle Radios.
+HF-Verstärkung, AGC, Konverter, Offsets, Bakenkorrektur, Pegel ohne Bake und die
+USB-Relais. Alles andere gilt für alle Radios.
 
 Wechseln Sie das Radio, trennt StyXmtr die Verbindung und wartet auf
 *Verbinden*. Danach steht der VFO wieder auf der Frequenz, die Sie mit diesem
@@ -3007,8 +3007,9 @@ und LNB an einer GPS-Referenz, brauchen Sie das nicht. Ohne Haken kann eine
 Fehlrastung der Bake, etwa bei Störungen oder schwacher Bake, die
 Empfangsfrequenz nicht mehr verschieben. Gemessen wird weiter: Baken-Sync. zeigt
 den Versatz mit dem Zusatz „Korrektur aus“, das S-Meter behält die Bake als
-S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort. Statt „eingerastet“
-steht bei der Bake dann „Korrektur deaktiviert“, mit grauem Punkt.
+S9-Bezug, und die MM-Bake läuft. Der Haken gilt sofort und nur für das gewählte
+Radio. Statt „eingerastet“ steht bei der Bake dann „Korrektur deaktiviert“, mit
+grauem Punkt.
 
 Danach kommt der **PTT-Timer**, von 0 bis 15 Minuten, ab Werk 5. So lange
 sendet StyXmtr höchstens am Stück, ganz gleich, wer die PTT drückt: der Knopf,

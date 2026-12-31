@@ -560,6 +560,7 @@ private Q_SLOTS:
     void radioStartsWhereItsRangeBegins();
     void radioKeepsItsFrequency();
     void radioKeepsItsMode();
+    void radioKeepsItsBeaconCorrection();
     void radioSimplexAndPttOutput();
     void lnbAndCalibrationAreKept();
     void bulletinsShowLikePlutoTrx();

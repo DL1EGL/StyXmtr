@@ -157,6 +157,7 @@ const QStringList& RadioProfiles::valueKeys() {
         QStringLiteral("station/rx_offset_hz"),
         QStringLiteral("station/tx_offset_on"),
         QStringLiteral("station/tx_offset_hz"),
+        QStringLiteral("station/beacon_correction"), // off with one radio must not leave another unlocked
         QStringLiteral("station/mode_2r2t"),
         QStringLiteral("station/rx_antenna"),
         QStringLiteral("station/tx_antenna"),

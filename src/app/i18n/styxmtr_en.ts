@@ -422,6 +422,11 @@
         <translation>No device: beacons and a tone for testing.</translation>
     </message>
     <message>
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets, Bakenkorrektur und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
+        <translation>StyXmtr remembers frequency, mode, calibration, clock correction, maximum power, converters, offsets, beacon correction and USB relays for each radio. Changing the radio closes the connection. A new radio starts with −20 dBm maximum power, a copy without calibration and clock correction. Delete takes effect at once.</translation>
+    </message>
+    <message>
         <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Disconnect to change model, kind, range and connection.</translation>
@@ -450,11 +455,6 @@
         <location filename="../qml/ConnectionPanel.qml" line="96" />
         <source>Neu</source>
         <translation>New</translation>
-    </message>
-    <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
-        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
-        <translation>StyXmtr remembers frequency, mode, calibration, clock correction, maximum power, converters, offsets and USB relays for each radio. Changing the radio closes the connection. A new radio starts with −20 dBm maximum power, a copy without calibration and clock correction. Delete takes effect at once.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="102" />

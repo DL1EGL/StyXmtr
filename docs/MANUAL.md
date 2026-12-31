@@ -351,7 +351,8 @@ Each radio has:
 StyXmtr also remembers for each radio: VFO frequency, mode, a filter width set
 by hand, clock correction, sample rate, maximum power, power and Tune power, TX
 buffer, 2R2T mode and antennas, calibration, RF gain, AGC, converters, offsets,
-level without beacon and the USB relays. Everything else holds for all radios.
+beacon correction, level without beacon and the USB relays. Everything else
+holds for all radios.
 
 When you change the radio, StyXmtr closes the connection and waits for
 *Connect*. The VFO then returns to the frequency you last used with that radio,
@@ -2910,8 +2911,8 @@ tick, a false lock on the beacon, for example from interference or a weak
 beacon, can no longer shift the receive frequency. Measuring goes on: Beacon
 sync shows the offset with the note "correction off", the S-meter keeps the
 beacon as its S9 reference, and the MM beacon keeps running. The tick applies at
-once. Instead of "locked" the beacon then shows "Correction disabled", with a
-grey dot.
+once, and only to the selected radio. Instead of "locked" the beacon then shows
+"Correction disabled", with a grey dot.
 
 After that comes the **PTT timer**, from 0 to 15 minutes, 5 from the factory.
 StyXmtr transmits for at most this long in a row, no matter who keys the PTT:

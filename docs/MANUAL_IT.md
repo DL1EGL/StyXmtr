@@ -364,8 +364,9 @@ Ogni radio ha:
 StyXmtr ricorda inoltre per ogni radio: frequenza del VFO, modo, una larghezza
 del filtro impostata a mano, correzione del clock, frequenza di campionamento,
 potenza massima, potenza e potenza di Tune, buffer di trasmissione, modalità
-2R2T e antenne, calibrazione, guadagno RF, AGC, convertitori, offset, livello
-senza beacon e i relè USB. Tutto il resto vale per tutte le radio.
+2R2T e antenne, calibrazione, guadagno RF, AGC, convertitori, offset, correzione
+con beacon, livello senza beacon e i relè USB. Tutto il resto vale per tutte le
+radio.
 
 Quando cambia radio, StyXmtr chiude il collegamento e attende *Connetti*. Il
 VFO torna poi all'ultima frequenza usata con quella radio, nello stesso modo.
@@ -2978,8 +2979,9 @@ spunta, un aggancio errato del beacon, per esempio per disturbi o un beacon
 debole, non può più spostare la frequenza di ricezione. La misura continua:
 Beacon sync mostra lo scostamento con la nota «correzione disattivata»,
 l'S-meter tiene il beacon come riferimento S9 e il beacon MM continua a
-funzionare. La spunta vale subito. Al posto di «agganciato» il beacon mostra
-allora «Correzione disattivata», con un punto grigio.
+funzionare. La spunta vale subito e solo per la radio scelta. Al posto di
+«agganciato» il beacon mostra allora «Correzione disattivata», con un punto
+grigio.
 
 Segue il **timer PTT**, da 0 a 15 minuti, 5 di fabbrica. StyXmtr trasmette al
 massimo per questo tempo di fila, chiunque attivi il PTT: il pulsante, il tasto

@@ -422,6 +422,11 @@
         <translation>Sans appareil : balises et un son pour tester.</translation>
     </message>
     <message>
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets, Bakenkorrektur und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
+        <translation>StyXmtr retient pour chaque radio la fréquence, le mode, l'étalonnage, la correction d'horloge, la puissance maximale, les convertisseurs, les offsets, la correction par balise et les relais USB. Changer de radio ferme la connexion. Une nouvelle radio démarre avec −20 dBm de puissance maximale, une copie sans étalonnage ni correction d'horloge. Supprimer prend effet aussitôt.</translation>
+    </message>
+    <message>
         <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Déconnectez pour changer le modèle, le type, les fréquences et la connexion.</translation>
@@ -450,11 +455,6 @@
         <location filename="../qml/ConnectionPanel.qml" line="96" />
         <source>Neu</source>
         <translation>Nouveau</translation>
-    </message>
-    <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
-        <source>Frequenz, Betriebsart, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
-        <translation>StyXmtr retient pour chaque radio la fréquence, le mode, l'étalonnage, la correction d'horloge, la puissance maximale, les convertisseurs, les offsets et les relais USB. Changer de radio ferme la connexion. Une nouvelle radio démarre avec −20 dBm de puissance maximale, une copie sans étalonnage ni correction d'horloge. Supprimer prend effet aussitôt.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="102" />
