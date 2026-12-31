@@ -1306,7 +1306,22 @@ La columna se desplaza con el resto de la ventana principal mediante su barra de
 
 En los modos de datos (USB-D, LSB-D, CW-D, CW-R-D) siempre oye la recepción principal. Así WSJT-X nunca recibe el audio equivocado. Recording y Transcription también toman siempre la recepción principal.
 
-**Límites:** Un receptor solo oye lo que el Pluto ya recibe de todos modos. A 1,344 MS/s son unos ±537 kHz alrededor del centro del rango de recepción, a 0,768 MS/s unos ±307 kHz, y con un RTL-SDR a 2,304 MS/s unos ±922 kHz. Todo el transpondedor de banda estrecha cabe en ambos casos. Si la frecuencia queda fuera, por ejemplo en otra banda, el Bandscope muestra «Offset del VFO demasiado grande». Cuando el VFO vuelve, sigue funcionando solo. En una banda directa el receptor descansa al transmitir, como la recepción principal. WFM no existe en el receptor Memory, y con RADE ve la señal pero no oye nada.
+**Límites:** Un receptor solo oye lo que el Pluto ya recibe de todos modos. A 1,344 MS/s son unos ±537 kHz alrededor del centro del rango de recepción, a 0,768 MS/s unos ±307 kHz. Todo el transpondedor de banda estrecha cabe en ambos casos. Si la frecuencia queda fuera, por ejemplo en otra banda, el Bandscope muestra «Offset del VFO demasiado grande». Cuando el VFO vuelve, sigue funcionando solo. En una banda directa el receptor descansa al transmitir, como la recepción principal. WFM no existe en el receptor Memory, y con RADE ve la señal pero no oye nada.
+
+**Si aparece «Offset del VFO demasiado grande»:** La radio solo recibe un trozo de la banda a la vez, como una ventana por la que se mira a la calle. Esa ventana se mueve con el VFO. Un receptor Memory, en cambio, se queda en su frecuencia. Si aleja demasiado el VFO, esa frecuencia ya no está en la ventana y aparece el mensaje. No hay nada estropeado, y la frecuencia guardada se conserva.
+
+Hasta dónde llega depende de la frecuencia de muestreo:
+
+| Frecuencia de muestreo | Ventana alrededor de su centro | MR como máximo por encima del VFO | MR como máximo por debajo del VFO |
+|---|---|---|---|
+| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
+| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
+| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
+| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+
+El VFO no está en el centro de la ventana. Tras un salto grande, el centro queda un quinto de la frecuencia de muestreo por debajo de él. Las dos columnas de la derecha valen para este caso. Justo por encima de un límite inferior de banda es al revés. Si después sigue girando a pasos pequeños, la ventana se queda quieta hasta que el VFO llega al borde, y solo entonces salta con él.
+
+Acerque de nuevo el VFO a la frecuencia del receptor Memory y este seguirá recibiendo solo. Si necesita más distancia de forma permanente, elija una **Frecuencia de muestreo** más alta (capítulo 10). Un RTL-SDR llega como máximo a 2,304 MS/s.
 
 **Cable de audio propio:** Cada receptor Memory puede pasar además su audio a otro programa, por ejemplo a un segundo decodificador. En **Ajustes > Apariencia > Receptores Memory**, elija en **Cable de audio virtual** un cable virtual (por ejemplo VB-Cable) para MR1, MR2, etc., y ponga el mismo cable como entrada en el otro programa. El receptor suena allí mientras está encendido. El botón del altavoz, el volumen y AF Mute no cambian nada: el cable recibe siempre el audio completo. También sigue funcionando en los modos de datos. Dé a cada receptor su propio cable; si no, los audios se mezclan. Si falta el cable elegido, el receptor queda allí en silencio y no pasa al altavoz.
 

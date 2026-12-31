@@ -1281,7 +1281,22 @@ The column scrolls with the rest of the main window through its scroll bar; it h
 
 In the data modes (USB-D, LSB-D, CW-D, CW-R-D) you always hear the main receiver, so WSJT-X never gets the wrong audio. Recording and Transcription also always record the main receiver.
 
-**Limits:** A receiver only hears what the Pluto receives anyway. At 1.344 MS/s that is about ±537 kHz around the centre of the receive range, at 0.768 MS/s about ±307 kHz, and with an RTL-SDR at 2.304 MS/s about ±922 kHz. The whole narrowband transponder fits in either way. If the frequency lies outside, on another band for example, the band scope says "VFO offset too large". When the VFO comes back it carries on by itself. On a direct band the receiver rests while you transmit, like the main receiver. WFM is not available in a memory receiver, and with RADE you see the signal but hear nothing.
+**Limits:** A receiver only hears what the Pluto receives anyway. At 1.344 MS/s that is about ±537 kHz around the centre of the receive range, at 0.768 MS/s about ±307 kHz. The whole narrowband transponder fits in either way. If the frequency lies outside, on another band for example, the band scope says "VFO offset too large". When the VFO comes back it carries on by itself. On a direct band the receiver rests while you transmit, like the main receiver. WFM is not available in a memory receiver, and with RADE you see the signal but hear nothing.
+
+**When "VFO offset too large" appears:** The radio only ever receives one piece of the band at a time, like a window through which you look at the street. This window moves with the VFO. A memory receiver, however, stays on its frequency. If you tune the VFO too far away, that frequency is no longer in the window and the message appears. Nothing is broken, and the stored frequency is kept.
+
+How far it reaches depends on the sample rate:
+
+| Sample rate | Window around its centre | MR at most above the VFO | MR at most below the VFO |
+|---|---|---|---|
+| 0.768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
+| 1.344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
+| 2.304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
+| 3.072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+
+The VFO is not in the middle of the window. After a larger jump, the centre is one fifth of the sample rate below it. The two columns on the right apply to this case. Just above a lower band edge it is the other way round. If you then tune on in small steps, the window stays where it is until the VFO reaches its edge, and only then jumps along.
+
+Tune the VFO closer to the frequency of the memory receiver again and it carries on by itself. If you need more distance all the time, choose a higher **Sample rate** (chapter 10). An RTL-SDR manages 2.304 MS/s at most.
 
 **An audio cable of its own:** Each memory receiver can also pass its audio to another program, a second decoder for example. Under **Settings > Appearance > Memory receivers**, choose a virtual cable (such as VB-Cable) for MR1, MR2 and so on in **Virtual audio cable**, and set the same cable as the input in the other program. The receiver plays there as long as it is on. The speaker button, the volume and AF Mute change nothing about that; the cable always gets the full audio. It also keeps running in the data modes. Give every receiver its own cable, otherwise the audio mixes. If the chosen cable is missing, the receiver stays silent there and does not switch to the speaker.
 

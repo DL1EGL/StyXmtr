@@ -1328,7 +1328,22 @@ Die Spalte rollt wie der Rest des Hauptfensters mit dessen Scrollbar, eine eigen
 
 In den Datenbetriebsarten (USB-D, LSB-D, CW-D, CW-R-D) hören Sie immer den Hauptempfang. So bekommt WSJT-X nie den falschen Ton. Recording und Transcription nehmen ebenfalls immer den Hauptempfang auf.
 
-**Grenzen:** Ein Empfänger hört nur, was der Pluto gerade ohnehin empfängt. Das sind bei 1,344 MS/s rund ±537 kHz um die Mitte des Empfangsbereichs, bei 0,768 MS/s rund ±307 kHz, mit einem RTL-SDR bei 2,304 MS/s rund ±922 kHz. Der ganze Schmalband-Transponder passt in beiden Fällen hinein. Liegt die Frequenz außerhalb, etwa auf einem anderen Band, steht im Bandscope „VFO-Offset zu groß“. Kommt der VFO zurück, läuft es von selbst weiter. Auf einem Direktband ruht der Empfänger beim Senden wie der Hauptempfang. WFM gibt es im Memory-Receiver nicht, und bei RADE sehen Sie das Signal, hören aber nichts.
+**Grenzen:** Ein Empfänger hört nur, was der Pluto gerade ohnehin empfängt. Das sind bei 1,344 MS/s rund ±537 kHz um die Mitte des Empfangsbereichs, bei 0,768 MS/s rund ±307 kHz. Der ganze Schmalband-Transponder passt in beiden Fällen hinein. Liegt die Frequenz außerhalb, etwa auf einem anderen Band, steht im Bandscope „VFO-Offset zu groß“. Kommt der VFO zurück, läuft es von selbst weiter. Auf einem Direktband ruht der Empfänger beim Senden wie der Hauptempfang. WFM gibt es im Memory-Receiver nicht, und bei RADE sehen Sie das Signal, hören aber nichts.
+
+**Wenn „VFO-Offset zu groß“ erscheint:** Das Radio empfängt immer nur ein Stück des Bandes auf einmal, wie ein Fenster, durch das Sie auf die Straße schauen. Dieses Fenster wandert mit dem VFO. Ein Memory-Receiver bleibt dagegen auf seiner Frequenz stehen. Drehen Sie den VFO zu weit weg, liegt sie nicht mehr im Fenster, und die Meldung erscheint. Kaputt ist dann nichts, auch die gespeicherte Frequenz bleibt erhalten.
+
+Wie weit es reicht, hängt von der Abtastrate ab:
+
+| Abtastrate | Fenster um seine Mitte | MR höchstens über dem VFO | MR höchstens unter dem VFO |
+|---|---|---|---|
+| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
+| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
+| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
+| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+
+Der VFO sitzt nicht in der Mitte des Fensters. Nach einem größeren Sprung liegt die Mitte ein Fünftel der Abtastrate unter ihm. Für diesen Fall gelten die beiden rechten Spalten. Dicht über einer unteren Bandgrenze ist es umgekehrt. Drehen Sie in kleinen Schritten weiter, bleibt das Fenster stehen, bis der VFO an den Rand kommt, und springt erst dann nach.
+
+Drehen Sie den VFO wieder näher an die Frequenz des Memory-Receivers, dann empfängt er von selbst weiter. Brauchen Sie dauerhaft mehr Abstand, wählen Sie eine höhere **Abtastrate** (Kapitel 10). Ein RTL-SDR schafft höchstens 2,304 MS/s.
 
 **Eigenes Audiokabel:** Jeder Memory-Receiver kann seinen Ton zusätzlich an ein anderes Programm geben, etwa an einen zweiten Decoder. Wählen Sie dafür unter **Einstellungen > Darstellung > Memory-Receiver** bei **Virtuelles Audiokabel** für MR1, MR2 und so weiter je ein virtuelles Kabel (etwa VB-Cable), und stellen Sie dasselbe Kabel im anderen Programm als Eingang ein. Der Empfänger spielt darauf, solange er an ist. Die Lautsprechertaste, die Lautstärke und AF Mute ändern daran nichts, das Kabel bekommt immer den vollen Ton. Auch in den Datenbetriebsarten läuft es weiter. Geben Sie jedem Empfänger ein eigenes Kabel, sonst mischen sich die Töne. Fehlt das gewählte Kabel, bleibt der Empfänger dort still und weicht nicht auf den Lautsprecher aus.
 

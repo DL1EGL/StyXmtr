@@ -1282,7 +1282,22 @@ A coluna desliza com o resto da janela principal através da sua barra de desloc
 
 Nos modos de dados (USB-D, LSB-D, CW-D, CW-R-D) ouve sempre a receção principal. Assim o WSJT-X nunca recebe o áudio errado. Recording e Transcription também usam sempre a receção principal.
 
-**Limites:** Um recetor só ouve o que o Pluto já recebe de qualquer forma. A 1,344 MS/s são cerca de ±537 kHz em torno do centro da gama de receção, a 0,768 MS/s cerca de ±307 kHz, e com um RTL-SDR a 2,304 MS/s cerca de ±922 kHz. Todo o transponder de banda estreita cabe lá dentro em ambos os casos. Se a frequência ficar de fora, por exemplo noutra banda, o Bandscope mostra «Offset do VFO demasiado grande». Quando o VFO volta, continua sozinho. Numa banda direta o recetor fica em pausa durante a transmissão, como a receção principal. WFM não existe no recetor Memory, e com RADE vê o sinal mas não ouve nada.
+**Limites:** Um recetor só ouve o que o Pluto já recebe de qualquer forma. A 1,344 MS/s são cerca de ±537 kHz em torno do centro da gama de receção, a 0,768 MS/s cerca de ±307 kHz. Todo o transponder de banda estreita cabe lá dentro em ambos os casos. Se a frequência ficar de fora, por exemplo noutra banda, o Bandscope mostra «Offset do VFO demasiado grande». Quando o VFO volta, continua sozinho. Numa banda direta o recetor fica em pausa durante a transmissão, como a receção principal. WFM não existe no recetor Memory, e com RADE vê o sinal mas não ouve nada.
+
+**Se aparecer «Offset do VFO demasiado grande»:** O rádio só recebe um pedaço da banda de cada vez, como uma janela pela qual se olha para a rua. Esta janela move-se com o VFO. Um recetor Memory, pelo contrário, fica na sua frequência. Se afastar demasiado o VFO, essa frequência já não está na janela e aparece a mensagem. Nada está avariado, e a frequência guardada mantém-se.
+
+Até onde chega depende da taxa de amostragem:
+
+| Taxa de amostragem | Janela em torno do seu centro | MR no máximo acima do VFO | MR no máximo abaixo do VFO |
+|---|---|---|---|
+| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
+| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
+| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
+| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+
+O VFO não está no centro da janela. Depois de um salto maior, o centro fica um quinto da taxa de amostragem abaixo dele. As duas colunas da direita valem para este caso. Logo acima de um limite inferior de banda é ao contrário. Se depois continuar em passos pequenos, a janela fica parada até o VFO chegar à borda, e só então salta com ele.
+
+Aproxime de novo o VFO da frequência do recetor Memory e ele continua sozinho. Se precisar sempre de mais distância, escolha uma **Taxa de amostragem** mais alta (capítulo 10). Um RTL-SDR chega no máximo a 2,304 MS/s.
 
 **Um cabo de áudio próprio:** Cada recetor Memory pode também passar o seu áudio a outro programa, por exemplo a um segundo descodificador. Em **Definições > Aparência > Recetores Memory**, escolha em **Cabo de áudio virtual** um cabo virtual (por exemplo VB-Cable) para o MR1, o MR2 e assim por diante, e defina o mesmo cabo como entrada no outro programa. O recetor toca aí enquanto estiver ligado. O botão do altifalante, o volume e o AF Mute não mudam nada: o cabo recebe sempre o áudio completo. Também continua nos modos de dados. Dê a cada recetor o seu próprio cabo, senão os áudios misturam-se. Se o cabo escolhido faltar, o recetor fica aí em silêncio e não passa para o altifalante.
 

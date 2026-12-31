@@ -1344,7 +1344,22 @@ La colonne défile avec le reste de la fenêtre principale grâce à sa barre de
 
 Dans les modes de données (USB-D, LSB-D, CW-D, CW-R-D), vous entendez toujours la réception principale. Ainsi WSJT-X ne reçoit jamais le mauvais son. Recording et Transcription prennent eux aussi toujours la réception principale.
 
-**Limites :** Un récepteur n'entend que ce que le Pluto reçoit de toute façon. À 1,344 MS/s, cela fait environ ±537 kHz autour du milieu de la plage de réception, à 0,768 MS/s environ ±307 kHz, et avec un RTL-SDR à 2,304 MS/s environ ±922 kHz. Tout le transpondeur bande étroite y tient dans les deux cas. Si la fréquence est en dehors, sur une autre bande par exemple, le Bandscope affiche « Offset VFO trop grand ». Quand le VFO revient, il reprend tout seul. Sur une bande directe, le récepteur se met en pause pendant l'émission, comme la réception principale. WFM n'existe pas dans le récepteur Memory, et en RADE vous voyez le signal sans rien entendre.
+**Limites :** Un récepteur n'entend que ce que le Pluto reçoit de toute façon. À 1,344 MS/s, cela fait environ ±537 kHz autour du milieu de la plage de réception, à 0,768 MS/s environ ±307 kHz. Tout le transpondeur bande étroite y tient dans les deux cas. Si la fréquence est en dehors, sur une autre bande par exemple, le Bandscope affiche « Offset VFO trop grand ». Quand le VFO revient, il reprend tout seul. Sur une bande directe, le récepteur se met en pause pendant l'émission, comme la réception principale. WFM n'existe pas dans le récepteur Memory, et en RADE vous voyez le signal sans rien entendre.
+
+**Si « Offset VFO trop grand » apparaît :** La radio ne reçoit qu'un morceau de la bande à la fois, comme une fenêtre par laquelle vous regardez la rue. Cette fenêtre se déplace avec le VFO. Un récepteur Memory, lui, reste sur sa fréquence. Si vous éloignez trop le VFO, cette fréquence n'est plus dans la fenêtre et le message apparaît. Rien n'est en panne, et la fréquence enregistrée est conservée.
+
+La portée dépend de la fréquence d'échantillonnage :
+
+| Fréquence d'échantillonnage | Fenêtre autour de son milieu | MR au plus au-dessus du VFO | MR au plus en dessous du VFO |
+|---|---|---|---|
+| 0,768 MS/s | ±307 kHz | 150 kHz | 460 kHz |
+| 1,344 MS/s | ±537 kHz | 270 kHz | 810 kHz |
+| 2,304 MS/s | ±922 kHz | 460 kHz | 1380 kHz |
+| 3,072 MS/s | ±1229 kHz | 610 kHz | 1840 kHz |
+
+Le VFO n'est pas au milieu de la fenêtre. Après un grand saut, le milieu se trouve un cinquième de la fréquence d'échantillonnage en dessous de lui. Les deux colonnes de droite valent pour ce cas. Juste au-dessus d'une limite inférieure de bande, c'est l'inverse. Si vous continuez ensuite par petits pas, la fenêtre reste en place jusqu'à ce que le VFO atteigne son bord, et ne saute qu'à ce moment-là.
+
+Rapprochez le VFO de la fréquence du récepteur Memory et il reprend tout seul. S'il vous faut durablement plus d'écart, choisissez une **Fréquence d'échantillonnage** plus élevée (chapitre 10). Un RTL-SDR atteint au plus 2,304 MS/s.
 
 **Un câble audio à lui :** Chaque récepteur Memory peut aussi transmettre son audio à un autre programme, par exemple à un second décodeur. Sous **Paramètres > Apparence > Récepteurs Memory**, choisissez dans **Câble audio virtuel** un câble virtuel (par exemple VB-Cable) pour MR1, MR2, etc., et réglez le même câble comme entrée dans l'autre programme. Le récepteur y joue tant qu'il est allumé. Le bouton haut-parleur, le volume et AF Mute n'y changent rien : le câble reçoit toujours le son complet. Il continue aussi dans les modes de données. Donnez à chaque récepteur son propre câble, sinon les sons se mélangent. Si le câble choisi manque, le récepteur y reste muet et ne passe pas sur le haut-parleur.
 
