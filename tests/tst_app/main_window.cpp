@@ -2289,6 +2289,7 @@ void TstApp::mainWindowLowLoadPreset() {
         radio.setQtocDecode(false);
         radio.cwReader()->stop();
         radio.altModem()->setReceive(true);
+        radio.hamdrm()->setReceive(true);
         radio.transmit()->setMicNr(micNrBefore);
         radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("mid"));
         QSignalSpy back(&radio, &app::Radio::connectedChanged);
@@ -2319,7 +2320,7 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(!radio.transcriber()->running());
     QVERIFY(!radio.cwReader()->running());
     QVERIFY(!radio.hamdrm()->running() && !radio.altModem()->running());
-    QVERIFY(!radio.altModem()->receivesFromStart()); // nor after the next start
+    QVERIFY(!radio.hamdrm()->receivesFromStart() && !radio.altModem()->receivesFromStart()); // nor after the next start
     QVERIFY(!radio.transmit()->micNr());
     QVERIFY(!QSettings().value(QStringLiteral("mic/nr")).toBool());
     QCOMPARE(radio.sampleRateHz().toDouble(), 768'000.0);

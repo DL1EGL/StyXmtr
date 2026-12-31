@@ -1837,7 +1837,10 @@ auf einen Eintrag zeigt ihn an, ein weiterer auf Folder führt ohne Auswahl zur�
 Die Dateien liegen im Ordner `HamDRM` bei den Aufnahmen (Abschnitt 7.7). Ein
 Doppelklick auf das Bild öffnet ihn. Den Dateinamen vergibt StyXmtr aus Uhrzeit, Frequenz und
 Rufzeichen. Was weder Bild noch erlaubte Datei ist, wird verworfen. Während Sie senden, pausiert der
-Empfang. Nach jedem Programmstart ist Receive aus.
+Empfang. Receive ist nach der Installation an, das Warten kostet kaum
+Rechenzeit, und so verpassen Sie keine Sendung. Schalten
+Sie es aus, bleibt es auch nach dem nächsten Programmstart aus. Auch der **Preset** für
+leistungsschwache Rechner schaltet es aus.
 
 **Senden.** **Add …** nimmt Bilder in die Liste auf, gesendet werden die mit
 Haken. Beide Listen zeigen zu jedem Bild eine kleine Vorschau, bei Dateien die
@@ -1943,7 +1946,8 @@ Kyrillisch, liest nur StyXmtr. Empfangene Nachrichten liegen auch als `.txt` in
 `HamDRM/Files`. Die Liste selbst ist nach dem Beenden leer.
 
 **Fehlende Segmente.** Hat Ihr Bild Lücken, fordert **REQ Missing** sie bei
-der sendenden Station an. Dafür geht StyXmtr kurz auf Sendung. Umgekehrt erscheint **Resend**, wenn eine andere
+der sendenden Station an. Dafür geht StyXmtr kurz auf Sendung. Bis die Nachsendung da ist, bleiben Bild
+und Balken mit den Lücken stehen. Umgekehrt erscheint **Resend**, wenn eine andere
 Station Segmente eines Ihrer Bilder braucht. Darunter stehen Rufzeichen, Anzahl
 und Dauer. Fragen mehrere Stationen, fasst StyXmtr die Wünsche zusammen, eine
 Nachsendung hilft dann allen. Ohne den Haken **REQ Ack Auto** sendet
@@ -2019,9 +2023,6 @@ mitlesen**, **Selbsttest**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ack
 Auch hier gelten USB oder USB-D, NR und Auto-Notch aus, und nicht lauter als die Bake.
 Anders ist nur Folgendes:
 
-* **Receive** ist nach der Installation an. Warten kostet kaum Rechenzeit, und so
-  verpassen Sie keine Sendung. Schalten Sie es aus, bleibt es auch nach dem nächsten
-  Programmstart aus. Auch der **Preset** für leistungsschwache Rechner schaltet es aus.
 * **Mode** ersetzt Mode, QAM, Width und RS. Der Empfänger erkennt die Stufe selbst.
 * Der Empfang zählt in kB statt in Segmenten. Der Balken teilt die Datei in
   gleich große Stücke.

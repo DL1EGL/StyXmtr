@@ -1874,8 +1874,11 @@ entrée l'affiche, un autre sur Folder revient sans rien choisir. Les fichiers s
 trouvent dans le dossier `HamDRM`, à côté des enregistrements (section 7.7). Un
 double-clic sur l'image l'ouvre. StyXmtr compose le nom du
 fichier avec l'heure, la fréquence et l'indicatif. Ce qui n'est ni une image ni un
-fichier autorisé est rejeté. Pendant que vous émettez, la réception s'interrompt. Après chaque
-démarrage du programme, Receive est coupé.
+fichier autorisé est rejeté. Pendant que vous émettez, la réception s'interrompt. Receive est
+actif après l'installation : attendre ne coûte presque pas de calcul, et vous ne manquez
+aucune émission. Si vous le coupez, il reste
+coupé au prochain démarrage du programme. Le **Preset** pour ordinateurs peu puissants le
+coupe aussi.
 
 **Émettre.** **Add …** ajoute des images à la liste ; celles qui sont cochées
 sont émises. Les deux listes montrent un petit aperçu de chaque image, et
@@ -1984,7 +1987,8 @@ sont aussi enregistrés en `.txt` dans `HamDRM/Files`. La liste, elle, est vide 
 la fermeture du programme.
 
 **Segments manquants.** Si votre image a des trous, **REQ Missing** les
-demande à la station émettrice. StyXmtr passe pour cela brièvement en émission. À l'inverse, **Resend** apparaît quand une autre
+demande à la station émettrice. StyXmtr passe pour cela brièvement en émission. Jusqu'à l'arrivée du renvoi,
+l'image et la barre restent affichées avec leurs trous. À l'inverse, **Resend** apparaît quand une autre
 station a besoin de segments d'une de vos images, avec l'indicatif, le nombre et
 la durée en dessous. Si plusieurs stations demandent, StyXmtr réunit les demandes et
 un seul renvoi les sert toutes. Sans la case
@@ -2059,9 +2063,6 @@ La section est disposée comme HamDRM (section 7.8) et s'utilise de la même fa�
 USB-D, NR et Auto notch coupés, et jamais plus fort que la balise. Seuls ces points
 changent :
 
-* **Receive** est actif après l'installation. Attendre ne coûte presque pas de calcul, et
-  vous ne manquez aucune émission. Si vous le coupez, il reste coupé au prochain
-  démarrage du programme. Le **Preset** pour ordinateurs peu puissants le coupe aussi.
 * **Mode** remplace Mode, QAM, Width et RS. Le récepteur reconnaît lui-même le niveau.
 * La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
 * Pendant l'émission, une barre rouge à droite de la liste montre ce qui reste à envoyer.

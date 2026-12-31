@@ -1819,8 +1819,9 @@ stanno nella cartella `HamDRM`, accanto alle registrazioni (sezione 7.7). Un dop
 clic sull'immagine la apre. StyXmtr compone il nome del file con ora,
 frequenza e nominativo. Ciò che non è né un'immagine né un
 file ammesso viene scartato. Mentre
-trasmette, la ricezione si ferma. Dopo ogni avvio del programma Receive è
-spento.
+trasmette, la ricezione si ferma. Receive è acceso dopo l'installazione: l'attesa
+richiede pochissimo calcolo, e così non perde nessuna trasmissione. Se lo spegne, resta spento anche al prossimo avvio del
+programma. Anche il **Preset** per computer poco potenti lo spegne.
 
 **Trasmettere.** **Add …** mette immagini nell'elenco; vanno in onda quelle
 spuntate. Entrambi gli elenchi mostrano una piccola anteprima di ogni immagine, per
@@ -1924,7 +1925,8 @@ conosce, come il cirillico, li legge solo StyXmtr. I messaggi ricevuti vengono s
 anche come `.txt` in `HamDRM/Files`. L'elenco è vuoto dopo la chiusura del programma.
 
 **Segmenti mancanti.** Se la sua immagine ha dei buchi, **REQ Missing** li
-chiede alla stazione che trasmette. Per farlo StyXmtr va brevemente in onda. Viceversa, **Resend** compare quando
+chiede alla stazione che trasmette. Per farlo StyXmtr va brevemente in onda. Finché non arriva il rinvio, immagine e barra
+restano con i buchi. Viceversa, **Resend** compare quando
 un'altra stazione ha bisogno di segmenti di una sua immagine, con nominativo,
 numero e durata sotto. Se chiedono più stazioni, StyXmtr riunisce le richieste
 e un solo rinvio serve a tutte. Senza la casella
@@ -1994,9 +1996,6 @@ l'elenco da trasmettere, **Folder**, **Large**, **Repeat**, la lettura della pro
 **REQ Auto**, **Resend**, **REQ Ack Auto** e i messaggi. Anche qui: USB o USB-D, NR e
 Auto notch spenti, e mai più forte del faro. Cambia solo questo:
 
-* **Receive** è acceso dopo l'installazione. L'attesa richiede pochissimo calcolo, e così
-  non perde nessuna trasmissione. Se lo spegne, resta spento anche al prossimo avvio del
-  programma. Anche il **Preset** per computer poco potenti lo spegne.
 * **Mode** sostituisce Mode, QAM, Width e RS. Il ricevitore riconosce il livello da solo.
 * La ricezione conta in kB invece che in segmenti. La barra divide il file in parti uguali.
 * Durante la trasmissione una barra rossa a destra dell'elenco mostra quanto manca.

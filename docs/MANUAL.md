@@ -1781,7 +1781,10 @@ click on an entry shows it, another one on Folder goes back without choosing. Th
 files are in the folder `HamDRM` next to the recordings (section 7.7). A double-click
 on the picture opens it. StyXmtr makes the file name from time, frequency and
 callsign. Anything that is neither a picture nor a permitted file is discarded. Reception pauses while
-you transmit. After each program start, Receive is off.
+you transmit. Receive is on after installation: waiting takes hardly any
+computing time, and you miss no transmission. If you
+switch it off, it stays off after the next program start. The **Preset** for low-power
+computers switches it off as well.
 
 **Sending.** **Add …** puts pictures on the list, those with a tick are sent.
 Both lists show a small preview of every picture, for files the extension.
@@ -1883,7 +1886,8 @@ Cyrillic, are only read by StyXmtr. Received messages are also stored as `.txt` 
 `HamDRM/Files`. The list itself is empty after you quit.
 
 **Missing segments.** If your picture has gaps, **REQ Missing** asks the
-sending station for them. StyXmtr goes on the air briefly to do so. The other way round, **Resend** appears when another
+sending station for them. StyXmtr goes on the air briefly to do so. Until the missing parts arrive, the picture
+and the bar stay as they are, with the gaps. The other way round, **Resend** appears when another
 station needs segments of one of your pictures, with callsign, number and
 duration below it. If several stations ask, StyXmtr combines the requests, so
 that one repetition helps them all. Without the tick
@@ -1955,9 +1959,6 @@ transmission, **Self-test**, **REQ Missing**, **REQ Auto**, **Resend**, **REQ Ac
 USB or USB-D, NR and auto notch off, and never louder than the beacon.
 Only this is different:
 
-* **Receive** is on after installation. Waiting takes hardly any computing time, and you
-  miss no transmission. If you switch it off, it stays off after the next program start.
-  The **Preset** for low-power computers switches it off as well.
 * **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
 * Reception counts in kB instead of segments. The bar divides the file into
   equal pieces.

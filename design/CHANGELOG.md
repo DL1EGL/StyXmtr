@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Auch HamDRM empfängt ab Programmstart
+
+- **Was**: `Receive` im Bereich HamDRM ist ab Werk an und merkt sich die Wahl über den Neustart, wie im ALT-Modem. Der Preset für leistungsschwache Rechner schaltet beide dauerhaft aus. Aussehen unverändert, kein neues Token.
+- **Warum**: Vorgabe des Nutzers. Das Warten kostet am PC gemessen höchstens 0,2 % eines Kerns.
+
 ## 31.12.2026: Kürzere Pausen bei REQ Auto und REQ Ack Auto
 
 - **Was**: ALT-Modem fordert nach 4 bis 7 s an und sendet nach 9 s Ruhe nach, HamDRM nach 5 bis 8 s und 10 s (vorher beide 5 bis 10 s und 12 s). Der Tooltip von `REQ Ack Auto` nennt keine Sekunden mehr, der Countdown zeigt sie.

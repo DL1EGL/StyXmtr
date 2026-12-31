@@ -424,7 +424,7 @@ private Q_SLOTS:
     void fileModemsAnswerThemselves();
     void altModemExchangesFilesAndMessages();
     void altModemRecommendsAStage();
-    void altModemReceivesFromTheStart();
+    void fileModemsReceiveFromTheStart();
     void fileModemWaitsFitTogether();
     void altModemFreeAfterThePtt();
     void altModemPanel();

@@ -1783,7 +1783,10 @@ numa entrada mostra-a, outro em Folder volta sem escolher nada. Os ficheiros fic
 pasta `HamDRM`, junto das gravações (secção 7.7). Um duplo clique na imagem abre-a. O StyXmtr forma o nome do ficheiro com a hora, a frequência e
 o indicativo. O que não é nem uma imagem nem um ficheiro permitido é
 rejeitado. Enquanto transmite, a receção
-pausa. Depois de cada arranque do programa, o Receive está desligado.
+pausa. O Receive está ligado após a instalação: esperar quase não custa
+cálculo, e assim não perde nenhuma emissão. Se o
+desligar, continua desligado no próximo arranque do programa. O **Preset** para
+computadores pouco potentes também o desliga.
 
 **Transmitir.** **Add …** põe imagens na lista; são transmitidas as assinaladas.
 Ambas as listas mostram uma pequena pré-visualização de cada imagem; nos ficheiros,
@@ -1887,7 +1890,8 @@ o cirílico, só o StyXmtr os lê. As mensagens recebidas ficam também guardada
 `.txt` em `HamDRM/Files`. A lista fica vazia depois de fechar o programa.
 
 **Segmentos em falta.** Se a sua imagem tiver falhas, **REQ Missing** pede-as
-à estação emissora. Para isso o StyXmtr vai brevemente para o ar. Ao contrário, **Resend** aparece quando outra estação precisa
+à estação emissora. Para isso o StyXmtr vai brevemente para o ar. Até chegar o reenvio, a imagem e a barra
+continuam a mostrar as falhas. Ao contrário, **Resend** aparece quando outra estação precisa
 de segmentos de uma das suas imagens, com o indicativo, a quantidade e a duração
 por baixo. Se várias estações pedirem, o StyXmtr junta os pedidos e um só reenvio
 serve a todas. Sem a caixa **REQ Ack Auto**, o StyXmtr nunca
@@ -1957,9 +1961,6 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, a leitura da própria 
 **REQ Auto**, **Resend**, **REQ Ack Auto** e as mensagens. Também aqui: USB ou USB-D, NR e
 Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
 
-* **Receive** está ligado após a instalação. Esperar quase não custa cálculo, e assim não
-  perde nenhuma emissão. Se o desligar, continua desligado no próximo arranque do
-  programa. O **Preset** para computadores pouco potentes também o desliga.
 * **Mode** substitui Mode, QAM, Width e RS. O recetor reconhece o nível sozinho.
 * A receção conta em kB em vez de segmentos. A barra divide o ficheiro em partes iguais.
 * Durante a emissão, uma barra vermelha à direita da lista mostra quanto falta. No início

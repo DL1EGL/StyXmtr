@@ -79,6 +79,48 @@ QVariantMap infoOf(const QString& path, bool partial, sstvimage::Error error, bo
             {QStringLiteral("file"), !datafile::extensionOf(path).isEmpty()}};
 }
 
+// A receiver that keeps to the last picture or file: a request for missing parts, the own
+// one in the self test or that of another station, neither replaces it on the display nor
+// lets its gaps be forgotten.
+class FileEar {
+public:
+    using Ear = FileModem::Ear;
+    using Heard = FileModem::Heard;
+    using IsRequest = std::function<bool(const std::string&)>;
+    FileEar(std::unique_ptr<Ear> ear, IsRequest isRequest) : ear_(std::move(ear)), isRequest_(std::move(isRequest)) {}
+    void feed(const float* samples, std::size_t count) { ear_->feed(samples, count); }
+    void reset() { ear_->reset(); }
+    // To be called more often than a request takes.
+    Heard heard() {
+        Heard now = ear_->heard();
+        if (!isRequest_(now.name)) {
+            last_ = now;
+            last_.start.clear();
+            last_.holes.clear();
+            return now;
+        }
+        now.id = last_.id;
+        now.name = last_.name;
+        now.callsign = last_.callsign;
+        now.received = last_.received;
+        now.total = last_.total;
+        now.done = last_.done;
+        now.segments = last_.segments;
+        now.start.clear();
+        now.holes.clear();
+        if (now.gap.missing.empty()) {
+            now.gap = last_.gap;
+        }
+        now.request = true;
+        return now;
+    }
+
+private:
+    std::unique_ptr<Ear> ear_;
+    IsRequest isRequest_;
+    Heard last_;
+};
+
 QVariantMap ownInfo(bool partial) {
     QVariantMap info = infoOf({}, partial, sstvimage::Error::None);
     info[QStringLiteral("own")] = true;
@@ -379,14 +421,12 @@ void FileModem::start() {
 }
 
 void FileModem::setReceive(bool on) {
-    if (traits_.fromStart) {
-        QSettings().setValue(setting("receive"), on);
-    }
+    QSettings().setValue(setting("receive"), on);
     on ? start() : stop();
 }
 
 bool FileModem::receivesFromStart() const {
-    return traits_.fromStart && QSettings().value(setting("receive"), true).toBool();
+    return QSettings().value(setting("receive"), true).toBool();
 }
 
 void FileModem::stop() {
@@ -418,8 +458,12 @@ void FileModem::work() {
     constexpr std::size_t kReportEvery = kFeedRateHz / 4;
     // The picture so far at most once a second, and never more than a tenth of the time.
     constexpr Clock::duration kPictureEvery = std::chrono::seconds(1);
+    const auto listener = [this](std::function<void(const AirFile&)> onFile) {
+        return std::make_unique<FileEar>(makeEar(std::move(onFile)),
+                                         [this](const std::string& name) { return isRequest(name); });
+    };
     try {
-        const std::unique_ptr<Ear> receiver = makeEar([this](const AirFile& file) {
+        const std::unique_ptr<FileEar> receiver = listener([this](const AirFile& file) {
             if (isRequest(file.name)) {
                 QMetaObject::invokeMethod(this, [this, file] { takeRequest(file); }, Qt::QueuedConnection);
                 return;
@@ -443,9 +487,9 @@ void FileModem::work() {
                 this, [this, file, picture, extension] { takeFile(file, picture, extension); }, Qt::QueuedConnection);
         });
         // For the own transmission a new one each time, so that every one starts empty.
-        std::unique_ptr<Ear> monitor;
+        std::unique_ptr<FileEar> monitor;
         // From the first picture of the self test on, for all that belongs to it.
-        std::unique_ptr<Ear> tester;
+        std::unique_ptr<FileEar> tester;
         struct Shown {
             std::int64_t file = -1;
             std::size_t bytes = 0;
@@ -479,7 +523,7 @@ void FileModem::work() {
                 }
                 wasOwn = true;
                 if (selfTest_ && (chunk.begin == Begin::Anew || (chunk.begin == Begin::IfNone && !tester))) {
-                    tester = makeEar([this](const AirFile& file) {
+                    tester = listener([this](const AirFile& file) {
                         if (isRequest(file.name)) {
                             QMetaObject::invokeMethod(this, [this, file] { takeRequest(file); }, Qt::QueuedConnection);
                             return;
@@ -494,7 +538,7 @@ void FileModem::work() {
                     continue;
                 }
                 if (chunk.watched && !monitor) {
-                    monitor = makeEar([this](const AirFile& file) {
+                    monitor = listener([this](const AirFile& file) {
                         const sstvimage::Picture picture = sstvimage::decode(file.data);
                         QMetaObject::invokeMethod(
                             this, [this, picture] { takeOwnFile(picture); }, Qt::QueuedConnection);
@@ -506,7 +550,7 @@ void FileModem::work() {
                 monitor.reset();
             }
             const bool toTester = chunk.test && tester;
-            Ear& ear = toTester ? *tester : chunk.own ? *monitor : *receiver;
+            FileEar& ear = toTester ? *tester : chunk.own ? *monitor : *receiver;
             samples.resize(chunk.pcm.size() / 2);
             for (std::size_t i = 0; i < samples.size(); ++i) {
                 std::int16_t value = 0;
@@ -539,7 +583,7 @@ void FileModem::work() {
             sofar.start = std::exchange(report.heard.start, {});
             sofar.holes = std::exchange(report.heard.holes, {});
             const std::size_t known = sofar.start.size() - std::size_t(countOf(sofar.holes));
-            if (report.heard.id != shown.file && report.heard.id >= 0) {
+            if (!report.heard.request && report.heard.id != shown.file && report.heard.id >= 0) {
                 shown.file = report.heard.id;
                 report.newFile = !report.heard.done;
                 shown.bytes = 0;

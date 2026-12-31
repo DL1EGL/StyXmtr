@@ -246,6 +246,7 @@ public:
         std::vector<std::uint8_t> start;    // the file up to the last byte received
         Parts holes;                        // bytes of `start` that are missing
         Gap gap;
+        bool request = false; // the signal is a request; the file is the one before it
     };
     // A receiver. Belongs to the thread that makes it.
     class Ear {
@@ -332,7 +333,7 @@ public:
     const AutoTiming& autoTiming() const { return autoTiming_; }
     void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; }
     bool running() const { return running_; }
-    // Receives already when the program starts.
+    // Receives already when the program starts: until it is switched off, then no more.
     bool receivesFromStart() const;
     QString pictureFolder() const;
     QString fileFolder() const; // below it, for what is no picture
@@ -345,7 +346,7 @@ public Q_SLOTS:
     void start();
     void stop();
     // Receive switched by the operator or the preset for weak computers: kept over a
-    // restart where the modem receives from the start.
+    // restart.
     void setReceive(bool on);
     // Reads the folder again.
     void refresh();
@@ -402,7 +403,6 @@ protected:
         std::string thread;
         bool inBytes = false;
         std::size_t enough = 1; // reports with an S/N before it counts, four a second
-        bool fromStart = false; // receives after every start, until it is switched off
     };
     FileModem(Traits traits, QObject* parent);
     ~FileModem() override;

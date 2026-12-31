@@ -137,9 +137,18 @@ void TstApp::altModemFillsGapsOnRequest() {
     QCOMPARE(a.sent.size(), std::size_t(1));
     QVERIFY(a.modem.received().isEmpty()); // a request is not kept
     // Heard by the one who sent it, or by a third station: nothing happens.
+    // The picture with its gaps stays, and it can still be asked for.
+    const QString name = b.state("name").toString();
+    const QVariant missing = b.state("missing");
+    QVERIFY(!name.isEmpty() && name != QLatin1String(dsp::datalink::kRequestName));
     play(b.modem, onAir(b.sent[0]));
     QTest::qWait(200);
     QVERIFY(b.modem.requests().isEmpty());
+    QCOMPARE(b.state("name").toString(), name);
+    QCOMPARE(b.state("callsign").toString(), QStringLiteral("DL1AAA"));
+    QCOMPARE(b.state("missing"), missing);
+    QCOMPARE(b.state("segments").toString(), boxes);
+    QVERIFY(!b.state("done").toBool() && !b.modem.picture().isNull());
 
     a.modem.resend();
     QTRY_COMPARE(a.sent.size(), std::size_t(2));
@@ -287,11 +296,17 @@ void TstApp::fileModemsAnswerThemselves() {
         QVERIFY(onSatellite());
         QTRY_VERIFY2(state("missing").toInt() > 0, qPrintable(name));
         QVERIFY(state("test").toBool() && !state("own").toBool() && !state("done").toBool());
+        const QString file = state("name").toString();
+        const int gaps = state("missing").toInt();
         QVERIFY(nextOne(before + 2));
         QCOMPARE(kind(), QStringLiteral("request"));
         QVERIFY(onSatellite());
         QTRY_COMPARE(modem->requests().size(), 1);
         QCOMPARE(modem->requests().first().toMap().value(QStringLiteral("callsigns")).toString(), station.callsign);
+        // The request came back, too, but on the display is still the picture with its gaps.
+        QCOMPARE(state("name").toString(), file);
+        QVERIFY(!state("done").toBool() && state("segments").toString().contains(QLatin1Char('0')));
+        QCOMPARE(state("missing").toInt(), gaps);
         QVERIFY(nextOne(before + 3));
         QCOMPARE(kind(), QStringLiteral("resend"));
         QVERIFY(sent.back().size() < sent[before].size());
@@ -454,29 +469,32 @@ void TstApp::fileModemWaitsFitTogether() {
     }
 }
 
-// The ALT-Modem receives from the first start on and keeps what was chosen with Receive;
-// HamDRM is off after every start.
-void TstApp::altModemReceivesFromTheStart() {
-    QSettings().remove(QStringLiteral("altmodem/receive"));
-    const auto forget = qScopeGuard([] { QSettings().remove(QStringLiteral("altmodem/receive")); });
+// Both modems receive from the first start on and each keeps what was chosen with Receive.
+void TstApp::fileModemsReceiveFromTheStart() {
+    const auto forget = [] {
+        QSettings().remove(QStringLiteral("altmodem/receive"));
+        QSettings().remove(QStringLiteral("hamdrm/receive"));
+    };
+    forget();
+    const auto after = qScopeGuard(forget);
     {
         app::Radio radio(synthConfig(), {true, false, true});
-        QVERIFY(radio.altModem()->running());
-        QVERIFY(!radio.altModem()->autoRequest() && !radio.altModem()->autoResend()); // nothing goes out by itself
-        QVERIFY(!radio.hamdrm()->running());
-        radio.hamdrm()->setReceive(true);
-        QVERIFY(radio.hamdrm()->running());
+        for (app::FileModem* modem : {static_cast<app::FileModem*>(radio.hamdrm()),
+                                      static_cast<app::FileModem*>(radio.altModem())}) {
+            QVERIFY(modem->running());
+            QVERIFY(!modem->autoRequest() && !modem->autoResend()); // nothing goes out by itself
+        }
         radio.altModem()->setReceive(false);
-        QVERIFY(!radio.altModem()->running());
+        QVERIFY(!radio.altModem()->running() && radio.hamdrm()->running());
     }
     {
         app::Radio radio(synthConfig(), {true, false, true});
-        QVERIFY(!radio.altModem()->running());
-        QVERIFY(!radio.hamdrm()->running());
+        QVERIFY(!radio.altModem()->running() && radio.hamdrm()->running());
         radio.altModem()->setReceive(true);
+        radio.hamdrm()->setReceive(false);
     }
     const app::Radio radio(synthConfig(), {true, false, true});
-    QVERIFY(radio.altModem()->running());
+    QVERIFY(radio.altModem()->running() && !radio.hamdrm()->running());
 }
 
 // The rig reports the end of the PTT a moment after the end of the signal. In between a

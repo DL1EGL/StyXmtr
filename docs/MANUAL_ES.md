@@ -1816,8 +1816,9 @@ la carpeta `HamDRM`, junto a las grabaciones (apartado 7.7). Un doble clic en la
 imagen la abre. StyXmtr forma el nombre del archivo con la
 hora, la frecuencia y el indicativo. Lo que no es
 ni una imagen ni un archivo permitido se descarta.
-Mientras transmite, la recepción se detiene. Tras cada inicio del programa,
-Receive está desactivado.
+Mientras transmite, la recepción se detiene. Receive está activado tras
+la instalación: esperar apenas cuesta cálculo, y así no se pierde ninguna transmisión. Si lo apaga, sigue apagado tras el
+siguiente inicio del programa. También el **Preset** para ordenadores poco potentes lo apaga.
 
 **Transmitir.** **Add …** añade imágenes a la lista; se transmiten las marcadas.
 Ambas listas muestran una pequeña vista previa de cada imagen; en los archivos, la
@@ -1922,7 +1923,8 @@ cirílico, solo los lee StyXmtr. Los mensajes recibidos se guardan también como
 en `HamDRM/Files`. La lista queda vacía al cerrar el programa.
 
 **Segmentos que faltan.** Si su imagen tiene huecos, **REQ Missing** los
-pide a la estación emisora. Para ello StyXmtr sale brevemente al aire. A la inversa, **Resend** aparece cuando otra
+pide a la estación emisora. Para ello StyXmtr sale brevemente al aire. Hasta que llega el reenvío, la imagen y la
+barra siguen mostrando los huecos. A la inversa, **Resend** aparece cuando otra
 estación necesita segmentos de una de sus imágenes, con el indicativo, la
 cantidad y la duración debajo. Si preguntan varias estaciones, StyXmtr reúne
 las peticiones y un solo reenvío sirve a todas. Sin la casilla
@@ -1993,9 +1995,6 @@ lista para transmitir, **Folder**, **Large**, **Repeat**, la lectura de la trans
 USB o USB-D, NR y Auto notch desactivados, y nunca más fuerte que la baliza. Solo
 cambia lo siguiente:
 
-* **Receive** está activado tras la instalación. Esperar apenas cuesta cálculo, y así no
-  se pierde ninguna transmisión. Si lo apaga, sigue apagado tras el siguiente inicio del
-  programa. También el **Preset** para ordenadores poco potentes lo apaga.
 * **Mode** sustituye a Mode, QAM, Width y RS. El receptor reconoce el nivel por sí solo.
 * La recepción cuenta en kB en vez de segmentos. La barra divide el archivo en partes iguales.
 * Al transmitir, una barra roja a la derecha de la lista muestra cuánto falta. Al
