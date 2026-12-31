@@ -348,15 +348,17 @@ Each radio has:
   ALT-Modem and the TX calibration need duplex.
 * **PTT output**: what keys the amplifier, see below.
 
-StyXmtr also remembers for each radio: clock correction, sample rate, maximum
-power, power and Tune power, TX buffer, 2R2T mode and antennas, calibration, RF
-gain, AGC, converters, offsets, level without beacon and the USB relays.
-Everything else holds for all radios.
+StyXmtr also remembers for each radio: VFO frequency, clock correction, sample
+rate, maximum power, power and Tune power, TX buffer, 2R2T mode and antennas,
+calibration, RF gain, AGC, converters, offsets, level without beacon and the
+USB relays. Everything else holds for all radios.
 
 When you change the radio, StyXmtr closes the connection and waits for
-*Connect*. If the last frequency is outside what the new radio receives, the VFO starts at
-the beginning of its range. While transmitting, the change is locked. Kind, range and connection
-can be changed while disconnected.
+*Connect*. The VFO then returns to the frequency you last used with that radio.
+The first time, a new radio takes over the frequency of the one before. If it
+cannot receive it, the VFO starts at the beginning of its range. While
+transmitting, the change is locked. Kind, range and connection can be changed
+while disconnected.
 
 *Connect* opens the device. Once connected, the button reads *Disconnect* and
 closes the connection again. Both are quicker with **Connect** on the left

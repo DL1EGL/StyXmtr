@@ -391,6 +391,60 @@ void TstApp::radioStartsWhereItsRangeBegins() {
     QCOMPARE(startsAt(10'489'750'000.0), 10'489.75e6);
 }
 
+// Each radio comes back on the frequency last used with it (requested by the author, 31 Dec 2026).
+void TstApp::radioKeepsItsFrequency() {
+    const QString key = QStringLiteral("radio/frequency_hz");
+    const QVariant before = QSettings().value(key);
+    const auto clean = qScopeGuard([&] {
+        forgetRadios();
+        QSettings().setValue(key, before);
+    });
+    forgetRadios();
+    app::Radio radio(wire::Value::map(), {true, false, true});
+    radio.useActiveRadio();
+    const auto addBetween = [&](double low, double high) {
+        return radio.addRadio() && radio.updateRadio({{QStringLiteral("address"), QStringLiteral("synth:1")},
+                                                      {QStringLiteral("low_mhz"), low},
+                                                      {QStringLiteral("high_mhz"), high}});
+    };
+    const auto connected = [&] {
+        radio.open();
+        [&] { QTRY_VERIFY_WITH_TIMEOUT(radio.connected(), 10000); }();
+        return radio.frequencyHz();
+    };
+    QSettings().setValue(key, 145'500'000.0);
+    QVERIFY(addBetween(70.0, 6000.0));
+    const QString wide = now(radio, "id").toString();
+    QCOMPARE(connected(), 145.5e6);
+    radio.setFrequency(10'489'800'000.0);
+    QTRY_COMPARE(radio.frequencyHz(), 10'489.8e6);
+
+    // A second one that cannot receive it; switching while connected, the last step not yet written.
+    QVERIFY(addBetween(144.0, 146.0));
+    const QString narrow = now(radio, "id").toString();
+    QCOMPARE(connected(), 144e6);
+    radio.setFrequency(145'300'000.0);
+    QTRY_COMPARE(radio.frequencyHz(), 145.3e6);
+
+    QVERIFY(radio.selectRadio(wide));
+    QCOMPARE(connected(), 10'489.8e6);
+    QVERIFY(radio.selectRadio(narrow));
+    QCOMPARE(connected(), 145.3e6);
+
+    // The same frequency with both, and a radio never tuned goes on where the one before was.
+    QVERIFY(radio.selectRadio(wide));
+    QCOMPARE(connected(), 10'489.8e6);
+    radio.setFrequency(145'300'000.0);
+    QTRY_COMPARE(radio.frequencyHz(), 145.3e6);
+    QVERIFY(addBetween(70.0, 6000.0));
+    QCOMPARE(connected(), 145.3e6);
+    radio.setFrequency(145'400'000.0);
+    QTRY_COMPARE(radio.frequencyHz(), 145.4e6);
+    QVERIFY(radio.selectRadio(wide));
+    QCOMPARE(connected(), 145.3e6);
+    radio.close();
+}
+
 // Simplex and the PTT output belong to the radio and reach the rig when it opens.
 void TstApp::radioSimplexAndPttOutput() {
     const auto clean = qScopeGuard(forgetRadios);

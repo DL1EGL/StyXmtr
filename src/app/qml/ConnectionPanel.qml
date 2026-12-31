@@ -65,7 +65,7 @@ ColumnLayout {
         leftWidth: panel.columnWidth
         hint: panel.simulated
               ? qsTr("Ohne Gerät: Baken und Ton zum Testen.")
-              : qsTr("Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.")
+              : qsTr("Frequenz, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.")
         ComboBox {
             id: radioChoice
             objectName: "radioChoice"

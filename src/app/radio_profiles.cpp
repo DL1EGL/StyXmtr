@@ -17,6 +17,7 @@ const QString kOrder = QStringLiteral("radios/order");
 const QString kActive = QStringLiteral("radios/active");
 const QString kLocalUri = QStringLiteral("local/uri");
 const QString kRemoteAddress = QStringLiteral("remote/address");
+const QString kFrequency = QStringLiteral("radio/frequency_hz");
 const QString kUsbUri = QStringLiteral("ip:192.168.2.1"); // the Pluto as a network device on USB
 
 // The receivers on USB: model, reach at the device and the highest sample rate offered.
@@ -82,8 +83,7 @@ RadioProfile::Link linkFromKey(const QString& wanted) {
 
 const QStringList& RadioProfiles::models() {
     static const QStringList list = {QStringLiteral("ADALM-Pluto"), QStringLiteral("Pluto Plus"),
-                                     QStringLiteral("LibreSDR"), kUsbReceivers[0].model,
-                                     kUsbReceivers[1].model};
+                                     QStringLiteral("LibreSDR"), kUsbReceivers[0].model, kUsbReceivers[1].model};
     return list;
 }
 
@@ -138,6 +138,7 @@ const QStringList& RadioProfiles::valueKeys() {
     static const QStringList list = {
         kLocalUri,
         kRemoteAddress,
+        kFrequency,
         QStringLiteral("remote/token"),
         QStringLiteral("rig/sample_rate_hz"),
         QStringLiteral("calibration/gain_db"),
@@ -222,8 +223,9 @@ void RadioProfiles::load(QSettings& settings) {
     create(kSynthId, RadioProfile::Link::Synth);
     const QString uri = settings.value(kLocalUri, kUsbUri).toString();
     settings.setValue(kLocalUri, uri);
-    create(QStringLiteral("r1"), uri == kUsbUri || uri.startsWith(QLatin1String("usb:")) ? RadioProfile::Link::Usb
-                                                                                      : RadioProfile::Link::Ethernet);
+    create(QStringLiteral("r1"), uri == kUsbUri || uri.startsWith(QLatin1String("usb:"))
+                                     ? RadioProfile::Link::Usb
+                                     : RadioProfile::Link::Ethernet);
     const bool bridge = !settings.value(kRemoteAddress).toString().isEmpty();
     if (bridge) {
         create(QStringLiteral("r2"), RadioProfile::Link::Bridge);
@@ -337,7 +339,7 @@ void RadioProfiles::takeUp(QSettings& settings, const QString& id) {
     for (const QString& key : valueKeys()) {
         if (settings.contains(valueKey(id, key))) {
             settings.setValue(key, settings.value(valueKey(id, key)));
-        } else {
+        } else if (key != kFrequency) { // never tuned: it goes on where the other one was
             settings.remove(key);
         }
     }

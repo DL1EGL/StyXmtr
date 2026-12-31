@@ -152,6 +152,7 @@ void Radio::radioWasChanged() {
     log::info(kLog, "Radio: " + (profiles_.active().link == Link::Synth
                                      ? std::string("Nachgebauter Transponder")
                                      : profiles_.nameOf(profiles_.active(), QSettings()).toStdString()));
+    savedFrequencyHz_ = 0.0; // that was the other radio: write the frequency of this one in any case
     forgetPttCheck();
     useActiveRadio();
     // The relays belong to the radio: none of the old one stays on.

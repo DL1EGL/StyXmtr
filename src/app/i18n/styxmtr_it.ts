@@ -422,6 +422,11 @@
         <translation>Senza apparecchio: beacon e un tono per provare.</translation>
     </message>
     <message>
+        <location filename="../qml/ConnectionPanel.qml" line="68" />
+        <source>Frequenz, Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
+        <translation>StyXmtr ricorda per ogni radio la frequenza, la calibrazione, la correzione del clock, la potenza massima, i convertitori, gli offset e i relè USB. Cambiando radio il collegamento si chiude. Una radio nuova parte con −20 dBm di potenza massima, una copia senza calibrazione né correzione del clock. Elimina ha effetto subito.</translation>
+    </message>
+    <message>
         <location filename="../qml/ConnectionPanel.qml" line="126" />
         <source>Zum Ändern von Modell, Art, Bereich und Anschluss bitte trennen.</source>
         <translation>Disconnettere per cambiare modello, tipo, frequenze e collegamento.</translation>
@@ -445,11 +450,6 @@
         <location filename="../qml/ConnectionPanel.qml" line="214" />
         <source>aus PlutoService/schluessel.txt auf dem Pi</source>
         <translation>da PlutoService/schluessel.txt sul Pi</translation>
-    </message>
-    <message>
-        <location filename="../qml/ConnectionPanel.qml" line="68" />
-        <source>Kalibrierung, Taktkorrektur, Höchstleistung, Konverter, Offsets und USB-Relais merkt sich StyXmtr je Radio. Ein Wechsel trennt die Verbindung. Ein neues Radio beginnt mit −20 dBm Höchstleistung, eine Kopie ohne Kalibrierung und Taktkorrektur. Löschen gilt sofort.</source>
-        <translation>StyXmtr ricorda per ogni radio la calibrazione, la correzione del clock, la potenza massima, i convertitori, gli offset e i relè USB. Cambiando radio il collegamento si chiude. Una radio nuova parte con −20 dBm di potenza massima, una copia senza calibrazione né correzione del clock. Elimina ha effetto subito.</translation>
     </message>
     <message>
         <location filename="../qml/ConnectionPanel.qml" line="96" />
