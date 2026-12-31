@@ -463,6 +463,26 @@ void TstApp::altModemReceivesFromTheStart() {
     QVERIFY(radio.altModem()->running());
 }
 
+// The rig reports the end of the PTT a moment after the end of the signal. In between a
+// change of the list noted "busy"; it has to go once the PTT is off.
+void TstApp::altModemFreeAfterThePtt() {
+    Node node("DL1EGL");
+    const auto station = [&] { return node.modem.sendInfo().value(QStringLiteral("station")).toString(); };
+    node.modem.addSendFiles({photo(node.dir, "QSL.png")});
+    QTRY_VERIFY(!node.modem.sendInfo().value(QStringLiteral("preparing")).toBool());
+    node.modem.stationChanged();
+    QCOMPARE(station(), QString());
+    node.modem.send();
+    QTRY_COMPARE(node.sent.size(), std::size_t(1));
+    node.station.onAir = true;
+    node.modem.stationChanged();
+    node.modem.played(true); // the picture loses its tick, the PTT is still on
+    QCOMPARE(station(), QStringLiteral("busy"));
+    node.station.onAir = false;
+    node.modem.stationChanged();
+    QCOMPARE(station(), QString());
+}
+
 void TstApp::altModemPanel() {
     resetUiSettings();
     QSettings().remove(QStringLiteral("altmodem"));

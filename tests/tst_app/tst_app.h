@@ -421,6 +421,7 @@ private Q_SLOTS:
     void altModemExchangesFilesAndMessages();
     void altModemRecommendsAStage();
     void altModemReceivesFromTheStart();
+    void altModemFreeAfterThePtt();
     void altModemPanel();
     void transmitPanelSendsOnlyWhenAllowed();
     void micNameIgnoresWindowsNumber();

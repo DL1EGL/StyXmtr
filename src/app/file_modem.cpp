@@ -1299,8 +1299,9 @@ void FileModem::stationChanged() {
     updateAdvice();
     // Every step of the dial comes here; look at the files only if it matters.
     const Station s = sender_.station ? sender_.station() : Station();
-    const QString summary = why + s.mode + QString::number(s.pttLimitS);
-    if (summary != stationShown_) {
+    const QString summary = s.mode + QString::number(s.pttLimitS);
+    // Against what is shown: updateSendInfo() also runs without coming through here.
+    if (summary != stationShown_ || why != sendInfo_.value(QStringLiteral("station")).toString()) {
         stationShown_ = summary;
         updateSendInfo();
     }
