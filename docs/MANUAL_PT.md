@@ -2753,7 +2753,7 @@ Logo abaixo do botão **Ligar** está **Computadores pouco potentes** com o bot�
 **Preset**. Destina-se a computadores que o StyXmtr leva ao limite, por exemplo
 um portátil antigo. Um clique põe tudo na menor carga de cálculo: taxa de
 amostragem 0,768 MS/s, Resolution coarse, todos os Memory-Receiver desligados,
-tal como QTOC-Decode, Transcription, HamDRM, ALT-Modem e Mic NR. O Mic NR só se desliga
+tal como QTOC-Decode, Transcription, CW Decoder, HamDRM, ALT-Modem e Mic NR. O Mic NR só se desliga
 no AF-Set escolhido. O buffer de emissão passa a
 500 ms. Isso não poupa cálculo, mas dá a um computador lento reserva contra
 falhas na emissão; em troca, o seu sinal chega aos outros um pouco mais tarde.

@@ -3885,11 +3885,6 @@ Microfono: %2</translation>
         <translation>Computer poco potenti</translation>
     </message>
     <message>
-        <location filename="../qml/SettingsDialog.qml" line="1415" />
-        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, HamDRM, ALT-Modem und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
-        <translation>Imposta StyXmtr sul carico di calcolo minimo: frequenza di campionamento 0,768 MS/s, Resolution coarse, tutti i Memory-Receiver spenti, QTOC-Decode spento, Transcription, HamDRM, ALT-Modem e Mic NR spenti, buffer di trasmissione 500 ms (più ritardo in trasmissione). Si riconnette per un attimo. Per tornare indietro, reimposti i valori a mano. RADE richiede potenza di calcolo aggiuntiva.</translation>
-    </message>
-    <message>
         <location filename="../qml/SettingsDialog.qml" line="1445" />
         <source>Takt-Korrektur des Sticks (−100 bis +100 ppm), wirkt auf Empfang und Abtastrate. QO-100: 1 ppm ≈ 0,74 kHz. StyXmtr schreibt sie bei jedem Verbinden, denn der Stick merkt sie sich nicht. Einfache Sticks liegen oft um einige 10 ppm daneben. Für die Ablage des LNB ist der RX-Offset da. Verbindet kurz neu.</source>
         <translation>Correzione del clock della chiavetta (da −100 a +100 ppm), agisce su ricezione e frequenza di campionamento. QO-100: 1 ppm ≈ 0,74 kHz. StyXmtr la scrive a ogni connessione, perché la chiavetta non la ricorda. Le chiavette semplici sbagliano spesso di qualche decina di ppm. Per lo scarto dell'LNB c'è l'RX-Offset. Si riconnette per un attimo.</translation>
@@ -4041,6 +4036,11 @@ Microfono: %2</translation>
         <location filename="../qml/SettingsDialog.qml" line="1219" />
         <source>AF-Set %1 (Lautsprecher)</source>
         <translation>Set AF %1 (altoparlante)</translation>
+    </message>
+    <message>
+        <location filename="../qml/SettingsDialog.qml" line="1415" />
+        <source>Stellt StyXmtr auf die geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle Memory-Receiver aus, QTOC-Decode aus, Transcription, CW Decoder, HamDRM, ALT-Modem und Mic NR aus, Sendepuffer 500 ms (mehr Verzögerung beim Senden). Verbindet kurz neu. Zurück: die Werte von Hand wieder einstellen. RADE braucht zusätzlich Rechenleistung.</source>
+        <translation>Imposta StyXmtr sul carico di calcolo minimo: frequenza di campionamento 0,768 MS/s, Resolution coarse, tutti i Memory-Receiver spenti, QTOC-Decode spento, Transcription, CW Decoder, HamDRM, ALT-Modem e Mic NR spenti, buffer di trasmissione 500 ms (più ritardo in trasmissione). Si riconnette per un attimo. Per tornare indietro, reimposti i valori a mano. RADE richiede potenza di calcolo aggiuntiva.</translation>
     </message>
     <message>
         <location filename="../qml/SettingsDialog.qml" line="1443" />
@@ -6158,43 +6158,43 @@ Microfono: %2</translation>
         <translation>La chiave non è valida qui.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="955" />
+        <location filename="../radio.cpp" line="956" />
         <source>Erst mit dem Dienst verbinden, dann schalten.</source>
         <translation>Prima collegatevi al servizio, poi commutate.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="961" />
+        <location filename="../radio.cpp" line="962" />
         <source>GPO %1 hat am Dienst nicht geschaltet. Steckt das USB-Relais am Rechner des Dienstes?</source>
         <translation>GPO %1 non ha commutato nel servizio. Il relè USB è collegato al computer del servizio?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1121" />
+        <location filename="../radio.cpp" line="1122" />
         <source>Kein USB-Relais gewählt.</source>
         <translation>Nessun relè USB scelto.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1124" />
+        <location filename="../radio.cpp" line="1125" />
         <source>Die Verbindung zum Pluto wird gerade aufgebaut. Gleich noch einmal prüfen.</source>
         <translation>La connessione al Pluto è in corso. Ricontrolli tra un attimo.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1129" />
+        <location filename="../radio.cpp" line="1130" />
         <source>Im Netz prüft der Dienst nur Module mit Haken bei „Aktiv“.</source>
         <translation>In rete il servizio prova solo i moduli con «Attivo» spuntato.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1132" />
+        <location filename="../radio.cpp" line="1133" />
         <source>Erst mit dem Dienst verbinden, dann prüfen.</source>
         <translation>Prima collegatevi al servizio, poi provate.</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1006" />
-        <location filename="../radio.cpp" line="1143" />
+        <location filename="../radio.cpp" line="1007" />
+        <location filename="../radio.cpp" line="1144" />
         <source>Der Dienst hält kein USB-Relais. Ist der Dienst ein StyXmtr-Dienst?</source>
         <translation>Il servizio non tiene alcun relè USB. È un servizio StyXmtr?</translation>
     </message>
     <message>
-        <location filename="../radio.cpp" line="1154" />
+        <location filename="../radio.cpp" line="1155" />
         <source>Alle Relais dieses Moduls sind schon in Betrieb (CONNECT oder eingeschalteter GPO).</source>
         <translation>Tutti i relè di questo modulo sono già in uso (CONNECT o un GPO acceso).</translation>
     </message>

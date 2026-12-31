@@ -17,6 +17,7 @@
 #include "tst_app.h"
 #include "app/console.h"
 #include "app/foot_switch.h"
+#include "dsp/onnx_runtime.h"
 
 // The main window, loaded once and checked in many steps. The steps share
 // the window, the radio and the QML engine (TstApp::MainWindow); they run in
@@ -2286,6 +2287,7 @@ void TstApp::mainWindowLowLoadPreset() {
         QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 0), Q_ARG(QVariant, QVariant()));
         QMetaObject::invokeMethod(column, "put", Q_ARG(QVariant, 1), Q_ARG(QVariant, QVariant()));
         radio.setQtocDecode(false);
+        radio.cwReader()->stop();
         radio.transmit()->setMicNr(micNrBefore);
         radio.setScope(QStringLiteral("scope_resolution"), QStringLiteral("mid"));
         QSignalSpy back(&radio, &app::Radio::connectedChanged);
@@ -2299,6 +2301,10 @@ void TstApp::mainWindowLowLoadPreset() {
     radio.hamdrm()->start();
     QVERIFY(radio.hamdrm()->running());
     radio.altModem()->start();
+    if (dsp::ort::runtime().error.empty()) { // without ONNX Runtime it does not start
+        radio.cwReader()->start();
+        QVERIFY(radio.cwReader()->running());
+    }
     radio.transmit()->setMicNr(true);
     QVERIFY(radio.transmit()->micNr());
 
@@ -2310,6 +2316,7 @@ void TstApp::mainWindowLowLoadPreset() {
     QVERIFY(kept.value(1).toMap().contains(QStringLiteral("hz")));
     QVERIFY(!radio.qtocDecode());
     QVERIFY(!radio.transcriber()->running());
+    QVERIFY(!radio.cwReader()->running());
     QVERIFY(!radio.hamdrm()->running() && !radio.altModem()->running());
     QVERIFY(!radio.transmit()->micNr());
     QVERIFY(!QSettings().value(QStringLiteral("mic/nr")).toBool());

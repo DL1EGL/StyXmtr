@@ -2802,8 +2802,8 @@ Subito sotto il pulsante **Connetti** c'è **Computer poco potenti** con il
 pulsante **Preset**. È pensato per i computer che StyXmtr porta al limite, per
 esempio un vecchio portatile. Un clic imposta tutto sul carico di calcolo
 minimo: frequenza di campionamento 0,768 MS/s, Resolution coarse, tutti i
-Memory-Receiver spenti, e così anche QTOC-Decode, Transcription, HamDRM, ALT-Modem e
-Mic NR. Mic NR si spegne solo nell'AF-Set scelto. Il buffer di
+Memory-Receiver spenti, e così anche QTOC-Decode, Transcription, CW Decoder,
+HamDRM, ALT-Modem e Mic NR. Mic NR si spegne solo nell'AF-Set scelto. Il buffer di
 trasmissione passa a 500 ms. Non fa risparmiare calcolo, ma dà a un computer
 lento una riserva contro i vuoti in trasmissione; in cambio gli altri La
 sentono un po' più tardi. Poiché la

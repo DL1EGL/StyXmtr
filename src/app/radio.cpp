@@ -747,6 +747,7 @@ void Radio::applyLowLoadPreset() {
     }
     setQtocDecode(false);
     transcriber_->stop();
+    cwReader_->stop();
     hamdrm_->stop();
     altModem_->stop();
     transmit_->setMicNr(false); // a neural network, on receive it pauses anyway

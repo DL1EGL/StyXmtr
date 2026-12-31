@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Preset für leistungsschwache Rechner schaltet den CW Decoder aus
+
+- **Was**: Die Taste „Preset“ unter „Leistungsschwache Rechner“ schaltet zusätzlich den CW Decoder aus. Der Hinweis daneben nennt ihn. Aussehen unverändert, kein neues Token.
+- **Warum**: Wunsch des Nutzers: Der CW Decoder liest auch bei geschlossenem Bereich weiter, der Preset soll ihn deshalb mit abschalten.
+
 ## 31.12.2026: Seite „Radio“, Radio in der Statuszeile, „Band ---“, Airspy HF+ Discovery
 
 - **Was**: Die Seite „TRX-Steuerung“ heißt „Radio“ und steht in der Reihe der Tabs dort, wo das Alphabet sie hinsetzt. Ganz links in der Statuszeile steht als ToolButton der Name des benutzten Radios (höchstens 200 breit, sonst gekürzt mit Tooltip), ein Klick öffnet die Seite. Die Zwischenüberschrift „Radio“ über der Auswahl entfällt, der Seitentitel sagt dasselbe. „Band receive only“ und die Kachel „RX“ heißen „Band ---“ und „---“, dazu kennt die Bandwahl die übrigen Amateurfunkbänder von 2200 m bis 6 cm, nur zum Empfang. „Modell“ kennt neu „Airspy HF+ Discovery“, die Seite verhält sich dann wie beim RTL-SDR-Stick (4.11). Kein neues Token, keine neue Komponente.

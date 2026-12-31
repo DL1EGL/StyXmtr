@@ -682,8 +682,9 @@ public Q_SLOTS:
     void setQtocDecode(bool on);
     // Settings > Radio > Preset: the least load on a weak computer.
     // Lowest sample rate, largest TX buffer, scope resolution coarse, QTOC decode,
-    // transcription, HamDRM and Mic NR off; the main window switches the memory
-    // receivers off on lowLoadPresetApplied. Rate and buffer reconnect, so they come last.
+    // transcription, CW decoder, HamDRM, ALT-Modem and Mic NR off; the main window
+    // switches the memory receivers off on lowLoadPresetApplied. Rate and buffer
+    // reconnect, so they come last.
     void applyLowLoadPreset();
     void refreshRegistration();
     void refresh();

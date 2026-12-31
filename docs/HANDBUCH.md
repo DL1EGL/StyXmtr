@@ -2834,8 +2834,8 @@ Direkt unter der Taste **Verbinden** steht **Leistungsschwache Rechner** mit
 der Taste **Preset**. Sie ist für Rechner gedacht, die mit StyXmtr an ihre
 Grenze kommen, etwa ein älteres Notebook. Ein Klick stellt alles auf die
 geringste Rechenlast: Abtastrate 0,768 MS/s, Resolution coarse, alle
-Memory-Receiver aus, dazu QTOC-Decode, Transcription, HamDRM, ALT-Modem und Mic NR aus.
-Mic NR schaltet er nur im gewählten AF-Set aus. Den Sendepuffer
+Memory-Receiver aus, dazu QTOC-Decode, Transcription, CW Decoder, HamDRM,
+ALT-Modem und Mic NR aus. Mic NR schaltet er nur im gewählten AF-Set aus. Den Sendepuffer
 setzt er auf 500 ms. Das spart keine Rechenzeit, gibt einem langsamen Rechner
 aber Reserve gegen Sendelücken. Dafür hören die anderen Sie etwas später.
 Weil sich die Abtastrate ändert, verbindet StyXmtr kurz neu. Die Memory-Receiver behalten

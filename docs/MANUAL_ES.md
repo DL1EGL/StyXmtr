@@ -2810,8 +2810,8 @@ Justo debajo del botón **Conectar** está **Ordenadores poco potentes** con el
 botón **Preset**. Está pensado para ordenadores que StyXmtr lleva al límite,
 por ejemplo un portátil antiguo. Un clic lo pone todo en la menor carga de
 cálculo: frecuencia de muestreo 0,768 MS/s, Resolution coarse, todos los
-Memory-Receiver apagados, y también QTOC-Decode, Transcription, HamDRM, ALT-Modem
-y Mic NR apagados. Mic NR se apaga solo en el AF-Set elegido. El
+Memory-Receiver apagados, y también QTOC-Decode, Transcription, CW Decoder,
+HamDRM, ALT-Modem y Mic NR apagados. Mic NR se apaga solo en el AF-Set elegido. El
 búfer de transmisión pasa a 500 ms. Eso no ahorra cálculo, pero da a un
 ordenador lento reserva contra cortes en la emisión; a cambio, los demás le
 oyen un poco más tarde. Como
