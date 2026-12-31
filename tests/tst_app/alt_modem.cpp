@@ -744,9 +744,10 @@ void TstApp::manualShotAltModem() {
         return app::FileModem::Station{
             true, true, false, QStringLiteral("USB-D"), QLatin1String(callsign), 10'489'600'000.0, 300};
     };
+    double onAirS = 0.0;
     modem->setFolderSource([&] { return dir.path(); });
     modem->setSender({[&] { return station("DL1EGL"); }, [](std::vector<std::int16_t>) { return true; }, [] {},
-                      [] { return 0.0; }, [](const QString&) {}});
+                      [&] { return onAirS; }, [](const QString&) {}});
     modem->addSendFiles({QUrl::fromLocalFile(card("QSL-Card.jpg", QStringLiteral("DL1EGL"), Qt::darkBlue, Qt::gray)),
                          QUrl::fromLocalFile(card("Station.jpg", QStringLiteral("DL1EGL"), Qt::black, Qt::gray))});
     modem->setSendChecked(1, false);
@@ -798,4 +799,18 @@ void TstApp::manualShotAltModem() {
                     int(scene.height() * ratio));
     QVERIFY(image.copy(cut.intersected(image.rect())).save(shots + QStringLiteral("/alt_modem.png")));
     modem->stop();
+
+    // The own picture on its way, only the column with the list.
+    QTRY_VERIFY(!modem->sendInfo().value(QStringLiteral("preparing")).toBool());
+    modem->send();
+    QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    onAirS = modem->sending().value(QStringLiteral("lengthS")).toDouble() * 0.4;
+    QTest::qWait(1'500);
+    const QQuickItem* list = findItem(window->contentItem(), QStringLiteral("altSendList"));
+    QVERIFY(list != nullptr);
+    const QRectF column = list->mapRectToScene(QRectF(-6, -36, list->width() + 12, list->height() + 72));
+    const QRect part(int(column.x() * ratio), int(column.y() * ratio), int(column.width() * ratio),
+                     int(column.height() * ratio));
+    QVERIFY(window->grabWindow().copy(part).save(shots + QStringLiteral("/alt_modem_tx.png")));
+    modem->played(true);
 }

@@ -1,6 +1,6 @@
 # StyXmtr – Handbuch
 
-*Stand: Version 0.8.4b21 (Beta), 31. Dezember 2026*
+*Stand: Version 0.8.4b22 (Beta), 31. Dezember 2026*
 
 ---
 
@@ -2025,6 +2025,11 @@ Anders ist nur Folgendes:
 * **Mode** ersetzt Mode, QAM, Width und RS. Der Empfänger erkennt die Stufe selbst.
 * Der Empfang zählt in kB statt in Segmenten. Der Balken teilt die Datei in
   gleich große Stücke.
+* Beim Senden zeigt rechts in der Sendeliste ein roter Balken, wie viel noch fehlt. Er
+  ist am Anfang voll und am Ende leer. Daneben stehen Datenmenge, schon gesendete
+  Menge, Dauer und Restzeit, wie im Bild unten.
+* Nachrichten sind schnell draußen: Mit QPSK 1/2 braucht ein kurzer Satz gut 2 Sekunden,
+  ein Text mit 200 Zeichen gut 4 Sekunden. Bei HamDRM sind es rund 20 Sekunden.
 * Eine Nachsendung geht von selbst eine Stufe sicherer hinaus als das Bild. Die
   schnelle Stufe war ja offenbar zu schnell.
 * Ein Bild baut sich in zwei Schritten auf: Früh sehen Sie das ganze Motiv, noch
@@ -2038,6 +2043,8 @@ Anders ist nur Folgendes:
   ALT-Modem erkennt eine andere Sendung schneller als HamDRM.
 * Empfangenes liegt im Ordner `ALT-Modem`. Bilder im eigenen Format speichert StyXmtr
   als PNG, sehr große als JPEG. So lassen sie sich mit jedem Programm öffnen.
+
+![Eine Sendung läuft. Rechts in der Liste leert sich der rote Balken, daneben stehen Mengen und Zeiten.](images/de/alt_modem_tx.png)
 
 | Mode | Empfohlen bei einem S/N | Dauer für ein Bild mit 640 × 480 Pixeln, *Normal* |
 |---|---|---|

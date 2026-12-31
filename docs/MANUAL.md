@@ -1,6 +1,6 @@
 # StyXmtr – Manual
 
-*Version 0.8.4b21 (beta), 31 December 2026*
+*Version 0.8.4b22 (beta), 31 December 2026*
 
 ---
 
@@ -1961,6 +1961,11 @@ Only this is different:
 * **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
 * Reception counts in kB instead of segments. The bar divides the file into
   equal pieces.
+* While you transmit, a red bar at the right of the list to send shows how much is left.
+  It is full at the start and empty at the end. Next to it you read the amount of data,
+  how much has gone out, the duration and the time left, as in the picture below.
+* Messages are out quickly: with QPSK 1/2 a short sentence takes a good 2 seconds, a text
+  of 200 characters a good 4 seconds. With HamDRM it is about 20 seconds.
 * Missing parts go out one stage safer than the picture, all by themselves. The fast
   stage was evidently too fast.
 * A picture builds up in two steps: early on you see the whole scene, still blurred.
@@ -1973,6 +1978,8 @@ Only this is different:
   ALT-Modem notices another transmission sooner than HamDRM.
 * What you receive is in the folder `ALT-Modem`. StyXmtr stores pictures in its own
   format as PNG, very large ones as JPEG, so that every program can open them.
+
+![A transmission is running. The red bar at the right of the list runs empty, with amounts and times next to it.](images/en/alt_modem_tx.png)
 
 | Mode | Recommended at an S/N | Duration of a picture of 640 × 480 pixels, *Normal* |
 |---|---|---|

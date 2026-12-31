@@ -1,6 +1,6 @@
 # StyXmtr – Manual
 
-*Versão 0.8.4b21 (beta), 31 de dezembro de 2026*
+*Versão 0.8.4b22 (beta), 31 de dezembro de 2026*
 
 ---
 
@@ -1962,6 +1962,12 @@ Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
   programa. O **Preset** para computadores pouco potentes também o desliga.
 * **Mode** substitui Mode, QAM, Width e RS. O recetor reconhece o nível sozinho.
 * A receção conta em kB em vez de segmentos. A barra divide o ficheiro em partes iguais.
+* Durante a emissão, uma barra vermelha à direita da lista mostra quanto falta. No início
+  está cheia e no fim vazia. Ao lado lê a quantidade de dados, o que já saiu, a duração
+  e o tempo restante, como na imagem abaixo.
+* As mensagens saem depressa: com QPSK 1/2, uma frase curta demora pouco mais de
+  2 segundos e um texto de 200 caracteres pouco mais de 4 segundos. Com o HamDRM são
+  cerca de 20 segundos.
 * As partes em falta saem automaticamente um nível mais seguro do que a imagem. O nível
   rápido era, pelos vistos, rápido demais.
 * Uma imagem forma-se em dois passos: cedo vê o motivo inteiro, ainda desfocado.
@@ -1974,6 +1980,8 @@ Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
   ALT-Modem deteta outra transmissão mais depressa do que o HamDRM.
 * O que recebe está na pasta `ALT-Modem`. O StyXmtr guarda as imagens do seu próprio
   formato como PNG, e as muito grandes como JPEG, para que qualquer programa as abra.
+
+![Uma emissão em curso. À direita da lista esvazia-se a barra vermelha, ao lado leem-se quantidades e tempos.](images/pt/alt_modem_tx.png)
 
 | Mode | Recomendado com uma S/N | Duração de uma imagem de 640 × 480 píxeis, *Normal* |
 |---|---|---|
