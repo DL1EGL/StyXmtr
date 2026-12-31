@@ -543,6 +543,7 @@ ALT stands for Adaptive LDPC Transfer, StyXmtr's own mode between two StyXmtr (r
 - Recommendation: „Empfohlen: 8PSK 2/3“, „Für 16APSK 2/3 fehlen 1,9 dB.“, 2 dB in reserve: QPSK 1/2 from 2.3 dB, QPSK 3/4 from 5.4, 8PSK 2/3 from 8.0, 16APSK 2/3 from 10.3, 16APSK 3/4 from 12.0, „Signal schwach …“ below −0.8.
 - Parts count in kB instead of segments: „6,2 von 10,0 kB“, „DL1EGL fordert 1,5 von 20,4 kB an: foto.png, 0:12 min“. The strip has up to 32 boxes, each for an equal share of the file.
 - In the frame: state, callsign, name, count, mode, S/N, offset. No bandwidth, it is always the same.
+- While sending (since 31 Dec 2026, requested by the author; not in HamDRM), the frame of the list to send looks like that of the reception: at its right edge the strip of K27, 12 wide, vertical, 32 boxes, full (`tx`, red as for everything that transmits, R6) at the start and running empty from the top down (`border`); to its left, 6 apart, 120 wide, in 12 px one line each „zu senden 33,1 kB“ (`dim`), „gesendet 12,4 kB“ (`tx`), „Dauer 1:34 min“ and „noch 0:59 min“ (`dim`). They count for the transmission on the air, what is sent follows the time. The list gives way for that long. If the frame is narrower than 300, the texts stand below the line of state instead.
 - The window is titled „ALT-Modem“ and remembers its own size and place.
 
 ### 4.10 CW Decoder (panel)
@@ -1138,7 +1139,7 @@ Everything the user sets survives a restart (`QtCore.Settings`, on Windows in `~
 | `ui/memoryRx` | the memory receivers MR1 … MR8 (K24), JSON `receivers` (frequency, mode, filter, NR, squelch, on); column shown, receivers unfolded (`shown`, `receiversOpen`). How many are shown is in `ui` (`memoryReceivers`) | MemoryRxColumn.qml, Theme.qml |
 | `ui/memories`, `ui/detail`, `ui/smeter`, `ui/mmplot`, `ui/beaconplot`, `ui/frequencyEntry` | state of the respective sections, unit of the frequency field | see `category:` in qml/ |
 | `hamdrm`, `ui/hamdrmWindow` | how to send (`tx`: mode, QAM, width, RS, size, quality), pictures to send with their ticks, Repeat and interval; size and place of the window. Whether the reception ran is not remembered | file_modem.cpp, hamdrm.cpp, FileModemWindow.qml |
-| `altmodem`, `ui/altWindow` | the same for the ALT-Modem (`tx`: stage, size, quality) | file_modem.cpp, alt_modem.cpp, FileModemWindow.qml |
+| `altmodem`, `ui/altWindow` | the same for the ALT-Modem (`tx`: stage, size, quality), and `receive`: whether Receive is on | file_modem.cpp, alt_modem.cpp, FileModemWindow.qml |
 | `ui/transcription`, `ui/transcriptionWindow` | model, language, Save text, Own TX; size and place of the window. Whether the transcription ran is not remembered: after a start it is off, so that no large model loads unasked | TranscriptionWindow.qml |
 
 ### 6.8 Touch

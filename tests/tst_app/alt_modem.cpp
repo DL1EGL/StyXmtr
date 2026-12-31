@@ -568,16 +568,46 @@ void TstApp::altModemPanel() {
     QTRY_VERIFY(!item("altSegments")->property("segments").toString().contains(QLatin1Char('0')));
 
     // Someone asks for parts of a picture: counted in kB.
+    double onAirS = 1.0;
     modem->setSender(
         {[] {
              return app::FileModem::Station{
                  true, true, false, QStringLiteral("USB-D"), QStringLiteral("DL2BBB"), 10'489'600'000.0, 900};
          },
-         [](std::vector<std::int16_t>) { return true; }, [] {}, [] { return 1.0; }, [](const QString&) {}});
+         [](std::vector<std::int16_t>) { return true; }, [] {}, [&] { return onAirS; }, [](const QString&) {}});
     QTRY_VERIFY(!modem->sendInfo().value(QStringLiteral("preparing")).toBool());
     modem->send();
+    // While it goes out: a bar that runs empty, the amounts and the time.
+    const auto boxesLeft = [&] {
+        return item("altSendStrip")->property("segments").toString().count(QLatin1Char('1'));
+    };
+    QVERIFY(!item("altSendStrip")->isVisible());
     QTRY_COMPARE(modem->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    QTRY_VERIFY(item("altSendStrip")->isVisible());
+    const double length = modem->sending().value(QStringLiteral("lengthS")).toDouble();
+    const double bytes = modem->sending().value(QStringLiteral("bytes")).toDouble();
+    QVERIFY(length > 4.0 && bytes > 2'000.0);
+    onAirS = 0.0;
+    QTRY_COMPARE(boxesLeft(), 32);
+    onAirS = length / 2.0;
+    QTRY_COMPARE(boxesLeft(), 16);
+    // The decimal sign is that of the system.
+    const auto amount = [&](const char* name, double kB) {
+        return text(name).replace(QLatin1Char(','), QLatin1Char('.')).contains(QString::number(kB, 'f', 1) + " kB");
+    };
+    QVERIFY2(amount("altSendBytes", bytes / 1000.0), qPrintable(text("altSendBytes")));
+    QVERIFY2(amount("altSentBytes", bytes / 2000.0), qPrintable(text("altSentBytes")));
+    QVERIFY(text("altSendLength").startsWith(QStringLiteral("Dauer ")));
+    QVERIFY(text("altSendLeft").startsWith(QStringLiteral("noch ")));
+    QCOMPARE(left("altSendStrip") + item("altSendStrip")->width() - left("altSendList"), 319.0); // at the edge
+    if (!shots.isEmpty()) {
+        QTest::qWait(400);
+        window->grabWindow().save(shots + QStringLiteral("/alt_sending.png"));
+    }
+    onAirS = length;
+    QTRY_COMPARE(boxesLeft(), 0);
     modem->played(true);
+    QTRY_VERIFY(!item("altSendStrip")->isVisible());
     // The same picture under the same number, so the received one tells it.
     dsp::datalink::Receiver ear(48'000);
     std::vector<float> audio;

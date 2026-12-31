@@ -1956,6 +1956,9 @@ Auto notch desligados, e nunca mais forte do que o farol. Só muda o seguinte:
   programa. O **Preset** para computadores pouco potentes também o desliga.
 * **Mode** substitui Mode, QAM, Width e RS. O recetor reconhece o nível sozinho.
 * A receção conta em kB em vez de segmentos. A barra divide o ficheiro em partes iguais.
+* Durante a transmissão há uma barra vermelha à direita na moldura da lista. No início está cheia e
+  esvazia-se até tudo ter saído. Ao lado lê quanto há para transmitir, quanto já saiu,
+  quanto dura a transmissão e quanto falta.
 * As partes em falta saem automaticamente um nível mais seguro do que a imagem. O nível
   rápido era, pelos vistos, rápido demais.
 * Uma imagem forma-se em dois passos: cedo vê o motivo inteiro, ainda desfocado.

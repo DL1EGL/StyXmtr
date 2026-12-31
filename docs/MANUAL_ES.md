@@ -1992,6 +1992,9 @@ cambia lo siguiente:
   programa. También el **Preset** para ordenadores poco potentes lo apaga.
 * **Mode** sustituye a Mode, QAM, Width y RS. El receptor reconoce el nivel por sí solo.
 * La recepción cuenta en kB en vez de segmentos. La barra divide el archivo en partes iguales.
+* Mientras transmite, a la derecha en el marco de la lista hay una barra roja. Al principio está
+  llena y se vacía hasta que todo ha salido. Al lado se lee cuánto hay que transmitir,
+  cuánto ha salido ya, cuánto dura la transmisión y cuánto falta.
 * Las partes que faltan salen automáticamente un nivel más seguro que la imagen. El
   nivel rápido era, al parecer, demasiado rápido.
 * Una imagen se forma en dos pasos: pronto ve el motivo completo, todavía borroso.

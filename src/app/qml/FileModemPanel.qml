@@ -17,6 +17,8 @@ ColumnLayout {
     // On a receiver only what arrives: the picture and the messages.
     property bool receiveOnly: false
     property bool simplex: false // the own transmission is not received
+    // While sending, a bar that runs empty and the amounts in the frame of the list.
+    property bool showProgress: false
     // -- What the two do differently ---------------------------------------------
     required property string prefix    // of the object names
     required property Component choices // column 1: how to send
@@ -52,6 +54,8 @@ ColumnLayout {
     readonly property var info: modem.sendInfo
     readonly property var tx: modem.sending
     readonly property bool sending: tx.phase !== ""
+    readonly property bool progressing: showProgress && tx.phase === "sending" && tx.lengthS > 0
+    readonly property real sentShare: progressing ? Math.min(1, Math.max(0, tx.positionS / tx.lengthS)) : 0
     // To a request or to sending segments again, both without a click.
     readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
     // Segments go out again without a click only while the panel with its Stop is in sight.
@@ -139,6 +143,34 @@ ColumnLayout {
                        "S/N " + Theme.num(root.st.snrDb, 1) + " dB",
                        root.signalWidth + (root.offsetHz >= 0 ? "+" : "") + root.offsetHz + " Hz"
                       ].join(root.infoInside ? "\n" : " · ")
+            }
+        }
+    }
+    // How much goes out, how much of it is out and how long it takes.
+    Component {
+        id: sendProgress
+        ColumnLayout {
+            spacing: 0
+            InfoLine {
+                objectName: root.prefix + "SendBytes"
+                wrapMode: Text.WordWrap
+                text: root.progressing ? qsTr("zu senden %1 kB").arg(Theme.num(root.tx.bytes / 1000, 1)) : ""
+            }
+            InfoLine {
+                objectName: root.prefix + "SentBytes"
+                wrapMode: Text.WordWrap
+                color: Theme.tx
+                text: root.progressing ? qsTr("gesendet %1 kB").arg(Theme.num(root.tx.bytes * root.sentShare / 1000, 1)) : ""
+            }
+            InfoLine {
+                objectName: root.prefix + "SendLength"
+                wrapMode: Text.WordWrap
+                text: root.progressing ? qsTr("Dauer %1 min").arg(root.clock(root.tx.lengthS)) : ""
+            }
+            InfoLine {
+                objectName: root.prefix + "SendLeft"
+                wrapMode: Text.WordWrap
+                text: root.progressing ? qsTr("noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS)) : ""
             }
         }
     }
@@ -292,6 +324,8 @@ ColumnLayout {
                         objectName: root.prefix + "SendList"
                         anchors.fill: parent
                         anchors.margins: 4
+                        anchors.rightMargin: !root.progressing ? 4
+                            : 4 + sendStrip.width + 6 + (root.infoInside ? root.infoWidth + 6 : 0)
                         clip: true
                         // By number: a tick changes the row and does not scroll the list back.
                         model: root.modem.sendFiles.length
@@ -351,6 +385,24 @@ ColumnLayout {
                             font.pixelSize: 12
                             text: qsTr("Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.")
                         }
+                    }
+                    // Like the segments received: full at the start, empty at the end.
+                    SegmentStrip {
+                        id: sendStrip
+                        objectName: root.prefix + "SendStrip"
+                        readonly property int boxes: 32
+                        readonly property int full: Math.ceil(boxes * (1 - root.sentShare))
+                        anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 }
+                        visible: root.progressing
+                        vertical: true
+                        fillColor: Theme.tx // red = transmitting (R6)
+                        segments: root.progressing ? "1".repeat(full) + "0".repeat(boxes - full) : ""
+                    }
+                    Loader {
+                        anchors { right: sendStrip.left; top: parent.top; margins: 4; rightMargin: 6 }
+                        width: root.infoWidth
+                        active: root.progressing && root.infoInside
+                        sourceComponent: sendProgress
                     }
                 }
                 RowLayout {
@@ -485,6 +537,12 @@ ColumnLayout {
                                                             .arg(root.clock(root.tx.lengthS - root.tx.positionS))
                         : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
                         : root.info.preparing ? qsTr("wird vorbereitet") : ""
+                }
+                Loader {
+                    Layout.fillWidth: true
+                    active: root.progressing && !root.infoInside
+                    visible: active
+                    sourceComponent: sendProgress
                 }
                 Label {
                     objectName: root.prefix + "SendNote"

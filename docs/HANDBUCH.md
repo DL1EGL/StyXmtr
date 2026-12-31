@@ -2019,6 +2019,9 @@ Anders ist nur Folgendes:
 * **Mode** ersetzt Mode, QAM, Width und RS. Der Empfänger erkennt die Stufe selbst.
 * Der Empfang zählt in kB statt in Segmenten. Der Balken teilt die Datei in
   gleich große Stücke.
+* Während der Sendung steht rechts im Rahmen der Sendeliste ein roter Balken. Er ist am Anfang
+  voll und leert sich, bis alles draußen ist. Daneben lesen Sie, wie viel zu senden ist,
+  wie viel schon gesendet ist, wie lange die Sendung dauert und wie lange sie noch läuft.
 * Eine Nachsendung geht von selbst eine Stufe sicherer hinaus als das Bild. Die
   schnelle Stufe war ja offenbar zu schnell.
 * Ein Bild baut sich in zwei Schritten auf: Früh sehen Sie das ganze Motiv, noch

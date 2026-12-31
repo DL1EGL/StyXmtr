@@ -9,9 +9,11 @@ Canvas {
     // One character per segment, "1" = received
     property string segments: ""
     property bool vertical: false
+    property color fillColor: Theme.good
     implicitWidth: 12
     implicitHeight: 12
     onSegmentsChanged: requestPaint()
+    onFillColorChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     Connections {
@@ -33,7 +35,7 @@ Canvas {
             const from = Math.floor(i * n / boxes)
             const to = Math.max(from + 1, Math.floor((i + 1) * n / boxes))
             const whole = segments.substring(from, to).indexOf("0") < 0
-            ctx.fillStyle = whole ? Theme.good : Theme.border
+            ctx.fillStyle = whole ? root.fillColor : Theme.border
             if (vertical)
                 ctx.fillRect(0, height - (i + 1) * step + gap, width, step - gap)
             else

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: ALT-Modem zeigt den Fortschritt der Sendung
+
+- **Was**: Beim Senden steht rechts im Rahmen „Zum Senden“ der senkrechte Balken aus K27. Er ist rot (`tx`), am Anfang voll und leert sich mit der Sendung. Links daneben Datenmenge, schon gesendet, Dauer und Restzeit (DESIGN.md 4.9). Nur vorhandene Tokens und Komponenten, HamDRM unverändert.
+- **Warum**: Vorgabe des Nutzers.
+
 ## 31.12.2026: ALT-Modem empfängt ab Programmstart
 
 - **Was**: `Receive` im Bereich ALT-Modem ist ab Werk an und merkt sich die Wahl über den Neustart. Der Preset für leistungsschwache Rechner schaltet es dauerhaft aus. HamDRM bleibt wie bisher. Aussehen unverändert, kein neues Token.

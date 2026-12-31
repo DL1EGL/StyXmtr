@@ -2058,6 +2058,9 @@ changent :
   démarrage du programme. Le **Preset** pour ordinateurs peu puissants le coupe aussi.
 * **Mode** remplace Mode, QAM, Width et RS. Le récepteur reconnaît lui-même le niveau.
 * La réception compte en ko au lieu de segments. La barre divise le fichier en parts égales.
+* Pendant l'émission, une barre rouge se trouve à droite dans le cadre de la liste. Pleine au
+  début, elle se vide jusqu'à ce que tout soit parti. À côté, vous lisez la quantité à
+  émettre, ce qui est déjà parti, la durée de l'émission et le temps restant.
 * Les parties manquantes partent d'elles-mêmes un niveau plus sûr que l'image. Le niveau
   rapide était visiblement trop rapide.
 * Une image se forme en deux étapes : vous voyez tôt le motif entier, encore flou.

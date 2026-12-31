@@ -110,7 +110,7 @@ class FileModem : public QObject {
     // but only what concerns the station, not the pictures)
     Q_PROPERTY(QVariantMap sendInfo READ sendInfo NOTIFY sendInfoChanged)
     // While sending: phase ("", "preparing", "sending", "waiting"), kind ("picture",
-    // "request", "resend", "message"), name, index, count,
+    // "request", "resend", "message"), name, index, count, bytes (of this transmission),
     // positionS, lengthS, nextS (until the next picture or round), limited (ALC or limiter acts);
     // afterwards error ("", "aborted", "refused" or a problem from sendInfo)
     Q_PROPERTY(QVariantMap sending READ sending NOTIFY sendingChanged)

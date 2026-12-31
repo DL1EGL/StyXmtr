@@ -1993,6 +1993,9 @@ Auto notch spenti, e mai più forte del faro. Cambia solo questo:
   programma. Anche il **Preset** per computer poco potenti lo spegne.
 * **Mode** sostituisce Mode, QAM, Width e RS. Il ricevitore riconosce il livello da solo.
 * La ricezione conta in kB invece che in segmenti. La barra divide il file in parti uguali.
+* Durante la trasmissione, a destra nel riquadro dell'elenco c'è una barra rossa. All'inizio è
+  piena e si svuota finché tutto è partito. Accanto legge quanto c'è da trasmettere,
+  quanto è già partito, quanto dura la trasmissione e quanto manca.
 * Le parti mancanti partono da sole un livello più sicuro dell'immagine. Il livello
   veloce era evidentemente troppo veloce.
 * Un'immagine si forma in due passi: presto vede l'intero soggetto, ancora sfocato.

@@ -1494,10 +1494,15 @@ void FileModem::transmit(Job job, const Way& way, const AirFile& file, const QSt
         std::vector<std::int16_t> pcm;
         Sent sent;
         double seconds = 0.0;
+        qint64 bytes = 0;
         QString error;
         try {
             const Made t = way.make(file, only);
             seconds = t.seconds;
+            bytes = qint64(file.data.size());
+            if (!only.empty()) { // the last part may reach beyond the end
+                bytes = std::min(bytes, qint64(countOf(only)) * t.unitBytes);
+            }
             sent = {t.id, t.units, t.unitBytes, way, file, name, {}, {}, 0.0, 0};
             pcm.reserve(t.audio.size());
             for (const float v : t.audio) {
@@ -1508,7 +1513,7 @@ void FileModem::transmit(Job job, const Way& way, const AirFile& file, const QSt
         }
         QMetaObject::invokeMethod(
             this,
-            [this, run, seconds, error, sent, pcm = std::move(pcm)]() mutable {
+            [this, run, seconds, bytes, error, sent, pcm = std::move(pcm)]() mutable {
                 if (run != sendRun_) {
                     return;
                 }
@@ -1543,6 +1548,7 @@ void FileModem::transmit(Job job, const Way& way, const AirFile& file, const QSt
                 }
                 sending_[QStringLiteral("phase")] = QStringLiteral("sending");
                 sending_[QStringLiteral("lengthS")] = seconds;
+                sending_[QStringLiteral("bytes")] = bytes;
                 sending_[QStringLiteral("positionS")] = 0.0;
                 progress_.start();
                 Q_EMIT sendingChanged();
