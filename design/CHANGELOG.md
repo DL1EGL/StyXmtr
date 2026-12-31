@@ -7,6 +7,11 @@ Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 - **Was**: Die beiden Zeilen „RigMirror“ auf der Seite „Schnittstellen“ erscheinen nur noch in Bauten mit der CMake-Option `STYXMTR_RIGMIRROR`. Ohne sie bleibt kein Leerraum. Kein neues Token.
 - **Warum**: Vorgabe des Nutzers: RigMirror gehört noch nicht in das öffentliche Release.
 
+## 31.12.2026: Memory-Receiver meldet „VFO-Offset zu groß“
+
+- **Was**: Liegt die Frequenz eines Memory-Receivers außerhalb des abgetasteten Fensters, steht in seinem Bandscope „VFO-Offset zu groß“ statt „Außerhalb des Empfangsbereichs“. Aussehen unverändert.
+- **Warum**: Wunsch des Nutzers: Die alte Meldung klang nach einer Grenze des Radios. Der VFO ist nur zu weit weg.
+
 ## 31.12.2026: Radio merkt sich seine Frequenz und Betriebsart
 
 - **Was**: Der Hinweis neben der Radio-Auswahl nennt Frequenz und Betriebsart bei den Werten, die StyXmtr je Radio merkt. Aussehen unverändert, kein neues Token.

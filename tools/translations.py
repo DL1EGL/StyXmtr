@@ -850,12 +850,12 @@ TEXTS: dict[str, tuple[str, str, str, str, str]] = {
         'Il servizio non supporta i ricevitori Memory',
         'O serviço não suporta recetores Memory',
     ),
-    'Außerhalb des Empfangsbereichs': (
-        'Outside the receive range',
-        'Fuera del rango de recepción',
-        'Hors de la plage de réception',
-        'Fuori dalla gamma di ricezione',
-        'Fora da gama de receção',
+    'VFO-Offset zu groß': (
+        'VFO offset too large',
+        'Offset del VFO demasiado grande',
+        'Offset VFO trop grand',
+        'Offset del VFO troppo grande',
+        'Offset do VFO demasiado grande',
     ),
     'Ruht beim Senden': (
         'Paused while transmitting',

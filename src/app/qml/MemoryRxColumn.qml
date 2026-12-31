@@ -265,7 +265,7 @@ ColumnLayout {
             return qsTr("Der Dienst kennt keine Memory-Receiver")
         switch (entry ? entry.state : "") {
         case "receiving": return ""
-        case "out_of_range": return qsTr("Außerhalb des Empfangsbereichs")
+        case "out_of_range": return qsTr("VFO-Offset zu groß")
         case "resting": return qsTr("Ruht beim Senden")
         case "unsupported": return qsTr("WFM gibt es im Memory-Receiver nicht")
         default: return qsTr("Wartet auf den Empfang …")
