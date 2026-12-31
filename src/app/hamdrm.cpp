@@ -114,6 +114,11 @@ private:
 HamDrm::HamDrm(QObject* parent)
     : FileModem({QStringLiteral("hamdrm"), QStringLiteral("HamDRM"), "styxmtr.hamdrm", "plutotrx-hamdrm", false, 8},
                 parent) {
+    // Notices a signal after 1.2 s, the ALT-Modem after 0.5 s.
+    AutoTiming timing;
+    timing.waitS = 5.0;
+    timing.resendS = 10.0;
+    setAutoTiming(timing);
     begin({{QStringLiteral("mode"), QStringLiteral("A")},
            {QStringLiteral("qam"), 4},
            {QStringLiteral("khz"), 2.5},

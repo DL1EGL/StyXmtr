@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Kürzere Pausen bei REQ Auto und REQ Ack Auto
+
+- **Was**: ALT-Modem fordert nach 4 bis 7 s an und sendet nach 9 s Ruhe nach, HamDRM nach 5 bis 8 s und 10 s (vorher beide 5 bis 10 s und 12 s). Der Tooltip von `REQ Ack Auto` nennt keine Sekunden mehr, der Countdown zeigt sie.
+- **Warum**: Vorgabe des Nutzers. Kürzer geht es nicht: Das nächste Bild einer Runde ist erst nach gut 3 s zu hören, und eine Anforderung wird erst nach rund 2 s bemerkt.
+
 ## 31.12.2026: Sendebalken auch in HamDRM
 
 - **Was**: Der rote Balken und die Zahlen beim Senden stehen jetzt auch im Bereich HamDRM. Unter 1000 Byte, also bei Nachrichten, stehen die Mengen in Byte statt „0,0 kB“ (DESIGN.md 4.8). Die Zeile „Sendung 1 von 2, noch 0:32 min“ entfällt in beiden Bereichen, die Restzeit steht neben dem Balken.

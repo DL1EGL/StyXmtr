@@ -888,8 +888,8 @@
     </message>
     <message>
         <location filename="../qml/FileModemPanel.qml" line="453" />
-        <source>Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
-        <translation>Sends requested segments again after 12 s without a click, three times per picture at most. Stop cancels. Receive must be on. Only switch on while somebody is at the station. Off when the section closes and after every program start.</translation>
+        <source>Sendet angeforderte Segmente nach einer kurzen Pause ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
+        <translation>Sends requested segments again after a short pause without a click, three times per picture at most. Stop cancels. Receive must be on. Only switch on while somebody is at the station. Off when the section closes and after every program start.</translation>
     </message>
     <message>
         <location filename="../qml/FileModemPanel.qml" line="460" />

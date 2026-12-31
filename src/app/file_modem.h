@@ -166,13 +166,16 @@ public:
 
     // Waiting before a request without a click: after the transmission has ended, with
     // chance added so that several stations do not ask at once, and for an answer.
+    // waitS has to outlast the pause to a next picture (kBetweenS, heard about 3.5 s
+    // after the end of the last one with the ALT-Modem), or the request goes into it.
     struct AutoTiming {
-        double waitS = 5.0;
-        double spreadS = 5.0;
+        double waitS = 4.0;
+        double spreadS = 3.0;
         double answerS = 60.0;
         // Before sending segments again: longer than waitS + spreadS, so that all others
-        // have asked by then and one repetition serves them all.
-        double resendS = 12.0;
+        // have asked by then and one repetition serves them all. The 2 s on top are what it
+        // takes until a request begun at the last moment is noticed here.
+        double resendS = 9.0;
         double minuteS = 60.0; // of repeatMinutes
         double freeS = 3.0;    // nothing heard for that long: the frequency is free
     };
@@ -326,7 +329,8 @@ public:
     void setAutoRequest(bool on);
     bool autoResend() const { return autoResend_; }
     void setAutoResend(bool on);
-    void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; } // for tests
+    const AutoTiming& autoTiming() const { return autoTiming_; }
+    void setAutoTiming(const AutoTiming& timing) { autoTiming_ = timing; }
     bool running() const { return running_; }
     // Receives already when the program starts.
     bool receivesFromStart() const;

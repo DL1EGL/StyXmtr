@@ -1989,7 +1989,7 @@ un seul renvoi les sert toutes. Sans la case
 **REQ Ack Auto**, StyXmtr ne renvoie jamais rien de lui-même.
 
 **REQ Auto.** Avec cette case, StyXmtr demande les segments
-manquants sans clic. Après la fin de l'émission, il attend 5 à 10 secondes et
+manquants sans clic. Après la fin de l'émission, il attend 5 à 8 secondes et
 affiche le compte à rebours ; **Stop** l'annule. L'attente varie un peu à chaque
 fois, pour que plusieurs stations n'émettent pas en même temps. Deux demandes au
 plus partent par image, la seconde au plus tôt après une minute si rien de nouveau
@@ -1999,7 +1999,7 @@ en SSB. Ne cochez la case que lorsque vous êtes à la station. Elle est décoch
 chaque démarrage.
 
 **REQ Ack Auto.** Avec cette case, StyXmtr envoie les segments demandés
-sans clic sur **Resend**. Il attend que personne n'émette en HamDRM pendant 12
+sans clic sur **Resend**. Il attend que personne n'émette en HamDRM pendant 10
 secondes, pour que toutes les stations puissent demander et qu'un seul renvoi les
 serve toutes. Le compte à rebours s'affiche sous **Send** ; **Stop** l'annule.
 StyXmtr renvoie au plus trois fois par image, ensuite vous décidez avec **Resend**.
@@ -2071,6 +2071,8 @@ changent :
   moyenne environ deux fois moins de données que JPEG 2000 avec HamDRM. Une version plus
   ancienne de StyXmtr ne sait pas lire ces images ; mettez donc les deux stations à la
   même version.
+* **REQ Auto** n'attend que 4 à 7 secondes et **REQ Ack Auto** 9 secondes, car
+  l'ALT-Modem remarque une autre émission plus vite que HamDRM.
 * Ce que vous recevez se trouve dans le dossier `ALT-Modem`. StyXmtr enregistre les
   images de son propre format en PNG, les très grandes en JPEG, pour que tout programme
   puisse les ouvrir.
@@ -4107,12 +4109,12 @@ l'opérateur les active avec **REQ Auto** et **REQ Ack Auto**. Si votre programm
 fait aussi, gardez de préférence les mêmes temps, pour que les stations n'émettent
 pas les unes sur les autres :
 
-* **Demander :** après la fin de l'émission, attendre 5 s plus un temps aléatoire de
-  5 s au plus. Si une émission commence entre-temps, attendre de nouveau après elle.
+* **Demander :** après la fin de l'émission, attendre 4 s plus un temps aléatoire de
+  3 s au plus. Si une émission commence entre-temps, attendre de nouveau après elle.
   Deux demandes au plus partent par transfert. Si la première n'a rien apporté de
   nouveau, la seconde suit au plus tôt 60 s après la fin de la première.
 * **Renvoyer :** attendre qu'aucun signal de l'ALT-Modem n'ait été entendu pendant
-  12 s. C'est plus long que l'attente avant une demande. Ainsi, toutes les stations
+  9 s. C'est plus long que l'attente avant une demande. Ainsi, toutes les stations
   peuvent demander, et un seul renvoi avec toutes les parties voulues suffit à
   toutes. StyXmtr renvoie automatiquement trois fois au plus par transfert.
 * **Seulement la station concernée :** StyXmtr garde ses huit derniers transferts.

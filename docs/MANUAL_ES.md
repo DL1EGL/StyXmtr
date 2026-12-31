@@ -1927,7 +1927,7 @@ las peticiones y un solo reenvío sirve a todas. Sin la casilla
 **REQ Ack Auto**, StyXmtr nunca reenvía nada por sí mismo.
 
 **REQ Auto.** Con esta casilla StyXmtr pide los segmentos que faltan
-sin que haga clic. Tras el final de la transmisión espera de 5 a 10 segundos y
+sin que haga clic. Tras el final de la transmisión espera de 5 a 8 segundos y
 muestra la cuenta atrás; **Stop** la cancela. La espera varía un poco cada vez, para
 que no transmitan varias estaciones a la vez. Por imagen salen como mucho dos
 peticiones, la segunda al cabo de un minuto como pronto si no ha llegado nada nuevo.
@@ -1936,7 +1936,7 @@ frecuencia: StyXmtr solo reconoce allí HamDRM, no un contacto en SSB. Active la
 casilla solo mientras esté en la estación. Tras cada inicio está desactivada.
 
 **REQ Ack Auto.** Con esta casilla StyXmtr envía los segmentos pedidos
-sin que haga clic en **Resend**. Espera hasta que nadie transmita HamDRM durante 12
+sin que haga clic en **Resend**. Espera hasta que nadie transmita HamDRM durante 10
 segundos, para que todas las estaciones puedan pedir y un solo reenvío sirva a todas.
 La cuenta atrás aparece debajo de **Send**; **Stop** la cancela. Por imagen, StyXmtr
 reenvía como mucho tres veces; después decide usted con **Resend**. Solo funciona con
@@ -2005,6 +2005,8 @@ cambia lo siguiente:
 * Para ello usa un formato de imagen propio. Con 640 píxeles necesita, de media, más o
   menos la mitad de datos que JPEG 2000 con HamDRM. Una versión anterior de StyXmtr no
   puede leer estas imágenes, así que ponga ambas estaciones en la misma versión.
+* **REQ Auto** espera solo de 4 a 7 segundos y **REQ Ack Auto** 9 segundos, porque el
+  ALT-Modem detecta otra transmisión antes que HamDRM.
 * Lo recibido está en la carpeta `ALT-Modem`. StyXmtr guarda las imágenes de su propio
   formato como PNG, y las muy grandes como JPEG, para que cualquier programa las abra.
 
@@ -3989,11 +3991,11 @@ activa el operador con **REQ Auto** y **REQ Ack Auto**. Si su programa también 
 hace, lo mejor es respetar los mismos tiempos, para que las estaciones no transmitan
 unas encima de otras:
 
-* **Pedir:** Tras el final de la transmisión, esperar 5 s más un tiempo aleatorio de
-  hasta 5 s. Si entretanto empieza una transmisión, volver a esperar después de
+* **Pedir:** Tras el final de la transmisión, esperar 4 s más un tiempo aleatorio de
+  hasta 3 s. Si entretanto empieza una transmisión, volver a esperar después de
   ella. Por transferencia salen como máximo dos peticiones. Si la primera no trajo
   nada nuevo, la segunda sale como pronto 60 s después del final de la primera.
-* **Reenviar:** Esperar hasta que durante 12 s no se haya oído ninguna señal del
+* **Reenviar:** Esperar hasta que durante 9 s no se haya oído ninguna señal del
   ALT-Modem. Es más que la espera antes de pedir. Así pueden preguntar todas las
   estaciones, y un solo reenvío con todos los tramos pedidos sirve para todas.
   StyXmtr reenvía automáticamente como máximo tres veces por transferencia.

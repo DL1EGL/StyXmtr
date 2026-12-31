@@ -450,7 +450,7 @@ ColumnLayout {
                         HoverHandler { id: autoResendHover }
                         ToolTip.visible: autoResendHover.hovered
                         ToolTip.delay: 600
-                        ToolTip.text: qsTr("Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
+                        ToolTip.text: qsTr("Sendet angeforderte Segmente nach einer kurzen Pause ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.")
                     }
                     CtlChoice {
                         objectName: root.prefix + "Repeat"

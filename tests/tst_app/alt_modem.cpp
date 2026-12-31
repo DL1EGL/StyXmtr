@@ -438,6 +438,22 @@ void TstApp::altModemRecommendsAStage() {
 }
 
 // The panel in both looks of the window: a button, its own names, everything readable.
+// The waits of the two ticks belong together (FileModem::AutoTiming): a request neither
+// goes into the next picture of a round, nor does the answer go out before all have asked.
+void TstApp::fileModemWaitsFitTogether() {
+    const app::AltModem alt;
+    const app::HamDrm hamdrm;
+    // Until a signal is noticed, measured with 25 requests each at 0 to 10 dB.
+    const std::pair<const app::FileModem*, double> all[] = {{&alt, 0.5}, {&hamdrm, 1.2}};
+    for (const auto& [modem, noticedS] : all) {
+        const app::FileModem::AutoTiming& t = modem->autoTiming();
+        // PTT and the way over the satellite take about 1 s.
+        QVERIFY(t.waitS >= app::FileModem::kBetweenS + 1.0 + noticedS);
+        QVERIFY(t.resendS >= t.waitS + t.spreadS + 2.0);
+        QVERIFY(t.waitS + t.spreadS + t.resendS < 5.0 + 5.0 + 12.0); // as it was until 31 Dec 2026
+    }
+}
+
 // The ALT-Modem receives from the first start on and keeps what was chosen with Receive;
 // HamDRM is off after every start.
 void TstApp::altModemReceivesFromTheStart() {

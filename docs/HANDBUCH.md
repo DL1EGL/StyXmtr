@@ -1948,7 +1948,7 @@ Nachsendung hilft dann allen. Ohne den Haken **REQ Ack Auto** sendet
 StyXmtr nie etwas von selbst nach.
 
 **REQ Auto.** Mit diesem Haken fordert StyXmtr fehlende Segmente
-ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 10 Sekunden und zeigt den
+ohne Klick an. Es wartet nach dem Ende der Sendung 5 bis 8 Sekunden und zeigt den
 Countdown an, **Stop** bricht ab. Die Wartezeit ist jedes Mal etwas anders, damit
 nicht mehrere Stationen gleichzeitig senden. Je Bild gehen höchstens zwei
 Anforderungen hinaus, die zweite frühestens nach einer Minute, wenn nichts Neues
@@ -1958,7 +1958,7 @@ Schalten Sie den Haken nur ein, solange Sie an der Station sind. Nach jedem
 Programmstart ist er aus.
 
 **REQ Ack Auto.** Mit diesem Haken schickt StyXmtr angeforderte Segmente
-ohne Klick auf **Resend** hinaus. Es wartet, bis 12 Sekunden lang niemand mehr
+ohne Klick auf **Resend** hinaus. Es wartet, bis 10 Sekunden lang niemand mehr
 HamDRM sendet, damit alle Stationen anfordern können und eine Nachsendung für alle
 reicht. Den Countdown sehen Sie unter **Send**, **Stop** bricht ab. Je Bild sendet
 StyXmtr höchstens dreimal nach, danach entscheiden Sie selbst mit **Resend**. Das
@@ -2032,6 +2032,8 @@ Anders ist nur Folgendes:
 * Dafür gibt es ein eigenes Bildformat. Bei 640 Pixeln braucht es im Mittel etwa halb
   so viele Daten wie JPEG 2000 bei HamDRM. Eine ältere StyXmtr-Version kann diese
   Bilder nicht lesen, bringen Sie also beide Stationen auf denselben Stand.
+* **REQ Auto** wartet nur 4 bis 7 Sekunden und **REQ Ack Auto** 9 Sekunden, denn das
+  ALT-Modem erkennt eine andere Sendung schneller als HamDRM.
 * Empfangenes liegt im Ordner `ALT-Modem`. Bilder im eigenen Format speichert StyXmtr
   als PNG, sehr große als JPEG. So lassen sie sich mit jedem Programm öffnen.
 
@@ -4018,11 +4020,11 @@ der Funker es mit **REQ Auto** und **REQ Ack Auto** ein. Baut Ihr Programm so et
 auch, halten Sie sich am besten an dieselben Zeiten, dann senden die Stationen nicht
 durcheinander:
 
-* **Anfordern:** Nach dem Ende der Sendung 5 s warten, dazu eine zufällige Zeit bis
-  5 s. Beginnt in dieser Zeit eine Sendung, danach neu warten. Je Übertragung gehen
+* **Anfordern:** Nach dem Ende der Sendung 4 s warten, dazu eine zufällige Zeit bis
+  3 s. Beginnt in dieser Zeit eine Sendung, danach neu warten. Je Übertragung gehen
   höchstens zwei Anforderungen hinaus. Kam auf die erste nichts Neues, folgt die
   zweite frühestens 60 s nach deren Ende.
-* **Nachsenden:** Warten, bis 12 s lang kein Signal des ALT-Modems zu hören war. Das
+* **Nachsenden:** Warten, bis 9 s lang kein Signal des ALT-Modems zu hören war. Das
   ist länger als die Wartezeit beim Anfordern. So können alle Stationen fragen, und
   eine Nachsendung mit allen gewünschten Bereichen reicht für alle. Je Übertragung
   sendet StyXmtr höchstens dreimal von selbst nach.
