@@ -1440,12 +1440,27 @@ void TstApp::hamdrmPanelShowsLists() {
     QVERIFY(!item("hamdrmApply")->isVisible());
     hamdrm->setRepeat(false);
     hamdrm->setMonitor(true);
+    QVERIFY(!item("hamdrmSendStrip")->isVisible());
     hamdrm->sendMessage(QStringLiteral("Test"));
     QTRY_COMPARE(hamdrm->sending().value(QStringLiteral("phase")).toString(), QStringLiteral("sending"));
+    // Its progress: the bar runs empty, a few bytes are not rounded to 0 kB.
+    QTRY_VERIFY(item("hamdrmSendStrip")->isVisible());
+    const auto boxesLeft = [&] {
+        return item("hamdrmSendStrip")->property("segments").toString().count(QLatin1Char('1'));
+    };
+    QTRY_VERIFY(boxesLeft() > 0 && boxesLeft() < 32); // a second of it is out
+    QVERIFY2(text("hamdrmSendBytes").startsWith(QStringLiteral("zu senden ")) &&
+                 text("hamdrmSendBytes").endsWith(QStringLiteral(" Byte")),
+             qPrintable(text("hamdrmSendBytes")));
+    if (!shots.isEmpty()) {
+        QTest::qWait(400);
+        window->grabWindow().save(shots + QStringLiteral("/hamdrm_sending.png"));
+    }
     hamdrm->setTransmitting(true);
     play(*hamdrm, fromSatellite(10.0));
     hamdrm->setTransmitting(false);
     hamdrm->played(true);
+    QTRY_VERIFY(!item("hamdrmSendStrip")->isVisible());
     QTest::qWait(int(app::HamDrm::kAfterTxS * 1000) + 100);
     play(*hamdrm, std::string(96'000, '\0'));
     QTRY_VERIFY_WITH_TIMEOUT(item("hamdrmApply")->isVisible(), 20'000);

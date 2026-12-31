@@ -3,47 +3,47 @@
 <context>
     <name>AltModemPanel</name>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="14" />
+        <location filename="../qml/AltModemPanel.qml" line="13" />
         <source>Für %1 fehlen %2 dB.</source>
         <translation>Para %1 faltam %2 dB.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="16" />
+        <location filename="../qml/AltModemPanel.qml" line="15" />
         <source>Stellt den Mode wie empfohlen ein. Die Empfehlung lässt 2 dB Reserve und gilt für das S/N an Ihrer Station.</source>
         <translation>Ajusta o Mode como recomendado. A recomendação deixa 2 dB de reserva e vale para a S/N da sua estação.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="17" />
+        <location filename="../qml/AltModemPanel.qml" line="16" />
         <source>Schaltet auf den Datenbetrieb um, in dem das ALT-Modem sendet.</source>
         <translation>Muda para o modo de dados em que o ALT-Modem transmite.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="18" />
+        <location filename="../qml/AltModemPanel.qml" line="17" />
         <source>Sucht im Empfangston nach Sendungen des ALT-Modems. USB einstellen, NR und Auto-Notch ausschalten. Während der eigenen Sendung pausiert der Empfang.</source>
         <translation>Procura transmissões do ALT-Modem no áudio de receção. Selecione USB, desligue NR e Auto notch. A receção pausa enquanto transmite.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="19" />
+        <location filename="../qml/AltModemPanel.qml" line="18" />
         <source>Sendet den Text als kleine Textdatei, im Mode aus „Senden mit“. Stop unter „Zum Senden“ bricht ab.</source>
         <translation>Transmite o texto como um pequeno ficheiro de texto, no Mode de «Transmitir com». Stop, em «Para transmitir», interrompe.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="20" />
+        <location filename="../qml/AltModemPanel.qml" line="19" />
         <source>Experimentelle Funktion. ALT steht für Adaptive LDPC Transfer, ein eigenes Verfahren von StyXmtr. Die Gegenstation braucht ebenfalls StyXmtr. Signale und Nachfordern fehlender Segmente sind über QO-100 im Selbsttest geprüft, mit einer zweiten Station noch nicht.</source>
         <translation>Função experimental. ALT significa Adaptive LDPC Transfer, um modo próprio do StyXmtr. A outra estação também precisa do StyXmtr. Os sinais e o pedido de segmentos em falta estão testados pelo QO-100 no autoteste, mas ainda não com uma segunda estação.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="32" />
+        <location filename="../qml/AltModemPanel.qml" line="31" />
         <source>Oben am sichersten, unten am schnellsten. Nötiges S/N: BPSK 1/2 −3 dB, QPSK 1/2 0 dB, QPSK 3/4 3 dB, 8PSK 2/3 6 dB, 16APSK 2/3 8 dB, 16APSK 3/4 10 dB. Beim Empfang erkennt StyXmtr den Mode selbst.</source>
         <translation>Em cima o mais seguro, em baixo o mais rápido. S/N necessária: BPSK 1/2 −3 dB, QPSK 1/2 0 dB, QPSK 3/4 3 dB, 8PSK 2/3 6 dB, 16APSK 2/3 8 dB, 16APSK 3/4 10 dB. Na receção, o StyXmtr reconhece o Mode sozinho.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="42" />
+        <location filename="../qml/AltModemPanel.qml" line="41" />
         <source>Längere Seite des gesendeten Bildes. Kleinere Bilder bleiben, wie sie sind.</source>
         <translation>Lado maior da imagem transmitida. As imagens mais pequenas ficam como estão.</translation>
     </message>
     <message>
-        <location filename="../qml/AltModemPanel.qml" line="52" />
+        <location filename="../qml/AltModemPanel.qml" line="51" />
         <source>Wie stark das Bild komprimiert wird. High sieht besser aus und dauert länger.</source>
         <translation>Quanto a imagem é comprimida. High fica melhor e demora mais.</translation>
     </message>
@@ -741,309 +741,314 @@
 <context>
     <name>FileModemPanel</name>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="87" />
+        <location filename="../qml/FileModemPanel.qml" line="91" />
         <source>Ohne Rig kein Senden.</source>
         <translation>Sem rig não é possível transmitir.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="88" />
+        <location filename="../qml/FileModemPanel.qml" line="92" />
         <source>Senden ist gesperrt.</source>
         <translation>A transmissão está bloqueada.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="89" />
+        <location filename="../qml/FileModemPanel.qml" line="93" />
         <source>Das eigene Rufzeichen fehlt in den Einstellungen.</source>
         <translation>Falta o indicativo próprio nas definições.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="90" />
+        <location filename="../qml/FileModemPanel.qml" line="94" />
         <source>Senden geht in USB-D und LSB-D.</source>
         <translation>A transmissão funciona em USB-D e LSB-D.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="91" />
+        <location filename="../qml/FileModemPanel.qml" line="95" />
         <source>Es wird schon gesendet.</source>
         <translation>Já está a transmitir.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="92" />
+        <location filename="../qml/FileModemPanel.qml" line="96" />
         <source>Länger als der PTT-Timer erlaubt: %1 min.</source>
         <translation>Mais longo do que o temporizador PTT permite: %1 min.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="93" />
+        <location filename="../qml/FileModemPanel.qml" line="97" />
         <source>Nichts angehakt.</source>
         <translation>Nada marcado.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="94" />
+        <location filename="../qml/FileModemPanel.qml" line="98" />
         <source>Sendung abgebrochen.</source>
         <translation>Transmissão interrompida.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="95" />
+        <location filename="../qml/FileModemPanel.qml" line="99" />
         <source>Das Rig hat nicht auf Sendung geschaltet.</source>
         <translation>O rig não passou a transmissão.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="129" />
+        <location filename="../qml/FileModemPanel.qml" line="133" />
         <source>Empfang aus</source>
         <translation>Receção desligada</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="130" />
-        <location filename="../qml/FileModemPanel.qml" line="132" />
+        <location filename="../qml/FileModemPanel.qml" line="134" />
+        <location filename="../qml/FileModemPanel.qml" line="136" />
         <source>liest die eigene Sendung mit</source>
         <translation>a ler a própria transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="131" />
+        <location filename="../qml/FileModemPanel.qml" line="135" />
         <source>wartet auf die eigene Sendung</source>
         <translation>à espera da própria transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="133" />
+        <location filename="../qml/FileModemPanel.qml" line="137" />
         <source>empfängt</source>
         <translation>a receber</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="133" />
+        <location filename="../qml/FileModemPanel.qml" line="137" />
         <source>sucht</source>
         <translation>a procurar</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="157" />
-        <source>zu senden %1 kB</source>
-        <translation>para transmitir %1 kB</translation>
+        <location filename="../qml/FileModemPanel.qml" line="86" />
+        <source>%1 Byte</source>
+        <translation>%1 bytes</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="163" />
-        <source>gesendet %1 kB</source>
-        <translation>transmitido %1 kB</translation>
+        <location filename="../qml/FileModemPanel.qml" line="86" />
+        <source>%1 kB</source>
+        <translation>%1 kB</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="168" />
+        <location filename="../qml/FileModemPanel.qml" line="161" />
+        <source>zu senden %1</source>
+        <translation>para transmitir %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/FileModemPanel.qml" line="167" />
+        <source>gesendet %1</source>
+        <translation>transmitido %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/FileModemPanel.qml" line="172" />
         <source>Dauer %1 min</source>
         <translation>duração %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="173" />
+        <location filename="../qml/FileModemPanel.qml" line="177" />
         <source>noch %1 min</source>
         <translation>faltam %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="243" />
+        <location filename="../qml/FileModemPanel.qml" line="247" />
         <source>Senden mit</source>
         <translation>Transmitir com</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="261" />
+        <location filename="../qml/FileModemPanel.qml" line="265" />
         <source>Für eine Empfehlung einmal mit „Eigene Sendung mitlesen“ senden.</source>
         <translation>Para uma recomendação, transmita uma vez com «Ler a própria transmissão».</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="273" />
+        <location filename="../qml/FileModemPanel.qml" line="277" />
         <source>Einstellung passt.</source>
         <translation>O ajuste está bem.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="274" />
+        <location filename="../qml/FileModemPanel.qml" line="278" />
         <source>Empfohlen: %1</source>
         <translation>Recomendado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="281" />
+        <location filename="../qml/FileModemPanel.qml" line="285" />
         <source>Signal schwach. Mehr Leistung hilft, aber unter der Bake bleiben.</source>
         <translation>Sinal fraco. Mais potência ajuda, mas fique abaixo do farol.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="301" />
+        <location filename="../qml/FileModemPanel.qml" line="305" />
         <source>Zum Senden</source>
         <translation>Para transmitir</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="318" />
+        <location filename="../qml/FileModemPanel.qml" line="322" />
         <source>Nimmt den markierten Eintrag aus der Liste. Die Datei selbst bleibt.</source>
         <translation>Tira da lista a entrada marcada. O ficheiro mantém-se.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="386" />
+        <location filename="../qml/FileModemPanel.qml" line="390" />
         <source>Noch nichts in der Liste. Add nimmt Bilder und Dateien auf.</source>
         <translation>A lista ainda está vazia. Add acrescenta imagens e ficheiros.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="423" />
+        <location filename="../qml/FileModemPanel.qml" line="428" />
         <source>Sendet die angehakten Einträge nacheinander. Stop bricht sofort ab.</source>
         <translation>Transmite as entradas marcadas uma após a outra. Stop interrompe de imediato.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="448" />
+        <location filename="../qml/FileModemPanel.qml" line="453" />
         <source>Sendet angeforderte Segmente nach 12 s ohne Klick nach, höchstens dreimal je Bild. Stop bricht ab. Receive muss an sein. Nur einschalten, solange jemand an der Station ist. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
         <translation>Reenvia os segmentos pedidos após 12 s sem clique, no máximo três vezes por imagem. Stop cancela. O Receive tem de estar ligado. Ativar só enquanto estiver alguém na estação. Desligado ao fechar a secção e depois de cada arranque.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="455" />
+        <location filename="../qml/FileModemPanel.qml" line="460" />
         <source>Aus</source>
         <translation>Desligado</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="465" />
+        <location filename="../qml/FileModemPanel.qml" line="470" />
         <source>Sendet die angehakten Einträge nach der eingestellten Zeit erneut, bis Sie Stop drücken. Mit „Aus“ verliert jeder Eintrag seinen Haken, sobald er gesendet ist.</source>
         <translation>Transmite de novo as entradas marcadas depois do tempo definido, até carregar em Stop. Com «Desligado», cada entrada perde a marca assim que foi transmitida.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="472" />
+        <location filename="../qml/FileModemPanel.qml" line="477" />
         <source>Eigene Sendung mitlesen</source>
         <translation>Ler a própria transmissão</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="479" />
+        <location filename="../qml/FileModemPanel.qml" line="484" />
         <source>Zeigt beim Senden über QO-100, was vom Satelliten zurückkommt: Bild, Segmente und S/N. Receive muss an sein. Gespeichert wird nichts.</source>
         <translation>Ao transmitir pelo QO-100 mostra o que volta do satélite: imagem, segmentos e S/N. O Receive tem de estar ligado. Nada é guardado.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="483" />
+        <location filename="../qml/FileModemPanel.qml" line="488" />
         <source>Selbsttest</source>
         <translation>Autoteste</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="491" />
+        <location filename="../qml/FileModemPanel.qml" line="496" />
         <source>Zum Ausprobieren über QO-100: Ihre eigene Sendung zählt wie die einer anderen Station. Von Bildern und Dateien geht beim Empfang absichtlich ein Stück verloren, damit sich REQ und Resend testen lassen. Nachrichten erscheinen zusätzlich als empfangen. Receive muss an sein. Gespeichert wird nichts. Beim Schließen des Bereichs und nach jedem Programmstart aus.</source>
         <translation>Para experimentar via QO-100: a sua própria transmissão conta como a de outra estação. De imagens e ficheiros perde-se de propósito um pedaço na receção, para testar REQ e Resend. As mensagens aparecem também como recebidas. Receive tem de estar ligado. Nada é guardado. Desliga-se ao fechar a secção e após cada arranque do programa.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="503" />
+        <location filename="../qml/FileModemPanel.qml" line="508" />
         <source>Sendet nur die angeforderten Segmente. Alle, denen welche davon fehlen, vervollständigen damit ihren Empfang.</source>
         <translation>Transmite apenas os segmentos pedidos. Todos aqueles a quem falta algum completam assim a sua receção.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="514" />
+        <location filename="../qml/FileModemPanel.qml" line="519" />
         <source>%1 fordert %2 von %3 kB an: %4, %5 min</source>
         <translation>%1 pede %2 de %3 kB: %4, %5 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="514" />
+        <location filename="../qml/FileModemPanel.qml" line="519" />
         <source>%1 fordert %2 von %3 Segmenten an: %4, %5 min</source>
         <translation>%1 pede %2 de %3 segmentos: %4, %5 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="526" />
+        <location filename="../qml/FileModemPanel.qml" line="531" />
         <source>sendet Segmente nach in %1 s</source>
         <translation>reenvia segmentos em %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="527" />
+        <location filename="../qml/FileModemPanel.qml" line="532" />
         <source>fordert Segmente an in %1 s</source>
         <translation>pede segmentos em %1 s</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="528" />
-        <location filename="../qml/FileModemPanel.qml" line="538" />
+        <location filename="../qml/FileModemPanel.qml" line="533" />
+        <location filename="../qml/FileModemPanel.qml" line="541" />
         <source>wird vorbereitet</source>
         <translation>a preparar</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="530" />
+        <location filename="../qml/FileModemPanel.qml" line="535" />
         <source>fordert Segmente an, noch %1 min</source>
         <translation>a pedir segmentos, faltam %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="532" />
+        <location filename="../qml/FileModemPanel.qml" line="537" />
         <source>sendet Segmente nach, noch %1 min</source>
         <translation>a reenviar segmentos, faltam %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="534" />
+        <location filename="../qml/FileModemPanel.qml" line="539" />
         <source>sendet Nachricht, noch %1 min</source>
         <translation>a transmitir mensagem, faltam %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="535" />
-        <source>Sendung %1 von %2, noch %3 min</source>
-        <translation>transmissão %1 de %2, faltam %3 min</translation>
-    </message>
-    <message>
-        <location filename="../qml/FileModemPanel.qml" line="537" />
+        <location filename="../qml/FileModemPanel.qml" line="540" />
         <source>nächste Sendung in %1 min</source>
         <translation>próxima transmissão em %1 min</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="554" />
+        <location filename="../qml/FileModemPanel.qml" line="557" />
         <source>ALC oder Begrenzer greift ein, das verschlechtert das Signal.</source>
         <translation>O ALC ou o limitador está a atuar, o que piora o sinal.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="557" />
+        <location filename="../qml/FileModemPanel.qml" line="560" />
         <source>„%1“ lässt sich nicht senden.</source>
         <translation>«%1» não pode ser transmitido.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="565" />
+        <location filename="../qml/FileModemPanel.qml" line="568" />
         <source>Empfangen</source>
         <translation>Recebido</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="565" />
+        <location filename="../qml/FileModemPanel.qml" line="568" />
         <source>Aktuelles Bild</source>
         <translation>Imagem atual</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="579" />
+        <location filename="../qml/FileModemPanel.qml" line="582" />
         <source>Wechselt zwischen dem Bild und der Liste der empfangenen Bilder und Dateien. Ein Doppelklick auf das Bild öffnet den Ordner.</source>
         <translation>Alterna entre a imagem e a lista das imagens e ficheiros recebidos. Um duplo clique na imagem abre a pasta.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="588" />
+        <location filename="../qml/FileModemPanel.qml" line="591" />
         <source>Zeigt das Bild groß in einem eigenen Fenster.</source>
         <translation>Mostra a imagem em grande numa janela própria.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="680" />
+        <location filename="../qml/FileModemPanel.qml" line="683" />
         <source>Noch nichts empfangen.</source>
         <translation>Ainda nada recebido.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="708" />
+        <location filename="../qml/FileModemPanel.qml" line="711" />
         <source>Bittet die sendende Station um die fehlenden Segmente. Geht kurz auf Sendung.</source>
         <translation>Pede à estação emissora os segmentos em falta. Transmite por breves instantes.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="721" />
+        <location filename="../qml/FileModemPanel.qml" line="724" />
         <source>Fordert fehlende Segmente nach dem Ende einer Sendung ohne Klick an, höchstens zweimal je Bild. Stop bricht ab. Nur einschalten, solange jemand an der Station ist. Nach jedem Programmstart aus.</source>
         <translation>Pede os segmentos em falta sem clique depois do fim de uma transmissão, no máximo duas vezes por imagem. Stop cancela. Ligar só enquanto alguém estiver na estação. Desligado depois de cada arranque.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="731" />
+        <location filename="../qml/FileModemPanel.qml" line="734" />
         <source>Nicht gespeichert: %1</source>
         <translation>Não guardado: %1</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="732" />
+        <location filename="../qml/FileModemPanel.qml" line="735" />
         <source>„%1“ ist weder Bild noch erlaubte Datei und wurde verworfen.</source>
         <translation>«%1» não é uma imagem nem um ficheiro permitido e foi rejeitado.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="733" />
+        <location filename="../qml/FileModemPanel.qml" line="736" />
         <source>Der Rechner kommt nicht mit: %1 s Ton verloren.</source>
         <translation>O computador não acompanha: %1 s de áudio perdidos.</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="772" />
+        <location filename="../qml/FileModemPanel.qml" line="775" />
         <source>Bilder und Dateien zum Senden wählen</source>
         <translation>Escolher imagens e ficheiros para transmitir</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="774" />
+        <location filename="../qml/FileModemPanel.qml" line="777" />
         <source>Bilder und Dateien (%1)</source>
         <translation>Imagens e ficheiros (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="775" />
+        <location filename="../qml/FileModemPanel.qml" line="778" />
         <source>Bilder (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</source>
         <translation>Imagens (*.jpg *.jpeg *.png *.gif *.bmp *.jp2)</translation>
     </message>
     <message>
-        <location filename="../qml/FileModemPanel.qml" line="776" />
+        <location filename="../qml/FileModemPanel.qml" line="779" />
         <source>Dateien (%1)</source>
         <translation>Ficheiros (%1)</translation>
     </message>

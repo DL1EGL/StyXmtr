@@ -1790,6 +1790,10 @@ you set a time under **Repeat**, the ticks stay and the round starts again after
 time, until you press Stop. As delivered, Repeat is set to “Off”. If Receive is on and a picture is just arriving, it waits until that
 is over.
 
+While you transmit, a red bar stands at the right edge of the list to send. It is full at the
+start and runs empty until everything is out. Next to it you read how much there is to
+send, how much has gone out, how long the transmission takes and how much time is left.
+
 To send, StyXmtr needs your callsign from the settings. HamDRM sends in USB-D or
 LSB-D. In any other mode a button appears that
 switches over. Microphone and roger beep stay off. If a picture takes longer
@@ -1955,9 +1959,6 @@ Only this is different:
 * **Mode** replaces Mode, QAM, Width and RS. The receiver recognises the stage by itself.
 * Reception counts in kB instead of segments. The bar divides the file into
   equal pieces.
-* While you transmit, a red bar stands at the right edge of the list to send. It is full at the
-  start and runs empty until everything is out. Next to it you read how much there is to
-  send, how much has gone out, how long the transmission takes and how much time is left.
 * Missing parts go out one stage safer than the picture, all by themselves. The fast
   stage was evidently too fast.
 * A picture builds up in two steps: early on you see the whole scene, still blurred.

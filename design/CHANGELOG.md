@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Je Eintrag: Datum, was, warum, Commit (wenn bekannt).
 
+## 31.12.2026: Sendebalken auch in HamDRM
+
+- **Was**: Der rote Balken und die Zahlen beim Senden stehen jetzt auch im Bereich HamDRM. Unter 1000 Byte, also bei Nachrichten, stehen die Mengen in Byte statt „0,0 kB“ (DESIGN.md 4.8). Die Zeile „Sendung 1 von 2, noch 0:32 min“ entfällt in beiden Bereichen, die Restzeit steht neben dem Balken.
+- **Warum**: Vorgabe des Nutzers.
+
 ## 31.12.2026: ALT-Modem zeigt den Fortschritt der Sendung
 
 - **Was**: Beim Senden steht rechts im Rahmen „Zum Senden“ der senkrechte Balken aus K27. Er ist rot (`tx`), am Anfang voll und leert sich mit der Sendung. Links daneben Datenmenge, schon gesendet, Dauer und Restzeit (DESIGN.md 4.9). Nur vorhandene Tokens und Komponenten, HamDRM unverändert.

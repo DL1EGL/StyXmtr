@@ -7,7 +7,6 @@ import StyxMTR
 FileModemPanel {
     id: root
     prefix: "alt"
-    showProgress: true
     readonly property var stages: modem.stages
     recommended: stages[modem.advice.stage] || ""
     missing: modem.advice.nextStage > 0

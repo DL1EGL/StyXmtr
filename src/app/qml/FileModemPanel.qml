@@ -17,8 +17,6 @@ ColumnLayout {
     // On a receiver only what arrives: the picture and the messages.
     property bool receiveOnly: false
     property bool simplex: false // the own transmission is not received
-    // While sending, a bar that runs empty and the amounts in the frame of the list.
-    property bool showProgress: false
     // -- What the two do differently ---------------------------------------------
     required property string prefix    // of the object names
     required property Component choices // column 1: how to send
@@ -54,7 +52,8 @@ ColumnLayout {
     readonly property var info: modem.sendInfo
     readonly property var tx: modem.sending
     readonly property bool sending: tx.phase !== ""
-    readonly property bool progressing: showProgress && tx.phase === "sending" && tx.lengthS > 0
+    // While sending, a bar that runs empty and the amounts in the frame of the list.
+    readonly property bool progressing: tx.phase === "sending" && tx.lengthS > 0
     readonly property real sentShare: progressing ? Math.min(1, Math.max(0, tx.positionS / tx.lengthS)) : 0
     // To a request or to sending segments again, both without a click.
     readonly property bool counting: (st.autoS || 0) > 0 || (st.autoResendS || 0) > 0
@@ -81,6 +80,11 @@ ColumnLayout {
     }
     // Segments are counted, bytes shown in kB.
     function amount(units) { return modem.inBytes ? Theme.num(units / 1000, 1) : units }
+    // A part of what goes out; a message has only a few bytes.
+    function txAmount(share) {
+        const bytes = tx.bytes * share
+        return tx.bytes < 1000 ? qsTr("%1 Byte").arg(Math.round(bytes)) : qsTr("%1 kB").arg(Theme.num(bytes / 1000, 1))
+    }
     // Why nothing can be sent, in words.
     function reason(problem) {
         switch (problem) {
@@ -154,13 +158,13 @@ ColumnLayout {
             InfoLine {
                 objectName: root.prefix + "SendBytes"
                 wrapMode: Text.WordWrap
-                text: root.progressing ? qsTr("zu senden %1 kB").arg(Theme.num(root.tx.bytes / 1000, 1)) : ""
+                text: root.progressing ? qsTr("zu senden %1").arg(root.txAmount(1)) : ""
             }
             InfoLine {
                 objectName: root.prefix + "SentBytes"
                 wrapMode: Text.WordWrap
                 color: Theme.tx
-                text: root.progressing ? qsTr("gesendet %1 kB").arg(Theme.num(root.tx.bytes * root.sentShare / 1000, 1)) : ""
+                text: root.progressing ? qsTr("gesendet %1").arg(root.txAmount(root.sentShare)) : ""
             }
             InfoLine {
                 objectName: root.prefix + "SendLength"
@@ -533,8 +537,6 @@ ColumnLayout {
                           ? qsTr("sendet Segmente nach, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
                         : root.tx.phase === "sending" && root.tx.kind === "message"
                           ? qsTr("sendet Nachricht, noch %1 min").arg(root.clock(root.tx.lengthS - root.tx.positionS))
-                        : root.tx.phase === "sending" ? qsTr("Sendung %1 von %2, noch %3 min").arg(root.tx.index).arg(root.tx.count)
-                                                            .arg(root.clock(root.tx.lengthS - root.tx.positionS))
                         : root.tx.phase === "waiting" ? qsTr("nächste Sendung in %1 min").arg(root.clock(root.tx.nextS))
                         : root.info.preparing ? qsTr("wird vorbereitet") : ""
                 }
